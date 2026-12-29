@@ -16559,3 +16559,123 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5279 — A take is kept on the track armed when recording started
 
 **Dependency:** none. **Spec slug:** mg-5279-take-kept-on-armed-track. **Scope:** Row 522 of the count of the serious rows, lost work: a take goes to the track armed when the recording ends, not the one armed when it started. Moved out of MG-4667. **Acceptance:** A take is kept on the track that was armed when the recording started, also after disarming or arming another track; if that track is gone or locked, the take waits and the window says so.
+
+#### MG-5280 — A waiting take is stored outside the song and comes back after a crash
+
+**Dependency:** none. **Spec slug:** mg-5280-waiting-take-stored-outside-song. **Scope:** Lost work: a take that waits for review lives only in the window today. It is stored on this computer, outside the song, before the review window shows it. Changes MG-522 FR-012. **Acceptance:** A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash, a power cut or the end of the Windows session the review window comes back with it when its song is opened; Keep and Discard remove the stored copy. [planted: stored only at close].
+
+#### MG-5281 — A limit refusal offers Start a new count where it appears
+
+**Dependency:** none. **Spec slug:** mg-5281-limit-refusal-offers-new-count. **Scope:** Money: when a paid request is refused because a limit is reached, the way out (Start a new count, ruling 481) is offered right in the refusal. **Acceptance:** The refusal shown when a paid request would pass a limit offers "Start a new count" right where it appears, and after that press the next request is counted anew.
+
+#### MG-5282 — Another share's unreadable journal or lost spend file is named with a way out
+
+**Dependency:** none. **Spec slug:** mg-5282-other-share-journal-named. **Scope:** Money: another share's unreadable journal blocks every share without naming the file or a way out; the sentence doesn't say it is another share's file; a deleted spend file with only the journal left goes unnoticed. **Acceptance:** An unreadable journal of another share is named with its file, said to be another share's, and given a way out; a spend file deleted while its journal remains is noticed; the dry run names the same refusal reasons as a real start, other shares' journals included, and never says a run would start when a real one would be refused.
+
+#### MG-5283 — Removing an album folder on macOS never stops part way
+
+**Dependency:** none. **Spec slug:** mg-5283-macos-album-folder-removal-checked. **Scope:** macOS: an access rule 'may not be deleted' isn't seen by the check before an album folder's removal, so the removal stops part way; a path ending in '/.' isn't cut. **Acceptance:** On macOS a file or folder that may not be deleted is found by the check before an album folder is removed, so the removal never stops part way, and a path ending in '/.' is handled.
+
+#### MG-5284 — A stored AI answer that is not in the song is offered again until used or discarded
+
+**Dependency:** MG-5231. **Spec slug:** mg-5284-stored-answer-offered-until-used. **Scope:** Paid answers: a stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it. **Acceptance:** A stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it, also after a stop between the used mark and the stored song and after a refused or cut-off answer, and never written twice.
+
+#### MG-5285 — Taking consents back while the consent store is held stops running requests at once
+
+**Dependency:** none. **Spec slug:** mg-5285-consent-withdrawal-stops-at-once. **Scope:** Consent: when consents are taken back while consent-store.json is held by another program, running requests are stopped only after the tidying, up to about 15 s later; the window stands still 10 to 20 s meanwhile. **Acceptance:** When consents are taken back while consent-store.json is held by another program, a running Claude Code request and the page's own batch request are stopped, and the window answers, before the old entries are tidied up (today up to about 15 s later).
+
+#### MG-5286 — The AI verbs header names the Claude API when it is chosen
+
+**Dependency:** none. **Spec slug:** mg-5286-ai-verbs-header-names-api. **Scope:** With the Claude API chosen, the AI verbs header still says "No AI connected. Choose Claude Code..." before the first Prepare, and an old reason can stand there until the next Prepare. Nothing is sent wrongly. **Acceptance:** With the Claude API chosen, the AI verbs header names it from the start, never "No AI connected. Choose Claude Code...", and an old reason never stays there after the situation changed.
+
+#### MG-5287 — A status bar too narrow for its texts settles after one layout
+
+**Dependency:** none. **Spec slug:** mg-5287-status-bar-fit-settles. **Scope:** A status bar too narrow for its long texts lays itself out without end (25,492 layouts in 2 s, one core busy); proposal: do nothing when width and texts are as at the last fit. First show it on Windows. **Acceptance:** A status bar too narrow for its long texts settles: when its width and texts are as at the last fit nothing is laid out again, and no core stays busy.
+
+#### MG-5288 — Merge from branch can accept musical findings in the studio
+
+**Dependency:** none. **Spec slug:** mg-5288-merge-dialog-accepts-findings. **Scope:** Edit > Merge from branch cannot accept musical findings in the studio; only the command line can. **Acceptance:** In the studio, Edit > Merge from branch can accept musical findings, as the command line can.
+
+#### MG-5289 — Active track only with no active track never stages the whole song
+
+**Dependency:** none. **Spec slug:** mg-5289-merge-active-track-only-without-track. **Scope:** Edit > Merge from branch: with no active track, "Active track only" stages the whole song (on main). **Acceptance:** In Edit > Merge from branch with no active track, "Active track only" never stages the whole song, and the dialog says that no track is active.
+
+#### MG-5290 — A click on a timeline lane moves the Tracks panel's highlight
+
+**Dependency:** none. **Spec slug:** mg-5290-lane-click-moves-track-highlight. **Scope:** After a click on a timeline lane the Tracks panel still highlights the old track, and a screen reader hears two tracks when the roll moves on. **Acceptance:** After a click on a timeline lane the Tracks panel highlights the clicked track, and a screen reader hears only that track when the roll moves on.
+
+#### MG-5291 — Removing an old folder never throws on a broken file name
+
+**Dependency:** none. **Spec slug:** mg-5291-folder-removal-broken-name. **Scope:** Removing a whole folder throws on a file name with half a character pair; an album export that clears its old folder could stop there (read only, callers not traced). **Acceptance:** Removing an old folder never stops with an exception on a file name with half a character pair; such a file is named and nothing is left half removed.
+
+#### MG-5292 — A paid answer is shown when both of its writes fail
+
+**Dependency:** none. **Spec slug:** mg-5292-paid-answer-shown-when-writes-fail. **Scope:** Paid answers: when both writes of a paid answer fail the answer is not shown and is lost, also in the AI song flow. **Acceptance:** When both writes of a paid answer fail, the answer is still shown to the person and not lost, also in the AI song flow.
+
+#### MG-5293 — A cut-off or failed reply that brought text keeps and shows its words
+
+**Dependency:** none. **Spec slug:** mg-5293-cut-off-reply-keeps-words. **Scope:** A cut-off or failed reply that brought text loses its words; also a plan reply without an "MGL 1" line or over 64 KiB, another model's plan over 64 KiB (only the beginning kept), a resumed role's reply broken off on the network (no record). **Acceptance:** A cut-off or failed reply that brought text keeps and shows its words, also a plan reply without an "MGL 1" line or over 64 KiB, another model's plan over 64 KiB and a resumed role's reply broken off on the network; words that haven't passed the safety checks are only shown, never stored in the song.
+
+#### MG-5294 — Not used (ruling 500)
+
+**Dependency:** none. **Spec slug:** mg-5294-not-used-ruling-500. **Scope:** Not used (ruling 500); closing during a plan request belongs to MG-4441, addition 001. **Acceptance:** Not used (ruling 500); closing during a plan request belongs to MG-4441, addition 001.
+
+#### MG-5295 — Save the song in a folder takes only an empty folder
+
+**Dependency:** none. **Spec slug:** mg-5295-save-in-folder-empty-only. **Scope:** "Save the song in a folder" takes only an empty folder (from MG-4707 FR-011 and T035). **Acceptance:** "Save the song in a folder" takes only an empty folder, and a folder that isn't empty is refused and named.
+
+#### MG-5296 — The cause of task_success_smoke's second try in gate 13 is found
+
+**Dependency:** none. **Spec slug:** mg-5296-task-success-smoke-second-try. **Scope:** usability.task_success_smoke needed a second try in gate 13 (r4_claude_connect, r4_local_detect: question not open after 5000 ms). **Acceptance:** c7e3200f22 and e954205230 are compared alone and under load, 20 times each, and the second try is put down to load only if that comparison shows it.
+
+#### MG-5297 — Role answers of paid Session runs are deleted or named by Delete all records
+
+**Dependency:** none. **Spec slug:** mg-5297-role-answers-deleted-or-named. **Scope:** Role answers of every paid-capable Session run stay in the song in plain text for good, also in portable archives; "Delete all records..." neither deletes nor names them. **Acceptance:** "Delete all records..." deletes the role answers of paid-capable Session runs, or names them where they stay, as the owner's choices G1-G4 decide, also for portable archives.
+
+#### MG-5298 — mgl compile with --project and --source-map writes its files together
+
+**Dependency:** none. **Spec slug:** mg-5298-mgl-compile-files-together. **Scope:** mgl compile with --project and --source-map writes several files one after the other (from MG-5271; the Mac's finding). **Acceptance:** After a stop during mgl compile with --project and --source-map, its files are either all new or all old, never some of each.
+
+#### MG-5299 — The studio finds an unfinished paired save beside a project
+
+**Dependency:** none. **Spec slug:** mg-5299-unfinished-paired-save-found. **Scope:** The studio doesn't look for an unfinished paired save beside a project; it opens the old whole project today (low). **Acceptance:** When a paired save beside a project was left unfinished, the studio finds it at opening and says so, instead of opening the old whole project without a word.
+
+#### MG-5300 — The activity line never shows a zero cost before an unknown one
+
+**Dependency:** none. **Spec slug:** mg-5300-activity-line-unknown-cost. **Scope:** The activity line shows a zero cost and then "The cost is unknown." (row MG-2583). **Acceptance:** When the cost of a request is unknown, the activity line never shows a cost of zero; it says the cost is unknown from the start.
+
+#### MG-5301 — Another model's plan text passes the safety checks before it is stored
+
+**Dependency:** none. **Spec slug:** mg-5301-other-model-plan-safety-checked. **Scope:** Another model's plan text is stored today without a safety check (MG-4969's path). **Acceptance:** Another model's plan text passes the safety checks before it is stored; text that hasn't passed is only shown, never stored in the song.
+
+#### MG-5302 — A take keeps its timing after a tempo change during the recording
+
+**Dependency:** none. **Spec slug:** mg-5302-take-timing-after-tempo-change. **Scope:** Lost work: when a tempo change in the song is followed at once by click and playback during a recording, the take's timing is not solved by the start's tempo map. **Acceptance:** When a tempo change in the song is followed at once by click and playback during a recording, the take is turned into beats with the tempo that the click and playback used at each moment.
+
+#### MG-5303 — A newer Revoke all wins over a yes saved later
+
+**Dependency:** none. **Spec slug:** mg-5303-newer-withdrawal-wins. **Scope:** Consent: a yes given before the model list is fetched is saved seconds later and overwrites a "Revoke all" made in another window in between. **Acceptance:** A yes given before the model list is fetched never overwrites a "Revoke all" made in another window in between; the newer withdrawal wins.
+
+#### MG-5304 — After an unstored plan repair the person can open the first plan
+
+**Dependency:** none. **Spec slug:** mg-5304-unstored-plan-repair-openable. **Scope:** A plan repair whose end was never stored (crash, log-off) leaves the first plan in the song, but the person can't open it. **Acceptance:** After a plan repair whose end was never stored (crash, log-off), the person can open the first plan that stays in the song.
+
+#### MG-5305 — A second studio never offers the recovery file a running window still writes
+
+**Dependency:** none. **Spec slug:** mg-5305-second-start-skips-live-recovery. **Scope:** A second start of the studio offers the recovery.mgj that a running window is still writing; also before MG-4496. **Acceptance:** A second start of the studio never offers the recovery.mgj that a running window is still writing.
+
+#### MG-5306 — A running studio never looks ended, and give-backs are not stopped by other files
+
+**Dependency:** none. **Spec slug:** mg-5306-running-studio-mark-holds. **Scope:** Money, safe side today: on Windows a running studio soon looks ended (its mark's lock is held by a pool thread that ends after 30 s); other file names in running/ stop give-backs for good; run files pile up. **Acceptance:** On Windows a running studio never looks ended while it runs, other file names in running/ never stop give-backs for good, and run files don't pile up.
+
+#### MG-5307 — A recording that is still running survives a crash
+
+**Dependency:** none. **Spec slug:** mg-5307-running-recording-survives-crash. **Scope:** Lost work: a recording that is still running is lost in a crash (from MG-5280 D3); it would write to the disk during the take, so timing must be measured. **Acceptance:** A recording that is still running survives a crash: what was played up to the crash comes back when the song is opened, and the recording's timing is measured unchanged.
+
+#### MG-5308 — Promote draft never takes a main that changed after the person saw it
+
+**Dependency:** none. **Spec slug:** mg-5308-promote-draft-checks-main. **Scope:** Promote draft in the window reads main again at the click, so a main that changed after the person saw it is taken without a word; MG-4704's contract line promises more (low, older). **Acceptance:** Promote draft never takes a main that changed after the person saw it without saying so; it names the change and asks first.
+
+#### MG-5309 — Compose with Claude in a song without a song folder keeps a call record outside the song
+
+**Dependency:** none. **Spec slug:** mg-5309-compose-without-folder-call-record. **Scope:** Row 340 (ruling 514): MG-4707 leaves Compose with Claude out on purpose (FR-010); in a song without a song folder Compose still sends and keeps no record, so after a crash nothing says that a request may have been billed. The smallest repair is a call record for Compose in the application data folder (beside compose-plans), read at the next start. **Acceptance:** After a crash during a Compose with Claude request in a song without a song folder, the next start says that a request may have been billed, once, and the person's own limits count it.
