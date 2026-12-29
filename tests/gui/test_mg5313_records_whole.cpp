@@ -403,6 +403,26 @@ private slots:
         QVERIFY(model->requests.load() > 1);
         QCOMPARE(s.svc->coordinator()->status(), orch::SessionStatus::Completed);
     }
+
+    // A start without a model goes on in the same song (FR-009).
+    void offlineRunGoesOn() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        QString sent;
+        runAndKill(song, 1);
+        if (!QTest::currentTestFailed()) setApart(song, kDispatched, &sent);
+        if (QTest::currentTestFailed()) return;
+        Broken list(song, sent);
+        QVERIFY(list.works());
+        Studio s;
+        s.open(song);
+        if (QTest::currentTestFailed()) return;
+        auto p = aiRun();
+        p.useProvider = false;
+        QVERIFY2(s.svc->startFromPlanText(QString::fromUtf8(kPlan), p, nullptr), qPrintable(s.svc->statusText()));
+        s.ended();
+        QCOMPARE(s.svc->coordinator()->status(), orch::SessionStatus::Completed);
+    }
 };
 
 MG_QTEST_MAIN(test_mg5313_records_whole, TestMg5313RecordsWhole)

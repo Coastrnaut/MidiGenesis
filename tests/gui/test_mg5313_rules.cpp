@@ -22,6 +22,7 @@
 #include "midigenesis/orchestration/variant_jobs.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/retry_policy.h"
+#include "next_action_card.h"
 #include "run_policy_panel.h"
 #include "session_controls_bar.h"
 
@@ -445,6 +446,56 @@ private slots:
         QVERIFY2(said.endsWith(start ? QStringLiteral("). Nothing was sent.") : QStringLiteral("). Nothing more was sent.")), qPrintable(said));
         QCOMPARE(s.entries(kRunStartedEvent), runs);
         QCOMPARE(s.entries(kResumedEvent), 0);
+    }
+
+    // Cancel, Pause and "Save and close" work while the list breaks off, and their entry is there when it can be read again (FR-014).
+    void aStopIsNeverRefused_data() {
+        QTest::addColumn<QString>("what");
+        for (const char* row : {"Cancel", "Pause", "Save and close"}) QTest::newRow(row) << QString::fromLatin1(row);
+    }
+    void aStopIsNeverRefused() {
+        QFETCH(QString, what);
+        Song s;
+        QVERIFY(s.ok);
+        SessionControls controls(*s.song, *s.sessions, *s.journal, s.ids, [&s] { return s.clock(); });
+        QVERIFY(controls.noteRun(s.sid, TaskActor::user()).ok());
+        addNotes(s.path, s.sid.str(), 60);
+        const QString lost = sql(s.path, QStringLiteral("SELECT id FROM events WHERE subject = '%1' ORDER BY seq DESC LIMIT 1 OFFSET 20").arg(asText(s.sid.str()))).toString();
+        gui::SessionControlsBar bar(controls);
+        bar.setConfirmer([](const QString&) { return true; });
+        bar.setSession(s.sid);
+        Broken list(s.path, lost);
+        QVERIFY(list.works());
+        const int newest = sql(s.path, QStringLiteral("SELECT max(seq) FROM events")).toInt();
+        QVERIFY2(what == "Cancel" ? bar.cancel() : what == "Pause" ? bar.pause() : bar.saveAndClose(), qPrintable(bar.statusText()));
+        const auto stopped = what == "Cancel" ? ws::SessionStatus::Cancelled : ws::SessionStatus::Paused;
+        QVERIFY(s.sessions->load(s.sid).value().record.status == stopped);
+        QVERIFY(list.putBack());
+        QCOMPARE(sql(s.path, QStringLiteral("SELECT count(*) FROM events WHERE subject = '%1' AND seq > %2").arg(asText(s.sid.str())).arg(newest)).toInt() > 0, true);
+        if (what == "Cancel") QVERIFY(!bar.resume());
+    }
+
+    // The run controls, the "Next step" card and the panel of the run's rules still show the run (FR-008).
+    void viewsStayUsable() {
+        Song s;
+        QVERIFY(s.ok);
+        SessionControls controls(*s.song, *s.sessions, *s.journal, s.ids, [&s] { return s.clock(); });
+        QVERIFY(controls.noteRun(s.sid, TaskActor::user()).ok());
+        addNotes(s.path, s.sid.str(), 60);
+        const QString lost = sql(s.path, QStringLiteral("SELECT id FROM events WHERE subject = '%1' ORDER BY seq DESC LIMIT 1 OFFSET 20").arg(asText(s.sid.str()))).toString();
+        Broken list(s.path, lost);
+        QVERIFY(list.works());
+        gui::SessionControlsBar bar(controls);
+        bar.setSession(s.sid);
+        QVERIFY2(bar.lastState() && bar.lastState()->status == ws::SessionStatus::Active, qPrintable(bar.statusText()));
+        gui::NextActionCard card(*s.song, *s.sessions, *s.journal);
+        card.setSession(s.sid);
+        QVERIFY2(card.lastView(), qPrintable(card.headline()));
+        QVERIFY(!card.countsText().isEmpty());
+        gui::RunPolicyPanel panel(*s.policy);
+        panel.setSession(s.sid, mgtest::modePlan());
+        QVERIFY2(!panel.statusText().contains(kCode), qPrintable(panel.statusText()));
+        QVERIFY(s.policy->current(s.sid).ok());
     }
 };
 
