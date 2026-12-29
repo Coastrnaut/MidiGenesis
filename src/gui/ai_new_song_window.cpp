@@ -229,6 +229,15 @@ void AiNewSongWindow::notStored(const QString& reason) {
 }
 
 void AiNewSongWindow::prepareCreate(const QString& sentence) {
+    // MG-5284 (reader's finding 1): an offered answer that can be applied is shown first (releaseResult would drop it); the
+    // person's sentence waits in the box and nothing is prepared
+    if (!panel_->busy() && panel_->holdsBroughtBack()) {
+        panel_->setSentence(sentence);
+        show();
+        raise();
+        activateWindow();
+        return;
+    }
     if (panel_->busy() || !panel_->releaseResult()) {  // MG-4260: a request runs, or the person goes back to the unsaved song
         show();
         raise();
@@ -258,7 +267,8 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     const auto t = currentVerbTransport();
     const std::filesystem::path answers = t ? t->answersFolder() : std::filesystem::path();
     std::vector<std::string> keys{ai::apiroute::projectKey(svc_->info().id.str())};
-    if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != keys.front()) keys.push_back(k);
+    // reader's finding 6: only the key of a brought-back answer that was applied; the shown one may not be the one in the song
+    if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != keys.front() && panel_->answerBox()->applied()) keys.push_back(k);
     std::string storedId;
     const Storing storing = [&](const std::string& id) {
         storedId = id;

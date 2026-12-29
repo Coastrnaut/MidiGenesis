@@ -149,6 +149,9 @@ public:
     bool offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& answers);
     // MG-5284: the record key of the brought-back answer in this run, empty for a fresh answer (the New song window's mark)
     std::string broughtBackKey() const { return answerKey_; }
+    // MG-5284 (reader's finding 1): an earlier answer that can be applied is shown; a Create of the simple page then only fills in
+    // the sentence and prepares nothing, so the offer and its Apply stay
+    bool holdsBroughtBack() const { return brought_.has_value(); }
     static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
