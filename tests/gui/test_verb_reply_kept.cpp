@@ -2414,6 +2414,7 @@ void TestVerbReplyKept::cliDeniedAnswerIsInNoFile() {
     // The person paid for it: the words are in the window, and the window says that they are nowhere else.
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QVERIFY2(panel.keptReplyFile().isEmpty(), qPrintable(panel.keptReplyFile()));
+    QCOMPARE(panel.keptReplyPlace(), kOnlyHere);
 
     QVERIFY(QFile::remove(cc.lines));  // the stand-in's script is the test's own file
     const QStringList holding = filesHolding(tmp.path(), phrase);
