@@ -1456,6 +1456,22 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
     return e;
 }
 
+bool StudioDocument::holdsSong(const QString& dir) {
+    return QFileInfo::exists(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+}
+
+Status StudioDocument::lookIntoSong(const QString& dir, const std::function<void(ws::WorkspaceService&)>& look) {
+    ws::SqliteOptions o;
+    o.readOnly = true;  // never upgrades or changes the file, and takes no lock
+    o.busyTimeoutMs = 250;
+    auto store = ws::SqliteWorkspaceStore::open(QDir(dir).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), o);
+    if (!store.ok()) return store.error();
+    auto song = ws::WorkspaceService::open(*store.value());
+    if (!song.ok()) return song.error();
+    look(song.value());
+    return okStatus();
+}
+
 Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
     auto opened = ws::openWorkspaceDirectory(QDir(dir).absolutePath().toStdString(), MIDIGENESIS_VERSION);
     if (!opened.ok()) return opened.error();

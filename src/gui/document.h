@@ -98,6 +98,9 @@ public:
     void setOtherSongQuestion(OtherSongQuestion question) { otherSongQuestion_ = std::move(question); }
     // MG-4349: makes the song workspace `title` in the existing folder `dir`, lets `write` store its first version and closes
     // it again; no document is involved. The studio opens workspaces only here and in attachWorkspace.
+    // MG-5284 (N4): `look` gets the closed song in `dir`, opened read-only: without its lock, without an upgrade, nothing is written.
+    static bool holdsSong(const QString& dir);
+    static Status lookIntoSong(const QString& dir, const std::function<void(ws::WorkspaceService&)>& look);
     static Status writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write);
     // MG-4499: stores `song` in the open song folder on a new branch named `stem` (or `stem (2)`), which it gives back. The song shown,
     // its branch and its Undo stay.

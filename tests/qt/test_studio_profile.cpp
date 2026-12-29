@@ -33,7 +33,7 @@ bool linkFolder(const QString& link, const QString& target) {
     return !ec;
 #endif
 }
-// The form a path has on the disk: links followed and short names (C:/Users/RUNNER~1) written in full, as far as it exists;
+// The form a path has on the disk: links followed and short names (D:/LONGNA~1) written in full, as far as it exists;
 // the rest as written. Two spellings of one folder give one form.
 QString diskForm(const QString& path) {
     std::error_code ec;
@@ -160,7 +160,7 @@ private slots:
 #ifdef Q_OS_WIN
         folders << person_->at("roaming/MidiGenesis").toUpper();
 #endif
-        // A short name (C:/Users/RUNNER~1/...) of one of the person's places is that place too, where the disk keeps short names.
+        // A short name (D:/LONGNA~1/...) of one of the person's places is that place too, where the disk keeps short names.
         if (const auto shortForm = mgtest::shortFormOf(person_->at("roaming/MidiGenesis/MidiGenesis Studio").toStdU16String()))
             folders << QString::fromStdU16String(shortForm->u16string());
         else

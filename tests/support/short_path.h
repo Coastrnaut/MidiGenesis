@@ -1,5 +1,5 @@
 // Windows' short (8.3) name of an existing path, for tests of two spellings of one folder: a person with a long user name
-// gets paths such as C:/Users/RUNNER~1/... from the temp folder, while other places name the same folder in full. Tests only.
+// gets paths such as D:/LONGNA~1/... from the temp folder, while other places name the same folder in full. Tests only.
 #pragma once
 
 #include <filesystem>

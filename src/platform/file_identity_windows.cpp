@@ -43,7 +43,7 @@ std::optional<std::string> fileIdentity(const std::filesystem::path& path, bool*
 }
 
 namespace {
-// `p` with its short names (C:/Users/RUNNER~1) written in full, as far as it exists; the rest as written. Links are not followed.
+// `p` with its short names (D:/LONGNA~1) written in full, as far as it exists; the rest as written. Links are not followed.
 std::filesystem::path withLongNames(const std::filesystem::path& p) {
     std::filesystem::path head = p, tail;
     while (!head.empty()) {
