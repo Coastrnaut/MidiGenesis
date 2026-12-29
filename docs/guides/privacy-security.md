@@ -170,7 +170,7 @@ the text without saying so.
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
@@ -297,8 +297,8 @@ song made in the window **New song with AI** it is the id of that window's tempo
 | File | Holds |
 |---|---|
 | `replies/call-N.txt` | The answer of call N, as plain text |
-| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call |
-| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text |
+| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call. An answer that a check denied is not kept here: its words are only in the AI panel's window |
+| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text. For a denied answer also the reason, its size, its fingerprint and its tokens |
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
@@ -648,7 +648,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |

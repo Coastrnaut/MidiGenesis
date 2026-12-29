@@ -2,9 +2,10 @@
 // to the part after the shift, nothing else; unknown or ambiguous part and unknown section refused, nothing written) and an
 // audition sound file beside it (ac02: length = lead-in + section + tail to the sample for two choices; silent lead-in;
 // the part sounds; an empty part is silent; negative times refused). Original offline synthesizer only; files go to the
-// system temp folder. Qt-free (mg_core only), offline, synthetic fixture. Usage: mg3482_part_clip_check ac01|ac02.
+// system temp folder. Qt-free (mg_core only), offline, synthetic fixture. Usage: mg3482_part_clip_check ac01|ac02|pair_kept (MG-3922).
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -13,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/export/part_clip.h"
 #include "midigenesis/midi/smf.h"
 
@@ -181,6 +183,89 @@ int ac02() {
     return 0;
 }
 
+std::vector<std::string> namesIn(const fs::path& dir) {
+    std::vector<std::string> out;
+    for (const auto& e : fs::directory_iterator(dir)) out.push_back(e.path().filename().string());
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+// MG-3922: a second export of the same clip that fails at any step keeps the earlier pair, byte for byte.
+int pairKept() {
+    exporter::PartClipRequest q;
+    q.part = "bass";
+    q.section = "chorus";
+    q.leadInSeconds = q.tailSeconds = 0;
+    const Composition c = song();
+    Composition changed = c;
+    for (auto& n : changed.tracks[0].notes) n.pitch += 5;
+    auto first = exporter::makePartClip(c, q), second = exporter::makePartClip(changed, q);
+    CHECK(first.ok() && second.ok() && first.value().name == second.value().name);
+    const fs::path w = freshWork("mg3922_pair_kept");
+    auto files = exporter::writePartClip(first.value(), w.string());
+    CHECK(files.ok());
+    const auto midi = readBytes(files.value().midi), wav = readBytes(files.value().wav);
+    const auto pair = namesIn(w);
+    CHECK(pair.size() == 2 && !midi.empty() && !wav.empty());
+    const auto kept = [&] { return readBytes(files.value().midi) == midi && readBytes(files.value().wav) == wav && namesIn(w) == pair; };
+    exporter::PartClipFaults faults;
+    faults.wavWrite = true;  // the sound file can't be written
+    auto r = exporter::writePartClip(second.value(), w.string(), faults);
+    CHECK(!r.ok() && r.error().code == "export.part_clip.write" && r.error().message.find("no file was changed") != std::string::npos);
+    CHECK(kept());
+    faults = {};
+    faults.wavReplace = true;  // the clip has its name already when the sound file can't take its own
+    r = exporter::writePartClip(second.value(), w.string(), faults);
+    CHECK(!r.ok() && r.error().code == "export.part_clip.write");
+    CHECK(kept());
+    if (platform::kWindows) {  // the real refusal: a write-protected sound file can't be replaced
+        fs::permissions(files.value().wav, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
+        r = exporter::writePartClip(second.value(), w.string());
+        fs::permissions(files.value().wav, fs::perms::owner_write, fs::perm_options::add);
+        CHECK(!r.ok() && kept());
+    }
+    faults = {};
+    faults.midiLook = true;  // it can't be seen whether an earlier clip is there: that is not "none"
+    r = exporter::writePartClip(second.value(), w.string(), faults);
+    CHECK(!r.ok() && r.error().message.find("no file was changed") != std::string::npos && kept());
+    // The earlier clip can't be put back either: it is kept beside the new one, and the message names it.
+    faults = {};
+    faults.wavReplace = faults.midiPutBack = true;
+    r = exporter::writePartClip(second.value(), w.string(), faults);
+    CHECK(!r.ok() && r.error().message.find(".mid.old-part") != std::string::npos);
+    CHECK(readBytes(files.value().midi + ".old-part") == midi && readBytes(files.value().wav) == wav);
+    // A later export replaces the pair and leaves that rescued copy alone.
+    r = exporter::writePartClip(second.value(), w.string());
+    CHECK(r.ok() && readBytes(files.value().midi) != midi && readBytes(files.value().midi + ".old-part") == midi);
+    CHECK(namesIn(w).size() == 3);
+    CHECK(r.value().left.size() == 1 && r.value().left[0].find(".mid.old-part is an earlier clip") != std::string::npos);
+
+    // The program ends after the clip took its name and before the sound file did: nothing of its own clears up.
+    const fs::path cut = freshWork("mg3922_pair_cut");
+    files = exporter::writePartClip(first.value(), cut.string());
+    CHECK(files.ok() && files.value().left.empty());
+    faults = {};
+    faults.between = [] { throw std::string("ended"); };
+    bool ended = false;
+    try {
+        (void)exporter::writePartClip(second.value(), cut.string(), faults);
+    } catch (const std::string&) {
+        ended = true;
+    }
+    CHECK(ended && readBytes(files.value().midi) != midi && readBytes(files.value().wav) == wav);  // the mixed pair
+    CHECK(readBytes(files.value().midi + ".old-part") == midi && fs::exists(files.value().wav + ".new-part"));  // nothing is lost
+    // The next export makes the pair whole and says what is left; one that fails says it too.
+    faults = {};
+    faults.wavWrite = true;
+    r = exporter::writePartClip(second.value(), cut.string(), faults);
+    CHECK(!r.ok() && r.error().message.find(".mid.old-part is an earlier clip") != std::string::npos);
+    r = exporter::writePartClip(second.value(), cut.string());
+    CHECK(r.ok() && r.value().left.size() == 2 && readBytes(r.value().midi) == readBytes(w / fs::path(r.value().midi).filename()) &&
+          readBytes(r.value().wav) == readBytes(w / fs::path(r.value().wav).filename()));
+    CHECK(readBytes(files.value().midi + ".old-part") == midi && namesIn(cut).size() == 4);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg3482_part_clip_check, int argc, char** argv) {
@@ -188,7 +273,8 @@ MG_TEST_MAIN_ARGS(mg3482_part_clip_check, int argc, char** argv) {
     int rc = 2;
     if (which == "ac01") rc = ac01();
     else if (which == "ac02") rc = ac02();
-    else std::fprintf(stderr, "usage: mg3482_part_clip_check ac01|ac02\n");
+    else if (which == "pair_kept") rc = pairKept();
+    else std::fprintf(stderr, "usage: mg3482_part_clip_check ac01|ac02|pair_kept\n");
     if (rc == 0) std::printf("mg3482_part_clip_check %s: OK\n", which.c_str());
     return rc;
 }
