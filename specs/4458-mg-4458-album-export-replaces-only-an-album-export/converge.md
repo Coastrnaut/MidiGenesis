@@ -7,7 +7,8 @@ MidiGenesis-tmp/spec-handover/mg-4721/.
 ## Result
 
 Converged: no new findings, so tasks.md was left unchanged. The remaining work is task T012 (plant runs p24-p27, which
-need the owner's yes). Checked: FR-001..FR-006 (with (e) ALB-080 and (f) ALB-081), US1-US3 scenarios, the edge cases,
+need the owner's yes). Added by hand on 2026-12-28, on the lead's order and without a new converge run: FR-006 (g) with ALB-085,
+which the record had left out, and its task T016. Checked: FR-001..FR-006 (with (e) ALB-080 and (f) ALB-081), US1-US3 scenarios, the edge cases,
 research and Constitution I-VII. No contradicting or unrequested code was found.
 
 ## Requirements
@@ -15,11 +16,11 @@ research and Constitution I-VII. No contradicting or unrequested code was found.
 | Item | Entry point (src/cli_ws/ws_cli.cpp) | Test | State |
 |---|---|---|---|
 | FR-001 | `albumLeftovers` (exact prefix and 16 hex; other letter case where the drive ignores case), `noteLeftovers` in every outcome after the listing, also when the put-back is refused; JSON `leftover_folders` | ALB-075, ALB-076, ALB-080, ALB-081 | passes (green-findings.log, green-mac2.log) |
-| FR-002 | the put-back: T missing, one `.mgold-`, every listed file present (MG-4721 FR-017) and the FR-013 check passes | ALB-074; MG-4721's ALB-082 and ALB-083 | passes |
+| FR-002 | the put-back: T missing, one `.mgold-`, every listed file present (MG-4721 FR-017) and the FR-013 check passes | ALB-074; ALB-085 (a copy that a person changed isn't put back); MG-4721's ALB-082 and ALB-083 | passes |
 | FR-003 | `takeAlbumExportLock` on the parent folder before the listing, held to the end | ALB-077 | passes |
 | FR-004 | MG-4721's second check and its last check on the set-aside copy run under the lock | ALB-073 (MG-4721) | passes |
 | FR-005 | `testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE")` between the two moves | ALB-074 | passes |
-| FR-006 | tests/scripts/album_cli_check.cpp | ALB-074..ALB-077, ALB-080, ALB-081 | (a)-(f) pass on Windows; ALB-074..077 ran on the Mac at 723199c306 |
+| FR-006 | tests/scripts/album_cli_check.cpp | ALB-074..ALB-077, ALB-080, ALB-081, ALB-085 | (a)-(f) pass on Windows; (g) passes in `workspace.album_cli` of gate 12 (MG-1807 run 20261228T161514Z, c7e3200f22), its plant p33 is written and not run; ALB-074..077 ran on the Mac at 723199c306 |
 
 ## Owner wording (contracts/album-export-leftovers.md)
 
@@ -32,6 +33,6 @@ research and Constitution I-VII. No contradicting or unrequested code was found.
 
 ## Open items
 
-- T012: plants p24-p27 are written in make_plants.py and not run (the owner's yes).
+- T012: plants p24-p27 are written in make_plants.py and not run (the owner's yes). The plant for ALB-085 is p33-changed-copy-put-back.patch in the same folder, also not run.
 - A whole copy whose put-back keeps failing (a program holds a file open) refuses every export to that T, naming the path;
   two `.mgold-` copies are both kept and named and neither is put back. Both are the design, as the outside reading notes.

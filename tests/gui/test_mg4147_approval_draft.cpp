@@ -19,6 +19,7 @@
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QtTest>
+#include <QSignalSpy>
 
 #include <algorithm>
 #include <atomic>
@@ -36,6 +37,7 @@
 
 #include "candidate_decisions_panel.h"
 #include "composer_session.h"
+#include "midigenesis/workspace/session_record.h"
 #include "document.h"
 #include "studio_core.h"
 #include "midigenesis/ai/provider.h"
@@ -212,6 +214,14 @@ std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const 
         if (QString::fromStdString(p.id) == id && p.candidateRevision) return p;
     return std::nullopt;
 }
+// MG-4704 T024: the open change that ResumeResponder proposed through its tool.
+int providerRow(const ComposerSessionService& s) {
+    const auto rows = s.proposalRows();
+    for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+        if (rows[static_cast<std::size_t>(i)].approvable && rows[static_cast<std::size_t>(i)].summary.contains(QStringLiteral("draft-check bass colour"))) return i;
+    return -1;
+}
+
 // MG-4319: while this lives, the song takes everything except a draft of the composer session (another program's rule in
 // the song file).
 class NoSessionDrafts {
@@ -651,6 +661,161 @@ private slots:
         }
         qInfo("composerApproveNamesDraft: %d approval(s), each naming its own draft", approved);
         QVERIFY2(approved >= 2, qPrintable(QStringLiteral("only %1 approval(s); a later Approve is the case").arg(approved)));
+    }
+
+    // MG-4704 (FR-006, FR-007): the saved session keeps each proposal's author. A saved record whose session ran with a
+    // provider but whose proposal the offline engines wrote announces "offline engines" on approval after reopening; a
+    // proposal saved with a provider author names that provider and model; a record without the author (saved before
+    // MG-4704) announces from the session's provider mode as before.
+    void reopenAnnouncesSavedAuthor() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+            QVERIFY(doc.bridge() && doc.bridge()->edit(song(), "seed").ok() && doc.followCommittedHead());
+            ComposerSessionService svc(&doc);
+            svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+            ComposerSessionPanel view(&svc);
+            QVERIFY(view.startFromPlan());
+            waitIdle(svc);
+            const int first = firstApprovable(svc);
+            QVERIFY2(first >= 0, "the session staged no change");
+            QVERIFY2(view.approveRow(first), qPrintable(view.statusText()));  // as reopenAfterApprovalNotStale: one open change is left
+            waitIdle(svc);
+            QVERIFY2(firstApprovable(svc) >= 0, "no second open change after the first approval");
+        }
+        // Rewrite the saved record as if the session had run with a provider: first open change by the offline engines,
+        // second by a provider, the rest without an author (an older record).
+        const auto rewrite = [&](bool keepAuthors) {
+            StudioDocument doc;
+            if (!doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok()) return false;
+            const auto text = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
+            if (!text) return false;
+            auto rec = ws::parseSessionRecord(text->toStdString());
+            if (!rec.ok()) return false;
+            rec->providerMode = "claude";
+            int open = 0;
+            for (auto& p : rec->proposals) {
+                if (p.status != "staged" && p.status != "restaged") continue;
+                if (!keepAuthors) p.author.reset();
+                else if (open == 0) p.author = ws::SessionAuthor{"offline_engine", "", "", false};
+                else p.author = ws::SessionAuthor{"provider", "claude", "test-model", true};
+                ++open;
+            }
+            if (!doc.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump())).ok())
+                return false;
+            return doc.flushAutosave();
+        };
+        const auto approveFirst = [&](QString* said) -> QString {
+            StudioDocument doc;
+            if (!doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok()) return "attach";
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            ComposerSessionPanel view(&svc);
+            QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+            const int row = firstApprovable(svc);
+            if (row < 0) return "no open change: " + svc.statusText();
+            if (!view.approveRow(row)) return "refused: " + svc.statusText();
+            if (spy.isEmpty()) return "not announced";
+            *said = spy.last().at(1).toString();
+            (void)doc.flushAutosave();
+            return {};
+        };
+        QString why;
+        QVERIFY(rewrite(true));
+        QString said;
+        why = approveFirst(&said);
+        QVERIFY2(why.isEmpty(), qPrintable(why));
+        QVERIFY2(said.contains(QStringLiteral("offline engines")), qPrintable(said));
+        // The provider author and the older record without an author (FR-007) are checked on the core record
+        // (core.mg4207_session_record_standalone); one approval is left open in this saved session.
+    }
+
+    // MG-4704 (judge 2026-12-26): without touching the saved record: an offline session is saved, the studio closes, and
+    // the reopened session approves its open change naming the offline engines (taking the line that fills the author
+    // away turns this red, as the saved record then has no author and announces the session's mode).
+    void reopenOfflineAuthorUntouched() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+            QVERIFY(doc.bridge() && doc.bridge()->edit(song(), "seed").ok() && doc.followCommittedHead());
+            ComposerSessionService svc(&doc);
+            svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+            ComposerSessionPanel view(&svc);
+            QVERIFY(view.startFromPlan());
+            waitIdle(svc);
+            QVERIFY2(firstApprovable(svc) >= 0, "the session staged no change");
+            QVERIFY(doc.flushAutosave());
+        }
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+            const auto text = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
+            QVERIFY(text);
+            auto rec = ws::parseSessionRecord(text->toStdString());
+            QVERIFY(rec.ok());
+            bool authored = false;
+            for (const auto& pr : rec->proposals)
+                authored = authored || (pr.author && pr.author->kind == "offline_engine");
+            QVERIFY2(authored, "the saved record holds no offline author");
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            ComposerSessionPanel view(&svc);
+            QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+            const int row = firstApprovable(svc);
+            QVERIFY2(row >= 0, qPrintable(svc.statusText()));
+            QVERIFY2(view.approveRow(row), qPrintable(svc.statusText()));
+            QVERIFY(!spy.isEmpty());
+            QVERIFY2(spy.last().at(1).toString().contains(QStringLiteral("offline engines")), qPrintable(spy.last().at(1).toString()));
+        }
+    }
+
+    // MG-4704 T024: the same with a change that a model proposed: approved after reopening, without touching the saved record,
+    // it is announced with the same provider and model as when it is approved in the window that asked for it.
+    void reopenProviderAuthorUntouched() {
+        QString said[2];
+        for (const bool reopen : {false, true}) {
+            QTemporaryDir dir;
+            QVERIFY(dir.isValid());
+            const auto approve = [&](ComposerSessionService& svc) {
+                QSignalSpy spy(&svc, &ComposerSessionService::aiChangeDecided);
+                const int row = providerRow(svc);
+                QVERIFY2(row >= 0, qPrintable("the model's change is not open: " + svc.statusText()));
+                ComposerSessionPanel view(&svc);
+                QVERIFY2(view.approveRow(row), qPrintable(svc.statusText()));
+                QVERIFY(!spy.isEmpty());
+                said[reopen ? 1 : 0] = spy.last().at(1).toString();
+            };
+            {
+                StudioDocument doc;
+                QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+                ComposerSessionService svc(&doc);
+                ComposerSessionService::StartParams p;
+                p.useProvider = true;
+                p.useTools = true;
+                p.providerCalls = 32;
+                p.roles = orch::aiSongSessionRoles();
+                QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kSessionPlan), p, std::make_shared<ResumeResponder>(-1), QStringLiteral("author-model")),
+                         qPrintable(svc.statusText()));
+                waitIdle(svc);
+                if (!reopen) approve(svc);
+                if (QTest::currentTestFailed()) return;
+                waitIdle(svc);
+                QVERIFY(doc.flushAutosave());
+            }
+            if (!reopen) continue;
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4704")).ok());
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            approve(svc);
+            if (QTest::currentTestFailed()) return;
+        }
+        QVERIFY2(said[0].contains(QStringLiteral("author-model")), qPrintable(said[0]));
+        QCOMPARE(said[1], said[0]);
     }
 
     // (c) After an approval in the window the studio closes; reopened, the other open changes are approved from the saved

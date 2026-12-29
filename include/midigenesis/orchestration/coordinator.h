@@ -99,6 +99,7 @@ struct SessionConfig {
     // MG-4749: asked on the run's thread before each role and each new tool turn; it may wait while the run is paused.
     // False: the run ends as cancelled and nothing more starts. Empty = no question.
     std::function<bool()> mayGoOn;
+    std::function<bool()> mayStartRole;  // MG-4707: asked before each role in place of mayGoOn (empty = mayGoOn)
     // MG-4749: records each single request and its answer (sendRecorded); empty = the runner of `tools`, if it has one.
     ToolLoopRunner recorder;
     // MG-4765 (ruling 348): a resumed run. When the model gives no answer (ai::noAnswerFromModel), nothing more is sent, the role is not

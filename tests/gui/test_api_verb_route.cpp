@@ -48,6 +48,12 @@
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/providersettings.h"
+#include "panels.h"
+#include "provider_studio.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -224,6 +230,37 @@ MainWindow::Options windowOptions(QTemporaryDir& d) {
     o.audioDevice = false;
     return o;
 }
+// MG-4707 T017: a stand-in that writes a line into a file whenever a request reaches it, so that two programs count together.
+class CountedScript : public PaidScript {
+public:
+    CountedScript(QString file, ai::ProviderCapabilities c, const std::string& reply)
+        : PaidScript("api-stand-in", c, std::vector<ai::StructuredResponse>{answered(reply)}), file_(std::move(file)) {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        QFile f(file_);
+        if (f.open(QIODevice::WriteOnly | QIODevice::Append)) f.write("sent\n");
+        f.close();
+        return PaidScript::send(req);
+    }
+
+private:
+    QString file_;
+};
+int linesIn(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? int(f.readAll().count('\n')) : 0;
+}
+class NoKeyStore : public mg::qt::CredentialStore {  // in memory: the person's own store is never touched
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        const auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override { return items[t] = s, true; }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory"; }
+};
+const char* kPauseChildDir = "MG_4707_CHILD_DIR";
 // path -> sha256 of every file under the folder (the call records and journals).
 std::map<QString, QByteArray> filesUnder(const QString& folder) {
     std::map<QString, QByteArray> out;
@@ -640,7 +677,7 @@ private slots:
         }
         QCOMPARE(p->calls(), 0);  // SC-001: nothing sent at any opening
         QVERIFY(filesUnder(apiFolder) == before);  // SC-001: every record and journal byte-identical, no file created
-        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked,
+        // J4716b N1: a real send of this song whose close line failed after a known-cost answer: shown as answered and booked (join of gate 13: its answer is in its file, MG-5231, so MG-4803 doesn't name it as not kept),
         // the killed call still held; a window that asks no questions shows only the count of calls with no known outcome, after
         // the message already in its status line, and no box.
         {
@@ -828,6 +865,126 @@ private slots:
         QVERIFY(panel.mayLoseReply());  // in its file: closing may go on without a question
         QCOMPARE(asked, 0);
         QCOMPARE(p->calls(), 0);
+    }
+
+    // MG-4707 T017 (user path): the song folder refuses writes, so Compose, Ask and Check status send nothing and say why. The folder works again:
+    // nothing goes by itself, then one Ask is sent. That studio is killed after the answer was stored. The next start sends nothing, has the
+    // answer and shows the song as it was saved last.
+    void pausedThenSentOnceAcrossAKill() {
+        QTemporaryDir t;
+        const QDir d(t.path());
+        QProcess child;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert(QString::fromLatin1(kPauseChildDir), d.path());
+        child.setProcessEnvironment(env);
+        child.setProcessChannelMode(QProcess::ForwardedChannels);
+        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("test_api_verb_route"), QStringLiteral("childPausedThenAnswered")});
+        QVERIFY2(child.waitForStarted(30000), qPrintable(child.errorString()));
+        QTRY_VERIFY_WITH_TIMEOUT(d.exists("arrived.txt") || child.state() == QProcess::NotRunning, 120000);
+        QVERIFY2(d.exists("arrived.txt"), "the child ended before its answer was stored");
+        child.kill();
+        QVERIFY(child.waitForFinished(30000));
+        QCOMPARE(linesIn(d.filePath("sends.txt")), 1);
+        QFile saved(d.filePath("song.json"));
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        const QByteArray song = saved.readAll();
+
+        const QString apiFolder = d.filePath("claude-api");
+        const auto before = filesUnder(apiFolder);
+        auto p = std::make_shared<CountedScript>(d.filePath("sends.txt"), ai::localCompatibleCapabilities(false), "CHART never asked for");
+        installApiVerbTransport([] { return true; }, [p, apiFolder] { return route(p, apiFolder); }, [] {});
+        const auto off = qScopeGuard([] { clearVerbRoute("api"); });
+        MainWindow w(windowOptions(t));
+        QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Paused")).ok());
+        QTest::qWait(200);
+        QCOMPARE(linesIn(d.filePath("sends.txt")), 1);
+        QString files;
+        for (const auto& [name, bytes] : before) files += QStringLiteral(" | ") + name;
+        QVERIFY2(w.unusedApiAnswers().size() == 1,
+                 qPrintable(QString::fromStdString(w.verbApiProjectId()) + QStringLiteral(" | ") + w.statusBar()->currentMessage() + files));
+        QCOMPARE(QString::fromStdString(w.unusedApiAnswers().front().text), QString::fromStdString(fixture("replies/create_valid.txt")));
+        QCOMPARE(QByteArray::fromStdString(toJson(w.document()->comp()).dump()), song);
+        QVERIFY(filesUnder(apiFolder) == before);  // nothing older is written back
+        w.close();
+    }
+    void childPausedThenAnswered() {
+        const QString dir = qEnvironmentVariable(kPauseChildDir);
+        if (dir.isEmpty()) QSKIP("started only by pausedThenSentOnceAcrossAKill");
+        const QDir d(dir);
+        const QString sends = d.filePath("sends.txt");
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.credentialStore = std::make_shared<NoKeyStore>();
+        o.credentialTarget = "MidiGenesis/test-mg4707-memory";
+        MainWindow w(o);
+        QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Paused")).ok());
+        StudioDocument& doc = *w.document();
+        w.providerFactory().setAdapterBuilder([&](const mg::qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+            auto caps = ai::claudeCapabilities();
+            if (spec.claude) caps.maxOutputTokens = spec.claude->maxTokens;
+            return std::make_unique<CountedScript>(sends, caps, "never a plan");
+        });
+        auto* m = w.models();
+        m->setProvider(mg::qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint("http://127.0.0.1:9");  // never contacted
+        m->setNetworkMode(mg::qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey("sk-ant-api03-FAKEFAKEFAKE-mg4707-paused-0000000000000-QE01"));
+        int asked = 0;
+        w.setConsentPrompter([&](const mg::qt::ConsentRequest&) { ++asked; return mg::qt::ConsentScope::Session; });
+        w.providerStudio()->setConsentPrompter([&](const mg::qt::ConsentRequest&) { ++asked; return mg::qt::ConsentScope::Session; });
+
+        // The song folder refuses every write; the person's edit can't be saved.
+        auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc.workspaceService()->store());
+        QVERIFY(sql);
+        sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+            if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "database or disk is full"};
+            return std::nullopt;
+        });
+        QVERIFY(doc.apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "Kept after the pause";
+            return okStatus();
+        }));
+        QVERIFY(!doc.flushAutosave());
+        const QString why = QStringLiteral("Not sent: saving the song is failing");
+        QCOMPARE(w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3), -1);
+        QVERIFY2(w.statusBar()->currentMessage().contains(why), qPrintable(w.statusBar()->currentMessage()));
+        QCOMPARE(w.providerStudio()->checkStatus(), ProviderStudio::Outcome::Failed);
+        QVERIFY2(w.providerStudio()->lastCheckText().contains(why), qPrintable(w.providerStudio()->lastCheckText()));
+        auto p = std::make_shared<CountedScript>(sends, ai::localCompatibleCapabilities(false), fixture("replies/create_valid.txt"));
+        AiVerbPanel panel(*doc.workspaceService(), "main");
+        panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(p, d.filePath("claude-api")), [&](const ar::Preview&, const QString&) { ++asked; return true; }));
+        panel.setVerb(v::Verb::Create);
+        panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+        QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+        (void)panel.confirmSend();
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY2(panel.statusText().contains(why), qPrintable(panel.statusText()));
+        QCOMPARE(linesIn(sends), 0);
+        QCOMPARE(asked, 0);  // the pause comes before every question
+
+        // It works again: nothing goes by itself, then one Ask.
+        sql->setStatementHookForTest({});
+        QVERIFY(doc.retrySave());
+        QTest::qWait(200);
+        QCOMPARE(linesIn(sends), 0);
+        QFile song(d.filePath("song.json"));
+        QVERIFY(song.open(QIODevice::WriteOnly));
+        song.write(QByteArray::fromStdString(toJson(doc.comp()).dump()));
+        song.close();
+        QVERIFY2(panel.prepare(), qPrintable(panel.statusText()));
+        QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QCOMPARE(linesIn(sends), 1);
+        QVERIFY(QFile::exists(panel.answerBox()->routeFile()));
+        QFile f(d.filePath("arrived.txt"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.close();
+        QThread::sleep(120);  // killed meanwhile
     }
 
     // MG-5231 FR-006: an applied answer's file is marked used and is not offered again; FR-005: when `replies` can't be written,
@@ -1270,6 +1427,7 @@ private slots:
         QTemporaryDir d;
         Song s;
         MainWindow w(windowOptions(d));
+        QVERIFY(w.document()->attachWorkspace(d.filePath("song"), QStringLiteral("Song")).ok());  // ruling 369: a paid request needs a song with a folder
         w.show();
         AiVerbPanel panel(*s.svc, "main", &w);
         int asked = 0;

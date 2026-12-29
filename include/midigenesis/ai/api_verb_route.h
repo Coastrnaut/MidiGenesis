@@ -64,6 +64,9 @@ struct Options {
     std::function<void()> afterAnswerStoredForTest;
     // MG-5231 test seam: the next answer's file fails to be written after the answer came (a full disk). False in the product.
     bool failAnswerWriteForTest = false;
+    // Join of gate 13 (MG-4803's window tests): every answer's file fails to be written, so that only the record can tell what
+    // became of an answer. False in the product.
+    bool failAnswerWritesForTest = false;
 };
 
 // MG-4716: the name of the studio-wide cost limit lock of a `claude-api` folder (a named process lock, no file in the folder).
@@ -169,9 +172,46 @@ struct OpenCall {
 // route never resends them.
 std::vector<OpenCall> openCalls(const std::filesystem::path& folder);
 
+// MG-4803: a call that was answered (`answer: arrived` in its closing line, or booked without one) and has no `answer` line that
+// says that the answer was kept (`way`), nor one of MG-5231 that says its file was written (`stored`). Paid, never sent again.
+struct AnswerNotKept {
+    std::string id;
+    std::string project;  // the project key (the folder's name)
+    std::string model;
+    std::string keyLabel;
+    std::int64_t at = 0;
+    std::optional<std::int64_t> costMicros;  // nothing: unknown
+    bool mock = false;
+    bool noStoredSong = false;  // its open line's `no_stored_song` (ruling 450): told only by newSongAnswersNotKept
+};
+
+// MG-4803: how an answer was kept: in the song, in a file that the person saved, dropped by the person's choice, or told as not
+// kept in the reopen notice. An encrypted transcript doesn't count: the studio can't show its text.
+inline constexpr const char* kInSong = "in_song";
+inline constexpr const char* kInFile = "file";
+inline constexpr const char* kDropped = "dropped";
+inline constexpr const char* kTold = "told";
+inline constexpr std::size_t kAnswersListed = 20;  // the notice names so many answers at once; only those are told
+// Appends one durable `answer` line (call, way and time; never a text or a path). Call it only after the answer was kept. Refused
+// when the record is gone or holds no opening line of the call: it never makes a record (ruling 367).
+Status recordAnswer(const std::filesystem::path& folder, const std::string& projectKey, const std::string& callId, const std::string& way);
+
 // MG-4716: the open calls of one song's project, as read at reopen.
+// MG-5277 (in MG-4803, FR-016, ruling 495): an amount held for a request of this route that never got its opening line, given
+// back at a song's opening.
+struct GivenBack {
+    std::string call;         // api-call-<n>
+    std::string reservation;  // the budget journal's reservation id
+    std::int64_t worstMicros = 0;
+    std::string reservedUtc;  // the reservation line's time (yyyy-MM-ddTHH:mm:ssZ)
+};
+
 struct OpenCallsRead {
     std::vector<OpenCall> calls;  // oldest first (`at`, then `call`)
+    std::vector<AnswerNotKept> answersNotKept;  // MG-4803: oldest first
+    bool newSongs = false;  // MG-4803: read by newSongAnswersNotKept, which fills only these three fields and answersNotKept
+    std::size_t unreadableRecords = 0;  // records that can't be read in full and may hide a lost answer of a new song
+    std::filesystem::path folder;       // where the records are, for the notice
     std::vector<std::size_t> damagedLines;  // MG-4776: numbers of the lines of calls.jsonl that are no record: never repaired
     std::vector<std::size_t> newerLines;    // MG-4776: numbers of the lines that a newer version of the studio wrote: no damage
     std::string missingRecord;              // MG-4776: the path of calls.jsonl when it is gone although the budget journal shows requests
@@ -181,7 +221,22 @@ struct OpenCallsRead {
     // T065 (RECHECK c 6): requests the song's budget journal holds as reserved, dispatched or uncertain that no open line of
     // calls.jsonl names (an older copy of the record, a damaged open line, a stop between reservation and open line).
     std::size_t unlistedHeld = 0;
+    std::vector<GivenBack> givenBack;  // MG-5277: filled by the window from giveBackNeverSent, for the notice
 };
+// MG-5277 (ruling 495): marks this process as a studio that could still send through this route in `folder` (once per process
+// and folder, kept until the process ends): a file in <folder>/running named by its start, and a named lock held while the
+// process lives. Every send calls it before its reservation. A failure only leaves the process unmarked.
+void markStudioRunning(const std::filesystem::path& folder);
+// MG-5306 (F1) test seam: the next start of the thread that holds the marks' locks fails as if the system had refused it.
+void failNextMarkThreadStartForTest();
+// MG-5277 (ruling 495): the one write at a song's opening, in the song's budget journal only: a reservation of this route whose
+// call has no opening line is settled once as not sent (0), when all of this holds: the window writes (never read-only), the
+// cost limit lock is taken within `lockWait`, the call record is there, readable to the end and holds no newer line, no line of
+// it names that call or that reservation, no answer file of that call is there, the journal is readable in full, and the
+// reservation is older than the start of every studio still running in `folder` (when that can't be told, nothing is given
+// back). In doubt it stays booked. Returns what was given back.
+std::vector<GivenBack> giveBackNeverSent(const std::filesystem::path& folder, const std::string& projectId, bool windowWrites,
+                                         std::chrono::milliseconds lockWait = std::chrono::milliseconds(2000));
 // MG-4716 (reader 4): the name of a journal file for the notice, relative to the claude-api folder; read from the paths alone
 // (never the disk, never throws); a path outside the folder is named in full.
 std::string journalNameUnder(const std::filesystem::path& folder, const std::filesystem::path& path);
@@ -190,6 +245,11 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
 // Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.
 void setOpenCallsAfterRecordReadForTest(std::function<void()> hook);
+// MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Their
+// calls without a closing line are named at every opening of any song (ruling 450), not here. Reads only.
+OpenCallsRead newSongAnswersNotKept(const std::filesystem::path& folder);
+// MG-4803: says how many of those records can't be read in full. Empty for none.
+std::string unreadableNewSongRecordsText(const OpenCallsRead& read);
 // MG-4776: names the damaged lines (the first five by number) and what to check. No number of requests: one line can hide several. Empty for none.
 std::string damagedLinesText(const std::vector<std::size_t>& lines);
 // MG-4776: names the lines that a newer version wrote, in the same way. Empty for none.
@@ -225,6 +285,9 @@ public:
 
     // MG-4314: the refusal that send() would give for this text before anything else (a text that is too long), or nothing.
     std::optional<ProviderFailure> refusalBeforeSend(const std::string& text) const;
+
+    // MG-5231 FR-005, ruling 488: why this song's answer could not be kept (send() refuses with it), or nothing. Makes the folder.
+    std::optional<Error> answerPlaceProblem(const std::string& projectId) const;
 
     // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;

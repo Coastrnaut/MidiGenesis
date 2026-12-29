@@ -2,6 +2,7 @@
 // new candidate while the original stays byte-identical; the payload preview includes the annotation note only when
 // ticked; a provider request with a scripted sender (no provider contacted) and consent stores a mock-labelled child;
 // declined consent sends nothing; without a sender the provider route is refused before anything is saved.
+// MG-5320 (FR-008): the box shows the text after the masking step, as a provider would get it, with that text's size and fingerprint.
 #include "mg_test_main.h"
 #include <QLineEdit>
 #include <QPushButton>
@@ -10,6 +11,8 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_naming.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "revision_request_panel.h"
@@ -21,6 +24,121 @@ using namespace mg::orch;
 class TestRevisionRequestPanel : public QObject {
     Q_OBJECT
 private slots:
+    void boxShowsWhatIsSent() {
+        // Made-up names in place of the computer's; put back at the end of the test.
+        struct Names {
+            QByteArray user = qgetenv("USERNAME"), computer = qgetenv("COMPUTERNAME");
+            Names() {
+                qputenv("USERNAME", "Greta");
+                qputenv("COMPUTERNAME", "gretas-desk");
+            }
+            ~Names() {
+                user.isNull() ? qunsetenv("USERNAME") : qputenv("USERNAME", user);
+                computer.isNull() ? qunsetenv("COMPUTERNAME") : qputenv("COMPUTERNAME", computer);
+            }
+        } names;
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "box", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        auto score = mgtest::modeSong();
+        auto pad = score.tracks[0];
+        pad.name = "Velvet Pad";
+        pad.role = TrackRole::Pad;
+        pad.id = score.allocateId();
+        for (auto& n : pad.notes) n.id = score.allocateId();
+        score.tracks.push_back(pad);
+        QVERIFY(person.edit(score, "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        auto parent = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        QVERIFY(saveCandidateAnnotation(song, ids, parent.recordHash, {"warmer\nGreta likes it", false, {}}, TaskActor::user(), ws::UtcTime{1}).ok());
+        RevisionRequestPanel panel(song);
+        QVERIFY(panel.setCandidate(QString::fromStdString(parent.recordHash)));
+        panel.setBars(1, 1);
+        panel.setTracks({"Velvet Pad"});
+        panel.setProvider("pp_00000000000000a1", "scripted-mock", true);
+        panel.setInclude(true, false);
+
+        RevisionRequestSpec spec;
+        spec.parent = parent.recordHash;
+        spec.fromBar = spec.toBar = 1;
+        spec.tracks = {"Velvet Pad"};
+        spec.includeAnnotation = true;
+        spec.route = RevisionRoute::Provider;
+        spec.providerProfile = "pp_00000000000000a1";
+        spec.model = "scripted-mock";
+        spec.mock = true;
+        for (const std::string words : {"for Greta, Velvet Pad softer", "softer"}) {
+            spec.text = words;
+            panel.setText(QString::fromStdString(words));
+            const auto unmasked = previewRevisionPayload(song, spec).take();
+            // What a provider gets: the same text through the privacy layer, to a stand-in that keeps it.
+            struct Keeper : ai::ModelProvider {
+                std::string got;
+                std::string name() const override { return "keeper"; }
+                bool isMock() const override { return true; }
+                ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+                ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+                    got = r.turns.front().text;
+                    return ai::StructuredResponse{true, "{}"};
+                }
+            } keeper;
+            ai::PrivacyPolicy policy;
+            policy.personalTerms = {"Greta", "gretas-desk"};
+            ai::StructuredRequest request;
+            request.songTracks = ai::songTrackAliases(loadCandidate(song, parent.recordHash).take().envelope.score);
+            request.turns = {{"user", unmasked.bytes, {}, {}}};
+            (void)ai::PrivacyFilteredProvider(keeper, policy).send(request);
+            QVERIFY(keeper.got.find("[personal] likes it") != std::string::npos);
+
+            const QString box = panel.previewText();
+            const QString sent = box.section("\n\n", -1);  // the scope lines above it are for the person and name the tracks
+            QVERIFY2(!sent.contains("Greta") && !sent.contains("Velvet Pad"), qPrintable(box));
+            QCOMPARE(sent, QString::fromStdString(keeper.got));
+            QVERIFY2(box.contains(QString("Size %1 bytes, fingerprint %2.").arg(keeper.got.size()).arg(QString::fromStdString(sha256Hex(keeper.got)))), qPrintable(box));
+        }
+        // The saved fingerprint stays that of the request before masking, so an older saved request can still be sent.
+        const auto saved = saveRevisionRequest(song, ids, spec, TaskActor::user(), ws::UtcTime{2}).take();
+        QCOMPARE(saved.payloadHash, previewRevisionPayload(song, spec).take().hash);
+        // Without the note and the user name only the track's name differs from the request's bytes.
+        panel.setInclude(false, false);
+        spec.includeAnnotation = false;
+        const auto plain = QString::fromStdString(previewRevisionPayload(song, spec).take().bytes);
+        QVERIFY(plain.contains("Velvet Pad") && !plain.contains("Greta"));
+        QCOMPARE(panel.previewText().section("\n\n", -1), QString(plain).replace("Velvet Pad", "pad 1"));
+    }
+
+    void boxShowsAHarmlessRequestUnchanged() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "harmless", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        auto parent = mgtest::produceCandidate(song, sessions, sid, "bass@s01", "main", 43).take();
+        RevisionRequestPanel panel(song);
+        QVERIFY(panel.setCandidate(QString::fromStdString(parent.recordHash)));
+        panel.setBars(1, 1);
+        panel.setTracks({"Bass"});
+        panel.setProvider("pp_00000000000000a1", "scripted-mock", true);
+        panel.setText("softer in bar 1");
+        RevisionRequestSpec spec;
+        spec.parent = parent.recordHash;
+        spec.text = "softer in bar 1";
+        spec.fromBar = spec.toBar = 1;
+        spec.tracks = {"Bass"};
+        spec.route = RevisionRoute::Provider;
+        spec.providerProfile = "pp_00000000000000a1";
+        spec.model = "scripted-mock";
+        spec.mock = true;
+        const auto payload = previewRevisionPayload(song, spec).take();
+        const QString box = panel.previewText();
+        QCOMPARE(box.section("\n\n", -1), QString::fromStdString(payload.bytes));
+        QVERIFY2(box.contains(QString("Size %1 bytes, fingerprint %2.").arg(payload.size).arg(QString::fromStdString(payload.hash))), qPrintable(box));
+    }
+
     void reviseByKeyboard() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;

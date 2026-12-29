@@ -94,7 +94,8 @@ public:
     // Trips `signal` first (providers and workers stop), then records and cancels. Idempotent: a second call returns
     // the stored record. Errors: orch.cancel.actor (agents), orch.cancel.reason, orch.session.*, ws.journal.*, ws.store.*.
     Result<CancellationRecord> cancel(const ws::SessionId& session, CancellationSignal& signal, const TaskActor& actor, std::string reason);
-    Result<std::optional<CancellationRecord>> record(const ws::SessionId& session);
+    // `whole` (MG-5313): StoreReader::whole of the reader that it used; admit() asks it, a cancel doesn't.
+    Result<std::optional<CancellationRecord>> record(const ws::SessionId& session, Status* whole = nullptr);
     // MG-2469: the session's late candidates (record task order, then store order; createdAt at or after the record
     // time); empty without a cancel record. Read-only: never admits, sends or resends anything.
     Result<std::vector<LateCandidate>> lateCandidates(const ws::SessionId& session);

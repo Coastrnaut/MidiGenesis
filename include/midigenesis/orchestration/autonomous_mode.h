@@ -83,7 +83,7 @@ public:
     // orch.auto.limits, orch.auto.rationale, orch.session.closed, ws.store.*.
     Result<AutonomyStart> start(const ws::SessionId& session, const AutonomyLimits& limits, AcceptancePolicy policy, const TaskActor& actor,
                                 std::string rationale, bool restartClock = false);
-    Result<AutonomyUsage> usage(const ws::SessionId& session);
+    Result<AutonomyUsage> usage(const ws::SessionId& session, Status* whole = nullptr);  // MG-5313: `whole`: was everything read to its end?
     // Before each provider request (before the MG-340 intent). Errors: orch.auto.not_started, orch.session.paused|closed,
     // orch.auto.limit (message names calls, time or cost; recorded once per start version and reason).
     // MG-758: `pendingRequests` counts requests the caller already sent outside the journal in this run (the loop's
@@ -98,7 +98,8 @@ public:
     Result<ModeDecision> decidePatch(const ws::SessionId& session, ws::DocumentBridge& draftPerson, std::string_view candidateRecordHash,
                                      DecisionChoice choice, const TaskActor& actor, std::string rationale);
     Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
-                                 PromotionSummary* summary = nullptr);  // MG-834: merge, see promoteDraft
+                                 PromotionSummary* summary = nullptr,  // MG-834: merge, see promoteDraft
+                                 const AcceptedFindings& accepted = {});
     Result<AutonomousStatus> status(const ws::SessionId& session);
 
 private:

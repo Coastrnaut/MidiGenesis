@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET now, the gap of the second reading is closed by 25fc0ddf6c: spec.md 312-315 and 359-372 name ALB-078..ALB-083 under FR-009, FR-012 and FR-017)
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification

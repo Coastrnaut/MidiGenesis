@@ -15,6 +15,7 @@
 #include <mutex>
 #include <tuple>
 
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/provider.h"
@@ -302,6 +303,7 @@ private slots:
     void providerStudioUsesFactory() {
         QTemporaryDir d;
         MainWindow w(opts(d));
+        QVERIFY(w.document()->attachWorkspace(d.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
         Recorder rec;
         rec.install(w.providerFactory());
         auto* ps = w.providerStudio();

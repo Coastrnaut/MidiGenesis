@@ -65,12 +65,19 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
+  as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
@@ -267,13 +274,20 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
+  as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm (tested by `test_studio` and
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of

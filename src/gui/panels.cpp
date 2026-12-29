@@ -1167,10 +1167,23 @@ void ModelManager::refreshProvider() {
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
-    const QString bad = storedKeyProblem();
-    apiKeyStatus_->setText(hasApiKey()     ? tr("API key stored in %1").arg(store_->backendName())
+    const QString bad = storedKeyProblem(), unread = keyStoreProblem();
+    apiKeyStatus_->setText(!unread.isEmpty() ? unread.left(1).toUpper() + unread.mid(1)
+                           : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
+    if (migration_.secretsKept > 0 && !hasApiKey() && qt::keptKeyInFile(*qt::openUserSettings(settingsFile_), migration_))  // MG-4962
+        apiKeyStatus_->setText(apiKeyStatus_->text() + "\n" +
+                               (bad.isEmpty() && unread.isEmpty() && !migration_.storeRefused  // the store works by now and holds nothing
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it "
+                                         "when MidiGenesis started. Start MidiGenesis again, or save a key here. The next start then removes it from the file.")
+                                : bad.isEmpty()
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
+                                         "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
+                                         "then removes it from the file.")
+                                    : tr("A Claude key from older settings is still in the settings file as plain text, because the stored value was not "
+                                         "overwritten. Save a key here, or remove the stored value, and start MidiGenesis again. That start then removes it from "
+                                         "the file.")));
     refreshAccounts();
     const QString why = providerGateReason();
     const QString limit = qt::localLimitProblem(prov_);  // MG-4430
@@ -1262,8 +1275,12 @@ bool ModelManager::hasApiKey() const {
 }
 QString ModelManager::storedKeyProblem() const {
     const auto k = qt::readClaudeKey(*store_, credentialTarget_);
-    if (k.ok() || k.error().code == "cred.none") return {};
+    if (k.ok() || k.error().code == "cred.none" || k.error().code == qt::kKeyStoreUnreadableCode) return {};
     return QString::fromStdString(k.error().message);
+}
+QString ModelManager::keyStoreProblem() const {
+    const auto k = qt::readClaudeKey(*store_, credentialTarget_);
+    return !k.ok() && k.error().code == qt::kKeyStoreUnreadableCode ? QString::fromStdString(k.error().message) : QString();
 }
 bool ModelManager::saveApiKey(const QString& key) {
     auto r = qt::writeClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
@@ -1332,6 +1349,7 @@ QString ModelManager::providerGateReason() const {
     if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (const QString unread = hasUsableKey() ? QString() : keyStoreProblem(); !unread.isEmpty()) return unread;  // MG-4855
     if (!hasUsableKey() && pool_->size() > 0)
         return qt::keyStoreWords(tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
                   "was used. Store the key again or choose an account of the key file there"));

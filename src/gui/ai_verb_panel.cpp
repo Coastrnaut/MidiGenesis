@@ -237,6 +237,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(cancel_, &QPushButton::clicked, this, [this] { cancel(); });
     connect(answerLabel_, &QLabel::linkActivated, this, [this](const QString& l) { openBarLink(l); });
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
+    connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
+        if (answeredBy_) answeredBy_->answerKept(call, way);  // MG-4803
+    });
     connect(preview_, &AiVerbPreview::applyRequested, this, [this] { (void)applyResult(); });
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
     connect(verbBox_, &QComboBox::currentIndexChanged, this, [this] {
@@ -297,6 +300,7 @@ AiVerbPanel::~AiVerbPanel() {
         if (transport_) transport_->cancel();
         watcher_->waitForFinished();
     }
+    answersLetGo();
 }
 
 namespace {
@@ -471,6 +475,7 @@ void AiVerbPanel::setReplyQuestionRunner(ReplyQuestionRunner runner) {
 }
 
 void AiVerbPanel::setSongInMemory(bool on) {
+    songInMemory_ = on;
     answerBox_->setSongInMemory(on);
     proofE_->setSongInMemory(on);
 }
@@ -489,6 +494,10 @@ bool AiVerbPanel::mayLoseReply() {
     for (AiAnswerBox* box : findChildren<AiAnswerBox*>())
         if (!box->mayDrop(AiAnswerBox::Leave::Close)) return false;
     return true;
+}
+
+void AiVerbPanel::answersLetGo() {
+    for (AiAnswerBox* box : findChildren<AiAnswerBox*>()) box->letGo();
 }
 
 bool AiVerbPanel::paidRequestRuns() const { return (busy() && transport_ && !transport_->isMock()) || proofE_->paidSend(); }
@@ -771,6 +780,7 @@ bool AiVerbPanel::confirmSend() {
         t->setSongTitle(song_->info().title);
     }
     t->setAskingWindow(window());
+    sentBy_ = t;  // MG-4803
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     // MG-4805: after the question about the locks: is the song still the one of the preview, and did the person cancel meanwhile?
     auto stop = stopAsked_ = std::make_shared<std::atomic<bool>>(false);  // a Cancel counts from here on, whatever the route resets
@@ -820,6 +830,8 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     gotText_ = !r.reply.empty();
     const QString file = r.replyFileComplete ? q(r.replyFile) : QString();
     if (gotText_) {
+        answerBox_->letGo();  // MG-4803: the earlier answer, on the record of its own transport
+        answeredBy_ = sentBy_;
         answerBox_->setAnswer({r.reply, r.callRecordId, transport_ && !transport_->isMock(), file, r.replyStoreFailed});
         if (r.recordedExchange) sayEncryptedCopy(*r.recordedExchange);
     }
@@ -1010,8 +1022,10 @@ QString AiVerbPanel::answerNotStored(const QString& reason) {
 }
 
 void AiVerbPanel::answerStored(bool briefToo) {
-    if (answerBox_->applied()) answerBox_->clear();
-    else proofE_->resultStored(briefToo);
+    if (answerBox_->applied()) {
+        answerBox_->songStored();
+        answerBox_->clear();
+    } else proofE_->resultStored(briefToo);
 }
 
 void AiVerbPanel::openBarLink(const QString& link) {

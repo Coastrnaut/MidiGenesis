@@ -408,11 +408,21 @@ Result<ConsentSnapshot> ConsentStoreFile::readFile(WhenHeld held) const {
     return s;
 }
 
-Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& change) { return rewrite(change, nullptr); }
+namespace {
+ConsentSavedForTest& savedHook() {
+    static ConsentSavedForTest hook;
+    return hook;
+}
+}  // namespace
+void setConsentSavedForTest(ConsentSavedForTest fn) { savedHook() = std::move(fn); }
 
-Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove) {
+Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& change, const std::optional<YesMoment>& yes) {
+    return rewrite(change, nullptr, yes);
+}
+
+Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove, const std::optional<YesMoment>& yes) {
     // MG-4365: the withdrawals there are at the person's yes. Read before any wait: one that comes during the wait is later.
-    const auto atYes = withdrawals_->read();
+    const auto atYes = yes ? Result<YesMoment>(*yes) : withdrawals_->yesNow();
     std::error_code ec;
     if (!path_.parent_path().empty()) fs::create_directories(path_.parent_path(), ec);
     if (ec) return err("ws.consent.store_io", "the consent store folder cannot be created: " + ec.message());
@@ -443,7 +453,7 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         if (g.after == kAfterAtStoring) newYes.push_back(subjectOf(g));
     if (!newYes.empty()) {
         if (!atYes.ok()) return atYes.error();
-        const auto note = withdrawals_->noteForNewConsent(highest, atYes.value().highest());  // closes a gap first
+        const auto note = withdrawals_->noteForNewConsent(highest, atYes.value().highest);  // closes a gap first
         if (!note.ok()) return note.error();
         for (auto& g : s.grants)
             if (g.after == kAfterAtStoring) g.after = note.value();
@@ -481,8 +491,8 @@ Status ConsentStoreFile::rewrite(const std::function<Status(ConsentSnapshot&)>& 
         fs::remove(tmp, ignored);
         return err("ws.consent.store_io", "the consent store cannot be replaced: " + ec.message());
     }
-    for (const auto& y : newYes) withdrawals_->rememberYes(y);
-    return okStatus();
+    for (const auto& y : newYes) withdrawals_->rememberYes(y, atYes.value().order);
+    return savedHook() ? savedHook()() : okStatus();
 }
 
 std::int64_t ConsentStoreFile::highestNote() const {
@@ -517,7 +527,7 @@ Result<std::optional<ConsentGrant>> ConsentStoreFile::findProvider(std::string_v
 
 Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_view destination, std::string_view model,
                                         std::string_view actor, UtcTime at, std::string_view source, std::string_view importMarker,
-                                        int textVersion, std::string_view rights) {
+                                        int textVersion, std::string_view rights, const std::optional<YesMoment>& yes) {
     if (provider.empty() || destination.empty()) return err("ws.consent.provider", "a provider grant needs a provider and a destination");
     if (!validActor(actor) || !validSource(source)) return err("ws.consent.actor", "unknown actor or source");
     ConsentGrant g;
@@ -541,7 +551,7 @@ Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_v
                        s.grants.end());
         s.grants.push_back(g);
         return okStatus();
-    });
+    }, yes);
 }
 
 namespace {
@@ -554,9 +564,11 @@ Status ConsentStoreFile::revokeProvider(std::string_view provider, std::string_v
 
 Status ConsentStoreFile::revokeAll(std::string_view actor) { return firstError(withdraw(Withdrawal::all(std::string(actor)))); }
 
-Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model) {
+Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt) {
     return update([&](ConsentSnapshot& s) -> Status {
-        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameProvider(e, provider, destination, model); }),
+        s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) {
+                           return sameProvider(e, provider, destination, model) && (recordedAt.empty() || e.recordedAt == recordedAt);
+                       }),
                        s.grants.end());
         return okStatus();
     });

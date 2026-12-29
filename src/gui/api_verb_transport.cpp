@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <filesystem>
 
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/record_append.h"
 #include "midigenesis/workspace/consent_withdrawals.h"
@@ -132,6 +133,14 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         std::lock_guard<std::mutex> l(m_);
         stored = songStored_;
     }
+    // MG-4707 FR-002: nothing paid starts while the song cannot be saved. Ruling 488: the new-song window has no song folder yet; the route
+    // keeps its answer in the data folder and looks whether that can be written before it sends (MG-5231 FR-005).
+    const auto paidPause = [stored] { return stored ? qt::paidRequestPause() : qt::paidWorkPause(); };
+    if (const auto paused = paidPause()) {
+        out.failureCode = qt::kPersistencePausedCode;
+        out.failureText = *paused;
+        return out;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -147,6 +156,13 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
         if (const auto refusal = route_->refusalBeforeSend(request.text)) {
             out.failureCode = refusal->code;
             out.failureText = refusal->message;
+            return out;
+        }
+    }
+    if (!stored && !route_->stopped()) {  // ruling 488: before every question; the person reads which place can't be written
+        if (const auto no = route_->answerPlaceProblem(project)) {
+            out.failureCode = no->code;
+            out.failureText = no->message;
             return out;
         }
     }
@@ -221,7 +237,17 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
             return out;
         }
     }
+    // MG-4707 FR-002 (research recheck): asked again after the consent question, directly before the request leaves.
+    if (const auto paused = paidPause()) {
+        out.failureCode = qt::kPersistencePausedCode;
+        out.failureText = *paused;
+        return out;
+    }
     const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content, stored, request.lastCheck);
+    if (!o.callRecordId.empty()) {  // MG-4803
+        std::lock_guard<std::mutex> l(m_);
+        sentFor_[o.callRecordId] = ai::apiroute::projectKey(project);
+    }
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.requestLeft = o.requestLeft;
@@ -243,6 +269,20 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
 }
 
 void ApiRouteVerbTransport::cancel() { route_->cancel(); }
+
+void ApiRouteVerbTransport::answerKept(const std::string& callRecordId, const std::string& way) {
+    std::string key;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        const auto sent = sentFor_.find(callRecordId);
+        if (sent == sentFor_.end()) return;
+        key = sent->second;
+    }
+    // A line that can't be written leaves the call to be named at the next opening: once too often, never silently lost.
+    if (!ai::apiroute::recordAnswer(route_->options().folder, key, callRecordId, way).ok()) return;
+    std::lock_guard<std::mutex> l(m_);
+    sentFor_.erase(callRecordId);  // one line per answer: the first way counts
+}
 
 void ApiRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     // Beside the call records (FR-014 of MG-3589): one line per verb outcome, names and codes only.

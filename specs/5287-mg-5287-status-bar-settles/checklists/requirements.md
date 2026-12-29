@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, FR-001..FR-005 each name a count, a set or a list; FR-004's set equals the data-model.md fit key)
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -24,9 +24,9 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, SC-001..SC-004 cover FR-001..FR-004, FR-005 is checked by T011)
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, SC-001..SC-003 by test_status_bar_settles and backlog.mg_5287.settles Passed in gate 14, MG-1807 run 20261228T230637Z; SC-004 red in red-run-3.log, test and repair unchanged from 1937c3b4d8 to b8af58b861)
 - [x] No implementation details leak into specification
 
 ## Notes

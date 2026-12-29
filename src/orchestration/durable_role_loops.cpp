@@ -34,17 +34,26 @@ bool hasTaskOf(const SessionView& view, std::string_view role) {
     return std::any_of(view.tasks.begin(), view.tasks.end(), [&](const auto& t) { return t.assignment.role == role || t.record.role == role; });
 }
 
+// MG-5313: a session as one reader finds it. When not everything could be read that is the reason, and not the error that followed from it.
+Result<SessionView> loadWhole(ws::StoreReader& reader, const ws::SessionId& session) {
+    auto view = loadSessionFrom(reader, session);
+    if (auto s = reader.whole(); !s.ok()) return s.error();
+    return view;
+}
+
 PlannedTask answersOf(const std::string& role) { return {std::string(kAnswerTaskPrefix) + role, TaskKind::Review, TaskRegion::wholeSong(), role, {}}; }
 
 }  // namespace
 
 LoopTaskResolver sessionRoleTask(ws::SessionId session) {
-    return [session](ws::WorkspaceStore& store, std::string_view role) -> std::optional<ws::TaskId> {
-        auto view = SessionService(store).load(session);
-        if (!view.ok()) return std::nullopt;
+    return [session](ws::WorkspaceStore& store, std::string_view role) -> Result<std::optional<ws::TaskId>> {
+        auto reader = store.read();
+        if (!reader.ok()) return reader.error();
+        auto view = loadWhole(*reader.value(), session);
+        if (!view.ok()) return view.error();
         for (const auto& t : view.value().tasks)
-            if (t.assignment.role == role || t.record.role == role) return t.record.id;
-        return std::nullopt;
+            if (t.assignment.role == role || t.record.role == role) return std::optional<ws::TaskId>(t.record.id);
+        return std::optional<ws::TaskId>{};
     };
 }
 
@@ -53,7 +62,8 @@ std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws:
     const auto taskFor = sessionRoleTask(session);
     std::vector<std::string> out;
     for (const auto& role : roles) {
-        const auto task = taskFor(store, role);
+        const auto found = taskFor(store, role);
+        const auto task = found.ok() ? found.value() : std::nullopt;
         const auto known = [&](bool tools) {
             const auto first = ws::loopStatus(store, *task, roleLoopId(runId, role, 1, 1, tools));
             return first.ok() && first.value().status != ws::LoopStatus::NotStarted;
@@ -65,7 +75,11 @@ std::vector<std::string> rolesWithoutRecord(ws::WorkspaceStore& store, const ws:
 
 Status ensureRoleTasks(ws::WorkspaceStore& store, const ws::SessionId& session, const std::vector<std::string>& roles) {
     SessionService sessions(store);
-    auto view = sessions.load(session);
+    auto view = [&]() -> Result<SessionView> {
+        auto reader = store.read();
+        if (!reader.ok()) return reader.error();
+        return loadWhole(*reader.value(), session);
+    }();
     if (!view.ok()) return view.error();
     for (const auto& role : roles)
         if (!hasTaskOf(view.value(), role))
@@ -75,23 +89,28 @@ Status ensureRoleTasks(ws::WorkspaceStore& store, const ws::SessionId& session, 
 
 Result<ws::SessionId> answerSession(ws::WorkspaceStore& store, std::string_view branch, const std::vector<std::string>& roles) {
     SessionService sessions(store);
-    auto all = sessions.list();
-    if (!all.ok()) return all.error();
-    std::string id(branch);  // the caller gives a name or an id
-    {
+    std::optional<ws::SessionId> had;
+    {  // MG-5313: one reader, and nothing is made while a session with places may stand in the part that can't be read
         auto r = store.read();
         if (!r.ok()) return r.error();
-        auto known = r.value()->branches();
+        const auto all = r.value()->sessions();
+        if (!all.ok()) return all.error();
+        const auto known = r.value()->branches();
         if (!known.ok()) return known.error();
+        std::string id(branch);  // the caller gives a name or an id
         for (const auto& b : known.value())
             if (b.name == branch) id = b.id.str();
+        for (auto rec = all.value().rbegin(); rec != all.value().rend() && !had; ++rec) {  // the newest first
+            if (rec->status != ws::SessionStatus::Active || rec->branch.str() != id) continue;
+            auto view = loadWhole(*r.value(), rec->id);
+            if (!view.ok()) return view.error();
+            if (view.value().brief == kAnswerSessionBrief) had = rec->id;
+        }
+        if (auto s = r.value()->whole(); !s.ok()) return s.error();
     }
-    for (auto rec = all.value().rbegin(); rec != all.value().rend(); ++rec) {  // the newest first
-        if (rec->status != ws::SessionStatus::Active || rec->branch.str() != id) continue;
-        auto view = sessions.load(rec->id);
-        if (!view.ok() || view.value().brief != kAnswerSessionBrief) continue;
-        if (auto s = ensureRoleTasks(store, rec->id, roles); !s.ok()) return s.error();
-        return rec->id;
+    if (had) {
+        if (auto s = ensureRoleTasks(store, *had, roles); !s.ok()) return s.error();
+        return *had;
     }
     TaskGraph graph;
     for (const auto& role : roles)
@@ -190,11 +209,22 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
             counters->notRecorded += r.providerCalls;
             return r;
         };
+        // MG-5313: nobody can tell what was sent for the role, so nothing is sent, also when the model doesn't charge. The run is told.
+        const auto unread = [&c](const Error& e) {
+            if (c.onUnread) c.onUnread(e);
+            return loopFailure(e.code, e.message);
+        };
+        const auto cantBeRead = [&unread](const Error& e) { return e.code == ws::kPartReadCode ? unread(e) : loopFailure(e.code, e.message); };
         if (!c.openStore || !c.taskFor || !validRoleLoopRunId(c.runId)) return inMemory();
         auto opened = c.openStore();  // this loop's thread gets its own connection
-        if (!opened.ok() || !opened.value()) return inMemory();
+        if (!opened.ok() || !opened.value()) {
+            if (ai::mayCharge(provider)) return inMemory();  // refused there, as before
+            return unread(opened.ok() ? Error{"ws.store.unavailable", "the song file is not open"} : opened.error());
+        }
         ws::WorkspaceStore& store = *opened.value();
-        const auto task = c.taskFor(store, role);
+        const auto place = c.taskFor(store, role);
+        if (!place.ok()) return unread(place.error());
+        const auto& task = place.value();
         if (!task) return inMemory();
         ws::DurableLoopOptions o;
         o.loop = opts;
@@ -211,7 +241,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         // MG-4765 (ruling 412): everything that the role sent in this run, whichever settings it was sent with, is read before anything is
         // sent. A generation is one request; the settings can also go back to an earlier one.
         auto stored = generationsOf(store, *task, c.runId, role, attempt);
-        if (!stored.ok()) return loopFailure(stored.error().code, stored.error().message);
+        if (!stored.ok()) return cantBeRead(stored.error());
         const std::vector<ws::LoopInfo> had = std::move(stored).take();
         const std::string digest = ws::loopRequestDigest(req, tools);
         const auto fit = std::find_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return l.requestDigest == digest; });
@@ -246,7 +276,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const int roleFree = std::max(opts.newCallLimit.value_or(32), retried ? 1 : 0);  // the person's "Retry" allows the one request
         if (opts.runCallLimit && !complete) {
             const auto sent = runSends(store, c.runId);
-            if (!sent.ok()) return loopFailure(sent.error().code, sent.error().message);
+            if (!sent.ok()) return cantBeRead(sent.error());
             free = std::max(0, *opts.runCallLimit - sent.value().counted);
         }
         const bool runSpent = opts.runCallLimit && free == 0;
@@ -286,7 +316,7 @@ ToolLoopRunner durableRoleLoopRunner(DurableRoleLoopConfig cfg) {
         const auto alike = std::count_if(had.begin(), had.end(), [&](const ws::LoopInfo& l) { return (l.loop[c.runId.size()] == '-') == !tools.empty(); });
         const std::string id = isNew ? roleLoopId(c.runId, role, attempt, static_cast<int>(alike) + 1, !tools.empty()) : fit->loop;
         auto r = ws::runDurableToolLoop(store, *task, id, provider, req, tools, o);
-        if (!r.ok()) return loopFailure(r.error().code, r.error().message);
+        if (!r.ok()) return cantBeRead(r.error());
         if (c.observe) c.observe(role, id, r.value());
         if (c.onNotRecorded && r.value().result.failure.code == "toolloop.record") c.onNotRecorded(std::string(role), r.value().replyNotRecorded);
         r.value().result.earlierCalls = used + std::max(0, own - r.value().replayedTurns);
@@ -378,6 +408,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     const std::string run = loops.runId;
     loops.recordLimit = 0;
     loops.onNotRecorded = {};
+    loops.onUnread = {};
     loops.observe = {};
     loops.mayAskAgain = [again](const RoleAskedAgain& r) {
         const auto known = std::find_if(again->begin(), again->end(), [&](const RoleAskedAgain& k) { return k.role == r.role; });
@@ -411,6 +442,7 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
     config.looksOnly = true;
     config.resumed = false;
     config.mayGoOn = [left] { return !left->empty(); };  // every loop that sent something was looked at
+    config.mayStartRole = {};                            // MG-4707: the run's own gate is not asked here, so mayGoOn also ends the look before a role
     auto state = CompositionState::create(std::move(song));
     if (!state.ok()) return R::fail(state.error.code, state.error.message);
     Coordinator(*state.state, std::move(config)).run();
@@ -446,8 +478,9 @@ std::function<std::optional<StoredRequest>(const std::string&, int, int)> stored
         if (!openStore || !taskFor || !validRoleLoopRunId(run)) return std::nullopt;
         auto store = openStore();
         if (!store.ok() || !store.value()) return std::nullopt;
-        const auto task = taskFor(*store.value(), role);
-        if (!task) return std::nullopt;
+        const auto place = taskFor(*store.value(), role);
+        if (!place.ok() || !place.value()) return std::nullopt;  // the run itself asks again before it sends, and is refused then
+        const auto& task = place.value();
         std::optional<StoredRequest> found;
         const auto had = generationsOf(*store.value(), *task, run, role, review);
         if (!had.ok()) return std::nullopt;

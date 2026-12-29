@@ -290,11 +290,18 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
     // MG-463 cost of the newest recorded period.
     auto periods = ws::budgetPeriods(song.store(), configuredLabels);
     if (!periods.ok()) return periods.error();
+    std::set<std::string> named;  // MG-5309: once each, also a period that isn't the newest
+    const auto unreadable = [&](const std::string& label, const Error& e) {
+        if (named.insert(label).second) out.notes.push_back("budget period " + label + " could not be read: " + e.message);
+    };
     // MG-2583: provider requests by a cancelled session's roles sent after its cancel, over every stored period.
     if (!cancelled.empty()) {
         for (const auto& p : periods.value()) {
             auto v = ws::costTokenView(song.store(), p.label);
-            if (!v.ok()) continue;  // the period's note is added below when it is the one shown
+            if (!v.ok()) {
+                unreadable(p.label, v.error());
+                continue;
+            }
             for (const auto& row : v.value().attempts) {
                 const auto& a = row.record;
                 if (!a.dispatched) continue;
@@ -314,7 +321,7 @@ Result<AiActivity> buildAiActivity(ws::WorkspaceService& song, SessionService& s
     for (auto it = periods.value().rbegin(); it != periods.value().rend(); ++it) {
         auto v = ws::costTokenView(song.store(), it->label);
         if (!v.ok()) {
-            out.notes.push_back("budget period " + it->label + " could not be read: " + v.error().message);
+            unreadable(it->label, v.error());
             continue;
         }
         if (!v.value().budgetExists && v.value().attempts.empty()) continue;

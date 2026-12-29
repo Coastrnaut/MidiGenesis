@@ -27,8 +27,8 @@ in the request.
 
 ## Triggers that must still refit
 
-- [ ] CHK008 - Are all changes that must still lead to a new fit listed (width, font, texts, rank, visibility, size of a widget without short text, a text set on a control directly)? [Completeness, Spec §FR-003, contracts/status-bar-fit.md rule 8]
-- [ ] CHK009 - Is "the same as at the last check" defined by a named set of inputs, consistent between FR-004 and the data model? [Consistency, Spec §FR-004, data-model.md]
+- [x] CHK008 (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, FR-003 and contract rule 8 list the same changes) - Are all changes that must still lead to a new fit listed (width, font, texts, rank, visibility, size of a widget without short text, a text set on a control directly)? [Completeness, Spec §FR-003, contracts/status-bar-fit.md rule 8]
+- [x] CHK009 (`closeout/box-verdicts-g14.md`, third batch, outside reader at b8af58b861: MET, FR-004's inputs and data-model.md's key hold exactly the same set) - Is "the same as at the last check" defined by a named set of inputs, consistent between FR-004 and the data model? [Consistency, Spec §FR-004, data-model.md]
 
 ## Test measurability
 

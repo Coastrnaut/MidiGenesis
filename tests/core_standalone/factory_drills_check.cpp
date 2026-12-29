@@ -438,6 +438,21 @@ MG_TEST_MAIN(factory_drills_check) {
         RunOptions one;
         one.jobs = 1;
         check(s.go(arm, pool(2), one).ok() && s.planted.sends == 2 && stored == 2, "the attempt record is on the disk when the send starts");
+
+        Drill e(root / "events-unsaved");  // MG-4707 FR-005
+        e.planted.subscription = false;
+        RunOptions noEvent;
+        noEvent.failStartEvent = true;
+        auto er = e.go(arm, pool(2), noEvent);
+        check(er.ok() && er.value().state == "stopped" && er.value().code == "factory.event_unsaved" && e.planted.sends == 0,
+              "MG-4707: the start event cannot be written: stopped factory.event_unsaved, nothing sent");
+        // Research second read (FR-005): nothing was sent, so no attempt is recorded; the next run sends both cells.
+        auto es = cellStates(e.run);
+        check(es.ok() && !es.value().empty() && es.value()[0].attempt == 0 && es.value()[0].state != "uncertain",
+              "MG-4707: the unsent cell has no attempt and is never uncertain");
+        auto again = e.go(arm, pool(2), RunOptions{});
+        check(again.ok() && again.value().state == "done" && e.planted.sends == 2,
+              "MG-4707: the next run sends exactly the 2 cells, the held one included");
     }
 
     // --- quiet windows: QUIET and gate.lock hold every start; the wait is logged in EST; STOP ends it

@@ -7,6 +7,8 @@
 // whose tasks equal the plan preview, records the guided plan approval and readies the root tasks; provenance reads
 // back (edited or not); a request without a result is listed uncertain after reopening and nothing is resent.
 #include "mg_test_main.h"
+
+#include <algorithm>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -265,19 +267,19 @@ MG_TEST_MAIN(llm_song_plan_check) {
         auto proposal = planner.attempt(firstAttempt).take();
         LP_CHECK(proposal && proposal->draft);
         const std::size_t n = countEvents(store, "");
-        auto agent = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::agent("lead_composer"));
+        auto agent = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::agent("lead_composer"), true);
         LP_CHECK(!agent.ok() && agent.error().code == "orch.llmplan.not_permitted");
-        auto sys = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::systemActor());
+        auto sys = planner.adoptAndStart(firstAttempt, *proposal->draft, {}, sessions, TaskActor::systemActor(), true);
         LP_CHECK(!sys.ok() && sys.error().code == "orch.llmplan.not_permitted");
         LP_CHECK(countEvents(store, "") == n);
-        auto unknown = planner.adoptAndStart("evt_doesnotexist", *proposal->draft, {}, sessions, TaskActor::user());
+        auto unknown = planner.adoptAndStart("evt_doesnotexist", *proposal->draft, {}, sessions, TaskActor::user(), true);
         LP_CHECK(!unknown.ok() && unknown.error().code == "orch.llmplan.unknown");
-        auto refused = planner.adoptAndStart(refusedAttempt, *proposal->draft, {}, sessions, TaskActor::user());
+        auto refused = planner.adoptAndStart(refusedAttempt, *proposal->draft, {}, sessions, TaskActor::user(), true);
         LP_CHECK(!refused.ok() && refused.error().code == "orch.llmplan.not_proposed");
 
         DurableSessionConfig cfg;
         cfg.branch = "main";
-        auto a = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user());
+        auto a = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user(), true);
         LP_CHECK(a.ok());
         const auto& view = a.value().start.session;
         const auto preview = previewPlan(*proposal->draft);
@@ -298,7 +300,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         LP_CHECK(pv && pv->source == kPlanSourceModel && !pv->edited && pv->attempt == firstAttempt && pv->mock);
         LP_CHECK(pv->session && *pv->session == view.record.id && pv->revisionHash == a.value().start.record.headHash);
         LP_CHECK(pv->provider == "scripted-planner" && pv->requestDigests.size() == 1);
-        auto again = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user());
+        auto again = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user(), true);
         LP_CHECK(!again.ok() && again.error().code == "orch.llmplan.adopted");
         LP_CHECK(planner.attempt(firstAttempt).take()->adoptedPlan == a.value().start.record.id);
         ++scenarios;
@@ -312,7 +314,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         edited.brief.tempoBpm = edited.brief.tempoBpm == 100 ? 101 : 100;
         DurableSessionConfig cfg;
         cfg.branch = "main";
-        auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user());
+        auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user(), true);
         LP_CHECK(a.ok());
         auto pv = planner.provenanceOf(a.value().start.record.id).take();
         LP_CHECK(pv && pv->edited && pv->source == kPlanSourceOffline && pv->fallbackReason == "Claude is not reachable");
@@ -333,7 +335,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         std::size_t uncertain = 0;
         for (const auto& v : all) uncertain += v.status == LlmPlanStatus::Uncertain ? 1 : 0;
         LP_CHECK(uncertain == 1);
-        auto proposalAfter = again.adoptAndStart(ask.value().attempt, base, {}, sessions, TaskActor::user());
+        auto proposalAfter = again.adoptAndStart(ask.value().attempt, base, {}, sessions, TaskActor::user(), true);
         LP_CHECK(!proposalAfter.ok() && proposalAfter.error().code == "orch.llmplan.not_proposed");
         // receive on a finished ask is refused
         PlanAsk done = ask.value();
@@ -341,6 +343,135 @@ MG_TEST_MAIN(llm_song_plan_check) {
         LP_CHECK(fin.ok() && fin.value().status == LlmPlanStatus::Proposed);
         auto twice = again.receive(done, reply(mglText));
         LP_CHECK(!twice.ok() && twice.error().code == "orch.llmplan.state");
+        ++scenarios;
+    }
+
+    // ---- MG-4871 (research sweep AC-3): the approval is one commit; a failure stores none of it; approving again stores
+    // exactly one plan and one session; the approval sends nothing ----
+    {
+        struct World {
+            ws::MemoryWorkspaceStore st;
+            ws::IdGenerator ids;
+            ws::WorkspaceService song;
+            World() : song(ws::WorkspaceService::create(st, "llm-plan-4871", ids).take()) {}
+        };
+        auto propose = [&](World& w, SongSessionPlanner& pl, std::shared_ptr<ai::ScriptedModelProvider>& inner) -> std::string {
+            inner = mock({reply(mglText)});
+            SpyProvider p(inner, w.st);
+            auto out = pl.run(p, base, "brief-hash-1");
+            return out.ok() && out.value().status == LlmPlanStatus::Proposed ? out.value().attempt : std::string();
+        };
+        DurableSessionConfig cfg;
+        cfg.branch = "main";
+        cfg.mode = ws::SessionMode::Guided;
+        {  // (a) the commit fails: nothing is stored, the proposal stays approvable; then one commit stores all of it
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            LP_CHECK(prop && prop->draft);
+            const std::size_t calls = inner->calls();
+            const std::size_t n = countEvents(w.st, "");
+            w.st.failNextCommitForTest();
+            auto failed = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
+            LP_CHECK(!failed.ok());
+            LP_CHECK(countEvents(w.st, "") == n && ss.list().value().empty() && PlanEditor(w.song, w.ids, StepClock{}).list().value().empty());
+            const std::size_t commits = w.st.publishedCommitsForTest();
+            auto ok = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
+            if (!ok.ok()) std::printf("llm_song_plan_check: adopt %s %s\n", ok.error().code.c_str(), ok.error().message.c_str());
+            LP_CHECK(ok.ok());
+            LP_CHECK(w.st.publishedCommitsForTest() == commits + 1);  // one commit for the whole approval
+            LP_CHECK(ss.list().value().size() == 1 && PlanEditor(w.song, w.ids, StepClock{}).list().value().size() == 1);
+            LP_CHECK(!ok.value().readied.empty() && countEvents(w.st, kLlmPlanAdoptedEvent) == 1);
+            LP_CHECK(inner->calls() == calls);  // nothing was sent
+            auto twice = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
+            LP_CHECK(!twice.ok() && twice.error().code == "orch.llmplan.adopted" && ss.list().value().size() == 1);
+            // T009: an approved plan without a run gives its stored adoption back; nothing is written or sent
+            const std::size_t before = countEvents(w.st, "");
+            auto resumed = pl.resumeApproved(at, ss, true);
+            LP_CHECK(resumed.ok() && resumed.value().start.session.record.id == ok.value().start.session.record.id);
+            LP_CHECK(resumed.value().readied.size() == ok.value().readied.size() && countEvents(w.st, "") == before && inner->calls() == calls);
+            w.st.setReadOnly(true);  // FR-006: reading it on a read-only song writes nothing either
+            LP_CHECK(pl.resumeApproved(at, ss, true).ok() && countEvents(w.st, "") == before);
+            w.st.setReadOnly(false);
+            std::shared_ptr<ai::ScriptedModelProvider> other;
+            const std::string fresh = propose(w, pl, other);
+            auto notYet = pl.resumeApproved(fresh, ss, true);
+            LP_CHECK(!notYet.ok() && notYet.error().code == "orch.llmplan.not_adopted");
+            const auto& first = resumed.value().start.session.tasks;
+            const auto readyTask = std::find_if(first.begin(), first.end(), [](const SessionTaskView& t) { return t.state == TaskState::Ready; });
+            LP_CHECK(readyTask != first.end());
+            {  // judge 2026-12-26: a recorded tool turn on a task (sent before any proposal was saved) is a run: resume, never start
+                auto tx = std::move(w.st.write()).take();
+                auto eid = w.ids.next<ws::IdKind::Event>();
+                LP_CHECK(eid.ok());
+                LP_CHECK(tx->appendEvent(ws::EventRecord{eid.value(), "toolloop.turn_dispatched", readyTask->record.id.str(), "{}", ws::utcNow()}).ok());
+                LP_CHECK(tx->commit().ok());
+                auto turned = pl.resumeApproved(at, ss, true);
+                LP_CHECK(!turned.ok() && turned.error().code == "orch.llmplan.has_run");
+            }
+            LP_CHECK(ss.transition(readyTask->record.id, TaskState::Ready, readyTask->transitionCount(), TaskState::Running, TaskActor::systemActor(),
+                                   "the run started").ok());
+            auto started = pl.resumeApproved(at, ss, true);
+            LP_CHECK(!started.ok() && started.error().code == "orch.llmplan.has_run");
+        }
+        {  // (b) planted: a failure where the old chain's second write was (the commit after one) cannot split the approval
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            w.st.failCommitAfterForTest(1);
+            auto a = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
+            const std::size_t plans = PlanEditor(w.song, w.ids, StepClock{}).list().value().size();
+            const std::size_t sess = ss.list().value().size();
+            LP_CHECK(a.ok() ? (plans == 1 && sess == 1) : (plans == 0 && sess == 0));
+            LP_CHECK(a.ok());
+        }
+        {  // (c) FR-009 (outside reading S3): a started generation is on record, once; an offline one leaves nothing else
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            LP_CHECK(prop && prop->draft);
+            const auto early = pl.noteRunStarted(at);
+            LP_CHECK(!early.ok() && early.error().code == "orch.llmplan.not_adopted" && countEvents(w.st, kLlmPlanRunEvent) == 0);
+            LP_CHECK(pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true).ok());
+            LP_CHECK(!pl.attempt(at).value()->runStarted && pl.resumeApproved(at, ss, true).ok());
+            LP_CHECK(pl.noteRunStarted(at).ok() && pl.noteRunStarted(at).ok() && countEvents(w.st, kLlmPlanRunEvent) == 1);
+            const auto ran = pl.resumeApproved(at, ss, true);
+            LP_CHECK(pl.attempt(at).value()->runStarted && !ran.ok() && ran.error().code == "orch.llmplan.has_run");
+        }
+        for (int k = 0; k <= 5; ++k) {  // T004: whichever commit fails, all of the approval is stored or none of it; again gives exactly one
+            World w;
+            SongSessionPlanner pl(w.song, w.ids, StepClock{});
+            SessionService ss(w.song.store(), w.ids, StepClock{});
+            std::shared_ptr<ai::ScriptedModelProvider> inner;
+            const std::string at = propose(w, pl, inner);
+            LP_CHECK(!at.empty());
+            auto prop = pl.attempt(at).take();
+            LP_CHECK(prop && prop->draft);
+            const std::size_t calls = inner->calls();
+            const auto stored = [&] {
+                return std::vector<std::size_t>{PlanEditor(w.song, w.ids, StepClock{}).list().value().size(), ss.list().value().size(),
+                                                countEvents(w.st, kLlmPlanAdoptedEvent)};
+            };
+            w.st.failCommitAfterForTest(k);
+            const bool approved = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true).ok();
+            w.st.failCommitAfterForTest(-1);
+            LP_CHECK(approved == (k > 0));  // one commit: only the first can fail
+            LP_CHECK(stored() == (approved ? std::vector<std::size_t>{1, 1, 1} : std::vector<std::size_t>{0, 0, 0}));
+            LP_CHECK(pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true).ok() == !approved);
+            LP_CHECK(stored() == (std::vector<std::size_t>{1, 1, 1}) && inner->calls() == calls);
+        }
         ++scenarios;
     }
 

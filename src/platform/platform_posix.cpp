@@ -41,6 +41,9 @@
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <uuid/uuid.h>
+#endif
 
 extern char** environ;
 
@@ -359,6 +362,35 @@ int durableSync(int fd) {
 }
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(getpid()); }
+
+// MG-4970: the host name, "" when it cannot be read.
+std::string computerName() {
+    char buf[256] = {};
+    if (::gethostname(buf, sizeof buf - 1) != 0) return {};
+    return std::string(buf);
+}
+
+// MG-4970: the id that the system gave this installation, "" when it cannot be read.
+std::string installationId() {
+#if defined(__APPLE__)
+    uuid_t id;
+    const timespec wait{1, 0};
+    if (::gethostuuid(id, &wait) != 0) return {};
+    std::string out;
+    for (const unsigned char b : id) out += std::to_string(static_cast<int>(b)) + ".";
+    return out;
+#else
+    for (const char* file : {"/etc/machine-id", "/var/lib/dbus/machine-id"}) {
+        std::FILE* f = std::fopen(file, "r");
+        if (!f) continue;
+        char buf[64] = {};
+        const std::size_t n = std::fread(buf, 1, sizeof buf - 1, f);
+        std::fclose(f);
+        if (n >= 32) return std::string(buf, 32);
+    }
+    return {};
+#endif
+}
 
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::generic_category().message(errno); };
@@ -882,6 +914,11 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 // MG-1151: stops the process only when its live start time equals the recorded one (processStartTime in host_info_*).
 // The check and the signal are two steps; the window between them is a few microseconds and the start time makes a
 // reused PID visible before it.
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(INT_MAX)) return false;
+    return ::kill(static_cast<pid_t>(pid), 0) == -1 && errno == ESRCH;
+}
+
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (pid <= 0) return StopOutcome::not_alive;
     const auto live = processStartTime(pid);

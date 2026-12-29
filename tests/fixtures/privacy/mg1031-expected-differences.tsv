@@ -46,3 +46,16 @@ mask-cred-bearer-nbsp	redactSecrets: U+00A0 after bearer is part of the kept pre
 # MG-1031b: third-party keys glued to a key-character prefix (spec specs/1112-mg-1031b-glued-key-boundary FR-001/FR-002).
 tp-sk-after-dash	generic sk- key after '-' redacted (old: missed; the boundary class excluded '-')
 generated:glued_key	generated texts with a GitHub, AWS or Slack key after a key character, or an sk- key after - or _
+# MG-5320: escapes of JSON text (specs/5320-mg-5320-private-words-in-json). Nothing is masked less than before.
+esc-home	/home path after an escape redacted (old: left in clear)
+esc-home-slash	/home path after a backslash redacted, the backslash goes with it (old: left in clear)
+esc-sk	generic sk- key after an escape redacted (old: left in clear)
+esc-drive	the drive letter of a path in JSON text goes with the path (old: C:[path])
+esc-path-quote	the same, and the backslash of the escaped quote mark after a path stays (old: taken, the JSON was broken)
+esc-email	the letter of the escape before an address is written as n (old: gone, the JSON was broken)
+esc-bearer	a line break of JSON text is a blank after Bearer (old: token left in clear)
+esc-password	a credential field inside JSON text redacted (old: left in clear)
+esc-api-quoted	a quoted api-key value inside JSON text redacted (old: left in clear)
+esc-unc-quote	the backslash before the quote mark after a server name stays (old: taken)
+unc-triple	a server name after three backslashes: all of them go with the path (old: the first stayed)
+generated:json_escape	generated texts with a backslash before the letter of an escape, a slash, a tilde, a quote mark or a backslash

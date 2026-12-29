@@ -31,10 +31,8 @@ mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) buil
     TESTS visualhost.render_missing_package)
 mg_windows_only_tests(REASON "Windows AppContainer sandbox and job-object limits (MG-096) probed by the adversarial worker (chore C47b-2)"
     TESTS test_sandbox)
-mg_windows_only_tests(REASON "real Windows Credential Manager target (MG-494 connect), MG-989 tests cover the Linux store (chore C47a)"
-    TESTS test_real_validation_connect)
-mg_windows_only_tests(REASON "one Windows Credential Manager entry per key label (MG-871), the Linux Secret Service store is covered by test_r7_credential_store (chore C47a)"
-    TESTS test_credentials_multikey)
+mg_windows_only_tests(REASON "the calls of the real Windows Credential Manager (MG-4831), the Linux store is covered by test_r7_credential_store"
+    TESTS real.windows_credential_store real.windows_credential_store_clean)
 mg_windows_only_tests(REASON "Windows PE loader checks (LoadLibraryExW, .dll names, PE image validation) of the projectM loader, the Linux ELF/dlopen path is covered by MG-990 tests (chore C47a)"
     TESTS test_projectm_loader)
 mg_windows_only_tests(REASON "Windows agent slot workflow of the lead (slot trees under build/windows-msvc and the windows-msvc-release build hint), MAC-TEST-017, fix round F1"

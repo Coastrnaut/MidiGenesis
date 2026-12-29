@@ -29,6 +29,7 @@
 #include <set>
 
 #include "ai_answer_box.h"
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/connect_reopen.h"
 #include "midigenesis/ai/model_names.h"
@@ -848,6 +849,7 @@ bool ProofEPanel::confirmSend() {
     callNote_.clear();
     dropBoxes();
     if (send.step == "brief") {
+        if (briefBox_) briefBox_->letGo();
         delete briefBox_;
         briefBox_ = nullptr;
     }
@@ -886,6 +888,7 @@ bool ProofEPanel::confirmSend() {
         }
         auto confirm = [self, run](const std::string& request) {
             if (!self || self->stopped_) return false;
+            self->answersInSong(*run);  // MG-4803: before the question, which can stay open for long
             const QString text = q(request);
             const auto stored = [&self] { return !self.isNull() && self->storedForSend(); };  // MG-4740: a lock set meanwhile
             if (self->repairConfirm_) return self->repairConfirm_(text) && stored();
@@ -905,7 +908,7 @@ bool ProofEPanel::confirmSend() {
         };
         auto rec = se::sendWrite(*song, flow.value(), *run, send, *approved, run->backend, dispatch, dispatch, confirm);
         if (!self) return false;
-        if (briefBox_ && run->briefStored) briefBox_->setApplied(true);  // MG-4260: the song's record holds the brief
+        answersInSong(*run);
         if (rec.ok()) {
             showResult();
             ok = run->outcome == "kept";
@@ -936,11 +939,20 @@ AiAnswerBox* ProofEPanel::addBox(const SavedReply& reply, const QString& name) {
     answers_->addWidget(box);
     box->setQuestionRunner(replyQuestion_);
     box->setSongInMemory(songInMemory_);
+    connect(box, &AiAnswerBox::kept, this, [t = runTransport_](const std::string& call, const std::string& way) {
+        if (t) t->answerKept(call, way);  // MG-4803
+    });
     const bool whole = reply.complete && QFileInfo(reply.file).isFile();
     box->setAnswer({reply.text, reply.callId, runTransport_ && !runTransport_->isMock(), whole ? reply.file : QString()});
     box->setVisible(!whole);  // the status names the file; the box asks when it is gone
     connect(box, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     return box;
+}
+
+// What the song already holds of this Write: the brief in its record (MG-4260) and the first answer on the draft line (MG-4803).
+void ProofEPanel::answersInSong(const se::Run& run) {
+    if (briefBox_ && run.briefStored) briefBox_->setApplied(true);
+    if (run.songOnDraft && !songInMemory_ && !replies_.empty() && runTransport_) runTransport_->answerKept(replies_.front().callId, ai::apiroute::kInSong);
 }
 
 // The song of the first reply is on the draft line, and so is the song that the last repair made of it.
@@ -974,7 +986,10 @@ QString ProofEPanel::songGone() {
 }
 
 void ProofEPanel::dropBoxes() {
-    for (AiAnswerBox* box : answerBoxes_) delete box;
+    for (AiAnswerBox* box : answerBoxes_) {
+        if (box) box->letGo();
+        delete box;
+    }
     answerBoxes_.clear();
 }
 
@@ -986,12 +1001,16 @@ QString ProofEPanel::draftText() const {
 void ProofEPanel::resultStored(bool briefToo) {
     std::vector<AiAnswerBox*> open;
     for (AiAnswerBox* box : answerBoxes_) {
-        if (box && box->applied()) delete box;
+        if (box && box->applied()) {
+            box->songStored();  // MG-4803
+            delete box;
+        }
         else if (box) open.push_back(box);
     }
     answerBoxes_ = std::move(open);
     if (!briefBox_ || !briefBox_->applied()) return;
     if (!briefToo) return briefBox_->setApplied(false);
+    briefBox_->songStored();
     delete briefBox_;
     briefBox_ = nullptr;
 }
@@ -1050,7 +1069,15 @@ void ProofEPanel::showResult() {
         lines << tr("Chart check of the written chart: %1 errors, %2 warnings.").arg(counts["error"].asInt()).arg(counts["warning"].asInt());
     if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
         for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
-    if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
+    if (!r.repair.isNull()) {
+        const auto unread = [&]() -> QString {
+            for (const auto& x : r.repair["refusals"].asArray())
+                if (x["code"].asString() == ws::kPartReadCode) return q(x["message"].asString());
+            return {};
+        }();
+        lines << (unread.isEmpty() ? tr("Repair: %1.").arg(q(r.repair["outcome"].asString()))  // MG-5313 (owner wording, draft)
+                                   : tr("Repair: refused, because %1. The repair request was not sent.").arg(unread));
+    }
     const QString charged = r.repairMayBeCharged && callNote_.isEmpty() ? q(ai::verbs::cancelledAfterSend()) : QString();  // MG-4784
     if (!charged.isEmpty()) lines << charged;
     if (!r.lockInTheWay.empty()) lines << tr("The repair request was not sent: %1.").arg(q(r.lockInTheWay));  // MG-4740

@@ -85,7 +85,7 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   nothing and starts nothing on opening, the run can still be resumed, and Resume goes on with new time; log in
   C:/GIT/MidiGenesis-tmp/spec-handover/mg-4649/
 - [x] T015 Run /speckit-converge through the Skill tool and implement what it appends
-- [ ] T016 Renew the generated lists in a separate last commit
+- [x] T016 (`closeout/box-verdicts-g14.md`, outside reader at b8af58b861: lists commit e0f9d1cc16 after all MG-4649 code and tests; governance.generated_staleness_labels, interface_index, test_audit_selftest, r6_studio_action_audit and screenshot_inventory green in gate 14, MG-1807 run 20261228T230637Z) Renew the generated lists in a separate last commit
 
 ## Dependencies
 

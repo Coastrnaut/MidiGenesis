@@ -75,6 +75,10 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
 - The first answer already can't be stored: nothing was kept. The window says "Not created" with the reason, as today.
 - An earlier answer was refused by the checks and kept as a refused answer, none was stored, and then storing fails: the action ends as
   failed and the window says where the refused answer is kept.
+- The same, and the answer that couldn't be stored stays in the window (amendment 001): FR-007 holds here too. The window says why the last
+  answer isn't stored and also where the refused one is kept, and says the second again after "Discard the answer". When the end of the action
+  can't be written then, it gives the reason. Since MG-4448 the window doesn't say where the refused answer is kept, and
+  after the discard it doesn't give the reason (found by the outside reading of 2026-12-28). T017 repairs both.
 - The answer that couldn't be stored is itself lost: the window says that it arrived and couldn't be stored. It isn't asked for again by
   itself.
 - An alternative that equals an earlier one counts once, as today.

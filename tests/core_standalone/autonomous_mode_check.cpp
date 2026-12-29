@@ -13,7 +13,38 @@
 using namespace mg;
 using namespace mg::orch;
 
+// MG-4704 T007: the autonomous way of promoting also leaves out, and names, what is locked in main.
+static int checkPartialPromotion() {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "auto", ids).take();
+    CHECK(ws::DocumentBridge::attach(song).take().edit(mgtest::modeSong(), "seed").ok());
+    CHECK(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    SessionService sessions(store, ids, mgtest::StepClock{});
+    ws::RequestJournal journal(store, ids, mgtest::StepClock{});
+    AutonomousMode autonomy(song, sessions, journal, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").take();
+    auto draft = ws::DocumentBridge::attach(song, "draft-auto").take();
+    Composition c = draft.score();
+    c.tracks[0].notes[2].pitch = 50;
+    c.tracks[0].notes[5].pitch = 52;
+    CHECK(draft.edit(c, "two notes").ok());
+    auto mainPerson = ws::DocumentBridge::attach(song).take();
+    c = mainPerson.score();
+    const int kept = c.tracks[0].notes[2].pitch;
+    c.tracks[0].notes[2].locked = true;
+    CHECK(mainPerson.edit(c, "lock").ok());
+    PromotionSummary sum;
+    CHECK(autonomy.promote(sid, mainPerson, TaskActor::user(), "accept the draft", &sum).ok());
+    const auto head = song.snapshot("main").take();
+    CHECK(head.revision.parents.size() == 1 && sum.partial && sum.leftOut.size() == 1);
+    CHECK(sum.leftOut[0].find(" (Bass) bar 3, 1 change (locked)") != std::string::npos);
+    CHECK(head.envelope.score.tracks[0].notes[2].pitch == kept && head.envelope.score.tracks[0].notes[5].pitch == 52);
+    return 0;
+}
+
 MG_TEST_MAIN(autonomous_mode_check) {
+    CHECK(checkPartialPromotion() == 0);
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "auto", ids).take();

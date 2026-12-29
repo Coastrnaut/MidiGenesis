@@ -84,6 +84,10 @@ set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "o
 add_test(NAME build.real_run_split
          COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/real_run_split_test.cmake")
+# MG-4831: no other test than real.windows_credential_store can reach this computer's key store.
+add_test(NAME build.tests_off_real_store
+         COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/tests_off_real_store"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tests_off_real_store_test.cmake")
 # build.tiers runs as four parts side by side (tiers_test.cmake -DPART, each its own WORK); only the real part reads the build.
 foreach(_tp labels t1-t6 t7-t13 real)
     string(REPLACE "-" "_" _tn "${_tp}")

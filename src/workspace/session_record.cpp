@@ -8,6 +8,15 @@ namespace mg::ws {
 
 namespace {
 
+// At most `max` bytes of `s`, never cutting a UTF-8 character in two.
+std::string clipUtf8(const std::string& s, std::size_t max) {
+    if (s.size() <= max) return s;
+    std::size_t n = max;
+    while (n > 0 && (static_cast<unsigned char>(s[n]) & 0xC0) == 0x80) --n;
+    return s.substr(0, n);
+}
+
+
 template <class T>
 Result<T> fail(const char* code, std::string m) {
     return Result<T>::fail(code, std::move(m));
@@ -61,6 +70,16 @@ Json sessionRecordToJson(const SessionRecord& r) {
         o["candidate_revision"] = p.candidateRevision ? Json(p.candidateRevision->str()) : Json();
         o["candidate_hash"] = Json(p.candidateHash);
         o["candidate_branch"] = Json(p.candidateBranch);
+        if (p.author) {  // MG-4704: only when known, so older readers and records are unchanged
+            Json a = Json::object();
+            // MG-4704 (judge): cut to the lengths the reader accepts (kind 64, provider and model 128 bytes, at a whole
+            // character), so a long model name never makes the saved session unreadable.
+            a["kind"] = Json(clipUtf8(p.author->kind, 64));
+            a["provider"] = Json(clipUtf8(p.author->provider, 128));
+            a["model"] = Json(clipUtf8(p.author->model, 128));
+            a["mock"] = Json(p.author->mock);
+            o["author"] = std::move(a);
+        }
         if (p.offlineByLimit) o["offline_by_limit"] = Json(true);  // MG-4735
         props.push_back(std::move(o));
     }
@@ -124,6 +143,17 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
                 auto id = RevisionId::parse(p["candidate_revision"].asString());
                 if (!id.ok()) return R::fail("ws.session.field", "candidate_revision is not a revision id");
                 pr.candidateRevision = id.value();
+            }
+            if (p.contains("author")) {  // MG-4704
+                const Json& a = p["author"];
+                SessionAuthor au;
+                if (!a.isObject() || !text(a, "kind", au.kind, 64) || !text(a, "provider", au.provider, 128) ||
+                    !text(a, "model", au.model, 128) || (a.contains("mock") && !a["mock"].isBool()))
+                    return R::fail("ws.session.field", "a proposal author is malformed");
+                if (au.kind != "offline_engine" && au.kind != "provider" && au.kind != "person")
+                    return R::fail("ws.session.field", "a proposal author kind must be offline_engine, provider or person");
+                au.mock = a.contains("mock") && a["mock"].asBool();
+                pr.author = std::move(au);
             }
             if (p.contains("offline_by_limit")) {  // MG-4735
                 if (!p["offline_by_limit"].isBool()) return R::fail("ws.session.field", "offline_by_limit must be true or false");

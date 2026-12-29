@@ -14,6 +14,7 @@
 #include <map>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -57,6 +58,7 @@ struct Bench {
     std::unique_ptr<MainWindow> window;
     ProviderStudio* studio = nullptr;
     std::vector<ai::BatchRecord> saved;
+    bool attached = false;
 
     Bench() {
         MainWindow::Options o;
@@ -68,6 +70,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg3847-memory";
         window = std::make_unique<MainWindow>(o);
+        attached = window->document()->attachWorkspace(dir.filePath("song"), "Song").ok();  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         studio->setBatchSave([this](const ai::BatchRecord& r) {
@@ -88,6 +91,7 @@ struct Bench {
     }
     // Claude at the stand-in, priced, opted in, with consent, and one batch sent and open.
     bool openBatch() {
+        if (!attached) return false;
         auto* m = window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         if (!m->setProviderModel("test-model")) return false;

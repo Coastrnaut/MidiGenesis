@@ -639,7 +639,8 @@ R cmdSongCreate(Invocation& inv) {
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
             auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
-            if (!ask.ok()) return R(ask.error());
+            if (!ask.ok())
+                return ask.error().code == ws::kPartReadCode ? fail(ask.error().code, ask.error().message + "; nothing was sent") : R(ask.error());  // MG-5313
             orch::PlanAsk a = std::move(ask).take();
             rec["attempt"] = a.attempt;
             if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
@@ -952,7 +953,15 @@ R cmdSongCreate(Invocation& inv) {
         rec["attempts"] = block;
     }
     if (rec["attempts"].isObject()) out["attempts"] = rec["attempts"];  // MG-1406: also on later calls of the flow
+    // MG-4871 FR-009: with this note the studio doesn't offer to start this plan's generation, which could cost.
+    const auto noteRun = [&] {
+        if (view->runStarted) return;
+        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok())  // owner wording (draft)
+            out["plan_run_note"] = "the song is made; the note that its plan's generation has run could not be stored (" + noted.error().message +
+                                   "); run the same command with --resume to store the note: it makes nothing again and asks no provider";
+    };
     if (reachedBefore < 3) {
+        const bool sessionSaved = rec["session"].isString();
         if (!view->adoptedPlan) {
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
             orch::DurableSessionConfig cfg;
@@ -961,10 +970,23 @@ R cmdSongCreate(Invocation& inv) {
             cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
             cfg.seed = generateSeed;
             // MG-1279: with conflicts the adoption records the decisions (field, brief, plan, decision, source).
-            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user())
-                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
+            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user(), false)  // it generates offline
+                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user(), false);
             if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
             rec["session"] = adopted->start.session.record.id.str();
+        } else if (!rec["session"].isString()) {
+            // MG-4871: approved in one transaction, but this flow's own record never named its session (it stopped before
+            // saving it). The approved session is taken up again, writing nothing new; a plan whose run has begun is not.
+            orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
+            auto again = planner.resumeApproved(view->attempt, sessions, false);
+            if (!again.ok()) {
+                if (again.error().code != "orch.llmplan.has_run") return mapped(again.error(), "studio.song.plan");
+                return fail("studio.song.plan", "[" + again.error().code + "] " + again.error().message +
+                                                    ", so it is not started a second time; nothing was changed. Open the song in the studio: Plan card shows "
+                                                    "the plan, and Start from MGL plan in the Session tab generates from its text again");
+            }
+            rec["session"] = again->start.session.record.id.str();
+            out["note"] = "the plan was already approved; starting its generation";  // owner wording (MG-4871, draft)
         }
         auto bridge = ws::DocumentBridge::attach(svc, draft);
         if (!bridge.ok()) return R(bridge.error());
@@ -978,12 +1000,21 @@ R cmdSongCreate(Invocation& inv) {
         req.padBassRepairs = &repairs;
         std::vector<gen::EngineSwap> swaps;
         req.engineSwaps = &swaps;
+        // Before the song is written, so that a stop in between never leaves a made song without word of its run. The flow's session is
+        // saved first: with it --resume goes on after such a stop.
+        if (!sessionSaved)
+            if (auto s = saveRec(rec["reached"].asString()); !s.ok()) return R(s.error());
+        noteRun();
         auto committed = ws::compilePlan(bridge.value(), req);
-        if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
-        rec["revision"] = committed->revision.str();
+        // MG-4871: "nothing changed" says that a call before made this song and stopped before its record was saved.
+        const bool madeBefore = !committed.ok() && committed.error().code == "ws.bridge.noop";
+        if (!committed.ok() && !madeBefore) return mapped(committed.error(), "studio.song.plan");
+        rec["revision"] = madeBefore ? bridge->head().revision.id.str() : committed->revision.str();
         gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
+    } else {
+        noteRun();  // a song made by a call that could not store the note
     }
     copySwaps(rec, out);
     auto head = svc.snapshot(draft);
@@ -1138,6 +1169,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
+    "plan_run_note": {"type": "string", "description": "only when the song is made and the note that its plan's generation has run could not be stored: why, and that --resume stores it"},
     "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
     "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
     "names_checked": {"type": "integer", "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)"},

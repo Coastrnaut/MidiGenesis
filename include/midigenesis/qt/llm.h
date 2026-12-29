@@ -103,6 +103,7 @@ struct GuardedHttpResult {
     // processed and charged, so it is recorded as sent and never resent.
     bool uploadComplete = false;
     bool uploadStarted = false;  // MG-1196: at least one byte of the request body was handed to the connection
+    bool withoutProxy = false;   // MG-1365: read from the connection just before the send: it was set to use no proxy
     bool getSent = false;        // MG-4227: a GET (no body) was handed to the connection
     // RP-179: Qt tried to resend the request after the connection dropped and the one-shot body refused the rewind
     // (QNetworkReply::ContentReSendError); also an uncertain outcome. A POST is never written twice.

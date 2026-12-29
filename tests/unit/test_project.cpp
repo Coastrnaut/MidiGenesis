@@ -5,10 +5,12 @@
 #include <QtTest>
 
 #include <fstream>
+#include <filesystem>
 #include <iterator>
 #include <string>
 
 #include "midigenesis/core/project.h"
+#include "../support/held_file.h"
 
 using namespace mg;
 
@@ -223,6 +225,144 @@ private slots:
             QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(5));
             QVERIFY2(ms < 10000, qPrintable(QString("%1 ms").arg(ms)));
         }
+    }
+    // MG-4496: a recovery file of more than 256 MiB still gives its newest song. The front of the file is empty space.
+    void largeJournalGivesItsNewestSong() {
+        QTemporaryDir dir;
+        RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+        QVERIFY(j.append(sample(2)).ok());
+        std::filesystem::resize_file(j.path(), std::uintmax_t(257) * 1024 * 1024);
+        QVERIFY(j.append(sample(3)).ok());
+        auto r = j.recoverLatest();
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
+        QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
+        QVERIFY(j.append(sample(4)).ok());  // the next save cuts the file down
+        QVERIFY(std::filesystem::file_size(j.path()) < 1024 * 1024);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(4));
+    }
+    // MG-4496: the same song again adds nothing.
+    void unchangedSongIsNotWrittenAgain() {
+        QTemporaryDir dir;
+        RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+        QVERIFY(j.append(sample(2)).ok());
+        const auto once = std::filesystem::file_size(j.path());
+        QVERIFY(j.append(sample(2)).ok());
+        QCOMPARE(std::filesystem::file_size(j.path()), once);
+        QVERIFY(j.append(sample(3)).ok());
+        QVERIFY(j.append(sample(2)).ok());  // back to the first song: it is the newest again
+        QVERIFY(std::filesystem::file_size(j.path()) > 2 * once);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+        { std::ofstream o(j.path(), std::ios::binary | std::ios::app); o << "MGJ1 99999 deadbeef\n{\"partial"; }
+        const auto torn = std::filesystem::file_size(j.path());
+        QVERIFY(j.append(sample(2)).ok());  // a torn end is not "the same song"
+        QVERIFY(std::filesystem::file_size(j.path()) > torn);
+    }
+    // MG-4496: the trimmed file holds the newest older song and the new one, so a torn end still leaves a whole song.
+    void trimmedJournalKeepsTwoSongs() {
+        const auto large = [](const std::string& path, int notes) {
+            RecoveryJournal j(path);
+            if (!j.append(sample(9)).ok()) return false;
+            std::filesystem::resize_file(path, kRecoveryTrimBytes);
+            const std::string body = toJson(sample(notes)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+            return bool(o.flush());
+        };
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        QVERIFY(large(path, 5));
+        QVERIFY(RecoveryJournal(path).append(sample(7)).ok());
+        QVERIFY(std::filesystem::file_size(path) < 1024 * 1024);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);  // no copy or temporary file stays behind
+        QCOMPARE(RecoveryJournal(path).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+        std::filesystem::resize_file(path, std::filesystem::file_size(path) - 10);
+        QCOMPARE(RecoveryJournal(path).recoverLatest().value().tracks[0].notes.size(), std::size_t(5));
+
+        // Another program holds the file open, so on Windows it can't be replaced: the new song is saved all the same.
+        const std::string held = dir.filePath("held.mgj").toStdString();
+        QVERIFY(large(held, 5));
+        {
+            std::ifstream reader(held, std::ios::binary);
+            QVERIFY(reader.good());
+            QVERIFY(RecoveryJournal(held).append(sample(7)).ok());
+        }
+        QCOMPARE(RecoveryJournal(held).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+#ifdef _WIN32
+        QVERIFY(std::filesystem::file_size(held) > kRecoveryTrimBytes);  // added to, not cut: nothing of it was removed (FR-004)
+#endif
+
+        // No whole song in a large file: nothing of it is thrown away.
+        const std::string damaged = dir.filePath("damaged.mgj").toStdString();
+        { std::ofstream o(damaged, std::ios::binary); o << "MGJ1 5 00\nabcde\n"; }
+        std::filesystem::resize_file(damaged, kRecoveryTrimBytes);
+        QVERIFY(RecoveryJournal(damaged).append(sample(7)).ok());
+        QVERIFY(std::filesystem::file_size(damaged) > kRecoveryTrimBytes);
+        QCOMPARE(RecoveryJournal(damaged).recoverLatest().value().tracks[0].notes.size(), std::size_t(7));
+    }
+    // MG-4496 FR-007: a song whose record is larger than what reading takes back is refused with journal.too_large, and the file
+    // stays byte for byte as it was. The reading limit is made small for the test; the product's is kMaxProjectFileBytes (256 MiB).
+    void tooLargeSongIsRefused() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        const std::size_t limit = toJson(sample(40)).dump().size();  // sample(40)'s record is larger: its header comes on top
+        Json::Limits small = projectJsonLimits();
+        small.maxBytes = limit;
+        RecoveryJournal j(path, small);
+        QVERIFY(j.append(sample(2)).ok());
+        const auto bytes = [&] {
+            std::ifstream in(path, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string before = bytes();
+        const Status st = j.append(sample(40));
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
+        QCOMPARE(bytes(), before);
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
+    }
+    // MG-4496 FR-009 (ruling 510, R3): the end of a file above the reading limit that another program holds for a moment is read after
+    // the wait, as a save waits (MG-5245). Windows: the hold refuses even reading; Linux and macOS: nothing is in the way.
+    void heldLargeJournalIsWaitedFor() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        QVERIFY(RecoveryJournal(path).append(sample(2)).ok());
+        std::filesystem::resize_file(path, std::uintmax_t(257) * 1024 * 1024);
+        {
+            const std::string body = toJson(sample(3)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+        }
+        mg::test::HeldFile held(path, mg::test::Shares::Nothing, std::chrono::milliseconds(300));
+        QVERIFY(held.held());
+        const auto r = RecoveryJournal(path).recoverLatest();
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().code.c_str());
+        QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
+    }
+    // MG-4496 FR-007 (ruling 510, R2): a song within the byte limit that reading still couldn't give back, because it has more elements
+    // than a project file may have, is refused the same way, before any cut, so the earlier readable song stays. The element limit is
+    // made small for the test; the product's is kMaxProjectJsonElements (12,000,000).
+    void tooManyElementsIsRefusedBeforeTheCut() {
+        QTemporaryDir dir;
+        const std::string path = dir.filePath("journal.mgj").toStdString();
+        Json::Limits few = projectJsonLimits();
+        few.maxElements = 200;  // sample(2) has fewer elements, sample(40) more (each note alone is several)
+        {
+            RecoveryJournal first(path);
+            QVERIFY(first.append(sample(9)).ok());
+        }
+        std::filesystem::resize_file(path, kRecoveryTrimBytes);  // large enough that the next save would cut
+        {
+            const std::string body = toJson(sample(2)).dump();
+            std::ofstream o(path, std::ios::binary | std::ios::app);
+            o << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
+        }
+        const auto size = std::filesystem::file_size(path);
+        RecoveryJournal j(path, few);
+        const Status st = j.append(sample(40));
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("journal.too_large"));
+        QCOMPARE(std::filesystem::file_size(path), size);  // not cut, nothing added
+        QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(2));
     }
 };
 

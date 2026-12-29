@@ -108,8 +108,9 @@ void AiAnswerBox::setAnswer(Answer answer) {
 }
 
 void AiAnswerBox::clear() {
+    letGo();
     answer_.reset();
-    applied_ = keptInSong_ = unused_ = false;
+    applied_ = keptInSong_ = unused_ = toldKept_ = false;
     savedFile_.clear();
     saveError_.clear();
     copyNote_.clear();
@@ -137,9 +138,40 @@ void AiAnswerBox::setUnused() {
 
 void AiAnswerBox::resultGone() {
     if (!answer_) return;
-    if (unused_ || answer_->paid) setUnused();
-    else clear();
+    if (unused_ || answer_->paid) return setUnused();
+    tellKept(ai::apiroute::kDropped);  // a stand-in's answer: let go without a question
+    clear();
 }
+
+// MG-4803: the first way counts; a later one adds nothing to the record.
+void AiAnswerBox::tellKept(const char* way) {
+    if (!answer_ || toldKept_) return;
+    toldKept_ = true;
+    emit kept(answer_->callId, way);
+}
+
+void AiAnswerBox::letGo() {
+    if (mayGo_) tellKept(ai::apiroute::kDropped);
+    mayGo_ = false;
+}
+
+void AiAnswerBox::setApplied(bool on) {
+    const bool was = std::exchange(applied_, on);
+    if (on) markUsed();
+    else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
+    if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+}
+
+void AiAnswerBox::setKeptInSong(bool on) {
+    keptInSong_ = on;
+    if (on) markUsed();
+    if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+}
+
+void AiAnswerBox::songStored() {
+    if (applied_) tellKept(ai::apiroute::kInSong);
+}
+
 
 void AiAnswerBox::updateControls() {
     for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
@@ -153,6 +185,7 @@ QString AiAnswerBox::privateText() const { return private_->text(); }
 
 void AiAnswerBox::setDraftLine(const QString& line) {
     draftLine_ = line;
+    if (!line.isEmpty() && !songInMemory_) tellKept(ai::apiroute::kInSong);  // MG-4803: the song it holds is in the song's folder
     updateWhere();
 }
 
@@ -194,6 +227,7 @@ bool AiAnswerBox::save() {
     const qint64 size = static_cast<qint64>(answer_->text.size());
     const bool ok = f.open(QIODevice::WriteOnly) && f.write(answer_->text.data(), size) == size && f.commit();
     if (ok) savedFile_ = path;
+    if (ok) tellKept(ai::apiroute::kInFile);
     saveError_ = ok ? QString() : f.errorString();
     updateWhere();
     if (ok) emit saved(path);
@@ -281,18 +315,24 @@ void AiAnswerBox::remove() {
             return;
         }
     }
+    tellKept(ai::apiroute::kDropped);
     clear();
     emit said(tr("The reply was deleted. The song is unchanged."));
 }
 
 bool AiAnswerBox::mayDrop(Leave how) {
-    if (!answer_ || onDisk()) return true;
+    mayGo_ = false;
+    if (!answer_) return true;
+    if (onDisk()) {
+        tellKept(ai::apiroute::kInFile);
+        return true;
+    }
     if (!songInMemory_ && (applied_ || (how == Leave::Close && keptInSong_))) return true;
     // MG-3939 asks for every reply that was not used; a stand-in's is no loss when the person cancels it.
-    if (!answer_->paid && (how == Leave::Cancel || !unused_)) return true;
+    if (!answer_->paid && (how == Leave::Cancel || !unused_)) return mayGo_ = true;
     switch (ask()) {
     case Choice::Save: return save();
-    case Choice::Discard: return true;
+    case Choice::Discard: return mayGo_ = true;
     case Choice::GoBack: break;
     }
     setVisible(true);  // a box whose file is gone was hidden (the brief part)

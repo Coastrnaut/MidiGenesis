@@ -17,7 +17,7 @@
 - [ ] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
@@ -36,3 +36,5 @@
 - 13 items ticked by hand from the outside reader's `closeout/boxes-gate12.md` (read at 6ce317f03b). Open: "Requirements are
   testable and unambiguous" (not met: FR-003 names the wrong key, the program numbers mix two bases), "All acceptance scenarios
   are defined" (not met: US3 AS4 has no When) and "Feature meets measurable outcomes" (SC-004 waits for the planted faults).
+- "All acceptance scenarios are defined" ticked by hand from the outside reader's `closeout/converge-small-g14.md` (read at df291d4928).
+  That report also finds "testable and unambiguous" met, but FR-004 and an edge case changed after it, so it waits for a reader.

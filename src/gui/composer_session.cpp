@@ -35,7 +35,9 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/composer/ai_song_flow.h"  // MG-4871: kRunRecordDraftKey
 #include "midigenesis/core/record_append.h"
 #include "midigenesis/generators/edit.h"
 
@@ -166,7 +168,7 @@ QTableWidget* makeTable(QWidget* parent, const QStringList& headers, const QStri
 bool awaiting(orch::ProposalStatus s) { return s == orch::ProposalStatus::Staged || s == orch::ProposalStatus::Restaged; }
 
 // MG-611 follow-up: the resume record of a durable run (workspace draft; no provider, consent or credential data).
-constexpr const char* kResumeDraftKey = "composer.resume";
+constexpr const char* kResumeDraftKey = composer::kRunRecordDraftKey;
 constexpr const char* kResumeSchema = "mg.composer.resume/1";
 constexpr std::size_t kMaxResumePlanBytes = 256 * 1024;
 
@@ -814,7 +816,7 @@ QStringList ComposerSessionService::rolesPaidAgain() {
 QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& runRoles) {
     const auto model = modelForRun();
     if (!model) return {};
-    if (!ai::mayCharge(*model)) return resuming_ ? QString() : unreadableRecords(false);  // its run would replace the record too
+    if (!ai::mayCharge(*model)) return resuming_ ? QString() : unreadableRecords(false, true);  // its run would replace the record too
     auto* song = doc_->workspaceService();
     // A resumed run is looked at by itself. First, because a damaged song is open without a lock, so nothing could be stored in it.
     if (!resuming_)
@@ -839,12 +841,13 @@ QString ComposerSessionService::placeForAnswers(const std::vector<std::string>& 
 }
 
 // MG-4783 (rulings 294, 367): a new run would replace the record of the earlier one, or store its answers among damaged ones.
-QString ComposerSessionService::unreadableRecords(bool sendsToo) {
+QString ComposerSessionService::unreadableRecords(bool sendsToo, bool partRead) {
     if (!doc_->workspaceService()) return {};
     followRecord();
     std::string code = recordUnreadable_ ? "composer.resume" : "";
-    if (code.empty() && sendsToo)
-        if (const auto all = ws::recordedLoops(doc_->workspaceService()->store(), {}); !all.ok()) code = all.error().code;
+    if (code.empty() && (sendsToo || partRead))
+        if (const auto all = ws::recordedLoops(doc_->workspaceService()->store(), {}); !all.ok() && (sendsToo || all.error().code == ws::kPartReadCode))
+            code = all.error().code;
     if (code.empty()) return {};
     return tr("Not started: the records of an earlier AI run in this song can't be read (%1), and that run may have sent requests that were "
               "charged. The file is %2. Nothing was sent by this start. You can still start offline.")
@@ -894,6 +897,10 @@ orch::ToolLoopRunner ComposerSessionService::recordingRunner() {
         const std::scoped_lock l(what->mutex);
         if (reply) what->lostAnswers.insert(role);
         else what->request = true;
+    };
+    c->onUnread = [what = notRecorded_](const Error& why) {
+        const std::scoped_lock l(what->mutex);
+        if (!what->unread) what->unread = why;
     };
     if (resuming_) c->mayAskAgain = [this](const orch::RoleAskedAgain& role) { return mayAskAgain(role); };
     return orch::durableRoleLoopRunner(std::move(*c));
@@ -978,11 +985,12 @@ Status ComposerSessionService::storeDecisions() {
     auto* svc = doc_->workspaceService();
     const auto sid = ws::SessionId::parse(resume_->session);
     if (!sid.ok()) return sid.error();
-    if (orch::storedRunStatus(svc->store(), sid.value()).ok()) return okStatus();
+    const Status stored = orch::storedRunStatus(svc->store(), sid.value());
+    if (stored.ok() || (!resume_->asksModel && stored.error().code == ws::kPartReadCode)) return okStatus();
     orch::SessionService sessions(svc->store());
     ws::RequestJournal journal(svc->store());
     orch::SessionControls controls(*svc, sessions, journal);
-    if (const auto lifted = controls.resume(sid.value(), orch::TaskActor::user()); !lifted.ok()) return lifted.error();
+    if (const auto lifted = controls.resume(sid.value(), orch::TaskActor::user(), resume_->asksModel); !lifted.ok()) return lifted.error();
     return okStatus();
 }
 
@@ -1014,9 +1022,16 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         return false;
     }
     // MG-833 (RP-178 F5-06): no billable work starts while saving the song fails (save before requests; MG-337 FR-007).
-    if (params_.useProvider && doc_ && !doc_->criticalPersistenceAvailable()) {
-        setRefusal(tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
-                     "(File menu or the save status) and start again."));
+    // MG-4707 FR-009: a read-only song folder pauses it too (an answer could not be stored there).
+    if (params_.useProvider && doc_ && !doc_->mayStartPaidWork()) {
+        // MG-4783: a song with damaged records opens read-only too; then the damage is the reason to name, with the file.
+        if (const QString damaged = resuming_ ? QString() : unreadableRecords(true); !damaged.isEmpty())
+            setStatus(damaged);
+        else
+            setRefusal(doc_->criticalPersistenceAvailable()  // read-only: owner wording (MG-4707, draft)
+                           ? *doc_->paidWorkPause()
+                           : tr("Not started: saving the song is failing, so no AI request is sent until a save succeeds. Retry the save "
+                                "(Edit > Retry save, or the save status) and start again."));
         emit updated();
         return false;
     }
@@ -1060,6 +1075,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
+    cfg.mayStartRole = [gate = sendGate_] { return gate->admitRole().ok(); };
     chooseProvider(cfg);
     // MG-4765: consent refused after all: the run is not finished offline in place of its model.
     if (resuming_ && params_.useProvider && !cfg.provider) {
@@ -1085,7 +1101,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.resumed = resuming_;
     if (resuming_ && cfg.provider)
         if (const auto records = loopRecords()) cfg.storedRequest = orch::storedRequests(*records);
-    cfg.mustStop = [again = askAgain_] { return !again->stoppedAt.isEmpty(); };
+    cfg.mustStop = [again = askAgain_, what = notRecorded_] { return !again->stoppedAt.isEmpty() || what->unreadNow(); };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
     if (cfg.provider)
@@ -1253,6 +1269,19 @@ void ComposerSessionService::runAsync() {
     emit updated();
 }
 
+// MG-4707 FR-002: one question of the run's send gate, asked before every request (also after a plan is approved). While saving the
+// open song fails the run waits there and sends nothing; it goes on once a save succeeds. Any thread. Without a song folder there is
+// nothing to ask here: RunProviderGate wants a stored place for every paid answer (MG-4749).
+Status ComposerSessionService::savingFailsCheck(const StudioDocument::SaveNote& note) {
+    const auto now = note.now();
+    if (!now.readOnly && !now.failing) return okStatus();
+    // FR-007, FR-009: a folder that can't be written any more doesn't come back by a save, so the run ends with the reason (a code
+    // that the gate doesn't wait on). Owner wording, draft.
+    if (now.readOnly || now.noPermission)
+        return Status::fail(mg::qt::kPersistencePausedCode, "The song folder can't be written any more, so the run has ended. Nothing more was sent.");
+    return Status::fail(orch::kRunWaitsForSaveCode, "saving the song is failing");  // any other failed save makes the run wait
+}
+
 // MG-4749: the gate reads the session's stored status in the song this run started in, on the run's own thread (SQLite
 // connections belong to one thread).
 void ComposerSessionService::openSendGate() {
@@ -1269,10 +1298,13 @@ void ComposerSessionService::openSendGate() {
         };
     // Is this still the song, the folder and the branch of the run? The window's thread notes it at every change of what it shows. A
     // change that is under way, or that was not noted, is asked for there, so it stops a request also when it began just before.
-    auto mayGoOn = [this, stored = std::move(stored), lost = notRecorded_, mark = doc_->shownMark()]() -> Status {
+    auto mayGoOn = [this, stored = std::move(stored), lost = notRecorded_, mark = doc_->shownMark(), saves = params_.useProvider ? doc_->saveNote() : nullptr]() -> Status {
         if (lost->any()) return Status::fail(kNotRecordedCode, "a request or an answer of this run could not be stored");
-        if (stored)
-            if (Status st = stored(); !st.ok()) return st;
+        if (const auto why = lost->unreadNow()) return *why;  // MG-5313: the run ends, and names the reason
+        if (stored)  // MG-5313: a run without a model sends nothing, so it goes on also while its records can be read only in part
+            if (Status st = stored(); !st.ok() && (provider_ || st.error().code != ws::kPartReadCode)) return st;
+        if (saves)
+            if (Status st = savingFailsCheck(*saves); !st.ok()) return st;  // MG-4707
         if (!provider_) return okStatus();
         const auto answer = [](Where w) {
             return w == Where::ItsSong        ? okStatus()
@@ -1322,6 +1354,9 @@ void ComposerSessionService::showRunning() {
 
 void ComposerSessionService::showPause() {
     showsPause_ = true;
+    if (sendGate_->waitsForSave())  // MG-4707 FR-007 (owner wording, draft)
+        return setStatus(tr("Waiting: saving the song is failing, so the next AI request of this run waits. It goes on by itself once a save "
+                            "succeeds (Edit > Retry save); Cancel ends the run with nothing more sent."));
     setStatus(requestInFlight() ? tr("Pausing: the request already sent finishes and its answer is kept; no new request starts.")
                                 : tr("Paused: nothing more is sent until you choose Resume in Run controls. The run then goes on with %1.").arg(providerModeText()));
     saysOtherVersion_ = mayBeItsSong();
@@ -1574,9 +1609,12 @@ bool ComposerSessionService::approveRestored(int row) {
         const bool offline = p.offlineByLimit || rec.providerMode.empty() || rec.providerMode == "offline";  // MG-4735
         const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
         approvedAuthor_.reset();  // MG-4207: a saved session does not carry the exchange of its proposals (known limit)
-        emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
-                                       songBefore, doc_->comp(), aiRole, shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false),
-                                       token.ok() ? token.value().sequence : 0))));
+        // MG-4704: the saved author when the record has it; records saved before it announce from the provider mode.
+        const std::string byWhom = p.author ? shell::aiChangeAuthorLabel(p.author->kind == "offline_engine", p.author->provider, p.author->model,
+                                                                         p.author->mock)
+                                            : shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false);
+        emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(songBefore, doc_->comp(), aiRole, byWhom,
+                                                                                    token.ok() ? token.value().sequence : 0))));
     }
     p.status = "applied";
     for (auto& other : rec.proposals)  // the other staged proposals were prepared against the replaced version
@@ -1744,11 +1782,14 @@ void ComposerSessionService::finishRefresh() {
             }
             QString cause;
             // MG-4749: the stored status ended the run
-            if (const auto why = sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code != kLeftSongCode && why->code != kNotRecordedCode)
+            const auto unread = notRecorded_->unreadNow();  // MG-5313: the run ended at this role, without another question to the gate
+            if (const auto why = unread ? unread : sendGate_ ? sendGate_->refusal() : std::nullopt; why && why->code != kLeftSongCode && why->code != kNotRecordedCode)
                 cause = (why->code == "orch.cancel.cancelled" || why->code == "orch.session.closed"
                              ? tr("The saved session of this run was cancelled or closed, so nothing more was sent. ")
                          : why->code == "orch.session.interrupted"
                              ? tr("The saved session of this run was interrupted, so nothing more was sent. ")
+                         : why->code == mg::qt::kPersistencePausedCode  // MG-4707: its own words (no folder, read-only)
+                             ? q(why->message) + QLatin1Char(' ')
                              : tr("The saved session of this run could not be read (%1), so nothing more was sent. ").arg(q(why->code)));
             setStatus(cause + (runGate_ && runGate_->stoppedInFlight()
                            ? tr("Cancelled: no further role runs. The request in flight was stopped: its outcome is unknown, it may be "
@@ -1842,6 +1883,12 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
         pr.summary = p.summary.substr(0, ws::kMaxSessionText);
         pr.status = orch::proposalStatusName(p.status);
         pr.baseToken = docBase_.toStdString();
+        // MG-4704: who made it, so a reopened session announces the same author on approval (the live announcement's
+        // fallback: an unreported provider or model is the session's profile and model).
+        const auto live = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
+        pr.author = ws::SessionAuthor{orch::proposalAuthorKindName(p.author.kind),
+                                      p.author.provider.empty() && live ? live->profile : p.author.provider,
+                                      p.author.model.empty() && live ? live->model : p.author.model, p.author.mock};
         pr.offlineByLimit = !p.limitText.empty();  // MG-4735
         if (auto it = saved_.find(p.id); it != saved_.end()) {
             pr.candidateRevision = it->second.candidateRevision;
@@ -2018,7 +2065,9 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     std::map<std::string, std::string> aside;            // MG-5022: before anything can fail, else the new change hides the earlier one
     for (const auto& p : answer)
         if (std::string id = setAsideAnother(p); !id.empty()) aside[p.id] = std::move(id);
-    if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
+    if (!bridge || !svc) return std::nullopt;  // legacy (no song folder): nothing durable here, as before
+    if (svc->readOnly())  // MG-4707 FR-009: an attached read-only workspace cannot keep the answer; owner wording (draft)
+        return std::string("the song folder is read-only; the answer could not be stored, so nothing more is sent");
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
     // one later is refused as stale, as for any proposal prepared on an older version).
     const ws::Snapshot* at = bridge->token() == docBase_.toStdString() ? &bridge->head() : (runBase_ ? &*runBase_ : nullptr);
@@ -2298,7 +2347,8 @@ void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
     if (before) {
         resume_ = std::move(before);
     } else {
-        resume_->state = "done";  // it never ran
+        resume_->state = "done";
+        resume_->neverRan = true;  // MG-4871: names the session, but is no run of its plan
     }
     // Kept for the next save that works, in place of the record of the run that did not go on.
     if (recordBranch_ == doc_->activeBranchId()) (void)doc_->setDraftDirty(QString::fromUtf8(kResumeDraftKey), q(resumeRecordText(*resume_)));
@@ -2312,6 +2362,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
     j["plan"] = record.plan.size() <= kMaxResumePlanBytes ? record.plan : std::string();
     j["origin"] = record.origin;
     j["state"] = record.state;
+    if (record.neverRan) j["never_ran"] = true;  // MG-4871: absent in older records
     j["base_token"] = record.baseToken;
     j["base_song"] = record.baseSong;  // MG-4749: absent in older records
     j["base_music"] = record.baseMusic;
@@ -2377,6 +2428,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.plan = v["plan"].asString();
     r.origin = v["origin"].asString();
     r.state = v["state"].asString();
+    r.neverRan = v["never_ran"].asBool();
     r.baseToken = v["base_token"].asString();
     r.baseSong = v["base_song"].asString();
     r.baseMusic = v["base_music"].asString();
@@ -2394,6 +2446,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.params.maxSteps = static_cast<int>(p["max_steps"].asInt(16));
     r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
     r.params.useProvider = p["use_provider"].asBool();
+    r.asksModel = !p["use_provider"].isBool() || r.params.useProvider;
     r.params.useTools = p["use_tools"].asBool();
     r.params.toolTurns = static_cast<int>(p["tool_turns"].asInt(orch::kDefaultRoleToolTurns));  // MG-1593: older records: 4
     if (p["roles"].isArray())
@@ -2528,6 +2581,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     i.runId = q(resume_->run);
     i.session = q(resume_->session);
     i.state = q(resume_->state);
+    i.neverRan = resume_->neverRan;
     if (resume_->state == "done") {
         i.reason = tr("the last AI run finished");
         return i;
@@ -2542,7 +2596,8 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     }
     if (auto* song = doc_->workspaceService()) {  // MG-4749: a run that the person cancelled is never offered again
         const Status st = orch::storedRunStatus(song->store(), ws::SessionId::parse(resume_->session).value());
-        if (!st.ok() && !orch::runMayWait(st.error()) && st.error().code != "orch.session.interrupted") {
+        const bool goesOn = !resume_->asksModel && !st.ok() && st.error().code == ws::kPartReadCode;  // MG-5313
+        if (!st.ok() && !goesOn && !orch::runMayWait(st.error()) && st.error().code != "orch.session.interrupted") {
             i.reason = st.error().code == "orch.cancel.cancelled" ? tr("the run was cancelled")
                        : st.error().code == "orch.session.closed" ? tr("the run's session is closed")
                                                                   : tr("the run's session cannot be read (%1)").arg(q(st.error().code));
@@ -2577,6 +2632,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         return i;
     }
     auto open = orch::openRunLoops(svc->store(), resume_->run, true);
+    if (!open.ok() && !resume_->asksModel && open.error().code == ws::kPartReadCode) open = std::vector<ws::LoopInfo>{};  // MG-5313
     if (!open.ok()) {
         i.reason = tr("the run's records cannot be read (%1)").arg(q(open.error().code));
         return i;
@@ -2656,6 +2712,21 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                "can be saved. Nothing was sent.")
                           : tr("Not resumed: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or resume when "
                                "the song can be saved. Nothing was sent.").arg(unsavedAnswers()));
+    // MG-4707 FR-007, FR-009: before any question; start() would refuse it too, but not say what becomes of the answers (owner wording, draft).
+    // A damaged song is open read-only too; another window or folder doesn't help then, so the damage is named first (MG-4049).
+    if (const QStringList& damage = doc_->songDamage().problems; resume_->params.useProvider && !damage.isEmpty())
+        return refuse(tr("Not resumed: the song file is damaged (%1), so nothing is stored into it and a new answer could not be saved. You can restore "
+                         "a backup as a new workspace (File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy). "
+                         "Nothing was sent.").arg(damage.front()));
+    if (resume_->params.useProvider && !doc_->mayStartPaidWork())
+        return refuse(doc_->workspaceReadOnly()
+                          ? tr("Not resumed: this song is open read-only in this window, so a new answer could not be saved. The answers that this run "
+                               "already has stay in the song and are not asked for again. If another window or program has the song open, resume "
+                               "there, or close it there and open the song here again; otherwise open the song from a folder you can write to, then "
+                               "resume. Nothing was sent.")
+                          : tr("Not resumed: saving the song is failing, so a new answer could not be saved. The answers that this run already has "
+                               "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
+                               "Nothing was sent."));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns

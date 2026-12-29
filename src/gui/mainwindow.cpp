@@ -21,6 +21,7 @@
 #include "settings_window.h"
 #include "cli_send_preview.h"
 #include "command_palette.h"
+#include "compose_record_words.h"
 #include "register_planner_dialog.h"
 #include "roll_sound_cues.h"
 #include "originality_panel.h"
@@ -45,6 +46,7 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/paid_work_gate.h"         // MG-4707
 #include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
@@ -168,6 +170,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
     if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
+    composeRecord_ = std::make_shared<ComposeRecord>(opt_.libraryPath, spendPeriod_);  // MG-5309: makes and reads nothing yet
     // MG-1228: every AI request of the studio goes through providerFactory_, so each one is recorded here before it is
     // sent (sampler values and runtime identity; no prompt, answer, key or path), beside the library.
     providerFactory_->setCallIdentityLog(std::make_shared<mg::ai::CallIdentityLog>(
@@ -220,6 +223,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
 }
 
 MainWindow::~MainWindow() {
+    qt::clearPaidWorkCheck(this);  // MG-4707
     *gone_ = true;  // MG-4883: a Compose job asks this window nothing any more
     // MG-393: the shell detaches its views from the presentation model and the shared selection; destroy it while
     // they (and the docks and editors it references) still exist.
@@ -255,7 +259,11 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
     auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
-    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = w.get()] { (void)p->checkRecovery(); });  // MG-1632: it sets the status
+    if (!smokeTest) QTimer::singleShot(0, w.get(), [p = QPointer<MainWindow>(w.get())] {
+            (void)p->checkRecovery();  // MG-1632: it sets the status
+            if (p) p->showNewSongAnswersNotKept();  // MG-4803: no song leads to them, and the New song window may never open again
+            if (p) p->showComposeRecordAtStart();   // MG-5309
+        });
     return w;
 }
 
@@ -275,6 +283,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 }
 
 namespace {
+constexpr const char* kComposeRole = "generate_compose";
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -308,19 +317,22 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         // or a song that could be written) sends nothing either, whatever connection is in use.
         o.songReadOnlyNow = [now = songReadOnlyNow_] { return now->load(); };
     }
-    if (auto open = doc_->workerStoreFactory()) {
+    const auto open = doc_->workerStoreFactory();
+    // MG-5309: Compose with Claude for a song without a song folder. An open song folder without a store never falls back to this record.
+    const bool composeWithoutFolder = !open && !doc_->attached() && o.claude && role == kComposeRole;
+    if (open || composeWithoutFolder) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
         recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
-        auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
+        qt::ProviderChainOptions::PersistentBudget pb;
+        if (composeWithoutFolder) pb.port = composeRecord_->port(recordOnly);
+        else pb.port = std::make_shared<ws::OpenOnUseBudgetPort>(
             [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
                 auto st = open();  // the calling (worker) thread's own connection
                 if (!st.ok()) return st.error();
                 return std::shared_ptr<ws::WorkspaceStore>(std::move(st).take());
             },
             spendPeriod_.toStdString(), recordOnly);
-        qt::ProviderChainOptions::PersistentBudget pb;
-        pb.port = std::move(port);
         pb.sessionLabel = spendPeriod_.toStdString();
         pb.role = role;
         pb.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007)
@@ -330,6 +342,7 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
                                                  : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
                                                                                                                             : ai::ProviderKind::LocalCompatible));
         pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+        pb.span->songsWithoutFolder = composeWithoutFolder;
         // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
         pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
             return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
@@ -339,12 +352,20 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
     applySessionRecord(o, role);  // MG-4207
 }
 
+namespace {
+std::vector<composewords::Asked> askedOf(const std::vector<ComposeRecord::Request>& requests) {
+    std::vector<composewords::Asked> out;
+    for (const auto& r : requests) out.push_back({r.model, r.asked});
+    return out;
+}
+}  // namespace
+
 QString MainWindow::startNewSongCount() {
     if (doc_->workspaceService() && doc_->workspaceReadOnly())  // MG-4650 (finding 14)
         return tr("This song is open read-only in this window, so its count can't be started again here. Nothing was changed.");
     const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
     auto open = doc_->workerStoreFactory();
-    if (!open) return nothing;
+    if (!open) return doc_->attached() ? nothing : startNewComposeCount();
     auto st = open();
     if (!st.ok()) return tr("The song's record cannot be opened (%1). Nothing was changed.").arg(QString::fromStdString(st.error().message));
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
@@ -360,6 +381,48 @@ QString MainWindow::startNewSongCount() {
     localSpend_->startNewCount();
     const std::string t = ws::formatUtc(at);
     return tr("A new count of this song and this window started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
+}
+
+QString MainWindow::startNewComposeCount() {
+    using Kind = ComposeRecord::NewCount::Kind;
+    const auto record = composeRecord_;
+    const std::string currency = qt::loadStudioProviderPrefs(*qt::openUserSettings(settingsPath())).currency.toStdString();
+    auto done = record->startNewCount(false, currency);
+    if (done.kind == Kind::NeedsYes) {
+        const auto open = record->openRequests();
+        const QPointer<MainWindow> self(this);
+        const auto answer = QMessageBox::question(this, tr("Start a new count"), composewords::newCountQuestion(record->file(), askedOf(open.all), open.complete),
+                                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (!self || answer != QMessageBox::Yes) return composewords::nothingChanged();
+        done = record->startNewCount(true, currency);
+    }
+    switch (done.kind) {
+        case Kind::Started:
+        case Kind::WindowOnly:
+            claudeSpend_->startNewCount();
+            localSpend_->startNewCount();
+            return done.kind == Kind::Started ? composewords::newCountStarted(done.at) : composewords::newCountOfWindowOnly(record->file(), done.at);
+        case Kind::NotRenamed: return composewords::newCountNotRenamed(record->file());
+        case Kind::NotWritten: return composewords::newCountNotWritten(record->file(), done.damagedKept);
+        default: return composewords::newCountRefused(record->file());
+    }
+}
+
+void MainWindow::showComposeRecordAtStart() {
+    if (!opt_.workspaceRecoveryPrompt) return;  // this window asks and tells nobody, so nothing is changed or marked as told
+    const auto record = composeRecord_;
+    const auto found = record->unfinished();
+    switch (found.record.state) {
+        case ComposeRecord::State::Missing:
+        case ComposeRecord::State::Damaged: return addToStatus(composewords::startMissingOrDamaged(record->file()));
+        case ComposeRecord::State::Newer: return addToStatus(composewords::startNewer(record->file()));
+        case ComposeRecord::State::NotWritable:
+        case ComposeRecord::State::Unavailable: return addToStatus(composewords::startNotNow(record->file()));
+        default: break;  // Busy: another studio is using it; the next start names what there is
+    }
+    if (found.all.empty()) return;
+    QMessageBox::warning(this, tr("Compose with Claude"), composewords::interrupted(askedOf(found.all)));
+    (void)record->told(found.all);  // after the box is closed; when this fails, the next start names them again
 }
 
 namespace {
@@ -600,6 +663,15 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
+    // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
+    qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
+        if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();
+        return std::nullopt;
+    }, this, [note = doc_->saveNote()]() -> std::optional<std::string> {
+        // MG-4707 ruling 369: without a song folder an answer that may cost money has no stored place (owner wording, draft).
+        if (note->now().hasFolder) return std::nullopt;
+        return std::string(qt::kNoFolderPauseText);
+    }, [note = doc_->saveNote()] { return note->now().readOnly; });
     doc_->setJournalPath(opt_.journalPath);
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
@@ -1781,29 +1853,98 @@ void MainWindow::applyFollowPlayhead(bool on) {
 }
 
 bool MainWindow::checkRecovery() {
-    if (!doc_->hasRecovery()) return false;
+    using Look = StudioDocument::RecoveryLook;
+    if (doc_->workspaceService() || doc_->journalPath().isEmpty()) return false;
+    const auto native = [](const QString& p) { return QDir::toNativeSeparators(p); };
+    // MG-4496: every file is read once (second reading, F1). An io.* error never moves a file; a damaged one is moved aside (ruling 510,
+    // R1); one of a newer version stays (N3).
+    QStringList said;
+    const QString home = doc_->journalPath();
+    const Look first = StudioDocument::lookAtRecovery(home);
+    bool homeKept = false;
+    if (first.kind == Look::Kind::Damaged) {
+        bool gone = false;
+        const QString aside = StudioDocument::setAsideUnreadableJournal(home, &gone);
+        if (!aside.isEmpty()) {
+            said << tr("The recovery file %1 can't be read (%2). It is moved to %3 and kept; delete it if you don't need it.")
+                        .arg(native(home), first.reason, native(aside));
+        } else if (!gone) {  // N1: gone means another window moved it first; nothing to say
+            said << tr("The recovery file %1 can't be read (%2) and can't be moved aside. It is kept; delete it if you don't need it.")
+                        .arg(native(home), first.reason);
+            homeKept = true;
+        }
+    } else if (first.kind == Look::Kind::CantOpenNow) {
+        said << tr("The recovery file %1 can't be opened now (%2). It is kept; the next start tries it again.").arg(native(home), first.reason);
+        homeKept = true;
+    } else if (first.kind == Look::Kind::Newer) {
+        said << tr("The recovery file %1 was written by a newer version of the studio (%2). It is kept where it is.").arg(native(home), first.reason);
+        homeKept = true;
+    }
+    // Ruling 511: the files that windows wrote beside a kept one are offered too, unless a running window uses them; the newest song
+    // is offered, the others stay and are named.
+    std::vector<Look> songs;
+    if (first.kind == Look::Kind::Song) songs.push_back(first);
+    QStringList others;
+    for (const QString& beside : doc_->besideJournals()) {
+        Look look = StudioDocument::lookAtRecovery(beside);
+        if (look.kind == Look::Kind::Song) songs.push_back(std::move(look));
+        else if (look.kind != Look::Kind::Missing) others << native(beside);
+    }
+    // The one written last is offered. B1 (third reading): a file beside the usual one is taken over only when this window gets its
+    // mark; one that another start took first is left out (a running window's file is not named), and the next newest is tried.
+    std::stable_sort(songs.begin(), songs.end(), [](const Look& a, const Look& b) { return a.written > b.written; });
+    // B3 (fourth reading): the song was read before the mark was got; another start may have taken the file, decided and closed in
+    // between. So once the mark is got, the file must still be there with the time it had when it was read, else it is left out.
+    const auto asRead = [](const Look& l) {
+        const QFileInfo now(l.path);
+        return now.isFile() && now.lastModified() == l.written;
+    };
+    const QString current = doc_->journalPath();
+    std::optional<std::size_t> chosen;
+    for (std::size_t k = 0; k < songs.size() && !chosen; ++k) {
+        if (songs[k].path == home) chosen = k;
+        else if (doc_->useJournal(songs[k].path)) {
+            if (asRead(songs[k])) chosen = k;
+            else (void)doc_->setJournalPath(current);
+        }
+    }
+    if (chosen)
+        for (std::size_t k = *chosen + 1; k < songs.size(); ++k) others << native(songs[k].path);
+    if (!chosen) songs.clear();  // every song beside the usual file is in use: go on as without a song, at the usual path
+    if (!others.isEmpty()) said << tr("Other recovery files are kept: %1.").arg(others.join(", "));
+    const auto show = [&](const QString& outcome) {
+        QStringList all = said;
+        if (!outcome.isEmpty()) all.prepend(outcome);
+        if (!all.isEmpty()) statusBar()->showMessage(all.join(" "));
+    };
+    if (songs.empty()) {
+        if (homeKept && !doc_->keepJournalForLater()) said << tr("Autosave is off in this window because no free journal name was found.");
+        show(QString());
+        return false;
+    }
+    const Look& offered = songs[*chosen];  // this window has taken over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
     if (answer == JournalOffer::Restore) {
-        auto st = doc_->recover();
-        statusBar()->showMessage(st ? tr("Restored the last autosaved state from the recovery journal.")
-                                    : tr("Could not restore the recovery journal: %1. The journal is kept.").arg(QString::fromStdString(st.error().message)));
+        auto st = doc_->recoverFrom(*offered.song);
+        show(st ? tr("Restored the last autosaved state from the recovery journal.")
+                : tr("Could not restore the recovery journal: %1. The journal is kept.").arg(QString::fromStdString(st.error().message)));
         return st.ok();
     }
     if (answer == JournalOffer::Discard) {
         const QString path = doc_->journalPath();
         doc_->clearJournal(true);  // the person confirmed the discard (or code declined the offer)
         if (!QFileInfo::exists(path)) {
-            statusBar()->showMessage(tr("Discarded the recovery journal."));
+            show(tr("Discarded the recovery journal."));
             return false;
         }
-        statusBar()->showMessage(tr("The recovery journal could not be deleted; it is kept."));
+        show(tr("The recovery journal could not be deleted; it is kept."));
     }
     // Kept: this window autosaves beside it, so the kept journal is offered unchanged at the next start.
     if (doc_->keepJournalForLater())
-        statusBar()->showMessage(tr("Kept the recovery journal for later; it will be offered again at the next start."));
+        show(tr("Kept the recovery journal for later; it will be offered again at the next start."));
     else
-        statusBar()->showMessage(tr("Kept the recovery journal for later; autosave is off in this window because no free journal name was found."));
+        show(tr("Kept the recovery journal for later; autosave is off in this window because no free journal name was found."));
     return false;
 }
 
@@ -1881,7 +2022,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
             statusBar()->showMessage(tr("Compose %1").arg(state));
             return;
         }
-        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883: its own words name the lock or the private mark, and the way on
+        if (ai::endsPlanWithoutFallback(*failCode)) {  // MG-4883, MG-4707: its own words name the lock, the failing save or the private mark, and the way on
             statusBar()->showMessage(tr("Compose: %1").arg(jobs_->errorText(id)));
             return;
         }
@@ -2323,9 +2464,14 @@ std::string MainWindow::verbApiProjectIdFor(const std::string& workspaceId) {
 }
 
 std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
-    // Reads only: no route is built, no settings or key are read, nothing is sent or written (constitution III).
+    // No route is built, no settings or key are read, nothing is sent (constitution III). Written is only MG-4803's "told" line,
+    // and (MG-5277, ruling 495) in a window that writes, one settlement line for an amount whose request was never sent.
     lastOpenApiCallsProject_ = projectId;
-    const auto read = ai::apiroute::openCallsOf(verbApiFolder(opt_.settingsFile), projectId);
+    const auto folder = verbApiFolder(opt_.settingsFile);
+    const bool writes = doc_ && doc_->workspaceService() && !doc_->workspaceReadOnly();
+    auto givenBack = ai::apiroute::giveBackNeverSent(folder, projectId, writes);
+    auto read = ai::apiroute::openCallsOf(folder, projectId);
+    read.givenBack = std::move(givenBack);
     openApiCalls_ = ai::apiroute::unknownOutcomeCount(read);  // J4716b N3: booked and no-charge calls have a known outcome
     openCallsStatus_.clear();
     if (!opt_.workspaceRecoveryPrompt) {
@@ -2339,14 +2485,16 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
                                          ai::apiroute::missingRecordText(read.missingRecord, read.missingRecordCostUnreadable, read.missingRecordEmpty)})
             if (!lines.empty())  // MG-4776: also beside a count
                 add += (add.isEmpty() ? QString() : QStringLiteral("  ")) + QString::fromStdString(lines);
+        if (!read.answersNotKept.empty())  // MG-4803
+            add = (add + QLatin1Char(' ') + tr("%1 answer(s) of the Claude API for this song have no record that they were kept.").arg(read.answersNotKept.size())).trimmed();
+        if (!read.givenBack.empty())  // MG-5277
+            add = (add + QLatin1Char(' ') + tr("%1 amount(s) held for Claude API requests that were never sent no longer count against your cost limit.").arg(read.givenBack.size())).trimmed();
         openCallsStatus_ = add;
-        if (!add.isEmpty()) {
-            const QString now = statusBar()->currentMessage();
-            statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
-        }
+        addToStatus(add);
         return openApiCalls_;
     }
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
     return openApiCalls_;
 }
 
@@ -2361,8 +2509,6 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     releaseKeptAnswerClaims();  // FR-017: a new opening
     unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
     if (unusedApiAnswers_.empty()) return;
-    const QString now = statusBar()->currentMessage();
-    const auto addToStatus = [&](const QString& add) { statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add); };
     if (projectId == ai::apiroute::kSharedSongKey) {  // FR-014: songs without a workspace share one record; never put into a song
         const auto n = static_cast<int>(unusedApiAnswers_.size());
         const QString folder = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(unusedApiAnswers_.front().file)).path());
@@ -2395,6 +2541,30 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
             said.prepend(tr("%1 earlier answers from the Claude API weren't used; all of them are in %2. Nothing was sent.").arg(n).arg(folder));
     }
     addToStatus(said.join(QStringLiteral("  ")));
+}
+
+void MainWindow::addToStatus(const QString& add) {
+    if (add.isEmpty()) return;
+    const QString now = statusBar()->currentMessage();
+    statusBar()->showMessage(now.isEmpty() ? add : now + QStringLiteral("  ") + add);
+}
+
+// MG-4803: the person closed the notice that named these answers. A line that can't be written names them once more.
+void MainWindow::answersTold(const ai::apiroute::OpenCallsRead& read) {
+    for (std::size_t i = 0; i < read.answersNotKept.size() && i < ai::apiroute::kAnswersListed; ++i)
+        (void)ai::apiroute::recordAnswer(verbApiFolder(opt_.settingsFile), read.answersNotKept[i].project, read.answersNotKept[i].id, ai::apiroute::kTold);
+}
+
+void MainWindow::showNewSongAnswersNotKept() {
+    const auto read = ai::apiroute::newSongAnswersNotKept(verbApiFolder(opt_.settingsFile));
+    // Records that can't be read stay so: a line in the status bar each time, or in the box when an answer is named with them.
+    if (read.answersNotKept.empty() || !opt_.workspaceRecoveryPrompt) addToStatus(QString::fromStdString(ai::apiroute::unreadableNewSongRecordsText(read)));
+    // Join of gate 13: its requests without a closing line are named at every opening of any song (ruling 450), not here.
+    if (read.answersNotKept.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt)
+        return addToStatus(tr("%1 answer(s) of the Claude API for a new song have no record that they were kept.").arg(read.answersNotKept.size()));
+    showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
+    answersTold(read);
 }
 
 void MainWindow::offerKeptEdits() {
@@ -2621,13 +2791,17 @@ void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions
     o.songReadOnlyNow = prepared.songReadOnlyNow;    // MG-4650 (finding 12)
 }
 
-// MG-4883: what the person reads when a lock or a private mark stopped a plan's request. `sent`: the requests that left before it.
+static_assert(std::string_view(qt::kPersistencePausedCode) == ai::kSavePausedCode, "MG-4707: the save pause has one code");
+
+// MG-4883: what the person reads when a lock, a failing save (MG-4707) or a private mark stopped a plan's request. `sent`: the requests that left before it.
 Error noPlan(const Error& why, int sent) {
     if (!ai::endsPlanWithoutFallback(why.code)) return why;
     const std::string head = sent > 0 ? "the AI's answer could not be used, and it was not asked again: " : "nothing was sent: ";
     if (why.code == ai::kComposeLockedCode) return {why.code, head + why.message + "."};
-    const std::string notSent = "Not sent: ";  // MG-4338: a whole sentence of its own, which starts with this
-    return {why.code, head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message)};
+    const std::string notSent = "Not sent: ";  // MG-4338, MG-4707: a whole sentence of its own, which starts with this
+    const std::string said = head + (why.message.rfind(notSent, 0) == 0 ? why.message.substr(notSent.size()) : why.message);
+    if (why.code == ai::kSavePausedCode) return {why.code, said + " No song was made in its place."};  // owner wording, draft
+    return {why.code, said};
 }
 
 // MG-4353: names the provider of a job while it is asked, so that a withdrawal of `consent` stops it. `list`: MainWindow's.
@@ -2658,8 +2832,8 @@ bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx
 }
 
 // A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
-// Every other note stays as it is.
-void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const std::string& lostLimits) {
+// Every other note stays as it is. `record`: MG-5309, the cost record of a song without a song folder says itself why it refused.
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const std::string& lostLimits, const ComposeRecord* record = nullptr) {
     const auto& all = used.attempts();
     if (rep.usedProvider || all.empty()) return;
     const std::string code = all.back().failureCode;
@@ -2670,10 +2844,15 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const
     if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
     const auto sent = std::count_if(all.begin(), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
     std::string why;
-    if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
+    const char* then = "; ";
+    if (code.rfind("budget.persistent", 0) == 0 && record) {
+        why = record->lastRefusal();
+        if (why.ends_with('.')) then = " ";
+    }
+    else if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
     else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
     else why = all.back().limitText;  // MG-4735: which limit, its value, what is used and where it is set
-    rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
+    rep.note = "provider request stopped (" + code + "): " + why + then + std::to_string(sent) + " request(s) were sent for this plan, " +
                (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
 }
 }  // namespace
@@ -2705,6 +2884,11 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Model planning unavailable: %1").arg(why));
         return -1;
     }
+    // MG-4707 FR-001: nothing paid starts while the open song cannot be saved (before consent and any request).
+    if (const auto paused = doc_->paidWorkPause()) {
+        statusBar()->showMessage(*paused);
+        return -1;
+    }
     // MG-4338: with a private mark in the open song nothing is asked, built or sent.
     const auto content = ai::SongContent::askedIn(doc_->privateMarksSource());
     auto no = ai::privateRefusal(content);
@@ -2725,6 +2909,13 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Not sent: the AI's plan could not be kept on this computer (%1 cannot be written).").arg(QDir::toNativeSeparators(plansFolder())));
         return -1;
     }
+    // MG-5309: without a song folder the request is entered in a record of its own; it must be usable before anything is asked.
+    const auto record = doc_->attached() ? nullptr : composeRecord_;
+    if (record)
+        if (const Status ready = record->ready(); !ready) {
+            statusBar()->showMessage(QString::fromStdString(ready.error().message));
+            return -1;
+        }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
     qt::ConsentRequest request = qt::consentRequestFor(ps);
     // MG-2528: this job's own parts first, from the request the job will send.
@@ -2758,15 +2949,17 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     };
     qt::ProviderChainOptions pricing;
     pricing.claude = *cfg;
-    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    applySpendSafety(pricing, kComposeRole);  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, record, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_, consent = qt::consentKey(request)](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         std::unique_lock<std::timed_mutex> turn(*turns, std::defer_lock);
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
+        // MG-4707 FR-001: asked again once the job has its turn, directly before the plan request.
+        if (const auto paused = qt::paidWorkPause()) return noPlan(Error{ai::kSavePausedCode, *paused}, 0);
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
         // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.
@@ -2785,12 +2978,16 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         ai::StructuredOptions planOptions;
         planOptions.received = ctx.received;  // MG-4802: on disk before it is checked
         planOptions.content = content;
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = [&] {
             const AskedNow now(asked, provider, consent);
             return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         }();
-        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
+        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string(), record.get());
         turn.unlock();
         if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
@@ -2865,7 +3062,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
     pricing.local = *cfg;  // MG-4650 (FR-007): the song's rows name the local model's profile id, as Claude's do
-    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    applySpendSafety(pricing, kComposeRole);  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_,
@@ -2883,7 +3080,11 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
         provider.stateContent(content);
-        provider.stateLastCheck(locks);
+        // MG-4707: saving is asked about first, then the locks (MG-4883), right before every request of the plan (the repair too).
+        provider.stateLastCheck([locks]() -> Status {
+            if (const auto paused = qt::paidWorkPause()) return Status::fail(qt::kPersistencePausedCode, *paused);
+            return locks();
+        });
         auto plan = [&] {
             const AskedNow now(asked, provider, consent);  // without a consent no withdrawal names it
             return ai::planWithFallback(&provider, p, 2, seed, &rep);
@@ -4344,6 +4545,11 @@ bool MainWindow::mayLosePlans() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-4803: an answer that the person let go is gone only when the window does close; a later question may keep it open.
+    const auto gone = qScopeGuard([this, e] {
+        if (!e->isAccepted()) return;
+        for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
+    });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())

@@ -209,7 +209,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
     out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
-    if (mg::ai::endsPlanWithoutFallback(r.failure.code)) {  // MG-4883
+    if (mg::ai::endsPlanWithoutFallback(r.failure.code)) {  // MG-4883, MG-4707
         out.locked = r.failure.message;
         out.lockedCode = r.failure.code;
     }

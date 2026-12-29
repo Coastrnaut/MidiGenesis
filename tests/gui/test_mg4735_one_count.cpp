@@ -124,6 +124,7 @@ struct Durable {
 };
 Durable makeDurable(StudioWindow& s) {
     ws::WorkspaceService* svc = s.w->document()->workspaceService();
+    if (!svc) return {};  // the caller's QVERIFY names it instead of a crash
     auto head = svc->snapshot("main");
     if (!head.ok()) return {};
     ws::IdGenerator& g = ws::processIdGenerator();
@@ -253,6 +254,7 @@ private slots:
     void sameTimeCost();
     void noLimitBothSend();
     void otherPagesRefused();
+    void readOnlySongHoldsLocalWork();  // ruling 489
     void batchCounts();
     void lostLimitRefuses();
     void failureNotRepeated();
@@ -589,6 +591,29 @@ constexpr Page kPages[] = {{"AI verb", Way::Claude, pressVerb}, {"Generate > Com
                            {"Test connection", Way::Local, pressTest}, {"status check", Way::Claude, pressCheck}, {"status check, local model", Way::Local, pressCheck}};
 
 }  // namespace
+
+// Ruling 489: a second window has the song open read-only. A plan and a composed song belong in that song, so the AI song flow and
+// Compose ask a model on this computer for nothing there; Check status, two fixed sentences, goes. The first window still sends.
+void TestMg4735OneCount::readOnlySongHoldsLocalWork() {
+    StudioWindow s;
+    open(s, Way::Local);
+    if (QTest::currentTestFailed()) return;
+    auto first = std::move(s.w);
+    open(s, Way::Local);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.w->document()->workspaceReadOnly(), "precondition: the second window has the song open read-only");
+    const QString flow = askForPlan(s);
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY2(flow.contains("open read-only in this window"), qPrintable(flow));
+    const QString compose = pressCompose(s);
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY2(compose.contains("open read-only in this window"), qPrintable(compose));
+    const QString checked = pressCheck(s);
+    QVERIFY2(s.requests.count() == 1, qPrintable(checked));
+    s.w = std::move(first);
+    (void)askForPlan(s);
+    QVERIFY(s.requests.count() > 1);
+}
 
 // The flow used all requests of the parameters page: every other page sends nothing and says why, in the same words. The other
 // order: what a page used is gone for the flow.

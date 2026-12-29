@@ -175,9 +175,15 @@ std::string issueTextWithPositionsSha256();  // as issueTextFormatSha256(), for 
 // place of the window is added and named as the window's. An empty issue list means that the draft was not JSON.
 struct WindowPlace {
     int section = 0;             // from 0
-    std::string track;           // as in the song
+    std::string track;           // as in the song; for the caller's records only, never written into a line (MG-4717)
     int fromBar = 1, toBar = 1;  // from 1, inclusive
+    StableId trackId = 0;        // MG-4717: the window's track; 0 = unknown, gives "the window's track"
 };
+// MG-4717: the words a model reads for the window's track. The sent name (MG-3551) when the track with `trackId` is in `base`,
+// its name matches exactly one track there, the sent name has at least 3 characters and the track has no private part
+// (MG-4303; marks that can't be read count as private); else "track at position <i> (counted from 0)" when the track is in
+// `base`; else "the window's track". Never the window's name string.
+std::string windowTrackWords(const Composition& base, const WindowPlace& window);
 std::vector<std::string> formatRepairIssueLines(const Composition& song, const Json& draft, const std::vector<IngestIssue>& issues, const WindowPlace& window);
 std::string repairIssueTextSha256();  // as issueTextFormatSha256(), for the lines of the repair turn
 // The number after `prefix` in an issue path ("/patch/add/3/pitch" with "/patch/add/" gives 3).

@@ -218,7 +218,7 @@ In a song session of a workspace project:
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -231,11 +231,14 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   writes it to a file you choose. Nothing is sent again.
   Above that button the panel says whether it found e-mail addresses, file paths or keys in the answer. The file holds
   them too.
-- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
-  closing the window and closing the studio ask first while a paid answer is unsaved, also an answer to a question. If the program crashes or the power
-  fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
+- **Claude API:** the answer is stored in a file on this computer before it is shown, and the panel names that file. Only
+  when that file can't be written is the answer only in this window; then **Cancel result**, the next **Send**, closing the
+  window and closing the studio ask first.
+  When you open that song again, a notice names, once, each request whose answer could not be stored and has no record that it
+  was kept, with its time, model and cost. It says where to look first: the answer may be in the song all the same.
+  For a new song that had no folder yet, the studio names such a request at its next start or when you next make a New song with AI window, whichever comes first, and says where to look. Nothing is sent again.
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
-  still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
+  still asks about an answer that is only in this window. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song. A line above **Send** says so in every case and names the song.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
@@ -400,6 +403,18 @@ count towards its call limit for the run. If none is left, the studio says so an
 A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
 can still start offline.
 
+If part of a song's records can't be read, MidiGenesis starts or resumes no AI run and asks for no plan in this song, because it can't tell
+which requests were already sent and may have been billed. You can still cancel or pause a run, edit, undo, save and export, and generate
+offline. What you can do: try again after a moment; close other programs that use the song's folder, such as a cloud program; if it stays,
+restore a backup as a new workspace (**File > Restore Backup as New Workspace**).
+
+If MidiGenesis says that a cancelled run could not be saved as cancelled, look at it again after a restart: when the song's records can be
+read again, **Resume** may be offered for that run. Nothing is sent by itself. Cancel the run once more if you don't want it.
+
+MidiGenesis can't notice when another program puts an older copy of a song file back. The song then doesn't know the requests that were
+sent after that copy, and **Resume** could send them again. If a cloud program keeps your songs in step, close the song before the program
+restores or replaces files.
+
 ### Routing roles to providers
 
 Each of the 20 composer roles can run offline or use a provider profile (a saved choice of provider, server and model,
@@ -524,7 +539,9 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
   count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
   again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
-  its results, and other songs keep their count.
+  its results, and the other counts stay. If the open song has no song folder, it counts all songs without one from 0 again.
+  If the studio keeps saying that the cost record for songs without a song folder can't be opened, also after a restart of the
+  computer, move that file to another place; then Start a new count works.
   If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
   When this window has the song read-only (another studio window or another program, such as the MCP server, has it open,
   you chose Open read-only, or its file is damaged), it doesn't send the song to a model that charges per request: if another
@@ -553,7 +570,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
   limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
-  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder, and the test batches of the Provider studio, keep their own count. Only an
+  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder share one count,
+  which goes on after a restart. A song folder that you make later starts its own count at 0. The test batches of the Provider studio keep their own count. Only an
   explicit renewal opens a new period, and the old period stays listed; the studio itself has no renewal action, so in the
   studio the way to count again from 0 is Start a new count. A copy of the song folder carries what the song had used and then
   counts on its own, so each copy has the remaining room again; restoring an older backup of the song brings back its older
@@ -582,7 +600,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -1386,7 +1404,7 @@ depend on your own agreement: check the source. A local server keeps data on thi
 own settings; for another approved server MidiGenesis cannot know its retention.
 
 **What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
+and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
@@ -1482,7 +1500,8 @@ number, exchange, saved and expiry times (UTC) and encrypted size. The text is n
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
 dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
-there are; **Delete all records...** removes them all together with every transcript. A portable archive leaves both out
+there are; **Delete all records...** removes them all together with every transcript. The stored answers of the Claude API for
+this song are deleted too, also those you didn't use. A portable archive leaves the records and the transcripts out
 by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
@@ -1534,11 +1553,14 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
   Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
   untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
-  "deleted" only when the entry is really gone, otherwise it reports the failure.
+  "deleted" only when the entry is really gone, otherwise it reports the failure. If you chose a key file, Claude can still
+  use its account after that; the page names the file and offers *Stop using the key file*. That forgets the file's path and
+  account in MidiGenesis; the file itself, with its keys, stays where it is.
 - **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
   looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
   detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
-  token. Removing one connection never touches the other.
+  token. If the token can't be deleted, the page says that it is still stored, the connection is switched off and the
+  address stays, so that you can try again. Removing one connection never touches the other.
 - **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
   (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
   summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names

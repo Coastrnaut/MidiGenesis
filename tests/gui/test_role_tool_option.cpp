@@ -9,6 +9,7 @@
 #include <QtTest>
 #include <atomic>
 #include <mutex>
+#include "../core_standalone/session_mode_fixture.h"
 
 #include "composer_session.h"
 #include "document.h"
@@ -103,17 +104,12 @@ void TestRoleToolOption::toolTurnsAreUsedAndKept() {
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(dir.path()).ok());
     // A durable session so the run keeps a resume record (MG-611 follow-up).
-    auto* wsvc = doc.workspaceService();
-    auto head = wsvc->snapshot("main");
-    QVERIFY(head.ok());
-    auto tx = wsvc->store().write();
-    QVERIFY(tx.ok());
-    const ws::UtcTime t = ws::utcNow();
-    ws::WorkspaceSessionRecord s{ws::processIdGenerator().next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided,
-                                 std::nullopt, "{}", ws::SessionStatus::Active, t, t};
-    QVERIFY(tx.value()->insertSession(s).ok() && tx.value()->commit().ok());
+    // A whole one: from a session that can't be loaded no request leaves (MG-5313).
+    orch::SessionService sessions(doc.workspaceService()->store());
+    const auto session = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+    QVERIFY(session.ok());
     ComposerSessionService svc(&doc);
-    svc.setDurableLoopSession(s.id);
+    svc.setDurableLoopSession(session.value());
     auto mock = std::make_shared<Counter>();
     ComposerSessionService::StartParams p;
     p.useProvider = true;
@@ -124,7 +120,7 @@ void TestRoleToolOption::toolTurnsAreUsedAndKept() {
     waitIdle(svc);
     QVERIFY(svc.toolPolicy() != nullptr);
     QCOMPARE(svc.toolPolicy()->turns(), 3);
-    QVERIFY(mock->toolDefinitions.load() > 0);  // the tool-use arm offers tools
+    QVERIFY2(mock->toolDefinitions.load() > 0, qPrintable(svc.statusText()));  // the tool-use arm offers tools
     QVERIFY(logHas(svc.coordinator(), "arm: tool use, up to 3 turns per role"));
     QCOMPARE(armNotes(svc.coordinator()), 1);
     const auto rec = doc.draft(QStringLiteral("composer.resume"));

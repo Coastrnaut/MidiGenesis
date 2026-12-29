@@ -3,11 +3,13 @@
 //
 //   task_success_harness --plan PLAN.mgl --out FILE [--runs N] [--journeys a,b] [--counts-only] [--timeout-s S]
 //                        [--revision SHA]
+//   task_success_harness --check-dialogs     the harness's own rules for dialogs, on empty dialogs; no studio, no report
 //
 // Exit codes: 0 ok, 1 a journey failed / counts differ between runs / network object, 2 usage or not offscreen,
 // 3 FILE exists, 4 another benchmark or harness process runs (timed runs only), 5 timeout.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QDialog>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -15,10 +17,12 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStringList>
+#include <QTest>
 #include <QTimer>
 #include <algorithm>
 #include <cstdio>
 #include <map>
+#include <memory>
 #include <thread>
 
 #include "midigenesis/core/platform.h"
@@ -135,6 +139,83 @@ QJsonObject journeyJson(const Journey& j, const std::vector<RunRecord>& runs, bo
     return {{"id", j.id}, {"title", j.title}, {"goal", j.goal}, {"feature", j.feature}, {"runs", runArr}, {"gaps", gaps}, {"stats", stats}};
 }
 
+// MG-5296: which dialog goes to which handler, and which one is unexpected.
+int checkDialogs() {
+    const QString start = QStringLiteral("startScreen"), question = QStringLiteral("localLookQuestion");
+    const auto show = [](const QString& name) {
+        auto d = std::make_unique<QDialog>();
+        d->setObjectName(name);
+        d->setWindowTitle(name);
+        d->open();
+        return d;
+    };
+    const auto polled = [] { QTest::qWait(50); };
+    QWidget* taken = nullptr;
+    const auto take = [&taken](QWidget* w) { taken = w; };
+    const QString second = QStringLiteral("unexpected dialog QDialog 'startScreen'");
+    struct Case {
+        const char* name;
+        std::function<void(Harness&)> run;
+        QStringList errors;
+    };
+    const std::vector<Case> cases{
+        {"the own dialog comes back", [&](Harness& h) {
+             h.ownDialog(start);
+             const auto s = show(start);
+             polled();
+             const auto q = show(QStringLiteral("other"));  // no handler: unexpected, and closed
+             polled();
+             s->hide();
+             s->open();
+             polled();
+         }, {QStringLiteral("unexpected dialog QDialog 'other'")}},
+        {"a second one with the own name", [&](Harness& h) {
+             h.ownDialog(start);
+             const auto s = show(start);
+             polled();
+             const auto again = show(start);
+             polled();
+         }, {second}},
+        {"a new one after the own dialog is gone", [&](Harness& h) {
+             h.ownDialog(start);
+             auto s = show(start);
+             polled();
+             s.reset();
+             const auto again = show(start);
+             polled();
+         }, {second}},
+        {"the own dialog is covered before the poll sees it, then a second one opens", [&](Harness& h) {
+             h.ownDialog(start);
+             h.expectDialog(take, question);
+             const auto s = show(start);
+             h.ownDialog(s.get());
+             const auto q = show(question);
+             polled();
+             if (taken != q.get()) h.error(QStringLiteral("the question didn't reach its handler"));
+             q->close();
+             const auto again = show(start);
+             polled();
+         }, {second}},
+        {"another dialog instead of the named one", [&](Harness& h) {
+             h.expectDialog(take, question);
+             const auto other = show(QStringLiteral("other"));
+             polled();
+             if (taken) h.error(QStringLiteral("the handler took another dialog"));
+         }, {QStringLiteral("unexpected dialog QDialog 'other'"), QStringLiteral("1 expected dialog(s) never opened")}},
+    };
+    Harness h;
+    int bad = 0;
+    for (const Case& c : cases) {
+        taken = nullptr;
+        const RunRecord r = h.runJourney({QStringLiteral("dialogs"), {}, {}, {}, {}, c.run, Launch::Timed}, 0, false);
+        const bool same = r.errors == c.errors;
+        bad += same ? 0 : 1;
+        std::printf("dialogs %s: %s%s\n", same ? "ok" : "FAILED", c.name, same ? "" : qPrintable(QStringLiteral(" (got: %1)").arg(r.errors.join(QStringLiteral("; ")))));
+    }
+    std::printf("task_success_harness: dialogs %s\n", bad ? "FAIL" : "OK");
+    return bad ? 1 : 0;
+}
+
 }  // namespace
 
 #if defined(_WIN32)
@@ -167,7 +248,7 @@ MG_TEST_MAIN_ARGS(task_success_harness, int argc, char** argv) {
     QString planPath, out, revision = QStringLiteral("unknown");
     QStringList only;
     int runs = 3, timeoutS = 900;
-    bool countsOnly = false;
+    bool countsOnly = false, dialogsOnly = false;
     const QStringList args = app.arguments();
     for (int i = 1; i < args.size(); ++i) {
         const QString& a = args[i];
@@ -179,11 +260,13 @@ MG_TEST_MAIN_ARGS(task_success_harness, int argc, char** argv) {
         else if (a == "--timeout-s" && hasNext) timeoutS = args[++i].toInt();
         else if (a == "--revision" && hasNext) revision = args[++i];
         else if (a == "--counts-only") countsOnly = true;
+        else if (a == "--check-dialogs") dialogsOnly = true;
         else {
             std::fprintf(stderr, "ERROR usage: task_success_harness --plan PLAN.mgl --out FILE [--runs N] [--journeys a,b] [--counts-only] [--timeout-s S] [--revision SHA]\n");
             return 2;
         }
     }
+    if (dialogsOnly && QGuiApplication::platformName() == QStringLiteral("offscreen")) return checkDialogs();
     if (planPath.isEmpty() || out.isEmpty() || runs < 1 || runs > 20 || timeoutS < 10) {
         std::fprintf(stderr, "ERROR usage: --plan and --out are required; runs 1..20; timeout >= 10 s\n");
         return 2;

@@ -380,7 +380,9 @@ int caseFlow() {
         frag.replies = {ok("PAT hook LEAD\nM A4 4 r 12\n")};
         auto pw3 = se::prepareWrite(*p.svc, r3, b);
         auto flow3 = orch::CandidateFlow::open(*p.svc, r3.branch).take();
+        r3.songOnDraft = true;  // MG-4803: as an earlier reply of this run left it; this reply puts no song on the draft
         CHECK(CODE(se::sendWrite(*p.svc, flow3, r3, pw3.value(), b, kBackend, frag.transport(), frag.transport(), yes), "proof_e.no_chart"));
+        CHECK(!r3.songOnDraft);
         CHECK(r3.chart.empty() && frag.requests.size() == 1);
         CHECK(se::runRecord(r3)["outcome"].asString() == "declined" && se::runRecord(r3)["code"].asString() == "proof_e.no_chart");
     }

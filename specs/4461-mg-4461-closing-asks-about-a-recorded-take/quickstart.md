@@ -13,6 +13,7 @@
 | Edge: Cancel in a later question | keptTakeStaysAfterCancel (Undo takes it back; the review window shows no old take) | the take is discarded when closing is cancelled |
 | Edge: the song can't be saved after Keep | saveFailsAfterKeep | the take is written again at the next close |
 | Edge: order | `answerIsAskedAboutBeforeATake` in `test_verb_reply_kept` (stand-in answer) | the take is asked about first |
-| FR-007 | the guide's text check | the paragraph is missing |
+
+FR-007 (the guide's paragraph) has no planted fault: no test reads the guide's paragraph, so taking it out can turn nothing red. It is checked by reading (T004, docs/guides/professional.md 901-907). The row "FR-007 | the guide's text check | the paragraph is missing" was dropped on 2026-12-28 for that reason (outside reader's T006 verdict, closeout/box-verdicts-g14.md, fourth batch).
 
 By hand (needs a MIDI keyboard): Transport > MIDI devices, Record arm active track, record a few notes, stop, close the window.

@@ -146,6 +146,7 @@
 #include <vector>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "../support/mg4741_counting_stores.h"
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/budget_journal.h"
@@ -237,8 +238,10 @@ std::shared_ptr<qt::CredentialStore> g_testCredentialStore;  // mgrv::testing::s
 std::atomic<int> g_keyFilesOpened{0};
 bool g_realRunBarrier = false;  // mgrv::testing::setRealRunBarrier; off in the tool itself
 std::atomic<int> g_realRunsStopped{0};
-std::shared_ptr<qt::CredentialStore> credentialStore() {
+// MG-4831: a practice run keeps its made-up keys in memory; only a paid run opens this computer's key store.
+std::shared_ptr<qt::CredentialStore> credentialStore(bool mock) {
     if (g_testCredentialStore) return g_testCredentialStore;
+    if (mock) return mgrv::testing::practiceCredentialStore();
     return std::make_shared<qt::WindowsCredentialStore>();
 }
 auto readKeyFile(const QString& file) {
@@ -701,6 +704,13 @@ struct ShareConfig {
 };
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
+// MG-4717: a window's request names its track by position ("track0@1-4"). The run's records, tool log and checkpoint name the
+// window by the plan's key, one form for all, so an answer always leads back to its window. Set at the start of a fullsong run.
+std::map<std::string, std::string> g_planKeys;  // sent task -> the plan's window key
+std::string planKeyOf(const std::string& task) {
+    const auto it = g_planKeys.find(task);
+    return it == g_planKeys.end() ? task : it->second;
+}
 std::optional<ai::BudgetProfile> g_profile;
 bool g_paidClient = false;  // MG-4742: true only in the program mg_real_run (runPaidClient)
 std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
@@ -938,7 +948,8 @@ bool ensureRing(std::string& error) {
                 recordLine(w->wireLog, j);
             }
         });
-    g_ring->followFile(path);  // MG-5239: a person may change the key list during the run
+    // MG-5239, MG-4756: a person may change the key list during the run; every reservation and cost is booked on the file as it is then.
+    g_ring->followFile(path);
     g_ring->setExtraRecord([](const std::string& label, std::int64_t extraMicros, bool booked) {  // FR-026
         const bool ok = booked ? recordLine(g_share.spendFile, keyAmountLine("key_booked", "booked_usd", t_answerLine.id, label, extraMicros)) : t_answerLine.kept;
         if (ok && !booked) (void)recordLine(g_share.spendFile, keyAmountLine("key_missing", "missing_usd", t_answerLine.id, label, extraMicros));
@@ -1540,7 +1551,7 @@ public:
         }
         if (!req.turns.empty())
             if (auto pj = Json::parse(req.turns.front().text); pj.ok() && pj.value().isObject() && pj.value()["task"].isString())
-                o["window"] = pj.value()["task"].asString();
+                o["window"] = planKeyOf(pj.value()["task"].asString());
         o["wall_ms"] = static_cast<std::int64_t>(ms);
         o["charged_usd"] = booking.usd;
         if (booking.priceUnknown) o["price_unknown"] = true;  // MG-5239: response_model names the model, or none
@@ -3092,7 +3103,7 @@ private:
     static std::string cellKeyOf(const ai::StructuredRequest& req) {
         if (req.turns.empty()) return "request";
         auto j = Json::parse(req.turns.front().text);
-        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return j.value()["task"].asString();
+        if (j.ok() && j.value().isObject() && j.value()["task"].isString()) return planKeyOf(j.value()["task"].asString());
         return "request";
     }
     void writeMockFixture(const ai::StructuredRequest& req) {
@@ -3671,8 +3682,8 @@ struct ChainBuilder {
                     return QString::fromStdString("sk-ant-mock-c15-" + label + std::string(24, '0'));
                 };
             } else {
-                auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
-                g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(false));
+                g_ring->setKeyStore(vault);
                 credential = qt::makeKeyRingCredentialSource(vault, g_ring);
             }
             g_ringWire = wire;
@@ -4200,7 +4211,7 @@ public:
         ai::StructuredRequest req = in;
         req.model = model_;
         auto j = Json::parse(req.turns.front().text);
-        const std::string key = j.ok() ? j.value()["task"].asString() : std::string();
+        const std::string key = j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string();
         for (const auto& w : windows_)
             if (w.key == key) req.system = systemFor(w) + systemSuffix_;
         return p_->send(req);
@@ -4576,7 +4587,7 @@ private:
 std::string windowKeyOf(const ai::StructuredRequest& req) {
     if (req.turns.empty()) return "unknown";
     auto j = Json::parse(req.turns.front().text);
-    return j.ok() ? j.value()["task"].asString() : std::string("unknown");
+    return j.ok() ? planKeyOf(j.value()["task"].asString()) : std::string("unknown");
 }
 
 // MG-1134: what the fullsong workflow's windows sent and received (requests and tool calls), for the record blocks.
@@ -4935,9 +4946,9 @@ Json buildGenCensus(const GenSettings& gs, const std::string& model, const std::
         const auto ctx = genWindowContext(base, edit::canonicalEventHash(*base), w);
         for (const char* stage : {"critique", "draft", "repair"}) {  // sorted; the same tools at every stage (plan.md note)
             const std::string st = stage;
-            const std::string text = st == "draft"    ? orch::windowRequestText(w, 0)
-                                     : st == "repair" ? orch::windowRequestText(w, 1, {"ingest.json"})
-                                                      : orch::windowRequestText(w, 1, {"critique.finding"});
+            const std::string text = st == "draft"    ? orch::windowRequestText(*base, w, 0)
+                                     : st == "repair" ? orch::windowRequestText(*base, w, 1, {"ingest.json"})
+                                                      : orch::windowRequestText(*base, w, 1, {"critique.finding"});
             const auto tools = genArmTools(ctx, w, scope, gs.deniedFamilies);
             std::set<std::string> names;
             std::vector<const ai::ClientTool*> offer;
@@ -5820,7 +5831,7 @@ ai::StructuredRequest fullsongFirstRequest(const Composition& reference, const C
     req.model = model;
     req.maxTokens = o.maxTokens;
     req.system = (study ? studyWindowSystemText(reference, *study, w) : windowSystemText(reference, w)) + systemSuffix;
-    req.turns = {{"user", orch::windowRequestText(w), {}, {}}};
+    req.turns = {{"user", orch::windowRequestText(skeleton, w), {}, {}}};
     if (o.variant == orch::WorkflowVariant::ToolUse) {
         const auto score = std::make_shared<const Composition>(skeleton);
         const orch::IngestScope scope = orch::windowScope(reference, w);
@@ -5875,8 +5886,8 @@ std::string longestRepairTurn(const Composition& reference, const orch::StudyWin
     }
     Json draft = Json::object();
     draft["patch"] = orch::notePatchToJson(patch);
-    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar});
-    return orch::windowRequestText(w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
+    const auto lines = orch::formatRepairIssueLines(reference, draft, issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
+    return orch::windowRequestText(reference, w, 1, std::vector<std::string>(issues.size(), issues.front().code), lines);
 }
 
 std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const FullsongOptions& fo, const std::optional<GenSettings>& gen) {
@@ -5913,7 +5924,9 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"brief_id", fo.study ? Json(fo.briefId) : Json()},
             {"brief_sha256", fo.study ? Json(fo.briefSha256.toStdString()) : Json()},
             {"seed", fo.study ? Json(std::to_string(fo.seed)) : Json()},
-            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
+            {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))},
+            // MG-4717: one run never holds requests of two texts; a checkpoint from before this setting is refused too
+            {"window_request_text_sha256", Json(orch::windowRequestTextSha256())}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
     if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise
@@ -6517,6 +6530,11 @@ int cmdFullSong(const Args& a) {
     if (!refR.ok()) return 4;
     const Composition reference = refR.value();
     const auto windows = orch::studyWindows(reference);
+    g_planKeys.clear();
+    for (const auto& w : windows) {
+        const std::string task = orch::windowSentTask(reference, w);
+        if (orch::windowOfSentTask(reference, windows, task) == &w) g_planKeys[task] = w.key;
+    }
     if (!fullsongCheckKeys(fo, windows)) return 2;
     const QString selection = fo.windows;
 
@@ -7089,7 +7107,7 @@ private:
         }
         if (s_->reference && task.isObject())
             for (const auto& w : orch::studyWindows(*s_->reference))
-                if (w.key == task["task"].asString()) {
+                if (w.key == planKeyOf(task["task"].asString())) {
                     orch::NotePatch patch = orch::windowPatch(*s_->reference, w);
                     // MG-1144: the fsd_* scripts answer the first draft of a window (first attempt, first request) with planted
                     // issues and later drafts validly; fsd_all_invalid plants them in every draft. fsd_invalid_then_valid
@@ -7582,6 +7600,9 @@ int localPortOf(const QString& url) {
     return u.port(qt::kLmStudioDefaultPort);
 }
 
+// A practice run reads ring keys only from a planted test vault.
+bool testVaultPrefix(const QString& p) { return p.startsWith("MidiGenesis/test/") && p.endsWith('/') && p.size() > 17; }
+
 int cmdConnect(const Args& a) {
     const QString outDir = a.get("out");
     if (outDir.isEmpty()) return 2;
@@ -7591,6 +7612,11 @@ int cmdConnect(const Args& a) {
     const bool doLocal = a.get("local", "yes") != "no";
     if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
         std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
+    const QString testVault = a.get("vault-prefix");  // MG-4882: with it a mock run reads its key as a real run does
+    if (!testVault.isEmpty() && !(g_share.ring && g_share.mock && testVaultPrefix(testVault))) {
+        std::fprintf(stderr, "usage: --vault-prefix MidiGenesis/test/<name>/ is for connect with --share and --mock yes only\n");
         return 2;
     }
     const auto before = qt::transportCounters();
@@ -7615,21 +7641,27 @@ int cmdConnect(const Args& a) {
                 failed = true;
             } else {
                 std::function<std::optional<QString>()> credential;
-                if (g_share.mock) {
+                if (g_share.mock && testVault.isEmpty()) {
                     g_ring->setCredentialCheck([](const std::string&) { return true; });
                     const std::string label = g_ring->activeLabel();
                     if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
                 } else {
-                    auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore());
-                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(
+                        credentialStore(g_share.mock), testVault.isEmpty() ? QString::fromLatin1(qt::kKeyRingCredentialPrefix) : testVault);
+                    g_ring->setKeyStore(vault);
                     credential = qt::makeKeyRingCredentialSource(vault, g_ring);
-                    if (auto k = credential()) {
+                    const ai::KeyRingLedger ringNow = g_ring->snapshot();
+                    const ai::RingKey* active = ringNow.find(ringNow.active);
+                    if (const auto own = active ? ai::ownKeyStored(*active, *vault) : okStatus(); !own.ok()) {  // MG-4882
+                        c["error_code"] = own.error().code;
+                        c["error_message"] = own.error().message;
+                    } else if (auto k = credential()) {
                         key = k->toStdString();
                         k->fill(QChar(u'x'));
                     }
                 }
                 if (key.empty()) {
-                    c["error_code"] = "keyring.no_usable_key";
+                    if (!c.contains("error_code")) c["error_code"] = "keyring.no_usable_key";
                     failed = true;
                 } else {
                     ai::registerSessionSecret(key);
@@ -7660,7 +7692,7 @@ int cmdConnect(const Args& a) {
             const QString target = QStringLiteral("MidiGenesis/test/mg-607-connect-%1-%2")
                                        .arg(QCoreApplication::applicationPid())
                                        .arg(QDateTime::currentMSecsSinceEpoch());
-            auto store = credentialStore();
+            const auto store = credentialStore(mock);
             auto consent = std::make_shared<qt::ConsentStore>(tmp.filePath("consent.ini"));  // never the studio's
             qt::StudioConnectCommitPort commit(store, consent, tmp.filePath("settings.ini"), target);
             qt::ClaudeModelsHttpConfig mc;
@@ -7676,6 +7708,7 @@ int cmdConnect(const Args& a) {
             c["pinned_model"] = pin;  // empty = the newest-Opus default
             std::atomic<bool> cancel{false};
             const auto t0 = std::chrono::steady_clock::now();
+            commit.noteYes();  // MG-5303, as the window does
             const auto v = connector.validate(key, true, cancel);
             ai::ConnectResult res;
             if (v.ok) res = connector.commit(key, v);
@@ -7721,7 +7754,7 @@ int cmdConnect(const Args& a) {
             cr["stored"] = stored;
             auto removed = store->remove(target);
             cr["deleted"] = removed.ok() && (removed.value() || !stored);
-            const bool absent = !credentialStore()->read(target).has_value();
+            const bool absent = !credentialStore(mock)->read(target).has_value();
             cr["verified_absent"] = absent;
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
@@ -8249,7 +8282,7 @@ int cmdAiSong(const Args& a) {
     orch::DurableSessionConfig dcfg;
     dcfg.mode = ws::SessionMode::Guided;
     dcfg.branch = "main";
-    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user());
+    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user(), true);
     if (!adopted.ok()) {
         out["error"] = "adopt: " + adopted.error().code;
         return done(3);
@@ -10528,7 +10561,7 @@ int cmdPreflightProbe(const Args& a) {
     QString prefix = QString::fromLatin1(qt::kKeyRingCredentialPrefix);
     const QString testPrefix = a.get("vault-prefix");
     if (g_share.mock) {
-        if (!testPrefix.startsWith("MidiGenesis/test/") || !testPrefix.endsWith('/') || testPrefix.size() <= 17) {
+        if (!testVaultPrefix(testPrefix)) {
             std::fprintf(stderr, "usage: a mock preflight reads only a planted test vault: give --vault-prefix MidiGenesis/test/<name>/\n");
             return 2;
         }
@@ -10563,8 +10596,8 @@ int cmdPreflightProbe(const Args& a) {
     bool present = false, loaded = false;
     std::string masked;
     if (ringOk) {
-        auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(), prefix);
-        g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+        auto vault = std::make_shared<qt::CredentialKeyVault>(credentialStore(g_share.mock), prefix);
+        g_ring->setKeyStore(vault);
         const ai::KeyRingLedger l = g_ring->snapshot();
         const double used = static_cast<double>(l.combinedSpentMicros() + l.combinedReservedMicros()) / 1e6;
         r["combined_cap_usd"] = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
@@ -10576,7 +10609,9 @@ int cmdPreflightProbe(const Args& a) {
         if (active.empty()) blocked.push(Json("keyring." + ai::rolloverReasonName(d.reason) + ": no key in the ring can be used"));
         if (!active.empty()) {
             present = vault->has(active);
-            if (auto key = vault->read(active)) {
+            if (const auto own = ai::ownKeyStored(*l.find(active), *vault); !own.ok()) {  // MG-4882
+                blocked.push(Json(own.error().code + ": " + own.error().message));
+            } else if (auto key = vault->read(active)) {
                 loaded = true;
                 std::string k = key->toStdString();
                 masked = k.size() >= 4 ? "..." + k.substr(k.size() - 4) : "...";
@@ -10882,6 +10917,11 @@ void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store) { g_test
 int keyFilesOpened() { return g_keyFilesOpened; }
 void setRealRunBarrier(bool on) { g_realRunBarrier = on; }
 int realRunsStopped() { return g_realRunsStopped; }
+
+std::shared_ptr<qt::CredentialStore> practiceCredentialStore() {
+    static const auto store = std::make_shared<qt::WindowsCredentialStore>(std::make_shared<mgtest::CountingWindowsApi>());
+    return store;
+}
 void setCampaignEnd(std::optional<std::int64_t> utcMillis) { g_testCampaignEnd = utcMillis; }
 namespace {
 // MG-1079 probe adapter: a scripted Claude mock (never a transport) that answers, times out after dispatch, or throws

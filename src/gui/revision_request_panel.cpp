@@ -22,9 +22,12 @@
 
 #include "accessible_naming.h"
 #include "private_line.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/proposal_detail.h"
 #include "midigenesis/orchestration/role_model_change.h"
+#include "midigenesis/qt/payload.h"
 
 namespace mg::gui {
 
@@ -235,11 +238,21 @@ QString RevisionRequestPanel::previewText() {
         preview_->setPlainText(tr("Nothing to preview: %1").arg(q(p.error().message)));
         return preview_->toPlainText();
     }
-    QString t = q(p.value().scopeText) + "\n" + tr("Size %1 bytes, fingerprint %2.").arg(p.value().size).arg(q(p.value().hash));
+    // MG-5320 FR-008: the box shows what a provider would get, after the masking step that every send passes.
+    auto parent = orch::loadCandidate(*song_, parent_.toStdString());
+    if (!parent.ok()) {
+        preview_->setPlainText(tr("Nothing to preview: %1").arg(q(parent.error().message)));
+        return preview_->toPlainText();
+    }
+    ai::StructuredRequest request;
+    request.songTracks = ai::songTrackAliases(parent.value().envelope.score);
+    request.turns = {{"user", p.value().bytes, {}, {}}};
+    const std::string sent = ai::sanitizeRequest(std::move(request), qt::defaultPrivacyPolicy()).turns.front().text;
+    QString t = q(p.value().scopeText) + "\n" + tr("Size %1 bytes, fingerprint %2.").arg(sent.size()).arg(q(sha256Hex(sent)));
     t += "\n" + (p.value().included.empty() ? tr("Your notes and preference reasons are not included.")
                                             : tr("Included because you ticked it: %1.").arg(q(p.value().included.size() == 2 ? "note and preference reasons"
                                                                                                                               : p.value().included.front())));
-    t += "\n\n" + q(p.value().payload.dump(2));
+    t += "\n\n" + q(sent);
     preview_->setPlainText(t);
     return t;
 }

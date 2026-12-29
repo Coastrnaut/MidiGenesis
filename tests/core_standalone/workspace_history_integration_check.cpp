@@ -39,6 +39,7 @@ struct Counters {
     std::map<std::string, int> ops;
     int staleAttempts = 0, staleRefused = 0;
     int lockAttempts = 0, lockRefused = 0;
+    int backRefused = 0;  // MG-4688: going back refused over locked material
     int restarts = 0, removed = 0, checks = 0;
 };
 
@@ -151,8 +152,21 @@ int runSeed(unsigned seed, Counters& k) {
         return !result.ok() && result.error().code == code && stateOf(store) == before;
     };
 
+    // MG-4688 FR-007: the notes locked on every branch head before a step (branch -> note id -> pitch).
+    auto lockedOnHeads = [&] {
+        std::map<std::string, std::map<mg::StableId, int>> out;
+        for (const auto& b : svc->branches().value()) {
+            auto snap = svc->snapshot(b.name);
+            if (!snap.ok() || snap->envelope.score.tracks.empty()) continue;
+            for (const auto& n : snap->envelope.score.tracks[0].notes)
+                if (n.locked) out[b.name][n.id] = n.pitch;
+        }
+        return out;
+    };
+
     for (g_step = 0; g_step < 30; ++g_step) {
         g_op = static_cast<int>(rng() % 16);
+        const auto lockedBefore = lockedOnHeads();
         auto& s = *svc;
         switch (g_op) {
             case 0: {  // person edit on main
@@ -230,7 +244,14 @@ int runSeed(unsigned seed, Counters& k) {
                 CHECK(person.ok());
                 const bool undo = pick(2) == 0;
                 k.ops[undo ? "undo" : "redo"]++;
+                const auto before = s.snapshot("main").value().revision.id;
                 auto r = undo ? person->undo() : person->redo();
+                // MG-4688: going back over material locked now is refused, and nothing is stored.
+                if (!r.ok() && r.error().code == "ws.service.locked") {
+                    CHECK(s.snapshot("main").value().revision.id == before);
+                    k.backRefused++;
+                    break;
+                }
                 CHECK(r.ok() || r.error().code == "ws.bridge.empty");
                 break;
             }
@@ -240,7 +261,13 @@ int runSeed(unsigned seed, Counters& k) {
                 k.ops["restore"]++;
                 auto person = DocumentBridge::attach(s, "main");
                 CHECK(person.ok());
+                const auto before = s.snapshot("main").value().revision.id;
                 auto r = restoreVersion(person.value(), live[pick(live.size())], "restore");
+                if (!r.ok() && r.error().code == "ws.service.locked") {  // MG-4688
+                    CHECK(s.snapshot("main").value().revision.id == before);
+                    k.backRefused++;
+                    break;
+                }
                 CHECK(r.ok() || r.error().code == "ws.restore.nothing");
                 break;
             }
@@ -364,6 +391,29 @@ int runSeed(unsigned seed, Counters& k) {
                 const StoreState before = stateOf(store);
                 CHECK(refusedUnchanged(commitScore(s, "main", snap.token.str(), c, ChangeKind::ManualEdit, Actor::user()), "ws.service.locked", before));
                 k.lockRefused++;
+                // MG-4688: seeded reachable case, in a side song so the seed's own history stays as it was (a later undo
+                // there could otherwise bring the second lock back). The person edits note 1, then locks it; going back to
+                // the version before the edit would change the locked note, so it is refused and nothing is stored.
+                {
+                    mg::Composition e = snap.envelope.score;
+                    if (e.tracks[0].notes.size() < 2 || e.tracks[0].notes[1].locked) break;
+                    MemoryWorkspaceStore sideStore;
+                    auto side = WorkspaceService::create(sideStore, "Side");
+                    CHECK(side.ok());
+                    WorkspaceService t = std::move(side).take();
+                    CHECK(commitScore(t, "main", t.snapshot("main")->token.str(), e, ChangeKind::LockChange, Actor::user()).ok());
+                    const std::string preEdit = t.snapshot("main").value().revision.id.str();
+                    CHECK(bump(e, 1, 7));
+                    CHECK(commitScore(t, "main", t.snapshot("main")->token.str(), e, ChangeKind::ManualEdit, Actor::user()).ok());
+                    e.tracks[0].notes[1].locked = true;
+                    CHECK(commitScore(t, "main", t.snapshot("main")->token.str(), e, ChangeKind::LockChange, Actor::user()).ok());
+                    auto person = DocumentBridge::attach(t, "main");
+                    CHECK(person.ok());
+                    const StoreState held = stateOf(sideStore);
+                    auto back = restoreVersion(person.value(), preEdit, "seeded going back");
+                    CHECK(!back.ok() && back.error().code == "ws.service.locked" && stateOf(sideStore) == held);
+                    k.backRefused++;
+                }
                 break;
             }
             case 13: {  // restart
@@ -439,6 +489,20 @@ int runSeed(unsigned seed, Counters& k) {
             CHECK(snap.ok() && snap->token.contentHash == hash);  // no history loss, identity unchanged
         }
         CHECK(svc->verifyGraph(true).value().ok());
+        // MG-4688 FR-007: every note locked on a branch head before the step keeps its pitch and lock, unless the step
+        // changed locks itself (no step of this gate does: lock changes run only on the side song); a locked note that
+        // disappears fails.
+            for (const auto& [branch, notes] : lockedBefore) {
+                auto snap = svc->snapshot(branch);
+                if (!snap.ok()) continue;  // the branch was removed by the step
+                for (const auto& [id, pitch] : notes) {
+                    const mg::Note* found = nullptr;
+                    if (!snap->envelope.score.tracks.empty())
+                        for (const auto& n : snap->envelope.score.tracks[0].notes)
+                            if (n.id == id) found = &n;
+                    CHECK(found && found->pitch == pitch && found->locked);
+                }
+            }
         auto head = svc->snapshot("main").value();
         if (!head.envelope.score.tracks.empty())
             for (const auto& n : head.envelope.score.tracks[0].notes)
@@ -469,10 +533,11 @@ MG_TEST_MAIN_ARGS(workspace_history_integration_core_check, int argc, char** arg
                 k.restarts, k.removed);
     std::printf("stale attempts %d refused %d; lock-bypass attempts %d refused %d\n", k.staleAttempts, k.staleRefused, k.lockAttempts,
                 k.lockRefused);
+    std::printf("going back refused over locked material %d (MG-4688)\n", k.backRefused);
     std::printf("operations:");
     for (const auto& [op, n] : k.ops) std::printf(" %s=%d", op.c_str(), n);
     std::printf("\n");
-    if (k.staleAttempts == 0 || k.lockAttempts == 0 || k.restarts == 0 || k.removed == 0) {
+    if (k.staleAttempts == 0 || k.lockAttempts == 0 || k.restarts == 0 || k.removed == 0 || k.backRefused == 0) {
         std::fprintf(stderr, "a gate category was never exercised\n");
         return 1;
     }

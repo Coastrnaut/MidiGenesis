@@ -143,7 +143,7 @@ SessionCanceller::SessionCanceller(ws::WorkspaceService& song, SessionService& s
 
 ws::UtcTime SessionCanceller::now() const { return clock_ ? clock_() : ws::utcNow(); }
 
-Result<std::optional<CancellationRecord>> SessionCanceller::record(const ws::SessionId& session) {
+Result<std::optional<CancellationRecord>> SessionCanceller::record(const ws::SessionId& session, Status* whole) {
     auto reader = song_->store().read();
     if (!reader.ok()) return reader.error();
     auto evs = reader.value()->eventsFor(session.str());
@@ -157,6 +157,7 @@ Result<std::optional<CancellationRecord>> SessionCanceller::record(const ws::Ses
         if (!r.ok()) return r.error();
         out = std::move(r).take();
     }
+    if (whole) *whole = reader.value()->whole();
     return out;
 }
 
@@ -177,14 +178,15 @@ Result<std::vector<LateCandidate>> SessionCanceller::lateCandidates(const ws::Se
 }
 
 Status SessionCanceller::admit(const ws::SessionId& session) {
-    auto existing = record(session);
+    Status whole = okStatus();
+    auto existing = record(session, &whole);
     if (!existing.ok()) return existing.error();
     if (existing.value()) return fail("orch.cancel.cancelled", "the session was cancelled; no request is sent");
     auto view = sessions_->load(session);
-    if (!view.ok()) return view.error();
+    if (!view.ok()) return whole.ok() ? view.error() : whole.error();  // a session that doesn't fit together often follows from records read in part
     if (view.value().record.status == ws::SessionStatus::Cancelled)
         return fail("orch.cancel.cancelled", "the session was cancelled; no request is sent");
-    return okStatus();
+    return whole;
 }
 
 Result<CancellationRecord> SessionCanceller::cancel(const ws::SessionId& session, CancellationSignal& signal, const TaskActor& actor,

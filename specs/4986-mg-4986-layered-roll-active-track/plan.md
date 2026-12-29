@@ -43,7 +43,7 @@ tests/gui/test_mg4986_front_roll_track.cpp, an offscreen `MainWindow` (studio2 s
 notes in bars 1-2:
 - `layeredTabUsesLayeredTrack`: single-track roll on Lead; layered tab in front with Bass made active through the layered
   roll only (Alt+Down in the layered view); each of the six commands checked by its result: Record arm → `recorder_` armed
-  track is Bass and the status text names Bass; Regenerate selection and the extension command → the proposal's track;
+  track is Bass and the status bar shows "Armed for recording: Bass"; Regenerate selection and the extension command → the proposal's track;
   Mark hook → the hook's track; Private parts and Merge → the dialog's preset track (read through an accessor or the
   dialog found as a child with a zero-time close).
 - `singleTabUsesSingleTrack`: the same with the single-track tab in front → Lead for all six.

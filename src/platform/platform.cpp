@@ -6,12 +6,14 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <exception>
 #include <fstream>
 #include <iterator>
 #include <random>
 #include <system_error>
 #include <thread>
 #include <utility>
+#include <vector>
 
 namespace mg::platform {
 
@@ -176,6 +178,8 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
 namespace detail {
 // Defined once per platform (platform_windows.cpp / platform_posix.cpp).
 unsigned long currentProcessId();
+std::string computerName();    // MG-4970; "" when it cannot be read
+std::string installationId();  // MG-4970; "" when it cannot be read
 // Creates `tmp` (fails if it exists), writes all bytes and flushes them to the device. 0 ok, 1 create failed, 2 write
 // failed, 3 flush or close failed; `sys` gets the system message. The fault switch acts at the named step.
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys);
@@ -237,12 +241,57 @@ bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::fu
     }
 }
 
+namespace {
+
+// The path for a message. On Windows a name can hold half a character pair, which has no UTF-8 form: u8string() then throws (MG-4970), and
+// each such half is shown as U+FFFD.
+std::string nativeUtf8(const std::filesystem::path& p) {
+    std::u8string s;
+    try {
+        s = p.u8string();
+    } catch (const std::system_error&) {
+        std::u16string units = p.u16string();
+        const auto within = [&](std::size_t i, int from, int to) { return i < units.size() && units[i] >= from && units[i] <= to; };
+        for (std::size_t i = 0; i < units.size(); ++i) {
+            if (within(i, 0xD800, 0xDBFF) && within(i + 1, 0xDC00, 0xDFFF)) ++i;  // a whole pair
+            else if (within(i, 0xD800, 0xDFFF)) units[i] = 0xFFFD;
+        }
+        s = std::filesystem::path(units).u8string();
+    }
+    return std::string(s.begin(), s.end());
+}
+
+}  // namespace
+
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
     const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
     std::error_code ec;
     if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
-    const std::u8string held = heldFile(from).filename().u8string();
-    return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + std::string(held.begin(), held.end()) + " open");
+    const std::string held = nativeUtf8(heldFile(from).filename());
+    return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + held + " open");
+}
+
+mg::Status renameFileNoReplace(const std::filesystem::path& from, const std::filesystem::path& to) {
+    std::string sys;
+    int rc = 3;
+    (void)tryWhileHeld({from}, [&] {
+        sys.clear();
+        rc = detail::renameExclusive(from, to, sys);
+        if (rc == 2) {  // no such step here: look first, then rename (a name taken in between is replaced, as before MG-4496)
+            std::error_code ec;
+            if (std::filesystem::exists(to, ec)) {
+                rc = 1;
+            } else {
+                std::filesystem::rename(from, to, ec);
+                rc = ec ? 3 : 0;
+                if (ec) sys = ec.message();
+            }
+        }
+        return rc != 3;
+    });
+    if (rc == 0) return mg::okStatus();
+    if (rc == 1) return mg::Status::fail("io.exists", "the name is taken");
+    return mg::Status::fail("io.rename", heldFile(from).empty() ? sys : std::string(kHeldText));
 }
 
 DurableFlushCounts durableFlushCounts() {
@@ -256,18 +305,78 @@ void setPlainFlushOnlyForTest(bool on) { detail::plainOnly.store(on); }
 
 long long currentProcessId() { return static_cast<long long>(detail::currentProcessId()); }
 
+std::string computerMark(std::string_view name, std::string_view installation) {
+    if (name.empty() || installation.empty()) return {};
+    std::string text(name);
+    text += '\n';
+    text += installation;
+    std::uint64_t h = 1469598103934665603ULL;  // FNV-1a 64
+    for (unsigned char c : text) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<unsigned char>(c - 'A' + 'a');
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    static const char* hex = "0123456789abcdef";
+    std::string s(16, '0');
+    for (int i = 15; i >= 0; --i, h >>= 4) s[static_cast<std::size_t>(i)] = hex[h & 0xF];
+    return s;
+}
+
+std::string computerMark() {
+    static const std::string mark = computerMark(detail::computerName(), detail::installationId());
+    return mark;
+}
+
 namespace {
 
 std::atomic<unsigned long long> saveCounter{0};
 
-std::string nativeUtf8(const std::filesystem::path& p) {
-    const std::u8string s = p.u8string();
-    return std::string(s.begin(), s.end());
-}
-
 std::string withSystem(std::string message, const std::string& sys) {
     if (!sys.empty()) message += ": " + sys;
     return message;
+}
+
+// MG-4970: the temporary files `.<name>.<this computer's mark>.<pid>-<n>.tmp` of earlier saves of `target` that were stopped
+// inside their write. Only plain files of exactly that name, of a process known gone and not this one, and at least 7 days old: a
+// save stopped right before its rename leaves the newest bytes only there. Every error is ignored. Names are compared as the system
+// gives them: on Windows a name with half a character pair has no UTF-8 form.
+constexpr auto kKeepStoppedSave = std::chrono::hours(7 * 24);
+
+void clearStoppedSaves(const std::filesystem::path& target) try {
+    namespace fs = std::filesystem;
+    using Name = fs::path::string_type;
+    const std::string mark = computerMark();
+    if (mark.empty()) return;  // another computer's file could not be told apart
+    fs::path start = ".";
+    start += target.filename();
+    start += "." + mark + ".";
+    const Name prefix = start.native(), ending = fs::path(".tmp").native();
+    const long long self = static_cast<long long>(detail::currentProcessId());
+    std::error_code ec;
+    const fs::path folder = target.parent_path().empty() ? fs::path(".") : target.parent_path();
+    fs::directory_iterator it(folder, ec), end;
+    std::vector<fs::path> stale;
+    for (; !ec && it != end; it.increment(ec)) {
+        const Name n = it->path().filename().native();
+        if (n.size() <= prefix.size() + 4 || n.compare(0, prefix.size(), prefix) != 0 || n.compare(n.size() - 4, 4, ending) != 0) continue;
+        const Name mid = n.substr(prefix.size(), n.size() - prefix.size() - 4);  // <pid>-<n>
+        const std::size_t dash = mid.find(Name::value_type('-'));
+        const auto digits = [](const Name& s) {
+            return !s.empty() && s.size() <= 18 && std::all_of(s.begin(), s.end(), [](Name::value_type c) { return c >= '0' && c <= '9'; });
+        };
+        if (dash == Name::npos || !digits(mid.substr(0, dash)) || !digits(mid.substr(dash + 1))) continue;
+        std::error_code sec;
+        if (!fs::is_regular_file(fs::symlink_status(it->path(), sec))) continue;
+        const auto written = fs::last_write_time(it->path(), sec);
+        if (sec || written > fs::file_time_type::clock::now() - kKeepStoppedSave) continue;
+        const long long pid = std::stoll(mid.substr(0, dash));
+        if (pid != self && processKnownGone(pid)) stale.push_back(it->path());
+    }
+    for (const auto& p : stale) {
+        std::error_code rec;
+        fs::remove(p, rec);
+    }
+} catch (const std::exception&) {  // the save goes on, with nothing or not everything cleared
 }
 
 }  // namespace
@@ -277,17 +386,28 @@ mg::Status saveAtomic(const std::filesystem::path& target, std::string_view byte
     const std::string where = nativeUtf8(target);
     const fs::path name = target.filename();
     if (name.empty()) return mg::Status::fail("io.open", "cannot create a temporary file for '" + where + "'");
-    fs::path tmpName = ".";
-    tmpName += name;
-    tmpName += "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
-    const fs::path tmp = target.parent_path() / tmpName;
+    clearStoppedSaves(target);
+    const std::string ending = "." + std::to_string(detail::currentProcessId()) + "-" + std::to_string(++saveCounter) + ".tmp";
+    const auto temporary = [&](const std::string& mark) {
+        fs::path n = ".";
+        n += name;
+        n += mark + ending;
+        return target.parent_path() / n;
+    };
+    const std::string mark = computerMark();
+    fs::path tmp = temporary(mark.empty() ? mark : "." + mark);  // MG-4970
     const auto discard = [&tmp]() {
         std::error_code ec;
         fs::remove(tmp, ec);
     };
 
     std::string sys;
-    switch (detail::writeNewFileDurably(tmp, bytes, options.failAt, sys)) {
+    int step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
+    if (step == 1 && !mark.empty()) {  // MG-4970 FR-006: the mark can make the name too long for the system; the name without it is shorter
+        tmp = temporary({});
+        step = detail::writeNewFileDurably(tmp, bytes, options.failAt, sys);
+    }
+    switch (step) {
         case 0: break;
         case 1: return mg::Status::fail("io.open", withSystem("cannot create a temporary file for '" + where + "'", sys));
         case 2: discard(); return mg::Status::fail("io.write", withSystem("cannot write '" + where + "'", sys));

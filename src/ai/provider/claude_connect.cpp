@@ -574,11 +574,19 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     const std::string k = shaped.value();
     const auto& m = v.selection.model;
     auto failStep = [&](const Error& e, bool rollback) {
-        if (rollback) commit_.rollback();
-        r.error = makeConnectError(ConnectErrorKind::StoreFailed, "(" + redacted(e.code + ": " + e.message, k) + ")");
+        const std::string why = "(" + redacted(e.code + ": " + e.message, k) + ")";
+        r.error = e.code == kConnectConsentWithdrawn ? makeConnectError(ConnectErrorKind::Cancelled, "(" + redacted(e.message, k) + ")")  // MG-5303
+                                                     : makeConnectError(ConnectErrorKind::StoreFailed, why);
+        if (rollback)
+            if (const auto back = commit_.rollback(); !back.ok()) {  // MG-4855
+                r.error = makeConnectError(ConnectErrorKind::StoreFailed);
+                r.error.reason = "not_put_back";
+                r.error.message = "The connection could not be saved, and not everything could be put back: " + redacted(back.error().message, k) + ". " + why;
+            }
         r.statusText = r.error.message;
         return r;
     };
+    if (auto s = commit_.yesStands(m); !s.ok()) return failStep(s.error(), false);  // MG-5303: nothing is stored yet
     commit_.keepModelList(v.models);  // MG-2576: kept with the settings by applyProfile
     if (auto s = commit_.storeKey(k); !s.ok()) return failStep(s.error(), true);
     if (auto s = commit_.recordConsent(m); !s.ok()) return failStep(s.error(), true);
@@ -599,6 +607,7 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
 }
 
 ConnectResult ClaudeConnector::connect(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel, bool acceptAlternative) {
+    if (consentAccepted) commit_.noteYes();
     const auto v = validate(key, consentAccepted, cancel);
     return commit(key, v, acceptAlternative);
 }

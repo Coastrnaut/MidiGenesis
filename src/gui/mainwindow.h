@@ -40,6 +40,7 @@
 #include "provider_studio.h"
 #include "track_mixer.h"
 #include "key_audition.h"
+#include "compose_record.h"
 #include "kept_plans.h"
 #include "midi_devices_dialog.h"
 #include "midi_recorder.h"
@@ -59,6 +60,9 @@ class QTimer;
 class QProgressDialog;
 class QElapsedTimer;
 
+namespace mg::ai::apiroute {
+struct OpenCallsRead;
+}
 namespace mg::qt {
 struct SettingsDamage;
 }
@@ -172,7 +176,8 @@ public:
     }
     // MG-4650 (FR-016, ruling 481): the person's Start a new count, from either page: stored in the song open in this window (its
     // ledger, this window's period) and this window's own counts start again; another song is untouched. Returns the sentence the
-    // page shows: the new count's time, or why nothing was changed.
+    // page shows: the new count's time, or why nothing was changed. MG-5309: a song without a song folder shares its count with all such
+    // songs; a missing or damaged record of them is replaced only after a Yes.
     QString startNewSongCount();
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).
@@ -193,11 +198,14 @@ public:
     // MG-4716: shows the open (uncertain) Claude API calls of the song with this project id in one box, after the song has
     // opened; reads only, sends and writes nothing. Returns the number of open calls; openApiCallCount() keeps the last one
     // for MG-4666's indicator.
+    // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
     // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
     void offerUnusedApiAnswers(const std::string& projectId);
     // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.
     void songAiExchangesDeleted(const std::string& projectId);
+    void showComposeRecordAtStart();   // MG-5309: Compose requests that an ended studio left without a recorded end, or why the record can't be used
+    void showNewSongAnswersNotKept();  // MG-4803: the answers not kept of calls made while the song had no folder; at the studio's start and for the New song with AI window
     std::size_t openApiCallCount() const { return openApiCalls_; }
     // MG-5231: the stored answers of this song's earlier Claude API requests that weren't used, as the last opening found them
     // (newest first); the newest is put back into every AI verbs panel, and the status line names them. Reads only.
@@ -496,6 +504,8 @@ private:
     std::size_t openApiCalls_ = 0;  // MG-4716
     std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231
     QString openCallsStatus_;       // T075: the open-calls text added to the status line in a window that asks no questions
+    void addToStatus(const QString& add);  // after the message already there
+    void answersTold(const ai::apiroute::OpenCallsRead& read);  // MG-4803
     std::string lastOpenApiCallsProject_;  // MG-4716
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
@@ -681,6 +691,8 @@ private:
     std::unique_ptr<qt::ConsentStore> consent_;
     std::shared_ptr<qt::ProviderFactory> providerFactory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     QString spendPeriod_;  // MG-833: "studio <UTC start time>Z <12 random hex digits>", one budget period per window
+    std::shared_ptr<ComposeRecord> composeRecord_;  // MG-5309: Compose with Claude for songs without a song folder; jobs hold it too
+    QString startNewComposeCount();                 // MG-5309: startNewSongCount() without a song folder
     orch::RoutingTable routing_;  // MG-484
     ConsentPrompter consentPrompter_;
     std::shared_ptr<std::atomic<int>> consentEpoch_ = std::make_shared<std::atomic<int>>(0);
