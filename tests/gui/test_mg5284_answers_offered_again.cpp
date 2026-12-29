@@ -1055,7 +1055,8 @@ private slots:
             panel->answersLetGo();
         }
         QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !std::filesystem::exists(replies / "api-call-1.used.txt"));
-        QVERIFY(waysOf(api, s, "api-call-1").empty());
+        const auto ways = waysOf(api, s, "api-call-1");  // MG-4803's `file` may be written (it stays in its file); never `dropped`
+        QVERIFY(std::find(ways.begin(), ways.end(), std::string("dropped")) == ways.end());
         auto q = paid({});
         auto panel = reopen(s, api, q);
         QVERIFY2(panel->answerBox()->hasAnswer() && panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
