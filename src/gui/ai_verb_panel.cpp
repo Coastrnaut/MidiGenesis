@@ -239,9 +239,14 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
         // MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
-        if (!answerKey_.empty()) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);
-        else if (answeredBy_) answeredBy_->answerKept(call, way);  // MG-4803
+        if (!answerKey_.empty()) {
+            if (!song_->readOnly()) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);  // N10: read-only writes nothing
+        } else if (answeredBy_) {
+            answeredBy_->answerKept(call, way);  // MG-4803
+        }
     });
+    connect(answerBox_, &AiAnswerBox::putAsideAsked, this, [this] { cancelResult(); });  // MG-5284 (FR-006): as Cancel of the result
+    answerBox_->setReadOnly(song_->readOnly());
     connect(preview_, &AiVerbPreview::applyRequested, this, [this] { (void)applyResult(); });
     connect(preview_, &AiVerbPreview::cancelRequested, this, [this] { cancelResult(); });
     connect(verbBox_, &QComboBox::currentIndexChanged, this, [this] {
@@ -303,6 +308,7 @@ AiVerbPanel::~AiVerbPanel() {
         watcher_->waitForFinished();
     }
     answersLetGo();
+    releaseClaim();  // MG-5284 (T027)
 }
 
 namespace {
@@ -318,6 +324,11 @@ bool claimKeptAnswer(const QString& file) {
     return true;
 }
 void releaseKeptAnswerClaims() { keptAnswerClaims().clear(); }
+void releaseKeptAnswerClaim(const QString& file) { keptAnswerClaims().removeAll(file); }
+
+void AiVerbPanel::releaseClaim() {
+    if (!claimed_.isEmpty()) releaseKeptAnswerClaim(std::exchange(claimed_, QString()));
+}
 
 QString AiVerbPanel::usedElsewhereText() { return tr("This answer was used already in another studio window. Nothing was changed."); }
 
@@ -333,6 +344,8 @@ void AiVerbPanel::showKeptAnswer(const QString& text, const QString& file, const
 bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     const QString file = QString::fromStdString(a.file);
     if (!a.problem.empty() || !claimKeptAnswer(file)) return false;
+    releaseClaim();  // the answer shown before is let go
+    claimed_ = file;
     const QString callId = QString::fromStdString(a.callId);
     brought_.reset();
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
@@ -345,6 +358,13 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     if (!a.applicable) {  // a refused or cut-off text can never be applied: shown once, then marked seen (not read-only)
         setStatus(tr("An earlier answer from the Claude API (%1) is incomplete or was refused. It is shown once; you can show or copy it now. Nothing was sent.").arg(callId));
         if (!song_->readOnly()) answerBox_->markSeen();
+        return true;
+    }
+    answerBox_->setReadOnly(song_->readOnly());
+    if (a.factsKnown && v::verbFromName(a.facts.verb) == v::Verb::Ask) {  // ruling 487, row 12: shown this once, then marked
+        if (song_->readOnly()) return true;                                // N10: shown; nothing marked or written
+        setStatus(tr("An earlier answer from the Claude API to your question (%1) is back. It is shown this once; copy or save it if you want to keep it.").arg(callId));
+        answerBox_->markTold();
         return true;
     }
     // MG-5284 (FR-003, T017): only checked and shown at the opening; nothing is kept, taken, written or sent until the person's Apply.
@@ -1082,6 +1102,7 @@ void AiVerbPanel::record(std::string kind, std::string code, std::string version
 
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
+    if (!r.reply.empty()) releaseClaim();  // T027: a new answer takes the place of a brought-back one
     answerKey_.clear();  // a fresh answer: its record is the one it was sent for
     brought_.reset();
     cliVersion_ = r.cliVersion;
@@ -1400,19 +1421,28 @@ bool AiVerbPanel::applyResult() {
 void AiVerbPanel::cancelResult() {
     if (busy()) return;
     if (!check_ && !answerBox_->hasAnswer()) return;
-    if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {  // MG-4260
-        setStatus(tr("Nothing was discarded: the answer is still here."));
-        return;
+    bool putAside = false;
+    if (song_->readOnly() && !answerBox_->routeFile().isEmpty()) {
+        answerBox_->dropQuietly();  // N10: a read-only window marks and writes nothing; the answer is offered again
+    } else if (answerBox_->putAside()) {
+        putAside = true;  // MG-5284 (FR-006, S7): a stored answer of the Claude API is put aside without a question; the box said where
+    } else {
+        if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {  // MG-4260
+            setStatus(tr("Nothing was discarded: the answer is still here."));
+            return;
+        }
+        answerBox_->clear();
     }
-    answerBox_->clear();
     if (check_ && flow_ && candidate_) (void)flow_->discard(*candidate_);
-    if (check_ && check_->canApply() && !notKept_) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
+    if (check_ && check_->canApply() && !notKept_ && !song_->readOnly()) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
     check_.reset();
     request_.reset();
     candidate_.reset();
     notKept_ = false;
+    brought_.reset();
+    releaseClaim();  // T027: let go
     preview_->clear();
-    setStatus(tr("Result discarded. The song is unchanged."));
+    if (!putAside) setStatus(tr("Result discarded. The song is unchanged."));
     updateHeader();
 }
 

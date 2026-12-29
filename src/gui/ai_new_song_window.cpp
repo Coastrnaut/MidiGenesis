@@ -165,7 +165,7 @@ void AiNewSongWindow::offerNewSongAnswers() {
         const bool shown = panel_->offerAnswers(offer);
         const QString dir = QDir::toNativeSeparators(QFileInfo(QString::fromStdString(offer.front().file)).path());
         if (offer.size() == 1)
-            said.prepend(tr("An earlier answer from the Claude API for a new song you didn't save is back. It is in %1. Nothing was sent.").arg(native(offer.front().file)));
+            said.prepend(tr("An earlier answer from the Claude API for a new song you didn't save is back. It is in %1. Nothing was sent.").arg(dir));
         else
             said.prepend((shown ? tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used. One is shown; all are in %2. Nothing was sent.")
                                 : tr("%1 earlier answers from the Claude API for new songs you didn't save weren't used; all are in %2. Nothing was sent."))

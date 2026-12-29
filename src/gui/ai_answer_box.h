@@ -96,6 +96,16 @@ public:
     bool takeForUse();
     QString takeRefusal() const { return takeRefusal_; }  // "" after a refusal because another window has it
     void giveBackUse();  // applying or keeping failed after takeForUse: the file is given back at once (N2)
+    // MG-5284 (FR-006, S7): a stored answer of the Claude API that may be put aside here (not yet in the song, a song with a folder,
+    // not read-only). putAside marks it used without a question, writes `dropped`, says where its file stays and clears the box;
+    // false when it isn't one or the file can't be marked (then nothing changes and Cancel works as before).
+    bool canPutAside() const;
+    bool putAside();
+    void dropQuietly();  // N10: a read-only window's Cancel clears the box and marks and writes nothing
+    void setReadOnly(bool on);
+    void markTold();  // ruling 487: a brought-back answer to a question was shown this once: marked used, `told`
+signals:
+    void putAsideAsked();  // the person pressed "Put aside"
 private:
     void tellKept(const char* way);
     bool toldKept_ = false, mayGo_ = false;  // mayGo_: the person agreed to lose it, or nobody needs to be asked
@@ -114,7 +124,8 @@ private:
     SavePathRunner savePathRunner_;
     QLabel *where_ = nullptr, *private_ = nullptr;
     QPlainTextEdit* text_ = nullptr;
-    QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr;
+    QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr, *aside_ = nullptr;
+    bool readOnly_ = false;
 };
 
 }  // namespace mg::gui

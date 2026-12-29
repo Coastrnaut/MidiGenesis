@@ -2292,7 +2292,7 @@ void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
 
 void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
     // MG-5231 FR-007: reads only; after MG-4716's notice and status text, never in their place. Nothing is sent or written.
-    releaseKeptAnswerClaims();  // FR-017: a new opening
+    // MG-5284 (T027): claims are no longer cleared at each opening; each panel releases its own when it lets the answer go
     unusedApiAnswers_ = ai::apiroute::unusedAnswers(verbApiFolder(opt_.settingsFile), projectId);
     if (projectId != ai::apiroute::kSharedSongKey)  // MG-5284 (FR-009): the answers of the new song this song was, through its mark
         for (auto& a : ai::apiroute::storedSongAnswers(verbApiFolder(opt_.settingsFile), projectId)) unusedApiAnswers_.push_back(std::move(a));

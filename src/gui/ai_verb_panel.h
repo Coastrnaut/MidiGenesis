@@ -45,6 +45,9 @@ class ProofEPanel;
 // MG-5231 FR-017: a stored answer is shown in one AI verbs panel per opening; the window releases the claims at each opening.
 bool claimKeptAnswer(const QString& file);
 void releaseKeptAnswerClaims();
+// MG-5284 (T027, F6): a panel's claim ends when that panel lets the answer go (a new answer, Cancel, Put aside, the panel closing),
+// not at each opening, so a panel made later never offers an answer another panel still holds.
+void releaseKeptAnswerClaim(const QString& file);
 // MG-5284 (FR-002, plan item 3): whether the song holds a stored answer already: a candidate of any of its branches, a discarded one
 // too, names its request (call and request sha256 equal), or, for a Create, a version on the recorded branch holds its chart byte
 // for byte. Reads only.
@@ -221,6 +224,8 @@ private:
     std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in this run; empty for a fresh send
     std::optional<ai::apiroute::UnusedAnswer> brought_;  // MG-5284: the brought-back answer that Apply would use, else none
     std::filesystem::path keptFolder_;  // MG-5284: the route's folder of the brought-back answer in the box (its kept lines go there)
+    QString claimed_;                   // MG-5284 (T027): the stored answer this panel claimed; released when it lets it go
+    void releaseClaim();
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;

@@ -4,6 +4,7 @@
 
 #include <QClipboard>
 #include <QDir>
+#include <QFileInfo>
 #include <QFile>
 #include <QFileDialog>
 #include <QGuiApplication>
@@ -62,8 +63,12 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     delete_ = new QPushButton(tr("Delete the &reply..."), this);
     delete_->setObjectName("aiVerbReplyDelete");
     delete_->setAccessibleName(tr("Delete the reply that was not used, and its file"));
+    aside_ = new QPushButton(tr("Put &aside"), this);  // MG-5284 (FR-006, S7)
+    aside_->setObjectName("aiAnswerPutAside");
+    aside_->setAccessibleName(tr("Put this answer aside"));
+    aside_->setToolTip(tr("Put this answer aside. It won't be offered again; its file stays until you delete it."));
     auto* row = new QHBoxLayout();
-    for (auto* b : {show_, copy_, delete_}) row->addWidget(b);
+    for (auto* b : {show_, copy_, aside_, delete_}) row->addWidget(b);
     root->addLayout(row);
     text_ = new QPlainTextEdit(this);
     text_->setObjectName("aiVerbReplyText");
@@ -93,8 +98,10 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
         emit said(tr("The full reply was copied."));
     });
     connect(delete_, &QPushButton::clicked, this, [this] { remove(); });
+    connect(aside_, &QPushButton::clicked, this, [this] { emit putAsideAsked(); });
     clear();
 }
+
 
 void AiAnswerBox::setAnswer(Answer answer) {
     clear();
@@ -162,12 +169,14 @@ void AiAnswerBox::setApplied(bool on) {
     if (on && !songInMemory_) markUsed();  // MG-5284 (N5): a song in memory holds it only once it is stored (songStored)
     else if (was) giveBackUse();  // MG-5231 FR-017: what was applied isn't stored after all, so it is offered again
     if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+    updateControls();
 }
 
 void AiAnswerBox::setKeptInSong(bool on) {
     keptInSong_ = on;
     if (on) markUsed();
     if (on && !songInMemory_) tellKept(ai::apiroute::kInSong);
+    updateControls();
 }
 
 void AiAnswerBox::songStored() {
@@ -179,6 +188,7 @@ void AiAnswerBox::songStored() {
 
 void AiAnswerBox::updateControls() {
     for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
+    if (aside_) aside_->setVisible(canPutAside());
     show_->setText(text_->isHidden() ? tr("Sho&w the reply") : tr("&Hide the reply"));
 }
 
@@ -289,6 +299,41 @@ QString usedNameOf(const RouteName& n) {
 }
 }  // namespace
 
+bool AiAnswerBox::canPutAside() const {
+    if (!answer_ || readOnly_ || songInMemory_ || applied_ || keptInSong_ || use_ == Use::Used || answer_->routeFile.isEmpty()) return false;
+    if (answer_->routeFile.endsWith(QStringLiteral(".used.txt")) || !routeNameOf(answer_->routeFile)) return false;
+    return QFileInfo::exists(answer_->routeFile);
+}
+
+bool AiAnswerBox::putAside() {
+    if (!canPutAside()) return false;
+    markUsed();
+    if (use_ != Use::Used) return false;  // the rename failed: nothing changes, and it is offered again
+    const QString where = QDir::toNativeSeparators(answer_->routeFile);
+    tellKept(ai::apiroute::kDropped);
+    mayGo_ = false;
+    clear();
+    emit said(tr("The answer was put aside and won't be offered again. It stays as plain text in %1 until you delete it.").arg(where));
+    return true;
+}
+
+void AiAnswerBox::dropQuietly() {
+    mayGo_ = false;
+    toldKept_ = true;
+    clear();
+}
+
+void AiAnswerBox::setReadOnly(bool on) {
+    readOnly_ = on;
+    updateControls();
+}
+
+void AiAnswerBox::markTold() {
+    if (!answer_) return;
+    markUsed();
+    tellKept(ai::apiroute::kTold);
+}
+
 void AiAnswerBox::markUsed() {
     if (!answer_ || answer_->routeFile.isEmpty() || use_ == Use::Used) return;
     if (use_ == Use::Taken) {  // MG-5284 (N5): taken -> used, now that the song holds it; a failure leaves it taken for the next opening
@@ -297,6 +342,7 @@ void AiAnswerBox::markUsed() {
         use_ = Use::Used;
         answer_->routeFile = usedNameOf(*n);
         updateWhere();
+        updateControls();
         return;
     }
     const std::string file = answer_->routeFile.toUtf8().toStdString();
@@ -304,6 +350,7 @@ void AiAnswerBox::markUsed() {
     use_ = Use::Used;
     answer_->routeFile = QString::fromStdString(ai::apiroute::usedAnswerFile(file));
     updateWhere();
+    updateControls();
 }
 
 bool AiAnswerBox::takeForUse() {
