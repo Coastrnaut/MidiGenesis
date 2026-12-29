@@ -242,6 +242,24 @@ int pairKept() {
     CHECK(namesIn(w).size() == 3);
     CHECK(r.value().left.size() == 1 && r.value().left[0].find(".mid.old-part is an earlier clip") != std::string::npos);
 
+    // MG-4755: without a yes, a file of that name that another program makes in that very moment stays, and nothing is left beside it.
+    for (const bool simple : {false, true})
+        for (const std::string suffix : {".mid", ".wav"}) {
+            const fs::path at = freshWork("mg4755_no_gap");
+            const fs::path theirs = at / (first.value().name + suffix);
+            faults = {};
+            faults.simpleDisk = simple;
+            (suffix == ".mid" ? faults.beforeClip : faults.between) = [&] { std::ofstream(theirs, std::ios::binary) << "theirs"; };
+            r = exporter::writePartClip(first.value(), at.string(), false, faults);
+            CHECK(!r.ok() && r.error().code == "export.part_clip.exists" && r.error().message.find(theirs.filename().string()) != std::string::npos);
+            CHECK(namesIn(at) == std::vector<std::string>{theirs.filename().string()} && fs::file_size(theirs) == 6);
+            fs::remove(theirs);
+            faults = {};
+            faults.simpleDisk = simple;
+            r = exporter::writePartClip(first.value(), at.string(), false, faults);
+            CHECK(r.ok() && readBytes(r.value().midi) == midi && readBytes(r.value().wav) == wav && namesIn(at) == pair);
+        }
+
     // The program ends after the clip took its name and before the sound file did: nothing of its own clears up.
     const fs::path cut = freshWork("mg3922_pair_cut");
     files = exporter::writePartClip(first.value(), cut.string(), false);

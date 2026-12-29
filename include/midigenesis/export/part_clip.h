@@ -47,6 +47,8 @@ struct PartClipFaults {
     bool wavReplace = false;   // the sound file cannot take its name after the clip took its own
     bool midiPutBack = false;  // ... and the earlier clip cannot be put back
     bool midiLook = false;     // it cannot be seen whether an earlier clip is there
+    bool simpleDisk = false;   // the disk can't name a file in one step without the risk of replacing another one
+    std::function<void()> beforeClip;  // called when both files are complete and before the clip takes its name
     std::function<void()> between;  // called after the clip took its name and before the sound file does; a throw is a program that ends there
 };
 // Writes "<safe name>.mid" (the clip, sequence name = clip name) and "<safe name>.wav" (16-bit PCM) into `folder`, which

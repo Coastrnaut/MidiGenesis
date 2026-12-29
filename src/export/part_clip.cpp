@@ -178,6 +178,7 @@ Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& fol
             return refuse("");
         }
     }
+    if (faults.beforeClip) faults.beforeClip();
     if (!isInPlace(platform::replaceFile(newMidi, midiPath))) {
         if (hadMidi) fs::remove(oldMidi, ec);
         return refuse("");
