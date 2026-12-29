@@ -10,6 +10,7 @@
 #include "document.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
+#include "midigenesis/qt/playback.h"
 #include "midigenesis/qt/transport.h"
 
 class QComboBox;
@@ -19,6 +20,9 @@ class QListWidget;
 class QPushButton;
 
 namespace mg::gui {
+
+// MG-5336: the report of the sound device check in words. It never says that the sound was heard: only a person knows that.
+QString soundDeviceReport(const qt::DeviceSmoke& result);
 
 class InstrumentPreviewPanel : public QWidget {
     Q_OBJECT
@@ -44,6 +48,8 @@ public:
     bool ensureCurrent();
     const exporter::InstrumentIdentity& lastPreviewIdentity() const { return lastId_; }
     QString statusText() const;
+    // MG-5336: plays a short sound on the output device and shows the report. Not done while something plays.
+    void checkSoundDevice();
 
 signals:
     void previewLoaded();   // the shared transport now holds preview audio
@@ -57,6 +63,7 @@ private:
     static QString fingerprintState(const qt::AudioBackendSettings& a);  // SHA-256, "missing:<code>", or empty
     void refreshRights();  // MG-514 rights label, approved list and fallback banner
     const Track* selectedTrack() const;
+    void showDeviceReport(const QString& text);
 
     StudioDocument* doc_;
     qt::TransportService* transport_;
@@ -70,6 +77,8 @@ private:
     QPushButton *play_, *stop_, *apply_;
     QLineEdit *lib_, *sf_, *license_, *approver_;
     QPushButton *libBrowse_, *sfBrowse_, *approve_, *backendApply_;
+    QPushButton* deviceCheck_;  // MG-5336
+    QLabel* deviceReport_;
     QLabel* status_;
     QComboBox* source_;          // MG-514 instrument source
     QLabel *fallback_, *rights_;  // visible fallback banner, SoundFont rights
