@@ -40,10 +40,13 @@
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -365,6 +368,24 @@ std::vector<std::string> waysOfKey(const QString& api, const std::string& key, c
     return out;
 }
 const QString kOtherSentence = QStringLiteral("a slow industrial song with a long quiet intro");
+// Reader's findings 2 and 3: a song folder of the person's that holds damage, an older song, and the words of rows 20a and 20b.
+QString songFileOf(const QString& song) { return QDir(song).filePath(QStringLiteral("workspace.sqlite")); }
+bool plantOlderSong(const QString& song) {  // the committed cross-version archive (file version 10), as MG-4049's test does
+    QTemporaryDir unpack;
+    auto a = ws::inspectArchive(MG_FIXTURE_DIR "/r6/archive/v1-main-01.mgarchive", unpack.filePath("a").toStdString(), ws::sqliteStoreOpener());
+    if (!a.ok()) return false;
+    return QDir().mkpath(song) && QFile::copy(QString::fromStdString(a->backupDirectory) + "/backup.sqlite", songFileOf(song)) &&
+           QFile::setPermissions(songFileOf(song), QFile::ReadOwner | QFile::WriteOwner);
+}
+QString row20a(const QString& folder) {
+    return QStringLiteral("This answer may already be in a song that the studio can't read right now (%1), so it can't be applied.")
+        .arg(QDir::toNativeSeparators(folder));
+}
+QString row20b(const QString& folder) {
+    return QStringLiteral("This answer may already be in a song, but the studio can't read your songs folder right now (%1), so it can't be applied.")
+        .arg(QDir::toNativeSeparators(folder));
+}
+const char* const kGhostSong = "ws_5284_not_found";
 }  // namespace
 
 class TestMg5284AnswersOfferedAgain : public QObject {
@@ -1352,6 +1373,89 @@ private slots:
         QVERIFY(waysOfKey(api, key, "api-call-1").empty());
         QCOMPARE(studio.p->calls(), 0);
         w.close();
+    }
+
+    // Reader's finding 2 (FR-009, row 20b): the mark says "being stored in <id>" and the songs folder can't be read (a drive that
+    // isn't connected): the mark stays, the answer is shown with Apply off, and the window says why. Nothing renamed or sent.
+    void storingMarkSongsFolderUnreadable() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api"), gone = d.filePath("songs-on-a-drive-not-connected");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(ar::markSongStoring(pathOf(api), key, kGhostSong).ok());
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [gone] { return gone; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer() && !win.panel()->preview()->applyEnabled(), qPrintable(win.statusText()));
+        QVERIFY2(win.statusText().contains(row20b(gone)), qPrintable(win.statusText()));
+        QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("being stored in ") + kGhostSong + "\n");
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.txt") && !anyTaken(repliesOf(api, key)));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // Reader's finding 2 (FR-009, row 20a): a song in the songs folder can't be read (damaged) and no readable song has the id: the
+    // answer may be in that song. The mark stays, Apply off, the window names that song's folder.
+    void storingMarkDamagedSong() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api"), broken = songs.filePath("broken song");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(QDir().mkpath(broken));
+        writeFile(pathOf(songFileOf(broken)), "this is not a song file, only damage");
+        QVERIFY(ar::markSongStoring(pathOf(api), key, kGhostSong).ok());
+        const std::string before = readFile(pathOf(songFileOf(broken)));
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [songs = songs.path()] { return songs; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer() && !win.panel()->preview()->applyEnabled(), qPrintable(win.statusText()));
+        QVERIFY2(win.statusText().contains(row20a(broken)), qPrintable(win.statusText()));
+        QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("being stored in ") + kGhostSong + "\n");
+        QCOMPARE(readFile(pathOf(songFileOf(broken))), before);
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // Reader's finding 3: settling a mark looks at the person's songs without writing to them: an older song stays byte for byte
+    // unchanged (no upgrade, no safety copy), and a song whose lock another program holds keeps that lock and its lock note.
+    void storingMarkLeavesSongsAlone() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api"), older = songs.filePath("older song"), held = songs.filePath("song in use");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(plantOlderSong(older));
+        const std::string olderBytes = readFile(pathOf(songFileOf(older)));
+        const auto olderNames = namesIn(pathOf(older));
+        {
+            MainWindow maker(windowOptions(d));
+            QVERIFY(AiNewSongWindow::storeChartSong(maker.document(), songs.path(), QStringLiteral("song in use"), fixture("industrial-small.mgchart"),
+                                                    chart::Dialect::Industrial, "person").ok());
+            maker.close();
+        }
+        QStringList made = QDir(songs.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        made.removeAll(QStringLiteral("older song"));
+        QCOMPARE(made.size(), 1);
+        const QString inUse = songs.filePath(made.front());
+        auto other = ws::openWorkspaceDirectory(QDir(inUse).absolutePath().toStdString(), "another program");  // holds the lock
+        QVERIFY(other.ok() && !other->readOnly);
+        const std::string lockNote = readFile(pathOf(QDir(inUse).filePath(QStringLiteral("workspace.lock"))));
+        QVERIFY(ar::markSongStoring(pathOf(api), key, kGhostSong).ok());
+        const Installed studio(api);
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [songs = songs.path()] { return songs; }, &w);
+            win.reject();
+            w.close();
+        }
+        QCOMPARE(readFile(pathOf(songFileOf(older))), olderBytes);
+        QCOMPARE(namesIn(pathOf(older)), olderNames);
+        auto probe = ws::probeLock(QDir(inUse).absolutePath().toStdString());
+        QVERIFY(probe.ok() && probe->held);
+        QCOMPARE(readFile(pathOf(QDir(inUse).filePath(QStringLiteral("workspace.lock")))), lockNote);
+        QVERIFY(!other->readOnly);
+        QCOMPARE(studio.p->calls(), 0);
     }
 };
 
