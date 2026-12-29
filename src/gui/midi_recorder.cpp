@@ -43,8 +43,10 @@ void MidiRecorder::onOtherSong() {
         if (stopped) stop();
         armed_ = 0;
         input_->setReconnectSameName(false);
+        const int notes = int(pending_.size());
         status_ = stopped && hasPendingTake()
-                      ? tr("Recording stopped: another song is shown. %n note(s) wait for the song %1.", nullptr, int(pending_.size())).arg(takeFrom_.title)
+                      ? (notes == 1 ? tr("Recording stopped: another song is shown. 1 note waits for the song %1.").arg(takeFrom_.title)
+                                    : tr("Recording stopped: another song is shown. %1 notes wait for the song %2.").arg(notes).arg(takeFrom_.title))
                       : tr("Record arm ended: another song is shown. Arm a track of this song to record.");
         emit stateChanged();
         emit armEnded(status_);

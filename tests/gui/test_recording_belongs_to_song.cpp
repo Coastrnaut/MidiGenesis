@@ -339,13 +339,25 @@ private slots:
     }
 
     void theQuestionNamesNotesAndTrack() {  // FR-002
-        Studio s;
-        s.take();
-        s.go(kProjectFile);
-        QCOMPARE(s.person.asked.size(), 1);
-        const QString said = s.person.asked[0];
-        QVERIFY2(said.contains("3 recorded note") && said.contains("Piano") && said.contains("open another song") && !said.contains("close the studio"), qPrintable(said));
-        QVERIFY2(s.status().contains("Nothing was opened: a recording waits"), qPrintable(s.status()));
+        {
+            Studio s;
+            s.take();
+            s.go(kProjectFile);
+            QCOMPARE(s.person.asked.size(), 1);
+            const QString said = s.person.asked[0];
+            QVERIFY2(said.contains("3 recorded notes for the track Piano are only in this window") && said.contains("open another song") && !said.contains("close the studio"), qPrintable(said));
+            QVERIFY2(s.status().contains("Nothing was opened: a recording waits"), qPrintable(s.status()));
+        }
+        Studio one;  // decision 476: one note has a sentence of its own
+        one.arm(0);
+        one.press("actionRecord");
+        one.note(60, 0, 400);
+        QCoreApplication::processEvents();
+        one.press("actionRecord");
+        one.go(kProjectFile);
+        QCOMPARE(one.person.asked.size(), 1);
+        QVERIFY2(one.person.asked[0].contains("1 recorded note for the track Piano is only in this window. If you open another song now without keeping it, it is lost."),
+                 qPrintable(one.person.asked[0]));
     }
 
     void goBackOpensNothing_data() {
