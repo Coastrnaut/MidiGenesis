@@ -431,6 +431,37 @@ void noFullReading(const fs::path& root) {
     const auto res = r.start();
     check(res.ok() && res.value().state == "done" && r.sends == 2 && sentAtReading >= 2, "no-full-reading-then-one: waited, then sent once each" + r.got(res));
 }
+
+// M1: a batch that is started again takes no shared figure that may be from before the last song of the runner before it. With a planned use
+// up to eight songs would start on it, as if the songs of that runner had used nothing.
+void oldSharedFigureAfterARestart(const fs::path& root) {
+    Rig r(root, "old-shared-figure", 4, 0.5);
+    r.approve();
+    r.o.capCells = 1;
+    const auto first = r.start();
+    check(first.ok() && first.value().code == "factory.cap" && r.sends == 1, "old-shared-figure: one song is made" + r.got(first));
+    const std::int64_t began = Json::parse(readFile(r.attempt(1) / "record.json")).value()["started_at"].asInt();
+    r.o.capCells.reset();
+    r.figures = [&](int) {  // read by another program in the second in which song 1 began
+        UsageReading u = r.now();
+        u.readAt = began;
+        u.shared = true;
+        return u;
+    };
+    std::atomic<std::int64_t> asked{0};
+    r.o.usageFull = [&](std::int64_t notBefore) -> std::optional<UsageReading> {
+        asked = notBefore;
+        return std::nullopt;
+    };
+    const auto none = r.start();
+    check(none.ok() && none.value().state == "paused" && none.value().code == "factory.usage_unknown" && r.sends == 1 && !fs::exists(r.attempt(2)),
+          "old-shared-figure: without a new report nothing goes out on the old figure" + r.got(none));
+    check(asked > began, "old-shared-figure: a report from after that song's start is asked for");
+    r.level = 94.8;  // the window is nearly used up by now; the old figure says 10%
+    r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.now()); };
+    const auto full = r.start();
+    check(full.ok() && full.value().code == "factory.usage_headroom_five_hour" && r.sends == 1, "old-shared-figure: the new report decides" + r.got(full));
+}
 }  // namespace
 
 MG_TEST_MAIN(factory_first_song_alone_check) {
@@ -444,6 +475,7 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     figureComesLater(root);
     stopWhileWaiting(root);
     noFullReading(root);
+    oldSharedFigureAfterARestart(root);
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_first_song_alone_check: OK\n");
