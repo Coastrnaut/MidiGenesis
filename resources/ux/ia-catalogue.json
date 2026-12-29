@@ -1437,7 +1437,8 @@
    "moved_by": "MG-601",
    "covers": [
     "dock:dockModels",
-    "action:actionShowModels"
+    "action:actionShowModels",
+    "dialog:QMessageBox:Start a new count"
    ],
    "reachable_today": true
   },
@@ -4363,7 +4364,9 @@
    "keys": "Ctrl+G",
    "help": "Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up.",
    "moved_by": "MG-592",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Compose with Claude"
+   ],
    "reachable_today": true
   },
   {
