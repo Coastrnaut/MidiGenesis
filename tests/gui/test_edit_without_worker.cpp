@@ -16,6 +16,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/extensions.h"
+#include "midigenesis/workspace/service.h"
 #include "panels.h"
 
 using namespace mg;
@@ -151,6 +152,34 @@ private slots:
         QCOMPARE(gen->text(), plain);
         gen->trigger();
         QVERIFY(w.statusBar()->currentMessage().startsWith("No extension is enabled"));
+    }
+    void editsAreStoredWithTheWorkerStopped() {  // FR-001, SC-001: every edit is a stored version, there after a reopen
+        QTemporaryDir d;
+        auto o = opts(d);
+        o.workspaceDir = d.filePath("song.mgworkspace");
+        QVERIFY(plantExtension(o.extensionDir, "sample_extension"));
+        std::string edited;
+        std::size_t versions = 0;
+        {
+            MainWindow w(o);
+            auto* doc = w.document();
+            QVERIFY(doc->attached());
+            QVERIFY(doc->setComposition(gen::composeSong(shortSong()).value(), "t"));
+            QVERIFY(w.extensionsDialog()->enableRow(rowOf(w.extensionsDialog(), "sample_extension")).ok());
+            w.extensionHost().endWorker("sample_extension");
+            QVERIFY(w.extensionHost().workerStopped("sample_extension"));
+            QVERIFY(doc->flushAutosave());
+            versions = doc->workspaceService()->history("main", ws::kMaxHistoryLimit).value().size();
+            for (int i = 0; i < 3; ++i) QVERIFY(editVelocity(*doc));
+            QVERIFY(doc->flushAutosave());
+            QCOMPARE(doc->workspaceService()->history("main", ws::kMaxHistoryLimit).value().size(), versions + 3);
+            edited = toJson(doc->comp()).dump();
+            QVERIFY(w.close());
+        }
+        StudioDocument again;
+        QVERIFY(again.attachWorkspace(o.workspaceDir).ok());
+        QCOMPARE(toJson(again.comp()).dump(), edited);
+        QVERIFY(again.workspaceService()->history("main", ws::kMaxHistoryLimit).value().size() >= versions + 3);
     }
 };
 

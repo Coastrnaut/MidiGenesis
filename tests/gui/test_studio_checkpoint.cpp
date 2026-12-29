@@ -4,7 +4,9 @@
 // points are stage checkpoints; closing the window writes the close checkpoint; checkpoints never add versions; reserved
 // AI-outcome keys are refused. Oracle: the workspace opened independently (read-only) after each step.
 #include "mg_test_main.h"
+#include <QStatusBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include "document.h"
@@ -69,6 +71,7 @@ private slots:
     void documentStageTimerAndReservedKeys();
     void windowKeepsEditorDraftAndClosesCleanly();
     void journalMaintenanceRunsOffTheStudioThread();
+    void journalIsLookedAtByTheTimerAndALargeOneIsTold();
 };
 
 void TestStudioCheckpoint::documentStageTimerAndReservedKeys() {
@@ -143,6 +146,30 @@ void TestStudioCheckpoint::journalMaintenanceRunsOffTheStudioThread() {
     StudioDocument second;  // the project lock is held: the second document is read-only and never maintains
     QVERIFY(second.attachWorkspace(ws).ok() && second.workspaceReadOnly());
     QVERIFY(!second.requestJournalMaintenance());
+}
+
+// MG-344 FR-008: a writable song workspace asks for maintenance by itself every 30 s, and the status bar tells of a journal that
+// stays large. The timer is only made to end sooner here; what it does is the studio's own.
+void TestStudioCheckpoint::journalIsLookedAtByTheTimerAndALargeOneIsTold() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.workspaceDir = dir.filePath("win.mgworkspace");
+    MainWindow w(o);
+    StudioDocument* doc = w.document();
+    QVERIFY(doc->attached() && !doc->workspaceReadOnly());
+    QList<QTimer*> halfMinute;
+    for (auto* t : doc->findChildren<QTimer*>(Qt::FindDirectChildrenOnly))
+        if (t->interval() == ws::kDefaultMaintenanceIntervalMs && t->isActive() && !t->isSingleShot()) halfMinute << t;
+    QCOMPARE(halfMinute.size(), 1);
+    QVERIFY(!doc->journalReport());
+    halfMinute.front()->setInterval(20);
+    QTRY_VERIFY_WITH_TIMEOUT(doc->journalReport().has_value(), 10000);
+    halfMinute.front()->stop();
+    emit doc->journalLarge(qint64(300) * 1024 * 1024);
+    const QString told = w.statusBar()->currentMessage();
+    QVERIFY2(told.contains("journal is large (300 MB)") && told.contains("Saved versions are not affected"), qPrintable(told));
+    StudioDocument classic;  // no song workspace: nothing to look after
+    for (auto* t : classic.findChildren<QTimer*>(Qt::FindDirectChildrenOnly)) QVERIFY(t->interval() != ws::kDefaultMaintenanceIntervalMs || !t->isActive());
 }
 
 MG_QTEST_MAIN(test_studio_checkpoint, TestStudioCheckpoint)

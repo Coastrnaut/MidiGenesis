@@ -979,6 +979,34 @@ private slots:
         QVERIFY(audit.records.front().transcript.has_value());
         QVERIFY(&chain.value()->audit() == &audit);
     }
+
+    // MG-482 SC-003: a consent that is taken back stops the next request of a chain that was built, and had sent, with it.
+    void revokedConsentStopsTheNextRequest() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        store.grant(req, ConsentScope::Session);
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.script = {okResponse(), okResponse()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(seam.last->calls(), 1);
+        store.revoke(req);
+        const auto r = chain.value()->send(simpleRequest());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(seam.last->calls(), 1);
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_provider_factory, ProviderFactoryTest)
