@@ -189,6 +189,22 @@ struct Fixture {
     ClaudeConnector connector() { return ClaudeConnector(*models, *commit); }
 };
 
+// The real port, with a last step that fails after `before` has run.
+struct LaterStepFails final : ClaudeConnectCommitPort {
+    StudioConnectCommitPort& real;
+    std::function<void()> before;
+    bool profileFirst = false;
+    explicit LaterStepFails(StudioConnectCommitPort& r) : real(r) {}
+    Status storeKey(const std::string& k) override { return real.storeKey(k); }
+    Status recordConsent(const ListedClaudeModel& m) override { return real.recordConsent(m); }
+    Status applyProfile(const ListedClaudeModel& m) override {
+        if (profileFirst && !real.applyProfile(m).ok()) return Status::fail("test.profile", "the profile was not applied");
+        before();
+        return Status::fail("connect.settings_write", "simulated settings failure");
+    }
+    Status rollback() override { return real.rollback(); }
+};
+
 const QByteArray kOpusZ = pageJson({modelJson("claude-opus-z", "Claude Opus Z", "2026-11-30T00:00:00Z", "opus")}, false, "");
 
 QStringList g_log;  // every Qt message emitted while the tests run
@@ -235,6 +251,7 @@ private slots:
     void inDoubtNothingIsSaved();
     void onlyALaterWithdrawalOfThisPermissionStopsIt();
     void usingTheOfferedModelIsANewYes();
+    void whatAnotherProgramDidToTheKeyMeanwhileStays();
     void anUnreadableStoreLosesNoKey();
     void aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey();
     void noOpusOffersBestAvailable();
@@ -421,8 +438,18 @@ void TestClaudeConnect::aRollbackThatFailsIsNamed() {
         fx.store->items[kClaudeCredentialTarget] = earlier;
         fx.store->goodWrites = 1;
         const QString text = attempt(fx);
-        QVERIFY2(text.contains("your earlier Claude key could not be put back") && !text.contains("Nothing was changed"), qPrintable(text));
-        QCOMPARE(fx.store->items[kClaudeCredentialTarget], kFakeKey);  // as the message says, the new key is there instead
+        QVERIFY2(text.contains("your earlier Claude key could not be put back; the key you just entered is still stored; enter the key you want to use again"), qPrintable(text));
+        QVERIFY2(!text.contains("another key") && !text.contains("Nothing was changed"), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], kFakeKey);
+    }
+    {   // another program stores its own key right after the earlier one was written back
+        Fixture fx;
+        const QString others = "sk-ant-api03-fake-others-key-4444444444";
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->onWrite = [&] { if (fx.store->writes == 2) fx.store->items[kClaudeCredentialTarget] = others; };
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("just entered") && !text.contains(others), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], others);
     }
     {   // there was no key, and the new one can't be deleted
         Fixture fx;
@@ -456,20 +483,6 @@ void TestClaudeConnect::aPermissionThatCannotBeSavedOrWithdrawnIsNamed() {
         QVERIFY2(text.contains("saving the permission to contact Claude failed") && text.contains("Nothing was changed"), qPrintable(text));
         QVERIFY(fx.store->items.empty());
     }
-    struct LaterStepFails final : ClaudeConnectCommitPort {
-        StudioConnectCommitPort& real;
-        std::function<void()> before;
-        bool profileFirst = false;
-        explicit LaterStepFails(StudioConnectCommitPort& r) : real(r) {}
-        Status storeKey(const std::string& k) override { return real.storeKey(k); }
-        Status recordConsent(const ListedClaudeModel& m) override { return real.recordConsent(m); }
-        Status applyProfile(const ListedClaudeModel& m) override {
-            if (profileFirst && !real.applyProfile(m).ok()) return Status::fail("test.profile", "the profile was not applied");
-            before();
-            return Status::fail("connect.settings_write", "simulated settings failure");
-        }
-        Status rollback() override { return real.rollback(); }
-    };
     Fixture fx;
     LaterStepFails port(*fx.commit);
     bool damaged = false;
@@ -845,6 +858,40 @@ void TestClaudeConnect::usingTheOfferedModelIsANewYes() {
     }
 }
 
+// MG-4855 FR-007: while this window connects, another one stores its own key or removes the key. Undoing touches neither, and says so.
+void TestClaudeConnect::whatAnotherProgramDidToTheKeyMeanwhileStays() {
+    const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333", others = "sk-ant-api03-fake-others-key-4444444444";
+    enum class Meanwhile { Stored, Removed, EarlierBack, Unreadable };
+    for (const bool had : {false, true})
+        for (const auto what : {Meanwhile::Stored, Meanwhile::Removed, Meanwhile::EarlierBack, Meanwhile::Unreadable}) {
+            if (what == Meanwhile::EarlierBack && !had) continue;
+            Fixture fx;
+            auto& items = fx.store->items;
+            if (had) items[kClaudeCredentialTarget] = earlier;
+            LaterStepFails port(*fx.commit);
+            port.before = [&] {
+                if (what == Meanwhile::Stored) items[kClaudeCredentialTarget] = others;
+                if (what == Meanwhile::Removed) items.clear();
+                if (what == Meanwhile::EarlierBack) items[kClaudeCredentialTarget] = earlier;
+                if (what == Meanwhile::Unreadable) fx.store->unreadable = true;  // nobody can say whose key it is
+            };
+            fx.transport.script = {{200, kOpusZ}};
+            const auto r = ClaudeConnector(*fx.models, port).connect(kFakeKey.toStdString(), true, g_noCancel);
+            const QString text = QString::fromStdString(r.error.message);
+            QVERIFY2(!r.connected && !text.contains(others) && !text.contains(earlier) && !text.contains(kFakeKey), qPrintable(text));
+            QCOMPARE(fx.store->writes, 1);  // only the connection's own
+            QCOMPARE(fx.store->removes, 0);
+            const QString stays = what == Meanwhile::Stored ? others : what == Meanwhile::EarlierBack ? earlier : what == Meanwhile::Unreadable ? kFakeKey : QString();
+            QCOMPARE(items.count(kClaudeCredentialTarget) ? items[kClaudeCredentialTarget] : QString(), stays);
+            const QString said = what == Meanwhile::Stored                 ? "a different Claude key is stored now, probably by another window or program, and it was left in place"
+                                 : what == Meanwhile::Removed && had       ? "no Claude key is stored any more (another window or program may have removed it), so your earlier key was not put back"
+                                 : what == Meanwhile::Unreadable && had    ? "it is not known which Claude key is stored now"
+                                 : what == Meanwhile::Unreadable           ? "may still be stored"
+                                                                           : "Nothing was changed";
+            QVERIFY2(text.contains(said) && text.contains("Nothing was changed") == (said == "Nothing was changed"), qPrintable(text));
+        }
+}
+
 // MG-4855: a store that can't be read may hold a key. It is neither replaced nor deleted.
 void TestClaudeConnect::anUnreadableStoreLosesNoKey() {
     const QString earlier = "sk-ant-api03-fake-earlier-key-3333333333";
@@ -892,7 +939,7 @@ void TestClaudeConnect::aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey() {
         fx.store->lateAnswer = true;
         fx.store->goodWrites = 1;
         const QString text = attempt(fx);
-        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("Nothing was changed"), qPrintable(text));
+        QVERIFY2(text.contains("could not be put back; the key you just entered is still stored") && !text.contains("Nothing was changed"), qPrintable(text));
     }
     for (const bool had : {true, false}) {   // after that the store can't be read: it is not known what is stored
         Fixture fx;

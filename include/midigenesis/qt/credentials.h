@@ -47,6 +47,7 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
 // stored value is not a Claude key (it is left in place and must not be sent). MG-4855: kKeyStoreUnreadableCode: the store
 // could not say whether a key is stored, so nobody is asked to enter one.
 inline constexpr const char* kKeyStoreUnreadableCode = "cred.read_failed";
+std::string keyStoreUnreadableText(const std::string& reason);  // the sentence of that code, also after a removal (MG-4855)
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
 
 // MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1

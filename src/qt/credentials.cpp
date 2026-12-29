@@ -55,13 +55,17 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
     return true;
 }
 
+std::string keyStoreUnreadableText(const std::string& reason) {
+    return "this computer's key store can't be read right now, so it is not known whether a Claude key is stored; "
+           "unlock the key store if it is locked, and try again (" + reason + ")";
+}
+
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target) {
     const auto stored = store.read(target);
     if (!stored) {  // MG-4855: only "not found" means that there is no key
         const auto there = store.holds(target);
         if (!there.ok() && there.error().code != "cred.unsupported")
-            return Result<QString>::fail(kKeyStoreUnreadableCode, "this computer's key store can't be read right now, so it is not known whether a Claude key is stored; "
-                                                                  "unlock the key store if it is locked, and try again (" + there.error().message + ")");
+            return Result<QString>::fail(kKeyStoreUnreadableCode, keyStoreUnreadableText(there.error().message));
         if (there.ok() && there.value()) return Result<QString>::fail("cred.unreadable", "the stored value is empty or can't be read");
     }
     if (!stored || stored->isEmpty()) return Result<QString>::fail("cred.none", "no Claude key is stored");

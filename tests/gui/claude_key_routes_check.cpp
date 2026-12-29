@@ -41,6 +41,7 @@ public:
     std::map<QString, QString> items;
     int writes = 0;
     bool unreadable = false;  // MG-4855
+    bool deletesNothing = false;  // and a delete says that it deleted nothing, not that it failed
     Result<bool> holds(const QString& t) const override {
         if (unreadable) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
         return items.count(t) > 0;
@@ -56,6 +57,7 @@ public:
         return true;
     }
     Result<bool> remove(const QString& t) override {
+        if (unreadable && deletesNothing) return false;
         if (unreadable) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
         return items.erase(t) > 0;
     }
@@ -356,6 +358,11 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
         QVERIFY2(said.startsWith("The key could not be removed"), qPrintable(said));
         QVERIFY2(line.contains("key store can't be read right now") && !line.contains("No Claude key is stored"), qPrintable(line));
         QCOMPARE(store->items[kTarget], QString(kOld));
+        // The store deleted nothing and can't say what it holds: the text claims neither a key nor none.
+        store->deletesNothing = true;
+        const QString unknown = page.removeKey();
+        QVERIFY2(unknown.startsWith("Nothing was removed: this computer's key store can't be read right now, so it is not known whether a Claude key is stored"), qPrintable(unknown));
+        store->deletesNothing = false;
     }
     store->unreadable = false;
     store->items.clear();
