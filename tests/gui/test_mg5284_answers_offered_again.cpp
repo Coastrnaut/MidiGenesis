@@ -4,6 +4,8 @@
 // A stop of the program is played by the transport's own send with no panel to take the answer: the record and the answer file on
 // disk are then as after a kill once the answer was stored, because every line and the file are written before send() returns.
 #include "mg_test_main.h"
+#include <QDialog>
+#include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -19,10 +21,13 @@
 #include <vector>
 
 #include "ai_answer_box.h"
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "ai_verb_transport.h"
 #include "api_verb_transport.h"
+#include "document.h"
+#include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -266,6 +271,44 @@ std::unique_ptr<AiVerbPanel> reopen(Song& s, const QString& api, std::shared_ptr
     panel->setTransport(apiTransport(std::move(provider), api, model));
     return panel;
 }
+// T023: the studio window and the New song window, with the Claude API route installed as the studio's connection.
+MainWindow::Options windowOptions(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    return o;
+}
+struct Installed {  // the connection the New song window finds when it is made; its provider must never be called at an opening
+    std::shared_ptr<Paid> p = paid({});
+    explicit Installed(const QString& api) {
+        installApiVerbTransport([] { return true; }, [q = p, api] { return route(q, api); }, [] {});
+    }
+    ~Installed() { installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {}); }
+};
+// A Create sent from a panel through the route (a stand-in answers it).
+bool askCreate(AiVerbPanel& panel, const std::string& reply, const QString& api) {
+    panel.setTransport(apiTransport(paid({reply}), api));
+    panel.setVerb(v::Verb::Create);
+    panel.setSentence(QString::fromStdString(kCreateSentence));
+    return panel.prepare() && panel.confirmSend() && QTest::qWaitFor([&] { return !panel.busy(); }, 10000);
+}
+// The record key of a stored answer file (`<api>/projects/<key>/replies/<name>`).
+std::string keyOfFile(const QString& file) { return pathOf(file).parent_path().parent_path().filename().string(); }
+std::filesystem::path repliesOf(const QString& api, const std::string& key) { return pathOf(api) / "projects" / key / "replies"; }
+// A new song's answer that nobody used: a New song window got it and was closed without applying it.
+std::string newSongAnswerLeft(QTemporaryDir& d, const QString& api, const std::string& reply = fixture("replies/create_valid.txt")) {
+    MainWindow w(windowOptions(d));
+    AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+    if (!askCreate(*win.panel(), reply, api)) return {};
+    const std::string key = keyOfFile(win.panel()->answerBox()->routeFile());
+    win.reject();
+    w.close();
+    return key;
+}
+const char* const kNewSongBack = "An earlier answer from the Claude API for a new song you didn't save is back.";
 }  // namespace
 
 class TestMg5284AnswersOfferedAgain : public QObject {
@@ -721,6 +764,198 @@ private slots:
             QVERIFY2(again->answerBox()->hasAnswer() && again->preview()->applyEnabled(), qPrintable(again->statusText()));
             QCOMPARE(q->calls(), 0);
         }
+    }
+
+    // T023 (FR-009, US3): a new song's answer that wasn't used is offered by the next New song window, with the folder in its status
+    // line; nothing is sent and nothing renamed by the offer.
+    void newSongAnswerOffered() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        const auto replies = repliesOf(api, key);
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt"));
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+        QCOMPARE(win.panel()->answerBox()->bytes(), readFile(replies / "api-call-1.txt"));
+        QVERIFY2(win.statusText().contains(QString::fromLatin1(kNewSongBack)) &&
+                     win.statusText().contains(QDir::toNativeSeparators(QString::fromStdWString(replies.wstring()))),
+                 qPrintable(win.statusText()));
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // T023 (FR-009): applied and stored: the `song-stored` mark is complete and names the stored song; no New song window offers it.
+    void newSongStoredNotOffered() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        std::string key, songId;
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt"), api));
+            key = keyOfFile(win.panel()->answerBox()->routeFile());
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            QVERIFY2(w.document()->workspaceService(), qPrintable(win.statusText()));
+            songId = w.document()->workspaceService()->info().id.str();
+            w.close();
+        }
+        const std::string mark = readFile(pathOf(api) / "projects" / key / "song-stored");
+        QVERIFY2(mark.find(songId) != std::string::npos && mark.find("being stored") == std::string::npos, mark.c_str());
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt"));
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY2(!win.panel()->answerBox()->hasAnswer() && !win.statusText().contains(QString::fromLatin1(kNewSongBack)), qPrintable(win.statusText()));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // T023 (FR-009): the song was stored without applying this answer (a later Create of the same window went into it): the New song
+    // window doesn't offer it any more; the stored song finds it through the mark and offers it when it opens.
+    void newSongStoredUnappliedOfferedInSong() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        std::string key;
+        QString songFolder;
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt"), api));  // api-call-1: not applied
+            key = keyOfFile(win.panel()->answerBox()->routeFile());
+            QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt") + "\n", api));  // api-call-2: applied and stored
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            songFolder = win.savedFolder();
+            QVERIFY(!songFolder.isEmpty());
+            w.close();
+        }
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.txt"));
+        const Installed studio(api);
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            QVERIFY2(!win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+            win.reject();
+            w.close();
+        }
+        MainWindow w(windowOptions(d));
+        QVERIFY(w.openSongWorkspace(songFolder, QStringLiteral("Song")).ok());
+        AiVerbPanel panel(*w.document()->workspaceService(), "main", &w);
+        QVERIFY2(panel.answerBox()->hasAnswer() && panel.answerBox()->bytes() == readFile(repliesOf(api, key) / "api-call-1.txt"), qPrintable(panel.statusText()));
+        QCOMPARE(studio.p->calls(), 0);
+        w.close();
+    }
+
+    // T023 (N4): the program stopped between the song's folder and the mark's second step: the mark says "being stored in <id>". The
+    // next start finds that song with the answer's chart in the songs folder, completes the mark and doesn't offer the answer again.
+    void stopBetweenFolderAndMark() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api"), songs = d.filePath("songs");
+        const std::string reply = fixture("replies/create_valid.txt");
+        const std::string key = newSongAnswerLeft(d, api, reply);
+        QVERIFY(!key.empty());
+        std::string songId;
+        {  // the song as the window stores it, holding the answer's chart
+            MainWindow w(windowOptions(d));
+            auto c = v::checkVerbReply(requestFor(*std::make_unique<Song>(false), v::Verb::Create, Composition{}), nullptr, reply);
+            QVERIFY(c.ok() && c.value().canApply());
+            auto stored = AiNewSongWindow::storeChartSong(w.document(), songs, QStringLiteral("stopped song"), c.value().resultChart,
+                                                          c.value().dialect, "claude-code", ws::ProviderRef{"ai_verb.create", "claude-test-model"});
+            QVERIFY(stored.ok() && w.document()->workspaceService());
+            songId = w.document()->workspaceService()->info().id.str();
+            w.close();
+        }
+        QVERIFY(ar::takeAnswer(pathOf(api), key, "api-call-1") == ar::TakeResult::Taken);
+        QVERIFY(ar::markSongStoring(pathOf(api), key, songId).ok());
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [songs] { return songs; }, &w);
+        QVERIFY2(!win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+        const std::string mark = readFile(pathOf(api) / "projects" / key / "song-stored");
+        QVERIFY2(mark.find(songId) != std::string::npos && mark.find("being stored") == std::string::npos, mark.c_str());
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt") && !anyTaken(repliesOf(api, key)));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // T023 (N2): applied, but the song couldn't be stored, and the window was closed: the take is given back at once, so the next New
+    // song window offers the answer.
+    void newSongAppliedNotStored() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api"), notAFolder = d.filePath("songs-file");
+        writeFile(pathOf(notAFolder), "a file where the songs folder should be");
+        std::string key;
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [notAFolder] { return notAFolder; }, &w);
+            win.panel()->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+            QVERIFY(askCreate(*win.panel(), fixture("replies/create_valid.txt"), api));
+            key = keyOfFile(win.panel()->answerBox()->routeFile());
+            (void)win.panel()->applyResult();
+            QVERIFY2(!w.document()->workspaceService(), qPrintable(win.statusText()));
+            win.done(QDialog::Rejected);
+            w.close();
+        }
+        const auto replies = repliesOf(api, key);
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies) && !std::filesystem::exists(replies / "api-call-1.used.txt"));
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // T023 (FR-009, S3, ruling 508, V1): a new song's answer taken while this studio runs (a second New song window, or a second studio,
+    // while the first still runs): the taken file stays taken and the window names it with the reader's words of row 17.
+    void secondStudioLeavesTaken() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(ar::takeAnswer(pathOf(api), key, "api-call-1") == ar::TakeResult::Taken);  // the first window's take, this studio running
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY(anyTaken(repliesOf(api, key)) && !std::filesystem::exists(repliesOf(api, key) / "api-call-1.txt"));
+        QVERIFY2(win.statusText().contains(QStringLiteral("Another New song window or another studio may be using an earlier answer for a new song (")) &&
+                     win.statusText().contains(QStringLiteral("It is left alone for now. Close all studio windows and start again to get it back.")),
+                 qPrintable(win.statusText()));
+        QVERIFY(!win.panel()->preview()->applyEnabled());
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+    }
+
+    // T023 (FR-009, FR-014): a song's panel never shows a new song's answer, and the New song window never a song's.
+    void noCrossOffer() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const std::string songAnswer = readFile(recordDir(api, s) / "replies" / "api-call-1.txt");
+        const std::string newSongAnswer = readFile(repliesOf(api, key) / "api-call-1.txt");
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QCOMPARE(panel->answerBox()->bytes(), songAnswer);
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QCOMPARE(win.panel()->answerBox()->bytes(), newSongAnswer);
+        QCOMPARE(q->calls() + studio.p->calls(), 0);
+        win.reject();
+        w.close();
     }
 };
 
