@@ -487,6 +487,28 @@ private slots:
         QCOMPARE(q->calls(), 0);
     }
 
+    // The same in the New song window (reader, after the three conditions, point 5): there is no song to open again, so the words
+    // name the window; the answer stays, unused, and the next opening offers it again.
+    void createBroughtBackStaleNewSongWindow() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s(false);
+        QCOMPARE(sendThenStop(s, api, requestFor(s, v::Verb::Create, Composition{}), fixture("replies/create_valid.txt")), std::string("api-call-1"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        panel->setSongInMemory(true);  // as the New song window's panel
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(personEdits(s));
+        QVERIFY(!panel->applyResult());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("The song changed after the preview, so nothing was written. Open this window again to get this answer back.")) &&
+                     !panel->statusText().contains(QStringLiteral("Open the song again")) && !panel->statusText().contains(QStringLiteral("prepare again")),
+                 qPrintable(panel->statusText()));
+        const auto replies = recordDir(api, s) / "replies";
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies));
+        QVERIFY(reopen(s, api, q)->answerBox()->hasAnswer());
+        QCOMPARE(q->calls(), 0);
+    }
+
     // A brought-back Section edit is applied to the same occurrence, lanes and ticks, under the same locks, as the same answer that
     // came now (a twin song applies it fresh).
     void editBroughtBackApplied() {
