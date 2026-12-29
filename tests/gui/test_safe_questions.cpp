@@ -140,6 +140,7 @@ private:
             return;
         }
         if (w == answered_) return;  // on macOS a box closes 100 ms after Escape, and another Escape begins that time again
+        if (asked && w == under_) return;  // the question has gone, but the program has not gone on yet: this window was there before it
         auto* box = qobject_cast<QMessageBox*>(w);
         auto* consent = qobject_cast<ConsentDialog*>(w);
         auto* resume = qobject_cast<ResumeChoiceDialog*>(w);
@@ -184,6 +185,7 @@ private:
     Answer answer_;
     QString words_;
     QPointer<QWidget> answered_;
+    QPointer<QWidget> under_ = QApplication::activeModalWidget();
     QTimer timer_;
 };
 #define ONE_QUESTION(person, answer)                                                                                                  \
