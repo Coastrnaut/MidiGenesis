@@ -163,7 +163,11 @@ MG_TEST_MAIN_ARGS(factory_first_song_alone, int argc, char** argv) {
         const Out o = run(ws, f.args, figures(10, 14, 1000));
         bool alone = true, others = false;
         for (int a = 1; a <= 7; ++a)
-            for (int b = a + 1; b <= 7; ++b) (a == 1 ? alone : others) = a == 1 ? alone && !together(f, a, b) : others || together(f, a, b);
+            for (int b = a + 1; b <= 7; ++b)
+                if (together(f, a, b)) {
+                    if (a == 1) alone = false;
+                    else others = true;
+                }
         check(o.code == 0 && sent(f, 7) && alone && others, "room: song 1 alone, then side by side: exit " + std::to_string(o.code) + "\n" + o.out.toStdString());
         check(o.out.count("Only one song is being made") == 1, "room: the reason is said for the first song only: " + o.out.toStdString());
     }

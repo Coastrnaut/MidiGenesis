@@ -362,7 +362,8 @@ struct RunOptions {
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<std::int64_t()> steadyClock;  // seconds on a clock that is never set back (test seam; default: steady_clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
-    std::function<void(const std::string& line)> onWaiting;  // MG-5245: what the songs have waited for since 5 s; "": the wait is over
+    // What the songs wait for: MG-5245 (since 5 s), MG-5323 (the first song, at once); "": the wait is over.
+    std::function<void(const std::string& line)> onWaiting;
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
@@ -546,8 +547,12 @@ struct UsageEstimate {
     std::optional<double> fiveHour;
     std::string from = "none";
     int songs = 0;
+    int full = 0;  // MG-5323: those of `songs` whose answer came in full; a failed or cut-off song can have used a part only
 };
 UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
+// MG-5323: is the use of one whole song known (the plan names it, or a song that came in full showed it)? Until then a batch on a login
+// with a five-hour figure makes one song at a time.
+bool usageKnown(const UsageEstimate& e, const Arm& arm);
 // MG-4573: the headroom refusal before a send: when the five-hour figure plus the estimate for this song and every song still
 // going reaches the arm's pause limit. The weekly window has no headroom check (ruling 327: a song starts below 100%).
 // code "" when the song may start. waitOwn (code ""): the song fits alone but not beside the songs still going, so the run waits
