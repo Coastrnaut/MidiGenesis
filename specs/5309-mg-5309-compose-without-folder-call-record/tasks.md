@@ -95,7 +95,7 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
   Not shown by any red run: the second look, the record lock and the closed list; each window test was red only because there was no record at all.
   `yesWaitsForAnotherReplacement` can't be shown red on an old commit: the commit that brought the record brought the lock and the look under it too.
   Before that commit it could be red only because there is no record. That it would notice a missing lock or look is known by reading alone.
-- [ ] T029 Targeted tests of quickstart.md and `ctest --preset agent-ninja-product`; name the log here
+- [x] T029 (logs g15-p5313, g15-p5313b and g15-p5309c; only the generated list of T034 is red) Targeted tests of quickstart.md and `ctest --preset agent-ninja-product`; name the log here
   Runs of 2026-12-28 in w-4783, logs `slot4-next/g15-*-test.log`. At the merged head ba65ad1738 (`g15-green`): 114 of 116 passed; the two reds were in the tests:
   `startNamesTheUnusableRecord` compared the whole status line although the program adds its sentence behind the text that is there, and
   `folderLaterCopiesNothing` waited for the studio's own question about unsaved changes. Both tests were mended (55802f67c3), no code; then all 48 of MG-5309 passed (`g15-fix2`).
@@ -103,8 +103,9 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
   - `test_accessibility_gate_ext` and `backlog.r8_514.ac03`: the text under the limits has 599 characters since T024, more than a spoken name may have (512). Mended: a short
     spoken name, the whole text as the description; no visible word changed. Green in `g15-p5313b-test.log` at 9b9ed15462.
   - `test_role_tool_option` and its `backlog.cap_0217` copy: MG-5313, see there. Green in the same log.
-  - `governance.architecture` and `governance.architecture_indirect`: **still red**. `src/gui/compose_record.cpp` opens its store and takes its lock itself
-    (rule workspace-open-hosts-only, ADR 0008); the file isn't in the rule's list. A decision for the lead.
+  - `governance.architecture` and `governance.architecture_indirect`: `src/gui/compose_record.cpp` opens its store and takes its lock itself
+    (rule workspace-open-hosts-only, ADR 0008) and wasn't on the rule's list. Ruling 520: it joins the list (59a3c4e531), and neither function takes a path any more (529ce8e7f6).
+    Green with all 48 tests of MG-5309 at b59e45f66d, 72 of 72 (`g15-p5309c-test.log`). The whole product run wasn't repeated after these mends; the gate does it.
   - `ux.inventory_drift`: a generated list (T034).
   22 tests were left out, because only the gate runs them (NOT-OUTSIDE-THE-GATE.txt): backlog.cap_0014.ac01_keyring_unavailable_no_canary, .ac02_wrong_value_zero_calls and .ac03_statuses_apart, backlog.mg_4535.ac02,
   test_ai_account, test_credentials, test_credentials_multikey, test_local_compatible, test_provider_smoke, test_provider_panel, test_real_validation_connect, studio.startup, studio.startup_classic,
