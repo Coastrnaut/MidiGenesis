@@ -250,6 +250,7 @@ Status checkPairNames(const fs::path& plan, const fs::path& project) {
 
 Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options) {
     if (const auto names = checkPairNames(f.plan, f.project); !names.ok()) return names;
+    if (const auto st = checkProjectText(f.projectText); !st.ok()) return st;  // MG-4922: before anything is written
     const auto failed = [](const fs::path& file, const Error& e, const std::string& now) {
         return Status::fail(e.code, "cannot write " + quoted(file) + ": " + e.message + now);
     };

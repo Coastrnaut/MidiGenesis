@@ -897,6 +897,7 @@ int cmdGenerate(const Args& a) {
         }
         if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
         files.push_back({a.get("project"), projectText(withReq), true});
+        if (const auto st = checkProjectText(files.back().bytes); !st.ok()) return fail(3, st.error().message);  // MG-4922
     }
     if (fit.value().on && a.has("fit-report"))
         files.push_back({a.get("fit-report"), fitReportText(fit.value(), c.value().chords, c.value().timeMap, fitTracks, fitMoves)});
