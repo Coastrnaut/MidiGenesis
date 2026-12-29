@@ -438,8 +438,18 @@ void TestClaudeConnect::aRollbackThatFailsIsNamed() {
         fx.store->items[kClaudeCredentialTarget] = earlier;
         fx.store->goodWrites = 1;
         const QString text = attempt(fx);
-        QVERIFY2(text.contains("your earlier Claude key could not be put back") && !text.contains("Nothing was changed"), qPrintable(text));
-        QCOMPARE(fx.store->items[kClaudeCredentialTarget], kFakeKey);  // as the message says, the new key is there instead
+        QVERIFY2(text.contains("your earlier Claude key could not be put back; the key you just entered is still stored; enter the key you want to use again"), qPrintable(text));
+        QVERIFY2(!text.contains("another key") && !text.contains("Nothing was changed"), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], kFakeKey);
+    }
+    {   // another program stores its own key right after the earlier one was written back
+        Fixture fx;
+        const QString others = "sk-ant-api03-fake-others-key-4444444444";
+        fx.store->items[kClaudeCredentialTarget] = earlier;
+        fx.store->onWrite = [&] { if (fx.store->writes == 2) fx.store->items[kClaudeCredentialTarget] = others; };
+        const QString text = attempt(fx);
+        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("just entered") && !text.contains(others), qPrintable(text));
+        QCOMPARE(fx.store->items[kClaudeCredentialTarget], others);
     }
     {   // there was no key, and the new one can't be deleted
         Fixture fx;
@@ -873,8 +883,8 @@ void TestClaudeConnect::whatAnotherProgramDidToTheKeyMeanwhileStays() {
             QCOMPARE(fx.store->removes, 0);
             const QString stays = what == Meanwhile::Stored ? others : what == Meanwhile::EarlierBack ? earlier : what == Meanwhile::Unreadable ? kFakeKey : QString();
             QCOMPARE(items.count(kClaudeCredentialTarget) ? items[kClaudeCredentialTarget] : QString(), stays);
-            const QString said = what == Meanwhile::Stored                 ? "another window or program stored a different Claude key meanwhile"
-                                 : what == Meanwhile::Removed && had       ? "another window or program removed the stored Claude key meanwhile"
+            const QString said = what == Meanwhile::Stored                 ? "a different Claude key is stored now, probably by another window or program, and it was left in place"
+                                 : what == Meanwhile::Removed && had       ? "no Claude key is stored any more (another window or program may have removed it), so your earlier key was not put back"
                                  : what == Meanwhile::Unreadable && had    ? "it is not known which Claude key is stored now"
                                  : what == Meanwhile::Unreadable           ? "may still be stored"
                                                                            : "Nothing was changed";
@@ -929,7 +939,7 @@ void TestClaudeConnect::aStoreThatTakesTheKeyAndReportsAFailureLosesNoKey() {
         fx.store->lateAnswer = true;
         fx.store->goodWrites = 1;
         const QString text = attempt(fx);
-        QVERIFY2(text.contains("could not be put back, and another key is stored instead") && !text.contains("Nothing was changed"), qPrintable(text));
+        QVERIFY2(text.contains("could not be put back; the key you just entered is still stored") && !text.contains("Nothing was changed"), qPrintable(text));
     }
     for (const bool had : {true, false}) {   // after that the store can't be read: it is not known what is stored
         Fixture fx;

@@ -151,7 +151,7 @@ void TestAiAccount::aRemovalSaysWhatTheStoreHoldsAfterwards() {
     auto store = std::make_shared<MemoryStore>();
     AiAccountService svc(store, "t");
     const auto notKnown = [](const Result<bool>& r) {
-        return !r.ok() && r.error().code == "cred.remove_failed" && r.error().message.find("it is not known whether a Claude key is stored") != std::string::npos;
+        return !r.ok() && r.error().code == kKeyStoreUnreadableCode && r.error().message.find("it is not known whether a Claude key is stored") != std::string::npos;
     };
     // A value that can't be read out: a failed delete leaves it, a good one deleted a key, not nothing.
     QVERIFY(svc.replaceKey(fakeKey()).ok());
