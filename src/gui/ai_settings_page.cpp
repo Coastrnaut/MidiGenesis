@@ -391,7 +391,8 @@ QString AiSettingsPage::testKey() {
 QString AiSettingsPage::removeKey() {
     const auto r = account_->removeKey();
     QString text;
-    if (!r.ok()) text = tr("The key could not be removed: %1").arg(QString::fromStdString(r.error().message));
+    if (!r.ok())  // MG-4855: when the store deleted nothing and can't be read, "the key" would claim that there is one
+        text = (r.error().code == qt::kKeyStoreUnreadableCode ? tr("Nothing was removed: %1") : tr("The key could not be removed: %1")).arg(QString::fromStdString(r.error().message));
     else if (r.value()) text = tr("The key was deleted from %1. %2").arg(account_->backendName(), claudeWithoutStoredKey());
     else text = tr("No key was stored; nothing to remove. %1").arg(claudeWithoutStoredKey());
     sayAboutKeys(text);

@@ -270,14 +270,16 @@ Status StudioConnectCommitPort::rollback() {
         const bool nothingThere = !found && (held.ok() ? !held.value() : held.error().code == "cred.unsupported");
         const bool ours = found && mg::ai::keyHasMark(found->toStdString(), keyMark_);
         if (found && !ours && found != previousKey_) {
-            say("another window or program stored a different Claude key meanwhile, and that key was left in place; to use another one, enter it in the AI settings");
+            say("a different Claude key is stored now, probably by another window or program, and it was left in place; to use another one, enter it in the AI settings");
         } else if (nothingThere && previousKey_ && keyTaken_) {
-            say("another window or program removed the stored Claude key meanwhile, so your earlier key was not put back; enter the key you want to use again");
+            say("no Claude key is stored any more (another window or program may have removed it), so your earlier key was not put back; enter the key you want to use again");
         } else if (previousKey_ && found != previousKey_) {
             if (ours || nothingThere) (void)store_->write(target_, *previousKey_);  // MG-4060: puts the previous value back, no new key
             if (const auto now = store_->read(target_); now != previousKey_) {
                 const auto there = store_->holds(target_);
-                if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");
+                if (now && mg::ai::keyHasMark(now->toStdString(), keyMark_))
+                    say("your earlier Claude key could not be put back; the key you just entered is still stored; enter the key you want to use again");
+                else if (now) say("your earlier Claude key could not be put back, and another key is stored instead; enter the key you want to use again");
                 else if (there.ok() && !there.value())
                     say("your earlier Claude key could not be put back, and no Claude key is stored now; enter the key you want to use again");
                 else

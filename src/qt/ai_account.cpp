@@ -115,7 +115,7 @@ Result<bool> AiAccountService::removeKey() {
         return Result<bool>::fail("cred.remove_failed", keyStoreWords(QStringLiteral("the stored key is still present after the delete; remove it in Windows Credential Manager")).toStdString());
     if ((r.ok() && r.value()) || (before.ok() && before.value() && after.ok())) return true;  // it said so, or the key was there and is gone
     if (!r.ok()) return Result<bool>::fail("cred.remove_failed", r.error().message);  // MG-4823: also when a locked store cannot be read
-    if (!after.ok()) return Result<bool>::fail("cred.remove_failed", keyStoreUnreadableText(after.error().message));  // it deleted nothing and can't say what it holds
+    if (!after.ok()) return Result<bool>::fail(kKeyStoreUnreadableCode, keyStoreUnreadableText(after.error().message));  // it deleted nothing and can't say what it holds
     return false;
 }
 
