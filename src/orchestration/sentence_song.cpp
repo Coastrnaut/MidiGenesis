@@ -149,7 +149,9 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
             }
             run.code = "proof_e.send_cancelled";
             if (d.requestLeft) return R::fail(run.code, kSendCancelled);  // MG-4784, MG-5256
-            return R::fail(run.code, "the " + send.step + " send was cancelled after it started; it is never resent, and the person closes it");
+            // gate 12 list, A30 (decision 476): it isn't known whether the request left
+            return R::fail(run.code, "the " + send.step + " send was cancelled. It may or may not have reached the provider. It is never sent again; "
+                                     "close it when you are done");  // the window adds the full stop
         case cp::DispatchStatus::Failed:
             run.outcome = "failed";
             run.code = d.code.empty() ? "proof_e.send_failed" : d.code;
