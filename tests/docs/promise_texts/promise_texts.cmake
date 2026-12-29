@@ -1,6 +1,6 @@
 # Promise texts of single features (A8): each test reads one public page and finds the sentence the feature promises.
 #   docs.mg_4465_quickstart_text   docs/guides/quickstart.md, "Compose and the file of your song", in both parts of the page
-#   docs.factory_usage_headroom_text  docs/cli/README.md, "Song factory: automatic usage readings (MG-3769)" (MG-4573)
+#   docs.factory_usage_headroom_text  docs/cli/README.md, "Song factory: automatic usage readings (MG-3769)" (MG-4573, MG-5323)
 #   docs.factory_plan_argv_text    docs/cli/README.md, section "Song factory (MG-3656)" (MG-4574)
 #   docs.factory_hold_before_start_text  docs/cli/README.md, the extra-usage line of "automatic usage readings" (MG-4462)
 #   docs.mg_4535_keys_text         docs/cli/README.md (the studio keys import row) and the generated command catalog
@@ -55,6 +55,12 @@ elseif(CHECK STREQUAL "factory_usage_headroom_text")
     refuse("docs/cli/README.md" "factory.usage_headroom_weekly")
     expect("docs/cli/README.md" "never answers this check: the runner takes its own full usage report first" 1)
     expect("docs/cli/README.md" "cell 3 was not started; this song was not sent" 1)
+    # MG-5323
+    expect("docs/cli/README.md" "Until the use of one song is known, the run makes one song at a time" 1)
+    expect("docs/cli/README.md" "Cell 2 waits until that song has ended." 1)
+    expect("docs/cli/README.md" "when no such report can be had, the run pauses (`factory.usage_unknown`), with or without an estimate" 1)
+    expect("docs/cli/README.md" "start the second batch when the first has finished a song" 1)
+    refuse("docs/cli/README.md" "Without an estimate there is nothing to check")
 elseif(CHECK STREQUAL "mg_4535_keys_text")
     refuse("docs/cli/README.md" "masked last 4")
     refuse("tests/resources/generated/reference/cli/command-catalog.md" "masked last 4")

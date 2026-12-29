@@ -946,11 +946,19 @@ together that each saw the figure rise by 4 used 0.5 each). It is not an upper l
 more. A song counts only when its reading before was taken at or before its start and at most 300 seconds earlier, and its
 reading after at or after its end; songs without a settled reading after them are left out, and a song whose runner was
 killed counts as going until a later runner marked it. Before any such song the estimate is the arm's optional
-`usage_points_per_song` (five-hour points, 0.1..100, part of the plan the person approves); with neither, only the figure is
-checked as above. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
+`usage_points_per_song` (five-hour points, 0.1..100, part of the plan the person approves).
+Until the use of one song is known, the run makes one song at a time, whatever `--jobs` says (MG-5323): on a login whose
+report has a five-hour figure the first song goes alone, and the others wait until it has ended. The use is known once the
+plan names it (`usage_points_per_song`; then songs go side by side from the start) or a song of this run folder and arm that
+came in full, not cut off, declined or failed, has given a figure. A first song without such a figure changes nothing: the
+next one goes alone too. The output and both studio windows say so once for each waiting song, with one `usage_wait_own`
+event: "Only one song is being made for now: this run can't tell yet how much of your five-hour usage one song takes. Cell 2
+waits until that song has ended." Two batches on one login don't see each other's songs: each makes its own first song, so
+start the second batch when the first has finished a song. A login whose full report has only the weekly figure has no
+five-hour limit to keep, and its songs go side by side as before. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
 last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply;
-when there is an estimate and no such report can be had, the run pauses (`factory.usage_unknown`). Without an estimate there
-is nothing to check, so a login whose report has only the weekly figure can go on. The weekly figure has no such check: a song starts while
+when no such report can be had, the run pauses (`factory.usage_unknown`), with or without an estimate (MG-5323). When the
+report itself has only the weekly figure, a run without an estimate goes on, and one with an estimate pauses. The weekly figure has no such check: a song starts while
 weekly usage is below 100%, and the run stops at 100% as above. When the next song would fit with no other song going, but
 not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once,
 and each waiting worker writes one `usage_wait_own` event per wait; it is not paused. The refusal is
