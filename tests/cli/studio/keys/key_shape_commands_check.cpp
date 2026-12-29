@@ -125,6 +125,15 @@ MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
         check(s.creditExhausted("k1", std::string(64, 'c'), 3702, true).ok(), "the refusal is recorded");
     }
     const auto l = b.run({"studio", "keys", "list", "--json"});
+    // MG-3528 FR-005, SC-003: the list shows the same terms for the key that has them, and no field for the one that has none.
+    bool withTerms = false, without = false;
+    for (const Json& k : l.env["result"]["keys"].asArray()) {
+        if (k["label"].asString() == "k1")
+            withTerms = k["terms"]["version"].asString() == "2026-11-01" && k["terms"]["source"].asString() == "terms-page" &&
+                        k["terms"]["recorded_at"].asString() == terms.env["result"]["terms"]["recorded_at"].asString();
+        else without = !k.contains("terms");
+    }
+    check(withTerms && without, "keys list shows the recorded terms of k1 only: " + l.text);
     const Json& refused = l.env["result"]["carryovers"];
     check(refused.isArray() && refused.size() == 1, "one request refused for credit is listed: " + l.text);
     if (refused.isArray() && refused.size() == 1) {

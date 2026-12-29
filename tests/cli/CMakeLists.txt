@@ -424,6 +424,11 @@ add_test(NAME cli.factory_deliver
             "-DHOLDER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_deliver.cmake")
 set_tests_properties(cli.factory_deliver PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_deliver: OK" TIMEOUT 300)
+# MG-3031: the attempt history as a command (specs/3031-*).
+add_test(NAME cli.factory_takes
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_takes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_takes.cmake")
+set_tests_properties(cli.factory_takes PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_takes: OK" TIMEOUT 120)
 # MG-3652: binding record check (specs/3652-*).
 add_test(NAME cli.factory_binding
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -528,7 +533,7 @@ add_test(NAME cli.chart_filled_row
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row" "-DROOT=${PROJECT_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_filled_row.cmake")
 set_tests_properties(cli.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_filled_row: OK" TIMEOUT 300)
-# MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
+# MG-3747: a chart export writes the chart's SOUND programs with --sound-programs only (specs/3747-*).
 add_test(NAME cli.chart_sound_programs
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_sound_programs"
@@ -851,6 +856,9 @@ add_test(NAME cli.aliases_page_stale_planted COMMAND midigenesis aliases --check
 set_tests_properties(cli.aliases_page_stale_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_stale\\] .* line [0-9]+ of the alias block: page \"")
 add_test(NAME cli.aliases_page_markers_planted COMMAND midigenesis aliases --check-page "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page/no_markers.md")
 set_tests_properties(cli.aliases_page_markers_planted PROPERTIES PASS_REGULAR_EXPRESSION "error: \\[aliases\\.page_markers\\] .* has no begin marker line")
+add_test(NAME cli.aliases_page_exit COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+         "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/aliases_page_exit" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/aliases_page_exit.cmake")
+set_tests_properties(cli.aliases_page_exit PROPERTIES PASS_REGULAR_EXPRESSION "cli.aliases_page_exit: OK" TIMEOUT 60)
 add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
 set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
 add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")
@@ -1253,6 +1261,10 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+    # MG-1474: mgl compile --song-theme prints the phrase letters of the lead and writes other notes.
+    add_test(NAME cli.mgl_song_theme COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mgl_song_theme"
+        -P "${PROJECT_SOURCE_DIR}/tests/cli/mgl_song_theme_mg1474.cmake")
+    set_tests_properties(cli.mgl_song_theme PROPERTIES PASS_REGULAR_EXPRESSION "mgl_song_theme: OK" TIMEOUT 120)
     # MG-4183: mgl validate and mgl compile name the part that DENSITY 0 silences; the MIDI bytes stay; the planted run fails.
     foreach(_plant OFF ON)
         set(_name "cli.setting_silences")
@@ -2061,6 +2073,13 @@ target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(validity_budget_check)
 add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
 set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
+# MG-3572 FR-012, MG-3574 FR-010 cli.studio_chart_paths: the sealed-folder refusals (exit 7, before any file is read) and the kept
+# --out file of studio chart parity, manifest and corpus. Qt-free, in process; made-up files in a work folder of its own.
+mg_test_program(mg_core_tests chart_paths_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/chart/chart_paths_check.cpp)
+target_link_libraries(chart_paths_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(chart_paths_check)
+add_test(NAME cli.studio_chart_paths COMMAND mg_core_tests chart_paths_check "${CMAKE_CURRENT_BINARY_DIR}/studio_chart_paths")
+set_tests_properties(cli.studio_chart_paths PROPERTIES PASS_REGULAR_EXPRESSION "chart_paths_check: OK" TIMEOUT 120)
 # MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
 # (Qt-free program over mg_mcp; runs in every preset).
 mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)
@@ -3311,6 +3330,14 @@ if(TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli_faults_bytes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/cli_faults_bytes.cmake")
     set_tests_properties(cli.cli_faults_bytes PROPERTIES PASS_REGULAR_EXPRESSION "cli_faults_bytes: OK" TIMEOUT 600)
 endif()
+# MG-1647, MG-1648, MG-1649, MG-1129, MG-918, MG-925: commands whose large suites run outside the gate, each once on both hosts.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_small_commands
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_small_commands" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_small_commands.cmake")
+    set_tests_properties(cli.studio_small_commands PROPERTIES PASS_REGULAR_EXPRESSION "studio_small_commands: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-2045: `studio melody motifs --json` lists the figures two parts share (same rhythm, same intervals) under `shared`.
 if(TARGET midigenesis_studio_core)
     add_test(NAME cli.studio_melody_motifs_shared
@@ -3350,10 +3377,19 @@ add_test(NAME cli.kick_lock_mg3762 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE
 set_tests_properties(cli.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock: OK" TIMEOUT 300)
 # MG-3852: `studio part alternatives --context --context-section N` (the chosen context section, its window, the library's codes).
 if(TARGET midigenesis_studio_core)
+    # MG-1663: with midigenesis_ws the versions are also stored in a song folder of the test's own.
+    set(_mg_ws_arg "")
+    if(TARGET midigenesis_ws)
+        set(_mg_ws_arg "-DWS=$<TARGET_FILE:midigenesis_ws>")
+    endif()
     add_test(NAME cli.studio_part_context_section
-        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_context_section"
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_context_section" ${_mg_ws_arg}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/context_section_cli.cmake")
     set_tests_properties(cli.studio_part_context_section PROPERTIES TIMEOUT 600)  # judged by its exit code (FATAL_ERROR on any failure)
+    if(TARGET midigenesis_ws)
+        set_tests_properties(cli.studio_part_context_section PROPERTIES
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
 endif()
 # MG-2373 (extends MG-209, AC-1) backlog.r8_100.ac01_cli: analyze --drums adds drumReview; the plain output is unchanged.
 add_test(NAME backlog.r8_100.ac01_cli

@@ -4,7 +4,8 @@
 //   ac02  output identity, replay validity and invocation reproducibility change one without the other; nothing is written
 //   ac03  the trace of what was done to the material survives the compile and the replay
 //   ac04  a replayed plan and other recorded plans carry two labels, on equal seed, settings and build
-//   ac05  report and export manifest name what the seed covers and keep the model request and the plan apart
+//   ac05  report and export manifest name what the seed covers and keep the model request and the plan apart; `studio plan
+//         apply --plan-audit-id` records the exchange that wrote a plan (MG-1236)
 //   ac07  the spread over seeds belongs to the stored plan; replay is not called sampling spread
 //   ac08  a version recorded by a planted other build is a build mismatch, also with equal notes
 // ac06 (lineage with real archives) is tests/cli/studio/reproduce/test_mg3832_lineage.cpp.
@@ -131,7 +132,7 @@ struct Answer {
     std::string state(const char* answer) const { return result()["identities"][answer]["state"].asString(); }
 };
 
-Answer reproduce(Song* song, std::vector<std::string> options) {
+Answer studioOn(Song* song, std::vector<std::string> args) {
     st::Host host;
     host.program = "reproduce_identities_check";
     if (song)
@@ -140,9 +141,9 @@ Answer reproduce(Song* song, std::vector<std::string> options) {
             access.store = song->store;
             return access;
         };
-    std::vector<std::string> args = {"studio", "reproduce", "--json"};
+    args.insert(args.begin(), "studio");
+    args.push_back("--json");
     if (song) args.insert(args.end(), {"--project", "p"});
-    args.insert(args.end(), options.begin(), options.end());
     std::ostringstream out, err;
     std::istringstream in;
     Answer a;
@@ -150,6 +151,11 @@ Answer reproduce(Song* song, std::vector<std::string> options) {
     a.text = out.str() + err.str();
     if (auto j = Json::parse(out.str()); j.ok()) a.env = j.value();
     return a;
+}
+
+Answer reproduce(Song* song, std::vector<std::string> options) {
+    options.insert(options.begin(), "reproduce");
+    return studioOn(song, std::move(options));
 }
 
 struct Folder {
@@ -337,6 +343,33 @@ int seedScope() {
     song.metadata["planProvenance"] = "llm:some-model";
     CHECK(exporter::reproducibilityManifest(song, nullptr)["modelRequest"]["state"].asString() == "recorded");
     CHECK(exporter::reproducibilityManifest(Composition{}, nullptr)["plan"]["state"].asString() == "none");
+
+    // MG-1236 FR-006, FR-007: the same exchange named by hand for another plan. The new version and its details carry the model
+    // and the number; a version made without it does not take them over, and a wrong number writes nothing.
+    const std::string next = folder.file("next.mgl", kWrittenPlan);
+    const auto apply = [&](std::vector<std::string> more) {
+        std::vector<std::string> args = {"plan", "apply", "--mgl", next, "--replace", "--base-revision", asked.service().snapshot("main").value().revision.id.str()};
+        args.insert(args.end(), more.begin(), more.end());
+        return studioOn(&asked, args);
+    };
+    const std::string before = asked.history();
+    for (const char* wrong : {"0", "7x", "01"}) {
+        const Answer r = apply({"--plan-audit-id", wrong});
+        CHECK(r.code == 2 && r.error() == "studio.usage.plan_audit_id");
+    }
+    const Answer unknown = apply({"--plan-audit-id", std::to_string(asked.auditId + 1000)});
+    CHECK(unknown.code != 0 && unknown.error() == "ws.plan.audit");
+    CHECK(asked.history() == before);
+    const Answer named = apply({"--plan-audit-id", std::to_string(asked.auditId)});
+    if (named.code != 0) std::fprintf(stderr, "%s\n", named.text.substr(0, 1500).c_str());
+    CHECK(named.code == 0 && named.result()["plan_audit_id"].asInt() == asked.auditId);
+    const Answer shown = studioOn(&asked, {"revision", "show", "--revision", named.result()["revision"].asString()});
+    CHECK(shown.code == 0 && shown.result()["plan_model"].asString() == "mock-composer" && shown.result()["plan_audit_id"].asInt() == asked.auditId);
+    const Answer plainApply = apply({});
+    CHECK(plainApply.code == 0 && !plainApply.result().contains("plan_audit_id"));
+    const Answer after = studioOn(&asked, {"revision", "show"});
+    CHECK(after.code == 0 && after.result()["revision"].asString() == plainApply.result()["revision"].asString());
+    CHECK(!after.result().contains("plan_model") && !after.result().contains("plan_audit_id"));
     return 0;
 }
 

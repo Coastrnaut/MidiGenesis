@@ -22,6 +22,7 @@
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/core/daw_layout.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/audio.h"
@@ -258,6 +259,42 @@ int modeExport(const std::string& song, const fs::path& work) {
         fs::create_directories(out4);
         auto r = runStudio({"studio", "export", "--input", song, "--format", "mid", "--out", out4.generic_string(), "--json"}, core);
         EXPECT(r.code == 0 && readFile(out4 / "song.mid") == wantMid, "Qt-free host: --input export equals the imported revision's bytes");
+    }
+    // MG-1529 FR-004: a score that cannot be read back (more than 100000 quarter notes; a bar of 64/1 is 256) is named in the notes.
+    {
+        fs::create_directories(work / "usual");
+        fs::create_directories(work / "long");
+        auto usual = runStudio(cmd({"export", "--format", "musicxml", "--revision", firstId, "--out", (work / "usual").generic_string()}, proj.dir), host);
+        EXPECT(usual.code == 0 && usual.out.find("score notation") == std::string::npos, "nothing about the notation of the usual song: " + usual.out);
+        TestProject far;
+        far.dir = work / "far";
+        fs::create_directories(far.dir);
+        auto made = ws::WorkspaceService::create(*far.store, "long");
+        EXPECT(made.ok(), "second project");
+        if (made.ok()) {
+            const ws::Snapshot empty = made.value().snapshot("main").value();
+            mg::Composition longSong = empty.envelope.score;
+            longSong.timeMap.setMeter(0, 64, 1);
+            mg::Track t;
+            t.id = longSong.allocateId();
+            t.name = "Lead";
+            t.role = mg::TrackRole::Lead;
+            t.notes = {{longSong.allocateId(), longSong.timeMap.barToTick(390), 480, 60, 90}};
+            longSong.tracks.push_back(t);
+            auto edit = ws::applyManualEdit(empty.envelope, longSong, "a very long song");
+            EXPECT(edit.ok(), "the long song is made" + (edit.ok() ? std::string() : ": " + edit.error().message));
+            if (edit.ok()) {
+                ws::ChangeRequest longer;
+                longer.branch = "main";
+                longer.baseToken = empty.token.str();
+                longer.proposed = edit.value();
+                longer.reason = "a very long song";
+                auto stored = made.value().commit(longer, ws::hostActor(ws::Host::Cli));
+                EXPECT(stored.ok(), "the long song is stored" + (stored.ok() ? std::string() : ": " + stored.error().message));
+            }
+            auto r = runStudio(cmd({"export", "--format", "musicxml", "--out", (work / "long").generic_string()}, far.dir), far.host());
+            EXPECT(r.code == 0 && r.out.find("could not be read back") != std::string::npos, "the export says that the notation was not checked: " + r.out);
+        }
     }
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
     std::printf("r6_studio_album_export_check: OK export\n");
@@ -817,6 +854,81 @@ int modeRenderRevision(const std::string& songFile, const fs::path& work) {
     const auto exists = exportTo(used, {});
     EXPECT(errCode(exists) == "studio.output.exists" && readFile(used / "song.wav") == wantFirst, "an existing file stays");
     EXPECT(exportTo(used, {"--overwrite"}).code == 0 && readFile(used / "song.wav") == wantHead, "--overwrite replaces it");
+
+    // MG-1725 FR-002: with --branch the sound is that of the head of the named branch. MG-1225 FR-004, FR-006: that version was
+    // written by a model, so with --ai-provenance every MIDI file, the score, the result and the manifest carry the mark.
+    EXPECT(svc.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok(), "a draft branch");
+    {
+        const ws::Snapshot base = svc.snapshot("idea").value();
+        mg::Composition other = base.envelope.score;
+        for (auto& t : other.tracks)
+            for (auto& n : t.notes) n.pitch = std::max(n.pitch - 3, 0);
+        ws::ChangeRequest change;
+        change.branch = "idea";
+        change.baseToken = base.token.str();
+        change.kind = ws::ChangeKind::AgentPatch;
+        change.reason = "draft of a model";
+        change.provider = ws::ProviderRef{"claude.api:default", "claude-x"};
+        auto edited = ws::applyManualEdit(base.envelope, other, change.reason);
+        EXPECT(edited.ok(), "the draft is a valid version");
+        if (!edited.ok()) return 1;
+        change.proposed = edited.value();
+        EXPECT(svc.commit(change, ws::Actor::agent("composer")).ok(), "the draft is stored");
+    }
+    const ws::Snapshot idea = svc.snapshot("idea").value();
+    const std::string wantIdea = sound(idea.envelope.score);
+    EXPECT(wantIdea != wantHead, "the draft sounds different");
+    const fs::path branchOut = folder("branch");
+    const auto ofBranch = exportTo(branchOut, {"--branch", "idea"});
+    EXPECT(ofBranch.code == 0 && readFile(branchOut / "song.wav") == wantIdea, "the sound is that of the branch: " + ofBranch.err);
+    EXPECT(ofBranch.env["result"]["revision"]["id"].asString() == idea.revision.id.str(), "the version of the branch is named");
+
+    for (const std::string format : {"mid", "musicxml", "package"}) {
+        const fs::path out = folder(("marked-" + format).c_str());
+        auto args = cmd({"export", "--format", format, "--ai-provenance", "--branch", "idea", "--out", out.generic_string()}, proj.dir);
+        const auto marked = runStudio(args, host);
+        EXPECT(marked.code == 0, "marked export " + format + ": " + marked.err);
+        const Json& said = marked.env["result"]["ai_provenance"];
+        const std::string text = said["text"].asString();
+        EXPECT(said["marked"].asBool() && text.find("AI-assisted; models=claude-x; roles=composer;") != std::string::npos &&
+                   text.find("revision=" + idea.token.str()) != std::string::npos, format + ": the result gives the text of the mark: " + text);
+        if (text.empty()) continue;
+        int midis = 0, scores = 0, manifests = 0, reports = 0;
+        for (const auto& e : fs::recursive_directory_iterator(out)) {
+            if (!e.is_regular_file()) continue;
+            const std::string name = mg::pathToUtf8(e.path().filename()), bytes = readFile(e.path());
+            if (e.path().extension() == ".mid") {
+                ++midis;
+                const auto file = mg::midi::readSmf(std::vector<std::uint8_t>(bytes.begin(), bytes.end()));
+                int marks = 0, onFirst = 0;
+                if (file.ok())
+                    for (const auto& track : file->tracks)
+                        for (const auto& m : track.events)
+                            if (m.isMeta() && m.metaType == 0x01 && m.tick == 0 && std::string(m.data.begin(), m.data.end()) == text) {
+                                ++marks;
+                                onFirst += &track == &file->tracks.front();
+                            }
+                EXPECT(marks == 1 && onFirst == 1, format + ": one mark in " + name + ", on its first track (FR-004); found " + std::to_string(marks) +
+                                                       ", on the first track " + std::to_string(onFirst));
+            } else if (e.path().extension() == ".musicxml") {
+                ++scores;
+                EXPECT(bytes.find("<miscellaneous-field name=\"midigenesis-ai-provenance\">" + text + "</miscellaneous-field>") != std::string::npos,
+                       format + ": the mark is in " + name);
+            } else if (name == "export_report.json") {
+                ++reports;
+                const auto report = Json::parse(bytes);
+                EXPECT(report.ok() && report.value()["aiProvenance"].asString() == text, format + ": the report gives the mark");
+            } else if (e.path().parent_path() == out && name.find("manifest") != std::string::npos) {
+                ++manifests;
+                const auto manifest = Json::parse(bytes);
+                EXPECT(manifest.ok() && manifest.value()["ai_provenance"].dump() == said.dump(), format + ": the manifest says the same");
+            }
+        }
+        EXPECT(midis >= (format == "package" ? 2 : format == "mid" ? 1 : 0) && scores == (format == "mid" ? 0 : 1) && manifests == 1 &&
+                   reports == (format == "package" ? 1 : 0),
+               format + ": files read: " + std::to_string(midis) + " MIDI, " + std::to_string(scores) + " scores, " + std::to_string(manifests) + " manifests, " +
+                   std::to_string(reports) + " reports");
+    }
 
     // A silent version has no peak; one that is too long is refused with the renderer's reason.
     mg::Composition silent = head.envelope.score;

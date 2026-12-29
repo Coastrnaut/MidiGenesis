@@ -104,6 +104,25 @@ int excludeMuted(const fs::path& dir) {
     return 0;
 }
 
+// MG-1529 FR-004: a score too long to be read back (more than 100000 quarter notes) says so, instead of listing nothing.
+int unreadableScore(const fs::path& dir) {
+    Composition c = song();
+    c.timeMap.setMeter(0, 64, 1);
+    c.sections.clear();
+    for (auto& t : c.tracks)
+        for (auto& n : t.notes) n.start += c.timeMap.barToTick(390);
+    BundleOptions opt;
+    opt.renderAudio = false;
+    opt.includeVariations = false;
+    const auto b = exportBundle(c, nullptr, dir.string(), "long", opt);
+    if (!b.ok()) std::fprintf(stderr, "long: %s\n", b.error().message.c_str());
+    CHECK(b.ok() && b.value().notation.size() == 1);
+    CHECK(b.value().notation[0].text().find("could not be read back") != std::string::npos);
+    const auto clean = exportBundle(song(), nullptr, dir.string(), "clean", opt);
+    CHECK(clean.ok() && clean.value().notation.empty());
+    return 0;
+}
+
 // Program change, then bank select, in the stored order of a score.
 Composition banked() {
     Composition c = song();
@@ -274,7 +293,7 @@ MG_TEST_MAIN_ARGS(export_guard_check, int argc, char** argv) {
     }
     const mgtest::ScopedTempDir temp("mg_export_guard_");
     CHECK(temp.ok());
-    const int failed = mode == "exclude_muted" ? excludeMuted(temp.path()) : mode == "bank" ? bank() : mode == "solo" ? solo(temp.path())
+    const int failed = mode == "exclude_muted" ? (excludeMuted(temp.path()) || unreadableScore(temp.path())) : mode == "bank" ? bank() : mode == "solo" ? solo(temp.path())
                      : mode == "target" ? target(temp.path()) : mode == "file_list" ? fileList(temp.path()) : 2;
     if (failed == 0) std::printf("export_guard_check %s: OK\n", mode.c_str());
     return failed;

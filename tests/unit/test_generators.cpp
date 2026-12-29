@@ -116,6 +116,10 @@ private slots:
             QVERIFY(r.value().second.back().end() <= ctx.barTick(4));
             QCOMPARE(r.value().secondEndDegree % 7, 0);                 // answers resolve to tonic
             QVERIFY(r.value().firstEndDegree % 7 != 0);                 // first phrase stays open
+            // The played notes, not only the reported degrees: D minor, so D closes and the half cadence is on A.
+            QCOMPARE(theory::pc(r.value().second.back().pitch), 2);
+            QVERIFY(theory::pc(r.value().first.back().pitch) != 2);
+            if (type == PhrasePair::AntecedentConsequent) QCOMPARE(theory::pc(r.value().first.back().pitch), 9);
             if (type == PhrasePair::AntecedentConsequent) QCOMPARE(((r.value().firstEndDegree % 7) + 7) % 7, 4);  // half cadence on 5th degree
         }
     }
@@ -256,6 +260,17 @@ private slots:
                 if (n.start >= ctx.barTick(3) && (n.pitch == gm::LowTom || n.pitch == gm::MidTom || n.pitch == gm::HighTom)) fillInLastBar = true;
             }
             QVERIFY2(fillInLastBar, style.c_str());
+            // The fill is the end of the last bar: toms only in its second half, and it plays up to the last sixteenth.
+            auto isTom = [](const Note& n) { return n.pitch == gm::LowTom || n.pitch == gm::MidTom || n.pitch == gm::HighTom; };
+            for (auto& n : d.value()) QVERIFY2(!isTom(n) || n.start >= ctx.barTick(3) + 960, style.c_str());
+            QVERIFY2(std::any_of(d.value().begin(), d.value().end(), [&](auto& n) { return n.start == ctx.barTick(4) - 120; }), style.c_str());
+            // Not asked for: no fill, and the pattern keeps playing in that half bar.
+            RandomStream plainRng(13);
+            DrumSpec plain = s; plain.fillAtEnd = false;
+            auto p = generateDrums(plain, ctx, plainRng);
+            QVERIFY2(p.ok(), style.c_str());
+            QVERIFY2(std::none_of(p.value().begin(), p.value().end(), isTom), style.c_str());
+            QVERIFY2(std::any_of(p.value().begin(), p.value().end(), [&](auto& n) { return n.start >= ctx.barTick(3) + 960; }), style.c_str());
         }
         RandomStream rng(1);
         DrumSpec fof; fof.style = "four_on_floor"; fof.bars = 2; fof.fillAtEnd = false;
@@ -303,6 +318,13 @@ private slots:
         ArpSpec down = up; down.pattern = "down";
         pitches.clear(); auto downNotes = generateArpeggio(down, ctx, rng).value(); for (auto& n : downNotes) pitches.push_back(n.pitch);
         QCOMPARE(pitches, (std::vector<int>{67, 64, 60, 67, 64, 60, 67, 64}));
+        // FR-003: the chord changes to F on the fourth step, inside a beat; that step already plays F, A, C.
+        Context two;
+        auto f = theory::parseChordSymbol("F").value();
+        two.chords.push_back({0, 720, "C", "I", 0, ch.pitchClasses(), -1, false});
+        two.chords.push_back({720, 1200, "F", "IV", 5, f.pitchClasses(), -1, false});
+        pitches.clear(); auto changing = generateArpeggio(up, two, rng).value(); for (auto& n : changing) pitches.push_back(n.pitch);
+        QCOMPARE(pitches, (std::vector<int>{60, 64, 67, 65, 69, 72, 65, 69}));
         for (const auto& p : arpPatterns()) { ArpSpec s = up; s.pattern = p; QVERIFY2(generateArpeggio(s, ctx, rng).ok(), p.c_str()); }
         ArpSpec badGate = up; badGate.gate = 1.5;
         QVERIFY(!generateArpeggio(badGate, ctx, rng).ok());
@@ -397,6 +419,12 @@ private slots:
             QVERIFY(!t.value().empty());
             Tick w0 = ctx.barTick(8) - 4 * 480, w1 = ctx.barTick(8);
             for (auto& n : t.value()) QVERIFY2(n.start >= w0 && n.end() <= w1, kind);
+            // FR-002: the bridge out of D minor holds the dominant seventh of the next key, A minor: E, G sharp, B, D.
+            if (s.kind == "bridge") {
+                std::set<int> heard;
+                for (auto& n : t.value()) heard.insert(theory::pc(n.pitch));
+                QCOMPARE(heard, (std::set<int>{2, 4, 8, 11}));
+            }
         }
         TransitionSpec bad; bad.kind = "warp";
         RandomStream rng(1);
