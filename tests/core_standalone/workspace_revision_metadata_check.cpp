@@ -73,6 +73,12 @@ bool onlyKnownFields(const std::string& payload) {
     auto record = mg::Json::parse(payload);
     if (!record.ok() || !only(record.value(), known)) return false;
     const mg::Json& r = record.value();
+    // "meta" is the number of the record's form and holds nothing else; the undo record has its three fields.
+    if (r.contains("meta") && !(r["meta"].isNumber() && r["meta"].asInt() == 1)) {
+        std::fprintf(stderr, "meta is not the number 1\n");
+        return false;
+    }
+    if (r["history"].isObject() && !only(r["history"], {"undo", "redo", "push"})) return false;
     return (!r["provider"].isObject() || only(r["provider"], {"profile", "model"})) &&
            (!r.contains("draft_source") || only(r["draft_source"], {"revision", "hash"}));
 }

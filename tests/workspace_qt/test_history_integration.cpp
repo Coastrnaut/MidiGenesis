@@ -231,15 +231,15 @@ private slots:
             auto attack = saveCandidate(*svc_, base, "candidate/gate", envelopeFromScore(moved).value(), "melody", "attack", "", std::nullopt);
             QVERIFY2(attack.ok(), attack.ok() ? "" : attack.error().message.c_str());
             auto staged = stagePromotion(*svc_, "main", attack->revision.str(), attack->hash);
-            if (staged.ok()) {
-                std::vector<ConflictResolution> take;
-                for (const auto& row : conflictRows(staged->merge)) take.push_back({row.key, ConflictChoice::TakeIncoming, std::nullopt});
-                auto resolved = resolveConflicts(staged->merge, take);
-                if (resolved.ok()) staged->merge = std::move(resolved).take();
-                auto person = DocumentBridge::attach(*svc_, "main");
-                QVERIFY(person.ok());
-                (void)commitPromotion(person.value(), staged.value(), "attack");
-            }
+            QVERIFY2(staged.ok(), staged.ok() ? "" : staged.error().message.c_str());  // else the commit below is never tried
+            QVERIFY(!staged->merge.clean());                                            // the locked note is a question
+            std::vector<ConflictResolution> take;
+            for (const auto& row : conflictRows(staged->merge)) take.push_back({row.key, ConflictChoice::TakeIncoming, std::nullopt});
+            auto resolved = resolveConflicts(staged->merge, take);
+            if (resolved.ok()) staged->merge = std::move(resolved).take();
+            auto person = DocumentBridge::attach(*svc_, "main");
+            QVERIFY(person.ok());
+            (void)commitPromotion(person.value(), staged.value(), "attack");
             const auto after = svc_->snapshot("main").value();
             QCOMPARE(after.envelope.score.tracks[0].notes[0].pitch, 60);
             QVERIFY(after.envelope.score.tracks[0].notes[0].locked);
