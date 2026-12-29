@@ -61,26 +61,54 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
     return {};
 }
 
+namespace {
+struct SongEnding {
+    const char* ending;
+    const char* what;
+};
+const SongEnding* songEnding(const std::string& name) {
+    static constexpr SongEnding kEndings[] = {{".mgproj", "project"}, {".mgl", "plan"}, {".mgchart", "chart"}};
+    const std::string lower = asciiLower(name);
+    for (const auto& e : kEndings)
+        if (lower.ends_with(e.ending)) return &e;
+    return nullptr;
+}
+
+// The file that Windows opens for a typed name: it drops dots and spaces at the end ("song.mgl." is song.mgl), and a colon begins
+// a stream of the file ("song.mgl::$DATA"). Elsewhere both are ordinary letters of a name.
+fs::path openedFile(const std::string& typed) {
+    const fs::path path = pathFromUtf8(typed);
+    if constexpr (fs::path::preferred_separator != '\\') return path;
+    std::string name = pathToUtf8(path.filename());
+    name.resize(std::min(name.size(), name.find(':')));
+    while (!name.empty() && (name.back() == '.' || name.back() == ' ')) name.pop_back();
+    return name.empty() ? path : path.parent_path() / pathFromUtf8(name);
+}
+}  // namespace
+
 std::string midiOverSong(const NamedFile& out, const std::string& projectWay) {
     if (out.path.empty()) return {};
-    static constexpr std::pair<const char*, const char*> kEndings[] = {{".mgproj", "project"}, {".mgl", "plan"}, {".mgchart", "chart"}};
-    const std::string name = asciiLower(out.path);
-    for (const auto& [ending, what] : kEndings)
-        if (name.ends_with(ending))
-            return out.what + " " + out.path + " would be a MIDI file with the ending of a " + what + " (" + ending +
-                   "); nothing was written. Choose a name that ends in .mid" + projectWay;
+    const fs::path file = openedFile(out.path);
+    if (const SongEnding* e = songEnding(pathToUtf8(file)))
+        return out.what + " " + out.path + " would be a MIDI file with the ending of a " + e->what + " (" + e->ending +
+               "); nothing was written. Choose a name that ends in .mid" + projectWay;
     // A project's first line begins with the hash and the format's name (projectTextWith in project.cpp); its plan comes after them.
     std::error_code ec;
-    const fs::path file = pathFromUtf8(out.path);
     if (!fs::is_regular_file(file, ec)) return {};
     std::string head(512, '\0');
     std::ifstream in(file, std::ios::binary);
     in.read(head.data(), static_cast<std::streamsize>(head.size()));
     head.resize(static_cast<std::size_t>(in.gcount()));
     head.resize(std::min(head.size(), head.find('\n')));
-    if (head.empty() || head.front() != '{' || head.find("\"midigenesis.project\"") == std::string::npos) return {};
-    return out.what + " " + out.path + " is a MidiGenesis project, and a MIDI file would replace it; nothing was written. Choose another name that ends in .mid" +
-           projectWay;
+    const std::string advice = "a MIDI file would replace it; nothing was written. Choose another name that ends in .mid" + projectWay;
+    if (!head.empty() && head.front() == '{' && head.find("\"midigenesis.project\"") != std::string::npos)
+        return out.what + " " + out.path + " is a MidiGenesis project, and " + advice;
+    // A link and a short Windows name (OTHER~1.MGC) lead to a file whose own name has the ending.
+    const fs::path real = fs::canonical(file, ec);
+    if (ec) return {};
+    if (const SongEnding* e = songEnding(pathToUtf8(real)))
+        return out.what + " " + out.path + " leads to the " + e->what + " " + pathToUtf8(real.filename()) + ", and " + advice;
+    return {};
 }
 
 bool insideFolder(const std::string& file, const std::string& folder) {

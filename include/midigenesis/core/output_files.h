@@ -25,7 +25,8 @@ struct NamedFile {
 std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);
 
 // MG-5327: why a command may not write MIDI to `out`, or empty when it may: the name ends in .mgproj, .mgl or .mgchart (in any
-// case), or the file that is there now is a MidiGenesis project whatever its name (its first bytes say so; a damaged one counts).
+// case), or the file that is there now is a MidiGenesis project whatever its name (its first bytes say so; a damaged one counts), or
+// the name leads to a file with such an ending: a link or a short Windows name. On Windows "song.mgl." and "song.mgl::$DATA" are song.mgl.
 // "--out song.mgproj would be a MIDI file with the ending of a project (.mgproj); nothing was written. Choose a name that ends in
 // .mid" and then `projectWay`, the command's own way to save a project ("; --project FILE.mgproj also saves a project"). Writes nothing.
 std::string midiOverSong(const NamedFile& out, const std::string& projectWay = {});

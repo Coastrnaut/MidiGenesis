@@ -158,6 +158,27 @@ void midiCase(const fs::path& dir) {
     if (ec) std::cout << "skipped: symbolic link (" << ec.message() << ")\n";
     else expect(!why(dir / "soft.mid").empty(), "a symbolic link to a project");
 
+    // The other names of a plan and a chart, whose content has no mark.
+    put(dir / "other.mgchart", "CHART 3\n");
+    put(dir / "song.mgl", "MGL 1\n");
+    fs::create_symlink(dir / "song.mgl", dir / "link.mid", ec);
+    if (ec) std::cout << "skipped: symbolic link to a plan (" << ec.message() << ")\n";
+    else expect(why(dir / "link.mid") == "--out " + text(dir / "link.mid") + " leads to the plan song.mgl, and a MIDI file would replace it; nothing was written. Choose another name that ends in .mid",
+                "a link to a plan: " + why(dir / "link.mid"));
+    const bool windows = fs::path("a\\b").filename() == "b";
+    for (const char* tail : {".", " ", ". .", "::$DATA", ":notes", ".::$DATA"}) {
+        for (const char* name : {"song.mgl", "none.MGCHART"}) {
+            const std::string out = text(dir / name) + tail, said = mg::midiOverSong({"--out", out});
+            expect(windows ? said.find(out + " would be a MIDI file with the ending of a ") != std::string::npos : said.empty(), "the name " + out + ": " + said);
+        }
+        const std::string out = text(kept) + tail;
+        expect(windows != mg::midiOverSong({"--out", out}).empty(), "a project under the name " + out);
+        expect(mg::midiOverSong({"--out", text(dir / "new.mid") + tail}).empty(), std::string("allowed: new.mid") + tail);
+    }
+    const fs::path shortName = dir / "OTHER~1.MGC";
+    if (!fs::exists(shortName, ec)) std::cout << "skipped: short name (this disk makes none)\n";
+    else expect(why(shortName).find(" leads to the chart other.mgchart, and a MIDI file would replace it") != std::string::npos, "a short name: " + why(shortName));
+
     put(dir / "older.mid", "MThd and so on");
     put(dir / "notes.txt", "my notes about the \"midigenesis.project\" format");
     put(dir / "other.json", "{\"a\": 1}\n{\"format\": \"midigenesis.project\"}\n");

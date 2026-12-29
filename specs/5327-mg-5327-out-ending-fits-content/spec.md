@@ -87,7 +87,9 @@ A person types the name of a plan (`.mgl`) or a chart (`.mgchart`) after `--out`
 ### Edge Cases
 
 - A name that is one of the files the command reads keeps its earlier message ("--out is the input file ..."). That check comes first.
-- A link to a project counts as the project.
+- A link to a project, plan or chart counts as that file, and so does a short Windows name (`OTHER~1.MGC`).
+- A hard link named `song.mid` to a plan or chart isn't recognised: both names are equal, and the content has no mark.
+- Windows drops dots and spaces at the end of a name and takes a colon as the start of a stream: `song.mgl.` and `song.mgl::$DATA` count as `song.mgl` there.
 - A project whose first line holds a long plan is still recognised.
 - A file that can't be read, or a folder, isn't judged here: the write fails later, as before.
 - A damaged project that still begins as one is refused, so that it can be repaired.
@@ -100,7 +102,8 @@ A person types the name of a plan (`.mgl`) or a chart (`.mgchart`) after `--out`
 
 - **FR-001**: A command that would write MIDI to the name given with `--out` MUST refuse a name that ends in `.mgproj`, `.mgl` or `.mgchart`, in capital or
   small letters, whether the file exists or not.
-- **FR-002**: Such a command MUST refuse an existing file that holds a MidiGenesis project, whatever its name.
+- **FR-002**: Such a command MUST refuse an existing file that holds a MidiGenesis project, whatever its name, and another name that leads to an existing file with an
+  ending of FR-001.
 - **FR-003**: A refusal MUST end with exit 2, before anything is written, also no other file of the same command.
 - **FR-004**: The message MUST name the option, the file, and the ending or the fact that it holds a project, say that nothing was written, and say which ending to
   use. When the command can save a project, it MUST say how.
