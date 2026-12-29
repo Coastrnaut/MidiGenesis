@@ -6,21 +6,24 @@
 
 **Tests**: asked for. Each test is committed before the code that it checks. Red sides are runs of whole old commits; no fault is planted.
 
-A task is ticked only with a build or test log that is named beside it. T001 is ticked by the outside reader only.
+A task is ticked only with a build or test log that is named beside it. T001 is ticked from the outside reader's report only.
+
+Sources of the ticks, set by hand on 2026-12-29: **R0** = closeout/converge-5313-spec.md, "Last look, at dd130d6fb5"; **R** = closeout/converge-5313-code.md, part 5, the outside reader's report on 823b1d30d3;
+**log G** = slot4-next/g15-g5313d-test.log (the head, green); **log O** = slot4-next/g15-r5313e-test.log (the old code).
 
 ## Phase 1: Setup
 
-- [ ] T001 An outside reader has read the spec, the plan and `checklists/`; their open points are settled. **No code before this**
-- [ ] T002 Merge MG-5309 (or the integration branch that holds it) into this branch; go through table 5 of `research.md` again with `eventsFor(`, `events(`, `sessions(`, `tasks(`, `attemptsForSession(` and `branches(` in `src/` and add new readers
-- [ ] T003 New file `tests/gui/test_mg5313_records_whole.cpp` with the helpers only: a made-up song with 60 entries, a middle page of one list damaged and put back, a stand-in provider that counts; register it in `tests/qt/CMakeLists.txt` as `backlog.mg_5313.*`
+- [x] T001 (R0) An outside reader has read the spec, the plan and `checklists/`; their open points are settled. **No code before this**
+- [x] T002 (R, by reading; no log can show it) Merge MG-5309 (or the integration branch that holds it) into this branch; go through table 5 of `research.md` again with `eventsFor(`, `events(`, `sessions(`, `tasks(`, `attemptsForSession(` and `branches(` in `src/` and add new readers
+- [x] T003 (R; log G) New file `tests/gui/test_mg5313_records_whole.cpp` with the helpers only: a made-up song with 60 entries, a middle page of one list damaged and put back, a stand-in provider that counts; register it in `tests/qt/CMakeLists.txt` as `backlog.mg_5313.*`
 
 ---
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T004 Test `readerSaysWhole` in `tests/gui/test_mg5313_reader.cpp`, committed with T006 because it can't be built earlier: one row per list of `data-model.md`, whole and broken off; the first reason stays; the next read begins empty; test `reasonHoldsNoText` (FR-001, FR-011)
-- [ ] T005 `StoreReader::whole()` without a default in `include/midigenesis/workspace/store.h`; always whole in `src/workspace/store.cpp`; passed on in `tests/core_standalone/damage_context_check.cpp` and `tests/core_standalone/workspace_durability_check.cpp`
-- [ ] T006 One step function for the lists of `data-model.md` in `src/workspace_qt/sqlite_store.cpp`; it notes the first failed step; `read()` and `write()` begin empty; `whole()` gives `ws.store.part_read` as in `contracts/records-whole.md` (FR-001)
+- [x] T004 (R; log G) Test `readerSaysWhole` in `tests/gui/test_mg5313_reader.cpp`, committed with T006 because it can't be built earlier: one row per list of `data-model.md`, whole and broken off; the first reason stays; the next read begins empty; test `reasonHoldsNoText` (FR-001, FR-011)
+- [x] T005 (R; log G) `StoreReader::whole()` without a default in `include/midigenesis/workspace/store.h`; always whole in `src/workspace/store.cpp`; passed on in `tests/core_standalone/damage_context_check.cpp` and `tests/core_standalone/workspace_durability_check.cpp`
+- [x] T006 (R; log G) One step function for the lists of `data-model.md` in `src/workspace_qt/sqlite_store.cpp`; it notes the first failed step; `read()` and `write()` begin empty; `whole()` gives `ws.store.part_read` as in `contracts/records-whole.md` (FR-001)
 
 **Checkpoint**: nothing refuses yet; every existing test is green.
 
@@ -32,11 +35,11 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: a run that was cut off after its request left; the list is damaged; Resume; the stand-in counts 0.
 
-- [ ] T007 [US1] Tests in `tests/gui/test_mg5313_records_whole.cpp`: `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `readableAgainGoesOn`, `nothingIsTriedByItself`, `wholeRecordsAsBefore`, `freeModelSendsNothing`; each in which nothing had been started also compares the song's requests, plan attempts, sessions and run entries (FR-002, FR-005, FR-006, FR-007, FR-010)
-- [ ] T008 [US1] Test `arrivedAnswerIsUsed` in the same file (FR-013)
-- [ ] T009 [US1] `readLog`, `openLoops` and `recordedLoops` ask in `src/workspace/durable_tool_loop.cpp`; after an answer the last look at the status can't take the answer away (FR-002, FR-013)
-- [ ] T010 [US1] `storedRunStatus` asks in `src/orchestration/run_send_gate.cpp`, after a cancel or pause that it found; in `src/gui/composer_session.cpp` the gate and Resume of a run without a model take that error as "go on". The gate looks at the run's provider at the moment of asking and still asks its other questions; a saved record without `use_provider` counts as "with a model" for this rule only (FR-002, FR-003, FR-009)
-- [ ] T011 [US1] In `src/orchestration/durable_role_loops.cpp` and `include/midigenesis/orchestration/durable_role_loops.h`: `sessionRoleTask`, `ensureRoleTasks` and `answerSession` ask; "no place" and "can't be told" are two answers, and with the second nothing is sent for any model; each failed load means "can't be told", with `ws.store.part_read` as the reason when the reader wasn't whole; a role whose records break off tells the run. In `src/gui/composer_session.cpp` the run ends there with the sentence that is there, and the start with a free model looks through the earlier records (FR-002, FR-005)
+- [x] T007 [US1] (R; log G, red in log O except `wholeRecordsAsBefore`) Tests in `tests/gui/test_mg5313_records_whole.cpp`: `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `readableAgainGoesOn`, `nothingIsTriedByItself`, `wholeRecordsAsBefore`, `freeModelSendsNothing`; each in which nothing had been started also compares the song's requests, plan attempts, sessions and run entries (FR-002, FR-005, FR-006, FR-007, FR-010)
+- [x] T008 [US1] (R; log G, red in log O) Test `arrivedAnswerIsUsed` in the same file (FR-013)
+- [x] T009 [US1] (R; log G) `readLog`, `openLoops` and `recordedLoops` ask in `src/workspace/durable_tool_loop.cpp`; after an answer the last look at the status can't take the answer away (FR-002, FR-013)
+- [x] T010 [US1] (R; log G) `storedRunStatus` asks in `src/orchestration/run_send_gate.cpp`, after a cancel or pause that it found; in `src/gui/composer_session.cpp` the gate and Resume of a run without a model take that error as "go on". The gate looks at the run's provider at the moment of asking and still asks its other questions; a saved record without `use_provider` counts as "with a model" for this rule only (FR-002, FR-003, FR-009)
+- [x] T011 [US1] (R; log G) In `src/orchestration/durable_role_loops.cpp` and `include/midigenesis/orchestration/durable_role_loops.h`: `sessionRoleTask`, `ensureRoleTasks` and `answerSession` ask; "no place" and "can't be told" are two answers, and with the second nothing is sent for any model; each failed load means "can't be told", with `ws.store.part_read` as the reason when the reader wasn't whole; a role whose records break off tells the run. In `src/gui/composer_session.cpp` the run ends there with the sentence that is there, and the start with a free model looks through the earlier records (FR-002, FR-005)
 
 ---
 
@@ -46,7 +49,7 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: open, undo, edit, save and export the damaged song, stop a run in it and generate offline, before and after.
 
-- [ ] T012 [US4] Tests `songStaysUsable`, `offlineRunGoesOn` and `aStopIsNeverRefused` (with `viewsStayUsable`, `aSendCanBeClosed` and `offlineWorkGoesOn` for the other rows) in the test files below, with the rows of the plan's table (FR-008, FR-009, FR-014). They are green on the old code and must stay green with each later commit
+- [x] T012 [US4] (R; log G, green in log O too) Tests `songStaysUsable`, `offlineRunGoesOn` and `aStopIsNeverRefused` (with `viewsStayUsable`, `aSendCanBeClosed` and `offlineWorkGoesOn` for the other rows) in the test files below, with the rows of the plan's table (FR-008, FR-009, FR-014). They are green on the old code and must stay green with each later commit
 
 ---
 
@@ -56,9 +59,9 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: the same song; start a run, ask for a plan, approve it, start it.
 
-- [ ] T013 [US2] Tests in `tests/gui/test_mg5313_plans.cpp` (`newRunSendsNothing` in `test_mg5313_records_whole.cpp`): `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `startButtonNamesTheReason`, `looksBeforeItAsks`, `repairLineNamesTheReason`, `cliNamesTheReason` (FR-002, FR-005)
-- [ ] T014 [US2] In `src/orchestration/llm_song_plan.cpp`: `begin` and `retryRateLimited` ask; `adoptAndStart` and `resumeApproved` ask when their new argument says that the generation will ask a model; `resumeApproved` reads through one reader and returns "has run" before the new error; `history()` stays as it is. The callers `src/gui/ai_song_flow.cpp` and `src/cli/studio/studio_song.cpp` give the argument, by the plan's one definition; Approve and Start keep the plan's order and hand the connection to `startRun`; the refresh uses the quiet look, a second source of the flow that `src/gui/studio_shell.cpp` fills from `peek` in `src/gui/ai_connection.cpp`; `planRunTrace` in `src/composer/ai_song_flow.cpp` answers "not clear" (FR-002, FR-008, FR-009)
-- [ ] T015 [US2] `repairChart` asks in `src/orchestration/chart_repair.cpp`; `startRun` and the check before each step in `src/orchestration/sentence_song.cpp`, which read the versions through one reader; the "Close" button and the closing don't (FR-002, FR-014)
+- [x] T013 [US2] (R; log G, red in log O except `looksBeforeItAsks`) Tests in `tests/gui/test_mg5313_plans.cpp` (`newRunSendsNothing` in `test_mg5313_records_whole.cpp`): `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `sentenceSongSendsNothing`, `startButtonNamesTheReason`, `looksBeforeItAsks`, `repairLineNamesTheReason`, `cliNamesTheReason` (FR-002, FR-005)
+- [x] T014 [US2] (R; log G) In `src/orchestration/llm_song_plan.cpp`: `begin` and `retryRateLimited` ask; `adoptAndStart` and `resumeApproved` ask when their new argument says that the generation will ask a model; `resumeApproved` reads through one reader and returns "has run" before the new error; `history()` stays as it is. The callers `src/gui/ai_song_flow.cpp` and `src/cli/studio/studio_song.cpp` give the argument, by the plan's one definition; Approve and Start keep the plan's order and hand the connection to `startRun`; the refresh uses the quiet look, a second source of the flow that `src/gui/studio_shell.cpp` fills from `peek` in `src/gui/ai_connection.cpp`; `planRunTrace` in `src/composer/ai_song_flow.cpp` answers "not clear" (FR-002, FR-008, FR-009)
+- [x] T015 [US2] (R; log G) `repairChart` asks in `src/orchestration/chart_repair.cpp`; `startRun` and the check before each step in `src/orchestration/sentence_song.cpp`, which read the versions through one reader; the "Close" button and the closing don't (FR-002, FR-014)
 
 ---
 
@@ -68,18 +71,18 @@ A task is ticked only with a build or test log that is named beside it. T001 is 
 
 **Independent test**: one list per kind of entry, its last entry behind the damaged page.
 
-- [ ] T016 [US3] Tests in `tests/gui/test_mg5313_rules.cpp` (`pausedRunStaysPaused`, the run paused in this window, in `test_mg5313_plans.cpp`): `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed`, `permissionHoldsTheChange`, `campaignSendsNothing`, `variantIsNotSentAgain`, `retryIsNotSentTwice`, `runControlsNameTheReason`, `refusedRulesStay` (FR-002, FR-003, FR-005)
-- [ ] T017 [P] [US3] Only the side that goes on asks: `resume`, `admit`, `admitTask` and `checkTransition` in `src/orchestration/pause_resume.cpp`, `resume` in `src/orchestration/session_controls.cpp`, `admit` in `src/orchestration/cancellation.cpp`. `SessionControls::resume` gets the argument "does the run use a model?", and its callers give it: `src/gui/session_controls_bar.cpp` (:242 asks the run that is going on, :383 the saved record, otherwise "with a model") and `src/gui/composer_session.cpp` (:987, the record that is resumed); pause, settle, cancel, save and close and the views stay as they are (FR-003, FR-009, FR-014)
-- [ ] T018 [P] [US3] `apply` asks before its first write and `stage` holds the change in `src/orchestration/run_policy.cpp`; `admit` and `checkTransition` ask and `stage` holds the change, before it asks whether the session was started, in `src/orchestration/autonomy/autonomous_mode.cpp`; the cause `records_unread` in `src/orchestration/collaborative_mode.cpp` and `src/orchestration/approval_inbox.cpp`; `usage`, `status`, `current` and `history` stay as they are. After T017, the start of an autonomous run in `src/orchestration/session_controls.cpp` asks (FR-003, FR-008)
-- [ ] T019 [P] [US3] Before something that asks a model: `run` asks in `src/orchestration/batch_campaign.cpp` and releases no reservation while the list isn't whole, `next` in `src/orchestration/variants/variant_jobs.cpp`, `recordIntent` and a retry with a limit in `src/workspace/request_journal.cpp`, `successorOf` in `src/workspace/retry_policy.cpp` (FR-002, FR-003, FR-009)
+- [x] T016 [US3] (R; log G, red in log O except `retryIsNotSentTwice` and one row of `limitIsNotMissed`) Tests in `tests/gui/test_mg5313_rules.cpp` (`pausedRunStaysPaused`, the run paused in this window, in `test_mg5313_plans.cpp`): `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed`, `permissionHoldsTheChange`, `campaignSendsNothing`, `variantIsNotSentAgain`, `retryIsNotSentTwice`, `runControlsNameTheReason`, `refusedRulesStay` (FR-002, FR-003, FR-005)
+- [x] T017 [P] [US3] (R; log G) Only the side that goes on asks: `resume`, `admit`, `admitTask` and `checkTransition` in `src/orchestration/pause_resume.cpp`, `resume` in `src/orchestration/session_controls.cpp`, `admit` in `src/orchestration/cancellation.cpp`. `SessionControls::resume` gets the argument "does the run use a model?", and its callers give it: `src/gui/session_controls_bar.cpp` (:242 asks the run that is going on, :383 the saved record, otherwise "with a model") and `src/gui/composer_session.cpp` (:987, the record that is resumed); pause, settle, cancel, save and close and the views stay as they are (FR-003, FR-009, FR-014)
+- [x] T018 [P] [US3] (R; log G) `apply` asks before its first write and `stage` holds the change in `src/orchestration/run_policy.cpp`; `admit` and `checkTransition` ask and `stage` holds the change, before it asks whether the session was started, in `src/orchestration/autonomy/autonomous_mode.cpp`; the cause `records_unread` in `src/orchestration/collaborative_mode.cpp` and `src/orchestration/approval_inbox.cpp`; `usage`, `status`, `current` and `history` stay as they are. After T017, the start of an autonomous run in `src/orchestration/session_controls.cpp` asks (FR-003, FR-008)
+- [x] T019 [P] [US3] (R; log G) Before something that asks a model: `run` asks in `src/orchestration/batch_campaign.cpp` and releases no reservation while the list isn't whole, `next` in `src/orchestration/variants/variant_jobs.cpp`, `recordIntent` and a retry with a limit in `src/workspace/request_journal.cpp`, `successorOf` in `src/workspace/retry_policy.cpp` (FR-002, FR-003, FR-009)
 
 ---
 
 ## Phase 7: Words, evidence, end
 
-- [ ] T020 The new sentences in `src/gui/ai_song_flow.cpp` (a plan; the reason in place of "Start generation"), `src/gui/brief_editor.cpp` (the "Repair" line), `src/gui/session_controls_bar.cpp` (Resume and Start in the run controls), `src/gui/run_policy_panel.cpp` (refused rules) and `src/orchestration/approval_inbox.cpp` (the cause), the endings in `src/orchestration/sentence_song.cpp` and `src/cli/studio/studio_song.cpp`, and the paragraph with the cancel that couldn't be saved and the known limit in `docs/guides/ai-composer.md`, on a commit of their own; all in `closeout/words-5313.md` for the owner; read with the wording list (FR-005, FR-012)
-- [ ] T021 Build and run the tests of `quickstart.md` at the head, and once at the commit that holds all story tests and no code; note for each test whether it was red there (SC-001 to SC-007)
-- [ ] T022 An outside reader compares the code with table 5 of `research.md` (FR-004) and does the converge
+- [x] T020 (R; log G, the guide by reading; the words still wait for the owner's yes) The new sentences in `src/gui/ai_song_flow.cpp` (a plan; the reason in place of "Start generation"), `src/gui/brief_editor.cpp` (the "Repair" line), `src/gui/session_controls_bar.cpp` (Resume and Start in the run controls), `src/gui/run_policy_panel.cpp` (refused rules) and `src/orchestration/approval_inbox.cpp` (the cause), the endings in `src/orchestration/sentence_song.cpp` and `src/cli/studio/studio_song.cpp`, and the paragraph with the cancel that couldn't be saved and the known limit in `docs/guides/ai-composer.md`, on a commit of their own; all in `closeout/words-5313.md` for the owner; read with the wording list (FR-005, FR-012)
+- [x] T021 (R; logs G and O) Build and run the tests of `quickstart.md` at the head, and once at the commit that holds all story tests and no code; note for each test whether it was red there (SC-001 to SC-007)
+- [x] T022 (R is that reading) An outside reader compares the code with table 5 of `research.md` (FR-004) and does the converge
 - [ ] T023 Generated lists on a last commit of their own
 
 ---
@@ -101,7 +104,7 @@ same join. Every commit builds.
 
 ## Evidence
 
-The logs are in `MidiGenesis-tmp/slot4-next/`. The boxes above wait for the outside reader's written report. Stand-ins only; nothing was sent to a model.
+The logs are in `MidiGenesis-tmp/slot4-next/`. Stand-ins only; nothing was sent to a model.
 
 **T002**: MG-5309 is in this branch since merge 84d5b1a8c4. Its new readers (`providerAttempts` and `eventsFor` in `src/gui/compose_record.cpp`) have their own check (`requestsReadInPartMakeNoRoom`, MG-5309 FR-020), so table 5 needs no new line.
 
@@ -131,4 +134,4 @@ The run at f8b85019b2 before (`g15-g5313b-test.log`) had 14 red tests of this fe
 
 **Known limit**: a song that is damaged already when it is opened is opened read-only, as before this feature.
 
-**Open**: T001 and T022 (outside reader), T023 (generated lists, by the lead), the owner's yes to the words of T020.
+**Open**: the product run, T023 (generated lists, by the lead), the owner's yes to the words of T020.
