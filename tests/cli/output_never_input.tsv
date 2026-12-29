@@ -37,6 +37,10 @@ c018	2	--occurrences names the input file: song.mgchart	midi-export song.mgchart
 c121	2	--occurrences names the --lineage-sidecar file: b.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences b.json --lineage-sidecar b.json --lineage-trace c.json
 c122	2	--out names the --lineage-sidecar file: b.json	midi-export song.mgchart --dialect funk --out b.json --occurrences n.json --lineage-sidecar b.json --lineage-trace c.json
 -	2	--occurrences names the --lineage-trace file: c.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences c.json --lineage-sidecar b.json --lineage-trace c.json
+-	2	--out names the --keymap file: b.json	midi-export song.mgchart --dialect funk --out b.json --keymap b.json
+-	2	--out names the --kit file: c.json	midi-export song.mgchart --dialect funk --out c.json --keymap b.json --kit c.json
+-	2	--occurrences names the --keymap file: b.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences b.json --keymap b.json
+-	2	--occurrences names the --kit file: c.json	midi-export song.mgchart --dialect funk --out n.mid --occurrences c.json --keymap b.json --kit c.json
 -	2	--out and --occurrences name the same file: o.mid	midi-export song.mgchart --dialect funk --out o.mid --occurrences o.mid
 c004	2	--out names the input file: small.mid	render small.mid --out small.mid
 c006	2	--out names the input file: small.mgproj	render small.mgproj --ab old.mgproj --out small.mgproj --out-b b.wav

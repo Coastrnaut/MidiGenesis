@@ -93,7 +93,7 @@ int ac01() {
     CHECK(p.clip.tracks[0].notes.front().start == 0);
     // Written, read back: the same notes and the name as the sequence name.
     const fs::path w = freshWork("mg3482_ac01");
-    auto files = exporter::writePartClip(p, w.string());
+    auto files = exporter::writePartClip(p, w.string(), false);
     CHECK(files.ok() && fs::path(files.value().midi).filename() == "Night Drive - bass - chorus.mid" && fs::exists(files.value().wav));
     auto f = midi::readSmf(readBytes(files.value().midi));
     CHECK(f.ok());
@@ -133,7 +133,7 @@ int ac01() {
     // T010: when the audition cannot be written (a folder already holds its name), the export fails and leaves no .mid.
     const fs::path blocked = freshWork("mg3482_ac01_blocked");
     fs::create_directories(blocked / "Night Drive - bass - chorus.wav");
-    auto failed = exporter::writePartClip(p, blocked.string());
+    auto failed = exporter::writePartClip(p, blocked.string(), true);
     CHECK(!failed.ok() && failed.error().code == "export.part_clip.write");
     CHECK(!fs::exists(blocked / "Night Drive - bass - chorus.mid"));
     return 0;
@@ -157,7 +157,7 @@ int ac02() {
     CHECK(leadSilent && partSounds);
     // The written file has the same length.
     const fs::path w = freshWork("mg3482_ac02");
-    auto files = exporter::writePartClip(p, w.string());
+    auto files = exporter::writePartClip(p, w.string(), false);
     CHECK(files.ok());
     auto info = audio::parseWav(readBytes(files.value().wav));
     CHECK(info.ok() && info.value().frames == 6 * 44100 && info.value().sampleRate == 44100);
@@ -202,53 +202,55 @@ int pairKept() {
     auto first = exporter::makePartClip(c, q), second = exporter::makePartClip(changed, q);
     CHECK(first.ok() && second.ok() && first.value().name == second.value().name);
     const fs::path w = freshWork("mg3922_pair_kept");
-    auto files = exporter::writePartClip(first.value(), w.string());
+    auto files = exporter::writePartClip(first.value(), w.string(), false);
     CHECK(files.ok());
     const auto midi = readBytes(files.value().midi), wav = readBytes(files.value().wav);
     const auto pair = namesIn(w);
     CHECK(pair.size() == 2 && !midi.empty() && !wav.empty());
     const auto kept = [&] { return readBytes(files.value().midi) == midi && readBytes(files.value().wav) == wav && namesIn(w) == pair; };
     exporter::PartClipFaults faults;
+    auto r = exporter::writePartClip(second.value(), w.string(), false);  // MG-4755: without a yes nothing is replaced
+    CHECK(!r.ok() && r.error().code == "export.part_clip.exists" && r.error().message.find("--overwrite") != std::string::npos && kept());
     faults.wavWrite = true;  // the sound file can't be written
-    auto r = exporter::writePartClip(second.value(), w.string(), faults);
+    r = exporter::writePartClip(second.value(), w.string(), true, faults);
     CHECK(!r.ok() && r.error().code == "export.part_clip.write" && r.error().message.find("no file was changed") != std::string::npos);
     CHECK(kept());
     faults = {};
     faults.wavReplace = true;  // the clip has its name already when the sound file can't take its own
-    r = exporter::writePartClip(second.value(), w.string(), faults);
+    r = exporter::writePartClip(second.value(), w.string(), true, faults);
     CHECK(!r.ok() && r.error().code == "export.part_clip.write");
     CHECK(kept());
     if (platform::kWindows) {  // the real refusal: a write-protected sound file can't be replaced
         fs::permissions(files.value().wav, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
-        r = exporter::writePartClip(second.value(), w.string());
+        r = exporter::writePartClip(second.value(), w.string(), true);
         fs::permissions(files.value().wav, fs::perms::owner_write, fs::perm_options::add);
         CHECK(!r.ok() && kept());
     }
     faults = {};
     faults.midiLook = true;  // it can't be seen whether an earlier clip is there: that is not "none"
-    r = exporter::writePartClip(second.value(), w.string(), faults);
+    r = exporter::writePartClip(second.value(), w.string(), true, faults);
     CHECK(!r.ok() && r.error().message.find("no file was changed") != std::string::npos && kept());
     // The earlier clip can't be put back either: it is kept beside the new one, and the message names it.
     faults = {};
     faults.wavReplace = faults.midiPutBack = true;
-    r = exporter::writePartClip(second.value(), w.string(), faults);
+    r = exporter::writePartClip(second.value(), w.string(), true, faults);
     CHECK(!r.ok() && r.error().message.find(".mid.old-part") != std::string::npos);
     CHECK(readBytes(files.value().midi + ".old-part") == midi && readBytes(files.value().wav) == wav);
     // A later export replaces the pair and leaves that rescued copy alone.
-    r = exporter::writePartClip(second.value(), w.string());
+    r = exporter::writePartClip(second.value(), w.string(), true);
     CHECK(r.ok() && readBytes(files.value().midi) != midi && readBytes(files.value().midi + ".old-part") == midi);
     CHECK(namesIn(w).size() == 3);
     CHECK(r.value().left.size() == 1 && r.value().left[0].find(".mid.old-part is an earlier clip") != std::string::npos);
 
     // The program ends after the clip took its name and before the sound file did: nothing of its own clears up.
     const fs::path cut = freshWork("mg3922_pair_cut");
-    files = exporter::writePartClip(first.value(), cut.string());
+    files = exporter::writePartClip(first.value(), cut.string(), false);
     CHECK(files.ok() && files.value().left.empty());
     faults = {};
     faults.between = [] { throw std::string("ended"); };
     bool ended = false;
     try {
-        (void)exporter::writePartClip(second.value(), cut.string(), faults);
+        (void)exporter::writePartClip(second.value(), cut.string(), true, faults);
     } catch (const std::string&) {
         ended = true;
     }
@@ -257,9 +259,9 @@ int pairKept() {
     // The next export makes the pair whole and says what is left; one that fails says it too.
     faults = {};
     faults.wavWrite = true;
-    r = exporter::writePartClip(second.value(), cut.string(), faults);
+    r = exporter::writePartClip(second.value(), cut.string(), true, faults);
     CHECK(!r.ok() && r.error().message.find(".mid.old-part is an earlier clip") != std::string::npos);
-    r = exporter::writePartClip(second.value(), cut.string());
+    r = exporter::writePartClip(second.value(), cut.string(), true);
     CHECK(r.ok() && r.value().left.size() == 2 && readBytes(r.value().midi) == readBytes(w / fs::path(r.value().midi).filename()) &&
           readBytes(r.value().wav) == readBytes(w / fs::path(r.value().wav).filename()));
     CHECK(readBytes(files.value().midi + ".old-part") == midi && namesIn(cut).size() == 4);
