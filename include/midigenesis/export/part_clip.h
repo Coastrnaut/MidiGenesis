@@ -38,8 +38,15 @@ Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& re
 struct PartClipFiles {
     std::string midi, wav;  // full paths
 };
+// Test switches only (no product caller): fail as if the disk had refused that step.
+struct PartClipFaults {
+    bool wavWrite = false;     // the sound file cannot be written
+    bool wavReplace = false;   // the sound file cannot take its name after the clip took its own
+    bool midiPutBack = false;  // ... and the earlier clip cannot be put back
+};
 // Writes "<safe name>.mid" (the clip, sequence name = clip name) and "<safe name>.wav" (16-bit PCM) into `folder`, which
-// must exist. Errors: export.part_clip.write.
-Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder);
+// must exist. An earlier pair is replaced only when both new files are complete; on a failure it stays, byte for byte. When
+// even putting the earlier clip back fails, the message names the file that holds it. Errors: export.part_clip.write.
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, const PartClipFaults& faults = {});
 
 }  // namespace mg::exporter

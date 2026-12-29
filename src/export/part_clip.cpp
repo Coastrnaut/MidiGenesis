@@ -4,9 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
-#include <fstream>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 
@@ -17,10 +17,19 @@ using R = Result<PartClip>;
 
 std::size_t framesOf(double seconds, int rate) { return static_cast<std::size_t>(std::llround(seconds * rate)); }
 
-// MG-3922: through the atomic writer, so an interrupted save leaves the old file or the whole new one.
-bool writeAll(const std::string& path, const std::vector<std::uint8_t>& bytes) {
-    const Status s = midi::writeFileAtomic(path, bytes);
-    return s.ok() || s.error().code == "io.folder_flush";  // the new file is in place
+namespace fs = std::filesystem;
+
+bool isInPlace(const Status& s) { return s.ok() || s.error().code == "io.folder_flush"; }  // the second: only not confirmed by the disk
+
+// The first name beside `target` that nothing has yet: "<target><ending>", then "<target><ending>-2" and so on. A file
+// that an interrupted export left there is never overwritten (it may be the only copy of an earlier clip).
+fs::path freeName(const fs::path& target, const std::string& ending) {
+    std::error_code ec;
+    for (int i = 1;; ++i) {
+        const fs::path p = pathFromUtf8(pathToUtf8(target) + ending + (i > 1 ? "-" + std::to_string(i) : std::string()));
+        const auto type = fs::symlink_status(p, ec).type();
+        if (type == fs::file_type::not_found || type == fs::file_type::none) return p;  // none: it can't be looked for, and writing says why
+    }
 }
 
 }  // namespace
@@ -106,15 +115,51 @@ Result<PartClip> makePartClip(const Composition& song, const PartClipRequest& re
     return out;
 }
 
-Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder) {
+// MG-3922: both files are complete under working names before an earlier clip is touched; a failure at any step leaves the
+// earlier pair as it was (or, in a folder without one, no file).
+Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& folder, const PartClipFaults& faults) {
+    using W = Result<PartClipFiles>;
     const std::string base = pathToUtf8(pathFromUtf8(folder) / pathFromUtf8(safeFileName(clip.name)));
-    PartClipFiles files{base + ".mid", base + ".wav"};
-    const bool midiWritten = writeAll(files.midi, midi::writeSmf(midi::compositionToSmf(clip.clip)));
-    if (!midiWritten || !writeAll(files.wav, audio::encodeWav16(clip.audio))) {
-        std::error_code ec;  // a failed audition leaves no clip behind (FR-004: nothing written on a failure)
-        if (midiWritten) std::filesystem::remove(pathFromUtf8(files.midi), ec);
-        return Result<PartClipFiles>::fail("export.part_clip.write", "could not write the clip files into " + folder);
+    const PartClipFiles files{base + ".mid", base + ".wav"};
+    const fs::path midiPath = pathFromUtf8(files.midi), wavPath = pathFromUtf8(files.wav);
+    const fs::path newMidi = freeName(midiPath, ".new-part"), newWav = freeName(wavPath, ".new-part");
+    fs::path oldMidi;  // a copy of the earlier NAME.mid, kept until NAME.wav is in place too
+    std::error_code ec;
+    const auto refuse = [&](const std::string& left) {
+        std::error_code ignored;
+        fs::remove(newMidi, ignored);
+        fs::remove(newWav, ignored);
+        return W::fail("export.part_clip.write", "could not write the clip files into " + folder + (left.empty() ? "; no file was changed" : left));
+    };
+    if (!isInPlace(midi::writeFileAtomic(pathToUtf8(newMidi), midi::writeSmf(midi::compositionToSmf(clip.clip)))) || faults.wavWrite ||
+        !isInPlace(midi::writeFileAtomic(pathToUtf8(newWav), audio::encodeWav16(clip.audio))))
+        return refuse("");
+    const bool hadMidi = fs::exists(midiPath, ec);
+    if (hadMidi) {
+        oldMidi = freeName(midiPath, ".old-part");
+        if (!fs::copy_file(midiPath, oldMidi, ec) || ec) {
+            fs::remove(oldMidi, ec);  // an incomplete copy; NAME.mid itself is untouched
+            return refuse("");
+        }
     }
+    if (!isInPlace(platform::replaceFile(newMidi, midiPath))) {
+        if (hadMidi) fs::remove(oldMidi, ec);
+        return refuse("");
+    }
+    platform::SaveOptions second;
+    if (faults.wavReplace) second.failAt = platform::SaveStep::Replace;
+    if (!isInPlace(platform::replaceFile(newWav, wavPath, second))) {  // NAME.wav is still the earlier one: put NAME.mid back too
+        if (!hadMidi) {
+            fs::remove(midiPath, ec);
+            return refuse(fs::exists(midiPath, ec) ? "; the new " + files.midi + " could not be removed" : "");
+        }
+        platform::SaveOptions back;
+        if (faults.midiPutBack) back.failAt = platform::SaveStep::Replace;
+        if (!isInPlace(platform::replaceFile(oldMidi, midiPath, back)))
+            return refuse("; " + files.midi + " is the new clip and the earlier one is kept as " + pathToUtf8(oldMidi));
+        return refuse("");
+    }
+    if (hadMidi) fs::remove(oldMidi, ec);  // both new files are in place
     return files;
 }
 
