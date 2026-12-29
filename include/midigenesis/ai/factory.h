@@ -394,7 +394,8 @@ struct RunOptions {
     // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after", "model" or "model-resolved.json").
     std::function<void(const std::string& why)> onStopComing;
     // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
-    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    // to wait for the song of another job that is being closed. MG-5006: ("status", 0) comes when status.json holds the end of the run and
+    // events.log not yet. closingLineMs: after this wait one line is printed.
     std::function<void(const char* step, int cell)> onStep;
     int closingLineMs = 60000;
     bool failStartEvent = false;    // test seam: the `start` event append fails (MG-4707 FR-005)
@@ -743,6 +744,9 @@ struct BatchFault {
     std::vector<std::string> texts;  // the same texts, only from storedStreamFault
     bool keyToo = false;             // the answer names an API key
     bool reached = true;             // false: nothing was started for this song
+    bool unreadable = false;         // the stored output is there and can't be read
+    bool earlier = false;            // the answer came in an earlier start; the run that starts now stops for it
+    std::string untoldFile;          // the file (from the run folder) that can't be used, so that this stop comes at every start; "": none
     std::string nextAction;          // for the song's record
 };
 std::string batchFaultRunCode(const std::string& code);

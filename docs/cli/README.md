@@ -822,8 +822,8 @@ kept in the attempt's folder as `reply-1.txt` and so on, is named in the record 
 | an error of a kind that Claude Code names and this program does not know | `cli.unknown_error` | `factory.unknown_failure` |
 | any other failure that no rule names | its own code | `factory.unknown_failure` |
 
-On the API route a fault of the server (`http.500` to `http.599`) is not one of these: it says nothing about the login, so it fails that
-song only, the batch goes on, and nothing is sent again by itself.
+On the API route a fault of the server (HTTP status 500 to 599, for example `claude.api_error`) is not one of these: it says nothing about
+the login, so it fails that song only, the batch goes on, and nothing is sent again by itself.
 
 This also counts when a line of the output cannot be read, or when the call ended early. When the line that names the login cannot
 be read, the login is unknown and the run stops (`cli.isolation_void`).
@@ -832,7 +832,9 @@ Starting the run again goes on with the songs that were not sent; `factory rerun
 pay again.
 
 When the program ended between such an answer and the stop, the next start judges the stored output (`stream.jsonl`) by the same
-rules. It then stops once, before its first song, with the same message; an interleave asks all its runs before its first song.
+rules. It then stops once, before its first song, and the message says that the fault is from an earlier start; an interleave asks all
+its runs before its first song. When the output can't be read, the message says so and where it is. When `recovery.json` or `events.log`
+can't be read or written, the stop comes again at every start, and the message names that file.
 The stop belongs to one batch: a batch that runs in another program at the same time is not told.
 
 Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays

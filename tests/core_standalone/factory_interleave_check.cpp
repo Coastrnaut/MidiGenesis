@@ -366,14 +366,14 @@ MG_TEST_MAIN(factory_interleave_check) {
             f.log.sends.clear();
             (void)f.go(28, "fault-kept", true);
             const auto keys = orderKeys(root / "fault-kept" / "il" / "order.json");
-            const std::string other = !keys.empty() && keys.front().rfind("A:", 0) == 0 ? "B" : "A";
-            const fs::path attempt = root / "fault-kept" / ("run" + other) / "cells" / "003" / "attempt-1";
+            const std::string second = !keys.empty() && keys.front().rfind("A:", 0) == 0 ? "B" : "A";
+            const fs::path attempt = root / "fault-kept" / ("run" + second) / "cells" / "003" / "attempt-1";
             writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(std::int64_t{1799999900})},
                                                                {"request_sha256", readJson(attempt.parent_path().parent_path().parent_path() / "run.json")["cells"].asArray()[2]["request_sha256"]}}).dump());
             writeFile(attempt / "stream.jsonl", R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"ANTHROPIC_API_KEY"})" "\n");
             auto stopped = f.go(28, "fault-kept");
             check(stopped.ok() && stopped.value().code == "factory.api_key_source" && stopped.value().exitCode == 5 && f.log.sends.empty() &&
-                      stopped.value().message.find("run " + other + ": Song 3: ") == 0,
+                      stopped.value().message.find("run " + second + ": Song 3: ") == 0,
                   "MG-5006: a stored fault of another run stops the interleave before its first send: " + joined(f.log.sends) +
                       (stopped.ok() ? stopped.value().code + " " + stopped.value().message : stopped.error().code + " " + stopped.error().message));
             auto after = f.go(28, "fault-kept");

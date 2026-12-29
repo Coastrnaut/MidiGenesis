@@ -1253,15 +1253,32 @@ MG_TEST_MAIN(factory_run_check) {
             check(again.ok() && r.planted.sends == 2 && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
                   tag + "started again, only song 2 is sent");
         }
-        for (const char* code : {"http.500", "http.503"}) {  // ruling 524: a server fault of the API says nothing about the login: that song fails, the batch goes on
+        // ruling 524: a server fault of the API says nothing about the login: that song fails, the batch goes on. The HTTP status decides:
+        // Claude's own error body gives claude.api_error, other providers give openai.TYPE, and only a body without a type gives http.NNN.
+        for (const auto& [code, status] : std::vector<std::pair<std::string, int>>{{"http.500", 500}, {"claude.api_error", 500}, {"openai.server_error", 503}}) {
             Runner r;
-            r.run = root / ("server-" + std::string(code).substr(5));
-            r.planted.answer = [&](int n) { return n <= 2 ? failed(FailureKind::ServerError, code, "planted server error") : ok("x"); };
+            r.run = root / ("server-" + code);
+            r.planted.answer = [&, c = code, s = status](int n) {
+                SendOutcome x = ok("x");
+                if (n <= 2) {
+                    x = failed(FailureKind::ServerError, c, "planted server error");
+                    x.response.failure.httpStatus = s;
+                }
+                return x;
+            };
             const auto res = r.go(arm, pool(3), o);
             check(res.ok() && r.planted.sends == 3 && res.value().state != "stopped" && res.value().state != "paused" &&
                       readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["state"].asString() == "failed" && !fs::exists(r.run / "cells" / "001" / "attempt-2") &&
                       readJson(r.run / "cells" / "003" / "attempt-1" / "record.json")["state"].asString() == "replied",
-                  std::string("ruling 524: ") + code + " fails its song alone, every song is sent once: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+                  "ruling 524: " + code + " fails its song alone, every song is sent once: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+            std::istringstream lines(readFile(r.run / "events.log"));  // as if the program had ended before the end of the run was written
+            std::string kept;
+            for (std::string line; std::getline(lines, line);)
+                if (line.find("\trunner_end\t") == std::string::npos) kept += line + "\n";
+            writeFile(r.run / "events.log", kept);
+            const auto next = r.go(arm, pool(3), o);
+            check(next.ok() && next.value().state != "stopped" && r.planted.sends == 3,
+                  "ruling 524: " + code + " in a record does not stop the next start: " + (next.ok() ? next.value().code + " " + next.value().message : next.error().code));
         }
         {  // nothing came: the message says so
             Runner r;
@@ -1566,6 +1583,8 @@ MG_TEST_MAIN(factory_run_check) {
             const auto res = r.go(arm, pool(3), one);
             check(res.ok() && res.value().code == k.code && res.value().exitCode == 5 && r.planted.sends == 0, tag + "stopped before the first send: " + shown(res));
             const std::string m = res.ok() ? res.value().message : std::string();
+            check(m.find(" This is from an earlier start, not from this one. The batch stops, so that you can check it first.") != std::string::npos,
+                  tag + "the message says that the fault is not from this start: " + m);
             check(m.find("Song 1: ") == 0 && m.find(k.words) != std::string::npos && m.find(k.text ? "cells/001/attempt-1 (reply-1.txt)" : "cells/001/attempt-1") != std::string::npos,
                   tag + "the message names the song, the fault and the kept answer: " + m);
             check(!k.text || readFile(attempt / "reply-1.txt") == "SONG \"kept\"", tag + "the text of the answer is kept");
@@ -1575,6 +1594,69 @@ MG_TEST_MAIN(factory_run_check) {
             const auto again = r.go(arm, pool(3), one);
             check(again.ok() && r.planted.sends == 2 && again.value().state != "stopped" && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
                   tag + "started again, the two other songs are sent and song 1 is not: " + shown(again));
+        }
+        {  // the stored output is there and can't be read: nobody knows whether text came
+            Runner r;
+            planned(r, "stops-killed-unreadable", 2);
+            unfinished(r, 1, "");
+            const fs::path stream = r.run / "cells" / "001" / "attempt-1" / "stream.jsonl";
+            fs::remove(stream);
+            writeFile(stream / "in-the-way", "x");
+            const auto res = r.go(arm, pool(2), one);
+            const std::string m = shown(res);
+            check(res.ok() && res.value().code == "factory.isolation_void" && r.planted.sends == 0 && m.find("(stream.jsonl) can't be read") != std::string::npos &&
+                      m.find("The output is in cells/001/attempt-1; whether text came is not known.") != std::string::npos && m.find("No text came") == std::string::npos,
+                  "MG-5006, ended before the stop: an output that can't be read is said to be that: " + m);
+            const auto again = r.go(arm, pool(2), one);
+            check(again.ok() && r.planted.sends == 1 && again.value().state != "stopped", "MG-5006: and then song 2 is sent: " + shown(again));
+        }
+        for (const char* file : {"cells/001/attempt-1/recovery.json", "events.log"}) {  // the stop can't be marked as told: it comes again and names the file
+            Runner r;
+            planned(r, "stops-killed-again-" + fs::path(file).stem().string(), 2);
+            unfinished(r, 1, key + said);
+            std::error_code none;
+            fs::remove(r.run / file, none);
+            writeFile(r.run / file / "in-the-way", "x");
+            for (int k = 1; k <= 2; ++k) {
+                const auto res = r.go(arm, pool(2), one);
+                const std::string m = shown(res), again = std::string(" This stop comes again at every start until ") + file + " can be read and written.";
+                check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0 && m.find(again) != std::string::npos && m.find(again) == m.rfind(again),
+                      std::string("MG-5006: the file that brings the stop back is named, start ") + std::to_string(k) + ": " + m);
+            }
+            fs::remove_all(r.run / file);
+            (void)r.go(arm, pool(2), one);
+            const auto after = r.go(arm, pool(2), one);
+            check(after.ok() && r.planted.sends == 1 && after.value().state != "stopped", std::string("MG-5006: once ") + file + " can be used, the song that is left is sent: " + shown(after));
+        }
+        {  // events.log can't be written at a live stop: the person hears that the stop comes again
+            Runner r;
+            r.run = root / "stops-log-blocked";
+            r.planted.answer = [&](int) {
+                fs::remove(r.run / "events.log");
+                writeFile(r.run / "events.log" / "in-the-way", "x");
+                return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+            };
+            const auto res = r.go(arm, pool(2), one);
+            const std::string m = shown(res);
+            check(res.ok() && r.planted.sends == 1 && m.find(" until events.log can be read and written.") != std::string::npos && m.find("earlier start") == std::string::npos &&
+                      readJson(r.run / "status.json")["message"].asString() == res.value().message,
+                  "MG-5006: a live stop that events.log can't take: " + m);
+        }
+        {  // the message is stored before events.log says that it was told
+            Runner r;
+            r.run = root / "stops-order";
+            r.planted.answer = [](int) { return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason"); };
+            std::string message, log;
+            RunOptions seen = one;
+            seen.onStep = [&](const char* step, int) {
+                if (std::string(step) != "status") return;
+                message = readJson(r.run / "status.json")["message"].asString();
+                log = readFile(r.run / "events.log");
+            };
+            const auto res = r.go(arm, pool(2), seen);
+            check(res.ok() && !message.empty() && message == res.value().message && !log.empty() && log.find("\trunner_end\t") == std::string::npos &&
+                      log.find("\tstop\t0\t") == std::string::npos && readFile(r.run / "events.log").find("\trunner_end\t") != std::string::npos,
+                  "MG-5006: status.json holds the message before events.log has the end: " + message + " | " + log);
         }
         {  // two at a time: both answers are told at once, and nothing is sent
             Runner r;
@@ -1629,15 +1711,19 @@ MG_TEST_MAIN(factory_run_check) {
                 if (line.find("\tstop\t0\t") == std::string::npos && line.find("\trunner_end\t") == std::string::npos) kept += line + "\n";
             writeFile(r.run / "events.log", kept);
             const auto res = r.go(arm, pool(2), one);
-            check(res.ok() && live.ok() && res.value().code == live.value().code && res.value().message == live.value().message && r.planted.sends == 1,
-                  "MG-5006: ended after the record and before the stop: the same message, no send: " + shown(res));
+            std::string later = live.ok() ? live.value().message : std::string();  // the live message, and that it is not from this start
+            const std::string stops = " The batch stops, because the next song would go the same way.";
+            if (const auto at = later.find(stops); at != std::string::npos)
+                later.replace(at, stops.size(), " This is from an earlier start, not from this one. The batch stops, so that you can check it first.");
+            check(res.ok() && live.ok() && res.value().code == live.value().code && res.value().message == later && later != live.value().message && r.planted.sends == 1,
+                  "MG-5006: ended after the record and before the stop: the same message as from an earlier start, no send: " + shown(res));
             const auto again = r.go(arm, pool(2), one);
             check(again.ok() && r.planted.sends == 2 && again.value().state != "stopped", "MG-5006: and then the song that is left is sent: " + shown(again));
             Runner k;  // the same answer, judged from the stored output alone
             planned(k, "stops-killed-same", 2);
             unfinished(k, 1, key + said);
             const auto stored = k.go(arm, pool(2), one);
-            check(stored.ok() && live.ok() && stored.value().message == live.value().message, "MG-5006: the stored answer gives the message of the live one: " + shown(stored));
+            check(stored.ok() && live.ok() && stored.value().message == later, "MG-5006: the stored answer gives the message of the live one: " + shown(stored));
         }
     }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
