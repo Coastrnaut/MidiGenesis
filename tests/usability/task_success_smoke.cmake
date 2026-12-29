@@ -9,7 +9,10 @@ message("${out}${err}")
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "task_success_harness exited ${rc}")
 endif()
-execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
+execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}"
+                        --require-acceptance professional:shared_revision=met  # MG-554, FR-007: this run, not only the recorded one
+                        --require-acceptance professional:no_inactive_track_change=met
+                RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
 message("${out2}${err2}")
 if(NOT rc2 EQUAL 0)
     message(FATAL_ERROR "task_success_check exited ${rc2}")

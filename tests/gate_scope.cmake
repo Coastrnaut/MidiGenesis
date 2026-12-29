@@ -148,7 +148,7 @@ set(MG_GATE_GOVERNANCE
     r6_ledger_cpp_bind_quotes r6_ledger_cpp_roundtrip r6_ledger_cpp_negative r6_ledger_cpp_bind_diff
     r6_ledger_cpp_bind_start_failure r6_mg_ledger_commands
     ledger_pass_rules ledger_audit_rules gate_quiet r6_gate_workflow_manifest_equal r6_fuzz_oracle_selftest
-    r6_agent_slot_lost_work r6_mgl_grammar_diff_planted
+    r6_agent_slot_lost_work r6_mgl_grammar_diff_planted release_regression_runner
     r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
     r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest

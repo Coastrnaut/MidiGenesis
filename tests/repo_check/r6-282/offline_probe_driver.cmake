@@ -90,6 +90,24 @@ if(rc EQUAL 0 AND NOT e AND n GREATER 0 AND nviol STREQUAL "[]" AND okv STREQUAL
 endif()
 check(ok "seeded/allow: exit 0, endpoints observed, ok (exit ${rc}): ${err}")
 
+# ---- 3a. the listener rule on the command line (MG-3079, FR-003): the same child, whose listener on 127.0.0.1 is now a
+# violation although loopback is allowed, and the report says that the rule was on
+json_get(rule "${out}" deny_listeners)
+set(ok FALSE)
+if(rule STREQUAL "NOTFOUND")
+    set(ok TRUE)
+endif()
+check(ok "seeded/allow: the report names a listener rule that was off (${rule})")
+probe(watch --deny-listeners --timeout 30 -- ${child} seeded)
+json_get(nviol "${out}" violations)
+json_get(rule "${out}" deny_listeners)
+json_get(okv "${out}" ok)
+set(ok FALSE)
+if(rc EQUAL 1 AND nviol MATCHES "LISTEN" AND rule STREQUAL "ON" AND okv STREQUAL "OFF")
+    set(ok TRUE)
+endif()
+check(ok "seeded/deny-listeners: exit 1, the listener is a violation, the rule is recorded (exit ${rc}, rule ${rule}): ${err}")
+
 # ---- 4. quiet child: samples, zero endpoints, ok (the command-line exit code is 0)
 probe(watch --timeout 30 -- ${child} quiet)
 json_get(samples "${out}" samples)

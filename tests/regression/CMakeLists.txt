@@ -82,6 +82,12 @@ set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "qual
 # ---- MG-297 offline release regression: fast parts only (the full run is cmake/release_regression.cmake, opt-in) ----
 # governance.offline_probe_selftest, governance.offline_probe_negative and release.offline_smoke: mg_repo_check
 # offline-probe, tests/repo_check/batches/r6-282.cmake (MG-857).
+# MG-857, FR-008: the runner's manifest, and the steps skipped after a failure, on an empty project of its own. Judged by its
+# exit code (the driver stops with FATAL_ERROR on any failure).
+add_test(NAME governance.release_regression_runner
+    COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/release_regression_runner"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/regression/release_regression_runner_test.cmake")
+set_tests_properties(governance.release_regression_runner PROPERTIES TIMEOUT 300 LABELS governance)
 # MG-867 (R6-291): the round-2 evidence map check is retired; last verdicts in
 # docs/lab/engineering/rounds/round6/retired-checks.md.
 

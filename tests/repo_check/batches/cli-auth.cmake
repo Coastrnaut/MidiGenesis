@@ -5,3 +5,4 @@ mg_add_repo_check(NAME governance.cli_auth CHECK cli-auth
     PASS_REGULAR_EXPRESSION "cli-auth: OK files=")
 mg_add_repo_check(NAME governance.cli_auth_selftest CHECK cli-auth ARGS --self-test
     PASS_REGULAR_EXPRESSION "cli-auth self-test: OK")
+set_tests_properties(governance.cli_auth governance.cli_auth_selftest PROPERTIES LABELS governance)

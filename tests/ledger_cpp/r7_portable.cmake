@@ -2,7 +2,8 @@
 # scanned tool folders is searched for `_WIN32`, the Windows SDK header (its pattern assembled from pieces, as in
 # negative.cmake) and a direct C runtime pipe call (`popen(`, `_popen(`, `_wpopen(`) outside line comments; the
 # platform answers come from the seam (include/midigenesis/core/platform.h).
-# A self-test first plants `#if defined(_WIN32)` in a scratch copy of one scanned file and requires the scan to find it.
+# A self-test first plants one of each (`#if defined(_WIN32)`, the header, a pipe call) in a scratch copy of one scanned
+# file and requires the scan to find all three.
 # tools/job_run is scanned too since it moved onto the seam (mg::platform::runOwnedTree, after chore C23).
 # Usage: cmake -DREPO=<repo> -DSCRATCH=<dir> -P tests/ledger_cpp/r7_portable.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -65,14 +66,17 @@ file(MAKE_DIRECTORY "${SCRATCH}/planted")
 list(GET _files 0 _first)
 get_filename_component(_name "${_first}" NAME)
 file(READ "${_first}" _body)
-file(WRITE "${SCRATCH}/planted/${_name}" "${_body}\n#if defined(_WIN32)\n#endif\n// _WIN32 in a comment is not a hit\n")
+set(_header "windows")
+string(APPEND _header ".h")
+file(WRITE "${SCRATCH}/planted/${_name}" "${_body}\n#if defined(_WIN32)\n#endif\n// _WIN32 in a comment is not a hit\n"
+     "#include <${_header}>\nauto* pipe = _popen(name, mode);\n")
 _scan(_planted "${SCRATCH}" "${SCRATCH}/planted/${_name}")
-if(NOT _planted EQUAL 1)
-    message(FATAL_ERROR "r7_portable: self-test expected 1 planted defect, found ${_planted}")
+if(NOT _planted EQUAL 3)
+    message(FATAL_ERROR "r7_portable: self-test expected 3 planted defects, found ${_planted}")
 endif()
 
 _scan(_real "${REPO}" ${_files})
 if(_real GREATER 0)
     message(FATAL_ERROR "r7_portable: ${_real} platform branch(es) in ${_folders} (use the seam)")
 endif()
-message("r7_portable: OK (${_nfiles} files, self-test detected the planted defect)")
+message("r7_portable: OK (${_nfiles} files, self-test detected the 3 planted defects)")

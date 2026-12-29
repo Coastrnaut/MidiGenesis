@@ -60,8 +60,8 @@ set_tests_properties(e2e.reference_song PROPERTIES FIXTURES_REQUIRED cli_bundle)
 add_test(NAME e2e.reference_song_planted COMMAND ${CMAKE_COMMAND} "-DORACLE=$<TARGET_FILE:mg_oracle_stats>"
     "-DBUNDLE=${MG_CLI_OUT}/Composition_cli" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/reference_song_planted"
     -P "${MG_STATS_ORACLE_DIR}/ReferenceSongPlanted.cmake")
-set_tests_properties(e2e.reference_song_planted PROPERTIES FIXTURES_REQUIRED cli_bundle
-    PASS_REGULAR_EXPRESSION "reference song planted: OK" TIMEOUT 120)
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(e2e.reference_song_planted PROPERTIES FIXTURES_REQUIRED cli_bundle TIMEOUT 120)
 # MG-019: SplitMix64 seeding plus xoshiro256** reference stream (seed 0).
 add_test(NAME oracle.rng_reference COMMAND mg_oracle_stats xoshiro 0)
 set_tests_properties(oracle.rng_reference PROPERTIES PASS_REGULAR_EXPRESSION "^0x99ec5f36cb75f2b4 ")
