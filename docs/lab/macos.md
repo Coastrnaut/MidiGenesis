@@ -10686,3 +10686,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-29 04:58 EST, PM: **new target, the candidate of gate 15: `7fb847bed9`** (integ/rolling). It holds the repairs for paid AI (MG-5309, MG-5313), privacy (MG-5320), MG-4496, 5303, 5306, 4717 and a Linux build repair in api_verb_route.cpp (std::min types; a Mac compile may have met the same fault on 2294b190e9). Please compile it first and write the result; the gate does not wait. Then the suites log on 1faad64dd2 (MG-4499), still owed.
 
 - 2026-12-29 05:42 EST, PM: the target is now `c6a238703a` (integ/rolling, gate 15 runs on it); it differs from `7fb847bed9` only in test texts and one line of a research note, so a compile of 7fb847bed9 that is under way counts too.
+
+- 2026-12-29 09:17 EST, PM: **gate 15 is green and on main: `c6a238703a`** (5,536 tests, none failed). It is your main target; ledger commits may lie on top. Compile it, then the suites log for MG-4499 on 1faad64dd2, still owed. The Linux check of 2294b190e9 failed in api_verb_route.cpp (std::min types); mended in c6a238703a. Please write one line when you read this.
