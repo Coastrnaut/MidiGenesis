@@ -66,7 +66,7 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | 1 | `readLog`, `openLoops`, `recordedLoops` (src/workspace/durable_tool_loop.cpp:186, 743, 773) | a sent turn looks unsent; the run's count is too low; a given-up turn looks open | yes: AI run, Resume, start of a new run |
 | 2 | `storedRunStatus` (src/orchestration/run_send_gate.cpp:18) | a cancel or an asked-for pause is missed | yes: before each request of a run |
 | 3 | `PauseControl::pending` (pause_resume.cpp:67), `SessionCanceller::record` (cancellation.cpp:149) | the same | yes: Resume lifts the pause (session controls) |
-| 4 | `SongSessionPlanner::begin`, `retryRateLimited`, `adoptAndStart` (llm_song_plan.cpp:933, 958, 1645) | an unanswered plan request isn't named; another attempt looks like the newest; a generation that has begun is begun again | yes: AI song window, `studio song` |
+| 4 | `SongSessionPlanner::begin`, `retryRateLimited`, `adoptAndStart`, `resumeApproved` (llm_song_plan.cpp:933, 958, 1549, 1664) | an unanswered plan request isn't named; another attempt looks like the newest; an approved plan is approved once more and gets a second session; a generation that has begun is begun again | yes: AI song window, `studio song` |
 | 5 | `storedVersions` and the session's first mode (run_policy.cpp:112, 381) | a later limit or permission is missed; a new version gets a number that is taken | yes: Run policy panel, approval inbox |
 | 6 | `fold` (batch_campaign.cpp:136) | a sent step looks unsent | no: nothing starts a campaign |
 | 7 | `VariantJobService::load`, `list` (variant_jobs.cpp:533, 545) | a variant that was sent looks as if it still had to run | no: the panel uses the offline engine only |
@@ -81,7 +81,8 @@ the only one after a song was opened. This feature adds no check of the whole fi
 | budget events (provider_budget.cpp:118, 201, 769) | a missed one makes the count higher or keeps the breaker shut (MG-5309, plan) |
 | `ProviderPauseLog` (provider_pause.cpp:28) | read by the offline fallback list and by the resume overview, which nobody calls; no sender asks it |
 | `PairwiseJudge::history` (pairwise_judge.cpp:868) | used only to give up an attempt; the judge has no live provider |
-| `SongSessionPlanner::history` | shown in the window; the three functions of row 4 make their own check |
+| `SongSessionPlanner::history` | shown in the window; the four functions of row 4 make their own check. `studio song --resume` asks it for the earlier attempt first; when that attempt is missing it goes on to `begin`, which refuses |
+| `SongSessionPlanner::receive` (the one correction request after an unusable plan) | decides from what is in memory, reads no list |
 | session controls, guided, collaborative and autonomous mode, plan editing, critique, candidates, summaries, dashboards, preferences, audit builds, album opinions, key rollover | no request leaves from what they read; an AI run asks rows 1 and 2 before each request |
 | the request journal's list (`RequestJournal::pendingDecisions`) | not the event list. It is read at every opening (startup_recovery.cpp:139), so it must stay lenient. The two starters that decide from it (task_launch.cpp:17, resume_routing.cpp:95) have no caller; they read `openLoops` too, which gets the rule |
 

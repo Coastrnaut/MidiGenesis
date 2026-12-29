@@ -102,7 +102,7 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - The damaged part lies in the entries of another run or song part that isn't read for the decision: no effect.
 - The list is whole, but the record of a session, a role's task or a request in the request journal breaks off: the same rule, because the decision reads them too.
 - Another program holds the song file for longer than the waiting time: an error today already; nothing is sent.
-- A request is already on its way when a read breaks off: it isn't stopped; its answer is stored if the song can take it, as today.
+- A request is already on its way when a read breaks off: it isn't stopped; its answer is stored if the song can take it, and the run uses it, as today.
 
 ## Requirements *(mandatory)*
 
@@ -119,6 +119,7 @@ The person lowered a limit, asked for a pause or took back a permission, and tha
 - **FR-009**: Offline generation MUST stay possible in a song whose records aren't whole. (US2-4)
 - **FR-010**: With records that are whole, the requests, their number, the questions and the stored records MUST be the same as before. (US1-4)
 - **FR-011**: Messages and logs of a refusal MUST hold no song text, prompt, answer, key or account. (US1-1)
+- **FR-013**: An answer that has arrived MUST NOT be thrown away because a list breaks off after it. (US1-2)
 - **FR-012**: The guide MUST say what a person can do after such a refusal: try again; close other programs that use the song's folder; restore a backup as a new song. It MUST name the known limit about older copies. Checked by reading, with the wording list.
 
 ### Key Entities

@@ -27,7 +27,7 @@ decide, and give its error back. Everything else reads as before. The windows ha
 
 **Constraints**: no live provider; opening a song stays as lenient as today; no code before an outside reader has read the spec
 
-**Scale/Scope**: 2 store files, 7 deciding files, 1 window file, 2 test doubles, 1 new test file, 1 guide page
+**Scale/Scope**: 2 store files, 7 deciding files, 1 file for the roles' requests, 2 window files, 2 test doubles, 1 new test file, 1 guide page
 
 ## Constitution Check
 
@@ -63,10 +63,12 @@ src/workspace/durable_tool_loop.cpp               readLog, openLoops, recordedLo
 src/orchestration/run_send_gate.cpp               storedRunStatus asks
 src/orchestration/pause_resume.cpp                PauseControl::pending asks
 src/orchestration/cancellation.cpp                SessionCanceller::record asks
-src/orchestration/llm_song_plan.cpp               begin, retryRateLimited and adoptAndStart ask
+src/orchestration/llm_song_plan.cpp               begin, retryRateLimited, adoptAndStart and resumeApproved ask
 src/orchestration/run_policy.cpp                  storedVersions and the first mode ask
 src/orchestration/batch_campaign.cpp              fold asks
 src/orchestration/variants/variant_jobs.cpp       load and list ask
+src/orchestration/durable_role_loops.cpp, .h      a role whose records break off tells the run
+src/gui/composer_session.cpp                      the run ends at that role, with the sentence that is there
 src/gui/ai_song_flow.cpp                          the new sentence
 tests/core_standalone/damage_context_check.cpp, workspace_durability_check.cpp    their own readers pass the question on
 tests/gui/test_mg5313_records_whole.cpp           new
@@ -78,9 +80,14 @@ docs/guides/ai-composer.md                        what to do after such a refusa
 
 ## Design notes
 
-- **adoptAndStart**: it loads the session through one reader and looks for sent requests through another. The second one also reads the session's tasks and compares their number with the
+- **A role whose own records break off**: today the role is made offline and a new run goes on with the next role. That is right for a refused answer, but not here (US1-2). So the
+  role's runner tells the run about `ws.store.part_read` (a second callback beside `onNotRecorded`), and the run's `mustStop` and `mayGoOn` answer with it. The run ends at this role, is kept, and
+  names the reason with today's sentence. Other read errors stay as they are.
+- **An answer that has arrived (FR-013)**: `runDurableToolLoop` reads the records once more after the answer, for the status only. When that breaks off, the result is kept and the status is
+  "decision needed", as MG-4708 does for an answer that couldn't be recorded. Without this the stricter reading would throw a paid answer away.
+- **resumeApproved**: it loads the session through one reader and looks for sent requests through another. The second one also reads the session's tasks and compares their number with the
   loaded session, so a task that is missing in the first list is noticed. Then it asks.
-- **begin and retryRateLimited**: they read the song's events once, ask, and only then record the request. `history()`, which the window shows, stays lenient.
+- **begin, retryRateLimited, adoptAndStart**: they read the song's events once, ask, and only then record anything. `history()`, which the window shows, stays lenient.
 - **Lists shared with MG-5309**: `budgetsOf` and `attemptsOf` keep their own error. If both changes meet in one hunk, both stay.
 - **recordedLoops for models that don't charge**: the same rule (spec, Clarifications).
 
@@ -92,7 +99,7 @@ open, because the studio opens a damaged song read-only. "Red" says what is expe
 | Requirement | Test | Red on the old code? |
 |---|---|---|
 | FR-001 | `readerSaysWhole` (rows: each list of data-model.md; whole and broken off; the next read begins empty) | can't be built there: the function is new. Said so in the evidence |
-| FR-002 | `resumeSendsNothing`, `runningRunSendsNothing`, `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `startedPlanIsNotStartedAgain`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
+| FR-002 | `resumeSendsNothing`, `runningRunSendsNothing` (rows: the run's status, the role's own records), `newRunSendsNothing`, `planSendsNothing`, `retryPlanSendsNothing`, `approvedPlanIsNotApprovedAgain`, `startedPlanIsNotStartedAgain`, `campaignSendsNothing`, `variantIsNotSentAgain` | yes |
 | FR-003 | `pauseIsNotMissed`, `cancelIsNotMissed`, `limitIsNotMissed` | yes |
 | FR-004 | read by an outside reader: table 5 of research.md against `eventsFor(` and `events(` in src | none |
 | FR-005 | the words in each window test above; `cliNamesTheReason` | yes |
@@ -102,6 +109,7 @@ open, because the studio opens a damaged song read-only. "Red" says what is expe
 | FR-009 | `offlineRunGoesOn` | green |
 | FR-010 | the existing tests of MG-4749, MG-4765, MG-4783, MG-4871 and MG-458, unchanged; `wholeRecordsAsBefore` | green |
 | FR-011 | `reasonHoldsNoText` (marker words in the entries) | not buildable there |
+| FR-013 | `arrivedAnswerIsUsed` (the stand-in damages the page while it answers; the role uses the answer, the next role sends nothing) | the first half is green there |
 | FR-012 | read by a person with the wording list | none |
 
 User-path test of the part: `resumeSendsNothing` (a run is cut off after its request left; the list is damaged; Resume; the text in the window; the page is put back; Resume asks first).

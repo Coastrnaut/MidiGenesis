@@ -25,8 +25,8 @@ Opening a song, Undo, saving, export, history, storage and views.
 | Start of an AI run | "Not started: the records of an earlier AI run in this song can't be read (%1) … You can still start offline." | no |
 | Resume | "Nothing to resume: the run's records cannot be read (%1)." or "… the run's session cannot be read (%1)." | no |
 | Run that is going on, before a request | "The saved session of this run could not be read (%1), so nothing more was sent." | no |
-| Role whose own records break off | the run's sentence for a failed role, with the message above | no |
+| Role whose own records break off | the run ends at this role with the same sentence as above | no |
 | Plan, AI song window | "Nothing was sent: part of the song's records can't be read (%1)." | **yes** |
-| `studio song` | the error's code and message; exit code 3 or whatever the table gives for other `ws.store.*` errors today | message new |
+| `studio song` | the error's code and message; exit code 3, as for every store error that the table does not name | message new |
 
 %1 is the code `ws.store.part_read`.
