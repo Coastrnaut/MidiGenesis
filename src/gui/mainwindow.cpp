@@ -675,7 +675,8 @@ void MainWindow::build() {
         if (note->now().hasFolder) return std::nullopt;
         return std::string(qt::kNoFolderPauseText);
     }, [note = doc_->saveNote()] { return note->now().readOnly; });
-    doc_->setJournalPath(opt_.journalPath);
+    // MG-4877, MG-5305: a window that runs already uses the usual recovery file, so this one takes a name of its own.
+    if (!doc_->setJournalPath(opt_.journalPath)) (void)doc_->keepJournalForLater();
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
     doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
@@ -1857,7 +1858,11 @@ void MainWindow::applyFollowPlayhead(bool on) {
 
 bool MainWindow::checkRecovery() {
     using Look = StudioDocument::RecoveryLook;
-    if (doc_->workspaceService() || doc_->journalPath().isEmpty()) return false;
+    if (doc_->workspaceService()) return false;
+    if (doc_->journalPath().isEmpty()) {
+        if (!opt_.journalPath.isEmpty()) statusBar()->showMessage(tr("Autosave is off in this window because no free journal name was found."));  // MG-4877
+        return false;
+    }
     const auto native = [](const QString& p) { return QDir::toNativeSeparators(p); };
     // MG-4496: every file is read once (second reading, F1). An io.* error never moves a file; a damaged one is moved aside (ruling 510,
     // R1); one of a newer version stays (N3).
@@ -1927,7 +1932,9 @@ bool MainWindow::checkRecovery() {
     }
     const Look& offered = songs[*chosen];  // this window has taken over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
+    askingRecovery_ = true;  // MG-4877: the file that the question is about isn't written meanwhile
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
+    askingRecovery_ = false;
     if (answer == JournalOffer::Restore) {
         auto st = doc_->recoverFrom(*offered.song);
         show(st ? tr("Restored the last autosaved state from the recovery journal.")
@@ -4780,7 +4787,7 @@ void MainWindow::openTranscriptControls() {
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
 
 Status MainWindow::runAutosave() {
-    if (!doc_->dirty()) return okStatus();
+    if (!doc_->dirty() || askingRecovery_) return okStatus();
     Status st = doc_->autosave();
     if (st) {
         // A good write ends the streak: the label and a failure message still on the status bar are cleared.

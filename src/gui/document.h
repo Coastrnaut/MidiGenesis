@@ -135,8 +135,9 @@ public:
     Status load(const QString& path);
     // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
     // MG-4496 (ruling 511): the window also marks the path as in use (this process and, by a named lock, the others), so that no other
-    // start offers a file beside the usual one that a running window writes (the usual file is still offered; MG-5305). Returns whether the mark was got (third reading, B1): no other window of this
+    // start offers a file that a running window writes. Returns whether the mark was got (third reading, B1): no other window of this
     // process has it, and the lock is held or couldn't be created at all. The path is set either way.
+    // MG-4877, MG-5305: a window that doesn't get the mark of the usual file goes to a name of its own (keepJournalForLater).
     bool setJournalPath(const QString& p);
     static std::string journalLockNameFor(const QString& path);  // the named lock of a journal path (tests)
     // Tests only (fourth reading, T2): called with the path right before its mark is taken, the gap between looking and taking.
@@ -629,6 +630,10 @@ private:
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     struct JournalClaim;
     std::shared_ptr<JournalClaim> journalClaim_;  // MG-4496 (ruling 511): the journal path in use by this window
+    bool journalRestored_ = false;                // MG-4877: the file at journalPath_ is the one the song was restored from
+    QString restoredPath_;                        // MG-4877: that file, when it couldn't be written and the window went on beside it
+    std::shared_ptr<JournalClaim> restoredClaim_;
+    Status autosaveBesideRestored(const Status& refused);
     std::uint64_t legacySeq_ = 1;
     std::string importMark_;  // MG-4036: the current import's mark (memory only)
     // MG-4036 (reader finding 2026-12-22): set while an edit of the song shown is applied (apply, setComposition, an

@@ -1001,8 +1001,28 @@ Status StudioDocument::autosave() {
     if (ws_) return okStatus();  // attached: every gesture is already committed
     if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "no journal path");
     auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_);
+    if (!st && journalRestored_ && st.error().code != "journal.too_large") st = autosaveBesideRestored(st);
     if (st) journalWritten_ = true;  // MG-345: from now on this window owns the journal it wrote
     return st;
+}
+
+// MG-4877: the restored file can't be written (read-only, for example). It stays as it is, still marked as this window's, and the
+// new state goes into a file beside it; clearJournal deletes both.
+Status StudioDocument::autosaveBesideRestored(const Status& refused) {
+    const QString restored = journalPath_;
+    auto claim = std::move(journalClaim_);
+    if (keepJournalForLater()) {
+        if (auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_); st.ok()) {
+            restoredPath_ = restored;
+            restoredClaim_ = std::move(claim);
+            return st;
+        }
+        RecoveryJournal(journalPath_.toStdString()).clear();  // a new name: no half-written file stays behind
+    }
+    journalPath_ = restored;
+    journalClaim_ = std::move(claim);
+    journalRestored_ = journalWritten_ = true;
+    return refused;
 }
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
@@ -1059,6 +1079,7 @@ void StudioDocument::setBeforeMarkForTest(std::function<void(const QString&)> ho
 
 bool StudioDocument::setJournalPath(const QString& p) {
     journalPath_ = p;
+    journalRestored_ = false;
     journalClaim_.reset();
     if (p.isEmpty()) return true;
     if (beforeMarkForTest()) beforeMarkForTest()(p);
@@ -1145,7 +1166,7 @@ QString StudioDocument::setAsideUnreadableJournal(const QString& path, bool* gon
 
 Status StudioDocument::recoverFrom(const Composition& song) {
     if (auto st = loadSong(song, "recovered from journal"); !st.ok()) return st;
-    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    journalWritten_ = journalRestored_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
 
@@ -1153,14 +1174,17 @@ Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
     if (auto st = loadSong(c.value(), "recovered from journal"); !st.ok()) return st;
-    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    journalWritten_ = journalRestored_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
 
 void StudioDocument::clearJournal(bool force) {
     if (journalPath_.isEmpty() || (!force && !journalWritten_)) return;  // MG-345: never erase another window's recovery
     RecoveryJournal(journalPath_.toStdString()).clear();
-    journalWritten_ = false;
+    if (!restoredPath_.isEmpty()) RecoveryJournal(restoredPath_.toStdString()).clear();  // MG-4877
+    restoredPath_.clear();
+    restoredClaim_.reset();
+    journalWritten_ = journalRestored_ = false;
 }
 
 bool StudioDocument::keepJournalForLater() {
@@ -1440,6 +1464,7 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
     } done{opening_};
     auto st = attachImpl(dir, title, false, observer);
     if (st.ok() && givenUp.value()) clearJournal();  // MG-4349: as in load()
+    if (st.ok() && !journalWritten_) journalClaim_.reset();  // MG-4877: a song folder needs no recovery file; the next window may offer it
     if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
         opening_ = false;
         emit workspaceAttached();
