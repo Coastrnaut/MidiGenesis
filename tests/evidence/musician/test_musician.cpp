@@ -456,6 +456,19 @@ void cleanupReportsSpace(const fs::path& w) {
     check(text.text.find("available ") != std::string::npos && text.text.find(" MiB)") != std::string::npos, "the text states the space available");
 
     writeBytes(frag / "trial-3.mid", "x");
+    // FR-005: a song record whose event log was changed by hand says nothing sure about the recorded fragments.
+    const std::string log = logOf(s.dir);
+    std::string changed = log;
+    const auto at = changed.find("\"chart\"");
+    check(at != std::string::npos, "the event log names the step");
+    if (at != std::string::npos) changed.replace(at, 7, "\"other\"");
+    writeBytes(s.dir / "events.jsonl", changed);
+    const Run broken = cli({"fragments", "cleanup", "--workspace", ws});
+    check(broken.exit == kExitValidation && broken.doc["error"]["code"].asString() == "evidence.fragments.record_unreadable",
+          "a changed event log is refused (" + broken.text + broken.err + ")");
+    check(fs::exists(frag / "trial-3.mid") && fs::exists(frag / "recorded.txt"), "nothing is deleted when the record is refused");
+    writeBytes(s.dir / "events.jsonl", log);
+
     writeBytes(frag / "reuse.json", "not json");
     const Run bad = cli({"fragments", "cleanup", "--workspace", ws});
     check(bad.exit == kExitValidation && bad.doc["error"]["code"].asString() == "evidence.fragments.reuse_unreadable", "an unreadable reuse list is refused");
