@@ -128,7 +128,9 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
 
 ### Edge Cases
 
-- **A planned use per song**: the use is known from the start. How the plan's number and the folder's own songs play together stays as MG-4573 has it.
+- **A planned use per song**: the use is known from the start. Once a song has come in full with a figure, the folder's largest figure counts instead, as in MG-4573.
+- **A song fails early beside a planned use**: planned 4 points, limit 95, 80%, three songs going; one fails, its share is 0.3 points. The plan's 4 points still count, so
+  three songs go at once and not eight. A failed song with 6 points counts with 6.
 - **"Songs at once" is 1**: nothing changes; songs go one after another anyway and nothing is said.
 - **The first song ends without a figure** (it took no whole second, it took 0 points, the window was reset meanwhile, its end is uncertain): it makes no room for
   the others. One song goes next, alone; the others go on waiting.
@@ -136,19 +138,23 @@ TEST      test_factory_first_song_alone (new), gate tier, offscreen
   on, the next song goes alone.
 - **The first song ends at a usage limit**: the batch pauses or stops as today (MG-4047, MG-3910).
 - **The first song runs into its time limit**: it may have used less than a whole song, so the next goes alone. A batch in which every song runs into its time limit
-  goes one song at a time to its end. Its figure still counts for the headroom of the next song.
+  goes one song at a time to its end. Its figure counts for the headroom of the next song, beside a planned use only when it is the larger number.
 - **The usage after the first song can't be read**: the batch stops as today for a missing reading after a song.
 - **A batch started again**: figures of songs in the folder count, however old they are, as in MG-4573. A song that a killed runner left behind gives no figure.
-- **Two batches on one login** (two folders, or two programs): each batch sees only its own songs, so each can have one first song under way. Two batches can so
-  have two songs going without an estimate, never sixteen. The guide says so and advises to start a second batch when the first has finished a song. One folder
-  never has two runners (MG-3675).
+- **A shared reading from before the program was ended**: 60% was read, eight songs started, the program was ended, and the batch is started again within five minutes. The 60% don't
+  hold those eight songs. The batch reads a new full report first; without one it pauses (FR-012).
+- **A song that is still being made when another runner takes the folder** (the old runner's lock wasn't renewed for 120 seconds, for example because the program hangs, MG-3675): the
+  new runner doesn't see it going and starts its own first song. So two songs at most can go then without a known use. The old runner starts nothing more.
+- **Several batches on one login** (several folders or programs): each batch sees only its own songs, so each can have one first song under way: N batches, N songs without a
+  known use, not N times eight. The guide says so and advises to start one batch, let one song come in full, and then start the next.
 - **Extra usage**: the first answer that shows it stops the batch as today (MG-3929). With this rule one song is under way at that moment, not eight.
-- **A login without a five-hour figure at the start and with one later** (Claude starts the window with the first message): songs may go side by side until the figure
-  appears; from then on no further song starts until all of them have ended or one gave a figure.
+- **A login without a five-hour figure at the start and with one later** (Claude may start the window with the first message): the first song goes alone. When the figure is there
+  after it, the next song goes alone too and gives the use. When it comes only later, while songs go side by side, no further song starts until all of them have ended or one
+  gave a figure.
 - **A song is booked and had to wait for the run's lock**: its usage is asked again (MG-5245). When other songs are going then and no estimate exists, it isn't sent
   and the batch pauses as in MG-4573, because a booked song never waits for another one. Its booking is taken back once, as in MG-4858, so it costs nothing and the
   next start (or the same batch after its wait for the reset) sends it, once.
-- **Typed-in figures** (`factory usage`): one start per reading, as today. Typed figures without a five-hour figure mean a login that reports none.
+- **Typed-in figures** (`factory usage`): one start per reading, as today. Typed figures without a five-hour figure are treated as a full report without one (FR-005).
 - **Offline songs, a stand-in route or the paid API**: no subscription window, so nothing changes.
 - **The first song takes very long**: the others wait at most until its time limit ends it, plus the reading after it.
 - **A quiet time, STOP, PAUSE or a lost lock during the wait**: they hold as in MG-4573's wait for an own song.
@@ -235,4 +241,8 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
   check". The rest of MG-4573 stays, also its limits: the estimate is no upper limit, and other programs' use can be in it.
 - The cost is time: the first song isn't overlapped by others. No paid batch runs before this feature is on main (ledger note).
 - A rule for all batches of one login is out of scope; the login-wide reading (MG-3929) doesn't tell who has a song under way.
-- MG-4573's planned use gives way to a figure from the folder, also one of a failed song. That is as today and isn't changed here.
+- A failed song's figure no longer takes the place of a larger planned use (ruling 531). This changes MG-4573, where any figure of the folder replaced it.
+- Whether Claude's usage report leaves the five-hour figure out before the first message of a window wasn't checked against a real report. The rule holds either way.
+- A batch with an estimate or a planned use pauses while the report has no five-hour figure (MG-4573). If the report leaves it out in a fresh window, such a batch waits until
+  some message has started the window. That isn't changed here.
+- A planned use that is too small (0.1) lets as many songs go as it says. The person approves it in the plan, where it is printed (FR-011).
