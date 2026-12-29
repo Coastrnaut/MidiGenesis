@@ -44,25 +44,6 @@ State stateOf(const std::string& code, bool writing) {
     return State::Unavailable;
 }
 
-Result<std::unique_ptr<ws::SqliteWorkspaceStore>> openStore(const QString& file, bool readOnly, bool checkOnly = false) {
-    ws::SqliteOptions o;
-    o.readOnly = readOnly;
-    o.integrityCheckOnly = checkOnly;
-    o.busyTimeoutMs = kWaitMs;
-    return ws::SqliteWorkspaceStore::open(file.toStdString(), o);
-}
-
-// The lock in `dir`, tried for `waitMs`. No lock: held by another one. An error: the folder or its lock file can't be used.
-Result<std::unique_ptr<ws::ProjectLock>> takeLock(const QString& dir, int waitMs) {
-    const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
-    for (;;) {
-        auto taken = ws::ProjectLock::tryAcquire(dir.toStdString(), MIDIGENESIS_VERSION);
-        if (!taken.ok()) return taken.error();
-        if (taken->lock || std::chrono::steady_clock::now() >= end) return std::move(taken->lock);
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
-    }
-}
-
 // The 12 hex digits at the end of a studio period, which name the folder of its sign of life; "" = another kind of label.
 QString hexOf(const std::string& period) {
     static const QRegularExpression form(QStringLiteral("^studio .* ([0-9a-f]{12})$"));
@@ -97,23 +78,42 @@ ComposeRecord::ComposeRecord(const QString& libraryPath, const QString& period)
 ComposeRecord::~ComposeRecord() {
     if (!signOfLife_) return;
     (void)signOfLife_->release();
-    removeSignOfLife(runningFolder(hexOf(period_)));
+    removeSignOfLife(runningFolder(period_));
 }
 
-QString ComposeRecord::runningFolder(const QString& hex) const { return QDir(folder_).filePath(QStringLiteral("running/") + hex); }
+QString ComposeRecord::runningFolder(const std::string& period) const { return QDir(folder_).filePath(QStringLiteral("running/") + hexOf(period)); }
+
+Result<ComposeRecord::Store> ComposeRecord::openStore(bool readOnly, bool checkOnly) const {
+    ws::SqliteOptions o;
+    o.readOnly = readOnly;
+    o.integrityCheckOnly = checkOnly;
+    o.busyTimeoutMs = kWaitMs;
+    return ws::SqliteWorkspaceStore::open(file_.toStdString(), o);
+}
+
+Result<ComposeRecord::Lock> ComposeRecord::takeLock(const std::optional<std::string>& studio, int waitMs) const {
+    const std::string dir = (studio ? runningFolder(*studio) : folder_).toStdString();
+    const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(waitMs);
+    for (;;) {
+        auto taken = ws::ProjectLock::tryAcquire(dir, MIDIGENESIS_VERSION);
+        if (!taken.ok()) return taken.error();
+        if (taken->lock || std::chrono::steady_clock::now() >= end) return std::move(taken->lock);
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
 
 ComposeRecord::Look ComposeRecord::look() const {
     const auto sign = isThere(sign_), file = isThere(file_);
     if (!sign || !file) return {State::Unavailable, file_};
     const bool begun = *sign || entered_;
     if (!*file) return {begun ? State::Missing : State::FirstTime, file_};
-    auto store = openStore(file_, true);
+    auto store = openStore(true);
     if (!store.ok()) {
         const std::string& code = store.error().code;
         if (code == "ws.store.read_only") return {State::Usable, file_};  // an older form: the first writing call brings it to the new one
         if (code != "ws.store.not_workspace") return {stateOf(code, false), file_};
         // A file without tables, or the database of another program: only the first one opens for a check.
-        auto check = openStore(file_, true, true);
+        auto check = openStore(true, true);
         if (check.ok()) return {begun ? State::Damaged : State::FirstTime, file_};
         return {check.error().code == "ws.store.not_workspace" ? State::Damaged : stateOf(check.error().code, false), file_};
     }
@@ -182,18 +182,18 @@ std::shared_ptr<ws::ProviderBudgetPort> ComposeRecord::port(ws::BudgetLimitValue
 
 std::optional<ComposeRecord::Look> ComposeRecord::holdSignOfLife() {
     if (signOfLife_) return std::nullopt;
-    const QString dir = runningFolder(hexOf(period_));
+    const QString dir = runningFolder(period_);
     if (!QDir().mkpath(dir)) return Look{State::NotWritable, dir};
-    auto taken = takeLock(dir, kWaitMs);
+    auto taken = takeLock(period_, kWaitMs);
     if (!taken.ok()) return Look{State::NotWritable, dir};
     if (!taken.value()) return Look{State::Busy, file_};
     signOfLife_ = std::move(taken).take();
     return std::nullopt;
 }
 
-std::optional<ComposeRecord::Look> ComposeRecord::takeRecordLock(std::unique_ptr<ws::ProjectLock>& lock) const {
+std::optional<ComposeRecord::Look> ComposeRecord::takeRecordLock(Lock& lock) const {
     if (!QDir().mkpath(folder_)) return Look{State::NotWritable, folder_};
-    auto taken = takeLock(folder_, kWaitMs);
+    auto taken = takeLock(std::nullopt, kWaitMs);
     if (!taken.ok()) return Look{State::NotWritable, folder_};
     if (!taken.value()) return Look{State::Busy, file_};
     lock = std::move(taken).take();
@@ -232,7 +232,7 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::enter(const ws::ReservationRequ
         const State s = stateOf(code, true);
         return refuse({s, s == State::NotWritable ? folder_ : file_});
     };
-    auto store = openStore(file_, false);
+    auto store = openStore(false);
     if (!store.ok()) return failed(store.error().code);
     if (entered_ || QFileInfo::exists(sign_)) {  // the file went between the look and the open, which then made an empty one
         auto rd = store.value()->read();
@@ -254,7 +254,7 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::enter(const ws::ReservationRequ
 Result<ws::ProviderAttemptRecord> ComposeRecord::markDispatched(const ws::ProviderAttemptId& id) {
     std::lock_guard lock(m_);
     if (const Look now = look(); now.state != State::Usable) return refuse(now);
-    auto store = openStore(file_, false);
+    auto store = openStore(false);
     auto row = store.ok() ? ws::ProviderBudgetLedger(*store.value()).markDispatched(id) : Result<ws::ProviderAttemptRecord>(store.error());
     if (row.ok()) return row;
     const std::string& code = row.error().code;
@@ -268,7 +268,7 @@ Result<ws::ProviderAttemptRecord> ComposeRecord::settle(const ws::ProviderAttemp
     const Look now = look();
     auto row = [&]() -> Result<ws::ProviderAttemptRecord> {
         if (now.state != State::Usable) return refusalOf(now);  // never makes a new store
-        auto store = openStore(file_, false);
+        auto store = openStore(false);
         if (!store.ok()) return store.error();
         return ws::ProviderBudgetLedger(*store.value()).settle(id, s);
     }();
@@ -291,7 +291,7 @@ ComposeRecord::Requests ComposeRecord::unfinished() {
         out.all.clear();
         return out;
     };
-    auto store = openStore(file_, false);
+    auto store = openStore(false);
     if (!store.ok()) return failed(store.error().code);
     ws::ProviderBudgetLedger ledger(*store.value());
     std::vector<ws::ProviderBudgetRecord> periods;
@@ -303,15 +303,14 @@ ComposeRecord::Requests ComposeRecord::unfinished() {
         periods = std::move(all).take();
     }
     for (const auto& p : periods) {
-        const QString hex = hexOf(p.sessionLabel);
-        if (hex.isEmpty() || p.sessionLabel == period_) continue;
+        if (hexOf(p.sessionLabel).isEmpty() || p.sessionLabel == period_) continue;
         auto rows = ledger.attempts(p.sessionLabel);
         if (!rows.ok()) return failed(rows.error().code);
         if (std::none_of(rows->begin(), rows->end(), isOpen)) continue;
         // A studio that is running holds its lock. A lock that can't be tried counts as held.
-        const QString dir = runningFolder(hex);
+        const QString dir = runningFolder(p.sessionLabel);
         if (!QDir().mkpath(dir)) continue;
-        auto ended = takeLock(dir, 0);
+        auto ended = takeLock(p.sessionLabel, 0);
         if (!ended.ok() || !ended.value()) continue;
         rows = ledger.attempts(p.sessionLabel);  // again: that studio may have ended in order since
         if (!rows.ok()) return failed(rows.error().code);
@@ -346,7 +345,7 @@ ComposeRecord::Requests ComposeRecord::unfinished() {
 Status ComposeRecord::told(const std::vector<Request>& shown) {
     std::lock_guard lock(m_);
     if (const Look now = look(); now.state != State::Usable) return refusalOf(now);
-    auto store = openStore(file_, false);
+    auto store = openStore(false);
     if (!store.ok()) return store.error();
     auto tx = store.value()->write();
     if (!tx.ok()) return tx.error();
@@ -364,7 +363,7 @@ Status ComposeRecord::told(const std::vector<Request>& shown) {
 ComposeRecord::Requests ComposeRecord::openRequests() const {
     Requests out;
     out.record = look();
-    auto store = openStore(file_, true);
+    auto store = openStore(true);
     if (!store.ok()) return out;
     auto rd = store.value()->read();
     if (!rd.ok()) return out;
@@ -405,7 +404,7 @@ ComposeRecord::NewCount ComposeRecord::startNewCount(bool replace, const std::st
 ComposeRecord::NewCount ComposeRecord::restart(const std::string& currency) {
     ws::BudgetLimitValues recordOnly;
     recordOnly.currency = currency;
-    auto store = openStore(file_, false);
+    auto store = openStore(false);
     if (!store.ok()) return {NewCount::Kind::Refused};
     ws::ProviderBudgetLedger ledger(*store.value());
     if (!ledger.openSession(period_, recordOnly).ok() || writeSign()) return {NewCount::Kind::Refused};
