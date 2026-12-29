@@ -262,6 +262,42 @@ int modeExport(const std::string& song, const fs::path& work) {
     }
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
     std::printf("r6_studio_album_export_check: OK export\n");
+    // MG-1529 FR-004: a score that cannot be read back (more than 100000 quarter notes; a bar of 64/1 is 256) is named in the notes.
+    {
+        fs::create_directories(work / "usual");
+        fs::create_directories(work / "long");
+        auto usual = runStudio(cmd({"export", "--format", "musicxml", "--revision", firstId, "--out", (work / "usual").generic_string()}, proj.dir), host);
+        EXPECT(usual.code == 0 && usual.out.find("score notation") == std::string::npos, "nothing about the notation of the usual song: " + usual.out);
+        TestProject far;
+        far.dir = work / "far";
+        fs::create_directories(far.dir);
+        auto made = ws::WorkspaceService::create(*far.store, "long");
+        EXPECT(made.ok(), "second project");
+        if (made.ok()) {
+            const ws::Snapshot empty = made.value().snapshot("main").value();
+            mg::Composition longSong = empty.envelope.score;
+            longSong.timeMap.setMeter(0, 64, 1);
+            mg::Track t;
+            t.id = longSong.allocateId();
+            t.name = "Lead";
+            t.role = mg::TrackRole::Lead;
+            t.notes = {{longSong.allocateId(), longSong.timeMap.barToTick(390), 480, 60, 90}};
+            longSong.tracks.push_back(t);
+            auto edit = ws::applyManualEdit(empty.envelope, longSong, "a very long song");
+            EXPECT(edit.ok(), "the long song is made" + (edit.ok() ? std::string() : ": " + edit.error().message));
+            if (edit.ok()) {
+                ws::ChangeRequest longer;
+                longer.branch = "main";
+                longer.baseToken = empty.token.str();
+                longer.proposed = edit.value();
+                longer.reason = "a very long song";
+                auto stored = made.value().commit(longer, ws::hostActor(ws::Host::Cli));
+                EXPECT(stored.ok(), "the long song is stored" + (stored.ok() ? std::string() : ": " + stored.error().message));
+            }
+            auto r = runStudio(cmd({"export", "--format", "musicxml", "--out", (work / "long").generic_string()}, far.dir), far.host());
+            EXPECT(r.code == 0 && r.out.find("could not be read back") != std::string::npos, "the export says that the notation was not checked: " + r.out);
+        }
+    }
     return 0;
 }
 

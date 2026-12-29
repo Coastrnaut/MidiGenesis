@@ -43,8 +43,8 @@ Track part(Composition& c, const std::string& name, TrackRole role, int channel,
 }
 
 // Eight bars with everything the MIDI writer knows: tempo, metre and key changes, a mode, sections, all kinds of
-// controllers, a bank select, drums, overlapping notes and a song end on a bar line.
-Composition fullSong() {
+// controllers, a bank select, drums, overlapping notes and a song end on a bar line. With `waltzEnd` its last two bars are in 3/4.
+Composition fullSong(bool waltzEnd = false) {
     Composition c;
     c.title = "Round trip";
     c.key = {2, "dorian"};
@@ -52,7 +52,8 @@ Composition fullSong() {
     c.timeMap.setTempoMicros(4 * 1920, 461538);
     c.keyChanges = {{4, {9, "minor"}}};
     c.sections = {{"intro", "intro", 0, 4, 0.3, 0.3, false}, {"verse", "verse", 4, 4, 0.6, 0.6, false}};
-    const Tick end = 8 * 1920;
+    if (waltzEnd) c.timeMap.setMeter(6, 3, 4);
+    const Tick end = c.timeMap.barToTick(8);
     Track lead = part(c, "Lead", TrackRole::Lead, 0, 80, {{{}, 0, 480, 62, 90}, {{}, 480, 333, 65, 1}, {{}, 1000, 7, 69, 127}, {{}, end - 960, 960, 62, 70}});
     lead.controls = {{0, ControlType::ControlChange, 0, 1},   {0, ControlType::ControlChange, 32, 2}, {0, ControlType::ControlChange, 7, 100},
                      {960, ControlType::ProgramChange, 81, 0}, {960, ControlType::ControlChange, 1, 64}, {1200, ControlType::PitchBend, 0, -4096},
@@ -107,6 +108,12 @@ int reexport() {
     const Composition back = imported(first);
     CHECK(back.tracks.size() == 3);
     CHECK(exported(back) == first);
+    // The same with a change of metre inside the song.
+    const Bytes waltz = exported(fullSong(true));
+    const Composition waltzBack = imported(waltz);
+    CHECK(waltz != first && waltzBack.timeMap.meters().size() == 2);
+    CHECK(waltzBack.timeMap.meters()[1].bar == 6 && waltzBack.timeMap.meters()[1].numerator == 3 && waltzBack.timeMap.meters()[1].denominator == 4);
+    CHECK(exported(waltzBack) == waltz);
     // Opening the file as a song changes nothing either. Only a song without a title gets one: the name of the file.
     const auto opened = midi::openSong(first, "other.mid");
     CHECK(opened.ok() && exported(opened.value().song) == first);

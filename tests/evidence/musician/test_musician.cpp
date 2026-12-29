@@ -229,6 +229,63 @@ void exportBatchCounts(const fs::path& w) {
     check(!fs::exists(lib / "b2"), "nothing is written on a usage error");
 }
 
+// The other reasons of FR-002: each song folder is planted with one fault, only the two finished songs are copied.
+void exportBatchReasons(const fs::path& w) {
+    const fs::path songs = w / "more songs";
+    const auto finished = [&](const char* name, bool midi) {
+        Song s(songs / name);
+        s.send();
+        s.ok();
+        if (midi) s.midi();
+        return s;
+    };
+    const auto ended = [&](const char* name, const char* outcome) {
+        Song s(songs / name);
+        s.send();
+        s.fail(outcome, "factory.test_ending");
+    };
+    finished("a-replied", true);
+    finished("b-no-midi", false);
+    finished("c-midi-changed", true);
+    writeBytes(songs / "c-midi-changed" / "attempt-1" / "song.mid", "edited by hand");
+    finished("d-stray-file", true);
+    writeBytes(songs / "d-stray-file" / "stray.txt", "no event names this file");
+    ended("e-refused", "refused");
+    ended("f-timeout", "timeout");
+    ended("g-uncertain", "uncertain");
+    finished("h-unreadable", true);
+    writeBytes(songs / "h-unreadable" / "record.json", "{ cut off");
+    {
+        // A refusal that was answered by a new, still open send is an uncertain send, not a refusal.
+        Song s(songs / "i-refused-then-open");
+        s.send();
+        s.fail("refused", "factory.test_ending");
+        s.send();
+    }
+    finished("j-delivered", true).state("delivered");
+
+    const fs::path lib = w / "library";
+    const Run r = cli({"library-export", "--songs", pathToUtf8(songs), "--out", pathToUtf8(lib), "--batch", "reasons"});
+    check(r.exit == 0, "library-export of the planted faults passes (" + r.text + r.err + ")");
+    const char* wanted[][3] = {{"a-replied", "completed", "replied"},
+                               {"b-no-midi", "interrupted", "no_midi"},
+                               {"c-midi-changed", "ambiguous", "midi_changed"},
+                               {"d-stray-file", "ambiguous", "record_broken"},
+                               {"e-refused", "refused", "provider_refused"},
+                               {"f-timeout", "interrupted", "failed_timeout"},
+                               {"g-uncertain", "ambiguous", "uncertain_send"},
+                               {"h-unreadable", "ambiguous", "record_unreadable"},
+                               {"i-refused-then-open", "ambiguous", "uncertain_send"},
+                               {"j-delivered", "completed", "delivered"}};
+    const auto& rows = r.doc["result"]["songs"].asArray();
+    check(rows.size() == std::size(wanted), "one row for every planted song");
+    for (std::size_t i = 0; i < rows.size() && i < std::size(wanted); ++i) {
+        const std::string name = wanted[i][0];
+        check(rows[i]["class"].asString() == wanted[i][1] && rows[i]["reason"].asString() == wanted[i][2], name + ": " + rows[i].dump());
+        check(fs::exists(lib / "reasons" / (name + ".mid")) == (std::string(wanted[i][1]) == "completed"), name + ": only a finished song is copied");
+    }
+}
+
 // ---------------- MG-1512 ----------------
 void issueReportKeepsExcerpt(const fs::path& w) {
     Song s(w / "song");
@@ -473,7 +530,10 @@ int main(int argc, char** argv) {
     const fs::path work = pathFromUtf8(argv[2]);
     fs::remove_all(work);
     fs::create_directories(work);
-    if (which == "export_batch_counts") exportBatchCounts(work);
+    if (which == "export_batch_counts") {
+        exportBatchCounts(work);
+        exportBatchReasons(work);
+    }
     else if (which == "issue_report_keeps_excerpt") issueReportKeepsExcerpt(work);
     else if (which == "section_source_and_deltas") sectionSourceAndDeltas(work);
     else if (which == "failed_run_cause_class") failedRunCauseClass(work);

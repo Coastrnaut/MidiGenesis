@@ -77,6 +77,25 @@ int exportTools() {
     // Every other field is as before: the file content, its digest and size.
     for (const char* k : {"sha256", "base64", "bytes", "tracks", "notes"}) CHECK(midi.structured[k].dump() == midiPlain.structured[k].dump());
     CHECK(midi.structured["files"].dump() == midiPlain.structured["files"].dump());
+    // MG-1529 FR-004: export.musicxml tells the mistakes of the written score. One bar of 64/1 is 256 quarter notes, so with a
+    // note in bar 391 the score is longer than what can be read back, and the reply says that it was not checked.
+    CHECK(!xmlPlain.structured.contains("notation"));
+    Composition longSong = proj.project.score;
+    longSong.timeMap = TimeMap();
+    longSong.timeMap.setMeter(0, 64, 1);
+    longSong.sections.clear();
+    longSong.keyChanges.clear();
+    longSong.chords.clear();
+    longSong.tracks.erase(longSong.tracks.begin(), longSong.tracks.begin() + 2);
+    CHECK(!longSong.tracks[0].notes.empty());
+    longSong.tracks[0].notes.resize(1);
+    longSong.tracks[0].notes[0].start = longSong.timeMap.barToTick(390);
+    longSong.tracks[0].controls.clear();
+    proj.project.score = longSong;
+    const auto unread = f.call("export.musicxml", on);
+    if (unread.isError) std::fprintf(stderr, "export.musicxml: %s\n", unread.structured.dump().c_str());
+    CHECK(!unread.isError && unread.structured["notation"].isArray() && unread.structured["notation"].size() == 1);
+    CHECK(unread.structured["notation"].asArray()[0].asString().find("could not be read back") != std::string::npos);
     std::printf("mg4292_muted_part_mcp_check: export.midi and export.musicxml name the muted part; the file is unchanged\n");
     return 0;
 }
