@@ -1,0 +1,14 @@
+waitsWithReading on dbbe452e71, before the lock covered the reading (macOS arm64, 2026-12-28)
+Command: core.mg5271_killed_command, with the test file of today on the program of dbbe452e71
+
+FAIL the fill starts from the saved song: {
+  "afterRevision": "r1-5ec2d974fe138850339695728f073a546358d97f7c7f091e8461af25a1872ccc",
+  "beforeRevision": "r1-f4d3ff9ced2d942112e0a6eba7335e69ba692f3f54f4714348f7c51aaed233bf",
+stopped 20 of 20, between the two files 20, split pairs 0
+
+beforeRevision is the song before the other program's save: the fill had read it while the lock was held.
+
+The same test on today's program:
+stopped 20 of 20, between the two files 20, split pairs 0
+mg5271_killed_check: OK
+1/1 Test #2619: core.mg5271_killed_command .......   Passed    4.50 sec

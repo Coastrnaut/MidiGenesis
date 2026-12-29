@@ -88,7 +88,8 @@ made. **Generate > Kept AI plans...** lists it. **Make the song from this plan**
 
 **Compose puts its song only in the place of the song it was made for.** When you opened another song, switched the branch or
 changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
-composed one in place. It is kept until you compose again or close the studio.
+composed one in place. It is kept until you compose again or close the studio. While a recording runs or waits for your decision, a
+composed song is kept in the same way and a second one isn't composed; the notice says where the first one is.
 
 ## "Another program has it open"
 

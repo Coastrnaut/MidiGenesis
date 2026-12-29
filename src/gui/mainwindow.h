@@ -440,7 +440,7 @@ public:
     // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
     // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
     // MG-4843: also one that was made for another song, branch or version than the one open when it was ready.
-    Status useComposedSong();
+    Status useComposedSong(std::optional<int> job = {});  // which one, when more than one is kept (MG-4499); default: keptSongJob()
     // MG-4802: the answers of the paid Compose. showKeptPlans opens their window; composeFromKeptPlan makes the song and sends nothing.
     KeptPlansWindow* showKeptPlans();
     int composeFromKeptPlan(const KeptPlan& kept, const ai::SongPlan& plan);
@@ -639,13 +639,22 @@ private:
         QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
         std::vector<KeptPlan> plans;     // MG-4802: the kept answers of its job
         ComposePlace madeFor;            // MG-4843
+        QString keptWhy;                 // MG-4499: the reason, for keptSongReason()
+        QString keptAt;                  // MG-4499: a sentence that says where it is, when a recording kept it out of the song
     };
     // ---- MG-4802 ----
     QString plansFolder() const { return keptPlansFolder(opt_.libraryPath); }
     std::vector<KeptPlan> allKeptPlans() const;                   // the files and what only the window holds, newest first
     void plansUsed(const std::vector<KeptPlan>& plans);           // their song is in place
     void tellKeptPlans(const std::vector<KeptPlan>& plans, bool atStart);
-    bool mayLoseRecordedTake();                                   // MG-4461: closing asks about a take neither kept nor discarded
+    // MG-4461, MG-4499: closing and opening ask about a take neither kept nor discarded. Not ok (doc.open.cancelled): the person stays,
+    // and the message says why; it is in the status bar already.
+    enum class TakeAt { Closing, Opening };
+    Status askAboutRecordedTake(TakeAt at);
+    QString recordingText() const;                                // "a recording is running", "... waits for your decision", or empty
+    QString composeRefusal() const;                               // why no second song may be composed now, or empty
+    QString keepBeside(const ComposedSong& made);                 // stores it in its song folder; the sentence that says where it is
+    std::set<int> composing_;                                     // the Compose jobs under way
     void showTakeReview();
     bool mayLosePlans();                                          // closing: asks about each answer that has no file
     std::vector<KeptPlan> unsavedPlans_;                          // not on disk: denied, or the write failed
@@ -655,6 +664,10 @@ private:
     void keepComposedSong(ComposedSong made, const QString& why);
     void showComposedSongAction();  // on only while a song is kept
     std::optional<ComposedSong> keptSong_;
+    // MG-4499: songs that ended while one was kept already and a recording ran or waited; each has its own notice.
+    std::vector<ComposedSong> alsoKept_;
+    void dropKeptSongs();  // a new song takes their place
+    bool takeKeptOnTheWay_ = false;  // the last askAboutRecordedTake() put notes into the song
     QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074

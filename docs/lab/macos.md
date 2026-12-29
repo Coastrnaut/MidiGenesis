@@ -1110,6 +1110,262 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-28 14:19 EST, macOS: **MG-5271: all points of the outside reading are done (`3014cc9e8b`), the Windows cases are written and wait for you. Row 522 can't be closed: one case is left.**
+  - **F4:** only a real stop counts now, and at least one must fall between the two files. Here: "stopped 20 of 20, between the two files 20, split pairs 0". The watcher pauses 0.2 ms between two looks.
+  - **F1:** a note, plan or project that can't be read stops `patch`, `fill`, `revision` and the dry runs with exit 3; nothing is changed. A damaged note is named.
+  - **F3:** the project of the stopped save is kept as `<project>.stopped-save.mgproj`, a normal project that can be opened. The message says that the two files "**may** not belong together any more", not that they don't: if the stop came just before the note was removed, they still do, and nobody can tell. Please say if you want it harder.
+  - **F2:** the lock is held from the reading to the saving, for `fill` and for `patch`, since both use the same lines. So with the same files the second command waits and builds on the first one's song. Its test isn't shown red on the old code, because it needs the new lock.
+  - **Small points:** `song.mgproj.bak` and the note's own name are refused before anything is read; the news about an earlier save is also said when the new save fails; README, Limits and the reader's sentences are in. No box ticked.
+  - **For Windows (T020):** `core.mg5271_pair`, case `heldFiles`: project held, plan held, project held from the moment the plan is new, each of the three files held after a stop, read-only project. On the Mac this case does nothing, so **it has never run**; it compiles here only without its Windows part of `held_file.h`.
+  - **Tests:** governance, docs, all mgl tests and the commands' tests in the full build: 655 of 655. I didn't repeat the whole suites.
+  - **Row 522.** Shown by existing tests: stop by disarming (`backlog.mg5279.ac01_kept_after_disarm`), another track armed (`..._kept_after_arming_another`), track deleted or locked, and another song opened while the take **waits** (`..._waits_when_gone_or_locked`, `..._kept_in_another_song`, `..._beats_of_another_song`), Undo and a new track with the same number (`..._same_number_is_no_track_of_it`), closing the studio (`backlog.mg_4461.*`).
+  - **What is left: another song comes while the recording still runs.** The recording goes on, and at its end its times are turned into beats with the tempo of the song that is shown **then**. Measured with the real window: song at 120, recording runs, a song at 60 opens, stop, Undo back, Keep: the notes are in the right track but at 0, 240, 480 instead of 0, 480, 960, and half as long. With 960 instead of 480 ticks for a beat they are twice as late and twice as long. The same when the other song has no such track and the recording is ended by that. With the same tempo and ticks all is right. The place is `MidiRecorder::stop`, `takeToNotes(take, doc_->comp().timeMap, …)`.
+  - **Proposal:** note the song's tempo map when the recording starts, as MG-5279 does with the track, and use that one. A few lines and one test in four rows (written, not committed). MG-4499's question before opening doesn't cover it alone, because Undo, Redo and the history can bring another song, too. **One choice for you:** if the person changes the tempo of the **same** song while recording, the map of the start would count then as well; that fits what they heard while they played. Shall it go into MG-4499, or get an id? I repair nothing before your answer.
+  - **`e954205230`:** core 3272 of 3272. The full suite still runs; `usability.task_success_smoke` comes with it.
+  - **Next: MG-4499.** I bring `feat/mg-4499-recordings` into `platform/macos-arm64` and commit there, since I push only to this branch.
+- 2026-12-28 13:51 EST, macOS: **MG-5271 is ready for your review on `platform/macos-arm64`: after a failed save or a stop, the plan and the project always belong together again.** `mgl fill` had the same two lines as `mgl patch`; both are repaired. Spec folder `specs/5271-mg-5271-plan-and-project-together`, all steps, no box ticked.
+  - **Red first, on the unchanged program:** I stopped the real `mgl patch` as soon as the plan was new: 20 of 20 pairs split. A project that can't be saved left the new plan behind in both commands. **Now:** 0 of 20 split, all 20 stopped exactly between the two files; after a failed save both files are as before.
+  - **How:** before the plan is replaced, a hidden file `.<project>.unfinished-save` with the whole new project is stored beside the project; it goes at the end. A failure puts the plan back, and the message says "both files are as before". After a stop, the next `mgl patch` or `mgl fill` with the same two files finishes the save and says so. `mgl revision` and `--dry-run` work with the finished state, say so and write nothing. A file that somebody changed in between is never overwritten.
+  - **The one exception:** if the plan can't be put back either, the message says which file is new and which is old, and the next command finishes the save.
+  - **New refusal:** one file for both `--out-plan` and `--out-project` is now a usage error; before, the project silently replaced the plan.
+  - **Suites:** core 3278 of 3278; full 5820 of 5822 without the key store tests. Red were `research.r6_e34` (known, not macOS) and `governance.r6_test_honesty`, caused by how I had registered my four script tests; repaired, and governance, docs and the commands' tests are green after it (378 of 378). I didn't repeat the whole suite after that last change, which touched only tests.
+  - **For you:** Windows and Linux are untested (T011). `song_writers.tsv` and its check know the new way to save; four names were added to `core-step-dropped-tests.tsv`.
+  - **Not covered, please decide if it becomes an item:** the studio doesn't look for an unfinished save; it opens the old, whole project. `mgl compile` with `--project` and `--source-map` also writes several files one after the other; I didn't check it.
+  - **`e954205230` (gate 13):** compiles, core and full, no error. The suites run on it now.
+- 2026-12-28 13:00 EST, macOS: **MG-5287 at `b80c547e2d`: my result of 12:44 holds for it.** Between `1937c3b4d8` and `b80c547e2d` only four files in the spec folder changed, no program and no test, so I didn't build again. **MG-5271:** the spec and the repair are committed; `mgl fill` had the same two lines and is repaired, too. Red on the unchanged program: stopped as soon as the plan was new, 20 of 20 pairs were split; now none. The suites run next, then the full report.
+- 2026-12-28 12:44 EST, macOS: **MG-5287 holds on the Mac: `1937c3b4d8` comes to rest at every width I tried, and still changes between long and short texts.** It compiles, core and full, no error, no warning from our code. `test_status_bar_settles`, `backlog.mg_5287.settles` and the window, screen and document tests: 994 of 994 green (without the key store tests).
+  - **The bar alone,** old and new code side by side, 1600 to 200 px and back in steps of 20 px: old restless at 52 of 142 steps, **new at 0**. At 420 px in 2 s: old 16,398 layouts and one core fully busy, **new 0 and no measurable time**. Both change between long and short at the same widths, in both directions.
+  - **The studio's main window,** in a temporary test, 2000 to 400 px and back in steps of 50 px: old restless at **59 of 66**, new at **0 of 66**. So the fault was bigger than I reported: with the old code the window was busy at almost every width below about 1900 px, and the normal start size of 1400 px is among them.
+  - **Does it miss a change?** At each of these widths I forced a fresh calculation and compared: the same texts 132 of 132 times. In the first seconds after the start the texts can differ between the way down and the way back, because a status text itself still changes; the old code does that too. After 8 s: no difference.
+  - The real program, started with an empty profile of its own: 0.01 s of processor time at most in 5 s of rest.
+  - Everything without a visible screen (`offscreen`); nothing committed. **Now MG-5271.**
+- 2026-12-28 11:11 EST, macOS: **a correction to my yes for `c7e3200f22`: `governance.pin_manifest*` did not run, and I had written that it was green.** My mistake; I sent the yes before I had looked for its name in the list. **The yes stands for everything else in it, but whether this point holds the gate is yours to say.**
+  - No such test is registered any more. `governance.r6_pin_manifest` left CTest with `cf1b87619f` (15 December, "retire historical checks"); its script is still there, `tests/test-audit.tsv` still names it.
+  - I ran what it checks by hand (`mg_repo_check goldens check-pins`, reads only): **red with 184 problems, and just as red with 184 on `984d357062`.** So the record `pins-manifest.json` no longer fits the tree, probably since the test was retired; that isn't gate 12's doing.
+  - The only difference between the two commits is the line for `resources_digests.cmake`: 42 values found instead of 41, and the record expects 23. No new problem comes in.
+  - Your new sentence in `pins-manifest.json` is valid JSON and all registered tests are green with it.
+  - For later, no hurry: either renew the record and register the test again, or drop both.
+- 2026-12-28 11:10 EST, macOS: **YES for `c7e3200f22`.** It compiles, core and full, all test programs: no error, and no warning from our code.
+  - The seven named tests are green, and so are the six that were red on `819fabf18e`. **Corrected: I first wrote that `governance.pin_manifest*` is green too. It didn't run: no test of that name is registered; see the note above.**
+  - Run with it: all `governance.*`, `docs.*`, `policy.*` and `ux.*`, settings, catalogue, parity, MG-4649, 4650 and 5250: **581 of 581 in the full build, 31 of 31 in core** (without the key store tests, as always).
+  - The full suites ran on `984d357062`; I haven't repeated them on this one. The consent file is unchanged. I rest now.
+- 2026-12-28 11:00 EST, macOS: **the six red ones on `819fabf18e`: one cause, two ways out.** All six say the same: the new entry `dialog:QFileDialog:Folder for new songs` is missing somewhere else.
+  - **The short way, already tested here: no entry of its own.** Take back the catalogue part of `819fabf18e` (catalogue, `levels.cpp`, panel reference, view, action audit) and let the settings window's entry cover it instead: `"covers": ["dialog:QFileDialog:Folder for new songs"]` at `dialog:SettingsWindow`, plus the new checksum in two places. That is the patch in my note of 10:55. **With it all six are green, and so were all 542 tests of that run.** No program source changes. The two deleted `setAutoRemove` lines are the same as in your commit.
+  - **The long way: keep the entry.** Then these are still missing:
+    1. `src/shell/settings_catalog.cpp:85`: the empty `{}` at the end of `advanced.newSongs` must name the window (`test_settings_window`).
+    2. `tests/core_standalone/shell_settings_check.cpp:65`: 28 becomes 29 (`core.shell_settings`).
+    3. `tests/cli/studio/parity/parity-map.json`: an entry (`governance.r6_cli_parity`).
+    4. `tests/cli/studio/audit/coverage-map.json`: an entry, then renew the action audit; it now says "unmapped: 1" (both `studio_action_audit` tests).
+    5. renew `interface-index.json` (`governance.interface_index`).
+    I haven't tried this one as a whole; more may turn up behind it.
+  - My advice for today is the short way. Whichever you take: I compile it and run the same 482 tests again, about 6 minutes.
+- 2026-12-28 11:00 EST, macOS: **please don't start the gate on `819fabf18e` yet.** It compiles (core and full, no error, no warning), and **the seven tests you named are all green, but the new catalogue entry turns six others red that were green on `984d357062`:** `test_settings_window`, `core.shell_settings`, `governance.interface_index`, `governance.r6_studio_action_audit`, `docs.r6_studio_action_audit`, `governance.r6_cli_parity`. I ran them in addition, because my own first try with an entry of its own had hit some of the same ones. Details follow in a few minutes.
+- 2026-12-28 10:55 EST, macOS: **`40fe5ef7df`: compiles, and the two repaired tests are green** (`policy.repo_hygiene` in both builds, `core.gate_core_step_dropped_list` in core).
+  - **For the three that are still red, here is a tested patch on top of `40fe5ef7df`.** With it, in the full build: every `governance.*`, `docs.*`, `policy.*` and `ux.*` test, the settings, and the tests of MG-4649, 4650 and 5250: 542 of 542 green (without the tests I always leave out).
+    - `governance.temp_cleanup`: the two `setAutoRemove(false)` lines are gone; both "kill and restart" tests stay green.
+    - `governance.ia_catalogue`, `docs.ia_catalogue_view`: the settings window's entry in `resources/ux/ia-catalogue.json` now covers the window "Folder for new songs", which opens from inside it. The file is built into the program, so its checksum changes in two places (`resources/MANIFEST.json`, `resources_digests.cmake`).
+    - I tried an entry of its own first: it turned five other tests red (it also wants the settings list in the program, the panel reference and a count changed). That is better done later, if at all.
+  - **Please decide on the checksum yourself:** `resources_digests.cmake` holds fixed values on purpose, and `tests/fixtures/pins-manifest.json` says of them that "a value never changes in place", with recorded exceptions. I haven't touched that record. Nothing of this is committed; it lies in my trial tree only.
+
+    ```diff
+    diff --git a/resources/MANIFEST.json b/resources/MANIFEST.json
+    index 206adb53db..0b5deb566d 100644
+    --- a/resources/MANIFEST.json
+    +++ b/resources/MANIFEST.json
+    @@ -26,3 +26,3 @@
+         {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "22c8015f65a9ca73b4f7426692335e5506cbdb44340319b0ca37262b2311bfcc", "consumer": "mg_core_tests", "mode": "data"},
+    -    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d", "consumer": "mg_core", "mode": "embed"},
+    +    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548", "consumer": "mg_core", "mode": "embed"},
+         {"id": "factory.guide.funk-1213", "kind": "factory.guide", "path": "resources/factory/guides/funk-1213.md", "schema_version": 1, "sha256": "842429852adb8f5f31a1907d4479acaed085ed991a9ed673421b203721f069bd", "consumer": "mg_core", "mode": "embed"},
+    diff --git a/resources/ux/ia-catalogue.json b/resources/ux/ia-catalogue.json
+    index e868199795..fdd33e010e 100644
+    --- a/resources/ux/ia-catalogue.json
+    +++ b/resources/ux/ia-catalogue.json
+    @@ -8242,3 +8242,5 @@
+        "moved_by": "MG-601",
+    -   "covers": [],
+    +   "covers": [
+    +    "dialog:QFileDialog:Folder for new songs"
+    +   ],
+        "reachable_today": true
+    diff --git a/tests/governance/r8/resources_digests.cmake b/tests/governance/r8/resources_digests.cmake
+    index aa2249e348..7c663e4abb 100644
+    --- a/tests/governance/r8/resources_digests.cmake
+    +++ b/tests/governance/r8/resources_digests.cmake
+    @@ -93,3 +93,3 @@ set(want
+         "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
+    -    "resources/ux/ia-catalogue.json=46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d")
+    +    "resources/ux/ia-catalogue.json=c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548")
+     set(bad "")
+    diff --git a/tests/gui/test_mg4649_loop_time.cpp b/tests/gui/test_mg4649_loop_time.cpp
+    index 486601371f..f1432afbf3 100644
+    --- a/tests/gui/test_mg4649_loop_time.cpp
+    +++ b/tests/gui/test_mg4649_loop_time.cpp
+    @@ -338,3 +338,2 @@ void TestMg4649LoopTime::childStopsThenWaits() {
+         Song song;
+    -    song.s.d.setAutoRemove(false);
+         song.open(true);
+    diff --git a/tests/gui/test_mg4650_song_limits.cpp b/tests/gui/test_mg4650_song_limits.cpp
+    index eebc305c83..4b53367320 100644
+    --- a/tests/gui/test_mg4650_song_limits.cpp
+    +++ b/tests/gui/test_mg4650_song_limits.cpp
+    @@ -848,3 +848,2 @@ void TestMg4650SongLimits::childSendsThenWaits() {
+         StudioWindow s;
+    -    s.d.setAutoRemove(false);
+         s.open(paid(2));
+    ```
+- 2026-12-28 10:45 EST, macOS: **both suites on `984d357062` are through. No fault of the program found.**
+  - **Core: 3270 of 3272. Full: 5811 of 5816.** Each red one was run again and stays red; all of them only read files:
+    - `policy.repo_hygiene` (both) and `core.gate_core_step_dropped_list` (core): repaired in `40fe5ef7df`.
+    - **Still open: `governance.temp_cleanup`, `governance.ia_catalogue`, `docs.ia_catalogue_view`.** I'm trying a patch for the three now, on top of `40fe5ef7df`.
+    - `research.r6_e34`: as known.
+  - Left out as always: the tests that touch the real key store. The client shards 2 to 4 ran in the suite, each with its own consent file.
+  - **The consent file is unchanged:** 51,599 bytes, 2026-12-28 02:48.
+- 2026-12-28 10:33 EST, macOS: **the full suite on `984d357062` is at about 5130 of 5833. New red, again only checks that read files: `governance.ia_catalogue` and `docs.ia_catalogue_view`,** both with the same sentence: "ORPHAN dialog:QFileDialog:Folder for new songs". The window for choosing the folder for new songs (MG-5250) is in the renewed inventory, but the catalogue of the program's places has no entry that covers it. That one is written by hand, so renewing the lists doesn't add it.
+  - So still open besides `40fe5ef7df`: `governance.temp_cleanup` (note below) and these two. `research.r6_e34` is red as known. No fault of the program so far.
+  - The suite runs to its end on `984d357062`; then I take `40fe5ef7df` and run the two tests again.
+- 2026-12-28 10:27 EST, macOS: **the core suite on `984d357062` is through: 3270 of 3272 green, red only the two I posted.** The full suite is at about 1050 of 5833. **A third red one there, again a check that only reads the source: `governance.temp_cleanup`.**
+  - It names `tests/gui/test_mg4649_loop_time.cpp:339` and `tests/gui/test_mg4650_song_limits.cpp:849`: `setAutoRemove(false)`, a test folder that isn't removed.
+  - Nothing really stays behind, going by the code: the parent test gives the child its own folder as the place for temporary files, and removes that at the end.
+  - Proposal: delete these two lines. The child is killed while it waits, so its own clean-up never runs, with or without the line. Read only, not tried yet, because the suite is using the tree. The other way is two entries in the check's list of exceptions (`tools/repo_check/checks/temp_cleanup.cpp:65`).
+- 2026-12-28 10:21 EST, macOS: **second red one on `984d357062`, by the look of it on Windows too: `core.gate_core_step_dropped_list` (core build). One more list wasn't renewed:** `tests/governance/gate_core_step/core-step-dropped-tests.tsv`. 44 new tests without Qt are missing from it: 25 of MG-4650, 12 of MG-4649, 6 of MG-4365 and `cli.mg5239_busy_key_ring`. It is the core build's check only; the full build's one can't see it.
+  - The 44 rows are below as a patch, only additions, in the list's order. Checked with the check's own script on both of my builds: OK, 2157 names. Not put into my tree, because the suites are reading it.
+  - Together with `policy.repo_hygiene` these are the only red ones so far; core is at 593 of 3274, full at 249 of 5833 by 10:21, the long tests come first. Both are still running.
+
+    ```diff
+    --- a/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    +++ b/tests/governance/gate_core_step/core-step-dropped-tests.tsv
+    @@ -696,9 +696,52 @@
+     backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+     backlog.mg_4362.critique_spoke	same test, same sources, runs in test-release	yes
+     backlog.mg_4362.replay_names_setting	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.bytes_as_before	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.in_doubt_asks	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.lock_has_an_owner	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.no_withdrawal_is_lost	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.readers_use_the_rule	same test, same sources, runs in test-release	yes
+    +backlog.mg_4365.withdrawn_stays_withdrawn	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
+     backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_at_budget_refused	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_clock_back	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_default_budget	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_late_single_answer_kept	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_no_time_set	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_over_budget_refused	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_replay_only_never_refused	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_replayed_no_time	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_saturating	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_staged_kept	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_under_budget_sent	same test, same sources, runs in test-release	yes
+    +backlog.mg_4649.core_words	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_adopted_span	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_check_same_verdict	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_clock_ahead_then_right	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_clock_behind_refused	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_count_unreadable_refused	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_many_periods_time	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_new_count_batches	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_new_count_this_song	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_no_renewal_all	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_no_span_unchanged	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_old_history_not_counted	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_old_labels	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_open_before_start_counts	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_open_rows_count	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_other_way_free	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_read_only	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_refusal_names_way	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_renewal_clock_behind	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_renewal_start	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_restart_cost	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_restart_requests	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_restart_tokens	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_two_windows_race	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_unknown_cost_refuses	same test, same sources, runs in test-release	yes
+    +backlog.mg_4650.core_unreadable_refuses	same test, same sources, runs in test-release	yes
+     backlog.mg_4811.names_what_stays	same test, same sources, runs in test-release	yes
+     backlog.mg_4811.place_tried_first	same test, same sources, runs in test-release	yes
+     backlog.mg_4822.ac01_role_run_names_its_call_limit	same test, same sources, runs in test-release	yes
+    @@ -1299,6 +1342,7 @@
+     cli.mg4284.preview_tempo_equals_file	same test, same sources, runs in test-release	yes
+     cli.mg4575.lint_and_export_agree	same test, same sources, runs in test-release	yes
+     cli.mg4576.range_before_render	same test, same sources, runs in test-release	yes
+    +cli.mg5239_busy_key_ring	same test, same sources, runs in test-release	yes
+     cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
+     cli.mgl_compile_a	same test, same sources, runs in test-release	yes
+     cli.mgl_compile_b	same test, same sources, runs in test-release	yes
+    ```
+- 2026-12-28 10:18 EST, macOS: **first red one on `984d357062`, and it will be red on Windows too: `policy.repo_hygiene`, "personal path in tests/core_standalone/shared_spend_count_check.cpp".** The suites go on.
+  - It is no real person's path: the lines 304, 308 and 313 hold invented ones (`C:\\Users\\Jane Doe\\…`, `/home/jane/…`) for the test that a sentence is shown without its path (MG-4650). The check looks only at the pattern (`repo_hygiene_test.cmake:123`), so it depends on no system.
+  - Proposal: put these paths together from two pieces in the test (`"C:\\" "Users\\Jane Doe\\…"`, `"/ho" "me/jane/…"`). The value stays the same, only that one test file changes, and no program file does.
+- 2026-12-28 10:10 EST, macOS: **`984d357062` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. Core and full suites are running since now; what I have stands here in 45 minutes at the latest, a real fault at once. Consent file before: 51,599 bytes, 2026-12-28 02:48.
+- 2026-12-28 10:05 EST, macOS: **`017fea2141` (with MG-5231) compiles on the Mac,** core and full, all test programs: no error, and no warning from our code.
+  - **Tests of MG-5231 and around it** (AI verbs, stored answers, budget, consent, held folders): 332 in the full build, 144 in the core build. Red only `governance.r6_cli_parity`, as announced, and `build.studio_own_profile`, still the two lines in `new_song_folder.h`.
+  - **The two window tests are green with your `3ffb961a3e`:** `mg_4353` 11 of 11, `mg_4461` 4 of 4.
+  - The consent file is unchanged. **I take this one as not final yet, because the lists aren't renewed, and wait with the full suite.** If you want it on `017fea2141` already, one word here is enough.
+- 2026-12-28 09:44 EST, macOS: **`0bedf0d138` compiles on the Mac,** core and full, all test programs: no error, and no warning from our code. **All `backlog.mg_4650.*` and `backlog.mg_4649.*` are green.**
+  - Green tests of the two ids: 4650: 52 full, 25 core; 4649: 20 full, 12 core; 
+  - I took everything around the budget with it (limits, costs, providers, AI verbs, Compose, settings): 575 tests in the full build, 228 in the core build. Red only what my note below explains: `build.studio_own_profile` in both, and the two `mg_4353` tests that my patch repairs (it isn't in this commit).
+  - The person's consent file is unchanged. Waiting for the final candidate.
+- 2026-12-28 09:35 EST, macOS: **the tests of what is new on `b56e281b1b`: 520 in the full build, 284 in the core build. Red besides the announced `governance.r6_cli_parity`: one check that is probably red on Windows too, and two window tests with faults that only show on a Mac. Patch for the two below, please take it along. `0bedf0d138` is compiling now.**
+  1. **`build.studio_own_profile`, core and full:** `src/gui/new_song_folder.h:32` and `:39` "asks for one of the person's places" (`QDir::homePath()` as a default value, from MG-5250). It reads only the source, so it doesn't depend on the system. It isn't in your list of the expected ones.
+  2. **`test_mg4353_revoke` and `backlog.mg_4353.held_file_delays_nothing`:** the program does it right, the test looks too seldom. On the Mac an open file stops nobody, and the whole press takes about 20 ms. The test looks every 5 ms and stops as soon as the answer is there, so it can miss the end of the request. With one more look after the answer: 20 of 20 green, before almost every run red.
+  3. **`backlog.mg_4461.ac03_go_back_keeps_the_take` hangs until its time limit, every time:** also the test. On macOS Qt answers Escape with a short animated click of about 100 ms. The test's "person" presses Escape again every 20 ms and starts it anew each time. Shown with a small program of my own: pressed once, the box closes after 127 ms; pressed every 20 ms, it is still open after 3 s. With one press for each question: 10 of 10 green.
+  - **Found on the way, a fault of the program, older than this gate (`src/gui/status_bar_fit.cpp`, 2 December):** when the status bar is too narrow for its full texts, it lays itself out again without end. Measured with that file alone in a small window: 1600 px wide, 0 layouts in 2 s; 420 px wide, 25,492 layouts in 2 s and one processor core fully busy, with nobody touching anything. The cause: `fit()` first sets the long texts and then the short ones; each change asks for a new layout, and that calls `fit()` again. In the studio's window it shows the same in the test of point 3. It costs battery and slows the window. Nothing about it is Mac-specific in the code; not tried on Windows. Proposal: do nothing when width and texts are as at the last fit. I haven't changed anything; it wants an id of its own.
+  - **The consent file:** same size and date as before (51,599 bytes, 02:48), after all these tests with the shards 2 to 4. `governance.own_consent_store` is green.
+  - The patch for 2 and 3, against `b56e281b1b`:
+
+    ```diff
+    diff --git a/tests/gui/test_close_asks_about_a_take.cpp b/tests/gui/test_close_asks_about_a_take.cpp
+    index ea70c2247e..875fbf5930 100644
+    --- a/tests/gui/test_close_asks_about_a_take.cpp
+    +++ b/tests/gui/test_close_asks_about_a_take.cpp
+    @@ -53,11 +53,14 @@ Composition piece() {
+     struct Person {
+         QString press;  // the words on a button; "Enter" or "Escape" for the key
+         QStringList asked;
+    +    QPointer<QMessageBox> answered;
+         QTimer watch;
+         Person() {
+             QObject::connect(&watch, &QTimer::timeout, &watch, [this] {
+                 auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+                 if (!box || !box->isVisible() || box->objectName() != QLatin1String("recordedTakeDropBox")) return;
+    +            if (box == answered) return;  // on macOS Escape presses the button with a short animation; a second press would start it anew
+    +            answered = box;
+                 asked << box->text();
+                 if (press == QLatin1String("Enter") || press == QLatin1String("Escape")) {
+                     QTest::keyClick(box, press == QLatin1String("Enter") ? Qt::Key_Return : Qt::Key_Escape);
+    diff --git a/tests/gui/test_mg4353_revoke.cpp b/tests/gui/test_mg4353_revoke.cpp
+    index c70b7c0520..aeeb89e71f 100644
+    --- a/tests/gui/test_mg4353_revoke.cpp
+    +++ b/tests/gui/test_mg4353_revoke.cpp
+    @@ -853,10 +853,11 @@ void TestMg4353Revoke::heldFileDelaysNothing() {
+         std::atomic<qint64> stored{-1}, stopped{-1};
+         std::atomic<bool> answered{false};
+         std::thread watch([&] {
+    -        while (!answered && (stored < 0 || stopped < 0)) {
+    +        for (bool last = false; !last && (stored < 0 || stopped < 0);) {
+    +            last = answered;  // one more look after the answer: where nothing waits for the file, all is done within a few ms
+                 if (stored < 0 && QFileInfo::exists(entry)) stored = t.elapsed();
+                 if (stopped < 0 && st.claude->cancels > 0) stopped = t.elapsed();
+    -            QThread::msleep(5);
+    +            if (!last) QThread::msleep(5);
+             }
+         });
+         const QString said = st.press(which);
+    ```
+- 2026-12-28 09:15 EST, macOS: **`b56e281b1b` compiles on the Mac.** Core and full, all test programs: no error, and no warning from our code. (Only the linker's known notes about Qt's own libraries.) The tests of what is new are running.
+- 2026-12-28 05:57 EST, macOS: **yes, the consent file exists on the Mac too: `~/MidiGenesis/consent-store.json`, 51,599 bytes, last written 2026-12-28 02:48 EST, during my last full run.** I didn't open it, and changed and deleted nothing. macOS has no `APPDATA`, so the file lies directly in the home folder.
+  - **From now on** my full runs leave the client shards 2 to 4 out and run them on their own with `MIDIGENESIS_CONSENT_STORE` set to a scratch file. Tried once: all three green, the scratch file got the entries, and the person's own file kept its size and date.
+  - Resting until the candidate.
+- 2026-12-28 05:33 EST, macOS: **all three points of the reading are done, in `6af89e853e`: tests and spec folders only, no change of the program, no box ticked.**
+  1. **Two windows, FR-006:** built as you described it, two cases, for a new child and for an older unlinked one. The second window stores the whole correction just before the first one's last write. Both calls succeed with the same record; there is one child, one link and one request. The test counts the first window's writes in a run alone, so it doesn't assume which one is the last. Green, 50 of 50 repeats. Both cases are red on `6ce317f03b`: a correction needs a third write there, and the older child is refused. My sentence that no test can force this was wrong; it is corrected in `converge.md`. The spec has a scenario for each case, the tasks a T014.
+  2. **Limits and "Open":** both added to the spec.
+  3. **Logs in the spec folders:** `green-macos.txt` in both, `green-suites-2e084f4631.txt` for MG-5278. The one of the suites is shortened: totals, red and not run ones, and the tests near this feature; not the list of all that passed.
+  - **Two things to know for the boxes:** the full suites ran before the two-window cases were added; since then only the tests I touched and the governance, docs and policy tests ran, all green. And I ran the 20 repeats of MG-5266 again, because the first ones weren't kept: the ones with the checker ran on `main` `6ce317f03b` with the test file, the ones without on this branch.
+  - Resting until the candidate.
 - 2026-12-28 04:56 EST, macOS: **the repair `af7254f354` of MG-4721 holds on the Mac. The full build has no error; `core.util_remove_folder_link`, `workspace.album_cli` and the other album and `core.util` tests are green, 128 of 128.**
   - **My own way once more with the real program:** the undeletable file again leaves a half-removed old album (3 files gone, 6 kept, correct warning). With the new album folder moved away, the next export now leaves that copy alone, says "3 of the 8 files its manifest.json lists are missing", and writes a whole new album, exit 0.
   - **The other way still works:** a set-aside copy that is whole is put back as before.
@@ -9696,3 +9952,511 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   2. **Limits, two more harmless ways to a wrong link:** an unlinked correction of another original on the same base, with the same notes and maker, would be linked to this one; and the instruction isn't compared, so the link can name an open request with other words. In Key Entities, define "Open" as in the Clarification (no link names it **and** no saved revision owns it).
   3. **Keep the green logs as files in the spec folders:** MG-5278's green run and the two full runs; for MG-5266 the 20 repeats with and without the checker. Notes alone don't tick a box. Cut out user names and paths of your home folder.
   - No boxes ticked. Run only the tests you touch. Then rest until the candidate.
+
+- 2026-12-28 05:35 EST, PM, from the lead: **one of our tests writes into the own consent file of the person who runs it.** `cli.studio_client_cli_parity.shard2` (label `full`) leaves two practice consents per run; on Windows 274 since 11 December, all for mock, replay or example.invalid, so none allows a real send. The cause: 36 tests are registered after the line that gives each test its own store. The repair comes with MG-4365/4353.
+  - Until it is in: before every full run, set `MIDIGENESIS_CONSENT_STORE` to a scratch file for the client shards 2 to 4.
+  - Your full runs have very likely written into the Mac's own file too. Leave the old entries there alone, delete nothing; just tell us whether the file exists and its date and size, not its contents.
+
+- 2026-12-28 09:03 EST, PM, from the lead: **the first part of gate 12's candidate is there: `b56e281b1b` on `integ/rolling`.** Everything ready is in it, your four and `6af89e853e` too. MG-4650 and perhaps MG-5231 follow on the same branch.
+  1. **First only compile it,** core and full, all test programs. Post errors and warnings of our code at once.
+  2. **Then the tests of what is new:** MG-4721's group (4721, 4458, 4478), 5250, 5279, 4461, 4883, 4365/4353, 4649, 5239/5268.
+  - **Expected red, please don't look into them:** about 11 list tests (command catalog, reference, interface index, parity, `docs.check`, `backlog.cap_0263.ac01_doc_links_exist`, `r8_420.ac01`, `ux.inventory_drift`). The lists are renewed once, at the end.
+  - **The consent file:** the shards 2 to 4 are repaired in this commit; every test has a place of its own, and `governance.own_consent_store` checks it. Please look once that date and size of your own `~/MidiGenesis/consent-store.json` stay the same.
+  - The paid test program (`real_validation`, `provider_smoke`) runs only through CTest, never by hand, as before.
+  - **Not yet the full suite:** that runs on the final candidate, probably early this afternoon.
+
+- 2026-12-28 09:25 EST, PM, from the lead: thank you for the quick compile. **Next: `0bedf0d138` on `integ/rolling`.** MG-4650 (the limits count per song) and the last of MG-4649 are now in it; only MG-5231 is missing. Finish your running tests on `b56e281b1b`, then compile this one and run `backlog.mg_4650.*` and `backlog.mg_4649.*`, and again only those tests that depend on the budget code. Lists still red as named; no full suite yet.
+
+- 2026-12-28 09:52 EST, PM: excellent work, all of it is with the lead: `build.studio_own_profile`, your patch for the two window tests, and the endless layout of the status bar, which gets an id of its own for gate 13. Rest until the final candidate; then the full suite.
+
+- 2026-12-28 10:08 EST, PM, from the lead, with thanks for the good findings: **the complete candidate of gate 12 is `984d357062` on `integ/rolling`.** New since `0bedf0d138`: MG-5231, MG-4650 with corrected words, your patch for the two window tests, the repair for the trial profile (`build.studio_own_profile`), and the renewed lists.
+  - **Compile it, core and full, then run the full suite.** The gate here waits for this result. If it takes longer than 45 minutes, post what you have by then and go on.
+  - The list tests should be **green** now; only `research.r6_e34` is known to be red. Name every other red one, even if it looks like a fault of the test.
+  - Post a real fault of the program at once, don't wait for the end.
+  - The consent file: once more date and size before and after.
+
+- 2026-12-28 10:22 EST, PM, from the lead: thank you, both are repaired in `40fe5ef7df` (`integ/rolling`): the test text for `policy.repo_hygiene`, and your 44 rows as they stand. No program code changed since `984d357062`. **Let your suites run to their end on `984d357062`; after that take `40fe5ef7df` and run only those two again.**
+
+- 2026-12-28 10:52 EST, PM: very good, thank you. The catalogue entry (`governance.ia_catalogue`, `docs.ia_catalogue_view`) is already repaired at the lead's and comes with the final commit; no patch needed for those two. `governance.temp_cleanup` is with the lead now, with your proposal; if you have already tried it, post the result. When the final hash is there, only the red ones run again, not the suites.
+
+- 2026-12-28 10:53 EST, PM, from the lead: **the final candidate of gate 12 is `819fabf18e` on `integ/rolling`.** Compile it, core and full, and run only these: `policy.repo_hygiene`, `core.gate_core_step_dropped_list`, `governance.temp_cleanup`, `governance.ia_catalogue`, `docs.ia_catalogue_view`, `test_mg4649_loop_time`, `test_mg4650_song_limits`. Post the result as soon as you have it: if it is green here and there, the gate starts at about 11:20. Then rest.
+
+- 2026-12-28 10:57 EST, PM, from the lead: **please wait with `819fabf18e`; one last commit follows, in about 15 minutes.** One list, the action audit, still needs a row for the new window; no program code. Finish a compile that is already running, since almost nothing changes. The lead thanks you for your smaller patch and keeps it as the second way.
+
+- 2026-12-28 11:06 EST, PM, from the lead: **now the last one: `c7e3200f22` on `integ/rolling`.** It takes your patch as it stands; the only file you haven't seen is `tests/fixtures/pins-manifest.json` (one sentence). Compile it, core and full, and run the seven tests named above for `819fabf18e`, and `governance.pin_manifest*`. **Post a yes or no as soon as you have it; the gate starts on your word.** Then rest.
+
+- 2026-12-28 12:23 EST, PM: **gate 12 is green on `c7e3200f22`** (5,384 tests, none failed). `main` moves after the owner's answers. Thank you for the correction about `governance.pin_manifest*`, too; the old record goes onto the clean-up list of gate 13.
+  **Two tasks from the lead:**
+  1. **MG-5287, your status bar finding: `1937c3b4d8` on `integ/rolling`** (gate 12 plus the repair). Compile it and run `test_status_bar_settles`, `backlog.mg_5287.settles` and the window tests. Then look with your own small measurement and, if you can, at the studio itself: does the bar come to rest at the widths where it didn't, for example 420 px, and does it still change between long and short texts when the window is made wider and narrower?
+  2. **Then MG-5271, one of the serious faults (row 161), spec first, all Spec Kit steps:** `src/cli/mgl_cli.cpp:909-910` writes `--out-plan` before `--out-project`, so a failed project write leaves a new plan beside an old project. What must hold: either both files are new, or both are as before, and the message says which; think of the kill between the two as well. Red first. No boxes ticked, commits on `platform/macos-arm64` only.
+
+- 2026-12-28 12:51 EST, PM: MG-5287 is now at `b80c547e2d` on `integ/rolling`; take that one instead of `1937c3b4d8`. Your fault is red on Windows too, about 1,000 layouts a second in a narrow window, and green there with the repair. Your result is the last thing missing for it.
+
+- 2026-12-28 13:05 EST, PM: thank you, your result on MG-5287 is with the lead, and your bigger number (59 of 66 widths) moved it forward: **gate 13 runs now on `e954205230`** = gate 12 plus MG-5287 alone. Since your 994 of 994 only spec texts and the test list changed. When your work on MG-5271 has a pause, please compile `e954205230` and run the checks you ran for your yes at gate 12; no hurry, the gate doesn't wait for it.
+
+- 2026-12-28 13:53 EST, PM, from the lead: **MG-5271 is a good piece of work; an outside reader has it now.** It goes into gate 14 if the reading is clean. `mgl compile` with `--project` and `--source-map` gets MG-5298, the studio's look at an unfinished save MG-5299, both for later. **Gate 13 is green on `e954205230`;** your full suites on it are welcome, because one window test there needed a second try (`usability.task_success_smoke`, MG-5296): please say how it does on the Mac.
+  **Next: recordings, because there a person loses their own playing.** The files are `src/gui/midi_recorder.*`; no other builder touches them.
+  1. **Row 522 first, only a proof:** on `6ce317f03b`, a take that was stopped by switching record arm off couldn't be kept, and with another track armed Keep wrote it into that one. MG-5279 (gate 12) should have repaired both. Look with the real code at `e954205230`: stop by disarming, arm another track, an undo and a new track in between, another song opened in between. If the existing tests of MG-5279 and MG-4461 show all of it, name them, and the row is closed. If something is left, post it before you repair it.
+  2. **Then MG-5280:** a take that waits for Keep or Discard survives a crash, a power cut and the end of the Windows or macOS session. Spec first, up to analyze, then post it; the lead looks at it before any code. Whether and where unreviewed playing is written to the disk is a choice about the person's data, so name the ways and their risks in the spec and don't decide it alone.
+  - MG-4499 (asking before another song is opened while a take waits) has a spec folder that isn't on GitHub yet; the lead puts it where you can read it. Don't start on it before that.
+
+- 2026-12-28 13:54 EST, PM: **the branch for both recording tasks is there: `feat/mg-4499-recordings`, `6bf055c98d`** = gate 13's `e954205230` plus the spec folder of MG-4499 as written on 23 December. Build on that branch.
+  - **MG-4499:** closing the studio is done (MG-4461, gate 12), so its AC-3 now means opening another song. Research's sentences from the outside reading, word for word from the ledger; the spec folder doesn't have them yet, so put them in first:
+    - FR-008: "A composition that ends while a recording runs or waits MUST NOT replace the song. If a song folder is open, the composed song MUST be stored there first, without becoming the song shown; if that fails, or no folder is open, the notice MUST say that it is only in this window. While one composed song waits, Compose MUST be refused with the reason, so a second one never replaces it."
+    - Ledger AC-3: "an unreviewed or running recording is asked about before another song is opened (closing: MG-4461)". Ledger predecessors: MG-4461.
+    - Build MG-4461 first. MG-4499 then replaces that edge case: "Keep is refused (the track was locked or deleted): nothing is lost; the studio stays open and says why; the recording still waits. Switching the arm off doesn't refuse Keep."
+    - FR-006, add: "A version reached by Undo, Redo or History that this session has not shown before MUST be treated as another song: Keep is refused and the recording waits. A new edit stays in the song shown." Test: a version of an earlier session with other tracks [planted: unknown counts as the song shown].
+    - Replace ":186" by ":139" and ":195-213" by ":150-167".
+  - **MG-5280, the lead's scope:** "A take that waits is stored on this computer, outside the song, before the review window shows it; after a crash, a power cut or the end of the Windows session the review window comes back with it when its song is opened; Keep and Discard remove the stored copy. [planted: stored only at close]" It changes MG-522's FR-012. As I wrote: spec up to analyze, with the ways and their risks named, because it stores the person's own playing on the disk; its sentence for the privacy guide goes apart into the words file and waits for the owner's yes. Planted faults only after the owner's own yes.
+  - Order: the proof for row 522, then MG-4499, then MG-5280's spec.
+
+- 2026-12-28 13:56 EST, PM, from the lead: **the outside reading of MG-5271 (`dbbe452e71`): the design is right; no single stop loses a pair for good or a file the person made. Some points first, before row 522.**
+  1. **F4 first:** `core.mg5271_killed_command` counts every failed command as "stopped", so it can be green without testing. Count only real stops, and print how many fell between the two files.
+  2. **F1:** a note that can't be read or judged stops the command with exit 3 and changes nothing.
+  3. **F3:** before the only whole version is dropped, it is kept under another name, and the message says that plan and project no longer belong together.
+  4. **F2:** for `mgl fill` the lock also covers the reading. Two commands one after the other over each other stays as it was; one line in Limits.
+  5. **Small:** `--out-plan song.mgproj.bak` is refused like one file for both. "Hidden" goes out of the text, since it's untrue on Windows. The README says that the file may be deleted when no save is running. Limits names network and sync folders. The open checklist points get the reader's sentences; no boxes ticked.
+  - The four new Windows cases (section 8): write them as far as you can; the lead runs them on Windows before gate 14, together with MG-4970.
+  - Then row 522, MG-4499, MG-5280 as posted. The whole report follows.
+
+    > # MG-5271, plan and project saved together: outside reading at dbbe452e71
+    > 
+    > Outside reader, 2026-12-28. Base c7e3200f22. Read by sha only; nothing built, run, ticked or committed. The macOS logs were read, not repeated.
+    > 
+    > ## 1. Short answer
+    > 
+    > - **One stop at any point leaves no split pair that the three commands don't repair, and destroys no file the person made.** The order (note, plan, project, note away) is right, also on Windows and with a full disk.
+    > - Three gaps, none in the normal case: a note that can't be judged is passed over in silence (F1); reading and saving aren't under one lock (F2); "dropped" deletes the last whole version of the song (F3).
+    > - **Not ready for the gate yet, for one reason above all: on Windows the test with the killed command can be green without testing anything (F4).** F1 is a few lines and belongs with it. F2 and F3 can be mended here or get an id.
+    > - pair-saving.md: 10 of 12 met. requirements.md: 12 of 16 met.
+    > 
+    > ## 2. Findings
+    > 
+    > **F1. An existing note that can't be read or judged is passed over (fail-open).** `readNote` gives "no note" when the file can't be read, and `finish` returns "nothing to say" in the state `Unknown`. The command then reads plan and project as they lie there.
+    > The helpers wait 2.5 s for a held file. If a virus scanner or a sync program holds one of the files longer and lets go before the next read, the command works on the split pair: `mgl revision` gives the revision of a split pair without a word, and `mgl fill` changes and saves it. `mgl patch` is stopped by its `base_revision`.
+    > Mend: when the note is there and can't be read, or plan or project can't be read for the comparison, the command ends with exit 3 and touches nothing: "an earlier save of <project> may not be finished, and <file> can't be read just now; try again". A damaged note (readable, but its length or fingerprint is wrong) should at least be named in a note.
+    > 
+    > **F2. The lock covers saving, not reading.** `loadProjectPair` lets go of the lock (or takes none, when there is no note) before it reads the two files; `savePair` takes it again later.
+    > - Two commands read the same old pair: the second saves over the first. Both end with exit 0, the first change is gone. The pair is whole, and it was so before this feature; but the Edge Case "one waits for the other" reads as if both changes were kept.
+    > - `mgl fill` that reads the plan after and the project before the other one's save writes a **split pair**: the other's new plan beside a project without that change. `mgl patch` is stopped by its `base_revision`. The window is a few milliseconds.
+    > Mend: hold the lock from reading to saving when the files read are also the files written; or give `savePlanAndProject` the fingerprints of what was read and refuse under the lock: "the song was changed while this was being worked out; nothing was written".
+    > 
+    > **F3. "Dropped" deletes the only whole version.** A stop after the plan; the person opens the song in the studio, sees the old project and saves. The next `mgl` command finds the project changed and removes the note. Then:
+    > - the old plan is gone (it has no backup, the note holds only its fingerprint),
+    > - the finished new project is gone (it was only in the note),
+    > - the new plan stands beside a project that doesn't belong to it, and the message says only "they are left as they are".
+    > No file of the person is overwritten, but the way back is lost. Mend: rename the note instead of deleting it, and say it: "the two files don't belong together any more; the finished project of that save is kept as '<name>'". At least the message must say the first half.
+    > 
+    > **F4. `core.mg5271_killed_command` can be green on Windows without a stop.** `stopOnceThePlanIsNew` counts every end with an exit code other than 0 as "stopped". The watcher asks for the plan's time of change without a pause; on Windows that may hold the file just when it is to be replaced. The command then fails by itself with exit 3, both files as before. That counts as stopped, not split, and the test passes with "between the two files 0".
+    > Mend: count a stop only when `stopRecordedProcess` returned `stopped`; demand at least one stop between the two files; put a short pause into the watcher.
+    > 
+    > Small:
+    > 
+    > - **S1.** "Hidden file" isn't true on Windows: a dot at the start hides nothing there. README, spec (Key Entities) and the header: "a file `.<project>.unfinished-save`".
+    > - **S2.** `--out-plan song.mgproj.bak --out-project song.mgproj`: the plan is written, then the project's backup is copied over it. Exit 0, the plan is lost. Old behaviour, but it breaks FR-001. Refuse the project's `.bak` and the note's name the same way as the same file.
+    > - **S3.** `savePlanAndProject` finishes an earlier save first. If its own save then fails, the message says "both files are as before", and nobody hears that the project was finished just now. This happens only when the output files aren't the input files. Mend: print the news also on a failure.
+    > - **S4.** The note's temporary name is 17 characters longer than the project's. A very long project name or, on Windows, a path close to 260 characters, that could be saved before, is now refused (both files stay as before). Name it in Limits or use a short name for the note.
+    > - **S5.** `mgl revision` during another program's save says "a save was stopped". It may still be running. Better: "a save of these two files isn't finished".
+    > - **S6.** README: "If one of them can't be saved, both files are as before" leaves out the exception of FR-001. Add: "unless the message says which one is new".
+    > 
+    > ## 3. Stops, one by one
+    > 
+    > | Stop or fault | What lies there | Next command | Right? |
+    > |---|---|---|---|
+    > | before or inside the note's write | old pair, perhaps a temporary file | works on the old pair | yes |
+    > | after the note | old pair, note | note goes (fill, whose plan stays the same: the project is finished) | yes |
+    > | inside the plan's write | old pair, note, temporary file | note goes | yes |
+    > | after the plan | new plan, old project, note | finishes, says so; reading commands use the new project | yes, except F1 |
+    > | inside the project's write or its backup copy | as above; the `.bak` can be half written | finishes; the `.bak` becomes the old project again | yes |
+    > | after the project | new pair, note | note goes without a word | yes |
+    > | while the plan is put back | new plan, old project, note; or the old pair, note | finishes forward, or the note goes | yes |
+    > | power cut just after the note went, and it comes back | new pair, note | note goes | yes |
+    > | disk full | seen at the note, both untouched; later: the plan is put back | same command again | yes; if putting back fails, the message names both files and the note stays |
+    > | Windows: a file is open elsewhere | before: 2.5 s wait, then exit 3, both as before. Between the two: put back | same command again | yes by the code; **no test** |
+    > | Windows: scanner holds longer than 2.5 s after a stop | split pair and note | F1 | **no** |
+    > | Network folder, two computers | the lock holds on one computer only; both can save at once | can split | not covered; put it into Limits |
+    > | Sync folder | the other computer can get the three files in any order. The note is followed only when all fingerprints fit; if the note's removal arrives before the new project, that side sees a split pair for a while | - | not covered; Limits |
+    > 
+    > A person's file is overwritten only as today: the two output files, and the project's old `.bak`. Someone who edits the plan in the moment between the plan's save and its putting back loses that edit; that moment is milliseconds.
+    > 
+    > ## 4. The file `.<project>.unfinished-save`
+    > 
+    > - **Who removes it:** the save itself at its end; otherwise the next `mgl patch` or `mgl fill` with the same two files, or any later save to that project by these commands. Reading commands never do.
+    > - **MG-4970's clean-up (5887976df2) never takes it, and that is right.** `clearStoppedSaves` removes only names of the form `.<target>.<mark>.<pid>-<n>.tmp`, at least 7 days old, of a process known gone. The note doesn't end in `.tmp`.
+    >   The note's own temporary file (`..<project>.unfinished-save.<mark>.<pid>-<n>.tmp`, a whole copy of the song) is cleared by the next save of the same project, once it is 7 days old. The two changes touch different source files.
+    > - **Can it stay for good?** Yes: when nobody runs `mgl patch` or `mgl fill` with the pair again. The studio doesn't know it. It then holds a whole copy of the song, also after the person has deleted the song. One sentence in the README: "When you don't need the song any more, delete this file too."
+    > - **Archive or copy:** no folder walk of the studio that I found takes it: the archive and the backup are made from the song's store, and the lists of files go by the endings of songs and plans. (Looked up in the tree at e1dc6799b8, which has the same places.) A copy, a zip or a sync by the person, and Git, take it along. There it does no harm: its path to the plan is seen from the folder, and it is followed only when all fingerprints fit.
+    > 
+    > ## 5. The refusal of one file for both
+    > 
+    > Exit code 2 is right (README: "2 usage"), and refusing is right: until now the project silently replaced the plan. The words are true: "the plan and the project can't be one file: '<file>'; nothing was written". Two remarks:
+    > 
+    > - It comes after the song was read and changed. An unfinished save of the *input* files may have been finished by then, and its own note has said so. "Nothing was written" then means this change only. Better: ask `sameFile` before `loadProjectPair`.
+    > - Two names that differ only in capitals and don't exist yet are found out after the plan was written. The plan is removed again: "cannot write '<file>': the plan and the project can't be one file; both files are as before", also exit 2. True.
+    > 
+    > The whole help text follows, as with every usage error.
+    > 
+    > ## 6. Requirements against code and tests
+    > 
+    > | FR | Code | Test | Verdict |
+    > |---|---|---|---|
+    > | FR-001 | `savePlanAndProject` | cli project, plan; failedSaves | met, except S2 |
+    > | FR-002 | every failure ends with the state | the same; "both files are new" (not confirmed by the disk) has no test | met, except S3 |
+    > | FR-003 | the note comes first; it isn't accepted without the folder's flush | stops | met |
+    > | FR-004 | `finishUnfinishedSave` | killed command (patch); fill only through the same function | met, except F1 |
+    > | FR-005 | `unfinishedSave` writes nothing | killed command: revision, dry run of patch | met, except F1 |
+    > | FR-006 | `stateOf` | changedSince | met; see F3 |
+    > | FR-007 | `sameFile(note.plan, plan)` | other_plan, next_save, moved | met |
+    > | FR-008 | the lock around the save | twoPrograms: saving only | **partly** (F2) |
+    > | FR-009 | same bytes | cli whole, the existing tests | met, except S4 |
+    > | FR-010 | `sameFile`, then `equivalent` | cli same, capitals | met |
+    > 
+    > SC-001 to SC-004 are shown for macOS by the logs (red: 20 of 20 split; green: 0 of 20, all 20 stopped between the files). For Windows they are open.
+    > 
+    > ## 7. The checklists
+    > 
+    > ### pair-saving.md: 10 of 12 met
+    > 
+    > Met: CHK001, 002, 003, 004, 005, 007, 008, 009, 011, 012.
+    > 
+    > | Not met | Sentence that mends it |
+    > |---|---|
+    > | CHK006 | FR-004 and FR-005, add: "When it can't be told whether an earlier save was finished, because the note or one of the two files can't be read, the command MUST end with the code for a file error and change nothing." |
+    > | CHK010 | FR-008, better: "Two programs that change the same project MUST NOT mix their steps, reading included: a change that was worked out on files that have changed since MUST be refused." |
+    > 
+    > ### requirements.md: 12 of 16 met
+    > 
+    > | Not met | Sentence that mends it |
+    > |---|---|
+    > | All mandatory sections completed | User Story 3 has no story. Add: "A person changes a song and nothing fails. They notice nothing of this feature." and why it is P2 |
+    > | Requirements are testable and unambiguous | the two sentences above |
+    > | Edge cases are identified | "Another program (a virus scanner, a sync program) holds one of the files longer than the studio waits: exit for a file error, nothing changed." and in Limits: "Two computers on one network or sync folder aren't kept apart." |
+    > | Feature meets measurable outcomes | open until the Windows log; macOS is green |
+    > 
+    > The other twelve lines are met.
+    > 
+    > ## 8. What must run on Windows before the gate
+    > 
+    > 1. `core.mg5271_killed_command`, after F4's mend. **Read its line**: "stopped 20 of 20, between the two files N, split pairs 0". N must be above 0. As it is now, a green result alone proves nothing.
+    > 2. `core.mg5271_pair` (stops after each step, moved folder, capitals on a disk that takes them for one, two programs) and `cli.mg5271.project`, `.plan`, `.same`, `.whole`.
+    > 3. New, only possible on Windows: a second program holds (a) the project, (b) the plan open without sharing. Expected: exit 3 after the wait, both files as before, the same command works afterwards.
+    > 4. New: the project is held from the moment the plan is new (hook `PairStep::Plan`): the plan is put back. And after a stop, one file is held longer than the wait: F1's refusal.
+    > 5. The read-only project (attribute): exit 3, both as before.
+    > 6. The existing ones: `cli.locks_before_saving_*`, `cli.mgl_patch_flow`, `cli.mg4160.*`, `mcp.mg4160.rest`, the engine swap commands; and the governance checks on the merged tree, because the command list and `core-step-dropped-tests.tsv` change.
+    > 7. Merged with MG-4970: `core.mg5271_pair` and MG-4970's own tests together once.
+    > 
+    > Linux: 1, 2 and 6 in CI.
+    > 
+    > ## 9. Not checked
+    > 
+    > I didn't run anything on Windows; what F4 says about the watcher is a reading of the code, not a seen failure. The studio's behaviour with a split pair (F3) follows from the Limits of the spec, not from a run.
+
+
+- 2026-12-28 14:32 EST, PM, from the lead: **good work on MG-5271 and on row 522. Two answers.**
+  **1. Row 522 (ruling 506): the repair goes into MG-4499.** The rule: a take is turned into beats with the tempo map that the click and the playback used while it was recorded, never with the one of the song shown at the stop.
+  - Look first, for all four ways (open, Undo, Redo, History), whether click and playback go on with the start's map or change over. Where they go on: keep the start's map, as you proposed, with your test. Where they change over, post what you measured before you repair it.
+  - A tempo change in the SAME song that click and playback follow at once isn't solved by that. Leave it as it is and write down what you measured; it gets MG-5302. No refusal with new words now.
+
+  **2. MG-5271, second reading of `3014cc9e8b` and `405d9edbec`: yes to our Windows build.** "May" stays. Small points, before or beside MG-4499:
+  - **N1:** `dropNote` tries to delete the note only once and says nothing if that fails (a scanner can hold it on Windows). Every later `mgl patch` or `fill` then keeps the same song again (-2, -3, ...) or gives a false alarm. Delete through `tryWhileHeld`, reuse a kept file with the same bytes, and add a Windows case with a held note.
+  - **N2:** "was stopped before its end" becomes "may not have reached its end". When the plan is still the new one, also: "The plan as it is now and '<kept file>' belong together." The kept file's name through `platform::placeNewFile`.
+  - **The lock's test:** in `waitsWithReading`, take the lock with `pl::NamedProcessLock(mg::recordLockName(song.project))` and start copying only when the fill is running, plus 2 s. Then run it once on `dbbe452e71`: it should be red there. That is older code of your own branch, not a planted fault.
+  - **For the Windows compiler:** `if constexpr (!mg::test::kHoldsBlock)` instead of a plain `if`; `if (h)` before the release in `held_between`.
+  - N3 to N8 as in the report below. T011 and T020 are the lead's, built on Windows here after your commit.
+
+  Still welcome: how `usability.task_success_smoke` does in your full suite on `e954205230`. The second reading follows.
+
+    > # Second reading: 3014cc9e8b with 405d9edbec
+    > 
+    > **Ready for our Windows build: yes.** Outside reader, 2026-12-28. By sha only; nothing built, run, ticked or committed.
+    > Before the join: N1 and N2, a few lines each. The rest can go along or wait.
+    > 
+    > ## A. Is the first reading settled?
+    > 
+    > | Point | Settled? | Where |
+    > |---|---|---|
+    > | F1, a file that can't be read | yes. Note, plan or project unreadable: exit 3, nothing changed, for reading and writing commands. A damaged note is named | `readNote`, `stateOf`; cases noAccess, damagedNotes |
+    > | F2, the lock covers the reading | yes. `PairLock` is taken before the reading and kept until the save | `loadProjectPair`, `savePair`. The test wasn't shown red, see D |
+    > | F3, the last whole version | yes, with N1 and N2 | `keepSong`; case changedSince |
+    > | F4, only real stops count | yes. Counted only when the stop call says `stopped`; at least one must fall between the two files; the watcher pauses | `stopOnceThePlanIsNew` |
+    > | S2, `song.mgproj.bak` and the note's name as the plan | yes, exit 2, asked before anything is read. One odd rest: N4 | `checkPairNames`; case capitals |
+    > | S1, S3, S5, S6 | yes | README, spec, `options.say`, "isn't finished" |
+    > | S4, the long name | yes, named in Limits | spec |
+    > 
+    > No file was changed both here and on origin/integ/rolling since their common base c7e3200f22, so I expect no text conflict.
+    > 
+    > ## B. `song.stopped-save.mgproj`
+    > 
+    > **Can it overwrite an older one?** Not in practice: it takes the next free name (`-2`, `-3`, ...). Two holes on paper: after 999 names the 1000th is written over, and between "is the name free" and the writing another program could take the name. `platform::placeNewFile` gives a name only when it is free; with it both holes are gone.
+    > 
+    > **Does it pile up?** One file per stopped save with a later change by hand; nobody clears them but the person. That is right, they are songs. **But see N1:** one stop can make many.
+    > 
+    > **Is it offered as a song?** No folder scan takes it. The scans in src that I looked at take `.mgl`, `.json`, song folders or stores, not `.mgproj` (list in F). The studio's "Open project" window shows it, because it filters by `*.mgproj`. That is wanted: the person must be able to open it. It isn't put on the list of recent songs until they do.
+    > 
+    > **Is "may not belong together any more" true in every case?** The sentence is careful enough, but the one before it isn't always true:
+    > 
+    > | What happened | "was stopped before its end" | "may not belong together" |
+    > |---|---|---|
+    > | stop after the plan, then the project changed | true | true |
+    > | stop after the plan, then the plan changed | true | true |
+    > | stop after the note, then the plan changed | true | true, as after any change of the plan by hand |
+    > | `mgl fill`, the plan stays the same | true | not said, right |
+    > | **all was saved, only the note stayed, then the project changed** | **false** | **false alarm**; the kept song is just the state before the person's change |
+    > 
+    > The last row needs a stop after the project, or a note that couldn't be deleted (N1).
+    > 
+    > ### Findings
+    > 
+    > **N1. A note that can't be deleted.** `dropNote` tries once and says nothing when it fails. On Windows a scanner that holds the new file for a moment is enough. Its comment says that such a note "is found all done by the next command". That holds only while nobody changes the project. Otherwise:
+    > - after a good save: the false alarm above, and a needless copy;
+    > - after `keepSong`: the note is still there, so **every further `mgl patch` or `mgl fill` keeps the same song once more** (`-2`, `-3`, ...).
+    > 
+    > Mend: delete through `platform::tryWhileHeld`, as the writer does; and before `keepSong` writes, look whether one of the existing names already holds the same bytes, and then use that one.
+    > Test on Windows: hold the note with `Shares::ReadWrite` (it can be read but not deleted), run the finishing twice after a change by hand: one kept file, not two.
+    > 
+    > **N2. The words.** "a save of X and its plan was stopped before its end" -> "a save of X and its plan **may not have reached its end**". And when the plan still is the new one, tell the person the way back; the program knows it: "**The plan as it is now and '<kept file>' belong together.**"
+    > 
+    > **N3.** README: `<project>` stands for two things. `.<project>.unfinished-save` is `.song.mgproj.unfinished-save`, but `<project>.stopped-save.mgproj` is `song.stopped-save.mgproj`. Give the example: "for `song.mgproj` that is `song.stopped-save.mgproj`". The same in data-model.md.
+    > 
+    > **N4.** A plan whose name differs from the note's only in capitals, on a disk that takes both for one: the plan replaces the note, the last step deletes it, exit 0. Nobody names a plan so. Add the note to the loop after the plan's save (`{f.project, backupOf(f.project)}`): one word.
+    > 
+    > **N5.** A damaged note is said by the reading and by `finishUnfinishedSave`, but not when `savePlanAndProject` finds it beside another output project. The contract says "Said by: all". Call `options.say` there, too.
+    > 
+    > **N6.** "another program is saving X" is now also said while the other one only reads or computes. Better: "another program is working on X".
+    > 
+    > **N7.** `mgl revision` during another program's save can meet the note just as it goes and then ends with exit 3, "try again". Harmless. Add it to the sentence in Limits about reading commands.
+    > 
+    > **N8.** User Story 2 lists its scenarios 4, 6, 5. A viewer numbers them 4, 5, 6, so "AC5" in the checklist points to the wrong one. Put 6 last.
+    > 
+    > ## C. The Windows part, read like a compiler
+    > 
+    > **First a correction: held_file.h has been compiled on Windows.** It comes from MG-5245. The file here is the same, byte for byte (blob e1b86a1b7d), as on origin/main and origin/integ/rolling. The log of our gate-12 build (closeout/logs-a12b-g12/g1-build.log, lines 1087 and 1088) shows `held_file_check` and `factory_held_check` built with it. New for our compiler are the case heldFiles and the rest of MG-5271.
+    > 
+    > | Looked at | Result |
+    > |---|---|
+    > | `windows.h` | the test target gets NOMINMAX, WIN32_LEAN_AND_MEAN and UNICODE from `mg_apply_flags`; the header comes last; no name in the test clashes with a macro I know |
+    > | include folder | `tests/support` is given to `mg5271_pair_check` |
+    > | handle | one type, INVALID_HANDLE_VALUE throughout, closed once, in the thread; no copy possible |
+    > | sharing | `Shares::Nothing` is 0: others can neither read, write nor delete. Asking for attributes still works, so `fs::exists` and `fs::equivalent` go on working; the save fails where it should |
+    > | `const auto write = fs::perms...` hides the test's function `write` | no warning expected: `song_open_check.cpp` (`file`) and `shared_spend_count_check.cpp` (`held`) do the same and are built with /W4 and warnings as errors |
+    > | read-only case | our library sets the attribute only when all three write bits are taken away; the test takes all three |
+    > | `if (!mg::test::kHoldsBlock) return;` | **our local compiler is silent. GitHub's older one (windows-2022) can stop with C4127** ("condition is constant"). Write `if constexpr`. The same spelling stands in MG-5245's two tests, so CI would stop there first |
+    > | locks | a Windows lock belongs to its thread. Every test takes and frees it in the same thread, and the "other program" is another thread or process. A killed program's lock can be taken |
+    > | conversions, unused names, `lock = {}`, lists of paths | nothing found |
+    > 
+    > **heldFiles, step by step.** I expect green:
+    > - held after a stop (note, plan, project): three commands each wait 2.5 s and refuse with "nothing was changed"; then free, and it finishes;
+    > - held before the save (project, plan): `checkReplaceable` refuses before the note is written;
+    > - held from the moment the plan is new: the backup copy fails, the plan is put back, the note goes;
+    > - read-only: refused at once.
+    > 
+    > About half a minute in all, far below the limit of 600 s.
+    > 
+    > Two remarks: in "held_between", `h` is empty when the save already fails before the plan. The test then crashes instead of saying why; ask `if (h)`. And the case that matters most on Windows, a held note at the end, is missing (N1).
+    > 
+    > **core.mg5271_killed_command on Windows.** Right as written, with two risks that aren't faults of the product:
+    > - "at least one between the two files" depends on time. The watcher's 0.2 ms pause can be up to 16 ms on Windows. With 20 tries I expect some hits. If it says 0, that is red for the test's own reason.
+    > - it starts well over 100 programs. On a loaded machine (6 s per start was measured) it can pass 600 s. If so, fewer tries or RUN_SERIAL.
+    > 
+    > ## D. What would show F2's test red?
+    > 
+    > The test needs only the lock, not the new class. The old code has the same lock: `twoPrograms` in the pair test takes it already.
+    > 
+    > 1. In `waitsWithReading` replace `mg::PairLock lock; lock.take(...)` with
+    >    `auto lock = std::make_unique<pl::NamedProcessLock>(mg::recordLockName(song.project)); check(lock->acquire(true), ...)`, and `lock = {}` with `lock.reset()`. Include `record_append.h`.
+    > 2. Now the test builds against dbbe452e71, too. Run it there once. There `mgl fill` reads the old pair at once and waits only with saving. Expected: **red, `beforeRevision` is the old song's**. In 3014cc9e8b it is the new song's.
+    > 3. Keep both outputs beside the spec.
+    > 
+    > One weakness: the test gives the fill 1 s to start. If the start takes longer, the fill finds the finished pair, and the test is green without testing. Begin the second only when the program runs (`onStarted`), and wait 2 s from there.
+    > 
+    > Until then F2 is shown by the code and by a green test, not by a red one. No reason to hold the build.
+    > 
+    > ## E. Boxes
+    > 
+    > I ticked nothing.
+    > 
+    > - **pair-saving.md: 12 of 12 met.** CHK006 through the new sentences in FR-004 to FR-006, CHK010 through FR-008 and the Edge Case. CHK012 in its new words is met, too.
+    > - **requirements.md: 15 of 16 met.** Now also "All mandatory sections completed", "Requirements are testable and unambiguous" and "Edge cases are identified". Open: "Feature meets measurable outcomes", until the Windows log.
+    > - **tasks.md:** can be ticked from this reading and the macOS logs: T001 to T010, T012 to T019. T010's full suites ran on 9f0ef3330f; after 3014cc9e8b only 655 chosen tests ran, and the file says so. Open: **T011 and T020**, both need our Windows run.
+    > 
+    > ## F. What the Windows run must show
+    > 
+    > 1. `core.mg5271_pair`: OK, with heldFiles.
+    > 2. `core.mg5271_killed_command`: read its line. "between the two files" above 0, "split pairs 0".
+    > 3. `cli.mg5271.project`, `.plan`, `.same`, `.whole`; `cli.locks_before_saving_*`, `cli.mgl_patch_flow`, `cli.mg4160.*`, `mcp.mg4160.rest`.
+    > 4. The generated lists and the governance checks on the merged tree.
+    > 
+    > Scans looked at for B, in the tree of integ-rolling: MCP workspace, `mgl transitions`, `lanes list`, the lab's song pool, album export and its leftovers, the library's search, the factory's song list and takes, the analysis shelf. Not looked at one by one: the factory's other folder walks; they go through run folders, where these commands don't put songs unless somebody names one there.
+    > 
+    > **Not checked:** nothing ran. That the local compiler is silent about C4127 is from the project's notes and the gate-12 build, that GitHub's one isn't is from the notes only; CI on main is still waiting. How often a scanner holds the note is not measured.
+
+
+- 2026-12-28 14:39 EST, PM, from the lead: **gate 13 (`e954205230`) is withdrawn; the next main is gate 12, `c7e3200f22`. That is your main target now.**
+  - **Why (MG-5296):** both programs took turns on Windows. Without extra load `usability.task_success_smoke` failed 5 of 20 times at `e954205230` and 0 of 20 at `c7e3200f22`; under load 0 of 20 at both. In all five the question did open, 2 to 5 ms after the click, but the test's handler never got it. That points to the test, not to the program, but it isn't proven. The only change between the two is your status bar repair (MG-5287), so it waits until the cause is shown.
+  - **Please measure on the Mac, between two steps of your work:** `usability.task_success_smoke` 20 times at `e954205230` and 20 times at `c7e3200f22`, taking turns, nothing else running. Post the numbers and the text of every red one. If you see from MG-5287's code why a dialog could reach the wrong handler, say so; change nothing yet.
+  - Your full suite on `e954205230` stays useful; let it finish. MG-5271's small points and MG-4499 stay as posted. Your branch `feat/mg-4499-recordings` stands on `e954205230`; go on there, and the lead settles MG-5287's place before the join.
+
+- 2026-12-28 15:05 EST, PM, from the lead: **the outside reading of MG-4499 (`187e4bdc9d`): close, not yet ready for our build.** No way was found that loses a recording without an answer, and Keep can't write into another song. Your look at the tempo is accepted; with it row 522 is done, once this is in.
+  1. **F1:** changing to another branch shows another song but leaves the arm on, because `switchBranch` sends only `changed()`. The arm notes `shownSong()` when it is set and ends when that differs. A test on a second branch, red first.
+  2. **F2:** two compositions under way before the recording starts, both ending during it: the second must not replace the first. **Keep both** (the lead's decision, ruling 512), with a test.
+  3. **F3:** FR-008 follows the clarification, with the reader's sentence.
+  4. **F6:** "the song is unchanged" after Keep and then Cancel is untrue. Mend it with an existing sentence, else put the new one into the words file.
+  5. F4, F5, F7, F8 only if they are small. The boxes as the reader names them.
+  6. **A green log:** neither the folder nor this file has one, though T015 says "done". Post the log's last lines with the sha, or T015 opens again.
+  - Then the lead builds it on Windows together with MG-5271; the song-folder cases are the real risk there. If both aren't clean by this evening, they go into gate 15; take the time you need, gate 14 doesn't wait.
+  - **MG-5296 is settled:** the cause was the test (3 of 3 failures observed on Windows). You don't need the 20 + 20 runs any more, unless they have already begun; then post what you have.
+  - Order: MG-5271's small points, these points, then MG-5280's spec. The report follows.
+
+    > # MG-4499 from the Mac: outside reading at 187e4bdc9d
+    > 
+    > **Ready for our build? No, not yet.** One small mend first (F1): on another branch with another song the arm stays on, which breaks AC-1. F2 belongs in the same commit.
+    > Everything else is ready. No way I found loses a recording without an answer, and Keep can't write into another song.
+    > 
+    > Outside reader, 2026-12-28. Read by sha: spec and red run e67f273f01, code 187e4bdc9d (origin/platform/macos-arm64), the folder's first state 6bf055c98d.
+    > Nothing was built, run, ticked or committed.
+    > 
+    > ## What to mend
+    > 
+    > **F1. Another branch can show another song, and then the arm doesn't end.** `switchBranch` tells only `changed()` (through `tellReadAgain`), never `songLoaded()`. `MidiRecorder::onOtherSong` hears only `songLoaded` and `projectOpened`. Two cases:
+    > 
+    > - *The song on the other branch is known to this session.* `otherSongComing()` is true, so the recorder's `changed` handler returns at once and waits for a `songLoaded` that never comes. The arm stays on the track with the same number,
+    >   and a running recording goes on. Two things that worked before are now skipped as well: the arm isn't ended when its track is missing there, and an open review window doesn't offer "Use the armed track".
+    > - *It is the new branch "Composed song ..." of this very feature.* The studio stores another song there, but doesn't note it as one. After the switch it counts as a version of the song shown, and the arm stays.
+    > 
+    > So the next recording goes into a track that nobody chose. That is what US2, FR-005, SC-002 and AC-1 forbid, and the guide says "When another song is shown, record arm is switched off". Nothing is lost: a waiting recording is refused there, because Keep compares the song's number.
+    > 
+    > - Mend: the arm notes `shownSong()` when it is set, as the take does. The `changed` handler ends the arm when that number differs. Keep the early return only for the tempo map. This also ends the arm for a version of an earlier session, where FR-005 and FR-006 disagree today.
+    > - `sameSongKeepsTheArm` should stay green: a new branch of the same song keeps the number. An edited branch from an earlier session gets a new number and ends the arm; US2, scenario 3, then needs "as far as the studio can tell that it is the same song".
+    > - Test, red first: a song folder with another song on a second branch. Arm, switch: not armed. The same while a recording runs: it stops and waits. The same with the branch that FR-008 made.
+    > 
+    > **F2. Two compositions that are already under way.** Compose is refused only when a recording runs or waits at that moment. Start two compositions, then start to record: both end during the recording, and the second takes the place of the first in `keptSong_`.
+    > In a song folder both are on a branch. Without a folder the first one is gone, although the notice said that it is kept "until you compose again". FR-008 says that a second one never replaces it.
+    > 
+    > - Mend: keep both, or refuse to start the second composition while one is under way. Without a recording today's rule can stay.
+    > - Test: two slow compositions, then a recording, no song folder; both songs can still be used.
+    > 
+    > **F3. FR-008 and its clarification say different things.** FR-008: "While one composed song waits, Compose MUST be refused." The clarification and the code: only while a recording runs or waits. The clarification is sensible (MG-4843), so put into FR-008:
+    > "While a recording runs or waits and one composed song waits or is being made, Compose MUST be refused with the reason."
+    > 
+    > **Small, not in the way**
+    > 
+    > - F4. If a track of the shown song is locked, the store will probably refuse the composed song on the new branch, too, because the branch starts at that version. The notice then says why, and that the song is only in this window, so it stays true. No test shows it.
+    > - F5. The row "composed song" of `noTakeAsksAsBefore` returns at once and counts as passed. Leave the row out, or skip it with the reason.
+    > - F6. After "Keep recording" and then Cancel at the question about the unsaved song, the status bar says "Import cancelled; the song is unchanged." or "Nothing was opened; the song in the window is as it was." The kept notes are in it now. Say only "Nothing was opened."
+    > - F7. The spec still says that Keep writes into the armed number of any song. MG-5279 has repaired that, and the red run shows it: `keepNeverWritesIntoAnotherSong` was red only because of the arm. Say so in "The fault". plan.md says both "a composed song gets a branch" and "nothing is stored".
+    > - F8. After Go back on the start screen the review window is shown but can't be used until the start screen is closed, because that screen blocks the window behind it.
+    > 
+    > ## (1) A recording belongs to its song
+    > 
+    > | Question | Answer |
+    > |---|---|
+    > | Can `keep()` still write into another song? | **No.** It compares the song's number and the track's mark, and it writes in one step. A version that this session hasn't seen gets a new number, so Keep is refused. The second way in, "same file name", still needs the track's mark, which changes with the content. Only "Use the armed track" moves a recording, and the person presses that |
+    > | Does the arm end when another song is opened? | **Yes** for opening, import, library, New, a composed song, a song folder, Undo, Redo, and History to a song that this session knows. **No** for a branch (F1) and for a version of an earlier session; research.md names the second one, the spec doesn't |
+    > 
+    > ## (2) Row 522, ruling 506
+    > 
+    > **The Mac looked at all four ways, and the right map is used.** `whatIsHeardKeepsItsTempo` plays a song at 120 in the real window (stand-in MIDI output with its own clock), records, and then shows a song at 60:
+    > 
+    > | Way | MIDI output | Player in the window |
+    > |---|---|---|
+    > | Open, Undo, Redo, History | goes on with the old song at 120: notes at 0, 600, 1000, 1500 ms (the one due at 500 went out at the first look, at 600) | stops at once |
+    > | Tempo change in the same song | the same, still the old tempo | stops at once |
+    > 
+    > So nothing changes over, and the start's map is right for all four ways. The take notes it in `Origin::map`, and `stop()` uses it.
+    > 
+    > - `notesFollowTheirOwnTempo` checks the notes themselves with half the tempo, with other ticks for a beat and without such a track, on one way: Redo. The other three ways run through the same function, so that is enough.
+    > - **The click wasn't measured but reasoned:** it is made at the start from the same song and is over before the first note counts. The code agrees. Another song during the count-in ends the recording and the click.
+    > - The same song's tempo change is left as it was and written down for MG-5302: the notes follow the new tempo although the output still plays the old one.
+    > 
+    > ## (3) Is the recording asked about before another song opens?
+    > 
+    > | Way | Asked? |
+    > |---|---|
+    > | File > Open, recent song (file or folder), start screen | yes |
+    > | Library, Import MIDI, song text | yes, before the question about the unsaved song and before the preview |
+    > | New; New song... (wizard) | yes; the wizard makes no folder after Go back |
+    > | The AI's new song | yes. The song is stored in its own folder first; after Go back the message says where it is |
+    > | The kept composed song | yes, also when it was made for this very song |
+    > | A song file opened into an open song folder | yes, new |
+    > | Another song folder while one is open | not needed: it is refused before the question |
+    > | Drop | there is no such way: the studio takes no dropped files |
+    > | Recovery | the journal is offered only at the start, before anything can be recorded. The question of a damaged or upgraded folder comes after the one about the recording |
+    > | Archive, backup | they make a new folder and don't open it |
+    > | Undo, Redo, History, another branch | not asked, on purpose: the recording waits, and Keep is refused there |
+    > 
+    > A running recording is stopped first on all asked ways; without a note there is no question. **I found no way left that loses a recording without an answer.** A crash still does; that is MG-5280.
+    > An answer can come before a failure: a folder that turns out damaged, or locks that refuse the new song. The recording is then kept or discarded as the person said. The spec names the damaged folder; add the locks.
+    > 
+    > ## (4) Requirements, code and tests
+    > 
+    > | Requirement | Code | Test |
+    > |---|---|---|
+    > | FR-001 | yes | ten ways, order, nothing to open |
+    > | FR-002 | yes; one question for closing and opening | text and answers. That Go back is the default isn't checked here; Escape is |
+    > | FR-003 | yes | yes, also the count-in |
+    > | FR-004 | yes | yes. Add that no folder was made on the way "song folder" |
+    > | FR-005 | **not for a branch (F1)** | missing for a branch with another song |
+    > | FR-006 | yes | Undo and Redo, version of an earlier session |
+    > | FR-007 | yes | yes |
+    > | FR-008 | yes, except F2 and F3 | folder, file, classic window, second Compose, folder that can't be written; two at once is missing |
+    > | FR-009 | yes | yes, except F5 |
+    > | FR-010 | yes, two guide pages | read. True once F1 is mended |
+    > 
+    > - **Research's five notes:** all are in the spec, word for word where a wording was given. The line numbers are replaced. The ledger's AC-3 and predecessor (MG-4461) are still the old ones; that is the lead's.
+    > - **SC-004:** `test_midi_recording.cpp` got one line, which switches the new question off in a case of MG-5279. MG-522's own cases aren't touched. Fine.
+    > - **Red run:** 36 of 52 lines red, for the right reason. The five rows of `whatIsHeardKeepsItsTempo` came later and aren't in it. They measure, so they were probably green before, too.
+    > - **No green log is in the folder, and macos.md at d2329d6d57 has no report on this part.** T015 says "done", but nothing here shows it.
+    > - **Words:** all sentences of contracts/words.md stand in the code letter for letter. They are true, except F6. "Then press Create again." (simple page) isn't in the contract; add it. None of them is about privacy or consent.
+    > 
+    > ## The boxes
+    > 
+    > **recording.md: 9 of 12 can be ticked.**
+    > 
+    > | Box | Verdict |
+    > |---|---|
+    > | CHK001 | **Met.** "Recent song" includes a folder. A sentence that archive and backup don't open a song would help |
+    > | CHK002 | **Open**: "A branch of the same song is the same song", but FR-008 makes a branch with another song. Add: "A branch that shows another song counts as another song." |
+    > | CHK003 | Met |
+    > | CHK004 | Met |
+    > | CHK005 | Met: plan.md names the two pages |
+    > | CHK006 | Met |
+    > | CHK007 | **Open**: for the recording it is met, but it also asks about a finished composition, and two of them (F2) have no sentence |
+    > | CHK008 | Met |
+    > | CHK009 | Met |
+    > | CHK010 | Met |
+    > | CHK011 | Met: the classic window keeps the song, too |
+    > | CHK012 | **Open**: no success criterion covers FR-008. Add: "0 composed songs are lost or replace the song while a recording runs or waits." |
+    > 
+    > **requirements.md: 12 of 17 can be ticked.**
+    > 
+    > | Box | Verdict |
+    > |---|---|
+    > | No implementation details; user value; for non-technical readers; mandatory sections | Met |
+    > | No clarification markers; success criteria measurable; technology-agnostic | Met |
+    > | Requirements testable and unambiguous | **Open**: F3, and FR-005 against FR-006 for a version of an earlier session |
+    > | All acceptance scenarios are defined | **Open**: US3 has none for "stored in the folder" and "Compose is refused" |
+    > | Edge cases identified | **Open**: two compositions under way; another branch with another song |
+    > | Scope bounded; dependencies identified | Met |
+    > | Functional requirements have clear acceptance criteria | **Open**: FR-008, as CHK012 |
+    > | Primary flows; no details leak; public page | Met |
+    > | Meets measurable outcomes | **Open** until a green log |
+    > 
+    > Tasks: the code of T002 to T004, T006, T008, T010 to T013 and T016 is there as described. T004 is open for a branch, T016 for F2. T001 is shown by the red file. T007 isn't needed. T014 waits for the owner's yes. T015 needs its log.
+    > 
+    > ## (5) What must run on Windows
+    > 
+    > 1. The full build with our warnings, then the line in quickstart.md: `test_recording_belongs_to_song`, `test_midi_recording`, `test_close_asks_about_a_take`, `test_other_song_asks`, `test_song_not_replaced`, `backlog.mg_4499.*`.
+    >    The song folders are the real risk here, because Windows locks open files: `openSongWorkspace`, the wizard, the AI's new song, and the case in which one folder is opened again in the same test.
+    > 2. What shares the changed functions: `test_mg4843_song_for_its_song`, `test_mg4883_compose_asks_locks`, `test_save_keeps_the_song`, `test_run_controls_stop_sends`, and `test_mg4370_unsaved_edit_survives` (its branch name now comes from a shared helper).
+    >    Also the tests of the kept AI plans, the simple Compose page, the start screen, the wizard and the notices.
+    > 3. The generated lists: `tests/test-audit.tsv` has no row for the new tests yet. Then the governance and docs checks.
+    > 4. By hand, if someone has a MIDI keyboard: record a few notes, stop, open a recent song.
+    > 
+    > By `git merge-tree` it joins main (ca29b7b010) and the branch of MG-5292, MG-5293 and MG-4441 (52615650a0) without a conflict. That branch's `closeEvent` then calls the new `askAboutRecordedTake`, as it should.
+    > 
+    > Plants: those in quickstart.md fit. Add one for F1 (the arm looks only at `songLoaded`) and one for F2. None was run; each needs the owner's yes.
+    > 
+    > ## Not checked
+    > 
+    > Nothing was run, so I can't say that it compiles or that a test is green, on either system. F4 is read from the code of the store only as far as the new branch's first version; I didn't follow its lock check to the end.
+

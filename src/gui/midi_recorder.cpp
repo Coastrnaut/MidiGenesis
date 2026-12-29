@@ -18,6 +18,10 @@ MidiRecorder::MidiRecorder(StudioDocument* doc, qt::MidiInputService* input, QOb
     connect(input_, &qt::MidiInputService::messageReceived, this, &MidiRecorder::onMessage);
     connect(input_, &qt::MidiInputService::stateChanged, this, &MidiRecorder::onInputState);
     connect(doc_, &StudioDocument::changed, this, [this] {
+        if (doc_->loadingSong()) return;  // MG-4499: songLoaded or projectOpened follows
+        if (armed_ && doc_->shownSong() != armedSong_) return onOtherSong();  // another branch says only changed()
+        // An edit of the tempo while recording counts; the tempo of another song doesn't.
+        if (recording() && doc_->shownSong() == takeFrom_.song) takeFrom_.map = doc_->comp().timeMap;
         // The armed track was deleted: the arm is cleared (a pending take stays; Keep then reports record.no_track).
         if (armed_ && !findTrack(doc_->comp(), armed_)) {
             if (recording()) stop();
@@ -28,9 +32,26 @@ MidiRecorder::MidiRecorder(StudioDocument* doc, qt::MidiInputService* input, QOb
         }
         if (hasPendingTake()) emit songChangedUnderTake();
     });
-    connect(doc_, &StudioDocument::songLoaded, this, [this] {
-        if (hasPendingTake()) emit songChangedUnderTake();
-    });
+    connect(doc_, &StudioDocument::songLoaded, this, &MidiRecorder::onOtherSong);
+    connect(doc_, &StudioDocument::projectOpened, this, &MidiRecorder::onOtherSong);
+}
+
+// MG-4499: another song is shown, on whatever way. Its tracks have the same numbers, but nobody armed one of them.
+void MidiRecorder::onOtherSong() {
+    if (armed_) {
+        const bool stopped = recording();
+        if (stopped) stop();
+        armed_ = 0;
+        input_->setReconnectSameName(false);
+        const int notes = int(pending_.size());
+        status_ = stopped && hasPendingTake()
+                      ? (notes == 1 ? tr("Recording stopped: another song is shown. 1 note waits for the song %1.").arg(takeFrom_.title)
+                                    : tr("Recording stopped: another song is shown. %1 notes wait for the song %2.").arg(notes).arg(takeFrom_.title))
+                      : tr("Record arm ended: another song is shown. Arm a track of this song to record.");
+        emit stateChanged();
+        emit armEnded(status_);
+    }
+    if (hasPendingTake()) emit songChangedUnderTake();
 }
 
 bool MidiRecorder::fail(const QString& code, const QString& message, QString* error) {
@@ -50,7 +71,7 @@ QString MidiRecorder::armedTrackName() const {
 
 MidiRecorder::Origin MidiRecorder::placeOf(const Track& t) const {
     const QString title = QString::fromStdString(doc_->comp().title);
-    return {t.id, nameOf(t), title.isEmpty() ? tr("Untitled") : title, doc_->path(), doc_->shownSong(), doc_->trackMark(t.id), ppq()};
+    return {t.id, nameOf(t), title.isEmpty() ? tr("Untitled") : title, doc_->path(), doc_->shownSong(), doc_->trackMark(t.id), doc_->comp().timeMap};
 }
 
 bool MidiRecorder::songOfTakeIsHere() const {
@@ -64,8 +85,8 @@ bool MidiRecorder::useArmedTrack(QString* error) {
     if (!t) return fail("record.not_armed", tr("Arm a track first (Transport > Record arm active track)."), error);
     if (t->locked) return fail("edit.locked", tr("The armed track is locked: unlock it to record into it."), error);
     const Origin to = placeOf(*t);
-    const auto sameBeat = [&](Tick x) { return x * to.ppq / takeFrom_.ppq; };
-    if (to.ppq != takeFrom_.ppq) {
+    const auto sameBeat = [&](Tick x) { return x * to.map.ppq() / takeFrom_.map.ppq(); };
+    if (to.map.ppq() != takeFrom_.map.ppq()) {
         for (Note& n : pending_) {
             n.start = sameBeat(n.start);
             n.duration = std::max<Tick>(1, sameBeat(n.duration));
@@ -83,6 +104,7 @@ bool MidiRecorder::arm(StableId track, QString* error) {
     if (!t) return fail("record.no_track", tr("There is no track to arm."), error);
     if (t->locked) return fail("edit.locked", tr("The track is locked: unlock it to record into it."), error);
     armed_ = track;
+    armedSong_ = doc_->shownSong();
     input_->setReconnectSameName(true);  // MG-1434: the armed track finds the same input again after a replug
     status_ = tr("Armed for recording: %1").arg(armedTrackName());
     emit stateChanged();
@@ -173,7 +195,7 @@ bool MidiRecorder::stop(QString* error) {
         pending_.clear();
         return fail("record.empty", tr("Nothing was recorded."), error);
     }
-    pending_ = midi::recording::takeToNotes(take, doc_->comp().timeMap, takeStart_);
+    pending_ = midi::recording::takeToNotes(take, takeFrom_.map, takeStart_);
     pendingStart_ = takeStart_;
     status_ = tr("Recording ready: %1 notes for %2").arg(pending_.size()).arg(takeFrom_.trackName);
     emit stateChanged();
