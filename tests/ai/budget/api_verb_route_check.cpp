@@ -7,6 +7,7 @@
 // it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
 // provider 0 times.
 #include "mg_test_main.h"
+#include "../../support/short_path.h"
 
 #include <algorithm>
 #include <atomic>
@@ -2178,6 +2179,21 @@ void limitLockTimeoutCase() {
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("c:/songs/claude-api")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) == limitLockName(fs::path("C:/Songs/x/../Claude-API")));
     EXPECT(limitLockName(fs::path("C:/Songs/Claude-API")) != limitLockName(fs::path("C:/Other/Claude-API")));
+    // Short names: a person with a long user name gets C:/Users/RUNNER~1/... from the temp folder, and the same song folder
+    // in full from elsewhere. Two studios with the two spellings take one cost limit lock, or both could spend up to the limit.
+    {
+        const fs::path longName = d / "Songs with a long folder name";
+        fs::create_directories(longName);
+        const fs::path full = fs::weakly_canonical(longName);
+        if (const auto shortForm = mgtest::shortFormOf(full)) {
+            EXPECT(limitLockName(*shortForm) == limitLockName(full));
+            EXPECT(limitLockName(*shortForm / "x" / "..") == limitLockName(full));
+        } else {
+            std::printf("no short names on this disk: the short-name spelling is not checked\n");
+        }
+        // A name that the computer's code page cannot write is still a lock name, not an error.
+        EXPECT(limitLockName(d / fs::path(u8"Lieder \u266A")).rfind("mg-claude-api-limit-", 0) == 0);
+    }
     std::atomic<int> stage{0};
     std::thread holder([&] {
         platform::NamedProcessLock other(limitLockName(d));
