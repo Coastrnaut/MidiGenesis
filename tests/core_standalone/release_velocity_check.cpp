@@ -235,6 +235,20 @@ int copies() {
     const Step pasteOlder = [&](Composition& c) { return pasteAt(c, older, 1, roll::PasteMode::Merge); };
     CHECK_NO_PROBLEM(problem(source, {pasteOlder}, {1}, {0, 0, 0}));
 
+    // A value that a stored song may not hold is refused, and the song stays as it is.
+    for (const int value : {-1, 128, 1, 127}) {
+        roll::NoteClipboard changed = clip;
+        changed.notes[0].releaseVelocity = value;
+        Composition c = source;
+        const mg::Status done = pasteAt(c, changed, 1, roll::PasteMode::Merge);
+        if (value == 1 || value == 127) {
+            CHECK(done.ok() && valuesInBar(c, 1) == (std::vector<int>{value, 110, 0}));
+        } else {
+            CHECK(!done.ok() && done.error().code == "pianoroll.create_out_of_range");
+            CHECK(mg::toJson(c).dump() == mg::toJson(source).dump());
+        }
+    }
+
     // A locked track takes no copy, and the song stays as it is.
     Composition locked = source;
     locked.tracks[0].locked = true;

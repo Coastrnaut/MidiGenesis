@@ -53,7 +53,8 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     const PrivateMarks marks = privateMarksOf(song);
     for (const auto& s : src) {
         c.isPrivate = c.isPrivate || isPrivatePlace(marks, s.track, s.note->start, s.note->end());
-        c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation});
+        c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation,
+                           s.note->releaseVelocity});
         latestEnd = std::max(latestEnd, s.note->end());
         tracks.insert(s.track);
     }
@@ -120,7 +121,7 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
         const Tick start = base + n.offset;
         if (start < 0 || start + n.duration > kMaxTick)
             return err("pianoroll.paste_out_of_range", "The pasted notes would end past the end of the song range.");
-        e.creations.push_back({*t, start, n.duration, n.pitch, n.velocity, n.articulation});
+        e.creations.push_back({*t, start, n.duration, n.pitch, n.velocity, n.articulation, n.releaseVelocity});
     }
     return e;
 }
