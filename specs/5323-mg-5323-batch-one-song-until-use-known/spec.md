@@ -35,6 +35,10 @@ Autonomous run: each answer is the writer's careful default under ruling 527, no
   only doesn't allow songs side by side.
 - Q: What is a full reading? → A: The login's own usage report taken for this check, or the figures the person typed in. A reply's own event and a reading
   shared by another song or batch are none when they carry no five-hour figure.
+- Q: How long can the others wait for the first song? → A: No longer than that song's own time limit in the plan (MG-3668 ends it there) and the reading after it. No
+  limit of its own is added.
+- Q: Does `factory status`, asked in another window, tell of the wait too? → A: No. It shows one song being made and the others pending, as for every wait of the
+  batch; the run's log has the event. The words come where the batch was started.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,6 +143,7 @@ TEST      gui.factory_first_song_alone (new), gate tier, offscreen
   and the batch pauses as in MG-4573, because a booked song never waits for another one.
 - **Typed-in figures** (`factory usage`): one start per reading, as today. Typed figures without a five-hour figure mean a login that reports none.
 - **Offline songs, a stand-in route or the paid API**: no subscription window, so nothing changes.
+- **The first song takes very long**: the others wait at most until its time limit ends it, plus the reading after it.
 - **A quiet time, STOP, PAUSE or a lost lock during the wait**: they hold as in MG-4573's wait for an own song.
 
 ## Requirements *(mandatory)*
