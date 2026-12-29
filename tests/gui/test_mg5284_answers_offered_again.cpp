@@ -7,6 +7,7 @@
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -1625,6 +1626,35 @@ private slots:
         QCOMPARE(namesIn(replies), files);
         s.store.setReadOnly(false);
         QCOMPARE(q->calls(), 0);
+    }
+
+    // Reader's M4 (FR-009, row 20a): the mark names a song that isn't in the songs folder, and a recent song lies on a drive that isn't
+    // there: it may be that song, so the mark stays, the answer is shown with Apply off and the window names that place.
+    void storingMarkRecentSongDriveMissing() {
+#ifndef _WIN32
+        QSKIP("drive letters are a Windows matter");
+#else
+        QString drive;
+        for (char c = 'Z'; c >= 'D' && drive.isEmpty(); --c)
+            if (!QFileInfo::exists(QStringLiteral("%1:/").arg(QLatin1Char(c)))) drive = QStringLiteral("%1:").arg(QLatin1Char(c));
+        if (drive.isEmpty()) QSKIP("every drive letter is in use here");
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api"), away = drive + QStringLiteral("/Songs/song on another drive");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        QVERIFY(ar::markSongStoring(pathOf(api), key, kGhostSong).ok());
+        AiNewSongWindow::setRecentSongsSource([away] { return QStringList{away}; });
+        const auto forget = qScopeGuard([] { AiNewSongWindow::setRecentSongsSource({}); });
+        const Installed studio(api);
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = songs.path()] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer() && !win.panel()->preview()->applyEnabled(), qPrintable(win.statusText()));
+        QVERIFY2(win.statusText().contains(row20a(away)), qPrintable(win.statusText()));
+        QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("being stored in ") + kGhostSong + "\n");
+        QCOMPARE(studio.p->calls(), 0);
+        win.reject();
+        w.close();
+#endif
     }
 };
 
