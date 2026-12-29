@@ -709,7 +709,7 @@ void countedWhenAllEnded(const fs::path& root) {
         until([&] { return full.load(); });
         std::this_thread::sleep_for(std::chrono::milliseconds(500));  // the halt comes first
         if (cell != 1) return o;
-        SendOutcome no = failed(FailureKind::InvalidRequest, "test.not_sent", "refused before it left");
+        SendOutcome no = failed(FailureKind::InvalidRequest, "cli.prompt_too_long", "refused before it left");  // MG-5006: a code that no rule names would stop the run
         no.reachedModel = false;
         return no;
     };

@@ -457,10 +457,12 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         check(QFileInfo::exists(c.state + ".versions"), "MG-4858: the limit was written during song 3's check of the program");
         check(two.code == (weekly ? 5 : 4) && two.out.contains(weekly ? "cli.usage.weekly_stop" : "cli.usage.five_hour_pause") && !QFileInfo::exists(cell(c, 3)),
               "MG-4858: a refused limit at the last look marks no song: exit " + std::to_string(two.code) + "\n" + two.out.toStdString());
+        check(read(c.run + "/events.log").contains("\tend\t3\t1\tpending\t"), "MG-4858: the log says that song 3's start was taken back");
         write(c.state, limitRecord(weekly, QDateTime::currentSecsSinceEpoch() - 1).toUtf8());  // its reset has come
         typedFigures(c);
         Out three = run(ws, withFake(c.args, fake), c.env);
         check(three.code == 0 && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
+        check(!read(c.run + "/events.log").contains("song_taken"), "MG-4833: the start that was taken back does not count as another runner's");
     }
     // ---- the same with --wait-for-reset, for the last song and for an interleave: it waits, reads the usage and sends ----
     {

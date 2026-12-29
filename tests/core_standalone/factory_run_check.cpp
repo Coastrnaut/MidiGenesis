@@ -2163,7 +2163,7 @@ MG_TEST_MAIN(factory_run_check) {
             else writeFile(r.run / why, "");
         };
         r.planted.answer = [&](int n) {
-            return n == 2 ? failed(FailureKind::PolicyRefused, "cli.planted_refusal", "planted refusal") : ok("SONG \"x\"\nEND OF SONG\n");
+            return n == 2 ? failed(FailureKind::InvalidRequest, "cli.prompt_too_long", "planted refusal")  /* MG-5006: a code that no rule names would stop the run */ : ok("SONG \"x\"\nEND OF SONG\n");
         };
         RunOptions plan;
         plan.dryRun = true;
