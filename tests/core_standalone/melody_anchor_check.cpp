@@ -8,7 +8,9 @@
 //   4. same anchors and seed give the same notes;
 //   5. no anchors: a full line, not an error;
 //   6. refusals: out of register, overlapping anchors, a zero-length anchor, back-to-back anchors an octave apart.
-//   7. (make-up coverage, amendment 001) every free note has velocity 96 or 82, and 96 on a bar line.
+//   7. (make-up coverage, amendment 001) every free note has velocity 96 or 82, and 96 on a bar line;
+//   8. strong beats on chord tones, the rest in the scale;
+//   9. the one retry without the chord-tone rule, on an anchor that no chord tone can reach.
 // Usage: melody_anchor_check.
 #include "mg_test_main.h"
 
@@ -98,6 +100,28 @@ MG_TEST_MAIN(melody_anchor_check) {
     RandomStream open(3);
     auto none = search::anchoredMelody(in, {}, 7, open);
     CHECK(none.ok() && !none.value().empty() && none.value().back().end() == t1);
+
+    // 8. FR-004: strong beats (velocity 96) are tones of the chord there, every other free note is in the scale.
+    const auto within = [](const std::vector<int>& pcs, int pitch) { return std::find(pcs.begin(), pcs.end(), pitch % 12) != pcs.end(); };
+    const std::vector<int> dMinor = {2, 4, 5, 7, 9, 10, 0};
+    int strong = 0;
+    for (const auto& n : none.value()) {
+        CHECK(within(dMinor, n.pitch));
+        if (n.velocity != 96) continue;
+        const auto ch = std::find_if(in.ctx.chords.begin(), in.ctx.chords.end(), [&](const ChordEvent& c) { return c.start <= n.start && n.start < c.start + c.duration; });
+        CHECK(ch != in.ctx.chords.end() && within(ch->pitchClasses, n.pitch));
+        ++strong;
+    }
+    CHECK(strong >= 4);
+    // 9. FR-004, the single retry: a G on beat 2 with leaps of one semitone. No tone of the D minor chord is that near, so beat 1 cannot be a
+    // chord tone; the second try takes the scale, where only the G itself is near enough.
+    {
+        RandomStream w(9);
+        const auto tight = search::anchoredMelody(in, {{t0 + beat, beat, 67, 90}}, 1, w);
+        CHECK(tight.ok() && tight.value().size() == 16);
+        for (const auto& n : tight.value()) CHECK(n.pitch == 67);
+        CHECK(!within(in.ctx.chords.front().pitchClasses, 67));
+    }
 
     // 6. refusals.
     RandomStream q(1);
