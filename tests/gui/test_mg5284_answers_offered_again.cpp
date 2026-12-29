@@ -265,11 +265,13 @@ std::vector<std::string> waysOf(const QString& api, Song& s, const std::string& 
     }
     return out;
 }
-// A change of the person's own after the answer: another version on main.
+// A change of the person's own after the answer: another version on main. The tempo changes, since the workspace refuses a change
+// that alters nothing (ws.service.noop), as the same chart imported again would be.
 bool personEdits(Song& s) {
     ws::Actor person = ws::Actor::user();
     person.fileImport = true;
-    return cp::importChart(*s.svc, "main", fixture("industrial-small.mgchart"), chart::Dialect::Industrial, "claude-test", person).ok();
+    const std::string edited = replaceAll(fixture("industrial-small.mgchart"), "TEMPO 120", "TEMPO 126");
+    return cp::importChart(*s.svc, "main", edited, chart::Dialect::Industrial, "claude-test", person).ok();
 }
 const char* const kInSongAlready = "This answer is in the song already. Nothing was changed.";
 
@@ -325,7 +327,7 @@ v::VerbRequest askFor(Song& s, const Composition& base) {
     v::VerbInput in;
     in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::Ask;
-    in.sentence = "which key is the chorus in";
+    in.sentence = "which key is the song in";  // the fixture has two choruses: "the chorus" would be asked about first
     in.song = &base;
     in.baseRevision = head.revision.id.str();
     in.baseToken = head.token.str();
@@ -340,8 +342,9 @@ public:
     using Paid::Paid;
     std::function<void()> during;
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ai::StructuredResponse r = Paid::send(req);  // the answer has come; a scripted provider answers nothing once cancelled
         if (during) during();
-        return Paid::send(req);
+        return r;
     }
 };
 QPushButton* putAsideButton(AiVerbPanel& panel) { return panel.answerBox()->findChild<QPushButton*>(QStringLiteral("aiAnswerPutAside")); }
@@ -1021,8 +1024,9 @@ private slots:
         Song s;
         const Composition base = s.score();
         const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
-        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
-        const std::string songAnswer = readFile(recordDir(api, s) / "replies" / "api-call-1.txt");
+        const std::string call = sendThenStop(s, api, req, sectionReply(req, base));  // MG-4776: numbered after the new song's api-call-1
+        QCOMPARE(call, std::string("api-call-2"));
+        const std::string songAnswer = readFile(recordDir(api, s) / "replies" / (call + ".txt"));
         const std::string newSongAnswer = readFile(repliesOf(api, key) / "api-call-1.txt");
         auto q = paid({});
         auto panel = reopen(s, api, q);
@@ -1327,12 +1331,13 @@ private slots:
         auto* sentence = panel->findChild<QPlainTextEdit*>(QStringLiteral("aiVerbSentence"));
         QVERIFY(sentence && sentence->toPlainText() == kOtherSentence);
         QCOMPARE(panel->verb(), v::Verb::Create);  // M2: the person's song description never waits under "Ask"
-        QVERIFY(waysOfKey(api, key, "api-call-1").empty() && std::filesystem::exists(replies / "api-call-1.txt"));
+        const std::vector<std::string> left{"file"};  // MG-4803: written when newSongAnswerLeft's window closed; the offer writes nothing
+        QVERIFY(waysOfKey(api, key, "api-call-1") == left && std::filesystem::exists(replies / "api-call-1.txt"));
         QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
         QVERIFY2(w.document()->workspaceService(), qPrintable(win->statusText()));
         const std::string songId = w.document()->workspaceService()->info().id.str();
         QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
-        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"in_song"});
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), (std::vector<std::string>{"file", "in_song"}));  // MG-4803's line at the first close
         const std::string mark = readFile(pathOf(api) / "projects" / key / "song-stored");
         QVERIFY2(mark.find(songId) != std::string::npos && mark.find("being stored") == std::string::npos, mark.c_str());
         QCOMPARE(studio.p->calls(), 0);
@@ -1498,7 +1503,7 @@ private slots:
             w.close();
         }
         QVERIFY(std::filesystem::exists(replies / "api-call-1.used.txt"));
-        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"dropped"});
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), (std::vector<std::string>{"file", "dropped"}));  // MG-4803's line at the first close
         MainWindow w(windowOptions(d));
         AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
         QVERIFY2(!win.panel()->answerBox()->hasAnswer() && !win.statusText().contains(QString::fromLatin1(kNewSongBack)), qPrintable(win.statusText()));
@@ -1524,7 +1529,7 @@ private slots:
         const std::string songId = w.document()->workspaceService()->info().id.str();
         QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("stored in ") + songId + "\n");
         QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt") && !anyTaken(repliesOf(api, key)));
-        QCOMPARE(waysOfKey(api, key, "api-call-1"), std::vector<std::string>{"in_song"});
+        QCOMPARE(waysOfKey(api, key, "api-call-1"), (std::vector<std::string>{"file", "in_song"}));  // MG-4803's line at the first close
         QCOMPARE(studio.p->calls(), 0);
         w.close();
     }
