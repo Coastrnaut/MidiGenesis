@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.25)
 #   project - the project can't be saved: both files are as before and the message says so; afterwards the same command works
 #   plan    - the same with the plan
 #   same    - one file for both is refused, nothing is written
-#   whole   - a save that works leaves the two files and the backup of the old project, nothing else
+#   whole   - a save that works leaves the two files and a backup of each old one (MG-5326: the plan's, too), nothing else
 # -DEXE=<midigenesis> -DWORK=<scratch dir> -DREPO=<repo root> -DMODE=project|plan|same|whole
 foreach(_v EXE WORK REPO MODE)
     if(NOT DEFINED ${_v})
@@ -31,6 +31,7 @@ macro(check label)
 endmacro()
 
 configure_file("${REPO}/tests/fixtures/mgl/part_edits/fill_param.mgl" "${_w}/start/song.mgl" COPYONLY)
+file(APPEND "${_w}/start/song.mgl" "// the author's remark: only the plan's backup keeps it\n")
 mg(0 _o mgl compile "${_w}/start/song.mgl" --seed 1 --out "${_w}/song.mid" --project "${_w}/start/song.mgproj")
 mg(0 _rev mgl revision "${_w}/start/song.mgl" "${_w}/start/song.mgproj")
 string(STRIP "${_rev}" _rev)
@@ -59,6 +60,7 @@ foreach(_cmd IN ITEMS patch fill)
             check("the message says that both files are as before" _o MATCHES "both files are as before")
             file(SHA256 "${_plan}" _h)
             check("the old plan is as before" _h STREQUAL _plan0)
+            check("no backup of a plan that wasn't replaced" NOT EXISTS "${_out}.bak")
             file(COPY_FILE "${_w}/start/song.mgl" "${_plan}")  # so that the unchanged program gets further, too
         endforeach()
         check("no plan is left where there was none" NOT EXISTS "${_d}/out/new.mgl")
@@ -90,9 +92,11 @@ foreach(_cmd IN ITEMS patch fill)
         list(REMOVE_ITEM _left "." "..")
         list(SORT _left)
         string(REPLACE ";" " " _left "${_left}")
-        check("the folder holds the song and the old project's backup: ${_left}" _left STREQUAL "out song.mgl song.mgproj song.mgproj.bak")
+        check("the folder holds the song and both backups: ${_left}" _left STREQUAL "out song.mgl song.mgl.bak song.mgproj song.mgproj.bak")
         file(SHA256 "${_song}.bak" _h)
         check("the backup is the old project" _h STREQUAL _song0)
+        file(SHA256 "${_plan}.bak" _h)
+        check("the backup is the old plan with its remark" _h STREQUAL _plan0)
         mg(0 _o mgl revision "${_plan}" "${_song}")
     endif()
 endforeach()

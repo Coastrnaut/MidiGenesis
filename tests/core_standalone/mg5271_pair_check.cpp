@@ -67,6 +67,13 @@ Pair fresh(const std::string& name, bool old = true) {
     return p;
 }
 
+// MG-5326: each of the two files leaves a copy of its earlier content.
+fs::path bak(const fs::path& file) { return fs::path(file) += ".bak"; }
+void copiesAre(const Pair& p, const std::string& plan, const std::string& song) {
+    check(read(bak(p.plan)) == plan && read(bak(p.project)) == song,
+          "the plan's copy holds '" + read(bak(p.plan)) + "', not '" + plan + "'; the project's '" + read(bak(p.project)) + "', not '" + song + "'");
+}
+
 void stopAfter(const std::string& step, const Pair& p) {
     const auto r = pl::runBounded(self, {"mg5271_pair_check", "stop", step, mg::pathToUtf8(p.plan), mg::pathToUtf8(p.project)});
     check(r.exitCode == 9, "the child ends itself after the " + step + ": " + r.message + r.err);
@@ -96,17 +103,20 @@ void stops() {
             check(!reading(p.plan, p.project).projectText, "nothing had begun, so nothing is waiting");
             check(finishCode(p).empty(), "nothing is said");
             check(p.holds(plan0, song0) && !p.noteLeft(), "as before, and the note is gone");
+            copiesAre(p, "(none)", "(none)");
         }
         {
             const Pair p = fresh("after_plan" + tag, old);
             stopAfter("plan", p);
             check(p.holds(kNewPlan, song0), p.now());
+            copiesAre(p, plan0, "(none)");
             const auto waiting = reading(p.plan, p.project);
             check(waiting.projectText == kNewSong && waiting.news.code == "mgl.pair.unfinished", "a reading command gets the new project");
             check(p.holds(kNewPlan, song0) && p.noteLeft(), "a reading command writes nothing");
             check(finishCode(p) == "mgl.pair.finished", "a writing command says that it finished the save");
             check(p.holds(kNewPlan, kNewSong) && !p.noteLeft(), p.now());
             check(finishCode(p).empty(), "it is said once");
+            copiesAre(p, plan0, song0);
         }
         {
             const Pair p = fresh("after_project" + tag, old);
@@ -114,6 +124,7 @@ void stops() {
             check(p.holds(kNewPlan, kNewSong), p.now());
             check(!reading(p.plan, p.project).projectText, "all was done");
             check(finishCode(p).empty() && !p.noteLeft(), "the note goes without a word");
+            copiesAre(p, plan0, song0);
         }
     }
     {   // the next save tidies up, too
@@ -265,6 +276,15 @@ void heldFiles() {
         check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
         check(mg::savePlanAndProject(p.change()).ok() && p.holds(kNewPlan, kNewSong), "the same save works afterwards");
     }
+    {   // MG-5326: the plan's older copy is held, so it couldn't be put back
+        const Pair p = fresh("held_copy");
+        write(bak(p.plan), "an older plan");
+        auto h = hold(bak(p.plan));
+        const auto r = mg::savePlanAndProject(p.change());
+        h->release();
+        check(!r.ok() && r.error().message.find("song.mgl.bak'") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), "refused before anything is changed: " + p.now());
+        copiesAre(p, "an older plan", "(none)");
+    }
     {   // held from the moment the plan is new
         const Pair p = fresh("held_between");
         std::shared_ptr<HeldFile> h;
@@ -386,12 +406,86 @@ void failedSaves() {
         check(!r.ok() && r.error().message.find("song.mgl' is new and couldn't be put back") != std::string::npos &&
                   r.error().message.find("song.mgproj' is as before") != std::string::npos,
               "the message says which is new: " + (r.ok() ? std::string("saved") : r.error().message));
+        check(!r.ok() && r.error().message.find("couldn't be put back (the earlier plan is in '") != std::string::npos &&
+                  r.error().message.find("song.mgl.bak'), ") != std::string::npos,
+              "the message says where the earlier plan is: " + (r.ok() ? std::string("saved") : r.error().message));
         check(p.noteLeft(), "the note stays");
+        check(read(bak(p.plan)) == kOldPlan, "the copy stays, the only place of the old plan: '" + read(bak(p.plan)) + "'");
         fs::remove_all(p.project);
         fs::remove_all(p.plan);
         write(p.plan, kNewPlan);
         write(p.project, kOldSong);
         check(finishCode(p) == "mgl.pair.finished" && p.holds(kNewPlan, kNewSong), "the next command finishes it: " + p.now());
+    }
+}
+
+// MG-5326: which plan leaves a copy, and what becomes of the copies when the save fails.
+void copies() {
+    for (const std::string older : {"an older plan", "(none)"}) {
+        const std::string tag = older == "(none)" ? "_none" : "", olderSong = tag.empty() ? "an older song" : "(none)";
+        const auto start = [&](const std::string& name) {
+            const Pair p = fresh(name + tag);
+            if (tag.empty()) {
+                write(bak(p.plan), older);
+                write(bak(p.project), olderSong);
+            }
+            return p;
+        };
+        bool copied = false;
+        mg::PairOptions saying;
+        saying.planCopied = &copied;
+        {
+            const Pair p = start("copy_changed");
+            check(mg::savePlanAndProject(p.change(), saying).ok() && copied && p.holds(kNewPlan, kNewSong), "the caller hears of the copy: " + p.now());
+            copiesAre(p, kOldPlan, kOldSong);
+        }
+        {
+            const Pair p = start("copy_same_plan");
+            check(mg::savePlanAndProject(p.change(kOldPlan), saying).ok() && !copied && p.holds(kOldPlan, kNewSong), "the plan's text stays: " + p.now());
+            copiesAre(p, older, kOldSong);
+        }
+        {
+            const Pair p = start("copy_new_plan");
+            fs::remove(p.plan);
+            check(mg::savePlanAndProject(p.change(), saying).ok() && !copied && p.holds(kNewPlan, kNewSong), "there was no plan: " + p.now());
+            copiesAre(p, older, kOldSong);
+        }
+        // The copy is made, and then the file itself can't be replaced.
+        for (const std::string which : {"plan", "project"}) {
+            const Pair p = start("copy_fails_at_" + which);
+            mg::PairOptions o = saying;
+            o.reached = [&](PairStep s) {
+                if (s == (which == "plan" ? PairStep::Note : PairStep::Plan)) pl::setSaveFaultForTest(pl::SaveStep::Replace, which == "plan" ? "song.mgl" : "song.mgproj");
+            };
+            const auto r = mg::savePlanAndProject(p.change(), o);
+            pl::setSaveFaultForTest(pl::SaveStep::None);
+            check(!r.ok() && !copied && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
+            copiesAre(p, older, olderSong);
+        }
+    }
+    for (const std::string which : {"plan", "project"}) {  // a folder has the copy's name, and it can't be replaced
+        const Pair p = fresh("copy_is_folder_" + which);
+        const fs::path folder = bak(which == "plan" ? p.plan : p.project), other = bak(which == "plan" ? p.project : p.plan);
+        fs::create_directories(folder / "in_the_way");
+        write(other, "an older copy");
+        const auto r = mg::savePlanAndProject(p.change());
+        check(!r.ok() && r.error().message.find("both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong) && !p.noteLeft(), p.now());
+        check(fs::exists(folder / "in_the_way") && read(other) == "an older copy", "both copies are as before: '" + read(other) + "'");
+    }
+    {   // the plan's copy can't be put back: it is said
+        const Pair p = fresh("copy_not_put_back");
+        write(bak(p.plan), "an older plan");
+        mg::PairOptions o;
+        o.reached = [&](PairStep s) {
+            if (s != PairStep::Plan) return;
+            fs::remove(bak(p.plan));
+            fs::create_directories(bak(p.plan) / "in_the_way");
+            pl::setSaveFaultForTest(pl::SaveStep::Replace, "song.mgproj");
+        };
+        const auto r = mg::savePlanAndProject(p.change(), o);
+        pl::setSaveFaultForTest(pl::SaveStep::None);
+        check(!r.ok() && r.error().message.find("song.mgl.bak' was changed and couldn't be put back; both files are as before") != std::string::npos && p.holds(kOldPlan, kOldSong),
+              "the message says it: " + (r.ok() ? std::string("saved") : r.error().message));
     }
 }
 
@@ -410,7 +504,21 @@ void capitals() {
         if (saved.ok()) check(n.holds(kNewPlan, kNewSong), "two files: " + n.now());
         else check(saved.error().code == "pair.same_file" && n.holds("(none)", "(none)"), "one file, nothing is left: " + n.now());
     }
+    {   // MG-5326: the project has the name of the plan's copy, in capitals
+        Pair c = fresh("capitals_copy");
+        c.project = c.plan.parent_path() / "SONG.MGL.BAK";
+        const auto saved = mg::savePlanAndProject(c.change());
+        if (saved.ok()) check(c.holds(kNewPlan, kNewSong) && read(bak(c.plan)) == kOldPlan, "two files: " + c.now());
+        else check(saved.error().code == "pair.same_file" && c.holds(kOldPlan, "(none)"), "one file, the plan is as before: " + c.now());
+        check(!c.noteLeft(), "no note is left");
+    }
     const Pair q = fresh("own_names");
+    {
+        auto change = q.change();
+        change.project = bak(q.plan);
+        const auto refused = mg::savePlanAndProject(change);
+        check(!refused.ok() && refused.error().code == "pair.same_file" && q.holds(kOldPlan, kOldSong) && !fs::exists(bak(q.plan)), "the plan's copy is no place for the project");
+    }
     for (const fs::path& own : {fs::path(q.project) += ".bak", mg::unfinishedSaveFile(q.project)}) {
         auto change = q.change();
         change.plan = own;
@@ -483,6 +591,7 @@ MG_TEST_MAIN_ARGS(mg5271_pair_check, int argc, char** argv) {
     heldFiles();
     damagedNotes();
     failedSaves();
+    copies();
     capitals();
     twoPrograms();
     if (failures) return 1;

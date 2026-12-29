@@ -170,6 +170,7 @@ int cmdCompose(const cli::ParsedOptions& p) {
     const auto given = [&p](const char* name) { return p.values.count(name) ? p.values.at(name) : std::string(); };
     if (const auto clash = outputClash({{"--out", given("out")}, {"--manifest", given("manifest")}}, {{"the --file recipe", given("file")}}); !clash.empty())
         return recipesFail(exitcode::kUsage, clash);  // MG-4755: before anything is read
+    if (const auto why = midiOverSong({"--out", given("out")}); !why.empty()) return recipesFail(exitcode::kUsage, why);  // MG-5327
     Loaded l;
     if (int rc = load(p, l)) return rc;
     printMigration(l.migration, std::cout);
