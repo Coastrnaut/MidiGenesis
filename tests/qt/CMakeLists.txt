@@ -2519,6 +2519,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4461.${_ct_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4499: another song is opened only after the recording is decided about (tests/gui/test_recording_belongs_to_song.cpp, offscreen, MOCK).
+    foreach(_rs "ac01_every_way_asks;everyWayAsksAboutTheTake;keptTakeThenSongQuestion;theQuestionNamesNotesAndTrack;goBackOpensNothing;refusedKeepOpensNothing;keptThenCancelDoesntSayUnchanged;runningTakeStopsThenAsks;emptyTakeAsksNothing;noQuestionWhenNothingCanOpen"
+                "ac02_no_track_is_armed_by_itself;otherSongEndsTheArm;undoToAnotherSongEndsTheArm;branchWithAnotherSongEndsTheArm;sameSongKeepsTheArm"
+                "ac03_keep_stays_in_its_song;keepNeverWritesIntoAnotherSong;versionOfAnEarlierSessionIsAnotherSong;notesFollowTheirOwnTempo;whatIsHeardKeepsItsTempo;tempoEditOfTheSameSongCounts"
+                "ac04_composed_song_waits;composedSongWaitsForTheTake;secondComposeWhileOneIsMade;twoUnderWayAreBothKept;lockedTrackStillSaysWhereTheSongIs;folderThatCantBeWrittenSaysSo"
+                "ac05_without_a_recording_as_before;noTakeAsksAsBefore")
+        list(POP_FRONT _rs _rs_name)
+        add_test(NAME backlog.mg_4499.${_rs_name} COMMAND mg_studio_tests test_recording_belongs_to_song ${_rs})
+        set_tests_properties(backlog.mg_4499.${_rs_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4883: Compose with an AI looks at the locks before it asks (tests/gui/test_mg4883_compose_asks_locks.cpp, offscreen, MOCK).
     foreach(_cl "ac01_locked_song;lockedSongSendsNothing" "ac02_before_the_request;lockBeforeTheRequest" "ac03_before_the_repair;lockBeforeTheRepair"
                 "ac04_another_song;anotherSongsLockDoesNotStopIt" "ac05_closed_window;closedWindowIsNotAsked"

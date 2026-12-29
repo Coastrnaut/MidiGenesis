@@ -126,6 +126,16 @@ for byte.
 The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
 file without asking.
 
+`mgl patch` and `mgl fill` save the plan and the project together. If one of them can't be saved, both files are as before, unless the
+message says which one is new. If the program is stopped between the two (a power cut, a closed window), a file with the rest of the
+save lies beside the project: for `song.mgproj` that is `.song.mgproj.unfinished-save`. The next `mgl patch` or `mgl fill` with the
+same two files then finishes the save and says so; `mgl revision` and `--dry-run` work with the finished state and write nothing. A
+file that you changed in the meantime is never overwritten; the project of the stopped save is then kept as `song.stopped-save.mgproj`
+(or `song.stopped-save-2.mgproj` and so on). As long as one of the files can't be read, these commands stop and change nothing. When
+no save is running, you may delete `.song.mgproj.unfinished-save`; it holds a whole copy of the song, so delete it, too, when you
+don't need the song any more. The plan can't be the project, its
+`.bak` or that file.
+
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
     --value-ranges lists numbers of the plan that can be changed without changing a note
