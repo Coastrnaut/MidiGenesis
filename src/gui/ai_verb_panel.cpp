@@ -240,8 +240,8 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     connect(answerBox_, &AiAnswerBox::said, this, [this](const QString& t) { setStatus(t); });
     connect(answerBox_, &AiAnswerBox::kept, this, [this](const std::string& call, const std::string& way) {
         // MG-5284 (plan item 10): a brought-back answer's kept line goes to the record of its own key; no transport sent it now.
-        if (!answerKey_.empty()) {
-            if (!song_->readOnly()) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);  // N10: read-only writes nothing
+        if (!answerKey_.empty()) {  // N10: read-only writes nothing; finding 8a: nor does a file that doesn't match its line
+            if (!song_->readOnly() && !keptLinesOff_) (void)ai::apiroute::recordAnswer(keptFolder_, answerKey_, call, way);
         } else if (answeredBy_) {
             answeredBy_->answerKept(call, way);  // MG-4803
         }
@@ -352,6 +352,7 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
     answerKey_ = a.key;  // MG-5284 (M5): what is recorded about it goes to its own record
     keptFolder_ = answerRouteFolder(file);
+    keptLinesOff_ = a.state.empty();  // finding 8a: its text isn't the one an answer line names, so no line is written for it
     if (a.state.empty()) {  // FR-016: no answer line, so whether it came whole can't be told; showing it marks nothing
         setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back; whether it came whole can't be told. You can show or copy it. Nothing was sent.").arg(callId));
         return true;
@@ -722,7 +723,8 @@ void AiVerbPanel::resetRun() {
     candidate_.reset();
     notKept_ = false;
     callRecordId_.clear();
-    answerKey_.clear();
+    // reader's finding 8b: answerKey_ stays with the answer in the box (cleared by a new answer), so Put aside, Save and Delete still
+    // write their line to its record after a change of the kind or the selection
     brought_.reset();
     preparedToken_.clear();
     links_.clear();
@@ -1111,6 +1113,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
     if (!r.reply.empty()) releaseClaim();  // T027: a new answer takes the place of a brought-back one
     answerKey_.clear();  // a fresh answer: its record is the one it was sent for
+    keptLinesOff_ = false;
     brought_.reset();
     cliVersion_ = r.cliVersion;
     repeatsNote_ = q(r.repeatsNote);  // MG-4369: shown with every status line of this result
@@ -1387,6 +1390,18 @@ bool AiVerbPanel::applyResult() {
         emit createApplied();
         emit resultApplied(q(input_.sentence), true);
     } else {
+        if (brought_ && !candidate_ && headToken() != preparedToken_) {  // reader's finding 7, row 14: compared before anything is kept
+            const QString why = tr("The song changed since this answer, so it can't be applied. You can show, copy, save or delete it.");
+            preview_->showRefused(why);
+            check_.reset();
+            request_.reset();
+            brought_.reset();
+            answerBox_->setUnused();
+            setStatus(why);
+            announce(this, AlertLevel::Assertive, statusText());
+            updateHeader();
+            return false;
+        }
         if (brought_ && !candidate_ && !keepBroughtBack()) return false;  // MG-5284 (T017): one press keeps it, then applies it
         if (!flow_ || !candidate_) return false;
         const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + (brought_ ? broughtBackLabel() : input_.sentence.substr(0, 60));

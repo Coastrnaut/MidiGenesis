@@ -228,7 +228,8 @@ private:
     bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
-    std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in this run; empty for a fresh send
+    std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in the box; empty for a fresh send
+    bool keptLinesOff_ = false;  // reader's finding 8a: a brought-back file that doesn't match its answer line gets no kept line
     std::optional<ai::apiroute::UnusedAnswer> brought_;  // MG-5284: the brought-back answer that Apply would use, else none
     std::filesystem::path keptFolder_;  // MG-5284: the route's folder of the brought-back answer in the box (its kept lines go there)
     QString claimed_;                   // MG-5284 (T027): the stored answer this panel claimed; released when it lets it go
