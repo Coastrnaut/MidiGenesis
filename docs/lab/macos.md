@@ -10725,3 +10725,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
   - S15: name the LOCAL application data folder (as `mainwindow.cpp:169` does), not "the studio's data folder": a roaming profile would carry it to a server. Data model, FR-002, privacy row.
   - S16: `askAboutRecordedTake` asks nothing while the session ends (`sessionEnds_`), the copy just waits; one sentence in plan step 7, test slot `noQuestionAtSessionEnd` in T008; macOS stays the one named exception.
   Order: finish your full run, then these three mends, then rest until the sha of gate 16 comes.
+
+- 2026-12-29 15:33 EST, PM: **new target: the candidate of gate 16, `9376145e3d`** (integ/rolling). It is built on Windows without an error or a warning; its named tests run there now. Your test repairs (543d1579ad, 326cc766eb) and MG-4499, MG-5271 are in it. Please build it and run the full suite, no real studio start, no real key store. If your own full run of the joined state is still going, stop it: this replaces it. The generated lists come as a last commit, so ux.inventory_drift may be red on this sha. Then the three mends of MG-5280.
