@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is it specified for each thing that connecting changes (key, permission, settings) what the message says when it can't be put back? [Completeness, Spec §FR-003, Contract]
+- [x] CHK001 Is it specified for each thing that connecting changes (key, permission, settings) what the message says when it can't be put back? [Completeness, Spec §FR-003, Contract]
 - [x] CHK002 Are requirements defined for a store that can't be read before anything is stored, and for a stored value that can't be read? [Completeness, Spec §FR-001]
 - [x] CHK003 Are all places named where the key's state is shown? [Completeness, Spec §FR-005]
 - [x] CHK004 Is a permission that can't be saved covered apart from one that can't be withdrawn? [Completeness, Spec §FR-002, US1]
@@ -16,14 +16,14 @@
 ## Requirement Clarity
 
 - [x] CHK005 Is the condition for "Nothing was changed" unambiguous? [Clarity, Spec §FR-003, US1]
-- [ ] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
-- [ ] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
-- [ ] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
+- [x] CHK006 Does each new text tell the person what to do next? [Clarity, Contract]
+- [x] CHK007 Is "can't be read" distinguished from "nothing is stored" in words that a person understands? [Clarity, Spec §FR-004, Contract]
+- [x] CHK008 Is it clear when a text says "may still be stored" and not "is stored"? [Clarity, Contract]
 
 ## Requirement Consistency
 
 - [x] CHK009 Do FR-001 and the lead's ruling (never delete a key because the store couldn't be read) agree in every row of the data model? [Consistency, Spec §FR-001, Data model]
-- [ ] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
+- [x] CHK010 Do the texts agree with those of MG-4683 and MG-4823 for the same situations? [Consistency, Spec §What this feature does not do]
 
 ## Acceptance Criteria Quality
 
@@ -57,3 +57,4 @@
   unchanged; the limit added since then is its own point K1, of which it says that it is no left-out key action.
 - That report calls CHK001, 006, 007 and 010 met too, but afterwards the contract's rows got the reader's words, one new row ("the key you just entered is still stored") and "Nothing was removed". They stay
   open for one more look, and CHK008 is open again for the same reason: a text now says "is still stored".
+- CHK001, 006, 007, 008 and 010 ticked on 2026-12-29 from the same report, section "Second look", which read 9e474684a0 and calls each of them met. No text changed since then.
