@@ -49,6 +49,8 @@ byte, and the command names it, as it names the project's copy.
 
 ### User Story 2 - A change that isn't made costs nothing (Priority: P1)
 
+The command refuses the change, or the disk does. The person's plan, project and both older copies are then as they were.
+
 **Why this priority**: a failed save must not cost the older copy either.
 
 **Independent Test**: let the save fail at each of its steps and compare all four files.
@@ -62,6 +64,8 @@ byte, and the command names it, as it names the project's copy.
 ---
 
 ### User Story 3 - The copy never replaces a file of the command (Priority: P2)
+
+A person takes the copy as the new start (`mgl patch song.mgl.bak ...`) and writes to `song.mgl`. The command doesn't replace the file it reads.
 
 **Why this priority**: a new file that the program names itself can meet a file that the person named.
 
@@ -90,12 +94,12 @@ byte, and the command names it, as it names the project's copy.
 - **FR-002**: When the replaced plan is the one the command read, a note MUST name its copy, in the words and beside the note for the project. The sentence "no copy of its earlier
   content is kept" MUST go.
 - **FR-003**: When the plan and the project are as before after a failure, both copies MUST be as before, too: the older one back in place, a new one removed. When a copy can't be
-  put back, the message MUST say so.
+  put back, the message MUST say so. When the plan itself can't be put back, its copy MUST stay: it is the only place of the earlier plan.
 - **FR-004**: When an older copy can't be read or replaced, the command MUST refuse before it changes any file, exit 3.
 - **FR-005**: A copy's name MUST count as a file that the command writes: it MUST be refused, exit 2, when it is the plan, the project or the patch file that the command reads, or the
   other output.
 - **FR-006**: The save MUST stay whole as MG-5271 requires: both files new or both as before, and a stopped save finished by the next command.
-- **FR-007**: Without a failure the plan, the project, the answer and the exit code MUST be as before.
+- **FR-007**: Apart from the refusals of FR-004 and FR-005, the plan, the project, the answer and the exit code MUST be as before.
 - **FR-008**: The guide to the plan commands MUST name the copy and its limit: only the last change can be taken back.
 
 ## Success Criteria *(mandatory)*
