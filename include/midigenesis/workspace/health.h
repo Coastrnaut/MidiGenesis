@@ -43,6 +43,7 @@ struct HealthFacts {
     ReadOnlyCause readOnly = ReadOnlyCause::None;
     std::string readOnlyDetail;           // e.g. the holder ("MidiGenesis 1.2, started ...")
     std::optional<Error> lastSaveFailure;  // sticky failure from a write guard
+    int olderSchema = 0;                   // MG-4909: the file's own format when it is older than this program's; not a fault
 };
 
 struct LastCommit {
@@ -61,6 +62,7 @@ struct HealthReport {
     std::uint64_t minFreeBytes = kDefaultMinFreeBytes;
     ReadOnlyCause readOnly = ReadOnlyCause::None;
     bool writesAllowed = false;
+    int olderSchema = 0;  // MG-4909: as in HealthFacts; the issue ws.health.older_format says what happens next
     std::vector<HealthIssue> issues;
 };
 

@@ -1875,6 +1875,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // The check is part of the database phase, reported once before it (MG-550: each phase once, in order).
     if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    if (damage_.unreadable) return *damage_.unreadable;  // MG-4909
     if (damage_.cancelRequested) return cancelled;  // Cancel during the check: nothing was stored (the link releases the lock)
     if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
     if (!damage_.problems.isEmpty() && link->lock) {
@@ -2038,6 +2039,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
 // again. Damage found then closes the writable open and opens the song read-only, before anything else is stored.
 Status StudioDocument::recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer) {
     damage_ = checkSongFile(link.dbPath, observer, false);  // after the upgrade: no Cancel (the file was written)
+    if (damage_.unreadable) return *damage_.unreadable;  // MG-4909
     if (damage_.problems.isEmpty()) return okStatus();
     link.store.reset();
     if (link.lock) {
@@ -2102,7 +2104,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     }
     struct Report {
         std::vector<std::string> problems;
-        std::string error;
+        std::string error, code;
         bool ran = false;
         bool offThread = false;
         bool beforeUpgrade = false;
@@ -2120,12 +2122,21 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         auto store = ws::SqliteWorkspaceStore::open(dbPath, ro);
         if (!store.ok()) {
             r.error = store.error().code + ": " + store.error().message;
+            r.code = store.error().code;
             return r;
         }
         r.beforeUpgrade = store.value()->schemaPending();
-        auto found = r.beforeUpgrade ? store.value()->fileProblems() : store.value()->integrityProblems();
+        auto found = [&]() -> Result<std::vector<std::string>> {
+            if (!r.beforeUpgrade) return store.value()->integrityProblems();
+            // MG-4947: the whole check of an older song, its recorded upgrade steps included, before the upgrade.
+            auto older = store.value()->olderFormat();
+            if (older.ok()) return std::move(older.value().problems);
+            if (older.error().code == "ws.store.invalid") return store.value()->fileProblems();  // a file without tables
+            return older.error();
+        }();
         if (!found.ok()) {
             r.error = found.error().code + ": " + found.error().message;
+            r.code = found.error().code;
             return r;
         }
         r.problems = std::move(found).take();
@@ -2133,6 +2144,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
             const auto about = store.value()->diagnostics();
             if (!about.ok()) {
                 r.error = about.error().code + ": " + about.error().message;
+                r.code = about.error().code;
                 return r;
             }
             r.olderVersion = about->userVersion;
@@ -2163,7 +2175,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     out.beforeUpgrade = r.beforeUpgrade;
     out.olderVersion = r.olderVersion;
     out.checkedOffWindowThread = r.offThread;
-    if (!r.ran) out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
+    if (!r.ran && ws::songCouldNotBeRead(r.code)) {  // MG-4909: it may be healthy, so nobody is sent back to a backup
+        // Not cancellable: the check after the upgrade, so the file was changed.
+        const QString said = cancellable ? tr("The song could not be checked (%1). Nothing was changed. Close other programs that use it and open it again.")
+                                         : tr("The song was upgraded, but it could not be checked (%1). Close other programs that use it and open it again.");
+        out.unreadable = Error{r.code, said.arg(qs(r.error)).toStdString()};
+    } else if (!r.ran) {
+        out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
+    }
     for (const auto& p : r.problems) out.problems << qs(p);
     return out;
 }

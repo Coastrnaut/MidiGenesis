@@ -2410,6 +2410,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4909: a healthy song of an older format is not called damaged by health and validate (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4909_older_format cli/ws_provider/test_mg4909_older_format.cpp)
+    target_link_libraries(mg4909_older_format PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    set_target_properties(mg4909_older_format PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4909_older_format)
+    foreach(_of "ac01_older_format_not_damaged;olderFormatIsNotDamaged" "ac02_upgraded_when_opened;upgradedWhenOpened"
+                "ac03_damaged_still_exits_five;damagedStillExitsFive" "ac04_newer_format_refused;newerFormatIsRefused"
+                "ac05_protected_folder;protectedFolder" "ac06_upgraded_meanwhile;upgradedMeanwhile"
+                "ac07_could_not_be_checked;couldNotBeChecked" "ac08_open_elsewhere;openElsewhere"
+                "ac09_records_are_checked;recordsAreChecked" "mg_4911.ac01_upgrade_is_named;upgradeIsNamed"
+                "mg_4947.ac01_altered_steps_change_nothing;alteredStepsChangeNothing"
+                "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
+                "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded" "mg_4961.ac02_export_copy_removed;exportCopyIsRemoved")
+        list(GET _of 0 _of_name)
+        list(GET _of 1 _of_slot)
+        if(NOT _of_name MATCHES "^mg_")
+            set(_of_name mg_4909.${_of_name})
+        endif()
+        add_test(NAME backlog.${_of_name} COMMAND mg_qt_tests mg4909_older_format ${_of_slot})
+        set_tests_properties(backlog.${_of_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-4145: a kept candidate edited as a child on the command line (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4145_candidate_edit_cli cli/ws_provider/test_mg4145_candidate_edit_cli.cpp)

@@ -254,6 +254,7 @@ int exitCodeFor(std::string_view codeView) {
                                                      "ws.bridge.token",
                                                      "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
+    if (code == "ws.schema.newer") return kExitRefused;  // MG-4909: a song of a newer program version
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
     if (code == "ws.album.token") return kExitUsage;
@@ -1370,6 +1371,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            if (!access.note.empty()) err << access.note << "\n";  // MG-5235
             damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's

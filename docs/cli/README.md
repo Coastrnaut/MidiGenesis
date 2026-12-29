@@ -5138,6 +5138,7 @@ midigenesis_ws library forget  ID --index FILE [--json]
 - `rebuild` scans the folders (depth 1..8, default 4; links and junctions are not followed). It keeps last-opened
   times from a readable previous library file, replaces an unreadable one, lists damaged workspaces as unreadable, and
   keeps songs it no longer finds as "missing" until you `forget` them.
+- A song of an older format is listed and found like any other; the library reads it without upgrading it (MG-4946).
 - `resolve` finds a song by identity: at its remembered location if that still holds it (other copies are listed,
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
@@ -5168,6 +5169,17 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
   changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
   the project lock.
+- An older format alone is not damage (MG-4909): `health` and `validate` check the file as it is, say `older format (3; this
+  program uses 12); it is upgraded when you open it in the studio or change it, and a safety copy is made first` and `No
+  damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade.`, exit 0 and upgrade
+  nothing. `--json` adds `olderFormat` with `schema`, `current` and `message`; `health` then has no `lastCommit` and one
+  entry in `issues`, and `validate` has `auditChain.status` `not_checked`. Damage in such a file is named and exits 5. A song of
+  a newer format is refused with `ws.schema.newer` (exit 7); with `--json` the answer is then `{"ok": false, "error": ...}`.
+- A command that writes refuses a damaged song of an older format before the upgrade (MG-4961): exit 5 with `ws.health.corrupt`,
+  the damage and the restore are named, and neither the song nor a safety copy is written. `export` to `.mid`, `.mgproj` or
+  `.json` reads a song of an older format through an upgraded temporary copy, also a damaged one as far as it can be read.
+- A song that is busy or cannot be read is not called damaged: `health` gives `integrity` `unknown`, `validate` says that it
+  could not be checked (`couldNotCheck` with `--json`). Exit 5.
 - Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
   space or read-only reasons.
 - Every write of `midigenesis_ws` into an existing song (`command` write requests, `reimport`, `reference --add`, `compose`,

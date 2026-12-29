@@ -381,6 +381,75 @@ private slots:
         QVERIFY(safetyCopies(song).isEmpty());
     }
 
+    // MG-4947: an old song whose record of earlier upgrades was altered is refused in the same way.
+    void oldWithAlteredStepsRefused() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old-altered.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4947_steps"));
+            c.setDatabaseName(dbOf(song));
+            QVERIFY(c.open());
+            QSqlQuery q(c);
+            QVERIFY(q.exec(QStringLiteral("UPDATE schema_migrations SET sha256 = '%1' WHERE version = 1").arg(QString(64, QLatin1Char('0')))));
+            q.finish();
+            c.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4947_steps"));
+        const QByteArray before = songBytes(song);
+        {
+            MainWindow w(opts(d, song));
+            settle();
+            QVERIFY(!w.document()->attached());
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("record of earlier upgrades was changed")), qPrintable(status));
+            QVERIFY2(status.contains(QStringLiteral("neither upgraded nor changed")), qPrintable(status));
+        }
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(userVersion(song), 10);
+        QVERIFY(safetyCopies(song).isEmpty());
+    }
+
+    // MG-4909: an old song that another program holds is not called damaged: the open is refused, nothing changes, no
+    // backup is offered, and once the file is free the song opens.
+    void oldAndBusyNotDamaged() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old-busy.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        QByteArray before;
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4909_busy"));
+            c.setDatabaseName(dbOf(song));
+            QVERIFY(c.open());
+            QSqlQuery q(c);
+            QVERIFY(q.exec(QStringLiteral("PRAGMA journal_mode = DELETE")));  // a writer then keeps readers out
+            q.finish();
+            before = songBytes(song);
+            QVERIFY(q.exec(QStringLiteral("BEGIN EXCLUSIVE")));
+            {
+                MainWindow w(opts(d, song));
+                settle();
+                QVERIFY(!w.document()->attached());
+                const QString status = w.statusBar()->currentMessage();
+                QVERIFY2(status.contains(QStringLiteral("could not be checked (ws.store.busy")), qPrintable(status));
+                QVERIFY2(status.contains(QStringLiteral("Nothing was changed")), qPrintable(status));
+                QVERIFY2(!status.contains(QStringLiteral("damaged")) && !status.contains(QStringLiteral("backup")), qPrintable(status));
+                QVERIFY(damageNotices(w).empty());
+            }
+            QVERIFY(q.exec(QStringLiteral("ROLLBACK")));
+            q.finish();
+            c.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4909_busy"));
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(userVersion(song), 10);
+        QVERIFY(safetyCopies(song).isEmpty());
+        MainWindow w(opts(d, song));
+        settle();
+        QVERIFY(w.document()->attached());
+        QVERIFY(w.document()->songDamage().problems.isEmpty());
+    }
+
     // ac07: a recent song from the start screen opens the same way as one given at program start: the damage notice
     // with its ways, read-only; a second open started while it runs is refused and touches nothing.
     void recentSongShowsNotice() {

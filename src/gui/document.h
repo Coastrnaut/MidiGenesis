@@ -203,6 +203,7 @@ public:
         // the whole report runs again after the upgrade, before anything else is stored.
         bool beforeUpgrade = false;
         int olderVersion = 0;  // MG-5235: the older version of a song file that needs the upgrade; 0: present version or no tables yet
+        std::optional<Error> unreadable;  // MG-4909: busy or not readable now: not damaged, the open is refused
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }

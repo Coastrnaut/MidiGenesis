@@ -1,5 +1,6 @@
 // midigenesis_ws (MG-332). See ws_cli.h and specs/332-mg-332-cli-bridge/contracts/ws-cli.md.
 #include "ws_cli.h"
+#include "ws_cli_test_hook.h"
 
 #include <algorithm>
 #include <vector>
@@ -261,6 +262,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (use create for a new one)");
     SqliteOptions o;
     o.readOnly = true;
+    if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
     auto s = SqliteWorkspaceStore::open(dbPathOf(dir), o);
     if (!s.ok()) {
         Error e = s.error();
@@ -268,6 +270,46 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
         return e;
     }
     return s;
+}
+
+// MG-4909: what the read-only open of `validate` and `health` found. An older format is checked as it is: nothing is
+// upgraded or written. When another window upgrades the song between the opens or during the check, it is opened once more.
+struct SongForCheck {
+    std::unique_ptr<SqliteWorkspaceStore> store;           // this program's format
+    std::optional<SqliteWorkspaceStore::OlderFormat> older;  // else an older format, with what is damaged in it
+    Error error;                                           // else why neither
+};
+
+SongForCheck openForCheck(const std::string& dir) {
+    SongForCheck out;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto store = openReadOnly(dir);
+        if (store.ok()) {
+            out.store = std::move(store).take();
+            return out;
+        }
+        out.error = store.error();
+        if (out.error.code != "ws.store.read_only") return out;
+        SqliteOptions o;
+        o.readOnly = true;
+        o.integrityCheckOnly = true;
+        if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
+        auto asItIs = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+        if (!asItIs.ok()) {
+            out.error = asItIs.error();
+            return out;
+        }
+        if (!asItIs.value()->schemaPending()) continue;  // upgraded meanwhile
+        auto older = asItIs.value()->olderFormat();
+        if (older.ok()) {
+            out.older = std::move(older).take();
+            return out;
+        }
+        out.error = older.error();
+        if (out.error.code != "ws.store.invalid") return out;  // else upgraded meanwhile
+    }
+    out.error = {"ws.store.busy", "another window changed the song while it was read"};
+    return out;
 }
 
 std::string holderText(const LockHolder& h) { return h.app + " " + h.appVersion + ", started " + formatUtc(h.startedAt); }
@@ -546,32 +588,48 @@ int cmdTakeHistory(Ctx& c, const Args& a) {
 // ---------------- validate ----------------
 int cmdValidate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
-    auto store = openReadOnly(a.positional[0]);
-    if (!store.ok()) {
+    const SongForCheck song = openForCheck(a.positional[0]);
+    const auto& store = song.store;
+    if (!store) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
-        const std::string& code = store.error().code;
-        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, store.error());
-        const std::string problem = code + ": " + store.error().message;
+        const std::string& code = song.error.code;
+        if (!song.older && (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer")) return refuse(c, song.error);
+        const bool unchecked = !song.older && songCouldNotBeRead(code);
+        // MG-4909: an older format is not damage; what is damaged in such a file is named.
+        const auto& older = song.older;
+        const std::vector<std::string> found = older ? older->problems : std::vector<std::string>{code + ": " + song.error.message};
         if (c.json) {
             Json j = Json::object();
-            j["ok"] = false;
+            j["ok"] = found.empty();
             j["branches"] = 0;
             j["versionsChecked"] = 0;
             Json ps = Json::array();
-            ps.push(problem);
+            for (const auto& p : found) ps.push(p);
             j["problems"] = ps;
+            Json chain = Json::object();
+            chain["status"] = "not_checked";
+            j["auditChain"] = chain;
+            if (found.empty()) j["olderFormat"] = olderFormatJson(older->schema);
+            if (unchecked) j["couldNotCheck"] = true;
             c.out << j.dump(1) << "\n";
+        } else if (found.empty()) {
+            c.out << olderFormatText(older->schema) << "\n" << olderFormatChecked() << "\nnothing was changed\n";
+        } else if (unchecked) {
+            c.out << "the song could not be checked: " << found.front()
+                  << "\nnothing was changed. Close other programs that use the song, check that you may read its folder, and run validate again\n";
         } else {
-            c.out << "problem: " << problem << "\n"
-                  << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
+            for (const auto& p : found) c.out << "problem: " << p << "\n";
+            c.out << (older ? "the song file is damaged; " : "the workspace database could not be opened for checking; ")
+                  << "nothing was changed. Keep it as it is and "
                      "recover into a new workspace: midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR, or in the "
                      "studio File > Restore Backup as New Workspace (backups are in this workspace's backups folder) or "
                      "File > Import Portable Archive as New Workspace\n";
         }
+        if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;
     }
     std::vector<std::string> problems;
-    auto integrity = store.value()->integrityProblems();
+    auto integrity = store->integrityProblems();
     if (!integrity.ok()) problems.push_back(integrity.error().code + ": " + integrity.error().message);
     else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
@@ -579,7 +637,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     Result<AuditBuilds> builds = AuditBuilds{};
     Result<std::vector<ProviderAuditRecord>> audits = std::vector<ProviderAuditRecord>{};
     {
-        auto reader = store.value()->read();  // released at once: the checks after this one open their own transaction
+        auto reader = store->read();  // released at once: the checks after this one open their own transaction
         if (reader.ok()) builds = auditBuilds(*reader.value());  // MG-2609
         audits = reader.ok() ? reader.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
                              : Result<std::vector<ProviderAuditRecord>>(reader.error());
@@ -606,7 +664,7 @@ int cmdValidate(Ctx& c, const Args& a) {
         }
     }
     std::size_t branchCount = 0, versions = 0;
-    auto svc = WorkspaceService::open(*store.value());
+    auto svc = WorkspaceService::open(*store);
     if (!svc.ok()) {
         problems.push_back(unreadableHistory(svc.error()));
     } else {
@@ -633,7 +691,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     }
     if (svc.ok())  // MG-4050: damage in the history graph and the commit records
         for (auto& p : historyProblems(svc.value())) problems.push_back(std::move(p));
-    nameDamageLines(*store.value(), problems);  // MG-4114
+    nameDamageLines(*store, problems);  // MG-4114
     const bool clean = problems.empty();
     if (c.json) {
         Json j = Json::object();
@@ -893,9 +951,17 @@ int cmdExport(Ctx& c, const Args& a) {
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
     if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
 
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return refuse(c, store.error());
-    auto svc = WorkspaceService::open(*store.value());
+    std::shared_ptr<WorkspaceStore> store;
+    if (auto asItIs = openReadOnly(dir); asItIs.ok()) {
+        store = std::move(asItIs).take();
+    } else if (asItIs.error().code != "ws.store.read_only") {
+        return refuse(c, asItIs.error());
+    } else {  // MG-4961: an older format; a damaged song is not upgraded, but what it still holds can be taken out
+        auto copy = openUpgradedCopy(dir);
+        if (!copy.ok()) return refuse(c, copy.error());
+        store = copy.value();
+    }
+    auto svc = WorkspaceService::open(*store);
     if (!svc.ok()) return refuse(c, svc.error());
     auto snap = a.has("revision") ? svc->snapshotAt(a.get("revision")) : svc->snapshot(a.get("branch", "main"));
     if (!snap.ok()) return refuse(c, snap.error());
@@ -1274,16 +1340,23 @@ int cmdHealth(Ctx& c, const Args& a) {
     HealthFacts facts;
     facts.minFreeBytes = minFree.value();
     facts.freeBytes = freeBytesAt(dir);
-    auto store = openReadOnly(dir);
-    if (!store.ok()) {
-        const std::string& code = store.error().code;
-        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace") return refuse(c, store.error());
-        facts.integrity = IntegrityState::Problems;  // the file exists but cannot be opened: damaged
-        facts.problems.push_back(code + ": " + store.error().message);
+    const SongForCheck song = openForCheck(dir);
+    const auto& store = song.store;
+    if (song.older) {  // MG-4909: an older format is not damage
+        facts.integrity = song.older->problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+        facts.problems = song.older->problems;
+        facts.olderSchema = song.older->schema;
+    } else if (!store) {
+        const std::string& code = song.error.code;
+        // A newer format is refused as validate refuses it.
+        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, song.error);
+        // The file exists but cannot be opened: damaged, unless it only could not be read now.
+        facts.integrity = songCouldNotBeRead(code) ? IntegrityState::Unknown : IntegrityState::Problems;
+        facts.problems.push_back(code + ": " + song.error.message);
     }
     std::optional<WorkspaceService> svc;
-    if (store.ok()) {
-        auto p = store.value()->integrityProblems();
+    if (store) {
+        auto p = store->integrityProblems();
         if (!p.ok()) {
             facts.integrity = IntegrityState::Unknown;
             facts.problems.push_back(p.error().code + ": " + p.error().message);
@@ -1291,7 +1364,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.integrity = p->empty() ? IntegrityState::Ok : IntegrityState::Problems;
             facts.problems = p.value();
         }
-        auto s = WorkspaceService::open(*store.value());
+        auto s = WorkspaceService::open(*store);
         if (s.ok()) {
             svc.emplace(std::move(s).take());
         } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
@@ -1306,7 +1379,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.problems.insert(facts.problems.end(), history.begin(), history.end());
         }
     }
-    if (store.ok()) nameDamageLines(*store.value(), facts.problems);  // MG-4114
+    if (store) nameDamageLines(*store, facts.problems);  // MG-4114
     auto probe = probeLock(dir);
     std::error_code ec;
     const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
@@ -1774,12 +1847,42 @@ std::string canonicalText(const fs::path& p) {
 }
 
 // Read-only sighting of one workspace directory (MG-332 read path plus the non-writing lock probe).
+// MG-4946: a song of an older format is a song like any other; it is read without the upgrade.
+Result<WorkspaceSighting> sightSong(const std::string& dir) {
+    Error why;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto store = openReadOnly(dir);
+        if (store.ok()) {
+            auto svc = WorkspaceService::open(*store.value());
+            if (!svc.ok()) return svc.error();
+            return sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+        }
+        why = store.error();
+        if (why.code != "ws.store.read_only") return why;
+        SqliteOptions o;
+        o.readOnly = true;
+        o.integrityCheckOnly = true;
+        auto asItIs = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+        if (!asItIs.ok()) return asItIs.error();
+        auto older = asItIs.value()->olderSong();
+        if (older.ok()) {
+            WorkspaceSighting s;
+            s.path = canonicalText(pathFromUtf8(dir));
+            s.id = older->id;
+            s.title = older->title;
+            s.headSequence = older->headSequence;
+            s.versions = older->versions;
+            s.branches = older->branches;
+            s.lastCommit = older->lastCommit;
+            return s;
+        }
+        if (older.error().code != "ws.store.invalid") return older.error();  // else upgraded meanwhile: once more
+    }
+    return why;
+}
+
 Result<WorkspaceSighting> sightAt(const std::string& dir) {
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return store.error();
-    auto svc = WorkspaceService::open(*store.value());
-    if (!svc.ok()) return svc.error();
-    auto s = sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+    auto s = sightSong(dir);
     if (!s.ok()) return s.error();
     auto probe = probeLock(dir);
     if (probe.ok() && !probe->held && probe->holder && !probe->holder->released) {
@@ -2015,6 +2118,10 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
         scanAll(seen, bad, absent, depth);
         IdAtPath at = [](const std::string& p) -> std::optional<WorkspaceId> {
             auto store = openReadOnly(p);
+            if (!store.ok() && store.error().code == "ws.store.read_only") {  // MG-4946: older, and still this song
+                auto older = sightSong(p);
+                return older.ok() ? std::optional<WorkspaceId>(older->id) : std::nullopt;
+            }
             if (!store.ok()) return std::nullopt;
             auto svc = WorkspaceService::open(*store.value());
             if (!svc.ok()) return std::nullopt;
@@ -3011,6 +3118,11 @@ Status recheckForStudioWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& st
 // MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
 // workspace codes keep the numbers they always had).
 int exitCodeFor(const std::string& code) { return studio::exitCodeFor(code); }
+
+std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest() {
+    static std::function<void(ws::SqliteOptions&)> hook;
+    return hook;
+}
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);
