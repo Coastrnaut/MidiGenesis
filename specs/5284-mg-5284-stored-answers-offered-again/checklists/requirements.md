@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (ticked from the outside reader's report, closeout/converge-5284-window.md, last section, and spec-handover/mg-5284/window-green-mended.log and t030-tests-d021c583b5.log)
 - [x] No implementation details leak into specification
 
 ## Notes
