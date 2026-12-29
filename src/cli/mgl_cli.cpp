@@ -633,7 +633,7 @@ int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
     if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
-        std::cerr << "error: --out names the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
+        std::cerr << "error: --out is the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
         return code(CliExit::Usage);
     }
     int ec = 0;
@@ -931,8 +931,11 @@ int savePair(const Args& a, PairLock& lock, const std::string& plan, const Compo
     options.say = printPairNews;
     const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)}, options);
     // MG-4759: a person who edits in place is told where the earlier project is, also when the disk did not confirm the save.
-    if (saved.ok() || saved.error().message.ends_with("both files are new"))
+    if (saved.ok() || saved.error().message.ends_with("both files are new")) {
         sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project"));
+        if (isSameFile(pathFromUtf8(a.positional[0]), pathFromUtf8(a.get("out-plan"))))
+            std::cerr << "note: --out-plan replaced the plan " << a.get("out-plan") << "; no copy of its earlier content is kept\n";
+    }
     if (saved.ok()) return 0;
     if (saved.error().code == "pair.same_file") return usage(saved.error().message);
     std::cerr << "error: " << saved.error().message << "\n";
@@ -1129,7 +1132,7 @@ int cmdTransitions(const Args& a) {
         const fs::path out = pathFromUtf8(a.get("out"));
         for (const auto& f : files)
             if (isSameFile(out, f)) {
-                std::cerr << "error: --out names the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+                std::cerr << "error: --out is the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
                 return code(CliExit::Usage);
             }
     }

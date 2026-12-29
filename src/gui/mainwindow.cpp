@@ -2340,7 +2340,8 @@ void MainWindow::installRecoveryQuestion() {
         box.exec();
         if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         if (box.clickedButton() == exportBtn) {
-            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"),
+                                                           nullptr, QFileDialog::DontConfirmOverwrite);  // MG-4755: the export takes a new name only, so no question about replacing
             if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
             return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
         }
@@ -3269,7 +3270,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
             QMessageBox box(QMessageBox::Question, tr("Replace bundle"),
                             (putBack ? tr("A copy left by an earlier export was put back.") + QLatin1Char(' ') : QString()) +
                             (there == exporter::ExistingBundle::Bundle
-                                 ? tr("A bundle named %1 already exists in %2. Replace it? Its files are removed only after the new bundle is complete.")
+                                 ? tr("A bundle named %1 already exists in %2. Replace it? Its files, also ones you changed, are removed only after the new bundle is complete.")
                                  : tr("An empty folder named %1 already exists in %2. Replace it with the new bundle?"))
                                 .arg(safe, QDir::toNativeSeparators(parentDir)),
                             QMessageBox::NoButton, this);

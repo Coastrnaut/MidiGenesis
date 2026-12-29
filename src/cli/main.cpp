@@ -1441,7 +1441,7 @@ int cmdExportPlanned(const Args& a) {
     if (a.has("routing")) {
         const std::string rp = a.get("routing");
         if (rp.empty()) return fail(2, "--routing needs a file name");
-        if (sameFile(rp, a.positional[0]) || sameFile(rp, a.get("out"))) return fail(2, "--routing names the input or output file: " + rp);
+        if (sameFile(rp, a.positional[0]) || sameFile(rp, a.get("out"))) return fail(2, "--routing is the input or output file: " + rp);
         exporter::RoutingDictionary dict;
         std::error_code ec;
         if (std::filesystem::exists(pathFromUtf8(rp), ec)) {

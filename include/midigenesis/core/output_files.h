@@ -19,7 +19,7 @@ struct NamedFile {
 };
 
 // Empty when every output is a file of its own. Otherwise the reason to refuse, for the first output that is an input
-// ("--out names the plan: song.mgl; nothing was written") or another output. One file under another spelling, a hard
+// ("--out is the plan: song.mgl; nothing was written") or another output. One file under another spelling, a hard
 // link or a symbolic link counts as the same (isSameFile). An empty path is skipped; the .bak that an output would leave is
 // "the backup of --project". Writes nothing.
 std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFile>& inputs);

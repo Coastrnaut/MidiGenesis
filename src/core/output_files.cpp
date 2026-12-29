@@ -49,11 +49,11 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
     const auto written = look(outputs), read = look(inputs);
     for (const auto& out : written)
         for (const auto& in : read)
-            if (same(out, in)) return out.file.what + " names " + in.file.what + ": " + out.file.path + "; nothing was written";
+            if (same(out, in)) return out.file.what + " is " + in.file.what + ": " + out.file.path + "; nothing was written";
     for (std::size_t i = 0; i < written.size(); ++i)
         for (std::size_t k = i + 1; k < written.size(); ++k)
             if (same(written[i], written[k]))
-                return written[i].file.what + " and " + written[k].file.what + " name the same file: " + written[k].file.path + "; nothing was written";
+                return written[i].file.what + " and " + written[k].file.what + " are the same file: " + written[k].file.path + "; nothing was written";
     return {};
 }
 
@@ -229,7 +229,12 @@ Status writeFilesTogether(const std::vector<FileToWrite>& files, const ReplaceFa
             return Status::fail(st.error().code, named(m, st.error().message) + state);
         }
         m.replaced = true;
-        if (!st) notConfirmed = Error{st.error().code, "'" + m.name + "' was " + st.error().message};
+        if (!st) {
+            const std::string& said = st.error().message;  // "replaced, but the folder could not be flushed", perhaps with ": " and a reason
+            const auto reason = said.find(": ");
+            notConfirmed = Error{st.error().code, "'" + m.name + "' was written, but the disk didn't confirm that it is stored" +
+                                                      (reason == std::string::npos ? std::string() : said.substr(reason))};
+        }
     }
     cleanUp();
     if (notConfirmed) return *notConfirmed;

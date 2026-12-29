@@ -412,7 +412,7 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
         for (const auto& [key, value] : params.asObject()) {
             // `range gate --append FILE --out FILE` adds a record to FILE and keeps the others.
             if (key == "append") continue;
-            std::string what = key == "args" ? std::string("the input") : "--" + key;
+            std::string what = key == "args" ? std::string("the input") : "the --" + key + " file";
             std::replace(what.begin(), what.end(), '_', '-');
             for (const auto& one : value.isArray() ? value.asArray() : JsonArray{value}) {
                 if (!one.isString()) continue;
