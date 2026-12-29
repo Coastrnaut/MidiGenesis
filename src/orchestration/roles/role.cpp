@@ -12,6 +12,7 @@
 
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 
 namespace mg::orch {
@@ -499,6 +500,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     ProviderAnswer out;
     // MG-1141: every failure carries one fallback reason code on the provenance; a used answer clears it.
     prov.failure.reset();
+    prov.lastAnswer = {};
     auto failWith = [&](std::string reason, const char* code = kFallbackInvalidAnswer) {
         out.ok = false;
         out.failure = std::move(reason);
@@ -545,6 +547,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.withholdOnUnreportedUsage = false;
             prov.callsPerTurn = opts.maxToolCallsPerTurn;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
+            prov.lastAnswer = r.lastAnswer;
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.
             prov.calls += guard.sent() + r.replayedTurns + r.earlierCalls;
@@ -599,6 +602,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const std::int64_t t0 = clockMs(budget);
     const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, budget) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
+    prov.lastAnswer = ai::unusedAnswerOf(resp);
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     prov.calls += resp.earlierCalls;  // MG-4765
     prov.exchange = resp.recordedExchange;  // MG-4207

@@ -707,6 +707,7 @@ void TestMg4207SessionRecord::approvalLinksTheAcceptedScore() {
     QVERIFY(m->saveApiKey(kFakeKey));
     auto* panel = s.w->composerSession();
     panel->providerCheck()->setChecked(true);
+    panel->answerBox()->setQuestionRunner([](const QString&) { return true; });  // MG-5293: an unused answer may go
     ComposerSessionService* svc = panel->service();
     auto linkedRows = [&] {
         int n = 0;

@@ -386,6 +386,7 @@ const QString kOnlyHere = QStringLiteral("This answer is only in this window. If
 const QString kNotSaved = QStringLiteral("This answer couldn't be saved and is only in this window. If the program stops or the power fails, it is lost. Save it as a file to keep it.");
 QString savedIn(const QString& file) { return QStringLiteral("The full reply is saved in %1. You can show or copy it below.").arg(shown(file)); }
 const QString kLost = QStringLiteral("This answer was paid for and is only in this window. If you go on, it is lost.");
+const QString kLostUnpaid = QStringLiteral("This answer is only in this window. If you go on, it is lost.");  // MG-5292: a stand-in's answer cost nothing
 // Every file below `folder` whose bytes hold `part`.
 QStringList filesHolding(const QString& folder, const std::string& part) {
     QStringList found;
@@ -795,7 +796,7 @@ void TestVerbReplyKept::unsavedReplyIsAskedAboutBeforeTheNextSend() {
     QVERIFY(prepareSection(panel, *s.svc));
     QVERIFY(person.asked.isEmpty());  // Prepare loses nothing
     QVERIFY(!panel.confirmSend());
-    QCOMPARE(person.asked, QStringList{kLost});
+    QCOMPARE(person.asked, QStringList{kLostUnpaid});
     QCOMPARE(api.provider->calls(), 1);
     QCOMPARE(panel.keptReplyText().toStdString(), bad);
     person.yes = true;
@@ -854,12 +855,12 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     QVERIFY(apiPerson.asked.isEmpty());
     QVERIFY(QFile::remove(stored));  // by someone else
     QVERIFY(!apiPanel.mayLoseReply());
-    QCOMPARE(apiPerson.asked, QStringList{kLost});
+    QCOMPARE(apiPerson.asked, QStringList{kLostUnpaid});
     QVERIFY(apiPanel.answerBox()->save());  // the second reply, in its turn
     QVERIFY(apiPanel.mayLoseReply());
     QVERIFY(QFile::remove(byHand));
     QVERIFY(!apiPanel.mayLoseReply());
-    QCOMPARE(apiPerson.asked, (QStringList{kLost, kLost}));
+    QCOMPARE(apiPerson.asked, (QStringList{kLostUnpaid, kLostUnpaid}));
 }
 
 void TestVerbReplyKept::newSongThatCannotBeStored() {
@@ -1380,7 +1381,7 @@ void TestVerbReplyKept::deleteTheReply() {
     apiPerson = Person();
     apiPerson.answers(apiPanel);
     removeApi->click();  // No
-    QCOMPARE(apiPerson.asked, QStringList{kLost});
+    QCOMPARE(apiPerson.asked, QStringList{kLostUnpaid});
     QCOMPARE(apiPanel.keptReplyText().toStdString(), reply);
 }
 
@@ -2252,7 +2253,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
     QVERIFY(!panel.preview()->applyEnabled());
     QVERIFY(!panel.mayLoseReply());
-    QCOMPARE(person.asked, QStringList{kLost});
+    QCOMPARE(person.asked, QStringList{kLostUnpaid});
     panel.proofE()->setSentence(kBand);
     QVERIFY(panel.proofE()->prepareAiBrief() && !panel.proofE()->confirmSend());
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));

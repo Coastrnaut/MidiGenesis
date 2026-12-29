@@ -29,6 +29,7 @@ public:
 
 private:
     AiSongFlow* flow_;
+    QLabel* intro_;
     QLabel* reasons_;
     QPlainTextEdit* editor_;
     QLabel* result_;

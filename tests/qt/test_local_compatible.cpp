@@ -125,6 +125,7 @@ private slots:
     void reasoningContentIsNeverParsed();
     void truncatedBeforeAnswerIsTyped();
     void cutToolArgumentsAreTruncated();  // MG-1954
+    void refusedToolCallHandsItsWordsOver();  // MG-5293
     void brokenUsageIsNotGiven();         // MG-5240
     void anErrorCanNameItsUsage();        // MG-5240
     void aRefusedAnswerKeepsItsCounts();  // MG-5240
@@ -232,6 +233,29 @@ void TestLocalCompatible::cutToolArgumentsAreTruncated() {
     QVERIFY(!m.ok);
     QCOMPARE(m.failure.code, std::string("response.malformed"));
     QCOMPARE(m.failure.message, std::string("tool call arguments are not valid JSON"));
+}
+
+// MG-5293 FR-007a: an answer refused for its tool calls hands over its text, the calls read so far and the raw part of the bad one.
+void TestLocalCompatible::refusedToolCallHandsItsWordsOver() {
+    const auto call = [](const char* id, const char* name, const char* arguments) {
+        return QJsonObject{{"id", id}, {"type", "function"}, {"function", QJsonObject{{"name", name}, {"arguments", arguments}}}};
+    };
+    const auto answer = [](const char* finish, const QJsonArray& calls) {
+        const QJsonObject msg{{"role", "assistant"}, {"content", "The first bars"}, {"reasoning_content", "PRIVATEWORD"}, {"tool_calls", calls}};
+        MockHttpServer srv;
+        srv.body = QJsonDocument(QJsonObject{{"id", "c4"}, {"model", "test-model-b"},
+                                             {"choices", QJsonArray{QJsonObject{{"index", 0}, {"message", msg}, {"finish_reason", finish}}}},
+                                             {"usage", QJsonObject{{"prompt_tokens", 5}, {"completion_tokens", 64}}}})
+                       .toJson(QJsonDocument::Compact);
+        return OpenAiCompatibleProvider(localFor(srv)).send(req());
+    };
+    const auto cut = answer("length", {call("t1", "set_tempo", R"({"bpm": 90})"), call("t2", "set_key", R"({"key": "D)")});
+    QCOMPARE(cut.failure.code, std::string("tool.arguments_truncated"));
+    QVERIFY(cut.text.empty() && cut.toolCalls.empty());
+    QCOMPARE(cut.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}\n\nset_key\n{\"key\": \"D"));
+    const auto twice = answer("tool_calls", {call("t1", "set_tempo", R"({"bpm":90})"), call("t1", "set_key", "{}")});
+    QVERIFY(!twice.ok && twice.text.empty() && twice.toolCalls.empty());
+    QCOMPARE(twice.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}\n\nset_key\n{}"));
 }
 
 // MG-5240 FR-004: an answer with a usage that can't be read in full. The stand-in's model has a price in this test, so a limit counts

@@ -233,11 +233,23 @@ struct StructuredResponse {
     std::optional<AnsweredBy> answeredBy;  // MG-4765: set only when the answer was stored by an earlier part of the run
     int earlierCalls = 0;  // MG-4765: further requests that earlier parts of the run made for it; they count towards the call limits
     // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
-    // came before its stream broke, so `text` is empty.
+    // came before its stream broke, so `text` is empty. MG-5293: also those of a declined answer; tool calls come after the text.
     // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
-    // written to a record; with transcripts on it is in the song's encrypted copy.
+    // written to a record; with transcripts on it is in the song's encrypted copy. One exception (MG-5293): the words of a plan
+    // request that are neither isolationDenied nor refusedRaw, and pass partMayBeKept when they are a part, are kept in the song.
     std::string refusedText;
+    bool refusedRaw = false;  // MG-5293: refusedText is a server's body as it came, not the model's words; never stored
     bool isolationDenied = false;  // MG-4612: the outermost checks denied it; no kept transcript holds its text or tool calls
+    bool heldInRecord = false;     // MG-5293: the song's record of the run holds the whole answer; set for a recorded single request
+};
+
+// MG-5293: the words of an answer for the person, when the run could not use it. In memory only: never in a record, log or hash.
+struct UnusedAnswer {
+    std::string text;             // as answerForThePerson; "" = there is none
+    bool held = false;            // the song's record of the run holds the whole answer
+    bool refusedByCheck = false;  // a safety check refused it
+    bool raw = false;             // a server's body as it came, not the model's words
+    bool brokeOff = false;        // raw, and only as far as it came
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);
@@ -270,6 +282,11 @@ public:
 // MG-4749: a request may cost money: a real model that is not on this computer or that uses the person's account. A model on
 // this computer and a stand-in are free.
 bool mayCharge(const ModelProvider& p);
+// MG-5292: the words of an answer for the person, as they came: its text (else that of a refused or cut-off answer), then each tool
+// call with its name and input. Empty: no words arrived. The model's private reasoning is never in it.
+std::string answerForThePerson(const StructuredResponse& r);
+// MG-5293: adds one tool call to such words: its name, then its input as far as it came.
+void addToolCallWords(std::string& words, std::string_view name, std::string_view input);
 
 // MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
 // inside it is asked, so a refusal costs nothing.

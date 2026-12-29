@@ -187,7 +187,7 @@ public:
     // MG-4749: `gate` decides about each request (paused: it waits; stopped or a stored stop: nothing is sent).
     // MG-4740: `locks` is the last question before each request.
     // MG-4969: `keep` stores the paid answer of another model, which the run doesn't use.
-    using KeepOther = std::function<Status(const ai::StructuredResponse&)>;
+    using KeepOther = std::function<Status(const std::string& role, const ai::StructuredResponse&)>;
     RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep)
         : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)) {}
     std::string name() const override { return inner_->name(); }
@@ -216,7 +216,7 @@ public:
         const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (gate_->stopped() && r.failure.code == "net.uncertain_delivery");
         if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
         if (ai::answeredByOtherModel(r))
-            if (const Status kept = keep_(r); !kept.ok()) r.failure.message += ". The answer could not be kept in the song: " + kept.error().message;
+            if (const Status kept = keep_(req.role, r); !kept.ok()) r.failure.message += ". The answer could not be kept in the song: " + kept.error().message;
         return r;
     }
     void cancel() override {
@@ -304,6 +304,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         waitNotice_->stop();
         endTold_ = true;
+        judgeUnstoredAnswer();
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
         noteUnsavedAnswer();  // MG-4103 (reader K 1)
@@ -428,7 +429,8 @@ void ComposerSessionService::tellLeftSong() {
         return;
     }
     QString kept;
-    if (coordinator_ && coordinator_->usage().providerCalls > 0)
+    const bool inTheTab = notRecorded_->answer && lostAnswerInTab();  // MG-5292: the status says where the last answer is
+    if (!inTheTab && coordinator_ && coordinator_->usage().providerCalls > 0)
         kept = persistsHere() && recordSaved_ && waitingUnstored() == 0
                    ? tr(" Answers that arrived are stored with the song and branch they were made for: go back there to use them.")
                    : tr(" Answers that arrived could not be stored in a song folder: they are lost when the studio closes.");
@@ -538,13 +540,14 @@ Status ComposerSessionService::lockBeforeSend(const StudioDocument::ShownMark& m
     }, Status::fail(orch::kRunStoppedCode, "the session closed"));
 }
 
-// MG-4969: listed in AI activity under "Refused AI answers", with its notes when it has any. Without a song folder that can be
-// written nothing of a session is kept.
+// MG-4969: listed in AI activity under "Refused AI answers", with its notes when it has any. Without a song folder nothing of a
+// session is kept.
 Status ComposerSessionService::keepOtherModelAnswer(const ai::StructuredResponse& answer, const QString& folder) {
     return inWindowThread<Status>(closing_, [&answer, folder, this]() -> Status {
         if (doc_->workspaceFolder() != folder) return Status::fail(kLeftSongCode, "another song is open");  // never into that one
         ws::WorkspaceService* svc = doc_->workspaceService();
-        if (!svc || svc->readOnly()) return okStatus();
+        if (!svc) return okStatus();
+        if (svc->readOnly()) return Status::fail("ws.service.read_only", "the song folder is read-only");
         auto& ids = ws::processIdGenerator();
         auto task = ids.next<ws::IdKind::Task>();
         if (!task.ok()) return task.error();
@@ -738,7 +741,11 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         }
     }
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); },  // MG-832
-                                                 [this, folder = doc_->workspaceFolder()](const ai::StructuredResponse& r) { return keepOtherModelAnswer(r, folder); });
+                                                 [this, folder = doc_->workspaceFolder(), lost = notRecorded_](const std::string& role, const ai::StructuredResponse& r) {
+                                                     Status kept = keepOtherModelAnswer(r, folder);
+                                                     if (!kept.ok()) lost->lost({role, ai::answerForThePerson(r)});  // MG-5292
+                                                     return kept;
+                                                 });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
@@ -893,10 +900,10 @@ std::optional<orch::DurableRoleLoopConfig> ComposerSessionService::loopRecords()
 orch::ToolLoopRunner ComposerSessionService::recordingRunner() {
     auto c = loopRecords();
     if (!c) return {};
-    c->onNotRecorded = [what = notRecorded_](const std::string& role, bool reply) {
+    c->onNotRecorded = [what = notRecorded_](const orch::UnrecordedAnswer& a) {
+        if (a.reply) return what->lost({a.role, a.text, a.used});
         const std::scoped_lock l(what->mutex);
-        if (reply) what->lostAnswers.insert(role);
-        else what->request = true;
+        what->request = true;
     };
     c->onUnread = [what = notRecorded_](const Error& why) {
         const std::scoped_lock l(what->mutex);
@@ -1069,6 +1076,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    // MG-5292: after the refusals that ask nothing, before anything is recorded; resumeRun() has asked already.
+    if (params_.useProvider && !resuming_ && !mayDropAnswer()) return false;
     if (params_.useProvider)
         if (const QString no = placeForAnswers(orch::sessionRoleOrder(cfg)); !no.isEmpty()) {  // MG-4749: before the consent question
             nextAccess_.reset();
@@ -1193,6 +1202,8 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
+    outcomesRead_ = outcomesDone_ = 0;
+    unusedRoles_.clear();
     // MG-4558: a role whose model changed since its latest stored proposal is named before the first request of this Start,
     // and the lines are recorded with the session first. The start goes on (no question); nothing else changes when none.
     modelChanges_ = roleModelChanges();
@@ -1201,6 +1212,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         recordSaved_ = st.ok();
         noteSaveOutcome(st);
     }
+    if (cfg.provider) dropUnstoredAnswer();  // MG-5292: the person has let it go, or saved it
     runAsync();
     return true;
 }
@@ -1753,6 +1765,71 @@ QString offlineMark(bool offlineByLimit) {
 }
 }  // namespace
 
+bool ComposerSessionService::mayDropAnswer() {
+    if (!unstoredAnswer_ || !answerDropCheck_ || answerDropCheck_()) return true;
+    setRefusal(tr("Nothing was sent. The earlier answer is kept in the Session tab."));
+    emit updated();
+    return false;
+}
+
+void ComposerSessionService::dropUnstoredAnswer() {
+    if (!unstoredAnswer_) return;
+    unstoredAnswer_.reset();
+    unusedRoles_.clear();
+    outcomesDone_ = outcomesRead_;
+    status_.remove(unstoredAnswerPlace()).remove(unstoredAnswersPlace());
+    emit unstoredAnswerChanged();
+}
+
+void ComposerSessionService::judgeUnstoredAnswer() {
+    if (!coordinator_) return;
+    std::vector<std::pair<std::string, ai::UnusedAnswer>> texts;  // the role and its words
+    auto& a = notRecorded_->answer;
+    const bool ended = a && !a->judged;
+    if (ended) {
+        a->judged = true;
+        const auto& changes = coordinator_->proposals();  // not the earlier changes that a resumed run carries along
+        a->listed = std::any_of(changes.begin(), changes.end(), [&](const auto& p) { return awaiting(p.status) && a->changes.count(p.id) > 0; });
+    }
+    const bool lost = a && !a->listed && !a->text.empty() && (ended || lostAnswerInTab());  // not one that the person has let go
+    if (lost) texts.push_back({a->role, {a->text}});
+    const auto& outcomes = coordinator_->roleOutcomes();
+    if (outcomes.size() == outcomesRead_ && !ended) return;
+    outcomesRead_ = outcomes.size();
+    unusedRoles_.clear();
+    for (std::size_t i = outcomesDone_; i < outcomes.size(); ++i) {  // MG-5293
+        const auto& o = outcomes[i];
+        if (o.unusedAnswer.text.empty()) continue;
+        const auto same = std::find_if(texts.begin(), texts.end(), [&](const auto& t) { return t.first == o.role && t.second.text == o.unusedAnswer.text; });
+        if (same != texts.end()) {
+            if (o.unusedAnswer.refusedByCheck) same->second.refusedByCheck = true;
+            continue;
+        }
+        texts.push_back({o.role, o.unusedAnswer});
+        if (const QString who = roleTitle(o.role); !unusedRoles_.contains(who)) unusedRoles_ << who;
+    }
+    if (texts.empty()) return;
+    AiAnswerBox::Answer box{{}, "session-" + runId_, paidRun_, {}, lost, true};
+    QStringList roles;
+    ai::UnusedAnswer all;
+    for (const auto& [role, answer] : texts) {
+        const QString who = roleTitle(role);
+        if (!roles.contains(who)) roles << who;
+        if (texts.size() > 1) box.text += (box.text.empty() ? "" : "\n\n") + who.toStdString() + "\n";
+        box.text += answer.text;
+        if (!answer.held) box.heldInSong = false;
+        if (answer.refusedByCheck) all.refusedByCheck = true;
+        if (answer.raw) {
+            all.raw = true;
+            all.brokeOff = answer.brokeOff;
+        }
+    }
+    unstoredAnswer_ = std::move(box);
+    unstoredNote_ = (QStringList((texts.size() > 1 ? tr("These are the answers of %1.") : tr("This is the answer of %1.")).arg(roles.join(QStringLiteral(", ")))) +
+                     AiAnswerBox::checkNotes(all)).join(QLatin1Char(' '));
+    emit unstoredAnswerChanged();
+}
+
 void ComposerSessionService::finishRefresh() {
     if (!coordinator_ || isRunning()) return;
     const auto& c = *coordinator_;
@@ -1805,13 +1882,24 @@ void ComposerSessionService::finishRefresh() {
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
+    if (c.status() != orch::SessionStatus::Idle && !unusedRoles_.isEmpty()) {  // MG-5293
+        const bool one = unusedRoles_.size() == 1;
+        setStatus((one ? tr("The answer of %1 could not be used.") : tr("The answers of %1 could not be used.")).arg(unusedRoles_.join(QStringLiteral(", "))) +
+                  (unstoredAnswer_ ? (one ? unstoredAnswerPlace() : unstoredAnswersPlace()) : QString()) + QLatin1Char(' ') + status_);
+    }
     // MG-4749: also when no role came after the one whose record failed
-    if (c.status() != orch::SessionStatus::Idle && !notRecorded_->lostAnswers.empty()) {
-        QStringList roles;
-        for (const auto& r : notRecorded_->lostAnswers) roles << q(r);
-        setStatus(tr("An answer could not be stored in the song, so nothing more was sent. That answer is lost. It may already have been "
-                     "charged. ") +
-                  (c.stoppedAt().empty() ? tr("%1 was done offline. ").arg(roles.join(QStringLiteral(", "))) : QString()) + status_);  // MG-4765: a resumed run stops there
+    if (const auto& a = notRecorded_->answer; c.status() != orch::SessionStatus::Idle && a) {
+        const QString who = roleTitle(a->role);
+        // MG-5292: what became of the answer
+        const QString said = a->listed ? tr("An answer of %1 could not be recorded in the song, so nothing more was sent. The changes that could be used "
+                                            "are in the list.").arg(who)
+                             : a->text.empty() ? tr("The outcome of a request for %1 could not be stored in the song, so nothing more was sent.").arg(who)
+                                               : tr("An answer of %1 could not be stored in the song, so nothing more was sent.").arg(who) +
+                                                     (lostAnswerInTab() ? unstoredAnswerPlace() : QString());
+        const auto& outcomes = c.roleOutcomes();
+        const bool offline = !a->used || std::any_of(outcomes.begin(), outcomes.end(), [&](const auto& o) { return o.role == a->role && o.fallback; });
+        setStatus(said + tr(" It may already have been charged. ") +
+                  (offline && c.stoppedAt().empty() ? tr("%1 was done offline. ").arg(q(a->role)) : QString()) + status_);  // MG-4765: a resumed run stops there
     } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
     }
@@ -2064,6 +2152,9 @@ std::optional<std::string> ComposerSessionService::keepAnswerFromRun(const std::
 // session's state refuses (the review would not keep it either).
 std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::string& role, const orch::Snapshot& base,
                                                                  const std::vector<orch::SessionProposal>& answer) {
+    if (const std::scoped_lock l(notRecorded_->mutex); notRecorded_->answer && notRecorded_->answer->used && notRecorded_->answer->role == role)
+        for (const auto& p : answer)  // MG-5292: the offline engine's changes aren't of the answer
+            if (p.author.kind != orch::ProposalAuthorKind::OfflineEngine) notRecorded_->answer->changes.insert(p.id);
     auto* bridge = doc_->bridge();
     auto* svc = doc_->workspaceService();
     arrivedUnsaved_ += static_cast<int>(answer.size());  // MG-4399: until all of it is stored
@@ -2475,8 +2566,10 @@ void ComposerSessionService::settleResumeRecord() {
     (void)saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + QLatin1Char(' ') +
-                  (notRecorded_->lostAnswers.empty()
+                  (!notRecorded_->answer
                        ? resumeHint(tr("The AI run did not finish; choose Resume interrupted run to continue it"))
+                   : lostAnswerInTab()
+                       ? tr("The AI run did not finish; choose Resume interrupted run to continue it. It asks before that answer is asked for again.")
                        : tr("The AI run did not finish; choose Resume interrupted run to continue it. It asks before the lost part is sent again.")));
 }
 
@@ -2733,9 +2826,10 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
                                "stay in the song and are not asked for again. Retry the save (Edit > Retry save, or the save status), then resume. "
                                "Nothing was sent."));
     if (!info.decisions.empty() && !loopPrompter_)
-        return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
+        return refuse(tr("Not resumed: the song holds no answer to %n turn(s) that were sent; decide each one first.", "", int(info.decisions.size())));
     if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
         if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) return refuse(q(no->message));
+    if (resume_->params.useProvider && !mayDropAnswer()) return false;  // MG-5292: the first question, after the refusals that ask nothing
     overrideProvider_ = provider;
     overrideModel_ = model;
     const QString otherModel = modelRefusal();  // MG-4765: first, so every later question is about a known model
@@ -2917,6 +3011,10 @@ void ComposerSessionPanel::build() {
     log_->setAccessibleName(tr("Session run log"));
     log_->setReadOnly(true);
     root->addWidget(log_, 1);
+    answer_ = new AiAnswerBox(this);  // MG-5292: an answer that the song could not store
+    root->addWidget(answer_);
+    showUnstoredAnswer(answer_, svc_);
+    connect(svc_, &ComposerSessionService::unstoredAnswerChanged, this, [this] { refreshViews(); });
     statusLabel_ = new QLabel(this);
     statusLabel_->setObjectName("sessionStatus");
     statusLabel_->setAccessibleName(tr("Session status"));
@@ -3008,7 +3106,7 @@ void ComposerSessionPanel::build() {
         });
     if (!svc_->hasLoopDecisionPrompter()) {  // MG-611 follow-up: the person decides each lost-answer turn
         svc_->setLoopDecisionPrompter([](const ComposerSessionService::LoopDecision& d) {
-            QMessageBox box(QMessageBox::Warning, tr("Answer lost"),
+            QMessageBox box(QMessageBox::Warning, tr("Answer not in the song"),
                             (d.noAnswer ? tr("Turn %1 of %2 was sent, but no answer came. It may already have been charged.\n\n")
                                         : tr("Turn %1 of %2 was sent, but its answer was not saved. It may already have been charged. A change made from it may already be waiting in the list of changes.\n\n"))
                                     .arg(d.turn)

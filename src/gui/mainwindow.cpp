@@ -39,6 +39,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_answer_box.h"       // MG-5231: hasAnswer
 #include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
@@ -4266,7 +4267,9 @@ Status MainWindow::newSongCommand() {
 // MG-4399: a paid request of the composer session is under way. The question of the other AI windows (MG-4260). After "stop" the
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
 // MG-4443: the same for an AI action on a selection that asks a model, in one question. A stand-in is waited for without one.
+// MG-4441: and for a plan request of Compose with AI; one that is held back costs nothing, so it is stopped without the question.
 bool MainWindow::mayStopSessionRequest() {
+    auto* flow = findChild<AiSongFlow*>();
     // MG-4936: a Claude Code send that is still in its own window, for example for a song from the brief. An answer that came
     // before the stop keeps the studio open.
     for (auto* send : findChildren<CliSendPreviewDialog*>()) {
@@ -4277,6 +4280,7 @@ bool MainWindow::mayStopSessionRequest() {
         }
         if (!closesWhenSendEnds_) {
             closesWhenSendEnds_ = true;
+            if (flow) flow->cancelUnrecorded();
             connect(send, &QObject::destroyed, this, [this, outcome = send->sharedOutcome()] {
                 closesWhenSendEnds_ = false;
                 if (*outcome && (*outcome)->response.ok) statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
@@ -4288,45 +4292,57 @@ bool MainWindow::mayStopSessionRequest() {
         return false;
     }
     auto* session = session_ ? session_->service() : nullptr;
-    if (session && !session->isRunning()) session = nullptr;
+    // MG-5292: until its end is told, the window doesn't know yet of an answer that the song couldn't store.
+    const auto goesOn = [](ComposerSessionService* s) { return s->isRunning() || s->endNotToldYet(); };
+    if (session && !goesOn(session)) session = nullptr;
     QPointer<ContextActionDialog> action;
     for (auto* dlg : findChildren<ContextActionDialog*>())
         if (dlg->requestRuns()) action = dlg;
-    if (!session && !action) return true;
+    const auto runningPlan = [this, flow] { return flow && !sessionEnds_ && flow->paidRequestRuns() ? flow : nullptr; };
+    auto* plan = runningPlan();
+    if (!session && !action && !plan) return true;
     if (closesWhenRunEnds_) {  // pressed again while it stops: the window waits, as the other AI windows do
         statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
         return false;
     }
-    const bool paid = (session && session->paidRequestRuns()) || (action && action->paidRequestRuns());
-    const bool ends = session && session->endsBeforeClose();
-    if (!paid && !action && !ends) return true;
+    const bool paid = (session && session->paidRequestRuns()) || (action && action->paidRequestRuns()) || (plan && !plan->requestHeldBack());
+    const bool ends = session && (session->endsBeforeClose() || (!sessionEnds_ && session->endNotToldYet()));
+    if (!paid && !action && !ends && !plan) return true;
     if (paid && !askToStopRequests()) {
         statusBar()->showMessage(tr("Not closed: an AI request is running."));
         return false;
     }
-    if ((!paid && !ends) || (session && !session->isRunning())) session = nullptr;  // a stand-in's run ends with the song, as before
-    if (!session && !action) return true;
+    if ((!paid && !ends) || (session && !goesOn(session))) session = nullptr;  // a stand-in's run ends with the song, as before
+    plan = runningPlan();  // it may have ended, or started after its pause, while the question was open
+    if (!session && !action && !plan) return true;
     closesWhenRunEnds_ = true;
+    if (flow) flow->cancelUnrecorded();
     auto* waiting = new QObject(this);
-    const auto closeWhenEnded = [this, waiting, session, action] {
-        if (!closesWhenRunEnds_ || (session && session->isRunning()) || (action && action->requestRuns())) return;
+    const auto closeWhenEnded = [this, waiting, session, action, plan, goesOn] {
+        if (!closesWhenRunEnds_ || (session && goesOn(session)) || (action && action->requestRuns()) || (plan && plan->paidRequestRuns())) return;
         waiting->deleteLater();
         closesWhenRunEnds_ = false;
         close();
     };
     if (session) connect(session, &ComposerSessionService::updated, waiting, closeWhenEnded, Qt::QueuedConnection);
+    const auto ended = [this, waiting, closeWhenEnded](bool answersKept, const QString& why) {
+        if (answersKept) return closeWhenEnded();
+        if (!closesWhenRunEnds_) return;
+        waiting->deleteLater();
+        closesWhenRunEnds_ = false;
+        statusBar()->showMessage(why);
+    };
     if (action)
-        connect(action, &ContextActionDialog::requestEnded, waiting, [this, waiting, closeWhenEnded](bool answersKept) {
-            if (answersKept) {
-                closeWhenEnded();
-                return;
-            }
-            waiting->deleteLater();
-            closesWhenRunEnds_ = false;
-            statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        connect(action, &ContextActionDialog::requestEnded, waiting, [ended](bool answersKept) {
+            ended(answersKept, tr("Not closed: an AI answer isn't saved in the song."));
         }, Qt::QueuedConnection);
-    if (session) session->endForClose();
+    if (plan)
+        connect(plan, &AiSongFlow::requestEnded, waiting, [ended](bool answersKept) {
+            ended(answersKept, tr("Not closed: an answer of the AI is only in this window."));
+        }, Qt::QueuedConnection);
+    if (session && session->isRunning()) session->endForClose();
     if (action) action->cancelRequest();
+    if (plan) plan->cancel();
     statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
     return false;
 }
@@ -4576,12 +4592,20 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         e->ignore();
         return;
     }
+    if (auto* flow = findChild<AiSongFlow*>()) flow->cancelUnrecorded();  // MG-4441: the questions below must not let it leave
     for (auto* action : findChildren<ContextActionDialog*>())  // MG-4448: after the request of an action, before the session's answer
         if (!sessionEnds_ && !action->mayLoseAnswer()) {
             statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
             e->ignore();
             return;
         }
+    // MG-5292: an answer that the song could not store, in the Session tab or in Compose with AI. Nobody is asked when Windows ends the session.
+    auto* plans = findChild<AiSongFlowPanel*>();
+    if (!sessionEnds_ && ((session_ && !session_->mayLoseAnswer()) || (plans && !plans->mayLoseAnswer()))) {
+        statusBar()->showMessage(tr("Not closed: an answer of the AI is only in this window."));
+        e->ignore();
+        return;
+    }
     if (!mayLoseSessionAnswer()) {
         statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();

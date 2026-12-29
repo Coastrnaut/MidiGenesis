@@ -47,6 +47,10 @@ struct Presser {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || box->property("answered").toBool()) return;  // not by address: the next box may lie at the same one
             box->setProperty("answered", true);
+            if (box->text().contains("only in this window")) {  // MG-5293: an answer that no role could use; not what this test counts
+                for (QAbstractButton* b : box->buttons())
+                    if (b->text().remove(QLatin1Char('&')).startsWith(QStringLiteral("Discard"))) return b->click();
+            }
             asked << box->text();
             defaults << (box->defaultButton() ? box->defaultButton()->text().remove(QLatin1Char('&')) : QString());
             for (QAbstractButton* b : box->buttons())
@@ -835,8 +839,8 @@ void TestMg4765ResumeModel::fewerCallsThanRolesIsSaid() {
     QVERIFY2(answer.asked.front().contains("2 role(s) that already answered would be asked again: ") &&
                  answer.asked.front().contains("This run may send only 1 more request(s), so it stops before all of them are asked."),
              answer.asked.front().toUtf8() + "\n" + song.told());
-    const QString said = service(s)->statusText();
-    QVERIFY2(said.startsWith("Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
+    const QString said = service(s)->statusText();  // MG-5293: before it, whose answer could not be used
+    QVERIFY2(said.contains(" Stopped at ") && said.contains(": this run has no calls left. Nothing more was sent and the run is kept."), qPrintable(said));
 }
 
 // Ruling 412: the first role's answer was lost and the run has sent all that it may. Retry isn't offered; nothing is sent.
@@ -1322,9 +1326,11 @@ void TestMg4765ResumeModel::cancelledPlanAllowsResume() {
     service(s)->cancel();
     QCOMPARE(service(s)->coordinator()->status(), orch::SessionStatus::Cancelled);
     interruptAt(s, 1);
+    Presser letGo(QStringLiteral("Cancel"));  // the run before has an answer in the box (MG-5293)
     pressResume(s);
     interrupted(s, before + 1);
     if (QTest::currentTestFailed()) return;
+    QVERIFY2(letGo.asked.isEmpty(), qPrintable(letGo.asked.join('\n')));
     QVERIFY(song.sentBy.back() != own);
 }
 

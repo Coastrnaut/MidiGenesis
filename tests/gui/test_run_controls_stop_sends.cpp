@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QScopeGuard>
 #include <QSqlDatabase>
@@ -1836,9 +1837,10 @@ void TestRunControlsStopSends::answerNotRecorded() {
     ENDS(s);
     QCOMPARE(s.mock->requests.load(), holdAt);
     const bool answer = kind == "toolloop.turn_answered";
-    QCOMPARE(s.run()->statusText().count(QStringLiteral("An answer could not be stored in the song, so nothing more was sent.")), answer ? 1 : 0);
-    // the person learns what became of the paid answer, and nothing says that it is kept
-    QCOMPARE(s.run()->statusText().contains(QStringLiteral("That answer is lost. It may already have been charged. ")), answer);
+    // MG-5292: the person learns whose answer it is and where to read it, and nothing says that it is kept
+    static const QRegularExpression w1(QStringLiteral("An answer of [^.]+ could not be stored in the song, so nothing more was sent\\. You can read, copy or save it "
+                                                      "in the Session tab\\. It may already have been charged\\. "));
+    QCOMPARE(s.run()->statusText().count(w1), answer ? 1 : 0);
     if (answer) QVERIFY2(!s.run()->statusText().contains(QStringLiteral("answered turns are not sent again")), qPrintable(s.run()->statusText()));
     QCOMPARE(s.run()->statusText().count(QStringLiteral("The song could not record a step of the run, so nothing more was sent.")), answer ? 0 : 1);
 }
@@ -2032,6 +2034,7 @@ void interruptAt(const QTemporaryDir& d, int request, std::optional<ws::SessionI
     s.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(s.controls()->statusText().contains(QStringLiteral("Paused: nothing more is sent")) || !s.run()->isRunning(), 30000);
     QVERIFY2(s.run()->isRunning(), "the run ended instead of waiting");
+    Presser letGo(QStringLiteral("Discard the answer"));  // MG-5293: closing asks about the answers that no role could use
     button(s.controls(), "sessionSaveClose")->click();
     QTRY_VERIFY_WITH_TIMEOUT(!s.w->isVisible(), 20000);
 }

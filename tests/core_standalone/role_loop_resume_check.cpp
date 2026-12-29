@@ -385,6 +385,214 @@ MG_TEST_MAIN(role_loop_resume_check) {
         }
     }
 
+    // ---- MG-5292: the words of an answer that the song can't record are handed on, once ----
+    {
+        {  // 5292 text: as they came, the tool calls after them in their order, the private reasoning never
+            ai::StructuredResponse r = endTurn(" two  spaces\n\xC3\xA9 ");
+            check(ai::answerForThePerson(r) == " two  spaces\n\xC3\xA9 ", "5292: the words are unchanged byte by byte");
+            Json bars = Json::object();
+            bars["bars"] = 4;
+            r.toolCalls = {ai::ToolCall{"a", "song_summary", Json::object()}, ai::ToolCall{"b", "propose_change", bars}};
+            Json thought = Json::object();
+            thought["thinking"] = "private reasoning";
+            r.contentBlocks = {thought};
+            check(ai::answerForThePerson(r) == " two  spaces\n\xC3\xA9 \n\nsong_summary\n{}\n\npropose_change\n" + bars.dump(), "5292: both calls in their order, no reasoning");
+            r.text.clear();
+            r.refusedText = "half an ans";
+            r.toolCalls.clear();
+            check(ai::answerForThePerson(r) == "half an ans", "5292: a refused or cut-off answer gives its words");
+            r.refusedText.clear();
+            check(ai::answerForThePerson(r).empty(), "5292: an answer without words gives an empty text");
+        }
+        const auto words = [](bool call) {
+            ai::StructuredResponse r = call ? toolUse({ai::ToolCall{"a", "song_summary", Json::object()}}) : endTurn("the paid words");
+            r.text = "the paid words";
+            return r;
+        };
+        ai::StructuredResponse cut;  // the stream ended early
+        cut.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "stream.incomplete", "cut off (test)");
+        cut.refusedText = "the paid";
+        ai::StructuredResponse none;
+        none.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "no answer (test)", 500);
+        struct Case {
+            const char* what;
+            ai::StructuredResponse answer;
+            bool tools;
+            std::string text;
+        };
+        for (const Case& k : {Case{"with tools", words(true), true, "the paid words\n\nsong_summary\n{}"}, Case{"without tools", words(false), false, "the paid words"},
+                              Case{"cut off", cut, true, "the paid"}, Case{"no words", none, true, ""}}) {  // 5292 handed on
+            Fixture f;
+            check(f.setup(), "fixture (5292)");
+            StoreBreakingProvider p(f.store, Break::ReadOnly, {k.answer, endTurn("again")});
+            std::vector<orch::UnrecordedAnswer> told;
+            orch::DurableRoleLoopConfig c;
+            c.openStore = [&f]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+                return std::shared_ptr<ws::WorkspaceStore>(&f.store, [](ws::WorkspaceStore*) {});
+            };
+            c.taskFor = [task = f.task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; };
+            c.runId = "r5292";
+            c.onNotRecorded = [&told](const orch::UnrecordedAnswer& a) { told.push_back(a); };
+            const auto runner = orch::durableRoleLoopRunner(std::move(c));
+            if (k.tools) {
+                ai::ClientTool t;
+                t.definition.name = "song_summary";
+                t.definition.description = "The song in short.";
+                t.definition.inputSchema = Json::object();
+                t.definition.inputSchema["type"] = "object";
+                t.definition.strict = false;
+                t.handler = [](const Json&) { return ai::ToolOutcome{}; };
+                ai::ToolLoopOptions opts;
+                opts.maxIterations = 3;
+                const ai::ToolLoopResult r = runner("bass_specialist", p, oneTurnRequest(), {t}, opts);
+                check(!r.ok && r.failure.code == "toolloop.record", k.what);
+                check(r.usage.outputTokens == (k.answer.ok ? k.answer.usage.outputTokens : 0), "5292: the tokens are counted as before");
+            } else {
+                const ai::StructuredResponse r = orch::sendRecorded(runner, "bass_specialist", p, oneTurnRequest(), {});
+                check(r.ok && r.text == "the paid words", "5292: the run uses the answer of a request without tools all the same");
+            }
+            f.store.setReadOnly(false);
+            check(p.calls() == 1, "5292: nothing more is sent");
+            check(told.size() == 1, k.what);
+            if (told.size() != 1) continue;
+            check(told[0].role == "bass_specialist" && told[0].reply, "5292: whose answer it is");
+            check(told[0].text == k.text, k.what);
+            check(told[0].used == !k.tools, "5292: whether the run uses it");
+        }
+    }
+
+    // ---- MG-5293 "5293 unused": the words of an answer that the role could not use travel with its outcome, and into no record ----
+    {
+        const std::string marker = "words5293";
+        const auto broke = [&](ai::FailureKind kind, const char* code, std::string text) {
+            ai::StructuredResponse r = failed(kind, code, 0);
+            r.refusedText = std::move(text);
+            return r;
+        };
+        const auto stopped = [&](ai::StopReason stop, const char* raw) {
+            ai::StructuredResponse r = endTurn(marker);
+            r.stopReason = stop;
+            r.stopReasonRaw = raw;
+            return r;
+        };
+        auto denied = broke(ai::FailureKind::MalformedResponse, "response.injection", marker);
+        denied.isolationDenied = true;
+        auto cutDenied = broke(ai::FailureKind::MalformedResponse, "response.malformed_json", marker);  // no whole JSON because it was cut off
+        cutDenied.isolationDenied = true;
+        auto rawReply = broke(ai::FailureKind::MalformedResponse, "response.malformed", marker);
+        rawReply.refusedRaw = true;
+        auto rawPart = broke(ai::FailureKind::MalformedResponse, "stream.incomplete", marker);
+        rawPart.refusedRaw = true;
+        auto other = broke(ai::FailureKind::MalformedResponse, "connect.served_model_mismatch", marker);
+        other.failure.httpStatus = 200;
+        const std::string call = marker + "\n\nsong_harmony\n{\"from";
+        struct Case {
+            const char* what;
+            ai::StructuredResponse answer;
+            std::string text;
+            bool held = false, refused = false, raw = false, brokeOff = false;
+        };
+        const std::vector<Case> cases = {
+            {"cut off", stopped(ai::StopReason::MaxTokens, "max_tokens"), marker, true},
+            {"cut off inside a tool call", broke(ai::FailureKind::LimitExceeded, "tool.arguments_truncated", call), call},
+            {"declined", broke(ai::FailureKind::Refusal, "provider.refusal", marker), marker},
+            {"declined, as the model's own stop", stopped(ai::StopReason::Refusal, "refusal"), marker, true},
+            {"broken off", broke(ai::FailureKind::Network, "transport.closed", marker), marker},
+            {"cancelled while it came", broke(ai::FailureKind::Cancelled, "provider.cancelled_in_flight", marker), marker},
+            {"another model", other, marker},
+            {"denied by a check", denied, marker, false, true},
+            {"denied because it was cut off", cutDenied, marker},
+            {"not readable", rawReply, marker, false, false, true},
+            {"not readable, and broken off", rawPart, marker, false, false, true, true},
+            {"not the JSON that the role asked for", endTurn(marker), marker, true},
+            {"no words", failed(ai::FailureKind::ServerError, "http.500", 500), ""},
+            {"refused before the send", failed(ai::FailureKind::PolicyRefused, "consent.required", 0), ""},
+        };
+        const auto outcomeOf = [&](const Coordinator& c) {
+            RoleOutcome last;
+            for (const auto& o : c.roleOutcomes()) {
+                check(roleOutcomeToJson(o).dump().find(marker) == std::string::npos, "5293: the outcome's record has no words");
+                if (o.role == kRole) last = o;
+            }
+            for (const auto& l : c.log().entries()) check(l.message.find(marker) == std::string::npos, "5293: the log has no words");
+            return last;
+        };
+        const auto roleRun = [&](Fixture& f, const std::string& run, ai::ModelProvider& p, bool tools, bool again) {
+            auto records = f.records(run);
+            records.resumed = again;
+            SessionConfig cfg;
+            cfg.roles = {kRole};
+            cfg.provider = &p;
+            cfg.budget.providerCallsPerSession = 8;
+            cfg.resumed = again;
+            if (tools) cfg.tools = f.policy(std::move(records));
+            else cfg.recorder = durableRoleLoopRunner(std::move(records));
+            auto st = CompositionState::create(project());
+            Coordinator coord(*st.state, cfg);
+            coord.run();
+            return outcomeOf(coord);
+        };
+        for (const auto& k : cases)
+            for (const bool tools : {true, false}) {
+                Fixture f;
+                check(f.setup(), "fixture (5293)");
+                std::vector<ai::StructuredResponse> script;
+                if (tools) script.push_back(turn(1));  // an earlier round, whose answer was used
+                script.push_back(k.answer);
+                ai::ScriptedModelProvider p("qwen-mock", ai::localCompatibleCapabilities(false), script);
+                const RoleOutcome o = roleRun(f, "u5293", p, tools, false);
+                const auto& u = o.unusedAnswer;
+                const bool same = o.fallback && u.text == k.text && u.held == k.held && u.refusedByCheck == k.refused && u.raw == k.raw && u.brokeOff == k.brokeOff;
+                if (!same) std::printf("5293 unused, %s, tools %d: '%s' held %d refused %d raw %d broke off %d\n", k.what, int(tools), u.text.c_str(), int(u.held), int(u.refusedByCheck), int(u.raw), int(u.brokeOff));
+                check(same, k.what);
+            }
+        for (const bool tools : {true, false}) {  // the same answer, now from the record of the run
+            Fixture f;
+            check(f.setup(), "fixture (5293 record)");
+            ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {stopped(ai::StopReason::MaxTokens, "max_tokens")});
+            (void)roleRun(f, "w5293", first, tools, false);
+            ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), {endTurn("{}")});
+            const RoleOutcome o = roleRun(f, "w5293", second, tools, true);
+            check(second.calls() == 0 && o.unusedAnswer.text == marker && o.unusedAnswer.held, "5293: from the record, and nothing is sent");
+        }
+        {  // a resumed run whose answer breaks off: the turn stays open, no record has the words, and they are handed on
+            Fixture f;
+            check(f.setup(), "fixture (5293 resumed)");
+            auto p1 = f.policy("x5293");
+            InterruptingProvider first(p1->cancelled, 1, turns(1, 4));
+            runSession(first, p1);
+            ai::ScriptedModelProvider second("qwen-mock", ai::localCompatibleCapabilities(false), {broke(ai::FailureKind::Network, "transport.closed", marker)});
+            const RoleOutcome o = roleRun(f, "x5293", second, true, true);
+            check(second.calls() == 1 && o.unusedAnswer.text == marker && !o.unusedAnswer.held, "5293: the answer that broke off in a resumed run");
+            check(openRunLoops(f.store, "x5293", true).value().size() == 1, "5293: its turn stays open");
+        }
+        {  // the role used the answer, or the last answer isn't why the loop ended
+            Fixture f;
+            check(f.setup(), "fixture (5293 none)");
+            auto script = turns(1, 3);
+            script.push_back(endTurn(R"({"commentary":"The chords hold."})"));
+            ai::ScriptedModelProvider used("qwen-mock", ai::localCompatibleCapabilities(false), std::move(script));
+            const RoleOutcome good = roleRun(f, "y5293", used, true, false);
+            check(!good.fallback && good.unusedAnswer.text.empty(), "5293: a used answer gives none");
+            auto more = turn(1);
+            more.text = marker;
+            ai::ScriptedModelProvider asks("qwen-mock", ai::localCompatibleCapabilities(false), {more});
+            ai::ClientTool t;
+            t.definition.name = "song_harmony";
+            t.definition.description = "The harmony.";
+            t.definition.inputSchema = parse(R"({"type":"object","properties":{"from_bar":{"type":"integer"},"to_bar":{"type":"integer"}},"required":["from_bar","to_bar"],"additionalProperties":false})");
+            t.handler = [](const Json&) { return ai::ToolOutcome{}; };
+            ai::ToolLoopOptions opts;
+            opts.maxIterations = 1;
+            const auto limit = ai::runToolLoop(asks, oneTurnRequest(), {t}, opts);
+            check(limit.failure.code == "tool.loop_limit" && limit.lastAnswer.text.empty(), "5293: the limit of calls gives none");
+            ai::ScriptedModelProvider last("qwen-mock", ai::localCompatibleCapabilities(false), {more, stopped(ai::StopReason::MaxTokens, "max_tokens")});
+            opts.finalTurnWithoutTools = true;
+            const auto ended = ai::runToolLoop(last, oneTurnRequest(), {t}, opts);
+            check(ended.failure.code == "tool.final_turn_invalid" && ended.lastAnswer.text == marker && !ended.lastAnswer.held, "5293: an unusable final turn");
+        }
+    }
+
     // ---- unknown outcome: the dispatch of turn 2 is recorded, its answer is not ----
     {
         Fixture f;

@@ -81,6 +81,11 @@ private slots:
     void unstreamedTimeoutKeepsWhatCame();
     void unstreamedUnreadableAnswerIsHandedOver();
     void unstreamedTooLargeAnswerIsHandedOverAsFarAsRead();
+    // MG-5293 FR-007a: a refused or broken answer hands its words over, the tool calls too; the code and the counts stay.
+    void declinedAnswerHandsItsWordsOver();
+    void cutToolCallHandsItsWordsOver();
+    void invalidToolCallHandsItsWordsOver();
+    void brokenStreamHandsItsToolCallsOver();
 };
 
 namespace {
@@ -103,6 +108,7 @@ void TestStreamingClaude::unstreamedBrokenAnswerIsHandedOver() {
     QVERIFY(!r.ok);
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY(r.refusedRaw);  // MG-5293: a server's body, never stored
     QVERIFY2(r.failure.message.find("not complete") != std::string::npos || r.failure.message.find("could not be read") != std::string::npos,
              r.failure.message.c_str());
 }
@@ -135,6 +141,7 @@ void TestStreamingClaude::unstreamedUnreadableAnswerIsHandedOver() {
     QCOMPARE(r.failure.code, std::string("response.malformed"));
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string(kHalfMessage.constData()));
+    QVERIFY(r.refusedRaw);
     QVERIFY2(r.failure.message.find("could not be read") != std::string::npos, r.failure.message.c_str());
 }
 
@@ -259,6 +266,7 @@ void TestStreamingClaude::earlyCloseIsIncomplete() {
     QCOMPARE(r.failure.code, std::string("stream.incomplete"));
     QVERIFY(r.text.empty());
     QCOMPARE(r.refusedText, std::string("cut off"));
+    QVERIFY(!r.refusedRaw);  // MG-5293: the model's own words
 }
 
 void TestStreamingClaude::httpErrorBeforeStreaming() {
@@ -383,6 +391,42 @@ void TestStreamingClaude::errorAfterMessageStartIsChargedAndNotResent() {
 
 // MG-177/178 normalization applies to streamed results: a context-window stop and an empty max_tokens answer
 // are typed failures, not answers.
+namespace {
+QByteArray stopBlock(int i) { return ev("content_block_stop", QByteArray(R"({"type":"content_block_stop","index":)") + QByteArray::number(i) + "}"); }
+QByteArray toolStart(int i, const QByteArray& name, const QByteArray& id = "t1") {
+    return ev("content_block_start", QByteArray(R"({"type":"content_block_start","index":)") + QByteArray::number(i) +
+                                         R"(,"content_block":{"type":"tool_use","id":")" + id + R"(","name":")" + name + R"(","input":{}}})");
+}
+QByteArray toolInput(int i, const QByteArray& escaped) {
+    return ev("content_block_delta", QByteArray(R"({"type":"content_block_delta","index":)") + QByteArray::number(i) +
+                                         R"(,"delta":{"type":"input_json_delta","partial_json":")" + escaped + R"("}})");
+}
+// A reasoning block, then the text "The first bars": the reasoning's marker word must be in nothing that is handed over.
+QByteArray reasoningAndText() {
+    return ev("content_block_start", R"({"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}})") +
+           ev("content_block_delta", R"({"type":"content_block_delta","index":0,"delta":{"type":"thinking_delta","thinking":"PRIVATEWORD"}})") + stopBlock(0) +
+           ev("content_block_start", R"({"type":"content_block_start","index":1,"content_block":{"type":"text","text":""}})") +
+           ev("content_block_delta", R"({"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"The first bars"}})") + stopBlock(1);
+}
+QByteArray stop(const char* reason) {
+    return ev("message_delta", QByteArray(R"({"type":"message_delta","delta":{"stop_reason":")") + reason + R"(","stop_sequence":null},"usage":{"output_tokens":9}})") +
+           ev("message_stop", R"({"type":"message_stop"})");
+}
+StructuredResponse streamed(const QList<QByteArray>& chunks) {
+    MockHttpServer srv;
+    srv.chunks = chunks;
+    srv.chunkIntervalMs = 5;
+    return ClaudeMessagesProvider(cfgFor(srv)).send(req());
+}
+StructuredResponse whole(const char* stopReason, const QByteArray& more) {
+    MockHttpServer srv;
+    srv.body = QByteArray(R"({"id":"msg_w","type":"message","role":"assistant","model":"test-model","stop_reason":")") + stopReason +
+               R"(","usage":{"input_tokens":12,"output_tokens":9},"content":[{"type":"thinking","thinking":"PRIVATEWORD","signature":"s"},{"type":"text","text":"The first bars"})" +
+               more + "]}";
+    return ClaudeMessagesProvider(unstreamed(srv)).send(req());
+}
+}  // namespace
+
 void TestStreamingClaude::streamedStopReasonsAreNormalized() {
     {
         MockHttpServer srv;
@@ -403,6 +447,72 @@ void TestStreamingClaude::streamedStopReasonsAreNormalized() {
         QCOMPARE(r.failure.code, std::string("response.truncated"));
         QVERIFY(r.usage.reported);  // a completed stream keeps its usage for the budget ledger
     }
+    {  // the context is full after a tool call: its words are handed over too (MG-5293)
+        const auto r = streamed({start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\":90})") + stopBlock(2), stop("model_context_window_exceeded")});
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+        QVERIFY(r.text.empty() && r.toolCalls.empty());
+        QCOMPARE(r.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}"));
+    }
+}
+
+void TestStreamingClaude::declinedAnswerHandsItsWordsOver() {
+    const QByteArray call = toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\": 90})") + stopBlock(2);
+    for (const auto& r : {streamed({start(), reasoningAndText() + call, stop("refusal")}),
+                          whole("refusal", R"(,{"type":"tool_use","id":"t1","name":"set_tempo","input":{"bpm":90}})")}) {
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.code, std::string("claude.refusal"));
+        QVERIFY(r.text.empty() && r.toolCalls.empty() && r.contentBlocks.empty());
+        QCOMPARE(r.usage.outputTokens, std::int64_t(9));
+        QCOMPARE(r.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}"));
+    }
+    QVERIFY(streamed({start(), stop("refusal")}).refusedText.empty());  // no words: nothing to hand over
+}
+
+void TestStreamingClaude::cutToolCallHandsItsWordsOver() {
+    const auto r = streamed({start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\": 9)") + stopBlock(2), stop("max_tokens")});
+    QVERIFY(!r.ok);
+    QCOMPARE(r.failure.code, std::string("tool.arguments_truncated"));
+    QVERIFY(r.usage.reported);
+    QCOMPARE(r.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\": 9"));  // as far as it came
+    // Not streamed: the input that came is no object. The answer could be read, so its words are handed over, not the server's body.
+    const auto u = whole("max_tokens", R"(,{"type":"tool_use","id":"t1","name":"set_tempo","input":"{\"bpm\": 9"})");
+    QVERIFY(!u.ok);
+    QCOMPARE(u.failure.code, std::string("response.malformed"));
+    QVERIFY2(u.refusedText.rfind("The first bars\n\nset_tempo\n", 0) == 0, u.refusedText.c_str());
+    QVERIFY(u.refusedText.find("PRIVATEWORD") == std::string::npos && !u.refusedRaw);
+}
+
+void TestStreamingClaude::invalidToolCallHandsItsWordsOver() {  // two calls with one id
+    const QByteArray calls = toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\":90})") + stopBlock(2) + toolStart(3, "set_key") + stopBlock(3);
+    for (const auto& r : {streamed({start(), reasoningAndText() + calls, stop("tool_use")}),
+                          whole("tool_use", R"(,{"type":"tool_use","id":"t1","name":"set_tempo","input":{"bpm":90}},{"type":"tool_use","id":"t1","name":"set_key","input":{}})")}) {
+        QVERIFY(!r.ok);
+        QVERIFY(r.text.empty() && r.toolCalls.empty() && r.contentBlocks.empty());
+        QCOMPARE(r.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}\n\nset_key\n{}"));
+    }
+}
+
+void TestStreamingClaude::brokenStreamHandsItsToolCallsOver() {
+    // the connection closes inside a tool call
+    const auto inside = streamed({start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\": 9)")});
+    QCOMPARE(inside.failure.code, std::string("stream.incomplete"));
+    QCOMPARE(inside.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\": 9"));
+    // an error event after a whole tool call
+    const auto after = streamed({start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\":90})") + stopBlock(2),
+                                 ev("error", R"({"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}})")});
+    QCOMPARE(after.failure.kind, FailureKind::Overloaded);
+    QCOMPARE(after.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}"));
+    // silence after a whole tool call, until the idle limit
+    MockHttpServer srv;
+    srv.chunks = {start(), reasoningAndText() + toolStart(2, "set_tempo") + toolInput(2, R"({\"bpm\":90})") + stopBlock(2)};
+    srv.chunkIntervalMs = 5;
+    srv.holdOpenAfterChunks = true;
+    auto c = cfgFor(srv);
+    c.streamIdleTimeoutMs = 600;
+    const auto silent = ClaudeMessagesProvider(c).send(req());
+    QVERIFY(!silent.ok && silent.toolCalls.empty());
+    QCOMPARE(silent.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_streaming_claude, TestStreamingClaude)
