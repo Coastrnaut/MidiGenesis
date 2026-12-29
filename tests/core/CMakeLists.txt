@@ -1676,6 +1676,10 @@ if(TARGET mg_workspace_qt)
         add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
         set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
     endforeach()
+    # MG-5322: a version made with sound rules 3 is made again under rules 3.
+    add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
+    set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
+        ENVIRONMENT "${_mg2645_env}")
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
                  "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
