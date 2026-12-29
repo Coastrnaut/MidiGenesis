@@ -126,13 +126,16 @@ else()
     endif()
 endif()
 
-# 4. An MGL brief: GENRE and the second TEMPO are declared but not measured.
+# 4. An MGL brief: GENRE, SCALE and the second TEMPO and METER are declared but not measured.
 file(WRITE "${WORK}/plan.mgl" [=[MGL 1
 COMPOSITION "Asks"
 GENRE pop
 KEY C_MAJOR
+SCALE DORIAN
 TEMPO 90
 TEMPO 100 AT BAR 5
+METER 4/4
+METER 3/4 AT BAR 5
 SECTION intro 4 BARS
 SECTION main 4 BARS
 ]=])
@@ -141,7 +144,7 @@ execute_process(COMMAND "${CLI}" adherence "${WORK}/song.mid" --brief "${WORK}/p
 if(NOT _rc EQUAL 0)
     fail("mgl: rc ${_rc}: ${_err}")
 else()
-    check_report("mgl" "${_out}" "tempo|met|90;genre|unmeasured|pop;tempo|unmeasured|100 bpm")
+    check_report("mgl" "${_out}" "tempo|met|90;genre|unmeasured|pop;tempo|unmeasured|100 bpm;scale|unmeasured|dorian;meter|unmeasured|3/4 at bar 5")
 endif()
 
 # 5. Bad asks are refused (a wrong type exit 4, a bad value exit 5), never dropped.

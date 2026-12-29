@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/analysis/experiment_stats.h"
 #include "midigenesis/analysis/py_json.h"
 #include "midigenesis/core/errors.h"
 #include "midigenesis/core/json.h"
@@ -211,6 +212,8 @@ void floatReprCase() {
 #ifdef MG_UTIL_WITH_REPO_CHECK
     for (const auto& [d, s] : hand) expect(mg::repo_check::py::floatRepr(d) == s, "py::floatRepr " + s);
 #endif
+    // The statistics keep their own function (the text of recorded numbers): the same spelling, here and in the sweep below.
+    for (const auto& [d, s] : hand) expect(mg::xstats::pyRepr(d) == s, "statistics pyRepr " + s);
     for (const auto& [d, s] : hand) expect(legacyFloatRepr(d) == s, "legacy floatRepr " + s);
     for (const auto& [d, s] : hand) expect(legacyUxFloatRepr(d) == s, "legacy ux floatRepr " + s);
     std::uint64_t x = 0x9E3779B97F4A7C15ull;
@@ -222,7 +225,8 @@ void floatReprCase() {
         double d;
         std::memcpy(&d, &x, sizeof d);
         if (!std::isfinite(d)) continue;
-        if ((legacyFloatRepr(d) != pj::repr(d) || legacyUxFloatRepr(d) != pj::repr(d)) && ++mismatches <= 3)
+        if ((legacyFloatRepr(d) != pj::repr(d) || legacyUxFloatRepr(d) != pj::repr(d) || mg::xstats::pyRepr(d) != pj::repr(d)) &&
+            ++mismatches <= 3)
             std::cerr << "parity mismatch " << pj::repr(d) << "\n";
     }
     expect(mismatches == 0, "legacy py::floatRepr parity sweep");

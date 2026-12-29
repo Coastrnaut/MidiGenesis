@@ -141,6 +141,14 @@ int checkFixtures() {
         auto x = diffEnvelopes(env(a), env(l));
         CHECK(x.notes.empty() && x.locks.size() == 1 && x.locks[0].subject == LockSubject::Region && x.locks[0].after);
     }
+    // MG-1602 FR-005: a chord that is only marked as estimated is a difference of its own.
+    {
+        Composition guessed = a;
+        guessed.chords[1].estimated = true;
+        auto x = diffEnvelopes(env(a), env(guessed));
+        CHECK(x.chords.size() == 1 && x.chords[0].start == 1920 && x.chords[0].kind == DiffKind::Modified &&
+              x.chords[0].fields == std::vector<std::string>{"estimated"});
+    }
     // Song-level changes: one of each.
     {
         Composition s = a;

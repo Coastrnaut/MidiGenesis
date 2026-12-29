@@ -6,6 +6,7 @@
 #include <string>
 
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/directives.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/workbench.h"
 
@@ -75,6 +76,30 @@ MG_TEST_MAIN(composer_workbench_core_check) {
     CHECK(!refused.ok && refused.diagnostics.size() == 1);
     CHECK(refused.diagnostics[0].message.find("region lock rl1") != std::string::npos);
     for (const auto& p : wb::offlineProposals(region, 1).proposals) CHECK(wb::preview(region, p, false).ok);
+
+    // MG-1518 FR-008: the comparison of a proposal that makes a region of a chord track again says once that the rest of the
+    // song keeps its old chords, when the song was saved before VOICING was heard; a song with the mark says nothing.
+    auto voiced = wb::loadPlan("MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { C | Am | F | G; VOICING DROP2 }\n"
+                               "TRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }\n", 1);
+    CHECK(voiced.ok());
+    for (const bool saved : {false, true}) {
+        mg::Composition piece = *voiced.composition;
+        if (saved) CHECK(piece.metadata.erase(mg::mgl::kVoicingMetadataKey) == 1);
+        wb::Proposal anew;
+        anew.id = "p1";
+        anew.transaction.baseRevision = wb::fingerprint(piece);
+        mg::mgl::TxOp make;
+        make.kind = mg::mgl::TxOpKind::RegeneratePhrase;
+        make.track = "PAD";
+        make.section = "A";
+        make.seed = 7;
+        anew.transaction.ops = {make};
+        const auto compared = wb::preview(piece, anew, false);
+        CHECK(compared.ok);
+        int notes = 0;
+        for (const auto& d : compared.diagnostics) notes += d.code == "mgl.tx.voicing_region";
+        CHECK(notes == (saved ? 1 : 0));
+    }
 
     std::printf("composer_workbench_check: OK (%zu proposals)\n", set.proposals.size());
     return 0;
