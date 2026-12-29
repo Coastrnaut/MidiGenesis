@@ -150,6 +150,13 @@ Status runPlain(const Impl& impl, const QString& sql) {
     return okStatus();
 }
 
+// MG-5309: a step that fails after the first rows ends the loop of a read as the last row does. Its error is the answer then, never fewer
+// rows: a count of requests, tokens or cost that misses some would make room under the person's limits.
+std::optional<Error> stoppedEarly(const QSqlQuery& q) {
+    if (!q.lastError().isValid()) return std::nullopt;
+    return mapError(q.lastError(), "read failed");
+}
+
 QVariant text(const std::string& s) { return QVariant(QString::fromStdString(s)); }
 QVariant optText(const std::optional<std::string>& s) { return s ? text(*s) : QVariant(QMetaType::fromType<QString>()); }
 QVariant integer(long long v) { return QVariant(static_cast<qlonglong>(v)); }
@@ -555,6 +562,7 @@ Result<std::vector<ProviderBudgetRecord>> budgetsOf(Result<QSqlQuery> q) {
         if (!b.ok()) return b.error();
         out.push_back(std::move(b.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -636,6 +644,7 @@ Result<std::vector<ProviderAttemptRecord>> attemptsOf(Result<QSqlQuery> q) {
         if (!a.ok()) return a.error();
         out.push_back(std::move(a.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -1104,6 +1113,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
         if (!t.ok()) return t.error();
         out.push_back(EventRecord{id.value(), str(q.value().value(1)), str(q.value().value(2)), str(q.value().value(3)), t.value()});
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
