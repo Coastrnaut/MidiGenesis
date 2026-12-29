@@ -4,6 +4,8 @@
 // points are stage checkpoints; closing the window writes the close checkpoint; checkpoints never add versions; reserved
 // AI-outcome keys are refused. Oracle: the workspace opened independently (read-only) after each step.
 #include "mg_test_main.h"
+#include <QFile>
+#include <QSignalSpy>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -165,9 +167,35 @@ void TestStudioCheckpoint::journalIsLookedAtByTheTimerAndALargeOneIsTold() {
     halfMinute.front()->setInterval(20);
     QTRY_VERIFY_WITH_TIMEOUT(doc->journalReport().has_value(), 10000);
     halfMinute.front()->stop();
-    emit doc->journalLarge(qint64(300) * 1024 * 1024);
+    // A journal that really stays large: another reader keeps an old version open, so that the journal can't be folded back, and
+    // the file is made longer than the warning size (SQLite reads nothing behind its last entry).
+    const QString db = o.workspaceDir + "/" + ws::kDatabaseFileName;
+    auto readerStore = ws::SqliteWorkspaceStore::open(db.toStdString());
+    QVERIFY(readerStore.ok());
+    auto held = readerStore.value()->read();
+    QVERIFY(held.ok() && held.value()->maxSequence().ok());
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.notes.push_back({c.allocateId(), 0, 480, 60, 90});
+    c.tracks.push_back(t);
+    doc->setComposition(c, "seed");
+    QVERIFY(doc->flushAutosave());
+    const qint64 large = ws::kDefaultWarnAtBytes + 4 * 1024 * 1024;
+    QFile journal(db + "-wal");
+    QVERIFY(journal.open(QIODevice::ReadWrite | QIODevice::ExistingOnly));
+    QVERIFY(journal.size() > 0 && journal.size() < large);
+    QVERIFY(journal.resize(large));
+    journal.close();
+    QSignalSpy sent(doc, &StudioDocument::journalLarge);
+    halfMinute.front()->start();
+    QTRY_VERIFY_WITH_TIMEOUT(w.statusBar()->currentMessage().contains("journal is large"), 20000);
+    halfMinute.front()->stop();
+    QVERIFY(sent.count() > 0);
+    QVERIFY(sent.last().at(0).toLongLong() >= large);
     const QString told = w.statusBar()->currentMessage();
-    QVERIFY2(told.contains("journal is large (300 MB)") && told.contains("Saved versions are not affected"), qPrintable(told));
+    QVERIFY2(told.contains(QString("journal is large (%1 MB)").arg(large / (1024 * 1024))) && told.contains("Saved versions are not affected"), qPrintable(told));
+    held.value().reset();  // the reader closes
     StudioDocument classic;  // no song workspace: nothing to look after
     for (auto* t : classic.findChildren<QTimer*>(Qt::FindDirectChildrenOnly)) QVERIFY(t->interval() != ws::kDefaultMaintenanceIntervalMs || !t->isActive());
 }
