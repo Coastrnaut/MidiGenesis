@@ -58,7 +58,7 @@ slot4-next/g15-<name>-test.log. The later new tests are T033.
 - [x] T019 [US3] (reader; log final, after the test's repair 55802f67c3) Name an unusable record in the status bar at every start in `MainWindow::launch` (src/gui/mainwindow.cpp), each state with its own words (rows 13a to 13c)
 - [x] T031 [US3] (reader; red in logs redA, redE and redF, green in log final) Tests in tests/gui/test_mg5309_compose_record.cpp: requestsReadInPartMakeNoRoom, songOpensWithADamagedList (requests, events), activityNamesTheUnreadablePeriod
 - [x] T032 [US3] (reader; log final) src/workspace_qt/sqlite_store.cpp: a read of budgets or requests that stops early is an error (FR-020), events stay as they were; src/orchestration/ai_activity.cpp names the period that can't be read
-- [ ] T033 [US3] Tests asked for by the outside reader of the code: yesWaitsForAnotherReplacement (SC-008, two rows), the row "the list of periods" of requestsReadInPartMakeNoRoom (FR-020), and in newerRecordSendsNothing the song folder as the way on (SC-003)
+- [ ] T033 [US3] Tests asked for by the outside reader of the code: yesWaitsForAnotherReplacement (SC-008, two rows), the row "the list of periods" of requestsReadInPartMakeNoRoom (FR-020), and in newerRecordSendsNothing the song folder as the way on (SC-003). Run at d33d8d6270: 48 of 48 tests passed (log slot4-next/g15-a123-test.log). None of the three was run on an old commit: T001 to T028 say why the first can't be, and the other two would have needed one more build. The box waits for the reader
 
 ## Phase 6: User Story 4 - Two studios at once don't disturb each other (P2)
 
