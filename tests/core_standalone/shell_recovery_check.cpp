@@ -55,7 +55,7 @@ MG_TEST_MAIN(shell_recovery_check) {
         wizard += startsWith(code, "composer.");
         net += isNet;
     }
-    CHECK(brief == 7 && exportCodes == 16 && wizard == 5 && net == 20);
+    CHECK(brief == 7 && exportCodes == 17 && wizard == 5 && net == 20);
     CHECK(recoveryText(recoveryMessage("bundle.injected")) == recoveryText(recoveryMessage("bundle.io")));
     CHECK(recoveryText(recoveryMessage("bundle.io")) == recoveryText(recoveryMessage("production.io")));
     // generic fallback
