@@ -12,7 +12,7 @@
 
 Before a text goes to a model, the program replaces private things in it: the Windows user name and the computer name ("personal words"), the names of tracks that aren't shared, file paths, e-mail addresses and keys. It looks at the text as it is written. Inside JSON a line break is written as the two characters `\n`. So in `"first line\nGreta sings"` the word before the check begins with the letter n, "nGreta" isn't "Greta", and the name goes out.
 
-Measured on 2026-12-29 with the masking code of 2f787f2fe8 (16 kinds of value, 15 surroundings; list in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5320-today.txt`):
+Measured on 2026-12-29 with the masking code of 2f787f2fe8 (20 kinds of value, 15 surroundings; list in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5320-today.txt`):
 
 | Kind | After `\n`, `\t`, `\r`, `\b`, `\f`, `\uXXXX` in JSON | Damage to the JSON |
 |---|---|---|
@@ -22,7 +22,9 @@ Measured on 2026-12-29 with the masking code of 2f787f2fe8 (16 kinds of value, 1
 | Windows path, network path, `file://` address | masked | a `\"` after the path loses its backslash |
 | E-mail address | masked | the letter of the escape before it is lost |
 | `api_key=...` | masked | a `\"` after the value loses its backslash |
-| Listed or registered keys, Claude, GitHub and AWS keys, `Bearer ...` | masked | none |
+| `api_key="..."` and `{"password": "..."}` in a text that the person pasted | go out, at every place in JSON, because the quote marks are written `\"` there | the first loses a quote mark |
+| A run of more than 256 characters without a blank | masked | a `\"` after it loses its backslash |
+| Listed or registered keys (all keys that the program itself uses), Claude, GitHub and AWS keys, `Bearer ...` | masked | none |
 
 Second fault: a backslash inside a JSON text is written twice, so `"\"tab\\there\""` looks like the network path `\\there\`. The critic asks for MGL's grammar and gets an answer that is no JSON any more, for every user.
 
@@ -56,7 +58,8 @@ A person whose Windows user name is Greta selects bars, chooses Revise with AI a
 2. **Given** a private kind of the table above directly after `\n`, `\t`, `\r`, `\b`, `\f` or a `\u` escape in JSON text, **When** the text is masked, **Then** the value is gone and the JSON can be read.
 3. **Given** the same value directly before such an escape, before `\"` or after `\"` or `\\`, **When** the text is masked, **Then** the value is gone and the JSON can be read.
 4. **Given** a track "Velvet Lead" and track names not shared, **When** the name stands at the start of a line in JSON text, **Then** the model gets the stand-in name ("lead 1").
-5. **Given** the path `C:\Users\Greta\song.mid` in a JSON text, at its start, after a line break and before a quote mark, **When** the text is masked, **Then** no part of the path is left except the characters around it.
+5. **Given** the pasted text `{"password": "quiet-quint"}` in the words of the person, **When** the region is revised with AI, **Then** `quiet-quint` is nowhere in the request.
+6. **Given** the path `C:\Users\Greta\song.mid` in a JSON text, at its start, after a line break and before a quote mark, **When** the text is masked, **Then** no part of the path is left except the characters around it.
 
 ### User Story 2 - The model gets whole answers (Priority: P2)
 
@@ -89,7 +92,7 @@ The person opens the revise panel, writes a request with a name in it and reads 
 
 - JSON inside JSON (`\\n`): the word is masked and both levels can still be read.
 - A lone backslash and letter in plain text, `songs\nGreta`: the name is masked too. This is more than today and does no harm.
-- A path or an `api_key=` value followed directly by `\n`: a plain Windows path can hold `\n` as well (`C:\music\new`), so the first word after the break goes with it, up to the next blank. As today: nothing private leaves, a little of the person's text is lost to the model. Kept on purpose.
+- A path, an `api_key=` value or a run of more than 256 characters followed directly by `\n`: a plain Windows path can hold `\n` as well (`C:\music\new`), so the first word after the break goes with it, up to the next blank. As today: nothing private leaves, a little of the person's text is lost to the model. Kept on purpose.
 - `\\server\` in quotes, without a share: still masked. It is left alone only when a letter or digit stands directly before the two backslashes, as in `tab\\there`.
 - A single letter before an e-mail address in plain text, `folder\nquint@example.com`: the n is taken for an escape and stays; the rest of the address is masked.
 - A text over the size limit is withheld as a whole and the request refused, as today.
@@ -101,12 +104,13 @@ The person opens the revise panel, writes a request with a name in it and reads 
 
 - **FR-001**: An escape for a control character (`\n`, `\t`, `\r`, `\b`, `\f`, or `\u` with four hex digits, with one or more backslashes) ends the word before it and is not a part of the word after it. This holds for personal words, for names of tracks that aren't shared, and for the rule of MG-4717 that keeps the program's own names.
 - **FR-002**: The same holds for the start of a path (`C:\`, `/home/...`, `/data/...`, `~/`) and of a key.
-- **FR-003**: A replacement never takes a part of an escape. A JSON text that could be read before masking can be read after it, at every depth, and everything outside the replaced values keeps its bytes. The one exception is the edge case of a path or an `api_key=` value directly before an escape.
+- **FR-011**: A quote mark written `\"` counts as a quote mark for the rules about `api_key="..."` and about fields such as `"password": "..."`, at every depth. The value goes, the quote marks stay.
+- **FR-003**: A replacement never takes a part of an escape. A JSON text that could be read before masking can be read after it, at every depth, and everything outside the replaced values keeps its bytes. The one exception is the edge case of a path, an `api_key=` value or a long run directly before an escape.
 - **FR-004**: Two backslashes, a word, one or more backslashes and a quote mark, directly after a letter or digit, are no network path. The answer of the grammar tool reaches the critic without a change, unless it holds a personal word.
 - **FR-005**: In plain text nothing that is masked today stays in the clear, except the single letter of the e-mail edge case. A backslash before a quote mark may stay where it was removed before.
 - **FR-006**: A text without one of these places gets the same result as today, byte for byte, so fingerprints of old requests hold. Every expected value in a test that would change is named to the lead before the build, with its reason.
 - **FR-007**: The repair is made in the one masking step that every route uses (table below). No route gets a rule of its own.
-- **FR-008**: The revise panel's box shows the text after the masking step, with the person's own settings for track names, and gives size and fingerprint of that text. The fingerprint stored with a saved request, which guards that the request wasn't changed, stays as it is.
+- **FR-008**: The revise panel's box shows the text after the masking step, with the same settings as a send, and gives size and fingerprint of that text. The fingerprint stored with a saved request, which guards that the request wasn't changed, stays as it is.
 - **FR-009**: Masking a masked text again changes nothing.
 - **FR-010**: What counts as private, the refusals (private marks, size, raw media) and the consent steps don't change. No new words for the person.
 
@@ -148,7 +152,7 @@ What a program outside gets when it asks MidiGenesis through MCP isn't sent by M
 
 ### Measurable Outcomes
 
-- **SC-001**: All 16 kinds of value in all 15 surroundings of the measurement, in JSON and in JSON inside JSON: 0 go out, apart from the plain-text cases that are the same today (a `/` path directly after a backslash).
+- **SC-001**: All 20 kinds of value in all 15 surroundings of the measurement, in JSON and in JSON inside JSON: 0 go out, apart from the plain-text cases that are the same today (a `/` path directly after a backslash).
 - **SC-002**: In the same cases the JSON can be read after masking, 100%, at both levels.
 - **SC-003**: The grammar answer is unchanged for every role that may ask for it: 0 differing bytes, and the test `core.mg4717_own_names` reports 0 damaged answers.
 - **SC-004**: A two-line request through the AI action window: 0 finds of the user name in the recorded bytes.

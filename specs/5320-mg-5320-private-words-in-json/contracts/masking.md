@@ -1,0 +1,23 @@
+# Contract: masking inside JSON (MG-5320)
+
+`redactText(text, policy)` for a text that holds JSON. User name "Greta", track "Velvet Lead" not shared.
+
+| In the text | After masking |
+|---|---|
+| `"soft\nGreta sings"` | `"soft\n[personal] sings"` |
+| `"\u0001Greta\t"` | `"\u0001[personal]\t"` |
+| `"\nVelvet Lead"` | `"\nlead 1"` (with the song's tracks) |
+| `"\nmax_velocity"`, user name "Max" | unchanged, a name of the program |
+| `"\nquint@example.com"` | `"\n[email]"` |
+| `"see \"C:\\Users\\quint\\a.mid\""` | `"see \"[path]\""` |
+| `"\nC:\\Users\\quint\\a.mid x"` | `"\n[path] x"` |
+| `"\n/home/quint/a"` | `"\n[path]"` |
+| `"\\\\server\\quint\\a"` | `"[path]"` |
+| `"\"tab\\there\""` | unchanged |
+| `"\\nas01\\"` | `"[path]\\"` |
+| `"api_key=\"quiet-quint\""` | the value is gone, the JSON can be read |
+| `"{\"password\": \"quiet-quint\"}"` | `"{\"password\": \"[secret]\"}"` |
+
+Same rules with twice the backslashes (JSON inside JSON).
+
+The box of the revise panel: scope line, size and fingerprint of the masked text, what is included, a blank line, then the masked text and nothing after it.

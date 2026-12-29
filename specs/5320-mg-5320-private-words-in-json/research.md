@@ -1,0 +1,37 @@
+# Research: MG-5320
+
+## R1. Where to repair
+
+- Decision: teach the text rules what an escape is.
+- Rationale: one place for every route; works for JSON that stands between other text, for cut JSON and for JSON inside JSON; a text without a finding keeps its bytes.
+- Alternatives considered:
+  - Mask each value before the JSON is written. Every place that writes JSON would have to do it, and the next one could forget it.
+  - Read the JSON, mask each value, write it again. It misses JSON between other text and tool answers that were cut at their size limit, and writing again can change numbers and the order of keys, so the fingerprints of old requests.
+
+## R2. Backslash n: line break or folder?
+
+- `C:\music\new` holds `\n` as well. Nothing in the text says which one it is.
+- Decision: at a start both readings are taken, so more is masked. At the end of a path the reading "folder" is taken, so the path goes as a whole.
+- Known cost: the first word of the line after a path is lost to the model, as today.
+
+## R3. Measurement
+
+- Program: `leak3.cpp`, 20 kinds, 15 surroundings, plain, in JSON, in JSON inside JSON, with the masking code of 2f787f2fe8. Result: `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5320-today.txt`. "OUT": the value is in the masked text. "+broken": the JSON can't be read any more, or a letter beside the value is gone.
+- The same table becomes the test `core.mg5320_json_text`.
+- Three kinds (`/home`, `/data`, `~/`) go out in plain text too when a backslash or a control character other than tab, line break and carriage return stands directly before them. A text from the person's keyboard holds none of the latter. Not changed here.
+
+## R4. Routes
+
+- The table is in the spec. Found by reading every place that builds a message (`turns`) or a tool answer, and every caller of `sanitizeRequest`: the provider factory's privacy layer, the batch sender and the Claude Code route. No send goes around it.
+- Region request: `src/orchestration/contextual_actions.cpp` writes the person's words as `text`; `src/gui/ai_connection.cpp` sends it.
+- Album bible: `src/composer/album.cpp` allows a line break only in the concept, which is sent as plain text.
+- Plan for the roles: `song.plan` gives formatted MGL; a line begins with a keyword or a closing bracket.
+
+## R5. Fingerprints and expected values
+
+- Values that can move: a request text with a backslash before a letter of n, t, r, b, f, u, or with `\"` after a path. To be listed by running the old and the new step over the texts of the golden tests before the build is asked for (task T004); expected: none except lines in the list of `core.redaction_parity`.
+- Stored transcripts are masked before they are stored and aren't checked again when they are read (`src/workspace/transcripts.cpp`).
+
+## R6. Which tracks and settings the box uses
+
+- The AI connection builds its chain with the default privacy settings, track names not shared. The panel has no sender in the product; when it gets one it goes through the same factory. So the box uses the same default.
