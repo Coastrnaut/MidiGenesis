@@ -1545,14 +1545,32 @@ std::vector<UnusedAnswer> storedSongAnswers(const fs::path& folder, const std::s
     }
     return newestFirst(std::move(found));
 }
+namespace {
+std::atomic<void (*)()>& afterTakeHook() {
+    static std::atomic<void (*)()> hook{nullptr};
+    return hook;
+}
+std::atomic<void (*)()>& beforeMarkHook() {
+    static std::atomic<void (*)()> hook{nullptr};
+    return hook;
+}
+void beforeMarkForTest() {
+    if (const auto hook = beforeMarkHook().load()) hook();
+}
+}  // namespace
+void setAfterTakeForTest(void (*hook)()) { afterTakeHook() = hook; }
+void setBeforeMarkForTest(void (*hook)()) { beforeMarkHook() = hook; }
+
 Status markSongStoring(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
     return writeSongStoredMark(folder, key, songId, "being stored in ", ownTaken);
 }
 Status markSongStored(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& ownTaken) {
+    beforeMarkForTest();
     return writeSongStoredMark(folder, key, songId, "stored in ", ownTaken);
 }
 
 bool markAnswerUsed(const std::string& file) {
+    beforeMarkForTest();
     if (file.empty()) return false;
     const fs::path p = pathFromUtf8(file);
     const auto a = answerName(pathToUtf8(p.filename()));
@@ -1826,6 +1844,7 @@ TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std:
     if (!ec) {
         lastTake[answerPath] = at;
         if (takenAt) *takenAt = at;
+        if (const auto hook = afterTakeHook().load()) hook();  // T030: a test program's real stop after the take
         return TakeResult::Taken;
     }
     std::error_code look;
@@ -1833,6 +1852,7 @@ TakeResult takeAnswer(const fs::path& folder, const std::string& key, const std:
 }
 
 bool settleTaken(const fs::path& folder, const std::string& key, const std::string& answer, std::int64_t takenAt) {
+    beforeMarkForTest();
     if (key.empty() || !ownName(answer)) return false;
     const fs::path dir = answersDir(folder, key), used = dir / pathFromUtf8(answer + ".used.txt");
     const auto taken = takenFileOf(dir, answer, takenAt);  // M1: only that take's file
