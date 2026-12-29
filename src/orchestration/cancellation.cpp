@@ -183,7 +183,7 @@ Status SessionCanceller::admit(const ws::SessionId& session) {
     if (!existing.ok()) return existing.error();
     if (existing.value()) return fail("orch.cancel.cancelled", "the session was cancelled; no request is sent");
     auto view = sessions_->load(session);
-    if (!view.ok()) return view.error();
+    if (!view.ok()) return whole.ok() ? view.error() : whole.error();  // a session that doesn't fit together often follows from records read in part
     if (view.value().record.status == ws::SessionStatus::Cancelled)
         return fail("orch.cancel.cancelled", "the session was cancelled; no request is sent");
     return whole;
