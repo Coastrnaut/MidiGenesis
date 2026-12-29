@@ -252,6 +252,9 @@ private slots:
     void unstoredRejectionAsks_data();
     void unstoredRejectionAsks();
     void unstoredRejectionSaidAfterLeaving();
+    void startWithAWaitingRejection_data();
+    void startWithAWaitingRejection();
+    void unsavedAnswerStillRefuses();
 };
 
 void TestUnsavedAnswerKept::savedWithTheSong() {
@@ -736,13 +739,83 @@ void TestUnsavedAnswerKept::unstoredRejectionAsks() {
         QCOMPARE(ask.texts.size(), 1);
         QVERIFY2(ask.texts[0].contains(QStringLiteral("1 rejection of a change of the composer session could not be saved in the song.")), qPrintable(ask.texts[0]));
         QCOMPARE(ask.defaults, QStringList{QStringLiteral("Go back")});
-        if (offline) QVERIFY2(!ask.texts[0].contains(QStringLiteral("last AI answer")), qPrintable(ask.texts[0]));
+        QVERIFY2(!ask.texts[0].contains(QStringLiteral("last AI answer")), qPrintable(ask.texts[0]));
         lock.reset();
         QVERIFY(st.window->close());  // the song takes it now, so there is nothing to ask
         QCOMPARE(ask.texts.size(), 1);
         QCOMPARE(st.session().unstoredRejections(), 0);
     }
     QCOMPARE(listedOnReopening(song), open - 1);
+}
+
+const char* kRefuseRejections = "CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' BEGIN SELECT RAISE(ABORT, 'full'); END";
+ComposerSessionService::StartParams offlineStart() {
+    auto p = toolsOff();
+    p.useProvider = false;
+    return p;
+}
+
+// A model's changes that the song holds, and one rejection that it doesn't: the next session starts, also while the song can't be written
+// and while another song is open. No failed write makes the song's own changes count as unsaved.
+void TestUnsavedAnswerKept::startWithAWaitingRejection_data() {
+    QTest::addColumn<bool>("otherSong");
+    QTest::newRow("the song is held by another program") << false;
+    QTest::newRow("another song folder is open") << true;
+}
+void TestUnsavedAnswerKept::startWithAWaitingRejection() {
+    QFETCH(bool, otherSong);
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    answerSaved(st);
+    if (QTest::currentTestFailed()) return;
+    waiting_changes::SongFile other(song);
+    QVERIFY(other.run(kRefuseRejections));
+    QVERIFY(st.session().rejectRow(firstWaiting(st.session())));
+    QCOMPARE(st.session().unstoredRejections(), 1);
+    QVERIFY2(waiting(st.session()) >= 1, "nothing else waits, so nothing could be counted");
+    QCOMPARE(st.session().unsavedAnswers(), 0);
+    std::unique_ptr<SongLock> lock;
+    if (otherSong) {
+        QVERIFY(st.doc().attachWorkspace(dir.filePath("second.mgworkspace")).ok());
+        QVERIFY(st.doc().apply("edit", [](Composition& c) {
+            c.title = "Second song";
+            return okStatus();
+        }));
+        QVERIFY(st.doc().storePendingEdits().isEmpty());
+        QCoreApplication::processEvents();  // a save tries what waits again
+    } else {
+        lock = std::make_unique<SongLock>(song);
+        QVERIFY(lock->held());
+    }
+    QVERIFY(!st.session().persist().ok());
+    QCOMPARE(st.session().unsavedAnswers(), 0);  // the first song still holds them
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), offlineStart()), qPrintable(st.shown()));
+    lock.reset();
+    waitIdle(st.session());
+    QCOMPARE(st.session().unstoredRejections(), 1);
+}
+
+// The same rejection beside an answer that the song really doesn't hold: that one still refuses the start.
+void TestUnsavedAnswerKept::unsavedAnswerStillRefuses() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    answerSaved(st);
+    if (QTest::currentTestFailed()) return;
+    waiting_changes::SongFile other(song);
+    QVERIFY(other.run(kRefuseRejections));
+    QVERIFY(st.session().rejectRow(firstWaiting(st.session())));
+    std::unique_ptr<SongLock> lock;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, lock, model);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(st.session().unstoredRejections(), 1);
+    const int unsaved = st.session().unsavedAnswers();
+    QVERIFY(unsaved >= 1);
+    QVERIFY(!st.session().startFromPlanText(QString::fromUtf8(kPlan), offlineStart()));
+    QVERIFY2(st.shown().startsWith(QStringLiteral("Not started: %1 change").arg(unsaved)), qPrintable(st.shown()));
+    QCOMPARE(st.session().unsavedAnswers(), unsaved);
 }
 
 // The next run stops because another branch is open: its last words name the rejection that isn't stored yet.

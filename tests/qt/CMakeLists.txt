@@ -2624,7 +2624,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4399.ac10_stopping_keeps_what_arrived;stoppingKeepsWhatArrived"
                 "backlog.mg4399.ac11_decided_plan_is_not_unsaved;decidedPlanIsNotUnsaved"
                 "backlog.mg4399.ac12_other_song_keeps_its_own;otherSongKeepsItsOwn"
-                "backlog.mg2900.unstored_rejection_asks;unstoredRejectionAsks" "backlog.mg2900.unstored_rejection_said;unstoredRejectionSaidAfterLeaving")
+                "backlog.mg2900.unstored_rejection_asks;unstoredRejectionAsks" "backlog.mg2900.unstored_rejection_said;unstoredRejectionSaidAfterLeaving"
+                "backlog.mg2900.start_with_a_rejection;startWithAWaitingRejection" "backlog.mg2900.unsaved_answer_refuses;unsavedAnswerStillRefuses")
         list(GET _ua 0 _ua_name)
         list(GET _ua 1 _ua_slot)
         add_test(NAME ${_ua_name} COMMAND mg_studio_tests test_unsaved_answer_kept ${_ua_slot})
