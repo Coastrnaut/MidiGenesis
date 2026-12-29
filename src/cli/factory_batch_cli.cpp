@@ -698,7 +698,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
     stopKey.reset();
     if (!res.ok() && res.error().code == "factory.reply_stored")
-        return refuse(err, res.error().code, res.error().message + "; to do that, add --pay-again");
+        return refuse(err, res.error().code, res.error().message + " To send the song again and pay again, add --pay-again.");
     if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {

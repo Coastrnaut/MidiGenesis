@@ -974,10 +974,19 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     record->rememberYes(batchSubject(consent, runDir));
     const fs::path modelFile = runDir / kModelResolvedFile;
     if (!models.problem.empty()) {  // ruling 294: the person has decided; the file that does not read is kept under another name
-        if (auto noted = guard::recordDecision(modelFile, "rebuild_from_cells", Json(JsonObject{{"why", Json(models.problem)}}), now); !noted.ok()) return noted;
+        // The approval is stored by now, so a failure here must not read as if nothing had happened.
+        const auto halfDone = [&](std::string why) {
+            constexpr std::string_view kUnchanged = "; nothing was changed";
+            if (why.ends_with(kUnchanged)) why.resize(why.size() - kUnchanged.size());
+            return Status::fail(kModelRecordUnsavedCode, "your approval is stored, but " + pathToUtf8(fs::path(modelFile).make_preferred()) +
+                                                             " could not be made again (" + why + "). Nothing is sent while it can't be read. Close other "
+                                                             "programs that use it, or move it away, and approve again");
+        };
+        if (auto noted = guard::recordDecision(modelFile, "rebuild_from_cells", Json(JsonObject{{"why", Json(models.problem)}}), now); !noted.ok())
+            return halfDone(noted.error().message);
         if (models.there)
-            if (auto aside = guard::keepAside(modelFile); !aside.ok()) return Status(aside.error());
-        if (auto rebuilt = saveJson(modelFile, models.state); !rebuilt.ok()) return rebuilt;
+            if (auto aside = guard::keepAside(modelFile); !aside.ok()) return halfDone(aside.error().message);
+        if (auto rebuilt = saveJson(modelFile, models.state); !rebuilt.ok()) return halfDone(rebuilt.error().message);
     } else if (!accepted.empty()) {
         (void)saveJson(modelFile, models.state);  // if this fails, the next run and the next consent read it from consent.json
     }
@@ -1377,8 +1386,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             (void)writeStatusTsv(run);
             return R::fail("factory.reply_stored", "cell " + std::to_string(*opt.rerunCell) + ": the answer to this song is already stored in " +
                                                        pathToUtf8(stored.make_preferred()) +
-                                                       ". The run ended before the song's record was finished; the answer was checked and kept. Nothing was sent. "
-                                                       "A rerun sends the song again and is paid again");
+                                                       ". The song's record was not finished; the answer was checked and kept. Nothing was sent.");
         }
     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())}, {"attended", Json(opt.attended)}}));
     (void)writeStatusTsv(run, true);
@@ -1751,8 +1759,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (!modelRecord.problem.empty()) {  // MG-3909 FR-016
             halt = "paused"; haltCode = kModelRecordUnreadableCode;
             haltMessage = modelRecord.problem + ", so nobody can tell whether the model changed; nothing was sent. Read the cells and approve "
-                          "again with `factory consent --run DIR --plan-sha256 SHA`: the record is then made again from the cells, and a file "
-                          "that does not read is kept under another name";
+                          "again with `factory consent --run DIR --plan-sha256 SHA`: the record is then made again from the cells, and a damaged "
+                          "file is kept under another name. If a folder has this name, move it away first";
             return kStop;
         }
         if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently

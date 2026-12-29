@@ -715,6 +715,9 @@ std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, 
 // MG-1373 amendment 002: the reply file of the last attempt when its record never ended but the reply is stored and checks out (kept by
 // a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
 std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
+// For the song commands, after "the attempt did not end": the way on (factory rerun keeps the stored answer and sends nothing). Empty
+// when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
+std::string storedAnswerHint(const std::filesystem::path& attemptDir);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).

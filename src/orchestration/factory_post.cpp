@@ -858,7 +858,7 @@ Result<PostResult> postReply(const PostOptions& o) {
         const std::string cls = a["class"].asString(), unfinished = ofAttempt ? ai::factory::unfinishedAnswer(a) : std::string();
         // MG-4119: only a finished answer is built; a held song of class ok gets its own code from songText below
         if (!unfinished.empty() && cls != "ok" && cls != "safety_retried")
-            return Error{"factory.reply_incomplete", "the attempt has " + unfinished + "; its reply.txt is not a finished song; nothing was written"};
+            return Error{"factory.reply_incomplete", "the attempt has " + unfinished + "; its reply.txt is not a finished song; nothing was written" + ai::factory::storedAnswerHint(beside)};
         if (!unfinished.empty() && cls == "safety_retried")
             return Error{"factory.safety_retry_unaccepted", "this answer came from Claude Code's own second try after Claude's safety check "
                                                             "stopped the first; accept it with factory accept-retry first; nothing was written"};

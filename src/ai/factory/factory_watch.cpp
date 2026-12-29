@@ -315,6 +315,18 @@ fs::path storedReply(const fs::path& runDir, int cell) {
     return dir / "reply.txt";
 }
 
+std::string storedAnswerHint(const fs::path& attemptDir) {
+    std::error_code ec;
+    const fs::path dir = fs::absolute(attemptDir, ec);
+    if (ec || fs::exists(dir / "recovery.json", ec)) return {};  // a kept answer is read as it is
+    const auto r = loadJson(dir / "record.json");
+    if (!r) return {};
+    const int cell = static_cast<int>((*r)["cell"].asInt());
+    const fs::path stored = cell > 0 ? storedReply(dir.parent_path().parent_path().parent_path(), cell) : fs::path();
+    if (stored.empty() || stored.parent_path().filename() != dir.filename()) return {};  // without one, that rerun sends and pays
+    return ". `factory rerun --cell " + std::to_string(cell) + "` first looks for a stored answer and sends nothing if there is one";
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);

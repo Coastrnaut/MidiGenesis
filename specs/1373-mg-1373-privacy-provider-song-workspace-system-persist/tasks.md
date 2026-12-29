@@ -75,11 +75,16 @@ Rule 2c also applies (tests/privacy_provider.cmake changes): `ctest --preset age
 - [ ] T019 The song commands read a recovered attempt from its note, receipt and joined-part.json (amendment 001, parts 1-3)
 - [ ] T020 Test: the recovered song is built and imported with no send
 - [ ] T021 Test: one joined and one unjoinable planted route, no branch on the receipt; a receipt without its joined part is never built
-- [ ] T022 A recovered reply that was changed or is missing reads incomplete (amendment 001, part 4)
+- [ ] T022 A recovered reply that was changed or is missing reads incomplete (amendment 001, part 5)
 - [ ] T023 factory accept-join takes a recovered held join, with no send
 - [ ] T024 factory record from-cell files a recovered attempt of a non-mock planted route (cli.factory_from_cell)
 - [ ] T025 factory.reply_stored and --pay-again (amendment 002, parts 1-3; cli.factory_rerun_stored)
 - [ ] T026 The Run page's question for a held song with a kept answer (amendment 002, part 4)
+- [ ] T027 The way on in the song commands before a new start (amendment 002, part 6; cli.factory_rerun_stored)
+
+Red on main for T019-T023: factory_reply_recovery_check uses names that main does not have, so main fails to compile it, which proves nothing.
+The fault on old code is shown by cli.factory_from_cell (T024) and cli.factory_rerun_stored (T025, T027), which run the real program, and by
+nothing else: T021-T023 have no run on old code that shows their fault.
 
 ## Dependencies & Execution Order
 

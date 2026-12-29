@@ -55,15 +55,21 @@ Scenario 4 (two models in one answer, `cli.model_swap`) gains: the batch also st
 - **FR-017**: When `model-resolved.json` can't be written during a run, the run MUST stop with `factory.model.record_unsaved` before the next
   cell and name the file.
 
+- **FR-018**: When `factory consent` has stored the approval and then can't keep the damaged file or make the record again, it MUST fail with
+  `factory.model.record_unsaved`, say that the approval is stored, and not say that nothing was changed. Nothing is sent while the file
+  can't be read; when it reads again (another program had it open), the stored approval stands.
+
 New field of a cell's record: `model_counted`, true when the answer was compared with `model-resolved.json`; from then on that file must exist.
 
 ## Words (defaults, for the owner)
 
 - "the record of the model that answered [path] can't be read ([why]), so nobody can tell whether the model changed; nothing was sent. Read the
-  cells and approve again with `factory consent --run DIR --plan-sha256 SHA`: the record is then made again from the cells, and a file that
-  does not read is kept under another name" (missing: "... is missing, although earlier records show that it was there, so nobody ...")
+  cells and approve again with `factory consent --run DIR --plan-sha256 SHA`: the record is then made again from the cells, and a damaged file is
+  kept under another name. If a folder has this name, move it away first" (missing: "... is missing, although earlier records show that it was there, so nobody ...")
 - `factory consent`: "[the reason]; it was made again from the records of the cells"
 - "the record of the model that answered could not be written ([path]); no further song is sent"
+- `factory consent` that fails after the approval was stored (FR-018): "your approval is stored, but [path] could not be made again ([why]).
+  Nothing is sent while it can't be read. Close other programs that use it, or move it away, and approve again"
 
 ## Tasks (ticked only from a build or test log)
 
@@ -73,3 +79,8 @@ New field of a cell's record: `model_counted`, true when the answer was compared
 - [ ] A005 A change that stands only in the receipt of a stored answer (MG-1373 amendment 001) waits as well; the next run writes a mark
   that an earlier consent could not write
 - [ ] A004 Tests in tests/core_standalone/factory_model_alias_check.cpp and tests/cli/factory/test_factory_model_alias.cpp, scenarios 5 to 10
+- [ ] A006 FR-018 and its test (a folder in the file's place; a decision that can't be recorded)
+
+Red on main: factory_model_alias_check uses names that main does not have, so main fails to compile it, which proves nothing. The fault on old
+code is shown by `factory_model_alias` (tests/cli/factory/test_factory_model_alias.cpp), which runs the real program: a damaged file loses the
+change (scenario 7). Scenarios 5, 6, 8 and FR-018 have no run on old code that shows their fault.

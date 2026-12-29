@@ -1062,7 +1062,8 @@ rewritten; when the runner ended between the two, the next start checks the rece
 (`factory.recovered_from_disk`, not resent), or names why not (`receipt_refused`). Its spend stays counted at the
 worst case (`spend: unknown_at_bound`) (MG-1373). `factory post`, `factory record from-cell`, `factory record event --kind result --attempt` and
 `factory accept-join` use such a kept answer like any other. `factory rerun --cell N` first says that the answer is stored
-(`factory.reply_stored`, exit 2, nothing is sent); `--pay-again` sends the song once more all the same. `--detach` starts this program's own executable once more without
+(`factory.reply_stored`, exit 2, nothing is sent); `--pay-again` sends the song once more all the same. Before that rerun the song
+commands refuse such a song and name the rerun as the way on. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
 detached runner. The runner appends `events.log` (time in universal time, kind, cell, attempt, state, code) and rewrites `status.tsv`
 (cell, title, state, class, attempts, last_change_utc, next_action). `watch` prints the counts and each new event once,
@@ -1125,7 +1126,8 @@ Claude Code then chooses the model when it sends, and each attempt's record name
 
 - If a later song is answered by another model than the songs before it, the run pauses with `factory.model.resolved_changed`.
   Only a stored `factory consent` accepts the change. When `model-resolved.json` is damaged or missing, nothing is sent
-  (`factory.model.record_unreadable`) until the next `factory consent` makes it again from the records of the songs; when it can't be
+  (`factory.model.record_unreadable`) until the next `factory consent` makes it again from the records of the songs (a folder of that name is moved away by you first; when
+  the approval was stored but the file can't be made again, the command says both and fails); when it can't be
   written during a run, no further song starts (`factory.model.record_unsaved`).
   Nothing is sent again. Read the songs, then approve again with `factory consent`; that accepts the new model for this folder.
 - An answer from another model family, or from two models in one song, fails with `cli.model_swap`.
