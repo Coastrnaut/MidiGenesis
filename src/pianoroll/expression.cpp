@@ -190,8 +190,8 @@ Status validateExpressionEdit(const Composition& song, const ExpressionEdit& e, 
     for (const auto& tr : song.tracks)
         if (tr.id == e.trackId) t = &tr;
     if (!t) return fail("pianoroll.track_missing", "track " + id(e.trackId) + " does not exist");
+    if (t->locked) return fail("pianoroll.track_locked", "track " + id(e.trackId) + " is locked");  // MG-5334: before the scope
     if (!scope.contains(e.trackId)) return fail("pianoroll.out_of_scope", "track " + id(e.trackId) + " is not in the edit scope");
-    if (t->locked) return fail("pianoroll.track_locked", "track " + id(e.trackId) + " is locked");
     if (edited(*t, e) == t->controls) return fail("pianoroll.edit_noop", "the edit changes nothing");
     return okStatus();
 }

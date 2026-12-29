@@ -102,8 +102,9 @@ Status validateCreate(const Composition& song, const NoteEdit& e, const EditScop
         for (const auto& tr : song.tracks)
             if (tr.id == n.trackId) t = &tr;
         if (!t) return fail("pianoroll.track_missing", "track " + id(n.trackId) + " does not exist");
-        if (!scope.contains(n.trackId)) return fail("pianoroll.out_of_scope", "track " + id(n.trackId) + " is not in the edit scope");
+        // MG-5334: the lock before the scope: a locked track is never in the scope, and the lock is what the person can remove.
         if (t->locked) return fail("pianoroll.track_locked", "track " + id(n.trackId) + " is locked");
+        if (!scope.contains(n.trackId)) return fail("pianoroll.out_of_scope", "track " + id(n.trackId) + " is not in the edit scope");
         if (n.start < 0 || n.duration < 1 || n.start + n.duration > kMaxTick || n.pitch < kMinPitch || n.pitch > kMaxPitch ||
             n.velocity < 1 || n.velocity > 127)
             return fail("pianoroll.create_out_of_range", "the new note leaves the valid tick, pitch, length or velocity range");
@@ -163,8 +164,11 @@ Status validateEdit(const Composition& song, const NoteEdit& e, const EditScope&
     bool anyTimingChange = false;
     for (const auto& tg : e.targets) {
         if (!seen.insert(tg.noteId).second) return fail("pianoroll.edit_duplicate_target", "note " + id(tg.noteId) + " is named twice");
-        if (!scope.contains(tg.trackId))
+        if (!scope.contains(tg.trackId)) {
+            if (const Track* out = trackOf(song, tg.trackId); out && out->locked)  // MG-5334
+                return fail("pianoroll.track_locked", "track " + id(tg.trackId) + " is locked");
             return fail("pianoroll.out_of_scope", "note " + id(tg.noteId) + " is in track " + id(tg.trackId) + ", which is not in the edit scope");
+        }
         auto it = where.find(tg.noteId);
         if (it == where.end()) return fail("pianoroll.note_missing", "note " + id(tg.noteId) + " no longer exists");
         const Track& t = *it->second.first;

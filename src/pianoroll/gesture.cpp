@@ -96,7 +96,14 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         }
         if (!onEditable) return startDraw(scene, vp, x, y);
     }
+    // MG-5334: a locked track is told as such: its code gives the step that unlocks it.
+    const auto lockedOut = [&](StableId trackId) {
+        return std::any_of(scope_.excluded.begin(), scope_.excluded.end(),
+                           [&](const ScopeExclusion& ex) { return ex.trackId == trackId && ex.reason == "track_locked"; });
+    };
     if (scope_.empty()) {
+        for (const auto& ex : scope_.excluded)
+            if (lockedOut(ex.trackId)) return refuse("pianoroll.track_locked", "Nothing can be edited here: track " + id(ex.trackId) + " is locked.");
         std::string why = scope_.excluded.empty() ? std::string("no_active") : scope_.excluded.front().reason;
         if (!scope_.excluded.empty() && scope_.excluded.front().trackId)
             why += " (track " + id(scope_.excluded.front().trackId) + ")";
@@ -114,6 +121,8 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         if (!inScope.empty())
             return refuse("pianoroll.note_locked", "Note " + id(inScope.front().noteId) + " is locked and cannot be changed.");
         const HitResult ins = hitTest(scene, order, vp, x, y, HitPolicy::Inspect);
+        for (const auto& c : ins.candidates)  // MG-5334: a track that was chosen and is locked comes before one that wasn't chosen
+            if (lockedOut(c.trackId)) return refuse("pianoroll.track_locked", "Track " + id(c.trackId) + " is locked.");
         for (const auto& c : ins.candidates) {
             if (scope_.contains(c.trackId)) continue;
             const std::string how = scope_.mode == EditMode::Focus

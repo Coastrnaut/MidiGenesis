@@ -33,7 +33,7 @@ struct GestureResult {
     enum class Kind : std::uint8_t { None, SelectionChanged, Edit, Refused, Ambiguous };
     Kind kind = Kind::None;
     NoteEdit edit;        // Kind::Edit
-    std::string code;     // Kind::Refused: pianoroll.no_edit_scope | ghost_not_editable | note_locked | empty_selection
+    std::string code;     // Kind::Refused: pianoroll.no_edit_scope | track_locked | ghost_not_editable | note_locked | empty_selection
     std::string message;  // human-readable reason (also for the status line)
     std::vector<PickEntry> picks;  // Kind::Ambiguous
 };
