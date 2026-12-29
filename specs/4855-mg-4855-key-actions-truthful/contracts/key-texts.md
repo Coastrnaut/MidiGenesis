@@ -19,8 +19,9 @@
 | Removing, the store deleted nothing and can't be read | `cred.read_failed` | on the page `Nothing was removed: ` and the text of the row above |
 | AI settings, and the key test (`key.unreadable`) | | `This computer's key store can't be read right now, so it is not known whether a Claude key is stored. Nothing is sent with it until it can be read. Unlock the key store if it is locked, and try again.` |
 
-**"May still be stored":** the text for the new key says "may" in both cases: when the store still shows a key after the delete, and when it can't say. There is no
-text with "is stored", because the store has just refused a request, and the next step is the same in both cases.
+**"May still be stored":** the text for the new key says "may" in both cases: when the store still shows a key after the delete, and when it can't say. It does
+not say "is stored", because the store has just refused a request, and the next step is the same in both cases. "The key you just entered is still stored" is said only
+when the earlier key could not be written back and the store was read right afterwards and showed that key.
 
 **Next steps:** each new text of this table names one. When the program could not put something back, the message names what the person does about that first; the reason
 in brackets comes after it. **Revoke all** is named and not the narrower **Revoke consent**: that one takes back the permission for the provider and model that are
