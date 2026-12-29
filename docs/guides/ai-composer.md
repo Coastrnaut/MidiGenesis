@@ -511,7 +511,7 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
 which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
 The approval keeps the roles that you ticked. If the generation starts later with **Start generation**, also after a restart, it uses those roles. For
-a plan whose approval names no roles, the page shows the boxes and asks you first.
+a plan whose approval names no roles, the page shows the boxes and asks you first. The lead composer then takes genre and length from the Brief tab.
 
 ### Consent
 

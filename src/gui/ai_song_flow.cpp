@@ -1179,6 +1179,10 @@ bool AiSongFlow::startGeneration() {
         for (const auto& c : orch::aiSongRoleChoices())
             if (std::find(roles.value().begin(), roles.value().end(), c.role) != roles.value().end()) names << qs(c.title);
         rolesNote = tr("The approval of this plan does not say which roles were chosen. These would work on the song: %1.").arg(names.join(QStringLiteral(", ")));
+        if (leadBrief)  // the approval doesn't name these two either
+            rolesNote += QLatin1Char(' ') + tr("The lead composer takes genre and length from the Brief tab as it is now (genre: %1, length: %2 seconds).")
+                                                .arg(leadBrief->genre ? qs(*leadBrief->genre) : tr("not set"))
+                                                .arg(leadBrief->durationSeconds.value_or(60.0));
     }
     if (!startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, QString(), trace == composer::PlanRunTrace::Unclear, rolesNote)) {
         refreshAdoptedPlan(false);

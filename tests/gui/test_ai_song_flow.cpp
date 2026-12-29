@@ -1956,8 +1956,27 @@ void TestAiSongFlow::approvalWithoutRolesIsAskedAbout() {
     QVERIFY2(questions.front().contains("does not say which roles") && questions.front().contains(p.panel->findChild<QCheckBox*>("roleChoice_bass_specialist")->text()) &&
                  !questions.front().contains(melody->text()),
              qPrintable(questions.front()));
+    QVERIFY2(!questions.front().contains("Brief tab"), qPrintable(questions.front()));  // the lead composer isn't ticked
     QVERIFY2(p.flow->statusText().startsWith("Not started: check the roles"), qPrintable(p.flow->statusText()));
     QVERIFY(p.flow->canStartGeneration() && !melody->isChecked() && !p.w->composerSession()->service()->isRunning());
+    // With the lead composer ticked the question says where its genre and length come from, and what they are.
+    auto* lead = p.panel->findChild<QCheckBox*>("roleChoice_lead_composer");
+    QVERIFY(lead && !lead->isChecked());
+    lead->setChecked(true);
+    composer::SongBrief later;
+    later.prompt = "A warm evening song.";
+    QVERIFY(!later.durationSeconds);
+    for (const bool filled : {false, true}) {
+        if (filled) later.genre = "jazz", later.durationSeconds = 90;
+        qobject_cast<BriefPanel*>(tab(*p.w, "brief"))->setBrief(later);
+        QVERIFY(!p.flow->startGeneration());  // No
+        settle();
+        QVERIFY2(questions.back().contains(filled ? "from the Brief tab as it is now (genre: jazz, length: 90 seconds)"
+                                                  : "from the Brief tab as it is now (genre: not set, length: 60 seconds)"),
+                 qPrintable(questions.back()));
+    }
+    QCOMPARE(questions.size(), 3);
+    lead->setChecked(false);
     yes = true;
     QVERIFY2(p.flow->startGeneration(), qPrintable(p.flow->statusText()));
     const auto& started = p.flow->startedRoles();
@@ -1965,7 +1984,7 @@ void TestAiSongFlow::approvalWithoutRolesIsAskedAbout() {
     QVERIFY(std::find(started.begin(), started.end(), "bass_specialist") != started.end());
     QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
     settle();
-    QCOMPARE(questions.size(), 2);
+    QCOMPARE(questions.size(), 4);
     QCOMPARE(p.mock->calls(), asked);
 }
 
