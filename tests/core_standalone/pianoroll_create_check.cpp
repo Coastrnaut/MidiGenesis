@@ -105,6 +105,13 @@ int editPath() {
     const std::string lockedBefore = toJson(locked).dump();
     Status s = applyEdit(locked, e, scope);
     CHECK(!s.ok() && s.error().code == "pianoroll.track_locked" && toJson(locked).dump() == lockedBefore);
+    // MG-5334: the scope was made with the lock on, so it is empty: the lock is still the reason.
+    EditScope none;
+    none.mode = scope.mode;
+    NoteEdit direct = e;
+    direct.scopeToken = none.token();
+    s = applyEdit(locked, direct, none);
+    CHECK(!s.ok() && s.error().code == "pianoroll.track_locked" && toJson(locked).dump() == lockedBefore);
     return 0;
 }
 

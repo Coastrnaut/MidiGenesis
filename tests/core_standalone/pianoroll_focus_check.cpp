@@ -160,6 +160,17 @@ int checkGestures() {
     r = none.press(sc, noActive, vp, 80, rowY(vp, 60));
     CHECK(r.kind == Kind::Refused && r.code == "pianoroll.no_edit_scope" && r.message.find("no_active") != std::string::npos);
 
+    // MG-5334: the active track is locked: the lock is the reason, with its own code (it gives the step that unlocks it).
+    Composition tl = f.song;
+    tl.tracks[1].locked = true;
+    auto ts = Scene::build(tl);
+    CHECK(ts.ok());
+    RollGesture gt;
+    gt.setScope(focusScope(tl, o));
+    r = gt.press(ts.value(), o, vp, 80, rowY(vp, 60));
+    CHECK(r.kind == Kind::Refused && r.code == "pianoroll.track_locked" && !gt.pressed());
+    CHECK(r.message == "Nothing can be edited here: track " + std::to_string(f.b) + " is locked.");
+
     // Locked note in the active track: refused, never dragged.
     Composition lk = f.song;
     lk.tracks[1].notes[0].locked = true;
@@ -214,6 +225,14 @@ int checkValidation() {
     Composition tl = f.song;
     tl.tracks[1].locked = true;
     CHECK(refused(tl, e, scope, "pianoroll.track_locked"));
+    // MG-5334: also when the scope was made with the lock on, so that the locked track isn't in it.
+    const EditScope lockedScope = focusScope(tl, o);
+    NoteEdit direct = e;
+    direct.scopeToken = lockedScope.token();
+    CHECK(refused(tl, direct, lockedScope, "pianoroll.track_locked"));
+    Composition al = f.song;
+    al.tracks[0].locked = true;
+    CHECK(refused(al, ctx, scope, "pianoroll.track_locked"));  // locked and not the active track
     Composition nl = f.song;
     nl.tracks[1].notes[0].locked = true;
     CHECK(refused(nl, e, scope, "pianoroll.note_locked"));

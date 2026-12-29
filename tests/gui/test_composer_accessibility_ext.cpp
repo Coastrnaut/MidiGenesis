@@ -237,6 +237,7 @@ private slots:
     void lockStateNamesPlanted();
     void refusalAnnounced();
     void refusalAnnouncedPlanted();
+    void lockedTrackNextStep();
     void approvalAndNarrowTabs();
     void approvalAndNarrowTabsPlanted();
 };
@@ -338,6 +339,51 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
         qInfo().noquote() << k.code << "->" << a;
         QVERIFY2(a.contains(QStringLiteral("Selected: C4 (60).")) && a.endsWith(QString::fromLatin1(k.step)), qPrintable(a));
     }
+}
+
+// MG-5334: a click with a locked track active says that the track is locked and how to unlock it; nothing changes.
+void TestComposerAccessibilityExt::lockedTrackNextStep() {
+    LockSong s;
+    QTemporaryDir d;
+    MainWindow w(opts(d, false));
+    w.resize(1400, 900);
+    w.show();
+    w.activateWindow();
+    QVERIFY(QTest::qWaitForWindowExposed(&w, 5000));
+    (void)QTest::qWaitForWindowActive(&w, 5000);
+    w.document()->setComposition(s.c, QStringLiteral("locks"));
+    QVERIFY(w.studioShell()->switchTo(shell::Workspace::Edit, shell::CommandSource::Script));
+    settle();
+    LayeredRollWidget* roll = w.studioShell()->layeredRoll();
+    QVERIFY(roll && roll->isVisible() && w.alertCenter() && w.studioShell()->rollEditor());
+    QVERIFY(w.studioShell()->rollEditor()->setActiveTrack(s.bass).ok());  // locked
+    roll::Viewport vp = roll->viewport();
+    vp.rowHeight = 8;
+    vp.zoom = {1, 16};
+    vp.scrollX = 0;
+    vp.scrollY = (127 - 60) * 8;
+    roll->setViewport(vp);
+    settle();
+    const QPoint note(int(roll->viewport().xOfTick(720)), int(roll->viewport().yOfPitch(48)) + 3);  // the Bass note C3
+    QVERIFY2(roll->rect().contains(note), qPrintable(QStringLiteral("the note is not in view: %1, %2").arg(note.x()).arg(note.y())));
+    const std::string before = toJson(w.document()->comp()).dump();
+    const QString version = w.document()->revisionToken();
+    const bool undo = w.document()->canUndo();
+    QSignalSpy refused(roll, &LayeredRollWidget::editRefused);
+    const std::size_t from = w.alertCenter()->history().size();
+    QTest::mouseClick(roll, Qt::LeftButton, {}, note);
+    settle();
+    QCOMPARE(refused.count(), 1);
+    QCOMPARE(refused.first().at(0).toString(), QStringLiteral("pianoroll.track_locked"));
+    const QStringList told = alertsSince(w.alertCenter(), from, AlertKind::Edit);
+    QCOMPARE(told.size(), qsizetype(1));
+    qInfo().noquote() << "announced:" << told.first();
+    QVERIFY2(told.first().contains(QStringLiteral("track %1 is locked.").arg(s.bass)), qPrintable(told.first()));
+    QVERIFY2(told.first().endsWith(QStringLiteral("Unlock the track in Track controls, or choose another track with Alt+Down.")),
+             qPrintable(told.first()));
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
+    QCOMPARE(w.document()->revisionToken(), version);
+    QCOMPARE(w.document()->canUndo(), undo);
 }
 
 void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {

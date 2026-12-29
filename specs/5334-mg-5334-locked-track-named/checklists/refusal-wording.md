@@ -1,0 +1,14 @@
+# Refusal Wording Requirements Checklist: A locked track is named as the reason, with the step that unlocks it
+
+**Purpose**: quality of the requirements, for the independent reader
+**Created**: 2026-12-29
+**Feature**: [spec.md](../spec.md)
+
+**Note**: `[x]` means that a reviewer found the requirement well written; it says nothing about the code. The reader ticks, not the writer.
+
+- [ ] CHK001 Are the exact words of each message and of the next step given? [Clarity, Spec §Clarifications]
+- [ ] CHK002 Is it defined which reason is named when several apply? [Clarity, Spec §FR-002, §Clarifications]
+- [ ] CHK003 Are the cases that keep their words listed? [Completeness, Spec §SC-003, §Edge Cases]
+- [ ] CHK004 Do the rules for direct edits and for clicks agree on the code? [Consistency, Spec §FR-001, §FR-004]
+- [ ] CHK005 Is it stated that no lock becomes weaker and nothing in the song changes? [Coverage, Spec §FR-005]
+- [ ] CHK006 Is the case of a locked track that isn't active in focus mode covered? [Coverage, Spec §Clarifications]
