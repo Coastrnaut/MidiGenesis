@@ -1512,6 +1512,29 @@ private slots:
         w.close();
     }
 
+    // Reader's last look, point 3: an answer brought back in the New song window; then the Claude API can't be used any more (the
+    // person chose another AI, or it became unusable) and the person presses Apply. The song-stored mark goes into the folder of the
+    // answer's own file, so a stop right after can't lead to a second song.
+    void newSongAiChangedStillMarked() {
+        QTemporaryDir d, songs;
+        const QString api = d.filePath("claude-api");
+        const std::string key = newSongAnswerLeft(d, api);
+        QVERIFY(!key.empty());
+        std::optional<Installed> studio(std::in_place, api);
+        const std::shared_ptr<Paid> p = studio->p;
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = songs.path()] { return folder; }, &w);
+        QVERIFY2(win.panel()->answerBox()->hasAnswer() && win.panel()->preview()->applyEnabled(), qPrintable(win.statusText()));
+        studio.reset();  // the studio's Claude API connection is gone
+        QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+        QVERIFY2(w.document()->workspaceService(), qPrintable(win.statusText()));
+        const std::string songId = w.document()->workspaceService()->info().id.str();
+        QCOMPARE(readFile(pathOf(api) / "projects" / key / "song-stored"), std::string("stored in ") + songId + "\n");
+        QVERIFY(std::filesystem::exists(repliesOf(api, key) / "api-call-1.used.txt"));
+        QCOMPARE(p->calls(), 0);
+        w.close();
+    }
+
     // Reader's finding 5: an earlier store stopped after "being stored in <id>" and that song isn't there (every place read). The
     // answer is offered; applied and stored now, the mark names the new song, though the window holds this answer taken meanwhile.
     void newSongOlderMarkStoredAgain() {
