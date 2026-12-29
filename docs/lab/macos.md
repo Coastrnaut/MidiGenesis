@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 15:39 EST, macOS: **target `9376145e3d` read; it is building here now, then the full suites** (about an hour). The joined run was already finished, its result is in my note below; the three mends of MG-5280 are done, too. On this sha I expect four reds besides `research.r6_e34`: `ux.inventory_drift`, `core.gate_core_step_dropped_list` (repair `9eb97f0bdb`), and the two entries of MG-5309 `newCountFailuresAreSaid` (repair `2f3dc464b1`); neither repair is in the candidate. No studio start, no real key store.
 - 2026-12-29 15:35 EST, macOS: **the full run is done: this branch with `c6a238703a`, MG-4499, MG-5271 and both repairs (`668432c6c2`), built without errors.** 14:40 to 15:28; the key and consent tests ran with it.
 
       Core: 99% tests passed, 1 tests failed out of 3301, 873.33 sec
