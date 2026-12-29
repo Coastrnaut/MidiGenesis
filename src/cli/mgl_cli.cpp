@@ -695,6 +695,10 @@ int cmdCompile(const Args& a) {
         const NamedFile plan{"the plan", a.positional[0]}, base{"the --base file", a.get("base")};
         if (int rc = refuseClash({out, project, map}, {plan})) return rc;
         if (int rc = refuseClash({out, map, backupOf(project)}, {base})) return rc;
+        if (const auto why = midiOverSong(out, "; --project FILE.mgproj also saves a project"); !why.empty()) {  // MG-5327
+            std::cerr << "error: " << why << "\n";
+            return code(CliExit::Usage);
+        }
     }
     mgl::CompileOptions o;
     if (a.has("seed")) {

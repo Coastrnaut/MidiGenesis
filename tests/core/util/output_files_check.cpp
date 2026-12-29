@@ -12,6 +12,7 @@
 #include <set>
 #include <string>
 #include <system_error>
+#include <utility>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -127,6 +128,46 @@ void namesCase(const fs::path& dir) {
            "existingFiles keeps the order and leaves out what is not there");
 }
 
+// MG-5327: a name that is about to get MIDI. The ending counts in any case, a project also by its first bytes.
+void midiCase(const fs::path& dir) {
+    const auto why = [&](const fs::path& out, const std::string& way = {}) { return mg::midiOverSong({"--out", text(out)}, way); };
+    const std::pair<std::string, std::string> endings[] = {{".mgproj", "project"}, {".mgl", "plan"}, {".mgchart", "chart"}};
+    for (const auto& [ending, what] : endings) {
+        const fs::path none = dir / ("none" + ending);
+        expect(why(none) == "--out " + text(none) + " would be a MIDI file with the ending of a " + what + " (" + ending +
+                                "); nothing was written. Choose a name that ends in .mid",
+               "the ending " + ending + ": " + why(none));
+        std::string capitals = ending;
+        std::transform(capitals.begin(), capitals.end(), capitals.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+        expect(!why(dir / ("none" + capitals)).empty(), "the ending " + capitals);
+    }
+    const std::string head = "{\"contentSha256\":\"" + std::string(64, 'a') + "\",\"format\":\"midigenesis.project\",\"formatVersion\":1";
+    const fs::path kept = dir / "kept.mid";
+    put(kept, head + "}\n{}\n");
+    expect(why(kept, "; WAY") == "--out " + text(kept) + " is a MidiGenesis project, and a MIDI file would replace it; nothing was written. Choose another name that ends in .mid; WAY",
+           "a project under another name: " + why(kept, "; WAY"));
+    put(dir / "long", head + ",\"mglPlan\":\"" + std::string(100000, 'x') + "\"}\n{}\n");
+    expect(!why(dir / "long").empty(), "a project with a long plan in its first line");
+    put(dir / "cut", head);
+    expect(!why(dir / "cut").empty(), "a project that is cut off after its mark");
+    std::error_code ec;
+    fs::create_hard_link(kept, dir / "hard.mid", ec);
+    if (ec) std::cout << "skipped: hard link (" << ec.message() << ")\n";
+    else expect(!why(dir / "hard.mid").empty(), "a hard link to a project");
+    fs::create_symlink(kept, dir / "soft.mid", ec);
+    if (ec) std::cout << "skipped: symbolic link (" << ec.message() << ")\n";
+    else expect(!why(dir / "soft.mid").empty(), "a symbolic link to a project");
+
+    put(dir / "older.mid", "MThd and so on");
+    put(dir / "notes.txt", "my notes about the \"midigenesis.project\" format");
+    put(dir / "other.json", "{\"a\": 1}\n{\"format\": \"midigenesis.project\"}\n");
+    put(dir / "empty.mid", "");
+    fs::create_directories(dir / "folder");
+    for (const char* name : {"older.mid", "notes.txt", "other.json", "empty.mid", "folder", "none.mid", "none", "mgl", "song.mgl.mid"})
+        expect(why(dir / name).empty(), std::string("allowed: ") + name + ": " + why(dir / name));
+    expect(mg::midiOverSong({"--out", ""}).empty(), "a name that was not given");
+}
+
 // Three targets: an old one, a new one and an old one with a backup.
 struct Set {
     fs::path a, b, c;
@@ -221,6 +262,7 @@ MG_TEST_MAIN_ARGS(output_files_check, int argc, char** argv) {
     }
     const fs::path work = fs::absolute(argv[1]);
     namesCase(fresh(work, "names"));
+    midiCase(fresh(work, "midi"));
     setCase(work);
     if (g_failures) return 1;
     std::cout << "output_files_check: OK\n";

@@ -1,13 +1,17 @@
 #include "midigenesis/core/output_files.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <system_error>
+#include <utility>
 
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/paths.h"
+#include "midigenesis/core/text.h"
 
 namespace mg {
 
@@ -55,6 +59,28 @@ std::string outputClash(const std::vector<NamedFile>& given, const std::vector<N
             if (same(written[i], written[k]))
                 return written[i].file.what + " and " + written[k].file.what + " are the same file: " + written[k].file.path + "; nothing was written";
     return {};
+}
+
+std::string midiOverSong(const NamedFile& out, const std::string& projectWay) {
+    if (out.path.empty()) return {};
+    static constexpr std::pair<const char*, const char*> kEndings[] = {{".mgproj", "project"}, {".mgl", "plan"}, {".mgchart", "chart"}};
+    const std::string name = asciiLower(out.path);
+    for (const auto& [ending, what] : kEndings)
+        if (name.ends_with(ending))
+            return out.what + " " + out.path + " would be a MIDI file with the ending of a " + what + " (" + ending +
+                   "); nothing was written. Choose a name that ends in .mid" + projectWay;
+    // A project's first line begins with the hash and the format's name (projectTextWith in project.cpp); its plan comes after them.
+    std::error_code ec;
+    const fs::path file = pathFromUtf8(out.path);
+    if (!fs::is_regular_file(file, ec)) return {};
+    std::string head(512, '\0');
+    std::ifstream in(file, std::ios::binary);
+    in.read(head.data(), static_cast<std::streamsize>(head.size()));
+    head.resize(static_cast<std::size_t>(in.gcount()));
+    head.resize(std::min(head.size(), head.find('\n')));
+    if (head.empty() || head.front() != '{' || head.find("\"midigenesis.project\"") == std::string::npos) return {};
+    return out.what + " " + out.path + " is a MidiGenesis project, and a MIDI file would replace it; nothing was written. Choose another name that ends in .mid" +
+           projectWay;
 }
 
 bool insideFolder(const std::string& file, const std::string& folder) {
