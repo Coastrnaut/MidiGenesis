@@ -2312,7 +2312,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "unreadableForAMomentIsKept" "newCountReplacesADamagedRecord" "newCountRefusedChangesNothing" "newCountLeavesANewerRecord"
                 "newCountLeavesABusyRecord" "newCountFailuresAreSaid" "questionNamesTheCutOffRequest" "questionSaysWhatItCannotRead"
                 "runningStudioIsLeftAlone" "answerAfterAWindowClosed" "lastRequestGoesOnce" "twoStudiosReplaceOnce" "newCountWithoutAFolder"
-                "newCountOfASongFolderOnly")
+                "newCountOfASongFolderOnly" "requestsReadInPartMakeNoRoom" "songOpensWithADamagedList" "activityNamesTheUnreadablePeriod")
         string(TOLOWER ${_slot} _name)
         add_test(NAME backlog.mg_5309.${_name} COMMAND mg_studio_tests test_mg5309_compose_record ${_slot})
         set_tests_properties(backlog.mg_5309.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

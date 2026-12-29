@@ -23,8 +23,10 @@
 #include <algorithm>
 #include <atomic>
 
+#include "../core_standalone/session_mode_fixture.h"
 #include "../support/parameters_page.h"
 #include "../support/studio_accounts.h"
+#include "midigenesis/orchestration/ai_activity.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/workspace/schema.h"
 
@@ -87,7 +89,60 @@ void sql(const QString& file, const QStringList& statements) {
     }
     QSqlDatabase::removeDatabase(QStringLiteral("mg_5309_raw"));
 }
+ws::ReservationRequest oneRequest(const std::string& period, const std::string& model) {
+    ws::ReservationRequest r;
+    r.sessionLabel = period;
+    r.role = "generate_compose";
+    r.providerProfile = "claude";
+    r.model = model;
+    r.inputTokens = 4000;
+    r.outputTokens = 1000;
+    r.costMicros = 27'000;
+    return r;
+}
 QString shown(const QString& path) { return QDir::toNativeSeparators(path); }
+
+// Requests of a window that has ended. `sent`: marked as leaving.
+void enterRequests(ws::SqliteWorkspaceStore& store, const std::string& period, int n, bool sent, std::int64_t firstAt = 1'766'826'000'000) {
+    std::int64_t at = firstAt;
+    ws::ProviderBudgetLedger l(store, ws::processIdGenerator(), [&at] { return ws::UtcTime{at}; });
+    QVERIFY(l.openSession(period, {}).ok());
+    for (int i = 0; i < n; ++i) {
+        auto a = l.reserve(oneRequest(period, "model-" + std::to_string(i + 1)));
+        QVERIFY(a.ok());
+        if (sent) QVERIFY(l.markDispatched(a->id).ok());
+        at += 60'000;
+    }
+}
+// Damages a page of `table`: the first one, or one in the middle, so that the first rows and the last ones can still be read.
+void damagePage(const QString& file, const QString& table, bool middle) {
+    qint64 page = 0, size = 0;
+    {
+        auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg_5309_page"));
+        db.setDatabaseName(file);
+        QVERIFY(db.open());
+        QSqlQuery q(db);
+        if (q.exec("SELECT rootpage FROM sqlite_schema WHERE name = '" + table + "'") && q.next()) page = q.value(0).toLongLong();
+        if (q.exec("PRAGMA page_size") && q.next()) size = q.value(0).toLongLong();
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg_5309_page"));
+    QVERIFY(page > 1 && size > 0);
+    QFile f(file);
+    QVERIFY(f.open(QIODevice::ReadWrite) && f.seek((page - 1) * size));
+    if (middle) {  // the first page only names the pages with rows: their number is in bytes 3 and 4, their places start at byte 12
+        const QByteArray head = f.read(size);
+        QCOMPARE(int(head[0]), 5);
+        const int pages = qFromBigEndian<quint16>(head.constData() + 3);
+        QVERIFY(pages >= 2);
+        page = qFromBigEndian<quint32>(head.constData() + qFromBigEndian<quint16>(head.constData() + 12 + 2 * (pages / 2)));
+        QVERIFY(page > 1 && f.seek((page - 1) * size));
+    }
+    QCOMPARE(f.write(QByteArray(size, '\xff')), size);
+}
+std::unique_ptr<ws::SqliteWorkspaceStore> songStore(const QString& database) {
+    auto s = ws::SqliteWorkspaceStore::open(database.toStdString(), ws::SqliteOptions{});
+    return s.ok() ? std::move(s).take() : nullptr;
+}
 
 // The record of an install, as it lies on the disk.
 struct Record {
@@ -133,24 +188,8 @@ struct Record {
         QVERIFY(QDir().mkpath(folder()));
         auto s = store(true);
         QVERIFY(s);
-        std::int64_t at = firstAt;
-        ws::ProviderBudgetLedger l(*s, ws::processIdGenerator(), [&at] { return ws::UtcTime{at}; });
-        QVERIFY(l.openSession(period, {}).ok());
         put(sign(), "begun\n");
-        for (int i = 0; i < n; ++i) {
-            ws::ReservationRequest r;
-            r.sessionLabel = period;
-            r.role = "generate_compose";
-            r.providerProfile = "claude";
-            r.model = "model-" + std::to_string(i + 1);
-            r.inputTokens = 4000;
-            r.outputTokens = 1000;
-            r.costMicros = 27'000;
-            auto a = l.reserve(r);
-            QVERIFY(a.ok());
-            if (sent) QVERIFY(l.markDispatched(a->id).ok());
-            at += 60'000;
-        }
+        enterRequests(*s, period, n, sent, firstAt);
     }
 };
 
@@ -182,7 +221,7 @@ void damage(const Record& r, const QString& how) {
         put(r.sign(), "begun\n");
         return put(r.file(), "");
     }
-    const bool later = how == "a damaged later page of requests";  // the first requests can be read, the last ones can't
+    const bool later = how == "a damaged later page of requests";
     r.leave("studio 2026-12-27 11:00:00.000Z 0123456789ac", later ? 60 : 1, true);
     if (QTest::currentTestFailed()) return;
     if (how == "no version") return sql(r.file(), {"PRAGMA user_version = 0"});
@@ -191,26 +230,7 @@ void damage(const Record& r, const QString& how) {
         return sql(r.file(), {"UPDATE provider_attempts SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx' WHERE session_budget_id = "
                               "(SELECT id FROM provider_budgets WHERE session_label LIKE '%0123456789ac')"});
     QVERIFY(later || how == "a damaged page of requests");
-    qint64 page = 0, size = 0;
-    {
-        auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg_5309_page"));
-        db.setDatabaseName(r.file());
-        QVERIFY(db.open());
-        QSqlQuery q(db);
-        if (q.exec("SELECT rootpage FROM sqlite_schema WHERE name = 'provider_attempts'") && q.next()) page = q.value(0).toLongLong();
-        if (q.exec("PRAGMA page_size") && q.next()) size = q.value(0).toLongLong();
-    }
-    QSqlDatabase::removeDatabase(QStringLiteral("mg_5309_page"));
-    QVERIFY(page > 1 && size > 0);
-    QFile f(r.file());
-    QVERIFY(f.open(QIODevice::ReadWrite) && f.seek((page - 1) * size));
-    if (later) {  // the root holds the numbers of the pages with rows; the last one is in its bytes 8 to 11
-        const QByteArray head = f.read(12);
-        QCOMPARE(int(head[0]), 5);
-        page = qFromBigEndian<quint32>(head.constData() + 8);
-        QVERIFY(page > 1 && f.seek((page - 1) * size));
-    }
-    QCOMPARE(f.write(QByteArray(size, '\xff')), size);
+    damagePage(r.file(), QStringLiteral("provider_attempts"), later);
 }
 
 // A store of the schema before this one, without a period: made from the program's own migrations.
@@ -1433,6 +1453,133 @@ private slots:
         if (bad) QCOMPARE(refused, damaged(r));
         else QVERIFY2(refused.contains("(your songs without a song folder used 1 in the studio since "), qPrintable(refused));
         QCOMPARE(s.requests.count(), 1);
+    }
+
+    // A song folder: 60 requests are in the list and only the first ones can be read. The limit is 50, so a count of those would make room.
+    void requestsReadInPartMakeNoRoom() {
+        QTemporaryDir d;
+        const QString file = d.filePath("song.sqlite");
+        {
+            auto made = songStore(file);
+            QVERIFY(made && ws::WorkspaceService::create(*made, "Song").ok());
+            enterRequests(*made, kOldPeriod, 60, true);
+            if (QTest::currentTestFailed()) return;
+        }
+        ws::ReservationRequest next = oneRequest(kOldPeriod, "model-next");
+        next.span.emplace();
+        next.span->way = "claude";
+        next.span->maxRequests = 50;
+        {
+            auto good = songStore(file);
+            const auto no = ws::ProviderBudgetLedger(*good).reserve(next);
+            QVERIFY(!no.ok());
+            QCOMPARE(no.error().code, std::string(ws::kSongExceededCode));
+        }
+        damagePage(file, QStringLiteral("provider_attempts"), true);
+        if (QTest::currentTestFailed()) return;
+        auto bad = songStore(file);
+        QVERIFY(bad);
+        ws::ProviderBudgetLedger ledger(*bad);
+        const auto no = ledger.reserve(next);
+        QVERIFY2(!no.ok(), "a request got room from a list that was read only in part");
+        QCOMPARE(no.error().code, std::string("ws.store.corrupt"));
+        const auto count = ledger.startNewSongCount(kOldPeriod, ws::Actor::user());
+        QVERIFY2(!count.ok(), "a new count was started from a list that was read only in part");
+        QCOMPARE(count.error().code, std::string("ws.store.corrupt"));
+        QVERIFY(!ledger.usage(kOldPeriod).ok());
+        auto rd = bad->read();
+        QVERIFY(rd.ok());
+        const auto events = rd.value()->events(1000);
+        QVERIFY(events.ok());
+        QVERIFY(std::none_of(events->begin(), events->end(), [](const auto& e) { return e.kind == ws::kSongCountRestartedKind; }));
+    }
+
+    // Opening never depends on these lists: the song is there, read-only as every damaged song, and nothing is sent.
+    void songOpensWithADamagedList_data() {
+        QTest::addColumn<QString>("table");
+        QTest::newRow("requests") << "provider_attempts";
+        QTest::newRow("events") << "events";
+    }
+    void songOpensWithADamagedList() {
+        QFETCH(QString, table);
+        StudioWindow s;
+        s.requests.answer = kPlan;
+        Start folder = noFolder();
+        folder.workspace = true;
+        s.open(folder);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(s.w->document()->attached());
+        const std::string title = s.w->document()->comp().title;
+        const QString file = s.database();
+        s.w.reset();
+        {
+            auto store = songStore(file);
+            QVERIFY(store);
+            if (table == "provider_attempts") enterRequests(*store, kOldPeriod, 60, true);
+            else {  // events about the newest version, which Undo reads at the opening
+                std::string head;
+                {
+                    auto rd = store->read();
+                    QVERIFY(rd.ok());
+                    const auto branches = rd.value()->branches();
+                    QVERIFY(branches.ok() && !branches->empty() && branches->front().head);
+                    head = branches->front().head->str();
+                }
+                auto tx = store->write();
+                QVERIFY(tx.ok());
+                for (int i = 0; i < 60; ++i) {
+                    auto id = ws::processIdGenerator().next<ws::IdKind::Event>();
+                    QVERIFY(id.ok());
+                    QVERIFY(tx.value()->appendEvent(ws::EventRecord{id.value(), "test.note", head, "{\"text\":\"" + std::string(300, 'x') + "\"}", ws::UtcTime{1'766'826'000'000 + i}}).ok());
+                }
+                QVERIFY(tx.value()->commit().ok());
+            }
+            if (QTest::currentTestFailed()) return;
+        }
+        damagePage(file, table, true);
+        if (QTest::currentTestFailed()) return;
+        const QByteArray before = bytesOf(file);
+        Person person;
+        s.open(folder);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(s.w->document()->attached(), qPrintable(s.w->statusBar()->currentMessage()));
+        QVERIFY(!s.w->document()->songDamage().problems.isEmpty());
+        QCOMPARE(s.w->document()->comp().title, title);
+        (void)press(*s.w);
+        QCOMPARE(s.requests.count(), 0);
+        QVERIFY(bytesOf(file) == before);
+    }
+
+    // The activity list counts what a cancelled session still sent. A period that it can't read for that is named, also when it isn't the newest.
+    void activityNamesTheUnreadablePeriod() {
+        QTemporaryDir d;
+        const QString file = d.filePath("song.sqlite");
+        const std::string newer = "studio 2026-12-28 10:00:00.000Z 0123456789ac";
+        {
+            auto made = songStore(file);
+            QVERIFY(made);
+            auto song = ws::WorkspaceService::create(*made, "Song");
+            QVERIFY(song.ok());
+            auto person = ws::DocumentBridge::attach(song.value());
+            QVERIFY(person.ok() && person->edit(mgtest::modeSong(), "seed").ok());
+            orch::SessionService sessions(*made, ws::processIdGenerator());
+            const auto id = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+            QVERIFY(id.ok() && sessions.cancel(id.value(), orch::TaskActor::user(), "stop").ok());
+            enterRequests(*made, kOldPeriod, 60, true);
+            enterRequests(*made, newer, 1, true);
+            if (QTest::currentTestFailed()) return;
+        }
+        damagePage(file, QStringLiteral("provider_attempts"), true);
+        if (QTest::currentTestFailed()) return;
+        auto store = songStore(file);
+        QVERIFY(store);
+        auto song = ws::WorkspaceService::open(*store);
+        QVERIFY(song.ok());
+        orch::SessionService sessions(*store, ws::processIdGenerator());
+        const auto a = orch::buildAiActivity(song.value(), sessions);
+        QVERIFY2(a.ok(), a.ok() ? "" : a.error().message.c_str());
+        QVERIFY(a->cost && a->cost->label == newer);
+        QCOMPARE(std::count_if(a->notes.begin(), a->notes.end(), [](const std::string& n) { return n.rfind("budget period " + kOldPeriod + " could not be read: ", 0) == 0; }), 1);
     }
 };
 
