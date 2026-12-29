@@ -202,7 +202,11 @@ void AiNewSongWindow::offerNewSongAnswers() {
     QStringList said;
     std::vector<ar::UnusedAnswer> offer;
     for (auto& a : answers) {
-        if (!a.problem.empty()) continue;
+        if (!a.problem.empty()) {  // reader's last look, section 4: named with the words of the song's opening (MG-5231); it stays
+            said << tr("An answer of an earlier Claude API request can't be read (%1: %2). Nothing was sent.")
+                        .arg(QDir::toNativeSeparators(QString::fromStdString(a.file)), QString::fromStdString(a.problem));
+            continue;
+        }
         if (a.taken) {  // ruling 508, V1: only when every studio that ran at its take time has ended, this one included
             if (!ar::giveBackFoundTaken(folder, a.key, a.answer)) {
                 said << tr("Another New song window or another studio may be using an earlier answer for a new song (%1). It is left alone for now. "
