@@ -244639,7 +244639,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-29T14:19:43+00:00",
+      "updated_utc": "2026-12-29T14:21:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -244649,7 +244649,8 @@
         "Research 2026-12-25, replaces the acceptance text: After every successful autosave the window's own recovery file holds exactly one whole record, the newest song, whether or not the song changed.",
         "Research 2026-12-25, replaces the acceptance text: The new content is written and flushed to a second file and then put in place in one step, without a .bak copy. After a kill or a full disk at any step the file holds the previous or the new song, whole.",
         "Research 2026-12-25, replaces the acceptance text: Records are read back with the project file's limits (256 MiB, 12,000,000 values). An autosave counts as good only if the record is within the limits used when it is read back.",
-        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open the requirements line 'Feature meets measurable outcomes', T001, T002, T012, T016, T018, T006, T008, T014, T020, T022 and T029. Table rows 020 and 122 are closed by gate 15 only by the outside reader's written word (closeout/converge-4496-g15.md section 5, which leaves R1 to be mended, R2 and R3); row 346 stays half."
+        "Ledger 2026-12-29: on main since gate 15 (MG-1807 run 20261229T104250Z at c6a238703a), not recorded: open the requirements line 'Feature meets measurable outcomes', T001, T002, T012, T016, T018, T006, T008, T014, T020, T022 and T029. Table rows 020 and 122 are closed by gate 15 only by the outside reader's written word (closeout/converge-4496-g15.md section 5, which leaves R1 to be mended, R2 and R3); row 346 stays half.",
+        "Correction 2026-12-29 to the note of the same day: closeout/converge-4496-g15.md has later readings that replace the first. R1 is settled (second reading, line 245, damaged file; F1 for a held file settled in the third reading, line 347), R2 is settled (line 270), R3's wait is in and the rest is in the edge cases (line 284), and the fourth reading at fa935ed71d (line 455) says it may be built: yes. Rows 020 and 122 are not closed by this ledger: the findings that held them are settled, and the gap reader's word is still to come. MG-4496 stays unrecorded only for its open boxes."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267966,14 +267967,15 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:46:07+00:00",
+      "updated_utc": "2026-12-29T14:21:41+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-28; consent; acceptance sentence written at allocation, spec may sharpen it",
-        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5303-mg-5303-newer-withdrawal-wins to specs/5303-mg-5303-connect-yes-later-withdrawal)"
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5303-mg-5303-newer-withdrawal-wins to specs/5303-mg-5303-connect-yes-later-withdrawal)",
+        "Ledger 2026-12-29: closeout/converge-5303-g15.md, second reading at d82c8efa2c (line 193): may it be built, yes; F1 is closed (code b90af0bc48, in gate 15). It stays unrecorded only for its open boxes."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268462,7 +268464,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T14:19:59+00:00",
+  "updated_utc": "2026-12-29T14:21:44+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
