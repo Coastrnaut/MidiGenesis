@@ -2321,19 +2321,28 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg5309_compose_record)
         set_tests_properties(test_mg5309_compose_record PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
     endif()
-    # MG-5313: nothing that costs money is sent while the song's records can be read only in part (tests/gui/test_mg5313_records_whole.cpp,
-    # offscreen, made-up songs, MOCK model). resumeSendsNothing is the user path with a killed studio.
-    target_link_libraries(test_mg5313_records_whole PRIVATE mg_workspace_qt Qt6::Sql)
-    foreach(_slot "resumeSendsNothing" "readableAgainGoesOn" "nothingIsTriedByItself" "newRunSendsNothing" "runningRunSendsNothing" "arrivedAnswerIsUsed"
-                "freeModelSendsNothing" "wholeRecordsAsBefore")
+    # MG-5313: nothing that costs money is sent while the song's records can be read only in part (tests/gui/test_mg5313_*.cpp, offscreen,
+    # made-up songs, MOCK model). resumeSendsNothing is the user path with a killed studio.
+    foreach(_case "records_whole:resumeSendsNothing" "records_whole:readableAgainGoesOn" "records_whole:nothingIsTriedByItself"
+                "records_whole:newRunSendsNothing" "records_whole:runningRunSendsNothing" "records_whole:arrivedAnswerIsUsed"
+                "records_whole:freeModelSendsNothing" "records_whole:wholeRecordsAsBefore"
+                "rules:pauseIsNotMissed" "rules:cancelIsNotMissed" "rules:limitIsNotMissed" "rules:permissionHoldsTheChange"
+                "rules:campaignSendsNothing" "rules:variantIsNotSentAgain" "rules:retryIsNotSentTwice" "rules:refusedRulesStay"
+                "rules:runControlsNameTheReason")
+        string(REPLACE ":" ";" _case ${_case})
+        list(GET _case 0 _file)
+        list(GET _case 1 _slot)
         string(TOLOWER ${_slot} _name)
-        add_test(NAME backlog.mg_5313.${_name} COMMAND mg_studio_tests test_mg5313_records_whole ${_slot})
+        add_test(NAME backlog.mg_5313.${_name} COMMAND mg_studio_tests test_mg5313_${_file} ${_slot})
         set_tests_properties(backlog.mg_5313.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
-    if(TEST test_mg5313_records_whole)
-        set_tests_properties(test_mg5313_records_whole PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
-    endif()
+    foreach(_file records_whole rules)
+        target_link_libraries(test_mg5313_${_file} PRIVATE mg_workspace_qt Qt6::Sql)
+        if(TEST test_mg5313_${_file})
+            set_tests_properties(test_mg5313_${_file} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 1800)
+        endif()
+    endforeach()
     # MG-5287: the status bar settles when it is narrow (tests/gui/test_status_bar_settles.cpp, offscreen, no provider).
     add_test(NAME backlog.mg_5287.settles COMMAND mg_studio_tests test_status_bar_settles)
     set_tests_properties(backlog.mg_5287.settles PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

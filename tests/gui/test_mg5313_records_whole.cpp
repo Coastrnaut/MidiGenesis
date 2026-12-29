@@ -7,9 +7,6 @@
 #include <QFile>
 #include <QProcess>
 #include <QSaveFile>
-#include <QSqlDatabase>
-#include <QSqlError>
-#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -26,11 +23,11 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/workspace/service.h"
-#include "midigenesis/workspace_qt/project_lock.h"
-#include "midigenesis/workspace_qt/sqlite_store.h"
+#include "mg5313_records.h"
 
 using namespace mg;
 using namespace mg::gui;
+using namespace mg5313;
 
 namespace {
 
@@ -38,126 +35,8 @@ const char* kPlan =
     "MGL 1\nCOMPOSITION \"Records fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\n"
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\n";
-const QString kCode = QStringLiteral("ws.store.part_read");
 const QString kResumeKey = QStringLiteral("composer.resume");
 const QString kDispatched = QStringLiteral("toolloop.turn_dispatched");
-
-QString database(const QString& song) { return QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)); }
-
-// The song file as another program sees it. The first column of the first row, if there is one. `rows`: how many could be read.
-QVariant sql(const QString& song, const QString& statement, bool* worked = nullptr, int* rows = nullptr) {
-    QVariant first;
-    bool ok = false;
-    {
-        auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg5313"));
-        db.setDatabaseName(database(song));
-        db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=10000"));
-        if (db.open()) {
-            QSqlQuery q(db);
-            (void)q.exec(QStringLiteral("PRAGMA secure_delete = ON"));  // a row that moves leaves nothing on its old page
-            q.setForwardOnly(true);
-            ok = q.exec(statement);
-            int n = 0;
-            while (ok && (rows || n == 0) && q.next())
-                if (n++ == 0) first = q.value(0);
-            if (rows) *rows = n;
-            if (!ok) qWarning() << statement << q.lastError().text();
-        }
-    }
-    QSqlDatabase::removeDatabase(QStringLiteral("mg5313"));
-    if (worked) *worked = ok;
-    return first;
-}
-
-// `n` entries about `subject` that no part of the program reads.
-void addNotes(const QString& song, const std::string& subject, int n) {
-    auto store = ws::SqliteWorkspaceStore::open(database(song).toStdString(), ws::SqliteOptions{});
-    QVERIFY(store.ok());
-    auto tx = store.value()->write();
-    QVERIFY2(tx.ok(), tx.ok() ? "" : tx.error().message.c_str());
-    for (int i = 0; i < n; ++i) {
-        auto id = ws::processIdGenerator().next<ws::IdKind::Event>();
-        QVERIFY(id.ok());
-        QVERIFY(tx.value()->appendEvent(ws::EventRecord{id.value(), "test.note", subject, "{\"text\":\"" + std::string(300, 'x') + "\"}", ws::UtcTime{1'766'826'000'000 + i}}).ok());
-    }
-    QVERIFY(tx.value()->commit().ok());
-}
-
-// The newest entry of `kind`, moved with all later ones behind 40 notes about the same subject, so that a page of its own holds it and the
-// list can be read up to there. Its id.
-void setApart(const QString& song, const QString& kind, QString* id) {
-    const QString newest = QStringLiteral(" FROM events WHERE kind = '%1' ORDER BY seq DESC LIMIT 1").arg(kind);
-    *id = sql(song, "SELECT id" + newest).toString();
-    QVERIFY(!id->isEmpty());
-    const auto subject = sql(song, "SELECT subject" + newest).toString().toStdString();
-    const qint64 from = sql(song, "SELECT seq" + newest).toLongLong(), last = sql(song, QStringLiteral("SELECT max(seq) FROM events")).toLongLong();
-    addNotes(song, subject, 40);
-    if (QTest::currentTestFailed()) return;
-    bool ok = false;
-    sql(song, QStringLiteral("UPDATE events SET seq = seq + 100000 WHERE seq BETWEEN %1 AND %2").arg(from).arg(last), &ok);
-    QVERIFY(ok);
-    addNotes(song, subject, 40);
-}
-
-// While it lives, the page with the entry `id` can't be read; the rows before it can. The song may be open meanwhile.
-class Broken {
-public:
-    Broken(QString song, const QString& id) : song_(std::move(song)) { damage(id); }
-    ~Broken() {
-        if (at_ >= 0) (void)write(kept_);
-    }
-    bool works() const { return at_ >= 0 && read_ > 0 && read_ < all_; }  // the list really breaks off after its first rows
-    bool putBack() {
-        const bool ok = at_ >= 0 && write(kept_);
-        at_ = -1;
-        return ok;
-    }
-
-private:
-    void damage(const QString& id) {
-        if (sql(song_, QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)")) != QVariant(0)) return;  // from here on the pages are in the file itself
-        const QString list = QStringLiteral("SELECT id, payload FROM events WHERE subject = '%1' ORDER BY seq")
-                                 .arg(sql(song_, QStringLiteral("SELECT subject FROM events WHERE id = '%1'").arg(id)).toString());
-        sql(song_, list, nullptr, &all_);
-        const int size = sql(song_, QStringLiteral("PRAGMA page_size")).toInt();
-        QFile f(database(song_));
-        if (size <= 0 || !f.open(QIODevice::ReadOnly)) return;
-        for (qint64 at = size; f.seek(at); at += size) {
-            const QByteArray page = f.read(size);
-            if (page.size() != size) return;
-            if (page[0] != 13 || !page.contains(id.toLatin1())) continue;  // 13: a page with rows of a table
-            f.close();
-            kept_ = page;
-            at_ = at;
-            if (!write(QByteArray(size, '\xff'))) at_ = -1;
-            sql(song_, list, nullptr, &read_);
-            return;
-        }
-    }
-    // A change by another program makes an open song look at the file again.
-    bool write(const QByteArray& page) {
-        QFile f(database(song_));
-        if (!f.open(QIODevice::ReadWrite) || !f.seek(at_) || f.write(page) != page.size()) return false;
-        f.close();
-        bool ok = false;
-        sql(song_, QStringLiteral("UPDATE workspace SET title = title"), &ok);
-        return ok;
-    }
-    QString song_;
-    qint64 at_ = -1;
-    int all_ = 0, read_ = 0;
-    QByteArray kept_;
-};
-
-// What a refused start may not change: requests, plan attempts, sessions, places for answers and the run's record. An index counts them,
-// so this can be read in a damaged song too.
-QStringList kept(const QString& song) {
-    QStringList out;
-    for (const char* what : {"events WHERE kind >= 'toolloop.' AND kind < 'toolloop/'", "events WHERE kind >= 'plan.llm.' AND kind < 'plan.llm/'", "sessions", "tasks", "attempts",
-                             "provider_attempts", "candidates", "revisions"})
-        out << QLatin1String(what) + ": " + sql(song, QStringLiteral("SELECT count(*) FROM ") + QLatin1String(what)).toString();
-    return out;
-}
 
 // MOCK: answers every request except number `holdAt`, which it holds until the process is ended. Not `paid`: a model that is free.
 class Mock final : public ai::ModelProvider {
