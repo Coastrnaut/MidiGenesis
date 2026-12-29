@@ -793,6 +793,9 @@ private slots:
         auto* scope = s.w->providerStudio()->findChild<QLabel*>("studioLimitScope");
         QVERIFY(scope);
         QVERIFY2(scope->text().contains(words), qPrintable(scope->text()));
+        QVERIFY(scope->text().size() > 512);  // too long for a spoken name: the short one is the name, the whole text the description
+        QCOMPARE(scope->accessibleName(), QStringLiteral("What the limits count"));
+        QCOMPARE(scope->accessibleDescription(), scope->text());
     }
 
     // ---- US3: without a record nothing is sent, and there is a way on ----
