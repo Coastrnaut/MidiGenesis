@@ -197,6 +197,13 @@ add_test(NAME ledger_cpp.ci_evidence
             "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ci_evidence" -P "${_mg_ledger_dir}/ci_evidence.cmake")
 set_tests_properties(ledger_cpp.ci_evidence PROPERTIES
     PASS_REGULAR_EXPRESSION "ci_evidence.cmake: all cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-3434: several writers at once, a held file and a crash between plan and ledger, on a ledger of three planted records, so
+# that the gate can run them (crash.cmake on the real ledger takes minutes).
+add_test(NAME ledger_cpp.no_lost_record
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/no_lost_record"
+            "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/small_ledger.cmake")
+set_tests_properties(ledger_cpp.no_lost_record PROPERTIES
+    PASS_REGULAR_EXPRESSION "small_ledger.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
 # MG-652, MG-1086: what `mg_ledger premerge`, `lint` and `spec-lifecycle apply` promise to refuse, on small planted repositories
 # under the build tree (their large case sets went with cf1b87619f). In the gate.
 add_test(NAME ledger_cpp.premerge_refusals

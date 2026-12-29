@@ -1925,6 +1925,7 @@ generators.label_material_reuse	same test, same sources, runs in test-release	ye
 ledger_cpp.ci_evidence	same test, same sources, runs in test-release	yes
 ledger_cpp.crash_race	same test, same sources, runs in test-release	yes
 ledger_cpp.crash_saves	same test, same sources, runs in test-release	yes
+ledger_cpp.no_lost_record	same test, same sources, runs in test-release	yes
 ledger_cpp.premerge_refusals	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
 ledger_cpp.spec_delete_refused	same test, same sources, runs in test-release	yes
