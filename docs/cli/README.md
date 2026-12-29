@@ -1056,7 +1056,9 @@ midigenesis_ws factory status --run DIR --attention [--stall-minutes 1..240] [--
 One runner works on a run folder at a time: `runner.lock` (process number, start time, host, heartbeat every 30 s) refuses
 a second runner (`factory.runner_busy`) until its holder is gone (process ended, or no heartbeat for 120 s); the takeover
 is logged. On start a runner marks every send left without an outcome `uncertain` (`factory.runner_gone`); it is never
-resent, only `factory rerun --cell N` sends it again. A valid reply gets a receipt (`reply-receipt.json`,
+resent, only `factory rerun --cell N` sends it again. Before a song's program starts, one line about the
+call goes into the run folder's `provider-calls.jsonl` (MG-1228, no text); when it can't be written, nothing is sent and the run stops
+(`factory.call_log_unwritable`). A valid reply gets a receipt (`reply-receipt.json`,
 `mg.factory.reply_receipt/1`: run, cell, attempt, request and reply sha256, route; no text) before its record is
 rewritten; when the runner ended between the two, the next start checks the receipt and the saved reply and keeps it
 (`factory.recovered_from_disk`, not resent), or names why not (`receipt_refused`). Its spend stays counted at the

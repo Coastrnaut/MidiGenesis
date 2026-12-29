@@ -2362,7 +2362,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 } else if (code == "identity.write_failed") {  // MG-1228: nothing started; every later song would be refused the same way
                     halt = "stopped"; haltCode = "factory.call_log_unwritable";
-                    haltMessage = at + "; the run stops; nothing was sent" + stays;
+                    haltMessage = at + "; the run stops" + stays;  // the message itself says that nothing was sent
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
