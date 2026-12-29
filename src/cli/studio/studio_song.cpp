@@ -866,6 +866,29 @@ R cmdSongCreate(Invocation& inv) {
             inv.warnings.push_back("the brief's sections were not applied to the plan (" + why + "); the plan's sections were kept");
         }
     }
+    // The person approved this plan already, perhaps in the studio with other values: the song is made from what was
+    // approved, never from the values of this call (MG-3985's rule on this route).
+    if (view->adoptedPlan && reachedBefore < 3) {
+        auto approved = orch::PlanEditor(svc).load(*view->adoptedPlan);
+        if (!approved.ok()) return mapped(approved.error(), "studio.song.plan");
+        auto text = composer::generationPlanText(view->mgl, approved->draft);
+        if (!text.ok() || !genText.ok() || text.value() != genText.value()) {
+            if (prm["accept_plan_value"].isArray())
+                return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already approved with other values; --accept-plan-value cannot "
+                                                              "change it; nothing was changed");
+            const orch::PlanDraft& kept = approved->draft;
+            std::erase_if(restored, [&](const std::string& f) {
+                return f == "tempo" ? kept.brief.tempoBpm != reviewed.brief.tempoBpm
+                     : f == "key"   ? kept.brief.key != reviewed.brief.key
+                     : f == "meter" ? kept.brief.meterNumerator != reviewed.brief.meterNumerator || kept.brief.meterDenominator != reviewed.brief.meterDenominator
+                                    : kept.sections != reviewed.sections;
+            });
+            reviewed = kept;
+            genText = std::move(text);
+            out["plan"]["decisions"] = orch::planValueDecisionsJson(view->planValueDecisions);
+            inv.warnings.push_back("this plan was already approved with other values than this command gives; the song is made from the approved plan");
+        }
+    }
     if (!genText.ok()) {
         Json er = Json::object();
         er["draft"] = draft;

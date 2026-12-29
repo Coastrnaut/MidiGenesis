@@ -254,6 +254,49 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
     auto after = run({"song", "status", "--project", "tempo", "--brief", briefFile()});
     EXPECT(decided(after.result()["plan"]["decisions"]) == tempoOnly, "late flag changed nothing");
 
+    // MG-3985 on this route: the plan was approved in the studio with the person's edits, and the command goes on with it.
+    // The song is made from the approved plan, never from the model's plan with this command's values.
+    {
+        const std::string name = "approved-edited";
+        project(name);
+        EXPECT(run(create(name, script, "review")).code == 0, "approved-edited: the plan is reviewed");
+        {
+            auto svc = WorkspaceService::open(*g_stores[name]);
+            EXPECT(svc.ok(), "approved-edited: the song opens");
+            if (!svc.ok()) return 1;
+            mg::orch::SongSessionPlanner planner(svc.value());
+            mg::orch::SessionService sessions(svc->store());
+            auto all = planner.history();
+            EXPECT(all.ok() && all->size() == 1 && all->front().draft && all->front().draft->sections.size() == 2, "approved-edited: one plan with two sections");
+            if (!all.ok() || all->size() != 1 || !all->front().draft || all->front().draft->sections.empty()) return 1;
+            mg::orch::PlanDraft mine = *all->front().draft;
+            mine.brief.tempoBpm = 97;
+            mine.sections.front().bars = 12;
+            mg::orch::DurableSessionConfig cfg;
+            cfg.mode = SessionMode::Guided;
+            auto branches = svc->branches();
+            if (branches.ok())
+                for (const auto& b : branches.value())
+                    if (b.name.rfind("song-", 0) == 0) cfg.branch = b.name;
+            auto adopted = planner.adoptAndStart(all->front().attempt, mine, std::vector<std::string>{}, cfg, sessions, mg::orch::TaskActor::user(), false);
+            EXPECT(adopted.ok(), "approved-edited: approved with the person's values");
+        }
+        auto refused = run(create(name, script, "generate", {"--resume", "--accept-plan-value", "tempo"}));
+        EXPECT(refused.code == 2 && refused.errCode() == "studio.usage.accept_plan_value" && refused.errMessage().find("already approved") != std::string::npos,
+               "approved-edited: a flag never changes an approved plan: " + refused.describe());
+        const std::string genPlan = mg::pathToUtf8(g_work / "approved-generation.mgl");
+        auto r = run(create(name, script, "generate", {"--resume", "--plan-out", genPlan, "--overwrite"}));
+        EXPECT(r.code == 0, "approved-edited: " + r.describe());
+        const std::string text = slurp(genPlan);
+        EXPECT(text.find("TEMPO 97") != std::string::npos && text.find("SECTION A 12 BARS") != std::string::npos, "approved-edited: made from the approved plan: " + text);
+        EXPECT(decided(r.result()["plan"]["decisions"])["tempo"] == "editor_value/plan_editor", "approved-edited: " + r.result()["plan"]["decisions"].dump());
+        EXPECT(r.env.dump().find("already approved with other values") != std::string::npos, "approved-edited: it is said");
+        auto svc = WorkspaceService::open(*g_stores[name]);
+        const std::string branch = r.result()["draft"].asString();
+        auto head = svc.ok() ? svc->snapshot(branch) : mg::Result<mg::ws::Snapshot>(mg::Error{"test", "not opened"});
+        EXPECT(head.ok() && !head->envelope.score.sections.empty() && head->envelope.score.sections.front().bars == 12, "approved-edited: the song has the 12 bars");
+    }
+
     if (g_failures) {
         std::printf("studio_song_accept_plan_value_check: %d failure(s)\n", g_failures);
         return 1;
