@@ -2905,8 +2905,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(QString::fromStdString(no->message));
         return -1;
     }
-    if (const QString why = composeRefusal(); !why.isEmpty()) {  // MG-4499: before anything is asked or sent
-        statusBar()->showMessage(why);
+    if (const QString busy = composeRefusal(); !busy.isEmpty()) {  // MG-4499: before anything is asked or sent
+        statusBar()->showMessage(busy);
         return -1;
     }
     if (const std::string lock = composeLock(); !lock.empty()) {  // MG-4883: the song could not go in, so no plan is asked for
