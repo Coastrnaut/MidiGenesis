@@ -24,19 +24,28 @@ class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
     bool failRemove = false;
-    bool unreadable = false;  // MG-4855
+    bool unreadable = false;    // MG-4855
+    bool noValue = false;       // something is stored, and its value can't be read
+    bool lostAtRemove = false;  // the store answers, and can't be asked any more when the delete comes
+    bool lateRemove = false;    // the delete is done, and reported as failed
     Result<bool> holds(const QString& t) const override {
         if (unreadable) return Result<bool>::fail("cred.read_failed", "denied");
         return items.count(t) > 0;
     }
     std::optional<QString> read(const QString& t) const override {
-        if (unreadable) return std::nullopt;
+        if (unreadable || noValue) return std::nullopt;
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
     Result<bool> remove(const QString& t) override {
         if (failRemove) return Result<bool>::fail("cred.delete", "denied");
+        if (lostAtRemove) unreadable = true;
+        if (unreadable) return false;  // as a desktop without a keyring: "nothing deleted"
+        if (lateRemove) {
+            items.erase(t);
+            return Result<bool>::fail("cred.delete", "the answer came too late");
+        }
         return items.erase(t) > 0;
     }
     QString backendName() const override { return "memory (test)"; }
@@ -50,6 +59,7 @@ private slots:
     void replaceValidatesAndNeverEchoes();
     void testKeyUsesTesterAndRedacts();
     void removeKeyReportsLeftovers();
+    void aRemovalSaysWhatTheStoreHoldsAfterwards();
     void localConnectionUpdateAndRemove();
     void privacyInputFollowsSettings();
 };
@@ -134,6 +144,40 @@ void TestAiAccount::removeKeyReportsLeftovers() {
     auto r = svc.removeKey();
     QVERIFY(!r.ok());
     QCOMPARE(QString::fromStdString(r.error().code), QString("cred.remove_failed"));
+}
+
+// MG-4855 FR-004: "deleted", "nothing stored" and "not known", each only when it is so.
+void TestAiAccount::aRemovalSaysWhatTheStoreHoldsAfterwards() {
+    auto store = std::make_shared<MemoryStore>();
+    AiAccountService svc(store, "t");
+    const auto notKnown = [](const Result<bool>& r) {
+        return !r.ok() && r.error().code == "cred.remove_failed" && r.error().message.find("it is not known whether a Claude key is stored") != std::string::npos;
+    };
+    // A value that can't be read out: a failed delete leaves it, a good one deleted a key, not nothing.
+    QVERIFY(svc.replaceKey(fakeKey()).ok());
+    store->noValue = store->failRemove = true;
+    auto r = svc.removeKey();
+    QVERIFY(!r.ok() && r.error().code == "cred.remove_failed");
+    store->failRemove = false;
+    r = svc.removeKey();
+    QVERIFY(r.ok() && r.value() && store->items.empty());
+    r = svc.removeKey();
+    QVERIFY(r.ok() && !r.value());  // now there really is none
+    store->noValue = false;
+    // A store that can't be asked says "nothing deleted": the key may be there.
+    QVERIFY(svc.replaceKey(fakeKey()).ok());
+    store->unreadable = true;
+    QVERIFY(notKnown(svc.removeKey()));
+    // The same when it goes away between the look and the delete: "deleted" would be wrong.
+    store->unreadable = false;
+    store->lostAtRemove = true;
+    QVERIFY(notKnown(svc.removeKey()));
+    QCOMPARE(store->items.size(), std::size_t(1));
+    // The delete is done and reported as failed: the key is gone, and that is what the person hears.
+    store->lostAtRemove = store->unreadable = false;
+    store->lateRemove = true;
+    r = svc.removeKey();
+    QVERIFY(r.ok() && r.value() && store->items.empty());
 }
 
 void TestAiAccount::localConnectionUpdateAndRemove() {
