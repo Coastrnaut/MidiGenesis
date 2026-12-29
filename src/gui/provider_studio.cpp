@@ -276,8 +276,9 @@ void ProviderStudio::build() {
     costForm->addRow(scope);
     // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
     // sentence of what it does stands beside it before it is pressed. It acts on the song open in this window only.
-    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song"));
-    auto* newCountSays = named(new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), costBox), "studioNewCountSays",
+    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song, or for all songs without a song folder"));
+    auto* newCountSays = named(new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent. For a song without a "
+                                               "song folder this is the count of all such songs."), costBox), "studioNewCountSays",
                                tr("What Start a new count does"));
     newCountSays->setWordWrap(true);
     costForm->addRow(newCount, newCountSays);

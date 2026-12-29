@@ -126,9 +126,10 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
     // sentence of what it does stands beside it before it is pressed. It acts on the song open in this page's window only.
     newCount_ = new QPushButton(tr("Start a new count"), this);
     newCount_->setObjectName("paramsNewCount");
-    newCount_->setAccessibleName(tr("Start a new count for the open song"));
+    newCount_->setAccessibleName(tr("Start a new count for the open song, or for all songs without a song folder"));
     newCount_->setAutoDefault(false);
-    newCountSays_ = new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent."), this);
+    newCountSays_ = new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent. For a song without a song folder this "
+                                  "is the count of all such songs."), this);
     newCountSays_->setObjectName("paramsNewCountSays");
     newCountSays_->setAccessibleName(tr("What Start a new count does"));
     newCountSays_->setWordWrap(true);
