@@ -2,102 +2,21 @@
 // The real session service, song folder and decisions panel, offscreen. The provider is an in-process stand-in that counts its
 // requests; nothing uses a network.
 #include "mg_test_main.h"
-#include <QDir>
-#include <QSqlDatabase>
-#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
-#include <atomic>
 #include <memory>
 
 #include "candidate_decisions_panel.h"
-#include "composer_session.h"
-#include "document.h"
-#include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/service.h"
-#include "midigenesis/workspace/session_record.h"
-#include "midigenesis/workspace_qt/project_lock.h"
+#include "waiting_changes.h"
 
 using namespace mg;
 using namespace mg::gui;
+using namespace waiting_changes;
 
 namespace {
-const char* kPlan =
-    "MGL 1\nCOMPOSITION \"Restore\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
-    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
-    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n";
-
-class Counting final : public ai::ModelProvider {
-public:
-    std::string name() const override { return "counting-mock"; }
-    bool isMock() const override { return true; }
-    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
-    ai::StructuredResponse send(const ai::StructuredRequest&) override {
-        ++requests;
-        ai::StructuredResponse r;
-        r.ok = true;
-        r.isMock = true;
-        r.providerName = name();
-        r.text = R"({"commentary":"Scripted answer."})";
-        r.stopReason = ai::StopReason::EndTurn;
-        r.stopReasonRaw = "end_turn";
-        return r;
-    }
-    std::atomic<int> requests{0};
-};
-
-void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
-    QCoreApplication::processEvents();
-}
-
-std::vector<int> waiting(const ComposerSessionService& s) {
-    std::vector<int> out;
-    const auto rows = s.proposalRows();
-    for (std::size_t i = 0; i < rows.size(); ++i)
-        if (rows[i].approvable) out.push_back(static_cast<int>(i));
-    return out;
-}
-
-// The stored version of a row, from the session state in the song.
-struct Version {
-    std::string id, hash, status;
-};
-Version versionOf(StudioDocument& doc, const std::string& proposal) {
-    const auto text = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
-    if (!text) return {};
-    auto r = ws::parseSessionRecord(text->toStdString());
-    if (!r.ok()) return {};
-    for (const auto& p : r->proposals)
-        if (p.id == proposal && p.candidateRevision) return {p.candidateRevision->str(), p.candidateHash, p.status};
-    return {};
-}
-
-std::string promotion(StudioDocument& doc, const Version& v) {
-    auto staged = ws::stagePromotion(*doc.workspaceService(), "main", v.id, v.hash);
-    return staged.ok() ? std::string() : staged.error().code;
-}
-
-// Runs a session until changes wait for approval (the plan, when it waits, is approved).
-void run(ComposerSessionService& svc, const std::shared_ptr<Counting>& model) {
-    svc.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
-    ComposerSessionService::StartParams p;
-    p.useProvider = true;
-    p.useTools = false;
-    p.providerCalls = 32;
-    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, model), qPrintable(svc.statusText()));
-    waitIdle(svc);
-    if (svc.coordinator()->status() == orch::SessionStatus::AwaitingApproval) {
-        QVERIFY(!waiting(svc).empty());
-        QVERIFY(svc.approveRow(waiting(svc).front()));
-        waitIdle(svc);
-    }
-    QVERIFY(svc.persist().ok());
-    QVERIFY2(waiting(svc).size() >= 2, "the session staged fewer than two changes");
-}
-
 // Finds the version in Candidate decisions, expects "rejected", and restores it with the panel's own action.
 void restoreInPanel(StudioDocument& doc, const Version& v) {
     CandidateDecisionsPanel panel(*doc.workspaceService());
@@ -116,22 +35,6 @@ void restoreInPanel(StudioDocument& doc, const Version& v) {
     QVERIFY(panel.candidates()[static_cast<std::size_t>(row)].provider == provider);
 }
 
-struct WriteLock {  // another program holds the song's write lock while this is alive
-    explicit WriteLock(const QString& folder) {
-        QSqlDatabase other = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg2900_lock"));
-        other.setDatabaseName(QDir(folder).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
-        ok = other.open() && QSqlQuery(other).exec(QStringLiteral("BEGIN IMMEDIATE"));
-    }
-    ~WriteLock() {
-        {
-            QSqlDatabase other = QSqlDatabase::database(QStringLiteral("mg2900_lock"), false);
-            QSqlQuery(other).exec(QStringLiteral("ROLLBACK"));
-            other.close();
-        }
-        QSqlDatabase::removeDatabase(QStringLiteral("mg2900_lock"));
-    }
-    bool ok = false;
-};
 }  // namespace
 
 class TestMg2900RestoreEveryRejection : public QObject {
@@ -141,6 +44,9 @@ private slots:
     void rejectedAfterReopening();
     void rejectedWhileTheSongIsLocked();
     void rejectedElsewhereIsRefusedInTheSession();
+    void rejectedElsewhereWhileItWaits();
+    void aFailingRejectionKeepsNoAnswerBack();
+    void storedOnItsOwnBranch();
 };
 
 void TestMg2900RestoreEveryRejection::rejectedInTheSession() {
@@ -226,8 +132,8 @@ void TestMg2900RestoreEveryRejection::rejectedWhileTheSongIsLocked() {
     const Version v = versionOf(doc, svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString());
     QVERIFY(!v.id.empty());
     {
-        WriteLock lock(dir.path());
-        QVERIFY(lock.ok);
+        SongFile lock(dir.path());  // another program holds the song's write lock
+        QVERIFY(lock.run("BEGIN IMMEDIATE"));
         QVERIFY(svc.rejectRow(row));
         QVERIFY2(svc.statusText().contains(QStringLiteral("could not be saved (")), qPrintable(svc.statusText()));
     }
@@ -264,6 +170,90 @@ void TestMg2900RestoreEveryRejection::rejectedElsewhereIsRefusedInTheSession() {
     if (QTest::currentTestFailed()) return;
     QVERIFY2(svc.approveRow(row), qPrintable(svc.statusText()));
     QVERIFY(doc.revisionToken() != head);
+}
+
+// The same while the session that made the change is still open: its next save makes no second draft that would open it again.
+void TestMg2900RestoreEveryRejection::rejectedElsewhereWhileItWaits() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    const int row = waiting(svc).front();
+    const std::string id = svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString();
+    const Version v = versionOf(doc, id);
+    QVERIFY(!v.id.empty());
+    const QString head = doc.revisionToken();
+    const std::size_t branches = doc.workspaceService()->branches().value().size();
+    QVERIFY(orch::rejectCandidate(*doc.workspaceService(), ws::processIdGenerator(), {v.id, v.hash}, "", ws::Actor::user(), ws::utcNow()).ok());
+    for (int again = 0; again < 2; ++again) {
+        QVERIFY(!svc.approveRow(row));
+        QVERIFY2(svc.statusText().contains(QStringLiteral("ws.promote.rejected")), qPrintable(svc.statusText()));
+        QVERIFY(svc.persist().ok());
+        QCOMPARE(versionOf(doc, id).id, v.id);
+        QCOMPARE(doc.workspaceService()->branches().value().size(), branches);
+    }
+    QCOMPARE(doc.revisionToken(), head);
+    restoreInPanel(doc, v);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(svc.approveRow(row), qPrintable(svc.statusText()));
+    QVERIFY(doc.revisionToken() != head);
+}
+
+// The song takes no rejection record: the session is saved all the same and says "rejected", so nothing is lost or open.
+void TestMg2900RestoreEveryRejection::aFailingRejectionKeepsNoAnswerBack() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    const int row = waiting(svc).front();
+    const std::string id = svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString();
+    const Version v = versionOf(doc, id);
+    QVERIFY(!v.id.empty());
+    SongFile other(dir.path());
+    QVERIFY(other.run("CREATE TRIGGER mg2900 BEFORE INSERT ON events WHEN NEW.kind = 'candidate.rejected' BEGIN SELECT RAISE(ABORT, 'full'); END"));
+    QVERIFY(svc.rejectRow(row));
+    QCOMPARE(versionOf(doc, id).status, std::string("rejected"));
+    QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
+    QVERIFY(other.run("DROP TRIGGER mg2900"));
+    QVERIFY(svc.persist().ok());
+    QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
+    restoreInPanel(doc, v);
+}
+
+// MG-4749: a rejection that waits is stored with the next save, at the change of the branch or after it, and the session's state
+// stays on its own branch.
+void TestMg2900RestoreEveryRejection::storedOnItsOwnBranch() {
+    QTemporaryDir dir;
+    const auto model = std::make_shared<Counting>();
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    run(svc, model);
+    if (QTest::currentTestFailed()) return;
+    const int row = waiting(svc).front();
+    const std::string id = svc.proposalRows()[static_cast<std::size_t>(row)].id.toStdString();
+    const Version v = versionOf(doc, id);
+    QVERIFY(!v.id.empty());
+    QVERIFY(doc.workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        SongFile lock(dir.path());
+        QVERIFY(lock.run("BEGIN IMMEDIATE"));
+        QVERIFY(svc.rejectRow(row));
+    }
+    QCOMPARE(promotion(doc, v), std::string());
+    QString why;
+    QVERIFY2(doc.switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
+    QVERIFY(svc.persist().ok());
+    QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
+    QCOMPARE(versionOf(doc, id).status, std::string());  // the branch shown got nothing of the session
+    QVERIFY2(doc.switchBranch(QStringLiteral("main"), nullptr, &why), qPrintable(why));
+    QCOMPARE(versionOf(doc, id).status, std::string("rejected"));
 }
 
 MG_QTEST_MAIN(test_mg2900_restore_every_rejection, TestMg2900RestoreEveryRejection)
