@@ -7,6 +7,7 @@
 //     Transport > Play plays with the original oscillator synth, the status bar names it and the fallback is shown.
 //   candidateDecisionsFromWindow (W7-67): Edit > Candidate decisions on a song workspace with one assistant candidate:
 //     preview a part, accept it; main has a new version and the window shows it.
+//   openAsDraftSwitchesTheBranch (MG-3853): "Open as draft" of the compare panel switches the window's branch.
 // Each function runs its flow check as shipped (must hold) and with one planted fault (must name the failing step);
 // the planted runs are part of every run of this test, never a manual step. No provider, no network.
 #include "mg_test_main.h"
@@ -23,17 +24,22 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <algorithm>
 #include <functional>
 
 #include "candidate_decisions_panel.h"
+#include "compare_dock.h"
 #include "document.h"
 #include "instrument_preview.h"
 #include "mainwindow.h"
 #include "register_planner_dialog.h"
+#include "studio_shell.h"
 #include "midigenesis/arrange/register_planner.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/qt/fluidsynth_loader.h"
 #include "midigenesis/qt/transport.h"
+#include "midigenesis/qt/usersettings.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -217,6 +223,13 @@ QString checkRegisterPlanner(bool plantLocked) {
 // W7-54. Plant "configured-none": nothing configured and the automatic source, so no fallback is announced.
 QString checkPreviewFallback(bool plantNothingConfigured) {
     QTemporaryDir d;
+    if (!plantNothingConfigured) {  // the settings of an earlier start: the window reads them when it opens
+        qt::AudioBackendSettings chosen;
+        chosen.library = d.filePath("missing/libfluidsynth-3.dll");
+        chosen.soundFont = d.filePath("missing/gm.sf2");
+        chosen.source = exporter::InstrumentSource::FluidSynth;
+        chosen.save(*qt::openUserSettings(options(d).settingsFile));
+    }
     MainWindow w(options(d));
     w.show();
     if (!QTest::qWaitForWindowExposed(&w)) return "window: not exposed";
@@ -228,12 +241,8 @@ QString checkPreviewFallback(bool plantNothingConfigured) {
     auto* lib = p->findChild<QLineEdit*>("fluidLibraryPath");
     auto* sf = p->findChild<QLineEdit*>("soundFontPath");
     if (!banner || !source || !lib || !sf) return "instrument preview controls missing";
-    if (!plantNothingConfigured) {
-        lib->setText(d.filePath("missing/libfluidsynth-3.dll"));
-        sf->setText(d.filePath("missing/gm.sf2"));
-        (void)p->applyBackendSettings();
-        source->setCurrentIndex(source->findData("fluidsynth"));
-    }
+    if (!plantNothingConfigured && (source->currentData().toString() != "fluidsynth" || lib->text().isEmpty() || sf->text().isEmpty()))
+        return "the window did not read the instrument settings";
     settle();
     if (p->resolution().usingFluidSynth) return "FluidSynth reported in use although it is missing";
     QAction* play = action(w, "actionPlay");
@@ -299,6 +308,9 @@ QString checkCandidateDecisions(bool plantStale) {
     if (head.token.str() == beforeAccept) return "accept refused: main did not change";
     if (canon(doc.comp()) != canon(head.envelope.score)) return "the window does not show main's new version";
     if (doc.comp().tracks.front().notes.size() != notesBefore + 1) return "the accepted part is not in the window's song";
+    const auto& bass = head.envelope.score.tracks.front().notes;
+    if (std::none_of(bass.begin(), bass.end(), [](const Note& n) { return n.pitch == 43 && n.start == 2 * kBar + 960 && n.duration == 240 && n.velocity == 90; }))
+        return "the candidate's note is not in main";
     return {};
 }
 
@@ -319,6 +331,31 @@ private slots:
     void registerPlannerFromWindow() { expectFlow("W7-47", checkRegisterPlanner, "locked", "apply refused"); }
     void previewFallsBackWhenFluidSynthMissing() { expectFlow("W7-54", checkPreviewFallback, "configured-none", "no fallback banner"); }
     void candidateDecisionsFromWindow() { expectFlow("W7-67", checkCandidateDecisions, "stale-preview", "accept refused"); }
+    // MG-3853 FR-005: "Open as draft" in the candidate browser makes that branch the window's; a branch that isn't there is
+    // refused with its code, and the window stays where it is.
+    void openAsDraftSwitchesTheBranch() {
+        QTemporaryDir d;
+        MainWindow::Options o = options(d, d.filePath("song.mgworkspace"));
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        w.setCloseDecider([] { return 1; });
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        StudioDocument& doc = *w.document();
+        QVERIFY(doc.attached());
+        QVERIFY(doc.apply("seed", [](Composition& c) { c = bassSong(); return okStatus(); }));
+        QVERIFY(doc.flushAutosave());
+        QVERIFY(doc.workspaceService()->createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        CompareDock* compare = w.studioShell()->compareDock();
+        QVERIFY(compare);
+        QCOMPARE(doc.activeBranch(), QStringLiteral("main"));
+        emit compare->draftOpenRequested(QStringLiteral("no-such-branch"));
+        QCOMPARE(doc.activeBranch(), QStringLiteral("main"));
+        QVERIFY2(w.statusBar()->currentMessage().contains("ws.switch.unknown"), qPrintable(w.statusBar()->currentMessage()));
+        emit compare->draftOpenRequested(QStringLiteral("draft-1"));
+        QCOMPARE(doc.activeBranch(), QStringLiteral("draft-1"));
+        QVERIFY2(w.statusBar()->currentMessage().contains("Active branch: draft-1"), qPrintable(w.statusBar()->currentMessage()));
+    }
 };
 
 MG_QTEST_MAIN(window_user_flows, TestWindowUserFlows)
