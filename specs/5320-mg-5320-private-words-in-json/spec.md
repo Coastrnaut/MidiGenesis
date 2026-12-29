@@ -104,7 +104,6 @@ The person opens the revise panel, writes a request with a name in it and reads 
 
 - **FR-001**: An escape for a control character (`\n`, `\t`, `\r`, `\b`, `\f`, or `\u` with four hex digits, with one or more backslashes) ends the word before it and is not a part of the word after it. This holds for personal words, for names of tracks that aren't shared, and for the rule of MG-4717 that keeps the program's own names.
 - **FR-002**: The same holds for the start of a path (`C:\`, `/home/...`, `/data/...`, `~/`) and of a key.
-- **FR-011**: A quote mark written `\"` counts as a quote mark for the rules about `api_key="..."` and about fields such as `"password": "..."`, at every depth. The value goes, the quote marks stay.
 - **FR-003**: A replacement never takes a part of an escape. A JSON text that could be read before masking can be read after it, at every depth, and everything outside the replaced values keeps its bytes. The one exception is the edge case of a path, an `api_key=` value or a long run directly before an escape.
 - **FR-004**: Two backslashes, a word, one or more backslashes and a quote mark, directly after a letter or digit, are no network path. The answer of the grammar tool reaches the critic without a change, unless it holds a personal word.
 - **FR-005**: In plain text nothing that is masked today stays in the clear, except the single letter of the e-mail edge case. A backslash before a quote mark may stay where it was removed before.
@@ -113,6 +112,7 @@ The person opens the revise panel, writes a request with a name in it and reads 
 - **FR-008**: The revise panel's box shows the text after the masking step, with the same settings as a send, and gives size and fingerprint of that text. The fingerprint stored with a saved request, which guards that the request wasn't changed, stays as it is.
 - **FR-009**: Masking a masked text again changes nothing.
 - **FR-010**: What counts as private, the refusals (private marks, size, raw media) and the consent steps don't change. No new words for the person.
+- **FR-011**: A quote mark written `\"` counts as a quote mark for the rules about `api_key="..."` and about fields such as `"password": "..."`, at every depth. The value goes, the quote marks stay.
 
 ### Every route that sends text
 
