@@ -86,7 +86,7 @@ foreach(_case "input=source.mgproj" "input=./source.mgproj" "--plan=plan.json" "
                     OUTPUT_QUIET ERROR_VARIABLE _es RESULT_VARIABLE _rs)
     file(SHA256 "${WORK}/source.mgproj" _source_after)
     file(SHA256 "${WORK}/plan.json" _plan_after)
-    if(NOT _rs EQUAL 2 OR NOT _es MATCHES "--out names the ${_what} file" OR NOT _source_after STREQUAL _source_before
+    if(NOT _rs EQUAL 2 OR NOT _es MATCHES "--out is the ${_what} file" OR NOT _source_after STREQUAL _source_before
        OR NOT _plan_after STREQUAL _plan_before)
         fail("5: --out ${_out} names the ${_what}: exit ${_rs} (want 2, both files unchanged): ${_es}")
     endif()

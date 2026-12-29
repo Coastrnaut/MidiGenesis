@@ -58,7 +58,7 @@ void namesCase(const fs::path& dir) {
     const fs::path in = dir / "a song with a long name.mid";
     put(in, "input");
     const auto clash = [&](const fs::path& out) { return mg::outputClash({{"--out", text(out)}}, {{"the input file", text(in)}}); };
-    expect(clash(in) == "--out names the input file: " + text(in) + "; nothing was written", "the same name: " + clash(in));
+    expect(clash(in) == "--out is the input file: " + text(in) + "; nothing was written", "the same name: " + clash(in));
     expect(!clash(fs::relative(in)).empty(), "a relative path");
     expect(!clash(dir / "." / in.filename()).empty(), "a ./ in the path");
     expect(clash(dir / "other.mid").empty(), "a new file is no clash");
@@ -92,11 +92,11 @@ void namesCase(const fs::path& dir) {
     {   // a project that exists leaves a .bak when it is replaced: that name counts as an output
         const std::string project = text(in), bak = project + ".bak";
         expect(mg::outputClash({{"--project", project, true}}, {{"the --base file", bak}}) ==
-                   (std::filesystem::exists(mg::pathFromUtf8(project)) ? "the backup of --project names the --base file: " + bak + "; nothing was written" : std::string()),
+                   (std::filesystem::exists(mg::pathFromUtf8(project)) ? "the backup of --project is the --base file: " + bak + "; nothing was written" : std::string()),
                "a backup that is an input");
         expect(mg::outputClash({{"--project", project + ".new", true}}, {{"the --base file", project + ".new.bak"}}).empty(), "no backup of a new project");
     }
-    expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project name the same file: " + both + "; nothing was written",
+    expect(mg::outputClash({{"--out", both}, {"--project", both}}, {}) == "--out and --project are the same file: " + both + "; nothing was written",
            "two outputs that are one file");
     {   // MG-4755: the song inside the folder that an export would replace
         const fs::path folder = dir / "bundle";
@@ -119,7 +119,7 @@ void namesCase(const fs::path& dir) {
         }
         expect(mg::outputClash(made, read).empty(), "4096 names without a clash");
         read.push_back({"the last", text(dir / "c4095.mid")});
-        expect(mg::outputClash(made, read).rfind("made names the last: ", 0) == 0, "a clash at the end of a long list");
+        expect(mg::outputClash(made, read).rfind("made is the last: ", 0) == 0, "a clash at the end of a long list");
     }
     expect(mg::filesInPlace(mg::okStatus()) && mg::filesInPlace(mg::Status::fail("io.folder_flush", "x")) && !mg::filesInPlace(mg::Status::fail("io.write", "x")),
            "files are in place also when only the disk's confirmation is missing");
@@ -198,7 +198,9 @@ void setCase(const fs::path& work) {
         const fs::path dir = fresh(work, "unconfirmed");
         const Set s = makeSet(dir);
         const auto st = mg::writeFilesTogether(s.files, [&](const std::string& path, bool) { return path == text(s.a) ? SaveStep::FolderFlush : SaveStep::None; });
-        expect(!st.ok() && st.error().code == "io.folder_flush" && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c", "a set the disk did not confirm");
+        expect(!st.ok() && st.error().code == "io.folder_flush" && get(s.a) == "new a" && get(s.b) == "new b" && get(s.c) == "new c" &&
+                   st.error().message.find("' was written, but the disk didn't confirm that it is stored") != std::string::npos,
+               "a set the disk did not confirm");
     }
     {
         const fs::path dir = fresh(work, "same");
