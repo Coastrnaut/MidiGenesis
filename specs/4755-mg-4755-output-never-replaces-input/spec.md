@@ -128,7 +128,7 @@ unchanged; the table names every command.
   and messages MUST NOT change, except for the note of FR-009.
   `part-clip` is the one exception (FR-011).
 - **FR-011**: `part-clip` MUST refuse with exit 5 and change nothing when its clip or its sound file is there already, unless the person adds
-  `--overwrite`; the message MUST name the file and the option. With or without it, neither file may be the song that is read (exit 2).
+  `--overwrite`; the message MUST name the file and the option. A file that another program makes while the clip is written counts, too. With or without it, neither file may be the song that is read (exit 2).
 - **FR-008**: A file name that the program makes itself (the backup of a project it replaces, a file of fixed name in `--dir`) MUST be
   compared like a typed one.
 - **FR-009**: When `mgl compile` replaces its base project, it MUST say so on standard error and name the backup.

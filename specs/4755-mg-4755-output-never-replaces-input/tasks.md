@@ -47,6 +47,8 @@ description: "Task list for MG-4755: a command never writes its output over a fi
 
 - [ ] T016 [US3] `--keymap` and `--kit` (MG-4576) count as inputs of `midi-export` in `commandClash` of `src/cli/main.cpp`; four rows of the table
 - [ ] T017 [US3] `part-clip` asks for `--overwrite` and never replaces its song (FR-011): `src/export/part_clip.cpp`, `cmdPartClip` in `src/cli/main.cpp`; step 4 of `tests/cli/part_clip.cmake`, `pair_kept` in `tests/core_standalone/mg3482_part_clip_check.cpp`
+- [ ] T018 [US3] Without `--overwrite` each file of `part-clip` takes a free name only, in one step: `writePartClip` in `src/export/part_clip.cpp`; the cases "no_gap" of `pair_kept`
+- [ ] T019 `suggest --batch`, `--score-batch` and `studio stats validate` write beside an older file and then replace it: `src/cli/suggest.cpp`, `src/cli/studio/studio_stats_validate.cpp`; `tests/cli/suggest_batch.cmake`, `scripts/experiments/review/tests/score_batch_test.py`, `tests/r6/stats/r7/binding.cmake`
 
 ## Phase 6: Polish
 

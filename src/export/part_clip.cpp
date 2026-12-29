@@ -145,20 +145,24 @@ Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& fol
     PartClipFiles files = partClipFiles(clip, folder);
     const fs::path midiPath = pathFromUtf8(files.midi), wavPath = pathFromUtf8(files.wav);
     files.left = leftBeside(midiPath, wavPath);
+    const auto taken = [&](const fs::path& there) {
+        std::string said = pathToUtf8(there) + " already exists and was not changed; pass --overwrite to replace it";
+        for (const auto& s : files.left) said += ". " + s;
+        return W::fail("export.part_clip.exists", said);
+    };
     if (!overwrite)  // MG-4755
         for (const fs::path& there : {midiPath, wavPath})
-            if (std::error_code ignored; fs::exists(fs::symlink_status(there, ignored))) {
-                std::string said = pathToUtf8(there) + " already exists and was not changed; pass --overwrite to replace it";
-                for (const auto& s : files.left) said += ". " + s;
-                return W::fail("export.part_clip.exists", said);
-            }
+            if (std::error_code ignored; fs::exists(fs::symlink_status(there, ignored))) return taken(there);
     const fs::path newMidi = freeName(midiPath, ".new-part"), newWav = freeName(wavPath, ".new-part");
     fs::path oldMidi;  // a copy of the earlier NAME.mid, kept until NAME.wav is in place too
     std::error_code ec;
-    const auto refuse = [&](const std::string& left) {
+    const auto clear = [&] {
         std::error_code ignored;
         fs::remove(newMidi, ignored);
         fs::remove(newWav, ignored);
+    };
+    const auto refuse = [&](const std::string& left) {
+        clear();
         std::string said = "could not write the clip files into " + folder + (left.empty() ? "; no file was changed" : left);
         for (const auto& s : files.left) said += ". " + s;
         return W::fail("export.part_clip.write", said);
@@ -166,6 +170,29 @@ Result<PartClipFiles> writePartClip(const PartClip& clip, const std::string& fol
     if (!isInPlace(midi::writeFileAtomic(pathToUtf8(newMidi), midi::writeSmf(midi::compositionToSmf(clip.clip)))) || faults.wavWrite ||
         !isInPlace(midi::writeFileAtomic(pathToUtf8(newWav), audio::encodeWav16(clip.audio))))
         return refuse("");
+    if (!overwrite) {  // each file takes a free name only, also when another program made one since the look above
+        platform::SaveOptions disk;
+        disk.noHardLink = disk.noExclusiveRename = faults.simpleDisk;
+        const auto place = [&](const fs::path& made, const fs::path& name) {
+            const auto st = platform::placeNewFile(made, name, disk);
+            if (st.ok() || st.error().code != "io.no_exclusive_rename") return st;
+            const auto bytes = platform::readLimited(made, std::size_t{1} << 30);
+            return bytes.ok() ? platform::writeFileIfNew(name, bytes.value()) : Status(bytes.error());
+        };
+        if (faults.beforeClip) faults.beforeClip();
+        auto st = place(newMidi, midiPath);
+        const bool clipDone = isInPlace(st);
+        if (clipDone && faults.between) faults.between();
+        if (clipDone) st = place(newWav, wavPath);
+        if (isInPlace(st)) {
+            clear();
+            return files;
+        }
+        if (clipDone && !fs::remove(midiPath, ec) && ec) return refuse("; the new " + files.midi + " could not be removed");
+        if (st.error().code != "io.exists") return refuse("");
+        clear();
+        return taken(clipDone ? wavPath : midiPath);
+    }
     const auto there = faults.midiLook ? fs::file_type::none : fs::symlink_status(midiPath, ec).type();
     if (there == fs::file_type::none || there == fs::file_type::unknown) return refuse("");  // it can't be seen: not the same as "none there"
     const bool hadMidi = there != fs::file_type::not_found;
