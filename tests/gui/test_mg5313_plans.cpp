@@ -157,6 +157,13 @@ struct Page {
         return !started && flow->canStartGeneration();
     }
     // The approval alone, as after a program that ended right behind it; also for a plan that was made offline.
+    template <class Planner>
+    static auto adopt(Planner& planner, const std::string& id, const orch::PlanDraft& draft, const orch::DurableSessionConfig& cfg, orch::SessionService& sessions) {
+        if constexpr (requires { planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false); })
+            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false);
+        else  // the code before MG-5313, for the run that shows which tests were red
+            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user());
+    }
     bool adoptOnly() {
         orch::SongSessionPlanner planner(svc());
         orch::SessionService sessions(svc().store());
@@ -167,13 +174,6 @@ struct Page {
         cfg.mode = ws::SessionMode::Guided;
         cfg.branch = "main";
         return adopt(planner, id, *view.value()->draft, cfg, sessions).ok();
-    }
-    template <class Planner>
-    static auto adopt(Planner& planner, const std::string& id, const orch::PlanDraft& draft, const orch::DurableSessionConfig& cfg, orch::SessionService& sessions) {
-        if constexpr (requires { planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false); })
-            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user(), false);
-        else  // the code before MG-5313, for the run that shows which tests were red
-            return planner.adoptAndStart(id, draft, cfg, sessions, orch::TaskActor::user());
     }
     bool noteRun() { return orch::SongSessionPlanner(svc()).noteRunStarted(flow->attempt().toStdString()).ok(); }
     void ended() {

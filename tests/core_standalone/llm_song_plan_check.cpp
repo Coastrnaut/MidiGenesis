@@ -373,7 +373,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(!at.empty());
             auto prop = pl.attempt(at).take();
             LP_CHECK(prop && prop->draft);
-            const std::size_t calls = inner->calls();
+            const int calls = inner->calls();
             const std::size_t n = countEvents(w.st, "");
             w.st.failNextCommitForTest();
             auto failed = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
@@ -459,7 +459,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(!at.empty());
             auto prop = pl.attempt(at).take();
             LP_CHECK(prop && prop->draft);
-            const std::size_t calls = inner->calls();
+            const int calls = inner->calls();
             const auto stored = [&] {
                 return std::vector<std::size_t>{PlanEditor(w.song, w.ids, StepClock{}).list().value().size(), ss.list().value().size(),
                                                 countEvents(w.st, kLlmPlanAdoptedEvent)};

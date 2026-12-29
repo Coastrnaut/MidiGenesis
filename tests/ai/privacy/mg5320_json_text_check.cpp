@@ -201,7 +201,7 @@ void rows() {
     // FR-005: what stands before a track name or a listed secret stays masked when that begins with the letter of an escape, and so does
     // what is joined to a key or to a drive.
     const std::string key = "s" + std::string("k-") + std::string(40, 'q');
-    for (const std::string text :
+    for (const std::string& text :
          {std::string("\\\\quint\\file:///x"), std::string("\\\\quint\\nova\\a"), std::string("\\\\quint\\songs\\nova.mid"),
           std::string("quint\\nova.mid"), std::string("see quint\\songs\\trumpet solo.mid"), std::string("\\\\quint\\n-listed-secret\\a"),
           std::string("\\\\quint\\share\\n-listed-secret\\a"), std::string("quint\\n-listed-secret"), std::string("\\\\quint\\share\\/listed-slash/a"),
