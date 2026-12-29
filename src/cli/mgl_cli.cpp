@@ -366,11 +366,11 @@ int refuseClash(const std::vector<NamedFile>& outputs, const std::vector<NamedFi
     return code(CliExit::Usage);
 }
 
-// The .bak an existing project leaves when it is replaced; without a path when there will be none.
-NamedFile backupOf(const NamedFile& project) {
+// The .bak an existing project or plan leaves when it is replaced; without a path when there will be none.
+NamedFile backupOf(const NamedFile& output) {
     std::error_code ec;
-    if (project.path.empty() || !std::filesystem::exists(pathFromUtf8(project.path), ec)) return {};
-    return {"the backup of " + project.what, project.path + ".bak"};
+    if (output.path.empty() || !std::filesystem::exists(pathFromUtf8(output.path), ec)) return {};
+    return {"the backup of " + output.what, output.path + ".bak"};
 }
 
 // MG-4755, MG-4759: a project that is read and replaced is said, with the place of its earlier content.
@@ -933,12 +933,13 @@ int savePair(const Args& a, PairLock& lock, const std::string& plan, const Compo
     PairOptions options;
     options.lock = &lock;
     options.say = printPairNews;
+    bool planCopied = false;
+    options.planCopied = &planCopied;
     const auto saved = savePlanAndProject({pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")), plan, projectText(song)}, options);
-    // MG-4759: a person who edits in place is told where the earlier project is, also when the disk did not confirm the save.
+    // MG-4759, MG-5326: a person who edits in place is told where the earlier files are, also when the disk did not confirm the save.
     if (saved.ok() || saved.error().message.ends_with("both files are new")) {
         sayReplacedInput("--out-project", a.positional[1], "the project", a.get("out-project"));
-        if (isSameFile(pathFromUtf8(a.positional[0]), pathFromUtf8(a.get("out-plan"))))
-            std::cerr << "note: --out-plan replaced the plan " << a.get("out-plan") << "; no copy of its earlier content is kept\n";
+        if (planCopied) sayReplacedInput("--out-plan", a.positional[0], "the plan", a.get("out-plan"));
     }
     if (saved.ok()) return 0;
     if (saved.error().code == "pair.same_file") return usage(saved.error().message);
@@ -958,11 +959,12 @@ int cmdRevision(const Args& a) {
 // MG-4759: `patch` and `fill` may write over the plan and the project they read, because people edit in place; every other
 // pairing of an output with a file of the command is refused. `patchFile` is empty for `fill`.
 int refusePairNames(const Args& a, const std::string& patchFile) {
-    const NamedFile outPlan{"--out-plan", a.get("out-plan")}, outProject{"--out-project", a.get("out-project"), true};
+    const NamedFile outPlan{"--out-plan", a.get("out-plan"), true}, outProject{"--out-project", a.get("out-project"), true};
     if (int rc = refuseClash({outPlan, outProject}, {{"the patch file", patchFile}})) return rc;
     if (int rc = refuseClash({outPlan}, {{"the project", a.positional[1]}})) return rc;
     if (int rc = refuseClash({outProject}, {{"the plan", a.positional[0]}})) return rc;
     if (int rc = refuseClash({backupOf(outProject)}, {{"the project", a.positional[1]}})) return rc;
+    if (int rc = refuseClash({backupOf(outPlan)}, {{"the plan", a.positional[0]}})) return rc;  // MG-5326
     if (!a.has("out-plan")) return 0;
     const auto names = checkPairNames(pathFromUtf8(a.get("out-plan")), pathFromUtf8(a.get("out-project")));  // MG-5271: also its own files
     return names.ok() ? 0 : usage(names.error().message);
