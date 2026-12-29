@@ -53,7 +53,8 @@ inline constexpr const char* kReplyReceiptFile = "reply-receipt.json";
 // receipt, which names its sha256 (joined_part_sha256). A recovered joined reply is read with it (withAcceptedJoin).
 inline constexpr const char* kJoinedPartFile = "joined-part.json";
 // The parts of the record that the receipt also carries (hashes, flags, versions, counts; never a text or a credential).
-inline constexpr const char* kReceiptParts[] = {"send_identity", "bench", "continuation", "turns", "safety_stop"};
+inline constexpr const char* kReceiptParts[] = {"send_identity", "bench",          "continuation",  "turns",         "safety_stop",
+                                                "model_alias",   "model_resolved", "model_counted", "model_boundary"};
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
@@ -62,6 +63,8 @@ inline constexpr const char* kModelResolvedSchema = "mg.factory.model_resolved/1
 inline constexpr const char* kModelResolvedFile = "model-resolved.json";
 inline constexpr const char* kModelsSchema = "mg.factory.models/1";
 inline constexpr const char* kModelChangedCode = "factory.model.resolved_changed";
+inline constexpr const char* kModelRecordUnreadableCode = "factory.model.record_unreadable";
+inline constexpr const char* kModelRecordUnsavedCode = "factory.model.record_unsaved";
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
 inline constexpr int kDefaultJobs = 8;
 
@@ -385,7 +388,7 @@ struct RunOptions {
     int failWriteAt = 0;
     bool failReceiptWrite = false;  // test seam: the reply receipt write fails (MG-1373 FR-010)
     // MG-4562 test seam: called as soon as an ended song gives a reason to stop the run, before that song waits for the start
-    // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after" or "model").
+    // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after", "model" or "model-resolved.json").
     std::function<void(const std::string& why)> onStopComing;
     // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
     // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
@@ -736,11 +739,12 @@ Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, st
                        const Liveness& live = {});
 
 // ---- MG-3909: model aliases ------------------------------------------------------------------------------------------
-// The pending boundaries of a run folder's model-resolved.json (empty when none or no file).
+// The model changes that no consent.json stands for yet: from model-resolved.json and, for a change that could not be written there,
+// from the attempt records.
 Json pendingModelBoundaries(const std::filesystem::path& runDir);
-// Marks every pending boundary accepted at `now` and sets the current model to the newest `to`; returns the accepted
-// boundaries (an empty array when none was pending, and then nothing is written).
-Result<Json> acceptModelBoundaries(const std::filesystem::path& runDir, std::int64_t now);
+// Why model-resolved.json does not count (it can't be read, or it is missing although an alias arm has answers), with its path; "" when
+// it does. Until writeConsent has made it again from the attempt records, nothing is sent.
+std::string modelRecordProblem(const std::filesystem::path& runDir);
 
 // The no-send model catalogue (contracts/factory-models.md of spec 3909). Reads only the package file (and, for its
 // version, the names and sizes in its versions folder or the package.json beside a cli.js); starts nothing.

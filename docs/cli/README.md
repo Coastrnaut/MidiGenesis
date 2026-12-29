@@ -1124,6 +1124,9 @@ Claude Code then chooses the model when it sends, and each attempt's record name
 `factory plan` prints a line `model: alias: ...` for such an arm.
 
 - If a later song is answered by another model than the songs before it, the run pauses with `factory.model.resolved_changed`.
+  Only a stored `factory consent` accepts the change. When `model-resolved.json` is damaged or missing, nothing is sent
+  (`factory.model.record_unreadable`) until the next `factory consent` makes it again from the records of the songs; when it can't be
+  written during a run, no further song starts (`factory.model.record_unsaved`).
   Nothing is sent again. Read the songs, then approve again with `factory consent`; that accepts the new model for this folder.
 - An answer from another model family, or from two models in one song, fails with `cli.model_swap`.
 - `factory models` lists the model ids found in the installed Claude Code program and the likely model behind each alias. It

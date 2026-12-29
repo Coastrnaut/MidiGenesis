@@ -429,11 +429,13 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     if (sub == "consent") {
         const Json boundaries = fac::pendingModelBoundaries(run);  // MG-3909: accepted by this consent
+        const std::string modelRecord = fac::modelRecordProblem(run);
         auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()), ws::resolveConsentStorePath());
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         for (const auto& b : boundaries.asArray())
             out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
                 << b["cell"].asInt() << "\n";
+        if (!modelRecord.empty()) out << modelRecord << "; it was made again from the records of the cells\n";
         const Json lost = fac::lostRecordsAccepted(run);  // MG-4833: accepted by this consent
         for (const auto& l : lost.asArray())
             out << "goes on without a record: " << l["why"].asString() << "; a cost that can't be read counts at the planned worst case\n";
