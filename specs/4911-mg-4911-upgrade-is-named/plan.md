@@ -50,12 +50,12 @@ Post-design re-check: unchanged, pass.
 
 | FR | Where | Change |
 |---|---|---|
-| FR-001 | `src/cli_ws/ws_cli.cpp` (openForWrite), `src/cli_ws/studio_host.cpp` with `src/cli/studio/studio_core.cpp`, `src/cli_ws/mcp_main.cpp` | print the note after an open that upgraded |
-| FR-002 | the same | error stream only |
-| FR-003 | `src/workspace/migration_safety.cpp` (upgradeDoneText) | one wording for all programs |
+| FR-001 | none here; MG-5235 prints `songUpgradeLine` in the same three programs | replaced |
+| FR-002 | the same | replaced |
+| FR-003 | `midigenesis_ws restore` (exists) | tested on the named folder |
 | FR-004 | `src/workspace_qt/sqlite_store.cpp` | the refusal `ws.store.read_only` for an older song |
 | FR-005 | `src/workspace/legacy_import.cpp` | `/bpm` and `/ppq` of version 0 |
-| FR-006 | `docs/architecture/README.md` | note and restore |
+| FR-006 | `docs/architecture/README.md` | as MG-5235 left it |
 
 ## Project Structure
 
