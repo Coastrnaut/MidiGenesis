@@ -270,7 +270,14 @@ Result<PolicyChange> RunPolicyService::apply(const ws::SessionId& session, const
         return fail("orch.policy.milestones", "milestones belong to collaborative sessions");
     auto cur = current(session);
     if (!cur.ok()) return cur.error();
-    auto versions = history(session);
+    auto versions = [&]() -> Result<std::vector<PolicyVersion>> {
+        auto reader = song_->store().read();
+        if (!reader.ok()) return reader.error();
+        auto all = storedVersions(*reader.value(), session);
+        // MG-5313: a later version may stand in the part that can't be read; then the new one would get its number. Nothing is stored yet.
+        if (auto s = reader.value()->whole(); all.ok() && !s.ok()) return s.error();
+        return all;
+    }();
     if (!versions.ok()) return versions.error();
 
     // Stored milestones (MG-368) and whether they would change.
@@ -353,7 +360,7 @@ Result<PolicyChange> RunPolicyService::apply(const ws::SessionId& session, const
     return change;
 }
 
-Result<PolicyVersion> RunPolicyService::effectiveFor(const ws::TaskId& task) {
+Result<PolicyVersion> RunPolicyService::effectiveFor(const ws::TaskId& task, Status* whole) {
     std::optional<ws::SessionId> session;
     {
         auto reader = song_->store().read();
@@ -367,7 +374,13 @@ Result<PolicyVersion> RunPolicyService::effectiveFor(const ws::TaskId& task) {
     if (!view.ok()) return view.error();
     const auto* t = view.value().task(task);
     if (!t) return fail("orch.session.not_found", "no task " + task.str());
-    auto versions = history(*session);
+    auto versions = [&]() -> Result<std::vector<PolicyVersion>> {
+        auto reader = song_->store().read();
+        if (!reader.ok()) return reader.error();
+        auto all = storedVersions(*reader.value(), *session);
+        if (whole) *whole = reader.value()->whole();
+        return all;
+    }();
     if (!versions.ok()) return versions.error();
     const auto ver = effectiveVersion(*t, versions.value());
     if (ver == 0) {
@@ -380,6 +393,7 @@ Result<PolicyVersion> RunPolicyService::effectiveFor(const ws::TaskId& task) {
             if (!evs.ok()) return evs.error();
             auto list = evs.value()->eventsFor(session->str());
             if (!list.ok()) return list.error();
+            if (whole && whole->ok()) *whole = evs.value()->whole();
             for (const auto& e : list.value()) {
                 if (e.kind != "session.mode") continue;
                 auto j = Json::parse(e.payload);
@@ -399,14 +413,17 @@ Result<PolicyVersion> RunPolicyService::effectiveFor(const ws::TaskId& task) {
 Result<StagingResult> RunPolicyService::stage(const ws::SessionId& session, std::string_view candidateRecordHash) {
     auto loaded = loadCandidate(*song_, candidateRecordHash);
     if (!loaded.ok()) return loaded.error();
-    auto eff = effectiveFor(loaded.value().record.task);
+    Status whole = okStatus();
+    auto eff = effectiveFor(loaded.value().record.task, &whole);
     if (!eff.ok()) return eff.error();
     auto view = sessions_->load(session);
     if (!view.ok()) return view.error();
+    if (!whole.ok())  // MG-5313: the person may have asked for every change; the one that arrived is kept and waits
+        return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, kRecordsUnreadCause, "policy");
     const auto& p = eff.value().policy;
     const bool hold = p.mode == ws::SessionMode::Guided || (p.mode == ws::SessionMode::Autonomous && p.acceptance == AcceptancePolicy::HoldAll);
     if (hold || view.value().record.mode == ws::SessionMode::Guided)
-        return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, true, "policy");
+        return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, kHoldAllCause, "policy");
     if (view.value().record.mode == ws::SessionMode::Collaborative) {
         CollaborativeMode cm(*song_, *sessions_, *ids_, clock_);
         return cm.stage(session, candidateRecordHash);

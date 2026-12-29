@@ -87,7 +87,8 @@ public:
     // ws.service.read_only, orch.session.*, ws.store.*.
     Result<PolicyChange> apply(const ws::SessionId& session, const RunPolicy& policy, const TaskActor& actor, std::string rationale = {});
     // The version the task works under. Errors: orch.session.not_found, orch.policy.record, ws.store.*.
-    Result<PolicyVersion> effectiveFor(const ws::TaskId& task);
+    // MG-5313: `whole` gets whether the entries that say so were read to their end.
+    Result<PolicyVersion> effectiveFor(const ws::TaskId& task, Status* whole = nullptr);
     // Staging of a stored candidate under the task's effective policy: guided (or autonomous hold-all) holds it for the
     // person's review; otherwise the current mode's staging (collaborative or autonomous) applies.
     Result<StagingResult> stage(const ws::SessionId& session, std::string_view candidateRecordHash);

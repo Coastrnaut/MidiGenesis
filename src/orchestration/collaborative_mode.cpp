@@ -151,7 +151,7 @@ Result<std::vector<StagingRecord>> sessionStagings(ws::StoreReader& reader, cons
 }
 
 Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
-                                 const SessionView& view, std::string_view candidateRecordHash, bool holdAll, std::string_view area) {
+                                 const SessionView& view, std::string_view candidateRecordHash, std::string_view holdCause, std::string_view area) {
     if (closedStatus(view.record.status)) return fail("orch.session.closed", "the session is closed");
     if (view.record.status != ws::SessionStatus::Active)
         return fail("orch.session.paused", "the session is " + std::string(ws::sessionStatusName(view.record.status)) + "; nothing is staged");
@@ -169,7 +169,7 @@ Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& s
         if (!moved.ok()) return moved.error();
         return StagingResult{StagingOutcome::Held, std::nullopt, std::move(cause)};
     };
-    if (holdAll) return hold("policy_hold_all");
+    if (!holdCause.empty()) return hold(std::string(holdCause));
 
     auto head = song.snapshot(view.record.branch.str());
     if (!head.ok()) return head.error();
@@ -459,7 +459,7 @@ Result<TaskTransition> CollaborativeMode::transition(const ws::TaskId& task, Tas
 Result<StagingResult> CollaborativeMode::stage(const ws::SessionId& session, std::string_view candidateRecordHash) {
     auto view = collaborative(session);
     if (!view.ok()) return view.error();
-    return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, false, "collab");
+    return stageOnDraft(*song_, *sessions_, *ids_, now(), view.value(), candidateRecordHash, {}, "collab");
 }
 
 Result<ModeDecision> CollaborativeMode::decidePatch(const ws::SessionId& session, ws::DocumentBridge& draftPerson,

@@ -195,6 +195,7 @@ Result<SessionControlState> SessionControls::start(const ws::SessionId& session,
     j["reason"] = "start";
     j["mode"] = std::string(ws::sessionModeName(st.value().mode));
     if (st.value().mode == ws::SessionMode::Autonomous) {
+        if (auto s = readWhole(session); !s.ok()) return s.error();  // MG-5313: the newest limits may stand in the part that can't be read
         RunPolicyService policy(*song_, *sessions_, *ids_, clock_);
         auto cur = policy.current(session);
         if (!cur.ok()) return cur.error();

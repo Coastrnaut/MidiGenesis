@@ -389,8 +389,8 @@ Result<InboxStaging> ApprovalInboxActions::stageResult(const ws::SessionId& sess
     if (!staged.ok()) return staged.error();
     InboxStaging out;
     out.staging = staged.value();
-    out.policyVersion = eff.value().version;
-    switch (eff.value().policy.mode) {
+    if (out.staging.cause != kRecordsUnreadCause) out.policyVersion = eff.value().version;  // MG-5313: else it may be too old
+    if (out.staging.cause != kRecordsUnreadCause) switch (eff.value().policy.mode) {
         case ws::SessionMode::Guided: out.mode = "guided"; break;
         case ws::SessionMode::Collaborative: out.mode = "collaborative"; break;
         case ws::SessionMode::Autonomous: out.mode = "autonomous"; break;
