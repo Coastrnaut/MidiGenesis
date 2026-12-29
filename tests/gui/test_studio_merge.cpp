@@ -52,6 +52,7 @@ private slots:
     void stalePartsShown();
     void noAncestorRefused();
     void wholeSongBringsAndNames();
+    void draftLockIsNamedAndStaysOut();
     void keepCurrentIsADecision();
     void limitedThenWhole();
     void leftBehindCanBeLeftAgain();
@@ -228,6 +229,37 @@ void TestStudioMerge::wholeSongBringsAndNames() {
     QCOMPARE(doc.comp().chords.size(), std::size_t(1));
     QCOMPARE(doc.comp().sections.size(), std::size_t(1));
     QCOMPARE(QString::fromStdString(doc.comp().metadata.at("mood")), QStringLiteral("dark"));
+}
+
+// MG-4155 FR-004, the window: a draft in which the person locked the bass and raised a lead note. The dialog names the lock as
+// left out, the note comes, and the bass stays unlocked in the song.
+void TestStudioMerge::draftLockIsNamedAndStaysOut() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[1].notes[2].pitch = 99;
+        QVERIFY(alt.edit(a, "raise").ok());
+        a = alt.score();
+        a.tracks[0].locked = true;
+        QVERIFY(alt.edit(a, "lock").ok());
+    }
+    const std::string lock = "lock:track:" + std::to_string(doc.comp().tracks[0].id);
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY(dlg.prepare());
+    QCOMPARE(dlg.table()->rowCount(), 0);  // no question to answer
+    QCOMPARE(dlg.staged()->leftOut.size(), std::size_t(1));
+    QVERIFY(leftOut(*dlg.staged(), lock, "lock_not_merged"));
+    QVERIFY2(dlg.statusText().contains("(lock_not_merged)"), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
+    QVERIFY(!doc.comp().tracks[0].locked);
 }
 
 // MG-4159 (lead ruling 2026-12-22): every conflict answered "keep current" is the person's decision. The window writes the

@@ -22,12 +22,15 @@
 #include <QIcon>
 #include <QImage>
 #include <QLabel>
+#include <QMenuBar>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QToolButton>
 #include <QtTest>
 #include <random>
+#include <set>
 
+#include "editors.h"
 #include "mainwindow.h"
 #include "midigenesis/pianoroll/palette.h"
 #include "midigenesis/shell/icons.h"
@@ -85,6 +88,8 @@ void expectTheme(MainWindow& w, roll::Theme t, const QString& where) {
     QVERIFY2(sh->editTimeline()->theme() == t && sh->arrangeTimeline()->theme() == t, qPrintable(tag + ": timelines"));
     auto* tm = w.findChild<TrackManagerPanel*>();
     QVERIFY2(tm && tm->theme() == t, qPrintable(tag + ": track manager"));
+    auto* classic = w.findChild<TrackPanel*>();
+    QVERIFY2(classic && classic->colorTheme() == t, qPrintable(tag + ": classic track panel"));
 }
 }  // namespace
 
@@ -96,6 +101,7 @@ private slots:
         MainWindow::setSystemContrastProbe({});
     }
     void everyViewFollowsEachChoice();
+    void classicShellFollowsEachChoice();
     void choiceSurvivesRestartAndBadValues();
     void followSystemTracksTheSystem();
     void iconsBesideTextWithContrast();
@@ -219,6 +225,39 @@ void TestThemeTokens::everyViewFollowsEachChoice() {
         views += 5;
     }
     qInfo() << "theme choices applied to" << views << "view checks";
+}
+
+// FR-002: the classic shell too: the window, its widgets and the track panel change at once.
+void TestThemeTokens::classicShellFollowsEachChoice() {
+    MainWindow::setSystemThemeProbe([] { return std::make_pair(false, false); });
+    QTemporaryDir d;
+    auto o = opts(d.path());
+    o.shell = QStringLiteral("classic");
+    MainWindow w(o);
+    w.resize(1400, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.document()->setComposition(song(3), "theme");
+    settle();
+    QCOMPARE(w.shellName(), QStringLiteral("classic"));
+    auto* tracks = w.findChild<TrackPanel*>();
+    QVERIFY(tracks);
+    std::set<QRgb> bases;
+    for (ThemeChoice c : {ThemeChoice::Light, ThemeChoice::Dark, ThemeChoice::HighContrast}) {
+        auto* a = w.findChild<QAction*>(QString::fromUtf8(shell::themeChoiceAction(c).data()));
+        QVERIFY(a);
+        a->trigger();
+        settle();
+        const roll::Theme t = shell::resolveTheme(c, false, false);
+        QCOMPARE(w.resolvedTheme(), t);
+        QCOMPARE(tracks->colorTheme(), t);
+        const QColor base = QApplication::palette().color(QPalette::Base);
+        QCOMPARE(w.palette().color(QPalette::Base), base);
+        QCOMPARE(tracks->palette().color(QPalette::Base), base);
+        QCOMPARE(w.menuBar()->palette().color(QPalette::Base), base);
+        bases.insert(base.rgb());
+    }
+    QCOMPARE(bases.size(), std::size_t(3));  // three themes, three colours
 }
 
 void TestThemeTokens::choiceSurvivesRestartAndBadValues() {

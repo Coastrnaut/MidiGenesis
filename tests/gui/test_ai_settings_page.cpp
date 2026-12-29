@@ -143,6 +143,15 @@ void TestAiSettingsPage::detectOnOpenAndUseOffer() {
     page.show();
     QTest::qWait(50);
     QCOMPARE(detects_.load(), 1);  // once per page
+    {
+        // MG-589 FR-009: what was found is shown, but nothing of it is stored before the person takes the offer.
+        QSettings before(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        QVERIFY(loadProviderSettings(before).localModel.isEmpty());
+        for (const QString& k : before.allKeys()) {
+            const QString v = before.value(k).toString();
+            QVERIFY2(!v.contains("qwen") && !v.contains("66048"), qPrintable(k));
+        }
+    }
     QTest::mouseClick(page.useDetectedButton(), Qt::LeftButton);
     QCOMPARE(page.settings().provider, ProviderChoice::LocalCompatible);
     QCOMPARE(page.settings().localModel, QString("qwen/qwen3.8-27b"));

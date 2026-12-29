@@ -100,7 +100,10 @@ set(MG_GATE_JOINED_TESTS
     evidence.mg3585_record evidence.mg3585_record_planted evidence.mg3586_e43_fixture evidence.mg3586_e43_fixture_planted
     evidence.mg3587_validity_cards evidence.mg3587_validity_cards_planted evidence.groove_reference
     evidence.giga_select evidence.giga_hash evidence.giga_dedup evidence.giga_refusals evidence.giga_determinism
-    evidence.contract_options_tree evidence.cli_backend_fields)
+    evidence.contract_options_tree evidence.cli_backend_fields
+    # MG-3810, MG-3811: a sealed entry is refused before anything starts (3.5 to 9.5 s in the slots' runs of record)
+    evidence.sealed_equiv_run_refused evidence.sealed_prereg_entry_refused evidence.sealed_prereg_script_refused
+    evidence.run_all_named_sealed_refused)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
