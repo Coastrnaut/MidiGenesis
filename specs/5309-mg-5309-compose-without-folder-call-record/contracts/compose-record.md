@@ -16,6 +16,8 @@ One object per studio window. Its calls may come from the window's thread and fr
   rows with the code `budget.interrupted` and no told event, the oldest first. A lock that isn't free leaves that period untouched. An unusable record
   returns its state and changes nothing.
 - `told(ids)`: writes the told events, all in one transaction. An error is returned; the requests are then named again at the next start.
+- `lastRefusal()`: the text of the last refusal of this window's port; empty after an entry. The provider layer keeps only the code of a port error,
+  so the note of the job takes the text from here.
 - `startNewCount(replace)`: usable: the restart event, by the person. Missing or damaged: refused with "needs a yes" unless `replace`; then the old files are
   renamed and a new store with period, sign and restart event is begun. First time: ok, nothing is made. Newer: refused.
 
@@ -32,7 +34,7 @@ Nothing here sends, and nothing here is called by a command line program or by t
   shows neither box nor told mark.
 - `startNewSongCount`: with a song folder as today. Without one, `startNewCount(false)`; if that needs a yes, one question whose default is No; then the window's
   own count starts again too, as today. After a No nothing changes, the window's count included.
-- `noteBudgetStop`: for this record the words of the port's error instead of "the song's cost record".
+- `noteBudgetStop`: for this record the text of `lastRefusal()` instead of "the song's cost record".
 
 ## Ledger (mg_core)
 
