@@ -217019,7 +217019,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T05:52:47+00:00",
+      "updated_utc": "2026-12-29T20:50:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -217028,7 +217028,8 @@
         "Lead allocation under owner decision 322 (2026-12-20): finding from the MG-1734 agent (research.md R4); MG-1734's spec ruled out changing the package check.",
         "Research 2026-12-25 (outside read, group YHH, READY AFTER THESE SENTENCES): A program that ends with a Windows status of 0xC0000000 or above is written to the results file as its decimal number, and the FAIL line ends with `[status 0xC0000135: a DLL it needs was not found]` (other statuses: the hex number only). The part `exited <number>: <stderr>` keeps its form. cap0270-packaged-start-smoke accepts only 3221225781 for the planted loader error, no longer 1.",
         "Research 2026-12-25 (outside read, group YHH, READY AFTER THESE SENTENCES): The check fails when the number of start records differs from the launch plan. Line breaks and tabs in a status are removed.",
-        "Research 2026-12-25 (outside read, group YHH, READY AFTER THESE SENTENCES): After each start PATH, the Qt variables and CMAKE_PREFIX_PATH are what they were, unset ones unset."
+        "Research 2026-12-25 (outside read, group YHH, READY AFTER THESE SENTENCES): After each start PATH, the Qt variables and CMAKE_PREFIX_PATH are what they were, unset ones unset.",
+        "Ledger 2026-12-29: covers the MG-1734 fault found by the audit (audit-700/governance-faults.md 2, closeout/reads-audit-governance.md section 4): check_package.cmake:164 starts through cmake -E env, so a missing DLL shows only 'exited 1'. No new id."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250342,7 +250343,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:52:08+00:00",
+      "updated_utc": "2026-12-29T20:50:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -250355,7 +250356,8 @@
         "Research 2026-12-25 (outside read, group DD, SPLIT): Choosing a candidate shows it in the Proposal tab. Findings made for an earlier version say so. The merge window gives the number of notes and tracks that got new numbers. The decisions window opens on the candidate that was chosen.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): If the list can't reach every stored candidate, it says that older candidates exist and aren't shown.",
         "Research 2026-12-25 (outside read, group DD, SPLIT): Take out: approval refusal, Compose with AI, approval success (MG-4176), Next step card (MG-4101), limited values (MG-4327)",
-        "Order 2026-12-25 (research): MG-4647, MG-4101 start check; MG-4686, MG-5010"
+        "Order 2026-12-25 (research): MG-4647, MG-4101 start check; MG-4686, MG-5010",
+        "Ledger 2026-12-29: covers the MG-3559 fault found by the audit (closeout/reads-audit-other.md section 3): the merge window does not name new numbers, so FR-003 of MG-3559 is not met there; no note or track is lost. No new id."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268462,9 +268464,661 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5322",
+      "name": "A song made with sound rules 3 replays under rules 3, not as a false 'differs'",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5322-replay-sound-rules-3",
+      "spec_path": "specs/5322-mg-5322-replay-sound-rules-3",
+      "scope": "src/mgl/replay.cpp:143 storedCompile() reads every sound-rules mark as rules 2 (mark can be 3 since MG-3833, compiler.cpp:1578); studio song replay and midigenesis_ws check-archive (via history_replay.cpp:32) replay a rules-3 version under rules 2 and report it as 'differs', so a real change looks like this false alarm and first_difference can name the wrong version. Risk: small, no notes lost, nothing written. Repair: mark 3 gives 3, else 2",
+      "acceptance": "AC-1: a rules-3 version replays as the same in studio song replay and check-archive (tests/cli/studio/reports/song_replay_check.cpp with options.soundRules = 3 and 'ENERGY 0.6; TENSION 0.9') [planted: today's code] | AC-2: rules 1 and 2 replays unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/commands-faults.md (MG-3833) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5323",
+      "name": "A new batch starts one song and waits until its use is known",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5323-batch-one-song-until-use-known",
+      "spec_path": "specs/5323-mg-5323-batch-one-song-until-use-known",
+      "scope": "Ruling 527 (money): with no planned use and no song settled yet, usageEstimate gives none and usageHeadroom returns at once (src/ai/factory/factory_run.cpp:798, '!e.fiveHour'), so every job passes the figure check alone and up to 8 songs start at once, for example at 89 % (MG-3770 and MG-4573 FR-002 as built). At about 4 points a song that is roughly 121 % of the five-hour window; Claude Code cuts songs off at 100 %, which loses paid work, and with extra usage on all 8 are going before the first reply's overage event stops the run. Rule: while there is no estimate and the login reports a five-hour figure, one song at a time (wait for the song that is going, read again; its settled use gives the estimate and the normal rule takes over). Without any full reading the batch pauses, also with no estimate (factory_run.cpp:1894 pauses only when an estimate exists). Logins whose report has no five-hour figure (MG-3770) keep today's way for the figure check",
+      "acceptance": "AC-1: default --jobs at 89 % with a 4-point song, then the 93 % report: exactly one start before the first settlement [planted: today's code] | AC-2: with no estimate and no full reading the batch pauses (usage_unknown) and sends nothing, also when the full read throws | AC-3: after the first settlement the normal headroom rule takes over | AC-4: a login whose report has no five-hour figure behaves as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "money; ruling 527; source closeout/reads-g16-factory.md point 3 (and M2 in point 1); no paid song batch before this id is on main; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5324",
+      "name": "Copy, paste and duplicate keep a note's release velocity",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5324-copy-keeps-release-velocity",
+      "spec_path": "specs/5324-mg-5324-copy-keeps-release-velocity",
+      "scope": "ClipNote (include/midigenesis/pianoroll/clipboard.h) and NewNote (edit.h) have no release velocity; copyNotes/pasteEdit (src/pianoroll/clipboard.cpp:123) and duplicateEdit drop it, so new notes export with the usual 64. Risk: small, heard only with instruments that use it; the original keeps its value. Ruling 526 (lead, 2026-12-29): keep the value; FR-003 of MG-3556 counts, and the clarification of 2026-12-18 ('a paste of new notes gives none') is corrected in this feature",
+      "acceptance": "AC-1: duplicateEdit of a note with release velocity 20 creates a note with release velocity 20 (tests/core_standalone/release_velocity_check.cpp) [planted: today's code] | AC-2: copy then paste keeps it too, and the exported file carries it | AC-3: notes without one stay without one",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/other-faults.md (MG-3556) and closeout/reads-audit-other.md section 4; ruling 526; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5325",
+      "name": "Commands refuse to replace an existing output unless --overwrite is given",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5325-refuse-existing-output",
+      "spec_path": "specs/5325-mg-5325-refuse-existing-output",
+      "scope": "29 rows for 44 commands replace an older output without a question (closeout/overwrites-g17.md table; for example pipeline, render, export, chart-write, chart-replace, chart-morph, chart-import, kick-lock, mgl decompile, format, registers, scaffold, import, patch, fill, suggest, envelope, recipes, factory parity). Risk: hand-written charts and plans (rows marked HAND) are lost for good; the rest can be made again. Proposal: every command in the table refuses an existing output and names it until --overwrite is given, mostly through the MG-4755 table in src/cli/main.cpp; kept: campaign's own folder, the in-place commands, and mgl patch, fill and compile over the file they read. Scripts and tests of this repository and of Music get --overwrite in the same change. The rule waits for the owner; a HAND-only first part is the fallback",
+      "acceptance": "AC-1: each of the 44 commands with an existing output and no --overwrite exits with a refusal naming the file, and the file is unchanged [planted per row] | AC-2: with --overwrite the output is replaced as today | AC-3: the in-place commands and campaign's folder behave as today | AC-4: every script and test here that runs a command twice on one name passes --overwrite",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/overwrites-g17.md (Recommendation); the rule waits for the owner's answer, not started before it; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5326",
+      "name": "mgl patch and mgl fill keep a copy of a hand-written plan (PLAN.bak)",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5326-plan-bak-copy",
+      "spec_path": "specs/5326-mg-5326-plan-bak-copy",
+      "scope": "mgl patch and mgl fill in place write the plan anew from its notes, so its comments and layout are gone with no copy (the project keeps a .bak, the plan does not). Risk: a person's hand-written plan text is lost for good. Proposal: write PLAN.bak the way the project's .bak is written, and the note names both copies; until then the note says no copy is kept",
+      "acceptance": "AC-1: after an in-place mgl patch or fill, PLAN.bak holds the plan byte for byte as it was, and the message names both copies [planted] | AC-2: a refused patch or fill leaves the plan and PLAN.bak unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/overwrites-g17.md proposal 1; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5327",
+      "name": "An --out whose ending does not fit what the command writes is refused",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5327-out-ending-fits-content",
+      "spec_path": "specs/5327-mg-5327-out-ending-fits-content",
+      "scope": "pipeline --out song.mgproj (also generate, preview, export, midi-export and mgl compile) writes MIDI over a project and exits 0. Risk: a project is lost without a word. Proposal: refuse an --out that ends in .mgproj, .mgchart or .mgl where the command writes MIDI (exit 2, nothing written)",
+      "acceptance": "AC-1: each of the six commands with --out ending in .mgproj, .mgchart or .mgl exits 2, names the ending and writes nothing [planted: today's code] | AC-2: --out NAME.mid works as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/overwrites-g17.md proposal 2; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5328",
+      "name": "A stopped or failed save keeps the older backup",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5328-bak-after-project-replace",
+      "spec_path": "specs/5328-mg-5328-bak-after-project-replace",
+      "scope": "saveAtomic renews .bak first and replaces the project after it; when the last step fails (another program holds the project) or the program stops between them, .bak equals the unchanged project and the older version is gone. The present song is never at risk. Proposal: make the copy, replace the project, and only then name the copy .bak; a stop between the last two steps leaves the newest backup under a hidden name that must be found again, and a .bak held open must be noticed before the project changes; the put-back in plan_project_pair.cpp can then go. Not small: touches every project save, tests on three systems",
+      "acceptance": "AC-1: a failure or stop at each step of a save leaves .bak holding the older version [planted kill points] | AC-2: a backup under the hidden name is found and named on the next open | AC-3: a .bak held open refuses the save before the project changes | AC-4: green on Windows, Linux and macOS",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/overwrites-g17.md proposal 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5329",
+      "name": "reproduce names a missing engine instead of calling it an AI engine",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5329-reproduce-names-missing-engine",
+      "spec_path": "specs/5329-mg-5329-reproduce-names-missing-engine",
+      "scope": "src/export/package.cpp reproduce() (lines 1051 and 1162) tests 'not deterministic or neural' before missingAssets, and reproducibilityManifest() writes deterministic = false whenever an engine is missing, so 'missing assets: cannot reproduce' is never reached; midigenesis reproduce prints the sentence only (src/cli/main.cpp:1637). Risk: small, the person is told an AI or mock engine was used and never sees the missing engine. FR-003 of MG-106 is not met",
+      "acceptance": "AC-1: a manifest naming an engine that is not in the catalogue makes reproduce say the engine is missing and name it [planted: today's code] | AC-2: an AI or mock engine still gets the nondeterministic sentence",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/commands-faults.md (MG-106) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5330",
+      "name": "studio song create with every attempt failed exits with the refused-plan code",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5330-attempts-failed-exit-code",
+      "spec_path": "specs/5330-mg-5330-attempts-failed-exit-code",
+      "scope": "src/cli/studio/studio_core.cpp:180-194 exitCodeFor() has no row for studio.song.attempts_failed, so it falls through to the internal-error code; contract song-create-attempts.md line 6 says the refused-plan code (kExitValidation, 5, the row of studio.song.plan at line 181). Risk: small, a script reads 'internal error' where the plan is at fault; message, list and 'nothing saved' are right",
+      "acceptance": "AC-1: studio song create --attempts N with a plan that fails at every seed exits 5 (tests/cli/studio/song/best_of_n_check.cpp) [planted: today's code] | AC-2: message and list unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/commands-faults.md (MG-1406) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5331",
+      "name": "mgl validate --lint --json says ok false for a plan the plan check refuses",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5331-lint-json-ok-false-on-refusal",
+      "spec_path": "specs/5331-mg-5331-lint-json-ok-false-on-refusal",
+      "scope": "src/cli/mgl_cli.cpp:471-476 takes ok, errors and findings from the lint report alone; plan-check errors stand only in validation and validationOk, so a plan with an error no lint rule has (for example mgl.patch.overlap) prints ok true beside validationOk false and exits 5 or 6. FR-005 of MG-1258 wants them as error findings with the compile's code; the MCP tool does that (src/mcp/tools/mgl_tools.cpp:197-240, MG-4121). Risk: small, a program reading only ok takes the plan for good",
+      "acceptance": "AC-1: a plan with mgl.patch.overlap gives ok false and an error finding with that code in mgl validate --lint --json [planted: today's code] | AC-2: exit codes unchanged | AC-3: the CLI and MCP answers for the same plan list the same error codes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/commands-faults.md (MG-1258) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5332",
+      "name": "An unknown --lane of generate and preview lists the valid lanes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4143"
+      ],
+      "slug": "mg-5332-unknown-lane-lists-lanes",
+      "spec_path": "specs/5332-mg-5332-unknown-lane-lists-lanes",
+      "scope": "src/cli/main.cpp:645 (fitSetup): --fit-parent CHART --lane NOPE answers '[cli.fit] the chart has no lane NOPE' with exit 5 and no list; FR-003 of MG-3748 says exit 2 with the valid lane codes, while tests/cli/preview_fit.cmake holds 5 for preview (MG-3646). MG-4143 FR-008 rules 'unknown lane' as exit 2, but its routes do not include this one. Risk: small, nothing written; the person has to look the codes up",
+      "acceptance": "AC-1: generate and preview with an unknown --lane exit 2 and the message lists the chart's lane codes [planted: today's code] | AC-2: tests/cli/preview_fit.cmake follows the same code | AC-3: a known lane works as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/commands-faults.md (MG-3748) and closeout/reads-audit-commands.md section 4; the exit code follows MG-4143; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5333",
+      "name": "A role's offline fallback counts as a failure of the real path, and the provider check has its runbook",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5333-role-fallback-real-path",
+      "spec_path": "specs/5333-mg-5333-role-fallback-real-path",
+      "scope": "When a real model fails for one role, the offline engine writes that role and plan.real_path stays ok; only role_outcomes, roles_fallback, all_roles_model_written and a warning tell it. FR-006 of MG-607 asks that a fallback is recorded as a failure of the real path; FR-011 (a runbook with the commands) is not met since the page was removed on 2026-12-12; amendment 001 only describes both. Risk: a reader of real_path alone takes a partly offline song for a model's. Whether the program or the spec changes is to be decided first",
+      "acceptance": "AC-1: a run where one role falls back records real_path as not ok and names the role [planted], or the spec is amended with a recorded decision | AC-2: the runbook with the commands exists, or FR-011 is retired by a recorded decision",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/window-faults.md 5 (MG-607) and closeout/reads-audit-window.md finding 3; decision needed before building; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5334",
+      "name": "A locked track is named as the reason, with Unlock the track as the next step",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5334-locked-track-named",
+      "spec_path": "specs/5334-mg-5334-locked-track-named",
+      "scope": "With the locked track active the mouse gets 'Nothing can be edited here: track_locked (track N)' (src/pianoroll/gesture.cpp:99-104) but the spoken next step is 'Choose an editable track' (src/gui/accessible_alerts.cpp:18-29, rollRefusalNextStep, pianoroll.no_edit_scope); with several tracks chosen the lock is not named (gesture.cpp:121-125); an edit handed to the editor directly gets pianoroll.out_of_scope where the spec names pianoroll.track_locked (src/pianoroll/edit.cpp:166 before :174). Risk: small, refused and nothing changed; the wrong next step is told",
+      "acceptance": "AC-1: with a locked track active the next step is Unlock the track [planted: today's code] | AC-2: with several tracks chosen and one locked, the message names the lock | AC-3: a direct edit on a locked track gets pianoroll.track_locked | AC-4: song, version and undo list unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/window-faults.md 3 (MG-2662) as corrected by closeout/reads-audit-window.md finding 1; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5335",
+      "name": "Engine routing reaches a person, and the guide's legacy-engine sentence comes true",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5335-engine-routing-reached",
+      "spec_path": "specs/5335-mg-5335-engine-routing-reached",
+      "scope": "routeEngines and composeRouted (src/ai/ai.cpp:1601, :1616) are called by tests only, so a person never gets the routing MG-076 promises. Grouped: docs/guides/engines.md:597-599 says old neural:* engines get the track's fallback with 'legacy neural engine removed (round 2)' recorded, but only routeEngines writes that (ai.cpp:1611); the plan composer (ai.cpp:1416) leaves such an engine out without a record. One repair (route through routeEngines) closes both. Risk: small",
+      "acceptance": "AC-1: a request or project with a neural:* engine gets the track's fallback and the record line, through the real compose path [planted] | AC-2: routing is offered in the window or on the command line, or the promise is withdrawn by a recorded decision | AC-3: the guide sentence matches the program",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/window-faults.md 1 (MG-076) and closeout/reads-audit-window.md finding 2 and section 5; grouped (same file ai.cpp, one repair); reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5336",
+      "name": "The sound device check can be started by a person",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5336-device-check-reachable",
+      "spec_path": "specs/5336-mg-5336-device-check-reachable",
+      "scope": "src/qt/playback.cpp:192 smokeTestDefaultOutput is called only by tests/tools/bench_tool.cpp:128; FR-003 of MG-099 asks for a device smoke report, and nothing in the program starts or shows it. Risk: small, a person without a device still gets 'no audio output device' on play",
+      "acceptance": "AC-1: the window offers the device check and shows its report [planted: no device] | AC-2: play without a device still says so",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/other-faults.md (MG-099) and closeout/reads-audit-other.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5337",
+      "name": "Claude Code cells write the checked backend record",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5337-cli-cell-backend-record",
+      "spec_path": "specs/5337-mg-5337-cli-cell-backend-record",
+      "scope": "The gate checks mg.evidence.cell_backend/1, but no program writes it; real_validation writes another shape (cliIsolationJson, mg.rv.cli_cell/1 with flags), so the check never sees a real cell. Risk: none for the studio; needed before the next comparison of ways of sending",
+      "acceptance": "AC-1: a Claude Code cell writes an mg.evidence.cell_backend/1 record that the check accepts [planted: a mock cell, no send] | AC-2: a cell record missing the backend fails the check",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/window-faults.md 2 (MG-1221) and closeout/reads-audit-window.md section 5; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5338",
+      "name": "An interrupted acceptance leaves both verdict and binding, or neither",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5338-verdict-binding-both-or-neither",
+      "spec_path": "specs/5338-mg-5338-verdict-binding-both-or-neither",
+      "scope": "scripts/experiments/review/accept.py about lines 1372-1379 moves verdict.json then binding.json; a stop between leaves verdict.json alone, against SC-002 of MG-3652. No false credit, but the next run refuses the folder (accept.py:1482) until a person empties it. Risk: small",
+      "acceptance": "AC-1: a stop between the two moves leaves neither file, or the next run completes both [planted kill point] | AC-2: an uninterrupted run writes both as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/other-faults.md (MG-3652) and closeout/reads-audit-other.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5339",
+      "name": "A motif that was not searched gets its status and no pairs in the album report",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5339-unsearched-motif-no-pairs",
+      "spec_path": "specs/5339-mg-5339-unsearched-motif-no-pairs",
+      "scope": "src/analysis/album/album_motif_order_links.cpp linksOf (lines 20-32) and linksJson give a motif that can't be searched one pair per neighbouring songs with linked false; FR-004a of MG-1415 says status and no pairs. Risk: minor, the report says 'not linked' where nothing was looked for",
+      "acceptance": "AC-1: an unsearchable motif shows its status and no pairs [planted: today's code] | AC-2: searched motifs unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/music-faults.md (MG-1415) and closeout/reads-audit-music.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5340",
+      "name": "Several climaxes rise in short passages too (7, 8 and 10 bars)",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5340-climaxes-rise-short-passages",
+      "spec_path": "specs/5340-mg-5340-climaxes-rise-short-passages",
+      "scope": "src/generators/narrative_energy.cpp ne_multiple_climaxes (line 48 on), read at the middle of each bar: three peaks over 7 bars are 0.66, 0.90, 0.86; 8 bars 0.74, 0.71, 0.94; 10 bars 0.75, 0.75, 0.95; 4 or 5 bars may give one peak. US acceptance 4 of MG-245 asks for rising peaks at every length. Risk: minor. Whether the code or the words change is the lead's or Music's call",
+      "acceptance": "AC-1: three climaxes over 7, 8 and 10 bars rise strictly [planted: today's code], or the spec words are changed by a recorded decision | AC-2: every other length up to 64 bars still rises",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/music-faults.md (MG-245) and closeout/reads-audit-music.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5341",
+      "name": "A repeated pinned run counts all earlier runs, past 1,000,000 events",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5341-pinned-run-ordinal-all-events",
+      "spec_path": "specs/5341-mg-5341-pinned-run-ordinal-all-events",
+      "scope": "src/workspace/store.cpp:1187 pinnedRunOrdinal reads only the newest 1,000,000 events; in a larger song a repeated pinned run (--seed and --clock) can count too few earlier runs and be refused for an id that exists already. Risk: a refused command, no lost work; very unlikely",
+      "acceptance": "AC-1: with more than 1,000,000 events, a repeated pinned run gets a new unique id [planted] | AC-2: smaller songs unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/music-faults.md (MG-883) and closeout/reads-audit-music.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5342",
+      "name": "The bridge's parent ends the bridge after refusing an over-long line",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5342-bridge-parent-ends-on-long-line",
+      "spec_path": "specs/5342-mg-5342-bridge-parent-ends-on-long-line",
+      "scope": "tests/tools/cli_bridge/bridge_host.cpp BridgeHostServer::Impl::answer and poll: the parent answers 'line too long' and keeps serving, so the CLI sees one tool error and goes on; FR-007 of MG-1210 says the bridge ends on either side; a long line in pieces gets two answers and the next call reads the left-over one. Risk: very small, test tree only (real_validation tool loop); no tool runs, nothing sent. Repair: close the pipe after the refusal",
+      "acceptance": "AC-1: a line over 1 MiB to the parent ends the bridge with one answer [planted] | AC-2: the same in pieces gives one answer",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/other-faults.md (MG-1210) and closeout/reads-audit-other.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5343",
+      "name": "quality-gate T05 names tests that still exist",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5343-quality-gate-t05-names",
+      "spec_path": "specs/5343-mg-5343-quality-gate-t05-names",
+      "scope": "tools/repo_check/checks/quality_gate.cpp:246-248: criterion T05 requires governance.research_register, protocol, owner_review and active_scope, none registered since cf1b87619f (owner decision 96), so a new quality-gate report shows T05 not met whatever the product's state. Risk: small, a false not-met",
+      "acceptance": "AC-1: T05 lists only registered tests and is met on a green gate [planted: a missing test still fails T05] | AC-2: the other criteria unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/governance-faults.md 1 (MG-291) and closeout/reads-audit-governance.md section 4; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5344",
+      "name": "mg_ledger stops naming the retired round6_migration test, and the dead journey source goes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5344-retired-test-name-dead-source",
+      "spec_path": "specs/5344-mg-5344-retired-test-name-dead-source",
+      "scope": "Grouped, both quick governance leftovers: tools/ledger/commands.cpp:898, round.cpp:466 and round_amend6.cpp:570 print or write 'ctest ... -R governance.round6_migration', a test no longer registered, so the given command selects nothing (ledger fixtures 61 and 17 expect the text: 4 fixture files renew); tests/scripts/round5_journey_oracles.cpp is compiled by nothing. Risk: small, a command that runs no test",
+      "acceptance": "AC-1: mg_ledger names no unregistered test, and its fixtures are renewed in the same commit | AC-2: round5_journey_oracles.cpp is removed or registered",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/governance-faults.md 3 and 4 and closeout/reads-audit-governance.md section 4; grouped (one cleanup); reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5345",
+      "name": "The colour-only cue audit judges the words the window shows",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5345-cue-audit-shown-words",
+      "spec_path": "specs/5345-mg-5345-cue-audit-shown-words",
+      "scope": "The cue list checked for colour-only states says 'stale: staged' (src/timeline/cues.cpp:76), while the overlay says 'staged (prepared against an older version)' (src/arrange/agent_overlay.cpp:142) and the approvals list 'stale: the song changed'; the catalogue is not the text the product draws (FR-001 of MG-532), so a later mistake there would go unseen. Risk: none today",
+      "acceptance": "AC-1: the audit reads the words the overlay and approvals list draw [planted: changed shown words fail it] | AC-2: every state still has a non-colour cue",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/window-faults.md 4 (MG-532) and closeout/reads-audit-window.md section 5; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5346",
+      "name": "A bundle export ignores a Mac's hidden ._ files beside its own files",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5346-bundle-ignores-appledouble",
+      "spec_path": "specs/5346-mg-5346-bundle-ignores-appledouble",
+      "scope": "On a stick without Mac file rights macOS puts ._NAME beside every file; such a bundle counts as one with foreign files, so a replacing export is refused every time (MG-4876 rule). Proposal: ._X does not count when X is a file of the bundle, and it goes with X. Risk: small, a refusal, nothing lost",
+      "acceptance": "AC-1: a bundle folder with ._X beside each of its files is replaced on export, the ._ files going with them [planted] | AC-2: a ._Y with no Y of the bundle still counts as foreign",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-29T20:50:14+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/overwrites-g17.md proposal 3; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T14:21:44+00:00",
+  "updated_utc": "2026-12-29T20:50:21+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -268740,7 +269394,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4035,
+    "count": 4060,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
