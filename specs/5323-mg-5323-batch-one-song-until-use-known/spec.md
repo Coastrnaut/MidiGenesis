@@ -152,7 +152,8 @@ TEST      gui.factory_first_song_alone (new), gate tier, offscreen
 
 - **FR-001**: While the use of one song isn't known (FR-002) and the reading before the send has a five-hour figure, a batch on a subscription MUST start a song only
   when no other song of the batch is being made. Otherwise the song waits until the songs under way have ended and their usage has been read; then every check
-  before a send is made again, with a new reading.
+  before a send is made again, with a new reading. These checks run again each time a song under way ends, because that song can make the use known. A song that is
+  booked already never waits for another one: it isn't sent, and the batch pauses with `factory.usage_headroom_five_hour`.
 - **FR-002**: The use of one song is known when the plan names a planned use per song, or when at least one song of this run folder whose answer came in full (also
   one that is held for the person to look at) gave a figure by MG-4573's rules. Failed, refused, cut-off and timed-out songs don't make it known.
 - **FR-003**: Once the use is known, MG-4573's check MUST decide alone, as today: how many songs go side by side, the wait for an own song, the pause.
@@ -178,6 +179,7 @@ A plant goes in only after the owner's own yes. "Today" means the code before th
 |---|---|---|
 | FR-001, SC-001 | `cli.factory_first_song_alone`, gate: no `--jobs`, 89%, 4 points, then 93%: one attempt folder | today: up to 7 songs are sent |
 | FR-001 | `core.factory_first_song_alone`, gate: default jobs, a held first song: one send while it is held | today: 3 sends |
+| FR-001, a booked song | none of its own: two songs under way without a known use can't be set up from outside once this rule holds; read in the code beside MG-4573's booked case | - |
 | FR-002 | `core.factory_first_song_alone`: the first song fails, is cut off, times out, takes no whole second, shows no rise: the second goes alone, the third still waits; a full song: side by side | today: side by side |
 | FR-002 | the same: planned use; a folder with a finished song: side by side at once | plant: the plan's number not asked |
 | FR-003 | `cli.factory_first_song_alone`: after the first song, 10%: the others overlap | plant: always one at a time |
