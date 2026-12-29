@@ -132,6 +132,10 @@ The logs are in `MidiGenesis-tmp/slot4-next/`. Stand-ins only; nothing was sent 
 
 The run at f8b85019b2 before (`g15-g5313b-test.log`) had 14 red tests of this feature. One was a fault in the code: `SessionCanceller::admit` named a session that doesn't fit together in place of the records (b481978378). The others were faults of the tests: an open song kept the damaged page in its memory after it was put back, the last words of a run were read too early, and two rows expected an offline approval that the old code can't store either (plan, FR-009).
 
+**Product run** at bc56393c7c, together with MG-5309 (`g15-p5313-test.log`): 7 of 5506 red; the whole list, and the 22 tests that only the gate runs, stand in MG-5309's T029.
+Of this feature: `test_role_tool_option` and its `backlog.cap_0217` copy. The test wrote a session record by hand (policy `{}`) that can't be loaded, and from such a session no request
+leaves now (T011). The test gets a whole session; no code changed. Green at 9b9ed15462 (`g15-p5313b-test.log`).
+
 **Known limit**: a song that is damaged already when it is opened is opened read-only, as before this feature.
 
-**Open**: the product run, T023 (generated lists, by the lead), the owner's yes to the words of T020.
+**Open**: the architecture rule for MG-5309's `compose_record.cpp`, T023 (generated lists, by the lead), the owner's yes to the words of T020.
