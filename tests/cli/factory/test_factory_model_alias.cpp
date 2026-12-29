@@ -143,6 +143,14 @@ MG_TEST_MAIN_ARGS(factory_model_alias, int argc, char** argv) {
     check(consent.code == 0 && consent.out.contains("model boundary accepted: claude-opus-5-5 -> claude-opus-5-6 at cell 2"),
           "consent prints the accepted boundary");
     check(json(r1 + "/consent.json").value("model_boundaries_accepted").toArray().size() == 1, "consent.json records it");
+    // --- a damaged model record stops the run and is named; the person's next consent makes it again
+    write(r1 + "/model-resolved.json", "{\"schema\":\"mg.fac");
+    Out unread = run(ws, runArgs, env);
+    check(unread.code == 4 && unread.out.contains("factory.model.record_unreadable") && counter(count) == 2, "a damaged model record sends nothing");
+    check((unread.out + unread.err).contains("model-resolved.json"), "the file is named");
+    Out again2 = run(ws, {"factory", "consent", "--run", r1, "--plan-sha256", planSha(plan.out)});
+    check(again2.code == 0 && again2.out.contains("it was made again from the records of the cells"), "consent says that the record was made again");
+    check(read(r1 + "/model-resolved.json.unreadable-1") == "{\"schema\":\"mg.fac", "the damaged file is kept under another name");
     Out resumed = run(ws, runArgs, env);
     check(resumed.code == 0 && counter(count) == 3 && record(r1, 3, 1).value("model_resolved").toString() == "claude-opus-5-6",
           "after consent cell 3 is sent and answered by the new model");

@@ -1060,7 +1060,7 @@ resent, only `factory rerun --cell N` sends it again. A valid reply gets a recei
 `mg.factory.reply_receipt/1`: run, cell, attempt, request and reply sha256, route; no text) before its record is
 rewritten; when the runner ended between the two, the next start checks the receipt and the saved reply and keeps it
 (`factory.recovered_from_disk`, not resent), or names why not (`receipt_refused`). Its spend stays counted at the
-worst case (`spend: unknown_at_bound`) (MG-1373). `factory post`, `factory record from-cell`, `factory record result --attempt` and
+worst case (`spend: unknown_at_bound`) (MG-1373). `factory post`, `factory record from-cell`, `factory record event --kind result --attempt` and
 `factory accept-join` use such a kept answer like any other. `factory rerun --cell N` first says that the answer is stored
 (`factory.reply_stored`, exit 2, nothing is sent); `--pay-again` sends the song once more all the same. `--detach` starts this program's own executable once more without
 the flag (output in `runner.log`); the Qt-free `midigenesis` refuses it (exit 7). Every guard still applies to the
