@@ -466,20 +466,23 @@ public:
     // approval (guided) and the first ready tasks are stored together or not at all; nothing is sent.
     // Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_proposed, orch.llmplan.adopted,
     // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.* (after any of them nothing is stored).
+    // MG-5313: `asksModel`: will the generation ask a model? Then ws.store.part_read when the song's entries can be read only in part, because
+    // an earlier approval may stand in the rest.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
-                                       const TaskActor& actor);
+                                       const TaskActor& actor, bool asksModel);
     // MG-674: adoption with the scriptable approval: the stored proposal's divergences are resolved against
     // `acceptPlanValue` (planValueDecisions), the resolved draft is adopted as above and the decisions are recorded in the
     // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor);
+                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel);
     // MG-4871 FR-009: records that a generation of the approved plan has started, with a model or offline. A second call writes
     // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, ws.service.read_only, ws.store.*.
     Status noteRunStarted(std::string_view attempt);
     // MG-4871: the stored adoption of an approved plan whose session has no run yet (no recorded start of a generation, no
     // task past ready, no stored request attempt and no recorded tool turn), for "Start generation" and a repeated
     // approval on the command line. Writes nothing, sends nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
-    Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions);
+    // MG-5313: `asksModel` as in adoptAndStart; a generation that did begin is found first.
+    Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions, bool asksModel);
     // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
     // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status
@@ -495,6 +498,7 @@ public:
     Result<StagedPlanFix> stageRefusedFix(std::string_view attempt, const PlanDraft& base);
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
+    static Result<std::vector<PlanAttemptView>> historyFrom(ws::StoreReader& reader);  // MG-5313: the same through a reader of the caller
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
     // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
     void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }

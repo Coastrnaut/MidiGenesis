@@ -114,7 +114,7 @@ MG_TEST_MAIN(plan_divergence_check) {
     DurableSessionConfig cfg;
     cfg.branch = "main";
     const PlanDraft chosen = adoptPlanValue(*view->draft, view->divergences[0]);
-    auto a = planner.adoptAndStart(out.value().attempt, chosen, cfg, sessions, TaskActor::user());
+    auto a = planner.adoptAndStart(out.value().attempt, chosen, cfg, sessions, TaskActor::user(), true);
     PD_CHECK(a.ok() && a.value().provenance.edited);
     Json holder;
     const Json* ev = adoptedEvent(store, holder);

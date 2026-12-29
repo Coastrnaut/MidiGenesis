@@ -8267,7 +8267,7 @@ int cmdAiSong(const Args& a) {
     orch::DurableSessionConfig dcfg;
     dcfg.mode = ws::SessionMode::Guided;
     dcfg.branch = "main";
-    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user());
+    auto adopted = planner.adoptAndStart(plan.attempt, plan.draft, dcfg, sessions, orch::TaskActor::user(), true);
     if (!adopted.ok()) {
         out["error"] = "adopt: " + adopted.error().code;
         return done(3);

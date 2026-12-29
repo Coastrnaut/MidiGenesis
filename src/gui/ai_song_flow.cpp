@@ -775,8 +775,16 @@ bool AiSongFlow::approvePlan() {
     orch::DurableSessionConfig cfg;
     cfg.mode = ws::SessionMode::Guided;
     cfg.branch = branch();
-    auto adopted = conflicts.empty() ? planner_->adoptAndStart(proposal_->attempt, draft, cfg, *sessions, orch::TaskActor::user())
-                                     : planner_->adoptAndStart(proposal_->attempt, draft, accept, cfg, *sessions, orch::TaskActor::user());
+    // MG-5313: an approval that is there is told first, then the connection is looked up (it may ask for consent), and only then is the
+    // approval stored: with a model behind it, only when the song's entries could be read to their end.
+    const std::string attempt = proposal_->attempt;
+    const auto had = planner_->resumeApproved(attempt, *sessions, false);
+    const Connection connection =
+        !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
+    if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
+    const bool asksModel = connection.provider != nullptr;
+    auto adopted = conflicts.empty() ? planner_->adoptAndStart(attempt, draft, cfg, *sessions, orch::TaskActor::user(), asksModel)
+                                     : planner_->adoptAndStart(attempt, draft, accept, cfg, *sessions, orch::TaskActor::user(), asksModel);
     if (!adopted.ok()) {
         // MG-4871 (judge): one text for each case (owner wording, drafts).
         const std::string& code = adopted.error().code;
@@ -804,7 +812,7 @@ bool AiSongFlow::approvePlan() {
                                            ? tr("%1 %2: the plan's value (chosen).").arg(qs(d.field), qs(d.plan))
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
-    return startRun(adopted.value(), qs(mgl.value()), roles.value(), leadBrief, decided);
+    return startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, decided);
 }
 
 std::optional<orch::CompositionBrief> AiSongFlow::leadBriefFor(const std::vector<std::string>& roles) const {
@@ -817,19 +825,22 @@ std::optional<orch::CompositionBrief> AiSongFlow::leadBriefFor(const std::vector
     return cb;
 }
 
-bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const QString& mgl, const std::vector<std::string>& roles,
+// The roles use the same connection that planned (its consent was given there). A plan that was made offline has none.
+AiSongFlow::Connection AiSongFlow::connectionFor(const std::string& planSource) {
+    if (planSource != orch::kPlanSourceModel) return {};
+    return provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+}
+
+bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
                           std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst) {
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
     QString generationNote, roleModel;
     if (adopted.provenance.source == orch::kPlanSourceModel) {
-        // The roles use the same connection that planned (its consent was given there); without one the generation
-        // runs offline and the status says so.
-        const Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
-        roleProvider = c.provider;
-        roleModel = c.model;
-        if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(c.unavailable);
+        roleProvider = connection.provider;  // without one the generation runs offline and the status says so
+        roleModel = connection.model;
+        if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(connection.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
     }
@@ -960,13 +971,14 @@ bool AiSongFlow::startGeneration() {
                          "was sent."));
             return false;
         }
-    auto adopted = planner_->resumeApproved(v.attempt, *sessions);
-    if (!adopted.ok()) {
+    auto adopted = planner_->resumeApproved(v.attempt, *sessions, false);  // MG-5313: a generation that has run is told before any question
+    const auto refused = [&] {
         startable_ = false;
         setStatus(adopted.error().code == "orch.llmplan.has_run" ? tr("Not started: %1 Nothing was sent.").arg(ranAlreadyText())
                                                                  : tr("Not started: %1. Nothing was sent.").arg(qs(adopted.error().message)));
         return false;
-    }
+    };
+    if (!adopted.ok()) return refused();
     const auto trace = runTrace(v);
     if (trace == composer::PlanRunTrace::Ran) {
         startable_ = false;
@@ -989,8 +1001,13 @@ bool AiSongFlow::startGeneration() {
         setStatus(tr("Not started: %1. Nothing was sent.").arg(qs(mgl.error().message)));
         return false;
     }
+    const Connection connection = connectionFor(v.provenance.source);
+    if (connection.provider) {
+        adopted = planner_->resumeApproved(v.attempt, *sessions, true);
+        if (!adopted.ok()) return refused();
+    }
     startable_ = false;
-    if (!startRun(adopted.value(), qs(mgl.value()), roles.value(), leadBriefFor(roles.value()), QString(), trace == composer::PlanRunTrace::Unclear)) {
+    if (!startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBriefFor(roles.value()), QString(), trace == composer::PlanRunTrace::Unclear)) {
         refreshAdoptedPlan(false);
         return false;
     }
@@ -1018,6 +1035,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
 // MG-3775: the adopted plan's sections and their states, read from the stored records (nothing is sent).
 void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     startable_ = ran_ = unclear_ = false;
+    unreadCode_.clear();
     planSections_.clear();
     planSectionsNote_.clear();
     if (showPlan) planTextNote_.clear();
@@ -1043,7 +1061,13 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                     }
                     // MG-4871: an approved plan whose generation never started offers Start generation (nothing is sent).
                     if (planner_ && !generating_ && !(composer_ && composer_->isRunning())) {
-                        const auto unused = planner_->resumeApproved(v.attempt, *sessions);
+                        // MG-5313: only a generation that asks a model is held back by entries that can be read only in part.
+                        const bool byModel = v.provenance.source == orch::kPlanSourceModel;
+                        auto unused = planner_->resumeApproved(v.attempt, *sessions, byModel);
+                        if (byModel && !unused.ok() && unused.error().code == ws::kPartReadCode) {
+                            if (connected_ ? connected_() : static_cast<bool>(provider_)) unreadCode_ = unused.error().code;
+                            else unused = planner_->resumeApproved(v.attempt, *sessions, false);
+                        }
                         startable_ = unused.ok();
                         ran_ = !unused.ok() && unused.error().code == "orch.llmplan.has_run";
                     }

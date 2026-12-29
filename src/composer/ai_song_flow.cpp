@@ -312,8 +312,9 @@ PlanRunTrace planRunTrace(ws::WorkspaceService& song, const orch::PlanAttemptVie
     if (!rd.ok()) return PlanRunTrace::Unclear;
     const auto session = rd.value()->session(*approved.session);
     const auto branches = rd.value()->branches();
+    const bool whole = rd.value()->whole().ok();  // MG-5313
     rd.value().reset();
-    if (!session.ok() || !session.value() || !branches.ok()) return PlanRunTrace::Unclear;
+    if (!whole || !session.ok() || !session.value() || !branches.ok()) return PlanRunTrace::Unclear;
     const std::string id = approved.session->str();
     PlanRunTrace trace = approved.runsNoted ? PlanRunTrace::None : PlanRunTrace::Unclear;
     for (const auto& b : branches.value()) {
