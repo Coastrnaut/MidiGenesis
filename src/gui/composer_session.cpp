@@ -1294,8 +1294,8 @@ void ComposerSessionService::openSendGate() {
     // change that is under way, or that was not noted, is asked for there, so it stops a request also when it began just before.
     auto mayGoOn = [this, stored = std::move(stored), lost = notRecorded_, mark = doc_->shownMark(), saves = params_.useProvider ? doc_->saveNote() : nullptr]() -> Status {
         if (lost->any()) return Status::fail(kNotRecordedCode, "a request or an answer of this run could not be stored");
-        if (stored)
-            if (Status st = stored(); !st.ok()) return st;
+        if (stored)  // MG-5313: a run without a model sends nothing, so it goes on also while its records can be read only in part
+            if (Status st = stored(); !st.ok() && (provider_ || st.error().code != ws::kPartReadCode)) return st;
         if (saves)
             if (Status st = savingFailsCheck(*saves); !st.ok()) return st;  // MG-4707
         if (!provider_) return okStatus();
@@ -2438,6 +2438,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.params.maxSteps = static_cast<int>(p["max_steps"].asInt(16));
     r.params.providerCalls = static_cast<int>(p["provider_calls"].asInt(4));
     r.params.useProvider = p["use_provider"].asBool();
+    r.asksModel = !p["use_provider"].isBool() || r.params.useProvider;
     r.params.useTools = p["use_tools"].asBool();
     r.params.toolTurns = static_cast<int>(p["tool_turns"].asInt(orch::kDefaultRoleToolTurns));  // MG-1593: older records: 4
     if (p["roles"].isArray())
@@ -2587,7 +2588,8 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
     }
     if (auto* song = doc_->workspaceService()) {  // MG-4749: a run that the person cancelled is never offered again
         const Status st = orch::storedRunStatus(song->store(), ws::SessionId::parse(resume_->session).value());
-        if (!st.ok() && !orch::runMayWait(st.error()) && st.error().code != "orch.session.interrupted") {
+        const bool goesOn = !resume_->asksModel && !st.ok() && st.error().code == ws::kPartReadCode;  // MG-5313
+        if (!st.ok() && !goesOn && !orch::runMayWait(st.error()) && st.error().code != "orch.session.interrupted") {
             i.reason = st.error().code == "orch.cancel.cancelled" ? tr("the run was cancelled")
                        : st.error().code == "orch.session.closed" ? tr("the run's session is closed")
                                                                   : tr("the run's session cannot be read (%1)").arg(q(st.error().code));
@@ -2622,6 +2624,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
         return i;
     }
     auto open = orch::openRunLoops(svc->store(), resume_->run, true);
+    if (!open.ok() && !resume_->asksModel && open.error().code == ws::kPartReadCode) open = std::vector<ws::LoopInfo>{};  // MG-5313
     if (!open.ok()) {
         i.reason = tr("the run's records cannot be read (%1)").arg(q(open.error().code));
         return i;

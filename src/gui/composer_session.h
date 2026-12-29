@@ -465,6 +465,7 @@ private:
         };
         Model model;
         std::vector<Model> earlierModels;
+        bool asksModel = true;             // MG-5313: false only when the record says that the run uses no model
         bool neverRan = false;             // MG-4871: the start was refused after this record was made; no run of the plan
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };

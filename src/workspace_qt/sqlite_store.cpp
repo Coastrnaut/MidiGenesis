@@ -167,7 +167,7 @@ bool step(const Impl& impl, QSqlQuery& q) {
 }
 Status readWhole(const Impl& impl) {
     if (!impl.brokeOff) return okStatus();
-    return Status::fail("ws.store.part_read", "part of the song's records could not be read (" + impl.brokeOff->code + ": " + impl.brokeOff->message + ")");
+    return Status::fail(kPartReadCode, "part of the song's records could not be read (" + impl.brokeOff->code + ": " + impl.brokeOff->message + ")");
 }
 
 QVariant text(const std::string& s) { return QVariant(QString::fromStdString(s)); }

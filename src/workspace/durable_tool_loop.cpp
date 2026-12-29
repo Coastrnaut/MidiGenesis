@@ -715,7 +715,7 @@ Result<DurableLoopRun> runDurableToolLoop(WorkspaceStore& store, const TaskId& t
     if (!info.ok()) {
         // MG-4708: the answer that couldn't be recorded goes back to the run, not only an error. MG-5313: so does one that arrived while
         // the records can be read only in part.
-        if (!run.replyNotRecorded && info.error().code != "ws.store.part_read") return info.error();
+        if (!run.replyNotRecorded && info.error().code != kPartReadCode) return info.error();
         run.status = LoopStatus::DecisionNeeded;
         return R(std::move(run));
     }
