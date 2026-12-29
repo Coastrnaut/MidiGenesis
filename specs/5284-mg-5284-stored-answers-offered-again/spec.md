@@ -183,6 +183,15 @@ the sentence, M2's `.taken.txt`).
 - A panel's claim on a stored answer ends when that panel lets the answer go: a new answer, Cancel, Put aside, the panel closing
   (also while its deletion is still queued) or being deleted; no longer at each opening. Test: `closedPanelNotYetDeletedLetsGo`.
 - Plan correction: the brief part's change is in src/gui/brief_editor.cpp, not ai_proof_e_panel.cpp.
+- Known limit (outside reader's point 9, FR-009): the New song window offers a new song's answers only while the Claude API is the
+  chosen AI and usable; with Claude Code, a local model or no usable API it says nothing about them. They wait in their folder and
+  are offered the next time a New song window opens with the Claude API. Follow-up: name their count and folder in that case too
+  (new words for the owner).
+- Known limit (outside reader's point 11, FR-002): whether a song holds a Create answer is looked for in the newest 1000 versions
+  of the branch, not in every version; a Create behind more than 1000 later versions can be offered again (applying it again
+  changes nothing the song didn't hold). Its time at the opening and at Apply is not measured yet (T030).
+- Outside reader's point 13 waits (coordinator): "Save the song" after a failed store applies the answer without taking it again.
+- Ruling 517 stands: Cancel in the New song window puts the offered answer aside, as anywhere else.
 
 ## User Scenarios & Testing *(mandatory)*
 
