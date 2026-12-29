@@ -2933,7 +2933,8 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 **Two levels of reproduction (`reproduce`).** At the song level, `reproduce generation_settings.json` re-composes a
 deterministic song from its saved settings and compares the canonical MIDI SHA-256: it prints `identical:` and exits 0,
 prints `not reproduced:` with the reason and exits 5 when the MIDI differs, the song used a model or mock engine
-(nondeterministic), this program does not have an engine of the song (the answer names it) or the file holds no request, exits 4 when a file of the bundle changed after the export (`[bundle.changed]`, nothing is re-composed) and exits 3
+(nondeterministic), this program does not have an engine of the song (the answer names it) or the file holds no request,
+exits 4 when a file of the bundle changed after the export (`[bundle.changed]`, nothing is re-composed) and exits 3
 when the file cannot be read. At the binary level, whether two clean Release builds give the same programs is checked
 by the manual two-clean-builds release job (MG-1012/MG-3064, `cmake/repro_manifest.cmake`); `reproduce`, CTest and the
 gate never run it, so an `identical` song says nothing about the binaries. The manifest's `modelRequest.support`, when
