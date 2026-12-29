@@ -7,6 +7,9 @@
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QLabel>
+#include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -1191,6 +1194,67 @@ private slots:
         }
         QVERIFY(!reopen(s, api, q)->answerBox()->hasAnswer());
         QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"told"});
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // Coordinator's risk 1 (T027, F6): the panel that held the answer is closed but not yet deleted (its deletion waits in the event
+    // queue, as a dock that is rebuilt does it); a panel made now offers the answer. No claim is cleared by hand here.
+    void closedPanelNotYetDeletedLetsGo() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        releaseKeptAnswerClaims();  // only what earlier test slots left
+        auto q = paid({});
+        QPointer<AiVerbPanel> old = new AiVerbPanel(*s.svc, "main");
+        old->setTransport(apiTransport(q, api));
+        QVERIFY2(old->answerBox()->hasAnswer(), qPrintable(old->statusText()));
+        old->close();
+        old->deleteLater();
+        QVERIFY(old);  // not deleted yet
+        AiVerbPanel next(*s.svc, "main");
+        next.setTransport(apiTransport(q, api));
+        QVERIFY2(next.answerBox()->hasAnswer(), qPrintable(next.statusText()));
+        QCOMPARE(next.answerBox()->bytes(), readFile(recordDir(api, s) / "replies" / "api-call-1.txt"));
+        QVERIFY2(next.preview()->applyEnabled(), qPrintable(next.statusText()));
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(!old);
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // Coordinator's ruling (T016): the fixed sentence that stands in for a brought-back request's text is never sent and never shown
+    // as the person's words: not in the text to send, the status line, the preview, the kept candidate's note or the song's history.
+    void stoodInSentenceNeverShownOrSent() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const QString stoodIn = QStringLiteral("an earlier answer brought back");
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        const auto shown = [&] {
+            QStringList texts{panel->outboundText(), panel->statusText()};
+            for (auto* w : panel->preview()->findChildren<QLabel*>()) texts << w->text();
+            for (auto* w : panel->preview()->findChildren<QPlainTextEdit*>()) texts << w->toPlainText();
+            return texts.join(QLatin1Char('\n'));
+        };
+        QVERIFY2(!shown().contains(stoodIn, Qt::CaseInsensitive), qPrintable(shown()));
+        QVERIFY(!panel->confirmSend());
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QVERIFY2(!shown().contains(stoodIn, Qt::CaseInsensitive), qPrintable(shown()));
+        QVERIFY(!panel->confirmSend());
+        auto flow = orch::CandidateFlow::open(*s.svc, "main");
+        QVERIFY(flow.ok());
+        for (const auto& c : flow.value().list()) QVERIFY2(!QString::fromStdString(c.note).contains(stoodIn, Qt::CaseInsensitive), c.note.c_str());
+        auto history = s.svc->history("main", 20);
+        QVERIFY(history.ok());
+        for (const auto& h : history.value())
+            QVERIFY2(!QString::fromStdString(h.record.reason + "\n" + h.record.scope).contains(stoodIn, Qt::CaseInsensitive), h.record.reason.c_str());
         QCOMPARE(q->calls(), 0);
     }
 };
