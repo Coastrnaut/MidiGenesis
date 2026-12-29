@@ -2612,6 +2612,13 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg5292.${_up} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5292 with MG-5313: such an answer while the song's records can be read only in part (tests/gui/test_answer_part_read.cpp, as above).
+    target_link_libraries(test_answer_part_read PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_ap planAnswerStays sessionAnswerStays planOnItsWayIsStored roleAnswerOnItsWayIsShown)
+        add_test(NAME backlog.mg5292.partRead.${_ap} COMMAND mg_studio_tests test_answer_part_read ${_ap})
+        set_tests_properties(backlog.mg5292.partRead.${_ap} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-5293: an answer of an AI session or of Compose with AI that can't be used (tests/gui/test_cut_answer_kept.cpp, as above).
     target_link_libraries(test_cut_answer_kept PRIVATE Qt6::Sql)
     foreach(_ck planCutOpens planStreamBrokeOpens planDeclinedOpens planFailedRepairOpensFirst planSecondWithoutMglKeepsFirst
