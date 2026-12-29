@@ -67,7 +67,8 @@ public:
     bool listen();
     const std::string& name() const;
     // Accepts the first connection, answers every complete line, closes extra connections; waits up to `ms`.
-    // Returns false once the served connection has closed (or never can).
+    // Returns false once the served connection has closed (or never can). MG-5342: a line over 1 MiB, whole or not yet
+    // ended, gets one refusal; after it nothing is answered, and the connection is ended one second later at a poll.
     bool poll(int ms);
     // MG-4433: asked for every complete, parsed line before it is answered; true holds the line (first in the buffer,
     // unanswered, asked again at the next poll). A line that does not parse or is too long is never held. Unset: nothing
