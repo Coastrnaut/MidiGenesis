@@ -1517,6 +1517,77 @@ private slots:
         QCOMPARE(studio.p->calls(), 0);
         w.close();
     }
+
+    // Reader's finding 7 (FR-003, row 14): the person edits the song after the opening and then presses Apply on a brought-back edit:
+    // refused with row 14 before anything is kept, taken or marked; the answer stays and is offered again.
+    void editAfterOpeningRefusedBeforeKeep() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY(personEdits(s));
+        QVERIFY(!panel->applyResult());
+        QVERIFY2(panel->statusText().contains(QStringLiteral("The song changed since this answer, so it can't be applied. You can show, copy, save or delete it.")),
+                 qPrintable(panel->statusText()));
+        QVERIFY(std::filesystem::exists(replies / "api-call-1.txt") && !anyTaken(replies) && !std::filesystem::exists(replies / "api-call-1.used.txt"));
+        QVERIFY(waysOf(api, s, "api-call-1").empty());
+        auto flow = orch::CandidateFlow::open(*s.svc, "main");
+        QVERIFY(flow.ok());
+        for (const auto& c : flow.value().list()) {
+            const auto call = c.record.details.parameters.find("call_record");
+            QVERIFY(call == c.record.details.parameters.end() || call->second != "api-call-1");
+        }
+        QVERIFY(reopen(s, api, q)->answerBox()->hasAnswer());
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // Reader's finding 8a (contract, T021): a file whose text isn't the one its answer line names is shown, but it gets no kept line,
+    // also when the person puts it aside.
+    void unmatchedFileGetsNoKeptLine() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        const auto replies = recordDir(api, s) / "replies";
+        writeFile(replies / "api-call-1.txt", "a text changed by hand");
+        const std::string callsBefore = readFile(recordDir(api, s) / "calls.jsonl");
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY(panel->answerBox()->hasAnswer() && !panel->preview()->applyEnabled());
+        if (QPushButton* aside = putAsideButton(*panel); aside && !aside->isHidden() && aside->isEnabled()) aside->click();
+        else panel->cancelResult();
+        QCOMPARE(readFile(recordDir(api, s) / "calls.jsonl"), callsBefore);
+        QCOMPARE(q->calls(), 0);
+    }
+
+    // Reader's finding 8b: the person changes the kind of request while a brought-back answer is shown, then puts it aside: the
+    // `dropped` line still goes to the answer's own record.
+    void verbChangedThenPutAsideKeepsLine() {
+        QTemporaryDir d;
+        const QString api = d.filePath("claude-api");
+        Song s;
+        const Composition base = s.score();
+        const v::VerbRequest req = requestFor(s, v::Verb::SectionEdit, base);
+        QCOMPARE(sendThenStop(s, api, req, sectionReply(req, base)), std::string("api-call-1"));
+        auto q = paid({});
+        auto panel = reopen(s, api, q);
+        QVERIFY(panel->answerBox()->hasAnswer());
+        panel->setVerb(v::Verb::Ask);
+        QPushButton* aside = putAsideButton(*panel);
+        QVERIFY(aside && !aside->isHidden() && aside->isEnabled());
+        aside->click();
+        QVERIFY(std::filesystem::exists(recordDir(api, s) / "replies" / "api-call-1.used.txt"));
+        QCOMPARE(waysOf(api, s, "api-call-1"), std::vector<std::string>{"dropped"});
+        QCOMPARE(q->calls(), 0);
+    }
 };
 
 MG_QTEST_MAIN(test_mg5284_answers_offered_again, TestMg5284AnswersOfferedAgain)
