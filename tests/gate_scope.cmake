@@ -56,20 +56,19 @@ set(MG_GATE_FULL_DOCS mg_4465_quickstart_text factory_usage_headroom_text mg_453
 set(MG_GATE_FULL_GOVERNANCE
     build_token build_token_pools build_token_reserve
     cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
-    gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_pinned_script
+    gate_core_step_dropped_list_selftest gate_family_parity
     gate_preset_family_manifest gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
-    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_builds r6_agent_slot_cmake r6_agent_slot_refusals
+    ledger_crash_safety ledger_validator r6_agent_slot_builds r6_agent_slot_cmake r6_agent_slot_refusals
     r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home r6_gate_temp
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
-    r6_ledger_cpp_bind_start_failure r6_ledger_cpp_bind_quotes r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
-    r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff
-    r6_ledger_cpp_validate_diff r6_mg_ledger_commands r6_no_python_tooling r6_no_python_tooling_selftest
-    r6_oracle_metric_family_parity r6_oracle_stats_parity r6_owner_tools_cmake r6_perf_runner_cmake
-    r6_repo_check_helpers r6_tooling_portable r6_tooling_portable_selftest
-    r7_cmake_scripts_portable r7_equivalence_report r7_harness_mutation_driver r7_repo_check_portable
-    r7_residual_python r7_thin_wrappers r8_candidate_checks_data r8_candidate_checks_selftest
-    r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest r8_serial_locks_b
-    build_token_queue r8_test_select_fixture r8_test_select_selftest r8_test_temp_reset repo_check_helpers_shard2
+    r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
+    r6_ledger_cpp_record_diff r6_ledger_cpp_set_diff
+    r6_ledger_cpp_validate_diff r6_no_python_tooling r6_no_python_tooling_selftest
+    r6_oracle_stats_parity r6_perf_runner_cmake
+    r6_repo_check_helpers
+    r7_residual_python
+    r8_disposable_candidate r8_native_fixture_faults r8_no_python_selftest
+    build_token_queue r8_test_select_fixture r8_test_temp_reset repo_check_helpers_shard2
     repo_check_helpers_shard3 sbom temp_cleanup temp_cleanup_selftest temp_leak temp_leak_extended
     r8_later_id_ordering r8_ledger_backlog r8_ledger_four_digit r8_ledger_roundtrip
     r8_ledger_stale r8_mgid_unit r8_status_accounting)
@@ -82,11 +81,26 @@ set(MG_GATE_FULL_GOVERNANCE
 set(MG_GATE_FULL_PREFIXES
     evidence. research. cli.operator_ cli.r6_operator_ cli.studio_client_cli_parity cli.r6_studio_client_)
 set(MG_GATE_FULL_TESTS
-    oracle.theory_parity oracle.stats_bootstrap_mc oracle.stats_methods_contract oracle.study_statistics
-    oracle.validity_statistics oracle.rng_reference
+    oracle.theory_parity
     cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
     cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u
     core.archive_container_zip64_large test_workspace_archive_large backlog.mg_3023.sc003_timing)
+
+# --- gate after all: single fast tests under a full prefix (audit gaps, closeout/audit-gaps-1.md, 2026-12-29) ----------
+# Each took under 10 s, runs in a work folder of its own on planted inputs, and guards money, keys, privacy, saving or a
+# record (closeout/test-wording-708.tsv). The slow ones of the same families stay full (named there).
+set(MG_GATE_JOINED_TESTS
+    evidence.r8_sources_keys evidence.r8_sources_recount evidence.r8_sources_claims evidence.r8_sources_privacy
+    evidence.r8_sources_report evidence.r8_sources_equivalence evidence.r8_sources_dispositions evidence.r8_sources_no_network
+    evidence.r8_kit_rec_lineage evidence.r8_kit_rec_verify evidence.r8_kit_rec_sanitize evidence.r8_kit_rec_curate
+    evidence.r8_kit_rec_replay evidence.r8_kit_rec_seed_request evidence.r8_kit_rec_refusal evidence.r8_kit_ver_check
+    evidence.status_guard_sealed evidence.status_guard_paid evidence.status_guard_single evidence.status_guard_malformed
+    evidence.status_guard_list evidence.lakh_stats_no_per_song evidence.role_passk evidence.role_passk_refusals
+    evidence.composite_resists_hack evidence.kit_base_check evidence.harmonise_families evidence.harmonise_one_family_refused
+    evidence.mg3585_record evidence.mg3585_record_planted evidence.mg3586_e43_fixture evidence.mg3586_e43_fixture_planted
+    evidence.mg3587_validity_cards evidence.mg3587_validity_cards_planted evidence.groove_reference
+    evidence.giga_select evidence.giga_hash evidence.giga_dedup evidence.giga_refusals evidence.giga_determinism
+    evidence.contract_options_tree evidence.cli_backend_fields)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
@@ -128,6 +142,11 @@ set(MG_GATE_GOVERNANCE
     r6_theory_definitions_frozen r6_theory_definitions_v2 r6_theory_fixtures_manifest r6_theory_reference
     r6_theory_reference_frozen r6_theory_reference_selftest r8_release_candidate
     r8_release_checklist_data r8_release_checklist_selftest
+    r8_serial_locks_b r7_thin_wrappers r6_oracle_metric_family_parity qt_attribution r6_tooling_portable r6_tooling_portable_selftest
+    r7_equivalence_report r7_harness_mutation_driver r7_repo_check_portable r7_cmake_scripts_portable r8_test_select_selftest
+    r8_candidate_checks_selftest r8_candidate_checks_data gate_build_manifest gate_pinned_script r6_owner_tools_cmake
+    r6_ledger_cpp_bind_quotes r6_ledger_cpp_roundtrip r6_ledger_cpp_negative r6_ledger_cpp_bind_diff
+    r6_ledger_cpp_bind_start_failure r6_mg_ledger_commands
     r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
     r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
@@ -187,6 +206,8 @@ function(mg_gate_scope name out)
         endif()
     elseif(name IN_LIST MG_GATE_FULL_TESTS)
         set(scope full)
+    elseif(name IN_LIST MG_GATE_JOINED_TESTS)
+        set(scope "")
     else()
         _mg_gate_scope_starts(slow "${name}" ${MG_GATE_FULL_PREFIXES})
         if(slow)
