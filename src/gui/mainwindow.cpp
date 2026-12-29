@@ -4409,9 +4409,12 @@ bool MainWindow::mayLoseRecordedTake() {
     if (!recorder_) return true;
     if (recorder_->recording()) (void)recorder_->stop();
     if (!recorder_->hasPendingTake()) return true;
+    const int notes = int(recorder_->pendingTake().size());  // gate 12 list, B11 (decision 476): one form for one note, one for several
     QMessageBox box(QMessageBox::Warning, tr("A recording isn't decided yet"),
-                    tr("%n recorded note(s) for the track %1 are only in this window. If you close the studio now without keeping them, "
-                       "they are lost.", nullptr, int(recorder_->pendingTake().size())).arg(recorder_->takeTrackName()),
+                    notes == 1 ? tr("1 recorded note for the track %1 is only in this window. If you close the studio now without keeping it, it is "
+                                    "lost.").arg(recorder_->takeTrackName())
+                               : tr("%1 recorded notes for the track %2 are only in this window. If you close the studio now without keeping them, "
+                                    "they are lost.").arg(notes).arg(recorder_->takeTrackName()),
                     QMessageBox::NoButton, this);
     box.setObjectName("recordedTakeDropBox");
     auto* keep = box.addButton(tr("Keep recording"), QMessageBox::AcceptRole);
