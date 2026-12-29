@@ -277,8 +277,14 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
         }
         case LegacyFormat::Journal: {
             auto text = readText(path);
-            if (!text.ok()) return readFail<LegacyRead>(text.error());
-            r.sourceSha256 = sha256Hex(text.value());
+            if (text.ok()) {
+                r.sourceSha256 = sha256Hex(text.value());
+            } else {  // MG-4496: a journal above the reading limit still gives its newest song
+                if (text.error().code != "io.too_large") return readFail<LegacyRead>(text.error());
+                auto digest = sha256File(path);
+                if (!digest.ok()) return readFail<LegacyRead>(digest.error());
+                r.sourceSha256 = digest.value().first;
+            }
             auto score = RecoveryJournal(path).recoverLatest();
             if (!score.ok())
                 return R::fail("ws.import.journal", "the recovery journal holds no complete snapshot (" + score.error().message + ")");
