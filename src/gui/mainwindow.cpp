@@ -2323,7 +2323,7 @@ void MainWindow::offerUnusedApiAnswers(const std::string& projectId) {
         // FR-017: the first panel of this song without an answer takes it; never a panel of another song (New song with AI).
         bool shown = false;
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
-            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->showKeptAnswer(*readable);
+            if (!shown && panel->songId() == projectId && !panel->answerBox()->hasAnswer()) shown = panel->offerAnswers(unusedApiAnswers_);  // FR-007 order
         const QString folder = QDir::toNativeSeparators(QFileInfo(file).path());
         if (n == 1)
             said.prepend(tr("An earlier answer from the Claude API (%1) wasn't used; it is in %2. Nothing was sent.")

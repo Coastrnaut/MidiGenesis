@@ -187,7 +187,8 @@ void AiAnswerBox::songStored() {
 
 
 void AiAnswerBox::updateControls() {
-    for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
+    for (auto* b : {show_, copy_}) b->setVisible(unused());
+    delete_->setVisible(unused() && !readOnly_);  // MG-5284 (reader's point 14, N10): a read-only window removes no file
     if (aside_) aside_->setVisible(canPutAside());
     show_->setText(text_->isHidden() ? tr("Sho&w the reply") : tr("&Hide the reply"));
 }
@@ -401,7 +402,7 @@ void AiAnswerBox::giveBackUse() {
 }
 
 void AiAnswerBox::remove() {
-    if (!answer_) return;
+    if (!answer_ || readOnly_) return;
     const QString file = answer_->routeFile;
     if (file.isEmpty() || !QFile::exists(file)) {
         if (!mayDrop(Leave::Send)) return;
