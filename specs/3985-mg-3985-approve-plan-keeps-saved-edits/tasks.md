@@ -68,10 +68,12 @@ US1 with US2 is the first useful step, because the stop belongs to the use. US3 
 
 ## Phase 8: Convergence
 
-- [ ] T018 Show with a test, or by hand and noted here, that an editor made again while a plan is in review shows that plan, in `tests/gui/test_ai_song_flow_saved_edit.cpp`, per Edge Cases (partial: the code is in `src/gui/studio_shell.cpp`, no test reaches it)
+- [ ] T018 Show with a test, or by hand and noted here, that an editor made again while a plan is in review shows that plan, in `tests/gui/test_ai_song_flow_saved_edit.cpp`, per Edge Cases (code in `src/gui/studio_shell.cpp`; test `editorMadeDuringReviewShowsThePlan`, written 2026-12-29, not run yet)
 
 ## Phase 9: Nothing else than what was approved (added 2026-12-29)
 
 - [ ] T019 `studio song create --resume` uses the approved plan (FR-015): `src/cli/studio/studio_song.cpp`, block `approved-edited` in `tests/cli/studio/song/accept_plan_value_check.cpp`
 - [ ] T020 The approval keeps the roles, and Start generation uses them (FR-013): `src/orchestration/llm_song_plan.cpp`, `src/gui/ai_song_flow.cpp`; tests `approvedRolesAreUsedAfterReopen` in `tests/gui/test_ai_song_flow.cpp` and US3 in `tests/core_standalone/llm_song_plan_check.cpp`
 - [ ] T021 An approval without roles is asked about (FR-014): `src/gui/ai_song_flow.cpp`; test `approvalWithoutRolesIsAskedAbout`
+- [ ] T022 Tests that an outside reader missed (2026-12-29): `onlyApprovedRolesAskTheAi` in `tests/gui/test_ai_song_flow.cpp` (FR-013 with a stand-in AI) and block
+  `approved-roles` in `tests/cli/studio/song/accept_plan_value_check.cpp` (the warning of FR-015)

@@ -14,6 +14,8 @@
 #include <atomic>
 #include <chrono>
 #include <functional>
+#include <map>
+#include <mutex>
 #include <thread>
 #include <vector>
 #include <QAccessible>
@@ -283,6 +285,37 @@ public:
     std::atomic<bool> turnGiven{false}, blocked{false}, release{false};
 };
 
+// MG-3985: gives the plan, then keeps which role asked and what it was told. The roles get an empty answer that they can't use.
+class PlanThenRoles final : public ai::ModelProvider {
+public:
+    std::string name() const override { return "scripted-flow-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        const std::lock_guard<std::mutex> hold(mutex_);
+        ai::StructuredResponse r;
+        r.providerName = name();
+        r.isMock = true;
+        r.ok = true;
+        r.text = planGiven_ ? std::string("{}") : exampleMgl();
+        r.stopReason = ai::StopReason::EndTurn;
+        r.usage = {10, 5, 0, 0, true};
+        if (planGiven_) asked_[req.role] += req.turns.empty() ? std::string() : req.turns.front().text;
+        planGiven_ = true;
+        return r;
+    }
+    std::map<std::string, std::string> asked() {
+        const std::lock_guard<std::mutex> hold(mutex_);
+        return asked_;
+    }
+
+private:
+    std::mutex mutex_;
+    bool planGiven_ = false;
+    std::map<std::string, std::string> asked_;  // role -> the text of its requests
+};
+
 }  // namespace
 
 class TestAiSongFlow : public QObject {
@@ -320,6 +353,7 @@ private slots:
     void olderPlanWithoutATraceIsAskedAbout();  // MG-4871 (ruling 502)
     void runThatCouldNotBeNotedIsTold();     // MG-4871 (second reading N2)
     void approvedRolesAreUsedAfterReopen();  // MG-3985 FR-013
+    void onlyApprovedRolesAskTheAi();         // MG-3985 FR-013
     void approvalWithoutRolesIsAskedAbout();  // MG-3985 FR-014
 };
 
@@ -1839,6 +1873,47 @@ void TestAiSongFlow::approvedRolesAreUsedAfterReopen() {
     QVERIFY(run && run->config().brief);
     QCOMPARE(run->config().brief->durationSeconds.value_or(0), 60.0);
     QCOMPARE(p.mock->calls(), asked);
+}
+
+// MG-3985 FR-013, with an AI connected (a stand-in): after a reopen only the approved roles ask it, and the lead composer is told the
+// approved genre, not the one that the Brief tab holds by then.
+void TestAiSongFlow::onlyApprovedRolesAskTheAi() {
+    Page p(ownSong());
+    auto model = std::make_shared<PlanThenRoles>();
+    const auto source = [model] { return AiSongFlow::Connection{model, {}, {}}; };
+    p.flow->setProviderSource(source);
+    composer::SongBrief b;
+    b.prompt = "A warm evening song.";
+    b.tempo = 96;
+    b.genre = "jazz";
+    auto* brief = qobject_cast<BriefPanel*>(tab(*p.w, "brief"));
+    brief->setBrief(b);
+    QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+    p.flow->setRoleChosen("lead_composer", true);
+    p.flow->setRoleChosen("melody_specialist", false);  // on by default
+    p.doc().saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+    QVERIFY(!p.flow->approvePlan());
+    p.doc().saveTracker()->clearFailure();
+    settle();
+    QVERIFY(model->asked().empty());
+
+    p.reopen();
+    p.flow->setProviderSource(source);
+    b.genre = "ambient";
+    qobject_cast<BriefPanel*>(tab(*p.w, "brief"))->setBrief(b);
+    QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
+    QVERIFY(model->asked().empty());  // opening the song asks nobody
+    QVERIFY2(p.flow->startGeneration(), qPrintable(p.flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!p.w->composerSession()->service()->isRunning(), 60000);
+    settle();
+    const auto asked = model->asked();
+    const auto& started = p.flow->startedRoles();
+    QVERIFY(std::find(started.begin(), started.end(), "melody_specialist") == started.end());
+    QVERIFY(asked.count("lead_composer") == 1 && asked.count("melody_specialist") == 0);
+    for (const auto& [role, text] : asked)
+        QVERIFY2(std::find(started.begin(), started.end(), role) != started.end(), role.c_str());
+    QVERIFY2(asked.at("lead_composer").find("jazz") != std::string::npos && asked.at("lead_composer").find("ambient") == std::string::npos,
+             asked.at("lead_composer").c_str());
 }
 
 // MG-3985 FR-014: an approval of an earlier version doesn't name the roles. The page shows them and asks; it never takes the usual ones unasked.

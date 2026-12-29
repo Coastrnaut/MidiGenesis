@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -57,7 +58,8 @@ struct Studio {
     std::shared_ptr<ai::ScriptedModelProvider> mock = scripted();
     AiSongFlow* flow = nullptr;
 
-    explicit Studio(const QTemporaryDir& dir) {
+    // `editorLate`: the step page opens the stored plan while its signals are held, so that no Plan editor is made for it yet.
+    explicit Studio(const QTemporaryDir& dir, bool editorLate = false) {
         MainWindow::Options o;
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
@@ -72,6 +74,7 @@ struct Studio {
         if (!QTest::qWaitForWindowExposed(w.get())) qFatal("the window did not open");
         flow = w->studioShell()->aiSongFlow();
         flow->setProviderSource([m = mock] { return AiSongFlow::Connection{m, {}, {}}; });
+        const std::unique_ptr<QSignalBlocker> held(editorLate ? new QSignalBlocker(flow) : nullptr);
         composeWithAi();
     }
     static void settle() {

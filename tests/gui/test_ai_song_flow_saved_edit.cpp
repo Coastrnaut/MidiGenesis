@@ -40,6 +40,7 @@ private slots:
     void unreadableSavedPlanStops();
     void editPlanOpensTheAiDraft();
     void savedEditSurvivesARestart();
+    void editorMadeDuringReviewShowsThePlan();
     void lineNamesThePlan();
     void composeAgainKeepsTheEditor();
 };
@@ -260,6 +261,35 @@ void TestAiSongFlowSavedEdit::savedEditSurvivesARestart() {
     Studio t(plain);
     QCOMPARE(t.line(), kAsItCame);
     QCOMPARE(t.bars(1), 8);
+}
+
+// The composer's panels are made only when they are needed. A Plan editor that is made while an AI plan is already in review shows that
+// plan, not the brief, and the page's line follows it.
+void TestAiSongFlowSavedEdit::editorMadeDuringReviewShowsThePlan() {
+    for (const bool saved : {false, true}) {
+        QTemporaryDir dir;
+        {
+            Studio s(dir);
+            s.askForPlan();
+            if (saved) {
+                s.setBars(1, 12);
+                s.setName("Longer");
+                s.press("planEditorSave");
+            }
+        }
+        Studio s(dir, true);
+        auto* host = qobject_cast<WorkspacePanelHost*>(s.tab("plan_editor"));
+        QVERIFY(host && !host->panel());  // precondition: the plan is in review and there is no editor yet
+        QCOMPARE(s.flow->step(), composer::AiFlowStep::Review);
+        (void)s.editor();  // made now, as when its tab is opened
+        Studio::settle();
+        QCOMPARE(s.editor().draft().sections.size(), std::size_t(2));
+        QCOMPARE(s.bars(0), 8);
+        QCOMPARE(s.bars(1), saved ? 12 : 8);
+        QCOMPARE(s.line(), saved ? savedLine("Longer") : kAsItCame);
+        QCOMPARE(s.mock->calls(), 0);
+        s.approveUsesTheEditor();
+    }
 }
 
 void TestAiSongFlowSavedEdit::lineNamesThePlan() {

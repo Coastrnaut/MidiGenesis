@@ -291,10 +291,43 @@ MG_TEST_MAIN_ARGS(studio_song_accept_plan_value_check, int argc, char** argv) {
         EXPECT(text.find("TEMPO 97") != std::string::npos && text.find("SECTION A 12 BARS") != std::string::npos, "approved-edited: made from the approved plan: " + text);
         EXPECT(decided(r.result()["plan"]["decisions"])["tempo"] == "editor_value/plan_editor", "approved-edited: " + r.result()["plan"]["decisions"].dump());
         EXPECT(r.env.dump().find("already approved with other values") != std::string::npos, "approved-edited: it is said");
+        EXPECT(r.env.dump().find("a choice of roles") == std::string::npos, "approved-edited: this approval names no roles");
         auto svc = WorkspaceService::open(*g_stores[name]);
         const std::string branch = r.result()["draft"].asString();
         auto head = svc.ok() ? svc->snapshot(branch) : mg::Result<mg::ws::Snapshot>(mg::Error{"test", "not opened"});
         EXPECT(head.ok() && !head->envelope.score.sections.empty() && head->envelope.score.sections.front().bars == 12, "approved-edited: the song has the 12 bars");
+    }
+
+    // MG-3985 FR-015: the approval names roles that the person chose in the studio. The command runs none of them and says so.
+    {
+        const std::string name = "approved-roles";
+        project(name);
+        EXPECT(run(create(name, script, "review")).code == 0, "approved-roles: the plan is reviewed");
+        {
+            auto svc = WorkspaceService::open(*g_stores[name]);
+            EXPECT(svc.ok(), "approved-roles: the song opens");
+            if (!svc.ok()) return 1;
+            mg::orch::SongSessionPlanner planner(svc.value());
+            mg::orch::SessionService sessions(svc->store());
+            auto all = planner.history();
+            EXPECT(all.ok() && all->size() == 1 && all->front().draft, "approved-roles: one plan");
+            if (!all.ok() || all->size() != 1 || !all->front().draft) return 1;
+            mg::orch::DurableSessionConfig cfg;
+            cfg.mode = SessionMode::Guided;
+            auto branches = svc->branches();
+            if (branches.ok())
+                for (const auto& branch : branches.value())
+                    if (branch.name.rfind("song-", 0) == 0) cfg.branch = branch.name;
+            const mg::orch::ApprovedRun chosen{{"bass_specialist", "reviewer", "coordinator"}, std::nullopt, std::nullopt};
+            auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, std::vector<std::string>{}, cfg, sessions,
+                                                 mg::orch::TaskActor::user(), false, chosen);
+            EXPECT(adopted.ok(), "approved-roles: approved with the chosen roles");
+        }
+        auto r = run(create(name, script, "generate", {"--resume"}));
+        EXPECT(r.code == 0, "approved-roles: " + r.describe());
+        EXPECT(r.env["warnings"].dump().find("approved in the studio with a choice of roles; this command makes the song from the plan alone and runs no role") !=
+                   std::string::npos,
+               "approved-roles: the command says that it runs no role: " + r.env["warnings"].dump());
     }
 
     if (g_failures) {
