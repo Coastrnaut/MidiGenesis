@@ -104,6 +104,18 @@ void stepPlanted() {
         // by the value, which is what the stored request must keep.
         check(snapOf(back, TrackRole::Lead) < 0, "planted drop of the chord snap is caught");
     }
+    // The same drop, caught by the replay: a lead that repeats one motif upwards leaves the chords, so the snap moves its notes.
+    int moved = 0;
+    for (std::uint64_t seed = 1; seed <= 8; ++seed) {
+        auto motif = fullRequest();
+        motif.seed = seed;
+        motif.strategyOverride[TrackRole::Lead] = "motif_sequence_up";
+        const Json stored = Json::parse(exporter::requestToJson(motif).dump()).value();
+        const std::string song = midiHash(motif);
+        check(song.rfind("error:", 0) != 0 && midiHash(exporter::requestFromJson(stored)) == song, "a motif lead with chord snap replays, seed " + std::to_string(seed));
+        moved += midiHash(exporter::requestFromJson(without(stored, "chordSnap"))) != song;
+    }
+    check(moved > 0, "the replay reports the planted drop of the chord snap");
 }
 
 void stepOldText() {
