@@ -24,8 +24,8 @@ for its end before the next; without any full reading it pauses, never goes on."
 Autonomous run: each answer is the writer's careful default under ruling 527, not an answer of the owner.
 
 - Q: When is a song's use "known"? → A: When the plan names a planned use per song, or when a song of this run folder whose answer came in full has given a
-  figure (a usage reading before it and one after it, with a rise). A song that failed, was refused, was cut off or ran into its time limit can have used less
-  than a whole song, so its figure alone doesn't end the one-at-a-time rule.
+  figure (a usage reading before it and one after it, with a rise). A song that failed, was refused or declined, was cut off (also at the output
+  limit) or ran into its time limit can have used less than a whole song, so its figure alone doesn't end the one-at-a-time rule.
 - Q: What happens when the first song ends without giving a figure (it took no whole second, it failed, its end is uncertain, nothing rose)? → A: Its end gives
   no room to the others. Exactly one waiting song starts next, alone, after a new reading; the rest go on waiting. This repeats until the use is known or the
   batch ends, pauses or stops.
@@ -155,7 +155,8 @@ TEST      gui.factory_first_song_alone (new), gate tier, offscreen
   before a send is made again, with a new reading. These checks run again each time a song under way ends, because that song can make the use known. A song that is
   booked already never waits for another one: it isn't sent, and the batch pauses with `factory.usage_headroom_five_hour`.
 - **FR-002**: The use of one song is known when the plan names a planned use per song, or when at least one song of this run folder whose answer came in full (also
-  one that is held for the person to look at) gave a figure by MG-4573's rules. Failed, refused, cut-off and timed-out songs don't make it known.
+  one whose joined text is held for the person to look at) gave a figure by MG-4573's rules. Failed, refused, declined, cut-off and timed-out songs don't make
+  it known, also when their record says "held".
 - **FR-003**: Once the use is known, MG-4573's check MUST decide alone, as today: how many songs go side by side, the wait for an own song, the pause.
 - **FR-004**: When the reading before a send has no five-hour figure, or is older than the end of the batch's last song, and no full usage reading can be had, the
   batch MUST pause with `factory.usage_unknown` and send nothing, with or without an estimate. It MUST NOT go on with an unknown figure. With "wait for the

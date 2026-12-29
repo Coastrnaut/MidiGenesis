@@ -72,7 +72,7 @@ for the lock). Command and studio call the same runner, so neither gets code of 
 
 ## The change, step by step
 
-1. `usageEstimate`: a song in state `replied` or `held` that gives a figure is counted in `full`. `usageKnown(est, arm)`: `arm.usagePointsPerSong` is set, or `full > 0`.
+1. `usageEstimate`: a song with the class `ok` or the state `replied` that gives a figure is counted in `full`. `usageKnown(est, arm)`: `arm.usagePointsPerSong` is set, or `full > 0`.
 2. `readUsage`, after the full reading: `fullRead` is true when `usageFull` gave a valid reading at or after the last song's end; without a `usageFull` source when the
    reading is the source's own (not shared, not from a reply) or typed in. Still no answer and (an estimate or no `fullRead`): `factory.usage_unknown`.
 3. `readUsage`, after the figure check and MG-4573's check: a pause of that check goes first. Else, with a five-hour figure, `!usageKnown` and songs under way:

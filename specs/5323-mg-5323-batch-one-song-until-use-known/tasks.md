@@ -15,8 +15,8 @@ independent reader's report (tick rule); the writer built and ran nothing.
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] In `tests/core_standalone/factory_usage_estimate_check.cpp` add: `full` counts replied and held songs, not failed, refused or uncertain ones; `usageKnown` is true with a planned use or `full` > 0 (red first: doesn't compile)
-- [ ] T003 Add `UsageEstimate::full` and `usageKnown` in `include/midigenesis/ai/factory.h` and `src/ai/factory/factory_run.cpp` (data-model: "`full` counts the songs behind `songs` whose record state is `replied` or `held`")
+- [ ] T002 [P] In `tests/core_standalone/factory_usage_estimate_check.cpp` add: `full` counts replied songs and held ones of the class `ok`, not failed, uncertain, declined or cut-off ones; `usageKnown` is true with a planned use or `full` > 0 (red first: doesn't compile)
+- [ ] T003 Add `UsageEstimate::full` and `usageKnown` in `include/midigenesis/ai/factory.h` and `src/ai/factory/factory_run.cpp` (data-model: "`full` counts the songs behind `songs` whose record has the class `ok` or the state `replied`")
 
 ## Phase 3: User Story 1 - The first song goes alone (P1)
 

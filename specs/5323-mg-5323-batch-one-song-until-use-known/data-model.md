@@ -4,7 +4,7 @@ No file format changes.
 
 | Thing | Fields | Rule |
 |---|---|---|
-| `UsageEstimate` (memory only) | `fiveHour`, `from`, `songs` as before; new: `full` | `full` counts the songs behind `songs` whose record state is `replied` or `held` |
+| `UsageEstimate` (memory only) | `fiveHour`, `from`, `songs` as before; new: `full` | `full` counts the songs behind `songs` whose record has the class `ok` or the state `replied` |
 | Use known | from the arm and the estimate | `usage_points_per_song` is set, or `full > 0` |
 | Full reading had (memory, one check) | yes, no | see plan, step 2 |
 | Event `usage_wait_own` (existing) | cell, `waiting`, figures, `estimate_five_hour`, `from`, `going` | one per waiting song number for this rule |
