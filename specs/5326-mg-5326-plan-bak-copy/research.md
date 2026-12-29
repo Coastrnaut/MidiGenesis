@@ -6,9 +6,9 @@
   the same text from the second time on. A copy each time would replace the hand-written plan with a copy of the present one. **Alternatives**: always, as for the project.
 - **Decision**: the copy that a failed save made is taken back, except when the plan itself can't be put back. **Rationale**: "both files are as before" must be true of the copies too
   (MG-4759); but a copy that is the only place of the earlier plan must stay.
-- **Known limit**: a stop between the copy and the replacement of the plan leaves the present plan as its own copy. The project has the same limit; closing it needs a second
-  unfinished-save note.
-- **MG-5271 FR-009** says that a save that works leaves the folder "as before this change". The plan's copy is now one file more. That feature's text isn't changed.
+- **Known limit**: a stop between the copy and the replacement of the plan, or while a failed save puts the files back, leaves the present plan as its own copy. The project
+  has the same limit; closing it needs a second unfinished-save note.
+- **MG-5271 FR-009** says that a save that works leaves the folder "as before this change". The plan's copy is now one file more. Amendment 001 of MG-5271 says so.
 
 ## Could the comments stay in the changed plan? (asked by the order, not built)
 

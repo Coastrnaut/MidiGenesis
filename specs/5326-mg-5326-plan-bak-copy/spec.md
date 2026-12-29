@@ -116,7 +116,7 @@ A person takes the copy as the new start (`mgl patch song.mgl.bak ...`) and writ
 
 - One copy is kept, as for the project. Several copies, or versions of the plan, are another feature.
 - The comments themselves aren't kept in the changed plan. Whether they could be is judged in [research.md](research.md) and not built here.
-- MG-5271's FR-009 ("the folder's content as before") no longer holds for the plan's copy; that feature's text isn't changed.
+- MG-5271's FR-009 ("the folder's content as before") no longer holds for the plan's copy; amendment 001 of MG-5271 says so.
 - The words of the note are new for the plan and wait for the owner's yes.
 
 ## Privacy
