@@ -178,6 +178,7 @@ void rows() {
              {R"("Bearer\nqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
              {R"("Bearer\u000Aqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
              {R"("Bearer\fqqqqqqqqqqqqqqqq")", R"("[secret]")", "Greta"},
+             {R"("Greta api_key=\n")", R"("[personal] [secret]")", "Greta"},
              {R"("x \bearer qqqqqqqqqqqqqqqq y")", R"("x [secret] y")", "Greta"},
              {R"("x\\bearer qqqqqqqqqqqqqqqq y")", R"("x[secret] y")", "Greta"},
              {R"("{\"password\": \"quiet-quint\"}")", R"("{\"password\": \"[secret]\"}")", "Greta"},
@@ -191,6 +192,19 @@ void rows() {
         check(Json::parse(out).ok(), "the JSON can't be read: " + out);
         check(masked(out, r.person) == out, "a second masking changes it: " + out);
     }
+    // FR-005: a server's name stays masked when what follows it begins with the letter of an escape.
+    for (const std::string text : {"\\\\quint\\file:///x", "\\\\quint\\nova\\a", "\\\\quint\\n-listed-secret\\a"})
+        for (int depth = 0; depth < 3; ++depth) {
+            PrivacyPolicy p = policyFor("Greta");
+            p.secrets = {"n-listed-secret"};
+            StructuredRequest r;
+            r.model = "mock-model";
+            r.songTracks = kTracks;
+            r.turns = {{"user", wrapped(text, depth), {}, {}}};
+            const std::string out = sanitizeRequest(r, p).turns.front().text;
+            std::string inner;
+            check(!has(out, "quint") && unwrapped(out, depth, &inner), "a server's name before an escape letter: " + out);
+        }
     // JSON inside JSON, a name that begins with the letter of an escape: both levels can be read.
     for (const std::string text : {"x\nina y", "x \\nina y", "x\nnina y", "x nina\ny"}) {
         const std::string out = masked(wrapped(text, 2), "Nina");
