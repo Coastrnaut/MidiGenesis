@@ -157,6 +157,22 @@ MG_TEST_MAIN(factory_usage_estimate_check) {
             check(e.fiveHour.value_or(0) == 4 && e.songs == 1 && e.full == (k.full ? 1 : 0) && usageKnown(e, a) == k.full,
                   std::string("a song ") + k.state + " (" + k.cls + ") gives its figure, and " + (k.full ? "makes" : "doesn't make") + " the use of one song known");
         }
+        // B2: while no song came in full, a part of a song never takes the place of a larger planned use
+        const Arm four = arm(root, Json(JsonObject{{"usage_points_per_song", Json(4)}}));
+        struct Known { const char *state, *cls; double rise, use; const char* from; };
+        for (const Known& k : {Known{"failed", "malformed", 1, 4, "arm"}, Known{"held", "truncated", 1, 4, "arm"}, Known{"failed", "malformed", 6, 6, "records"},
+                               Known{"replied", "ok", 3, 3, "records"}}) {
+            const fs::path run = root / (std::string("planned-") + k.cls + "-" + std::to_string(static_cast<int>(k.rise)));
+            record(run, 1, four.label, true, 10, 10 + k.rise, 20, 21);
+            const fs::path p = run / "cells" / "001" / "attempt-1" / "record.json";
+            Json rec = Json::parse([&] { std::ifstream i(p, std::ios::binary); return std::string(std::istreambuf_iterator<char>(i), {}); }()).value();
+            rec["state"] = Json(k.state);
+            rec["class"] = Json(k.cls);
+            writeFile(p, rec.dump());
+            const UsageEstimate e = usageEstimate(run, four);
+            check(e.fiveHour.value_or(0) == k.use && e.from == k.from, std::string("planned 4, a song ") + k.state + " (" + k.cls + ") with a rise of " + std::to_string(k.rise) +
+                                                                           ": " + std::to_string(e.fiveHour.value_or(0)) + " from " + e.from);
+        }
         const Arm planned = arm(root, Json(JsonObject{{"usage_points_per_song", Json(2.5)}}));
         check(!usageKnown(UsageEstimate{}, a) && usageKnown(UsageEstimate{}, planned), "without a song only the plan's figure makes it known");
     }

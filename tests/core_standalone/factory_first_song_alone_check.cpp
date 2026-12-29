@@ -333,6 +333,32 @@ void sideBySide(const fs::path& root) {
           "started again: no song has to go alone" + r.got(res));
 }
 
+// B2, money: planned 4 points, limit 95, 80%: three songs fit. One of them fails early, its share of the use is about 0.3. That is no whole
+// song, so the plan's number still counts: at 81% three songs fit, not eight (which would need about 32 points).
+void failedSongBesidePlannedUse(const fs::path& root) {
+    Rig r(root, "failed-beside-planned", 9, 4);
+    r.level = 80;
+    r.approve();
+    std::atomic<int> atOnce{0}, looked{0};
+    r.answer = [&](int n) {
+        if (n == 1) {
+            r.until([&] { return r.peak >= 3 && r.reads >= r.o.jobs; });  // three are being made, the others have looked
+            r.level = 81;
+            return bad(FailureKind::MalformedResponse, "cli.malformed");
+        }
+        if (n <= 4) {
+            r.until([&] { return r.said("cell 5 waits for one of them to end") || r.peak > 3; });
+            atOnce = r.peak.load();
+            ++looked;
+            r.until([&] { return looked >= 3; });  // none of them ends before all have looked
+        }
+        return good();  // from here on whole songs tell the use
+    };
+    const auto res = r.start();
+    check(!r.late && atOnce == 3 && r.sends == 9, "failed-beside-planned: after the failed song three at once, not eight: " + std::to_string(atOnce.load()) + r.got(res));
+    check(r.said("81% + about 4 points for one song (the planned use of one song)"), "failed-beside-planned: the plan's number counts" + r.got(res));
+}
+
 // Edge case: the login reports a five-hour figure only after two songs have started. No further song starts until both have ended.
 void figureComesLater(const fs::path& root) {
     Rig r(root, "figure-comes-later", 4);
@@ -414,6 +440,7 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     allWaitingJobsLookAgain(root);
     firstTellsNothing(root);
     sideBySide(root);
+    failedSongBesidePlannedUse(root);
     figureComesLater(root);
     stopWhileWaiting(root);
     noFullReading(root);
