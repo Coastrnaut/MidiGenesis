@@ -1298,7 +1298,8 @@ int ProviderStudio::deleteAllTranscripts() {
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
-    QString note = tr("%1 transcript file(s) deleted.").arg(n);
+    // gate 12 list, A32 (decision 476); the files are counted, which can differ from the transcripts the question counted
+    QString note = n == 1 ? tr("Deleted: 1 transcript file.") : tr("Deleted: %1 transcript files.").arg(n);
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
