@@ -124,6 +124,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.rights.not_imported", kExitRefused},   // MG-1290: a song of the person's own has no rights question
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
+        {"studio.song.attempts_failed", kExitValidation},  // MG-5330: no attempt of the plan gave a song
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
@@ -178,7 +179,8 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.rights.not_imported" ||  // MG-1290
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
-        if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
+        if (code == "studio.song.plan" || code == "studio.song.attempts_failed" || code == "studio.report.false")
+            return kExitValidation;  // MG-696; MG-5330; MG-3039
         if (code == "studio.critique.reply_not_json") return kExitProvider;  // MG-1196
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path

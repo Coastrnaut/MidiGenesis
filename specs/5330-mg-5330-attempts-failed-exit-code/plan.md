@@ -18,7 +18,7 @@ Principles I to V: pass (offline, Qt-free, the test shows the fault at the old c
 
 | FR | Where | Change |
 |---|---|---|
-| FR-001 | `src/cli/studio/studio_core.cpp` (exitCodeFor) | `studio.song.attempts_failed` stands beside `studio.song.plan` |
+| FR-001 | `src/cli/studio/studio_core.cpp` (studioErrorCodes, exitCodeFor) | `studio.song.attempts_failed` stands beside `studio.song.plan` |
 | FR-002 | `src/cli/studio/studio_song.cpp` | not touched |
 | FR-003 | `docs/cli/README.md`, table "Error codes" | one row |
 

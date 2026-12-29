@@ -3784,7 +3784,7 @@ at generate, under the usual output rules (existing folder outside the project, 
 reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the composite `studio analyze --composite`
 reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
 attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
-and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
+and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` (5) and saves nothing; N above 1 before
 generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 10, default 2) picks the
 prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
 the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint,
@@ -4572,6 +4572,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.provider.unavailable_in_cli | 7 |
 | studio.rights.not_imported | 7 |
 | studio.song.plan | 5 |
+| studio.song.attempts_failed | 5 |
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |

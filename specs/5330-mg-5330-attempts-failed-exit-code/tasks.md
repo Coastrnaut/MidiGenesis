@@ -13,7 +13,7 @@ description: "Task list for MG-5330: every attempt failed ends with the exit cod
 
 - [ ] T001 [US1] Ask for exit 5 and the unchanged message in `tests/cli/studio/song/best_of_n_check.cpp` (FR-001, FR-002); red at the commit of this test
 - [ ] T002 [US1] Ask the table for 5 in `tests/cli/studio/core/studio_core_check.cpp` (FR-001)
-- [ ] T003 [US1] Add the row in exitCodeFor in `src/cli/studio/studio_core.cpp` (FR-001)
+- [ ] T003 [US1] Add the row in studioErrorCodes and exitCodeFor in `src/cli/studio/studio_core.cpp` (FR-001)
 - [ ] T004 [P] [US1] Add the row to the table "Error codes" in `docs/cli/README.md` (FR-003)
 
 ## Phase 2: Polish
