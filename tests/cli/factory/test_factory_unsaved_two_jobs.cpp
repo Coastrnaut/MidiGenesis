@@ -155,8 +155,9 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
     const QString d = tmp.path();
     gHome = d + "/home";
     QDir().mkpath(gHome);
+    // MG-5323: with a planned use per song, so that both jobs make a song from the start
     write(d + "/arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
-                           R"J("max_tokens":8192,"pause_limit":90,"cli_version":"0.0.0-fake (Claude Code)"})J");
+                           R"J("max_tokens":8192,"pause_limit":90,"usage_points_per_song":0.1,"cli_version":"0.0.0-fake (Claude Code)"})J");
     write(d + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[)"
                             R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"

@@ -321,7 +321,8 @@ MG_TEST_MAIN(factory_model_alias_check) {
     {
         Runner r;
         r.run = root / "boundary-during-read";
-        const Arm arm = cliArm(root, "opus");
+        Arm arm = cliArm(root, "opus");
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
         Signal gateReads, stopKnown;
         std::atomic<bool> sawRead{false}, sawStop{false};
         std::atomic<int> reads{0};
@@ -355,7 +356,8 @@ MG_TEST_MAIN(factory_model_alias_check) {
     {
         Runner r;
         r.run = root / "boundary-before-start";
-        const Arm arm = cliArm(root, "opus");
+        Arm arm = cliArm(root, "opus");
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
         Signal checking, stopKnown;
         std::atomic<bool> sawCheck{false}, sawStop{false};
         r.planted.modelOf = [&](int cell) {

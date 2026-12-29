@@ -755,6 +755,8 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3661: the Song factory panel (tests/gui/test_factory_panel.cpp, offscreen, scratch folders, no provider).
     set_tests_properties(test_factory_panel PROPERTIES TIMEOUT 300)
+    # MG-5323: the reason for one song at a time in both factory windows (offscreen, a stand-in route that holds its songs).
+    set_tests_properties(test_factory_first_song_alone PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-3635 (F26): the experiment monitor panel (tests/gui/test_experiment_monitor.cpp, offscreen, bounded).
     set_tests_properties(test_experiment_monitor PROPERTIES TIMEOUT 180)
     # MG-3603: the proof E window over captured replies (offscreen, bounded).

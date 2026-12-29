@@ -3189,6 +3189,17 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_usage_headroom COMMAND mg_qt_tests factory_usage_headroom)
     set_tests_properties(cli.factory_usage_headroom PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_headroom: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-5323 cli.factory_first_song_alone: with the default number of songs at once the first song is made alone until its use is known; a
+    # planned use per song changes that; the program ended and started again. Synthetic only.
+    mg_test_program(mg_qt_tests factory_first_song_alone cli/factory/test_factory_first_song_alone.cpp)
+    target_link_libraries(factory_first_song_alone PRIVATE Qt6::Core)
+    target_compile_definitions(factory_first_song_alone PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_first_song_alone)
+    add_dependencies(factory_first_song_alone midigenesis_ws)
+    add_test(NAME cli.factory_first_song_alone COMMAND mg_qt_tests factory_first_song_alone)
+    set_tests_properties(cli.factory_first_song_alone PROPERTIES PASS_REGULAR_EXPRESSION "factory_first_song_alone: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4810: a run or an interleave that pauses between two songs names the songs sent since its start. Synthetic only.
     mg_test_program(mg_qt_tests factory_songs_sent_before cli/factory/test_factory_songs_sent_before.cpp)
     target_link_libraries(factory_songs_sent_before PRIVATE mg_core Qt6::Core)
