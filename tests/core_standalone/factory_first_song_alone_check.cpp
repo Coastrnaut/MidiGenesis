@@ -2,7 +2,7 @@
 // song at a time, with the default number of songs at once. A stand-in route and stand-in readings: no program is started, nothing is sent.
 // Each song says through a signal that the other side did its part; a limit of 30 s only ends a broken run, and then the case is red.
 // Red on the code before MG-5323: every case that names "alone" or "no full reading" (a second song starts beside the first; a song is sent
-// without a figure). The cases "side by side" are green there too and guard the way back. "all-at-once" is red while a waiting job looks at
+// without a figure). "no-five-hour-figure" is red without ruling 531 (songs side by side from the start). The cases "side by side" are green there too and guard the way back. "all-at-once" is red while a waiting job looks at
 // the number of songs going: the job whose song has ended takes the next song at once, and the number is the same again.
 #include "mg_test_main.h"
 #include <algorithm>
@@ -299,16 +299,50 @@ void firstTellsNothing(const fs::path& root) {
     }
 }
 
-// US1 scenarios 3, 4 and 6: the use is known, or the login has no five-hour figure: as before, side by side from the first song on.
-void sideBySide(const fs::path& root) {
-    for (const std::string why : {"planned", "no-five-hour-figure", "typed-no-five-hour-figure"}) {
-        Rig r(root, "side-" + why, 3, why == "planned" ? std::optional<double>(0.5) : std::nullopt);
+// US1 scenario 4 (M3, ruling 531): the login shows no five-hour figure. It may appear only with the first message, so the first song goes alone
+// here too. When a song has come in full and there is still no figure, the login has none, and the songs go side by side.
+void noFiveHourFigure(const fs::path& root) {
+    for (const std::string why : {"shared", "typed", "first-failed"}) {
+        Rig r(root, "no-five-hour-figure-" + why, 5);
         r.approve();
-        if (why == "no-five-hour-figure") {  // the shared reading has the weekly figure only, and so has the full report
-            r.figures = [&](int) { return r.weeklyOnly(true); };
-            r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.weeklyOnly(false)); };
-        }
-        if (why == "typed-no-five-hour-figure") r.figures = [&](int) { return r.weeklyOnly(false); };  // a source without a full report of its own
+        r.figures = [&](int) { return r.weeklyOnly(why != "typed"); };  // typed: a source without a full report of its own
+        if (why != "typed") r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.weeklyOnly(false)); };
+        const int whole = why == "first-failed" ? 2 : 1;  // the first song that comes in full
+        std::atomic<int> alone{0};
+        r.answer = [&](int n) {
+            if (n > whole) {
+                r.untilTwoAtOnce();
+                return good();
+            }
+            r.untilNextWaits(only(n + 1));
+            alone = r.peak.load();
+            return n < whole ? bad(FailureKind::MalformedResponse, "cli.malformed") : good();
+        };
+        const auto res = r.start();
+        check(!r.late && alone == 1, r.name + ": one song at a time until one has come in full" + r.got(res));
+        check(res.ok() && r.sends == 5 && r.peak >= 2, r.name + ": then side by side, each song once" + r.got(res));
+        check(r.times("for now: this run can't tell yet") == whole, r.name + ": the reason is said for each song that waited" + r.got(res));
+    }
+    Rig r(root, "no-five-hour-figure-started-again", 4);  // the folder holds a song that came in full and showed no figure
+    r.approve();
+    r.figures = [&](int) { return r.weeklyOnly(false); };
+    r.o.capCells = 1;
+    const auto first = r.start();
+    check(r.sends == 1 && first.ok() && first.value().code == "factory.cap", r.name + ": one song in the folder" + r.got(first));
+    r.o.capCells.reset();
+    r.answer = [&](int) {
+        r.untilTwoAtOnce();
+        return good();
+    };
+    const auto res = r.start();
+    check(!r.late && res.ok() && res.value().state == "done" && r.sends == 4 && r.peak >= 2 && !r.said("can't tell yet"), r.name + ": no song has to go alone" + r.got(res));
+}
+
+// US1 scenarios 3 and 6: the use is known: as before, side by side from the first song on.
+void sideBySide(const fs::path& root) {
+    {
+        Rig r(root, "side-planned", 3, 0.5);
+        r.approve();
         r.answer = [&](int) {
             r.untilTwoAtOnce();
             return good();
@@ -359,25 +393,30 @@ void failedSongBesidePlannedUse(const fs::path& root) {
     check(r.said("81% + about 4 points for one song (the planned use of one song)"), "failed-beside-planned: the plan's number counts" + r.got(res));
 }
 
-// Edge case: the login reports a five-hour figure only after two songs have started. No further song starts until both have ended.
+// Edge case: the login seems to have no five-hour figure, two songs go side by side, and then the figure appears. No further song starts until
+// both have ended, and then one goes alone.
 void figureComesLater(const fs::path& root) {
-    Rig r(root, "figure-comes-later", 4);
+    Rig r(root, "figure-comes-later", 5);
     r.approve();
-    r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(r.reads <= 2 ? r.weeklyOnly(false) : r.now()); };
-    r.figures = [&](int k) { return k <= 2 ? r.weeklyOnly(true) : r.now(); };
-    std::atomic<int> firstTwo{0};
+    const auto comes = [&] { return fs::exists(r.attempt(3)); };  // songs 2 and 3 are booked
+    r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(comes() ? r.now() : r.weeklyOnly(false)); };
+    r.figures = [&](int) { return comes() ? r.now() : r.weeklyOnly(true); };
+    std::atomic<bool> oneEnds{false};
     r.answer = [&](int n) {
-        if (n <= 2) {
-            r.until([&] { return r.said(several(3, 2)) || r.sends > 2; });
-            if (n == 2) r.until([&] { return firstTwo > 0; });  // one after the other: song 3 waits for both
-            ++firstTwo;
+        if (n == 1) r.untilNextWaits(only(2));
+        if (n == 2 || n == 3) {
+            r.until([&] { return r.said(several(4, 2)) || r.sends > 3; });
+            if (oneEnds.exchange(true)) {  // one after the other: song 4 looks again and waits for the second one too
+                r.until([&] { return countOf(r.events(), "\tend\t") >= 2; });
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
         }
-        if (n == 3) r.untilNextWaits(only(4));
+        if (n == 4) r.untilNextWaits(only(5));
         return good();
     };
     const auto res = r.start();
-    check(!r.late && res.ok() && r.sends == 4 && r.peak == 2, "figure-comes-later: two songs, then one at a time" + r.got(res));
-    check(r.times(several(3, 2)) == 1 && r.times("Cell 3 waits") == 1 && r.times(only(4)) == 1, "figure-comes-later: the reason, once for each waiting song" + r.got(res));
+    check(!r.late && res.ok() && r.sends == 5 && r.peak == 2, "figure-comes-later: two songs side by side, then one at a time" + r.got(res));
+    check(r.times(several(4, 2)) == 1 && r.times("Cell 4 waits") == 1 && r.times(only(5)) == 1, "figure-comes-later: the reason, once for each waiting song" + r.got(res));
 }
 
 // US3 scenario 4: a stop during the wait: no second song starts, and the first one is stored.
@@ -470,6 +509,7 @@ MG_TEST_MAIN(factory_first_song_alone_check) {
     firstAlone(root);
     allWaitingJobsLookAgain(root);
     firstTellsNothing(root);
+    noFiveHourFigure(root);
     sideBySide(root);
     failedSongBesidePlannedUse(root);
     figureComesLater(root);

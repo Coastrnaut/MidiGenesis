@@ -501,13 +501,14 @@ MG_TEST_MAIN(factory_held_check) {
         check(d.sent(2) == 0 && r.sends == 1 && d.state(2) == "refused", "B2 the booked song doesn't start after that" + told(r));
         check(has(r.message, "Song 2 was not sent.") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
     }
-    // MG-5323: song 2 is booked while the reading has no five-hour figure, and then waits for the lock. Meanwhile the figure comes, song 1 is
-    // still being made and nobody can tell what a song uses. The cap has room for two songs: a booking that is kept leaves none for song 2.
+    // MG-5323: song 1 came in full and showed no five-hour figure, so songs 2 and 3 go side by side. Song 3 is booked and then waits for the lock.
+    // Meanwhile the figure comes, song 2 is still being made and nobody can tell what a song uses. The cap has room for three songs: a booking
+    // that is kept leaves none for song 3.
     for (const bool waits : {false, true}) {  // true: with "wait for the reset"
         const std::string name = std::string("MG-5323 booked, use unknown") + (waits ? ", waits for the reset" : "");
-        Drill d(root, waits ? "booked-unknown-waits" : "booked-unknown", 2);
+        Drill d(root, waits ? "booked-unknown-waits" : "booked-unknown", 3);
         d.usagePercent = 10;
-        d.caps = usdCaps("2", "1").value();
+        d.caps = usdCaps("3", "1").value();
         const auto times = [&](const std::string& what) {
             const std::string log = get(d.run / "events.log");
             int n = 0;
@@ -532,37 +533,37 @@ MG_TEST_MAIN(factory_held_check) {
             };
         };
         d.booked = [&](int n) {
-            if (n != 2) return;
-            check(d.waitFor([&] { return d.sent(1) == 1; }), name + ": song 1 is under way");
+            if (n != 3) return;
+            check(d.waitFor([&] { return d.sent(2) == 1; }), name + ": song 2 is under way");
             const std::string mine = get(d.lock());
             put(d.lock(), "{");
             fiveHour = true;
             other = std::thread([&, mine] {
-                check(d.waitFor([&] { return times("\tlock_wait\t2\t") == 1; }, 20s), name + ": song 2 waits for the lock");
+                check(d.waitFor([&] { return times("\tlock_wait\t3\t") == 1; }, 20s), name + ": song 3 waits for the lock");
                 put(d.lock(), mine);
             });
         };
         d.during = [&](int n) {
-            if (n == 1) d.waitFor([&] { return times("\tusage_headroom\t2\t") > 0 || d.sent(2) > 0; }, 20s);
+            if (n == 2) d.waitFor([&] { return times("\tusage_headroom\t3\t") > 0 || d.sent(3) > 0; }, 20s);
         };
         auto control = std::make_shared<RunControl>();
         const RunResult r = d.go(2, 30, control);
         if (other.joinable()) other.join();
-        check(times("\tusage_headroom\t2\t") == 1 && times("\tend\t2\t1\tpending\tfactory.usage_headroom_five_hour") == 1,
-              name + ": song 2 is refused once and its booking given back once" + told(r));
+        check(times("\tusage_headroom\t3\t") == 1 && times("\tend\t3\t1\tpending\tfactory.usage_headroom_five_hour") == 1,
+              name + ": song 3 is refused once and its booking given back once" + told(r));
         check(control->going == 0, name + ": no song counts as going at the end: " + std::to_string(control->going));
         if (waits) {
-            check(r.state == "done" && d.eachOnce() && r.sends == 2, name + ": after the wait song 2 is sent, once" + told(r));
+            check(r.state == "done" && d.eachOnce() && r.sends == 3, name + ": after the wait song 3 is sent, once" + told(r));
             check(times("\treset_wait\t") == 1, name + ": the run waited" + told(r));
             continue;
         }
         check(r.state == "paused" && r.code == "factory.usage_headroom_five_hour" && r.exitCode == 4, name + ": the run pauses" + told(r));
-        check(has(r.message, "this run can't tell yet how much of your five-hour usage one song takes, and other songs are still being made; cell 2 was not started; this song was not sent"),
+        check(has(r.message, "this run can't tell yet how much of your five-hour usage one song takes, and other songs are still being made; cell 3 was not started; this song was not sent; the next start of the run sends it"),
               name + ": the reason" + told(r));
-        check(d.sent(2) == 0 && d.allSends() == 1 && r.sends == 1 && !fs::exists(attemptFolder(d.run, 2, 1)),
-              name + ": nothing was sent for song 2, and song 1 alone counts: " + std::to_string(r.sends) + told(r));
+        check(d.sent(3) == 0 && d.allSends() == 2 && r.sends == 2 && !fs::exists(attemptFolder(d.run, 3, 1)),
+              name + ": nothing was sent for song 3, and songs 1 and 2 alone count: " + std::to_string(r.sends) + told(r));
         const RunResult rest = d.go(2);
-        check(rest.state == "done" && d.eachOnce() && rest.sends == 1, name + ": the next Start sends song 2, and song 1 not again" + told(rest));
+        check(rest.state == "done" && d.eachOnce() && rest.sends == 1, name + ": the next Start sends song 3, and no other song again" + told(rest));
         const RunResult again = d.go(2);
         check(d.eachOnce() && again.sends == 0, name + ": one more Start sends nothing" + told(again));
     }

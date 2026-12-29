@@ -153,8 +153,8 @@ class TestFactoryFirstSongAlone : public QObject {
 private slots:
     void aloneAndSaid_data() { windows(); }
     void aloneAndSaid();
-    void noFiveHourFigureNothingSaid_data() { windows(); }
-    void noFiveHourFigureNothingSaid();
+    void noFiveHourFigure_data() { windows(); }
+    void noFiveHourFigure();
 
 private:
     static void windows() {
@@ -178,16 +178,19 @@ void TestFactoryFirstSongAlone::aloneAndSaid() {
     QCOMPARE(b.valve->started.load(), 3);  // 89% before and after: each song alone, each once
 }
 
-// NOT: a login without a five-hour figure: three songs at once, and no such words.
-void TestFactoryFirstSongAlone::noFiveHourFigureNothingSaid() {
+// A login that shows no five-hour figure (ruling 531): the first song goes alone and the window says why, because the figure may come only with
+// the first message. After it there is still none: the others go, and the words are gone.
+void TestFactoryFirstSongAlone::noFiveHourFigure() {
     QFETCH(bool, onRunPage);
     Batch b;
     b.start(onRunPage, false);
     if (QTest::currentTestFailed()) return;
-    QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 3, 15000);
-    QVERIFY2(!b.text().contains(QStringLiteral("this run can't tell yet")), qPrintable(b.text()));
+    QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
+    QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
+    QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);
+    QCOMPARE(b.valve->started.load(), 3);
 }
 
 MG_QTEST_MAIN(test_factory_first_song_alone, TestFactoryFirstSongAlone)
