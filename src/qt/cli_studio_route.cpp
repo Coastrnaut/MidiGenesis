@@ -1214,6 +1214,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     o.claudeCli = cfg;
     o.privacy = routePolicy(settings.sizeLimitBytes);
     ProviderFactory factory;
+    // MG-1228 T016: this route builds its own factory, so it gives it the call identity log itself: each start of Claude
+    // Code is recorded (sampler values and runtime identity; no prompt, answer, key or path) in <dataDir>/provider-calls.jsonl
+    // before it starts; a record that cannot be written starts nothing (identity.write_failed).
+    // The data folder may not be there yet (the proof budget makes it only for a proof run); a folder that cannot be made fails the write.
+    if (!dataDir_.isEmpty()) (void)QDir().mkpath(dataDir_);
+    factory.setCallIdentityLog(std::make_shared<mg::ai::CallIdentityLog>(
+        std::filesystem::path(QDir(dataDir_).filePath(QStringLiteral("provider-calls.jsonl")).toStdU16String()), mg::ai::kClaudeCodeLogPlace));
     auto chain = factory.build(std::move(o));
     if (!chain) {
         out.decision = GuardDecision{};

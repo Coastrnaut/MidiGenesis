@@ -328,6 +328,10 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4462: the stored usage hold, at the runner's look before the song or the route's last look before the start: one mapping.
     if (usageHoldCode(f.code))
         return {"usage_hold", "refused", f.code == "cli.usage.extra_usage" ? "stop" : "pause", "wait until the usage hold ends, " + again};
+    // MG-1228: the run folder's AI call log could not be written, so nothing was started or sent. Every later song would meet
+    // the same refusal, so the run stops with the songs that are left untouched.
+    if (f.code == "identity.write_failed")
+        return {"other", "refused", "stop", "nothing was sent; make the run folder's provider-calls.jsonl writable (free disk space, clear read-only), " + again};
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
@@ -2356,6 +2360,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "factory.argv_mismatch") {  // MG-4574: a pause, as consent.stale
                     halt = "paused"; haltCode = code;
                     haltMessage = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
+                } else if (code == "identity.write_failed") {  // MG-1228: nothing started; every later song would be refused the same way
+                    halt = "stopped"; haltCode = "factory.call_log_unwritable";
+                    haltMessage = at + "; the run stops; nothing was sent" + stays;
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;

@@ -54,6 +54,7 @@
 #ifndef _WIN32
 #include <dlfcn.h>
 #endif
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -776,7 +777,12 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
     privacy.maxTurnChars = orch::kS5aUserTextBound;
     o.privacy = privacy;
-    auto chain = qt::ProviderFactory().build(std::move(o));
+    // MG-1228 T016: the request is recorded before it is sent (sampler values and runtime identity; no prompt, answer or
+    // path) in provider-calls.jsonl of the per-user MidiGenesis folder that holds the consent store and the send-rights
+    // records; a record that cannot be written sends nothing (identity.write_failed).
+    qt::ProviderFactory factory;
+    factory.setCallIdentityLog(std::make_shared<ai::CallIdentityLog>(ws::resolveConsentStorePath().parent_path() / "provider-calls.jsonl", ai::kCliCriticLogPlace));
+    auto chain = factory.build(std::move(o));
     if (!chain.ok()) return fail("studio.provider.failed", "the local client was not built (" + chain.error().code + ": " + chain.error().message + ")");
     const auto r = chain.value()->send(c.request);
     if (!r.ok) {

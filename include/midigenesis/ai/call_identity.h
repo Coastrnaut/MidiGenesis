@@ -31,6 +31,11 @@ inline constexpr const char* kContextNotReportedReason = "the runtime did not re
 inline constexpr const char* kSchema1ContextReason = "not recorded by schema 1";
 inline constexpr const char* kCloudRuntimeReason = "cloud provider: weights and runtime are not reported";
 inline constexpr const char* kServerHashReason = "server hash is not a SHA-256";
+// MG-1228: where each product log is kept, in the words of the identity.write_failed message.
+inline constexpr const char* kStudioLogPlace = "The studio keeps this file next to the song library.";
+inline constexpr const char* kClaudeCodeLogPlace = "The studio keeps this file in its Claude Code data folder, next to proof-budget.jsonl.";
+inline constexpr const char* kFactoryRunLogPlace = "The song factory keeps this file in the run folder, next to the cells folder.";
+inline constexpr const char* kCliCriticLogPlace = "The command line keeps this file in the MidiGenesis settings folder, next to consent-store.json.";
 inline constexpr const char* kRuntimeNotGivenReason = "the runtime identity was not given for this route";
 
 struct SamplerField {
@@ -111,6 +116,9 @@ struct CallIdentityLogContents {
 class CallIdentityLog {
 public:
     explicit CallIdentityLog(std::filesystem::path path) : path_(std::move(path)) {}
+    // keptWhere: one sentence that says where this log lives, for the identity.write_failed message (the message names the
+    // file, never its folder path). The default is the studio window's: kStudioLogPlace.
+    CallIdentityLog(std::filesystem::path path, std::string keptWhere) : path_(std::move(path)), keptWhere_(std::move(keptWhere)) {}
     const std::filesystem::path& path() const { return path_; }
     // One durable line. Error identity.write_failed (the io code in the message). failNextAppend: test switch.
     // Only ever adds to the end: a torn last line is kept and the record starts on a fresh line after it.
@@ -135,6 +143,7 @@ private:
     Error writeFailed(const std::string& why) const;
 
     std::filesystem::path path_;
+    std::string keptWhere_ = kStudioLogPlace;
     mutable std::mutex mutex_;
     // The next number and the file size it belongs to; another program's append changes the size and forces a new scan.
     std::int64_t nextCall_ = 0;
