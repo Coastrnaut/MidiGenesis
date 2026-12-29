@@ -168,6 +168,22 @@ the sentence, M2's `.taken.txt`).
 - Q: What if the song or the songs folder is there but can't be read? → A: The mark is left as it is, the answer is shown, Apply is
   off and the window says why (FR-009).
 
+### Lead decisions during implement (2026-12-28, the coordinator's yes, reversible)
+
+- Rank order of the opening's offer: an answer that can be applied first, then one whose facts are unknown, then one that can't be
+  applied (shown with its reason), then the rest (questions, refused or cut-off texts).
+- A kept brought-back candidate names its provider "Claude API", the recorded model (or "not recorded"), its call and the recorded
+  request hash, never one of the rebuilt request.
+- The stops of User Story 2's window tests (T019) are played in the test process with the route's own calls, without a panel.
+- No sentence is stored, so a brought-back request is rebuilt with a fixed sentence that names no part. That sentence is never sent
+  (Send stays off while the answer is shown, and Apply clears the request) and never shown as the person's words (not in the text
+  to send, the status line, the preview, a kept candidate's note or the song's history; the candidate is named "Answer <call>
+  brought back"). If either could ever happen, the panel says instead that the request's text wasn't kept. Test:
+  `stoodInSentenceNeverShownOrSent`.
+- A panel's claim on a stored answer ends when that panel lets the answer go: a new answer, Cancel, Put aside, the panel closing
+  (also while its deletion is still queued) or being deleted; no longer at each opening. Test: `closedPanelNotYetDeletedLetsGo`.
+- Plan correction: the brief part's change is in src/gui/brief_editor.cpp, not ai_proof_e_panel.cpp.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A brought-back answer can be applied (Priority: P1)
