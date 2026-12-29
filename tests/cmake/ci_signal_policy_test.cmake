@@ -3,7 +3,7 @@
 # no Python; reads only the workflow files.
 #   cmake -DWORK=<scratch dir> [-DWORKFLOWS=<dir>] [-DSELFTEST=ON|OFF] -P ci_signal_policy_test.cmake
 # Rules R0..R8 below, R9 (MG-008: no stored secret is used) and R10 (MG-993: what the Linux workflow runs, and when); with
-# SELFTEST (default ON) eight planted copies (P1..P8) must each be refused with their rule.
+# SELFTEST (default ON) eleven planted copies (P1..P11) must each be refused with their rule.
 # The reader is line based and expects the repository's two-space YAML style: jobs at indent 2, job keys at indent 4,
 # steps at "      - ", step keys at indent 8. R0 fails when no job is found, so a format change cannot pass vacuously.
 cmake_minimum_required(VERSION 3.25)
@@ -171,9 +171,11 @@ foreach(wf IN LISTS _wfs)
     endif()
 
     # R9 (MG-008, FR-005): no stored secret; the job token of the run (github.token) is not one
-    file(STRINGS "${_path}" _secret_lines REGEX "secrets([.]|: *inherit)")
-    foreach(_x IN LISTS _secret_lines)
-        if(NOT _x MATCHES "^[ \t]*#")
+    # Every way to reach one: secrets.X, secrets['X'], secrets["X"], toJSON(secrets) and secrets: inherit. GitHub does not
+    # mind upper or lower case. _lines comes from _parse, where "[" is written <LB>.
+    foreach(_x IN LISTS _lines)
+        string(TOLOWER "${_x}" _x)
+        if(NOT _x MATCHES "^[ \t]*#" AND _x MATCHES "secrets[ \t]*([.]|<lb>|[)]|:[ \t]*inherit)")
             _fail(R9 "${wf}" "uses a stored secret")
         endif()
     endforeach()
@@ -325,7 +327,10 @@ function(_path_filters out file)
     list(SORT _f)
     set(${out} "${_f}" PARENT_SCOPE)
 endfunction()
-if(DEFINED J_linux-ci_build-release_nsteps AND EXISTS "${WORKFLOWS}/windows-ci.yml")
+if(EXISTS "${WORKFLOWS}/linux-ci.yml" AND EXISTS "${WORKFLOWS}/windows-ci.yml")
+    if(NOT DEFINED J_linux-ci_build-release_nsteps)
+        _fail(R10 "linux-ci" "no build-release job, so none of its steps can be checked")
+    endif()
     file(STRINGS "${WORKFLOWS}/linux-ci.yml" _runners REGEX "^    runs-on:")
     foreach(_r IN LISTS _runners)
         if(NOT _r MATCHES "^    runs-on: ubuntu-latest *$")
@@ -368,7 +373,7 @@ if(SELFTEST)
         message(FATAL_ERROR "ci_signal_policy: pass -DWORK=<scratch dir> for the planted cases")
     endif()
     file(TO_CMAKE_PATH "${WORK}" WORK)
-    set(_cases P1 P2 P3 P4 P5 P6 P7 P8)
+    set(_cases P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11)
     set(P1_file macos-ci.yml)
     set(P1_rule R3)
     set(P1_from "    continue-on-error: true  # MG-1011: cache warming only")
@@ -401,6 +406,18 @@ if(SELFTEST)
     set(P8_rule R10)
     set(P8_from "      - 'specs/rp-*/**'\n")
     set(P8_to "")
+    set(P9_file linux-ci.yml)
+    set(P9_rule R9)
+    set(P9_from "${P6_from}")
+    set(P9_to "  MG_NO_LIVE_CALLS: '1'\n  PLANTED: \${{ secrets['PLANTED'] }}\n")
+    set(P10_file linux-ci.yml)
+    set(P10_rule R9)
+    set(P10_from "${P6_from}")
+    set(P10_to "  MG_NO_LIVE_CALLS: '1'\n  PLANTED: \${{ secrets[\"PLANTED\"] }}\n")
+    set(P11_file linux-ci.yml)  # the job goes under another name: its steps are no longer found
+    set(P11_rule R10)
+    set(P11_from "\n  build-release:\n")
+    set(P11_to "\n  build-renamed:\n")
     set(_refused 0)
     foreach(c IN LISTS _cases)
         set(_dir "${WORK}/${c}")
