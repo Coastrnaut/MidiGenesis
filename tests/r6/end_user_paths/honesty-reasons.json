@@ -976,6 +976,14 @@
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
     },
     {
+      "id": "ledger-refusals-mg652-mg1086",
+      "programs": [
+        "premerge_refusals.cmake",
+        "refusal.cmake"
+      ],
+      "reason": "MG-652 and MG-1086. Every failed case is collected, and one or more of them ends the script with message(FATAL_ERROR) (non-zero exit) before the line that says all cases passed, which is the last line of the script."
+    },
+    {
       "id": "r8-g1-drivers",
       "programs": [
         "archive.cmake",
