@@ -80,6 +80,8 @@ An approval from an older program names no draft. If such a version follows the 
 - A version took only some bars of the draft: it names the draft too, so the session shows the proposal as applied. The rest stays reachable in Candidate decisions.
 - The song can't be read while the state is worked out: the session opens as today and says that it couldn't check whether a waiting change is already in the song.
 - The song is open read-only: the rows are right, nothing is written.
+- The person rejected a change and the program stopped before the session's record: the change is rejected, not waiting.
+- The record that a promoted proposal was accepted can't be stored (MG-4112): the list says accepted, and the window says that the record is missing.
 - Several stops one after another: the result is the same each time.
 
 ## Requirements *(mandatory)*
@@ -95,6 +97,7 @@ An approval from an older program names no draft. If such a version follows the 
 - **FR-007**: Opening a song MUST send no request. Working out the state MUST write nothing by itself; the next ordinary save of the session stores it.
 - **FR-008**: Before the new version is stored, nothing MUST say applied or accepted.
 - **FR-009**: What MG-561 stores for the approval inbox MUST stay as it is.
+- **FR-010**: When a saved session is opened, a waiting proposal whose draft is rejected now (MG-2900) MUST be shown as rejected, wherever that was decided: a stop between the rejection's record and the session's record MUST NOT show it as waiting again. FR-001 comes first.
 
 ### Key Entities
 

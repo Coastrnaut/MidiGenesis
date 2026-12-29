@@ -4,7 +4,7 @@
 // own song folder in a temporary directory. None of them asks the plan question, and the song shows its plan detached
 // afterwards. A stale reviewed head is still refused. The command line runs in process (mg::wscli::run); the window
 // runs offscreen; no provider, no network. Reader K (round 3): when the accepted record cannot be written (a test seam), the
-// window says the proposal is still listed as staged and why (recordNotWrittenTold).
+// window says so and why, and the list says "accepted" all the same (recordNotWrittenTold; MG-2901).
 #include "mg_test_main.h"
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -191,7 +191,8 @@ void TestMg4112PartAcceptedWithPlan::acceptInStudio() {
 }
 
 // Reader K (round 3): when the window promotes the candidate but the proposal's accepted record cannot be written, the
-// music is still stored as a new version and the person is told that the proposal is still listed as staged, and why.
+// music is still stored as a new version and the person is told that the record is missing, and why.
+// MG-2901: the version names the proposal, so the list says "accepted" also then.
 void TestMg4112PartAcceptedWithPlan::recordNotWrittenTold() {
     QTemporaryDir tmp;
     Song s;
@@ -220,10 +221,10 @@ void TestMg4112PartAcceptedWithPlan::recordNotWrittenTold() {
         QVERIFY(QString::fromStdString(newHead) != QString::fromStdString(s.head));  // the music is stored
     }
     QVERIFY2(message.contains("Candidate accepted"), qPrintable(message));
-    QVERIFY2(message.contains("still listed as staged"), qPrintable(message));
+    QVERIFY2(message.contains("the proposal is listed as accepted all the same"), qPrintable(message));
     QVERIFY2(message.contains("doc.test.record_fails"), qPrintable(message));
-    QVERIFY(listed("staged"));  // what the person was told is what the list shows
-    QVERIFY(!listed("accepted"));
+    QVERIFY(listed("accepted"));  // what the person was told is what the list shows
+    QVERIFY(!listed("staged"));
     qInfo("mg4112 ac04 studio: record not written; the person is told: %s", qPrintable(message));
 }
 

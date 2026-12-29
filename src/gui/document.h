@@ -344,7 +344,7 @@ public:
     // Refusals: ws.merge.conflicts, ws.bridge.*, ws.service.{stale,locked,read_only}.
     bool acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error = nullptr);
     // MG-4112 (reader K): after an accepted promotion, a sentence for the person when the proposal's accepted record could
-    // not be written (the music is stored; the proposal is still listed as staged); empty when it was written.
+    // not be written (the music is stored; the version itself names the proposal, MG-2901); empty when it was written.
     QString lastPromotionNote() const { return promotionNote_; }
     // Test seam: the next accepted records fail to be written while set.
     static void setAcceptedRecordFailsForTest(bool fails);

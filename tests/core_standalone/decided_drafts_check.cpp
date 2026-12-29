@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <string>
 
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -93,6 +94,28 @@ int approvalNamesItsDraft() {
     return 0;
 }
 
+// MG-2900 with a stop between the rejection's record and the session's: the row is rejected. Taken before, it stays applied;
+// restored, it waits again; a row that is only stale isn't called rejected.
+int rejectedMeanwhile() {
+    Song s;
+    if (s.start() || s.propose("p1", {2}, 3) || s.propose("p2", {3}, 5) || s.propose("p3", {5}, 2)) return 1;
+    const auto& p = s.session.proposals;
+    const auto reject = [&](const ws::SessionProposalRecord& r) {
+        return orch::rejectCandidate(s.service, s.ids, {r.candidateRevision->str(), r.candidateHash}, "no", ws::Actor::user(), ws::UtcTime{1700000900000}).ok();
+    };
+    CHECK(reject(p[1]));
+    CHECK(s.seen(s.main()) == "staged rejected staged");
+    CHECK(orch::reinstateCandidate(s.service, s.ids, *p[1].candidateRevision, "", ws::Actor::user(), ws::UtcTime{1700001000000}).ok());
+    CHECK(s.seen(s.main()) == "staged staged staged");
+    CHECK(reject(p[1]));
+    CHECK(s.person.refresh().ok());
+    CHECK(ws::acceptStoredCandidate(s.person, *p[0].candidateRevision, p[0].candidateHash, p[0].baseToken, "approve").ok());
+    CHECK(s.seen(s.main()) == "applied rejected withdrawn");
+    CHECK(reject(p[0]));  // in the song already: the row keeps the first fact
+    CHECK(s.seen(s.main()) == "applied rejected withdrawn");
+    return 0;
+}
+
 // A hand edit takes nothing. An approval that names no draft: unknown, only for rows made on the version it replaced.
 int noDraftNamed() {
     Song s;
@@ -153,7 +176,7 @@ int damaged() {
 }  // namespace
 
 MG_TEST_MAIN(decided_drafts_check) {
-    if (approvalNamesItsDraft() + noDraftNamed() + promotions() + damaged()) return 1;
+    if (approvalNamesItsDraft() + rejectedMeanwhile() + noDraftNamed() + promotions() + damaged()) return 1;
     std::printf("decided_drafts_check: OK\n");
     return 0;
 }

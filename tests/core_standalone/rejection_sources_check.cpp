@@ -199,11 +199,20 @@ int damagedRestoration() {
 int inboxInOneStep() {
     Song s;
     if (s.make() != 0) return 1;
-    s.store.failNextCommitForTest();
+    const auto state = [](Song& x) { return x.sessions.load(x.session).value().task("bass@s01")->state; };
+    const auto decisions = [](Song& x) {
+        std::size_t n = 0;
+        for (const auto& e : x.store.read().take()->eventsFor(x.session.str()).take()) n += e.kind == "mode.decision" && e.payload.find(x.record) != std::string::npos;
+        return n;
+    };
+    const std::size_t before = s.events(), commits = s.store.publishedCommitsForTest();
+    s.store.failNextCommitForTest();  // stopped before the write: neither the task, nor the decision, nor the shared record
     CHECK(!inInbox(s));
     CHECK(!candidateDisposition(s.service, s.version)->rejected && s.promotion().empty());
-    CHECK(s.sessions.load(s.session).value().task("bass@s01")->state == TaskState::WaitingApproval);
+    CHECK(state(s) == TaskState::WaitingApproval && decisions(s) == 0 && s.events() == before);
     CHECK(inInbox(s));
+    CHECK(s.store.publishedCommitsForTest() == commits + 1);  // one write, so no stop can come between the three
+    CHECK(state(s) != TaskState::WaitingApproval && decisions(s) == 1);
     const auto shared = [&] {
         std::size_t n = 0;
         for (const auto& e : s.store.read().take()->eventsFor(s.version.str()).take()) n += e.kind == ws::kCandidateRejectedEvent;
@@ -211,6 +220,15 @@ int inboxInOneStep() {
     };
     CHECK(shared() == 1);
     CHECK(candidateDisposition(s.service, s.version)->history[0].rationale == "no");
+
+    Song u;  // stopped right after the write, before the answer came back: all three are there, and a second try adds nothing
+    if (u.make() != 0) return 1;
+    u.store.reportNextCommitFailedForTest();
+    CHECK(!inInbox(u));
+    CHECK(candidateDisposition(u.service, u.version)->rejected && u.promotion() == "ws.promote.rejected");
+    CHECK(state(u) != TaskState::WaitingApproval && decisions(u) == 1);
+    const std::size_t after = u.events();
+    CHECK(!inInbox(u) && u.events() == after);
 
     Song t;
     if (t.make() != 0) return 1;

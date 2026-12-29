@@ -1615,9 +1615,10 @@ bool StudioDocument::acceptPromotion(const ws::StagedPromotion& staged, const QS
                      ? Status::fail("doc.test.record_fails", "the accepted record was made to fail by the test seam")
                      : recordProposalAccepted(staged.candidate.str(), ws_->bridge->head().revision.id.str());
     if (!rec.ok()) {
-        // MG-4112 (reader K): the music is stored; the person is told the proposal is still listed as staged, and why.
+        // MG-4112 (reader K): the music is stored; the person is told that the record is missing, and why. MG-2901: the list says
+        // "accepted" all the same, as the new version names the proposal.
         qWarning("the candidate was accepted but its accepted proposal record could not be written: %s", rec.error().code.c_str());
-        promotionNote_ = tr("Its proposal could not be marked accepted (%1: %2), so it is still listed as staged.")
+        promotionNote_ = tr("The record that its proposal was accepted could not be stored (%1: %2); the proposal is listed as accepted all the same.")
                              .arg(qs(rec.error().code), qs(rec.error().message));
     }
     ok();
