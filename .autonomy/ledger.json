@@ -250235,7 +250235,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4683-key-add-remove-safe",
-      "spec_path": "specs/4683-mg-4683-key-add-remove-safe",
+      "spec_path": "specs/4683-mg-4683-keys-never-lost",
       "scope": "KeyRingSession::removeKey deletes the credential (key_ring.cpp:601) before writing the ledger (:603); FR-007 journal sink passed by real_validation.cpp:716 (MG-871 FR-013, MG-872 FR-005). Widened (sweeps G1 and J2): adding a key asks the credential store whether the label exists before writing, refuses if it does, never replaces a stored key silently and never removes on rollback a key this call did not make; also the keys panel (studio_keys.cpp:397-408, key_ring_vault.cpp:14). Also the stale-ledger check's hash-then-write race (ledger.cpp:204-221)",
       "acceptance": "AC-1: removing writes the ledger first, then the secret, and a failure of either step is named [planted: write failure] | AC-2: adding over an existing label is refused, and a rollback removes only a key this call made | AC-3: the keys panel follows the same rules",
       "state": "pending",
@@ -250254,7 +250254,8 @@
         "Ruling 404 (reversible): removing a key asks first, names its label, and Cancel is the default; test Delete then Enter = key still there (keys_panel.cpp:77, 93, 171).",
         "Research 2026-12-26: c08c9526e5 not ready (paperwork, two tests).",
         "Lead 2026-12-26: d678fc60f4 (research's points in; unbuilt; needs gui.r6_keys_panel and a last judge look). Wording branch now 03778c188a (owner); never use 956762f90d.",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A15, A16 (on the branch of MG-4962). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A15, A16 (on the branch of MG-4962). Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4683-mg-4683-key-add-remove-safe to specs/4683-mg-4683-keys-never-lost)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250395,7 +250396,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4688-restore-undo-respect-locks",
-      "spec_path": "specs/4688-mg-4688-restore-undo-respect-locks",
+      "spec_path": "specs/4688-mg-4688-going-back-keeps-locks",
       "scope": "Workspace restore, undo and redo can change locked material (service.cpp:627, :643), though the clarification says they are refused (MG-391)",
       "acceptance": "AC-1: restore, undo and redo over locked material are refused with the lock code [planted: stale undo or redo over a locked note]",
       "state": "pending",
@@ -250418,7 +250419,8 @@
         "Research 2026-12-25 (outside read, group V, READY AFTER THESE SENTENCES): New id, or widen the fix above: 'Deleting an unlocked chord in front of a locked chord is stored.'",
         "Order 2026-12-25 (research): MG-4688 with chord repair, MG-4421, MG-4352",
         "Judge 2026-12-26: ready.",
-        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests."
+        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4688-mg-4688-restore-undo-respect-locks to specs/4688-mg-4688-going-back-keeps-locks)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -250981,7 +250983,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4707-paid-sends-pause-on-save-failure",
-      "spec_path": "specs/4707-mg-4707-paid-sends-pause-on-save-failure",
+      "spec_path": "specs/4707-mg-4707-pause-paid-sends-on-save-failure",
       "scope": "Compose with Claude (mainwindow.cpp:2162 to composeWithProvider :2208-2240) never checks criticalPersistenceAvailable; RequestJournal::setSaveTracker has no src caller, so the journal check (request_journal.cpp:490) never runs (MG-350 FR-002; CLAUDE.md: pause potentially billable work on save failure). Wire it on every paid send path (window, studio, CLI route, factory); the workbench Approve and Audition are disabled after a failed save (MG-329). A read-only song folder counts as a save failure, refused before the first send (composer_session.cpp:1206, :595; MG-4103 FR-006)",
       "acceptance": "AC-1: a planted failing save refuses before any send on each path | AC-2: a read-only folder refuses before the first send | AC-3: Approve and Audition are disabled after a failed save",
       "state": "pending",
@@ -251008,7 +251010,8 @@
         "Judge 2026-12-26: a test is needed for \"Choose a folder...\" with an unsaved song when the folder already holds another song.",
         "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
         "Ruling 449 (lead, reversible; narrows ruling 369): the connection check works without a song folder, because its fixed test text and its answer hold no music. It stays behind consent and the limits, and is still refused while saving fails. The request carries the mark (a connection check), set only by checkStatus; every other Claude or remote request without a song folder stays refused. Tests: check without a folder = Done; a role request without a folder = refused, server count 0; check while saving fails = refused. First read where its cost is booked without a folder; if nowhere, book it in the app's own usage record and say so in the spec.",
-        "Row 485, worded with ruling 514 (2026-12-28, lead): every paid door except Compose with Claude refuses a new send in a song without a song folder (ruling 369 with rulings 488 and 513), so there the person's own limits no longer begin again at each start. For Compose with Claude without a song folder, which MG-4707 leaves out on purpose (FR-010), the person's own limits still begin again at each start; MG-5309 repairs it."
+        "Row 485, worded with ruling 514 (2026-12-28, lead): every paid door except Compose with Claude refuses a new send in a song without a song folder (ruling 369 with rulings 488 and 513), so there the person's own limits no longer begin again at each start. For Compose with Claude without a song folder, which MG-4707 leaves out on purpose (FR-010), the person's own limits still begin again at each start; MG-5309 repairs it.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4707-mg-4707-paid-sends-pause-on-save-failure to specs/4707-mg-4707-pause-paid-sends-on-save-failure)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251021,7 +251024,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4708-paid-output-kept-before-display",
-      "spec_path": "specs/4708-mg-4708-paid-output-kept-before-display",
+      "spec_path": "specs/4708-mg-4708-parallel-output-kept",
       "scope": "The merged_draft conflict result is saved only when storeJobCandidates (parallel_roles.cpp:528), and both product callers pass false (full_song_workflow.cpp:866, concurrent_realisation.cpp:217/243) (MG-373); settle() caps actual tokens at maxTokens; the workspace budget layer reserves 0 output tokens when there is no output limit (provider_budget.cpp:815): reserve the model's maximum",
       "acceptance": "AC-1: every validated output is stored before display [planted] | AC-2: actual tokens are not capped | AC-3: no output limit reserves the worst case",
       "state": "pending",
@@ -251040,7 +251043,8 @@
         "Research 2026-12-25 (outside read, group G, NOT NEEDED): AC-3: when one result cannot be stored, the others are still stored and the report names the one that was not [planted: return at the first failure]",
         "Research 2026-12-25 (outside read, group G, NOT NEEDED): AC-4: a product route may use a paid provider here only after each result is stored as it arrives, before the other jobs end.",
         "Judge 2026-12-26: not ready; functions after the end of a namespace (composer_session.cpp:2250); a second lost answer looks saved.",
-        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests."
+        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4708-mg-4708-paid-output-kept-before-display to specs/4708-mg-4708-parallel-output-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -251499,7 +251503,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4723-merged-draft-stored-as-candidate",
-      "spec_path": "specs/4723-mg-4723-merged-draft-stored-as-candidate",
+      "spec_path": "specs/4723-mg-4723-parallel-output-kept-and-budget",
       "scope": "A merged_draft result is not stored as a candidate (MG-373 behaviour). Check overlap with MG-4708 first",
       "acceptance": "AC-1: a merged_draft result is listed as a candidate after the run and after a restart [planted: not stored]",
       "state": "pending",
@@ -251514,7 +251518,8 @@
       "notes": [
         "from the MG-1237 outside converge 00, reserved 2026-12-25; lost work",
         "Ledger 2026-12-26: folder specs/4723-mg-4723-parallel-output-kept-and-budget; clarify, checklist and analyze open.",
-        "Judge 2026-12-26: spec ready. Split: MG-5162."
+        "Judge 2026-12-26: spec ready. Split: MG-5162.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4723-mg-4723-merged-draft-stored-as-candidate to specs/4723-mg-4723-parallel-output-kept-and-budget)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -252591,7 +252596,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4756-key-ring-locked-changes",
-      "spec_path": "specs/4756-mg-4756-key-ring-locked-changes",
+      "spec_path": "specs/4756-mg-4756-key-ring-lock",
       "scope": "Changes to the key-ring record are made under a lock on a fresh copy, so another program's key, cap, terms or removal survives (studio_keys.cpp ~131-147, 179, 214, 238, 405; keys_panel.cpp:153-196; key_ring.cpp:377)",
       "acceptance": "AC-1: two programs changing the record at once keep both changes [planted]",
       "state": "pending",
@@ -252607,7 +252612,8 @@
         "research sweep D, reserved 2026-12-25; money; comes before MG-4683",
         "Addition 2026-12-25: an import that fails halfway keeps the entry of a key it couldn't delete.",
         "Join 2026-12-26: MG-4756 with MG-4683 in one go, then MG-4874.",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A17 (on the branch of MG-4962). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A17 (on the branch of MG-4962). Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4756-mg-4756-key-ring-locked-changes to specs/4756-mg-4756-key-ring-lock)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254125,7 +254131,7 @@
         "MG-4776"
       ],
       "slug": "mg-4803-verb-call-stored-after-kept",
-      "spec_path": "specs/4803-mg-4803-verb-call-stored-after-kept",
+      "spec_path": "specs/4803-mg-4803-paid-answer-kept",
       "scope": "An AI verb call on the Claude API is closed as 'stored' only after its answer was kept; a call without that record is named when the song opens (api_verb_route.cpp:489, ai_verb_panel.cpp ~764; sweep L2). After MG-4716 and MG-4776 (same file)",
       "acceptance": "AC-1: a planted failed keep leaves the call open and it is named at the next open",
       "state": "pending",
@@ -254144,7 +254150,8 @@
         "Ledger text 2026-12-26 (research recheck b, point 4): AC-1: \"after a planted failed keep the call's closing line says that an answer arrived, no line says that it was kept, the call can't be sent again, and the next opening of the song names it once.\" spec_path: specs/4803-mg-4803-paid-answer-kept, bound when it reaches main.",
         "Lead 2026-12-26: 2d6d019ddf ready to build; 3bebf7da63 still to merge.",
         "Ruling 478 (lead, 2026-12-28): takes over from MG-4666, together with MG-5231, word for word: \"AC-1: a single send leaves a durable receipt [planted: no receipt]\". MG-4803's half is the line that says whether the answer was kept. It joins after MG-5231.",
-        "Predecessor to add by ruling 478 (mg_ledger has no command that changes predecessors, so it stands here as a note): MG-5231"
+        "Predecessor to add by ruling 478 (mg_ledger has no command that changes predecessors, so it stands here as a note): MG-5231",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4803-mg-4803-verb-call-stored-after-kept to specs/4803-mg-4803-paid-answer-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255038,7 +255045,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4831-tests-use-memory-key-store",
-      "spec_path": "specs/4831-mg-4831-tests-use-memory-key-store",
+      "spec_path": "specs/4831-mg-4831-tests-off-real-store",
       "scope": "Ten tests write made-up keys into the real Windows credential store (keys_cli_check.cpp, test_credentials.cpp:294, test_credentials_multikey.cpp:36; from MG-4741). They use an in-memory store, and no test file calls Windows directly past the guard",
       "acceptance": "AC-1: the ten tests use an in-memory store | AC-2: a check finds no test file calling the Windows store past the guard",
       "state": "pending",
@@ -255055,7 +255062,8 @@
         "AC-1 note (lead 2026-12-25): a store in memory, or one in the test's own folder when they start the real program.",
         "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): A check MUST fail when any other test source names a Windows credential call, creates the Windows store without a stand-in, calls makePlatformCredentialStore() without first giving it a stand-in, or names the setting of FR-007. test_r7_credential_store may ask the platform store for its name only.",
         "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): AC-1: the eleven tests use a store in memory, or one in the test's own folder when they start the real program. spec_path: specs/4831-mg-4831-tests-off-real-store",
-        "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): none (work to do: T014, T015, T016, T018 and an outside reader)"
+        "Research 2026-12-25 (outside read, group AA, READY AFTER THESE SENTENCES): none (work to do: T014, T015, T016, T018 and an outside reader)",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4831-mg-4831-tests-use-memory-key-store to specs/4831-mg-4831-tests-off-real-store)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -255765,7 +255773,7 @@
         "MG-4683"
       ],
       "slug": "mg-4855-key-actions-report-truthfully",
-      "spec_path": "specs/4855-mg-4855-key-actions-report-truthfully",
+      "spec_path": "specs/4855-mg-4855-key-actions-truthful",
       "scope": "Key actions don't report truthfully after double failures and a refusing store (X-6, X-7, Z-10)",
       "acceptance": "AC-1: each planted double failure and a refusing store give a truthful report",
       "state": "pending",
@@ -255785,7 +255793,8 @@
         "Lead 2026-12-26: 5a7bb1cee3; its FR-003 sentence matches today's code, while research's file still says not ready; research confirms or insists on the code change.",
         "Ruling 408 (research, 2026-12-26): its sentence.",
         "Research 2026-12-26: ready.",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A12, A13 (on the branch of MG-4962). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A12, A13 (on the branch of MG-4962). Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4855-mg-4855-key-actions-report-truthfully to specs/4855-mg-4855-key-actions-truthful)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256222,7 +256231,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4871-plan-approval-one-transaction",
-      "spec_path": "specs/4871-mg-4871-plan-approval-one-transaction",
+      "spec_path": "specs/4871-mg-4871-approve-plan-one-transaction",
       "scope": "Approving a paid AI plan is not one transaction, and an approved plan without a run has no way to start it (sweep AC-3, llm_song_plan.cpp ~1510)",
       "acceptance": "AC-1: a planted failure during approval leaves the plan unapproved and kept | AC-2: an approved plan without a run offers Start generation",
       "state": "pending",
@@ -256237,7 +256246,8 @@
       "notes": [
         "sweep AC-3, reserved 2026-12-25; money and lost work",
         "Judge 2026-12-26: ready, text first.",
-        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests."
+        "Judge 2026-12-26: f717b9c9f9 ready. Left: MG-4707 says why the folder was refused in Compose; MG-4050 busy whole history; 3 tests.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4871-mg-4871-plan-approval-one-transaction to specs/4871-mg-4871-approve-plan-one-transaction)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -256525,7 +256535,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4882-ring-key-mark-checked",
-      "spec_path": "specs/4882-mg-4882-ring-key-mark-checked",
+      "spec_path": "specs/4882-mg-4882-own-key-only",
       "scope": "A paid run can use another ring's key that lies under this ring's label; a differing key_mark is refused before sending, naming both (found with MG-4683)",
       "acceptance": "AC-1: a planted key with a differing key_mark is refused before any send, naming both marks",
       "state": "pending",
@@ -256539,7 +256549,8 @@
       "divergence": null,
       "notes": [
         "found with MG-4683, reserved 2026-12-25; money",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A14 (on the branch of MG-4962). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A14 (on the branch of MG-4962). Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4882-mg-4882-ring-key-mark-checked to specs/4882-mg-4882-own-key-only)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258662,7 +258673,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4962-settings-migration-keeps-key",
-      "spec_path": "specs/4962-mg-4962-settings-migration-keeps-key",
+      "spec_path": "specs/4962-mg-4962-old-settings-key",
       "scope": "Taking over an old settings file can write its key over a stored one when the store can't be read (migrateProviderSettings, src/qt/providersettings.cpp)",
       "acceptance": "AC-1: with a planted unreadable store the stored key is never overwritten",
       "state": "pending",
@@ -258677,7 +258688,8 @@
       "notes": [
         "reserved 2026-12-25; loss",
         "Lead 2026-12-26: bb24a07673 needs the owner's yes first.",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A10-A18 stand on its branch (texts of MG-4823, MG-4855, MG-4882, MG-4683, MG-4756, MG-4824). Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: A10-A18 stand on its branch (texts of MG-4823, MG-4855, MG-4882, MG-4683, MG-4756, MG-4824). Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4962-mg-4962-settings-migration-keeps-key to specs/4962-mg-4962-old-settings-key)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -258880,7 +258892,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-4970-killed-export-temp-cleared",
-      "spec_path": "specs/4970-mg-4970-killed-export-temp-cleared",
+      "spec_path": "specs/4970-mg-4970-stale-own-temp-files",
       "scope": "A killed export's own temp files are not cleared; only its own name pattern, and only of processes that no longer run, may be cleared",
       "acceptance": "AC-1: planted temp files of a dead export are cleared | AC-2: files of a running process or another pattern stay",
       "state": "pending",
@@ -258895,7 +258907,8 @@
       "notes": [
         "reserved 2026-12-25; work",
         "Bind at the join (2026-12-26): specs/4970-mg-4970-stale-own-temp-files.",
-        "Lead 2026-12-27: cli.group5_midi_export_e2e step 6 was red once on Windows under load: a kill inside the run's own write left the saver's hidden temporary file. 9b5132cccb (gate 9's candidate) makes the test remove only that file, as it does off Windows. The product clearing such files stays this feature."
+        "Lead 2026-12-27: cli.group5_midi_export_e2e step 6 was red once on Windows under load: a kill inside the run's own write left the saver's hidden temporary file. 9b5132cccb (gate 9's candidate) makes the test remove only that file, as it does off Windows. The product clearing such files stays this feature.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/4970-mg-4970-killed-export-temp-cleared to specs/4970-mg-4970-stale-own-temp-files)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267274,7 +267287,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5279-take-kept-on-armed-track",
-      "spec_path": "specs/5279-mg-5279-take-kept-on-armed-track",
+      "spec_path": "specs/5279-mg-5279-take-stays-with-its-track",
       "scope": "Row 522 of the count of the serious rows, lost work: a take goes to the track armed when the recording ends, not the one armed when it started. Moved out of MG-4667",
       "acceptance": "A take is kept on the track that was armed when the recording started, also after disarming or arming another track; if that track is gone or locked, the take waits and the window says so",
       "state": "pending",
@@ -267288,7 +267301,8 @@
       "divergence": null,
       "notes": [
         "reserved 2026-12-28 (row 522), lost work; moved out of MG-4667; planted fault: the take goes to the track armed today",
-        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B10. Not recorded passed because of the answer alone."
+        "Owner decision 476 (2026-12-28 18:37 EST, typed by the owner in the lead session; question 5 of gate 12, \"Approve the gate 12 wording list, with my versions where marked?\", list wording-gate-12.md, sha256 1a0454645ba1d63107506dfd017721492bb0a82f4e0559f0299776fbc6513708): \"Yes, approve it\". Its entries for this feature: B10. Not recorded passed because of the answer alone.",
+        "spec_path set to the folder gate 14 holds; the old path named a folder that main never had (spec_path changed from specs/5279-mg-5279-take-kept-on-armed-track to specs/5279-mg-5279-take-stays-with-its-track)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267485,7 +267499,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5287-status-bar-fit-settles",
-      "spec_path": "specs/5287-mg-5287-status-bar-fit-settles",
+      "spec_path": "specs/5287-mg-5287-status-bar-settles",
       "scope": "A status bar too narrow for its long texts lays itself out without end (25,492 layouts in 2 s, one core busy); proposal: do nothing when width and texts are as at the last fit. First show it on Windows",
       "acceptance": "A status bar too narrow for its long texts settles: when its width and texts are as at the last fit nothing is laid out again, and no core stays busy",
       "state": "pending",
@@ -267498,7 +267512,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 (Mac); ruling 509 withdrew gate 13; the repair is now part of gate 14 (candidate b8af58b861, joined from 8f4a52e0a8) and is recorded only from that gate, under the usual conditions; acceptance sentence written at allocation, spec may sharpen it"
+        "reserved 2026-12-28 (Mac); ruling 509 withdrew gate 13; the repair is now part of gate 14 (candidate b8af58b861, joined from 8f4a52e0a8) and is recorded only from that gate, under the usual conditions; acceptance sentence written at allocation, spec may sharpen it",
+        "spec_path set to the folder gate 14 holds; the allocation named specs/5287-mg-5287-status-bar-fit-settles, a folder that was never made (spec_path changed from specs/5287-mg-5287-status-bar-fit-settles to specs/5287-mg-5287-status-bar-settles)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -268078,7 +268093,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-28T23:57:01+00:00",
+  "updated_utc": "2026-12-29T01:28:01+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
