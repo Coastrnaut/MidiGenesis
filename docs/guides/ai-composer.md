@@ -1684,16 +1684,31 @@ The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more 
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
 checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
-does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
-the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
+(or a key that differs from one you gave) does not replace it. The status names both values, and each has a box "Use the plan's
+...", which is off at first. Type the plan's value in the Plan editor and the box goes on; type the brief's and it goes off; a click
+on the box decides again. A value of your own that is neither of the two is always used, whatever the box says. The line above
+**Approve plan and generate** names each of these values and whose it is, and the approval record keeps it. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
 You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
 and nothing is stored or generated.
 
+**Which plan Approve uses.** A line on the Compose with AI page says it before you press. It is what the Plan editor shows, saved
+or not, as long as it comes from the AI's plan that waits for your review. A plan that you save there stays linked to the AI's
+plan: when you open the song again and choose Compose with AI, the plan that you saved last for it is back in the editor.
+If the editor holds another plan (**New plan**, a plan from the brief, another plan of the list, or one saved by an older version), or
+if you rejected your saved plan, approval stops, says why, and nothing is started or sent. **File > Compose with AI** brings the
+AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
+when your saved one can't be used.
+
+Not every field of the Plan editor changes this song. The name, the key, the tempo, the metre and the sections (name, bars, order)
+do. The prompt, genre, mood, target duration, instruments, constraints and the boxes of **Work to plan** don't: the AI has already
+written its plan. If you change one of them, a line on the Compose with AI page names it before you press Approve. To have such a
+change used, change the brief and ask for a new plan.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
-`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text,
 such as `E and dark`, is refused.
 
 A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:

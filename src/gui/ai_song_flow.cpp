@@ -791,8 +791,63 @@ void AiSongFlow::setUsePlanValue(const std::string& field, bool use) {
     const auto conflicts = planValueConflicts();
     if (std::none_of(conflicts.begin(), conflicts.end(), [&](const orch::PlanDivergence& d) { return d.field == field; })) return;
     const auto it = std::find(acceptPlanValue_.begin(), acceptPlanValue_.end(), field);
-    if (use && it == acceptPlanValue_.end()) acceptPlanValue_.push_back(field);
-    if (!use && it != acceptPlanValue_.end()) acceptPlanValue_.erase(it);
+    if (use == (it != acceptPlanValue_.end())) return;
+    if (use) acceptPlanValue_.push_back(field);
+    else acceptPlanValue_.erase(it);
+    emit planValueChoicesChanged();
+    emit reviewChanged();  // MG-3988: the line names the value
+}
+
+void AiSongFlow::planValueEdited(const QString& field) {
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    if (!reviewed || !reviewed->refusal.isEmpty()) return;  // another plan: its values say nothing about this one
+    for (const auto& d : planValueConflicts()) {
+        if (qs(d.field) != field) continue;
+        if (orch::usesPlanValue(reviewed->draft, d)) setUsePlanValue(d.field, true);
+        else if (orch::usesPlanValue(reviewed->draft, orch::PlanDivergence{d.field, d.plan, d.brief})) setUsePlanValue(d.field, false);
+    }
+}
+
+void AiSongFlow::takeEditorValues() {
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    if (reviewed && reviewed->refusal.isEmpty())
+        for (const auto& d : planValueConflicts())
+            if (orch::usesPlanValue(reviewed->draft, d)) setUsePlanValue(d.field, true);
+    emit reviewChanged();
+}
+
+Result<std::vector<orch::PlanValueDecision>> AiSongFlow::decideValues(orch::PlanDraft& draft) const {
+    auto decided = orch::planValueDecisions(proposal_->divergences, acceptPlanValue_);
+    if (!decided.ok()) return decided.error();
+    std::vector<orch::PlanValueDecision> decisions = std::move(decided).take();
+    draft = orch::applyPlanValueDecisions(draft, proposal_->divergences, decisions);
+    return decisions;
+}
+
+QString AiSongFlow::reviewLine() const {
+    if (step_ != composer::AiFlowStep::Review || !proposal_) return {};
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    QString line = reviewed ? reviewed->line : tr("Approve uses the AI's plan as it came.");
+    if (reviewed && !reviewed->refusal.isEmpty()) return line;
+    // MG-3988: each field in which brief and plan differ, with the value that approval would use now and whose it is.
+    orch::PlanDraft draft = reviewed ? reviewed->draft : proposal_->draft;
+    const auto decisions = decideValues(draft);
+    if (!decisions.ok() || decisions.value().empty()) return line;
+    QStringList fields;
+    for (const auto& d : decisions.value()) {
+        if (d.decision == orch::kDecisionPlanAccepted) fields << tr("%1 %2 (the AI plan's)").arg(qs(d.field), qs(d.plan));
+        else if (d.decision == orch::kDecisionBriefKept) fields << tr("%1 %2 (the brief's)").arg(qs(d.field), qs(d.brief));
+        else if (d.field == orch::kDivergenceKey && !orch::planKeyFromText(d.value).ok())
+            fields << tr("key \"%1\" can't be read, so approval will stop").arg(qs(d.value));
+        else fields << tr("%1 %2 (yours, from the Plan editor)").arg(qs(d.field), qs(d.value));
+    }
+    return line + tr(" Where brief and plan differ: %1.").arg(fields.join(QStringLiteral("; ")));
+}
+
+QString AiSongFlow::unusedLine() const {
+    if (step_ != composer::AiFlowStep::Review || !proposal_ || !review_) return {};
+    const std::optional<ReviewedPlan> reviewed = review_();
+    return reviewed && reviewed->refusal.isEmpty() ? reviewed->unused : QString();
 }
 
 bool AiSongFlow::approvePlan() {
@@ -819,24 +874,28 @@ bool AiSongFlow::approvePlan() {
             return false;
         }
     }
-    const std::optional<orch::PlanDraft> reviewed = review_ ? review_() : std::nullopt;
-    orch::PlanDraft draft = reviewed.value_or(proposal_->draft);
+    // MG-3985: the Plan editor's content when it comes from this AI plan, saved or not; another plan stops the approval.
+    const std::optional<ReviewedPlan> reviewed = review_ ? review_() : std::nullopt;
+    if (reviewed && !reviewed->refusal.isEmpty()) {
+        setStatus(tr("Not approved: %1 Nothing was started or sent.").arg(reviewed->refusal));
+        return false;
+    }
+    orch::PlanDraft draft = reviewed ? reviewed->draft : proposal_->draft;
     draft.brief.layers = proposal_->draft.brief.layers;  // MG-3538: the Plan editor has no field for these two
     draft.brief.tuning = proposal_->draft.brief.tuning;
-    // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise (the
-    // per-field choice decides, not a value typed in the Plan editor); the decisions are recorded at adoption.
+    // MG-1280: each conflicting field takes the plan's value when its choice is on and the brief's value otherwise. MG-3988: a
+    // value of the person's own in the Plan editor, neither the brief's nor the plan's, is used instead. The decisions are
+    // recorded at adoption.
     const std::vector<orch::PlanDivergence> conflicts = proposal_->divergences;
     const std::vector<std::string> accept = acceptPlanValue_;
     std::vector<orch::PlanValueDecision> decisions;
     if (!conflicts.empty()) {
-        for (const auto& d : conflicts) draft = orch::adoptPlanValue(draft, orch::PlanDivergence{d.field, d.plan, d.brief});  // the brief's value
-        auto decided = orch::planValueDecisions(conflicts, accept);
+        auto decided = decideValues(draft);
         if (!decided.ok()) {
             setStatus(tr("Not approved: %1 (%2)").arg(qs(decided.error().message), qs(decided.error().code)));
             return false;
         }
         decisions = std::move(decided).take();
-        draft = orch::applyPlanValueDecisions(draft, conflicts, decisions);
     }
     // The generation plan is checked before anything is stored, so a plan the roles cannot run is never approved.
     auto mgl = composer::generationPlanText(proposal_->mgl, draft);
@@ -894,6 +953,8 @@ bool AiSongFlow::approvePlan() {
     for (const auto& d : decisions)
         decided += QLatin1Char(' ') + (d.decision == orch::kDecisionPlanAccepted
                                            ? tr("%1 %2: the plan's value (chosen).").arg(qs(d.field), qs(d.plan))
+                                       : d.decision == orch::kDecisionEditorValue
+                                           ? tr("%1 %2: your value from the Plan editor.").arg(qs(d.field), qs(d.value))
                                            : tr("%1 %2: the brief's value (kept).").arg(qs(d.field), qs(d.brief)));
     acceptPlanValue_.clear();
     return startRun(adopted.value(), connection, qs(mgl.value()), roles.value(), leadBrief, decided);
@@ -1319,6 +1380,20 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
         flow_->chooseLayers(value >= orch::kMinSongLayers ? value : 0);
         refreshLayers();
     });
+    // MG-3985: which plan Approve uses (shown at plan review only).
+    reviewLine_ = new QLabel(this);
+    reviewLine_->setObjectName(QStringLiteral("aiSongReviewLine"));
+    reviewLine_->setAccessibleName(tr("Plan that Approve uses"));
+    reviewLine_->setWordWrap(true);
+    reviewLine_->setTextFormat(Qt::PlainText);
+    lay->addWidget(reviewLine_);
+    unusedLine_ = new QLabel(this);
+    unusedLine_->setObjectName(QStringLiteral("aiSongUnusedLine"));
+    unusedLine_->setAccessibleName(tr("Changes that this song will not use"));
+    unusedLine_->setWordWrap(true);
+    unusedLine_->setTextFormat(Qt::PlainText);
+    lay->addWidget(unusedLine_);
+    connect(flow_, &AiSongFlow::reviewChanged, this, [this] { refreshReviewLine(); });
     // MG-1280: the per-field plan value choices (shown at plan review only).
     choices_ = new QWidget(this);
     choices_->setObjectName(QStringLiteral("aiSongPlanValueChoices"));
@@ -1446,15 +1521,26 @@ void AiSongFlowPanel::refreshChoices() {
         auto* box = new QCheckBox(tr("Use the plan's %1 (plan %2, brief %3)").arg(qs(d.field), qs(d.plan), qs(d.brief)), choices_);
         // One literal name per conflict field (the GUI inventory reads literal object names only).
         if (d.field == orch::kDivergenceTempo) box->setObjectName(QStringLiteral("planValueChoice_tempo"));
+        else if (d.field == orch::kDivergenceKey) box->setObjectName(QStringLiteral("planValueChoice_key"));  // MG-3988
         else box->setObjectName(QStringLiteral("planValueChoice_meter"));
         box->setAccessibleName(box->text());
-        box->setChecked(false);
         const std::string field = d.field;
+        const auto accepted = flow_->acceptedPlanValues();
+        box->setChecked(std::find(accepted.begin(), accepted.end(), field) != accepted.end());
         connect(box, &QCheckBox::toggled, flow_, [this, field](bool on) { flow_->setUsePlanValue(field, on); });
         choices_->layout()->addWidget(box);
         choiceBoxes_.push_back(box);
     }
     choices_->setVisible(!conflicts.empty());
+}
+
+void AiSongFlowPanel::refreshReviewLine() {
+    const QString line = flow_->reviewLine();
+    reviewLine_->setText(line);
+    reviewLine_->setVisible(!line.isEmpty());
+    const QString unused = flow_->unusedLine();
+    unusedLine_->setText(unused);
+    unusedLine_->setVisible(!unused.isEmpty());
 }
 
 void AiSongFlowPanel::refreshLayers() {
@@ -1517,6 +1603,7 @@ void AiSongFlowPanel::refresh() {
         case composer::AiFlowStep::Approve: primary_->setText(tr("Show the changes")); break;
     }
     refreshLayers();
+    refreshReviewLine();
     primary_->setAccessibleName(primary_->text());
     primary_->setEnabled(!flow_->isBusy());
     // MG-1982: the status line advises a new plan, so the step offers one. Nothing is asked until the button is pressed.

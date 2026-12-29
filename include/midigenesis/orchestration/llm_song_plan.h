@@ -195,7 +195,7 @@ std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>&
 // The person's explicit choice of the plan's value: the draft with that field set to `d.plan`. A malformed value or an
 // unknown field leaves the draft unchanged.
 PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);
-// Whether `draft` carries the plan's value of `d` (used for the adoption record).
+// Whether `draft` carries the plan's value of `d` (used for the adoption record). Keys are compared as keys: "Gm" is "G minor".
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 
 // MG-674 (R6-017): the explicit, scriptable approval of plan values. `acceptPlanValue` lists the conflict fields whose
@@ -206,23 +206,27 @@ bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 inline constexpr const char* kAcceptPlanValueFieldCode = "orch.llmplan.accept_field";
 inline constexpr const char* kDecisionBriefKept = "brief_kept";
 inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
+inline constexpr const char* kDecisionEditorValue = "editor_value";  // MG-3988: a value of the person's own, neither the brief's nor the plan's
 inline constexpr const char* kDecisionSourceDefault = "default";
 inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
 inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
+inline constexpr const char* kDecisionSourceEditor = "plan_editor";
 const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter, key (MG-1966)
 struct PlanValueDecision {
     std::string field, brief, plan;
-    std::string decision;  // brief_kept | plan_accepted
-    std::string source;    // default | accept_plan_value | invalid_plan_value
+    std::string decision;  // brief_kept | plan_accepted | editor_value
+    std::string source;    // default | accept_plan_value | invalid_plan_value | plan_editor
+    std::string value{};   // the used value of editor_value; empty (and not written) otherwise
     bool operator==(const PlanValueDecision&) const = default;
 };
 // One decision per divergence (in order). Errors: orch.llmplan.accept_field (a name that is not a conflict field).
 // Duplicate names count once.
 Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<PlanDivergence>& divergences, const std::vector<std::string>& acceptPlanValue);
-// The draft with every plan_accepted value adopted; a plan value that cannot be adopted (malformed) turns its decision
-// into brief_kept / invalid_plan_value.
+// The draft with the value that each field gets. MG-3988: a value in `draft` that is neither the brief's nor the plan's stays, whatever
+// was accepted, and its decision becomes editor_value. Otherwise the decision gives the plan's or the brief's value; a plan value
+// that cannot be adopted (malformed) turns its decision into brief_kept / invalid_plan_value. An empty key is no value.
 PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions);
-Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions);  // [{field, brief, plan, decision, source}]
+Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions);  // [{field, brief, plan, decision, source}], and value for editor_value
 std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a);
 
 enum class LlmPlanStatus { Proposed, NeedsRepair, Refused, ProviderFailed, OfflineFallback, Uncertain };

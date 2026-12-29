@@ -9,6 +9,24 @@ target_link_libraries(plan_editing_check PRIVATE mg_core)
 mg_apply_flags(plan_editing_check)
 add_test(NAME core.plan_editing COMMAND mg_core_tests plan_editing_check)
 set_tests_properties(core.plan_editing PROPERTIES PASS_REGULAR_EXPRESSION "plan_editing_check: OK" TIMEOUT 300)
+# MG-3985: a plan saved from an AI plan stores that plan's id (Qt-free).
+mg_test_program(mg_core_tests plan_ai_source_check core_standalone/plan_ai_source_check.cpp)
+target_link_libraries(plan_ai_source_check PRIVATE mg_core)
+mg_apply_flags(plan_ai_source_check)
+add_test(NAME orch.plan_ai_source COMMAND mg_core_tests plan_ai_source_check)
+set_tests_properties(orch.plan_ai_source PROPERTIES PASS_REGULAR_EXPRESSION "plan_ai_source_check: OK" TIMEOUT 300)
+# MG-3988: the value of tempo, metre and key where brief and AI plan differ (Qt-free, scripted planner).
+mg_test_program(mg_core_tests plan_third_value_check core_standalone/plan_third_value_check.cpp)
+target_link_libraries(plan_third_value_check PRIVATE mg_core)
+mg_apply_flags(plan_third_value_check)
+add_test(NAME orch.plan_third_value COMMAND mg_core_tests plan_third_value_check)
+set_tests_properties(orch.plan_third_value PROPERTIES PASS_REGULAR_EXPRESSION "plan_third_value_check: OK" TIMEOUT 300)
+# MG-3987: every stored field of a plan acts on the song or is listed as without effect (Qt-free).
+mg_test_program(mg_core_tests plan_field_table_check core_standalone/plan_field_table_check.cpp)
+target_link_libraries(plan_field_table_check PRIVATE mg_core)
+mg_apply_flags(plan_field_table_check)
+add_test(NAME ai.plan_edit_field_table COMMAND mg_core_tests plan_field_table_check)
+set_tests_properties(ai.plan_edit_field_table PROPERTIES PASS_REGULAR_EXPRESSION "plan_field_table_check: OK" TIMEOUT 300)
 
 # MG-453: region instructions - scope oracle (ticks across a metre change, in-scope/sounding/omitted notes, locks,
 # chords), payload holds exactly the scoped notes, field diagnostics, result patch matrix (boundary ticks, chosen notes,
