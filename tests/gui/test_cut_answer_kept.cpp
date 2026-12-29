@@ -134,6 +134,7 @@ private slots:
     void planLockedKeepsText();
     void planRepairRateLimited();
     void roleCutShown();
+    void roleContentRefusedShown();
     void roleTwoShown();
     void roleUsedNoBox();
     void roleResumedBrokeOffShown();
@@ -357,6 +358,19 @@ void TestCutAnswerKept::roleCutShown() {
     SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(kMaker)));
     QVERIFY(!s.plan().shown());
     copyAndSave(s.session(), s.d.filePath("answer.txt"), kPart);
+}
+
+// MG-4030: the answer came whole and is readable, but the role refuses what it says.
+void TestCutAnswerKept::roleContentRefusedShown() {
+    QTemporaryDir d;
+    Studio s(d);
+    const std::string refused = R"({"commentary":"It sounds like a well-known song. Marker-5293"})";
+    QVERIFY2(runRoles(s, {says(kReadable), says(refused)}), qPrintable(s.run()->statusText()));
+    QCOMPARE(s.mock->requests.load(), 2);
+    SAYS(s.run()->statusText(), unused(kMaker));
+    SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(kMaker)));
+    SHOWS(s.session(), refused);
+    copyAndSave(s.session(), s.d.filePath("answer.txt"), refused);
 }
 
 void TestCutAnswerKept::roleTwoShown() {

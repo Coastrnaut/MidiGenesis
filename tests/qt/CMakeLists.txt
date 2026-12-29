@@ -2678,8 +2678,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_cut_answer_kept PRIVATE Qt6::Sql)
     foreach(_ck planCutOpens planStreamBrokeOpens planDeclinedOpens planFailedRepairOpensFirst planSecondWithoutMglKeepsFirst
                 planWithoutMglOpens planTooLongBox planReopened planCompletedByHand planFailedWithoutTextAsToday planLockedKeepsText
-                planRepairRateLimited roleCutShown roleTwoShown roleUsedNoBox roleResumedBrokeOffShown roleHeldInSong roleUnrecordedOnce
-                roleNextSessionAsks roleCloseAsks roleWordsNotWritten deniedPlanOnlyInBox brokenPartRefusedByCheck deniedRoleOnlyInBox
+                planRepairRateLimited roleCutShown roleContentRefusedShown roleTwoShown roleUsedNoBox roleResumedBrokeOffShown roleHeldInSong
+                roleUnrecordedOnce roleNextSessionAsks roleCloseAsks roleWordsNotWritten deniedPlanOnlyInBox brokenPartRefusedByCheck deniedRoleOnlyInBox
                 deniedRawReplyOnlyInBox deniedReasoningNotShown)
         add_test(NAME backlog.mg5293.${_ck} COMMAND mg_studio_tests test_cut_answer_kept ${_ck})
         set_tests_properties(backlog.mg5293.${_ck} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
