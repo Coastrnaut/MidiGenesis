@@ -43,7 +43,7 @@ QString describeConsentRequest(const ConsentRequest& r) {
     for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
     s += QStringLiteral("A song with a part marked private is never sent.\n");  // MG-4342
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
-    s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
+    s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per song count").arg(r.maxRequestsPerSession) : QStringLiteral(", no request limit");
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;
     if (!r.localServerLogNote.isEmpty()) s += "\nLocal server log: " + r.localServerLogNote;
     return s;

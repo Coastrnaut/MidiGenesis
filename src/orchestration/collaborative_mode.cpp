@@ -227,7 +227,7 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
     const ws::StagedMerge& staged0 = staged.value();
     // MG-4704: the merge is prepared against main as it is stored now; the person decided on the main they had open.
     if (staged0.currentRevision != mainPerson.head().revision.id)
-        return fail("ws.service.stale", "main changed since it was opened here; look at it and promote again. Nothing was changed");
+        return fail("ws.service.stale", "main changed since it was opened here; look at it and promote again");
     const bool fastForward = staged0.baseRevision == staged0.currentRevision;
     // MG-4704: draft changes to material locked on main are left out (kept as main has it), as Edit > Merge from branch
     // does when the person keeps main's side; the promotion is then stored as a partial merge naming them. Any other

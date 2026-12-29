@@ -146,7 +146,7 @@ void KeysPanel::refresh() {
             if (!there.ok()) state += tr(", the key store could not say whether its key is stored");
             else if (k.removed && there.value() && !shared) state += tr(", key still stored");
             else if (!k.removed && !vault_->has(k.label)) state += tr(", credential missing");
-            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another key is stored");
+            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another program's key is stored under this label");
         }
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
@@ -206,8 +206,8 @@ void KeysPanel::addFromClipboard() {
 // entry that can't tell whose key it is (removalQuestion), else the usual sentence.
 bool KeysPanel::askRemove(const QString& label, const std::string& why) {
     const QString text = QString::fromStdString(why);
-    const QString stored = text.isEmpty() ? tr("The stored key is deleted on this computer for every ring and can't be brought back, unless this ring "
-                                               "didn't add it or another entry uses it.")
+    const QString stored = text.isEmpty() ? tr("This deletes the stored key from this computer, also for any other key ring that uses it, and it can't be "
+                                               "brought back. The stored key is kept if this ring didn't add it or if another entry uses it.")
                                           : text.left(1).toUpper() + text.mid(1) + QLatin1Char('.');
     const QString question = tr("Remove key %1 and its stored secret? Its spend stays in the ledger.").arg(label) + QStringLiteral("\n\n") + stored;
     if (confirm_) return confirm_(question);

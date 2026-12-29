@@ -520,4 +520,7 @@ private:
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 
+// The code of the fault that an orch.llmplan.stored_unread refusal names in its brackets: the plan is stored, only the reading back failed.
+std::string storedUnreadCode(const Error& e);
+
 }  // namespace mg::orch

@@ -276,9 +276,9 @@ Status validateKeyTerms(std::string_view text, std::string_view what) {
 
 Status ownKeyStored(const RingKey& entry, const KeyVault& vault) {
     if (entry.mark.empty() || vault.holdsMarked(entry.label, entry.mark) != std::optional<bool>(false)) return okStatus();
-    return bad("keyring.other_key", "the key stored under \"" + entry.label + "\" on this computer is not the key that this ring added as \"" + entry.label +
-                                        "\"; another key ring or program stored it, so it is not used and nothing was sent. Add your key again under a new label, "
-                                        "then remove \"" + entry.label + "\" from this ring; the other key is kept");
+    return bad("keyring.other_key", "The key stored under \"" + entry.label + "\" on this computer isn't the one this ring added. Another key ring or program stored it, "
+                                        "so it wasn't used and nothing was sent. Add your key again under a new label, then remove \"" + entry.label +
+                                        "\" from this ring. The other key is kept.");
 }
 
 Status setKeyTerms(KeyRingLedger& l, std::string_view label, std::string_view version, std::string_view source, std::string recordedAt) {
@@ -653,7 +653,7 @@ Result<bool> deleteStored(KeyVault& vault, const std::string& label) {
 }
 
 Status storeBusy(const platform::NamedProcessLock& lock, std::chrono::milliseconds wait) {
-    return bad("keyring.store_busy", lock.createFailed() ? std::string("the key store could not be locked for this change; try again, and if it keeps failing, restart the computer") : didNotFinish("changing the key store", wait));
+    return bad("keyring.store_busy", lock.createFailed() ? std::string("another change to the key store could not be kept out; try again, and if it keeps failing, restart the computer") : didNotFinish("changing the key store", wait));
 }
 
 // Steps 3 to 5 of a removal, under the store's lock: only this entry's own key is deleted. An entry from before the marks
@@ -841,8 +841,8 @@ std::vector<std::string> leftoverKeyNotices(const KeyRingLedger& l, const KeyVau
 std::string removalQuestion(const KeyRingLedger& l, const std::string& label) {
     const RingKey* k = l.find(label);
     if (!k || k->removed || !k->mark.empty() || liveWithSameName(l, label)) return {};
-    return "the entry \"" + label + "\" is from an older version and cannot tell whose key is stored under its label. Removing it deletes that key for every "
-           "ring on this computer";
+    return "the entry \"" + label + "\" comes from an older version, so MidiGenesis can't tell whose key is stored under this label. Removing it deletes that key "
+           "from this computer, also for any other key ring that uses it";
 }
 
 Result<AddedKey> addKeyToRing(const std::string& pathUtf8, KeyVault& vault, const std::string& label, const std::string& secret,
@@ -1136,9 +1136,9 @@ Status KeyRingSession::changeLocked(const KeyRingChange& change) {
 Status KeyRingSession::blockWhenUnsavedLocked(Status s, const std::string& what, const std::string& outcome) {
     if (!s.ok() && unsaved_.empty()) {
         if (s.error().code == "keyring.ledger_unconfirmed") {
-            unsaved_ = "the cost of an earlier request is booked, but the disk did not confirm it";
-            noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request is booked in the key ring, but the disk did not "
-                                                         "confirm it. Check the disk and start again to continue."});
+            unsaved_ = "the cost of an earlier request is booked, but the computer could not confirm that it is safely on the disk";
+            noticeLocked(KeyRingNotice{"ledger_unsaved", "Paid Claude work stopped: the cost of a request is booked in the key ring, but the computer could "
+                                                         "not confirm that it is safely on the disk. Check the disk, then start again."});
         } else {
             const std::string reason = keyRingReason(s.error());
             unsaved_ = "the cost of an earlier request could not be recorded: " + reason;
@@ -1224,8 +1224,8 @@ Status KeyRingSession::removeKey(const std::string& label, KeyVault& vault, std:
     c.tell = [&](bool putBack) {
         if (putBack) return std::string();
         const auto there = vault.stored(label);
-        return "\"" + label + "\" is removed from the ring, but its key " + (there.ok() && there.value() ? "is" : "may be") +
-               " still stored on this computer; if no other ring uses it, delete it in the system's key store";
+        return "\"" + label + "\" is removed from the ring, but its key " + (there.ok() && there.value() ? "is still" : "may still be") +
+               " stored on this computer; if no other ring uses it, delete it in the system's key store";
     };
     const Status changed = changeLocked(c);
     if (told) *told = whatHappened;
@@ -1312,8 +1312,8 @@ Result<std::string> KeyRingSession::preflight(std::int64_t worst) {
         if (code == "keyring.ledger_unconfirmed") {  // the reservation is in the ledger, and nothing will settle it
             text += "; nothing was sent";
             if (d.action != RolloverDecision::Action::Stop)
-                text += ". " + formatMicrosUsd(worst) + " stay reserved on \"" + ledger_.active + "\"";
-            unsaved_ = "an earlier change to the key ring is in place, but the disk did not confirm it";
+                text += ". " + formatMicrosUsd(worst) + " stay reserved on \"" + ledger_.active + "\", although nothing was sent.";
+            unsaved_ = "an earlier change to the key ring is in place, but the computer could not confirm that it is safely on the disk";
         } else if (code == "keyring.terms_missing" || code == "keyring.other_key") {
             // says itself that nothing was sent
         } else if (!file_.empty()) {

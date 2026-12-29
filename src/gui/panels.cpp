@@ -1168,7 +1168,7 @@ void ModelManager::refreshProvider() {
     }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
     const QString bad = storedKeyProblem(), unread = keyStoreProblem();
-    apiKeyStatus_->setText(!unread.isEmpty() ? tr("Not known: %1").arg(unread)
+    apiKeyStatus_->setText(!unread.isEmpty() ? unread.left(1).toUpper() + unread.mid(1)
                            : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));

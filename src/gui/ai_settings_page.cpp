@@ -268,7 +268,7 @@ QString AiSettingsPage::claudeWithoutStoredKey() const {
     if (deps_.cliRoute && deps_.cliRoute->state().chosen) {
         const auto& given = deps_.cliRoute->state().consents;
         const bool agreed = std::any_of(given.begin(), given.end(), [](const auto& c) { return !c.second.withdrawn; });
-        return agreed ? tr("The Claude API stays off until you add a key. Claude Code (subscription) stays switched on.")
+        return agreed ? tr("The Claude API stays off until you add a key. Claude Code (subscription) can still be used.")
                       : tr("The Claude API stays off until you add a key. Claude Code (subscription) stays available, and asks before the first call.");
     }
     return tr("Claude stays off until you add a key.");
