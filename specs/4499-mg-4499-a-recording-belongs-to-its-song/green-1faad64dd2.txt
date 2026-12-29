@@ -1,0 +1,27 @@
+Suites on 1faad64dd2 (macOS arm64, AppleClang, Release), 2026-12-29 13:54 to 14:28 EST
+Left out: the tests that reach the real key store (PM, 2026-12-27) and registered_run.
+
+Core:
+100% tests passed out of 3278
+Total Test time (real) = 852.09 sec
+
+Full:
+99% tests passed, 2 tests failed out of 5830
+Total Test time (real) = 2116.16 sec
+	3004 - research.r6_e34 (Failed)                          full research tier_extended
+	3174 - ux.inventory_drift (Failed)                       tier_gate
+
+MG-4499 and MG-5271 in the full suite:
+Test #1938: test_recording_belongs_to_song ......................................   Passed   26.10 sec
+Test #4746: core.mg5271_killed_command ..........................................   Passed    6.61 sec
+Test #4741: cli.mg5271.project ..................................................   Passed    0.24 sec
+Test #4742: cli.mg5271.plan .....................................................   Passed    0.09 sec
+Test #4743: cli.mg5271.same .....................................................   Passed    0.10 sec
+Test #4744: cli.mg5271.whole ....................................................   Passed    0.32 sec
+Test #4745: core.mg5271_pair ....................................................   Passed    6.38 sec
+Test #1892: test_midi_recording .................................................   Passed    2.02 sec
+Test #2666: backlog.mg_4499.ac01_every_way_asks .................................   Passed    6.21 sec
+Test #2668: backlog.mg_4499.ac03_keep_stays_in_its_song .........................   Passed    3.15 sec
+Test #2669: backlog.mg_4499.ac04_composed_song_waits ............................   Passed    3.55 sec
+Test #2670: backlog.mg_4499.ac05_without_a_recording_as_before ..................   Passed    1.52 sec
+Test #2667: backlog.mg_4499.ac02_no_track_is_armed_by_itself ....................   Passed    2.29 sec
