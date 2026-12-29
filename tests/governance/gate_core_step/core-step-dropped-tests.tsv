@@ -749,6 +749,7 @@ backlog.mg_4822.ac02_long_wait_refused	same test, same sources, runs in test-rel
 backlog.mg_4834.failed_output	same test, same sources, runs in test-release	yes
 backlog.mg_4969.other_model_notes_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4969.unknown_price	same test, same sources, runs in test-release	yes
+backlog.mg_5331.ac01_refused_plans	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes

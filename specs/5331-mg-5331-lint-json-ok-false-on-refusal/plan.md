@@ -31,7 +31,7 @@ Post-design re-check: unchanged, pass.
 
 | FR | Where | Change |
 |---|---|---|
-| FR-001, FR-002, FR-004 | `include/midigenesis/mgl/lint.h`, `src/mgl/lint.cpp` | `checkErrorsNotInLint` (which errors are missing) and `lintReportJson` with them |
+| FR-001, FR-002, FR-004 | `include/midigenesis/mgl/lint.h`, `src/mgl/lint.cpp` | `checkErrorsNotInLint` (which errors the findings lack) and `addCheckErrors` (adds them to the JSON answer) |
 | FR-001, FR-002 | `src/cli/mgl_cli.cpp` (cmdValidate) | the lint's JSON answer gets the errors of the plan check |
 | FR-004 | `src/mcp/tools/mgl_tools.cpp` (runLint) | uses the same two functions; its answer stays |
 | FR-003 | the same | exit codes and text output are not touched |
@@ -43,7 +43,7 @@ Post-design re-check: unchanged, pass.
 specs/5331-mg-5331-lint-json-ok-false-on-refusal/  spec, plan, research, contracts/lint-json.md, quickstart, tasks, checklists
 include/midigenesis/mgl/lint.h, src/mgl/lint.cpp
 src/cli/mgl_cli.cpp, src/mcp/tools/mgl_tools.cpp
-tests/core_standalone/mgl_lint_cli_check.cpp, tests/mcp/CMakeLists.txt
+tests/mcp/mgl_lint_cli_check.cpp, tests/mcp/CMakeLists.txt
 tests/r6/mgl/fixits/golden/unknown-chord.lint.json, fixable.lint.json, tests/r6/mgl/fixits/validate_fix_json.cmake
 docs/mgl/README.md
 ```

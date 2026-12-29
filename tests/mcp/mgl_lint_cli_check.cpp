@@ -1,0 +1,132 @@
+// MG-5331: `midigenesis mgl validate --lint --json` answers ok false, with an error finding, for every plan that the plan check
+// refuses, and gives the same errors as the MCP tool mgl.lint. The real program is started; offline.
+//   mgl_lint_cli_check refused CLI WORK_DIR
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
+#include "midigenesis/mcp/tool_registry.h"
+
+using mg::Json;
+namespace fs = std::filesystem;
+
+namespace {
+
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (ok) return;
+    ++failures;
+    std::printf("FAIL %s\n", what.c_str());
+}
+
+struct Plan {
+    const char* name;
+    std::string text;
+    int exit;
+    const char* code;       // the error that must be a finding; empty for a good plan
+    const char* briefGenre; // the genre that the brief states; empty: no brief
+};
+
+const std::string kGood =
+    "MGL 1\nKEY C_MAJOR\nSECTION S 2 BARS\nTHEME T { MOTIF C4 E4 G4 E4; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK A { ROLE lead; THEME T }\n";
+
+std::vector<Plan> plans() {
+    return {{"good", kGood, 0, "", ""},
+            // a patch note over a theme note of the same pitch
+            {"overlap", "MGL 1\nSECTION S 2 BARS\nTHEME T { MOTIF C4; RHYTHM 1/4 }\nTRACK A { ROLE lead; THEME T }\n"
+                        "PATCH TRACK A BARS 1..1 { NOTE C4 AT BAR 1 LENGTH 1/4 }\n", 5, "mgl.patch.overlap", ""},
+            {"engine", "MGL 1\nSECTION A 4 BARS\nTRACK T { ENGINE bass_octav; ROLE bass }\n", 5, "mgl.sem.unknown_engine", ""},
+            // the engine needs 12 semitones and gets 5
+            {"register", "MGL 1\nKEY C_MAJOR\nSECTION VERSE 4 BARS\nHARMONY main { C | F | G | C }\n"
+                         "TRACK LOW { ENGINE bass_octave; ROLE BASS; REGISTER E1..A1 }\n", 6, "mgl.compile.engine_failed", ""},
+            {"brief", "MGL 1\nGENRE rock\n" + kGood.substr(6), 5, "mgl.sem.brief_genre_mismatch", "lofi"}};
+}
+
+// The error findings as "code@line:column", in the order of the answer.
+std::string errorsOf(const Json& answer) {
+    std::string out;
+    for (const auto& f : answer["findings"].asArray())
+        if (f["severity"].asString() == "error")
+            out += f["rule"].asString() + "@" + std::to_string(f["line"].asInt()) + ":" + std::to_string(f["column"].asInt()) + " ";
+    return out;
+}
+// The errors of the plan check that are no finding with the same code and place.
+std::string missingIn(const Json& answer) {
+    std::string out;
+    for (const auto& d : answer["validation"].asArray()) {
+        if (d["severity"].asString() != "error") continue;
+        int n = 0;
+        for (const auto& f : answer["findings"].asArray())
+            n += f["severity"].asString() == "error" && f["rule"].asString() == d["code"].asString() && f["line"].asInt() == d["line"].asInt() &&
+                 f["column"].asInt() == d["column"].asInt() && f["message"].asString() == d["message"].asString();
+        if (n != 1) out += d["code"].asString() + " (" + std::to_string(n) + " times) ";
+    }
+    return out;
+}
+
+int refused(const std::string& exe, const fs::path& work) {
+    fs::remove_all(work);
+    fs::create_directories(work);
+    const auto registry = mg::mcp::builtinRegistry();
+    int wrongYes = 0;
+    for (const Plan& p : plans()) {
+        const std::string who = p.name;
+        const fs::path file = work / (who + ".mgl");
+        std::ofstream(file, std::ios::binary) << p.text;
+        std::vector<std::string> args{"mgl", "validate", file.string(), "--lint", "--json"};
+        if (*p.briefGenre) {
+            const fs::path brief = work / (who + ".json");
+            Json hints = Json::object();
+            hints["genre"] = Json(std::string(p.briefGenre));
+            Json b = Json::object();
+            b["hints"] = hints;
+            std::ofstream(brief, std::ios::binary) << b.dump();
+            args.insert(args.end(), {"--brief", brief.string()});
+        }
+        std::fflush(nullptr);
+        const auto run = mg::platform::runCommand(exe, args, mg::platform::CommandOptions{});
+        check(run.exitCode == p.exit, who + ": exit code " + std::to_string(run.exitCode) + ", want " + std::to_string(p.exit) + ": " + run.err);
+        const auto parsed = Json::parse(run.out);
+        check(parsed.ok(), who + ": the answer is JSON: " + run.out.substr(0, 200));
+        if (!parsed.ok()) continue;
+        const Json& cli = parsed.value();
+        const bool good = p.exit == 0;
+        check(cli["validationOk"].asBool(!good) == good, who + ": validationOk as before");
+        check(cli["ok"].asBool(!good) == good, who + ": ok is " + (good ? "false for a good plan" : "true for a refused plan"));
+        wrongYes += !good && cli["ok"].asBool(false);
+        check((cli["errors"].asInt() > 0) == !good, who + ": errors is " + std::to_string(cli["errors"].asInt()));
+        check(missingIn(cli).empty(), who + ": errors of the plan check that are not one finding each: " + missingIn(cli));
+        if (*p.code) check(errorsOf(cli).find(p.code) != std::string::npos, who + ": no finding " + p.code + ": " + errorsOf(cli));
+        if (*p.briefGenre) continue;  // the MCP tool takes no brief
+        Json a = Json::object();
+        a["source"] = Json(p.text);
+        mg::mcp::ToolContext ctx;
+        const auto o = registry.call("mgl.lint", a, ctx);
+        check(o && !o->isError, who + ": mgl.lint answers");
+        if (!o || o->isError) continue;
+        const Json& mcp = o->structured;
+        check(mcp["ok"].asBool() == cli["ok"].asBool() && mcp["errors"].asInt() == cli["errors"].asInt(), who + ": ok and errors as mgl.lint");
+        check(errorsOf(mcp) == errorsOf(cli), who + ": the command lists " + errorsOf(cli) + "but mgl.lint " + errorsOf(mcp));
+    }
+    if (failures) {
+        std::printf("refused plans that answer ok true: %d\n", wrongYes);
+        return 1;
+    }
+    std::printf("mgl_lint_cli_check refused: OK\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(mgl_lint_cli_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    if (which == "refused" && argc == 4) return refused(argv[2], argv[3]);
+    std::printf("usage: mgl_lint_cli_check refused CLI WORK_DIR\n");
+    return 2;
+}

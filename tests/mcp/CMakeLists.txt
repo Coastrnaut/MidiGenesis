@@ -380,6 +380,13 @@ foreach(_mg4121_case IN ITEMS named fixtures valid)
     set_tests_properties(mcp.mg4121_lint_validate.${_mg4121_case} PROPERTIES TIMEOUT 600
         PASS_REGULAR_EXPRESSION "mgl_lint_validate_check ${_mg4121_case}: OK")
 endforeach()
+# MG-5331: `midigenesis mgl validate --lint --json` answers ok false for each plan that the plan check refuses, as mgl.lint does.
+mg_test_program(mg_core_tests mgl_lint_cli_check "${CMAKE_CURRENT_SOURCE_DIR}/mcp/mgl_lint_cli_check.cpp")
+target_link_libraries(mgl_lint_cli_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_cli_check)
+add_test(NAME backlog.mg_5331.ac01_refused_plans COMMAND mg_core_tests mgl_lint_cli_check refused $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mg5331_refused")
+set_tests_properties(backlog.mg_5331.ac01_refused_plans PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_lint_cli_check refused: OK")
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
