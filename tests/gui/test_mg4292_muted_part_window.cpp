@@ -3,6 +3,7 @@
 //   bundle      File > Export bundle: the status bar message ends with the line of
 //               specs/4292-mg-4292-muted-part-named-everywhere/contracts/muted-parts.md; with "Leave out muted tracks"
 //               (bo.excludeMuted) the line says it is left out;
+//   notation    MG-1529: the same message names a mistake in the notation of the score;
 //   production  File > Export production MIDI: the same line at the end of its message;
 //   planned     File > Export MIDI file: the same line; a 32-lane song split over files names its muted lane once;
 //   unmuted     the same song with nothing muted: no message names a muted part;
@@ -121,6 +122,26 @@ private slots:
         const QByteArray muted = bytesOf(d.filePath("a/song/full_composition.mid"));
         QVERIFY(!muted.isEmpty());
         QCOMPARE(muted, bytesOf(d.filePath("b/song/full_composition.mid")));
+    }
+
+    // MG-1529: a mistake in the notation of the score. F# major has an E# where the score writes F; C major has none.
+    void notation() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        exporter::BundleOptions bo;
+        bo.renderAudio = false;
+        Composition c = twoParts(false);
+        c.tracks.pop_back();
+        c.tracks[0].notes.resize(1);
+        c.tracks[0].notes[0].pitch = 65;
+        c.key = {6, "major"};
+        w.document()->setComposition(c, "seed");
+        QVERIFY2(w.exportBundleTo(d.path(), "sharps", bo).ok(), qPrintable(message(w)));
+        QVERIFY2(message(w).contains(QStringLiteral("in the notation of the score, first: bar 1, part 1 \"Lead\": 1 note written as F instead of E#")), qPrintable(message(w)));
+        c.key = {0, "major"};
+        w.document()->setComposition(c, "seed");
+        QVERIFY2(w.exportBundleTo(d.path(), "plain", bo).ok(), qPrintable(message(w)));
+        QVERIFY2(!message(w).contains(QStringLiteral("in the notation of the score")), qPrintable(message(w)));
     }
 
     void production() {
