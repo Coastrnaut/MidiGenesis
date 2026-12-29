@@ -307,6 +307,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         auto again = planner.adoptAndStart(firstAttempt, *proposal->draft, cfg, sessions, TaskActor::user(), true);
         LP_CHECK(!again.ok() && again.error().code == "orch.llmplan.adopted");
         LP_CHECK(planner.attempt(firstAttempt).take()->adoptedPlan == a.value().start.record.id);
+        LP_CHECK(!planner.attempt(firstAttempt).take()->approvedRun);  // MG-3985: an approval that names no roles stays without
         ++scenarios;
     }
 
@@ -318,8 +319,11 @@ MG_TEST_MAIN(llm_song_plan_check) {
         edited.brief.tempoBpm = edited.brief.tempoBpm == 100 ? 101 : 100;
         DurableSessionConfig cfg;
         cfg.branch = "main";
-        auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user(), true);
+        // MG-3985 FR-013: the approval keeps the chosen roles, and what the lead composer is told.
+        const ApprovedRun run{{"percussion_specialist", "lead_composer"}, "jazz", 90.0};
+        auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user(), true, run);
         LP_CHECK(a.ok());
+        LP_CHECK(planner.attempt(offlineAttempt).take()->approvedRun == run);
         auto pv = planner.provenanceOf(a.value().start.record.id).take();
         LP_CHECK(pv && pv->edited && pv->source == kPlanSourceOffline && pv->fallbackReason == "Claude is not reachable");
         LP_CHECK(pv->draftHash == planDraftHash(*proposal->draft) && pv->revisionHash == planDraftHash(edited));
@@ -377,7 +381,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(!at.empty());
             auto prop = pl.attempt(at).take();
             LP_CHECK(prop && prop->draft);
-            const std::size_t calls = inner->calls();
+            const int calls = inner->calls();
             const std::size_t n = countEvents(w.st, "");
             w.st.failNextCommitForTest();
             auto failed = pl.adoptAndStart(at, *prop->draft, cfg, ss, TaskActor::user(), true);
@@ -463,7 +467,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
             LP_CHECK(!at.empty());
             auto prop = pl.attempt(at).take();
             LP_CHECK(prop && prop->draft);
-            const std::size_t calls = inner->calls();
+            const int calls = inner->calls();
             const auto stored = [&] {
                 return std::vector<std::size_t>{PlanEditor(w.song, w.ids, StepClock{}).list().value().size(), ss.list().value().size(),
                                                 countEvents(w.st, kLlmPlanAdoptedEvent)};

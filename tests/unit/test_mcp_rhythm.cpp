@@ -469,6 +469,13 @@ void TestMcpRhythm::fillBeforeSectionLastBarOnly() {
     for (const auto& t : cand.plan.tracks)
         if (t.name == "DRUMS") QCOMPARE(t.engine.value_or(""), std::string("drums_four_on_floor"));
 
+    // SC-001 planted: the same fill over bars 3 and 4 does reach an earlier bar, and the comparison above sees it.
+    const auto wide = call({{"from_bar", Json(3)}, {"to_bar", Json(4)}});
+    QVERIFY2(!wide.isError, wide.text.c_str());
+    const std::string wideId = wide.structured["candidate_id"].asString();
+    QVERIFY(notesOf(before, "DRUMS", false) != notesOf(s->candidates.at(wideId).project, "DRUMS", false));
+    s->candidates.erase(wideId);
+
     // Keep the fill, then undo it: the transaction shown with the preview, on the opened project.
     const auto shown = mgl::loadTransactionJson(r.structured["provenance"]["transaction"].asString());
     QVERIFY(shown.ok());

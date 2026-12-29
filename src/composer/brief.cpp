@@ -122,7 +122,7 @@ void markNewBrief(SongBrief& b) {
         // MG-4136: or the earlier reading would compose the time of a part ("a 30 second intro") as the song's
         (!lengthFromText(b.prompt, newest).seconds &&
          ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, now).durationSeconds))
-        b.reading = static_cast<int>(newest);
+        b.reading = static_cast<int>(ai::leastReadingLikeNewest(b.prompt));  // MG-4310: 4 only when it matters
 }
 
 std::string readingNote(const SongBrief& b) {
@@ -132,11 +132,15 @@ std::string readingNote(const SongBrief& b) {
     if (const auto len = lengthFromText(b.prompt, ai::kNewestRequestReading); !b.durationSeconds && len.any()) {
         differences.push_back("its plan keeps the default length, not \"" + len.text + "\"");
     }
+    // MG-4310: the plan's earlier reader knows digits only, the composer's also "waltz": the plan's metre is never silent
+    if (const auto m = ai::statedMeterInPrompt(b.prompt, ai::kNewestRequestReading);
+        !b.meter && m.source == "inherited" && !meterFromText(b.prompt, ai::RequestReading::Earlier))
+        differences.push_back("its plan keeps the default metre, not \"" + m.text + "\" (" + std::to_string(m.meter->first) + "/" + std::to_string(m.meter->second) + ")");
     if (differences.empty()) return "";
     std::string what;
     for (const auto& d : differences) what += (what.empty() ? "" : ", ") + d;
     return "note: this brief file has no \"reading\" field, so it is read as when it was stored: " + what + "; add \"reading\": " +
-           std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read it as a new request";
+           std::to_string(static_cast<int>(ai::leastReadingLikeNewest(b.prompt))) + " to read it as a new request";
 }
 
 bool briefIsEmpty(const SongBrief& b) {
@@ -904,7 +908,8 @@ std::vector<std::string> requestNotes(const SongBrief& b) {
     const auto c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     std::vector<std::string> out;
     for (auto& line : ai::requestNoteLines(c))
-        if (!(b.tempo && (line.rfind("tempo ", 0) == 0 || line.find(" is not read as a new tempo") != std::string::npos ||
+        if (!(b.meter && ai::metreNoteLine(line)) &&  // MG-4310: the metre field answers it
+            !(b.tempo && (line.rfind("tempo ", 0) == 0 || line.find(" is not read as a new tempo") != std::string::npos ||
                           line.find(" is refused, so it is not the tempo") != std::string::npos ||
                           line.rfind("several tempi stated", 0) == 0)))
             out.push_back(std::move(line));
@@ -940,7 +945,7 @@ std::string lengthNote(const SongBrief& b) {
 
 std::optional<Meter> meterFromText(std::string_view t, ai::RequestReading reading) {
     if (reading >= ai::RequestReading::NoteValues) {  // MG-3952: one rule with the prompt compiler
-        const auto m = ai::statedMeterInPrompt(std::string(t)).meter;
+        const auto m = ai::statedMeterInPrompt(std::string(t), reading).meter;
         if (!m) return std::nullopt;
         return Meter{m->first, m->second};
     }

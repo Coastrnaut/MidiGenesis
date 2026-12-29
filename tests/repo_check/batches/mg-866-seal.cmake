@@ -1,6 +1,6 @@
 # MG-866 (part "seal"): the Paper v2 plan sealed holdout check (MG-649, plan item 245) and the frozen main fixture set check (MG-659,
-# R6-004) are ported from tests/r6/holdout_sealed/*.py and tests/r6/fixture_manifest/*.py to mg_repo_check under their
-# unchanged CTest names (subcommands holdout-sealed, fixture-manifest; the seeded redraw is draw-targets). Parity record
+# R6-004) are ported from tests/r6/holdout_sealed/*.py and tests/r6/fixture_manifest/*.py to mg_repo_check (subcommands
+# holdout-sealed, fixture-manifest; the seeded redraw is draw-targets). Only the first one is still a CTest. Parity record
 # tests/repo_check/parity/mg-866-seal.json.
 
 # MG-649: sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
@@ -38,5 +38,5 @@ _mg_866_seal_jobs_test(NAME governance.r6_holdout_sealed CHECK holdout-sealed TI
     ARGS --git "${_mg_866_seal_git}" --all
     PASS_REGULAR_EXPRESSION "holdout sealed: OK")
 
-# MG-659: frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
-# manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
+# MG-659: the check of the frozen main fixture set (governance.r6_fixture_manifest) is not a CTest since 2026-12-15 (owner
+# decision 96). By hand: mg_repo_check fixture-manifest --all. MG-4495 (open) asks for it to be registered again.

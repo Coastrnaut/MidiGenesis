@@ -2,6 +2,7 @@
 // interface). Qt-free.
 //   census-check ROOT          every historical id (tests/catalog/fixtures.json) has exactly one native registration
 //   census-report ROOT OUT     one TSV row per registered or historical id (working table, written outside the repo)
+//   overlap-check ROOT         MG-3614: tests/catalog/overlap.tsv against the historical ids and the counts of its spec
 //   metadata-write ROOT        regenerates tests/catalog/metadata.json from the native registry
 //   metadata-check ROOT        two derivations are identical, the committed snapshot is fresh, no breaking change
 //                              against it without a migration, and every parameter has an audited unit
@@ -12,6 +13,7 @@
 // write a snapshot with an unmigrated breaking change against the baseline.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -72,6 +74,31 @@ std::string join(const std::vector<std::string>& v) {
     return s.empty() ? "-" : s;
 }
 
+std::string censusReportText(const std::string& root, std::size_t* rows);
+
+// MG-3611 FR-006, SC-004: the report has one row for each historical id, with a status.
+int censusReportProblems(const std::string& root, const std::vector<std::string>& ids) {
+    std::size_t rows = 0;
+    std::istringstream text(censusReportText(root, &rows));
+    std::map<std::string, std::vector<std::string>> statusOf;
+    std::string line;
+    std::getline(text, line);  // the heading
+    std::size_t read = 0;
+    for (; std::getline(text, line); ++read) {
+        const auto tab = line.find('\t'), next = line.find('\t', tab + 1);
+        if (tab == std::string::npos || next == std::string::npos) continue;
+        statusOf[line.substr(0, tab)].push_back(line.substr(tab + 1, next - tab - 1));
+    }
+    int problems = read == rows ? 0 : 1;
+    for (const auto& id : ids) {
+        const auto& found = statusOf[id];
+        if (found.size() == 1 && (found[0] == "registered" || found[0] == "disabled")) continue;
+        std::printf("census report: %s has %zu rows, status '%s'\n", id.c_str(), found.size(), found.empty() ? "" : found[0].c_str());
+        ++problems;
+    }
+    return problems;
+}
+
 int censusCheck(const std::string& root) {
     const auto ids = historicalIds(root);
     if (ids.empty()) {
@@ -94,7 +121,7 @@ int censusCheck(const std::string& root) {
                 std::printf("census: policy id %s has no registration\n", id.c_str());
                 ++missing;
             }
-    if (!c.ok() || missing) {
+    if (!c.ok() || missing || censusReportProblems(root, ids)) {
         std::printf("census: FAILED\n");
         return 1;
     }
@@ -102,7 +129,70 @@ int censusCheck(const std::string& root) {
     return 0;
 }
 
-int censusReport(const std::string& root, const std::string& outPath) {
+// MG-3614: the committed overlap table: one row for each historical id, one category each, and the counts of its spec (SC-001 to SC-004).
+int overlapCheck(const std::string& root) {
+    std::string text;
+    if (!readFile(catalogDir(root) / "overlap.tsv", text)) {
+        std::printf("overlap: tests/catalog/overlap.tsv missing\n");
+        return 1;
+    }
+    std::istringstream in(text);
+    std::string line;
+    std::getline(in, line);  // the heading: id, class, primary_category, flags, shared_code_with, close pairs, same effect, gaps, recommendation
+    std::vector<std::string> ids;
+    std::map<std::string, int> category, flag, gap;
+    int problems = 0, unproven = 0;
+    const auto parts = [](const std::string& s, const std::string& by) {
+        std::vector<std::string> out;
+        std::size_t from = 0;
+        for (std::size_t at = 0; (at = s.find(by, from)) != std::string::npos; from = at + by.size()) out.push_back(s.substr(from, at - from));
+        out.push_back(s.substr(from));
+        return out;
+    };
+    while (std::getline(in, line)) {
+        const auto cells = parts(line, "\t");
+        if (cells.size() != 9) {
+            std::printf("overlap: a row has %zu cells: %s\n", cells.size(), line.c_str());
+            ++problems;
+            continue;
+        }
+        ids.push_back(cells[0]);
+        ++category[cells[2]];
+        for (const auto& f : parts(cells[3], "; ")) ++flag[f];
+        for (const auto& g : parts(cells[7], "; ")) ++gap[g];
+        if (cells[8] == "consolidate: no (no differential proof)") ++unproven;
+        else if (cells[8] != "keep") {
+            std::printf("overlap: %s is recommended '%s'\n", cells[0].c_str(), cells[8].c_str());
+            ++problems;
+        }
+    }
+    auto want = historicalIds(root), have = ids;
+    std::sort(want.begin(), want.end());
+    std::sort(have.begin(), have.end());
+    if (want.empty() || want != have) {
+        std::printf("overlap: %zu rows do not match the %zu historical ids one to one\n", have.size(), want.size());
+        ++problems;
+    }
+    const auto count = [&](const char* what, int found, int expected) {
+        if (found == expected) return;
+        std::printf("overlap: %s: %d, expected %d\n", what, found, expected);
+        ++problems;
+    };
+    count("distinct function", category["distinct function"], 220);
+    count("shared code", category["shared code, distinct parameters"], 48);
+    count("defect fixed", category["defect fixed (F05)"], 14);
+    count("claim corrected", category["distinct, claim corrected (F05)"], 10);
+    count("no differential proof", unproven, 26);
+    count("attack-motion profiles", flag["direct-edit profile (attack motion)"], 47);
+    count("filters", flag["filter (policy selector)"], 11);
+    count("direct-edit actions", flag["direct edit (policy action)"], 3);
+    count("profiles that change nothing", gap["profile changes nothing on the four synthetic lanes"], 13);
+    count("untested claims", gap["untested claim"], 103);
+    std::printf("overlap: %zu rows, %d problems\n", ids.size(), problems);
+    return problems ? 1 : 0;
+}
+
+std::string censusReportText(const std::string& root, std::size_t* rows) {
     Json fixtures;
     const auto ids = historicalIds(root, &fixtures);
     const auto meta = catalogMetadata(GeneratorRegistry::builtin());
@@ -141,8 +231,14 @@ int censusReport(const std::string& root, const std::string& outPath) {
                "\t" + (prof.isObject() ? prof["percussion_only"].dump() : "") + "\t" + e["surfaces"]["policy_selector"].dump() +
                "\t" + e["surfaces"]["policy_action"].dump() + "\t" + (historical ? fx["sha256"].asString() : "") + "\n";
     }
-    if (!writeFile(outPath, tsv)) return 1;
-    std::printf("census report: %zu rows\n", all.size());
+    *rows = all.size();
+    return tsv;
+}
+
+int censusReport(const std::string& root, const std::string& outPath) {
+    std::size_t rows = 0;
+    if (!writeFile(outPath, censusReportText(root, &rows))) return 1;
+    std::printf("census report: %zu rows\n", rows);
     return 0;
 }
 
@@ -386,7 +482,7 @@ int metadataSelftest() {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: catalog_metadata_tool census-check|metadata-write|metadata-check ROOT | census-report ROOT OUT | metadata-selftest\n");
+    std::fprintf(stderr, "usage: catalog_metadata_tool census-check|overlap-check|metadata-write|metadata-check ROOT | census-report ROOT OUT | metadata-selftest\n");
     return 2;
 }
 
@@ -397,6 +493,7 @@ MG_TEST_MAIN_ARGS(catalog_metadata_tool, int argc, char** argv) {
     const std::string cmd = argv[1];
     if (cmd == "census-check" && argc == 3) return censusCheck(argv[2]);
     if (cmd == "census-report" && argc == 4) return censusReport(argv[2], argv[3]);
+    if (cmd == "overlap-check" && argc == 3) return overlapCheck(argv[2]);
     if (cmd == "metadata-write" && argc == 3) return metadataWrite(argv[2]);
     if (cmd == "metadata-check" && argc == 3) return metadataCheck(argv[2]);
     if (cmd == "metadata-selftest" && argc == 2) return metadataSelftest();

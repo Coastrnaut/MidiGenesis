@@ -79,10 +79,12 @@ void writeReal() {
     writeFile(folder / "inside.txt", "keep\n");
     const std::vector<std::uint8_t> midi = mg::midi::writeSmf(mg::midi::compositionToSmf(revisionSong(3)));
     int cases = 0;
-    auto check = [&](const std::string& what, const fs::path& target, const mg::Status& st) {
+    // Each case names the documented code of the step that fails (spec story 3, scenario 1): no new file beside the target io.open,
+    // no copy for the backup io.backup, no replacing io.rename.
+    auto check = [&](const std::string& what, const fs::path& target, const std::string& code, const mg::Status& st) {
         expect(!st.ok(), what + ": refused");
         if (!st.ok()) std::cout << what << " code=" << st.error().code << "\n";
-        expect(!st.ok() && !st.error().code.empty() && st.error().code.rfind("io.", 0) == 0, what + ": typed io.* code");
+        expect(!st.ok() && st.error().code == code, what + ": code " + code);
         // MG-1092b (F40-19): every refusal names the path, including the project save's io.backup refusal.
         expect(namesPath(st, target), what + ": message names the path");
         if (!st.ok()) std::cout << what << " message=" << st.error().message << "\n";
@@ -93,20 +95,20 @@ void writeReal() {
     };
     {
         const fs::path t = blocker / "song.mgproj";
-        check("project save, parent is a file", t, saveWithRecord(t, [&] { return mg::saveProject(mg::pathToUtf8(t), revisionSong(3)); }));
+        check("project save, parent is a file", t, "io.open", saveWithRecord(t, [&] { return mg::saveProject(mg::pathToUtf8(t), revisionSong(3)); }));
     }
     {
         const fs::path t = blocker / "song.mid";
-        check("MIDI write, parent is a file", t, saveWithRecord(t, [&] { return mg::midi::writeFileAtomic(mg::pathToUtf8(t), midi); }));
+        check("MIDI write, parent is a file", t, "io.open", saveWithRecord(t, [&] { return mg::midi::writeFileAtomic(mg::pathToUtf8(t), midi); }));
     }
     {
         const fs::path t = folder;
-        check("project save, target is a folder", t, saveWithRecord(t, [&] { return mg::saveProject(mg::pathToUtf8(t), revisionSong(3)); }));
+        check("project save, target is a folder", t, "io.backup", saveWithRecord(t, [&] { return mg::saveProject(mg::pathToUtf8(t), revisionSong(3)); }));
         expect(leftovers(t).empty(), "project save, target is a folder: no temporary file");
     }
     {
         const fs::path t = folder;
-        check("MIDI write, target is a folder", t, saveWithRecord(t, [&] { return mg::midi::writeFileAtomic(mg::pathToUtf8(t), midi); }));
+        check("MIDI write, target is a folder", t, "io.rename", saveWithRecord(t, [&] { return mg::midi::writeFileAtomic(mg::pathToUtf8(t), midi); }));
         expect(leftovers(t).empty(), "MIDI write, target is a folder: no temporary file");
     }
     count("real_failure_cases", cases);

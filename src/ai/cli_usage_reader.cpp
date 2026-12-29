@@ -551,6 +551,23 @@ SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const Usag
     return out;
 }
 
+UsageReading ownReportBeside(const UsageReading& own, const UsageReading& inFile) {
+    const bool refusal = inFile.weeklyRejected || inFile.fiveHourRejected;
+    const bool ownRefusal = own.weeklyRejected || own.fiveHourRejected;
+    if (inFile.readAt <= own.readAt && (ownRefusal || !refusal)) return own;
+    if (own.fiveHourReported && !inFile.fiveHourReported && !refusal) {
+        UsageReading u = own;
+        if (inFile.weeklyReported && (!u.weeklyReported || inFile.weeklyPercent > u.weeklyPercent)) {
+            u.weeklyPercent = inFile.weeklyPercent;
+            u.weeklyReported = true;
+        }
+        return u;
+    }
+    UsageReading u = inFile;
+    u.shared = true;
+    return u;
+}
+
 std::optional<StreamUsage> readingFromStream(std::string_view raw) {
     std::optional<StreamUsage> out;
     std::size_t pos = 0;

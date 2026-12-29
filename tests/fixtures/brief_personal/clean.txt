@@ -12,3 +12,6 @@ bossa nova in A minor with nylon guitar, light shaker and a flute melody
 heavy industrial metal at 140 BPM in drop D with a breakdown at bar 49
 a cheerful reggae skank with a dub section, tempo 76, key G major
 a healing, calm ambient piece with long pads and slow arpeggios
+a bass riff on the degrees 1 5 6 4 1 5 6 4 in A minor
+a lead line on the MIDI notes 60 62 64 65 67, then back down
+an accent pattern of 12 8 12 8 12 8 steps. It repeats

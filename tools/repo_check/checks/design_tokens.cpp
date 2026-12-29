@@ -365,6 +365,8 @@ std::vector<std::string> checkRest(const Value& tok, const fs::path& iconDir) {
         const Value w = s.get("weight");
         if (!(py::eq(w, I(400)) || py::eq(w, I(600)))) errs.push_back("ERROR type " + n + ": weight must be 400 or 600");
         if (numLess(s.get("line", I(0)), s.get("size", I(0)))) errs.push_back("ERROR type " + n + ": line height below size");
+        // FR-003: no italics (the status labels themselves are fixed in sentence case below).
+        if (s.get("italic").truthy() || py::eq(s.get("style"), Value::string("italic"))) errs.push_back("ERROR type " + n + ": italics are not used");
     }
     const Value spacing = tok.get("spacing", Value::object());
     for (std::size_t i = 0; i < spacing.keys().size(); ++i) {
@@ -839,6 +841,10 @@ void selfTest(Cases& c, const Context& ctx) {
          "ERROR status saved"},
         {"font_too_small", [&](Value& d) { d["typography"]["ramp"]["caption"].set("size", Value::integer(10)); },
          "ERROR type caption"},
+        {"font_italic", [&](Value& d) { d["typography"]["ramp"]["caption"].set("italic", Value::boolean(true)); },
+         "ERROR type caption: italics"},
+        {"status_label_title_case", [&](Value& d) { d["status"]["notSaved"].set("label", Value::string("Not Saved")); },
+         "ERROR status notSaved"},
         {"spacing_grid", [&](Value& d) { d["spacing"].set("sm", Value::integer(6)); }, "ERROR spacing sm"},
         {"control_min", [&](Value& d) { d["sizes"].set("controlMin", Value::integer(20)); }, "ERROR size controlMin"},
         {"motion_reduced", [&](Value& d) { d["motion"]["panel"].set("reducedMs", Value::integer(120)); }, "ERROR motion panel"},

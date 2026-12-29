@@ -111,6 +111,18 @@ if(NOT files_spaces STREQUAL files_unicode)
     list(LENGTH files_unicode nunicode)
     list(APPEND bad "the two installs hold different files (${nfiles} and ${nunicode}); compare the two manifests in ${WORK}")
 endif()
+# MG-098 FR-003: an install never carries a SoundFont. Planted: the same look at a list with one must find it.
+set(_sound_font "[.][sS][fF][23]$")
+set(_fonts ${files_spaces} ${files_unicode})
+list(FILTER _fonts INCLUDE REGEX "${_sound_font}")
+if(_fonts)
+    list(APPEND bad "the install holds a SoundFont: ${_fonts}")
+endif()
+set(_fonts ${files_spaces} "share/midigenesis/Planted.SF2")
+list(FILTER _fonts INCLUDE REGEX "${_sound_font}")
+if(NOT _fonts)
+    list(APPEND bad "a planted SoundFont was not seen")
+endif()
 
 # ---- 3. reference from the build tree, then installed runs from an unrelated folder ----
 execute_process(COMMAND "${CLI}" generate --preset techno --seed 7 --out "${WORK}/reference.mid"

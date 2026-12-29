@@ -7,6 +7,7 @@
 #include <filesystem>
 
 #include "../support/mg5234_stand_in_person.h"
+#include "../support/short_path.h"
 #include "midigenesis/qt/auditstore.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/fluidsynth_loader.h"
@@ -32,8 +33,15 @@ bool linkFolder(const QString& link, const QString& target) {
     return !ec;
 #endif
 }
+// The form a path has on the disk: links followed and short names (D:/LONGNA~1) written in full, as far as it exists;
+// the rest as written. Two spellings of one folder give one form.
+QString diskForm(const QString& path) {
+    std::error_code ec;
+    const std::filesystem::path real = std::filesystem::weakly_canonical(std::filesystem::path(QDir::cleanPath(path).toStdU16String()), ec);
+    return ec ? QDir::cleanPath(path) : QDir::cleanPath(QString::fromStdU16String(real.generic_u16string()));
+}
 bool inside(const QString& path, const QString& folder) {
-    return QDir::cleanPath(path).startsWith(QDir::cleanPath(folder) + '/', Qt::CaseInsensitive);
+    return diskForm(path).startsWith(diskForm(folder) + '/', Qt::CaseInsensitive);
 }
 }  // namespace
 
@@ -49,7 +57,8 @@ private slots:
     void initTestCase() {
         const QString documents = studioDocumentsFolder(), real = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
         QVERIFY2(!documents.isEmpty() && QDir(documents) != QDir(real), "a test sees the person's real documents");
-        QVERIFY2(inside(documents, QDir::tempPath()), qPrintable(documents));
+        QVERIFY2(inside(documents, QDir::tempPath()), qPrintable(documents + QStringLiteral(" in ") + QDir::tempPath()));
+        QVERIFY(!inside(QDir(QDir::tempPath()).filePath(QStringLiteral("../mg-beside-temp/documents")), QDir::tempPath()));  // still a real check
         QVERIFY(studioAppDataFolder().contains("qttest"));
         QVERIFY(studioAppLocalDataFolder().contains("qttest"));
     }
@@ -151,6 +160,11 @@ private slots:
 #ifdef Q_OS_WIN
         folders << person_->at("roaming/MidiGenesis").toUpper();
 #endif
+        // A short name (D:/LONGNA~1/...) of one of the person's places is that place too, where the disk keeps short names.
+        if (const auto shortForm = mgtest::shortFormOf(person_->at("roaming/MidiGenesis/MidiGenesis Studio").toStdU16String()))
+            folders << QString::fromStdU16String(shortForm->u16string());
+        else
+            qInfo("no short names on this disk: the short-name spelling is not checked");
         for (const QString& folder : folders) {
             const auto p = openStudioProfile(folder);
             QVERIFY2(code(p) == "profile.persons_place", qPrintable(folder + ": " + code(p)));

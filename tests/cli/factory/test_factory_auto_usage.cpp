@@ -318,7 +318,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
-        // one job, so that the number of readings is exact (MG-5223)
+        // one job (MG-5223). MG-4573 (ruling 356): without a five-hour figure one full report more is asked for before and after a song,
+        // so each song has at most three readings.
         Out o = run(ws, prepared(r, d + "/pool.json") << "--jobs" << "1", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly.txt"});
         bool all = o.code == 0 && o.out.contains("run done");
         for (int c = 1; c <= 3; ++c) {
@@ -330,8 +331,10 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                   !after.value("five_hour_reported").toBool(true);
         }
         const auto lines = logLines(r);
-        check(all && lines.size() == 6 && lines[0].value("five_hour_percent").isNull() && !lines[0].value("five_hour_reported").toBool(true),
-              "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported");
+        bool weeklyOnly = lines.size() >= 6 && lines.size() <= 9;
+        for (const auto& l : lines) weeklyOnly = weeklyOnly && l.value("five_hour_percent").isNull() && !l.value("five_hour_reported").toBool(true);
+        check(all && weeklyOnly, "AC-6: a weekly-only report is valid; the run continues and records the five-hour figure as not reported (records " +
+                                     std::string(all ? "right" : "wrong") + ", " + std::to_string(lines.size()) + " readings, exit " + std::to_string(o.code) + ")");
 
         const QString s100 = d + "/run6-100";
         Out stop = run(ws, prepared(s100, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/weeklyonly100.txt"});

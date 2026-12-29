@@ -34,7 +34,9 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
@@ -958,6 +960,28 @@ private slots:
         }
     }
 
+    // MG-4310: a metre that the text names but does not give stops the offline Write too, until the person sets it.
+    void offlineWriteWaitsForTheMetre() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence("funk in seven at 104 BPM");
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.editor()->markText("metre_map").contains("\"in seven\" in the text is not read as a metre"));
+        QVERIFY(!panel.write());
+        QVERIFY(!panel.offlineResult());
+        QVERIFY2(panel.statusText().contains("brief.unresolved") && panel.statusText().contains("in seven"), qPrintable(panel.statusText()));
+        auto* metre = panel.editor()->metreEdit();
+        metre->selectAll();
+        QTest::keyClicks(metre, "waltz");  // no metre: never composed in the old one
+        QVERIFY(!panel.write());
+        QVERIFY2(panel.statusText().contains("cannot read the metre"), qPrintable(panel.statusText()));
+        metre->selectAll();
+        QTest::keyClicks(metre, "4/4");  // the value that was shown: it answers the open row
+        QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+        QVERIFY(panel.offlineResult());
+        QVERIFY(panel.run() == nullptr);
+    }
+
     void offlineWriteAnnounced() {
         Song s;
         const std::string main0 = s.mainRevision();
@@ -976,6 +1000,34 @@ private slots:
         auto head = s.svc->snapshot("main");
         QCOMPARE(head.value().envelope.score.metadata.at("proof_e.route"), std::string("offline"));
         QVERIFY(!head.value().envelope.score.tracks.empty());
+    }
+
+    // MG-1696 FR-004, FR-005: an engine that can't write a section is named in the offline result, and the song holds no word of it.
+    // The funk preset's guitar engine needs two bars, so a section of one bar goes to another engine.
+    void offlineWriteNamesTheEnginesThatStoodIn() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        br::Brief b = panel.editor()->brief();
+        b.sections = {{"intro", 4}, {"turn", 1}, {"verse", 8}};
+        panel.editor()->setBrief(b);
+        const auto plan = br::offlineRequest(panel.editor()->brief());
+        QVERIFY2(plan.ok(), plan.ok() ? "" : plan.error().message.c_str());
+        gen::ComposeReport report;
+        QVERIFY(gen::composeSong(plan.value().request, &report).ok());
+        QVERIFY(!report.fallbacks.empty());
+        QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+        const QStringList lines = panel.resultText().split(QLatin1Char('\n'));
+        for (const auto& f : report.fallbacks) {
+            QCOMPARE(QString::fromStdString(f.section), QStringLiteral("turn"));
+            const QString line = QString::fromStdString(shell::fallbackNoticeLine(f));
+            QVERIFY2(line.contains(" was asked for") && lines.count(line) == 1, qPrintable(line + "\n---\n" + panel.resultText()));
+        }
+        QVERIFY(panel.apply());
+        const auto head = s.svc->snapshot("main");
+        QVERIFY(head.ok());
+        for (const auto& [key, value] : head.value().envelope.score.metadata) QVERIFY2(value.find("was asked for") == std::string::npos, key.c_str());
     }
 };
 

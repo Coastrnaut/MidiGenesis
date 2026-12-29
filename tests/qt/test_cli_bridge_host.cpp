@@ -335,6 +335,33 @@ private slots:
         QCOMPARE(host.log()[0].toolUseId, std::string("mcp-1"));
         QCOMPARE(server.extraConnectionsRefused(), 1);
     }
+    // MG-1210 FR-007, the parent's side: a line over 1 MiB is refused, whatever it holds, and no tool runs. The same call in a short line runs.
+    void lineOverTheBoundIsRefused() {
+        for (const bool tooLong : {false, true}) {
+            BridgeHost host(cellTools(), {});
+            BridgeHostServer server(host);
+            QVERIFY(server.listen());
+            QLocalSocket bridge;
+            bridge.connectToServer(QString::fromStdString(server.name()));
+            QVERIFY(bridge.waitForConnected(5000));
+            QByteArray line = QByteArray::fromStdString(callMsg(call("mcp-1", "bass")).dump());
+            if (tooLong) line += QByteArray(static_cast<qsizetype>(kBridgeLineBound), ' ');
+            bridge.write(line + '\n');
+            QByteArray answer;
+            QElapsedTimer t;
+            t.start();
+            while (!answer.contains('\n') && t.elapsed() < 30000) {
+                server.poll(20);
+                bridge.waitForReadyRead(10);
+                answer += bridge.readAll();
+            }
+            QVERIFY(answer.contains('\n'));
+            const Json a = Json::parse(answer.left(answer.indexOf('\n')).toStdString()).value();
+            QCOMPARE(a["ok"].asBool(!tooLong), !tooLong);
+            if (tooLong) QCOMPARE(a["code"].asString(), std::string("bridge.protocol"));
+            QCOMPARE(host.toolCallsExecuted(), tooLong ? 0 : 1);
+        }
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_cli_bridge_host, CliBridgeHostTest)

@@ -720,6 +720,7 @@ private slots:
             list = std::make_unique<Broken>(p.song, lost);
             QVERIFY(p.flow->begin());
             QVERIFY2(p.flow->canStartGeneration(), qPrintable(p.flow->statusText()));
+            p.flow->setStartAgainPrompter([](const QString& q) { return q.contains("does not say which roles"); });  // MG-3985: this approval names none
         } else {
             list = std::make_unique<Broken>(p.song, lost);
             p.connected = what.contains("is connected");

@@ -74,6 +74,13 @@ struct CompileRequest {
     std::optional<bool> guardPadBass;  // MG-1544: orch::wb::loadPlan (unset = the setting stored with the song)
     std::vector<gen::PadBassRepair>* padBassRepairs = nullptr;  // MG-1544: receives what the guard repaired
     std::vector<gen::EngineSwap>* engineSwaps = nullptr;  // MG-4278: receives where another engine played; empty after any refusal
+    // MG-4256: store the compiled plan on this new draft, which starts at the bridge's version, instead of on the bridge's own
+    // branch. The draft and every version of the compile are stored in one transaction, or nothing is.
+    struct NewDraft {
+        std::string name;
+        Actor creator = Actor::user();
+    };
+    std::optional<NewDraft> newDraft;
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

@@ -81,7 +81,7 @@ mg::Composition song(int bar1, int bar2, int bar5, bool lockChorus, bool lockTra
     return c;
 }
 
-enum class Fixture { Clean, Conflict, Locked, LockedSection, Candidate, CandidateTwoBars, CandidateWorkedOn };
+enum class Fixture { Clean, Conflict, Locked, LockedSection, DraftLocked, Candidate, CandidateTwoBars, CandidateWorkedOn };
 
 struct Fx {
     std::shared_ptr<MemoryWorkspaceStore> store;
@@ -109,7 +109,8 @@ bool commitScore(WorkspaceService& svc, const std::string& branch, const mg::Com
 
 // main: base song; draft `idea` forked from it; then per fixture (as the MG-654 fixtures):
 //  Clean - idea bar 1, main bar 2; Conflict - both bar 1 differently; Locked - main locks the Lead track, idea changes it;
-//  LockedSection - main locks the chorus, idea changes bar 5; Candidate - an assistant candidate on its own draft branch.
+//  LockedSection - main locks the chorus, idea changes bar 5; Candidate - an assistant candidate on its own draft branch;
+//  DraftLocked - idea changes bar 5 and locks the Lead track, main changes bar 2.
 Fx build(Fixture f) {
     Fx fx;
     fx.store = std::make_shared<MemoryWorkspaceStore>();
@@ -142,6 +143,12 @@ Fx build(Fixture f) {
         case Fixture::LockedSection:
             if (!commitScore(svc.value(), "idea", song(0, 0, 4, false)) ||
                 !commitScore(svc.value(), "main", song(0, 0, 0, true), ChangeKind::LockChange))
+                return {};
+            break;
+        case Fixture::DraftLocked:
+            if (!commitScore(svc.value(), "idea", song(0, 0, 4, false)) ||
+                !commitScore(svc.value(), "idea", song(0, 0, 4, false, true), ChangeKind::LockChange) ||
+                !commitScore(svc.value(), "main", song(0, 3, 0, false)))
                 return {};
             break;
         case Fixture::Candidate:
@@ -384,6 +391,35 @@ void mergeAndPromote() {
         regionLocked = regionLocked || (code(region) == "ws.merge.conflicts" && c["reason"].asString() == "locked");
     EXPECT(region.code == 7 && regionLocked, "locked region" + why(region));
     EXPECT(stateOf("region") == rBefore, "locked region commits nothing");
+    // MG-4155 FR-004: a lock the draft set is named as left out by the dry run and the merge, the rest comes, the track stays
+    // unlocked, and the stored version is the studio's.
+    project("draft-lock", Fixture::DraftLocked);
+    const std::string lockPart = "lock:track:" + std::to_string(song(0, 0, 0, false).tracks[0].id);
+    std::string mergedLock;
+    for (bool dryRun : {true, false}) {
+        std::vector<std::string> o = {"--branch", "main", "--from", "idea"};
+        if (dryRun) o.push_back("--dry-run");
+        else {
+            o.push_back("--base-revision");
+            o.push_back(head("draft-lock"));
+        }
+        auto r = studio({"branch", "merge"}, "draft-lock", o);
+        const auto& left = r.env["result"]["left_out"].asArray();
+        EXPECT(r.code == 0 && r.env["result"]["applied"].asBool(), "a draft with a lock merges" + why(r));
+        EXPECT(left.size() == 1 && left[0]["part"].asString() == lockPart && left[0]["reason"].asString() == "lock_not_merged",
+               "the draft's lock is named as left out" + why(r));
+        mergedLock = r.env["result"]["result"]["revision"].asString();
+    }
+    Fx lockCopy = build(Fixture::DraftLocked);
+    const Facts la = factsOf(*g_stores["draft-lock"], mergedLock), lb = factsOf(*lockCopy.store, studioMerge(*lockCopy.store, "idea", "main"));
+    EXPECT(!la.envelopeHash.empty() && la == lb, "a draft's lock: merge equals the studio path: " + facts(la) + " vs " + facts(lb));
+    {
+        auto svc = WorkspaceService::open(*g_stores["draft-lock"]);
+        auto now = svc->snapshot("main");
+        EXPECT(now.ok() && !now->envelope.score.tracks[0].locked && now->envelope.score.tracks[0].notes[5].pitch == 69 &&
+                   now->envelope.score.tracks[0].notes[2].pitch == 65,
+               "the draft's note and main's note are there, the track isn't locked");
+    }
 
     // Promotion: explicit flag pair, hash and candidate checks, then equality with the studio promotion path.
     Fx cand = project("cand", Fixture::Candidate);

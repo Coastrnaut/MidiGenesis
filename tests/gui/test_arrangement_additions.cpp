@@ -144,7 +144,11 @@ private slots:
         QTest::keyClick(tl, Qt::Key_Right);
         QTest::keyClick(tl, Qt::Key_Right);
         QCOMPARE(child<QComboBox>(panel, "sectionEditSection")->currentIndex(), 1);
-        child<QComboBox>(panel, "sectionEditOperation")->setCurrentIndex(1);  // duplicate after itself
+        auto* operation = child<QComboBox>(panel, "sectionEditOperation");
+        QVERIFY(operation->focusPolicy() & Qt::TabFocus);
+        operation->setFocus();
+        QTest::keyClick(operation, Qt::Key_Down);
+        QCOMPARE(operation->currentIndex(), 1);  // duplicate after itself
         press(child<QPushButton>(panel, "sectionEditPreview"));
         QVERIFY2(panel->hasValidPreview(), qPrintable(panel->summaryText()));
         QVERIFY(!panel->summaryText().isEmpty());
@@ -194,8 +198,11 @@ private slots:
         QVERIFY2(panel->laneText().contains("bar 2 beat 1, Am"), qPrintable(panel->laneText()));
         const int depth = r.undoDepth();
         auto* list = child<QListWidget>(panel, "harmonyLaneList");
-        for (int i = 0; i < list->count(); ++i)
-            if (list->item(i)->text().contains("Am")) list->setCurrentRow(i);
+        QVERIFY(list->focusPolicy() & Qt::TabFocus);
+        list->setFocus();
+        QTest::keyClick(list, Qt::Key_Home);
+        for (int i = 1; i < list->count() && !list->currentItem()->text().contains("Am"); ++i) QTest::keyClick(list, Qt::Key_Down);
+        QVERIFY(list->currentItem()->text().contains("Am"));
         type(child<QLineEdit>(panel, "harmonySymbol"), "Am7");
         press(child<QPushButton>(panel, "harmonyPreview"));
         QVERIFY2(panel->hasValidPreview(), qPrintable(panel->statusText()));

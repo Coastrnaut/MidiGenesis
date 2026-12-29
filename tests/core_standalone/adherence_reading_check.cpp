@@ -171,7 +171,7 @@ std::string storedProblem(const Composition& c, const BriefMaker& stored, const 
 }
 
 std::string refusalProblem(const fs::path& fixtures) {
-    for (const char* f : {"bad-one.json", "bad-four.json", "bad-text.json", "bad-half.json"}) {
+    for (const char* f : {"bad-one.json", "bad-unknown.json", "bad-text.json", "bad-half.json"}) {
         auto b = adherenceBriefFromText(slurp(fixtures / "adherence_reading" / f));
         if (b.ok()) return std::string(f) + ": accepted";
         if (b.error().code != "adherence.brief.value" || b.error().message.find("from 2 to 3") == std::string::npos)

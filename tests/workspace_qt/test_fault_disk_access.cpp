@@ -355,6 +355,7 @@ private slots:
     void lockHeldByAnotherProcess();
     void permissionFaults();
     void checkpointFaults();
+    void writerThreadStoreFaults();
 };
 
 // Every code x every statement of one autosave transaction x before/after: never a false "saved"; a retry after the
@@ -690,6 +691,93 @@ void TestFaultDiskAccess::checkpointFaults() {
         QCOMPARE(oracle(db).problems, std::size_t(0));
     }
     qInfo("MG-563 checkpoints (SIMULATED hook, 4 codes): draft kept, failure sticky, paid work paused, never saved");
+}
+
+// The studio's autosave timer stores on the writer thread's own connection (MG-547: takeDue, storeEdit, finishAsync). Every
+// code x every statement of that store x before/after: the badge is never "saved" while the store runs or after it failed, an
+// edit made meanwhile is kept, and the retry (Retry save, as the studio does it) stores both edits exactly once.
+void TestFaultDiskAccess::writerThreadStoreFaults() {
+    QTemporaryDir dir;
+    const std::string templ = prepare(dir, QStringLiteral("template.sqlite"));
+    QVERIFY(!templ.empty());
+    const mg::Composition edit = score(5, 64);
+    const mg::Composition later = score(9, 64);
+    int statements = 0;
+    {
+        const std::string db = copyOf(dir, templ, QStringLiteral("dry.sqlite"));
+        Song shown, writer;
+        QVERIFY(shown.open(db) && writer.open(db));
+        shown.autosave->setAsyncStore(true);
+        writer.store->setStatementHookForTest([&](const StatementInfo& i) -> std::optional<mg::Error> {
+            if (i.phase == StatementPhase::Before) statements = i.index;
+            return std::nullopt;
+        });
+        QVERIFY(shown.autosave->completed(edit, "edit", 0).outcome == FlushOutcome::Nothing);  // never stored on the window's thread
+        auto job = shown.autosave->takeDue(0, true);
+        QVERIFY(job.has_value());
+        QVERIFY(shown.autosave->finishAsync(job->ticket, storeEdit(*writer.svc, *job)).outcome == FlushOutcome::Committed);
+        Counts n;
+        QString why;
+        QVERIFY2(invariant(shown, db, n, &why), qPrintable(why));
+        QCOMPARE(n.saved, 1);
+        shown.close();
+        writer.close();
+    }
+    QVERIFY(statements >= 3);
+    Counts n;
+    int points = 0, storedAnyway = 0;
+    for (const char* code : kCodes) {
+        for (int index = 1; index <= statements; ++index) {
+            for (const StatementPhase phase : {StatementPhase::Before, StatementPhase::After}) {
+                ++points;
+                const QString name = QStringLiteral("%1 statement %2 %3").arg(QString::fromLatin1(code)).arg(index).arg(phase == StatementPhase::Before ? "before" : "after");
+                const std::string db = copyOf(dir, templ, QStringLiteral("w%1.sqlite").arg(points));
+                QVERIFY(!db.empty());
+                const Oracle before = oracle(db);
+                Song shown, writer;
+                QVERIFY(shown.open(db) && writer.open(db));
+                shown.autosave->setAsyncStore(true);
+                bool fired = false, atCommit = false;
+                writer.store->setStatementHookForTest([&](const StatementInfo& i) -> std::optional<mg::Error> {
+                    if (fired || i.index != index || i.phase != phase) return std::nullopt;
+                    fired = true;
+                    atCommit = i.sql == "COMMIT";
+                    return mg::Error{code, "injected fault (MG-563 writer thread)"};
+                });
+                (void)shown.autosave->completed(edit, "edit", 0);
+                auto job = shown.autosave->takeDue(0, true);
+                QVERIFY(job.has_value());
+                QVERIFY2(saveBadge(shown.tracker.view()).state != BadgeState::Saved, qPrintable(name));  // the store is on its way
+                auto stored = storeEdit(*writer.svc, *job);
+                QVERIFY2(fired && !stored.ok(), qPrintable(name));
+                (void)shown.autosave->completed(later, "edit made meanwhile", 1);
+                const FlushResult r = shown.autosave->finishAsync(job->ticket, std::move(stored));
+                QVERIFY2(r.outcome == FlushOutcome::Failed, qPrintable(name));
+                QString why;
+                QVERIFY2(invariant(shown, db, n, &why), qPrintable(name + ": " + why));
+                QVERIFY2(saveBadge(shown.tracker.view()).state == BadgeState::Failed, qPrintable(name));
+                QCOMPARE(canon(shown.autosave->shown()), canon(later));  // both edits are kept
+                if (!oracle(db).sameHistory(before)) {
+                    ++storedAnyway;
+                    QVERIFY2(atCommit && phase == StatementPhase::After, qPrintable(name));
+                }
+                writer.store->setStatementHookForTest({});
+                const FlushResult retry = shown.autosave->retry();
+                QVERIFY2(retry.outcome == FlushOutcome::Committed, qPrintable(name + " retry " + QString::fromUtf8(flushOutcomeName(retry.outcome).data())));
+                QVERIFY2(invariant(shown, db, n, &why), qPrintable(name + " after retry: " + why));
+                QVERIFY2(saveBadge(shown.tracker.view()).state == BadgeState::Saved, qPrintable(name));
+                shown.close();
+                writer.close();
+                const Oracle after = oracle(db);
+                QCOMPARE(after.versions, before.versions + 2);  // one version an edit, none twice
+                QCOMPARE(after.music, canon(later));
+                QCOMPARE(after.problems, std::size_t(0));
+                QFile::remove(QString::fromStdString(db));
+            }
+        }
+    }
+    QCOMPARE(n.falseSaved, 0);
+    QCOMPARE(storedAnyway, 4);  // an error reported after COMMIT, one per code
 }
 
 MG_QTEST_GUILESS_MAIN(test_fault_disk_access, TestFaultDiskAccess)

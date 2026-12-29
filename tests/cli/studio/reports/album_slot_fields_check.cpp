@@ -225,6 +225,7 @@ void command() {
     const Json& slots = r.result()["slot_fields"];
     EXPECT(r.code == 0 && r.result()["outcome"].asString() == "fail" && slots["outcome"].asString() == "fail", "a missed field fails the check: " + r.text());
     EXPECT(slots["tracks"].asArray().size() == 2, "both slots are listed");
+    EXPECT(slots["note"].asString().find("no judgement of quality") != std::string::npos, "the answer says that it doesn't judge (MG-3826 FR-007): " + slots.dump());
     if (slots["tracks"].asArray().size() == 2) {
         const Json& first = slots["tracks"].asArray()[1]["fields"].asArray()[0];
         EXPECT(first["field"].asString() == "brightness" && first["outcome"].asString() == "fail" && first["found"].asString().rfind("dark", 0) == 0, "the dark song: " + first.dump());

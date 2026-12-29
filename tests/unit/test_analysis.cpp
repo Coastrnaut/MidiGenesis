@@ -139,6 +139,10 @@ private slots:
         QVERIFY(val(mc, "harmony.chord_tone_ratio") > val(md, "harmony.chord_tone_ratio"));
         QVERIFY(val(md, "harmony.dissonance_rate") > val(mc, "harmony.dissonance_rate"));
         QVERIFY(!findMetric(md, "harmony.dissonance_rate")->explanation.empty());
+        // FR-002: dissonance is measured, not forbidden: the dissonant song passes the hard gate like the consonant one.
+        GateConfig gate; gate.requiredRoles = {TrackRole::Piano}; gate.exactBars = 8;
+        QVERIFY(hardGate(cons, gate).passed);
+        QVERIFY(hardGate(diss, gate).passed);
     }
     // MG-079
     void melodyMotifVsRandom() {
@@ -168,6 +172,31 @@ private slots:
         QVERIFY(val(ms, "rhythm.meter_coherence") > val(my, "rhythm.meter_coherence"));
         auto again = computeMetrics(st);
         QCOMPARE(val(again, "rhythm.syncopation"), val(ms, "rhythm.syncopation"));  // stable
+        // SC-001: the other rhythm metrics order known examples too. The uneven song has another bar pattern (in sixteenths)
+        // and another number of notes from bar to bar; `st` repeats four quarters.
+        auto uneven = base();
+        Track u = track(uneven, TrackRole::Lead, 0);
+        const std::vector<std::vector<int>> patterns = {{0, 4, 8, 12}, {2, 3, 9}, {0, 1, 2, 5, 7, 11, 14}, {6}};
+        for (int bar = 0; bar < 8; ++bar)
+            for (int step : patterns[static_cast<std::size_t>(bar % 4)]) add(uneven, u, bar * 1920 + step * 120, 100, 72);
+        uneven.tracks.push_back(u);
+        const auto mu = computeMetrics(uneven);
+        QCOMPARE(val(ms, "rhythm.groove_consistency"), 1.0);
+        QVERIFY(val(mu, "rhythm.groove_consistency") >= 0.0 && val(mu, "rhythm.groove_consistency") < 1.0);
+        QCOMPARE(val(ms, "rhythm.density_consistency"), 1.0);
+        QVERIFY(val(mu, "rhythm.density_consistency") >= 0.0 && val(mu, "rhythm.density_consistency") < 1.0);
+        QCOMPARE(val(ms, "rhythm.diversity"), 0.0);  // one distance between onsets
+        QVERIFY(val(mu, "rhythm.diversity") > 0.0);
+        auto onBeat = base(); auto offBeat = base();
+        Track on = track(onBeat, TrackRole::Lead, 0), off = track(offBeat, TrackRole::Lead, 0);
+        for (int i = 0; i < 64; ++i) {
+            add(onBeat, on, i * 240, 200, 72, i % 2 == 0 ? 100 : 84);   // louder on the beat
+            add(offBeat, off, i * 240, 200, 72, i % 2 == 0 ? 84 : 100);  // louder between the beats
+        }
+        onBeat.tracks.push_back(on); offBeat.tracks.push_back(off);
+        // 0.5 + (difference of the mean velocities) / 64: 16 / 64 = 0.25 to either side.
+        QCOMPARE(val(computeMetrics(onBeat), "rhythm.accent_alignment"), 0.75);
+        QCOMPARE(val(computeMetrics(offBeat), "rhythm.accent_alignment"), 0.25);
     }
     // MG-081
     void arrangementOvercrowded() {
@@ -184,6 +213,16 @@ private slots:
         QVERIFY(val(mc, "arrangement.register_collisions") > val(ml, "arrangement.register_collisions"));
         QVERIFY(val(ml, "arrangement.role_separation") > val(mc, "arrangement.role_separation"));
         QVERIFY(findMetric(mc, "arrangement.register_collisions")->explanation.find("collision") != std::string::npos);
+        // FR-002: the dense song is not refused, and a weight profile that leaves collisions out does not mark it down.
+        GateConfig gate; gate.requiredRoles = {TrackRole::Piano};
+        QVERIFY(hardGate(crowded, gate).passed);
+        WeightProfile strict; strict.name = "test"; strict.weights = {{"rhythm.meter_coherence", 1.0}, {"arrangement.register_collisions", 1.0}};
+        strict.targets = {{"arrangement.register_collisions", 0.0}};
+        WeightProfile dense = strict; dense.weights["arrangement.register_collisions"] = 0.0;
+        // Crowded: half of the eighths are on beats (0.5) and every note collides (fit 0). Clean: all on beats, no collision.
+        QCOMPARE(compositeScore(mc, strict).score, 0.25);
+        QCOMPARE(compositeScore(mc, dense).score, 0.5);
+        QCOMPARE(compositeScore(ml, strict).score, compositeScore(ml, dense).score);
     }
     // MG-082
     void longFormCoherentVsShuffled() {
@@ -196,6 +235,36 @@ private slots:
         QVERIFY(val(mc, "longform.energy_arc_fit") > val(ms, "longform.energy_arc_fit"));
         QVERIFY(val(mc, "longform.theme_recurrence") > 0.0);
         QCOMPARE(val(mc, "longform.final_resolution"), 1.0);
+        // The same six two-bar blocks in the planned order and shuffled. Notes per block: 2, 4, 6, 8, 6, 2; block 5 has the
+        // tonic chord, the others the dominant. The energy plan belongs to the places, so it stays.
+        const auto plan = [](const std::vector<int>& order) {
+            auto c = base(12);
+            const ChordEvent tonic = c.chords[0], dominant = c.chords[2];
+            const int count[] = {2, 4, 6, 8, 6, 2};
+            const double energy[] = {0.2, 0.4, 0.6, 0.8, 0.6, 0.2};
+            c.sections.clear();
+            Track t = track(c, TrackRole::Lead, 0);
+            for (int place = 0; place < 6; ++place) {
+                const int block = order[static_cast<std::size_t>(place)];
+                c.sections.push_back({"s" + std::to_string(place), "custom", place * 2, 2, energy[place], 0.5, false});
+                for (int i = 0; i < count[block]; ++i) add(c, t, place * 3840 + i * 480, 400, 72);
+                for (int bar = place * 2; bar < place * 2 + 2; ++bar) {
+                    ChordEvent chord = block == 5 ? tonic : dominant;
+                    chord.start = bar * 1920;
+                    c.chords[static_cast<std::size_t>(bar)] = chord;
+                }
+            }
+            c.tracks.push_back(t);
+            return computeMetrics(c);
+        };
+        const auto coherent = plan({0, 1, 2, 3, 4, 5}), mixed = plan({3, 0, 2, 5, 4, 1});
+        QVERIFY(val(coherent, "longform.energy_arc_fit") > 0.99);  // the densities follow the energies exactly
+        QVERIFY(val(mixed, "longform.energy_arc_fit") >= 0.0 && val(mixed, "longform.energy_arc_fit") < 0.5);
+        // Steps between neighbours: 2+2+2+2+4 = 12 against 6+4+4+4+2 = 20 (of 8 notes at most, over five steps).
+        QVERIFY(std::abs(val(coherent, "longform.transition_smoothness") - 0.7) < 1e-9);
+        QVERIFY(std::abs(val(mixed, "longform.transition_smoothness") - 0.5) < 1e-9);
+        QCOMPARE(val(coherent, "longform.final_resolution"), 1.0);
+        QCOMPARE(val(mixed, "longform.final_resolution"), 0.0);
     }
     // MG-083
     void expressionFlatVsExpressive() {

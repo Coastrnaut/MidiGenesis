@@ -462,6 +462,19 @@ elseif(MODE STREQUAL "env")
        --briefs "${SRC}/briefs/one.json" --master-seed 7 --out "${WORK}/plan.json" --json)
     ev(r0 kit run --plan "${WORK}/plan.json" --run-dir "${WORK}/run-base" --json)
     string(JSON actual GET "${r0_OUT}" result environment actual)
+    # MG-2609 FR-008: the run record holds the toolchain of the running build; a value it does not know is named.
+    string(JSON tc_missing GET "${actual}" toolchain missing)
+    foreach(f buildType cmake compiler engineVersion fpMode platformSdk python qt sourceCommit)
+        string(JSON v ERROR_VARIABLE none GET "${actual}" toolchain ${f})
+        string(LENGTH "${v}" len)
+        ck("env: the run record holds toolchain ${f}" NOT none AND len GREATER 0)
+        string(FIND "${tc_missing}" "\"${f}\"" at)
+        if(v STREQUAL "unknown")
+            ck("env: the unknown toolchain ${f} is named as missing" at GREATER_EQUAL 0)
+        else()
+            check_eq("${at}" "-1" "env: the known toolchain ${f} is not named as missing")
+        endif()
+    endforeach()
     string(JSON base SET "${actual}" schema "\"mg.kit.environment/1\"")
     file(WRITE "${WORK}/env-base.json" "${base}")
     ev(rb kit run --plan "${WORK}/plan.json" --run-dir "${WORK}/run-same" --environment "${WORK}/env-base.json" --json)
@@ -661,11 +674,22 @@ elseif(MODE STREQUAL "cancel")
     ev(pl kit plan --definition "${SRC}/runs/gen-dev.json" --operations "${OPS_REG}" --brief-sets "${BRF_RUN}"
        --briefs "${SRC}/briefs/three.json" --master-seed 11 --out "${WORK}/plan.json" --json)
     # each ok attempt passes three kill points (artifact, index, terminal; MG-1044); point 7 is the third artifact
-    # write (brief 1's planted null_base failure writes none); the run pauses there and is killed by the timeout
-    execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${WORK}/run"
-                            --test-pause-file "${WORK}/pause.txt" --test-pause-at 7 --json
-                    TIMEOUT 20 RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
-    file(STRINGS "${WORK}/pause.txt" pz REGEX "^PAUSED 7 artifact:")
+    # write (brief 1's planted null_base failure writes none); the run pauses there and is killed by the timeout. The
+    # point is reached in well under a second; a machine too busy for the short limit gets the long one on a clean folder.
+    foreach(limit 2 20)
+        file(REMOVE "${WORK}/pause.txt")
+        file(REMOVE_RECURSE "${WORK}/run")
+        execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${WORK}/run"
+                                --test-pause-file "${WORK}/pause.txt" --test-pause-at 7 --json
+                        TIMEOUT ${limit} RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
+        set(pz "")
+        if(EXISTS "${WORK}/pause.txt")
+            file(STRINGS "${WORK}/pause.txt" pz REGEX "^PAUSED 7 artifact:")
+        endif()
+        if(pz)
+            break()
+        endif()
+    endforeach()
     string(REGEX REPLACE "^PAUSED 7 artifact:" "" third "${pz}")
     ne_vars(third EMPTY "cancel: paused at the third artifact write")
     file(GLOB partsbefore "${WORK}/run/artifacts/*.part")

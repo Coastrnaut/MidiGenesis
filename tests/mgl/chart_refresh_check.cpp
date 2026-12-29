@@ -322,6 +322,14 @@ int caseCore(const fs::path& dir) {
     CK(refused("chords", [](Composition& c) { c.chords.push_back(ChordEvent{0, 480, "A", "I", 9, {9, 1, 4}}); }, un) == 0);
     CK(refused("lane_name", [](Composition& c) { c.tracks[1].name = "Renamed"; }, un) == 0);
     CK(refused("lane_count", [](Composition& c) { c.tracks.pop_back(); }, un) == 0);
+    {  // MG-2177 FR-007: a changed source route of a lane is named, whichever part changed
+        for (int part = 0; part < 3; ++part) {
+            Composition c = base;
+            (part == 0 ? c.tracks[1].sourcePort : part == 1 ? c.tracks[1].sourceChannel : c.tracks[1].sourceTrack) += 4;
+            auto r = refreshed(c);
+            CK(verdictOf(r) == "refused" && r.value().refusals[0].code == un && r.value().mismatch.find("source route changed") != std::string::npos);
+        }
+    }
     CK(refused("source_mismatch", [](Composition& c) { c.metadata[cp::kSourceShaKey] = std::string(64, '0'); }, "chart.refresh.source_mismatch") == 0);
     CK(refused("timing", [](Composition& c) { c.metadata[cp::kTimingKey] = "mgchart-timing/0"; }, "chart.refresh.timing_version") == 0);
     CK(refused("no_source", [](Composition& c) { c.metadata.erase(cp::kSourceKey); }, "chart.project.no_source") == 0);

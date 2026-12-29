@@ -206,7 +206,10 @@ if(MODE STREQUAL "batch")
         file(COPY "${HERE}/batch-10.jsonl" DESTINATION "${_d}")
         file(COPY "${_song}" DESTINATION "${_d}")
         file(COPY "${_mock}" DESTINATION "${_d}")
-        run("${WS}" o rc import "${_d}/main-01.mgl" --into "${_d}/p" --json)
+        if(_k EQUAL 1)
+            run("${WS}" o rc import "${_d}/main-01.mgl" --into "${WORK}/start" --json)
+        endif()
+        file(COPY "${WORK}/start/" DESTINATION "${_d}/p")  # FR-009: both runs start from copies of one project
         execute_process(COMMAND "${RC_EXE}" offline-probe watch --allow-loopback --timeout 900 -- "${WS}" studio run --script batch-10.jsonl
                                 --transcript t.jsonl --project p --clock 2026-01-01T00:00:00Z --seed 1 --json
                         WORKING_DIRECTORY "${_d}" OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
@@ -238,6 +241,11 @@ if(MODE STREQUAL "batch")
     endforeach()
     if(NOT _res1 STREQUAL _res2)
         fail("the two batch runs differ")
+    endif()
+    file(SHA256 "${WORK}/b1/t.jsonl" _t1)
+    file(SHA256 "${WORK}/b2/t.jsonl" _t2)
+    if(NOT _t1 STREQUAL _t2)
+        fail("SC-003: the transcripts of the two batch runs are not the same bytes")
     endif()
 endif()
 

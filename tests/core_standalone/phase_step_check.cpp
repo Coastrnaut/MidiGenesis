@@ -110,6 +110,22 @@ MG_TEST_MAIN(phase_step_check) {
     PS_CHECK(!reg.run("mp_phase_shift", input(0.0), RandomStream(1)).ok());
     PS_CHECK(!reg.run("mp_phase_shift", input(17.0), RandomStream(1)).ok());
 
+    // ---- SC-003: with no setting, seeds 1..20 follow the rule of before the setting: bar b starts at slot floor(b / 2) mod N, odd bars drift ----
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        auto ref = reg.run("mp_phase_shift", input(std::nullopt), RandomStream(seed));
+        auto two = reg.run("mp_phase_shift", input(2.0), RandomStream(seed));
+        PS_CHECK(ref.ok() && two.ok() && notesKey(ref.value()) == notesKey(two.value()));
+        const auto bars = upperByBar(input(std::nullopt), ref.value());
+        const std::vector<int>& base = bars[0];
+        const int N = static_cast<int>(base.size());
+        PS_CHECK(N >= 3);
+        for (int b = 0; b < kBars; ++b) {
+            const auto& bar = bars[static_cast<std::size_t>(b)];
+            PS_CHECK(static_cast<int>(bar.size()) == (b % 2 == 1 ? N + 1 : N));
+            PS_CHECK(std::vector<int>(bar.begin(), bar.begin() + N) == rotate(base, (b / 2) % N));
+        }
+    }
+
     // ---- US1: the upper voice moves one slot per step length; the last bar of each step drifts ----
     int checkedSeeds = 0;
     for (std::uint64_t seed = 1; seed <= 40 && checkedSeeds < 5; ++seed) {

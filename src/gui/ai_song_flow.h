@@ -34,6 +34,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "plan_editor_panel.h"
 
 class QLabel;
 class QPushButton;
@@ -68,7 +69,7 @@ public:
     using ProviderSource = std::function<Connection()>;
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
-    using DraftSource = std::function<std::optional<orch::PlanDraft>()>;
+    using ReviewSource = std::function<std::optional<ReviewedPlan>()>;
 
     AiSongFlow(StudioDocument* doc, ComposerSessionService* composer, QObject* parent = nullptr);
     ~AiSongFlow() override;
@@ -91,8 +92,12 @@ public:
     // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
     void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
-    // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
-    void setReviewSource(DraftSource f) { review_ = std::move(f); }
+    // MG-3985: the plan editor's answer for the AI plan in review: its form, or why approval stops. No answer (there is no
+    // editor) = the stored proposal unchanged; the line says so.
+    void setReviewSource(ReviewSource f) { review_ = std::move(f); }
+    // The line before approval: which plan it uses, or why it isn't possible; empty outside the review step.
+    QString reviewLine() const;
+    QString unusedLine() const;  // MG-3987: the person's changes that this song will not use, "" when there are none
 
     composer::AiFlowStep step() const { return step_; }
     QString statusText() const { return status_; }
@@ -139,13 +144,20 @@ public:
     Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
     // MG-1280: the plan-versus-brief conflicts of the proposal under review (empty outside plan review), and the person's
     // per-field choice to use the plan's value (off by default; cleared by a new proposal, a reopen and the approval).
-    // At approval a chosen field takes the plan's value and every other conflicting field the brief's, whatever the Plan
-    // editor holds for it; the decisions are recorded in the adoption record (MG-674).
+    // At approval a chosen field takes the plan's value and every other conflicting field the brief's; the decisions are recorded
+    // in the adoption record (MG-674). MG-3988: a value in the Plan editor that is neither of the two is used instead.
     std::vector<orch::PlanDivergence> planValueConflicts() const;
     void setUsePlanValue(const std::string& field, bool use);
     std::vector<std::string> acceptedPlanValues() const { return acceptPlanValue_; }
+    // MG-3988: the person changed this field (tempo, meter, key) in the Plan editor: the plan's value ticks its choice, the
+    // brief's value unticks it, another value leaves it.
+    void planValueEdited(const QString& field);
+    // MG-3988: the Plan editor shows the person's plan again (a saved one, or its unsaved content): a field with the plan's value
+    // ticks its choice. The AI's own draft holds the brief's values, so it ticks none.
+    void takeEditorValues();
     // MG-1589: the roles the generation runs (one choice per role profile; default orch::aiSongRoleChoices()' defaultOn).
-    // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing.
+    // Reset to the default at each new plan proposal. Approval refuses an invalid choice and starts nothing. MG-3985: after the approval
+    // they are the approved ones, which can't be changed any more.
     std::vector<std::string> chosenRoles() const;
     void setRoleChosen(const std::string& role, bool on);
     void resetRoleChoice() { chosenRoles_.reset(); }
@@ -174,6 +186,8 @@ public slots:
     // "Start generation" starts exactly one run from the stored plan. Nothing is approved again and the approval sends
     // nothing; the run's own requests follow the usual consent and limits.
     bool canStartGeneration() const { return startable_; }
+    // MG-3985: Start generation is offered, but the approval (of an earlier version) doesn't say which roles were chosen.
+    bool rolesUnknown() const { return startable_ && !approvedRoles_; }
     bool startGeneration();
     void cancel();
 
@@ -187,6 +201,7 @@ signals:
     void fallbackRequired(const QString& reason);
     void generationStarted();
     void planValueChoicesChanged();  // MG-1280
+    void reviewChanged();            // MG-3985: reviewLine() may read differently now
     void planSectionsChanged();      // MG-3775
     // MG-3775: on (re)open at generate or approve, the adopted plan as MGL for the plan card, with its source.
     void adoptedPlanReady(const QString& mgl, const QString& source);
@@ -235,7 +250,7 @@ private:
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
     Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
     bool startRun(const orch::PlanAdoption& adopted, const Connection& connection, const QString& mgl, const std::vector<std::string>& roles,
-                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst = false);
+                  std::optional<orch::CompositionBrief> leadBrief, const QString& decided, bool askFirst, const QString& rolesNote);
 
     StudioDocument* doc_;
     ComposerSessionService* composer_;
@@ -248,7 +263,9 @@ private:
     std::function<void(int)> writeLayers_;
     std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
-    DraftSource review_;
+    // MG-3988: the value that each differing field of the proposal gets with the choices as they are, put into `draft`.
+    Result<std::vector<orch::PlanValueDecision>> decideValues(orch::PlanDraft& draft) const;
+    ReviewSource review_;
     composer::AiFlowStep step_ = composer::AiFlowStep::Brief;
     bool startable_ = false;  // MG-4871: an approved plan without a run
     bool ran_ = false;        // MG-4871: the approved plan's generation has run (or left requests)
@@ -276,6 +293,7 @@ private:
     std::optional<orch::LlmPlanOutcome> proposal_;
     QString attempt_;
     std::optional<std::vector<std::string>> chosenRoles_;  // MG-1589: unset = the default choice
+    std::optional<std::vector<std::string>> approvedRoles_;  // MG-3985: stored with the approval that is shown now
     std::vector<std::string> startedRoles_;
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     std::vector<composer::PlanSectionState> planSections_;  // MG-3775
@@ -332,11 +350,13 @@ private:
     void refresh();
     void refreshChoices();
     void refreshLayers();
+    void refreshReviewLine();  // MG-3985
     void refreshRoles();
     void refreshSections();  // MG-3775
     QListWidget* sections_ = nullptr;
     AiSongFlow* flow_;
     QWidget* roles_ = nullptr;  // MG-1589
+    QLabel* rolesTitle_ = nullptr;  // MG-3985: which choice the boxes show
     std::vector<QCheckBox*> roleBoxes_;
     QWidget* layersRow_ = nullptr;  // MG-3538: shown before the plan is asked for
     QSpinBox* layers_ = nullptr;
@@ -347,6 +367,8 @@ private:
     QLabel* steps_;
     QLabel* status_;
     AiAnswerBox* answer_ = nullptr;
+    QLabel* reviewLine_ = nullptr;  // MG-3985
+    QLabel* unusedLine_ = nullptr;  // MG-3987
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;

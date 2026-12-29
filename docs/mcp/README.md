@@ -344,7 +344,7 @@ The generator only **prints** configuration. It never edits a host configuration
 
 | Host | Status | Evidence |
 |---|---|---|
-| Claude Code 2.1.312 (headless, Windows) | **observed handshake and tool calls**, 2026-11-30, by the owner: local scope, server started from `%LOCALAPPDATA%\MidiGenesis\mcp\midigenesis_mcp.exe --root %LOCALAPPDATA%\MidiGenesis\mcp-workspace`; six read-only tools called (open session, list projects, open project, score summary, metrics catalog, close session) | `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json` |
+| Claude Code 2.1.312 (headless, Windows) | **observed handshake and tool calls**, 2026-11-30, by the owner: local scope, server started from `%LOCALAPPDATA%\MidiGenesis\mcp\midigenesis_mcp.exe --root %LOCALAPPDATA%\MidiGenesis\mcp-workspace`; six read-only tools called (open session, list projects, open project, score summary, metrics catalog, close session) | `tests/fixtures/records/MG-201/real-client-session/claude-code-session.json` |
 | Claude Desktop (Windows) | **documented only**: no handshake observed in this project; everything below about Desktop comes from the official page (H2) | none |
 
 ### Official sources (read on the development machine, accessed 2026-11-30)
@@ -530,8 +530,8 @@ Feature MG-201. Host setup: [host-configuration.md](#reference-registering-the-m
 
 | Kind | What it proves | Where | How often |
 |---|---|---|---|
-| Scripted protocol client (no model) | The server side of a full session works: a host process keeps stdin open and drives compose, analyze, revise and export steps in the legacy era (2025-11-25, after `initialize`) and then in the modern era (2026-07-28, per-request metadata) on the same process; the server answers each request in turn, exports are returned as content, the workspace is unchanged, stdout carries only JSON-RPC, and the server exits 0 at end of input | CTest `mcp.end_to_end` (`tests/scripts/mcp_end_to_end.py`); transcript of the gate run: `.autonomy/evidence/MG-201/automated-session/transcript.json` | every build (when Python 3.10+ is available, like `mcp.stdio_interactive`) |
-| Real Claude client | A real host connects to the installed server, sees the tools with host-side names, and a model calls them | `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`: Claude Code 2.1.312, headless, 2026-11-30, run by the owner with his signed-in account; six read-only tools (open session, list projects, open project, score summary, metrics catalog, close session) | once, by the owner; repeat with the recipe below |
+| Scripted protocol client (no model) | The server side of a full session works: a host process keeps stdin open and drives compose, analyze, revise and export steps in the legacy era (2025-11-25, after `initialize`) and then in the modern era (2026-07-28, per-request metadata) on the same process; the server answers each request in turn, exports are returned as content, the workspace is unchanged, stdout carries only JSON-RPC, and the server exits 0 at end of input | CTest `mcp.end_to_end` (`tests/scripts/mcp_end_to_end.cpp`). It prints its steps and keeps no file; the program writes a transcript when a file name is given after the server's path, and the `automated-session/transcript.json` of the first runs is such a file | every gate, like `mcp.stdio_interactive`; no Python is needed |
+| Real Claude client | A real host connects to the installed server, sees the tools with host-side names, and a model calls them | `tests/fixtures/records/MG-201/real-client-session/claude-code-session.json`: Claude Code 2.1.312, headless, 2026-11-30, run by the owner with his signed-in account; six read-only tools (open session, list projects, open project, score summary, metrics catalog, close session) | once, by the owner; repeat with the recipe below |
 
 The real-client file is never edited by tooling. Its SHA-256 (computed with carriage returns removed) is
 `d322560ca85d63383c71ed2d26d5446a1dda406c189e7856e1a340caa528bf13`; `core.mcp_standalone` (MG-201 step) fails if it changes.
@@ -664,7 +664,7 @@ about the real Claude applications are documented only, except row 11, which a r
 | 8 | Any client sending a JSON-RPC batch | `-32600` | tested: same |
 | 9 | Malformed envelopes (null/bool/fractional id, wrong `jsonrpc`, client response, non-object params, parse error) | `-32600` / `-32602` / `-32700`, invalid notifications silent | tested: same |
 | 10 | Claude Code, v2 or v1 runtime | expected modern path (row 1) or legacy path (rows 5-7) | documented only (P9) for both client runtimes (v2: 2026-07-28; v1: legacy rows 5-7); the observed session (row 11) did not record the negotiated revision |
-| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `.autonomy/evidence/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](#reference-registering-the-midigenesis-mcp-server-with-claude-code-and-claude-desktop)) |
+| 11 | Claude Code 2.1.312 (headless, Windows, 2026-11-30) | handshake, tools/list and six read-only tool calls served | **observed** by the owner: `tests/fixtures/records/MG-201/real-client-session/claude-code-session.json`; tool names reach the model with dots replaced by underscores (MG-198, [host-configuration.md](#reference-registering-the-midigenesis-mcp-server-with-claude-code-and-claude-desktop)) |
 | 12 | Claude Desktop (revision not documented) | expected legacy or modern path depending on its SDK | documented only (P10), no handshake observed |
 
 Process-level rows (MG-184): the built `midigenesis_mcp` executable is run with stdin from a recorded session and stdout/stderr
@@ -927,7 +927,7 @@ or candidate; nothing in the session changes.
   classes), each hard or soft with requested and actual values and, for structure items, the region (section, bars, ticks,
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
   `tempo`, `key`, `meter`, `duration_seconds`, `genre`, `instruments`, `sections`, `required_roles`, `excluded_roles`,
-  `excluded_pitch_classes`, `energy_tolerance`, `reading`: how the prompt is read, a whole number from 2 to 3, absent = 1
+  `excluded_pitch_classes`, `energy_tolerance`, `reading`: how the prompt is read, a whole number from 2 to 4, absent = 1
   as a stored brief, MG-4254; another value is refused by the schema with `mcp.tool.invalid_arguments`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
   `mcp.evaluate.brief`. A third argument, `plan` (the song's MGL plan), can stand alone or beside the brief. It adds `instrument`:
   the plan against the brief, the song against the plan, the key found from the notes, and how well each track fits the

@@ -96,6 +96,8 @@ int lockedGroove() {
     const auto s = grooveBaseline(c, other);
     const Json first = grooveBaselineJson(r), second = grooveBaselineJson(s);
     CHECK(second["seed"].asInt() == 7 && first["descriptors"].dump() != second["descriptors"].dump());
+    const auto* moved = entry(s, kKickBass);
+    CHECK(moved && moved->baseline && moved->baseline->mean != e->baseline->mean);  // SC-002: another seed gives another mean
 
     // Planted failure: swapping whole bars of the bass leaves a loop as it is, so that baseline would equal the value.
     Composition swapped = c;

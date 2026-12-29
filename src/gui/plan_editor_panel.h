@@ -25,6 +25,15 @@ class QTreeWidget;
 
 namespace mg::gui {
 
+// MG-3985: what approving the AI plan in review uses, told before the press. `refusal` is empty when approval may go on;
+// otherwise it names the plan, the reason and a way on, and `draft` isn't used.
+struct ReviewedPlan {
+    orch::PlanDraft draft;
+    QString line;
+    QString refusal;
+    QString unused;  // MG-3987: names the changed fields that this song will not use; empty when there are none
+};
+
 class PlanEditorPanel : public QWidget {
     Q_OBJECT
 public:
@@ -50,6 +59,19 @@ public:
     // status ("the brief", "the plan card"). Nothing is stored until the person saves.
     void openDraft(const orch::PlanDraft& d, const QString& source);
 
+    // MG-3985: the AI plan `aiPlan` (planning attempt id) is in review and `d` is its stored draft. Keeps the form when it
+    // holds a usable plan of it; otherwise shows the plan saved last for it, or `d` when none was saved.
+    void openAiPlan(const QString& aiPlan, const orch::PlanDraft& d);
+    // Edit plan: the same, but a saved plan that can't be used gives way to `d`.
+    void openAiDraft(const QString& aiPlan, const orch::PlanDraft& d);
+    // What approving `aiPlan` uses. Reads the form only, never the store.
+    ReviewedPlan reviewFor(const QString& aiPlan) const;
+
+signals:
+    void contentChanged();  // MG-3985: the form or the plan that it belongs to changed
+    void valueEdited(const QString& field);  // MG-3988: tempo, meter or key changed, and not by filling the form
+    void planOpened();                       // MG-3988: a stored plan is in the form
+
 private:
     void refreshPlans();
     void addSection();
@@ -57,12 +79,25 @@ private:
     void moveSection(int delta);
     void showResult(const QString& text, bool ok);
     void markEdited();
+    void changed();
+    bool holdsUsable(const QString& aiPlan) const;
+    void rememberAiForm(const QString& aiPlan, const orch::PlanDraft& d);
+    QString unusedChanges(const orch::PlanDraft& now) const;
+    void fillFromAiPlan(const QString& aiPlan, const orch::PlanDraft& d);
 
     ws::WorkspaceService* song_;
     orch::SessionService* sessions_;
     std::unique_ptr<orch::PlanEditor> editor_;
     QString planId_, head_;
     bool loading_ = false;
+    // MG-3985: the AI plan that the content comes from (empty: another plan), the form right after it was filled, opened or
+    // saved, the stored plan's status, and why the plan saved for the AI plan can't be read.
+    QString aiPlan_, unreadable_;
+    orch::PlanDraft asFilled_;
+    // MG-3987: what the form returns when it is filled from the AI plan `aiFormOf_`; Save and opening a plan don't change it.
+    orch::PlanDraft aiForm_;
+    QString aiFormOf_;
+    orch::PlanStatus stored_ = orch::PlanStatus::Draft;
 
     QComboBox* plans_ = nullptr;
     QLineEdit* name_ = nullptr;

@@ -192,7 +192,7 @@ void TestFailureClassCard::adherenceCardReadsWholeWords() {
     const QByteArray out = p.readAllStandardOutput();
     auto doc = Json::parse(std::string_view(out.constData(), static_cast<std::size_t>(out.size())));
     QVERIFY(doc.ok());
-    QCOMPARE(doc.value()["prompt"]["reading"].asInt(), 3);
+    QCOMPARE(doc.value()["prompt"]["reading"].asInt(), 4);
     QStringList expect;
     for (const Json& it : doc.value()["prompt"]["items"].asArray())
         if (!it["satisfied"].asBool())

@@ -98,6 +98,14 @@ MG_TEST_MAIN(chord_tone_fit_check) {
     check(!mgl::chordToneFitAlarm("lofi_hiphop", 1.0), "edge 1.00 never alarms");
     check(!mgl::chordToneFitAlarm("no_such_genre", 1.0), "unknown genre: no alarm");
 
+    // SC-002: a song without a pitched note has no such ratio, and a plan that doesn't compile has no song: no alarm.
+    const std::string drums = "MGL 1\nGENRE pop\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nTRACK DRUMS { ROLE drums; ENGINE drums_four_on_floor }\n";
+    const auto unknown = compileText(drums);
+    check(unknown.ok() && ratio(unknown) == -1.0, "drums only: the ratio is unknown");
+    check(alarms(unknown).empty(), "unknown metric: no alarm");
+    const auto failed = compileText(drums + "TRACK X { ROLE lead; ENGINE no_such_engine }\n");
+    check(!failed.ok() && alarms(failed).empty(), "failed compile: no alarm");
+
     // Planted faults: each wrong rule disagrees with the real rule on the case it gets wrong.
     check(plantedAtEdge(0.97) != realRule(0.97), "planted fault caught: alarm at the edge");
     check(plantedNever(1.0) != realRule(1.0), "planted fault caught: no alarm above the edge");

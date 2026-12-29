@@ -12,6 +12,7 @@
 #include <string>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/discovery_lab.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/mgl/compiler.h"
@@ -126,6 +127,15 @@ MG_TEST_MAIN(arp_minor_third_check) {
     AT_CHECK(old.ok() && old.smfSha256 == fileHash(before) && !old.soundRules2);
     AT_CHECK(current.ok() && current.smfSha256 == fileHash(now) && current.soundRules2);
     AT_CHECK(old.smfSha256 != current.smfSha256);
+    // 6: a promoted lab preset that names version 1 is refused, and the message names the version in use (US2-4).
+    gen::PromotedPreset preset;
+    preset.candidate = "made-up";
+    preset.strategy = "arp_up";
+    preset.version = 1;
+    preset.role = TrackRole::Arpeggio;
+    preset.bars = 4;
+    const auto refused = gen::reproducePreset(preset);
+    AT_CHECK(!refused.ok() && refused.error().message.find("arp_up") != std::string::npos && refused.error().message.find("version 2") != std::string::npos);
     std::printf("arp_minor_third_check: OK\n");
     return 0;
 }

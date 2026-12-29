@@ -259,7 +259,7 @@ void registerEditTools(ToolRegistry& r) {
             "candidate storage is full, nothing is stored. The project and its file are never changed. The candidate is gone when "
             "the session closes, and the studio cannot see it; the field approval of the answer says how the music can be kept.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"patch", patchSchema()}}, {"session_id", "project_id", "patch"}),
-            withEngineSwaps(std::move(applyOut)), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
+            withPlanNotice(withEngineSwaps(std::move(applyOut))), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 
     Json undoOut = parse(R"({"type":"object","required":["undone_candidate_id","restored","project_changed"],"properties":{
         "undone_candidate_id":{"type":"string"},"restored":{"type":"object","required":["candidate_id","revision"],"properties":{

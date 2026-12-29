@@ -1,7 +1,7 @@
 # MG-1724 backlog.cap_0265.ac01_run_album_bible_track_list_request: `studio album create` with --tracks / --track-titles
 # writes the album bible and the planned track list in one command (cmake -P, offline, midigenesis_ws only).
 #  - --title, --keys and --tracks 4 -> outcome created, 4 tracks stored, track_list t1..t4 with keys cycled, tempo 120,
-#    slots opener/up/down/closer;
+#    slots opener/up/down/closer with energies 0.6, 0.8, 0.4 and 0.5;
 #  - --track-titles "Intro,Rise,Fall" -> 3 tracks with those titles;
 #  - refusals (exit 2, nothing stored): --tracks 0, --tracks 17, --tracks 2 with three titles, --tracks with --file;
 #  - without --tracks the output has no track_list and the album has 0 tracks (unchanged behaviour).
@@ -43,17 +43,22 @@ if(NOT _n EQUAL 4)
     fail("track_list length ${_n}")
 endif()
 set(_i 0)
-foreach(_want "t1|Track 1|C major|opener" "t2|Track 2|A minor|up" "t3|Track 3|C major|down" "t4|Track 4|A minor|closer")
+foreach(_want "t1|Track 1|C major|opener|0.6" "t2|Track 2|A minor|up|0.8" "t3|Track 3|C major|down|0.4" "t4|Track 4|A minor|closer|0.5")
     string(REPLACE "|" ";" _w "${_want}")
     list(GET _w 0 _id)
     list(GET _w 1 _title)
     list(GET _w 2 _key)
     list(GET _w 3 _slot)
+    list(GET _w 4 _energy)
     expect("${_j}" "${_id}" "id ${_i}" result track_list ${_i} id)
     expect("${_j}" "${_title}" "title ${_i}" result track_list ${_i} title)
     expect("${_j}" "${_key}" "key ${_i}" result track_list ${_i} key)
     expect("${_j}" "${_slot}" "slot ${_i}" result track_list ${_i} slot)
     expect("${_j}" "120" "tempo ${_i}" result track_list ${_i} tempo)
+    string(JSON _v ERROR_VARIABLE _e GET "${_j}" result track_list ${_i} energy)
+    if(NOT _v EQUAL _energy)  # as numbers: the text may hold more digits
+        fail("energy ${_i}: got '${_v}', want ${_energy} ${_e}")
+    endif()
     math(EXPR _i "${_i} + 1")
 endforeach()
 

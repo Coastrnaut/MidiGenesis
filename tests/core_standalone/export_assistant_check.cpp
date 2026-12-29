@@ -170,6 +170,17 @@ MG_TEST_MAIN(export_assistant_core_check) {
     CHECK(!fs::exists(base / "a" / "Audio fails" / "audio"));
     CHECK(noStaging(base / "a"));
 
+    // MG-3546 A1-FR-004: two instruments on one MIDI channel are said once, with both tracks; the plain song says nothing.
+    CHECK(run.value().sharedChannels.empty());
+    Composition mixed = c;
+    mixed.title = "Mixed";
+    mixed.tracks[1].channel = mixed.tracks[0].channel;
+    mixed.tracks[1].program = mixed.tracks[0].program + 1;
+    const auto said = runAssistantExport(mixed, (base / "a").string(), choice, confirmYes);
+    CHECK(said.ok());
+    CHECK(said.value().sharedChannels.rfind("2 tracks share a MIDI channel", 0) == 0);
+    CHECK(said.value().sharedChannels.find("'Piano' and 'Bass' on channel 1") != std::string::npos);
+
     // MG-3555: clips of every section. The listed clip files are the written ones and equal to the production export's.
     Composition sectioned = c;
     sectioned.sections = {{"verse", "verse", 0, 1, 0.5, 0.5, false}, {"verse", "verse", 1, 1, 0.5, 0.5, false}};

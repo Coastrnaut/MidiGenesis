@@ -2,6 +2,7 @@
 #include "plan_editor_panel.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include <QCheckBox>
@@ -21,6 +22,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/composer/ai_song_flow.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 
 namespace mg::gui {
 
@@ -237,6 +239,20 @@ PlanEditorPanel::PlanEditorPanel(ws::WorkspaceService& song, orch::SessionServic
             [this] { start(static_cast<ws::SessionMode>(mode_->currentData().toInt()), branch_->text()); });
     for (auto* e : {name_, genre_, mood_, key_, instruments_}) connect(e, &QLineEdit::textEdited, this, [this] { markEdited(); });
     connect(sections_, &QTableWidget::itemChanged, this, [this] { markEdited(); });
+    // MG-3985: every field, also one that is set by a program, keeps the line before approval up to date.
+    for (auto* e : {name_, genre_, mood_, key_, instruments_}) connect(e, &QLineEdit::textChanged, this, [this] { changed(); });
+    for (auto* e : {prompt_, constraints_}) connect(e, &QPlainTextEdit::textChanged, this, [this] { changed(); });
+    for (auto* e : {tempo_, meterNum_, target_}) connect(e, &QSpinBox::valueChanged, this, [this] { changed(); });
+    connect(meterDen_, &QComboBox::currentIndexChanged, this, [this] { changed(); });
+    for (auto* e : kinds_) connect(e, &QCheckBox::toggled, this, [this] { changed(); });
+    // MG-3988: these three can differ between brief and AI plan; what the person enters decides then.
+    const auto edited = [this](const char* field) {
+        if (!loading_) emit valueEdited(QString::fromLatin1(field));
+    };
+    connect(tempo_, &QSpinBox::valueChanged, this, [edited] { edited(orch::kDivergenceTempo); });
+    connect(meterNum_, &QSpinBox::valueChanged, this, [edited] { edited(orch::kDivergenceMeter); });
+    connect(meterDen_, &QComboBox::currentIndexChanged, this, [edited] { edited(orch::kDivergenceMeter); });
+    connect(key_, &QLineEdit::textChanged, this, [edited] { edited(orch::kDivergenceKey); });
 
     exposeLabelTextTree(this);
     newPlan();
@@ -306,6 +322,7 @@ void PlanEditorPanel::setDraft(const orch::PlanDraft& d) {
         kinds_[i]->setChecked(std::find(v.begin(), v.end(), kKinds[i]) != v.end());
     }
     loading_ = false;
+    changed();
 }
 
 QString PlanEditorPanel::previewText() const { return previewText_->toPlainText(); }
@@ -320,6 +337,11 @@ QStringList PlanEditorPanel::planLines() const {
 void PlanEditorPanel::markEdited() {
     if (loading_) return;
     status_->setText(planId_.isEmpty() ? tr("New plan: not saved yet.") : tr("Edited: changes are not saved until you press Save."));
+    changed();
+}
+
+void PlanEditorPanel::changed() {
+    if (!loading_) emit contentChanged();
 }
 
 void PlanEditorPanel::showResult(const QString& text, bool ok) {
@@ -352,14 +374,20 @@ bool PlanEditorPanel::preview() {
 }
 
 bool PlanEditorPanel::save() {
-    auto r = editor_->save(s(planId_), draft(), s(head_), orch::TaskActor::user());
+    auto r = editor_->save(s(planId_), draft(), s(head_), orch::TaskActor::user(),
+                           unreadable_.isEmpty() ? s(aiPlan_) : std::string());  // MG-3985: the form isn't the AI plan's then
     if (!r.ok()) {
         showResult(q(r.error().message), false);
         return false;
     }
     planId_ = q(r.value().id);
     head_ = q(r.value().headHash);
+    aiPlan_ = q(r.value().aiPlan);
+    unreadable_.clear();
+    stored_ = r.value().status;
+    asFilled_ = draft();
     refreshPlans();
+    changed();
     showResult(tr("saved revision %1 of \"%2\".").arg(r.value().revisions.size()).arg(q(r.value().name)), true);
     return true;
 }
@@ -374,7 +402,9 @@ bool PlanEditorPanel::reject(const QString& reason) {
         showResult(q(r.error().message), false);
         return false;
     }
+    stored_ = r.value().status;
     refreshPlans();
+    changed();
     showResult(tr("plan \"%1\" rejected.").arg(q(r.value().name)), true);
     return true;
 }
@@ -411,7 +441,9 @@ bool PlanEditorPanel::start(ws::SessionMode mode, const QString& branch) {
         showResult(q(r.error().message), false);
         return false;
     }
+    stored_ = r.value().record.status;
     refreshPlans();
+    changed();
     showResult(tr("session %1 created with %2 queued tasks; no provider work was started.")
                    .arg(q(r.value().session.record.id.str()))
                    .arg(r.value().session.tasks.size()),
@@ -427,15 +459,24 @@ bool PlanEditorPanel::openPlan(const QString& planId) {
     }
     planId_ = planId;
     head_ = q(l.value().record.headHash);
+    aiPlan_ = q(l.value().record.aiPlan);
+    unreadable_.clear();
+    stored_ = l.value().record.status;
     setDraft(l.value().draft);
+    asFilled_ = draft();
+    changed();
     refreshPlans();
     status_->setText(tr("Opened \"%1\" (%2).").arg(q(l.value().record.name)).arg(q(std::string(orch::planStatusName(l.value().record.status)))));
+    emit planOpened();
     return true;
 }
 
 void PlanEditorPanel::newPlan() {
     planId_.clear();
     head_.clear();
+    aiPlan_.clear();
+    unreadable_.clear();
+    stored_ = orch::PlanStatus::Draft;
     setDraft(orch::defaultPlanDraft());
     previewText_->clear();
     taskTree_->clear();
@@ -446,6 +487,102 @@ void PlanEditorPanel::openDraft(const orch::PlanDraft& d, const QString& source)
     newPlan();
     setDraft(d);
     status_->setText(tr("New plan pre-filled from %1: not saved yet. The source is unchanged.").arg(source));
+}
+
+// ---- MG-3985: the content's link to the AI plan in review ----
+
+bool PlanEditorPanel::holdsUsable(const QString& aiPlan) const {
+    return !aiPlan.isEmpty() && aiPlan_ == aiPlan && unreadable_.isEmpty() && stored_ == orch::PlanStatus::Draft;
+}
+
+void PlanEditorPanel::fillFromAiPlan(const QString& aiPlan, const orch::PlanDraft& d) {
+    openDraft(d, tr("the AI plan"));
+    aiPlan_ = aiPlan;
+    asFilled_ = draft();
+    changed();
+}
+
+// MG-3987: the form has no field for some values and writes others in its own way, so changes are measured against what it returns
+// itself, never against `d`. The content of the form stays.
+void PlanEditorPanel::rememberAiForm(const QString& aiPlan, const orch::PlanDraft& d) {
+    if (aiFormOf_ == aiPlan) return;
+    const orch::PlanDraft held = draft();
+    setDraft(d);
+    aiForm_ = draft();
+    aiFormOf_ = aiPlan;
+    setDraft(held);
+}
+
+QString PlanEditorPanel::unusedChanges(const orch::PlanDraft& now) const {
+    const std::map<std::string, QString> names{{"brief.prompt", tr("Prompt")}, {"brief.genre", tr("Genre")}, {"brief.mood", tr("Mood")},
+                                               {"brief.targetSeconds", tr("Target duration")}, {"brief.instruments", tr("Instruments")},
+                                               {"brief.constraints", tr("Constraints")}};
+    QStringList fields, boxes;
+    for (const auto& key : composer::changedWithoutEffect(aiForm_, now))
+        if (const auto name = names.find(key); name != names.end()) fields << name->second;
+    for (const auto kind : kKinds) {
+        const auto ticked = [kind](const orch::PlanDraft& d) {
+            const auto& v = orch::isSongKind(kind) ? d.songKinds : d.sectionKinds;
+            return std::find(v.begin(), v.end(), kind) != v.end();
+        };
+        if (ticked(aiForm_) != ticked(now)) boxes << q(std::string(orch::taskKindName(kind)));
+    }
+    if (!boxes.isEmpty()) fields << tr("Work to plan (%1)").arg(boxes.join(QStringLiteral(", ")));
+    if (fields.isEmpty()) return {};
+    return tr("These changes will not change this song: %1. To have them used, change the brief and ask for a new plan.")
+        .arg(fields.join(QStringLiteral(", ")));
+}
+
+void PlanEditorPanel::openAiPlan(const QString& aiPlan, const orch::PlanDraft& d) {
+    rememberAiForm(aiPlan, d);
+    if (holdsUsable(aiPlan)) return;
+    // The plan saved last for this AI plan. One that can't be used is shown or named; an older one is never taken instead.
+    const orch::PlanRecord* last = nullptr;
+    auto all = editor_->list();
+    if (all.ok())
+        for (const auto& r : all.value())
+            if (r.aiPlan == s(aiPlan) && !r.revisions.empty() && (!last || r.revisions.back().at >= last->revisions.back().at)) last = &r;
+    if (all.ok() && !last) return fillFromAiPlan(aiPlan, d);
+    if (last && openPlan(q(last->id))) return;
+    const QString why = !all.ok() ? q(all.error().message) : last->damage.empty() ? statusText() : q(last->damage);
+    newPlan();
+    aiPlan_ = aiPlan;
+    unreadable_ = why;
+    changed();
+    showResult(tr("your saved plan of this AI plan can't be read (%1).").arg(why), false);
+}
+
+void PlanEditorPanel::openAiDraft(const QString& aiPlan, const orch::PlanDraft& d) {
+    rememberAiForm(aiPlan, d);
+    if (!holdsUsable(aiPlan)) fillFromAiPlan(aiPlan, d);
+}
+
+ReviewedPlan PlanEditorPanel::reviewFor(const QString& aiPlan) const {
+    ReviewedPlan out;
+    const QString name = name_->text();
+    if (aiPlan.isEmpty() || aiPlan_ != aiPlan)
+        out.refusal = tr("the Plan editor holds \"%1\", which was not made from the AI plan in review. Choose File > Compose with AI to "
+                         "bring the AI's plan back.").arg(name);
+    else if (!unreadable_.isEmpty())
+        out.refusal = tr("your saved plan of this AI plan can't be read (%1). Choose Edit plan in the Plan card for the AI's own plan.").arg(unreadable_);
+    else if (stored_ == orch::PlanStatus::Rejected)
+        out.refusal = tr("you rejected \"%1\". Save it again to use it, or choose Edit plan in the Plan card for the AI's own plan.").arg(name);
+    else if (stored_ != orch::PlanStatus::Draft)
+        out.refusal = tr("\"%1\" already started a session. Choose Edit plan in the Plan card for the AI's own plan.").arg(name);
+    if (!out.refusal.isEmpty()) {
+        out.line = tr("Approve is not possible yet: %1").arg(out.refusal);
+        return out;
+    }
+    out.draft = draft();
+    if (aiFormOf_ == aiPlan) out.unused = unusedChanges(out.draft);
+    const bool edited = !(out.draft == asFilled_);
+    if (planId_.isEmpty())
+        out.line = edited ? tr("Approve uses the AI's plan with your changes in the Plan editor. They are not saved.")
+                          : tr("Approve uses the AI's plan as it came.");
+    else
+        out.line = (edited ? tr("Approve uses your saved plan \"%1\", made from this AI plan, with your later changes. They are not saved.")
+                           : tr("Approve uses your saved plan \"%1\", made from this AI plan.")).arg(q(asFilled_.name));
+    return out;
 }
 
 void PlanEditorPanel::refreshPlans() {

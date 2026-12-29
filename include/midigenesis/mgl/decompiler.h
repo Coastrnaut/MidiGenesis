@@ -43,6 +43,7 @@ DecompileResult decompile(const Composition& c);
 // THEMEs and harmony names. Otherwise (the song was edited, or other compile options were used) the result is
 // decompile(c) with the note mgl.decompile.plan_not_used in front.
 DecompileResult decompile(const Composition& c, std::string_view plan);
+inline constexpr std::string_view kPlanNotUsedCode = "mgl.decompile.plan_not_used";
 // Imports Standard MIDI File bytes with midi::readSmf + smfToComposition, then decompiles. Malformed input: mgl.decompile.midi.
 DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes);
 

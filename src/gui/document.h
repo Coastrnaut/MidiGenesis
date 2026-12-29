@@ -98,6 +98,9 @@ public:
     void setOtherSongQuestion(OtherSongQuestion question) { otherSongQuestion_ = std::move(question); }
     // MG-4349: makes the song workspace `title` in the existing folder `dir`, lets `write` store its first version and closes
     // it again; no document is involved. The studio opens workspaces only here and in attachWorkspace.
+    // MG-5284 (N4): `look` gets the closed song in `dir`, opened read-only: without its lock, without an upgrade, nothing is written.
+    static bool holdsSong(const QString& dir);
+    static Status lookIntoSong(const QString& dir, const std::function<void(ws::WorkspaceService&)>& look);
     static Status writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write);
     // MG-4499: stores `song` in the open song folder on a new branch named `stem` (or `stem (2)`), which it gives back. The song shown,
     // its branch and its Undo stay.
@@ -350,7 +353,7 @@ public:
     // Refusals: ws.merge.conflicts, ws.bridge.*, ws.service.{stale,locked,read_only}.
     bool acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error = nullptr);
     // MG-4112 (reader K): after an accepted promotion, a sentence for the person when the proposal's accepted record could
-    // not be written (the music is stored; the proposal is still listed as staged); empty when it was written.
+    // not be written (the music is stored; the version itself names the proposal, MG-2901); empty when it was written.
     QString lastPromotionNote() const { return promotionNote_; }
     // Test seam: the next accepted records fail to be written while set.
     static void setAcceptedRecordFailsForTest(bool fails);

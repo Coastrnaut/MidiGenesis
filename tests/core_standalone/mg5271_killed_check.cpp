@@ -158,9 +158,11 @@ MG_TEST_MAIN_ARGS(mg5271_killed_check, int argc, char** argv) {
     check(before != after, "the change changes the song");
 
     int stopped = 0, split = 0, told = 0;
-    const int tries = 20;
-    for (int i = 0; i < tries && !failures; ++i) {
+    const int tries = 20, most = 200;  // the moment between the two files is short: after 20 tries it goes on until one stop has hit it
+    int done = 0;
+    for (int i = 0; (i < tries || (i < most && !told && !split)) && !failures; ++i) {
         const Song song = copyTo(start, work / ("try" + std::to_string(i)));
+        ++done;
         stopped += stopOnceThePlanIsNew(song, patch);
         // Stopped between the two: the reading commands say so and write nothing; the next change says that it finished the save.
         const bool between = has(run({"mgl", "revision", mg::pathToUtf8(song.plan), mg::pathToUtf8(song.project)}).err, "[mgl.pair.unfinished]");
@@ -185,7 +187,7 @@ MG_TEST_MAIN_ARGS(mg5271_killed_check, int argc, char** argv) {
         for (const auto& e : fs::directory_iterator(song.plan.parent_path()))
             check(mg::pathToUtf8(e.path().filename()).find("unfinished-save") == std::string::npos, "no unfinished save is left");
     }
-    std::printf("stopped %d of %d, between the two files %d, split pairs %d\n", stopped, tries, told, split);
+    std::printf("stopped %d of %d, between the two files %d, split pairs %d\n", stopped, done, told, split);
     check(split == 0, "a new plan stands beside an old project");
     check(told > 0 || split > 0, "at least one try was stopped between the two files");
     waitsWithReading(start, whole, after, work / "waits");

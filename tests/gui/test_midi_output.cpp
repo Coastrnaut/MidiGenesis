@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QSettings>
+#include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <memory>
@@ -131,6 +132,25 @@ private slots:
         QCOMPARE(w.midiOutput()->state(), MidiOutputService::State::Failed);
         QVERIFY(w.midiOutput()->statusText().contains("not connected"));
         QCOMPARE(rig.log->opens, 1);
+    }
+
+    void sharedChannelIsSaidInTheStatusLine() {  // MG-3546 A1-FR-004: the device has 16 channels
+        QTemporaryDir d;
+        Rig rig;
+        MainWindow w(opts(d, &rig));
+        w.document()->setComposition(piece(), "test");
+        connectOutput(w, rig);
+        QVERIFY(w.playExternal().ok());
+        QVERIFY(!w.statusBar()->currentMessage().contains("share a MIDI channel"));
+        w.midiOutput()->stop();
+        Composition mixed = piece();
+        mixed.tracks[1].muted = false;
+        mixed.tracks[1].channel = mixed.tracks[0].channel;
+        mixed.tracks[1].program = mixed.tracks[0].program + 1;
+        w.document()->setComposition(mixed, "test");
+        QVERIFY(w.playExternal().ok());
+        QVERIFY2(w.statusBar()->currentMessage().contains("2 tracks share a MIDI channel"), qPrintable(w.statusBar()->currentMessage()));
+        w.midiOutput()->stop();
     }
 
     void timingFollowsTheMockClock() {  // US2, FR-002, FR-003, SC-001 (MOCK timing)

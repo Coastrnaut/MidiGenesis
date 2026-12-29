@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QTimer>
 #include <QtTest>
@@ -176,6 +177,57 @@ private slots:
         QVERIFY(!panel.prepareAiBrief());
         QVERIFY(seen);
         QVERIFY(t->texts.empty());
+    }
+
+    // MG-3450 FR-004: Sanitise puts the cleaned sentence in the box; Edit goes to the box with the sentence as it was.
+    void sanitiseAndEditShowInTheBox() {
+        const std::string original = kPlanted.toStdString();
+        const QString clean = QString::fromStdString(pd::sanitise(original, pd::scan(original)));
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(std::make_shared<Recording>());
+        panel.show();
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        auto* box = panel.findChild<QPlainTextEdit*>("proofESentence");
+        auto* outbound = panel.findChild<QPlainTextEdit*>("proofEOutbound");
+        QVERIFY(box && outbound);
+        panel.setSentence(kPlanted);
+        outbound->setFocus();
+        QVERIFY(!box->hasFocus());
+        panel.setPersonalChoice([](const QString&) { return pd::Choice::Edit; });
+        QVERIFY(!panel.prepareAiBrief());
+        QVERIFY(box->hasFocus());
+        QCOMPARE(box->toPlainText(), kPlanted);
+        panel.setPersonalChoice([](const QString&) { return pd::Choice::Sanitise; });
+        QVERIFY(panel.prepareAiBrief());
+        QCOMPARE(box->toPlainText(), clean);
+    }
+
+    // MG-3450 FR-004: the writer request takes the cleaned sentence too, in the text shown, in the brief and in the send.
+    void sanitiseBeforeWrite() {
+        const std::string original = kPlanted.toStdString();
+        const std::string clean = pd::sanitise(original, pd::scan(original));
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<Recording>();
+        panel.setTransport(t);
+        int asked = 0;
+        panel.setPersonalChoice([&asked](const QString&) {
+            ++asked;
+            return pd::Choice::Sanitise;
+        });
+        panel.setSentence(kPlanted);
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.write());
+        QCOMPARE(asked, 1);
+        QCOMPARE(panel.editor()->brief().sentence, clean);
+        const QString writer = panel.outboundText();
+        QVERIFY(writer.contains("[a name]") && writer.contains("[a health detail]"));
+        QVERIFY(noWords(writer));
+        (void)panel.confirmSend();
+        QCOMPARE(t->texts.size(), std::size_t(1));
+        QCOMPARE(QString::fromStdString(t->texts[0]), writer);
     }
 };
 

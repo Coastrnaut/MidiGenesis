@@ -385,6 +385,32 @@ void mergeCases() {
     EXPECT(first.reading && first.reading->weeklyPercent == 7 && !first.reading->shared);
 }
 
+// MG-4573 (ruling 356): a report takes a while, and a reply's event (weekly figure only) can come meanwhile. The report's five-hour figure
+// stays known; the larger weekly figure counts. Everything else in the file that is newer, or a refusal, still binds.
+void ownReportCases() {
+    UsageReading own = reading(20, 1000);
+    own.fiveHourReported = true;
+    own.fiveHourPercent = 93;
+    const auto higher = ownReportBeside(own, reading(47, 1040, kUsageStreamSource));
+    EXPECT(higher.fiveHourReported && higher.fiveHourPercent == 93 && higher.weeklyPercent == 47 && higher.readAt == 1000 && !higher.shared &&
+           higher.source == std::string(kUsageReaderSource));
+    EXPECT(ownReportBeside(own, reading(5, 1040, kUsageStreamSource)).weeklyPercent == 20);
+    UsageReading full = reading(30, 1040);
+    full.fiveHourReported = true;
+    full.fiveHourPercent = 94;
+    const auto newer = ownReportBeside(own, full);  // a newer full report counts
+    EXPECT(newer.fiveHourPercent == 94 && newer.weeklyPercent == 30 && newer.shared);
+    EXPECT(ownReportBeside(full, own).fiveHourPercent == 94 && !ownReportBeside(full, own).shared);  // an older one never
+    for (const bool week : {true, false}) {  // a refusal binds, newer or not
+        UsageReading no = reading(30, 900, kUsageStreamSource);
+        (week ? no.weeklyRejected : no.fiveHourRejected) = true;
+        const auto held = ownReportBeside(own, no);
+        EXPECT(held.shared && held.weeklyRejected == week && held.fiveHourRejected == !week);
+    }
+    const auto plain = ownReportBeside(reading(20, 1000), reading(47, 1040, kUsageStreamSource));  // a login whose report has no five-hour figure
+    EXPECT(plain.shared && plain.weeklyPercent == 47 && !plain.fiveHourReported);
+}
+
 // MG-3929 AC-6/AC-7: the reply stream's rate-limit event (the recorded field shape, planted values).
 void streamCases() {
     const std::string ev = R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"rateLimitType":"seven_day","unifiedWindows":{"seven_day":{"utilization":0.47,"resetsAt":1798146000,"status":"allowed"}}},"written_at":"2026-12-22T16:51:06.150Z"})";
@@ -655,6 +681,7 @@ MG_TEST_MAIN_ARGS(cli_usage_reader_check, int argc, char** argv) {
     headingCases();
     sharedCases();
     mergeCases();
+    ownReportCases();
     streamCases();
     folderCases();
     stricterCases();

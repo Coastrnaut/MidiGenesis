@@ -152,6 +152,16 @@ MG_TEST_MAIN(mg2421_declared_exception_roundtrip_check) {
     check(declareEvents(exportFile(original.at("ninths_undeclared"), true)) == 0, "no declaration for an undeclared song");
     check(declareEvents(exportFile(original.at("swung_declared"), true)) == 1, "one declaration event for one declaration");
 
+    // SC-003: without song marks a declaration changes no byte of the file; with them its event is all that is new.
+    for (const auto& [name, c] : original) {
+        Composition undeclared = c;
+        for (const char* k : kKeys) undeclared.metadata.erase(k);
+        check(midi::writeSmf(exportFile(c, false)) == midi::writeSmf(exportFile(undeclared, false)), name + ": the file without song marks is the same with and without the declaration");
+        SmfFile marked = exportFile(c, true);
+        for (auto& t : marked.tracks) std::erase_if(t.events, isDeclare);
+        check(midi::writeSmf(marked) == midi::writeSmf(exportFile(undeclared, true)), name + ": the declaration adds its own event only");
+    }
+
     // Invalid marks are left out with a warning; the first of a repeated name wins.
     SmfFile bad = exportFile(original.at("straight_eighths"), true);
     for (const std::string& s : {kDeclare + "tensions 2", kDeclare + "tensions 9", kDeclare + "mood calm", kDeclare + "style ",

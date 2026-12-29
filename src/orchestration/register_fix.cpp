@@ -112,16 +112,13 @@ Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::s
         auto branches = service.branches();
         if (!branches.ok()) return branches.error();
         const std::string name = freeDraftBranchName(branches.value(), std::string(kRegisterFixBranchStem) + d.tracks[tr.track].name);
-        auto made = service.createBranch(name, ws::BranchKind::Draft, head.value().revision.id.str(), actor);
-        if (!made.ok()) return made.error();
-        auto bridge = ws::DocumentBridge::attach(service, name);
+        auto bridge = ws::DocumentBridge::attach(service, std::string(branch));
         if (!bridge.ok()) return bridge.error();
         ws::CompileRequest req;
         req.source = *text.text;
         req.seed = 1;
-        auto start = service.snapshot(name);  // the new branch's head: the same version as the staged-from head
-        if (!start.ok()) return start.error();
-        req.baseToken = start.value().token.str();
+        req.baseToken = head.value().token.str();  // the version the finding was read from; a song that moved on is refused
+        req.newDraft = ws::CompileRequest::NewDraft{name, actor};  // MG-4256: the draft and its version in one step, or nothing
         req.label = "stage register fix for '" + d.tracks[tr.track].name + "'";
         R fix;
         req.engineSwaps = &fix.engineSwaps;

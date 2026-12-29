@@ -87,6 +87,7 @@ private slots:
     void claudeFailureTextIsRedacted();
     void secretNeverPersistedInPlaintext();
     void malformedStoredValueIsIgnored();
+    void everyKeyringCallHasATimeLimit();
 
 private:
     QStringList targets_;
@@ -294,6 +295,19 @@ void TestCredentials::malformedStoredValueIsIgnored() {
     QCOMPARE(origin, CredentialOrigin::None);  // ... but it is not a usable key
     QVERIFY(!src().has_value());
     QVERIFY(store->remove(target).value());
+}
+
+// MG-989 FR-008: a keyring that does not answer holds the program for at most 5 seconds a call. The transport itself is built on Linux
+// only, so its source is read here: one place sends a call, it waits with the limit, and nothing goes to another bus than the session's.
+void TestCredentials::everyKeyringCallHasATimeLimit() {
+    static_assert(kSecretServiceTimeoutMs > 0 && kSecretServiceTimeoutMs <= 5000);
+    QFile f(QStringLiteral(MG_SOURCE_ROOT "/src/qt/secret_service_dbus.cpp"));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QByteArray text = f.readAll();
+    QCOMPARE(text.count("bus.call("), 1);
+    QCOMPARE(text.count("bus.call(m, QDBus::Block, kSecretServiceTimeoutMs)"), 1);
+    for (const char* other : {"QDBusInterface", "asyncCall", "callWithCallback", "systemBus", "connectToBus"})
+        QVERIFY2(!text.contains(other), other);
 }
 
 MG_QTEST_GUILESS_MAIN(test_credentials, TestCredentials)

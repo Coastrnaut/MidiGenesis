@@ -2,7 +2,7 @@
 // Contract: specs/3848-mg-3848-gate-accepts-draft-branch-candidate/contracts/evaluate-gate-branch.md.
 //   1. a draft made by song.propose, gated by branch, gets the verdict, counts and diagnostics of the hard gate run on the
 //      same score with main as the lock reference; the answer names the branch, its revision, lock_reference main,
-//      promoted false; no branch head moves;
+//      promoted false; no branch head moves; the same score as a candidate of a workspace session gets the same answer;
 //   2. the person locks a main note after the draft was made: the draft that changed that note fails the branch gate;
 //   3. refusals: unknown branch, both target forms, no target, no bound song; gating main itself and a read-only song work;
 //   4. promotion stays with the person: a planted silent promotion (the assistant committing the candidate onto main) is
@@ -20,6 +20,7 @@
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
+#include "midigenesis/mcp/workspace.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/store.h"
@@ -69,7 +70,8 @@ struct Harness {
         (void)o.permissions.grantFromLaunch("score.read");
         server.emplace(std::move(r), std::move(o));
     }
-    Json call(const char* tool, Json arguments) {
+    Json call(const char* tool, Json arguments) { return callOn(*server, tool, std::move(arguments)); }
+    Json callOn(mcp::McpServer& target, const char* tool, Json arguments) {
         Json meta = Json::object();
         meta[mcp::kMetaProtocolVersion] = Json(mcp::kModernRevision);
         meta[mcp::kMetaClientCapabilities] = Json::object();
@@ -82,7 +84,7 @@ struct Harness {
         msg["id"] = Json(id++);
         msg["method"] = Json("tools/call");
         msg["params"] = std::move(params);
-        return *server->handle(msg);
+        return *target.handle(msg);
     }
     std::map<std::string, std::string> heads() {
         std::map<std::string, std::string> h;
@@ -160,6 +162,43 @@ int sameAsDirect(Harness& h, const std::string& branch, const Json& sc) {
     return 0;
 }
 
+// SC-001: the draft's score as a session candidate, in a session project that holds main's score, gets the same verdict,
+// counts and diagnostics from the same tool.
+int sameAsSessionCandidate(Harness& h, const std::string& branch, const Json& sc) {
+    auto draft = h.svc->snapshot(branch);
+    auto main = h.svc->snapshot("main");
+    CHECK(draft.ok() && main.ok());
+    auto sessions = mcp::WorkspaceSessions::create(mcp::WorkspaceConfig{}).take();
+    auto opened = sessions->openSession();
+    CHECK(opened.ok());
+    const std::string session = opened.value();
+    auto project = sessions->createSessionProject(session, "same song");
+    CHECK(project.ok());
+    const std::string projectId = project.value()->id;
+    sessions->session(session)->open.at(projectId).project.score = main->envelope.score;
+    mgl::Project same;
+    same.score = draft->envelope.score;
+    auto candidate = sessions->storeCandidate(session, projectId, std::move(same), "", "mgl_compile", "");
+    CHECK(candidate.ok());
+    mcp::ToolRegistry r;
+    mcp::registerEvaluationTools(r);
+    mcp::ServerOptions o;
+    o.workspace = sessions.get();
+    (void)o.permissions.grantFromLaunch("score.read");
+    mcp::McpServer server(std::move(r), std::move(o));
+    Json a = Json::object();
+    a["session_id"] = Json(session);
+    a["project_id"] = Json(projectId);
+    a["candidate_id"] = Json(candidate.value()->id);
+    const Json res = h.callOn(server, "evaluate.gate", a);
+    if (isError(res)) std::fprintf(stderr, "session candidate: %s\n", text(res).c_str());
+    CHECK(!isError(res));
+    const Json& other = res["result"]["structuredContent"];
+    CHECK(other["lock_reference"].asString() == "project" && !other.contains("branch"));
+    for (const char* field : {"passed", "errors", "warnings", "truncated", "diagnostics"}) CHECK(sc[field].dump() == other[field].dump());
+    return 0;
+}
+
 int checkDraftGated() {
     Harness h;
     const Draft d = proposeDraft(h);
@@ -169,7 +208,7 @@ int checkDraftGated() {
     CHECK(!isError(res));
     const Json& sc = res["result"]["structuredContent"];
     CHECK(sc["passed"].asBool());
-    if (sameAsDirect(h, d.branch, sc)) return 1;
+    if (sameAsDirect(h, d.branch, sc) || sameAsSessionCandidate(h, d.branch, sc)) return 1;
     CHECK(h.heads() == before);  // the gate wrote nothing
     std::printf("draft %s: passed=%d errors=%lld\n", d.branch.c_str(), sc["passed"].asBool() ? 1 : 0, static_cast<long long>(sc["errors"].asInt()));
     return 0;
@@ -187,7 +226,7 @@ int checkLockedNote() {
     CHECK(!isError(res));
     const Json& sc = res["result"]["structuredContent"];
     CHECK(!sc["passed"].asBool(true) && sc["errors"].asInt() >= 1);
-    if (sameAsDirect(h, d.branch, sc)) return 1;
+    if (sameAsDirect(h, d.branch, sc) || sameAsSessionCandidate(h, d.branch, sc)) return 1;
     std::printf("locked note: %s\n", codes(sc["diagnostics"]).c_str());
     return 0;
 }

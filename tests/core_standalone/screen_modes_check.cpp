@@ -38,6 +38,7 @@
 #include <optional>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/analysis/originality_screen.h"
@@ -646,6 +647,65 @@ int caseQdReference() {
 }
 
 
+// MG-2633 FR-003 and FR-006: the earliest place on ties, the order over two sources and the limit of 64 with its count.
+int caseVoiceLocationOrder() {
+    analysis::ScreenOptions all;
+    all.mode = analysis::ScreenMode::AllVoice;
+    // Quarter notes from one list of intervals: 16 notes at most.
+    const std::vector<int> steps = {2, 3, -1, 4, -6, 1, 5, -3, 2, -4, 7, -2, 1, 1, -5};
+    const auto line = [&](Tick from, int pitch, std::size_t notes) {
+        std::vector<Note> out;
+        for (std::size_t i = 0; i < notes; ++i) {
+            out.push_back(makeNote(static_cast<StableId>(i + 1), from + static_cast<Tick>(i) * 480, 480, pitch));
+            if (i < steps.size()) pitch += steps[i];
+        }
+        return out;
+    };
+    const auto join = [](std::vector<Note> a, const std::vector<Note>& b) {
+        for (Note n : b) {
+            n.id = static_cast<StableId>(a.size() + 1);
+            a.push_back(n);
+        }
+        return a;
+    };
+    const auto songOf = [&](const std::vector<std::pair<std::string, std::vector<Note>>>& tracks) {
+        Composition c;
+        for (const auto& [name, notes] : tracks) c.tracks.push_back(oneTrack(name, notes).tracks.front());
+        return c;
+    };
+    const auto places = [&](const Composition& song, const std::vector<analysis::ScreenSource>& refs) {
+        auto r = analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, all);
+        return r.ok() ? r.value()["voice_locations"] : Json();
+    };
+
+    // Two sources, the first one named last in the alphabet and with the shorter runs. Track B holds 8 notes, twice (bars 1
+    // and 9); tracks A and C hold 10 notes. The second source has all 16 notes, so its runs are 10, 10 and 8 notes.
+    const Composition song = songOf({{"B", join(line(0, 60, 8), line(8 * 1920, 67, 8))}, {"C", line(0, 50, 10)}, {"A", line(0, 72, 10)}});
+    const std::vector<analysis::ScreenSource> two = {sourceOf("z-first", oneTrack("REF", line(0, 64, 9))),
+                                                     sourceOf("a-second", oneTrack("REF", line(0, 64, 16)))};
+    const Json found = places(song, two);
+    struct Want { const char* source; const char* track; int notes; };
+    const Want want[] = {{"z-first", "A", 9},   {"z-first", "C", 9},   {"z-first", "B", 8},
+                         {"a-second", "A", 10}, {"a-second", "C", 10}, {"a-second", "B", 8}};
+    const Json& entries = found["entries"];
+    CHECK(entries.size() == std::size(want) && found["dropped"].asInt() == 0);
+    for (std::size_t i = 0; i < std::size(want); ++i) {
+        const Json& e = entries.asArray()[i];
+        CHECK(e["source"].asString() == want[i].source && e["song"]["track"].asString() == want[i].track && e["notes"].asInt() == want[i].notes);
+        CHECK(e["song"]["start_tick"].asInt() == 0);  // track B: the first of its two equal runs
+    }
+
+    // Nine one-voice tracks against eight: 9 x 8 = 72 places, so 64 are listed and 8 are counted.
+    std::vector<std::pair<std::string, std::vector<Note>>> nine, eight;
+    for (int i = 0; i < 9; ++i) nine.push_back({"S" + std::to_string(i), line(0, 48 + i, 8)});
+    for (int i = 0; i < 8; ++i) eight.push_back({"R" + std::to_string(i), line(0, 60 + i, 8)});
+    const Json many = places(songOf(nine), {sourceOf("reference", songOf(eight))});
+    CHECK(many["entries"].size() == 64 && many["dropped"].asInt() == 8);
+    CHECK(many["entries"].asArray()[63]["song"]["track"].asString() == "S7");  // equal lengths: by song track, then reference track
+    CHECK(many["entries"].asArray()[63]["reference"]["track"].asString() == "R7");
+    return 0;
+}
+
 // MG-2633 AC-1 (backlog.r8_360.ac01): the all_voice report locates the planted inner voice (song track and voice,
 // reference track and voice, both spans, run length) and states the tolerance; the unrelated reference is not located
 // and its whole-piece entries say why; the top report carries no voice_locations; reruns are identical.
@@ -706,7 +766,7 @@ int caseInnerVoiceLocate() {
     CHECK(a["outcome"].asString() == "hit");  // unchanged outcome rule
     auto again = analysis::originalityScreenJson(padSong, refs, analysis::kScreenDefaultThreshold, false, all);
     CHECK(again.ok() && again.value().dump() == a.dump());
-    return 0;
+    return caseVoiceLocationOrder();
 }
 
 // ---------------- MG-3806 ----------------

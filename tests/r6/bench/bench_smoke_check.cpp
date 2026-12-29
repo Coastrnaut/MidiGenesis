@@ -190,6 +190,25 @@ MG_TEST_MAIN_ARGS(r6_bench_smoke_check, int argc, char** argv) {
         std::printf("merge of another grid: exit %d\n", r.exit);
         SM_CHECK(r.exit == 5);
     }
+    // FR-006: a report with other iteration counts or from another build is not merged, and the refusal names what differs.
+    for (const std::string field : {"iterations", "warmup", "source_commit", "compiler"}) {
+        Json other = Json::parse(f3.value().dump()).value();  // a copy of its own, so one case doesn't change the next
+        const bool build = field == "source_commit" || field == "compiler";
+        if (build) other["build"][field] = "planted";
+        else other[field] = Json(static_cast<std::int64_t>(99));
+        const std::string file = "other-" + field + ".json";
+        writeFile(work / file, other.dump(2));
+        Json p = smokeParams("");
+        Json m = Json::array();
+        m.push((work / file).generic_string());
+        p["merge"] = m;
+        const Run r = request("other_" + field, p);
+        std::printf("merge with another %s: exit %d\n", field.c_str(), r.exit);
+        SM_CHECK(r.exit == 5);
+        auto env = Json::parse(r.out);
+        SM_CHECK(env.ok() && env.value()["error"]["code"].asString() == "studio.validation.bench_merge");
+        SM_CHECK(env.value()["error"]["message"].asString().find(build ? "different build (" + field + ")" : "different " + field) != std::string::npos);
+    }
     std::printf("r6_bench_smoke_check: OK\n");
     return 0;
 }

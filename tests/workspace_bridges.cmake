@@ -120,6 +120,26 @@ target_link_libraries(mcp_session_song_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_session_song_check)
 add_test(NAME core.mcp_session_song_mg3757 COMMAND mg_core_tests mcp_session_song_check)
 set_tests_properties(core.mcp_session_song_mg3757 PROPERTIES PASS_REGULAR_EXPRESSION "mcp_session_song_check: OK")
+# MG-4887: over MCP a song says when its plan does not give its notes, and a changed plan file is noticed before every call (Qt-free).
+mg_test_program(mg_core_tests mcp_plan_is_the_music_check core_standalone/mcp_plan_is_the_music_check.cpp)
+target_link_libraries(mcp_plan_is_the_music_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(mcp_plan_is_the_music_check)
+foreach(_case IN ITEMS ac01_stored_edits ac01_long_song ac02_open_again ac02_project_refused ac02_draft_told ac02_layout_gone_broken)
+    add_test(NAME core.mg_4887.${_case} COMMAND mg_core_tests mcp_plan_is_the_music_check ${_case})
+    set_tests_properties(core.mg_4887.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mcp_plan_is_the_music_check ${_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-4889: one plan is the same music through mgl compile, ws import, create_song and open_project; repairs are named (Qt-free).
+mg_test_program(mg_core_tests one_plan_four_doors_check core_standalone/one_plan_four_doors_check.cpp)
+target_link_libraries(one_plan_four_doors_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(one_plan_four_doors_check)
+add_test(NAME core.mg_4889.ac02_repairs_named COMMAND mg_core_tests one_plan_four_doors_check ac02_repairs_named)
+set_tests_properties(core.mg_4889.ac02_repairs_named PROPERTIES PASS_REGULAR_EXPRESSION "one_plan_four_doors_check ac02_repairs_named: OK" TIMEOUT 300)
+if(TARGET midigenesis AND TARGET midigenesis_ws)
+    add_test(NAME core.mg_4889.ac01_four_doors COMMAND mg_core_tests one_plan_four_doors_check ac01_four_doors
+             $<TARGET_FILE:midigenesis> $<TARGET_FILE:midigenesis_ws>)
+    set_tests_properties(core.mg_4889.ac01_four_doors PROPERTIES PASS_REGULAR_EXPRESSION "one_plan_four_doors_check ac01_four_doors: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4274: every answer names the engine that played (Qt-free).
 mg_test_program(mg_core_tests engine_that_played_check core_standalone/engine_that_played_check.cpp)
 target_link_libraries(engine_that_played_check PRIVATE mg_mcp mg_core)

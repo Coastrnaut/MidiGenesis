@@ -608,7 +608,7 @@ void registerGeneratorTools(ToolRegistry& r) {
                             {"from_bar", intSchema(1, 100000, "first bar to regenerate (1-based, inclusive)")},
                             {"to_bar", intSchema(1, 100000, "last bar to regenerate (1-based, inclusive)")},
                             {"guard_pad_bass", parse(R"js({"type":"boolean","description":
-      "switch the song's pad and bass guard on or off: with it on a stuck pad or bass line is repaired and each repair is listed; stored with the candidate and kept by candidates made from it (MG-1544; without it the song's stored setting, off at first)"})js")},
+      "switch the song's pad and bass guard on or off: with it on a stuck pad or bass line is repaired and each repair is listed; stored with the candidate and kept by candidates made from it (MG-1544; without it the song's stored setting, on for an opened plan file)"})js")},
                             {"one_note_riff", parse(R"js({"type":"boolean","description":
       "with guard_pad_bass: this part's one-note line is intended (a riff), so the guard leaves it alone (MG-1544; default false)"})js")},
                             {"context", parse(R"js({"type":"boolean","description":

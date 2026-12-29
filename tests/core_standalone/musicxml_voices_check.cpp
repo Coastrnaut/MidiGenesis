@@ -152,6 +152,30 @@ MG_TEST_MAIN(musicxml_voices_check) {
         const auto cc = pitched(readNotes(r.xml), "C4");
         check(cc.size() == 2 && cc[0].voice == 1 && cc[1].voice == 1 && cc[0].duration + cc[1].duration == 1920, "bar crossing: C4 in voice 1, full length");
     }
+    // ---- MG-1267 FR-008: each voice carries the articulation of its own first note, once; the tied rest in bar 2 has none ----
+    {
+        Composition c;
+        Note a = note(c, 960, 1920, 60), b = note(c, 960, 1440, 64), d = note(c, 960, 1440, 67);
+        a.articulation = Articulation::Tenuto;
+        b.articulation = Articulation::Accent;
+        d.articulation = Articulation::Staccato;  // the second note of voice 2: its own mark is not written
+        const auto r = exportScore(song({{a, b, d}}, c), "articulation");
+        std::vector<std::string> blocks;
+        for (std::size_t p = r.xml.find("<note>"); p != std::string::npos; p = r.xml.find("<note>", p + 1)) {
+            const std::string blk = r.xml.substr(p, r.xml.find("</note>", p) - p);
+            if (blk.find("<articulations>") != std::string::npos) blocks.push_back(blk);
+        }
+        check(blocks.size() == 2, "articulation: one mark for each of the two voices, none on a tied continuation");
+        if (blocks.size() == 2) {
+            const auto marked = [](const std::string& blk, const std::string& octave4, const std::string& voice, const std::string& mark) {
+                return blk.find("<step>" + octave4 + "</step>") != std::string::npos && blk.find("<voice>" + voice + "</voice>") != std::string::npos &&
+                       blk.find("<articulations><" + mark + "/></articulations>") != std::string::npos && blk.find("<tie type=\"start\"/>") != std::string::npos &&
+                       blk.find("<tie type=\"stop\"/>") == std::string::npos;
+            };
+            check(marked(blocks[0], "C", "1", "tenuto"), "articulation: voice 1 starts with its tenuto: " + blocks[0]);
+            check(marked(blocks[1], "E", "2", "accent"), "articulation: voice 2 starts with the accent of its first note: " + blocks[1]);
+        }
+    }
     // ---- MG-1267 AS3 / MG-1268 AS4: one length per onset and no doubling stays in voice 1 ----
     {
         Composition c;

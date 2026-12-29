@@ -14,11 +14,13 @@
 #include "midigenesis/arrange/track_ops.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/export/audio.h"
 #include "midigenesis/export/instrument_browser.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/opened_song.h"
+#include "midigenesis/workspace/legacy_import.h"
 
 using namespace mg;
 
@@ -215,6 +217,20 @@ int soundsComeFromTheNames() {
     return 0;
 }
 
+// MG-3549 FR-001: the way into a workspace uses the rule.
+int openingSetsTheTuning() {
+    Composition low = bassSong({24, 24, 24, 24, 40}), usual = bassSong({28, 28, 28, 28, 40});
+    const auto open = [](const Composition& song) { return ws::readLegacyMidiBytes(midi::writeSmf(midi::compositionToSmf(song)), "made-up.mid"); };
+    const auto lowRead = open(low), usualRead = open(usual);
+    OS_CHECK(lowRead.ok() && usualRead.ok());
+    const theory::LowTuning* tuning = theory::tuningOfSong(lowRead->envelope.score);
+    OS_CHECK(tuning == theory::findLowTuning("drop_c") && theory::tuningOfSong(usualRead->envelope.score) == nullptr);
+    const auto names = [&](const std::string& w) { return w.find(tuning->title) != std::string::npos; };
+    OS_CHECK(std::any_of(lowRead->warnings.begin(), lowRead->warnings.end(), names));  // the person is told
+    OS_CHECK(std::none_of(usualRead->warnings.begin(), usualRead->warnings.end(), names));
+    return 0;
+}
+
 int namedProgramsStay() {
     // Program 0 in the file is a piano, whatever the name says; the other track has no program and gets a sound.
     const Opened one = openFile(fileWith({"Bass", "Choir", "Kick"}, {"Bass"}));
@@ -225,6 +241,12 @@ int namedProgramsStay() {
     // Programs everywhere: nothing is added to the song.
     const Opened all = openFile(fileWith({"Bass", "Choir"}, {"Bass", "Choir"}));
     OS_CHECK(all.remarks.empty() && all.song.tracks == all.plain.tracks && all.song.metadata == all.plain.metadata);
+
+    // MG-3552 FR-006: such a song sounds and is written exactly as the file says it.
+    OS_CHECK(midi::writeSmf(midi::compositionToSmf(all.song)) == midi::writeSmf(midi::compositionToSmf(all.plain)));
+    OS_CHECK(programsIn(midi::compositionToSmf(all.song)).size() == 2);
+    const auto heard = audio::render(all.song), asWritten = audio::render(all.plain);
+    OS_CHECK(heard.ok() && asWritten.ok() && !heard->samples.empty() && heard->samples == asWritten->samples);
 
     // A program that comes later is a program of the file as well.
     midi::SmfFile later = fileWith({"Bass"}, {"Bass"});
@@ -277,6 +299,7 @@ int exportedFilesNameOnlyTheChoiceOfThePerson() {
 
 MG_TEST_MAIN(opened_song_check) {
     if (theFourthLowestNoteDecides() != 0 || lowNotesAreNoLongerReported() != 0 || thePersonDecides() != 0) return 1;
+    if (openingSetsTheTuning() != 0) return 1;
     if (namesAreReadByWords() != 0 || soundsComeFromTheNames() != 0 || namedProgramsStay() != 0 || exportedFilesNameOnlyTheChoiceOfThePerson() != 0) return 1;
     std::printf("opened_song_check: OK\n");
     return 0;

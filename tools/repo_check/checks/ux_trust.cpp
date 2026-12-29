@@ -44,6 +44,9 @@ const std::vector<std::pair<std::string, std::set<std::string>>> kState = {
     {"network", {"offline", "local", "remote"}}};
 const std::set<std::string> kSeverity = {"banner", "dialog", "inline"};
 const std::vector<std::string> kFields = {"title", "happened", "safe", "notSaved"};
+// FR-008: what a message's rule may cite. A register number of the UX sources, or an approved decision by name.
+const std::set<std::string> kSourceIds = {"S310", "S327", "S380", "S396", "S397", "S398"};
+const std::vector<std::string> kSourceDecisions = {"AutoCreator section ", "constitution ("};
 const std::set<std::string> kVerbs = {
     "retry", "discard", "open", "choose", "save", "keep", "resume", "restore", "export", "review", "allow",
     "deny", "cancel", "continue", "switch", "change", "copy", "close", "inspect", "compare", "reload", "unlock",
@@ -138,6 +141,14 @@ std::vector<std::string> checkMessage(const Json& m, const std::vector<glossary:
         errs.push_back("ERROR schema " + mid + ": severity '" + pyt::str(sev) + "' not in " + sortedRepr(kSeverity));
     if (!pyt::truthy(pyt::get(m, "trigger", pyt::nullJson()))) errs.push_back("ERROR schema " + mid + ": trigger missing");
     if (!pyt::truthy(pyt::get(m, "sources", pyt::nullJson()))) errs.push_back("ERROR schema " + mid + ": sources missing");
+    for (const auto& s : listOf(pyt::get(m, "sources", pyt::emptyArray()), "sources")) {
+        const std::string cited = pyt::str(s);
+        const bool decision = std::any_of(kSourceDecisions.begin(), kSourceDecisions.end(),
+                                          [&](const std::string& start) { return cited.rfind(start, 0) == 0; });
+        if (!kSourceIds.count(cited) && !decision)
+            errs.push_back("ERROR schema " + mid + ": source '" + cited + "' is not one of " + sortedRepr(kSourceIds) +
+                           " or an approved decision");
+    }
     for (const auto& f : kFields)
         if (pyt::strip(str(m, f, pyt::emptyString())).empty())
             errs.push_back("ERROR parts " + mid + ": '" + f +
@@ -348,6 +359,8 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     const std::vector<Plant> plants = {
         {"missing_part", set("provider-timeout", "notSaved", ""), "ERROR parts provider-timeout"},
+        {"unknown_source", [](Json& d) { msg(d, "provider-timeout")["sources"].mutArray()[0] = Json(std::string("S999")); },
+         "ERROR schema provider-timeout: source 'S999'"},
         {"no_actions", [](Json& d) { msg(d, "provider-timeout")["actions"] = Json::array(); }, "ERROR actions provider-timeout"},
         {"too_many_actions",
          [](Json& d) {

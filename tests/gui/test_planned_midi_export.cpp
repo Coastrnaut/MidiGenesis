@@ -79,6 +79,7 @@ class TestPlannedMidiExport : public QObject {
     Q_OBJECT
 private slots:
     void splitAcrossPorts();
+    void lanesSurviveSaveAndReopen();
     void smallSongUnchanged();
     void askAboutPortFiles();
     void questionBox();
@@ -104,6 +105,40 @@ void TestPlannedMidiExport::splitAcrossPorts() {
     QCOMPARE(report.first(), QStringLiteral("channel_plan: ports_used=3 ports_allowed=32 source_routes=off"));
     QCOMPARE(report.filter(QStringLiteral("lane_route: ")).size(), 32);
     QVERIFY(w.statusBar()->currentMessage().contains(QStringLiteral("3 MIDI file")));
+}
+
+// SC-003 (studio): after an edit, a lock, a save and a reopening in another window, all 32 lanes have their ids, names,
+// notes (two lanes stay empty) and locks, and the export still finds a place for each.
+void TestPlannedMidiExport::lanesSurviveSaveAndReopen() {
+    QTemporaryDir d;
+    const QString file = d.filePath("lanes.mgproj");
+    Composition kept;
+    {
+        MainWindow w(opts(d));
+        w.document()->setComposition(lanes32(), "seed");
+        QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[1].notes[0].pitch += 1; return okStatus(); }));
+        QVERIFY(w.document()->apply("lock", [](Composition& c) { c.tracks[3].locked = true; return okStatus(); }));
+        kept = w.document()->comp();
+        QVERIFY(w.saveProjectAs(file).ok());
+    }
+    QCOMPARE(kept.tracks.size(), std::size_t(32));
+    QTemporaryDir other;  // settings, journal and library of its own: only the project file is shared
+    MainWindow w(opts(other));
+    QVERIFY(w.openProject(file).ok());
+    const Composition& back = w.document()->comp();
+    QCOMPARE(back.tracks.size(), kept.tracks.size());
+    for (std::size_t i = 0; i < kept.tracks.size(); ++i) {
+        QCOMPARE(back.tracks[i].id, kept.tracks[i].id);
+        QCOMPARE(back.tracks[i].name, kept.tracks[i].name);
+        QCOMPARE(back.tracks[i].locked, i == 3);
+        QCOMPARE(back.tracks[i].notes.size(), std::size_t(i == 5 || i == 19 ? 0 : 1));
+    }
+    QCOMPARE(back.tracks[1].notes[0].pitch, 42);  // the edit
+    QVERIFY(w.exportPlannedMidiTo(d.filePath("again.mid"), true).ok());
+    const QStringList routes = w.lastExportPlanReport().filter(QStringLiteral("lane_route: "));
+    QCOMPARE(routes.size(), 32);
+    for (int i = 0; i < 32; ++i)
+        QVERIFY2(routes[i].startsWith(QStringLiteral("lane_route: id %1 track %2 ").arg(kept.tracks[std::size_t(i)].id).arg(i + 1)), qPrintable(routes[i]));
 }
 
 void TestPlannedMidiExport::smallSongUnchanged() {

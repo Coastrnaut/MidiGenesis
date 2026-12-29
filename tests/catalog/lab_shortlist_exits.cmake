@@ -1,0 +1,23 @@
+# MG-1232 FR-005: the exit codes of the shortlist report. 0: fine. 1: the filter keeps everything, or drops the inversion.
+# 2: a bad option. The words are checked too, so that a crash with the same code does not pass.
+#   cmake -DTESTS_EXE=<mg_core_tests> -P lab_shortlist_exits.cmake
+cmake_minimum_required(VERSION 3.25)
+set(failed 0)
+function(expect code words)
+    execute_process(COMMAND "${TESTS_EXE}" lab_tool shortlist-classes ${ARGN} OUTPUT_VARIABLE o ERROR_VARIABLE e RESULT_VARIABLE rc)
+    string(FIND "${o}${e}" "${words}" at)
+    if(NOT rc STREQUAL "${code}" OR at EQUAL -1)
+        message("lab_shortlist_exits: '${ARGN}': exit ${rc}, want ${code} with '${words}':\n${o}${e}")
+        set(failed 1 PARENT_SCOPE)
+    endif()
+endfunction()
+expect(0 "shortlist classes: ok")
+expect(1 "shortlist classes: FAIL (no near-copy dropped)" --threshold 0)
+expect(1 "shortlist classes: FAIL (inversion pair not kept)" --threshold 1.01)
+expect(2 "--threshold must be a number in 0..2" --threshold high)
+expect(2 "--threshold must be a number in 0..2" --threshold 2.5)
+expect(2 "unknown option --treshold" --treshold 0.2)
+if(failed)
+    message(FATAL_ERROR "lab_shortlist_exits: failed")
+endif()
+message("lab_shortlist_exits: OK")

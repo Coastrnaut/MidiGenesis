@@ -27,6 +27,8 @@
 #include "palette_routes.h"
 #include "mainwindow.h"
 #include "review_hub.h"
+#include "settings_window.h"
+#include "shell_presentation.h"
 #include "studio_shell.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/shell/ia_catalogue.h"
@@ -144,6 +146,8 @@ private slots:
     void settingEntriesWithCommandsReachSettings();
     void rowsSpeakCategoryDescriptionKeys();
     void everyAvailablePanelEntryOpens();  // MG-2789 backlog.r8_516.ac04_every_panel_entry_opens
+    void studioCommandRunsOnceAsSearch();
+    void settingOpensTheSettingsWindow();
 };
 
 void TestPaletteCatalogue::embeddedEqualsSource() {
@@ -413,6 +417,44 @@ void TestPaletteCatalogue::everyAvailablePanelEntryOpens() {
     // Both shells open every available panel entry (studio2: the Panels-tab-only docks and the Roles tabs too).
     QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QLatin1Char('\n'))));
     QVERIFY(opened > 0);
+}
+
+// MG-401 FR-005: in the Studio shell a command chosen in the palette goes through the shell's dispatcher, once, and is
+// recorded as coming from the search.
+void TestPaletteCatalogue::studioCommandRunsOnceAsSearch() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QStringLiteral("studio2")));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    const auto& log = w.presentation()->dispatcher().log();
+    const std::size_t before = log.size();
+    const auto level = w.studioShell()->level();
+    CommandPalette* p = openPalette(w);
+    QVERIFY(p);
+    QVERIFY(selectAndRun(p, QStringLiteral("professional level"), QStringLiteral("actionToggleLevel")));
+    QVERIFY(w.studioShell()->level() != level);
+    std::vector<mg::shell::CommandSource> ran;
+    for (std::size_t i = before; i < log.size(); ++i)
+        if (log[i].id == "actionToggleLevel" && log[i].code.empty()) ran.push_back(log[i].source);
+    QCOMPARE(ran.size(), std::size_t(1));
+    QVERIFY(ran.front() == mg::shell::CommandSource::Search);
+    QVERIFY(w.studioShell()->setLevel(level));
+}
+
+// MG-601 FR-007: the window's own route: a setting chosen in the palette opens the Settings window at its section.
+void TestPaletteCatalogue::settingOpensTheSettingsWindow() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, QStringLiteral("studio2")));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    SettingsWindow* settings = settingsWindowFor(&w);
+    QVERIFY(settings && !settings->isVisible());
+    CommandPalette* p = openPalette(w);
+    QVERIFY(p);
+    QVERIFY(selectAndRun(p, QStringLiteral("keyboard shortcuts"), QStringLiteral("actionKeyboardShortcuts")));
+    QVERIFY(settings->isVisible());
+    QCOMPARE(settings->currentSection(), QStringLiteral("keyboard"));
+    settings->close();
 }
 
 MG_QTEST_MAIN(test_palette_catalogue, TestPaletteCatalogue)

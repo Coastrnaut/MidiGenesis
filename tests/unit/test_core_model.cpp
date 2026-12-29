@@ -2,6 +2,8 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include <algorithm>
+
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/score.h"
@@ -93,7 +95,10 @@ private slots:
         c.tracks.push_back(t);
         ValidationOptions opt;
         opt.overlap = OverlapPolicy::Reject;
-        QVERIFY(hasErrors(validateComposition(c, opt)));
+        const auto found = validateComposition(c, opt);
+        QVERIFY(hasErrors(found));
+        // MG-018 SC-002: the code a person and a script see
+        QVERIFY(std::any_of(found.begin(), found.end(), [](const Diagnostic& d) { return d.severity == Severity::Error && d.code == "score.overlap"; }));
         opt.overlap = OverlapPolicy::Allow;
         QVERIFY(!hasErrors(validateComposition(c, opt)));
     }
@@ -125,6 +130,7 @@ private slots:
         c.title = "Fixture";
         c.seed = 42;
         c.key = {2, "minor"};
+        c.keyChanges = {{4, {5, "major"}}, {8, {2, "minor"}}};
         c.timeMap.setTempo(0, 128);
         c.timeMap.setMeter(4, 3, 4);
         c.sections = {{"intro", "intro", 0, 4, 0.2, 0.1, false}, {"theme", "chorus", 4, 8, 0.8, 0.6, true}};
@@ -139,6 +145,7 @@ private slots:
         auto back = compositionFromJson(Json::parse(a).value());
         QVERIFY(back.ok());
         QCOMPARE(QString::fromStdString(toJson(back.value()).dump()), QString::fromStdString(a));
+        QVERIFY(back.value().key == c.key && back.value().keyChanges == c.keyChanges);
         QCOMPARE(back.value().tracks[0].notes[0], c.tracks[0].notes[0]);
         QCOMPARE(back.value().timeMap.barToTick(5), c.timeMap.barToTick(5));
     }
