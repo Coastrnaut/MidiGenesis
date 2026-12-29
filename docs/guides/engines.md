@@ -595,8 +595,8 @@ MidiGenesis uses general-purpose language models as planners for MidiGenesis' ow
 - **Specialized neural music models were removed** (MG-138). MidiGenesis does not ship, download or
   connect symbolic-music neural models and has no model tokenizer. The historical candidate list is kept in
   [docs/lab/engineering/rounds/archive/round1-neural-candidates.json](../lab/engineering/rounds/archive/round1-neural-candidates.json). Old requests or projects
-  that name a legacy `neural:*` engine still work: routing uses the track's algorithmic fallback and records
-  "legacy neural engine removed (round 2)".
+  that name a legacy `neural:*` engine still work: a project keeps its notes and the old name. When a song is composed from an
+  old plan, that engine is left out and the engine usually chosen for the track's role plays; the change isn't recorded.
 - **SoundFonts / FluidSynth.** None bundled (the package ships no SoundFont and no SoundFont manifest). Audio previews use the built-in oscillator synth by default. A user-installed FluidSynth library and
   a SoundFont approved by SHA-256 can be selected in the studio's instrument preview
   ([Instrument preview and the optional FluidSynth backend](professional.md#instrument-preview-and-the-optional-fluidsynth-backend-mg-294)); the command-line tool always uses the oscillator.

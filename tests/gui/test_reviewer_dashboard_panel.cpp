@@ -71,6 +71,45 @@ private slots:
         const QString all = (panel.countsText() + panel.coverageTexts().join(" ") + panel.findingTexts().join(" ")).toLower();
         for (const char* w : {"grade", "quality score", "heard", "listen", "excellent"}) QVERIFY(!all.contains(w));
     }
+
+    // MG-3333 FR-007: a finding that is no longer flagged, but whose round changed nothing, is a row of its own state, and the
+    // reason is in the text a screen reader gets.
+    void notResolvedRowSaysWhy() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "review", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        CritiqueRoundRecord gone;
+        gone.loop = "loop1";
+        gone.round = 1;
+        gone.kept = true;  // and no stored version: the round cannot show that it changed the bars
+        gone.findingId = "absent@bar3";
+        gone.citation = CritiqueCitation{"critic", "no_such_metric_now", "phrase", "", 3, 1, 1.0, 0.5, 2.0};
+        {
+            auto tx = store.write();
+            QVERIFY(tx.ok());
+            QVERIFY(tx.value()->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().value(), kCritiqueRoundEvent,
+                                                            mgtest::taskId(sessions, sid, "review@song").str(), critiqueRoundToJson(gone).dump(),
+                                                            ws::UtcTime{1700000000000}}).ok());
+            QVERIFY(tx.value()->commit().ok());
+        }
+        ReviewerDashboardPanel panel(song, sessions);
+        QCOMPARE(panel.dashboard().notResolvedCount(), std::size_t(1));
+        auto* findings = panel.findChild<QTreeWidget*>("reviewerDashboardFindings");
+        QVERIFY(findings);
+        QTreeWidgetItem* row = nullptr;
+        int rows = 0;
+        for (int i = 0; i < findings->topLevelItemCount(); ++i)
+            if (findings->topLevelItem(i)->text(1) == QStringLiteral("no_such_metric_now")) row = findings->topLevelItem(i), ++rows;
+        QCOMPARE(rows, 1);
+        QCOMPARE(row->text(0), QStringLiteral("not counted as resolved"));
+        QCOMPARE(row->text(2), QStringLiteral("bar 3"));
+        const QString spoken = row->data(0, Qt::AccessibleTextRole).toString();
+        QVERIFY2(spoken.contains(QStringLiteral("not counted as resolved: ") + QString::fromUtf8(kNoRoundVersion)), qPrintable(spoken));
+    }
 };
 
 MG_QTEST_MAIN(test_reviewer_dashboard_panel, TestReviewerDashboardPanel)

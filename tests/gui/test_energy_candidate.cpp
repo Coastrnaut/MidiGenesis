@@ -12,6 +12,7 @@
 #include "mainwindow.h"
 #include "midigenesis/arrange/energy_candidate.h"
 #include "midigenesis/arrange/energy_curve.h"
+#include "midigenesis/core/region_locks.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -175,6 +176,37 @@ private slots:
         auto bad = arrange::makeEnergyCandidate(song, 9, 0.9);
         QVERIFY(!bad.ok());
         QCOMPARE(bad.error().code, std::string("energy.bad_section"));
+    }
+
+    // FR-001: notes under a note region lock stay as they are; the other notes of the section still rise.
+    void regionLockedNotesStay() {
+        Composition song = fixture();
+        RegionLock lock;
+        lock.id = "rl1";
+        lock.start = 0;
+        lock.end = 2 * kBar;
+        lock.tracks = {song.tracks[0].id};
+        lock.kinds = kRegionNotes;
+        lock.reason = "keep these bars";
+        QVERIFY(setRegionLocks(song, {lock}).ok());
+        auto c = arrange::makeEnergyCandidate(song, 0, 0.9);
+        QVERIFY2(c.ok(), c.ok() ? "" : c.error().message.c_str());
+        QVERIFY(c->after > c->before);
+        const auto starting = [](const Composition& x, Tick from, Tick to) {
+            std::vector<Note> out;
+            for (const auto& n : x.tracks[0].notes)
+                if (n.start >= from && n.start < to) out.push_back(n);
+            return out;
+        };
+        QCOMPARE(starting(song, 0, 2 * kBar).size(), std::size_t(2));
+        QVERIFY(starting(c->song, 0, 2 * kBar) == starting(song, 0, 2 * kBar));
+        QVERIFY(starting(c->song, 2 * kBar, 4 * kBar) != starting(song, 2 * kBar, 4 * kBar));
+        // the whole section under the lock: nothing in it can be changed
+        lock.end = 4 * kBar;
+        QVERIFY(setRegionLocks(song, {lock}).ok());
+        const auto none = arrange::makeEnergyCandidate(song, 0, 0.9);
+        QVERIFY(!none.ok());
+        QCOMPARE(none.error().code, std::string("energy.no_material"));
     }
 };
 

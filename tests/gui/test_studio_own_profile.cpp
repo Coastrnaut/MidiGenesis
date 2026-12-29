@@ -27,6 +27,7 @@
 #include "midigenesis/qt/ai_account.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "start_screen.h"
 #include "studio_shell.h"
 #include "studio_start.h"
 
@@ -322,6 +323,33 @@ private slots:
             QCOMPARE(person_->keys->calls, 0);
             QVERIFY(!QFileInfo::exists(at("own")));
         }
+    }
+
+    // MG-586 FR-001: the program itself, started without a song and without a check's switch, shows the start screen; with a
+    // song folder it doesn't.
+    void plainStartShowsTheStartScreen() {
+        for (const bool withSong : {false, true}) {
+            QStringList arguments = profile();
+            if (withSong) arguments << "--workspace" << at("song");
+            bool shown = false, ran = false;
+            (void)start(arguments, [&](MainWindow& w) {
+                auto* poll = new QTimer(&w);
+                QElapsedTimer clock;
+                clock.start();
+                QObject::connect(poll, &QTimer::timeout, &w, [&, clock] {
+                    ran = true;
+                    const StartScreenDialog* s = w.studioShell()->startScreen();
+                    shown = s && s->isVisible();
+                    // With a song: the launch line runs in the first round of the event loop, before this timer.
+                    if (shown || withSong || clock.elapsed() > 10000) QApplication::quit();
+                });
+                poll->start(200);
+            });
+            QVERIFY(ran);
+            QCOMPARE(shown, !withSong);
+        }
+        QCOMPARE(personsChanges(), QString());
+        QCOMPARE(person_->keys->calls, 0);
     }
 };
 

@@ -41,6 +41,7 @@ void record(QAccessibleEvent* e) {
         ev.assertive = a->politeness() == QAccessible::AnnouncementPoliteness::Assertive;
     }
 #endif
+    if (e->type() == QAccessible::Alert && e->object()) ev.text = e->object()->objectName();
     g_events->push_back(ev);
 }
 // Records events into `v` while alive. Declared after the vector, it stops recording before the vector is destroyed,
@@ -104,6 +105,7 @@ private slots:
     void classifierAndHistory();
     void saveFailureIsAnnouncedWithoutFocus();
     void providerRefusalAndApprovals();
+    void errorBannerIsAnnouncedWithoutFocus();
 };
 
 void TestAccessibleAlerts::classifierAndHistory() {
@@ -233,6 +235,46 @@ void TestAccessibleAlerts::providerRefusalAndApprovals() {
     QCOMPARE(w.alertCenter()->history().back().text, QStringLiteral("No changes wait for your approval."));
     QCOMPARE(QApplication::focusWidget(), focusBefore);
     QCOMPARE(QApplication::activeModalWidget(), nullptr);
+}
+
+// MG-400 FR-009: the Studio shell's notification banner tells an assistive client of a new error once, and the keyboard
+// focus stays where the person works.
+void TestAccessibleAlerts::errorBannerIsAnnouncedWithoutFocus() {
+    QTemporaryDir dir;
+    auto o = opts(dir);
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = dir.filePath("banner.mgworkspace");
+    MainWindow w(o);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QVERIFY(w.document()->apply("seed", [](Composition& c) { c = seed(); return okStatus(); }));
+    QVERIFY(w.document()->flushAutosave());
+    auto* field = new QLineEdit(&w);
+    field->show();
+    field->setFocus();
+    QTRY_COMPARE(QApplication::focusWidget(), static_cast<QWidget*>(field));
+    QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].pitch = 62; return okStatus(); }));
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&w.document()->workspaceService()->store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "simulated I/O error"};
+        return std::nullopt;
+    });
+    std::vector<Event> ev;
+    Recording rec(ev);
+    const auto bannerAlerts = [&ev] {
+        return int(std::count_if(ev.begin(), ev.end(), [](const Event& e) {
+            return e.type == QAccessible::Alert && e.text == QStringLiteral("notificationBanner");
+        }));
+    };
+    QVERIFY(!w.document()->flushAutosave());
+    auto* banner = w.findChild<QWidget*>(QStringLiteral("notificationBanner"));
+    QVERIFY(banner && banner->isVisible());
+    QCOMPARE(bannerAlerts(), 1);
+    emit w.document()->saveStateChanged();  // the same failure again
+    QCOMPARE(bannerAlerts(), 1);
+    QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(field));
+    sql->setStatementHookForTest({});
 }
 
 MG_QTEST_MAIN(test_accessible_alerts, TestAccessibleAlerts)

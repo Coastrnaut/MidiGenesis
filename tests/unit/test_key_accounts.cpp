@@ -29,6 +29,7 @@ class KeyedProvider : public ModelProvider {
 public:
     explicit KeyedProvider(AccountPool& pool) : pool_(pool) {}
     std::map<std::string, ProviderFailure> failures;  // key -> failure; missing = success
+    std::map<std::string, std::int64_t> lookupMs;     // key -> time its lookup took; missing = 0
     std::vector<std::string> usedKeys;
     std::string name() const override { return "keyed-mock"; }
     bool isMock() const override { return true; }
@@ -39,6 +40,7 @@ public:
         StructuredResponse r;
         r.providerName = name();
         r.isMock = true;
+        if (const auto ms = lookupMs.find(k.value_or("")); ms != lookupMs.end()) r.credentialReadMs = ms->second;
         auto it = failures.find(k.value_or(""));
         if (it != failures.end()) {
             r.failure = it->second;
@@ -101,6 +103,7 @@ private slots:
     void credentialManagerKeyPassesThrough();
     void loadedKeysAreRedacted();
     void ledgerAttributesAttemptsPerAccount();
+    void failoverAddsEveryKeyLookup();
 };
 
 void TestKeyAccounts::parsesBlocksWithCrlfBomCommentsAndTrailingBlanks() {
@@ -433,6 +436,30 @@ void TestKeyAccounts::ledgerAttributesAttemptsPerAccount() {
     for (const auto& k : limited.usedKeys) QCOMPARE(k, kKeyA);
     QCOMPARE(budget2.ledger().perAccount().at("alice@example.com").attempts, 3);
     QCOMPARE(int(budget2.ledger().perAccount().size()), 1);
+}
+
+// MG-1356 FR-004: a send that moves on to the next account reports the time of every key lookup, not only of the last one.
+void TestKeyAccounts::failoverAddsEveryKeyLookup() {
+    AccountPool pool;
+    pool.setAccounts(threeAccounts());
+    pool.selectIndex(0);
+    KeyedProvider inner(pool);
+    inner.lookupMs = {{kKeyA, 7}, {kKeyB, 11}, {kKeyC, 100}};
+    inner.failures[kKeyA] = makeFailure(FailureKind::Authentication, "claude.authentication_error", "HTTP 401", 401);
+    AccountFailoverProvider p(inner, pool);
+    const auto moved = p.send(request());
+    QVERIFY(moved.ok);
+    QCOMPARE(int(inner.usedKeys.size()), 2);
+    QCOMPARE(moved.credentialReadMs, std::int64_t(18));
+    const auto next = p.send(request());  // a new request starts from nothing
+    QVERIFY(next.ok);
+    QCOMPARE(next.credentialReadMs, std::int64_t(11));
+    // Every account refused: the failure carries the time too, else it would count as the provider's.
+    inner.failures[kKeyB] = makeFailure(FailureKind::Permission, "claude.permission_error", "HTTP 403", 403);
+    inner.failures[kKeyC] = makeFailure(FailureKind::Authentication, "claude.authentication_error", "HTTP 401", 401);
+    const auto refused = p.send(request());
+    QVERIFY(!refused.ok);
+    QCOMPARE(refused.credentialReadMs, std::int64_t(111));
 }
 
 MG_QTEST_APPLESS_MAIN(test_key_accounts, TestKeyAccounts)

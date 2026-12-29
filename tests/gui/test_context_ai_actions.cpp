@@ -487,6 +487,41 @@ private slots:
         QVERIFY(!acts.runFromToolbar(ContextActionKind::Regenerate));
         QVERIFY(!acts.statusText().isEmpty());
     }
+
+    // MG-594 SC-001: from the selected notes to a candidate waiting in Approvals in three actions: the menu, the entry, Create.
+    void candidateInThreeActions() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto svc = ws::WorkspaceService::create(store, "ctx", ids).take();
+        auto person = ws::DocumentBridge::attach(svc).take();
+        QVERIFY(person.edit(song(), "seed").ok());
+        const Composition stored = svc.snapshot("main").value().envelope.score;
+        SessionService sessions(store, ids);
+        QWidget host;
+        auto* layered = new LayeredRollWidget(&host);
+        std::vector<StableId> bass;
+        for (const auto& n : stored.tracks[0].notes)
+            if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+        QVERIFY(!bass.empty());
+        ContextAiActions acts([&svc]() -> ws::WorkspaceService* { return &svc; }, &host);
+        acts.attach(layered, ContextSurface::LayeredRoll, [&bass] {
+            EditorContext c;
+            c.surface = ContextSurface::LayeredRoll;
+            c.notes = bass;
+            return c;
+        });
+        sendMenuKey(layered);  // 1
+        QMenu* m = acts.lastMenu();
+        QVERIFY(m && item(m, "aiActionVarySelection") && item(m, "aiActionVarySelection")->isEnabled());
+        item(m, "aiActionVarySelection")->trigger();  // 2
+        ContextActionDialog* dlg = acts.lastDialog();
+        QVERIFY(dlg);
+        QVERIFY(dlg->createButton()->isEnabled());
+        QCOMPARE(inboxPatches(svc, sessions), std::size_t(0));
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);  // 3
+        QCOMPARE(inboxPatches(svc, sessions), std::size_t(1));
+        dlg->close();
+    }
 };
 
 MG_QTEST_MAIN(test_context_ai_actions, TestContextAiActions)

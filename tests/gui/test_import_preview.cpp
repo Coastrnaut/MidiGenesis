@@ -85,6 +85,7 @@ private slots:
     void withoutChoiceNothingChanges();
     void cancelKeepsTheSong();
     void keyboardOnly();
+    void overALimitNamesTheLimit();
 
 private:
     // Runs the import; `act` gets the open preview and must close it.
@@ -196,6 +197,28 @@ void TestImportPreview::keyboardOnly() {
     });
     QVERIFY(st.ok());
     QCOMPARE(w.document()->comp().tracks[2].role, TrackRole::Lead);
+}
+
+// MG-1601 FR-003: a MIDI file over a limit is not called "not a MIDI file"; the person reads the number and the limit.
+void TestImportPreview::overALimitNamesTheLimit() {
+    MainWindow w(options(*dir_));
+    Composition open;
+    open.title = "Mine";
+    open.tracks = {part("Keys", 0, 0, 60)};
+    w.document()->setComposition(open, "test");
+    const std::string before = toJson(w.document()->comp()).dump();
+    const QString path = dir_->filePath("many.mid");
+    {
+        QFile f(path);  // a header that announces 65535 tracks
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromHex("4d546864000000060001ffff01e0")) == 14);
+    }
+    const Status st = w.importMidiFile(path);
+    QVERIFY(!st.ok());
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.over_limit"));
+    const QString said = w.statusBar()->currentMessage();
+    QVERIFY2(said.startsWith("Not imported: many.mid is over a limit for MIDI files: track count exceeds limit: 65535 tracks, limit 256 tracks"), qPrintable(said));
+    QVERIFY2(said.endsWith("The song is unchanged.") && !said.contains("standard MIDI file"), qPrintable(said));
+    QCOMPARE(toJson(w.document()->comp()).dump(), before);
 }
 
 MG_QTEST_MAIN(test_import_preview, TestImportPreview)

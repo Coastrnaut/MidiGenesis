@@ -23,6 +23,7 @@
 
 #include "document.h"
 #include "level_presenter.h"
+#include "midigenesis/qt/transport.h"
 #include "mainwindow.h"
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/levels.h"
@@ -148,6 +149,23 @@ void TestLevels::viewOnlyAndSwitchAnytime() {
     QVERIFY(shell->setLevel(Level::Professional));
     auto* roles = w.findChild<QDockWidget*>("dockRoles");
     QVERIFY(roles);
+    Composition c;
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Keys";
+    for (int i = 0; i < 8; ++i) t.notes.push_back({c.allocateId(), i * 480, 480, 60 + i, 90});
+    c.tracks.push_back(t);
+    w.document()->setComposition(c, "seed");
+    const auto& track = w.document()->comp().tracks.front();
+    QVERIFY(shell->selection().selectTrack(track.id));
+    QVERIFY(shell->selection().setNotes({track.notes[1].id, track.notes[2].id}));
+    w.findChild<QAction*>("actionPlay")->trigger();
+    QVERIFY(w.transport()->isPlaying());
+    w.transport()->seek(1.0);  // without an audio device the position moves only when it is set
+    const auto selected = shell->selection().notes();
+    const auto active = shell->selection().activeTrack();
+    const auto playing = w.transport()->snapshot();
+    QVERIFY(playing.position > 0.0);
     roles->show();  // a Professional panel the person opened
     QWidget* rolesContent = roles->widget();
     const QString revision = w.presentation()->revision();
@@ -162,6 +180,12 @@ void TestLevels::viewOnlyAndSwitchAnytime() {
         QCOMPARE(shell->level(), Level::Professional);
     }
     QCOMPARE(w.presentation()->revision(), revision);
+    // MG-602 FR-004: the selection and the transport are as they were.
+    QVERIFY(shell->selection().notes() == selected);
+    QCOMPARE(shell->selection().activeTrack(), active);
+    QVERIFY(w.transport()->isPlaying());
+    QCOMPARE(w.transport()->snapshot().position, playing.position);
+    QCOMPARE(w.transport()->snapshot().contentKey, playing.contentKey);
     QCOMPARE(composer->count(), pages.size());
     for (int i = 0; i < composer->count(); ++i) QCOMPARE(composer->widget(i), pages.at(i));
     for (int i = 0; i < composer->count(); ++i) QVERIFY(composer->isTabVisible(i));
