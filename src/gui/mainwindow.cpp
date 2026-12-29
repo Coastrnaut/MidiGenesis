@@ -21,6 +21,7 @@
 #include "settings_window.h"
 #include "cli_send_preview.h"
 #include "command_palette.h"
+#include "compose_record_words.h"
 #include "register_planner_dialog.h"
 #include "roll_sound_cues.h"
 #include "originality_panel.h"
@@ -169,6 +170,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
     if (opt_.libraryPath.isEmpty()) opt_.libraryPath = dataDir + "/library.sqlite";
+    composeRecord_ = std::make_shared<ComposeRecord>(opt_.libraryPath, spendPeriod_);  // MG-5309: makes and reads nothing yet
     // MG-1228: every AI request of the studio goes through providerFactory_, so each one is recorded here before it is
     // sent (sampler values and runtime identity; no prompt, answer, key or path), beside the library.
     providerFactory_->setCallIdentityLog(std::make_shared<mg::ai::CallIdentityLog>(
@@ -260,6 +262,7 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
     if (!smokeTest) QTimer::singleShot(0, w.get(), [p = QPointer<MainWindow>(w.get())] {
             (void)p->checkRecovery();  // MG-1632: it sets the status
             if (p) p->showNewSongAnswersNotKept();  // MG-4803: no song leads to them, and the New song window may never open again
+            if (p) p->showComposeRecordAtStart();   // MG-5309
         });
     return w;
 }
@@ -280,6 +283,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 }
 
 namespace {
+constexpr const char* kComposeRole = "generate_compose";
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -313,19 +317,22 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         // or a song that could be written) sends nothing either, whatever connection is in use.
         o.songReadOnlyNow = [now = songReadOnlyNow_] { return now->load(); };
     }
-    if (auto open = doc_->workerStoreFactory()) {
+    const auto open = doc_->workerStoreFactory();
+    // MG-5309: Compose with Claude for a song without a song folder. An open song folder without a store never falls back to this record.
+    const bool composeWithoutFolder = !open && !doc_->attached() && o.claude && role == kComposeRole;
+    if (open || composeWithoutFolder) {
         std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
         recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
-        auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
+        qt::ProviderChainOptions::PersistentBudget pb;
+        if (composeWithoutFolder) pb.port = composeRecord_->port(recordOnly);
+        else pb.port = std::make_shared<ws::OpenOnUseBudgetPort>(
             [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
                 auto st = open();  // the calling (worker) thread's own connection
                 if (!st.ok()) return st.error();
                 return std::shared_ptr<ws::WorkspaceStore>(std::move(st).take());
             },
             spendPeriod_.toStdString(), recordOnly);
-        qt::ProviderChainOptions::PersistentBudget pb;
-        pb.port = std::move(port);
         pb.sessionLabel = spendPeriod_.toStdString();
         pb.role = role;
         pb.providerProfile = qt::chainProfileText(o);  // MG-4650 (FR-007)
@@ -335,6 +342,7 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
                                                  : qt::studioChainLimits(prefs, qt::parameterLimits(settingsPath(), o.claude ? ai::ProviderKind::Claude
                                                                                                                             : ai::ProviderKind::LocalCompatible));
         pb.span = songSpanFor(o, limits, prefs.currency.toStdString());
+        pb.span->songsWithoutFolder = composeWithoutFolder;
         // FR-014 (ruling 480): the start of the song's count, read again before every reservation.
         pb.countFrom = [file = settingsPath(), kind = o.claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible] {
             return qt::songCountFrom(file, kind);  // ruling 481: no limit moves it
@@ -344,12 +352,20 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
     applySessionRecord(o, role);  // MG-4207
 }
 
+namespace {
+std::vector<composewords::Asked> askedOf(const std::vector<ComposeRecord::Request>& requests) {
+    std::vector<composewords::Asked> out;
+    for (const auto& r : requests) out.push_back({r.model, r.asked});
+    return out;
+}
+}  // namespace
+
 QString MainWindow::startNewSongCount() {
     if (doc_->workspaceService() && doc_->workspaceReadOnly())  // MG-4650 (finding 14)
         return tr("This song is open read-only in this window, so its count can't be started again here. Nothing was changed.");
     const QString nothing = tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed.");
     auto open = doc_->workerStoreFactory();
-    if (!open) return nothing;
+    if (!open) return doc_->attached() ? nothing : startNewComposeCount();
     auto st = open();
     if (!st.ok()) return tr("The song's record cannot be opened (%1). Nothing was changed.").arg(QString::fromStdString(st.error().message));
     std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
@@ -365,6 +381,48 @@ QString MainWindow::startNewSongCount() {
     localSpend_->startNewCount();
     const std::string t = ws::formatUtc(at);
     return tr("A new count of this song and this window started at %1 UTC.").arg(QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5)));
+}
+
+QString MainWindow::startNewComposeCount() {
+    using Kind = ComposeRecord::NewCount::Kind;
+    const auto record = composeRecord_;
+    const std::string currency = qt::loadStudioProviderPrefs(*qt::openUserSettings(settingsPath())).currency.toStdString();
+    auto done = record->startNewCount(false, currency);
+    if (done.kind == Kind::NeedsYes) {
+        const auto open = record->openRequests();
+        const QPointer<MainWindow> self(this);
+        const auto answer = QMessageBox::question(this, tr("Start a new count"), composewords::newCountQuestion(record->file(), askedOf(open.all), open.complete),
+                                                  QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (!self || answer != QMessageBox::Yes) return composewords::nothingChanged();
+        done = record->startNewCount(true, currency);
+    }
+    switch (done.kind) {
+        case Kind::Started:
+        case Kind::WindowOnly:
+            claudeSpend_->startNewCount();
+            localSpend_->startNewCount();
+            return done.kind == Kind::Started ? composewords::newCountStarted(done.at) : composewords::newCountOfWindowOnly(record->file(), done.at);
+        case Kind::NotRenamed: return composewords::newCountNotRenamed(record->file());
+        case Kind::NotWritten: return composewords::newCountNotWritten(record->file(), done.damagedKept);
+        default: return composewords::newCountRefused(record->file());
+    }
+}
+
+void MainWindow::showComposeRecordAtStart() {
+    if (!opt_.workspaceRecoveryPrompt) return;  // this window asks and tells nobody, so nothing is changed or marked as told
+    const auto record = composeRecord_;
+    const auto found = record->unfinished();
+    switch (found.record.state) {
+        case ComposeRecord::State::Missing:
+        case ComposeRecord::State::Damaged: return addToStatus(composewords::startMissingOrDamaged(record->file()));
+        case ComposeRecord::State::Newer: return addToStatus(composewords::startNewer(record->file()));
+        case ComposeRecord::State::NotWritable:
+        case ComposeRecord::State::Unavailable: return addToStatus(composewords::startNotNow(record->file()));
+        default: break;  // Busy: another studio is using it; the next start names what there is
+    }
+    if (found.all.empty()) return;
+    QMessageBox::warning(this, tr("Compose with Claude"), composewords::interrupted(askedOf(found.all)));
+    (void)record->told(found.all);  // after the box is closed; when this fails, the next start names them again
 }
 
 namespace {
@@ -2628,8 +2686,8 @@ bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx
 }
 
 // A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
-// Every other note stays as it is.
-void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const std::string& lostLimits) {
+// Every other note stays as it is. `record`: MG-5309, the cost record of a song without a song folder says itself why it refused.
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const std::string& lostLimits, const ComposeRecord* record = nullptr) {
     const auto& all = used.attempts();
     if (rep.usedProvider || all.empty()) return;
     const std::string code = all.back().failureCode;
@@ -2640,10 +2698,15 @@ void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, const
     if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
     const auto sent = std::count_if(all.begin(), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
     std::string why;
-    if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
+    const char* then = "; ";
+    if (code.rfind("budget.persistent", 0) == 0 && record) {
+        why = record->lastRefusal();
+        if (why.ends_with('.')) then = " ";
+    }
+    else if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
     else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
     else why = all.back().limitText;  // MG-4735: which limit, its value, what is used and where it is set
-    rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
+    rep.note = "provider request stopped (" + code + "): " + why + then + std::to_string(sent) + " request(s) were sent for this plan, " +
                (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
 }
 }  // namespace
@@ -2696,6 +2759,13 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         statusBar()->showMessage(tr("Not sent: the AI's plan could not be kept on this computer (%1 cannot be written).").arg(QDir::toNativeSeparators(plansFolder())));
         return -1;
     }
+    // MG-5309: without a song folder the request is entered in a record of its own; it must be usable before anything is asked.
+    const auto record = doc_->attached() ? nullptr : composeRecord_;
+    if (record)
+        if (const Status ready = record->ready(); !ready) {
+            statusBar()->showMessage(QString::fromStdString(ready.error().message));
+            return -1;
+        }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
     qt::ConsentRequest request = qt::consentRequestFor(ps);
     // MG-2528: this job's own parts first, from the request the job will send.
@@ -2729,10 +2799,10 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     };
     qt::ProviderChainOptions pricing;
     pricing.claude = *cfg;
-    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    applySpendSafety(pricing, kComposeRole);  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, record, content, pool = models_->accountPool(), sink, lines, repairs, turns = composeClaudeTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_, consent = qt::consentKey(request)](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -2767,7 +2837,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             const AskedNow now(asked, provider, consent);
             return ai::planWithStructuredFallback(&provider, p, seed, &rep, planOptions);
         }();
-        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string());
+        noteBudgetStop(rep, provider.budgetLedger(), pricing.budget ? pricing.budget->unconfirmed : std::string(), record.get());
         turn.unlock();
         if (!plan) return noPlan(plan.error(), rep.retries.sent);
         ctx.progress->store(40);
@@ -2838,7 +2908,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
     pricing.local = *cfg;  // MG-4650 (FR-007): the song's rows name the local model's profile id, as Claude's do
-    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    applySpendSafety(pricing, kComposeRole);  // MG-4280
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, content, lines, repairs, turns = composeLocalTurn_, locks = composeLockCheck(), guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile, asked = askedByJobs_,
