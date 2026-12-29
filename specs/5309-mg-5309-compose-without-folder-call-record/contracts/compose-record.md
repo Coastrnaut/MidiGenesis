@@ -5,6 +5,7 @@
 One object per studio window. Its calls may come from the window's thread and from a job's thread; every call opens its own connection.
 
 - `look()`: the state of the table in data-model.md, with the file it is about. Reads only; makes nothing.
+  Damage that shows only when the rows are read or written (a store error for a corrupt file) counts as damaged too, in every call below.
 - `ready()`: ok when a request could be entered now: first time or usable, and the folder can be written. Otherwise the refusal text.
 - `budget(limits span, countFrom)`: what `ProviderChainOptions::persistentBudget` needs. Its port
   1. looks at the record before every call and refuses each state but "first time" and "usable";

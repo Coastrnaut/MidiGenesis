@@ -155,8 +155,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 
 1. **Given** a used-up limit and no song folder, **When** the person chooses Start a new count, **Then** the text says that the new count is for all
    songs without a song folder, nothing is sent, and the next Compose is sent.
-2. **Given** a song with a song folder, **When** the person chooses Start a new count, **Then** only that song's count starts again and the
-   count of the songs without a song folder stays.
+2. **Given** a song with a song folder, **When** the person chooses Start a new count, **Then** that song's count and this window's count
+   start again, as today, and the count of the songs without a song folder stays.
 
 ### Edge Cases
 
@@ -217,7 +217,8 @@ The limit is used up. The person chooses Start a new count beside the limits, in
 - **FR-014**: Compose with a model on this computer MUST go on when the record can't be written, and is not entered in it. (US3-8)
 - **FR-015**: Every refusal text about this record MUST say "your songs without a song folder", not "this song". (US2-1)
 - **FR-016**: The consent question, the order of the checks before it, the storing of the answer (MG-4802) and the record of songs with a song
-  folder MUST stay as they are. Their existing tests stay green unchanged. (US2-4)
+  folder MUST stay as they are. One check is added: the record is looked at directly after the place for the answer and before the consent
+  question. The existing tests stay green unchanged, but for the one that expects Start a new count to do nothing without a song. (US2-4)
 - **FR-017**: The guide pages for limits and for "Where copies are kept" MUST name the record, what it holds and who controls it. Checked by
   reading, with the wording list.
 

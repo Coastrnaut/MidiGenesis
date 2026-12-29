@@ -34,4 +34,4 @@ dispatched --the studio ended--> uncertain, code budget.interrupted (highest pos
 | no | doesn't open | damaged | nothing sent |
 | yes | none, or no period in it | missing | nothing sent |
 | yes | opens, has a period | usable | sends |
-| yes | doesn't open | damaged; "newer" for `ws.schema.newer`; "busy" for a lock that isn't free in 5 s; "not writable" for a denied write | nothing sent |
+| yes | doesn't open, or its rows can't be read | damaged; "newer" for `ws.schema.newer`; "busy" for a lock that isn't free in 5 s; "not writable" for a denied write | nothing sent |

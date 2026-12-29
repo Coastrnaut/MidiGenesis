@@ -92,7 +92,7 @@ The window tests are slots of `test_mg5309_compose_record`; the plants are patch
 | FR-004 | `usedLimitHoldsAfterRestart` (requests, tokens, cost), `songFolderCountsAlone` | the span is left out of the port; the outside store is used in a song folder too |
 | FR-005 | `cutOffRequestCountsFully` | the cut-off request is settled as not sent |
 | FR-006 | `killedStudioNamesTheRequest` (child process), `neverSentIsNotNamed`, `finishedIsNotNamed`, `tenLinesThenANumber` | the recovery is left out; every open row is named |
-| FR-007 | `namedOnce`, `namedAgainWhenNotClosed` | the told mark is left out; it is written before the notice |
+| FR-007 | `namedOnce`, `namedAgainWhenNotClosed`, `unattendedStartKeepsTheNotice` | the told mark is left out; it is written before the notice; an unattended start writes it |
 | FR-008 | `runningStudioIsLeftAlone`, `answerAfterAWindowClosed` | every other period counts as ended; the lock ends with the window and not with its last request |
 | FR-009 | `missingRecordSendsNothing`, `damagedRecordSendsNothing`, `emptiedRecordSendsNothing`, `newerRecordSendsNothing`, `startNamesTheUnusableRecord`, `firstRequestEverGoes` | a missing store is made anew; the sign is written before the store |
 | FR-010 | `newCountWithoutAFolder`, `newCountReplacesADamagedRecord`, `newCountRefusedChangesNothing`, `newCountOfASongFolderOnly` | the old refusal; no question; both counts start again |
