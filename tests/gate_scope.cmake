@@ -130,7 +130,9 @@ set(MG_GATE_JOINED_TESTS
     research.review_gate research.review_gate_negative
     # MG-3810, MG-3811: a sealed entry is refused before anything starts (3.5 to 9.5 s in the slots' runs of record)
     evidence.sealed_equiv_run_refused evidence.sealed_prereg_entry_refused evidence.sealed_prereg_script_refused
-    evidence.run_all_named_sealed_refused)
+    evidence.run_all_named_sealed_refused
+    # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
+    evidence.op_transcript_schema evidence.op_transcript_redaction)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
