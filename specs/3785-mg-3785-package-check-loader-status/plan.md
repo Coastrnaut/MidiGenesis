@@ -13,7 +13,8 @@ backlog.cap_0270.ac05_packaged_start_smoke, governance.r6_install_without_python
 
 ## Constitution Check
 
-Principles I to V: pass (offline; core untouched; tooling in CMake and C++; tests first). Post-design re-check: unchanged, pass.
+Principles I to VII: pass (offline; core untouched; tooling in CMake and C++; tests first; no result is claimed before a log shows it; the report holds file names of the
+package and of Windows only, nothing private; no new dependency or licence). Post-design re-check: unchanged, pass.
 
 ## Design by FR
 
