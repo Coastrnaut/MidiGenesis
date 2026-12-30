@@ -7,18 +7,13 @@
 #include <limits>
 #include <set>
 
+#include "midigenesis/core/hash.h"
+
 namespace mg::mcp {
 
 namespace {
 
-std::uint64_t fnv1a(const std::string& s) {
-    std::uint64_t h = 1469598103934665603ULL;
-    for (unsigned char c : s) {
-        h ^= c;
-        h *= 1099511628211ULL;
-    }
-    return h;
-}
+std::uint64_t fnv1a(const std::string& s) { return fnv1a64Update(kMgFnvBasis, s); }  // MG-1026
 // SplitMix64: the same sequence on every compiler (std distributions are not portable).
 struct SplitMix {
     std::uint64_t state;

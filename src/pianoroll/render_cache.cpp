@@ -1,6 +1,8 @@
 // Layered piano roll bounded frame-prefix cache (MG-430). Qt-free.
 #include "midigenesis/pianoroll/render_cache.h"
 
+#include "midigenesis/core/hash.h"
+
 namespace mg::roll {
 
 GridCacheKey gridCacheKey(const Viewport& vp, const RenderTheme& theme, const TimeMap* timeMap) {
@@ -19,11 +21,11 @@ GridCacheKey gridCacheKey(const Viewport& vp, const RenderTheme& theme, const Ti
     k.gridBeat = theme.gridBeat;
     k.hasTimeMap = timeMap != nullptr;
     if (timeMap) {
-        std::uint64_t h = 1469598103934665603ULL;
-        auto mix = [&h](std::int64_t v) {
+        std::uint64_t h = kMgFnvBasis;
+        auto mix = [&h](std::int64_t v) {  // eight bytes, the lowest first (MG-1026: the shared routine)
             for (int i = 0; i < 8; ++i) {
-                h ^= std::uint8_t(std::uint64_t(v) >> (8 * i));
-                h *= 1099511628211ULL;
+                const char byte = static_cast<char>(static_cast<unsigned char>(std::uint64_t(v) >> (8 * i)));
+                h = fnv1a64Update(h, std::string_view(&byte, 1));
             }
         };
         mix(timeMap->ppq());
