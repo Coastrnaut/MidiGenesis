@@ -63,6 +63,7 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;
     if (f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) return kFallbackBudget;
+    if (f.code == "response.malformed_json") return kFallbackInvalidAnswer;  // the check of the reply found it before the role did
     return kFallbackProviderFailure;
 }
 
