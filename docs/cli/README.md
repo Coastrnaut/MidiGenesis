@@ -5323,6 +5323,9 @@ A song with a missing part is never called complete (MG-4432). When a planned ba
 output starts with `NOT COMPLETE` or says that the song is paused, and exit 5 is returned (exit 9 after `--time-limit`):
 
 - `missing: Lead, bars 1-16: held back, it clashes with another part` names the track, the bars and the reason.
+- `missing: Bass, bars 1-8: finished, but the draft was changed meanwhile; kept as a candidate` (`reason` is `draft_moved` with
+  `--json`): somebody edited the draft while the part was written. The part is among the song's candidates, no further part is
+  asked for, and the named draft is the edited one (MG-5362).
 - `paused: ...` is work that a limit or a cancel stopped; nothing failed, and what was written is kept (MG-1592).
 - `section: verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft ...` counts the ranges of each section.
 

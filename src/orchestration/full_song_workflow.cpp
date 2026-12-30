@@ -501,10 +501,18 @@ void recordMissingParts(FullSongReport& report, const Composition& reference, co
     }
 }
 
+// MG-5362: how a job ended for the song. In a group whose draft moved nothing was joined, so a merged part is held back.
+JobOutcome songJobOutcome(const BatchReport& br, const JobReport& j) {
+    return br.baseMoved && j.outcome == JobOutcome::Merged ? JobOutcome::Conflict : j.outcome;
+}
+std::string songJobCode(const BatchReport& br, const JobReport& j) {
+    return br.baseMoved && j.outcome == JobOutcome::Merged ? kDraftMovedCode : j.errorCode;
+}
+
 void tally(StageReport& sr, const BatchReport& br) {
     for (const auto& j : br.jobs) {
         ++sr.jobs;
-        switch (j.outcome) {
+        switch (songJobOutcome(br, j)) {
             case JobOutcome::Merged: ++sr.merged; break;
             case JobOutcome::Conflict: ++sr.conflicts; break;
             case JobOutcome::Quarantined: ++sr.quarantined; break;
@@ -719,8 +727,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
                                     {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
+    const auto ended = [&] { return songStop.stopped() || report.draftMoved; };  // MG-5362: nothing more is asked
     for (const auto& stage : stages) {
-        if (songStop.stopped()) break;
+        if (ended()) break;
         StageReport sr;
         sr.name = stage.name;
         progress.start(stage.name, static_cast<std::size_t>(std::count_if(windows.begin(), windows.end(), [&stage](const StudyWindow& w) {
@@ -729,7 +738,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                        })));
         for (int parity = 0; parity < 2; ++parity)
             for (const auto& batch : stageBatches(windows, stage, parity)) {
-                if (songStop.stopped()) break;
+                if (ended()) break;
                 std::vector<RoleJob> jobs;
                 for (const StudyWindow* window : batch) {
                     const StudyWindow& w = *window;
@@ -915,11 +924,17 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 tally(sr, br.value());
                 progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
-                    records[j.key].outcome = j.outcome;
-                    records[j.key].errorCode = j.errorCode;
+                    const std::string code = songJobCode(br.value(), j);
+                    records[j.key].outcome = songJobOutcome(br.value(), j);
+                    records[j.key].errorCode = code;
+                    ends[j.key] = WindowEnd{records[j.key].outcome, code.empty() ? j.conflictKind : code};
                 }
-                for (const auto& jr : br.value().jobs) ends[jr.key] = WindowEnd{jr.outcome, jr.errorCode.empty() ? jr.conflictKind : jr.errorCode};
-                if (br.value().mergedBranch) {
+                if (br.value().baseMoved) {  // MG-5362: the changed draft is the newest one, so it is the one the song names
+                    report.draftMoved = true;
+                    auto now = service.snapshot(base.value().branch.name);
+                    if (!now.ok()) return now.error();
+                    base = std::move(now);
+                } else if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
                     if (!next.ok()) return next.error();
                     base = std::move(next);
@@ -982,7 +997,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
         }
-    } else if (report.stop) {  // MG-1370: nothing more is asked; the review stage is shown as not run
+    } else if (report.stop || report.draftMoved) {  // MG-1370, MG-5362: nothing more is asked; the review stage is shown as not run
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
