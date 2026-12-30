@@ -491,7 +491,7 @@ std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics) 
     for (const auto& d : diagnostics) {
         if (d.severity != mgl::Severity::Error) continue;
         std::string text = d.code + ": " + d.message;
-        if (!d.hint.empty()) text += " (" + d.hint + ")";
+        if (!d.hint.empty()) text += "; " + d.hint;
         if (d.code.rfind("mgl.tx.locked_", 0) == 0) text += std::string(". ") + kWhoUnlocks;
         return text;
     }

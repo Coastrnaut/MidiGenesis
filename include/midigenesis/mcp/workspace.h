@@ -88,7 +88,7 @@ struct Candidate {
 edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Composition& after, const std::string& baseRevision,
                                              const std::string& tool, const std::string& parentRecordId);
 
-// MG-5352: "<code>: <message> (<advice>)" of a refused transaction's first error; for a lock also who can unlock it.
+// MG-5352: "<code>: <message>; <advice>" of a refused transaction's first error; for a lock also who can unlock it.
 inline constexpr const char* kWhoUnlocks = "Only the person can unlock it: ask them, or change another part.";
 std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics);
 

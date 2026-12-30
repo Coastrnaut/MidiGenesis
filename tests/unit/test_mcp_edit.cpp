@@ -316,7 +316,7 @@ void TestMcpEdit::refusalsSayHowToGoOn() {
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
     const auto o = f.open("duo.mgl");
     const auto stale = f.call("edit.apply", with(target(o), {{"patch", Json(patch("r1-" + std::string(64, '0'), ops))}}));
-    QVERIFY2(hasCode(stale, "mcp.edit.stale_revision: mgl.tx.stale_revision: ") && stale.text.find(" (") != std::string::npos, stale.text.c_str());
+    QVERIFY2(hasCode(stale, "mcp.edit.stale_revision: mgl.tx.stale_revision: ") && stale.text.find("; reload the project and prepare the patch again") != std::string::npos, stale.text.c_str());
     QVERIFY2(stale.text.find("unlock") == std::string::npos, stale.text.c_str());
 }
 
