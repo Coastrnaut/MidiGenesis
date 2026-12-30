@@ -263,9 +263,9 @@ Menu mnemonics: File (Alt+F), Edit (Alt+E), Generate (Alt+G), Tools (Alt+T), Tra
 - **duplicate shortcuts** (1): Ctrl+F -> `shortcut:dock:dockGenerators/Ctrl+F`, `shortcut:window/Ctrl+F`
 - **duplicate mnemonics** (0): none
 - **local shortcuts shadowing a menu mnemonic** (0): none
-- **controls without accessible name and without visible text**: 0 of 291 (listed per owner below)
-- **controls without an actionable spoken name** (MG-529): 0 of 291
-- **controls without internal object name**: 31 of 291
+- **controls without accessible name and without visible text**: 0 of 292 (listed per owner below)
+- **controls without an actionable spoken name** (MG-529): 0 of 292
+- **controls without internal object name**: 31 of 292
 
 ## Controls by owner
 
