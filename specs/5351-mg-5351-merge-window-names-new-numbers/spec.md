@@ -27,7 +27,7 @@ Autonomous run: each question is answered with a documented default (reversible)
   of the others. A long list would hide the rest of the text. The full list stays in the answer of the command line and of the server.
 - Q: Tracks? → A: All, with name, old and new number.
 - Q: What else can get a new number? → A: Nothing: in a song only tracks and notes have numbers.
-- Q: Whose number is the old one? → A: The one in the version that is merged in. In the current version another track or note may still have it.
+- Q: Whose number is the old one? → A: The one in the version that is merged in (for a copy that an answer brings from the common version: the one there). In the current version another track or note may still have it.
 
 ## User Scenarios & Testing *(mandatory)*
 

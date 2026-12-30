@@ -103,7 +103,6 @@ void TestStudioMerge::prepareResolveAndMerge() {
     QCOMPARE(meta.mergeParents.size(), std::size_t(1));
 }
 
-// MG-3050: a draft that brings other chords under the bass and the lead of the song: the window names both parts, the bar and "chords".
 // MG-5351: both branches added a track; the one that comes gets new numbers, and the person reads which.
 void TestStudioMerge::newNumbersAreNamed() {
     QTemporaryDir dir;
@@ -150,6 +149,7 @@ void TestStudioMerge::newNumbersAreNamed() {
     QVERIFY(organ && organ->name == "Organ");
 }
 
+// MG-3050: a draft that brings other chords under the bass and the lead of the song: the window names both parts, the bar and "chords".
 void TestStudioMerge::stalePartsShown() {
     QTemporaryDir dir;
     StudioDocument doc;
