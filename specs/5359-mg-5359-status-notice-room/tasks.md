@@ -50,3 +50,7 @@ T001 → T002 → T003 and T004 (parallel, two files) → T005 → T006, T007 �
 ## Implementation Strategy
 
 US1 alone would leave fields away for as long as a notice stays, so US1 and US2 join together.
+
+## Phase 6: Convergence
+
+- [ ] T013 Check in tests/gui/test_storage_status.cpp and tests/gui/test_studio_backup.cpp that the free-space label with too little space and the backup label after a failed backup do not take part in stepping aside, and do so otherwise per US2/AC4 (partial)
