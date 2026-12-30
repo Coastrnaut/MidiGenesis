@@ -15,8 +15,9 @@ and a request whose outcome is uncertain is never resent by itself. The status b
 folder, and a role's model change is named before its send.
 
 **Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
-stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
-still be found when you look for it.
+stopped (a request that had already been sent is shown as possibly charged and is never resent). AI settings then
+doesn't look for a model on this computer either, and says so. Only Connect AI and Compose with AI can still look for one, and
+they ask you first.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
@@ -50,6 +51,8 @@ the keyboard alone.
   the start screen first ask whether to look for a local model; nothing is contacted until you choose **Allow**. After that,
   or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
   1234 or your configured local port) and offers "Use local model <name>" with its context length and derived limits.
+  In Offline, AI settings says instead: "The network mode is Offline, so nothing was
+  contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect."
   Detection sends nothing to the model, and nothing changes until you confirm. A server on this computer needs no
   consent and no key.
 - **Parameters.** Context window, output limit, timeout and similar values are derived for you from what the provider
@@ -1243,7 +1246,9 @@ limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and n
 offer; then the values above become your local provider settings and stay editable. This look never sends a
 stored token. If a server needs one, the AI settings name its address; when a token is stored for exactly that
 address, *Use detected model* asks that server again with it. If a server lists several models without a loaded
-state, or answers in an unexpected way, the AI settings say so.
+state, or answers in an unexpected way, the AI settings say so. In Offline,
+AI settings says: "The network mode is Offline, so nothing was
+contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect."
 
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
@@ -1585,7 +1590,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   use its account after that; the page names the file and offers *Stop using the key file*. That forgets the file's path and
   account in MidiGenesis; the file itself, with its keys, stays where it is.
 - **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
-  looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
+  looks for a running LM Studio (MG-589, also once when the page opens; in Offline the page says instead: "The network mode is Offline, so nothing was
+  contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect.") and *Use local model <name>* applies the
   detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
   token. If the token can't be deleted, the page says that it is still stored, the connection is switched off and the
   address stays, so that you can try again. Removing one connection never touches the other.
