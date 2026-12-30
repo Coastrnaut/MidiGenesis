@@ -61,7 +61,8 @@ No script ticks.
 
 ## Dependencies
 
-T003 → T004 → T007, T009, T011. The tests T005, T006, T008, T010 are written before the code of their story. US2 and US3 need T004 only. T005 and T008 share a file, T006 and T010 too.
+T003 → T004 → T007, T009, T011. The window tests T005, T008 and T015 were committed before the code of their story and ran red. The core cases T006 and T010
+call the new functions, so they came in the same commit as the code (1e05064b1d) and have no red run of their own. US2 and US3 need T004 only. T005 and T008 share a file, T006 and T010 too.
 
 ## Implementation Strategy
 
