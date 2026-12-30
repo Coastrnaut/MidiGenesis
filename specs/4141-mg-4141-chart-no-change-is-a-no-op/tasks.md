@@ -41,7 +41,7 @@ combined build of written branches.
 ## Phase 7: Polish
 
 - [X] T015 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: the seven tests of the quickstart regex Passed, cli.cli_faults_bytes among them) Combined build, then the quickstart regex and `cli.cli_faults_bytes` (deferred: no builds or test runs now)
-- [X] T016 (2026-12-30, from converge.md, the tables of 2026-12-22 and 2026-12-24, and its second look of 2026-12-30 by an agent that built none of this) Converge table in converge.md (FR, SC, AC with code line and assertion)
+- [ ] T016 (2026-12-30: written, tables and second look in converge.md; open, because a text has no build or test log and the writer of the second look may not tick it) Converge table in converge.md (FR, SC, AC with code line and assertion)
 
 ## Dependencies
 
