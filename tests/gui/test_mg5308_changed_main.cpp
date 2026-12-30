@@ -173,7 +173,7 @@ private slots:
         s.promote->click();
         QCOMPARE(s.aboutMain().size(), 1);
         QCOMPARE(tokenOf(*s.song, "main"), mainWas);
-        QCOMPARE(s.bar->statusText(), QStringLiteral("Not promoted: you said no because main changed. Nothing was stored."));  // the new main isn't shown
+        QCOMPARE(s.bar->statusText(), QStringLiteral("Not promoted: you said no because main changed. Nothing was promoted."));  // the new main isn't shown
         yes = true;
         s.promote->click();
         QCOMPARE(s.aboutMain().size(), 2);

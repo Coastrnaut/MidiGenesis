@@ -1567,7 +1567,7 @@ void StudioShell::consolidateDocks() {
                                 const bool shows = doc->bridge() && doc->bridge()->head().revision.id == mainPerson->head().revision.id;
                                 return Error{SessionControlsBar::kMainChanged,
                                              (shows ? tr("you said no because main changed. Nothing was stored. The window shows the new main now.")
-                                                    : tr("you said no because main changed. Nothing was stored."))
+                                                    : tr("you said no because main changed. Nothing was promoted."))
                                                  .toStdString()};
                             };
                             const std::string why = "promoted by the person in Run controls";

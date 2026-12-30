@@ -27,7 +27,7 @@ now. Is the content another one, it names the difference and asks. The store sti
 
 **Constraints**: `mg_core` stays free of Qt; the merge, its refusals and its record aren't changed
 
-**Scale/Scope**: about 60 lines in the studio, about 50 in the core
+**Scale/Scope**: about 60 lines in the studio, about 50 in the core; not Edit > Merge from branch and Edit > Promote candidate (MG-5350)
 
 ## Constitution Check
 

@@ -133,6 +133,7 @@ In the real window, with a song of the test and a second writer on it (`tests/gu
 
 ## Assumptions
 
+- Scope: only **Promote draft**. **Edit > Merge from branch** and **Edit > Promote candidate** in the window are not covered; they are left to MG-5350.
 - The two commands that promote or merge (the workspace command and the tools for a connected assistant) already need the reviewed version of the
   target and refuse another one. They stay as they are.
 - "Saw" means that the window showed that version. The studio can't know whether the person looked.
