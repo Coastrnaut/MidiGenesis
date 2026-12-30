@@ -36,8 +36,10 @@ struct ValueRangeReport {
 ValueRangeReport identicalOutputRanges(const Document& plan, const ValueRangeOptions& options = {});
 std::string formatValueRange(const ValueRange& range);
 
-// MG-4184: the grammar's TRACK items, SECTION items and IN overrides and the song settings that identicalOutputRanges never
-// tries, sorted (docs/mgl/grammar.md, keyword index). It describes the command, not a plan.
+// MG-4184, MG-5364: the items of a SECTION, a level, a TRACK and an IN override and the statements for the whole song that
+// identicalOutputRanges never tries, sorted (the rules of docs/mgl/grammar.md). With a plan, also each PARAM of that plan that
+// its engine does not declare ("PARAM density_mode").
 std::vector<std::string> settingsNotTried();
+std::vector<std::string> settingsNotTried(const Document& plan);
 
 }  // namespace mg::mgl

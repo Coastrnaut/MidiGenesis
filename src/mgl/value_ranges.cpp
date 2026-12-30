@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/compiler.h"
@@ -62,6 +63,8 @@ std::vector<Number> numbersOf(const Document& plan) {
         const SectionStmt& s = plan.sections[i];
         const std::string path = "/sections/" + std::to_string(i);
         if (s.energy) out.push_back({path + "/energy", "section " + s.name + " ENERGY", *s.energy, 0.0, 1.0, false, [i](Document& d, double v) { d.sections[i].energy = v; }});
+        if (s.energyTo)  // the end of ENERGY a TO b
+            out.push_back({path + "/energy_to", "section " + s.name + " ENERGY TO", *s.energyTo, 0.0, 1.0, false, [i](Document& d, double v) { d.sections[i].energyTo = v; }});
         if (s.tension) out.push_back({path + "/tension", "section " + s.name + " TENSION", *s.tension, 0.0, 1.0, false, [i](Document& d, double v) { d.sections[i].tension = v; }});
     }
     for (std::size_t i = 0; i < plan.tracks.size(); ++i) {
@@ -160,8 +163,27 @@ ValueRangeReport identicalOutputRanges(const Document& plan, const ValueRangeOpt
 }
 
 std::vector<std::string> settingsNotTried() {
-    return {"CC",    "CHANNEL", "ENGINE", "FOLLOW", "HARMONY", "INSTRUMENT", "KEY",   "METER", "MUTE",
-            "PICKUP", "PPQ",    "PROGRAM", "ROLE",  "SECTIONS", "TEMPO",     "THEME", "TYPE",  "VELOCITY"};
+    return {"ANCHOR", "ARRANGE",  "CC",        "CHANNEL", "CHANNELS", "CUE",  "DRUM_MAP", "ENDING",  "ENGINE", "FOLLOW", "GENRE",
+            "HARMONY", "INSTRUMENT", "INTENSITY", "KEY",   "KEY_CHANGE", "MAX_LEAP", "METER", "MUTE",  "PICKUP", "POLYPHONY", "PPQ",
+            "PROGRAM", "ROLE",    "SCALE",     "SECTIONS", "STYLE",   "TEMPO", "THEME",    "TUNING", "TYPE",   "VELOCITY"};
+}
+
+std::vector<std::string> settingsNotTried(const Document& plan) {
+    std::set<std::string> names;
+    for (const auto& s : settingsNotTried()) names.insert(s);
+    // A PARAM that its engine does not declare is passed over by addParams (density_mode, energy_entry).
+    const auto params = [&](const std::string& engineId, const Params& given) {
+        const auto engine = gen::GeneratorRegistry::builtin().info(engineId);
+        for (const auto& [name, value] : given) {
+            const bool declared = engine.ok() && std::any_of(engine.value().params.begin(), engine.value().params.end(), [&, &key = name](const auto& p) { return p.name == key; });
+            if (!declared) names.insert("PARAM " + name);
+        }
+    };
+    for (const auto& t : plan.tracks) {
+        params(t.engine.value_or(""), t.params);
+        for (const auto& o : t.overrides) params(o.engine.value_or(t.engine.value_or("")), o.params);
+    }
+    return {names.begin(), names.end()};
 }
 
 std::string formatValueRange(const ValueRange& r) {
