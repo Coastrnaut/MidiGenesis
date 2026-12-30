@@ -219,12 +219,16 @@ private slots:
             QVERIFY2(!text.contains(kNone) && !text.contains(QStringLiteral("cut off")), qPrintable(text));
             w.close();
         }
-        MainWindow again(windowOptions(d));  // another start of the studio
-        QVERIFY(openSong(again, d.filePath("one.mgworkspace")));
-        QVERIFY2(noticeOf(again).contains(QStringLiteral("to Claude API ") + kApiModel), qPrintable(noticeOf(again)));
-        QVERIFY(openSong(again, d.filePath("two.mgworkspace")));
-        QVERIFY2(noticeOf(again).contains(kNone), qPrintable(noticeOf(again)));
-        again.close();
+        {
+            MainWindow again(windowOptions(d));  // another start of the studio
+            QVERIFY(openSong(again, d.filePath("one.mgworkspace")));
+            QVERIFY2(noticeOf(again).contains(QStringLiteral("to Claude API ") + kApiModel), qPrintable(noticeOf(again)));
+            again.close();
+        }
+        MainWindow other(windowOptions(d));  // a window holds one song folder, so the other song has its own
+        QVERIFY(openSong(other, d.filePath("two.mgworkspace")));
+        QVERIFY2(noticeOf(other).contains(kNone), qPrintable(noticeOf(other)));
+        other.close();
     }
 
     // US1 scenario 3: a song that was made in the New song window shows the calls made there, whichever AI was asked last.
@@ -267,9 +271,9 @@ private slots:
     // US1 scenario 6: one New song window stores two songs. The first isn't opened, so the window can store a second one.
     void twoSongsFromOneWindow() {
         QTemporaryDir d;
-        MainWindow w(windowOptions(d));
         QString first, second;
         {
+            MainWindow w(windowOptions(d));
             AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
             Cli cli;
             QVERIFY(cli.open(d));
@@ -287,13 +291,13 @@ private slots:
             QVERIFY2(!second.isEmpty() && second != first, qPrintable(win.statusText()));
         }
         QVERIFY(asReal(d) > 0);
-        w.document()->setOtherSongQuestion({});
-        for (const QString& folder : {first, second}) {
+        for (const QString& folder : {first, second}) {  // a window holds one song folder
+            MainWindow w(windowOptions(d));
             QVERIFY(openSong(w, folder));
             const QString text = noticeOf(w);
             QVERIFY2(text.contains(QStringLiteral("to Claude Code ") + kCliModel) && text.contains(QStringLiteral("to Claude API ") + kApiModel), qPrintable(text));
+            w.close();
         }
-        w.close();
     }
 
     // The link from the calls to the stored song can't be written: the song is stored and the window says it.
