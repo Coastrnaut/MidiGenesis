@@ -23,13 +23,16 @@ None.
 
 - [ ] T001 [US1] In tests/core_standalone/tuning_gap_kept_check.cpp add version 1 cases in which another part's note starts on the key during
   the wait (SC-001), exactly at its end (edge case), and after it (SC-002, passes before and after).
+  Note: Written in c108d49955, syntax check only; not run yet.
 - [ ] T002 [US1] In tests/core_standalone/tuning_gap_kept_check.cpp add version 1 cases with a third note of the part on the key: a chain of
   overlaps with another part's note in its last piece (edge case), and a third note with its own bend and no other part (SC-003).
+  Note: Written in c108d49955, syntax check only; not run yet.
 
 ### Implementation for User Story 1
 
 - [ ] T003 [US1] In `tuneByKey`, src/midi/tuning_table.cpp, work out `resetAt` before the two checks and use it in both in place of the note's
   end (FR-001); a refused note goes the way of today's refused notes (FR-002).
+  Note: Written in 93ff0f0dc5, syntax check only; waits for T004.
 - [ ] T004 [US1] Run `backlog.cap_0501.ac01_fix_remaining_midi_export_drop` and `mgl.tuning_table.*` from a build with T001 to T003: all pass,
   the recorded hash and the version 3 cases unchanged (FR-003, FR-004, SC-004).
 
