@@ -639,6 +639,7 @@ tool-result	mcp:edit.apply:out/engine_swaps/*/section	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/engine_swaps/*/track	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/heard/*	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/parent_candidate_id	data-only	mcp-results	-
+tool-result	mcp:edit.apply:out/plan_notice	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/revision	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/summary/plan_paths/*	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/summary/sections_changed/*	data-only	mcp-results	-
@@ -844,6 +845,7 @@ tool-result	mcp:export.midi:out/files/*/base64	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/files/*/name	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/files/*/sha256	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/mime_type	data-only	mcp-results	-
+tool-result	mcp:export.midi:out/plan_notice	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/provenance/revision	data-only	mcp-results	-
 tool-result	mcp:export.midi:out/sha256	data-only	mcp-results	-
 tool-result	mcp:export.musicxml:out/mime_type	data-only	mcp-results	-
@@ -1235,6 +1237,12 @@ tool-result	mcp:workspace.open_project:out/engine_swaps/*/reason	data-only	mcp-r
 tool-result	mcp:workspace.open_project:out/engine_swaps/*/section	data-only	mcp-results	-
 tool-result	mcp:workspace.open_project:out/engine_swaps/*/track	data-only	mcp-results	-
 tool-result	mcp:workspace.open_project:out/name	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/pad_bass_repairs/*/engine	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/pad_bass_repairs/*/left/*	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/pad_bass_repairs/*/reasons/*	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/pad_bass_repairs/*/section	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/pad_bass_repairs/*/track	data-only	mcp-results	-
+tool-result	mcp:workspace.open_project:out/plan_notice	data-only	mcp-results	-
 tool-result	mcp:workspace.open_project:out/project_id	data-only	mcp-results	-
 tool-result	mcp:workspace.open_project:out/revision	data-only	mcp-results	-
 tool-result	mcp:workspace.open_project:out/title	data-only	mcp-results	-
