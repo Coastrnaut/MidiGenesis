@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 457,
+    "schema": 458,
     "sidecar": 1,
     "studio": 218,
     "trace": 2
@@ -745,11 +745,11 @@
     {
       "kind": "cli",
       "name": "mgl patch",
-      "owner": "MG-161",
+      "owner": "MG-5352",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/161-mg-161-mgl-cli",
+      "spec_path": "specs/5352-mg-5352-mcp-plan-edits-name-locks",
       "support": "supported"
     },
     {
@@ -7668,6 +7668,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.studio_cli_start/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.suggest.batch/1",
       "owner": "MG-3606",
       "owner_source": "map",
@@ -9433,10 +9442,10 @@
     {
       "kind": "studio",
       "name": "private add",
-      "owner": "MG-4341",
-      "owner_source": "source-header",
+      "owner": "MG-5347",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/4341-mg-4341-private-window-cli",
+      "spec_path": "specs/5347-mg-5347-dry-run-content-hash",
       "support": "supported"
     },
     {
