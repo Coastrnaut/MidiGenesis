@@ -31,6 +31,7 @@ public:
     Journal(const fs::path& out, bool resume, bool verifyOutputs);
     std::optional<std::string> stale;
     mg::Json rec;  // the resume record (data-model.md)
+    std::string mode;  // MG-5366: "registered" or "dev", written into the record `start plan`, a new run's first
     void append(const std::string& event, const std::string& stage, const std::string& inputs,
                 const mg::Json* outputs = nullptr, const mg::Json* status = nullptr);
     // The verified completion record of a stage in the reuse prefix, or nullopt (the prefix ends here).

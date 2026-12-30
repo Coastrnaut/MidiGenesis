@@ -13,6 +13,7 @@
 #include "journal.h"
 #include "proc.h"
 #include "registry.h"
+#include "run.h"
 #include "run_preflight.h"
 #include "midigenesis/core/platform.h"
 #include "runner_checks.h"
@@ -320,6 +321,64 @@ bool resumedRerunAll(const fs::path& runDir) {
                             "refused: rerun_all in the run folder's plan.json is neither true nor false; nothing was removed");
     return it->second.asBool();
 }
+
+// MG-5366: a --dev-bin resume of `runDir` is refused (exit 7) when a registered run made the folder, or when its kind can't
+// be told and it holds an entry's files or a summary. Reads only; the marks and their order are in
+// specs/5366-mg-5366-resume-keeps-run-folders/data-model.md. A folder without a journal keeps the answer of the checks after it.
+void refuseOtherKind(const fs::path& runDir) {
+    const auto log = readBytes(runDir / "journal.jsonl");
+    if (!log) return;
+    const auto refuse = [](const std::string& why) {
+        throw EvidenceError(kExitRefused, "evidence.refused.resume_mode", "refused: " + why);
+    };
+    const auto refuseRegistered = [&](const std::string& file) {
+        // Owner wording (MG-5366, draft).
+        refuse("this run folder belongs to a registered run (" + file + "). Resuming it with --dev-bin would remove its records. "
+               "Nothing was changed. Resume it with --bin-root, or start a new run folder.");
+    };
+    const auto text = [](const std::optional<mg::Json>& doc, const char* name) {
+        const auto* m = doc ? member(*doc, name) : nullptr;
+        return m && m->isString() ? m->asString() : std::string();
+    };
+    bool dev = false;  // the journal says that the whole folder is a development run's
+    std::size_t start = 0;
+    while (start < log->size()) {
+        const auto end = std::min(log->find('\n', start), log->size());
+        const auto rec = parseJson(std::string_view(*log).substr(start, end - start));
+        start = end + 1;
+        const std::string sum = text(rec, "checksum");
+        if (sum.empty() || sum != checksumOf(*rec)) continue;  // a damaged record says nothing
+        const std::string mode = text(rec, "mode");
+        if (mode == "registered") refuseRegistered("journal.jsonl");
+        dev = dev || mode == "dev";
+    }
+    std::error_code ec;
+    std::string unknown;  // the first part that doesn't say development
+    const std::string summaryMode = text(readJson(runDir / "summary.json"), "mode");
+    if (summaryMode == "registered") refuseRegistered("summary.json");
+    if (text(readJson(runDir / "selfcheck.json"), "mode") == "registered") refuseRegistered("selfcheck.json");
+    if (summaryMode != "dev" && fs::exists(runDir / "summary.json", ec)) unknown = "summary.json";
+    std::vector<fs::path> folders;
+    fs::directory_iterator it(runDir, ec);
+    for (const fs::directory_iterator end; !ec && it != end; it.increment(ec))
+        if (std::error_code dirError; it->is_directory(dirError) && pathToUtf8(it->path().filename()).starts_with("E-"))
+            folders.push_back(it->path());
+    if (ec && unknown.empty()) unknown = pathToUtf8(runDir.filename());  // a folder that can't be listed isn't shown to be empty
+    std::sort(folders.begin(), folders.end());
+    for (const auto& folder : folders) {
+        bool dry = false;
+        for (const fs::path& f : {folder / "result.json", folder / "manifest.json", run::stateFile(folder)}) {
+            const std::string mode = text(readJson(f), "mode");
+            if (mode == "registered") refuseRegistered(relativeUtf8(f, runDir));
+            dry = dry || mode == "dry";
+        }
+        if (!dry && unknown.empty() && !filesUnder(folder).empty()) unknown = pathToUtf8(folder.filename());
+    }
+    if (!dev && !unknown.empty())
+        // Owner wording (MG-5366, draft).
+        refuse(unknown + " doesn't say whether this run was a registered one, so resuming it with --dev-bin could remove its records. "
+                         "Nothing was changed. Start a new run folder.");
+}
 }  // namespace
 
 // evidence.py run_all(); `missing` collects the condition 10 keys (exit 5 after the summary).
@@ -344,6 +403,8 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         for (const auto& n : notes) std::fprintf(stderr, "mg_evidence run-all: note: %s\n", n.c_str());
         std::fflush(stderr);
         if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
+    } else if (a.resume) {
+        refuseOtherKind(fs::absolute(*a.resume).lexically_normal());  // MG-5366: before anything in the run folder changes
     }
     // MG-4536: a resume plans with the stopped run's own full-rerun choice (plan.json `rerun_all`, absent = false), so a
     // stopped --rerun-all run keeps its plan and its finished entries; a choice that cannot be read is refused here,
@@ -383,6 +444,7 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
             throw EvidenceError(kExitIo, "evidence.io.write", "cannot create journal.jsonl");
     }
     Journal journal(out, a.resume.has_value(), !a.noVerify);
+    journal.mode = a.binRoot ? "registered" : "dev";
     if (journal.stale) {
         mg::Json s = mg::Json::object();
         s["schema"] = mg::Json(kSummarySchema);
