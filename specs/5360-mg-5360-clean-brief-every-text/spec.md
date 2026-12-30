@@ -31,7 +31,8 @@ Autonomous run: each answer is the recommended default, a reversible lead decisi
   sentence? → A: No. Words that the person kept in the sentence are kept in the brief's other texts too. A detail that isn't in the sentence
   is asked about.
 - Q: A name in the AI's intent has no cue beside it ("Song for Maren"), so its own scan can't see it. Does it stay after Sanitise? → A: No. The
-  words that were found in any text of the brief are also replaced where they stand as whole words in the brief's other texts.
+  words that were found in any text of the brief are also replaced wherever else they stand as whole words in the brief, the sentence included. Of a name with
+  two words each word is replaced too ("Maren Holloway" found, "Maren" replaced).
 - Q: Which texts are free? → A: The sentence, intent, tuning, feel, section names and lane roles, and the name of the earlier brief when it isn't a
   checksum. Everything else is a number or must be one of the profile's own words before Write goes on.
 - Q: What does Edit say when the details stand only in the brief, not in the sentence? → A: A sentence of its own (words W1 below), and the focus
@@ -72,8 +73,8 @@ A detail that stands only in a section name, the intent, the tuning, the feel or
 
 1. **Given** a clean sentence and a planted detail in one other free text, **When** the person presses Write, **Then** the question names the
    words, and nothing is prepared before the answer.
-2. **Given** that question, **When** the person chooses Sanitise, **Then** only the flagged words of that text are replaced; the sentence and the other
-   texts keep every byte.
+2. **Given** that question, **When** the person chooses Sanitise, **Then** only the flagged words are replaced; every other byte of the
+   brief stays.
 3. **Given** that question, **When** the person chooses Keep, **Then** the request is sent as written, and the same brief isn't asked about again in this run.
 4. **Given** that question, **When** the person chooses Edit, **Then** nothing is prepared, the message is W1, and the focus is on the section names if a
    detail stands there.
@@ -110,10 +111,10 @@ A prepared writer request with a detail in any of these texts and no Keep for it
 
 - **FR-001**: At Write with an AI, the personal-details check MUST look at the sentence, the intent, the tuning, the feel, every section name, every lane
   role, and the name of the earlier brief when it isn't a checksum. Each text gets its own check.
-- **FR-002**: Words found in one of these texts MUST also be found where they stand as whole words, in the same spelling, in the brief's other texts. The sentence
-  itself is checked as MG-3450 does.
+- **FR-002**: Sanitise MUST also replace words found in one of these texts wherever else they stand as whole words, in the same spelling, in any of these texts;
+  of a name with two words also each word of three or more letters. What the check finds in the sentence, and how it is counted, stays as in MG-3450.
 - **FR-003**: The question MUST name each found detail once, in the form and with the four choices of MG-3450. Its words don't change.
-- **FR-004**: Sanitise MUST replace every found detail in every one of these texts and leave every other byte of them as it was. An intent that was copied from
+- **FR-004**: Sanitise MUST replace every found detail, and the repeats of FR-002, in every one of these texts and leave every other byte of them as it was. An intent that was copied from
   the sentence MUST be made again from the cleaned sentence. The brief on the screen MUST show the cleaned texts.
 - **FR-005**: The shown request and the sent request MUST be the same text, and after Sanitise neither may hold a found detail.
 - **FR-006**: A Keep MUST cover exactly the texts that were reviewed. A Keep of the sentence covers the brief's other texts only as far as they repeat details of
