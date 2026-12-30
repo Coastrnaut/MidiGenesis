@@ -141,7 +141,8 @@ int takeBack(const char* name, const Reject& reject) {
 
     const std::string head = song.snapshot("main").take().token.str();
     const auto task = [&] {
-        const auto* t = s.sessions.load(s.session).value().task("bass@s01");
+        const auto view = s.sessions.load(s.session).take();
+        const auto* t = view.task("bass@s01");
         return std::string(taskStateName(t->state)) + "/" + std::to_string(t->transitionCount());
     };
     const std::string taskBefore = task();
