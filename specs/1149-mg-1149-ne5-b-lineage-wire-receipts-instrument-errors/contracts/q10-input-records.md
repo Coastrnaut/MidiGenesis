@@ -38,8 +38,9 @@ not the product MGL grammar.
 
 ## MG-1134 field map
 
-MG-1134's list is fixed (its data-model.md, "Records folder"), and no field has another name. Compared on 2026-12-30 with MG-5365, which closed the gaps marked so:
 The 2026-12-10 state (no fixed field list) is replaced. The T033 comparison further below records the gaps as found before MG-5365.
+
+MG-1134's list is fixed (its data-model.md, "Records folder"), and no field has another name. Compared on 2026-12-30 with MG-5365, which closed the gaps marked so:
 
 
 | MG-1134 | NE5' |
