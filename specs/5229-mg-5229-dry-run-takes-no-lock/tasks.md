@@ -30,7 +30,7 @@
 
 ## Phase 4: After the outside reading
 
-- [ ] T010 [US2] `dryRunSaysWhatItDidNotRead` for the end date and `--allowance-usd` of all four commands and the upper limits of `production`; `dryRunLeavesTheRecordOfARunAlone`; in tests/qt/test_real_validation_authz.cpp
+- [ ] T010 [US2] `dryRunSaysWhatItDidNotRead` for the end date and `--allowance-usd` of all four commands and the upper limits of `production`; `dryRunLeavesTheRecordOfARunAlone` and `practiceDryRunAddsNothingToAResult`; in tests/qt/test_real_validation_authz.cpp
 - [ ] T011 [US2] `production` uses the fixed limits of the other commands and says "at most"; the last line of an accepted plan; in tests/tools/real_validation.cpp
 - [ ] T012 [US1] A folder that holds a run is refused, and a dry run never adds to a result, in tests/tools/real_validation.cpp
 

@@ -91,7 +91,7 @@ The person must not take "accepted" for "there is enough money left".
 - **FR-004**: When Claude is paid, the plan of a real dry run with a share MUST say in print and in the written file that what is already spent was not read, and that a real run checks it before its first request. It MUST NOT give a recorded amount or an amount left, also not 0. A limit that
   depends on the amount left MUST be called the highest it can be. An accepting last line MUST say that what is already spent was not checked. For a budget profile it MUST add that it was not checked whether the share is open and whether the keys belong to the profile.
 - **FR-005**: The verdict of a real dry run with a share MUST still be `refused` when the run's worst case alone is above the share's cap, the cap over all shares, the credit gate (`fullsong`), the allowance of this run or the profile's cap, or when the end date has passed. This holds for each of the four commands.
-- **FR-006**: Real runs, key checks and practice runs, dry or not, MUST keep their locks, checks, texts and exit codes.
+- **FR-006**: Real runs, key checks and practice runs, dry or not, MUST keep their locks, checks, texts and exit codes, except that no dry run, also no practice one, adds anything to a result file.
 - **FR-007**: A real dry run MUST send nothing and read no key, as before.
 - **FR-008**: `--spend-records FILE` on a real dry run with a share MUST keep its checks of the path and write no file.
 - **FR-009**: A real dry run with a share MUST NOT write into a folder that holds a run, and MUST NOT change a result that a lane writes there meanwhile.

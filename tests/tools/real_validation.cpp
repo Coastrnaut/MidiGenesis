@@ -10987,7 +10987,7 @@ int run(const QStringList& args) {
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
     closeSpendRecords();  // MG-1337
-    if (!g_share.amountsUnread) stampRecords(a.get("out"), started);  // MG-5229: a result there now is the one of a lane
+    if (a.get("dry-run") != "yes") stampRecords(a.get("out"), started);  // MG-5229: a dry run writes no result; one there now is another run's
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
         std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),
                      kRecordNextStep);
