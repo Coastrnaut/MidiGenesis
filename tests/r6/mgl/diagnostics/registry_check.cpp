@@ -85,9 +85,11 @@ MG_TEST_MAIN_ARGS(r6_mgl_diag_registry, int argc, char** argv) {
     for (const auto& entry : fs::directory_iterator(root / "include" / "midigenesis" / "mgl")) {
         std::istringstream lines(readFile(entry.path()));
         for (std::string line; std::getline(lines, line);) {
-            const auto at = line.find("inline constexpr const char* "), eq = line.find(" = \"mgl.");
-            if (at == std::string::npos || eq == std::string::npos) continue;
-            const auto from = at + std::string("inline constexpr const char* ").size();
+            const auto eq = line.find(" = \"mgl.");
+            std::size_t from = std::string::npos;
+            for (const std::string type : {"inline constexpr const char* ", "inline constexpr std::string_view "})
+                if (const auto at = line.find(type); at != std::string::npos) from = at + type.size();
+            if (from == std::string::npos || eq == std::string::npos) continue;
             if (emitting.find(line.substr(from, eq - from)) == std::string::npos) continue;
             for (const auto& c : scanDiagnosticCodes(line)) emitted.insert(c);
         }
