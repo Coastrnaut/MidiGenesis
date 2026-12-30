@@ -11,9 +11,11 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/plan_editing.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -153,6 +155,47 @@ MG_TEST_MAIN(plan_retry_check) {
     ai::ScriptedModelProvider r("scripted-planner", ai::claudeCapabilities(), {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429)});
     auto ask3 = planner.begin(base, "brief-hash-r", who);
     CHECK(!ask3.ok() && r.calls() == 0);
+
+    // 8. The song opened again: a second planner on the same song, with the brief read back from the song, retries with the same
+    //    request and stores no brief. Once another brief is saved the retry is refused and nothing is recorded.
+    {
+        ws::MemoryWorkspaceStore store2;
+        auto song2 = ws::WorkspaceService::create(store2, "plan-retry-again", ids).take();
+        composer::SongBrief brief;
+        brief.prompt = "A bright pop song with a clean guitar.";
+        auto ticket = composer::saveForDispatch(song2, "main", brief);
+        CHECK(ticket.ok());
+        const auto rebuilt = [&]() {
+            auto stored = composer::loadBriefDraft(song2, "main");
+            return composer::planDraftFromBrief(stored.ok() && stored.value() ? *stored.value() : composer::SongBrief{});
+        };
+        const auto storedBrief = [&]() -> std::string {
+            auto drafts = ws::latestDrafts(song2, "main");
+            if (!drafts.ok()) return "unreadable";
+            return drafts.value().get(composer::kBriefDraftKey).value_or("");
+        };
+        const std::string briefBefore = storedBrief();
+        ai::ScriptedModelProvider s("scripted-planner", ai::claudeCapabilities(),
+                                    {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429), reply(mglText)});
+        SongSessionPlanner sent(song2, ids, StepClock{});
+        auto askA = sent.begin(rebuilt(), ticket.value().hash, who);
+        CHECK(askA.ok());
+        CHECK(sendOnce(sent, s, askA.value()).ok() && s.calls() == 1);
+        SongSessionPlanner reopened(song2, ids, StepClock{});
+        CHECK(reopened.history().ok() && s.calls() == 1);  // opening sends nothing
+        auto askB = reopened.retryRateLimited(askA.value().attempt, rebuilt(), who);
+        CHECK(askB.ok() && askB.value().digest == askA.value().digest && askB.value().briefHash == ticket.value().hash);
+        // The stand-in is rate limited again, so that the newest attempt can be retried once more.
+        ai::ScriptedModelProvider busy("scripted-planner", ai::claudeCapabilities(), {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429)});
+        CHECK(sendOnce(reopened, busy, askB.value()).ok() && busy.calls() == 1);
+        CHECK(!briefBefore.empty() && storedBrief() == briefBefore);
+        brief.prompt = "A dark song with a heavy bass.";
+        CHECK(composer::saveForDispatch(song2, "main", brief).ok());
+        const auto beforeChanged = payloads(store2);
+        auto askC = reopened.retryRateLimited(askB.value().attempt, rebuilt(), who);
+        CHECK(!askC.ok() && askC.error().code == "orch.llmplan.retry_changed");
+        CHECK(payloads(store2) == beforeChanged && s.calls() + busy.calls() == 2);
+    }
 
     std::printf("plan_retry_check: OK (rate limited -> one retry, same digest %s..., 2 calls in all; 4 refusals record nothing)\n",
                 firstDigest.substr(0, 12).c_str());
