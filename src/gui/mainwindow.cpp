@@ -102,6 +102,7 @@
 #include <QUuid>
 
 #include "candidate_decisions_panel.h"
+#include "changed_branch.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
@@ -4157,27 +4158,46 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         statusBar()->showMessage(tr("Kept as alternative \"%1\"; the song itself is unchanged.").arg(name.trimmed()));
         return true;
     }
-    auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
-    if (!staged) {
-        statusBar()->showMessage(tr("Cannot stage (%1): %2").arg(doc_->lastErrorCode(), why));
-        return false;
-    }
-    if (!staged->merge.clean()) {
-        statusBar()->showMessage(tr("The candidate conflicts with the current song in %1 place(s); use Merge from branch to resolve them.")
-                                     .arg(staged->merge.conflicts.size()));
-        return false;
-    }
-    if (mode.isEmpty()) {
-        QString text = tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
-        if (!staged->interference.empty())  // MG-1240
-            text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
-                               .arg(interferencePlacesText(staged->interference));
-        text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
-        if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return false;  // MG-4864
-    }
-    if (!doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) {
+    const auto refused = [&] {
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
+    };
+    if (!doc_->flushAutosave(&why)) return refused();
+    // MG-5350: another writer's changes since the person saw the branch are named in the question. A yes counts for the version that
+    // it was asked about only: when a newer one is there at the store, nothing is stored and the newer change is asked.
+    SeenVersion seen = shownVersion(*doc_->bridge());
+    for (bool ask = mode.isEmpty();; ask = false) {
+        auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
+        if (!staged) {
+            statusBar()->showMessage(tr("Cannot stage (%1): %2").arg(doc_->lastErrorCode(), why));
+            return false;
+        }
+        if (!staged->merge.clean()) {
+            statusBar()->showMessage(tr("The candidate conflicts with the current song in %1 place(s); use Merge from branch to resolve them.")
+                                         .arg(staged->merge.conflicts.size()));
+            return false;
+        }
+        const QStringList places = doc_->workspaceService()->readOnly() ? QStringList() : changedSince(seen, staged->merge);
+        if (ask || !places.isEmpty()) {
+            QString text;
+            if (!places.isEmpty())  // owner wording, draft
+                text = changedBranchText(doc_->activeBranch(), places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
+            text += tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
+            if (!staged->interference.empty())  // MG-1240
+                text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
+                                   .arg(interferencePlacesText(staged->interference));
+            text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
+            if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {  // MG-4864
+                if (places.isEmpty()) return false;
+                QString said = tr("Not promoted: branch %1 changed and you said no. Nothing was promoted.").arg(doc_->activeBranch());
+                if (doc_->followCommittedHead()) said += " " + tr("The window shows the branch as it is now.");
+                statusBar()->showMessage(said);
+                return false;
+            }
+        }
+        seen = preparedVersion(staged->merge);
+        if (doc_->acceptPromotion(*staged, tr("promote candidate"), &why)) break;
+        if (doc_->lastErrorCode() != QLatin1String("ws.service.stale") || doc_->activeBranchIsAt(seen.id)) return refused();
     }
     QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
     if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)

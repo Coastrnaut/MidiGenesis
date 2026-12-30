@@ -1,4 +1,5 @@
 #include "session_controls_bar.h"
+#include "changed_branch.h"
 
 #include "composer_session.h"
 #include "midigenesis/orchestration/collaborative_mode.h"  // kPromotedUnrecordedCode
@@ -333,19 +334,10 @@ bool SessionControlsBar::promote() {
     return true;
 }
 
-namespace {
-QStringList firstOnes(const QStringList& all) {
-    constexpr qsizetype kShown = 12;  // the box must fit on the screen
-    QStringList shown = all.mid(0, kShown);
-    if (all.size() > kShown) shown << SessionControlsBar::tr("and %1 more").arg(all.size() - kShown);
-    return shown;
-}
-}  // namespace
-
 // Owner wording, draft (MG-5308).
 bool SessionControlsBar::askMainChanged(const QStringList& places) {
     const QString what = places.isEmpty() ? tr("Main changed since this window last showed it. What changed can't be named.")
-                                          : tr("Main changed since this window last showed it:\n\n%1").arg(firstOnes(places).join(QLatin1Char('\n')));
+                                          : tr("Main changed since this window last showed it:\n\n%1").arg(firstPlaces(places).join(QLatin1Char('\n')));
     return promoteConfirm_ && promoteConfirm_(what + QStringLiteral("\n\n") +
                                               tr("The draft is merged into main as it is now; conflicting changes still stop the promotion. "
                                                  "Your yes is for this version of main only.\n\nPromote the draft anyway?"));
@@ -353,7 +345,7 @@ bool SessionControlsBar::askMainChanged(const QStringList& places) {
 
 // Owner wording, draft (MG-4704 FR-011).
 bool SessionControlsBar::askFindings(const QStringList& findings) {
-    const QStringList shown = firstOnes(findings);
+    const QStringList shown = firstPlaces(findings);
     const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
                          "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
                          "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")

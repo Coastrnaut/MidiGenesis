@@ -10,6 +10,7 @@
 #include <optional>
 #include <vector>
 
+#include "changed_branch.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 class QComboBox;
@@ -36,12 +37,16 @@ public:
     QPushButton* mergeButton() const { return merge_; }
     bool prepare();                  // stages the merge; fills the table
     bool setChoice(int row, ws::ConflictChoice choice);
-    bool mergeNow();                 // resolves (when needed) and commits
+    bool mergeNow();                 // asks when the branch changed (MG-5350), resolves (when needed) and commits
     const std::optional<ws::StagedMerge>& staged() const { return staged_; }
     QString statusText() const;
 
 private:
     ws::MergeScope currentScope() const;
+    bool prepareFrom(const QString& source, const ws::MergeScope& scope);
+    ws::ConflictChoice choiceIn(int row) const;
+    bool prepareAgain();      // on the branch as it is now; false: nothing to merge, or the person has to look at it first
+    bool askChangedBranch();  // true: unchanged since the person saw it, or a yes to the changes
     StudioDocument* doc_;
     StableId activeTrack_ = 0;
     QComboBox* source_ = nullptr;
@@ -54,6 +59,9 @@ private:
     QPushButton* merge_ = nullptr;
     std::optional<ws::StagedMerge> staged_;
     std::vector<ws::ConflictRow> rows_;
+    QString preparedFrom_;             // the source of staged_
+    ws::MergeScope preparedScope_;     // as the person chose it
+    std::optional<SeenVersion> seen_;  // after a press of Merge; before, the version the window shows counts
 };
 
 }  // namespace mg::gui
