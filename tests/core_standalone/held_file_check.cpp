@@ -103,6 +103,7 @@ MG_TEST_MAIN(held_file_check) {
         for (int attempt = 0; attempt < 3 && (attempt == 0 || ms > 500); ++attempt) {
             put(file, "old");
             HeldFile held(file, Shares::ReadWrite, 1500ms);
+            check(held.held(), "the test holds the file while the window saves");  // else a quick save would prove nothing
             long long took = 0;
             std::thread window([&] {
                 mg::jobs::registerUiThread();
