@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the content of the plan, the project and both copies given for every way a save can end? [Completeness, data-model.md]
+- [x] CHK001 Is the content of the plan, the project and both copies given for every way a save can end? [Completeness, data-model.md]
 - [x] CHK002 Is it said for which plans a copy is made: the one that was read, another one, a new one, an unchanged one? [Completeness, Spec §FR-001, §User Story 1]
 - [x] CHK003 Is it said what happens to an older copy, and that it is lost with the next change? [Completeness, Spec §FR-008, §Edge Cases]
 
@@ -19,7 +19,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do the requirements agree with MG-5271's promise for the two files, and is the one sentence named that no longer holds? [Consistency, Spec §FR-006, §Assumptions]
+- [x] CHK006 Do the requirements agree with MG-5271's promise for the two files, and is the one sentence named that no longer holds? [Consistency, Spec §FR-006, §Assumptions]
 - [x] CHK007 Do the checks of names treat the plan's copy as the project's copy is treated? [Consistency, Spec §FR-005]
 
 ## Scenario and Edge Case Coverage
