@@ -61,7 +61,7 @@ Result<CandidateDisposition> record(ws::WorkspaceService& service, ws::IdGenerat
     auto now = foldFor(*tx.value(), candidate);
     if (!now.ok()) return now.error();
     // MG-2900: known only from the composer session's saved state, it gets its record: the next session replaces that state.
-    if (reject && now->rejected && !now->history.back().event.str().empty()) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
+    if (reject && now->rejected && !now->history.back().event.isNull()) return Result<CandidateDisposition>::fail("cand.reject.already", "this candidate is already rejected");
     if (!reject && !now->rejected) return Result<CandidateDisposition>::fail("cand.reject.not_rejected", "this candidate is not rejected");
     const std::string p = rejectionPayload(candidate, hash, recordHash, caller, rationale);
     const char* kind = reject ? ws::kCandidateRejectedEvent : ws::kCandidateReinstatedEvent;
