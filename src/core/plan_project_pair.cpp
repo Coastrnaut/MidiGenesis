@@ -193,7 +193,10 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project, const pla
     Status st = okStatus();
     for (bool there = false;; ++i) {
         if (fs::exists(name(i), ec)) {
-            if (fingerprint(name(i)) == n.projectNew) break;  // kept already, by a command that couldn't remove the note
+            if (fingerprint(name(i)) == n.projectNew) {  // kept already, by a command that couldn't remove the note
+                st = okStatus();                         // an earlier name that was taken is no failure then
+                break;
+            }
             continue;
         }
         if (!there) {  // once; a name that was taken in that moment only leads to the next name
