@@ -23,6 +23,8 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: Which version counts as seen in the decisions window, the one at Preview or the one at the press of Accept part? → A: The one the studio shows at the press. This window stays open beside the
   studio while the person goes on editing. With the version at Preview, their own edits would be named as somebody else's change.
 - Q: Other ways to accept (the inbox, the composer session, Proof E)? → A: Not covered. They accept a stored draft for exactly one version of the branch and refuse when it moved.
+  Also not covered, for the same reason: **Apply** in the Kept candidates tab and **Apply** in the AI verbs panel. Both store into the song, but refuse (`candidate.stale`) as soon as the song is another one
+  than the candidate was made on.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,8 +107,8 @@ A yes counts only for the version the question was about.
 - **FR-001**: Before **Accept the candidate...** or **Accept part** stores anything, the studio MUST compare the active branch as stored with the version seen (Key Entities).
 - **FR-002**: When the content differs, the person MUST be asked first, with No as the default answer and for Escape, and with the changed places in the words and with the limit of 12 of MG-5350.
 - **FR-003**: A yes MUST count only for the version that the question was about. When the branch has changed again at the time of the store, nothing is stored and the newer change is asked in its turn.
-- **FR-004**: A preview of a part that was made on an older version MUST be made again before anything is stored. The part may be stored or asked about in the same press only when the new preview's result is the
-  same as before, or when it is safe, takes the same changes and the question names what changed in the branch. Otherwise nothing is stored until the person has pressed **Accept part** again.
+- **FR-004**: A preview of a part that was made on an older version MUST be made again before anything is stored. The part may be stored or asked about in the same press only when the new preview is safe,
+  and either its result is the same as before or it takes the same changes and the question names what changed in the branch. Otherwise nothing is stored until the person has pressed **Accept part** again.
 - **FR-005**: After a No, no branch has a new version, but for an edit of the person that was stored at the press. The place where the person pressed says that nothing was stored, and the studio shows the
   branch as it is now.
 - **FR-006**: When the content is the same, no change is named. The person's own edit is never named as a change.

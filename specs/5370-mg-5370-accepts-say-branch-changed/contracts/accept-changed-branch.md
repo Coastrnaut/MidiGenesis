@@ -9,6 +9,8 @@ BRANCH is the active branch, PLACES the changed places in the words and with the
 | Accept part, changed branch (question, title "Accept the candidate", No is the default) | the sentence with PLACES, then "The part goes into the branch as it is now. Your yes is for this version of the branch only." "Accept the part anyway?" |
 | Accept part, after No (line of the window) | "Not accepted: branch BRANCH changed and you said no. Nothing was accepted." and, when it is so, "The studio shows the branch as it is now." |
 | Accept part, new preview that has to be looked at (before today's text about the preview) | "Branch BRANCH has a new version, so the preview was made again. Nothing was accepted." |
+| Accept part, another song or branch was opened while the question was open (line of the window) | "Another song or branch was opened meanwhile. Nothing was accepted." |
+| Accept part, the preview can't be made again (line of the window) | today's "No preview (CODE): REASON", then "Nothing was accepted." |
 
 Rules:
 

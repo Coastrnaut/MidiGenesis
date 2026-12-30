@@ -471,13 +471,14 @@ bool CandidateDecisionsPanel::previewSelected() {
     return true;
 }
 
-// MG-5370: the branch has a newer version than the preview. True when the part may go on in the same press: the result is the
-// same as before, or it takes the same changes and the question will name what changed since `seen`. False: the person has to
-// look at the new preview first (statusText() says so).
+// MG-5370: the branch has a newer version than the preview. True when the part may go on in the same press: the new preview is
+// safe, and its result is the same as before, or it takes the same changes and the question will name what changed since `seen`.
+// False: the person has to look at the new preview first (statusText() says so). The same result can be unsafe: when another
+// writer took the part meanwhile, the branch is already what the old preview promised.
 bool CandidateDecisionsPanel::previewAgain(const SeenVersion& seen) {
     const orch::SelectivePreview before = *preview_;
     const bool made = previewSelected();
-    if (made && preview_->previewHash == before.previewHash) return true;
+    if (made && preview_->safe() && preview_->previewHash == before.previewHash) return true;
     if (made && preview_->safe() && preview_->staged.merge.applied == before.staged.merge.applied && !changedSince(seen, preview_->staged.merge).isEmpty())
         return true;
     // Owner wording, draft.

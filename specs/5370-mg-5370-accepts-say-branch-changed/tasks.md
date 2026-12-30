@@ -55,3 +55,5 @@ T001, T003, T006, T008, T010 (one commit) before T002; that before T004, T007, T
 
 - [ ] T015 Test in tests/gui/test_mg5370_accepts_changed_branch.cpp: the decisions window is closed, or another branch is opened, while the question of Accept part is open; nothing is stored per Edge Cases (partial)
 - [ ] T016 Say in spec.md which stated behaviour of MG-508 and MG-1382 this feature replaces (refused as stale) and which older test follows it (tests/gui/test_ab_audition.cpp, acceptKeepsLocksAndNewerEdits) per FR-003, FR-004 (partial)
+- [ ] T017 A new preview with the same result goes on only when it is safe: test partTakenDuringTheQuestion in tests/gui/test_mg5370_accepts_changed_branch.cpp first, then `previewAgain` in
+  src/gui/candidate_decisions_panel.cpp per FR-004 (closeout/reads-5370.md, M1)
