@@ -1,6 +1,7 @@
 # MG-4856 (ruling 298) studio.mg4856_opening_is_safe: the real studio program, started with --workspace on a folder without
 # a finished song, shows its window without a song and leaves the folder as it was. It keeps MainWindow::launch()'s
 # workspaceMustExist from being lost: without it the program makes a new, empty song there.
+# Each start has a profile of its own in WORK, so the person's settings, keys and songs are not touched.
 #   cmake -DSTUDIO=<midigenesis_studio> -DWORK=<scratch folder> -P studio_opening_is_safe.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -18,7 +19,7 @@ foreach(kind no_folder empty_folder journal_only empty_file)
         file(WRITE "${dir}/workspace.sqlite" "")
         set(expected "workspace.sqlite")
     endif()
-    execute_process(COMMAND "${STUDIO}" --smoke-window --workspace "${dir}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err
+    execute_process(COMMAND "${STUDIO}" --smoke-window --workspace "${dir}" --profile "${WORK}/profile_${kind}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err
                     TIMEOUT 50)
     if(NOT rc EQUAL 0 OR NOT out MATCHES "main window shown: yes")
         message(FATAL_ERROR "${kind}: the studio did not show its window (exit ${rc}): ${out}${err}")
