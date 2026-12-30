@@ -37,6 +37,8 @@ class QTreeWidget;
 
 namespace mg::gui {
 
+struct SeenVersion;  // changed_branch.h
+
 // MG-1073: the earliest stored candidate of `record`'s task stored before `recordHash`, with the same base revision and
 // a candidate version with the same notes (equal orch::distinctKey); nullopt when none or unreadable. Reads only.
 std::optional<orch::StoredCandidate> earlierSameNotes(ws::WorkspaceService& song, const orch::CandidateRecord& record, const std::string& recordHash);
@@ -74,10 +76,11 @@ public:
     const std::vector<ws::CandidateVersion>& candidates() const { return candidates_; }
 
 signals:
-    void workspaceChanged();  // a branch or record was added (never main's music in MG-507)
+    void workspaceChanged();  // a branch or record was added (never main's music in MG-507), or MG-5370: a No to a changed branch
 
 private:
     const ws::CandidateVersion* selected() const;
+    bool previewAgain(const SeenVersion& seen);  // MG-5370
     void onSelectionChanged();
     void updateButtons();
     void fillTracks();

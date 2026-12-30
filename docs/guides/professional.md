@@ -1120,6 +1120,7 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
+**Accept the candidate...** on the A/B page and **Accept part** in the Candidate decisions window name them and ask in the same way.
 
 A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
 reason. It stays stored, but it can't be applied or discarded; the others work as usual.

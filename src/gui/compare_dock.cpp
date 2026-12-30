@@ -12,6 +12,7 @@
 #include <QShortcut>
 #include <QTabWidget>
 #include <QVBoxLayout>
+#include <optional>
 
 #include "ab_audition_controller.h"
 #include "ab_audition_panel.h"
@@ -20,6 +21,7 @@
 #include "candidate_browser_panel.h"
 #include "candidate_decisions_panel.h"
 #include "candidate_diff_panel.h"
+#include "changed_branch.h"
 #include "compare_metrics_panel.h"
 #include "composer_tabs.h"
 #include "fair_pair_panel.h"
@@ -78,13 +80,7 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     abPage->layout()->addWidget(fair_);
     connect(fair_, &FairPairPanel::makeRequested, this, [this] { (void)makeFairPair(); });
     connect(fair_, &FairPairPanel::shown, this, &CompareDock::refreshFairInputs);
-    confirm_ = [this](const QString& question) {
-        QPointer<QMessageBox> box = acceptQuestion(question, this);
-        const int answer = box->exec();
-        if (!box) return false;  // closed together with the window: no answer is No
-        delete box;
-        return answer == QMessageBox::Yes;
-    };
+    confirm_ = [this](const QString& question) { return askAccept(question, this); };
     abPage->setProperty("mgTab", QStringLiteral("ab"));
     // The panel's keys are listed in the keyboard action map (MG-527) under their own ids (MG-1382).
     for (auto* sc : abPage->findChildren<QShortcut*>())
@@ -360,6 +356,14 @@ QMessageBox* CompareDock::acceptQuestion(const QString& question, QWidget* paren
     return box;
 }
 
+bool CompareDock::askAccept(const QString& question, QWidget* parent) {
+    QPointer<QMessageBox> box = acceptQuestion(question, parent);
+    const int answer = box->exec();
+    if (!box) return false;  // closed together with the window: no answer is No
+    delete box;
+    return answer == QMessageBox::Yes;
+}
+
 QString CompareDock::acceptOpened() {
     const QString unchanged = tr(" Nothing was changed.");
     auto refused = [&](const Error& e) { return tr("Not accepted (%1): %2.").arg(q(e.code), q(e.message)) + unchanged; };
@@ -373,30 +377,56 @@ QString CompareDock::acceptOpened() {
     const auto& record = c.value().record;
     orch::AcceptanceSelection whole;  // every track and bar, with the chords and the sections
     whole.chords = whole.sections = true;
-    auto preview = orch::previewSelection(*song, person->branchId().str(), record.candidateRevision.str(), record.candidateHash, whole);
-    if (!preview.ok()) return refused(preview.error());
-    if (!preview->safe()) {
-        QStringList reasons;
-        for (const auto& p : preview->problems) reasons << q(p.reason);
-        return tr("Not accepted: %1.").arg(reasons.join(QStringLiteral("; "))) + unchanged;
-    }
     const QString id = current_.left(16), branch = q(person->head().branch.name);
-    QPointer<QWidget> focus = QApplication::focusWidget();
     // The question lets other events run: the dock or the panel may be gone afterwards, so both are watched and the
     // function itself is held here.
     const QPointer<CompareDock> self(this);
     const QPointer<AbAuditionPanel> page(abPanel_);
     const Confirmer ask = confirm_;
-    const bool yes = ask && ask(tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
-                                              .arg(id, branch, q(preview->diff.summary())));
-    if (!self || !page) return {};
-    if (focus && page->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
-    if (!yes) return tr("Nothing was changed.");
-    if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
-    auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
-    if (!accepted.ok()) return refused(accepted.error());
-    emit workspaceChanged();
-    return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch);
+    // MG-5370: a yes counts for one version of the branch. When another writer stored a newer one meanwhile, the result is
+    // worked out again and the newer change is asked in its turn.
+    const ws::RevisionId shown = shownVersion(*person).id;
+    SeenVersion seen = shownVersion(*person);
+    std::optional<Error> stale;  // the refusal of the round before
+    for (;;) {
+        auto preview = orch::previewSelection(*song, person->branchId().str(), record.candidateRevision.str(), record.candidateHash, whole);
+        if (!preview.ok()) return refused(preview.error());
+        if (!preview->safe()) {
+            QStringList reasons;
+            for (const auto& p : preview->problems) reasons << q(p.reason);
+            return tr("Not accepted: %1.").arg(reasons.join(QStringLiteral("; "))) + unchanged;
+        }
+        if (stale && preview->staged.merge.currentRevision == seen.id) return refused(*stale);  // no newer version to ask about
+        const QStringList places = song->readOnly() ? QStringList() : changedSince(seen, preview->staged.merge);
+        if (!stale || !places.isEmpty()) {
+            QString text;
+            if (!places.isEmpty())  // owner wording, draft
+                text = changedBranchText(branch, places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
+            text += tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.").arg(id, branch, q(preview->diff.summary()));
+            QPointer<QWidget> focus = QApplication::focusWidget();
+            const bool yes = ask && ask(text);
+            if (!self || !page) return {};
+            if (focus && page->isAncestorOf(focus)) focus->setFocus();  // the next shortcut works at once
+            if (!yes && places.isEmpty()) return tr("Nothing was changed.");
+            if (!yes) {
+                emit workspaceChanged();  // the studio shows the branch as it is now
+                if (!self || !page) return {};
+                QString said = tr("Not accepted: branch %1 changed and you said no.").arg(branch) + unchanged;
+                const ws::DocumentBridge* now = bridge_ ? bridge_() : nullptr;
+                if (now && shownVersion(*now).id != shown) said += tr(" The studio shows the branch as it is now.");
+                return said;
+            }
+            if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
+        }
+        seen = preparedVersion(preview->staged.merge);
+        auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
+        if (accepted.ok()) {
+            emit workspaceChanged();
+            return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch);
+        }
+        if (accepted.error().code != "ws.service.stale") return refused(accepted.error());
+        stale = accepted.error();
+    }
 }
 
 QString CompareDock::sideLabelText() const {
