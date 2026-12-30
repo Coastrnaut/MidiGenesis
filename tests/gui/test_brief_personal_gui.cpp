@@ -5,6 +5,7 @@
 // default and the Escape answer. The status line never holds the words found. All details are made up.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -49,6 +50,25 @@ struct Song {
 bool noWords(const QString& status) {
     return !status.contains("Maren") && !status.contains("Holloway") && !status.contains("chemotherapy");
 }
+
+// MG-5360: a brief as an AI could answer it: the sentence is clean unless a case changes it.
+ai::brief::Brief aiBrief(const QString& sentence) {
+    auto b = ai::brief::localBrief(sentence.toStdString()).take();
+    b.intent = "Funk with a long horn break";
+    return b;
+}
+const std::string kDetail = "for my sister Maren Holloway";
+const std::string kCleanDetail = "for my sister [a name]";
+// One planted detail in one free text of the brief.
+struct FreeText {
+    const char* name;
+    std::string& (*of)(ai::brief::Brief&);
+};
+const FreeText kFreeTexts[] = {{"intent", [](ai::brief::Brief& b) -> std::string& { return b.intent; }},
+                               {"tuning", [](ai::brief::Brief& b) -> std::string& { return b.tuning; }},
+                               {"feel", [](ai::brief::Brief& b) -> std::string& { return b.feel; }},
+                               {"section", [](ai::brief::Brief& b) -> std::string& { return b.sections.back().name; }},
+                               {"role", [](ai::brief::Brief& b) -> std::string& { return b.lanes.back().role; }}};
 }  // namespace
 
 class TestBriefPersonalGui : public QObject {
@@ -222,12 +242,115 @@ private slots:
         QVERIFY(panel.write());
         QCOMPARE(asked, 1);
         QCOMPARE(panel.editor()->brief().sentence, clean);
+        QCOMPARE(panel.editor()->brief().intent, ai::brief::localBrief(clean).value().intent);  // MG-5360
         const QString writer = panel.outboundText();
         QVERIFY(writer.contains("[a name]") && writer.contains("[a health detail]"));
         QVERIFY(noWords(writer));
+        QVERIFY(panel.write());  // MG-5360: the cleaned brief brings no second question and the same request
+        QCOMPARE(asked, 1);
+        QCOMPARE(panel.outboundText(), writer);
         (void)panel.confirmSend();
         QCOMPARE(t->texts.size(), std::size_t(1));
         QCOMPARE(QString::fromStdString(t->texts[0]), writer);
+    }
+
+    // MG-5360 FR-001 to FR-006: a detail that stands only in one other free text brings the question once; Cancel prepares
+    // nothing, Keep sends the brief as written, Sanitise replaces the flagged words there and nothing else.
+    void questionLooksAtEveryText() {
+        for (const FreeText& f : kFreeTexts) {
+            for (pd::Choice c : {pd::Choice::Cancel, pd::Choice::Keep, pd::Choice::Sanitise}) {
+                Song s;
+                ProofEPanel panel(*s.svc);
+                auto t = std::make_shared<Recording>();
+                panel.setTransport(t);
+                int asked = 0;
+                QString shown;
+                panel.setPersonalChoice([&](const QString& q) {
+                    ++asked;
+                    shown = q;
+                    return c;
+                });
+                auto planted = aiBrief(kClean), clean = planted;
+                f.of(planted) = kDetail;
+                f.of(clean) = kCleanDetail;
+                panel.editor()->setBrief(planted);
+                QCOMPARE(panel.write(), c != pd::Choice::Cancel);
+                QVERIFY2(asked == 1, f.name);
+                QVERIFY2(shown.count("Maren Holloway") == 1, f.name);
+                QVERIFY(noWords(panel.statusText()));
+                QVERIFY(t->texts.empty());
+                if (c == pd::Choice::Cancel) {
+                    QVERIFY(panel.outboundText().isEmpty());
+                    QCOMPARE(ai::brief::briefHash(panel.editor()->brief()), ai::brief::briefHash(planted));
+                    continue;
+                }
+                const auto& expected = c == pd::Choice::Keep ? planted : clean;
+                QCOMPARE(ai::brief::briefJson(panel.editor()->brief()), ai::brief::briefJson(expected));
+                QVERIFY(panel.outboundText().contains(QString::fromStdString(ai::brief::writerBriefBlock(expected))));
+                QVERIFY2(noWords(panel.outboundText()) == (c == pd::Choice::Sanitise), f.name);
+                QVERIFY(panel.write());
+                QVERIFY2(asked == 1, f.name);
+                const QString writer = panel.outboundText();
+                (void)panel.confirmSend();
+                QCOMPARE(t->texts.size(), std::size_t(1));
+                QCOMPARE(QString::fromStdString(t->texts[0]), writer);
+            }
+        }
+    }
+
+    // MG-5360 FR-002, FR-004: an AI's brief that repeats the details, also a name without a cue word and a part of a name.
+    void sanitiseReachesEveryText() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<Recording>();
+        panel.setTransport(t);
+        QString shown;
+        panel.setPersonalChoice([&](const QString& q) {
+            shown = q;
+            return pd::Choice::Sanitise;
+        });
+        auto b = aiBrief(kPlanted);
+        b.intent = "Song for Maren Holloway after chemotherapy";
+        b.sections.front().name = "Maren's intro";
+        b.feel = "warm, as Holloway likes it";
+        b.lanes.front().role = "voice of Maren";
+        b.tuning = "standard (chemotherapy)";
+        panel.editor()->setBrief(b);
+        QVERIFY(panel.write());
+        QCOMPARE(shown.count("chemotherapy"), 1);
+        const auto got = panel.editor()->brief();
+        QCOMPARE(got.intent, std::string("Song for [a name] after [a health detail]"));
+        QCOMPARE(got.sections.front().name, std::string("[a name]'s intro"));
+        QCOMPARE(got.feel, std::string("warm, as [a name] likes it"));
+        QCOMPARE(got.lanes.front().role, std::string("voice of [a name]"));
+        QCOMPARE(got.tuning, std::string("standard ([a health detail])"));
+        QVERIFY(noWords(panel.outboundText()));
+        (void)panel.confirmSend();
+        QCOMPARE(t->texts.size(), std::size_t(1));
+        QVERIFY(noWords(QString::fromStdString(t->texts[0])));
+    }
+
+    // MG-5360 FR-008: Edit names the brief when the sentence holds no detail, and goes to the section names when one is there.
+    void editNamesTheBrief() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(std::make_shared<Recording>());
+        panel.setPersonalChoice([](const QString&) { return pd::Choice::Edit; });
+        panel.show();
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        auto* sections = panel.findChild<QLineEdit*>("briefSections");
+        QVERIFY(sections);
+        auto b = aiBrief(kClean);
+        b.sections.back().name = kDetail;
+        panel.editor()->setBrief(b);
+        QVERIFY(!sections->hasFocus());
+        QVERIFY(!panel.write());
+        QVERIFY(panel.statusText().contains("The details are in the brief below, not in your sentence."));
+        QVERIFY(noWords(panel.statusText()));
+        QVERIFY(panel.outboundText().isEmpty());
+        QVERIFY(sections->hasFocus());
+        QCOMPARE(ai::brief::briefHash(panel.editor()->brief()), ai::brief::briefHash(b));
     }
 };
 
