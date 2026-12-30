@@ -294,6 +294,12 @@ void kind(mgh::Report& rep, const hb::Bins& bins) {
         mgh::writeBytes(f / "summary.json", "{not json");
         refused("unreadable summary", f, "summary.json", "RRK-003", "RRK-004");
     }
+    {
+        // one file of the entry says development, another can't be read: not enough, as in MG-5356
+        const fs::path f = cut(dev, p.tmp() / "u-result", "dry", true);
+        put(f / "E-82" / "result.json", "{\"mode\": \"regis");
+        refused("unreadable result beside a development mark", f, "E-82/result.json", "RRK-003", "RRK-004");
+    }
 
     // the run's own kind of programs: E81 kept unchanged, E82 run again, the summary says the kind
     const auto goesOn = [&](const std::string& name, const fs::path& f, const std::string& mode, const char* id) {
