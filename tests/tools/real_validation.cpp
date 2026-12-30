@@ -9758,6 +9758,7 @@ int cmdProduction(const Args& a) {
 
     const double committedBefore = spendTotal(spendFile);
     Preflight pf = preflight(*state, cap, committedBefore, budget, albumRequested, albumFixed, mock);
+    if (dryRun) pf.json["dry_run"] = true;  // MG-5356: a run writes this file too, without the mark
     writeFile(QDir(outDir).filePath("preflight.json"), pf.json.dump());
     printPreflight(pf);
     if (dryRun) return pf.accepted ? 0 : 3;
@@ -10188,16 +10189,38 @@ int runFolderGate(const Args& a, const QString& cmd) {
     return 0;
 }
 
-// MG-5229: no lock keeps a real dry run out while a lane runs, so it never writes into a folder that holds a run. 0 = go on, 2 = refused.
-int dryRunFolderGate(const QString& outDir) {
-    if (!g_share.amountsUnread || outDir.isEmpty()) return 0;
+// MG-5229, MG-5356: a dry run never writes into a folder that holds a run; one with practice answers may use the folder of a practice
+// run. A record without a practice mark counts as real. It stands before the backend and the authorization check, which write a refusal
+// into the folder. A key check beside the dry run writes result.json, so it needs a folder without any record.
+// Reads only. 0 = go on, 2 = refused.
+int dryRunFolderGate(const Args& a) {
+    const QString outDir = a.get("out");
+    if (a.get("dry-run") != "yes" || outDir.isEmpty()) return 0;
+    const bool mock = a.get("mock") == "yes" && a.get("preflight") != "yes";
     const QDir folder(outDir);
-    for (const char* name : {"result.json", "summary.json", "wire.jsonl", "cells.jsonl", "preflight.json"}) {
-        const QString path = folder.filePath(name);
+    bool practiceSeen = false;
+    // The request logs come last: they have no mark, so they are practice only beside a record that is.
+    for (const char* name : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "cli-cells.jsonl", "cli-usage.jsonl", "study.sqlite",
+                             "aisong.sqlite", "wire.jsonl", "wire-claude.jsonl", "wire-qwen.jsonl"}) {
+        const QString file = name, path = folder.filePath(file);
         if (!QFileInfo::exists(path)) continue;
-        if (QString(name) == "preflight.json") {  // the plan of an earlier dry run is no run
-            const Json plan = prod::readJsonFile(path);
-            if (plan.isObject() && plan["recorded_amounts"].asString() == "not_read") continue;
+        bool practice = practiceSeen;
+        if (!file.startsWith("wire")) {
+            Json record;
+            if (file.endsWith("cells.jsonl") || file == "cli-usage.jsonl") {
+                QFile f(path);
+                if (f.open(QIODevice::ReadOnly))
+                    if (const auto row = Json::parse(f.readLine().trimmed().toStdString()); row.ok()) record = row.value();
+            } else {
+                record = prod::readJsonFile(file == "study.sqlite" ? folder.filePath(kStudyMark) : file == "aisong.sqlite" ? folder.filePath(kSongMark) : path);
+            }
+            if (file == "preflight.json" && record.isObject() && (record["dry_run"].asBool() || record["recorded_amounts"].asString() == "not_read"))
+                continue;  // the plan of an earlier dry run is no run
+            practice = record.isObject() && record["mock"].asBool();
+        }
+        if (practice && mock) {
+            practiceSeen = true;
+            continue;
         }
         std::fprintf(stderr, "real.out_holds_run: %s holds the %s of a run; nothing was written. Name another --out folder for the dry run.\n",
                      outDir.toStdString().c_str(), name);
@@ -10942,6 +10965,7 @@ int run(const QStringList& args) {
     if (cmd == "dry-compare") return cmdDryCompare(a);  // MG-1378: reads two run folders, writes only --out; nothing is sent
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
+    if (const int code = dryRunFolderGate(a); code != 0) return code;  // MG-5356: first; every later check may write into the folder
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
     if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
     if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
@@ -10962,7 +10986,6 @@ int run(const QStringList& args) {
         return testing::kStoppedAtBarrier;
     }
     if (const int code = resolveShare(a); code != 0) return code;
-    if (const int code = dryRunFolderGate(a.get("out")); code != 0) return code;
     std::optional<RingRunLock> ringLock;  // MG-5229: made only for a run that needs it; a dry run must not stand in the way of a paid one
     if (g_share.ring && !g_share.mock && !g_share.amountsUnread && !ringLock.emplace().acquire()) {
         std::fprintf(stderr, "blocked: %s; nothing was sent\n", ringLock->reason("another key-ring run of real_validation is active (one at a time)"));

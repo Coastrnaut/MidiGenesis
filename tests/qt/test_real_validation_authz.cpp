@@ -139,6 +139,8 @@ private slots:
     void dryRunOpensNoLiveRecord();
     void dryRunSaysWhatItDidNotRead();
     void dryRunLeavesTheRecordOfARunAlone();
+    void anyDryRunLeavesTheRecordOfARunAlone();
+    void practiceDryRunKeepsToPracticeFolders();
     void practiceDryRunAddsNothingToAResult();
 
 private:
@@ -220,6 +222,33 @@ private:
         QFile f(path(name + ".txt"));
         if (f.open(QIODevice::ReadOnly)) d.text = QString::fromUtf8(f.readAll());
         d.plan = readJson(QDir(path(name)).filePath(QString(cmd) == "production" ? "preflight.json" : "dry-run.json"));
+        return d;
+    }
+    // MG-5356: every file of a made-up output folder with its bytes.
+    QMap<QString, QByteArray> filesOf(const QString& name) const {
+        QMap<QString, QByteArray> m;
+        for (const QFileInfo& i : QDir(path(name)).entryInfoList(QDir::Files | QDir::Hidden)) {
+            QFile f(i.filePath());
+            m[i.fileName()] = f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(unreadable)");
+        }
+        return m;
+    }
+    bool put(const QString& name, const QString& file, const QByteArray& bytes) const {
+        QFile f(path(name) + "/" + file);
+        return QDir().mkpath(path(name)) && f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+    }
+    // A dry run without a share, or with practice answers; `more` goes last.
+    Dry plainDryRun(const char* cmd, QStringList args, const QString& name, bool practice, const QStringList& more = {}) {
+        args << "--dry-run" << "yes" << "--out" << path(name) << "--spend-file" << path("plain-spend.jsonl");
+        if (practice) args << "--mock" << "yes";
+        if (mgrv::optionNamesFor(cmd).count("work")) args << "--work" << path(name + "-work");
+        Dry d;
+        {
+            const mgtest::PrintedText capture(path(name + ".txt").toStdString());
+            d.code = run(cmd, args + more);
+        }
+        QFile f(path(name + ".txt"));
+        if (f.open(QIODevice::ReadOnly)) d.text = QString::fromUtf8(f.readAll());
         return d;
     }
     QTemporaryDir dir_;
@@ -1407,12 +1436,77 @@ void TestRealValidationAuthz::dryRunLeavesTheRecordOfARunAlone() {
     }
 }
 
-// Any dry run, also one with practice answers: a result written in its folder just now is another run's and stays byte for byte.
+// MG-5356: the same without a share and with practice answers, which had no check of their folder before.
+void TestRealValidationAuthz::anyDryRunLeavesTheRecordOfARunAlone() {
+    const QByteArray real = R"({"schema":"a.run/1","committed_usd":1.5})";
+    int n = 0;
+    for (const auto& [cmd, args] : dryRuns())
+        for (const bool practice : {false, true})
+            for (const char* record : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "cli-cells.jsonl",
+                                       "cli-usage.jsonl", "study.sqlite", "aisong.sqlite", "wire.jsonl", "wire-claude.jsonl", "wire-qwen.jsonl"}) {
+                const QString name = QString("real-out-%1").arg(++n);
+                QVERIFY(put(name, record, real));
+                const auto before = filesOf(name);
+                const Dry d = plainDryRun(cmd, args, name, practice);
+                QVERIFY2(d.code == 2 && d.text.contains("real.out_holds_run: ") && d.text.contains(record), qPrintable(QString("%1 %2: %3").arg(cmd, record, d.text)));
+                QCOMPARE(filesOf(name), before);
+            }
+    // A key check beside the dry run writes result.json: it is refused in a folder with any record, also one of practice.
+    for (const auto& [cmd, args] : dryRuns())
+        for (const char* mark : {"false", "true"})
+            for (const char* record : {"result.json", "wire.jsonl"}) {
+                const QString name = QString("real-out-%1").arg(++n);
+                QVERIFY(put(name, record, QByteArray(R"({"schema":"a.run/1","mock":)") + mark + "}"));
+                const auto held = filesOf(name);
+                const Dry k = plainDryRun(cmd, args, name, true, {"--preflight", "yes"});
+                QVERIFY2(k.code == 2 && k.text.contains("real.out_holds_run: ") && k.text.contains(record), qPrintable(QString("%1 %2: %3").arg(cmd, record, k.text)));
+                QCOMPARE(filesOf(name), held);
+            }
+    // A refused authorization writes a file into the folder, so the folder is looked at first.
+    QVERIFY(put("real-auth", "result.json", real) && put("real-auth-record", "auth.json", "{not json"));
+    const auto before = filesOf("real-auth");
+    const Dry d = plainDryRun("fullsong", {"--provider", "local", "--model", "fake-local-model"}, "real-auth", true,
+                              {"--require-authorization", "yes", "--authorization", path("real-auth-record") + "/auth.json"});
+    QVERIFY2(d.code == 2 && d.text.contains("real.out_holds_run: "), qPrintable(d.text));
+    QCOMPARE(filesOf("real-auth"), before);
+}
+
+// The folder of a practice run is free for a dry run with practice answers only; one real record among them is enough to refuse.
+void TestRealValidationAuthz::practiceDryRunKeepsToPracticeFolders() {
+    const QByteArray practice = "{\"schema\":\"a.run/1\",\"mock\":true}\n", real = "{\"schema\":\"a.run/1\",\"mock\":false}\n";
+    for (const auto& [cmd, args] : dryRuns()) {
+        const QString own = QString("mock-own-") + cmd, mixed = QString("mock-mixed-") + cmd, plan = QString("mock-plan-") + cmd;
+        for (const QString& name : {own, mixed})
+            QVERIFY(put(name, "result.json", practice) && put(name, "cells.jsonl", name == mixed ? real : practice) && put(name, "wire.jsonl", "{}\n") &&
+                    put(name, "cli-cells.jsonl", practice) && put(name, "cli-usage.jsonl", practice) &&
+                    put(name, "study.sqlite", "x") && put(name, "study.run-mark.json", practice));
+        const auto before = filesOf(own), mixedBefore = filesOf(mixed);
+        const Dry refused = plainDryRun(cmd, args, own, false);
+        QVERIFY2(refused.code == 2 && refused.text.contains("real.out_holds_run: "), qPrintable(refused.text));
+        QCOMPARE(filesOf(own), before);
+        const Dry d = plainDryRun(cmd, args, own, true);
+        QVERIFY2(!d.text.contains("real.out_holds_run"), qPrintable(d.text));
+        const auto after = filesOf(own);
+        QVERIFY2(after.contains(QString(cmd) == "production" ? "preflight.json" : "dry-run.json"), cmd);  // it ran to its end
+        for (auto it = before.begin(); it != before.end(); ++it) QCOMPARE(after.value(it.key()), it.value());
+        const Dry m = plainDryRun(cmd, args, mixed, true);
+        QVERIFY2(m.code == 2 && m.text.contains("cells.jsonl of a run"), qPrintable(m.text));
+        QCOMPARE(filesOf(mixed), mixedBefore);
+        // The plan of an earlier dry run is no run, with and without practice answers.
+        for (const bool again : {false, false, true, true, false}) {
+            const Dry p = plainDryRun(cmd, args, plan, again);
+            QVERIFY2(!p.text.contains("real.out_holds_run"), qPrintable(QString("%1: %2").arg(cmd, p.text)));
+        }
+        if (QString(cmd) == "production") QVERIFY(readJson(path(plan) + "/preflight.json")["dry_run"].asBool());
+    }
+}
+
+// A practice result written in the folder of a practice dry run just now is another run's and stays byte for byte.
 void TestRealValidationAuthz::practiceDryRunAddsNothingToAResult() {
     for (const auto& [cmd, args] : dryRuns()) {
         const QString out = path(QString("practice-") + cmd);
         QVERIFY(QDir().mkpath(out));
-        const QByteArray bytes = R"({"schema":"a.run/1","ok":true})";
+        const QByteArray bytes = R"({"schema":"a.run/1","mock":true,"ok":true})";
         for (const char* record : {"result.json", "summary.json"}) {
             QFile f(QDir(out).filePath(record));
             QVERIFY(f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size());
