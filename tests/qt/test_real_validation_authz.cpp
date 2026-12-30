@@ -190,7 +190,15 @@ private:
     };
     // One of them as the person starts it: the studio's folder is one of the test, and MG_NO_LIVE_CALLS isn't set, since with it no live
     // record is known. Nothing can be sent: it is a dry run, the safety stop for real runs is on, and no lock with a real name is made.
-    Dry dryRun(const char* cmd, QStringList args, const QString& name, const QString& studio) const {
+    // The fixed stop day of the compiled shares has passed, so the budget is one of a profile that ends in 2099.
+    Dry dryRun(const char* cmd, QStringList args, const QString& name, const QString& studio, bool profile = true) {
+        if (profile) {
+            QFile f(path("dry-profile.json"));
+            if (f.open(QIODevice::WriteOnly))
+                f.write(R"({"schema":"mg.budget_profile/1","profile_id":"dry-fake","combined_cap_usd":"500","shares":{"engineering":{"cap_usd":"400","owner_only":false}},)"
+                        R"("end_utc":"2099-01-01T00:00:00Z","opening_balance_usd":"0","key_labels":["fake-a"],"ledger_name":"dry-fake-ledger.jsonl"})");
+            args << "--budget-profile" << f.fileName();
+        }
         const QByteArray before = qgetenv("LOCALAPPDATA");
         const auto restore = qScopeGuard([&] {
             qputenv("MG_NO_LIVE_CALLS", "1");
@@ -1319,7 +1327,7 @@ void TestRealValidationAuthz::dryRunTakesNoLock() {
 void TestRealValidationAuthz::dryRunOpensNoLiveRecord() {
     const QString bad = path("damaged-studio"), records = bad + "/MidiGenesis/MidiGenesis Studio";
     QVERIFY(QDir().mkpath(records + "/r6-share-research.jsonl"));  // a folder in the place of another share's file
-    for (const char* name : {"keyring-ledger.json", "r6-share-engineering.jsonl", "r6-opening-balance.jsonl"}) {
+    for (const char* name : {"keyring-ledger.json", "r6-share-engineering.jsonl", "r6-opening-balance.jsonl", "dry-fake-ledger.jsonl", "budget-dry-fake-share-engineering.jsonl"}) {
         QFile f(QDir(records).filePath(name));
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"damag") > 0);
     }
@@ -1344,11 +1352,11 @@ void TestRealValidationAuthz::dryRunSaysWhatItDidNotRead() {
     const QString note = "what is already spent was not read, a real run checks it before its first request";
     for (const auto& [cmd, args] : dryRuns()) {
         const bool production = QString(cmd) == "production";
-        const Dry d = dryRun(cmd, args + QStringList{"--allowance-usd", "100"}, QString("say-") + cmd, path("say-studio"));
+        const Dry d = dryRun(cmd, args + QStringList{"--allowance-usd", "400"}, QString("say-") + cmd, path("say-studio"));
         QVERIFY2(d.code == 0 && d.text.contains(note), qPrintable(d.text));
         const Json& caps = production ? d.plan : d.plan["caps"];
         QCOMPARE(caps["recorded_amounts"].asString(), std::string("not_read"));
-        QCOMPARE(QString::fromStdString(caps["note"].asString()), note);
+        QCOMPARE(QString::fromStdString(caps["note"].asString()), note + ", and whether the share is open and the keys belong to the budget profile");
         QCOMPARE(d.plan["limits"]["share_spent_usd"].asString(), std::string("not read"));
         const std::string written = d.plan.dump();
         for (const char* amount : {"committed_usd", "room_usd", "combined_used_usd", "combined_room_usd", "used_usd", "profile_used_usd", "remaining_usd"})
@@ -1358,8 +1366,10 @@ void TestRealValidationAuthz::dryRunSaysWhatItDidNotRead() {
         const Dry over = dryRun(cmd, args + QStringList{"--cap", "0.000001"}, QString("say-over-") + cmd, path("say-studio"));
         QVERIFY2(over.code == 3 && over.plan["verdict"].asString() == "refused" && over.text.contains(" USD alone exceeds the "), qPrintable(over.text));
     }
-    const Dry gate = dryRun("fullsong", dryRuns().front().second, "say-gate", path("say-studio"));
-    QVERIFY(gate.plan["caps"]["credit_gate"]["gate_usd"].asDouble() > 0);
+    // Without a profile: the fixed stop day has passed, which needs no record to know, and the note says nothing of a profile.
+    const Dry fixed = dryRun("fullsong", dryRuns().front().second, "say-fixed", path("say-studio"), false);
+    QVERIFY2(fixed.code == 3 && fixed.text.contains("keyring.hard_stop: ") && fixed.text.contains(note) && !fixed.text.contains("budget profile"), qPrintable(fixed.text));
+    QVERIFY(fixed.plan["caps"]["credit_gate"]["gate_usd"].asDouble() > 0);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

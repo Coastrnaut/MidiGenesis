@@ -469,6 +469,7 @@ bool writeFile(const QString& path, const std::string& text) {
 
 // Durable spend total: dispatched requests are charged their worst case until a result line with the actual cost exists.
 double spendTotal(const QString& path) {
+    if (path.isEmpty()) return 0;
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return 0;
     std::map<std::string, double> worst, actual;
@@ -705,6 +706,7 @@ struct ShareConfig {
     double cap = kHardCapUsd;  // cumulative: the share's whole spend, earlier runs included (MG-1079 FR-004)
     std::optional<std::int64_t> allowanceMicros;  // MG-1079 --allowance-usd: this run's own reserved + spent
     std::string nowUtcArg;                        // --now-utc of a mock run (the deadline clock)
+    bool amountsUnread = false;  // MG-5229: a real dry run. A live lane may be writing the records, so none is opened and no path to one is kept
 };
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
@@ -2490,12 +2492,22 @@ std::optional<std::int64_t> deadlineNowMillis() {
 }
 // The same clock as text, for the dry run's hard-stop check: a mock run's --now-utc, else the system clock.
 std::string deadlineNowUtc() { return g_share.nowUtcArg.empty() ? nowUtc() : g_share.nowUtcArg; }
+// MG-5229: what the plan of a real dry run with a share says beside its cap.
+std::string amountsUnreadNote() {
+    return std::string("what is already spent was not read, a real run checks it before its first request") +
+           (g_profile ? ", and whether the share is open and the keys belong to the budget profile" : "");
+}
+// ... and why such a run alone passes a limit, "" when it doesn't.
+std::string aloneAbove(const std::string& code, double worst, std::int64_t limitMicros, const std::string& limit) {
+    if (worstMicrosOf(worst) <= limitMicros) return {};
+    return code + ": the run's worst case " + usd6(worst) + " USD alone exceeds the " + limit;
+}
 // MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
 Json limitReport() {
     Json l = Json::object();
     l["cap_cumulative_usd"] = usd6(g_share.cap);
     l["allowance_usd"] = g_share.allowanceMicros ? usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) : std::string("none");
-    l["share_spent_usd"] = usd6(static_cast<double>(spendTotalMicros(g_share.spendFile)) / 1e6);
+    l["share_spent_usd"] = g_share.amountsUnread ? std::string("not read") : usd6(static_cast<double>(spendTotalMicros(g_share.spendFile)) / 1e6);
     std::lock_guard<std::mutex> rl(g_runSpend.m);
     l["run_spent_usd"] = usd6(static_cast<double>(g_runSpend.spentMicros) / 1e6);
     l["run_reserved_usd"] = usd6(static_cast<double>(g_runSpend.reservedMicros) / 1e6);
@@ -2512,6 +2524,25 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
     }
     if (provider != "claude") {
         c["note"] = "local model, no price: no cost is booked";
+        return c;
+    }
+    if (g_share.amountsUnread) {  // MG-5229: the run alone against the fixed limits
+        const std::int64_t combined = g_profile ? g_profile->combinedCapMicros : ai::kCombinedCapMicros;
+        const std::string combinedCap = usd6(static_cast<double>(combined) / 1e6), hardStop = g_profile ? g_profile->endUtc : std::string(ai::kKeyRingHardStopText);
+        const bool ended = g_profile ? ai::keyRingHardStopReached(deadlineNowUtc(), g_profile->endUtc) : ai::keyRingHardStopReached(deadlineNowUtc());
+        c["share"] = g_share.share;
+        c["cap_usd"] = g_share.cap;
+        c[g_profile ? "profile_combined_cap_usd" : "combined_cap_usd"] = static_cast<double>(combined) / 1e6;
+        if (g_profile) c["budget_profile_sha256"] = g_profile->sha256;
+        c["hard_stop"] = hardStop;
+        c["hard_stop_reached"] = ended;
+        c["recorded_amounts"] = "not_read";
+        c["note"] = amountsUnreadNote();
+        for (const std::string& why : {aloneAbove("budget.over_share", runWorst, usdMicros(g_share.cap), "cumulative cap " + usd6(g_share.cap) + " USD"),
+                                       aloneAbove("budget.over_combined", runWorst, combined, (g_profile ? "budget profile's combined cap " : "combined cap ") + combinedCap + " USD")})
+            if (!why.empty()) reasons.push(Json(why));
+        if (ended && g_profile) reasons.push(Json("budget.campaign_ended: the budget profile's end " + hardStop + " has passed"));
+        else if (ended) reasons.push(Json("keyring.hard_stop: the hard stop of " + hardStop + " has passed"));
         return c;
     }
     // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
@@ -2630,7 +2661,8 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     if (provider == "claude-cli") std::printf("  run worst_estimate_usd %.6f (API prices, not booked)\n", runWorst);  // MG-1216
     else std::printf("  run worst_usd %.6f\n", runWorst);
     const Json& caps = j["caps"];
-    if (caps.contains("cap_usd"))
+    if (caps.contains("recorded_amounts")) std::printf("  cap %.6f USD; %s\n", caps["cap_usd"].asDouble(), caps["note"].asString().c_str());  // MG-5229
+    else if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
                     caps.contains("combined_room_usd") ? (", combined room " + usd6(caps["combined_room_usd"].asDouble())).c_str() : "");
     std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
@@ -3823,6 +3855,7 @@ int openSpendRecords(const Args& a, const std::string& command) {
                      ai::kSpendRecordsExistsCode);
         return 2;
     }
+    if (g_share.amountsUnread) return 0;  // MG-5229: the first line holds amounts of the key ring, and a dry run has no answer to record
     // MG-4538: production has no --provider and --model; its opening line names the prices of the lane that is paid.
     const bool production = command == "production";
     const std::string provider = production ? "claude" : a.get("provider", "local").toStdString();
@@ -6258,6 +6291,10 @@ int cmdFullsongSummary(const Args& a) {
 Json creditGateRow(double runWorst, Json& reasons) {
     Json g = Json::object();
     g["gate_usd"] = static_cast<double>(kFullsongCreditGateMicros) / 1e6;
+    if (g_share.amountsUnread) {  // MG-5229
+        if (const std::string why = aloneAbove("budget.credit_gate", runWorst, kFullsongCreditGateMicros, "800 USD credit gate"); !why.empty()) reasons.push(Json(why));
+        return g;
+    }
     auto l = ai::loadKeyRingLedger(g_share.ledgerPath.toStdString());
     if (!l.ok()) {
         g["key_ring_error"] = l.error().code;
@@ -6428,7 +6465,8 @@ int cmdFullSong(const Args& a) {
         }
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         if (fo.songCapMicros && g_share.ring && usdMicros(shareRoom) < *fo.songCapMicros)
-            reasons.push(Json("budget.song_cap_over_room: the song cap is above the share's room of " + usd6(shareRoom) + " USD"));
+            reasons.push(Json(std::string("budget.song_cap_over_room: the song cap is above the share's ") + (g_share.amountsUnread ? "cap of " : "room of ") +
+                              usd6(shareRoom) + " USD"));
         if (provider == "claude" && g_share.ring) j["credit_gate"] = creditGateRow(runWorst, reasons);
         j["backend"] = g_backend;  // MG-1215
         if (g_cli) j["cli_plan"] = cliDryPlan(model, a.get("effort"), toolUse, loopBudget);  // MG-1216
@@ -9401,7 +9439,9 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     if (songM > stopM)
         reasons.push(Json("the song's worst case " + std::to_string(song) + " USD exceeds the stop line " + std::to_string(pf.stopLine) +
                           " USD (80% of the run allowance " + std::to_string(allowance) + " USD)"));
-    if (committedM + songM > capM)
+    if (g_share.amountsUnread && songM > capM)  // MG-5229
+        reasons.push(Json("the song's worst case " + std::to_string(song) + " USD alone exceeds the hard cap " + std::to_string(cap) + " USD"));
+    else if (committedM + songM > capM)
         reasons.push(Json("committed " + std::to_string(committed) + " USD plus the song's worst case " + std::to_string(song) +
                           " USD exceeds the hard cap " + std::to_string(cap) + " USD"));
     pf.accepted = reasons.asArray().empty();
@@ -9431,8 +9471,13 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     j["mock"] = mock;
     j["hard_cap_usd"] = kHardCapUsd;
     j["cap_usd"] = cap;
-    j["committed_usd"] = committed;
-    j["remaining_usd"] = remaining;
+    if (g_share.amountsUnread) {  // MG-5229: no amount, also not 0
+        j["recorded_amounts"] = "not_read";
+        j["note"] = amountsUnreadNote();
+    } else {
+        j["committed_usd"] = committed;
+        j["remaining_usd"] = remaining;
+    }
     j["budget_usd"] = budget;
     j["allowance_usd"] = allowance;
     j["stop_line_usd"] = pf.stopLine;
@@ -9455,8 +9500,11 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
 void printPreflight(const Preflight& pf) {
     const Json& j = pf.json;
     std::printf("MG-642 production preflight%s\n", j["mock"].asBool() ? " (mock)" : "");
-    std::printf("  hard cap %.6f USD, cap %.6f, committed %.6f, remaining %.6f\n", j["hard_cap_usd"].asDouble(), j["cap_usd"].asDouble(),
-                j["committed_usd"].asDouble(), j["remaining_usd"].asDouble());
+    if (j.contains("recorded_amounts"))
+        std::printf("  hard cap %.6f USD, cap %.6f; %s\n", j["hard_cap_usd"].asDouble(), j["cap_usd"].asDouble(), j["note"].asString().c_str());
+    else
+        std::printf("  hard cap %.6f USD, cap %.6f, committed %.6f, remaining %.6f\n", j["hard_cap_usd"].asDouble(), j["cap_usd"].asDouble(),
+                    j["committed_usd"].asDouble(), j["remaining_usd"].asDouble());
     std::printf("  run allowance %.6f USD, stop line (80%%) %.6f USD\n", j["allowance_usd"].asDouble(), j["stop_line_usd"].asDouble());
     std::printf("  %-5s %-7s %7s %6s %12s %12s  %s\n", "stage", "lane", "max_out", "repair", "worst/turn", "worst", "title");
     for (const auto& r : j["stages"].asArray())
@@ -9467,8 +9515,9 @@ void printPreflight(const Preflight& pf) {
                 j["album"]["worst_usd"].asDouble(), j["album"]["included"].asBool() ? "included" : "left out", j["album"]["reason"].asString().c_str());
     if (j.contains("limits")) {
         const Json& l = j["limits"];
-        std::printf("  limits: cumulative cap %s USD, allowance %s, share spent %s USD, run spent %s USD, run reserved %s USD\n",
-                    l["cap_cumulative_usd"].asString().c_str(), l["allowance_usd"].asString().c_str(), l["share_spent_usd"].asString().c_str(),
+        const std::string spent = l["share_spent_usd"].asString();
+        std::printf("  limits: cumulative cap %s USD, allowance %s, share spent %s%s, run spent %s USD, run reserved %s USD\n",
+                    l["cap_cumulative_usd"].asString().c_str(), l["allowance_usd"].asString().c_str(), spent.c_str(), g_share.amountsUnread ? "" : " USD",
                     l["run_spent_usd"].asString().c_str(), l["run_reserved_usd"].asString().c_str());
     }
     std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
@@ -10371,6 +10420,13 @@ int resolveShare(const Args& a) {
         std::fprintf(stderr, "usage: a mock key-ring run needs --key-ring-ledger FILE (never the studio's)\n");
         return 2;
     }
+    if (!g_share.mock && a.get("dry-run") == "yes" && a.get("preflight") != "yes") {  // MG-5229: a key check beside it is no dry run
+        g_share.ring = g_share.amountsUnread = true;
+        g_share.share = share;
+        g_share.shareCapUsd = shareCapOf(share);
+        g_share.cap = std::min(capMicros ? capArg : g_share.shareCapUsd, g_share.shareCapUsd);
+        return 0;
+    }
     if (ledger.isEmpty()) ledger = studioLedgerPath();
     if (ledger.isEmpty()) {
         std::fprintf(stderr, "usage: no key-ring ledger location is known (LOCALAPPDATA is not set, or MG_NO_LIVE_CALLS=1 is); give --key-ring-ledger FILE\n");
@@ -10876,9 +10932,9 @@ int run(const QStringList& args) {
         return testing::kStoppedAtBarrier;
     }
     if (const int code = resolveShare(a); code != 0) return code;
-    RingRunLock ringLock;
-    if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
-        std::fprintf(stderr, "blocked: %s; nothing was sent\n", ringLock.reason("another key-ring run of real_validation is active (one at a time)"));
+    std::optional<RingRunLock> ringLock;  // MG-5229: made only for a run that needs it; a dry run must not stand in the way of a paid one
+    if (g_share.ring && !g_share.mock && !g_share.amountsUnread && !ringLock.emplace().acquire()) {
+        std::fprintf(stderr, "blocked: %s; nothing was sent\n", ringLock->reason("another key-ring run of real_validation is active (one at a time)"));
         return 3;
     }
     if (a.get("preflight") == "yes") return cmdPreflightProbe(a);  // chore C27: stops before any dispatch
