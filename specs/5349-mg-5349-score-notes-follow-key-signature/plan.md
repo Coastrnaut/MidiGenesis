@@ -56,7 +56,7 @@ All in `src/export/package.cpp`.
 - **FR-004**: `chordNoteName` and `chordSymbolXml` take the `Spelling`; the branch for a text that names the note is unchanged.
 - **FR-005**: `fifthsFor`, `keyXml` and `src/midi/smf.cpp` are not touched.
 - **FR-006**: the octave is counted from the letter: `(midi - accidental) / 12 - 1`.
-- **FR-007**: in the ten other major and ten other natural minor keys the signature and `keyPrefersFlats` give the same names (test case `keys`).
+- **FR-007**: in the eleven other major and eleven other natural minor keys the signature and `keyPrefersFlats` give the same names (test case `keys`).
 - **FR-008**: the four tests get a note held over a change from E flat major to E major.
 - **FR-009**: the list stands in [research.md](research.md).
 

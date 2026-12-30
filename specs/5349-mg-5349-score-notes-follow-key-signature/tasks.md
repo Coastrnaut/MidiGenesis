@@ -32,7 +32,7 @@ None: no shared part has to exist first.
 
 **Independent test**: `core.musicxml_fidelity_standalone`, `core.mg4194.key_signature`
 
-- [ ] T006 [US3] In tests/core_standalone/mg5349_score_spelling_check.cpp, case `keys`: the ten other major and ten other natural minor keys keep every name (FR-007)
+- [ ] T006 [US3] In tests/core_standalone/mg5349_score_spelling_check.cpp, case `keys`: the eleven other major and eleven other natural minor keys keep every name (FR-007)
 - [ ] T007 [US3] The pinned score hashes in tests/core_standalone/musicxml_fidelity_check.cpp and the signatures in tests/core_standalone/mg4194_key_signature_check.cpp pass unchanged (FR-005, FR-007, SC-003)
 
 ## Phase 6: Polish
