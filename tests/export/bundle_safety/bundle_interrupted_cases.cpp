@@ -415,7 +415,7 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         std::error_code ec;
         fs::create_symlink(target, link, ec);
         if (ec) {
-            std::fprintf(stderr, "replace_mac_name_link: not checked, no link could be made here (%s)\n", ec.message().c_str());
+            std::cerr << "replace_mac_name_link: not checked, no link could be made here (" << ec.message() << ")\n";
         } else {
             const Files before = tree(p);
             const auto r = exportSong(p, second, true);
