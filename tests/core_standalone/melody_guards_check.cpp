@@ -582,6 +582,20 @@ void stepSweepReduced() {
     std::printf("sweep (reduced): %d genres; guards off top below 0.5 in %d\n", genres, offLow);
 }
 
+// SC-001 for every genre of the cookbook with a lead, with the same six engines and one seed (core.melody_guards_genres).
+void stepSweepGenres() {
+    const std::vector<std::string> engines = {"lsys_dragon_turns", "contour_flat", "antecedent_consequent", "motif_sequence_up", "phrase_sentence", "motif_interpolation"};
+    int genres = 0;
+    for (const auto& p : mgtest::cookbookPresets()) {
+        if (!mgtest::presetHasLead(p)) continue;
+        const auto t = mgtest::sweepPreset(p, engines, {1});
+        ++genres;
+        std::printf("sweep %s: guards on top %s (entropy %.3f), guards off top %s (entropy %.3f)\n", p.c_str(), t.topOn.c_str(), t.entropyOn, t.topOff.c_str(), t.entropyOff);
+        check(t.entropyOn >= 0.5 && t.topOnEligible, "guards on: top lead interval entropy >= 0.5 for " + p);
+    }
+    check(genres >= 10, "ten or more genres with a lead were swept, got " + std::to_string(genres));
+}
+
 // ---------------- design note ----------------
 std::vector<std::vector<std::string>> tableRows(const std::string& doc, const std::string& heading) {
     std::vector<std::vector<std::string>> rows;
@@ -646,8 +660,13 @@ void stepDesignNote() {
 
 }  // namespace
 
-MG_TEST_MAIN(melody_guards_check) {
+MG_TEST_MAIN_ARGS(melody_guards_check, int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
+    if (argc == 2 && std::string(argv[1]) == "genres") {
+        stepSweepGenres();
+        if (!failures) std::printf("melody_guards_check genres: OK\n");
+        return failures ? 1 : 0;
+    }
     stepLegacyGolden();
     stepTable();
     stepMeasureOracle();
