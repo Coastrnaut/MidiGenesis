@@ -252,7 +252,6 @@ private slots:
     void unstoredRejectionAsks_data();
     void unstoredRejectionAsks();
     void unstoredRejectionSaidAfterLeaving();
-    void startWithAWaitingRejection_data();
     void startWithAWaitingRejection();
     void unsavedAnswerStillRefuses();
 };
@@ -755,15 +754,10 @@ ComposerSessionService::StartParams offlineStart() {
     return p;
 }
 
-// A model's changes that the song holds, and one rejection that it doesn't: the next session starts, also while the song can't be written
-// and while another song is open. No failed write makes the song's own changes count as unsaved.
-void TestUnsavedAnswerKept::startWithAWaitingRejection_data() {
-    QTest::addColumn<bool>("otherSong");
-    QTest::newRow("the song is held by another program") << false;
-    QTest::newRow("another song folder is open") << true;
-}
+// A model's changes that the song holds, and one rejection that it doesn't: the next session starts, also while the song can't be
+// written. No failed write makes the song's own changes count as unsaved. (A window with a song folder keeps it, doc.ws.attached, so
+// no other song folder can be open here.)
 void TestUnsavedAnswerKept::startWithAWaitingRejection() {
-    QFETCH(bool, otherSong);
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     Studio st(song);
@@ -775,19 +769,8 @@ void TestUnsavedAnswerKept::startWithAWaitingRejection() {
     QCOMPARE(st.session().unstoredRejections(), 1);
     QVERIFY2(waiting(st.session()) >= 1, "nothing else waits, so nothing could be counted");
     QCOMPARE(st.session().unsavedAnswers(), 0);
-    std::unique_ptr<SongLock> lock;
-    if (otherSong) {
-        QVERIFY(st.doc().attachWorkspace(dir.filePath("second.mgworkspace")).ok());
-        QVERIFY(st.doc().apply("edit", [](Composition& c) {
-            c.title = "Second song";
-            return okStatus();
-        }));
-        QVERIFY(st.doc().storePendingEdits().isEmpty());
-        QCoreApplication::processEvents();  // a save tries what waits again
-    } else {
-        lock = std::make_unique<SongLock>(song);
-        QVERIFY(lock->held());
-    }
+    auto lock = std::make_unique<SongLock>(song);
+    QVERIFY(lock->held());
     QVERIFY(!st.session().persist().ok());
     QCOMPARE(st.session().unsavedAnswers(), 0);  // the first song still holds them
     QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), offlineStart()), qPrintable(st.shown()));
