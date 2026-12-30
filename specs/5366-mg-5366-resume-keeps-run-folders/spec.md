@@ -16,6 +16,19 @@ Source: finding F6 of the independent reader's report on MG-5356.
 - **Kind** of a run folder: registered, development, or not known.
 - **Unfinished entry**: an entry that was started, and whose end isn't in the journal.
 
+## Clarifications
+
+### Session 2026-12-30 (nobody was asked: recorded defaults, each reversible)
+
+- Q: Where does a new run write its kind? → A: Into the journal's first record. A new field in plan.json would change the
+  plan's hash, so older stopped runs would plan and run everything again (FR-005, FR-007, FR-008).
+- Q: Refuse a folder of unknown kind, or let it be resumed? → A: Refuse it when it holds something that could be lost.
+  MG-5356 treats a missing mark the same way (FR-003).
+- Q: Does a damaged entry file in a run whose journal says development stop the resume? → A: No. A stopped run often
+  leaves such a file, and the entry runs again anyway (Edge Cases).
+- Q: Is the other mix, a registered resume of a development folder, part of this feature? → A: No. The order names only the
+  development resume. It is written down in the Assumptions and reported.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The records of a registered run survive a wrong resume (Priority: P1)
