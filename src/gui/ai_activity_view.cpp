@@ -197,8 +197,11 @@ AiActivityButton::AiActivityButton(AiActivityView* view, QWidget* parent) : QToo
 
 void AiActivityButton::sync() {
     // MG-536 follow-up: "AI" alone while the status bar is crowded (large text); the summary stays in the tooltip.
+    // MG-5359: approvals that wait count as a warning: the button then has no short text.
+    const auto& activity = view_->activity();
+    const bool waiting = activity && !activity->approvals.empty();
     setStatusBarCompactRank(this, 1);  // the AI work summary is the last text a crowded bar shortens
-    setStatusBarTexts(this, view_->summaryText(), tr("AI"));
+    setStatusBarTexts(this, view_->summaryText(), waiting ? view_->summaryText() : tr("AI"));
     setToolTip(view_->summaryText() + tr(". Opens the AI activity view."));
     setAccessibleDescription(view_->summaryText() + tr(". Opens the AI activity view."));
 }
