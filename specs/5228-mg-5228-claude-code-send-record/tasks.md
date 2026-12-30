@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the slots of `test_mg5228_send_records` as `backlog.mg_5228.<name>` in tests/qt/CMakeLists.txt, and the two new cases of the route test where its other cases are registered
+- [x] T001 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.mg_5228.* no. 2272 to 2280 Passed; the two cases run in core.api_verb_route no. 623, Passed) Register the slots of `test_mg5228_send_records` as `backlog.mg_5228.<name>` in tests/qt/CMakeLists.txt, and the two new cases of the route test where its other cases are registered
 
 ## Phase 2: Foundational
 
@@ -20,25 +20,25 @@ None: the two stories touch different routes.
 
 **Goal**: no paid request after a record that couldn't be closed. **Independent test**: `kept_closing_line`.
 
-- [ ] T002 [US1] Cases `kept_closing_line` and `kept_line_of_a_lost_record` in tests/ai/budget/api_verb_route_check.cpp
-- [ ] T003 [US1] Tests `apiLostRecordIsSaidAndHolds` and `openingSavesTheKeptLine` in tests/gui/test_mg5228_send_records.cpp
-- [ ] T004 [US1] Kept lines ("kept, then saved (once) or let go"), `callRecordLost`, `keptRecordProblem`, `saveKeptRecordLines`, and the refusal in include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp
-- [ ] T005 [US1] The look before the questions and the word beside the answer in src/gui/api_verb_transport.cpp
+- [x] T002 [US1] (the same log: core.api_verb_route no. 623 Passed) Cases `kept_closing_line` and `kept_line_of_a_lost_record` in tests/ai/budget/api_verb_route_check.cpp
+- [x] T003 [US1] (the same log: no. 2272 and 2273 Passed) Tests `apiLostRecordIsSaidAndHolds` and `openingSavesTheKeptLine` in tests/gui/test_mg5228_send_records.cpp
+- [x] T004 [US1] (the same log: core.api_verb_route no. 623 Passed) Kept lines ("kept, then saved (once) or let go"), `callRecordLost`, `keptRecordProblem`, `saveKeptRecordLines`, and the refusal in include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp
+- [x] T005 [US1] (the same log: apiLostRecordIsSaidAndHolds no. 2272 Passed) The look before the questions and the word beside the answer in src/gui/api_verb_transport.cpp
 - [ ] T006 [US1] Save what is kept at the opening of a song (a window that writes) and at the close in src/gui/mainwindow.cpp
 
 ## Phase 4: User Story 2 - A Claude Code call that was cut off is named (P1)
 
 **Goal**: each started call has a record. **Independent test**: `killedCallIsNamedOnce`.
 
-- [ ] T007 [US2] Tests `killedCallIsNamedOnce`, `readOnlyWindowMakesNoPromise`, `startNotSavedStartsNothing`, `endedCallsAreNotNamed`, `notStartedIsMarked`, `runningCallIsNotNamed`, `newSongCallIsNamed` in tests/gui/test_mg5228_send_records.cpp
-- [ ] T008 [US2] Start record (schema `mg.studio_cli_start/1`, events `start`, `not_started`, `told`), the lock per call and `start_id` in src/qt/cli_studio_route.cpp
-- [ ] T009 [US2] `openCliCalls` ("no `not_started`, no `told` and no call record with its `start_id` exists, and its lock is free"), `cliCallsTold` and the notice's text in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
+- [x] T007 [US2] (the same log: no. 2274 to 2280 Passed) Tests `killedCallIsNamedOnce`, `readOnlyWindowMakesNoPromise`, `startNotSavedStartsNothing`, `endedCallsAreNotNamed`, `notStartedIsMarked`, `runningCallIsNotNamed`, `newSongCallIsNamed` in tests/gui/test_mg5228_send_records.cpp
+- [x] T008 [US2] (the same log: killedCallIsNamedOnce no. 2274, startNotSavedStartsNothing no. 2276, notStartedIsMarked no. 2278, runningCallIsNotNamed no. 2279 Passed) Start record (schema `mg.studio_cli_start/1`, events `start`, `not_started`, `told`), the lock per call and `start_id` in src/qt/cli_studio_route.cpp
+- [x] T009 [US2] (the same log: no. 2274 to 2280 Passed) `openCliCalls` ("no `not_started`, no `told` and no call record with its `start_id` exists, and its lock is free"), `cliCallsTold` and the notice's text in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
 - [ ] T010 [US2] `verbCliFolder` and `saveKeptCliRecord` in src/gui/ai_connection.h, src/gui/ai_connection.cpp, src/gui/ai_connection_wiring.h, src/gui/ai_connection_wiring.cpp; the notice at the opening in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
 ## Phase 5: Polish
 
 - [ ] T011 [P] The new file and what a person sees in docs/guides/privacy-security.md and docs/guides/ai-composer.md
-- [ ] T012 Build, then `ctest -R "mg_5228|api_verb_route|claude_cli_studio_route|mg_4803|mg_5284|safe_questions"` and the area tests on the merged tree; the log is named here
+- [x] T012 Build, then `ctest -R "mg_5228|api_verb_route|claude_cli_studio_route|mg_4803|mg_5284|safe_questions"` and the area tests on the merged tree; the log is named here: the log of T001 (the whole product suite), all 89 of these names Passed
 
 ## Dependencies
 
