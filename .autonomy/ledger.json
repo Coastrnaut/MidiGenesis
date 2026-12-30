@@ -242986,7 +242986,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-30T00:41:01+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -243004,7 +243004,8 @@
         "Research 2026-12-25 (outside read, group N, READY AFTER THESE SENTENCES): One close test per row of the table [planted: that row removed]; reply ends, Cancel, then the handler runs: 1 send [planted: check of the running flag only]; Enter and Esc at each question: nothing stopped, nothing sent; second answer during the question [planted: closes on the old yes].",
         "Research 2026-12-25 (outside read, group N, READY AFTER THESE SENTENCES): For a batch the question says how many songs are done and how many are left; the running send is waited for and stored, and no further one starts.",
         "Research 2026-12-25 21:50: it must also name answers of Compose that are only in the window (MainWindow::mayLosePlans).",
-        "Order 2026-12-25 (research): MG-4441, MG-4515"
+        "Order 2026-12-25 (research): MG-4441, MG-4515",
+        "2026-12-29: main at cb17e15153 holds only amendments/001-plan-request-after-mg-5292.md of this feature, in specs/4441-mg-4441-closing-asks-about-running-ai-work, and the part of the code that it describes (closing asks while the plan request of Compose with AI runs, reserved as MG-5294). spec.md, plan.md, tasks.md and the first part of the feature are on feat/mg-4434-close-keeps-the-song (0b9648ae67). spec_path stays until that branch joins, because the folder on main has no spec.md. Not recordable from gate 16"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -254419,7 +254420,7 @@
       "attempts": 1,
       "source_revision": "6ce317f03b3feb5a32aebf568a7b2719024c850c",
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:26:27+00:00",
+      "updated_utc": "2026-12-30T00:41:01+00:00",
       "checks": [
         {
           "name": "configure",
@@ -254462,7 +254463,8 @@
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
         "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4810-mg-4810-factory-pause-counts-sent to specs/4810-mg-4810-pause-names-songs-sent)",
         "Gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b): 5244 passed, 8 skipped, none failed; known-flaky cli.group5_midi_export_e2e (not one of its tests, now MG-5269). Its own test (backlog.mg_4810.pause_names_songs_sent) passed on the first attempt. Outside converge: the copied outside readings in converge.md and the planted-fault reading at 69ac74aed6 (all four faults caught); requirements.md and messages.md read by the outside reader, all met. Recorded from this gate because its boxes were ticked after gate 10. No open box at the gated commit.",
-        "Pass recorded from gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b); reasons in the note above."
+        "Pass recorded from gate 11 (MG-1807 run 20261228T052659Z, gated commit 6ce317f03b); reasons in the note above.",
+        "2026-12-29, urgent: amendments/001-no-room-words.md (commit 997b2d1079, on main since cb17e15153) changes the words of a pause without room for one more song to the sentence of MG-4573; the purpose stays, no pause after a sent song says that nothing was sent. The frozen-spec check accepts an amendment only under a name of three digits, so the file is to be renamed amendments/001.md. Lead decision, reversible"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267084,7 +267086,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5271-mgl-patch-plan-and-project-together",
-      "spec_path": "specs/5271-mg-5271-mgl-patch-plan-and-project-together",
+      "spec_path": "specs/5271-mg-5271-plan-and-project-together",
       "scope": "mgl patch writes the plan before the project; a failed project write leaves a new plan beside an old project (mgl_cli.cpp). MG-4635 doesn't touch it",
       "acceptance": "AC-1: after a planted failed project write, mgl patch leaves the plan and the project as they were, or names the mismatch | AC-2: a successful patch writes both | AC-3: a planted fault that writes the plan first again turns the test red",
       "state": "pending",
@@ -267097,7 +267099,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 161), lost work"
+        "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 161), lost work",
+        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5271-mg-5271-mgl-patch-plan-and-project-together to specs/5271-mg-5271-plan-and-project-together)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267433,7 +267436,7 @@
         "MG-5231"
       ],
       "slug": "mg-5284-stored-answer-offered-until-used",
-      "spec_path": "specs/5284-mg-5284-stored-answer-offered-until-used",
+      "spec_path": "specs/5284-mg-5284-stored-answers-offered-again",
       "scope": "Paid answers: a stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it",
       "acceptance": "A stored answer of the AI verbs or of New song with AI that is not in the song is offered again until the person uses or discards it, also after a stop between the used mark and the stored song and after a refused or cut-off answer, and never written twice",
       "state": "pending",
@@ -267446,7 +267449,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28; paid answers; after MG-5231; rulings 487, 508 and its addition; the acceptance is the reserved sentence word for word. Missing dependency edge: MG-5306 must come before it (it is MG-5284's predecessor) but has a later number, so the edge is not in predecessors yet"
+        "reserved 2026-12-28; paid answers; after MG-5231; rulings 487, 508 and its addition; the acceptance is the reserved sentence word for word. Missing dependency edge: MG-5306 must come before it (it is MG-5284's predecessor) but has a later number, so the edge is not in predecessors yet",
+        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5284-mg-5284-stored-answer-offered-until-used to specs/5284-mg-5284-stored-answers-offered-again)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267676,7 +267680,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5292-paid-answer-shown-when-writes-fail",
-      "spec_path": "specs/5292-mg-5292-paid-answer-shown-when-writes-fail",
+      "spec_path": "specs/5292-mg-5292-paid-answer-shown",
       "scope": "Paid answers: when both writes of a paid answer fail the answer is not shown and is lost, also in the AI song flow",
       "acceptance": "When both writes of a paid answer fail, the answer is still shown to the person and not lost, also in the AI song flow",
       "state": "pending",
@@ -267689,7 +267693,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28 by ruling 497 (MG-4708 narrowed to what is built); loses a paid answer, early, gate 15; ruling 507: closing doesn't wait for a run with a free or stand-in model, named in the edge cases; acceptance sentence written at allocation, spec may sharpen it"
+        "reserved 2026-12-28 by ruling 497 (MG-4708 narrowed to what is built); loses a paid answer, early, gate 15; ruling 507: closing doesn't wait for a run with a free or stand-in model, named in the edge cases; acceptance sentence written at allocation, spec may sharpen it",
+        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5292-mg-5292-paid-answer-shown-when-writes-fail to specs/5292-mg-5292-paid-answer-shown)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267702,7 +267707,7 @@
       "phase": "Backlog",
       "predecessors": [],
       "slug": "mg-5293-cut-off-reply-keeps-words",
-      "spec_path": "specs/5293-mg-5293-cut-off-reply-keeps-words",
+      "spec_path": "specs/5293-mg-5293-cut-answer-kept",
       "scope": "A cut-off or failed reply that brought text loses its words; also a plan reply without an \"MGL 1\" line or over 64 KiB, another model's plan over 64 KiB (only the beginning kept), a resumed role's reply broken off on the network (no record)",
       "acceptance": "A cut-off or failed reply that brought text keeps and shows its words, also a plan reply without an \"MGL 1\" line or over 64 KiB, another model's plan over 64 KiB and a resumed role's reply broken off on the network; words that haven't passed the safety checks are only shown, never stored in the song",
       "state": "pending",
@@ -267715,7 +267720,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "reserved 2026-12-28, widened the same day; today's faults, gate 15 with MG-5292; ruling 501; acceptance sentence written at allocation, spec may sharpen it"
+        "reserved 2026-12-28, widened the same day; today's faults, gate 15 with MG-5292; ruling 501; acceptance sentence written at allocation, spec may sharpen it",
+        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5293-mg-5293-cut-off-reply-keeps-words to specs/5293-mg-5293-cut-answer-kept)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -269116,9 +269122,223 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5347",
+      "name": "A dry run names the content hash that the real run stores",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5347-dry-run-content-hash",
+      "spec_path": "specs/5347-mg-5347-dry-run-content-hash",
+      "scope": "The dry run of studio lyric fit names no content hash, and the repeat test compares lyric fit and private add, remove and settle only by their report, although FR-006 and SC-004 of MG-732 ask that the hash of a dry run equals the stored one. Where the real run is refused, that dry run reports success. Rule: the dry run makes the version in its scratch copy, as the dry runs of the other commands do, and names its content hash and score hash. Risk: small, a check before storing that can't be made",
+      "acceptance": "AC-1: in lyric fit and in private add, remove and settle the hash of the dry run equals the stored one and differs from the one before [planted: today's code] | AC-2: a dry run changes nothing in the song's folder and names no version id, token or number | AC-3: where the real run is refused when the version is made, the dry run is refused with the same code | AC-4: nothing of a private mark enters a new hash, a log or a new field",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/open-rows.tsv (MG-732, passed and unchanged) and closeout/reads-g18-audit-faults-3.md; built on feat/g18-audit-faults-3 for gate 18; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5348",
+      "name": "A recorded session keeps no output that holds a key",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5348-session-keeps-no-key-shaped-bytes",
+      "spec_path": "specs/5348-mg-5348-session-keeps-no-key-shaped-bytes",
+      "scope": "PRIVACY. An operator session keeps what a program printed or wrote, and the files placed, word for word in blobs (keepBlob, tools/evidence/op_child.cpp) without a look for keys; FR-007 of MG-957 forbids keys in a session. Rule: bytes that hold one of the four known key shapes are not kept, only their hash and size, in mg_evidence op and in scripts/experiments/studio.py alike; a refused request is asked for a key before its words are written down; a replay's own working copies hold no key when it ends. Not covered: home folder paths, which FR-007 of MG-957 forbids too",
+      "acceptance": "AC-1: planted made-up keys of the four shapes stand in no file of the session outside scratch, in both programs, also after a replay and after a refused unknown command [planted: today's code] | AC-2: both programs write the same files, and hash and size of the true bytes stay in the record | AC-3: a replay of such a session matches when the output is equal, never matches falsely, and names a file that is gone or changed | AC-4: all other bytes are kept as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy; source audit-700/open-rows.tsv (MG-957, passed and unchanged) and closeout/reads-g18-audit-faults-3.md; the client half needs governance.r6_operator_transcript_redaction with Python once; home folder paths in session.json and blobs stay open, owner question in closeout/words-g18.md; built on feat/g18-audit-faults-3 for gate 18; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5349",
+      "name": "Score notes follow the key signature",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5349-score-notes-follow-key-signature",
+      "spec_path": "specs/5349-mg-5349-score-notes-follow-key-signature",
+      "scope": "In score.musicxml a song in F# major or in the minor key on D# has a key signature with six sharps (src/export/package.cpp), but its notes have flat names (src/theory/scales_chords.cpp), so nearly every note of the plainest melody carries an accidental. Rule: in the nine scales major, ionian, major_pentatonic, minor, aeolian, harmonic_minor, melodic_minor, minor_pentatonic and blues, a note that the signature holds is written as the signature writes it. Narrowed by the lead on 2026-12-29: the other 14 scales stay as they are until MG-4216. Key and chord names elsewhere are MG-5353",
+      "acceptance": "AC-1: in F# major and in the minor key on D#, 7 of the 7 notes of the key are written without an accidental beside the signature [planted: today's code, 1 of 7] | AC-2: the program's own notation check finds no spelling mistake in scores of the nine scales on all 12 roots, without a key change | AC-3: no name changes in the 168 keys of the other 14 scales, and no byte of a MIDI file changes | AC-4: a note held over a bar line keeps the name with which it began",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-29 in the closeout; source closeout/reads-5349.md; follows MG-4194 and MG-1529, both unchanged; built on feat/mg-5349-sharp-key-spelling for gate 18; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5350",
+      "name": "Merge from branch and Promote candidate say when main changed after the person saw it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5308"
+      ],
+      "slug": "mg-5350-merge-and-promote-check-changed-branch",
+      "spec_path": "specs/5350-mg-5350-merge-and-promote-check-changed-branch",
+      "scope": "Edit > Merge from branch and Edit > Promote candidate prepare the merge against the active branch as it is stored now (StudioDocument::stageMerge and stagePromotion, src/gui/document.cpp:1484 and :1597) and store with that version's token. Neither compares it with the version that the window shows, so a window on an old main merges into a new one and nobody says that it changed. Risk: small, nothing of main is lost. Rule: the same question as Promote draft has since MG-5308, with the changed places named; its mainSeen and changedPlaces can be used again",
+      "acceptance": "AC-1: for each of the two commands, when the active branch changed after the window showed it, the person is asked before anything is stored, with the changed places named and No as the default [planted: today's code, a second writer] | AC-2: after No nothing is merged or promoted, and the active branch stays as it was | AC-3: a change that comes while the question is open is asked about again | AC-4: without such a change no question comes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source closeout/reads-5308.md, N1 (a6251, by reading); left out of MG-5308 by its Assumptions, so this id has to exist before MG-5308 is recorded; words of a new question need the owner's yes; no spec folder yet; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5351",
+      "name": "The merge window names the new numbers",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5351-merge-window-names-new-numbers",
+      "spec_path": "specs/5351-mg-5351-merge-window-names-new-numbers",
+      "scope": "When two versions each added a track or a note with the same number, the merge keeps both and gives the one that comes in a new number. The command line and the assistant's server list the pairs; the merge window doesn't, so FR-003 of MG-3559 isn't met there. Risk: small, no note or track is lost. Rule: after Prepare and after Merge the window names every such track with name, old and new number, and such notes by track, bars and count, with the pairs of the first five of each track",
+      "acceptance": "AC-1: no track that got a new number is unnamed in the window, after Prepare and after Merge, also when an answer brought the copy [planted: today's code] | AC-2: notes with new numbers are named by track, bars and count with the pairs of the first five of each track, and every named number exists in the merged song | AC-3: a merge without new numbers shows the same text as before, and the merge itself, its result and the other surfaces stay as they are",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/open-rows.tsv (MG-3559, passed and unchanged) and closeout/reads-audit-other.md section 3; replaces the note of 2026-12-29 on MG-4686 that this fault gets no new id; new words, owner's yes; spec on feat/g18-audit-faults-3; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5352",
+      "name": "Plan edits over MCP say what a lock left out and how to go on",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5352-mcp-plan-edits-name-locks",
+      "spec_path": "specs/5352-mg-5352-mcp-plan-edits-name-locks",
+      "scope": "When an assistant's tool writes a part again, notes that the person locked stay, and a new note that meets one at the same pitch is left out. midigenesis mgl patch lists these notes (MG-1643); the answers of the tools don't, so the person hears that the bars are new and nobody learns that notes are missing. A refusal by a lock comes without its advice. Rule: the answers of candidate.create, edit.preview, edit.apply, generator.apply, rhythm.apply, melody.apply_motif, workspace.revise_song and the kept results of evolve.search list each left-out note (at most 200, with the number of all), and a refusal by a lock says that only the person can unlock it and what else is possible",
+      "acceptance": "AC-1: none of the 8 named tools hides a left-out note, and the list is the one that the command line gives for the same edit [planted: today's code] | AC-2: every refusal by a locked track, section or chord carries its advice and says that only the person can unlock it [planted: advice dropped] | AC-3: an answer without left-out notes is the same as before | AC-4: codes, music, revisions and permissions stay",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "source audit-700/open-rows.tsv (MG-1030, passed and unchanged: items 3 and 7; 12 was mended before; items 5, 6, 9, 10, 15 and 16 closed by the lead on 2026-12-29); exit code 5 or 7 of mgl patch stays a row; spec on feat/g18-audit-faults-3; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5353",
+      "name": "Key and chord names follow the written key signature",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5349"
+      ],
+      "slug": "mg-5353-key-names-follow-signature",
+      "spec_path": "specs/5353-mg-5353-key-names-follow-signature",
+      "scope": "NO CODE BEFORE THE OWNER'S YES. A song in F# major is written with six sharps, but the program calls it Gb major and names its chords Gb, Abm and Bbm; the minor key on D# is called Eb minor. score.abc and score.ly write every black key as a sharp, in flat keys too. Part A: sharp names for key, chords and notes in the nine keys of MG-5349, in the whole program; it changes seven kinds of text for the AI and the chord names of new songs. Part B: score.abc and score.ly spell by the key, with at most six sharps or flats. Part C, ten places that say A# major for B flat major, isn't in this id",
+      "acceptance": "AC-1: the owner's yes for part A and for part B is recorded before any code | AC-2: in the nine keys no chord or key name disagrees with the signature in a newly made song, its score and its summary [planted: today's code] | AC-3: the other 267 keys keep their choice of names | AC-4: no stored file and no byte of a MIDI file changes, a name that a person, a stored song or a caller gave stays, and both names are still read | AC-5: in score.abc and score.ly 84 of 84 keys (seven modes, 12 roots) have at most six sharps or flats, and all notes of the key carry its names",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "owner question first (parts A and B, the spec recommends both); found with MG-5349, 2026-12-29; an approved batch plan whose requests are in the nine keys must be approved again (decision 201); spec only, feat/mg-5353-key-names-follow-signature; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5354",
+      "name": "The list of earlier sends reads every place where a send of the song is recorded",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5228"
+      ],
+      "slug": "mg-5354-earlier-sends-every-place",
+      "spec_path": "specs/5354-mg-5354-earlier-sends-every-place",
+      "scope": "PRIVACY. Before a part of a song is made private, the notice lists its earlier sends. earlierSends (src/workspace/private_present.cpp:170) reads the Claude Code calls only in the song folder (provider/claude-cli/calls.jsonl), but the AI panel writes them to claude-cli/projects/SONG-ID in the program's data folder. So the notice can say 'No earlier send of this song is recorded.' after a Claude Code send. Rule: the notice reads all four places (the song's own record with its booked requests, the Claude Code calls in the song folder, and the Claude Code and Claude API calls in the data folder), lists a call that was cut off as one that may have been sent, and names a place that can't be read",
+      "acceptance": "AC-1: after a send by Claude Code and by the Claude API from the panel the notice lists it, also when the song was made in the New song window [planted: today's code] | AC-2: with each place made unreadable in turn the notice names that record, keeps the sends of the other places and never says that no send is recorded [planted] | AC-3: a call without a recorded end is listed as one that may have been sent; refused requests and stand-ins are not listed, and no send twice | AC-4: 'No earlier send of this song is recorded.' comes only when every place was read whole and is empty, word for word as before | AC-5: studio private add reads the same places",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T00:40:44+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "privacy, a false statement today, early; found by a6251 (closeout/reads-5228.md, point 3); new sentences and the new line in the start record need the owner's yes; spec and work on feat/mg-5354-earlier-sends-everywhere; reserved 2026-12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-29T20:50:21+00:00",
+  "updated_utc": "2026-12-30T00:41:25+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -269394,7 +269614,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4060,
+    "count": 4068,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
