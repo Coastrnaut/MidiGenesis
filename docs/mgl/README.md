@@ -197,6 +197,9 @@ midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj
 midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 ```
 
+**The length with `--base`.** The sections of the plan set the length of the song, not those of the base: a `PATCH` after the last bar of the
+plan is refused (`mgl.patch.beyond_song`), even when the base has that bar.
+
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
