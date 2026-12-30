@@ -36,10 +36,10 @@ mgl.mg4137_cadence_names.ac01 to ac04, core.mgl_tension_cadence and test_mgl_har
 |---|---|---|
 | FR-001 | src/mgl/harmony.cpp:192 readCadence, :296 with keyAt(goal bar); src/theory/harmony.cpp:115 romanOfChord | mg4137_cadence_names_check.cpp:130 ac02, planted :144; CLI AC-2 |
 | FR-002 | src/mgl/harmony.cpp:299-307: one message (cadencePairText :188), `named` gives a warning, else an error | ac01 :93, planted :114; CLI AC-1 compares the two messages |
-| FR-003 | src/mgl/direction_effects.cpp:317 `confirmed` needs goal "met"; text :397 | ac01 planted :119, ac03 planted :175; CLI AC-1 and AC-3 planted |
+| FR-003 | src/mgl/direction_effects.cpp:316 `confirmed` needs goal "met"; text :397 | ac01 planted :119, ac03 planted :175; CLI AC-1 and AC-3 planted |
 | FR-004 | src/mgl/harmony.cpp:297 skips an unread chord; direction_effects.cpp:309 reason | ac03 :160; CLI AC-3 |
 | FR-005 | src/mgl/compiler.cpp:1704 planKey, only read by effects | CLI AC-4: exit and MIDI hash of 21 plans |
-| FR-006 | src/theory/harmony.cpp:99 hands over to :105; harmony.cpp:303 keeps the error | ac01, ac02; test_mgl_harmony |
+| FR-006 | src/theory/harmony.cpp:99 hands over to :105; src/mgl/harmony.cpp:306 keeps the error | ac01, ac02; test_mgl_harmony |
 | FR-007 | direction_effects.cpp:398 text, :465 goal_reason | namesGoal in ac01 and ac03; CLI AC-3 JSON |
 | FR-008 | direction_effects.cpp:305-306 | ac03, third case |
 | SC-001 to SC-004 | as FR-002, FR-001, FR-004/008, FR-005 | ac01, ac02, ac03, ac04 and CLI AC-1 to AC-4 |
