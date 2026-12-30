@@ -34,7 +34,7 @@
 ## Phase 6: Polish
 
 - [X] T012 Say in docs/cli/README.md that a brief's genre takes every listed style
-- [ ] T013 Build the named targets after the gate and run quickstart.md's tests; 0 recorded brief hashes change Quickstart's tests passed in gate 22 (composer.*, cli.brief_genre*, test_brief_panel); no test there says that no recorded brief hash changed, so the box stays open.
+- [ ] T013 Build the named targets after the gate and run quickstart.md's tests; 0 recorded brief hashes change Quickstart's tests passed in gate 22 (composer.*, cli.brief_genre*, test_brief_panel); no test there says that no recorded brief hash changed, so the box stays open. Later the same day: core.composer_brief now reads four stored briefs (ambient, rock, "Jazz", no genre) and compares their bytes and their hash with values computed outside the program; syntax checked, not built. The rest passed again in gate 29 (run 20261230T185651Z at 25f1369be9). Open until a gate has run the new case.
 
 ## Dependencies
 

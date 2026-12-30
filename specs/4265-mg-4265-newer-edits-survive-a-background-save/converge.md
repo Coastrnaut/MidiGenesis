@@ -78,3 +78,7 @@ core.fault_autosave_uncertain_standalone and test_fault_edit_race Passed.
 
 Still by reading only: a read error counts as "none stored" (autosave.cpp:200 and :212). No hook makes a single read fail. Nothing else is open.
 The line numbers of finishAsync and the MG-4132 branch were corrected the same day after an outside read (closeout/reads-g22-c.md, second part).
+
+At 25f1369be9 (2026-12-30) src/workspace/autosave.cpp is unchanged; in src/gui/document.cpp the lines moved by one: armSaveTimer :306 and :385, kept edits
+:284, :869 and :1234. The five tests Passed again: gate MG-1807 run 20261230T185651Z, C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log,
+sha256 53407c28ef.

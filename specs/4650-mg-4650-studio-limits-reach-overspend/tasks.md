@@ -97,7 +97,7 @@ from its log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/ (tick rule, owner 
   batches, no renewal action) named
 - [x] T019 Words: every new or changed sentence (plan.md §Owner texts 1-4) in C:/GIT/MidiGenesis-tmp/closeout/words-ad7e-g12.md
   (when shown, words, before)
-- [ ] T020 Targeted tests: the feature's cases, the workspace/orchestration and qt area tests, backlog.mg_4735.*, through the test 2026-12-30: in gate 22 every case of this feature, backlog.mg_4735.* and test_mg4650_song_limits passed; the area had one red, test_mg5354_earlier_sends (not of this feature). Open until a gate is green on the area.
+- [x] T020 (2026-12-30, from the log: gate MG-1807 run 20261230T185651Z at 25f1369be9, C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef, "100% tests passed out of 6134" on the product tier: backlog.mg_4650.*, backlog.mg_4735.* and test_mg4650_song_limits no. 1956 Passed; area: tests/workspace 94 of 94, tests/orchestration 66 of 66, tests/qt 2056 of 2058; not run: fullsong.fsc_qualify_local, skipped, and test_workspace_archive_large, label full) Targeted tests: the feature's cases, the workspace/orchestration and qt area tests, backlog.mg_4735.*, through the test
   token with the NOT-OUTSIDE-THE-GATE.txt pattern and the key-store list excluded; `ctest --preset agent-ninja-product` (tests/
   and CMake changed); log in C:/GIT/MidiGenesis-tmp/spec-handover/mg-4650/targeted.log, and the left-out tests named
 - [x] T025 The part's user path with a kill (cycle-time rule 2(d)): backlog.mg_4650.window_kill_and_restart, a separate studio
