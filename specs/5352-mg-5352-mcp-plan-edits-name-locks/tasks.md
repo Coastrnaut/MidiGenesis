@@ -20,7 +20,7 @@ description: "Task list for MG-5352: plan edits over MCP say what a lock left ou
 **Goal**: advice in the refusal. **Independent test**: test_mcp_edit.
 
 - [ ] T004 [US2] A locked track, and an unknown engine, in `tests/unit/test_mcp_edit.cpp` (FR-004 to FR-006)
-- [ ] T005 [US2] `transactionRefusal` in `src/mcp/workspace.cpp`, used by the tools (FR-004, FR-005)
+- [ ] T005 [US2] `transactionRefusal` in `src/mcp/workspace.cpp`, used by the tools; the locked-bar refusal in `src/mcp/tools/harmony_tools.cpp` ends the same way (FR-004, FR-005)
 
 ## Phase 3: Polish
 
@@ -30,4 +30,8 @@ description: "Task list for MG-5352: plan edits over MCP say what a lock left ou
 
 ## Dependencies
 
-T001 and T004 first, then T002, T003, T005 and T006; T007 and T008 last.
+T001 and T004 first, then T002, then T003 (it reads T002's list) and T005; T006 at any time; T007 and T008 last, on the built program.
+
+**In parallel**: T006 beside any other. T001 and T004 share a file, T002 and T005 too.
+
+**Order of delivery**: story 1 alone is already useful (the missing notes are named); story 2 needs nothing of it.
