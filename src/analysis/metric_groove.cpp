@@ -37,7 +37,7 @@ MetricSpec grooveSpec(std::string id, std::string formula, std::string units, st
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_groove.cpp synthetic multitrack fixtures and genre interpretation; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_groove.cpp synthetic multitrack fixtures and genre interpretation; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 const std::string kParts = "parts = tracks with notes of positive duration (track order); tol = ppq / 8 ticks (a thirty-second note, inclusive)";
