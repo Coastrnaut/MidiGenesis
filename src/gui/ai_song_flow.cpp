@@ -795,8 +795,11 @@ void AiSongFlow::setUsePlanValue(const std::string& field, bool use) {
     if (std::none_of(conflicts.begin(), conflicts.end(), [&](const orch::PlanDivergence& d) { return d.field == field; })) return;
     const auto it = std::find(acceptPlanValue_.begin(), acceptPlanValue_.end(), field);
     if (use == (it != acceptPlanValue_.end())) return;
-    if (use) acceptPlanValue_.push_back(field);
-    else acceptPlanValue_.erase(it);
+    if (use) {
+        acceptPlanValue_.push_back(field);
+    } else {
+        acceptPlanValue_.erase(it);
+    }
     emit planValueChoicesChanged();
     emit reviewChanged();  // MG-3988: the line names the value
 }
