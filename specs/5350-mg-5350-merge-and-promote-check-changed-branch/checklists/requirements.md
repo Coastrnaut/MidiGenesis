@@ -19,7 +19,7 @@
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -33,4 +33,5 @@
 
 - Boxes are ticked one at a time from the independent reader's written report (TICK-RULE): closeout/reads-5350.md, sha256 58ba9a5c912fcc3ee42f40223c95d6a52fc384eb840094f3303d6eb3ca92d9ab,
   read at 74ab9a70fe. After it, 214cfb483c worked the reader's M1, D1 and S1 into the spec.
-- Open: "Scope is clearly bounded" (D1 is in the spec now; it waits for the reader) and "Feature meets measurable outcomes" (nothing has been run).
+- "Scope is clearly bounded": met in the second look at 37cdfc2d3e, in the same file (sha256 ac490c88d6cc8536ae055a38942eebd54c72990b4668ebc3c1653347677dcfb6).
+- Open: "Feature meets measurable outcomes" (nothing has been run).

@@ -15,7 +15,7 @@
 ## Clarity
 
 - [x] CHK004 Is it clear when the merge window asks at once and when the person has to look at new rows first? [Clarity, Spec FR-004, US3]
-- [ ] CHK005 Is the reach clear: the active branch and not only main, and which other ways to promote or merge aren't covered? [Clarity, Clarifications, Assumptions]
+- [x] CHK005 Is the reach clear: the active branch and not only main, and which other ways to promote or merge aren't covered? [Clarity, Clarifications, Assumptions]
 
 ## Consistency
 
@@ -35,5 +35,5 @@
 
 - Boxes are ticked one at a time from a written report of the independent reader, named with its sha256 (TICK-RULE).
 - Source of the ticks: closeout/reads-5350.md, sha256 58ba9a5c912fcc3ee42f40223c95d6a52fc384eb840094f3303d6eb3ca92d9ab, read at 74ab9a70fe. After it, 214cfb483c worked the reader's M1, D1 and S1
-  into the texts that CHK001, CHK002, CHK004, CHK005 and CHK007 look at; a second look at those lines is due.
-- CHK005 was "not met" (D1). The sentence is in the spec now; the box waits for the reader.
+  into the texts that CHK001, CHK002, CHK004, CHK005 and CHK007 look at.
+- Second look at 37cdfc2d3e, in the same file (sha256 ac490c88d6cc8536ae055a38942eebd54c72990b4668ebc3c1653347677dcfb6): these five are met, CHK005 by the sentence of D1.
