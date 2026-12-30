@@ -72,7 +72,7 @@ Goal: structure A or B gives cli.network with came_back; anything else keeps tod
 - [X] T034 Planted faults 2 and 2b, a repeat line not counted, one per reader: skip `system/api_retry` in the provider's reader (claude_cli_stream.cpp), test_claude_cli_stream red; skip it in the factory's reader (factory_join.cpp), cli.factory_cli_retries red; log named [log: C:/GIT/MidiGenesis-tmp/mg4119-logs/ mg4369-plant-p2-line-not-counted.log, mg4369-plant-p2b-factory-line-not-counted.log]
 - [X] T035 Planted fault 3, the Ask view's old call without the sum: test_factory_ask approvalNamesThisProgram red; log named [log: C:/GIT/MidiGenesis-tmp/mg4119-logs/ mg4369-plant-p3-ask-view-old-call.log]
 - [ ] T036 Old records read as before (SC-005): an attempt record of 2026-12-22 and a cell record without `repeats` open and show unchanged
-- [X] T037 (2026-12-30: nothing left to hand over: G1 and G2 are on main since gate 2, as the outside converge at fc642405e1 read them) Hand groups G1 and G2 to acd7 (a list of commit ids, in order) for round2/factory-2; name the files changed on both sides
+- [ ] T037 (2026-12-30: nothing left to hand over: G1 and G2 are on main since gate 2, as the outside converge at fc642405e1 read them) Hand groups G1 and G2 to acd7 (a list of commit ids, in order) for round2/factory-2; name the files changed on both sides
 
 ## Dependencies
 

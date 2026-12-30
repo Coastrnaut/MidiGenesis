@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 (2026-12-30: the ledger entry of 2026-12-29 names this folder in spec_path) The lead allocates MG-5320 in the ledger and binds it to this folder
+- [ ] T001 (2026-12-30: the ledger entry of 2026-12-29 names this folder in spec_path) The lead allocates MG-5320 in the ledger and binds it to this folder
 - [x] T002 An outside reader reads spec.md, plan.md and both checklists and writes a report; what it finds is mended in specs/5320-mg-5320-private-words-in-json/
 
 ## Phase 2: Foundational
@@ -46,7 +46,7 @@
 - [x] T015 [P] Texts with escapes in tests/core_standalone/redaction_parity_check.cpp; each new difference with its reason in tests/fixtures/privacy/mg1031-expected-differences.tsv (SC-006)
 - [x] T016 [P] 400,000 bytes of backslashes, and of `\"`, in tests/core_standalone/redaction_long_input_check.cpp, within the time limit of the test
 - [x] T017 Red run on the base commit, then the build and the tests of quickstart.md, the tests of the areas ai, privacy and GUI, the user-path test; logs named in the report
-- [X] T018 (2026-12-30, from the outside reader's report C:/GIT/MidiGenesis-tmp/closeout/converge-5320-code.md: every FR met but FR-005; "Look at the mend": C1 and C2 closed, yes for the code and its rows, if the gate shows the own tests green. It does: the six tests named below Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) converge by an outside reader
+- [ ] T018 (2026-12-30, from the outside reader's report C:/GIT/MidiGenesis-tmp/closeout/converge-5320-code.md: every FR met but FR-005; "Look at the mend": C1 and C2 closed, yes for the code and its rows, if the gate shows the own tests green. It does: the six tests named below Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) converge by an outside reader
 - [x] T019 [US1] Test first, before T007: in tests/ai/privacy/mg5320_json_text_check.cpp an answer of a stand-in model, `{"note": "first\nlead 1 is softer"}`, goes through the privacy layer, gets the real name back and is sent again; the real name is nowhere in the recorded bytes, "lead 1" is (US1 scenario 7, SC-009)
 
 **Sources of the ticks** (logs in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5320/`): red at 32d3bb0cba, `red-test.log`: `core.mg5320_json_text`, `core.mg4717_own_names`, `test_ai_connection_e2e` and `test_revision_request_panel` fail (T005, T006, T011, T019). Green at a42ff688cf, `green2-test.log` and `green2-cases.log`, 6 of 6: `core.mg5320_json_text` (T003, T005, T007 to T010, T019), `core.mg4717_own_names` (T011, T012), `core.redaction_parity` (T015), `core.redaction_long_input` (T016), `test_ai_connection_e2e` (T006), `test_revision_request_panel` (T014). T004: `moved.txt`, run by the builder; told to the lead on 2026-12-29. T004 and T008 are open again since the outside reading of the code (`C:/GIT/MidiGenesis-tmp/closeout/converge-5320-code.md`, C1 and C2). Both ticked again on 2026-12-29: T004 from `moved2.txt` (on 31fcb60505, the same 157 texts; told to the lead), T008 from gate 15, run MG-1807 20261229T104250Z at c6a238703a, `core.mg5320_json_text` passed. T007, changed by the same mend: the same run. T013: `test_revision_request_panel`, red in `red-test.log`, passed in gate 15 with the case of ad91d49c52. T017: `red-test.log`, and gate 15 with every test of quickstart.md and the user-path test `test_ai_connection_e2e` passed (5,528 passed, 8 skipped, none failed).

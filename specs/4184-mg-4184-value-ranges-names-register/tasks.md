@@ -47,7 +47,7 @@
 - [X] T011 Register core.value_ranges_register_{register,nottried,same,planted} in tests/core/CMakeLists.txt (nottried gets
   the repo path), cli.value_ranges_register(_planted) in tests/cli/CMakeLists.txt, rows in
   tests/governance/gate_core_step/core-step-dropped-tests.tsv, one sentence in docs/mgl/README.md.
-- [X] T012 (2026-12-30: tests/test-audit.tsv holds the rows; the four core.value_ranges_register_* and both cli.value_ranges_register* tests, planted runs included, Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) After the batch Q try build: regenerate tests/test-audit.tsv, run
+- [ ] T012 (2026-12-30: tests/test-audit.tsv holds the rows; the four core.value_ranges_register_* and both cli.value_ranges_register* tests, planted runs included, Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) After the batch Q try build: regenerate tests/test-audit.tsv, run
   `^(core\.value_ranges_register_|cli\.value_ranges_register|core\.plan_honesty|core\.mgl_)` from the try build, and the
   planted runs.
 

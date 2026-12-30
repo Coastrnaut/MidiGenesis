@@ -36,7 +36,7 @@ Tests are written and compiled; they run at the one full test run.
 
 - [X] T011 Compare the changed paths with the hold list, the registration list and the pin list; count `docs/`; confirm that nothing under `src/` or `include/` changed (FR-010, FR-011, SC-001, SC-006)
 - [X] T012 Compile `mg_repo_check` and `untrusted_text_boundary_check`
-- [X] T013 (2026-12-30: closed by amendment 012, ruling 553: the check of moved paths is retired, the other tests Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Run `governance.r8_moved_paths_unread`, its self-test, `ai.untrusted_text_boundary` and the docs checks - written, not run: run deferred to the final test run
+- [ ] T013 (2026-12-30: closed by amendment 012, ruling 553: the check of moved paths is retired, the other tests Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Run `governance.r8_moved_paths_unread`, its self-test, `ai.untrusted_text_boundary` and the docs checks - written, not run: run deferred to the final test run
 
 ## Dependencies
 
