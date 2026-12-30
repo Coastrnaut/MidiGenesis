@@ -7,7 +7,7 @@
 | R | `start:` and `done:` of `plan`, `E81`, `E82`, `summary`, `bundle` |
 | F | `atomic:` of `plan.json`, `selfcheck-probe.json`, `selfcheck.json`, `summary.json`, `bundle.zip`, `bundle-manifest.json`; `bundle:mid` |
 
-The table is for the reader. The tests take the names from the program.
+The tests take the points from the program. They ask that all of these are among them, so a point that is gone is noticed.
 
 **State of a stopped run**, read from its folder:
 

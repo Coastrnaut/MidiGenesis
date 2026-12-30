@@ -7,6 +7,7 @@
 //   mg_core_tests run_all_stops entry <list of starts> <entry that waits, or -> <pause file, or -> run --entry E.. --out DIR ...
 #include "files.h"
 #include "journal_common.h"
+#include "mg_temp_root.h"
 #include "mg_test_main.h"
 #include "report.h"
 
@@ -21,6 +22,8 @@ namespace fs = std::filesystem;
 using Strings = std::vector<std::string>;
 const Strings kEntries = {"E81", "E82"};
 const Strings kStages = {"plan", "E81", "E82", "summary", "bundle"};
+const Strings kFilePoints = {"atomic:plan.json",    "atomic:selfcheck-probe.json", "atomic:selfcheck.json",       "atomic:summary.json",
+                             "atomic:bundle.zip",   "atomic:bundle-manifest.json", "bundle:mid"};
 
 bool has(const Strings& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 bool contains(const std::string& s, const std::string& part) { return s.find(part) != std::string::npos; }
@@ -48,6 +51,7 @@ int standIn(int argc, char** argv) {
     mgh::writeBytes(folder / ".mg-run" / "state.json", "{\"mode\": \"dry\"}\n");
     if (id == argv[3]) {  // stopped while it works: half a result, then it waits for its end
         mgh::writeBytes(folder / "result.json", "{\"mode\": \"dr");
+        mgh::writeBytes(folder / "half.txt", "only a stopped entry has this file\n");
         append(argv[4], "PAUSED 1 working:" + id + "\n");
         std::this_thread::sleep_for(std::chrono::seconds(60));
         return 1;
@@ -58,6 +62,26 @@ int standIn(int argc, char** argv) {
     mgh::writeBytes(folder / "result.json",
                     "{\"entry\": \"" + id + "\", \"exclusions\": 0, \"mode\": \"dry\", \"outcome\": \"null\", \"weight\": \"check\"}\n");
     return 0;
+}
+
+// Is the checksum in a journal record that of the record without it?
+bool checksumHolds(const std::string& line) {
+    const std::string key = R"("checksum":")";
+    const auto at = line.find(key);
+    if (at == std::string::npos) return false;
+    std::string bare = line;
+    bare.erase(at, key.size() + 64 + 2);  // the name, the value, its closing quote and the comma
+    return line.substr(at + key.size(), 64) == mgh::sha256Hex(bare);
+}
+
+using Files = std::map<std::string, std::string>;  // name in the run folder -> sha256
+
+Files filesOf(const fs::path& run, const std::string& id) {
+    const std::string folder = entryFolder(run, id).filename().string() + "/";
+    Files out;
+    for (const auto& [file, sum] : hb::digest(run))
+        if (journal::startsWith(file, folder)) out[file] = sum;
+    return out;
 }
 
 // ---- the made-up run ----
@@ -73,6 +97,9 @@ public:
         : rep_(rep), bins_(bins), standIn_(std::move(standIn)), root_(bins_, kEntries, {{"E82", {"E81"}}}, options()) {
         if (!rep_.check(root_.ok(), "RSP-000", "made-up root: " + root_.error())) return;
         dev_ = root_.tmp() / "dev";
+        std::error_code tempError;  // a stopped run leaves its own temporary folder; it goes with this one
+        fs::create_directories(root_.tmp() / "temp", tempError);
+        for (const char* name : {"TEMP", "TMP", "TMPDIR"}) mgtest::setEnvironmentPath(name, root_.tmp() / "temp");
         const fs::path studio = dev_ / hb::exeName("midigenesis", bins_.midigenesis);
         std::error_code ec;
         fs::create_directories(dev_, ec);
@@ -92,9 +119,10 @@ public:
             return;
         std::size_t before = 0;
         for (const auto& p : points) before += isRecordPoint(p);
-        bool stages = before < points.size();
-        for (const auto& s : kStages) stages = stages && has(points, "start:" + s) && has(points, "done:" + s);
-        ok = rep_.check(stages && before == records_.size(), "RSP-001",
+        bool all = true;
+        for (const auto& s : kStages) all = all && has(points, "start:" + s) && has(points, "done:" + s);
+        for (const auto& p : kFilePoints) all = all && has(points, p);
+        ok = rep_.check(all && before == records_.size(), "RSP-001",
                         "points " + shown(points) + ", journal records " + std::to_string(records_.size()));
     }
 
@@ -131,6 +159,18 @@ public:
         append(run.folder / "journal.jsonl", records_[n].substr(0, records_[n].size() / 2));
     }
 
+    // The next record whole, but with a wrong checksum.
+    void addWrongRecord(const Run& run) {
+        const auto n = journal::lines(hb::readText(run.folder / "journal.jsonl")).size();
+        const std::string key = R"("checksum":")";
+        std::string line = n < records_.size() ? records_[n] : std::string();
+        const auto at = line.find(key);
+        if (!rep_.check(at != std::string::npos && checksumHolds(line), "RSP-014", "no next record with a right checksum: " + line)) return;
+        char& digit = line[at + key.size()];
+        digit = digit == '0' ? '1' : '0';
+        append(run.folder / "journal.jsonl", line + "\n");
+    }
+
     hb::EvidenceRun resume(const Run& run, bool json = false) {
         Strings a = {"--resume", run.folder.string()};
         if (json) a.push_back("--json");
@@ -141,6 +181,8 @@ public:
     void resumeAndCompare(const std::string& name, const Run& run) {
         const Strings finished = finishedStages(run), startsBefore = startsOf(run);
         const auto filesBefore = hb::digest(run.folder);
+        std::map<std::string, Files> entriesBefore;
+        for (const auto& id : kEntries) entriesBefore[id] = filesOf(run.folder, id);
         if (!journal::pathExists(run.folder / "plan.json")) {  // stopped before the plan: refused, and nothing was lost
             const auto r = resume(run, true);
             rep_.check(r.code() == 7 && contains(r.r.out + r.r.err, "evidence.refused.plan_unreadable") &&
@@ -158,9 +200,7 @@ public:
             rep_.check(is == was + (done ? 0 : 1), "RSP-005",
                        name + ": " + id + (done ? " had finished" : " hadn't finished") + ", starts before " + std::to_string(was) +
                            ", after " + std::to_string(is));
-            if (!done) continue;
-            const std::string folder = entryFolder(run.folder, id).filename().string() + "/";
-            rep_.check(under(filesBefore, folder) == under(hb::digest(run.folder), folder), "RSP-006", name + ": a file of " + id + " changed");
+            if (done) rep_.check(filesOf(run.folder, id) == entriesBefore[id], "RSP-006", name + ": a file of " + id + " changed");
         }
         const auto rec = journal::resumeDoc(run.folder);
         rep_.check(hb::strings(rec.find("reused")) == finished, "RSP-007",
@@ -208,21 +248,15 @@ private:
                           "stopped at " + k.label.value_or("(nothing)") + ", wanted " + want + " " + k.error);
     }
 
-    // The stages with a whole `done` record, in the journal's order.
+    // The stages with a whole `done` record whose checksum is right, in the journal's order.
     static Strings finishedStages(const Run& run) {
         const std::string text = hb::readText(run.folder / "journal.jsonl");
         Strings out;
         for (const auto& line : journal::lines(text.substr(0, text.rfind('\n') + 1))) {
+            if (!checksumHolds(line)) continue;
             const auto doc = mgh::parseJson(line);
             if (hb::text(doc.find("event")) == "done") out.push_back(hb::text(doc.find("stage")));
         }
-        return out;
-    }
-
-    static std::map<std::string, std::string> under(const std::map<std::string, std::string>& files, const std::string& folder) {
-        std::map<std::string, std::string> out;
-        for (const auto& [file, sum] : files)
-            if (journal::startsWith(file, folder)) out[file] = sum;
         return out;
     }
 
@@ -253,6 +287,7 @@ void between(mgh::Report& rep, Lab& lab) {
     if (!run) return;
     const auto before = lab.startsOf(*run);
     append(run->folder / "E-81" / "deviations.md", "changed\n");
+    const Files changed = filesOf(run->folder, "E81");
     const auto r = lab.resume(*run);
     const auto rec = journal::resumeDoc(run->folder);
     const auto* first = rec.find("first_rerun");
@@ -261,6 +296,8 @@ void between(mgh::Report& rep, Lab& lab) {
     rep.check(r.code() == 0 && first && hb::text(first->find("stage")) == "E81" &&
                   contains(hb::text(first->find("reason")), "E-81/deviations.md") && hb::contentRoot(run->folder) == lab.content(),
               "RSP-009", "changed file: " + r.brief() + " reason " + (first ? hb::text(first->find("reason")) : "(none)"));
+    // so the comparison of RSP-006 can fail
+    rep.check(filesOf(run->folder, "E81") != changed, "RSP-009", "changed file: E81's files are the same after its second start");
 }
 
 // Stopped inside each journal record: half of it is there.
@@ -281,6 +318,15 @@ void inRecord(mgh::Report& rep, Lab& lab) {
                       contains(hb::readText(run->folder / "run.log"), "torn last journal record"),
                   "RSP-010", name + ": the half record isn't named, torn line " + (torn ? hb::text(torn->find("line")) : "(none)"));
     }
+    // E81's end is there as a whole line, but its checksum is wrong: it doesn't count
+    const auto run = lab.stoppedAt(pointAt(lab, "done:E81"));
+    if (!run) return;
+    lab.addWrongRecord(*run);
+    lab.resumeAndCompare("E81's end with a wrong checksum", *run);
+    const auto rec = journal::resumeDoc(run->folder);
+    const auto* torn = rec.find("torn");
+    rep.check(torn && hb::text(torn->find("reason")) == "checksum or JSON", "RSP-014",
+              "wrong checksum: torn reason " + (torn ? hb::text(torn->find("reason")) : "(none)"));
 }
 
 // A zip has its end record; every other file here is JSON.
@@ -316,8 +362,9 @@ void inFile(mgh::Report& rep, Lab& lab) {
     }
     if (const auto run = lab.stoppedInEntry("E82")) {
         lab.resumeAndCompare("while E82 works", *run);
-        rep.check(has(hb::strings(journal::resumeDoc(run->folder).find("removed")), "E-82/"), "RSP-013",
-                  "while E82 works: its folder isn't listed as removed");
+        rep.check(has(hb::strings(journal::resumeDoc(run->folder).find("removed")), "E-82/") &&
+                      !journal::pathExists(run->folder / "E-82" / "half.txt"),
+                  "RSP-013", "while E82 works: its folder isn't listed as removed, or a file of the stopped start is left");
     }
     if (const auto run = lab.stoppedAt(pointAt(lab, "start:E82"))) {
         lab.addHalfRecord(*run);
