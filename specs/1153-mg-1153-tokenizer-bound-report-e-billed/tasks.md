@@ -103,4 +103,4 @@ group; the feature's own tests plus the targeted set before handing back.
 
 ## Phase 7: Convergence
 
-- [ ] T018 Repeat the T001 comparison of the 14-column list with MG-1134, whose spec now exists (specs/1134-mg-1134-fullsong-records-resume). It records only run totals in `generation.usage` and no per-request bound E, lane, cache-write duration, tier or fee field. Record the differences in research.md D1 and raise the missing per-request fields to the lead as an MG-1134 acceptance gap, per the spec Assumptions and plan "Dependencies and divergence" (partial)
+- [X] T018 (2026-12-30: research.md D1, "T018": the lists are the same, no gap; the sentence below on run totals is out of date) Repeat the T001 comparison of the 14-column list with MG-1134, whose spec now exists (specs/1134-mg-1134-fullsong-records-resume). It records only run totals in `generation.usage` and no per-request bound E, lane, cache-write duration, tier or fee field. Record the differences in research.md D1 and raise the missing per-request fields to the lead as an MG-1134 acceptance gap, per the spec Assumptions and plan "Dependencies and divergence" (partial)
