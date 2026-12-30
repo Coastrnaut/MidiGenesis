@@ -1,11 +1,11 @@
-# MG-4554 docs.mg_4554_budget_text and MG-4558 docs.mg_4558_ai_guide_text: the AI guide states what the studio does when a
-# role has less than one turn of tokens left, and that the status bar counts requests with no known outcome and a role's
-# model change is named before its send. Each check runs on the real page, then on a copy without its sentence.
-# Script mode: cmake -DSRC=<repo root> -DWORK=<folder for the copies> -DWHICH=4554|4558 -P ai_guide_promises.cmake
+# docs.mg_4554_budget_text, docs.mg_4558_ai_guide_text and docs.mg_4405_save_and_close_text: the AI guide says what the studio
+# does when a role has less than one turn of tokens left; that the status bar counts requests with no known outcome and a role's model
+# change is named before its send; that Save & close closes the studio, and what happens when it can't. On the page, then on a copy without it.
+# Script mode: cmake -DSRC=<repo root> -DWORK=<folder for the copies> -DWHICH=4554|4558|4405 -P ai_guide_promises.cmake
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
-    foreach(_which IN ITEMS "4554|mg_4554_budget_text" "4558|mg_4558_ai_guide_text")
+    foreach(_which IN ITEMS "4554|mg_4554_budget_text" "4558|mg_4558_ai_guide_text" "4405|mg_4405_save_and_close_text")
         string(REPLACE "|" ";" _which "${_which}")
         list(GET _which 0 _id)
         list(GET _which 1 _name)
@@ -21,8 +21,11 @@ if(WHICH STREQUAL "4554")
     set(_statements "When a role's tokens left are below one turn, its request is sent without tools, so no tool round is cut off and paid for.")
 elseif(WHICH STREQUAL "4558")
     set(_statements "a request whose outcome is uncertain is never resent by itself. The status bar counts such requests of the open song folder, and a role's model change is named before its send.")
+elseif(WHICH STREQUAL "4405")
+    set(_statements "**Save & close** pauses new work, records the open tasks and closes the studio."
+        "if it can't (the song can't be saved, or you go back at a question), Run controls say that it stayed open, and that the run is paused when it is")
 else()
-    message(FATAL_ERROR "ai_guide_promises: WHICH must be 4554 or 4558, got '${WHICH}'")
+    message(FATAL_ERROR "ai_guide_promises: WHICH must be 4554, 4558 or 4405, got '${WHICH}'")
 endif()
 
 # Line breaks become spaces and runs of spaces one space.
