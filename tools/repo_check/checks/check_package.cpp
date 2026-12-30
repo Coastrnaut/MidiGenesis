@@ -10,9 +10,14 @@
 // This program starts no process: cmake/check_package.cmake extracts a ZIP and runs the clean-PATH launch checks
 // (`--launch-plan` prints the table when the static checks pass; `--launch-results` reads what the driver recorded).
 // Exit 0 when every check passes, 1 otherwise, 2 usage.
+#include <cstdlib>
+#include <iomanip>
 #include <iostream>
+#include <map>
 #include <set>
+#include <sstream>
 
+#include "checks/pe_imports.h"
 #include "checks/release_util.h"
 
 namespace mg::repo_check {
@@ -225,6 +230,50 @@ std::string launchesRepr(const std::vector<Launch>& ls) {
     return out + "]";
 }
 
+// MG-3785: the DLLs that keep a program of the package from starting: needed at its start, by the program or by a DLL of the package,
+// neither in its folder nor part of Windows. One text for the FAIL line; empty when none is found.
+std::string missingDlls(const fs::path& bin, const std::string& exe) {
+    std::map<std::string, fs::path> here;
+    std::error_code ec;
+    for (fs::directory_iterator it(bin, ec), end; !ec && it != end; it.increment(ec)) here[py::lowerAscii(utf8(it->path().filename()))] = it->path();
+    const char* const root = std::getenv("SystemRoot");  // NOLINT(concurrency-mt-unsafe): single-threaded tool
+    const fs::path system = fs::path(root && *root ? root : "C:/Windows") / "System32";
+    const auto partOfWindows = [&](const std::string& name) {
+        std::error_code e;
+        return name.rfind("api-ms-win-", 0) == 0 || name.rfind("ext-ms-", 0) == 0 || fs::exists(system / pathFromUtf8(name), e);
+    };
+    std::string text;
+    std::set<std::string> seen = {py::lowerAscii(exe)};
+    std::vector<std::string> todo = {py::lowerAscii(exe)};
+    for (std::size_t i = 0; i < todo.size(); ++i) {
+        const std::string user = todo[i];
+        const auto needed = pe::imports(rel::readBytes(here[user]).value_or(""), false);
+        if (!needed) continue;
+        for (const auto& n : *needed) {
+            const std::string name = py::lowerAscii(n);
+            if (!seen.insert(name).second) continue;
+            if (here.count(name)) todo.push_back(name);
+            else if (!partOfWindows(name)) text += (text.empty() ? "" : ", ") + n + (i == 0 ? "" : " (needed by " + user + ")");
+        }
+    }
+    return text;
+}
+
+// The end of the FAIL line for a program that Windows ended or never started; empty for an ordinary exit code.
+std::string statusText(const fs::path& bin, const Launch& l) {
+    constexpr long long kFirstStatus = 0xC0000000LL, kDllNotFound = 0xC0000135LL;
+    const long long code = isInteger(l.exitRaw) ? std::stoll(l.exitRaw) : 0;
+    if (code < kFirstStatus) return "";
+    std::ostringstream hex;
+    hex << std::uppercase << std::hex << std::setw(8) << std::setfill('0') << code;
+    std::string text = "[status 0x" + hex.str();
+    if (code == kDllNotFound) {
+        text += ": a DLL it needs was not found";
+        if (const std::string names = missingDlls(bin, l.exe); !names.empty()) text += ": " + names;
+    }
+    return text + "]";
+}
+
 int run(const Context& ctx);
 
 int checkPackage(const std::vector<std::string>& args) {
@@ -265,9 +314,17 @@ int checkPackage(const std::vector<std::string>& args) {
             if (!ok) {
                 std::string cmd = l.exe + " ";
                 for (std::size_t k = 0; k < l.args.size(); ++k) cmd += (k ? " " : "") + l.args[k];
-                r.problems.push_back(cmd + " exited " + l.exitRaw + ": " + py::cpPrefix(rel::decodeReplace(l.stderrText), 300));
+                std::string message = py::cpPrefix(rel::decodeReplace(l.stderrText), 300);
+                if (const std::string status = statusText(root / "bin", l); !status.empty()) {
+                    message.erase(message.find_last_not_of(" \t\r\n") + 1);
+                    message += (message.empty() ? "" : " ") + status;
+                }
+                r.problems.push_back(cmd + " exited " + l.exitRaw + ": " + message);
             }
         }
+        const auto planned = std::count_if(kLaunch.begin(), kLaunch.end(), [&](const auto& l) { return !noGui || !kGui.count(l[0]); });
+        if (launches.size() != static_cast<std::size_t>(planned))
+            r.problems.push_back(std::to_string(launches.size()) + " of " + std::to_string(planned) + " programs were started");
     }
     const std::string source = argValue(args, "--source").empty() ? prefix : argValue(args, "--source");
     auto report = py::Value::object();
