@@ -7,7 +7,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind the id: the lead runs `mg_ledger bind MG-4254` after the gate (not this agent); spec folder specs/4254-mg-4254-adherence-reads-whole-words
+- [x] T001 Bind the id: the lead runs `mg_ledger bind MG-4254` after the gate (not this agent); spec folder specs/4254-mg-4254-adherence-reads-whole-words
 - [x] T002 [P] Made-up fixtures in tests/fixtures/adherence_reading/: a short made-up song (song.mgchart or .mid built in the test), stored.json `{"prompt": "jazz in C sharp minor"}`, marked.json with `"reading": 3`, marked2.json with `"reading": 2`, bad-one.json (`"reading": 1`), bad-four.json (4), bad-text.json ("3"), bad-half.json (2.5), plain.json (both readings the same: "jazz at 90 bpm in F# major, with guitar"), noprompt.json (tempo and key only, with `"reading": 3`)
 
 ## Phase 2: Foundational (tests first, red on the base)
@@ -16,7 +16,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 - [x] T004 Register core.adherence_reading_{reading,stored,report,planted} in tests/core/CMakeLists.txt with PASS_REGULAR_EXPRESSION "adherence_reading_check <mode>: OK"
 - [x] T005 CLI driver tests/cli/adherence_reading.cmake (cmake_minimum_required 3.25): `adherence SONG --prompt "jazz in C sharp minor"` (no arpeggio item, "reading": 3), `--prompt "A thorny, pleading song about a crusade"` (no horn, lead or mood), `--brief stored.json` (arpeggio as before, "reading": 1, reading_note), `--brief marked.json` (no arpeggio, no note), the four bad marks (exit 5, adherence.brief.value, nothing on standard output), `--brief noprompt.json` (no reading); PLANT mode reads the expectations against the earliest reading's twin texts and every expectation must miss
 - [x] T005b [P] Studio way (US1 scenario 4): tests/gui/test_failure_class_card.cpp gains a case with the description "jazz in C sharp minor": the card lists no unmet arpeggio part and equals what `adherence --prompt` marks unmet (stand-in song, QT_QPA_PLATFORM=offscreen); registered beside backlog.cap_0247.ac04 in tests/qt/CMakeLists.txt
-- [ ] T006 Register cli.adherence_reading and cli.adherence_reading_planted in tests/cli/CMakeLists.txt; honesty entry "adherence-reading-mg4254" in tests/r6/end_user_paths/honesty-reasons.json; sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [x] T006 Register cli.adherence_reading and cli.adherence_reading_planted in tests/cli/CMakeLists.txt; honesty entry "adherence-reading-mg4254" in tests/r6/end_user_paths/honesty-reasons.json; sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 3: User Story 1 - a typed text is checked the way the plan reads it (P1)
 
@@ -42,7 +42,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 
 ## Phase 6: Polish
 
-- [ ] T014 After the lead's go: one build, then the targeted run (quickstart.md step 5 plus `^cli\.adherence_unmeasured$`, tests/scripts adherence_cli_check, gui failure_class_card with QT_QPA_PLATFORM=offscreen and a timeout, `^governance\.(interface_index|r6_test_honesty)$`)
+- [x] T014 After the lead's go: one build, then the targeted run (quickstart.md step 5 plus `^cli\.adherence_unmeasured$`, tests/scripts adherence_cli_check, gui failure_class_card with QT_QPA_PLATFORM=offscreen and a timeout, `^governance\.(interface_index|r6_test_honesty)$`)
 - [x] T015 Converge (speckit-converge) and report every new test name to the lead
 
 ## Dependencies
@@ -62,3 +62,9 @@ MVP: US1 (T007-T009) with the US2 default (reading 1 for unmarked briefs), which
 - [x] T016 Add an MCP case to tests/core_standalone/adherence_reading_check.cpp (mode mcp): evaluate.adherence with `{"prompt": "jazz in C sharp minor"}` and no mark names reading 1 and carries reading_note, with a planted fault (the note left out) per US3/AC1 (partial)
 - [x] T017 Name the brief field `reading` (2..3, absent = 1) in the `midigenesis adherence` usage text in src/cli/adherence_cli.cpp:27, as docs/cli/README.md does, per FR-008 (partial)
 - [x] T018 Ask the lead for a wording note (or amendment) on FR-001 and SC-005: through MCP a mark outside 2..3 is refused by the listed schema bound with mcp.tool.invalid_arguments before the brief reader's adherence.brief.value (tests/core_standalone/adherence_reading_check.cpp mode mcp) per FR-001 (partial)
+
+Ticks 2026-12-25 (slot-2, HEAD 9ed49b2582 after the integ/rolling merge 8cc4e5cc87): ticked from the targeted run C:/GIT/MidiGenesis-tmp/g20/green1.log (146 tests, 144 passed; the two failures, governance.r6_test_honesty and test_layered_roll_interact, are outside these tasks and fixed in the next commit), the ledger's spec_path for the bind, and the generated files that already list the feature.
+
+T014 ticked 2026-12-25 from C:/GIT/MidiGenesis-tmp/g20/green1.log (core/cli/mcp/gui adherence tests, test_failure_class_card, governance.interface_index passed) and green2.log (governance.r6_test_honesty passed after the cli.screen_export_detail reason and the mg_mgid_test build). cli.adherence_unmeasured has the real name cli.adherence.unmeasured_listed (passed).
+
+Note 2026-12-30: the ticks and the second converge come from 9ed49b2582, e27cb40465 and ab5b9f7b43, which had not reached main. The adherence tests named there also Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log.
