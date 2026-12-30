@@ -1,16 +1,17 @@
 # MG-3986 FR-008/FR-013 and MG-4291 FR-013: the guides say which key texts a plan edit and a brief file read, what each
 # section edit does, and how the critique check compares the place of a sentence. Each promise below stands exactly once in
 # its guide. The behaviour itself is tested by ai.plan_edit_key, ai.plan_edit_section, ai.brief_key_text and
-# core.critique_right_finding; this test keeps the words beside it.
+# core.critique_right_finding; this test keeps the words beside it. MG-4350 FR-010: the guides also say which branch a song
+# opens on, how to get back to main, and what Export does when it can't write (behaviour: backlog.mg4350.ac05 and ac11).
 #   cmake -DROOT=<repository> -P plan_and_critique_texts.cmake      Offline; reads two files.
 cmake_minimum_required(VERSION 3.25)
 set(_failures 0)
 
-# The guide as one line: line breaks become spaces, semicolons become commas (CMake would split the text at them).
+# The guide as one line: line breaks and the indent after them become one space, semicolons become commas (CMake would split the text at them).
 function(read_guide path out)
     file(READ "${ROOT}/${path}" _text)
     string(REPLACE ";" "," _text "${_text}")
-    string(REGEX REPLACE "[\r\n]+" " " _text "${_text}")
+    string(REGEX REPLACE "[\r\n]+ *" " " _text "${_text}")
     set(${out} "${_text}" PARENT_SCOPE)
 endfunction()
 
@@ -50,6 +51,11 @@ promise(${_c} "A range of bars may be written with a hyphen, a long dash or a mi
 promise(${_c} "with \"to\" or \"through\", and with \"and\" for two bars that follow each other (\"bars 5 and 6\")")
 promise(${_c} "A sentence that names only a section is compared with every finding that lies in that section. When a sentence with bars or a section also names a track, only the findings of that track count.")
 promise(${_c} "A sentence that names a track without bars or a section is `not_checkable`, reason `track_without_place`")
+
+# MG-4350 FR-010: the branch a song opens on, the way back to main, and Export that can't write.
+promise(docs/guides/professional.md "A song opens on the branch that this window last showed, and the status line names the branch when it isn't main. The same command goes back to main.")
+promise(docs/guides/professional.md "shows the song without changing it. An existing file is never overwritten; when nothing could be written, the window says why.")
+promise(docs/guides/troubleshooting.md "shows the song without changing it. An existing file is never overwritten; when nothing could be written, the window says why. A song opens on the branch that this window last showed. **Edit > Switch branch...** goes back to main.")
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "plan_and_critique_texts: ${_failures} promise(s) missing or doubled")
