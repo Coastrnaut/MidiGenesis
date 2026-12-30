@@ -130,4 +130,6 @@ A yes counts only for the version the question was about.
 
 - MG-5350 (the changed places, the sentence and the limit) is the base and joins with or before this feature.
 - When the branch changes again after a yes and the new preview differs, the next question names all changes since the version the studio shows, also those of the first yes. They are named twice rather than not at all.
+- In the studio this replaces a stated behaviour of two finished features: a part (MG-508) or a whole candidate (MG-1382) that met a newer version was refused as stale. Now the newer change is asked about. The refusal
+  below the studio stays: the song service still never stores a result that was prepared on an older version. The older test `acceptKeepsLocksAndNewerEdits` in tests/gui/test_ab_audition.cpp follows the new rule.
 - The new words wait for the owner's yes before they are pushed.

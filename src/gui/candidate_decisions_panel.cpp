@@ -506,15 +506,16 @@ bool CandidateDecisionsPanel::acceptPreviewed() {
         if (head.ok() && head->revision.id != preview_->staged.merge.currentRevision && !previewAgain(seen)) return false;
     }
     const QPointer<CandidateDecisionsPanel> self(this);
+    const ws::BranchId target = person->branchId();
     ws::CommitResult accepted;
     for (;;) {
         const QStringList places = compare ? changedSince(seen, preview_->staged.merge) : QStringList();
         const QString branch = q(preview_->staged.merge.target.name);
         // Owner wording, draft.
-        const bool yes = places.isEmpty() || CompareDock::askAccept(changedBranchText(branch, places) + "\n\n" +
-                                                    tr("The part goes into the branch as it is now. Your yes is for this version of the branch only.") +
-                                                    "\n\n" + tr("Accept the part anyway?"),
-                                                this);
+        const QString question = changedBranchText(branch, places) + "\n\n" +
+                                 tr("The part goes into the branch as it is now. Your yes is for this version of the branch only.") + "\n\n" +
+                                 tr("Accept the part anyway?");
+        const bool yes = places.isEmpty() || CompareDock::askAccept(question, this);
         if (!self) return false;
         if (!yes) {
             emit workspaceChanged();  // the studio shows the branch as it is now
@@ -525,7 +526,7 @@ bool CandidateDecisionsPanel::acceptPreviewed() {
             status_->setText(said);
             return false;
         }
-        if (!preview_ || !bridge_ || bridge_() != person) {
+        if (!preview_ || !bridge_ || bridge_() != person || person->branchId() != target) {
             status_->setText(tr("Another song or branch was opened meanwhile. Nothing was accepted."));
             return false;
         }

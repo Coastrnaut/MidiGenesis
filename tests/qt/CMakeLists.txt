@@ -2842,7 +2842,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_ca "accept_names_the_change;acceptNamesTheChange" "accept_no_keeps_the_branch;acceptNoKeepsTheBranch" "accept_asks_again;acceptAsksAgain"
                 "accept_asks_nothing_more;acceptAsksNothingMore" "part_names_the_change;partNamesTheChange" "part_no_keeps_the_branch;partNoKeepsTheBranch"
                 "part_asks_again;partAsksAgain" "part_after_preview;partAfterPreview" "part_preview_made_again;partPreviewMadeAgain"
-                "part_asks_nothing_more;partAsksNothingMore" "own_edit_is_never_named;ownEditIsNeverNamed")
+                "part_asks_nothing_more;partAsksNothingMore" "part_question_interrupted;partQuestionInterrupted" "own_edit_is_never_named;ownEditIsNeverNamed")
         list(GET _ca 0 _ca_name)
         list(GET _ca 1 _ca_slot)
         add_test(NAME backlog.mg_5370.${_ca_name} COMMAND mg_studio_tests test_mg5370_accepts_changed_branch ${_ca_slot})

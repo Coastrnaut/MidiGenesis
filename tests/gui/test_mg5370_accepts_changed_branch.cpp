@@ -5,6 +5,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -77,11 +78,13 @@ struct Studio {
         if (!stored.ok()) return false;
         candidate = std::move(stored).take();
         QObject::connect(&boxes, &QTimer::timeout, w.get(), [this] {
-            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            const QPointer<QMessageBox> box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box) return;
             asked << box->text();
             noIsDefault = noIsDefault && box->defaultButton() == box->button(QMessageBox::No);
-            if (yes(box->text())) {
+            const bool answer = yes(box->text());
+            if (!box) return;  // it went away with its window
+            if (answer) {
                 box->button(QMessageBox::Yes)->click();
             } else {
                 QTest::keyClick(box, Qt::Key_Escape);
@@ -357,6 +360,32 @@ private slots:
         QVERIFY2(s.decisions->statusText().startsWith(kPreviewAgain), qPrintable(s.decisions->statusText()));
         QVERIFY(!s.decisions->previewSafe());
         QVERIFY2(s.decisions->detailText().contains("Not safe"), qPrintable(s.decisions->detailText()));
+    }
+
+    // Another branch is opened, or the decisions window is closed, while the question is open: the yes stores nothing.
+    void partQuestionInterrupted() {
+        for (const bool closed : {false, true}) {
+            Studio s;
+            QVERIFY(s.start());
+            QVERIFY(s.song->createBranch("other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+            QVERIFY(s.setPitch(7, 47));
+            QVERIFY(s.preview());
+            const std::string mainWas = s.head(), otherWas = s.song->snapshot("other")->token.str();
+            const QPointer<CandidateDecisionsPanel> panel(s.decisions);
+            bool switched = false;
+            s.yes = [&](const QString&) {
+                if (closed) delete panel->window();
+                else switched = s.doc->switchBranch("other");
+                return true;
+            };
+            QVERIFY(!s.acceptPart());
+            QCOMPARE(s.asked.size(), 1);
+            QCOMPARE(panel.isNull(), closed);
+            QCOMPARE(switched, !closed);
+            if (panel) QCOMPARE(panel->statusText(), QString("Another song or branch was opened meanwhile. Nothing was accepted."));
+            QCOMPARE(s.head(), mainWas);
+            QCOMPARE(s.song->snapshot("other")->token.str(), otherWas);
+        }
     }
 
     // Story 4: the same for a part: no question at all.

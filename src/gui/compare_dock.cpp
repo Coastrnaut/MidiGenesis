@@ -416,7 +416,8 @@ QString CompareDock::acceptOpened() {
                 if (now && shownVersion(*now).id != shown) said += tr(" The studio shows the branch as it is now.");
                 return said;
             }
-            if (!bridge_ || bridge_() != person) return tr("Another song or branch was opened meanwhile.") + unchanged;
+            if (!bridge_ || bridge_() != person || person->branchId() != preview->staged.merge.target.id)
+                return tr("Another song or branch was opened meanwhile.") + unchanged;
         }
         seen = preparedVersion(preview->staged.merge);
         auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
