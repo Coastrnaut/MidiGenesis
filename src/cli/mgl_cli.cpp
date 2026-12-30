@@ -431,7 +431,7 @@ int printValueRanges(const mgl::Document& plan) {
     if (report.valuesLeft > 0) std::cout << "; " << report.valuesLeft << " numbers were not tried";
     std::cout << "\n";
     std::string notTried;  // MG-4184: the settings the command never tries, so "no range" is not read as "it matters"
-    for (const auto& s : mgl::settingsNotTried()) notTried += (notTried.empty() ? "" : ", ") + s;
+    for (const auto& s : mgl::settingsNotTried(plan)) notTried += (notTried.empty() ? "" : ", ") + s;
     std::cout << "not tried: " << notTried << "\n";
     return 0;
 }
