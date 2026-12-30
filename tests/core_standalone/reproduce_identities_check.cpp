@@ -346,26 +346,27 @@ int seedScope() {
 
     // MG-1236 FR-006, FR-007: the same exchange named by hand for another plan. The new version and its details carry the model
     // and the number; a version made without it does not take them over, and a wrong number writes nothing.
-    const std::string next = folder.file("next.mgl", kWrittenPlan);
-    const auto apply = [&](std::vector<std::string> more) {
-        std::vector<std::string> args = {"plan", "apply", "--mgl", next, "--replace", "--base-revision", asked.service().snapshot("main").value().revision.id.str()};
+    const std::string next = folder.file("next.mgl", kWrittenPlan), back = folder.file("back.mgl", kPlan);
+    const auto apply = [&](std::vector<std::string> more, const std::string& file) {
+        std::vector<std::string> args = {"plan", "apply", "--mgl", file, "--replace", "--base-revision", asked.service().snapshot("main").value().revision.id.str()};
         args.insert(args.end(), more.begin(), more.end());
         return studioOn(&asked, args);
     };
     const std::string before = asked.history();
     for (const char* wrong : {"0", "7x", "01"}) {
-        const Answer r = apply({"--plan-audit-id", wrong});
+        const Answer r = apply({"--plan-audit-id", wrong}, next);
         CHECK(r.code == 2 && r.error() == "studio.usage.plan_audit_id");
     }
-    const Answer unknown = apply({"--plan-audit-id", std::to_string(asked.auditId + 1000)});
+    const Answer unknown = apply({"--plan-audit-id", std::to_string(asked.auditId + 1000)}, next);
     CHECK(unknown.code != 0 && unknown.error() == "ws.plan.audit");
     CHECK(asked.history() == before);
-    const Answer named = apply({"--plan-audit-id", std::to_string(asked.auditId)});
+    const Answer named = apply({"--plan-audit-id", std::to_string(asked.auditId)}, next);
     if (named.code != 0) std::fprintf(stderr, "%s\n", named.text.substr(0, 1500).c_str());
     CHECK(named.code == 0 && named.result()["plan_audit_id"].asInt() == asked.auditId);
     const Answer shown = studioOn(&asked, {"revision", "show", "--revision", named.result()["revision"].asString()});
     CHECK(shown.code == 0 && shown.result()["plan_model"].asString() == "mock-composer" && shown.result()["plan_audit_id"].asInt() == asked.auditId);
-    const Answer plainApply = apply({});
+    const Answer plainApply = apply({}, back);  // another plan: the same one again is refused as "nothing changed"
+    if (plainApply.code != 0) std::fprintf(stderr, "%s\n", plainApply.text.substr(0, 1500).c_str());
     CHECK(plainApply.code == 0 && !plainApply.result().contains("plan_audit_id"));
     const Answer after = studioOn(&asked, {"revision", "show"});
     CHECK(after.code == 0 && after.result()["revision"].asString() == plainApply.result()["revision"].asString());
