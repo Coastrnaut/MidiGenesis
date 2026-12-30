@@ -91,6 +91,7 @@ int spendDifferencesOf(const QString& spendFile);
 // system's own call fails.
 enum class BrokenLock { None, Money, KeyRingRun };
 void setLockThatFails(BrokenLock which);
+int locksAskedFor();  // MG-5229: how often this program made one of the two locks above
 // SC-007 (MG-1079 amendment 004): the reservation check alone, the in-memory decision over the cached spend total with
 // nothing in flight. Writes nothing. Returns "ok" or the refusal code (budget.cap_below_spent, budget.over_share).
 std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd);

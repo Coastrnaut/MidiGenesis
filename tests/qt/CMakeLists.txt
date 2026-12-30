@@ -476,6 +476,13 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)
     target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
+    # MG-5229: a real dry run with a share takes no lock, opens no live record and says so (no request, folders of the test).
+    foreach(_mg5229 IN ITEMS dryRunTakesNoLock dryRunOpensNoLiveRecord dryRunSaysWhatItDidNotRead dryRunLeavesTheRecordOfARunAlone
+            practiceDryRunAddsNothingToAResult)
+        add_test(NAME backlog.mg_5229.${_mg5229} COMMAND $<TARGET_FILE:mg_qt_tests> test_real_validation_authz ${_mg5229})
+        set_tests_properties(backlog.mg_5229.${_mg5229} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;MG_NO_LIVE_CALLS=1")
+    endforeach()
     # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
     # Serial because it times the reservation check (under 5 ms each) and races two of its own processes over the spend lock.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
