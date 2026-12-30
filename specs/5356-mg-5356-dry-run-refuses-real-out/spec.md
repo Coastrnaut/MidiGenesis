@@ -14,7 +14,7 @@ command does today when that folder already holds a real run:
 | `real_validation` dry run with a share | refused (MG-5229) |
 | `real_validation` dry run without a share, or with practice answers (`--mock yes`) | writes its plan beside the run; production **replaces** the run's `preflight.json` |
 | `mg_evidence run` that isn't registered (`--dry-run`, `--mock`, development binaries) | **deletes** the run's `result.json`, `manifest.json`, `attempts.jsonl`, `result.md` and `deviations.md`, then writes its own |
-| the same with `--backend cli` and an API-key variable set | adds `cli-preflight-refused.json` to the run's folder |
+| `real_validation` dry run with `--backend cli` and an API-key variable set | adds `cli-preflight-refused.json` to the run's folder |
 | `real_validation` dry run with a key check beside it (`--dry-run yes --preflight yes`) | the key check **replaces** the run's `result.json` with its own |
 | `mg_evidence run` that isn't registered, with `--evidence-dir` | copies its five files over those of a registered run in that second folder and writes `runner-run.json` there |
 | `mg_evidence run-all --dry-run`, `ne6 run --dry-run`, `studio ... --dry-run` | only print |
