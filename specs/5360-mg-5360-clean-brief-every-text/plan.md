@@ -83,9 +83,9 @@ tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
    the focus on the sentence.
 7. **sanitise** skips findings with a `field`: their places belong to another text.
 
-## Plants (patches only, run after the lead's word)
+## Plants (patches only, in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5360/`, run after the lead's word)
 
-- P1: `cleanBrief` keeps the copied intent → `sanitiseBeforeWrite` red.
+- P1: `cleanBrief` doesn't make the copied intent again from the cleaned sentence → the core case with the detail across the cut red.
 - P2: the list of free texts misses the section names → the section case red in both tests.
 - P3: `prepareWrite` scans the sentence only → the guard case red.
 - P4: the checksum is always the sentence's → "a Keep of the sentence doesn't cover a new detail" red.
