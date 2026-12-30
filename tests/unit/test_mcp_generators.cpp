@@ -526,7 +526,8 @@ void TestMcpGenerators::applyCreatesCandidate() {
 }
 
 // MG-1544 amendment 004: generator.apply with guard_pad_bass repairs the stuck line, names the repair and stores the
-// setting with the candidate; without it the candidate holds the line as the engine wrote it.
+// setting with the candidate; switched off, the candidate holds the line as the engine wrote it. An opened plan file has
+// the guard on (MG-4889): a call without the argument repairs too, and the test switches the guard off by name.
 void TestMcpGenerators::applyGuardsPadBass() {
     static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\n"
                                    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY }\n";
@@ -543,7 +544,7 @@ void TestMcpGenerators::applyGuardsPadBass() {
         const Composition& c = s->candidates.at(r.structured["candidate_id"].asString()).project.score;
         return gen::padBassFindings(c.tracks[0].notes, c.timeMap, 0, 8).size();
     };
-    const auto off = apply(nullptr, Json());
+    const auto off = apply("guard_pad_bass", Json(false));
     QVERIFY2(!off.isError, off.text.c_str());
     QVERIFY(found(off) > 0);
     QVERIFY(!off.structured.contains("pad_bass_repairs"));
@@ -552,6 +553,11 @@ void TestMcpGenerators::applyGuardsPadBass() {
     QCOMPARE(found(on), std::size_t{0});
     QVERIFY(on.structured["pad_bass_repairs"].size() > 0);
     QVERIFY(gen::padBassGuardOf(s->candidates.at(on.structured["candidate_id"].asString()).project.score).on);
+    const auto unsaid = apply(nullptr, Json());  // MG-4889: nothing said about the guard, so the opened plan's own setting holds
+    QVERIFY2(!unsaid.isError, unsaid.text.c_str());
+    QCOMPARE(found(unsaid), std::size_t{0});
+    QVERIFY(unsaid.structured["pad_bass_repairs"].size() > 0);
+    QVERIFY(gen::padBassGuardOf(s->candidates.at(unsaid.structured["candidate_id"].asString()).project.score).on);
     QVERIFY(apply("one_note_riff", Json(true)).isError);  // needs the guard
 }
 

@@ -216,6 +216,7 @@ int run() {
         auto put = tx.value()->writeBlobs().put(BlobKind::Candidate, rec.dump());
         CHECK(put.ok() && tx.value()->commit().ok());
         mg::Json ev = mg::Json::object();
+        ev["schema"] = mg::Json("mg.mode.decision/1");  // as every program wrote it; a record without it is damaged (MG-2900)
         ev["subject"] = mg::Json("patch");
         ev["choice"] = mg::Json("reject");
         ev["candidate"] = mg::Json(put->ref.hash);

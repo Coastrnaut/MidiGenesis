@@ -79,7 +79,7 @@ void TestPlanEditUnusedFields::eachFieldIsNamed() {
     QCOMPARE(s.unused(), sentence("Target duration, Instruments, Work to plan (bass, rhythm)"));
     target->setValue(asFilled.brief.targetSeconds);
     QCOMPARE(s.unused(), sentence("Instruments, Work to plan (bass, rhythm)"));
-    QCOMPARE(s.w->findChild<QLabel*>("aiSongUnusedLine")->accessibleName(), QStringLiteral("Changes that this song will not use"));
+    QCOMPARE(s.w->findChild<QLabel*>("aiSongUnusedLine")->accessibleDescription(), QStringLiteral("Changes that this song will not use"));  // a label is read by its text; its name is its description
 }
 
 void TestPlanEditUnusedFields::approvalGoesOn() {
