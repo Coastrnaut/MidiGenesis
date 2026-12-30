@@ -83,7 +83,7 @@ tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
    the focus on the sentence.
 7. **sanitise** skips findings with a `field`: their places belong to another text.
 
-## Plants (patches only, in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5360/`, run after the lead's word)
+## Plants (patches only, in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5360/`, run only after the owner's own yes)
 
 - P1: `cleanBrief` doesn't make the copied intent again from the cleaned sentence → the core case with the detail across the cut red.
 - P2: the list of free texts misses the section names → the section case red in both tests.
