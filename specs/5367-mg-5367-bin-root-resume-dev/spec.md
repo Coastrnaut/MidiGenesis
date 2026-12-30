@@ -19,7 +19,9 @@ Source: MG-5366, Assumptions; reserved by the lead on 2026-12-30.
 ### Session 2026-12-30 (nobody was asked: recorded defaults, each reversible)
 
 - Q: Refuse the resume, or run the development entries again with the frozen programs? → A: Refuse. Running them again
-  would remove their folders, and the journal would still begin as a development run's. A new folder costs nothing more.
+  would remove their folders, and the journal would still begin as a development run's. For a development run a new folder
+  costs nothing more. For a registered run that was once resumed with development programs it does: its good entries are
+  made again in the new folder. Nothing is lost from the old one (ruling 566).
 - Q: What happens with a folder that has no mark at all? → A: It is resumed as before. MG-5366 already treats a missing
   mark as a real run until shown otherwise; refusing here would stop older registered runs from being continued.
 - Q: Is one development mark enough, even on an entry that would run again anyway? → A: Yes. The rule stays short, and
@@ -71,6 +73,9 @@ that it can't be continued with either, instead of being sent from one refusal t
 
 ### User Story 3 - The right resume works as before (Priority: P1)
 
+A stopped registered run is resumed with the frozen programs. It goes on as it does today, also when it is older than
+MG-5366.
+
 **Why this priority**: a stopped registered run must stay resumable; its entries can't be made again at the same cost.
 
 **Independent Test**: made-up registered folders, new and older, each resumed with the frozen programs.
@@ -102,7 +107,8 @@ that it can't be continued with either, instead of being sent from one refusal t
   operator can do.
 - **FR-003**: A refused resume MUST NOT create, change or remove any file in the run folder, temporary leftovers included.
 - **FR-004**: For a mixed folder the message MUST be the same for both kinds of resume: it names one file of each kind and
-  says to start a new folder. This replaces only the message of MG-5366 for this case; code and exit code stay.
+  says to start a new folder. MG-5366 counts a mixed folder as registered; its `--bin-root` resume, which MG-5366 allows, is refused from now on.
+  For `--dev-bin` only the message changes; code and exit code stay.
 - **FR-005**: Marks of a development run MUST be read from the journal, the summary, and each entry's result, manifest and
   running state, not from the self-check result.
 - **FR-006**: A registered resume of a folder without a development mark MUST behave as before this feature: the same
@@ -125,9 +131,11 @@ that it can't be continued with either, instead of being sent from one refusal t
 ## Assumptions
 
 - Only `run-all --resume` is concerned. A new run refuses a folder that isn't empty already.
-- An older folder without any mark could be a development run in which every finished entry failed before it wrote a file.
-  It can't be told from a registered one and is resumed as before; such entries stand in the summary as failed.
+- An older folder without any mark could be a development run that stopped before its summary, and in which every finished
+  entry failed before it wrote its kind (a log may be there). It can't be told from a registered one and is resumed as
+  before; such entries stand in the summary as failed and aren't run again.
 - The separate preflight command for a resume isn't changed: it can pass, and run-all still refuses.
 - The messages are texts that a person sees: the owner approves their wording.
+- No registered test stops a run at every point (MG-5368).
 - No option overrides the refusal.
 - Nothing here sends anything to a provider, and no key is read.

@@ -33,8 +33,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here
-- [ ] T009 The resume tests that must not change pass: quickstart.md step 3 (SC-003)
+- [ ] T008 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here. The gate doesn't run this test, so a green gate is no proof
+- [ ] T009 The resume tests that must not change pass: quickstart.md step 3 (SC-003): `evidence.run_all_resume_rerun_all`, `evidence.run_all_resume_kind`, `evidence.r7_run_all`, `evidence.run_all_named_sealed_refused`, `evidence.run_all_left_out_recorded`, `evidence.run_preflight_selftest`. A run stopped at every point is MG-5368
 - [ ] T010 The owner approves the two messages of contracts/run-all-registered-resume.md
 - [ ] T011 Rows for `evidence.run_all_resume_registered` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 

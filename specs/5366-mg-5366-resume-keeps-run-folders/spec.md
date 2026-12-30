@@ -94,6 +94,7 @@ take that away.
 ### Edge Cases
 
 - **Mixed folder**: a folder that holds both development and registered marks counts as registered.
+  From MG-5367 on, its `--bin-root` resume is refused too (FR-004 there).
 - **Damaged result in a development run**: when the journal says that the run is a development run, an entry file that
   can't be read doesn't stop the resume; the entry runs again, as today. A mark that says registered always stops it.
 - **Damaged result in an older folder**: when the journal doesn't say the kind, one development mark beside a file that
