@@ -689,6 +689,7 @@
         "skills_commands.cmake",
         "skills_cover.cmake",
         "skills_lint.cmake",
+        "skills_table.cmake",
         "slot_cmake_test.cmake",
         "slot_lost_work_test.cmake",
         "slot_refusals_test.cmake",

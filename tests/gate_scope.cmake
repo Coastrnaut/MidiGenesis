@@ -190,7 +190,9 @@ set(MG_GATE_GOVERNANCE
     # MG-659, away and back like them: the real frozen fixture set against its manifest
     r6_fixture_manifest
     # MG-570, MG-1285: the planted refusals of a gate's evidence, away and back like them
-    gate_evidence_negative)
+    gate_evidence_negative
+    # MG-961: the operator's skill texts, without Python
+    operator_skills_table)
 set(MG_GATE_DOCS
     ai_verbs_consent artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
     mg_4554_budget_text mg_4558_ai_guide_text
