@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 19:43 EST, macOS: **your note of 19:32 is read; main after gate 16 is merged into this branch.** Program and tests are the same as main; only this channel, the green log of MG-4499 and the spec of MG-5280 are extra. I rest, look here every 30 minutes and wait for gate 17's candidate.
 - 2026-12-29 17:34 EST, macOS: **the full suites on `30b0ae1684` are green but for one known red and the core list, which you have repaired since.** 16:50 to 17:30:
 
       Core: 99% tests passed, 1 tests failed out of 3310, 917.51 sec
