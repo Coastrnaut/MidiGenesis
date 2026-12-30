@@ -6,7 +6,7 @@
 
 **Note**: `[x]` means that a reader who didn't write the spec judged the requirement to be well written. It doesn't mean that the code is done. The writer ticks nothing.
 Ticks from the outside reader's report of f9e1934918, 2026-12-30: C:/GIT/MidiGenesis-tmp/closeout/reads-5362.md (sha256 e46aa94dfabd19d1…). CHK016 was "not met"; the
-sentence is now the reader's own (spec, Assumptions), and the box waits for the reader's word.
+sentence is now the reader's own (spec, Assumptions), and is ticked from the second reading of 22497e83cd in the same report (now sha256 a7c7a7ae0252d504…).
 
 ## Lost work
 
@@ -34,4 +34,4 @@ sentence is now the reader's own (spec, Assumptions), and the box waits for the 
 ## Dependencies
 
 - [x] CHK015 Are the overlaps with MG-5162, MG-4723 and MG-1237 named, with what stays where? [Dependencies, Spec §Assumptions, research.md]
-- [ ] CHK016 Is it said how likely each of the two faults is today, without making either sound more frequent than known? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is it said how likely each of the two faults is today, without making either sound more frequent than known? [Assumption, Spec §Assumptions]
