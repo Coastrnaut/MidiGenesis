@@ -2830,7 +2830,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_cb "merge_names_the_change;mergeNamesTheChange" "merge_no_keeps_the_branch;mergeNoKeepsTheBranch" "merge_asks_again;mergeAsksAgain"
                 "merge_after_prepare;mergeAfterPrepare" "merge_shows_new_rows;mergeShowsNewRows" "merge_asks_nothing;mergeAsksNothing"
                 "candidate_names_the_change;candidateNamesTheChange" "candidate_no_keeps_the_branch;candidateNoKeepsTheBranch"
-                "candidate_asks_again;candidateAsksAgain" "candidate_asks_nothing;candidateAsksNothing")
+                "candidate_asks_again;candidateAsksAgain" "candidate_asks_nothing;candidateAsksNothing" "own_edit_is_stored_first;ownEditIsStoredFirst")
         list(GET _cb 0 _cb_name)
         list(GET _cb 1 _cb_slot)
         add_test(NAME backlog.mg_5350.${_cb_name} COMMAND mg_studio_tests test_mg5350_changed_branch ${_cb_slot})

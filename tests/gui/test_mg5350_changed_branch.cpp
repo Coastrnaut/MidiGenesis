@@ -54,14 +54,14 @@ struct Studio {
     std::function<bool(const QString&)> yes = [](const QString&) { return true; };  // false: Escape
     QTimer boxes;
 
-    bool start() {
+    bool start(int storeAfterMs = 0) {
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
         o.journalPath = d.filePath("recovery.mgj");
         o.libraryPath = d.filePath("library.sqlite");
         o.extensionDir = d.filePath("extensions");
         o.autosaveMs = 0;
-        o.autosaveDebounceMs = 0;
+        o.autosaveDebounceMs = storeAfterMs;
         o.audioDevice = false;
         o.shell = QStringLiteral("studio2");
         o.workspaceDir = d.filePath("song.mgworkspace");
@@ -290,6 +290,49 @@ private slots:
             QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
             QCOMPARE(s.asked.size(), 0);
             QCOMPARE(pitchIn(*s.song, "main", 2), 50);
+        }
+    }
+
+    // An edit of the person that isn't stored yet, for both commands: it is stored first and never named as a change. With another
+    // writer's version it can't be stored; then nothing is merged or promoted, no question comes and the edit stays.
+    void ownEditIsStoredFirst() {
+        for (const bool candidate : {false, true}) {
+            for (const bool otherWriter : {false, true}) {
+                const QString at = QStringLiteral("candidate %1, other writer %2: ").arg(candidate).arg(otherWriter);
+                Studio s;
+                QVERIFY(s.start(600000));
+                if (candidate) QVERIFY(s.saveCandidate());
+                QVERIFY(s.doc->apply("mine", [](Composition& c) {
+                    c.tracks[0].notes[7].pitch = 47;
+                    return okStatus();
+                }));
+                QVERIFY(s.doc->hasPendingEdits());
+                if (otherWriter) QVERIFY(setPitch(*s.song, "main", 9, 48));
+                const std::string mainWas = tokenOf(*s.song, "main");
+                bool done = false;
+                QString said;
+                if (candidate) {
+                    done = s.stage();
+                    said = s.status();
+                } else {
+                    MergeDialog dlg(s.doc, 0, s.w.get());
+                    dlg.sourceBox()->setCurrentText("alt");
+                    QVERIFY2(dlg.prepare(), qPrintable(at + dlg.statusText()));
+                    done = dlg.mergeNow();
+                    said = dlg.statusText();
+                }
+                QVERIFY2(done != otherWriter, qPrintable(at + said));
+                QVERIFY2(s.asked.isEmpty(), qPrintable(at + s.asked.join(QLatin1Char('|'))));
+                QCOMPARE(s.shown(7), 47);
+                if (otherWriter) {
+                    QVERIFY2(said.startsWith(candidate ? "Not accepted (" : "Not merged ("), qPrintable(at + said));
+                    QCOMPARE(tokenOf(*s.song, "main"), mainWas);
+                    QVERIFY(s.doc->hasPendingEdits());
+                } else {
+                    QCOMPARE(pitchIn(*s.song, "main", 7), 47);
+                    QCOMPARE(pitchIn(*s.song, "main", 2), 50);
+                }
+            }
         }
     }
 

@@ -51,3 +51,7 @@ Independent test: slots mergeAsksNothing, candidateAsksNothing (green before the
 ## Dependencies
 
 T001, T004, T007, T009, T011 before T002, T003; those before T005, T008, T010. T006 with T005. T012 to T015 last. The first story alone is already useful.
+
+## Phase 8: Convergence
+
+- [ ] T016 Tests with an edit of the person that isn't stored yet, alone and with another writer's version, for both commands in tests/gui/test_mg5350_changed_branch.cpp per FR-006 (partial)
