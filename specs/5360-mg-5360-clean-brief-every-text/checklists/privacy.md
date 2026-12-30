@@ -11,18 +11,18 @@ report, named in the notes.
 
 - [x] CHK001 Are all texts of the brief that a person or an AI may word freely listed, and is it said why the others can't hold a detail? [Completeness, Spec §FR-001, Clarifications]
 - [x] CHK002 Is it specified what happens to a detail that is cut in the middle by the copied intent? [Edge Case, Spec §FR-004, US1-2]
-- [ ] CHK003 Are the effects of all four choices defined for a detail that isn't in the sentence? [Completeness, Spec §US2, §FR-008]
+- [x] CHK003 Are the effects of all four choices defined for a detail that isn't in the sentence? [Completeness, Spec §US2, §FR-008]
 - [x] CHK004 Is it said that nothing is resent, booked or sent elsewhere because of the check? [Completeness, Spec §FR-011]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "whole word, same spelling" clear enough to tell which repeats are replaced, also for a part of a name? [Clarity, Spec §FR-002]
+- [x] CHK005 Is "whole word, same spelling" clear enough to tell which repeats are replaced, also for a part of a name? [Clarity, Spec §FR-002]
 - [x] CHK006 Is it unambiguous what a Keep covers and when the question comes again? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
 - [x] CHK007 Do the requirements agree with MG-3450 on one question per sentence and run, and on counts in the records? [Consistency, Spec §FR-002, §FR-006, §FR-009]
-- [ ] CHK008 Is new visible wording named exactly once and marked as waiting for the owner? [Consistency, Spec §FR-008, W1]
+- [x] CHK008 Is new visible wording named exactly once and marked as waiting for the owner? [Consistency, Spec §FR-008, W1]
 
 ## Acceptance Criteria Quality
 
@@ -37,4 +37,5 @@ report, named in the notes.
 
 - `/speckit-implement` reads these boxes and doesn't change them.
 - Ticked 2026-12-29 from `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md` (reading of 1e05064b1d). CHK003 and CHK005 were not met there. CHK008 was
-  met, but its sentence W1 was replaced afterwards by W1 and W2, so it stays open too. All three wait for a second reading.
+  met, but its sentence W1 was replaced afterwards by W1 and W2, so it was read again. All three are ticked from
+  the same file's "Second reading: ab3de840aa".

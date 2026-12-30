@@ -149,7 +149,8 @@ again and choose Sanitise, or press Brief for a new brief from your sentence (*c
 ### Measurable Outcomes
 
 - **SC-001**: With planted details, 0 of the planted words stand in the shown and in the sent request after Sanitise, for a brief read here and for an AI brief, whose own
-  request is searched too. Two limits: a repeat with other capitals, and a part of a name with one or two letters.
+  request is searched too. Three limits: a repeat with other capitals, a part of a name with one or two letters, and a part of a place or of a contact
+  detail ("New York" found, "York" alone stays).
 - **SC-002**: For each of the 7 kinds of free text of FR-001 a planted detail brings exactly 1 question, and 0 calls happen before the answer.
 - **SC-003**: A kept sentence followed by Write brings 1 question in total, as today.
 - **SC-004**: All clean briefs of the test set bring 0 questions, and the request of a clean brief is unchanged byte for byte.
