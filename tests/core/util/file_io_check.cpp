@@ -411,6 +411,7 @@ void placeCase(const fs::path& dir) {
     const fs::path target = dir / "song.mgarchive";
     const fs::path tmp = preparedFile(target);
     std::error_code ec;
+    for (const auto& p : leftovers(target)) fs::remove(p, ec);  // of an earlier run that failed: the folder stays between runs
     for (const bool byLink : {false, true}) {
         const std::string what = byLink ? " (hard link)" : " (rename)";
         pf::SaveOptions o;
