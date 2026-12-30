@@ -149,6 +149,14 @@ void TestMcpGenerators::describeSeedNote() {
     auto open = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
     QVERIFY2(!open.isError, open.text.c_str());
     QVERIFY(!open.structured.contains("seed_note"));
+    // MG-1557 (FR-004): an engine whose seed moves only the rhythm says so here, in the words of the command line.
+    auto rhythm = f.call("generator.describe", args({{"strategy", Json("rg_metric_displacement")}}));
+    QVERIFY2(!rhythm.isError, rhythm.text.c_str());
+    const auto info = gen::GeneratorRegistry::builtin().info("rg_metric_displacement");
+    QVERIFY(info.ok());
+    const std::string note = rhythm.structured["seed_note"].asString();
+    QVERIFY2(note.rfind("seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence", 0) == 0, note.c_str());
+    QCOMPARE(note, gen::seedIndependenceNote(gen::GeneratorRegistry::builtin(), info.value()));
 }
 
 // MG-1536: generator.run with shape_notes shapes given notes with an ex_* strategy (pitches and count kept); with
