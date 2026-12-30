@@ -50,6 +50,11 @@ if(Python3_FOUND)
              "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
     set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
+    # The same program on made-up runs: never skipped, so the gate checks the census too.
+    add_test(NAME governance.r6_corpus_census_planted COMMAND mg_core_tests corpus_census_check
+             "$<TARGET_FILE:midigenesis_studio_core>" planted "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census_planted")
+    set_tests_properties(governance.r6_corpus_census_planted PROPERTIES LABELS governance TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "corpus census planted: OK")
     # MG-739: MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
     # record counts, turns and removal, registry join, unregistered codes, determinism; canary refusal and report scan
     # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still

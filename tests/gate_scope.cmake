@@ -182,7 +182,7 @@ set(MG_GATE_GOVERNANCE
     ledger_pass_rules ledger_audit_rules gate_quiet r6_gate_workflow_manifest_equal r6_fuzz_oracle_selftest
     r6_agent_slot_lost_work r6_mgl_grammar_diff_planted release_regression_runner
     r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
-    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
+    r6_corpus_census r6_corpus_census_planted r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
     r6_citations_recount r8_citations_rule_parity
     # MG-681 and MG-888, away from cf1b87619f, back since 2026-12-29: planted inputs only
