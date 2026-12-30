@@ -201,7 +201,6 @@ Status saveProjectText(const std::string& path, const std::string& text) {
 void setProjectFileLimitForTest(std::size_t bytes) { g_projectFileLimit = bytes == 0 ? kMaxProjectFileBytes : bytes; }
 
 std::string mebibytesText(std::uint64_t bytes) {
-    constexpr std::uint64_t kMiB = 1024u * 1024u;
     const std::uint64_t tenths = (bytes / kMiB) * 10 + ((bytes % kMiB) * 10 + kMiB - 1) / kMiB;
     return std::to_string(tenths / 10) + (tenths % 10 ? "." + std::to_string(tenths % 10) : std::string()) + " MiB";
 }
