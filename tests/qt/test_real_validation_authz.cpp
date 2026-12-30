@@ -138,6 +138,7 @@ private slots:
     void dryRunTakesNoLock();
     void dryRunOpensNoLiveRecord();
     void dryRunSaysWhatItDidNotRead();
+    void dryRunLeavesTheRecordOfARunAlone();
 
 private:
     std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
@@ -1305,7 +1306,7 @@ void TestRealValidationAuthz::dryRunTakesNoLock() {
     for (const auto& [cmd, args] : dryRuns()) {
         const int asked = mgrv::testing::locksAskedFor();
         const Dry d = dryRun(cmd, args, QString("nolock-") + cmd, path("nolock-studio"));
-        QVERIFY2(d.code == 0 && d.plan["verdict"].asString() == "accepted" && d.text.contains("verdict: accepted"), qPrintable(QString("%1: exit %2 %3").arg(cmd).arg(d.code).arg(d.text)));
+        QVERIFY2(d.code == 0 && d.plan["verdict"].asString() == "accepted" && d.text.contains("verdict: accepted (what is already spent was not checked)"), qPrintable(QString("%1: exit %2 %3").arg(cmd).arg(d.code).arg(d.text)));
         QCOMPARE(mgrv::testing::locksAskedFor(), asked);
         QVERIFY(spyZero());
     }
@@ -1365,11 +1366,44 @@ void TestRealValidationAuthz::dryRunSaysWhatItDidNotRead() {
 
         const Dry over = dryRun(cmd, args + QStringList{"--cap", "0.000001"}, QString("say-over-") + cmd, path("say-studio"));
         QVERIFY2(over.code == 3 && over.plan["verdict"].asString() == "refused" && over.text.contains(" USD alone exceeds the "), qPrintable(over.text));
+        const Dry little = dryRun(cmd, args + QStringList{"--allowance-usd", "0.000001"}, QString("say-little-") + cmd, path("say-studio"));
+        QVERIFY2(little.code == 3 && little.text.contains("budget.over_allowance: "), qPrintable(little.text));
+
+        // Without a profile: the fixed stop day has passed, which needs no record to know, and the note says nothing of a profile.
+        const Dry fixed = dryRun(cmd, args, QString("say-fixed-") + cmd, path("say-studio"), false);
+        QVERIFY2(fixed.code == 3 && fixed.text.contains("keyring.hard_stop: ") && fixed.text.contains(note) && !fixed.text.contains("budget profile"), qPrintable(fixed.text));
+        if (QString(cmd) == "fullsong") QVERIFY(fixed.plan["caps"]["credit_gate"]["gate_usd"].asDouble() > 0);
+        if (!production) continue;
+        // What production takes from the money left is an upper limit here, in print and in the written plan.
+        QVERIFY2(d.text.contains("run allowance at most ") && d.text.contains(" USD, stop line (80%) at most ") && d.text.contains(" USD; less when less is left in the share"), qPrintable(d.text));
+        QCOMPARE(d.plan["allowance_note"].asString(), std::string("at most; less when less is left in the share"));
+        QVERIFY(d.plan["album"]["included"].asBool());
+        QVERIFY2(d.text.contains("included: fits under the stop line and the hard cap, if enough is left in the share"), qPrintable(d.text));
     }
-    // Without a profile: the fixed stop day has passed, which needs no record to know, and the note says nothing of a profile.
-    const Dry fixed = dryRun("fullsong", dryRuns().front().second, "say-fixed", path("say-studio"), false);
-    QVERIFY2(fixed.code == 3 && fixed.text.contains("keyring.hard_stop: ") && fixed.text.contains(note) && !fixed.text.contains("budget profile"), qPrintable(fixed.text));
-    QVERIFY(fixed.plan["caps"]["credit_gate"]["gate_usd"].asDouble() > 0);
+}
+
+// A folder that holds a run is refused before anything is written there. The plan of an earlier dry run is no run.
+void TestRealValidationAuthz::dryRunLeavesTheRecordOfARunAlone() {
+    for (const auto& [cmd, args] : dryRuns()) {
+        for (const char* record : {"result.json", "summary.json", "wire.jsonl", "cells.jsonl", "preflight.json"}) {
+            const QString name = QString("held-%1-%2").arg(cmd, record), file = path(name) + "/" + record;
+            QVERIFY(QDir().mkpath(path(name)));
+            const QByteArray bytes = R"({"schema":"a.run/1","committed_usd":1.5})";
+            {
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size());
+            }
+            const Dry d = dryRun(cmd, args, name, path("held-studio"));
+            QVERIFY2(d.code == 2 && d.text.contains("real.out_holds_run: ") && d.text.contains(record), qPrintable(d.text));
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QCOMPARE(f.readAll(), bytes);
+            QCOMPARE(QDir(path(name)).entryList(QDir::Files).size(), 1);
+        }
+        const QString again = QString("again-") + cmd;
+        QCOMPARE(dryRun(cmd, args, again, path("held-studio")).code, 0);
+        QCOMPARE(dryRun(cmd, args, again, path("held-studio")).code, 0);
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)
