@@ -51,6 +51,8 @@ Autonomous run: each answer is the recommended default, a reversible lead decisi
   counts for that track. The comparison with the exported file still catches a wrong one.
 - Q: What about `remove` and `modify` in an answer? → A: They need notes that the records don't hold. NE5' rebuilds nothing from them, and an exported
   note that comes from one stays unattributed.
+- Q: A window whose every answer was refused has no accepted answer. NE5' calls that a record fault of the instrument. Is that changed here? → A: No. Q10 is 0 either
+  way; only the cause class is in question, and the rule file decides it. It is handed to research as a question (Out of Scope).
 - Q: Who writes the expected values? → A: The author of the test by hand from the public rules, before the code. The author had read the product's overlap code
   earlier the same day for another feature. PROTOCOL.md says so, and another reader works the overlap values out again before the pass is recorded.
 
@@ -178,4 +180,5 @@ A window with a record fault is set aside alone, also when another window covers
 
 ## Out of Scope
 
-Changes to MG-1134's records, to the rule file or to the arm names. A run on a real folder.
+Changes to MG-1134's records, to the rule file or to the arm names. A run on a real folder. The cause class of a window whose every answer was
+refused.
