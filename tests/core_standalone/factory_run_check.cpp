@@ -1361,8 +1361,8 @@ MG_TEST_MAIN(factory_run_check) {
                  {FailureKind::MalformedResponse, "cli.uncertain"}, {FailureKind::MalformedResponse, "cli.malformed"}}) {
             Runner r;
             r.run = root / ("twice-" + std::string(code).substr(4));
-            r.planted.answer = [&, kind = kind, code = code](int n) {
-                SendOutcome x = failed(kind, code, "planted");
+            r.planted.answer = [&, k = kind, c = code](int n) {
+                SendOutcome x = failed(k, c, "planted");
                 x.errorKey = n == 1 ? "a" : "b";  // the first differs from the second: no brake yet
                 return x;
             };
