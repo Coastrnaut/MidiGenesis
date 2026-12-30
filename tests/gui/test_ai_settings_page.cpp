@@ -16,6 +16,7 @@
 #include "ai_settings_page.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/netpolicy.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -67,6 +68,7 @@ private slots:
     void init();
     void keyReplaceTestRemove();
     void detectOnOpenAndUseOffer();
+    void offlineStopsTheLook();
     void localSaveAndRemove();
     void localTokenThatStaysIsNamed();
     void lockedStoreIsNotReportedAsEmpty();
@@ -179,6 +181,41 @@ void TestAiSettingsPage::pinnedModelIsSavedAndCleared() {
     QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
     QVERIFY(loadProviderSettings(st).claudePinnedModel.isEmpty());
     QVERIFY(pin->text().isEmpty());
+}
+
+// MG-5361: in Offline neither opening the page nor Detect looks for a model, and the page says why; Local only and online do look.
+void TestAiSettingsPage::offlineStopsTheLook() {
+    const auto choose = [this](NetworkMode m) {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        NetworkSettings n;
+        n.mode = m;
+        saveNetworkSettings(st, n);
+    };
+    choose(NetworkMode::Offline);
+    AiSettingsPage page(deps(true));
+    page.setAttribute(Qt::WA_DontShowOnScreen);
+    QSignalSpy done(page.detector(), &LocalDetectService::finished);
+    page.show();
+    QTRY_COMPARE(done.count(), 1);
+    QCOMPARE(page.localStatus(), detectStateText(DetectState::Offline));
+    auto* detect = page.findChild<QPushButton*>("aiLocalDetect");
+    QVERIFY(detect);
+    posts_.clear();
+    QTest::mouseClick(detect, Qt::LeftButton);
+    QTRY_COMPARE(done.count(), 2);
+    QCOMPARE(page.localStatus(), detectStateText(DetectState::Offline));
+    QVERIFY(!posts_.empty() && posts_.back().first == page.localStatus());
+    QVERIFY(!page.useDetectedButton()->isEnabled());
+    QCOMPARE(detects_.load(), 0);
+    int looks = 0;
+    for (const auto m : {NetworkMode::LocalOnly, NetworkMode::ApprovedRemote}) {  // the mode that is stored now counts
+        choose(m);
+        QTest::mouseClick(detect, Qt::LeftButton);
+        ++looks;
+        QTRY_COMPARE(done.count(), 2 + looks);
+        QCOMPARE(detects_.load(), looks);
+        QVERIFY(page.useDetectedButton()->isEnabled());
+    }
 }
 
 void TestAiSettingsPage::localSaveAndRemove() {
