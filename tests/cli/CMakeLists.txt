@@ -1491,6 +1491,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND
     mg_apply_flags(ws_mcp_send_rights_live)
     add_test(NAME cli.ws_mcp_send_rights_live COMMAND mg_qt_tests ws_mcp_send_rights_live "$<TARGET_FILE:midigenesis_ws>"
              "$<TARGET_FILE:midigenesis_ws_mcp>" "${MG_FIXTURE_DIR}/r7/form_score/synthetic-1.mid" "${CMAKE_CURRENT_BINARY_DIR}/wmsrl")
+    # MG-3591 SC-003: the 32-lane song through the workspace server (edit, merge, new start) and out again.
+    add_test(NAME cli.ws_mcp_lanes COMMAND mg_qt_tests ws_mcp_send_rights_live "$<TARGET_FILE:midigenesis_ws>"
+             "$<TARGET_FILE:midigenesis_ws_mcp>" "$<TARGET_FILE:mg_core_tests>" "${CMAKE_CURRENT_BINARY_DIR}/wmlanes" lanes)
+    set_tests_properties(cli.ws_mcp_lanes PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_lanes: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.ws_mcp_send_rights_live PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights_live: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
