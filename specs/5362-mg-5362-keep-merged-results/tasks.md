@@ -16,7 +16,9 @@ The code (T004, T006 to T008) waits for the bind and the readers; W1 and W2 may 
 - red log: `mg5362-red-6b10a8a7ae.log` (1ef75a992e0e383c), both new tests fail at 6b10a8a7ae, before the code;
 - green log: `mg5362-green-d428291a87.log` (bfe76b022263cdb4), both pass at d428291a87;
 - neighbours log: `mg5362-neighbours-d428291a87.log` (a7c99dab32a0c01b), the four unchanged tests pass at d428291a87;
-- registration log: `mg5362-registration-d428291a87.log` (433f0a6df5809c59), arguments, pass text and TIMEOUT of the two tests.
+- registration log: `mg5362-registration-d428291a87.log` (433f0a6df5809c59), arguments, pass text and TIMEOUT of the two tests;
+- tip log: `mg5362-t013-tip-c10a10dad3.log` (5a6cef1ae6ba), both pass at c10a10dad3;
+- before log: `mg5362-t013-before-6b10a8a7ae.log` (f045115a2770), both fail at 6b10a8a7ae with only the tip's `results_kept_check.cpp` (e9ea319d34cd) copied in.
 
 T004 and T008 stay open: their code is covered by the green log, but no log shows their comments and their line in the guide.
 
@@ -99,7 +101,10 @@ touch the loop of `runParallelBatch`.
 
 From closeout/converge-5362.md (outside reading of 12e7f3d7a5, findings F1 to F3).
 
-- [ ] T013 Print the final hash and the sha256 of the report of the compose without a fault in `tests/workspace/parallel_context/results_kept_check.cpp`, run it with the program of 6b10a8a7ae and with the
-  tip's, compare them and name both logs per SC-003 (partial)
+- [x] T013 (Tip log, before log: the line is the same in both, final hash 7f340b6bfacf..., report b864d245a49e...) Print the final hash and the sha256 of the report of the compose without a fault in `tests/workspace/parallel_context/results_kept_check.cpp`, run it with the program of 6b10a8a7ae and with the
+  tip's, compare them and name both logs per SC-003 (partial). The line is printed since the commit after 6c8dc87a56; the two runs (`quickstart.md`, "The same song as before") are done
 - [ ] T014 Say in `specs/5362-mg-5362-keep-merged-results/spec.md`, Edge Cases, that a move in a group without a fitting part is noticed at the next group that has one per FR-005 (partial)
-- [ ] T015 A case with a moved draft and a reached time limit in the same group in `tests/workspace/parallel_context/results_kept_check.cpp`: each range has its own reason and no review runs per Edge Cases (partial)
+- [x] T015 (Tip log) A case with a moved draft and a reached time limit in the same group in `tests/workspace/parallel_context/results_kept_check.cpp`: each range has its own reason and no review runs per Edge Cases (partial).
+  Written: `checkDraftMovedAndTimeUp` (`batch`, with W1) and `checkComposeMovedAndTimeUp` (`compose`, with W2)
+- [x] T016 (Before log: the missing parts are the first failed checks, the compose's error is printed; tip log) In `tests/workspace/parallel_context/results_kept_check.cpp`, count the stored parts before the sentence W1 in every case with a failed write, and print the error when the compose with a moved draft
+  fails, so that a red run shows the loss itself (closeout/reads-5362.md, third reading, R1). Written after the logs of T002, T003 and T005; the runs of T013 are the first with it
