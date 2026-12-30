@@ -263,7 +263,7 @@ std::string midiOverSongFile(const std::string& cmd, const Args& a) {
     const std::string out = a.get("out");
     if (projectByName.count(cmd)) {
         if (out.size() > 7 && out.ends_with(".mgproj")) return {};  // saved as a project
-        if (cmd == "kick-lock" && asciiLower(out).ends_with(".mgchart")) return {};  // written as a chart
+        if (cmd == "kick-lock" && mg::text::asciiLower(out).ends_with(".mgchart")) return {};  // written as a chart
         return midiOverSong({"--out", out}, "; a name that ends in .mgproj (small letters) saves a project");
     }
     const auto row = projectWay.find(cmd);
