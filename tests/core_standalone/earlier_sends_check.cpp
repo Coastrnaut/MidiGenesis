@@ -90,9 +90,9 @@ struct Yard {
         header.pots["studio"] = 1000000;
         auto journal = ai::BudgetJournal::openOrCreate(api(number) / "budget-journal.jsonl", header);
         if (!journal.ok()) return {};
-        auto id = journal.value().reserveAndDispatch("studio", 1000, {"2026-12-01", std::string(64, 'a'), {}}, std::nullopt, request);
-        if (!id.ok() || (end && !journal.value().settle(id.value(), *end, 0, request).ok())) return {};
-        return id.value();
+        auto reserved = journal.value().reserveAndDispatch("studio", 1000, {"2026-12-01", std::string(64, 'a'), {}}, std::nullopt, request);
+        if (!reserved.ok() || (end && !journal.value().settle(reserved.value(), *end, 0, request).ok())) return {};
+        return reserved.value();
     }
     // A booked request that was given to the network.
     std::optional<ProviderAttemptId> booked(const std::string& model, const std::string& profile = "claude") {

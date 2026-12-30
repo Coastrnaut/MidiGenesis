@@ -46,6 +46,9 @@ int filesIn(const fs::path& dir) {
     return n;
 }
 
+// A song as the text that a project file holds; two songs are the same when these texts are.
+std::string songText(const Composition& c) { return toJson(c).dump(); }
+
 // `points` controller points on one track; the title tells the songs apart and has always one letter.
 Composition song(char title, int points) {
     Composition c;
@@ -96,7 +99,7 @@ void projectFile(const fs::path& dir) {
     check(names(saveProject(path, b, "PLAN"), "project.too_large", limit), "the same with a plan");
     check(bytesOf(path) == before && filesIn(dir) == 1, "the earlier file is unchanged and nothing lies beside it");
     const auto back = loadProject(path);
-    check(back.ok() && back.value() == a, "the earlier file is read");
+    check(back.ok() && songText(back.value()) == songText(a), "the earlier file is read");
 
     const fs::path copies = dir / "copies";
     fs::create_directories(copies);
@@ -109,7 +112,7 @@ void projectFile(const fs::path& dir) {
     check(copy.ok(), "a recovery copy at the limit is written");
     if (copy.ok()) {
         const auto read = loadProject(copy.value());
-        check(read.ok() && read.value() == b, "the recovery copy is read");
+        check(read.ok() && songText(read.value()) == songText(b), "the recovery copy is read");
     }
     setProjectFileLimitForTest(0);
 }
@@ -142,7 +145,7 @@ void keptEdit(const fs::path& dir) {
     edit.song = song('A', 40000);
     check(ws::writeKeptEdit(folder, edit).ok(), "a kept edit is written");
     const auto first = ws::readKeptEdits(folder, "w");
-    check(first.edits.size() == 1 && first.edits[0].song == edit.song, "the kept edit is read");
+    check(first.edits.size() == 1 && songText(first.edits[0].song) == songText(edit.song), "the kept edit is read");
     ws::KeptEdit larger = edit;
     larger.song = song('B', 80000);
     setProjectFileLimitForTest(toJson(larger.song).dump().size());  // the entry around the song does not fit
@@ -151,7 +154,7 @@ void keptEdit(const fs::path& dir) {
     check(!st.ok() && st.error().code == "ws.kept.write" && st.error().message.find("project.too_large") != std::string::npos,
           "a kept edit above the limit is refused");
     const auto after = ws::readKeptEdits(folder, "w");
-    check(after.edits.size() == 1 && after.unreadable.empty() && after.edits[0].song == edit.song, "the earlier kept edit is unchanged");
+    check(after.edits.size() == 1 && after.unreadable.empty() && songText(after.edits[0].song) == songText(edit.song), "the earlier kept edit is unchanged");
 }
 
 void journal(const fs::path& dir) {
@@ -169,7 +172,7 @@ void journal(const fs::path& dir) {
     check(j.append(song('C', 20000)).ok(), "a state at the limit is added");
     setProjectFileLimitForTest(0);
     const auto last = j.recoverLatest();
-    check(last.ok() && last.value() == song('C', 20000), "and is the one that is recovered");
+    check(last.ok() && songText(last.value()) == songText(song('C', 20000)), "and is the one that is recovered");
 }
 
 // At the real limits: more values than the general JSON limit in one state, more than 12,000,000 in a project file.
@@ -177,14 +180,15 @@ void manyValues(const fs::path& dir) {
 #if defined(NDEBUG)
     fs::create_directories(dir);
     const Composition big = song('A', 2600000);
+    const std::string bigText = songText(big);
     const std::string file = pathToUtf8(dir / "big.mgproj");
     check(saveProject(file, big).ok(), "a project file with 13 million values is written");
     auto back = loadProject(file);
-    check(back.ok() && back.value() == big, "and read");
+    check(back.ok() && songText(back.value()) == bigText, "and read");
     RecoveryJournal j(pathToUtf8(dir / "recovery.mgj"));
     check(j.append(big).ok(), "a state with 13 million values is added");
     back = j.recoverLatest();
-    check(back.ok() && back.value() == big, "and recovered");
+    check(back.ok() && songText(back.value()) == bigText, "and recovered");
 #else
     (void)dir;
     std::printf("project_limits_check: 13 million values skipped (debug build)\n");
@@ -231,7 +235,7 @@ void keptCandidate() {
     auto again = orch::CandidateFlow::open(svc.value(), "main");
     check(again.ok() && again.value().damaged().empty(), "after opening again it is not set aside as damaged");
     const Composition* result = again.ok() ? again.value().resultOf(id.value()) : nullptr;
-    check(result && *result == changed, "and it holds the same notes");
+    check(result && songText(*result) == songText(changed), "and it holds the same notes");
 #else
     std::printf("project_limits_check: the kept candidate is skipped (debug build)\n");
 #endif
