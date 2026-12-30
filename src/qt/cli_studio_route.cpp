@@ -49,6 +49,7 @@
 #include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/workspace/consent_store.h"
 
 namespace mg::qt {
@@ -585,7 +586,7 @@ QString userFolderIn(const QString& dataRoot, const char* name) {
     return QDir(dataRoot).filePath(QStringLiteral("MidiGenesis/MidiGenesis Studio/") + QLatin1String(name));
 }
 QString userClaudeFolder(const char* name) {
-    return userFolderIn(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation), name);
+    return userFolderIn(sharedPersonDataFolder(), name);
 }
 bool makeOwnFolder(const QString& dir) {
     if (QFileInfo(dir).isDir()) return true;
@@ -1944,7 +1945,7 @@ QString CliStudioRoute::usageShareFolder() const {
     // MG-4858: the holds lie in the user's own data. While no live call is allowed (every test) the real program can't start, and
     // the person's record is not touched.
     if (!(program_ && program_->fake))
-        return usageHoldsFolder(!ai::noLiveCalls(), QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation));
+        return usageHoldsFolder(!ai::noLiveCalls(), sharedPersonDataFolder());
     const QString env = qEnvironmentVariable("MG_TEST_USAGE_SHARE_DIR");
     if (!env.isEmpty()) return env;
     const QString lockOnly = qEnvironmentVariable("MG_TEST_USAGE_LOCK_DIR");
