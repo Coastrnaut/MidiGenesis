@@ -709,11 +709,14 @@ ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const ai::personal::Rev
             const auto in = [&review](const char* field) {
                 return std::any_of(review.findings.begin(), review.findings.end(), [&](const pd::Finding& f) { return f.field == field; });
             };
-            if (!in("")) {  // MG-5360: the sentence holds none of them
-                if (in("sections")) editor_->sectionsEdit()->setFocus();
+            if (!in("")) {  // MG-5360: the sentence holds none of them; only the section names have a field of their own here
+                const bool sectionsOnly = std::all_of(review.findings.begin(), review.findings.end(), [](const pd::Finding& f) { return f.field == "sections"; });
+                if (sectionsOnly) editor_->sectionsEdit()->setFocus();
                 else sentence_->setFocus();
-                setStatus(tr("Nothing was sent. The details are in the brief below, not in your sentence. Change them there or press Brief again, "
-                             "then prepare it again (%1).")
+                setStatus((sectionsOnly ? tr("Nothing was sent. The details are in the section names, not in your sentence. Change them there, then press "
+                                             "Write again (%1).")
+                                        : tr("Nothing was sent. The details are in a text of the brief that can't be changed here, not in your sentence. Press "
+                                             "Write again and choose Sanitise, or press Brief for a new brief from your sentence (%1)."))
                               .arg(q(pd::summaryLine(review, "edit"))));
                 return PersonalOutcome::Stop;
             }

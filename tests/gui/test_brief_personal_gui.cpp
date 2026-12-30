@@ -76,7 +76,8 @@ const FreeText kFreeTexts[] = {{"intent", [](ai::brief::Brief& b) -> std::string
                                {"tuning", [](ai::brief::Brief& b) -> std::string& { return b.tuning; }},
                                {"feel", [](ai::brief::Brief& b) -> std::string& { return b.feel; }},
                                {"section", [](ai::brief::Brief& b) -> std::string& { return b.sections.back().name; }},
-                               {"role", [](ai::brief::Brief& b) -> std::string& { return b.lanes.back().role; }}};
+                               {"role", [](ai::brief::Brief& b) -> std::string& { return b.lanes.back().role; }},
+                               {"earlier brief", [](ai::brief::Brief& b) -> std::string& { return b.parent; }}};
 }  // namespace
 
 class TestBriefPersonalGui : public QObject {
@@ -367,7 +368,8 @@ private slots:
         for (const auto& text : t->texts) QVERIFY(noWords(QString::fromStdString(text)));
     }
 
-    // MG-5360 FR-008: Edit names the brief when the sentence holds no detail, and goes to the section names when one is there.
+    // MG-5360 FR-008: the sentence holds no detail. Edit goes to the section names when they hold all of them; for a text
+    // without a field here it says how to go on. The brief stays as it is.
     void editNamesTheBrief() {
         Song s;
         ProofEPanel panel(*s.svc);
@@ -378,16 +380,25 @@ private slots:
         QVERIFY(QTest::qWaitForWindowActive(&panel));
         auto* sections = panel.findChild<QLineEdit*>("briefSections");
         QVERIFY(sections);
-        auto b = aiBrief(kClean);
-        b.sections.back().name = kDetail;
-        panel.editor()->setBrief(b);
-        QVERIFY(!sections->hasFocus());
-        QVERIFY(!panel.write());
-        QVERIFY(panel.statusText().contains("The details are in the brief below, not in your sentence."));
-        QVERIFY(noWords(panel.statusText()));
-        QVERIFY(panel.outboundText().isEmpty());
-        QVERIFY(sections->hasFocus());
-        QCOMPARE(ai::brief::briefHash(panel.editor()->brief()), ai::brief::briefHash(b));
+        auto* sentence = panel.findChild<QPlainTextEdit*>("proofESentence");
+        QVERIFY(sentence);
+        for (const FreeText& f : kFreeTexts) {
+            const bool section = f.name == std::string("section");
+            auto b = aiBrief(kClean);
+            f.of(b) = kDetail;
+            panel.editor()->setBrief(b);
+            (section ? static_cast<QWidget*>(sentence) : sections)->setFocus();
+            QVERIFY(!panel.write());
+            QCOMPARE(panel.statusText(),
+                     section ? QStringLiteral("Nothing was sent. The details are in the section names, not in your sentence. Change them there, then "
+                                              "press Write again (1 personal detail: name 1; edit).")
+                             : QStringLiteral("Nothing was sent. The details are in a text of the brief that can't be changed here, not in your sentence. "
+                                              "Press Write again and choose Sanitise, or press Brief for a new brief from your sentence (1 personal "
+                                              "detail: name 1; edit)."));
+            QVERIFY(panel.outboundText().isEmpty());
+            QVERIFY(section ? sections->hasFocus() : sentence->hasFocus());
+            QCOMPARE(ai::brief::briefHash(panel.editor()->brief()), ai::brief::briefHash(b));
+        }
     }
 };
 
