@@ -54,9 +54,9 @@ src/cli_ws/studio_host.cpp:787 (local model only); src/qt/factory_cli_route.cpp:
 | src/evolution/comparative_benchmark.cpp:584, :595 | `studio lab` runs offline; the arms that ask an AI are run by the experiment tool |
 | src/orchestration/concurrent_realisation.cpp:83, long_plan.cpp:84, plan_rule_arms.cpp:102 and :107, plan_tool_loop.cpp:72, batch_campaign.cpp:860 | no caller in `src/` |
 | src/ai/bar_diff_request.cpp:188 | no caller in `src/` |
-| src/orchestration/routing.cpp:282 | no caller of its send in `src/` was found; one request at most |
+| src/orchestration/routing.cpp:282 | `RoutedDispatcher` has no caller in `src/` |
 | src/cli/studio/studio_mgl.cpp:320, src/gui/provider_studio.cpp:1433, src/cli/studio/studio_toolsafety_inject.cpp, src/mcp/studio/studio_toolsafety_*.cpp, src/orchestration/gen_f16_mock.cpp | mock answers only |
 
-The remaining calls of `send` are layers that pass one request on (consent, privacy, budget, key ring, audit, pause, identity, output limit, lock note, offer, fault injection) and src/qt/midi_devices.cpp:508, which sends to a MIDI port.
+The remaining calls of `send` are layers that pass one request on (consent, privacy, budget, key ring, audit, pause, identity, output limit, lock note, offer, fault injection, the gate of a Composer run, parallel roles, keeping an answer, counting) and src/qt/midi_devices.cpp:508, which sends to a MIDI port.
 
 Result: every place that sends several paid requests for one action keeps its answers. The place that R5 marked "needs its own id" is repaired by MG-4103.
