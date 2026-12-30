@@ -60,7 +60,7 @@
 
 - [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4286-silent-fallback.patch,
   planted-4286-retry-stored-key.patch, planted-4286-replace-not-chosen.patch; each makes its tests in quickstart.md fail
-- [ ] T013 Red with the fix's part taken out (planted runs of 2026-12-23 on e5f6daf824:
+- [X] T013 (2026-12-30, closeout/reads-g22-c.md) Red with the fix's part taken out (planted runs of 2026-12-23 on e5f6daf824:
   joint-23dec-planted-rounds.txt rounds D and E, joint-23dec-planted-switched.txt): each of the ten `backlog.mg_4286.*` tests
   of commit 3bb541766c but the control `chosen_account_used` fails. Not run on 3bb541766c itself. Never red:
   `rejected_accounts_refused` (a control that came with the fix), and, as separate parts, Retry's new checker at every press,
