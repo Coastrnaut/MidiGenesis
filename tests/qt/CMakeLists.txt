@@ -1137,7 +1137,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5228: a lost call record is said and holds the next send; a cut-off Claude Code call is named once (offscreen, stand-ins).
-    foreach(_mg5228 IN ITEMS apiLostRecordIsSaidAndHolds openingSavesTheKeptLine killedCallIsNamedOnce readOnlyWindowMakesNoPromise startNotSavedStartsNothing endedCallsAreNotNamed notStartedIsMarked runningCallIsNotNamed newSongCallIsNamed)
+    foreach(_mg5228 IN ITEMS apiLostRecordIsSaidAndHolds openingSavesTheKeptLine closingSavesTheKeptLine openingSavesTheKeptCliLine killedCallIsNamedOnce readOnlyWindowMakesNoPromise startNotSavedStartsNothing endedCallsAreNotNamed notStartedIsMarked runningCallIsNotNamed newSongCallIsNamed)
         add_test(NAME backlog.mg_5228.${_mg5228} COMMAND mg_studio_tests test_mg5228_send_records ${_mg5228})
         set_tests_properties(backlog.mg_5228.${_mg5228} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

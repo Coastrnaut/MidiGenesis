@@ -24,7 +24,7 @@ None: the two stories touch different routes.
 - [x] T003 [US1] (the same log: no. 2272 and 2273 Passed) Tests `apiLostRecordIsSaidAndHolds` and `openingSavesTheKeptLine` in tests/gui/test_mg5228_send_records.cpp
 - [x] T004 [US1] (the same log: core.api_verb_route no. 623 Passed) Kept lines ("kept, then saved (once) or let go"), `callRecordLost`, `keptRecordProblem`, `saveKeptRecordLines`, and the refusal in include/midigenesis/ai/api_verb_route.h and src/ai/api_verb_route.cpp
 - [x] T005 [US1] (the same log: apiLostRecordIsSaidAndHolds no. 2272 Passed) The look before the questions and the word beside the answer in src/gui/api_verb_transport.cpp
-- [ ] T006 [US1] Save what is kept at the opening of a song (a window that writes) and at the close in src/gui/mainwindow.cpp
+- [ ] T006 [US1] Save what is kept at the opening of a song (a window that writes) and at the close in src/gui/mainwindow.cpp (Still open 2026-12-30: reads-g31.md found no test of the saving at the close. Test written: backlog.mg_5228.closingSavesTheKeptLine; syntax checked, not built. Open until a gate has run it.)
 
 ## Phase 4: User Story 2 - A Claude Code call that was cut off is named (P1)
 
@@ -33,7 +33,7 @@ None: the two stories touch different routes.
 - [x] T007 [US2] (the same log: no. 2274 to 2280 Passed) Tests `killedCallIsNamedOnce`, `readOnlyWindowMakesNoPromise`, `startNotSavedStartsNothing`, `endedCallsAreNotNamed`, `notStartedIsMarked`, `runningCallIsNotNamed`, `newSongCallIsNamed` in tests/gui/test_mg5228_send_records.cpp
 - [x] T008 [US2] (the same log: killedCallIsNamedOnce no. 2274, startNotSavedStartsNothing no. 2276, notStartedIsMarked no. 2278, runningCallIsNotNamed no. 2279 Passed) Start record (schema `mg.studio_cli_start/1`, events `start`, `not_started`, `told`), the lock per call and `start_id` in src/qt/cli_studio_route.cpp
 - [x] T009 [US2] (the same log: no. 2274 to 2280 Passed) `openCliCalls` ("no `not_started`, no `told` and no call record with its `start_id` exists, and its lock is free"), `cliCallsTold` and the notice's text in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
-- [ ] T010 [US2] `verbCliFolder` and `saveKeptCliRecord` in src/gui/ai_connection.h, src/gui/ai_connection.cpp, src/gui/ai_connection_wiring.h, src/gui/ai_connection_wiring.cpp; the notice at the opening in src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T010 [US2] `verbCliFolder` and `saveKeptCliRecord` in src/gui/ai_connection.h, src/gui/ai_connection.cpp, src/gui/ai_connection_wiring.h, src/gui/ai_connection_wiring.cpp; the notice at the opening in src/gui/mainwindow.h and src/gui/mainwindow.cpp (Still open 2026-12-30: reads-g31.md found no test that a kept Claude Code line is saved at the opening. Test written: backlog.mg_5228.openingSavesTheKeptCliLine; syntax checked, not built. Open until a gate has run it.)
 
 ## Phase 5: Polish
 

@@ -24,6 +24,7 @@
 
 #include "../support/make_song_folder.h"
 #include "ai_connection.h"
+#include "ai_connection_wiring.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
@@ -293,6 +294,65 @@ private slots:
         QCOMPARE(again.apiCalls, std::size_t(0));
         QCOMPARE(eventsOf(record), (std::vector<std::string>{"open", "answer", "close"}));
         QCOMPARE(p->calls(), 1);
+    }
+
+    // FR-003: a line that was lost while the song was open is saved when the window closes, not only at the next opening.
+    void closingSavesTheKeptLine() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
+        MainWindow w(windowOptions(d, false));
+        QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Records")).ok());
+        const std::string id = w.document()->workspaceService()->info().id.str();
+        const QString folder = d.filePath("claude-api"), record = apiRecord(folder, id);
+        const auto p = script(1);
+        const auto route = apiRoute(p, folder);
+        QVERIFY(route->grantConsent(id).ok());
+        p->during = [&] { setWritable(record, false); };
+        const auto sent = route->send(id, "Create a funk song.", ai::SongContent::noSong());
+        setWritable(record, true);
+        QVERIFY(sent.ok && sent.callRecordLost);
+        QCOMPARE(eventsOf(record), std::vector<std::string>{"open"});
+        QVERIFY(w.close());
+        QCOMPARE(eventsOf(record), (std::vector<std::string>{"open", "answer", "close"}));
+        QCOMPARE(p->calls(), 1);
+    }
+
+    // FR-003: opening a song also saves the kept line of a Claude Code call, so that the call isn't named as one without a known end.
+    void openingSavesTheKeptCliLine() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
+        const std::string id = openSong(d, false).id;
+        QVERIFY(!id.empty());
+        Cli cli(d, id);
+        QVERIFY(cli.open("replay"));
+        const QString calls = cli.file("calls.jsonl");
+        QVERIFY(QDir().mkpath(QFileInfo(calls).absolutePath()));
+        {
+            QFile empty(calls);
+            QVERIFY(empty.open(QIODevice::WriteOnly));
+        }
+        setWritable(calls, false);
+        const auto out = cli.send();
+        setWritable(calls, true);
+        QVERIFY(out && out->started && out->response.ok && out->callRecordLost);
+        QVERIFY(readAll(calls).isEmpty());
+        QCOMPARE(int(openCliCalls(cli.data(), id).calls.size()), 1);  // without the line it would be named
+
+        // Held here past the window's end: the route's own last try, when it goes away, can't be what saved the line.
+        const std::shared_ptr<CliStudioRoute> route = std::move(cli.route);
+        MainWindow w(windowOptions(d, false));
+        installAiConnectionStatus(&w, d.filePath("settings.ini"))->setCliRoute(route);
+        QVERIFY(readAll(calls).isEmpty());
+        QVERIFY(w.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Records")).ok());
+        const auto line = Json::parse(readAll(calls).trimmed().toStdString());  // one line, so one record
+        QVERIFY(line.ok());
+        QCOMPARE(line.value()["start_id"].asString(), out->callRecord["start_id"].asString());
+        QVERIFY(openCliCalls(cli.data(), id).calls.empty());
+        QVERIFY2(!w.statusBar()->currentMessage().contains(QStringLiteral("Claude Code call")), qPrintable(w.statusBar()->currentMessage()));
+        QCOMPARE(route->programStarts(), 1);
+        w.close();
     }
 
     // US2: the studio is killed while Claude Code works. A window that asks nothing says it in the status line; the next one that
