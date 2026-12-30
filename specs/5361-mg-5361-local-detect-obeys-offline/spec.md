@@ -10,6 +10,19 @@ Context: the AI settings page looks for a model server on this computer, once wh
 **Detect** (MG-589). That look has its own fixed rule and never reads the person's network mode. So it contacts the server on this computer
 also after the person has chosen Offline. Other requests, such as Retry of the local connection (MG-2335), are refused then.
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: MG-4227 decided that looking for a model on this computer may go on in Offline, and MG-4438 put that into the tooltip. Which holds? → A: the
+  ledger's MG-5361 is newer and changes it for the AI settings page. Those two folders aren't edited. The tooltip and the guide must follow.
+- Q: Does "no network mode was ever chosen" count as Offline here? → A: no. A first look before any choice is what MG-589 gives a new user, and the
+  studio calls this state "no network mode was chosen yet", not Offline. The Claude key check of MG-4227 makes the same difference.
+- Q: Does the page look again by itself once Offline is left? → A: no. The page says that Detect does it.
+- Q: What about Connect AI and Compose with AI? → A: unchanged. They ask first, and the answer covers that one look (MG-2576).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline means no connection at all (Priority: P1)
@@ -58,7 +71,9 @@ Offline is the reason and what to do.
 - **FR-004**: A stored key of a local server MUST NOT be read for a refused look.
 - **FR-005**: With Local only, with online mode, and with no mode chosen, the look MUST stay as it was: the same addresses, order and results.
 - **FR-006**: A network mode that is lost or can't be read MUST count as Offline.
-- **FR-007**: Tests MUST use stand-in servers only: no live model, no key store.
+- **FR-007**: The tooltip of the Offline choice MUST NOT promise any more that a model on this computer can be found by looking for it; it MUST name
+  the two ways that still can, after the person allows it. The guide must say the same.
+- **FR-008**: Tests MUST use stand-in servers only: no live model, no key store.
 
 ### Key Entities
 
