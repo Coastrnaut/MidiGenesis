@@ -59,8 +59,8 @@ MVP is US1 (the k-1 planted fault). US2 adds the budget rules. No splits.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Plant a dry run whose effort alone differs from the registration and expect evidence.arm_registration.model per FR-003 (partial)
-- [ ] T014 Plant a record with two faults and check that both reasons are listed per FR-006 (partial)
+- [x] T013 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.cap_0054.ac01_check_paid_arm_d_registration no. 5046 Passed, pair effort-differs) Plant a dry run whose effort alone differs from the registration and expect evidence.arm_registration.model per FR-003 (partial)
+- [x] T014 (the same log and test, no. 5046, pair two-faults) Plant a record with two faults and check that both reasons are listed per FR-006 (partial)
 
 ## Gate 4c review (2026-12-25)
 
