@@ -6,6 +6,7 @@
 
 #include "canonjson.h"
 #include "run.h"
+#include "secret.h"
 #include "transcript.h"
 
 #include <algorithm>
@@ -415,6 +416,25 @@ mg::Json replayRejections(const Session& s, const std::vector<mg::Json>& recs) {
     return rows;
 }
 
+// MG-5348: a replay works on copies in the session's own folders. When it ends, also with a refusal, those that hold a key-shaped
+// value are deleted; the report and all other copies stay.
+struct KeyedCopies {
+    std::vector<fs::path> folders;
+    ~KeyedCopies() {
+        try {
+            for (const auto& folder : folders) {
+                std::error_code walk, ec;
+                std::vector<fs::path> files;
+                for (fs::recursive_directory_iterator it(folder, walk), end; !walk && it != end; it.increment(walk))
+                    if (it->is_regular_file(ec)) files.push_back(it->path());
+                for (const auto& f : files)
+                    if (const auto data = readBytes(f); data && keyShapedText(*data)) fs::remove(f, ec);
+            }
+        } catch (const std::exception&) {  // the replay's own result counts
+        }
+    }
+};
+
 std::string pyStr(const mg::Json& v) {
     if (v.isNull()) return "None";
     if (v.isString()) return v.asString();
@@ -443,6 +463,7 @@ mg::Json opReplay(const std::vector<std::string>& tokens) {
     }
     fs::path fresh;
     std::error_code ec;
+    KeyedCopies copies{{s.dir / "replay-check"}};
     if (!opts.get("fresh").empty()) {
         fresh = run::resolvePath(pathFromUtf8(opts.get("fresh")));
         if (fs::exists(fresh, ec) && (!fs::is_directory(fresh, ec) || !fs::is_empty(fresh, ec)))
@@ -450,6 +471,7 @@ mg::Json opReplay(const std::vector<std::string>& tokens) {
     } else {
         fresh = s.dir / "replay-scratch";
         fs::remove_all(fresh, ec);
+        copies.folders.push_back(fresh);
     }
     const std::vector<mg::Json> recs = s.records();
     if (opts.get("bin").empty() && !s.local.contains("bin")) throw std::runtime_error("'bin'");

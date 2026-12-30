@@ -598,14 +598,15 @@ class Client:
         entry = next((c for c in catalog.get("commands", []) if c.get("id") == command_id), None)
         tokens = client_tokens(entry["words"] if entry else command_id.split(), words, params)
         try:
+            # First, as `op` does: the words of every other refusal are written to rejected.jsonl (MG-5348).
+            if secret_like(tokens) is not None:
+                raise OpError("validation", "op.validation.secret_like", "an argument looks like a credential")
             if entry is None:
                 raise OpError("usage", "op.usage.unknown_request", f"unknown studio command {command_id}")
             provider = params.get("provider")
             if provider is not None and not CLIENT_PROVIDER.match(str(provider)):
                 raise OpError("refused", "op.validation.provider",
                               "field provider: only offline, mock, mock:<script> or replay:<transcript>")
-            if secret_like(tokens) is not None:
-                raise OpError("validation", "op.validation.secret_like", "an argument looks like a credential")
             entry, extra_words, rest = studio_request(catalog, tokens, {})
         except OpError as e:
             client_rejection(s, e, tokens)

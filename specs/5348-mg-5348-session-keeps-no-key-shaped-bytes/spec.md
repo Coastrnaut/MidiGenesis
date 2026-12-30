@@ -31,8 +31,8 @@ Autonomous run: each question is answered with a documented default (reversible)
   that.
 - Q: Does the record change? → A: No. Hash and size of the true bytes stay in it.
 - Q: What can a replay then not do? → A: It still finds equal output by its hash. Where output differs in a harmless field such as a time, it
-  needs the kept bytes; without them it reports a mismatch, never a false match. An operator's file that is gone from the scratch folder can't be
-  placed again, and the replay says so with the present words.
+  needs the kept bytes; without them it reports a mismatch, never a false match. An operator's file that is gone from the scratch folder, or was changed
+  there by a later step, can't be placed again, and the replay says so with the present words.
 - Q: Home folder paths? → A: Open. MG-957 FR-007 forbids them too, and `session.json` and `blobs` can hold them. The owner is asked
   (`closeout/words-g18.md`); this feature neither changes that rule nor meets that part of it.
 
@@ -47,7 +47,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 **Acceptance Scenarios**:
 
 1. **Given** a song file whose title has the shape of a key, placed in the scratch folder, **When** a recorded program prints that title, **Then** the
-   key is in no file of the session outside the scratch folder, and the record names hash and size of the output.
+   key is in no file of the session outside its folder `scratch`, and the record names hash and size of the output.
 2. **Given** a song with an ordinary title, **When** the same is done, **Then** its output is kept as before.
 3. **Given** the same steps in both programs, **When** the kept files, the list of placed files and the state of the scratch folder are compared,
    **Then** they are equal byte for byte.
@@ -61,14 +61,19 @@ Autonomous run: each question is answered with a documented default (reversible)
 **Acceptance Scenarios**:
 
 1. **Given** such a session with its scratch folder, **When** it is replayed, **Then** the replay matches.
-2. **Given** the placed file is gone from the scratch folder, **When** it is replayed, **Then** the replay stops and names the file.
+2. **Given** the placed file is gone from the scratch folder or was changed there later, **When** it is replayed, **Then** the replay stops and names the file.
+3. **Given** a session whose script transcript holds a key, **When** it is replayed in the session's own folders `replay-scratch` and `replay-check`, **Then** the
+   replay matches and afterwards neither folder holds the key.
 
 ### Edge Cases
 
-- The scratch folder and a replay's own working copies are the operator's files at work; they aren't looked at and aren't changed.
+- The folder `scratch`, and a folder that the operator names for a replay (`--fresh`), hold the operator's files at work; they aren't looked at and aren't changed.
+- A replay's own working copies (`replay-scratch`, `replay-check`) are needed while it runs. Those that hold a key are deleted when it ends, also after a refusal; after
+  a crash they stay until the next replay.
 - An ordinary text such as "bearer of news" has the shape too. Its output isn't kept; the consequence is the one for a replay above.
 - Sessions recorded earlier are not searched or changed.
-- A key split over two outputs, or packed (zip), isn't found.
+- A key split over two outputs, packed (zip) or written as UTF-16 isn't found. File names and `plan.json` aren't searched.
+- `sk-` counts anywhere in a word: "task-" with 20 more letters, digits or hyphens has the shape too.
 
 ## Requirements *(mandatory)*
 
@@ -79,15 +84,18 @@ Autonomous run: each question is answered with a documented default (reversible)
 - **FR-003**: Both programs that write sessions MUST decide alike and write the same files.
 - **FR-004**: All other bytes MUST be kept as before.
 - **FR-005**: A replay MUST NOT report a match that it can't show, and MUST match when the output is equal.
+- **FR-007**: A request that is refused MUST be asked for a key before anything else, in both programs, so that its words aren't written down with the key.
+- **FR-008**: When a replay ends, its working copies in the session MUST hold no key.
 - **FR-006**: Nothing about a withheld output MUST be printed or logged that repeats any part of the value.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Planted keys found in the session outside the scratch folder: 0 of 4 shapes, in both programs (before: 4 of 4).
+- **SC-001**: Planted keys found in the session outside its folder `scratch`: 0 of 4 shapes, in both programs, also after a replay and after a refused unknown command
+  (before: 4 of 4).
 - **SC-002**: Files that differ between the two programs: 0.
-- **SC-003**: The replay of such a session matches in 2 of 2 programs, and names the missing file in 1 of 1 tries.
+- **SC-003**: The replay of such a session matches in 2 of 2 programs, and names the missing or changed file in 2 of 2 tries.
 
 ## Assumptions
 

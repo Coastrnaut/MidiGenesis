@@ -21,6 +21,9 @@ description: "Task list for MG-5348: a recorded session keeps no output that hol
 
 - [ ] T004 [US2] Replay of both sessions, and of one without its placed file, in `tests/r6/operator/transcript/transcript_redaction.cmake` (FR-005)
 
+- [ ] T007 [US1] An unknown command with a key, in `tests/r6/operator/transcript/transcript_redaction.cmake`, then the order of the questions in `scripts/experiments/studio.py` (FR-007)
+- [ ] T008 [US2] A replay in the session's own folders, in `tests/r6/operator/transcript/transcript_redaction.cmake`, then the clean-up in `tools/evidence/op_replay.cpp` (FR-008)
+
 ## Phase 3: Polish
 
 - [ ] T005 Say in `docs/lab/engineering/rounds/round6/operator/op-cli.md` what isn't kept

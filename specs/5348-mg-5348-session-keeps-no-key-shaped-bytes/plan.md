@@ -23,6 +23,8 @@ the smallest mirrored change; tests first). Post-design re-check: unchanged, pas
 | FR-001, FR-004 | `tools/evidence/op_child.cpp` (keepBlob) | returns when the bytes hold a key shape |
 | FR-003 | `tools/evidence/secret.{h,cpp}` | the existing test for the four shapes gets a name others can call |
 | FR-003 | `scripts/experiments/studio.py` (keep_blob) | the same, with its existing patterns read as bytes |
+| FR-007 | `scripts/experiments/studio.py` (Client.call) | the question about a key comes first; `op` does so already |
+| FR-008 | `tools/evidence/op_replay.cpp` | when a replay ends, copies with a key in `replay-check` and in its own `replay-scratch` are deleted |
 | FR-002, FR-005, FR-006 | none | the record is made from the true bytes; the replay's rules stay |
 
 ## Project Structure
