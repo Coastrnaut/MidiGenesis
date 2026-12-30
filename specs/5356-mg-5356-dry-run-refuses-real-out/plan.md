@@ -14,7 +14,7 @@ MG-5229 for every dry run, before anything can be written, and knows practice re
 **Language/Version**: C++20; Qt 6 in `real_validation` only.
 **Primary Dependencies**: none new.
 **Storage**: files in the output folder; they are only read before a refusal.
-**Testing**: CTest `evidence.status_guard_real_out` (new case of an existing program), `test_real_validation_authz`, `factory_songs_sent_before`.
+**Testing**: CTest `evidence.status_guard_single`, `test_real_validation_authz`, `backlog.mg_4810.pause_names_songs_sent`.
 **Target Platform**: Windows x64 of record; Linux and macOS through the same code.
 **Project Type**: command line tools.
 **Performance Goals**: none; at most a dozen small file reads before a dry run.
@@ -52,13 +52,12 @@ specs/5356-mg-5356-dry-run-refuses-real-out/
 ```text
 tools/evidence/run.cpp                              # the check before the folder is cleared
 tests/tools/real_validation.cpp                     # dryRunFolderGate for every dry run; the mark in production's plan
-tests/evidence/status_guard/test_status_guard.cpp   # case real_out
-tests/evidence/CMakeLists.txt                       # registers the case
+tests/evidence/status_guard/test_status_guard.cpp   # more checks in the case single
 tests/qt/test_real_validation_authz.cpp
 tests/cli/factory/test_factory_songs_sent_before.cpp
 ```
 
-**Structure Decision**: no new file; one new test registration in an existing list.
+**Structure Decision**: no new file and no new test registration.
 
 ## Complexity Tracking
 
