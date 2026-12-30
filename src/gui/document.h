@@ -250,6 +250,8 @@ public:
     // (main at the opening when it showed none). Empty: not known. sawMain: the person made this version from another branch.
     std::optional<ws::RevisionId> mainSeen() const;
     void sawMain(const ws::RevisionId& version);
+    // MG-5350: false when the song folder holds another version as the head of the active branch (when it can't be read: true).
+    bool activeBranchIsAt(const ws::RevisionId& version) const;
     // Code of the last refusal ("" after a success).
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.

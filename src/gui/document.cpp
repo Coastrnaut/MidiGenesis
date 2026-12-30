@@ -1356,6 +1356,14 @@ void StudioDocument::sawMain(const ws::RevisionId& version) {
     if (ws_) ws_->mainSeen = version;
 }
 
+bool StudioDocument::activeBranchIsAt(const ws::RevisionId& version) const {
+    if (!ws_) return true;
+    if (const auto all = ws_->service->branches(); all.ok())
+        for (const auto& b : all.value())
+            if (b.id == ws_->bridge->head().branch.id) return b.head == version;
+    return true;
+}
+
 StudioDocument::PlanStatus StudioDocument::planStatus() const {
     PlanStatus s;
     if (ws_) {

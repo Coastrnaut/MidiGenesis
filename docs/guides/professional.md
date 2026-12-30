@@ -1074,6 +1074,9 @@ range), then Prepare merge. Where both branches changed the same thing, a table 
 values and you choose Keep current, Take incoming, Take base or a manual value before Merge. The result is one version
 with both branches as parents; locks are respected.
 
+If another program changed the current branch after the window last showed it, Merge names the changed places and asks first.
+No is the default answer and stores nothing. If the change brings other conflicts, the merge is prepared again and you look at it before you press Merge again.
+
 When both branches added a track or a note, the merged song has both, without a question. If the number that MidiGenesis gave to the
 new track or note is already in use, the one from the other branch gets a new number. After Prepare and after Merge
 the text names these tracks with old and new number, and their notes by bars.
@@ -1116,7 +1119,7 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
-to Merge from branch.
+to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
 
 A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
 reason. It stays stored, but it can't be applied or discarded; the others work as usual.

@@ -9,6 +9,7 @@
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QStringList>
@@ -108,17 +109,26 @@ ws::MergeScope MergeDialog::currentScope() const {
 }
 
 bool MergeDialog::prepare() {
+    // MG-5350: the studio may follow another writer while this window is open. An edit that waits here is stored at Merge and is the
+    // person's own, so then the version shown after that counts.
+    if (!seen_ && doc_->bridge() && !doc_->hasPendingEdits()) seen_ = shownVersion(*doc_->bridge());
+    return prepareFrom(source_->currentText(), currentScope());
+}
+
+bool MergeDialog::prepareFrom(const QString& source, const ws::MergeScope& scope) {
     QString why;
     staged_.reset();
     rows_.clear();
     table_->setRowCount(0);
     merge_->setEnabled(false);
-    auto staged = doc_->stageMerge(source_->currentText(), currentScope(), &why);
+    auto staged = doc_->stageMerge(source, scope, &why);
     if (!staged) {
         status_->setText(tr("Not prepared (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
     staged_ = std::move(staged);
+    preparedFrom_ = source;
+    preparedScope_ = scope;
     const auto stale = ws::staleParts(*staged_);
     // MG-4263 (FR-008): what an earlier merge left behind is taken unless the person leaves it out again, row by row.
     const auto leftBehind = ws::askLeftBehind(*staged_);
@@ -145,7 +155,7 @@ bool MergeDialog::prepare() {
                               std::none_of(rows_.begin(), rows_.end(), [](const ws::ConflictRow& row) { return row.options.size() > 1; });
     merge_->setEnabled(!nothingTaken);
     const std::size_t taken = staged_->applied.size() + leftBehind.size(), questions = rows_.size() - leftBehind.size();
-    status_->setText(nothingTaken ? tr("Nothing will be taken from %1.").arg(source_->currentText())
+    status_->setText(nothingTaken ? tr("Nothing will be taken from %1.").arg(source)
                      : questions == 0 ? tr("%1 change(s) will be taken; no conflicts.").arg(taken)
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
                                          .arg(taken)
@@ -163,7 +173,7 @@ bool MergeDialog::prepare() {
     }
     // MG-4263: before Merge is clicked, the window says what stays in the draft and what an earlier limited merge left.
     if (staged_->partial())
-        status_->setText(status_->text() + tr(" %1 change(s) stay in %2 and can be merged later.").arg(staged_->rest.size()).arg(source_->currentText()));
+        status_->setText(status_->text() + tr(" %1 change(s) stay in %2 and can be merged later.").arg(staged_->rest.size()).arg(source));
     std::vector<std::string> earlier, earlierTracks, unclearAsked, unclearOnly;
     for (const auto& e : staged_->earlierPartial) (e.item.rfind("track:", 0) == 0 ? earlierTracks : earlier).push_back(e.item);
     for (const auto& e : staged_->unclear) {
@@ -192,17 +202,73 @@ bool MergeDialog::setChoice(int row, ws::ConflictChoice choice) {
     return true;
 }
 
+ws::ConflictChoice MergeDialog::choiceIn(int row) const {
+    auto* box = qobject_cast<QComboBox*>(table_->cellWidget(row, 5));
+    return static_cast<ws::ConflictChoice>(box ? box->currentData().toInt() : 0);
+}
+
+// MG-5350: the choices are answers to rows, so they stand for every row that is still the same.
+bool MergeDialog::prepareAgain() {
+    const auto applied = staged_->applied;  // names only, so a newer version of the source counts as different too
+    const ws::RevisionId incoming = staged_->incomingRevision;
+    const auto rows = rows_;
+    std::vector<ws::ConflictChoice> choices;
+    for (int r = 0; r < static_cast<int>(rows.size()); ++r) choices.push_back(choiceIn(r));
+    const QString source = preparedFrom_;
+    const ws::MergeScope scope = preparedScope_;
+    if (!prepareFrom(source, scope)) return false;
+    bool same = incoming == staged_->incomingRevision && applied == staged_->applied && rows.size() == rows_.size();
+    for (std::size_t now = 0; now < rows_.size(); ++now) {
+        const auto was = std::find_if(rows.begin(), rows.end(), [&](const ws::ConflictRow& row) {
+            const ws::ConflictRow& it = rows_[now];
+            return row.key == it.key && row.baseText == it.baseText && row.currentText == it.currentText && row.incomingText == it.incomingText;
+        });
+        if (was == rows.end() || !setChoice(static_cast<int>(now), choices[static_cast<std::size_t>(was - rows.begin())])) same = false;
+    }
+    if (!same)  // owner wording, draft
+        status_->setText(tr("Branch %1 has a new version, so the merge was prepared again. Nothing was merged: look at it, then press Merge.").arg(doc_->activeBranch()) +
+                         QLatin1Char(' ') + status_->text());
+    return same;
+}
+
+bool MergeDialog::askChangedBranch() {
+    const QStringList places = changedSince(seen_ ? *seen_ : shownVersion(*doc_->bridge()), *staged_);
+    if (places.isEmpty() || doc_->workspaceService()->readOnly()) {
+        seen_ = preparedVersion(*staged_);
+        return true;
+    }
+    // Owner wording, draft.
+    const QString text = changedBranchText(doc_->activeBranch(), places) + QStringLiteral("\n\n") +
+                         tr("The merge goes into the branch as it is now. Your yes is for this version of the branch only.\n\nMerge anyway?");
+    if (QMessageBox::question(this, tr("Merge from branch"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes) {
+        seen_ = preparedVersion(*staged_);
+        return true;
+    }
+    QString said = tr("Not merged: branch %1 changed and you said no. Nothing was merged.").arg(doc_->activeBranch());
+    if (doc_->followCommittedHead()) {
+        seen_ = shownVersion(*doc_->bridge());
+        said += QLatin1Char(' ') + tr("The studio shows the branch as it is now.");
+    }
+    status_->setText(said);
+    return false;
+}
+
 bool MergeDialog::mergeNow() {
     if (!staged_) return false;
-    std::vector<ws::ConflictResolution> res;
-    for (int r = 0; r < static_cast<int>(rows_.size()); ++r) {
-        auto* box = qobject_cast<QComboBox*>(table_->cellWidget(r, 5));
-        res.push_back({rows_[static_cast<std::size_t>(r)].key, static_cast<ws::ConflictChoice>(box ? box->currentData().toInt() : 0), std::nullopt});
-    }
     QString why, numbers;
-    if (!doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(source_->currentText()), &why, &numbers)) {
+    const auto refused = [&] {
         status_->setText(tr("Not merged (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
+    };
+    if (!doc_->flushAutosave(&why)) return refused();
+    for (;;) {
+        if (!doc_->activeBranchIsAt(staged_->currentRevision) && !prepareAgain()) return false;
+        if (!askChangedBranch()) return false;
+        std::vector<ws::ConflictResolution> res;
+        for (int r = 0; r < static_cast<int>(rows_.size()); ++r) res.push_back({rows_[static_cast<std::size_t>(r)].key, choiceIn(r), std::nullopt});
+        if (doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(preparedFrom_), &why, &numbers)) break;
+        // Another writer stored after the yes, so nothing was merged: the newer change is asked in its turn.
+        if (doc_->lastErrorCode() != QLatin1String("ws.service.stale") || doc_->activeBranchIsAt(staged_->currentRevision)) return refused();
     }
     status_->setText(tr("Merged into %1.").arg(doc_->activeBranch()));
     if (!numbers.isEmpty()) status_->setText(status_->text() + tr(" New numbers: %1.").arg(numbers));  // MG-5351

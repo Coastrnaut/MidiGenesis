@@ -2826,6 +2826,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5308.${_cm_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5350: Merge from branch and Promote candidate do the same for the active branch (offscreen; no model).
+    foreach(_cb "merge_names_the_change;mergeNamesTheChange" "merge_no_keeps_the_branch;mergeNoKeepsTheBranch" "merge_asks_again;mergeAsksAgain"
+                "merge_after_prepare;mergeAfterPrepare" "merge_shows_new_rows;mergeShowsNewRows" "merge_shows_new_values;mergeShowsNewValues"
+                "merge_names_a_followed_change;mergeNamesAFollowedChange" "merge_asks_nothing;mergeAsksNothing"
+                "candidate_names_the_change;candidateNamesTheChange" "candidate_no_keeps_the_branch;candidateNoKeepsTheBranch"
+                "candidate_asks_again;candidateAsksAgain" "candidate_asks_nothing;candidateAsksNothing" "own_edit_is_stored_first;ownEditIsStoredFirst")
+        list(GET _cb 0 _cb_name)
+        list(GET _cb 1 _cb_slot)
+        add_test(NAME backlog.mg_5350.${_cb_name} COMMAND mg_studio_tests test_mg5350_changed_branch ${_cb_slot})
+        set_tests_properties(backlog.mg_5350.${_cb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
     # request (tests/gui/test_run_controls_stop_sends.cpp, offscreen; scripted mock, no network).
     target_link_libraries(test_run_controls_stop_sends PRIVATE Qt6::Sql)  # the test is another program that holds the song
