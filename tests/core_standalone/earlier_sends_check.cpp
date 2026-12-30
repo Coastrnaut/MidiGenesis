@@ -230,6 +230,13 @@ int gaps() {
     std::string text = y.notice();
     SAYS(has(text, "3 lines of the record of earlier sends can't be read, so sends may be missing here.") && !has(text, kNone), text);
 
+    // A store that doesn't even say which song it is: all is named, and the send of the song's folder stays.
+    MemoryWorkspaceStore blank;
+    add(y.song() / "provider" / "claude-cli" / "calls.jsonl", cliCall("model-folder", "2026-12-02T10:00:00Z"));
+    text = privateMarkNotice(earlierSends(blank, pathToUtf8(y.song()), pathToUtf8(y.data())));
+    SAYS(has(text, "MidiGenesis can't read this song's own record, the record of Claude Code calls and") && has(text, "to Claude Code model-folder."), text);
+    fs::remove(y.song() / "provider" / "claude-cli" / "calls.jsonl");
+
     // The place of the data folder isn't known: never "no earlier send".
     text = privateMarkNotice(earlierSends(y.store, pathToUtf8(y.song()), {}));
     SAYS(has(text, "MidiGenesis can't read the record of Claude Code calls and the record of Claude API calls, so sends may be missing here.") && !has(text, kNone), text);
