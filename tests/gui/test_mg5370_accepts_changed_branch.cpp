@@ -347,7 +347,8 @@ private slots:
         }
     }
 
-    // Story 3: the newer version already has the part. Nothing is stored or asked; the window shows the new preview and says so.
+    // Story 3: the newer version already has the part, so the branch is exactly what the preview promised (the same result, but
+    // nothing is left to take). Nothing is stored or asked; the window shows the new preview and says so.
     void partPreviewMadeAgain() {
         Studio s;
         QVERIFY(s.start());
@@ -360,6 +361,30 @@ private slots:
         QVERIFY2(s.decisions->statusText().startsWith(kPreviewAgain), qPrintable(s.decisions->statusText()));
         QVERIFY(!s.decisions->previewSafe());
         QVERIFY2(s.decisions->detailText().contains("Not safe"), qPrintable(s.decisions->detailText()));
+    }
+
+    // The same while the question about another change is open: the yes comes, but the other writer has taken the part meanwhile. No
+    // second question for a part that can't be stored any more.
+    void partTakenDuringTheQuestion() {
+        Studio s;
+        QVERIFY(s.start());
+        QVERIFY(s.setPitch(7, 47));
+        QVERIFY(s.preview());
+        bool taken = false;
+        std::string theirs;
+        s.yes = [&](const QString&) {
+            if (s.asked.size() == 1) {
+                taken = s.othersAccept();
+                theirs = s.head();
+            }
+            return true;
+        };
+        QVERIFY(!s.acceptPart());
+        QVERIFY(taken && s.hasPart());
+        QCOMPARE(s.asked.size(), 1);
+        QCOMPARE(s.head(), theirs);
+        QVERIFY2(s.decisions->statusText().startsWith(kPreviewAgain), qPrintable(s.decisions->statusText()));
+        QVERIFY(!s.decisions->previewSafe());
     }
 
     // Another branch is opened, or the decisions window is closed, while the question is open: the yes stores nothing.
