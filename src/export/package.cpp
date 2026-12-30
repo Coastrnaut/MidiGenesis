@@ -218,13 +218,21 @@ std::string xmlEscape(const std::string& s) {
     return o;
 }
 struct Pitch { char step; int alter; int octave; };
-Pitch spell(int midi, bool flats) {
+// MG-5349: how notes are named: by `fifths` of the key signature, and by `flats` for the notes that it doesn't hold.
+struct Spelling { int fifths = 0; bool flats = false; };
+Pitch spell(int midi, const Spelling& s) {
+    static const char letters[7] = {'F', 'C', 'G', 'D', 'A', 'E', 'B'};  // the order of the sharps; the flats come from the end
+    static const int sounds[7] = {5, 0, 7, 2, 9, 4, 11};
+    for (int i = 0; i < 7; ++i) {
+        const int alter = i < s.fifths ? 1 : 6 - i < -s.fifths ? -1 : 0;
+        if (pc(sounds[i] + alter) == pc(midi)) return {letters[i], alter, (midi - alter) / 12 - 1};  // E# has the octave of its E
+    }
     static const char sharpStep[12] = {'C', 'C', 'D', 'D', 'E', 'F', 'F', 'G', 'G', 'A', 'A', 'B'};
     static const int sharpAlt[12] = {0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0};
     static const char flatStep[12] = {'C', 'D', 'D', 'E', 'E', 'F', 'G', 'G', 'A', 'A', 'B', 'B'};
     static const int flatAlt[12] = {0, -1, 0, -1, 0, 0, -1, 0, -1, 0, -1, 0};
     int p = pc(midi);
-    return {flats ? flatStep[p] : sharpStep[p], flats ? flatAlt[p] : sharpAlt[p], midi / 12 - 1};
+    return {s.flats ? flatStep[p] : sharpStep[p], s.flats ? flatAlt[p] : sharpAlt[p], midi / 12 - 1};
 }
 std::string typeFor(Tick dur, int div, bool& dotted) {
     struct T { double q; const char* name; };
@@ -248,6 +256,15 @@ int fifthsFor(const KeySignature& k) {
 std::string keyXml(const KeySignature& k) {
     return "<key><fifths>" + std::to_string(fifthsFor(k)) + "</fifths><mode>" + (fifthsFor(k) == fifthsFor({k.tonic, "major"}) ? "major" : "minor") +
            "</mode></key>";
+}
+// The notes follow the signature in major, minor and the scales built on them. The church modes keep the names they had until
+// their written signature is their own (MG-4216); the remaining scales keep them too, a known limit. With 0 fifths only the
+// natural notes come from the signature.
+Spelling spellingOf(const KeySignature& k) {
+    bool follows = false;
+    for (const char* s : {"major", "ionian", "major_pentatonic", "minor", "aeolian", "harmonic_minor", "melodic_minor", "minor_pentatonic", "blues"})
+        follows = follows || k.scale == s;
+    return {follows ? fifthsFor(k) : 0, theory::keyPrefersFlats(k.tonic, k.scale)};
 }
 // Key in force at `bar` (0-based): the latest key change at or before it, else the song key.
 KeySignature keyAtBarOf(const Composition& c, int bar) {
@@ -347,24 +364,24 @@ const std::vector<ChordKind>& chordKinds() {
     return k;
 }
 
-// The note name at the start of `text` when it names `pitchClass`, else the key's usual spelling. `length` gets the number
+// The note name at the start of `text` when it names `pitchClass`, else the name in the key. `length` gets the number
 // of characters used, 0 when the text does not name it.
-Pitch chordNoteName(const std::string& text, int pitchClass, bool flats, std::size_t& length) {
+Pitch chordNoteName(const std::string& text, int pitchClass, const Spelling& spelling, std::size_t& length) {
     length = 0;
     std::size_t n = text.empty() ? 0 : 1;
     if (n < text.size() && (text[n] == '#' || text[n] == 'b')) ++n;
     const auto named = theory::pitchClassFromName(text.substr(0, n));
-    if (n == 0 || !named.ok() || named.value() != pc(pitchClass)) return spell(60 + pc(pitchClass), flats);
+    if (n == 0 || !named.ok() || named.value() != pc(pitchClass)) return spell(60 + pc(pitchClass), spelling);
     length = n;
     const char letter = text[0] >= 'a' ? static_cast<char>(text[0] - 'a' + 'A') : text[0];
     return {letter, n == 1 ? 0 : text[1] == '#' ? 1 : -1, 4};
 }
 
-std::string chordSymbolXml(const ChordEvent& chord, bool flats, Tick offset) {
+std::string chordSymbolXml(const ChordEvent& chord, const Spelling& spelling, Tick offset) {
     const std::string& text = chord.symbol;
     const auto parsed = theory::parseChordSymbol(text);
     std::size_t used = 0;
-    const Pitch root = chordNoteName(text, chord.root, flats, used);
+    const Pitch root = chordNoteName(text, chord.root, spelling, used);
     // The song's own text behind the root, without the bass note; a text that names another root is shown whole.
     std::string suffix = text.substr(used);
     const std::size_t slash = suffix.rfind('/');
@@ -380,7 +397,7 @@ std::string chordSymbolXml(const ChordEvent& chord, bool flats, Tick offset) {
         return s;
     };
     std::string x = "<harmony><root>" + note("root", root) + "</root><kind text=\"" + xmlEscape(suffix) + "\">" + (kind ? kind->kind : "other") + "</kind>";
-    if (chord.bass >= 0 && pc(chord.bass) != pc(chord.root)) x += "<bass>" + note("bass", chordNoteName(bassText, chord.bass, flats, used)) + "</bass>";
+    if (chord.bass >= 0 && pc(chord.bass) != pc(chord.root)) x += "<bass>" + note("bass", chordNoteName(bassText, chord.bass, spelling, used)) + "</bass>";
     if (kind)  // not printed a second time: the text holds them
         for (const auto& d : kind->degrees)
             x += "<degree print-object=\"no\"><degree-value>" + std::to_string(d.value) + "</degree-value><degree-alter>" + std::to_string(d.alter) +
@@ -647,8 +664,8 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         Tick carryStart = -1, carryDur = 0;
         std::vector<int> carryP;
         Articulation carryArt = Articulation::Normal;
-        bool carryFlats = false;
-        struct Carry { Tick dur; std::vector<int> pitches; bool flats; };
+        Spelling carrySpelling;
+        struct Carry { Tick dur; std::vector<int> pitches; Spelling spelling; };
         std::string lastLevel;  // MG-1266: last dynamics level written in this part
         int marks = 0;
         std::map<std::size_t, Carry> voiceCarry;  // further voices tied across a bar line
@@ -659,7 +676,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
             auto meter = c.timeMap.meterAtBar(b);
             const KeySignature key = keyAtBarOf(c, b);
-            const bool flats = theory::keyPrefersFlats(key.tonic, key.scale);
+            const Spelling spelling = spellingOf(key);
             x << "<measure number=\"" << b + 1 << "\">\n";
             bool meterChange = b == 0 || c.timeMap.meterAtBar(b - 1).numerator != meter.numerator || c.timeMap.meterAtBar(b - 1).denominator != meter.denominator;
             bool keyChange = !perc && b > 0 && keyXml(key) != keyXml(keyAtBarOf(c, b - 1));
@@ -685,7 +702,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 for (; mi < partMarks.size() && (partMarks[mi].tick < until || (atEnd && partMarks[mi].tick <= until)); ++mi)
                     x << markDirection(partMarks[mi].placement, partMarks[mi].type, partMarks[mi].tick - pos);
                 if (pi != chordPart) return;
-                for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], flats, chords[ci]->start - pos);
+                for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], spelling, chords[ci]->start - pos);
             };
             Tick cursor = m0;
             auto emitRest = [&](Tick dur) {
@@ -694,7 +711,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 std::string ty = typeFor(dur, div, dot);
                 x << "<note><rest/><duration>" << dur << "</duration><voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "") << "</note>\n";
             };
-            auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, bool spellFlats, std::size_t voice = 1,
+            auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, const Spelling& names, std::size_t voice = 1,
                                  int velocity = 0, const std::vector<Tick>* attacks = nullptr) {
                 if (voice == 1) flushTempi(pos, pos + dur);
                 if (velocity > 0 && dynamicsLevel(velocity) != lastLevel) {  // MG-1266: first onset and every level change
@@ -713,7 +730,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                         const DrumPlace dp = drumPlace(ps[k]);
                         x << "<unpitched><display-step>" << dp.step << "</display-step><display-octave>" << dp.octave << "</display-octave></unpitched>";
                     } else {
-                        auto sp = spell(ps[k], spellFlats);
+                        auto sp = spell(ps[k], names);
                         x << "<pitch><step>" << sp.step << "</step>";
                         if (sp.alter) x << "<alter>" << sp.alter << "</alter>";
                         x << "<octave>" << sp.octave << "</octave></pitch>";
@@ -739,7 +756,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             };
             if (carryStart >= 0) {
                 Tick d = std::min(carryDur, m1 - m0);
-                emitNotes(m0, d, carryP, true, carryDur > d, carryArt, carryFlats);  // spelled as where it started
+                emitNotes(m0, d, carryP, true, carryDur > d, carryArt, carrySpelling);  // spelled as where it started
                 cursor = m0 + d;
                 carryDur -= d;
                 if (carryDur <= 0) carryStart = -1;
@@ -758,8 +775,8 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                     x << "<direction placement=\"above\"><direction-type><words>" << (legato ? "legato" : "ord.") << "</words></direction-type></direction>\n";
                 }
                 inLegato = legato;
-                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats, 1, e.velocity, &e.attacks);
-                if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; carryFlats = flats; }
+                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, spelling, 1, e.velocity, &e.attacks);
+                if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; carrySpelling = spelling; }
                 cursor = e.start + inBar;
                 ++ei;
             }
@@ -779,7 +796,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 if (cit != voiceCarry.end()) {
                     Carry& cr = cit->second;
                     const Tick d = std::min(cr.dur, m1 - m0);
-                    emitNotes(m0, d, cr.pitches, true, cr.dur > d, Articulation::Normal, cr.flats, v);
+                    emitNotes(m0, d, cr.pitches, true, cr.dur > d, Articulation::Normal, cr.spelling, v);
                     pos = m0 + d;
                     cr.dur -= d;
                     if (cr.dur <= 0) voiceCarry.erase(cit);
@@ -794,8 +811,8 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                         unsupported.insert("legato articulation not represented");
                         drop("legato", "dropped", tIdx, tName, e->start, -1, "legato articulation of a further voice not written");
                     }
-                    emitNotes(e->start, inBar, l.pitches, false, crosses, l.art, flats, v, 0, &l.attacks);
-                    if (crosses) voiceCarry[v] = {l.dur - inBar, l.pitches, flats};
+                    emitNotes(e->start, inBar, l.pitches, false, crosses, l.art, spelling, v, 0, &l.attacks);
+                    if (crosses) voiceCarry[v] = {l.dur - inBar, l.pitches, spelling};
                     pos = e->start + inBar;
                 }
                 if (pos < m1) forward(m1 - pos);
