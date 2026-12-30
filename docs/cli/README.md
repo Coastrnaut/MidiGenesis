@@ -2974,6 +2974,10 @@ The exit code for "the output is a file that this command reads" is 2, but 5 for
 output is there already" is 5 for `part-clip` and `midigenesis factory`, 3 for `lanes` and `occurrences`, 6 for a bundle, and 7 for the
 `studio` commands.
 
+**Very big songs.** A project file holds at most 256 MiB. A larger one is refused before anything is written, with its size,
+and an earlier file stays as it was. A song folder holds at most 64 MiB for each version; a larger version is not saved.
+Whatever is written within these limits can be opened again.
+
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
 and so is a part that the score lists and has no music for (`score-check --json` lists it under `not_read` as `part_missing`).
@@ -4630,7 +4634,7 @@ For `midigenesis`, exit 5 also covers an unknown preset (run `midigenesis preset
 ## Error codes
 
 Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
-`midigenesis_ws` always gave them.
+`midigenesis_ws` always gave them, except `ws.schema.newer` (a song in a newer format): 7 since MG-4909, 3 before.
 
 | Error code | Exit |
 |---|---|
@@ -5003,7 +5007,8 @@ fails the registration check.
 ### Error codes
 
 Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws.*`) keep the exit codes
-`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)).
+`midigenesis_ws` always gave them (see [the workspace command line guide](#reference-song-workspace-command-line)),
+except `ws.schema.newer` (a song in a newer format): 7 since MG-4909, 3 before.
 
 | Error code | Exit |
 |---|---|
@@ -5153,6 +5158,7 @@ midigenesis_ws library forget  ID --index FILE [--json]
 - `rebuild` scans the folders (depth 1..8, default 4; links and junctions are not followed). It keeps last-opened
   times from a readable previous library file, replaces an unreadable one, lists damaged workspaces as unreadable, and
   keeps songs it no longer finds as "missing" until you `forget` them.
+- A song of an older format is listed and found like any other; the library reads it without upgrading it (MG-4946).
 - `resolve` finds a song by identity: at its remembered location if that still holds it (other copies are listed,
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
@@ -5183,6 +5189,17 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
   changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
   the project lock.
+- An older format alone is not damage (MG-4909): `health` and `validate` check the file as it is, say `older format (3; this
+  program uses 12); it is upgraded when you open it in the studio or change it, and a safety copy is made first` and `No
+  damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade.`, exit 0 and upgrade
+  nothing. `--json` adds `olderFormat` with `schema`, `current` and `message`; `health` then has no `lastCommit` and one
+  entry in `issues`, and `validate` has `auditChain.status` `not_checked`. Damage in such a file is named and exits 5. A song of
+  a newer format is refused with `ws.schema.newer` (exit 7); with `--json` the answer is then `{"ok": false, "error": ...}`.
+- A command that writes refuses a damaged song of an older format before the upgrade (MG-4961): exit 5 with `ws.health.corrupt`,
+  the damage, the restore and the export are named, and neither the song, its journal (`-wal`) nor a safety copy is written. `export` to `.mid`, `.mgproj` or
+  `.json` reads a song of an older format through an upgraded temporary copy, also a damaged one as far as it can be read.
+- A song that is busy or cannot be read is not called damaged: `health` gives `integrity` `unknown`, `validate` says that it
+  could not be checked (`couldNotCheck` with `--json`). Exit 5.
 - Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
   space or read-only reasons.
 - Every write of `midigenesis_ws` into an existing song (`command` write requests, `reimport`, `reference --add`, `compose`,
@@ -5375,7 +5392,8 @@ named in `unclear`. Older songs open as before, nothing in them is rewritten.
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
 4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
-locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
+locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory, a song
+in a newer format).
 
 Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
 that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything

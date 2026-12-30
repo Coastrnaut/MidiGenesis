@@ -69,7 +69,7 @@ const std::vector<ExitRow>& workspaceExitTable();  // midigenesis_ws: 0, 2-7
 bool inExitTable(int code);
 
 // Exit code for an error code (total: every string maps to exactly one code of exitTable()). The workspace codes keep
-// the numbers midigenesis_ws always gave them (mg::wscli::exitCodeFor delegates here).
+// the numbers midigenesis_ws always gave them, except ws.schema.newer: 7 since MG-4909 (mg::wscli::exitCodeFor delegates here).
 int exitCodeFor(std::string_view errorCode);
 
 // Studio error codes (exact codes and `prefix.*` families) with their documented exit code.
@@ -83,6 +83,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes();
 struct ProjectAccess {
     std::shared_ptr<void> hold;  // lock, guard, scratch folder: declared first, so it is released after the store
     std::shared_ptr<ws::WorkspaceStore> store;
+    std::string note;  // MG-5235: what the open did (an upgrade and its safety copy); printed on the error stream
 };
 
 // MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the

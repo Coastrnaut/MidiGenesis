@@ -13,6 +13,12 @@ target_link_libraries(portable_math_check PRIVATE mg_core)
 mg_apply_flags(portable_math_check)
 add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
+# MG-4922: what is written of a very big song can be read again, or it is refused before anything is written.
+mg_test_program(mg_core_tests project_limits_check core_standalone/project_limits_check.cpp)
+target_link_libraries(project_limits_check PRIVATE mg_core)
+mg_apply_flags(project_limits_check)
+add_test(NAME core.project_limits COMMAND mg_core_tests project_limits_check)
+set_tests_properties(core.project_limits PROPERTIES PASS_REGULAR_EXPRESSION "project_limits_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 # MG-3786: the notes of every generator, editor and three songs equal one table on every system.
 mg_test_program(mg_core_tests note_table_check core_standalone/note_table_check.cpp)
 target_link_libraries(note_table_check PRIVATE mg_core)
@@ -1678,6 +1684,10 @@ if(TARGET mg_workspace_qt)
         add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
         set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
     endforeach()
+    # MG-4922: the largest song that a folder accepts is opened, exported, checked and imported (about 1 GB of memory).
+    add_test(NAME backlog.mg_4922.big_song COMMAND mg_qt_tests archive_check_check big_song "${CMAKE_CURRENT_BINARY_DIR}/mg4922_big_song")
+    set_tests_properties(backlog.mg_4922.big_song PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 RUN_SERIAL TRUE
+        ENVIRONMENT "${_mg2645_env}")
     # MG-5322: a version made with sound rules 3 is made again under rules 3.
     add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
     set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600

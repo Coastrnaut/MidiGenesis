@@ -360,7 +360,7 @@ std::optional<RevisionId> rejectedInInbox(StoreReader& rd, const Json& decision)
     if (decision["choice"].asString() != "reject" || !decision["candidate"].isString()) return std::nullopt;
     auto text = rd.blobs().get(decision["candidate"].asString(), BlobKind::Candidate);
     if (!text.ok()) return std::nullopt;
-    auto record = Json::parse(text.value());
+    auto record = Json::parse(text.value(), Json::ownTextLimits(kMaxBlobBytes));  // MG-4922
     if (!record.ok() || !record->isObject()) return std::nullopt;
     auto version = RevisionId::parse(record.value()["candidateRevision"].asString());
     return version.ok() ? std::optional<RevisionId>(version.value()) : std::nullopt;

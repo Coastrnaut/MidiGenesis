@@ -895,7 +895,8 @@ A command that writes, backs up or archives the song doesn't ask; it writes one 
 Before the first upgrade statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
 (`backup.sqlite` plus `manifest.json`, `mg.migration-backup/1`) and verifies it. A failure or a killed process at any
 statement leaves the workspace at its old version with every row (`core.workspace_migration_safety_standalone`,
-`test_workspace_migration`). Safety copies are never removed by the program. An older workspace is never upgraded
+`test_workspace_migration`). A song whose record of earlier upgrades was changed is refused (`ws.schema.pin`) before the
+safety copy and the first statement, so nothing in it changes (MG-4947). Safety copies are never removed by the program. An older workspace is never upgraded
 through a read-only opening: that opening is refused until the song is opened once for writing. A workspace from a newer MidiGenesis is refused
 and left unchanged; this version cannot know what a newer layout means. **File > Restore Backup as New Workspace...** and
 `midigenesis_ws restore` make a new song from a safety copy (`test_restore_upgrade_copy`); how to get a song back into an older
@@ -907,13 +908,16 @@ Use this when `health` or `validate` reports damage, or when you want an earlier
 separate copy. To go back to an earlier version inside a healthy song, use **Edit > Restore version...** instead; it
 adds a new version and removes nothing.
 
-1. Check the song: run `midigenesis_ws health DIR`. Exit 5 means the stored data is damaged; exit 7 means saving is
-   refused for space or read-only reasons (free space or close the other program, then run it again; no restore
-   needed).
+1. Check the song: run `midigenesis_ws health DIR`. An older format alone is not damage: `health`
+   names the format, says what it could not check yet and exits 0. Exit 5 means the stored data is damaged or could not be
+   checked; exit 7 means saving is refused for space or read-only reasons (free space or close the other program, then
+   run it again; no restore needed), or that a newer MidiGenesis wrote the song.
 2. Keep the damaged folder exactly as it is. Close the song in the studio. Nothing in MidiGenesis repairs a workspace
    in place, and the restore below never opens the original for writing.
 3. If you need the last state that still reads, copy it out first: `midigenesis_ws export DIR --out rescue.mgproj`
-   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master.
+   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master. A damaged song
+   of an older format is exported from an upgraded temporary copy, and the song itself stays as it is; commands that write refuse
+   it, so do not try to upgrade it first (MG-4961).
 4. Pick the source: a backup folder listed by **File > Backup Status...**, or a `.mgarchive` file.
 5. Restore into a new folder: **File > Restore Backup as New Workspace...** or **File > Import Portable Archive as New Workspace...**.
    The backup is verified first (manifest, file hash and size, integrity, foreign keys, every object

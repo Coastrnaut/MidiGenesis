@@ -47,6 +47,21 @@ Result<SchemaState> classifySchema(long long tableCount, int userVersion) {
     return SchemaState::Upgrade;
 }
 
+std::string olderFormatText(int schema) {
+    return "older format (" + std::to_string(schema) + "; this program uses " + std::to_string(kSchemaVersion) +
+           "); it is upgraded when you open it in the studio or change it, and a safety copy is made first";
+}
+
+std::string olderFormatChecked() { return "No damage found. Not checked yet: the history and the AI exchange log. Run validate after the upgrade."; }
+
+Json olderFormatJson(int schema) {
+    Json j = Json::object();
+    j["schema"] = Json(schema);
+    j["current"] = Json(kSchemaVersion);
+    j["message"] = olderFormatText(schema) + ". " + olderFormatChecked();
+    return j;
+}
+
 std::string migrationManifestToJson(const MigrationBackupManifest& m) {
     Json j = Json::object();
     j["schema"] = Json(kMigrationBackupSchema);

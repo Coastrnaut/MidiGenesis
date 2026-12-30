@@ -148,6 +148,8 @@ section: the current song and a candidate side by side with A/B listening and me
 **Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
+Opening never makes a song. If the song file isn't in the folder (a synchronised folder may still be waiting for it), the
+studio says so and leaves the folder as it is.
 
 **Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
 has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
@@ -509,6 +511,8 @@ Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 **Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
+Opening never makes a song. If the song file isn't in the folder (a synchronised folder may still be waiting for it), the
+studio says so and leaves the folder as it is.
 
 **Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
 has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,

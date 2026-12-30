@@ -24,6 +24,7 @@
 #include <memory>
 #include <sstream>
 
+#include "../support/new_song_folder.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -243,7 +244,10 @@ struct Studio {
             case 6: return newSong();
             case 7: return aiSong();
             case 8: (void)w->useComposedSong(); return;
-            default: (void)w->openSongWorkspace(d.filePath("Other folder"), "Other song"); return;
+            default:
+                (void)mgtest::newSongFolder(d.filePath("Other folder"), "Other song");
+                (void)w->openSongWorkspace(d.filePath("Other folder"), "Other song");
+                return;
         }
     }
     void openRecent(const QString& what) {

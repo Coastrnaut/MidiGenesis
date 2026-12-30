@@ -407,6 +407,7 @@ Result<Json> cmdExport(Invocation& inv) {
             ext = ".wav";
         } else {
             bytes = projectText(score);  // the studio's project save
+            if (auto st = checkProjectText(bytes); !st.ok()) return Result<Json>::fail("studio.export.too_large", st.error().message);  // MG-4922
             ext = ".mgproj";
         }
         if (bytes.empty()) return Result<Json>::fail("studio.export.empty", "the realised output is empty; nothing was written");

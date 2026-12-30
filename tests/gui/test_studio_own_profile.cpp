@@ -18,6 +18,7 @@
 #include <QtTest>
 
 #include "../support/mg5234_stand_in_person.h"
+#include "../support/new_song_folder.h"
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
 #include "connect_claude_dialog.h"
@@ -84,6 +85,7 @@ private slots:
         person_ = std::make_unique<StandInPerson>();
         scratch_ = std::make_unique<QTemporaryDir>();
         QVERIFY(scratch_->isValid());
+        QVERIFY(mgtest::newSongFolder(person_->at("documents/their song")) && mgtest::newSongFolder(at("song")));
         const Started s = start({"--smoke-test", "--workspace", person_->at("documents/their song")});
         QCOMPARE(s.code, 0);
         QCOMPARE(s.windows, 1);

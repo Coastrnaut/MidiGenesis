@@ -1736,6 +1736,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown --profile "${_mg_studio_profiles}/startup_unknown_shell")
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4856: the real program never makes a song in a folder it was asked to open (RESOURCE_LOCK as studio.startup_workspace).
+    add_test(NAME studio.mg4856_opening_is_safe COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4856_studio" -P "${CMAKE_CURRENT_SOURCE_DIR}/qt/studio_opening_is_safe.cmake")
+    set_tests_properties(studio.mg4856_opening_is_safe PROPERTIES TIMEOUT 240 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3531 (W7-60): the studio program opens an existing song workspace made by midigenesis_ws, shows the window on
     # that song, exits normally and releases the workspace (lock description "released", then a write by the command
     # line). Judged by its exit code; the planted held description is refused inside the script. It keeps RESOURCE_LOCK
@@ -2422,8 +2427,10 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_dmg "backlog.mg4049.ac01_damaged_older_version;damagedOlderVersion"
                  "backlog.mg4049.ac02_damaged_newest_read_only;damagedNewestReadOnly"
                  "backlog.mg4049.ac03_intact_song_saves;intactSongSaves"
-                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_opens;emptyFileOpens"
+                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_refused;emptyFileRefused"
                  "backlog.mg4049.ac06_old_and_damaged_refused;oldAndDamagedRefused"
+                 "backlog.mg_4947.ac02_studio_refuses_altered_steps;oldWithAlteredStepsRefused"
+                 "backlog.mg_4909.ac10_studio_busy_not_damaged;oldAndBusyNotDamaged"
                  "backlog.mg4049.ac07_recent_song_shows_notice;recentSongShowsNotice"
                  "backlog.mg4049.ac08_check_shows_progress;checkShowsProgress"
                  "backlog.mg4049.ac09_new_song_way_busy;newSongWayBusy"
@@ -2436,6 +2443,18 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # The progress window appears after 500 ms: these two depend on time and run alone.
     set_tests_properties(backlog.mg4049.ac08_check_shows_progress test_mg4049_damaged_song_guard PROPERTIES RUN_SERIAL TRUE)
+    # MG-4856: opening never creates a song (tests/gui/test_mg4856_opening_is_safe.cpp, offscreen; folders in a temporary directory).
+    target_link_libraries(test_mg4856_opening_is_safe PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_op "ac01_recent_song_refused;recentSongRefused" "ac02_start_with_folder_refused;startWithFolderRefused"
+                "ac03_unfinished_file_refused;unfinishedFileRefused" "ac04_new_song_still_creates;newSongStillCreates"
+                "ac05_song_opens_when_it_arrives;opensWhenItArrives" "ac06_song_after_crash_opens;songAfterCrashOpens"
+                "ac07_big_unfinished_file_not_filled;bigUnfinishedFileIsNotFilled")
+        list(GET _op 0 _op_name)
+        list(GET _op 1 _op_slot)
+        add_test(NAME backlog.mg4856.${_op_name} COMMAND mg_studio_tests test_mg4856_opening_is_safe ${_op_slot})
+        set_tests_properties(backlog.mg4856.${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4350: the recovery question and the after-open steps from every door (tests/gui/test_mg4350_recovery_every_door.cpp,
     # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
     foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"

@@ -60,6 +60,16 @@ struct SqliteOptions {
     // schema upgrade, or holds no tables yet, is opened without the schema gate (schemaPending() is then true) and is
     // neither upgraded nor changed; such a store is for fileProblems() only. Requires readOnly.
     bool integrityCheckOnly = false;
+    // MG-4961: a writable open checks a song of an older format in full (olderFormat()) before the safety copy and the
+    // first upgrade step, and refuses a damaged one unchanged (ws.health.corrupt). The check runs on a read-only
+    // connection of its own, so a refusal leaves the journal of a killed program (-wal) as it is too; the caller holds
+    // the project lock. Off for temporary copies, and for the studio's own open, which made this check before.
+    bool checkBeforeUpgrade = false;
+    // MG-4961: false only for a temporary copy that is deleted afterwards. Its upgrade makes no safety copy, which a
+    // destroyed page or a broken link would make fail although the wanted version can be read.
+    bool safetyCopy = true;
+    // MG-4909 test only: called by olderFormat() after its first read (a test upgrades the song here).
+    std::function<void()> duringOlderCheckForTest;
 };
 
 // MG-4167: true while a connection of this process (any SqliteWorkspaceStore that is not closed, except an
@@ -118,6 +128,11 @@ public:
     // (ws.store.read_only) and, writable, first gets a verified pre-migration safety copy (ws.migration.backup when it
     // cannot be written: the file is unchanged), then all pending migrations run in one transaction.
     static Result<std::unique_ptr<SqliteWorkspaceStore>> open(const std::string& path, SqliteOptions options = {});
+    // MG-4856: true when the file at `path` is a database without a song: no tables, or no song record in them (a creation
+    // that never finished). Reads the file unchangeably: no lock, no helper file, no write; journal helper files beside
+    // it are ignored, so the caller must know that they hold nothing. Errors: as open().
+    static Result<bool> holdsNoSong(const std::string& path);
+    Result<bool> withoutSong() const;  // the same question to this open store
     ~SqliteWorkspaceStore() override;
     SqliteWorkspaceStore(const SqliteWorkspaceStore&) = delete;
     SqliteWorkspaceStore& operator=(const SqliteWorkspaceStore&) = delete;
@@ -146,8 +161,30 @@ public:
     // tables yet; integrityProblems() then reads tables the file may not have, and fileProblems() is the check to run.
     bool schemaPending() const;
     // MG-4049: the checks that need no particular schema: integrity_check, foreign_key_check and, when the file has a
-    // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean.
+    // blobs table of hash, kind and data, a re-hash of every blob. Empty when all are clean. A check that damage stops
+    // is a finding of its own, beside those made before it (MG-4909).
     Result<std::vector<std::string>> fileProblems();
+    // MG-4909: for an integrity-check-only open that found an older format (schemaPending() is true): the format, and
+    // what is damaged. Checks what needs no upgrade, in one read transaction: fileProblems(), the record checks whose
+    // columns the file has, the one song record and the recorded upgrade steps. The history and the log of AI exchanges
+    // are not checked. Changes nothing.
+    // Errors: ws.store.invalid when the file is not (or no longer) of an older format; ws.store.busy, ws.store.io,
+    // ws.store.permission when it could not be read: that says nothing about damage.
+    struct OlderFormat {
+        int schema = 0;
+        std::vector<std::string> problems;  // empty: no damage found
+    };
+    Result<OlderFormat> olderFormat();
+    // MG-4946: what a song library shows of a song of an older format, read without the upgrade. The same kind of open and
+    // the same errors as olderFormat(); a song record that cannot be read is an error.
+    struct OlderSong {
+        WorkspaceId id;
+        std::string title;
+        std::uint64_t headSequence = 0;
+        std::size_t versions = 0, branches = 0;  // every stored version and branch
+        UtcTime lastCommit;                      // 0: no version
+    };
+    Result<OlderSong> olderSong();
     // MG-347: VACUUM INTO the new file `path` (one consistent snapshot of the committed state, write-ahead journal
     // included; the live file is never copied), then on a separate connection to the copy only: delete the rows of
     // `scrubTables` (names from workspaceExportExclusions() only), switch the copy to the rollback journal and compact
@@ -171,12 +208,18 @@ private:
     explicit SqliteWorkspaceStore(std::unique_ptr<Impl> impl);
     static Result<std::unique_ptr<SqliteWorkspaceStore>> openImpl(const std::string& path, SqliteOptions options,
                                                                   bool immutable, bool simulateFailure);
+    // MG-4961/MG-4947: true when the song may be opened for writing, false when only a writable open can tell.
+    static Result<bool> lookBeforeUpgrade(const std::string& path, const SqliteOptions& options);
+    Result<OlderFormat> olderFormatInTransaction();  // the check itself; olderFormat() opens and ends the transaction
     std::unique_ptr<Impl> impl_;
 };
 
 // MG-347: opener for backup verification and restore (SqliteWorkspaceStore::open with readOnly as given, default
 // options otherwise).
 StoreOpener sqliteStoreOpener();
+
+// MG-4909: true for the error of a song file that is busy or cannot be read now. It may be healthy: never call it damaged.
+bool songCouldNotBeRead(const std::string& code);
 
 // Splits migration DDL into single statements (comments removed, quotes respected); exposed for tests.
 std::vector<std::string> splitSqlStatements(const std::string& sql);

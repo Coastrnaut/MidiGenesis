@@ -211,7 +211,7 @@ public:
     MapBlobStore(const BlobMap* readMap, BlobMap* writable) : read_(readMap), write_(writable) {}
     Result<PutResult> put(BlobKind kind, std::string_view bytes) override {
         if (!write_) return Result<PutResult>::fail("ws.store.read_only", "blob writes need a write transaction");
-        if (bytes.size() > kMaxBlobBytes) return Result<PutResult>::fail("ws.blob.too_large", "blob exceeds 64 MiB");
+        if (bytes.size() > kMaxBlobBytes) return tooLargeToStore(kind, bytes.size()).error();
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         if (auto it = write_->find(h); it != write_->end()) {

@@ -445,7 +445,7 @@ void TestMg4350RecoveryEveryDoor::secondSongInWindow() {
     if (QTest::currentTestFailed()) return;
     const QByteArray before = songBytes(crashed);
     MainWindow w(opts(d, QString()));
-    QVERIFY(w.openSongWorkspace(first, QStringLiteral("first")).ok());  // a new song: nothing to ask
+    QVERIFY(w.document()->attachWorkspace(first, QStringLiteral("first")).ok());  // a new song: nothing to ask
     Answerer a;
     // Not a door today (red run 2026-12-23): a window that shows a song refuses a second one before any scan, so nothing is
     // opened, nothing is written and no question is due. Opening another song from such a window is MG-4349's path.

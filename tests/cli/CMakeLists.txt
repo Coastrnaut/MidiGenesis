@@ -1495,6 +1495,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     set_tests_properties(cli.ws_mcp_send_rights PROPERTIES PASS_REGULAR_EXPRESSION "ws_mcp_send_rights: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4856: the commands and the workspace MCP host never make a song in a folder they were asked to open (cmake -P, offline).
+if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.mg4856_opening_is_safe
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DMCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+                "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4856"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4856_opening_is_safe.cmake")
+    set_tests_properties(cli.mg4856_opening_is_safe PROPERTIES PASS_REGULAR_EXPRESSION "mg4856_opening_is_safe: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4036 (reader gap 2): the MCP host checks the heads before every request; an import committed while it runs refuses
 # the next request (the test holds the song open for writing, as the window does).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
@@ -2434,6 +2443,33 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
         list(GET _hd 1 _hd_slot)
         add_test(NAME backlog.mg_4050.${_hd_name} COMMAND mg_qt_tests mg4050_history_damage ${_hd_slot})
         set_tests_properties(backlog.mg_4050.${_hd_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-4909: a healthy song of an older format is not called damaged by health and validate (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4909_older_format cli/ws_provider/test_mg4909_older_format.cpp)
+    target_link_libraries(mg4909_older_format PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    set_target_properties(mg4909_older_format PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4909_older_format)
+    foreach(_of "ac01_older_format_not_damaged;olderFormatIsNotDamaged" "ac02_upgraded_when_opened;upgradedWhenOpened"
+                "ac03_damaged_still_exits_five;damagedStillExitsFive" "ac04_newer_format_refused;newerFormatIsRefused"
+                "ac05_protected_folder;protectedFolder" "ac06_upgraded_meanwhile;upgradedMeanwhile"
+                "ac07_could_not_be_checked;couldNotBeChecked" "ac08_open_elsewhere;openElsewhere"
+                "ac09_records_are_checked;recordsAreChecked" "mg_4911.ac01_upgrade_is_named;upgradeIsNamed"
+                "mg_4947.ac01_altered_steps_change_nothing;alteredStepsChangeNothing"
+                "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
+                "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded" "mg_4961.ac02_export_copy_removed;exportCopyIsRemoved"
+                "mg_4961.ac03_journal_stays;damagedKeepsJournal" "mg_4947.ac03_journal_stays;alteredKeepsJournal"
+                "mg_4961.ac04_export_around_damage;exportReadsAroundDamage" "mg_4961.ac05_rollback_journal_healed;leftRollbackJournalIsHealed"
+                "mg_4961.ac06_write_protected_exported;writeProtectedIsExported" "mg_4947.ac04_unreadable_steps_are_damage;unreadableStepsAreDamage")
+        list(GET _of 0 _of_name)
+        list(GET _of 1 _of_slot)
+        if(NOT _of_name MATCHES "^mg_")
+            set(_of_name mg_4909.${_of_name})
+        endif()
+        add_test(NAME backlog.${_of_name} COMMAND mg_qt_tests mg4909_older_format ${_of_slot})
+        set_tests_properties(backlog.${_of_name} PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()

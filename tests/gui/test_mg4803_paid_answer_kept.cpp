@@ -18,6 +18,7 @@
 #include <memory>
 #include <sstream>
 
+#include "../support/new_song_folder.h"
 #include "ai_answer_box.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
@@ -206,6 +207,7 @@ private slots:
         auto p = paid(fixture("replies/create_valid.txt"));
         std::string id;
         {
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Lost")));
             MainWindow w(options(d, false));
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Lost")).ok());
             ws::WorkspaceService* svc = w.document()->workspaceService();
@@ -233,6 +235,7 @@ private slots:
         {  // another song says nothing about it
             MainWindow w(options(d, true));
             recoverWithoutAsking(w);
+            QVERIFY(mgtest::newSongFolder(d.filePath("other.mgworkspace"), QStringLiteral("Other")));
             QVERIFY(w.openSongWorkspace(d.filePath("other.mgworkspace"), QStringLiteral("Other")).ok());
             QCOMPARE(int(box.shown.size()), 0);
             w.close();
@@ -273,6 +276,7 @@ private slots:
         auto p = paid(fixture("replies/create_valid.txt"));
         std::string id;
         {
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Stored")));
             MainWindow w(options(d, false));
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Stored")).ok());
             ws::WorkspaceService* svc = w.document()->workspaceService();
@@ -304,6 +308,7 @@ private slots:
         const QString song = d.filePath("song.mgworkspace"), api = d.filePath("claude-api");
         std::string id;
         {
+            QVERIFY(mgtest::newSongFolder(song, QStringLiteral("Killed")));
             MainWindow w(options(d, false));
             QVERIFY(w.openSongWorkspace(song, QStringLiteral("Killed")).ok());
             id = w.document()->workspaceService()->info().id.str();

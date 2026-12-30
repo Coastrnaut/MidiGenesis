@@ -1632,7 +1632,7 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
     if (req.recordHash) {
         auto bytes = w.blobs().get(*req.recordHash, BlobKind::Candidate);
         if (!bytes.ok()) return R::fail("ws.promote.record", "the candidate record cannot be read (" + bytes.error().code + ")");
-        auto j = Json::parse(bytes.value());
+        auto j = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));
         if (!j.ok() || !j->isObject() || j.value()["candidateRevision"].asString() != c.id.str() ||
             j.value()["candidateHash"].asString() != c.envelopeHash)
             return R::fail("ws.promote.record", "the candidate record names another version or content");

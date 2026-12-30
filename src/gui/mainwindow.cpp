@@ -196,7 +196,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
-        const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        const Status st = openSongFolder(opt_.workspaceDir, QStringLiteral("Untitled"), !opt_.workspaceMustExist);  // MG-4049: the shared way to open
         if (!st.ok()) openFailure = statusBar()->currentMessage();  // MG-5235: also after Cancel and Don't open
         else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
@@ -250,6 +250,7 @@ MainWindow::~MainWindow() {
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
     Options o = opt;
+    o.workspaceMustExist = true;  // MG-4856: --workspace opens a song and never makes one
     o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
     // MG-4379: a damaged settings file is copied and the person is told before the window exists, so before anything writes over
     // it. The smoke test neither asks nor writes: it judges such a file strictly and leaves it alone.
@@ -676,7 +677,8 @@ void MainWindow::build() {
         if (note->now().hasFolder) return std::nullopt;
         return std::string(qt::kNoFolderPauseText);
     }, [note = doc_->saveNote()] { return note->now().readOnly; });
-    doc_->setJournalPath(opt_.journalPath);
+    // MG-4877, MG-5305: a window that runs already uses the usual recovery file, so this one takes a name of its own.
+    if (!doc_->setJournalPath(opt_.journalPath)) (void)doc_->keepJournalForLater();
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
     doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
@@ -1858,7 +1860,11 @@ void MainWindow::applyFollowPlayhead(bool on) {
 
 bool MainWindow::checkRecovery() {
     using Look = StudioDocument::RecoveryLook;
-    if (doc_->workspaceService() || doc_->journalPath().isEmpty()) return false;
+    if (doc_->workspaceService()) return false;
+    if (doc_->journalPath().isEmpty()) {
+        if (!opt_.journalPath.isEmpty()) statusBar()->showMessage(tr("Autosave is off in this window because no free journal name was found."));  // MG-4877
+        return false;
+    }
     const auto native = [](const QString& p) { return QDir::toNativeSeparators(p); };
     // MG-4496: every file is read once (second reading, F1). An io.* error never moves a file; a damaged one is moved aside (ruling 510,
     // R1); one of a newer version stays (N3).
@@ -1928,7 +1934,9 @@ bool MainWindow::checkRecovery() {
     }
     const Look& offered = songs[*chosen];  // this window has taken over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
+    askingRecovery_ = true;  // MG-4877: the file that the question is about isn't written meanwhile
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
+    askingRecovery_ = false;
     if (answer == JournalOffer::Restore) {
         auto st = doc_->recoverFrom(*offered.song);
         show(st ? tr("Restored the last autosaved state from the recovery journal.")
@@ -2368,7 +2376,9 @@ void MainWindow::installUpgradeQuestion() {
     });
 }
 
-Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
+Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) { return openSongFolder(dir, title, false); }
+
+Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool mayCreate) {
     if (openingSong_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
     openingSong_ = true;
     struct Done {
@@ -2395,7 +2405,7 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
         ~WaitDone() { doc->setOpenWait({}); }
     } waitDone{doc_};
     doc_->setOpenWait([&](bool cancellable) { return songCheckWait(progress, openClock, showProgress, cancellable); });
-    auto st = doc_->attachWorkspace(dir, title, [&](ws::OpenPhase phase) {
+    const auto observer = [&](ws::OpenPhase phase) {
         if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) showProgress();
         if (progress) {
             progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
@@ -2407,7 +2417,8 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
             return !(canCancel && progress->wasCanceled());
         }
         return true;
-    });
+    };
+    auto st = mayCreate ? doc_->attachWorkspace(dir, title, observer) : doc_->openWorkspace(dir, title, observer);
     progress.reset();
     if (!st && st.error().code == "doc.open.cancelled" && !recordingText().isEmpty()) {
         statusBar()->showMessage(QString::fromStdString(st.error().message));  // MG-4499
@@ -3723,7 +3734,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
     Status st = okStatus();
     if (!text) st = text.error();
     else {
-        auto j = Json::parse(text.value());
+        auto j = Json::parse(text.value(), projectJsonLimits());  // MG-4922
         if (!j) st = j.error();
         else {
             auto c = compositionFromJson(j.value());
@@ -4796,16 +4807,37 @@ void MainWindow::openTranscriptControls() {
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
 
 Status MainWindow::runAutosave() {
-    if (!doc_->dirty()) return okStatus();
+    if (!doc_->dirty() || askingRecovery_) return okStatus();
     Status st = doc_->autosave();
     if (st) {
         // A good write ends the streak: the label and a failure message still on the status bar are cleared.
         if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
         autosaveFailing_ = false;
         autosaveLabel_->clear();
+        delete autosaveTooLarge_.data();  // MG-4922: the song is protected again
+        autosaveTooLargeTold_ = false;
         return st;
     }
-    autosaveLabel_->setText(tr("Autosave failed"));
+    const bool tooLarge = st.error().code == "journal.too_large";
+    autosaveLabel_->setText(tooLarge ? tr("Autosave off: the song is too large") : tr("Autosave failed"));
+    if (tooLarge) {  // MG-4922: another try can't help, so it is said once, in a window that stops nothing
+        if (!autosaveTooLargeTold_) {
+            auto* box = new QMessageBox(QMessageBox::Warning, tr("Autosave is off for this song"),
+                                                tr("This song is too large for the autosave: %1.\n\nFrom now on your changes are not protected. If the studio or the "
+                                                   "computer stops, they are lost. Make the song smaller. The autosave goes on by "
+                                                   "itself when the song is small enough.")
+                                                    .arg(QString::fromStdString(st.error().message)),
+                                                QMessageBox::Ok, this);
+            box->setObjectName(QStringLiteral("autosaveTooLargeNotice"));
+            box->setTextFormat(Qt::PlainText);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->setModal(false);
+            box->show();
+            autosaveTooLarge_ = box;
+        }
+        autosaveTooLargeTold_ = autosaveFailing_ = true;
+        return st;
+    }
     if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
         autosaveFailing_ = true;
         statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")
