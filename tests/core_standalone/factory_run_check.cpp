@@ -1356,11 +1356,13 @@ MG_TEST_MAIN(factory_run_check) {
             check(res.ok() && res.value().code == "factory.unknown_failure" && res.value().exitCode == 5 && r.planted.sends == 1 && res.value().message.find("planted_class") != std::string::npos,
                   "MG-5006: an unknown error class stops the batch: " + (res.ok() ? res.value().message : res.error().code));
         }
-        for (const char* code : {"cli.execution_error", "cli.uncertain", "cli.malformed"}) {
+        // each with the kind that Claude Code's reader gives it
+        for (const auto& [kind, code] : std::vector<std::pair<FailureKind, const char*>>{{FailureKind::ServerError, "cli.execution_error"},
+                 {FailureKind::MalformedResponse, "cli.uncertain"}, {FailureKind::MalformedResponse, "cli.malformed"}}) {
             Runner r;
             r.run = root / ("twice-" + std::string(code).substr(4));
-            r.planted.answer = [&](int n) {
-                SendOutcome x = failed(FailureKind::ServerError, code, "planted");
+            r.planted.answer = [&, kind = kind, code = code](int n) {
+                SendOutcome x = failed(kind, code, "planted");
                 x.errorKey = n == 1 ? "a" : "b";  // the first differs from the second: no brake yet
                 return x;
             };
