@@ -135,6 +135,8 @@ set(MG_GATE_JOINED_TESTS
     evidence.run_all_left_out_recorded
     # MG-5368: a run stopped at every point and resumed (made-up entries that end at once; new, not timed yet: one over 10 s goes out)
     evidence.run_all_stopped_between_records evidence.run_all_stopped_in_record evidence.run_all_stopped_in_file
+    # MG-5369: a registered run's self-check record is kept (new, not timed yet: over 10 s it goes out)
+    evidence.selfcheck_keeps_record
     # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
     evidence.key_like_word_refused
     # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)

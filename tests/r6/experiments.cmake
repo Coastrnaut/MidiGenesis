@@ -82,6 +82,14 @@ if(TARGET mg_evidence)
         set_tests_properties(evidence.run_all_stopped_${_mg_stop_name} PROPERTIES LABELS evidence TIMEOUT 600
                              PASS_REGULAR_EXPRESSION "run_all_stops_${_mg_stop_mode}: OK")
     endforeach()
+    # MG-5369: a self-check with development programs, or without any, keeps a registered run's record and only prints its result
+    mg_test_program(mg_core_tests selfcheck_keeps "${PROJECT_SOURCE_DIR}/tests/evidence/selfcheck_keeps/selfcheck_keeps.cpp")
+    target_link_libraries(selfcheck_keeps PRIVATE mg_test_harness hb_test_support)
+    mg_apply_flags(selfcheck_keeps)
+    add_test(NAME evidence.selfcheck_keeps_record
+             COMMAND mg_core_tests selfcheck_keeps --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --source "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(evidence.selfcheck_keeps_record PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "selfcheck_keeps: OK")
     # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
     # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
     mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
