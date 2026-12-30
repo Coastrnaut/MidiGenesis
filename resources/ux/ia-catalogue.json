@@ -6123,7 +6123,9 @@
    "keys": "Alt+E, M",
    "help": "Pick what to take from another branch. You see the result before it is applied.",
    "moved_by": "MG-600",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Merge from branch"
+   ],
    "reachable_today": true
   },
   {
