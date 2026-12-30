@@ -1616,6 +1616,11 @@ cli.recipes_oracle_trap	same test, same sources, runs in test-release	yes
 cli.recipes_oracle_trap_seed1	same test, same sources, runs in test-release	yes
 cli.recipes_oracle_trap_seed42	same test, same sources, runs in test-release	yes
 cli.recipes_show	same test, same sources, runs in test-release	yes
+cli.recipes_show_json_key	same test, same sources, runs in test-release	yes
+cli.recipes_show_key.lofi	same test, same sources, runs in test-release	yes
+cli.recipes_show_key.rnb	same test, same sources, runs in test-release	yes
+cli.recipes_show_key.rock	same test, same sources, runs in test-release	yes
+cli.recipes_show_key.trap	same test, same sources, runs in test-release	yes
 cli.recipes_status	same test, same sources, runs in test-release	yes
 cli.recipes_status_none	same test, same sources, runs in test-release	yes
 cli.recipes_unknown_id	same test, same sources, runs in test-release	yes

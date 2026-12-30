@@ -21,6 +21,7 @@
 #include "midigenesis/generators/recipe_lifecycle.h"
 #include "midigenesis/generators/recipes.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/theory/theory.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -146,7 +147,8 @@ int cmdShow(const cli::ParsedOptions& p) {
     }
     printMigration(r.value().migration, std::cout);
     std::cout << x.id << "\tv" << x.version << "\t" << x.name << "\t" << rolesList(x) << "\t" << x.useCase << "\n";
-    std::cout << "tempo " << num(x.tempoMin) << "/" << num(x.tempoDefault) << "/" << num(x.tempoMax) << " key " << x.key.tonic << " " << x.key.scale
+    std::cout << "tempo " << num(x.tempoMin) << "/" << num(x.tempoDefault) << "/" << num(x.tempoMax) << " key "
+              << theory::spellPitchClass(x.key.tonic, theory::keyPrefersFlats(x.key.tonic, x.key.scale)) << " " << x.key.scale  // MG-5358: by name
               << " meter " << x.meterNumerator << "/" << x.meterDenominator << " form " << x.form << "\n";
     for (const auto& rr : x.roles) {
         std::cout << "role " << roleName(rr.role) << " strategy=" << rr.strategy << " instrument=" << (rr.instrument.empty() ? "default" : rr.instrument)
