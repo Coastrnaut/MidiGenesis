@@ -33,7 +33,7 @@ struct GestureResult {
     enum class Kind : std::uint8_t { None, SelectionChanged, Edit, Refused, Ambiguous };
     Kind kind = Kind::None;
     NoteEdit edit;        // Kind::Edit
-    std::string code;     // Kind::Refused: pianoroll.no_edit_scope | ghost_not_editable | note_locked | empty_selection
+    std::string code;     // Kind::Refused: pianoroll.no_edit_scope | track_locked | ghost_not_editable | note_locked | empty_selection
     std::string message;  // human-readable reason (also for the status line)
     std::vector<PickEntry> picks;  // Kind::Ambiguous
 };
@@ -102,6 +102,9 @@ public:
     enum class Edge : std::uint8_t { Start, End };
     GestureResult resizeEdge(const Scene& scene, Edge edge, int steps);
     GestureResult deleteSelection();
+    // The refusal of a command that changes the selected notes when none is selected: pianoroll.track_locked when nothing can be
+    // edited because of a lock (MG-5334), else pianoroll.empty_selection.
+    GestureResult refuseWithoutSelection() const;
     // MG-414 keyboard paths: each call yields at most one edit (clamped like drags); None when it would change nothing.
     GestureResult selectAll(const Scene& scene);                // every unlocked note of the scope's tracks that has a row
     GestureResult nudge(const Scene& scene, Tick deltaTick, int deltaPitch);

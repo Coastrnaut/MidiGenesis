@@ -64,6 +64,11 @@ if(Python3_EXECUTABLE)
     set_tests_properties(evidence.r7_registry PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_registry: OK")
 endif()
+# The refusal of a key-like word alone, also by `op` (MG-956): no Python, no studio program, so the gate can run it.
+add_test(NAME evidence.key_like_word_refused
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/key_like_word_refused"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/registry/key_refusal.cmake")
+set_tests_properties(evidence.key_like_word_refused PROPERTIES LABELS evidence TIMEOUT 300)
 # selfcheck and transcript start the studio CLI (midigenesis_ws, a Qt target), so the Qt-free core build skips them.
 if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis AND TARGET mg_repo_check
    AND TARGET midigenesis_ws)

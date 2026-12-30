@@ -39,6 +39,7 @@ if(TARGET mg_evidence)
     target_link_libraries(run_all_skips PRIVATE mg_core mg_test_harness hb_test_support)  # mg_core: reproduce_track.h includes its JSON
     mg_apply_flags(run_all_skips)
     foreach(_mg_r6x IN ITEMS "skips_sealed sealed" "skips_paid paid" "named_sealed_refused named"
+                             "left_out_recorded recorded"
                              "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts"
                              "reproduce_nothing_compared nothing")
         separate_arguments(_mg_r6x)

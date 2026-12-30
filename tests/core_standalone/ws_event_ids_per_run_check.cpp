@@ -1,15 +1,20 @@
 // MG-883 per-run identifiers for pinned studio runs (Qt-free): pinnedRunSeed keeps the seed for ordinal 0 (first runs
 // unchanged) and gives a distinct, repeatable seed for every other ordinal; pinnedRunOrdinal counts only the stored
 // events created at the pinned millisecond; identifier generators seeded for ordinals 0 and 1 at one fixed clock mint
-// no common identifier.
+// no common identifier. MG-5341: every stored event counts, also in a history of more than 1,000,000 events.
 #include "mg_test_main.h"
+#include <algorithm>
+#include <cstddef>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/store.h"
+#include "pass_through_reader.h"
 
 namespace {
 int failures = 0;
@@ -59,6 +64,21 @@ std::uint64_t ordinal(MemoryWorkspaceStore& store, std::int64_t ms) {
     check(n.ok(), "pinnedRunOrdinal ok");
     return n.ok() ? n.value() : 999;
 }
+
+// MG-5341: answers like a song of 1,000,002 events whose two oldest were created at `clock`. It lists the newest `limit`
+// events, so it holds these two only when it is asked for enough. The million others would not count and are left out.
+class LongHistory final : public PassThroughReader {
+public:
+    static constexpr std::size_t kStored = 1000002;
+    std::vector<EventRecord> oldest;
+    bool broken = false;
+    Result<std::vector<EventRecord>> events(std::size_t limit) override {
+        if (broken) return Error{"ws.store.planted", "the events cannot be read"};
+        const std::size_t others = kStored - oldest.size();
+        const std::size_t seen = limit > others ? std::min(limit - others, oldest.size()) : 0;
+        return std::vector<EventRecord>(oldest.begin(), oldest.begin() + static_cast<std::ptrdiff_t>(seen));
+    }
+};
 }  // namespace
 
 MG_TEST_MAIN(ws_event_ids_per_run_check) {
@@ -102,6 +122,29 @@ MG_TEST_MAIN(ws_event_ids_per_run_check) {
     int common = 0;
     for (int i = 0; i < 1000; ++i) common += first.count(b.next<IdKind::Event>().take().str()) ? 1 : 0;
     check(common == 0, "ordinal 1 mints no identifier of ordinal 0");
+
+    // MG-5341: a third run after more than 1,000,000 other events still counts the events of the first two.
+    {
+        LongHistory longSong;
+        auto rd = store.read();
+        check(rd.ok(), "read for the long history");
+        if (rd.ok()) longSong.in = std::move(rd).take();
+        for (int i = 0; i < 2; ++i) longSong.oldest.push_back(EventRecord{fresh.next<IdKind::Event>().take(), "test.event", std::nullopt, "{}", UtcTime{t}});
+        auto n = pinnedRunOrdinal(longSong, UtcTime{t});
+        check(n.ok() && n.value() == 2, "a long history: both events at the pinned ms count");
+        auto other = pinnedRunOrdinal(longSong, UtcTime{t + 1});
+        check(other.ok() && other.value() == 0, "a long history: no event at another ms");
+        std::set<std::string> earlier = first;
+        auto second = pinned(t, pinnedRunSeed(7, 1));
+        for (int i = 0; i < 1000; ++i) earlier.insert(second.next<IdKind::Event>().take().str());
+        auto third = pinned(t, pinnedRunSeed(7, n.ok() ? n.value() : 0));
+        int again = 0;
+        for (int i = 0; i < 1000; ++i) again += earlier.count(third.next<IdKind::Event>().take().str()) ? 1 : 0;
+        check(again == 0, "a long history: the third run mints no identifier of the first two");
+        longSong.broken = true;
+        auto unread = pinnedRunOrdinal(longSong, UtcTime{t});
+        check(!unread.ok() && unread.error().code == "ws.store.planted", "events that cannot be read: the error is passed on");
+    }
 
     if (failures) {
         std::printf("ws_event_ids_per_run_check: FAILED (%d)\n", failures);

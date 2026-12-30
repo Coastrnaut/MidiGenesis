@@ -116,6 +116,24 @@ int checkGesturesAndKeyboard() {
     g.move(sc, vp, 26, rowY(vp, 60));
     r = g.release(sc, vp, 26, rowY(vp, 60));
     CHECK(r.kind == Kind::Edit && r.edit.trackCount() == 2 && r.edit.deltaTick == 128);
+    // MG-5334: C is chosen and locked: a press on its note names the lock, although B's note (not chosen) lies in front.
+    Composition lockedC = f.song;
+    lockedC.tracks[2].locked = true;
+    auto lcs = Scene::build(lockedC);
+    CHECK(lcs.ok());
+    RollGesture lg;
+    lg.setScope(multiTrackScope(lockedC, o, {f.a, f.c}));
+    r = lg.press(lcs.value(), o, vp, 65, rowY(vp, 60));
+    CHECK(r.kind == Kind::Refused && r.code == "pianoroll.track_locked" && !lg.pressed());
+    CHECK(r.message == "Track " + std::to_string(f.c) + " is locked.");
+    r = lg.press(lcs.value(), o, vp, 85, rowY(vp, 60));  // only B's note: as before
+    CHECK(r.kind == Kind::Refused && r.code == "pianoroll.ghost_not_editable" && r.message.find("not in the edit scope") != std::string::npos);
+    lg.setScope(multiTrackScope(lockedC, o, {f.d, f.c}));  // D is hidden, C is locked: nothing can be edited
+    r = lg.press(lcs.value(), o, vp, 65, rowY(vp, 60));
+    CHECK(r.kind == Kind::Refused && r.code == "pianoroll.track_locked");
+    CHECK(r.message == "Nothing can be edited here: track " + std::to_string(f.c) + " is locked.");
+    lg.setScope(multiTrackScope(lockedC, o, {f.d}));  // the lock of a track that wasn't chosen is no reason
+    CHECK(lg.press(lcs.value(), o, vp, 65, rowY(vp, 60)).code == "pianoroll.no_edit_scope");
     // Keyboard: select all (unlocked notes of scope tracks), nudge, velocity.
     Composition withLock = f.song;
     withLock.tracks[0].notes[3].locked = true;

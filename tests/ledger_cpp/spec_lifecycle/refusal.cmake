@@ -1,16 +1,14 @@
-# governance.r8_spec_lifecycle_refusal (MG-1086, owner rule 2026-12-09, steer.md 11.10 Q5/Q6): spec-lifecycle apply
+# ledger_cpp.spec_delete_refused (MG-1086, owner rule 2026-12-09, steer.md 11.10 Q5/Q6): spec-lifecycle apply
 # refuses with exit 3 `SPEC_DELETE_UNAUTHORIZED` before any Git write unless a committed authorization record names the
 # exact plan. Disposable repository: no record, an untracked, modified, outside, wrong-digest, wrong-feature,
 # incomplete or wrong-schema record all refuse and leave refs, HEAD, index, status and objects unchanged. Real tree:
 # apply against SOURCE_ROOT (this repository, which holds no authorization record) with a plan naming a folder that does
 # not exist refuses the same way, and HEAD, `status --porcelain -- specs .autonomy` and the index are unchanged.
-#   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir> -DSOURCE_ROOT=<repository>
+# The gate runs it without SOURCE_ROOT: then the part on the real tree is left out and the repository is not touched.
+#   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir> [-DSOURCE_ROOT=<repository>]
 cmake_minimum_required(VERSION 3.28)
 set(DRIVER refusal.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
-if(NOT DEFINED SOURCE_ROOT OR SOURCE_ROOT STREQUAL "")
-    message(FATAL_ERROR "refusal.cmake: -DSOURCE_ROOT= is required")
-endif()
 
 set(F "specs/821-mg-821-refusal")
 _sh_ledger(L MG-821 "${F}")
@@ -72,6 +70,11 @@ _rf_refused(schema "record schema is not mg.r8.spec_retirement_authorization/1" 
 _sl_exec("${R}" apply --plan "${PLAN}" --citations "${CIT}" --authorization "${A}/modified.json")
 _sh_check("valid record: accepted (exit 0)" rc EQUAL 0)
 _sh_has("valid record: staged" "spec lifecycle apply: 5 files staged for deletion (not committed)")
+
+if(NOT DEFINED SOURCE_ROOT OR SOURCE_ROOT STREQUAL "")
+    _sh_finish()
+    return()
+endif()
 
 # --- this repository's real tree: refused, unchanged ----------------------------------------------------------------
 function(_rf_real_state out)

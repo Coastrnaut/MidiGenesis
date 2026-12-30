@@ -945,14 +945,27 @@ after it minus its reading before it, divided by the average number of this run'
 together that each saw the figure rise by 4 used 0.5 each). It is not an upper limit: when songs differ, one song may use
 more. A song counts only when its reading before was taken at or before its start and at most 300 seconds earlier, and its
 reading after at or after its end; songs without a settled reading after them are left out, and a song whose runner was
-killed counts as going until a later runner marked it. Before any such song the estimate is the arm's optional
-`usage_points_per_song` (five-hour points, 0.1..100, part of the plan the person approves); with neither, only the figure is
-checked as above. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
-last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply;
-when there is an estimate and no such report can be had, the run pauses (`factory.usage_unknown`). Without an estimate there
-is nothing to check, so a login whose report has only the weekly figure can go on. The weekly figure has no such check: a song starts while
+killed counts as going until a later runner marked it. The arm's optional `usage_points_per_song` (five-hour points, 0.1..100,
+part of the plan the person approves) is the planned use of one song. While no song has come in full with a figure, the larger of the
+planned use and the folder's figure counts (MG-5323): a failed song may have used a part of a song only. `factory plan` and `factory
+ask` print a line `planned use of one song: ...` for such an arm, with a note when it is below 1%.
+Until the use of one song is known, the run makes one song at a time, whatever `--jobs` says (MG-5323): the first song goes
+alone, and the others wait until it has ended. The use is known once the
+plan names it (`usage_points_per_song`; then songs go side by side from the start) or a song of this run folder and arm that
+came in full, not cut off, declined or failed, has given a figure. A first song without such a figure changes nothing: the
+next one goes alone too. The output and both studio windows say so once for each waiting song, with one `usage_wait_own`
+event: "Only one song is being made for now: this run can't tell yet how much of your five-hour usage one song takes. Cell 2
+waits until that song has ended." Batches on one login don't see each other's songs: each makes its own first song, so start one
+batch, let one song come in full, and then start the next. The first song goes alone also when the login shows no five-hour figure,
+because the figure may come only with the first message. When a song has come in full and the full report still has only the weekly
+figure, the login has no five-hour limit to keep, and its songs go side by side as before. A reading without a five-hour figure, such as a reply's own weekly event, or one taken before the run's
+last song ended, never answers this check: the runner takes its own full usage report first, and one after each such reply.
+After a restart the same holds for a shared reading from before the last song's start;
+when no such report can be had, the run pauses (`factory.usage_unknown`), with or without an estimate (MG-5323). When the
+report itself has only the weekly figure, a run without an estimate goes on as above. A run with an estimate then makes one song at a time,
+each after a new full report, until a five-hour figure appears. The weekly figure has no such check: a song starts while
 weekly usage is below 100%, and the run stops at 100% as above. When the next song would fit with no other song going, but
-not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once,
+not beside the songs still going, the run waits for one of its own songs to end and checks again; the output says so once for each song,
 and each waiting worker writes one `usage_wait_own` event per wait; it is not paused. The refusal is
 `factory.usage_headroom_five_hour` (paused, exit code 4); with `--wait-for-reset` the run waits for the reset as for a limit,
 except when one song's estimate alone reaches the limit, which pauses at once because a reset does not help. The line,
@@ -2932,7 +2945,8 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 
 **Two levels of reproduction (`reproduce`).** At the song level, `reproduce generation_settings.json` re-composes a
 deterministic song from its saved settings and compares the canonical MIDI SHA-256: it prints `identical:` and exits 0,
-prints `not reproduced:` and exits 5 when the MIDI differs or the song used a model or mock engine (nondeterministic),
+prints `not reproduced:` with the reason and exits 5 when the MIDI differs, the song used a model or mock engine
+(nondeterministic), this program does not have an engine of the song (the answer names it) or the file holds no request,
 exits 4 when a file of the bundle changed after the export (`[bundle.changed]`, nothing is re-composed) and exits 3
 when the file cannot be read. At the binary level, whether two clean Release builds give the same programs is checked
 by the manual two-clean-builds release job (MG-1012/MG-3064, `cmake/repro_manifest.cmake`); `reproduce`, CTest and the
@@ -2944,11 +2958,15 @@ value but has none, stops with exit 2 before anything is opened or written; the 
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
 
 **Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
-`generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only a replaced project file
-leaves a backup copy (`FILE.mgproj.bak`). A command stops with exit 2 and writes nothing when an output is a file it reads,
-or when two of its outputs are one file, also under another spelling or through a link (MG-4755). `mgl compile --base FILE
---project FILE` and `mgl patch` and `mgl fill` over their own project are allowed: they edit in place, and a note names the
-backup. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` of a chart, `mgl compile`, `mgl import`, `mgl patch`
+`generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only two kinds of files
+leave a backup copy: a replaced project file (`FILE.mgproj.bak`) and a plan that `mgl patch` or `mgl fill` replaces
+(`FILE.mgl.bak`, MG-5326). A command stops with exit 2 and writes nothing when an output is a file it reads,
+or when two of its outputs are one file, also under another spelling or through a link (MG-4755). A command that writes a MIDI file to
+`--out` stops with exit 2, too, when the name ends in `.mgproj`, `.mgl` or `.mgchart`, or when the file there is a MidiGenesis project under
+any name (MG-5327). A link or a short Windows name (`OTHER~1.MGC`) that leads to such a file counts, too. Give a name that ends in `.mid`. `--project` of `generate` and `mgl compile` saves a project; `shape`, `beat-feel`, `kick-lock`,
+`harmonize`, `restyle` and `song-from-source` save one when `--out` ends in `.mgproj`, and `kick-lock` writes a chart when it ends in `.mgchart`. `mgl compile --base FILE
+--project FILE` and `mgl patch` and `mgl fill` over their own project are allowed: they edit in place, and notes name the
+backups. `generate`, `preview`, `recipes compose`, `chart-import`, `midi-export` of a chart, `mgl compile`, `mgl import`, `mgl patch`
 and `mgl fill` write their files together or not at all: if one cannot be written, the older ones stay (MG-4846). `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
 different: they refuse an existing target. `part-clip` refuses it, too, until you add `--overwrite`.
 
@@ -3862,7 +3880,7 @@ at generate, under the usual output rules (existing folder outside the project, 
 reviewed plan at the seeds seed..seed+N-1 at generate, scores each with the composite `studio analyze --composite`
 reports, keeps the highest score (an exact tie goes to the lowest seed) and saves only that one; `attempts` lists every
 attempt (`kept`, `scored`, or `failed` with its reason), is stored with the flow and is reported again by `song status`
-and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` and saves nothing; N above 1 before
+and `--resume`. Every attempt failing exits with `studio.song.attempts_failed` (5) and saves nothing; N above 1 before
 generate, or outside 1 to 8, exits 2 (`studio.usage.attempts`). `--plan-prompt N` (MG-3793, 1 to 10, default 2) picks the
 prompt version of the plan request: 1 the first plan prompt, 2 the kit rules, 3 the kit rules with the songwriter guide, 4
 the kit rules with every role's range, the engines' minimum lengths and registers and examples that pass the lint,
@@ -4650,6 +4668,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.provider.unavailable_in_cli | 7 |
 | studio.rights.not_imported | 7 |
 | studio.song.plan | 5 |
+| studio.song.attempts_failed | 5 |
 | studio.song.uncertain | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |

@@ -173,8 +173,10 @@ void boundDiagnostics(std::vector<Diagnostic>& ds, std::size_t limit) {
         d.path = sanitizeText(d.path);
     }
     if (ds.size() <= limit + 1) return;
+    // MG-5331: an error only when there is one, also behind the cut: many warnings don't refuse a good plan.
+    const Severity closing = hasErrors(ds) ? Severity::Error : Severity::Warning;
     ds.resize(limit);
-    ds.push_back(Diagnostic{Severity::Error, "mgl.too_many_diagnostics", "too many diagnostics; stopped after " + std::to_string(limit), {}, {},
+    ds.push_back(Diagnostic{closing, "mgl.too_many_diagnostics", "too many diagnostics; stopped after " + std::to_string(limit), {}, {},
                             "fix the reported problems and retry"});
 }
 

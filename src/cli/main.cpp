@@ -67,6 +67,7 @@
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/evolution/campaign.h"
@@ -251,6 +252,23 @@ std::string commandClash(const std::string& cmd, const Args& a) {
         for (const auto& p : a.positional) inputs.push_back({"the input file", p});
     for (const auto& i : row->second.inputs) inputs.push_back({"the --" + i + " file", a.get(i)});
     return outputClash(outputs, inputs);
+}
+
+// MG-5327: a command that would write MIDI to --out refuses a name of a project, plan or chart, and an older project under any name.
+// Not here: `export`, which asks for each file it writes, and `recipes compose` and `mgl compile`, which ask themselves.
+std::string midiOverSongFile(const std::string& cmd, const Args& a) {
+    static const std::map<std::string, std::string> projectWay = {
+        {"generate", "; --project FILE.mgproj also saves a project"}, {"preview", ""}, {"pipeline", ""}, {"midi-export", ""}};
+    static const std::set<std::string> projectByName{"shape", "beat-feel", "kick-lock", "harmonize", "restyle", "song-from-source"};
+    const std::string out = a.get("out");
+    if (projectByName.count(cmd)) {
+        if (out.size() > 7 && out.ends_with(".mgproj")) return {};  // saved as a project
+        if (cmd == "kick-lock" && asciiLower(out).ends_with(".mgchart")) return {};  // written as a chart
+        return midiOverSong({"--out", out}, "; a name that ends in .mgproj (small letters) saves a project");
+    }
+    const auto row = projectWay.find(cmd);
+    if (row == projectWay.end() || a.has("read-back")) return {};  // `generate --read-back` writes no file
+    return midiOverSong({"--out", out}, row->second);
 }
 
 // MG-3749: a chart refusal whose code says a named thing does not exist or an option value has the wrong form is a bad
@@ -1475,6 +1493,8 @@ int cmdExportPlanned(const Args& a) {
     for (const auto& f : files) outputs.push_back({files.size() > 1 ? "the file for port " + std::to_string(f.port + 1) : "--out", f.name});
     if (const auto clash = outputClash(outputs, {{"the input file", a.positional[0]}, {"the --routing file", a.get("routing")}}); !clash.empty())
         return fail(2, clash);
+    for (const auto& o : outputs)
+        if (const auto why = midiOverSong(o); !why.empty()) return fail(2, why);  // MG-5327
     if (a.has("routing")) {
         const auto moves = exporter::routingMoves(song, planned.value().plan);
         if (!moves.empty()) {
@@ -4024,6 +4044,7 @@ int runMain(int argc, char** argv) {
     if (cmd == "generate" && !parsed.positional.empty()) return fail(2, "generate takes no file argument (got '" + parsed.positional[0] + "'); options are written --name VALUE");
     Args a = toArgs(parsed);
     if (const auto clash = commandClash(cmd, a); !clash.empty()) return fail(2, clash);  // MG-4755
+    if (const auto why = midiOverSongFile(cmd, a); !why.empty()) return fail(2, why);    // MG-5327
     try {
         if (cmd == "generate") return cmdGenerate(a);
         if (cmd == "validate") return cmdValidate(a);

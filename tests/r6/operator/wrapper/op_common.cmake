@@ -1,5 +1,5 @@
-# MG-729: helpers shared by the operator wrapper checks (`cmake -P`). Inputs: PYTHON, REPO; WORK for scripts
-# that start the wrapper. A failure is collected with mg_op_fail and reported by mg_op_report as "<name>: OK" or
+# MG-729: helpers shared by the operator wrapper checks (`cmake -P`). Inputs: PYTHON (or OP_EXE, the mg_evidence that the
+# wrapper forwards to: then no Python is started), REPO; WORK for scripts that start the wrapper. A failure is collected with mg_op_fail and reported by mg_op_report as "<name>: OK" or
 # "<name>: FAILED (n)".
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 set(MG_OP_FAILURES "")
@@ -10,9 +10,13 @@ function(mg_op_fail message)
     set(MG_OP_FAILURES "${MG_OP_FAILURES};${message}" PARENT_SCOPE)
 endfunction()
 
-# mg_op(<prefix> <args...>): runs `python -I studio.py op <args...>`; sets <prefix>_CODE, <prefix>_OUT, <prefix>_ERR.
+# mg_op(<prefix> <args...>): runs `python -I studio.py op <args...>`, or `OP_EXE op <args...>`; sets <prefix>_CODE, <prefix>_OUT, <prefix>_ERR.
 function(mg_op prefix)
-    execute_process(COMMAND "${PYTHON}" -I "${MG_OP_STUDIO}" op ${ARGN}
+    set(tool "${PYTHON}" -I "${MG_OP_STUDIO}")
+    if(DEFINED OP_EXE)
+        set(tool "${OP_EXE}")
+    endif()
+    execute_process(COMMAND ${tool} op ${ARGN}
                     RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 900)
     set(${prefix}_CODE "${code}" PARENT_SCOPE)
     set(${prefix}_OUT "${out}" PARENT_SCOPE)

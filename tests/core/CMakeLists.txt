@@ -1686,6 +1686,10 @@ if(TARGET mg_workspace_qt)
     add_test(NAME backlog.mg_4922.big_song COMMAND mg_qt_tests archive_check_check big_song "${CMAKE_CURRENT_BINARY_DIR}/mg4922_big_song")
     set_tests_properties(backlog.mg_4922.big_song PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 RUN_SERIAL TRUE
         ENVIRONMENT "${_mg2645_env}")
+    # MG-5322: a version made with sound rules 3 is made again under rules 3.
+    add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
+    set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
+        ENVIRONMENT "${_mg2645_env}")
     if(TARGET midigenesis_ws)
         add_test(NAME backlog.r8_372.ac01 COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DTESTS=$<TARGET_FILE:mg_qt_tests>"
                  "-DFIXTURES=${_mg_r6_archive_fixture}" "-DDIR=${CMAKE_BINARY_DIR}/ac372"  # short: SQLite refuses paths over 260 characters
@@ -2872,6 +2876,12 @@ target_link_libraries(factory_usage_estimate_check PRIVATE mg_core)
 mg_apply_flags(factory_usage_estimate_check)
 add_test(NAME core.factory_usage_estimate COMMAND mg_core_tests factory_usage_estimate_check)
 set_tests_properties(core.factory_usage_estimate PROPERTIES PASS_REGULAR_EXPRESSION "factory_usage_estimate_check: OK" TIMEOUT 120)
+# MG-5323 core.factory_first_song_alone: one song at a time until a song or the plan says what one song uses; no song without a figure (Qt-free).
+mg_test_program(mg_core_tests factory_first_song_alone_check core_standalone/factory_first_song_alone_check.cpp)
+target_link_libraries(factory_first_song_alone_check PRIVATE mg_core)
+mg_apply_flags(factory_first_song_alone_check)
+add_test(NAME core.factory_first_song_alone COMMAND mg_core_tests factory_first_song_alone_check)
+set_tests_properties(core.factory_first_song_alone PROPERTIES PASS_REGULAR_EXPRESSION "factory_first_song_alone_check: OK" TIMEOUT 600)
 # MG-3910: --wait-for-reset over a planted route, readings and clock (no program, no model, no connection).
 mg_test_program(mg_core_tests factory_reset_wait_check core_standalone/factory_reset_wait_check.cpp)
 target_link_libraries(factory_reset_wait_check PRIVATE mg_core)

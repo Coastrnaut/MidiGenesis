@@ -505,13 +505,21 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     FactoryAskView::Env env = FactoryAskView::cliEnv(route);
     env.runsFolder = d.filePath("runs");
     env.author = QStringLiteral("tester");
+    if (replyHoldMs > 0)  // MG-5323: this row needs the whole pilot at once, so its songs have a planned use
+        env.arm = [arm = env.arm]() -> Result<fac::Arm> {
+            auto a = arm();
+            if (!a.ok()) return a;
+            Json j = a.value().json;
+            j["usage_points_per_song"] = Json(0.1);
+            return fac::parseArm(j, std::filesystem::path());
+        };
     if (startDelayMs > 0)
         env.usage = [usage = env.usage, startDelayMs] {
             QThread::msleep(static_cast<unsigned long>(startDelayMs));
             return usage();
         };
     FactoryAskView v(env);
-    // The batch sends up to 8 songs at once (RunOptions::jobs), so usually the 4 pilot songs all start before the first
+    // With a planned use the batch sends up to 8 songs at once (RunOptions::jobs), so usually the 4 pilot songs all start before the first
     // reply is in, and Release then starts nothing. On a busy machine the first reply can be in before the last pilot song
     // starts; that song is then held and the batch has stopped by itself. Both orders are right; a song sent after the
     // stop, or more than the pilot's 4, never is.

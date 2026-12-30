@@ -773,6 +773,8 @@ backlog.mg_5284.taken_state	same test, same sources, runs in test-release	yes
 backlog.mg_5284.whole_after_cancel	same test, same sources, runs in test-release	yes
 backlog.mg_5306.running_mark	same test, same sources, runs in test-release	yes
 backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
+backlog.mg_5331.ac01_refused_plans	same test, same sources, runs in test-release	yes
+backlog.mg_5331.ac02_listed_once	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
@@ -1599,6 +1601,10 @@ cli.render.ab_loudness_match	same test, same sources, runs in test-release	yes
 cli.render.loop_audition	same test, same sources, runs in test-release	yes
 cli.replace_errors	same test, same sources, runs in test-release	yes
 cli.restyle	same test, same sources, runs in test-release	yes
+cli.review_scripts.blocked_key	same test, same sources, runs in test-release	yes
+cli.review_scripts.quiet_key	same test, same sources, runs in test-release	yes
+cli.review_scripts.sound_parity	same test, same sources, runs in test-release	yes
+cli.review_scripts.target_rules	same test, same sources, runs in test-release	yes
 cli.score_audit	same test, same sources, runs in test-release	yes
 cli.score_check	same test, same sources, runs in test-release	yes
 cli.screen_common_label	same test, same sources, runs in test-release	yes
@@ -1731,6 +1737,7 @@ evidence.harmonise_families	same test, same sources, runs in test-release	yes
 evidence.harmonise_one_family_refused	same test, same sources, runs in test-release	yes
 evidence.history_prov	same test, same sources, runs in test-release	yes
 evidence.history_title	same test, same sources, runs in test-release	yes
+evidence.key_like_word_refused	same test, same sources, runs in test-release	yes
 evidence.kit_base_check	same test, same sources, runs in test-release	yes
 evidence.kit_records_bundle_parts	same test, same sources, runs in test-release	yes
 evidence.kit_records_sealed_names	same test, same sources, runs in test-release	yes
@@ -1895,6 +1902,7 @@ evidence.record_scan_utf16	same test, same sources, runs in test-release	yes
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_all_dependent_of_skipped_not_run	same test, same sources, runs in test-release	yes
+evidence.run_all_left_out_recorded	same test, same sources, runs in test-release	yes
 evidence.run_all_named_sealed_refused	same test, same sources, runs in test-release	yes
 evidence.run_all_reproduce_nothing_compared	same test, same sources, runs in test-release	yes
 evidence.run_all_resume_rerun_all	same test, same sources, runs in test-release	yes
@@ -1923,7 +1931,14 @@ generators.additive_groupings_by_role	same test, same sources, runs in test-rele
 generators.additive_hats_rewrite_keeps_kicks	same test, same sources, runs in test-release	yes
 generators.compound_metre_grouping	same test, same sources, runs in test-release	yes
 generators.label_material_reuse	same test, same sources, runs in test-release	yes
+ledger_cpp.ci_evidence	same test, same sources, runs in test-release	yes
+ledger_cpp.crash_race	same test, same sources, runs in test-release	yes
+ledger_cpp.crash_saves	same test, same sources, runs in test-release	yes
+ledger_cpp.no_lost_record	same test, same sources, runs in test-release	yes
+ledger_cpp.premerge_refusals	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
+ledger_cpp.report_pages	same test, same sources, runs in test-release	yes
+ledger_cpp.spec_delete_refused	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes
 listen.excerpt_audio	same test, same sources, runs in test-release	yes
@@ -2097,6 +2112,10 @@ ne6.kill_restart_hold	same test, same sources, runs in test-release	yes
 ne6.no_second_journal	same test, same sources, runs in test-release	yes
 ne6.order_resume	same test, same sources, runs in test-release	yes
 ne6.reserve_last_2u	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part2	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part3	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part4	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part5	same test, same sources, runs in test-release	yes
 oracle.cli_bundle	same test, same sources, runs in test-release	yes
 oracle.lock_contract	same test, same sources, runs in test-release	yes
 oracle.metric_calibration	same test, same sources, runs in test-release	yes

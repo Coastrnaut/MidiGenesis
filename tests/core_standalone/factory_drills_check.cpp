@@ -357,11 +357,13 @@ MG_TEST_MAIN(factory_drills_check) {
     // --- same-second reader with parallel sends: fresh by sequence, never usage_stale
     {
         Drill d(root / "same-second");
-        d.consent(arm, 8);
+        Arm sideBySide = arm;
+        sideBySide.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
+        d.consent(sideBySide, 8);
         d.planted.delayMs = 50;
         RunOptions o;
         o.jobs = 4;
-        auto r = d.go(arm, pool(8), o);  // the clock and every reading stay in the same second
+        auto r = d.go(sideBySide, pool(8), o);  // the clock and every reading stay in the same second
         check(r.ok() && r.value().state == "done" && d.planted.sends == 8, "jobs 4, 8 sends, one second: no usage_stale");
         check(!has(readFile(d.run / "events.log"), "usage_stale"), "no stale pause logged");
     }

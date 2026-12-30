@@ -2,7 +2,7 @@
 // StudioDocument. Ctrl+D duplicates into the next bar as one document change (new notes selected, articulation kept,
 // undo exact); Ctrl+C copies (status and accessible text describe the clipboard); pasting at a bar keeps the in-bar
 // offset and relative timing; same-track pastes into a track outside the scope are refused and Ctrl+Shift+V pastes
-// into the active track; an empty clipboard is refused.
+// into the active track; an empty clipboard is refused. MG-5324: a copy keeps the release velocity of its original.
 #include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
@@ -25,13 +25,15 @@ struct Rig {
     gui::StudioDocument doc;
     gui::LayeredRollWidget view;
     std::unique_ptr<gui::LayeredRollEditor> editor;
-    Rig() {
+    explicit Rig(int firstRelease = 0, int secondRelease = 0) {  // the release velocities of the two notes of A; 0 = none
         mtf::fxTrack(song, "A");
         mtf::fxTrack(song, "B");
         A = song.tracks[0].id;
         B = song.tracks[1].id;
         song.tracks[0].notes = {mtf::fxNote(song, 480, 240, 64), mtf::fxNote(song, 720, 240, 62)};
         song.tracks[0].notes[0].articulation = Articulation::Staccato;
+        song.tracks[0].notes[0].releaseVelocity = firstRelease;
+        song.tracks[0].notes[1].releaseVelocity = secondRelease;
         song.tracks[1].notes = {mtf::fxNote(song, 600, 480, 55)};
         doc.setComposition(song, QStringLiteral("fixture"));
         view.resize(320, 120);
@@ -55,6 +57,7 @@ private slots:
     void copyAndPasteKeepTiming();
     void mappingRefusesAndActiveTrackPaste();
     void emptyClipboardRefused();
+    void copiesKeepTheReleaseVelocity();
 };
 
 void TestLayeredRollClipboard::duplicateIsOneEditAndSelectsCopies() {
@@ -148,6 +151,43 @@ void TestLayeredRollClipboard::emptyClipboardRefused() {
     QTest::keyClick(&r.view, Qt::Key_D, Qt::ControlModifier);  // nothing selected
     QCOMPARE(refused.count(), 2);
     QCOMPARE(refused.back().front().toString(), QStringLiteral("pianoroll.empty_selection"));
+}
+
+// MG-5324: duplicate, copy and paste, and a cut (copy, Delete, paste), each undone.
+void TestLayeredRollClipboard::copiesKeepTheReleaseVelocity() {
+    Rig r(20, 110);
+    const std::string before = toJson(r.doc.comp()).dump();
+    const auto values = [&r] {  // sorted, because the bar of a paste depends on where the mouse is
+        std::vector<int> found;
+        for (const Note& n : r.notesOf(r.A)) found.push_back(n.releaseVelocity);
+        std::sort(found.begin(), found.end());
+        return found;
+    };
+    const std::vector<int> once{20, 110}, twice{20, 20, 110, 110};
+    QVERIFY(values() == once);
+
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_D, Qt::ControlModifier);
+    QVERIFY(values() == twice);
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), before);
+
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_C, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier);
+    QVERIFY(values() == twice);
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), before);
+
+    QTest::keyClick(&r.view, Qt::Key_A, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_C, Qt::ControlModifier);
+    QTest::keyClick(&r.view, Qt::Key_Delete);
+    QVERIFY(values().empty());
+    QTest::keyClick(&r.view, Qt::Key_V, Qt::ControlModifier);
+    QVERIFY(values() == once);
+    r.doc.undo();
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), before);
 }
 
 MG_QTEST_MAIN(test_layered_roll_clipboard, TestLayeredRollClipboard)

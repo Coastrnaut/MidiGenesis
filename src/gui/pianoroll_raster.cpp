@@ -1295,7 +1295,10 @@ void LayeredRollWidget::extendTimeRange(int steps) {
 void LayeredRollWidget::setSelectionVelocity(int velocity) {
     if (velocity < 1 || velocity > 127)
         return showRefusal({"pianoroll.velocity_out_of_range", "A velocity is a whole number from 1 to 127."});
-    if (!scene_ || gesture_.selection().empty()) return showRefusal({"pianoroll.empty_selection", "Nothing is selected."});
+    if (!scene_ || gesture_.selection().empty()) {
+        const GestureResult none = gesture_.refuseWithoutSelection();
+        return showRefusal({none.code, none.message});
+    }
     std::vector<NoteVelocity> values;
     for (const NoteTarget& t : gesture_.selection()) values.push_back({t.noteId, velocity});
     const NoteEdit edit = velocityEdit(*scene_, gesture_.selection(), values, gesture_.scope().token());
@@ -1397,6 +1400,11 @@ bool LayeredRollWidget::pasteAtBar(int bar, const TrackMapping& mapping) {
 bool LayeredRollWidget::duplicateSelection() {
     if (!song_) {
         showRefusal({"pianoroll.no_song", "No song is connected."});
+        return false;
+    }
+    if (gesture_.selection().empty()) {
+        const GestureResult none = gesture_.refuseWithoutSelection();
+        showRefusal({none.code, none.message});
         return false;
     }
     auto clip = copyNotes(*song_, gesture_.selection());

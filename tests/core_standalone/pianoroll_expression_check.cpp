@@ -130,6 +130,10 @@ int validation() {
     Composition locked = c;
     locked.tracks[0].locked = true;
     CHECK(refused(locked, drawEdit(A, controllerLane(11), {{0, 3}}, tok), "pianoroll.track_locked"));
+    Composition lockedB = c;  // MG-5334: locked and outside the scope: the lock is the reason
+    for (auto& t : lockedB.tracks)
+        if (t.id == B) t.locked = true;
+    CHECK(refused(lockedB, drawEdit(B, controllerLane(11), {{0, 3}}, tok), "pianoroll.track_locked"));
     // Accepted: draw CC 11 over [0, 241) -> the old 120 point replaced, CC 7 / bend / program / bank untouched.
     Composition w = c;
     const std::string before = toJson(c).dump();

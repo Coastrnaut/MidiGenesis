@@ -16,3 +16,6 @@ contact	a chanson; the line is 06 12 34 56 78
 contact	a jingle, reach me on +1 5 5 5 0 1 0 0
 contact	a jingle with the number 55-51-23-45 in the hook
 contact	a jingle, text me on 22 34 56 78
+contact	a jingle, text me on 22 34 56 78 90
+contact	a jingle, text me on 5 5 5 0 1 0 0
+contact	a jingle, text me on 8 12 34 56
