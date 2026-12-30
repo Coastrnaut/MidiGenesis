@@ -3,7 +3,7 @@
 // The reading from before the feature (ReadOptions::wholeDrumRows) still refuses the row with the old words.
 // Planted faults: the old rule for every reader (no case is accepted); the bars counted from the rounded-down length (the
 // half-step case differs); "1 step over" for every row.
-// A changed text of a chart song that brings such a row is still refused (FR-019).
+// The library function that saves a whole edited chart text still refuses one that brings such a row (FR-019).
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -120,8 +120,8 @@ MG_TEST_MAIN(chart_filled_row_check) {
             check(again.ok() && again.value().verdict == "unchanged" && again.value().text == text && named(again.value().diagnostics) == wanted,
                   std::string("the refresh from the score, row ") + (filled ? "written out" : "filled") + in);
         }
-        // FR-019: a changed text of a kept chart song is refused when it brings a new such row, and nothing is saved. A song that has
-        // the row already takes another change.
+        // FR-019: commitChartEdit refuses an edited text that brings a new such row, and nothing is saved. A song that has the row
+        // already takes another change. (`studio chart patch` and an applied AI edit take the row and name it.)
         for (const bool had : {false, true}) {
             const std::string text = song(cases[0].row + (had ? "" : cases[0].rests));
             ws::MemoryWorkspaceStore store;
