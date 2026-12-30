@@ -7,10 +7,10 @@
 **Logs named at the boxes** (2026-12-30, Windows, in `closeout/`, with the start of their sha256):
 
 - red log: `mg5365-red-08c213510e.log` (a67ef033d6e26c3b): `ne5.role_results` 0/23 folders at 08c213510e, before the code; the three older tests pass;
-- green log: `mg5365-green-verbose-42e57a88ce.log` (2a2813b889ba3c6e): 24/24 folders, `ne5.lineage_receipts` 54/54, all four tests pass at 42e57a88ce.
+- green log: `mg5365-green-verbose-42e57a88ce.log` (2a2813b889ba3c6e): 24/24 folders, `ne5.lineage_receipts` 54/54, all four tests pass at 42e57a88ce;
+- range log: `mg5365-green29-28dd8aec87.log` (cc5600ad7858): 29/29 folders with R-25 to R-29, all four tests pass at 28dd8aec87.
 
-T001, T011 and T012 are texts, which no log proves. T004 stays open: in that green log the folders test only one of its value ranges, `velocity`
-(R-23). R-25 to R-29 test all four and need a green run of their own.
+T001, T011 and T012 are texts, which no log proves. The green log tests only one value range of T004, `velocity` (R-23); the range log tests all four.
 
 ## Phase 1: Setup
 
@@ -28,7 +28,7 @@ T001, T011 and T012 are texts, which no log proves. T004 stays open: in that gre
 - [x] T003 [US1] (Red log, green log) Hand-write tests/oracles/ne5/q10_role/base (true folder: bare, fenced and with text around; a stand-in name; no track) and cases R-02 (P+), R-03 (note from nowhere), R-04 (note
   lost), R-05 (tool copy, latest current result of the window), R-06 (tool copy called `model_direct`), R-07 (change by id), R-20 (cut off), R-21 (nested deeper than 32), R-22 (other format name), R-23 (velocity 0)
   with their lines in expected.txt
-- [ ] T004 [US1] Write tests/oracles/ne5/q10_role_result.cpp (reader and tool copies: "`pitch` 0-127, `start` >= 0, `duration` >= 1, `velocity` 1-127, all whole numbers"), declare it in q10.h, read `window` of a
+- [x] T004 [US1] (Range log, R-01 to R-07, R-20 to R-23 and R-25 to R-29) Write tests/oracles/ne5/q10_role_result.cpp (reader and tool copies: "`pitch` 0-127, `start` >= 0, `duration` >= 1, `velocity` 1-127, all whole numbers"), declare it in q10.h, read `window` of a
   receipt in q10_records.cpp, call it in q10_rebuild.cpp, add it to both lists of Register.cmake
 
 ## Phase 4: User Story 2 - A check-built answer is not a false record (P1)
