@@ -540,11 +540,19 @@ add_test(NAME cli.mg4575.lint_and_export_agree
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_warnings_place.cmake")
 set_tests_properties(cli.mg4575.lint_and_export_agree PROPERTIES PASS_REGULAR_EXPRESSION "cli.mg4575.lint_and_export_agree: OK" TIMEOUT 300)
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
+set(_mg4253_ws "")
+if(TARGET midigenesis_ws)
+    set(_mg4253_ws "-DWS=$<TARGET_FILE:midigenesis_ws>")
+endif()
 add_test(NAME cli.chart_filled_row
-    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" ${_mg4253_ws}
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row" "-DROOT=${PROJECT_SOURCE_DIR}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_filled_row.cmake")
 set_tests_properties(cli.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_filled_row: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)
+    set_tests_properties(cli.chart_filled_row PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH}")
+endif()
 # MG-3747: a chart export writes the chart's SOUND programs with --sound-programs only (specs/3747-*).
 add_test(NAME cli.chart_sound_programs
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

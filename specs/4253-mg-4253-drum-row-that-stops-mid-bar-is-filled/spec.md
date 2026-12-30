@@ -195,9 +195,9 @@ a build from before the change.
 - **FR-018**: A repair by an AI is asked for only when a chart has errors. Such a row is no longer an error, so it MUST NOT cause a repair
   request, and a chart that has only such rows has nothing to repair. The sentence window MUST list the warning of each filled row of the
   song that would be kept.
-- **FR-019**: These places refuse a chart for any remark, or compare the remarks before and after a change, and MUST go on refusing such a
-  row: an AI's edit of a section, an AI's global change, an AI's new song in the AI panel, and a change of a chart song in the studio that
-  brings a new such row. `chart analyze`, which never refused a chart for its errors, counts the row among its
+- **FR-019**: A changed text of a kept chart song that brings a new such row MUST still be refused, and nothing is saved; a song that has the
+  row already takes other changes. (Changed 2026-12-30: the first wording also kept the refusal for an AI's edit of a section, an AI's global
+  change and an AI's new song in the AI panel. MG-4260 replaced that: there only errors refuse, and the new row is named before Apply.) `chart analyze`, which never refused a chart for its errors, counts the row among its
   findings, as before. A parent chart that only gives a new part its key, chords and length
   (`--fit-parent`) is neither written nor shown, so nothing is said about its rows.
 

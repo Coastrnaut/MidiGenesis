@@ -3,6 +3,7 @@
 // The reading from before the feature (ReadOptions::wholeDrumRows) still refuses the row with the old words.
 // Planted faults: the old rule for every reader (no case is accepted); the bars counted from the rounded-down length (the
 // half-step case differs); "1 step over" for every row.
+// A changed text of a chart song that brings such a row is still refused (FR-019).
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -15,6 +16,8 @@
 #include "midigenesis/mgl/chart_format.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/chart_refresh.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 using namespace mg;
 using namespace mg::chart;
@@ -116,6 +119,27 @@ MG_TEST_MAIN(chart_filled_row_check) {
             const auto again = ws::chartproj::refreshFromScore(kept.value().score, "rev");
             check(again.ok() && again.value().verdict == "unchanged" && again.value().text == text && named(again.value().diagnostics) == wanted,
                   std::string("the refresh from the score, row ") + (filled ? "written out" : "filled") + in);
+        }
+        // FR-019: a changed text of a kept chart song is refused when it brings a new such row, and nothing is saved. A song that has
+        // the row already takes another change.
+        for (const bool had : {false, true}) {
+            const std::string text = song(cases[0].row + (had ? "" : cases[0].rests));
+            ws::MemoryWorkspaceStore store;
+            auto created = ws::WorkspaceService::create(store, "row");
+            check(created.ok(), "a workspace for the chart song" + in);
+            if (!created.ok()) continue;
+            auto svc = std::move(created).take();
+            ws::Actor person = ws::Actor::user();
+            person.fileImport = true;
+            check(ws::chartproj::importChart(svc, "main", text, d, "test-writer", person).ok(), "the chart song is imported" + in);
+            const std::string token = svc.snapshot("main").value().token.str();
+            std::string changed = song(cases[0].row);
+            if (had) changed.replace(changed.find("kick X\n"), 7, "kick x\n");
+            const auto r = ws::chartproj::commitChartEdit(svc, "main", changed, ws::Actor::user());
+            const bool same = svc.snapshot("main").value().token.str() == token;
+            if (had) check(r.ok() && !same, "a change of a song that has the row already is saved" + in + ": " + (r.ok() ? "" : r.error().message));
+            else check(!r.ok() && r.error().code == "chart.project.problems" && r.error().message.find("line 10: " + head) != std::string::npos && same,
+                       "a change that brings a new row is refused" + in + ": " + (r.ok() ? "saved" : r.error().message));
         }
         // Every chart version names its own later version of the rules, only with such a row.
         const std::vector<std::vector<std::string>> versions{{"", kCheckRules, kCheckRulesFilled},
