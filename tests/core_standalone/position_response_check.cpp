@@ -153,8 +153,10 @@ std::string respondsToPosition(const std::string& engine, std::uint64_t seed, co
         const Tick phraseEnd = (with[i].start / (4 * kBar) + 1) * 4 * kBar;
         const auto after = std::count_if(with.begin(), with.end(), [&](const Note& n) { return n.start > with[i].start && n.start < phraseEnd; });
         if (after >= 2 && !(with[i] == without[i])) return "a note away from a phrase end differs";
-        // MG-2714 story 2, scenario 1: the note that leads to the closing note may get another pitch, never another place.
-        if (with[i].start < phraseEnd - kBar && with[i].start != without[i].start) return "a note before the closing chord starts elsewhere";
+        // MG-2714 story 2, scenario 1: the note that leads to the closing note may get another pitch and nothing else.
+        Note samePitch = without[i];
+        samePitch.pitch = with[i].pitch;
+        if (with[i].start < phraseEnd - kBar && !(with[i] == samePitch)) return "a note before the closing chord differs in more than its pitch";
     }
     for (int bar : {4, 8, 12, 16})
         if (!closesAt(with, bar * kBar)) return "no closing note at bar " + std::to_string(bar);
