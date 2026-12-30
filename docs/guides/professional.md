@@ -1075,7 +1075,8 @@ values and you choose Keep current, Take incoming, Take base or a manual value b
 with both branches as parents; locks are respected.
 
 When both branches added a track or a note, the merged song has both, without a question. If the number that MidiGenesis gave to the
-new track or note is already in use, the one from the other branch gets a new number; the window does not list these new numbers.
+new track or note is already in use, the one from the other branch gets a new number. After Prepare and after Merge
+the text names these tracks with old and new number, and their notes by bars.
 
 When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
 as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other

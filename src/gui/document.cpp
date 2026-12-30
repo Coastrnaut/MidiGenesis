@@ -1497,7 +1497,7 @@ std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source,
 }
 
 bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                                 QString* error) {
+                                 QString* error, QString* newNumbers) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
     if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.target.id, staged.target.name); !g.ok())
         return fail(qs(g.error().code), qs(g.error().message), error);
@@ -1513,6 +1513,7 @@ bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vecto
         if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
+    if (newNumbers) *newNumbers = qs(ws::newNumbersText(ready));
     ok();
     emit changed();
     return true;
