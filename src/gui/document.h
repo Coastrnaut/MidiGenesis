@@ -247,9 +247,9 @@ public:
     ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
     // MG-611: opens, on the calling thread, a store of the attached writable workspace (SQLite stores are bound to the
     // thread that opened them; the document stays the only host that opens workspace files). Empty when detached or
-    // read-only.
+    // read-only. `waitMs`: how long it waits while another program writes.
     using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
-    WorkerStoreFactory workerStoreFactory() const;
+    WorkerStoreFactory workerStoreFactory(int waitMs = 5000) const;
     // MG-4207: a read-only connection per call to the open song's database (also for a song opened read-only here);
     // empty when no song workspace is open.
     WorkerStoreFactory readStoreFactory() const;
