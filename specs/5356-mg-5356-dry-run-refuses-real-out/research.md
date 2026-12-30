@@ -1,0 +1,39 @@
+# Research: A dry run refuses an output folder that holds a real run
+
+All facts are from reading the code at b8f8474f4c.
+
+## R1. How `mg_evidence run` recognises a registered run
+
+- **Decision**: `result.json`, `manifest.json` and `.mg-run/state.json` each carry `mode`. Any of them that isn't `dry` refuses. If none exists but
+  `attempts.jsonl`, `deviations.md` or `result.md` has content, the kind is unknown and it refuses too.
+- **Rationale**: every dry run writes `mode: dry` into all three; a run stopped halfway keeps its state file.
+- **Alternatives**: refusing every folder with a result, as a registered run does. Rejected: `out/r6-dry/E-nn` is reused by design.
+
+## R2. How `real_validation` recognises a practice record
+
+- **Decision**: `mock: true` in `result.json`, `summary.json`, `stages.json`, `preflight.json` and in the first row of `cells.jsonl`; the mark file beside a song
+  project. Request logs have no mark: they count as practice only beside a marked record.
+- **Rationale**: the same marks and the same default (no mark is real) as MG-4538.
+- **Alternatives**: refusing practice folders for practice dry runs. Rejected: it protects nothing real.
+
+## R3. How production's plan is told apart from a run
+
+- **Decision**: a dry run writes `dry_run: true` into `preflight.json`. A real run writes the same file without it. The older mark of MG-5229
+  (`recorded_amounts: not_read`) still counts.
+- **Rationale**: both kinds of run write this file, and a dry run without a share had no mark.
+- **Alternatives**: another file name for dry runs. Rejected: tests and readers know this one.
+
+## R4. Where the check sits in `real_validation`
+
+- **Decision**: beside the practice check, before the authorization check.
+- **Rationale**: a refused authorization writes `authorization-refused.json` into the folder.
+- **Alternatives**: where MG-5229 put it, after the share is read. Rejected: the folder wouldn't stay unchanged.
+
+## R5. `brief.json` and `dry-run.json`
+
+- **Decision**: neither counts as a record. **Rationale**: a dry run writes both.
+
+## R6. Commands left alone
+
+`factory`, `kit run`, `run-all --dry-run`, `ne6 run --dry-run` and `studio ... --dry-run` write nothing into a used folder or refuse it. A factory dry run
+over a planned folder is how a person reads the plan's hash, so it must go on working.
