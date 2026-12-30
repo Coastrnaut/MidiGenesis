@@ -340,9 +340,9 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
                                                         panel_->answerBox()->applied() && !panel_->broughtBackFolder().empty())
         marks.emplace_back(panel_->broughtBackFolder(), k);
     // MG-5354: this window's record of Claude API requests too when another AI was chosen since, so that the song's earlier sends are found.
-    const QString data = doc_ ? doc_->studioDataFolder() : QString();
-    if (!data.isEmpty()) {
-        const std::pair<std::filesystem::path, std::string> api(std::filesystem::path(QDir(data).filePath(QStringLiteral("claude-api")).toStdWString()),
+    const QString dataFolder = doc_ ? doc_->studioDataFolder() : QString();
+    if (!dataFolder.isEmpty()) {
+        const std::pair<std::filesystem::path, std::string> api(std::filesystem::path(QDir(dataFolder).filePath(QStringLiteral("claude-api")).toStdWString()),
                                                                ai::apiroute::projectKey(svc_->info().id.str()));
         std::error_code ec;
         const bool named = std::any_of(marks.begin(), marks.end(), [&](const auto& m) { return m.second == api.second && std::filesystem::equivalent(m.first, api.first, ec); });
@@ -353,7 +353,7 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
-        if (!data.isEmpty()) linked = qt::cliCallsStoredAs(QDir(data).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
+        if (!dataFolder.isEmpty()) linked = qt::cliCallsStoredAs(QDir(dataFolder).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
         for (const auto& [folder, k] : marks) {
             linked = ai::apiroute::linkStoredSong(folder, k, id).ok() && linked;  // before the mark, which forgets the song stored before
             (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
