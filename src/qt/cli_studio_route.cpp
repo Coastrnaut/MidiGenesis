@@ -1976,7 +1976,7 @@ static QString oneCase(const QString& path) {
     return path;  // two folders can differ in letter case only
 #endif
 }
-QString claudeLoginFolder(const QString& named, const QString& home) {
+QString claudeLoginFolder(const QString& named, [[maybe_unused]] const QString& home) {
     if (named.isEmpty()) return QString();
     const auto real = [](const QString& path) {
         const QFileInfo f(QDir::cleanPath(QFileInfo(QDir::fromNativeSeparators(path)).absoluteFilePath()));
