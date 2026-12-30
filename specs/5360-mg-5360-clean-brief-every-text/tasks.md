@@ -12,7 +12,7 @@ No script ticks.
 ## Phase 1: Setup
 
 - [ ] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
-- [ ] T002 W1 is on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`.
+- [ ] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`.
 
 ## Phase 2: Foundational
 
@@ -29,13 +29,17 @@ No script ticks.
 - [ ] T006 [P] [US1] Core cases `caseBrief` in `tests/ai/brief_personal_check.cpp`: copied intent, a detail across the cut at 300 bytes, a name without a cue, repeats, the 400 characters, a clean brief unchanged.
 - [ ] T007 [US1] `ProofEPanel::write` in `src/gui/brief_editor.cpp` cleans with `cleanBrief` and shows the cleaned brief.
 
+- [ ] T015 [US1] Red first in `tests/gui/test_brief_personal_gui.cpp`: `sanitiseAtTheAiBriefTakesRepeats` runs the real AI brief step with Sanitise and a scripted answer, then
+  Write, and searches both requests (ruling 549).
+- [ ] T016 [US1] `cleanSentence` in `include/midigenesis/ai/brief_personal.h` and `src/ai/consent/brief_personal.cpp`, used by `ProofEPanel::prepareAiBrief`; core case in `caseBrief`.
+
 ## Phase 4: User Story 2 - The question looks at every free text (P1)
 
 **Independent test**: `ctest -R "^test_brief_personal_gui$"`, cases `questionLooksAtEveryText` and `keepCoversTheWriteOfTheSameSentence`.
 
-- [ ] T008 [US2] Window cases in `tests/gui/test_brief_personal_gui.cpp`: `questionLooksAtEveryText` (one planted detail at a time in five texts: one question; Cancel prepares nothing; Keep sends as
-  written and isn't asked again), `editNamesTheBrief` (W1, focus on the section names).
-- [ ] T009 [US2] `reviewPersonal` in `src/gui/brief_editor.h` and `src/gui/brief_editor.cpp` takes the review; `write` asks with `reviewBrief`; W1.
+- [ ] T008 [US2] Window cases in `tests/gui/test_brief_personal_gui.cpp`: `questionLooksAtEveryText` (one planted detail at a time in the six texts beside the sentence: one question; Cancel prepares nothing; Keep sends as
+  written and isn't asked again), `editNamesTheBrief` (W1 with the focus on the section names, W2 for the other texts).
+- [ ] T009 [US2] `reviewPersonal` in `src/gui/brief_editor.h` and `src/gui/brief_editor.cpp` takes the review; `write` asks with `reviewBrief`; W1, W2.
 
 ## Phase 5: User Story 3 - The send refuses what nobody reviewed (P2)
 
@@ -46,7 +50,7 @@ No script ticks.
 
 ## Phase 6: Polish
 
-- [ ] T012 Red run of T005 and T008 on the code before T003 to T011, then the green run of `core.brief_personal`, `test_brief_personal_gui` and `core.proof_e_flow`; both logs named here.
+- [ ] T012 Red run of T005, T008 and T015 on the code before T003 to T011 and T016, then the green run of `core.brief_personal`, `test_brief_personal_gui` and `core.proof_e_flow`; both logs named here.
 - [ ] T013 Plants P1 to P4 (plan.md), after the lead's word.
 - [ ] T014 Area tests of `tests/ai` and `tests/gui`, `agent-ninja-product`, and the renewed lists if the check asks for them.
 

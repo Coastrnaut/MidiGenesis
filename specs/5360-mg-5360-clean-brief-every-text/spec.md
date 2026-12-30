@@ -35,8 +35,10 @@ Autonomous run: each answer is the recommended default, a reversible lead decisi
   two words each word is replaced too ("Maren Holloway" found, "Maren" replaced).
 - Q: Which texts are free? → A: The sentence, intent, tuning, feel, section names and lane roles, and the name of the earlier brief when it isn't a
   checksum. Everything else is a number or must be one of the profile's own words before Write goes on.
-- Q: What does Edit say when the details stand only in the brief, not in the sentence? → A: A sentence of its own (words W1 below), and the focus
-  goes to the section names when a detail stands there. The owner reads W1 on the word list before release.
+- Q: What does Edit say when the details stand only in the brief, not in the sentence? → A: W1 when all of them are in section names, which can be edited in
+  the window; W2 for the texts that can't. The owner reads W1 and W2 on the word list before release.
+- Q: Does Sanitise at the AI brief step also replace a repeat without a cue word ("my sister Maren, Maren loves horns")? → A: Yes, by the same rule (ruling 549).
+  Otherwise the name leaves in the AI brief's request, and Write finds no cue any more.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,6 +60,8 @@ the sent text for the planted words.
    detail is left in the intent.
 3. **Given** an AI brief whose intent names the person without a cue word, **When** the person chooses Sanitise, **Then** that name is replaced too.
 4. **Given** Sanitise was chosen, **When** the brief is shown again, **Then** its texts are the cleaned ones, and Write again asks nothing.
+5. **Given** a sentence that names a person with a cue word and once more without one, **When** the person chooses Sanitise at the AI brief step and later
+   Write, **Then** neither the AI brief's request nor the writer request holds the name, and there was one question.
 
 ---
 
@@ -76,10 +80,12 @@ A detail that stands only in a section name, the intent, the tuning, the feel or
 2. **Given** that question, **When** the person chooses Sanitise, **Then** only the flagged words are replaced; every other byte of the
    brief stays.
 3. **Given** that question, **When** the person chooses Keep, **Then** the request is sent as written, and the same brief isn't asked about again in this run.
-4. **Given** that question, **When** the person chooses Edit, **Then** nothing is prepared, the message is W1, and the focus is on the section names if a
-   detail stands there.
+4. **Given** that question, **When** the person chooses Edit, **Then** nothing is prepared and no text changes. When all details are in section names, the
+   message is W1 and the focus is on them; otherwise it is W2 and the focus is on the sentence.
 5. **Given** the person kept the sentence for the AI brief, **When** Write is pressed and the brief's other texts repeat only those words,
    **Then** no second question comes.
+6. **Given** that question, **When** the person chooses Cancel or closes it, **Then** nothing is prepared or sent and no text changes.
+7. **Given** any of the four answers, **When** the message is shown or the send is recorded, **Then** it holds the count and the kinds, never the words.
 
 ---
 
@@ -111,22 +117,27 @@ A prepared writer request with a detail in any of these texts and no Keep for it
 
 - **FR-001**: At Write with an AI, the personal-details check MUST look at the sentence, the intent, the tuning, the feel, every section name, every lane
   role, and the name of the earlier brief when it isn't a checksum. Each text gets its own check.
-- **FR-002**: Sanitise MUST also replace words found in one of these texts wherever else they stand as whole words, in the same spelling, in any of these texts;
+- **FR-002**: Sanitise MUST also replace words found in one of these texts wherever else they stand as whole words, with the same letters and the same capitals, in any of these texts;
   of a name with two words also each word of three or more letters. What the check finds in the sentence, and how it is counted, stays as in MG-3450.
 - **FR-003**: The question MUST name each found detail once, in the form and with the four choices of MG-3450. Its words don't change.
 - **FR-004**: Sanitise MUST replace every found detail, and the repeats of FR-002, in every one of these texts and leave every other byte of them as it was. An intent that was copied from
-  the sentence MUST be made again from the cleaned sentence. The brief on the screen MUST show the cleaned texts.
+  the sentence MUST be made again from the cleaned sentence. The brief in the window MUST hold the cleaned texts: a section name and a
+  lane's role are seen in its fields, the intent, tuning and feel only in the shown request. At the AI brief step Sanitise MUST clean the sentence by the same rule.
 - **FR-005**: The shown request and the sent request MUST be the same text, and after Sanitise neither may hold a found detail.
 - **FR-006**: A Keep MUST cover exactly the texts that were reviewed. A Keep of the sentence covers the brief's other texts only as far as they repeat details of
-  the sentence. After a change that adds a detail the question comes again.
+  the sentence, or words inside such a detail, whatever they mean there. After a change that adds a detail the question comes again.
 - **FR-007**: A write with a found detail that no Keep covers MUST be refused with `brief.personal_unreviewed` before anything is sent.
-- **FR-008**: Edit and Cancel MUST prepare and send nothing and change no text. When no detail stands in the sentence, Edit MUST say W1.
+- **FR-008**: Edit and Cancel MUST prepare and send nothing and change no text. When no detail stands in the sentence, Edit MUST say W1 if
+  all details are in section names, with the focus there, and else W2, with the focus on the sentence.
 - **FR-009**: Status lines and records MUST hold counts and kinds only, never the words.
 - **FR-010**: A brief without a found detail MUST give the same question-free way, request and records as before, byte for byte.
 - **FR-011**: No message may be resent, no other AI chosen and no money booked because of this check.
 
-**W1** (new, for the owner's list): "Nothing was sent. The details are in the brief below, not in your sentence. Change them there or press Brief again,
-then prepare it again (*count and kinds; edit*)."
+**W1** (new, for the owner's list): "Nothing was sent. The details are in the section names, not in your sentence. Change them there, then press Write again
+(*count and kinds; edit*)."
+
+**W2** (new, for the owner's list): "Nothing was sent. The details are in a text of the brief that can't be changed here, not in your sentence. Press Write
+again and choose Sanitise, or press Brief for a new brief from your sentence (*count and kinds; edit*)."
 
 ### Key Entities
 
@@ -137,8 +148,9 @@ then prepare it again (*count and kinds; edit*)."
 
 ### Measurable Outcomes
 
-- **SC-001**: With planted details, 0 of the planted words stand in the shown and in the sent request after Sanitise, for a brief read here and for an AI brief.
-- **SC-002**: For each of the 6 kinds of free text a planted detail brings exactly 1 question, and 0 calls happen before the answer.
+- **SC-001**: With planted details, 0 of the planted words stand in the shown and in the sent request after Sanitise, for a brief read here and for an AI brief, whose own
+  request is searched too. Two limits: a repeat with other capitals, and a part of a name with one or two letters.
+- **SC-002**: For each of the 7 kinds of free text of FR-001 a planted detail brings exactly 1 question, and 0 calls happen before the answer.
 - **SC-003**: A kept sentence followed by Write brings 1 question in total, as today.
 - **SC-004**: All clean briefs of the test set bring 0 questions, and the request of a clean brief is unchanged byte for byte.
 - **SC-005**: Without a Keep, 0 calls reach the AI for a detail in any of these texts.
@@ -146,7 +158,7 @@ then prepare it again (*count and kinds; edit*)."
 ## Assumptions
 
 - The check knows common cues only and can miss a detail; the request is still shown before the send (MG-3450).
-- The AI brief request holds only the sentence, so nothing changes there.
+- The AI brief request holds only the sentence. Its question stays as it is; its Sanitise also takes the repeats (FR-004).
 - Songs and briefs already stored are not changed.
 
 ## Out of Scope

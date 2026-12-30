@@ -32,7 +32,7 @@ existing guard refuses what nobody reviewed.
 | IV. MIDI correctness | not touched. Pass. |
 | V. Proportionate verification | the two existing tests are extended, red first. Pass. |
 | VI. Honest claims | Sanitise does what the question says; the limits of the check stay named. Pass. |
-| VII. Privacy | counts only in records and status. W1 waits on the owner's word list. Pass. |
+| VII. Privacy | counts only in records and status. W1 and W2 wait on the owner's word list. Pass. |
 
 Checked again after the design below: unchanged.
 
@@ -54,7 +54,7 @@ specs/5360-mg-5360-clean-brief-every-text/
 include/midigenesis/ai/brief.h, src/ai/brief.cpp                          # localIntent: the one line that copies the sentence
 include/midigenesis/ai/brief_personal.h, src/ai/consent/brief_personal.cpp # Finding::field, reviewBrief, cleanBrief
 include/midigenesis/orchestration/sentence_song.h, src/orchestration/sentence_song.cpp # prepareWrite uses reviewBrief
-src/gui/brief_editor.h, src/gui/brief_editor.cpp                          # Write asks for the whole brief; W1
+src/gui/brief_editor.h, src/gui/brief_editor.cpp                          # Write asks for the whole brief; W1, W2; the AI brief step cleans repeats
 tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
 ```
 
@@ -78,7 +78,7 @@ tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
    `kMaxIntentChars` at a whole character.
 5. **Send guard.** `prepareWrite` sets `p.personal = reviewBrief(approved)`. `sendOnce` and `sendBrief` stay as they are.
 6. **Window.** `reviewPersonal` takes the review instead of the sentence and returns the choice only; its two callers clean: `prepareAiBrief` with
-   `sanitise`, `write` with `cleanBrief`, then `setBrief`. Edit: with a finding in the sentence as today; else W1, focus on the section names when
+   `cleanSentence` (the sentence's own scan and the repeats of Design 4), `write` with `cleanBrief`, then `setBrief`. Edit: with a finding in the sentence as today; else W1, focus on the section names when
    a finding has `field == "sections"`, else on the sentence.
 7. **sanitise** skips findings with a `field`: their places belong to another text.
 
