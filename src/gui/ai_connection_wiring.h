@@ -74,6 +74,8 @@ public:
     std::shared_ptr<qt::CliStudioRoute> cliRoute();
     // Also installs the verb panel's backend over this route (MG-3589 T016 join).
     void setCliRoute(std::shared_ptr<qt::CliStudioRoute> r);
+    // MG-5228: tries the kept call record of the Claude Code route once more; makes no route.
+    void saveKeptCliRecord();
     // Announces the route in the status when it is chosen and its program is known; returns the announcement.
     QString announceCliRoute();
 

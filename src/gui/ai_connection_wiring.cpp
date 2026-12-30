@@ -1,6 +1,7 @@
 // MG-590 wiring of the persistent AI connection status (see the header).
 #include "ai_connection_wiring.h"
 
+#include "ai_connection.h"  // MG-5228: verbCliFolder
 #include "cli_verb_transport.h"
 
 #include <QDir>
@@ -24,6 +25,7 @@
 #include "connection_status_indicator.h"
 #include "status_bar_fit.h"
 #include "mainwindow.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/workspace/cost_token_view.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -195,9 +197,7 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
 
 std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
     if (!cliRoute_) {
-        const QString base = settingsFile_.isEmpty() ? qt::studioAppDataFolder()
-                                                     : QFileInfo(settingsFile_).absolutePath();
-        const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
+        const QString dir = verbCliFolder(settingsFile_);
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
         cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365: this window's consent place
         // MG-4793: an unreadable file leaves the route off, is never written over, and is named once the window runs.
@@ -222,6 +222,10 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         installCliVerbTransport(cliRoute_, dir);
     }
     return cliRoute_;
+}
+
+void AiConnectionWiring::saveKeptCliRecord() {
+    if (cliRoute_) (void)cliRoute_->saveKeptRecord(kWindowRecordWait);
 }
 
 void AiConnectionWiring::setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) {

@@ -1462,6 +1462,11 @@ QString StudioAiConnection::accountProblem() const {
     return w && w->models() ? w->models()->chosenAccountProblem() : QString();
 }
 
+QString verbCliFolder(const QString& settingsFile) {
+    const QString base = settingsFile.isEmpty() ? qt::studioAppDataFolder() : QFileInfo(settingsFile).absolutePath();
+    return QDir(base).filePath(QStringLiteral("claude-cli"));
+}
+
 std::filesystem::path verbApiFolder(const QString& settingsFile) {
     const QString base = settingsFile.isEmpty() ? qt::studioAppDataFolder() : QFileInfo(settingsFile).absolutePath();
     return std::filesystem::path(QDir(base).filePath(QStringLiteral("claude-api")).toStdWString());

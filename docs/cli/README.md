@@ -3708,6 +3708,9 @@ midigenesis_ws studio private settle --project out/song1
 
 - Bars count from 0 and the end bar is not included. Without `--tracks`, `--kind bars` marks these bars on all tracks.
 - A mark holds at once for every version and branch of the song; no `--base-revision` is needed.
+- `add` names earlier requests about this song. It reads the song's own record and the studio's usual data folder. A studio that was
+  started with `--profile` keeps its records elsewhere, and the notice says that they weren't read; for such a song use *Edit > Private
+  parts...* in that studio.
 - `remove` without `--confirm-visible-to-ai` changes nothing. It says what AI features could see afterwards and ends with exit 7
   (`private.confirm_required`).
 - `settle` is for marks that cannot be read or that lost their place. They become one mark on the whole song.

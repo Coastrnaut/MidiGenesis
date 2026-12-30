@@ -2780,6 +2780,82 @@ void answerRecordGoneCase() {
     }
 }
 
+// MG-5228 FR-001 to FR-003: a line about a call that can't be saved is kept. Every later send of that folder is refused before it reads,
+// asks or books anything, through any route object, until the lines are saved: in their order, each once.
+void setWritable(const fs::path& file, bool on) {
+    std::error_code ec;
+    fs::permissions(file, on ? fs::perms::owner_read | fs::perms::owner_write : fs::perms::owner_read, ec);
+    EXPECT(!ec);
+}
+std::vector<std::string> eventsOf(const std::vector<Json>& ls) {
+    std::vector<std::string> out;
+    for (const auto& l : ls) out.push_back(l["event"].asString() + " " + l["id"].asString());
+    return out;
+}
+void keptClosingLineCase() {
+    std::printf("case kept_closing_line\n");
+    using Names = std::vector<std::string>;
+    for (const bool answerToo : {false, true}) {  // the closing line alone, or the line about the answer before it as well
+        const fs::path d = freshDir(answerToo ? "kept_both_lines" : "kept_closing_line");
+        const fs::path project = d / "projects" / projectKey(kProject), calls = project / "calls.jsonl";
+        auto p = std::make_shared<ScriptProvider>();
+        p->script = {okReply("CHART one"), okReply("CHART two")};
+        Options o = options(d);
+        if (!answerToo) o.afterAnswerStoredForTest = [&] { setWritable(calls, false); };
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok() && r->grantConsent("project-B").ok());
+        if (answerToo) p->during = [&] { setWritable(calls, false); };
+        const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+        p->during = nullptr;
+        EXPECT(one.ok && one.reply == "CHART one" && one.callRecordLost);
+        EXPECT(!hasClose(callLines(d), one.callRecordId) && (answerLine(callLines(d), one.callRecordId) == nullptr) == answerToo);
+        const std::string journal = readAll(project / "budget-journal.jsonl"), record = readAll(calls);
+        auto second = make(p, options(d));  // a route made anew (new settings) holds too
+        for (const auto& [route, song] : {std::pair{r, kProject}, std::pair{r, std::string("project-B")}, std::pair{second, kProject}}) {
+            const SendOutcome no = route->send(song, kText, mg::ai::SongContent::noSong());
+            EXPECT(!no.ok && no.failureCode == "route.api.record_unwritable" && !no.providerCalled);
+            EXPECT(no.failureText.find(pathToUtf8(fs::path(project).make_preferred())) != std::string::npos);
+        }
+        EXPECT(p->seen.size() == 1 && readAll(project / "budget-journal.jsonl") == journal && readAll(calls) == record);
+        EXPECT(!fs::exists(d / "projects" / projectKey("project-B") / "calls.jsonl"));
+        setWritable(calls, true);
+        const SendOutcome two = second->send(kProject, kText, mg::ai::SongContent::noSong());
+        EXPECT(two.ok && !two.callRecordLost && p->seen.size() == 2);
+        const std::string a = one.callRecordId, b = two.callRecordId;
+        if (answerToo) EXPECT((eventsOf(callLines(d)) == Names{"open " + a, "answer " + a, "close " + a, "open " + b, "answer " + b, "close " + b}));
+        EXPECT(hasClose(callLines(d), a) && hasClose(callLines(d), b));
+        EXPECT(openCallsOf(d, kProject).calls.empty());
+        EXPECT(!saveKeptRecordLines(d));  // nothing is left
+    }
+}
+
+// MG-5228 FR-004: a kept line whose record is gone holds only that song, by the refusal of a lost record; a record begun anew, whose
+// call of the same number is another one, never gets the old line.
+void keptLineOfALostRecordCase() {
+    std::printf("case kept_line_of_a_lost_record\n");
+    const fs::path d = freshDir("kept_line_of_a_lost_record");
+    const fs::path calls = d / "projects" / projectKey(kProject) / "calls.jsonl";
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("CHART one"), okReply("CHART other song")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok() && r->grantConsent("project-B").ok());
+    p->during = [&] { setWritable(calls, false); };
+    const SendOutcome one = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    p->during = nullptr;
+    EXPECT(one.ok && one.callRecordLost);
+    setWritable(calls, true);
+    std::vector<Json> record = lines(calls);
+    EXPECT(record.size() == 1 && fs::remove(calls));
+    EXPECT(r->send("project-B", kText, mg::ai::SongContent::noSong()).ok && p->seen.size() == 2);
+    const SendOutcome gone = r->send(kProject, kText, mg::ai::SongContent::noSong());
+    EXPECT(!gone.ok && gone.failureCode == "route.api.record_missing" && p->seen.size() == 2 && !fs::exists(calls));
+    if (record.empty()) return;
+    record.front()["resend_key"] = Json("another call");
+    writeLines(calls, {record.front().dump()});
+    const std::string anew = readAll(calls);
+    EXPECT(!saveKeptRecordLines(d) && readAll(calls) == anew);  // let go, not written
+}
+
 // MG-5277 in MG-4803 (FR-016, ruling 495): a reservation whose call never got its opening line was never sent. A song's opening
 // gives it back once, by one settlement line in the budget journal, only when nothing leaves a doubt; in doubt it stays booked.
 // The stops are real: a child of this runner ends itself at once (no destructor runs) at the planted point.
@@ -3857,6 +3933,12 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         newSongAnswersCase();
         keptLineOpenListCase();
         takenGiveBackCase();
+        keptClosingLineCase();
+        keptLineOfALostRecordCase();
+    } else if (which == "kept_closing_line") {  // MG-5228
+        keptClosingLineCase();
+    } else if (which == "kept_line_of_a_lost_record") {
+        keptLineOfALostRecordCase();
     } else if (which == "answer_stored_first") {
         answerStoredFirstCase();
         resendAfterAnswerFileCase();
@@ -3955,7 +4037,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     } else if (which == "limit_exists_error") {
         limitExistsErrorCase();
     } else {
-        std::printf("usage: api_verb_route_check all|answers|reserve_without_record|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
+        std::printf("usage: api_verb_route_check all|kept_closing_line|kept_line_of_a_lost_record|answers|reserve_without_record|keyed_resend|damaged_record|mg4716|open_calls_of|reopen_notice_text|project_journal|limit_over_all_journals|limit_folder_unlistable|limit_lock_timeout|open_call_states|limit_other_project_parts|limit_lock_scope|cost_record_clock|cost_without_usage|hold_open <folder> <project>\n");
         return 2;
     }
     if (g_fail) return 1;
