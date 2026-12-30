@@ -77,6 +77,8 @@ it. When it holds an entry's files or a summary, a development resume is refused
 
 ### User Story 3 - A resume with the right programs works as before (Priority: P1)
 
+A stopped run is resumed with the kind of programs that made it. It goes on as it does today.
+
 **Why this priority**: the resume exists so that a stopped run isn't lost. A guard that stops the right resume would
 take that away.
 
@@ -94,6 +96,8 @@ take that away.
 - **Mixed folder**: a folder that holds both development and registered marks counts as registered.
 - **Damaged result in a development run**: when the journal says that the run is a development run, an entry file that
   can't be read doesn't stop the resume; the entry runs again, as today. A mark that says registered always stops it.
+- **Damaged result in an older folder**: when the journal doesn't say the kind, one development mark beside a file that
+  can't be read isn't enough: that file could be a registered run's. The resume is refused and names the file (FR-003).
 - **Damaged journal**: a mark in a journal record that doesn't pass its own checksum doesn't count. A journal damaged in
   the middle keeps today's answer (`stale_journal`, nothing changed) unless the folder is refused first.
 - **No journal, no folder**: today's answers and exit codes stay.
@@ -110,6 +114,8 @@ take that away.
   what the operator can do.
 - **FR-003**: A development resume of a folder of unknown kind MUST be refused in the same way when the folder holds an
   entry's files or a summary. The kind is unknown when neither the journal nor each of these says development.
+  An entry says development when each of its result, manifest and running state that is there says so. One that says
+  neither, or can't be read, makes the kind unknown, as in MG-5356.
 - **FR-004**: A refused resume MUST NOT create, change or remove any file in the run folder, temporary leftovers included.
 - **FR-005**: A new run MUST write its kind into the journal with the first record, before the first entry starts. So a
   run that stops at any later moment has a known kind.
@@ -146,5 +152,9 @@ take that away.
 - A registered resume still removes the folder of its own unfinished entry and runs it again. That is how a resume works
   (MG-789, MG-971), and it stays.
 - The message is a text that a person sees: the owner approves its wording.
+- The existing tests of a stopped run stop it at one point. The tests that stopped it at every point were taken out of
+  CTest on 2026-12-15; bringing one back is MG-5368, not this feature.
+- The command `selfcheck` with development programs replaces selfcheck.json in a registered folder (research R3). That is
+  another command and isn't covered; reported to the lead.
 - No option overrides the refusal. An operator who wants a development run starts a new folder.
 - Nothing here sends anything to a provider, and no key is read.

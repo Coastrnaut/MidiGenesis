@@ -370,6 +370,8 @@ void refuseOtherKind(const fs::path& runDir) {
         for (const fs::path& f : {folder / "result.json", folder / "manifest.json", run::stateFile(folder)}) {
             const std::string mode = text(readJson(f), "mode");
             if (mode == "registered") refuseRegistered(relativeUtf8(f, runDir));
+            // each of the three that is there must say it (MG-5356): one that can't be read may be a registered run's
+            if (mode != "dry" && unknown.empty() && fs::exists(f, ec)) unknown = relativeUtf8(f, runDir);
             dry = dry || mode == "dry";
         }
         if (!dry && unknown.empty() && !filesUnder(folder).empty()) unknown = pathToUtf8(folder.filename());

@@ -30,7 +30,9 @@
 ## R4. Unknown kind
 
 - **Decision**: refuse when the journal is silent and an entry folder with files, or a summary, doesn't say development.
-- **Rationale**: the same rule as MG-5356: no mark is a real run until shown otherwise. Cost: an older development run
+  In an entry each of result.json, manifest.json and state.json that is there must say it.
+- **Rationale**: the same rule as MG-5356: no mark is a real run until shown otherwise, and a file that can't be read is
+  no mark. Cost: an older development run
   whose entry left only a `runner.log` can't be resumed; the operator starts a new folder.
 
 ## R5. Not covered, reported

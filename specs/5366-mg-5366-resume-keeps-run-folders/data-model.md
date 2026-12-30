@@ -5,9 +5,11 @@
 | journal.jsonl, record `start` of stage `plan` | `mode` (new) | `registered` | `dev` | yes, for the whole folder |
 | summary.json | `mode` | `registered` | `dev` | for the summary |
 | selfcheck.json | `mode` | `registered` | `dev` | no |
-| E-NN/result.json, E-NN/manifest.json, E-NN/.mg-run/state.json | `mode` | `registered` | `dry` | for that entry |
+| E-NN/result.json, E-NN/manifest.json, E-NN/.mg-run/state.json | `mode` | `registered` | `dry` | for that entry, when each of the three that is there says it |
 
 A journal record counts only when its checksum is right. When the records differ, `registered` wins.
+
+An entry's file that is there but can't be read, or has no such field, says neither.
 
 **Kind**, in this order:
 
