@@ -48,3 +48,21 @@ includes no product header. Three checks enforce this:
 | roles | from the song's role map; a note track missing from it keeps role `unmapped` and fails `unmapped_role` |
 | windows | covered when a paired note's on tick lies in [start, end); otherwise `missing_window` |
 | identity | `endpoint_hash = sha256("ne5-endpoint-v1\n" + binary_sha256 + "\n" + sources_sha256 + "\n")` |
+
+## MG-5365 addition: folders in MG-1134's form (2026-12-30)
+
+Added: `q10_role_result.cpp`, the check rule in `q10_classify.cpp`, the overlap rule and the window's track in `q10_rebuild.cpp`; test `ne5.role_results` with `q10_role/`.
+
+Read for it: q10-rule-v2.md; the public spec texts of MG-1134, MG-1342, MG-362, MG-173, MG-375, MG-4717 and MG-1038; hand-written expected rows in three product tests
+(`tests/core_standalone/fullsong_records_check.cpp`, `tests/qt/fs/fsc_records.cpp`, `tests/qt/fs/fsd_same_call.cpp`). Not read: the record writer (`src/orchestration/fullsong_records.cpp`).
+
+**The author isn't a clean outsider for the overlap rule.** They had read the export's overlap code in `src/midi/smf.cpp` the same day for MG-5363, and had changed the whole-song compose for MG-5362. The rule here is
+written from the text of MG-1038 FR-001 and its two examples, and the values in `q10_role/README.md` were worked out by hand from that text. Another reader works them out again before the feature passes
+(tasks.md T013). No product output set an expected value.
+
+| Rule | Algorithm |
+|---|---|
+| role-result answer | the first JSON object of the text that parses, when it has a `patch`; nesting at most 32; only `patch.add` |
+| tool copy | the latest current receipt of the same window, song and arm that offers the identical note; never in arm P+ |
+| check-built answer | bytes match the answer record, the request succeeded and has a hash, `from_check` >= 1, a current `window_check_draft` receipt of the window; never in arm P+ |
+| overlap | per track, channel and pitch, in order of start: the earlier note ends one tick before the next start (at least one tick long); a next note that starts before that end starts one tick after it |

@@ -38,16 +38,25 @@ not the product MGL grammar.
 
 ## MG-1134 field map
 
-MG-1134's record field list is not yet fixed. When it is, any field whose name differs from this contract is listed
-here as `MG-1134 name -> NE5' name` (read-only rename, no product code read). Until then this contract is the source of
-truth for the fixtures. If MG-1134 lacks a field named here, that is raised to MG-1134 (its sidecar AC) before
-MG-1149 implement starts.
+MG-1134's list is fixed (its data-model.md, "Records folder"), and no field has another name. Compared on 2026-12-30 with MG-5365, which closed the gaps marked so:
 
-T003 (implement, 2026-12-10, divergence note): MG-1134 has no spec folder and no fixed field list on round8/specs at
-this date, so there is nothing to map yet. Under the lead's brief ("where MG-1127/1133/1134 field names are assumed,
-verify them in T001/T002 with a divergence note") implement proceeds on this contract as the source of truth; the field
-map is filled when MG-1134 fixes its list, and the gap list below goes to MG-1134 as its sidecar acceptance input. Open
-item for the lead: re-compare before the MG-1149 gate.
+| MG-1134 | NE5' |
+|---|---|
+| windows in `song.json`, each with `key` (`piano@1-8`) | read there; a window with a key holds only the notes of its track (MG-5365) |
+| `answers/<window>-<attempt>.txt` | read through `bytes_file` |
+| the answer text is a role-result document (`mg.role.result/1` or `/2`), bare, in a fence or with text around it | read (MG-5365): `patch.add` only. `remove` and `modify` name notes that the records don't hold: no note, so what they changed stays unattributed |
+| `track` in an answer can be a stand-in name, or absent | the song's track of that name, else the window's own track (MG-5365) |
+| a note that a tool offered isn't marked in the answer | `model_selected_tool` when the latest current receipt of the window offers the identical note (MG-5365) |
+| `answer_source` `provider`, `checkpoint` | read alike; the hashes of answer and wire record are equal |
+| `answer_source` `check` with `from_check` (MG-1342) | the hashes differ rightly; accepted with a current `window_check_draft` receipt of the window (MG-5365) |
+| `transform_chain` `smf_overlap_trim`, `smf_overlap_shift` | worked out by NE5' from MG-1038 FR-001 and compared (MG-5365); only for folders with role-result answers |
+| `native.jsonl` has the kind `offline_window` only | the other kinds are for planted cases |
+| "mock" is never an `answer_source` | a mock run is seen by `run_label` alone |
+| `song.json` `arm` can be a variant name | only `GEN` and `P+` are judged; another arm is refused |
+| no `ne5-song.json` | optional; without it the MG-1148 files aren't written |
+
+Limits that stay: the wire record doesn't hold the draft of a check-built answer, so its link to the model rests on the answer record and the receipt. Research has to confirm that the overlap rule is a
+declared export rule of q10-rule-v2 section 4(2); until then NE5' isn't run on a real folder (ruling 385).
 
 Fields and files NE5' reads beyond the first table (implement, 2026-12-10; each is a field MG-1134 must provide or map):
 
