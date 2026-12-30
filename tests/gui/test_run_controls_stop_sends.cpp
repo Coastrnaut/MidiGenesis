@@ -2385,16 +2385,29 @@ void TestRunControlsStopSends::unstoredRejectionRefusesNoResume() {
     WholeRun whole;
     runWhole(&whole, R"({"commentary":"Checked the song."})");
     if (QTest::currentTestFailed()) return;
+    // The run ends at the last role whose change can't be stored while requests are still to come: Resume then has something to send.
+    int hold = 0, calls = 0;
+    std::ptrdiff_t changes = 0, made = 0;
+    for (const auto& o : whole.outcomes) {
+        calls += o.calls;
+        const auto own = std::count_if(whole.changes.begin(), whole.changes.end(), [&o](const auto& c) { return c.role == o.role; });
+        changes += own;
+        if (own == 0 || o.calls == 0 || calls >= whole.requests) continue;
+        hold = calls;
+        made = changes;
+    }
+    QVERIFY2(hold > 0 && made >= 2, "no role with a change before the last request, or no second change");
     QTemporaryDir d;
     Studio s(d);
     s.paid = true;
     s.plan = kResumePlan;
     const auto sid = s.newSession();
-    QVERIFY(sid && s.start(std::make_shared<CountingMock>(whole.requests - 1), sid) && s.holding());
+    QVERIFY(sid && s.start(std::make_shared<CountingMock>(hold), sid) && s.holding());
     const QString full = QStringLiteral(" BEGIN SELECT RAISE(ABORT, 'full'); END");
     QVERIFY(OtherProgram(s.song).run("CREATE TRIGGER mg2900a BEFORE INSERT ON branches WHEN NEW.name LIKE 'session/%'" + full));
     s.mock->released = true;
     ENDS(s);
+    QVERIFY2(s.mock->requests.load() < whole.requests, "the run went on to its last request, so Resume has nothing to send");
     QVERIFY2(s.run()->resumeInfo().available, qPrintable(s.run()->resumeInfo().reason));
     QVERIFY(OtherProgram(s.song).run("DROP TRIGGER mg2900a"));
     QVERIFY2(s.run()->saveUnsavedAnswers(), qPrintable(s.run()->statusText()));
