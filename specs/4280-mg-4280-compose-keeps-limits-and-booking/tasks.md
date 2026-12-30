@@ -43,7 +43,7 @@
 - [ ] T011 Merge check with `git merge-tree` against fix/mg-4227-layer2 and feat/mg-4260-3939-one-answer-rule (src/gui/mainwindow.cpp, src/qt/provider_factory.cpp)
 - [X] T012 Configure and build Release after the lead's go
 - [ ] T013 Run `^backlog\.mg_4280\.` green, and red on the code before the fix
-- [ ] T014 Run the neighbours: provider factory, budget, provider entry points, key file panel, MG-4051, spend safety, AI connection, streaming studio
+- [X] T014 Run the neighbours: provider factory, budget, provider entry points, key file panel, MG-4051, spend safety, AI connection, streaming studio (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: test_provider_factory, test_budget, test_provider_entrypoints, test_key_file_panel, test_mg4051_compose_fallback_announced, gui.r6_composer_respects_session_limits, gui.r6_cost_panel_shows_spend, test_ai_connection_e2e, test_ai_connection_wiring, test_streaming_studio Passed)
 
 ## Dependencies
 
@@ -60,5 +60,5 @@ User Story 1 alone already stops spending past a limit. User Story 2 adds one li
 
 ## Phase 6: Convergence
 
-- [ ] T015 Test in tests/gui/test_mg4280_compose_limits.cpp: a raised request limit lets exactly the difference through, what was used before still counts per Edge Cases "limit is changed" (partial)
+- [X] T015 Test in tests/gui/test_mg4280_compose_limits.cpp: a raised request limit lets exactly the difference through, what was used before still counts per Edge Cases "limit is changed" (partial) (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: backlog.mg_4280.request_limit_over_two_composes Passed, limit 1 raised to 2)
 - [X] T016 Test in tests/gui/test_mg4280_compose_limits.cpp: the limits hold with no song workspace open per Edge Cases "no song workspace" (partial)
