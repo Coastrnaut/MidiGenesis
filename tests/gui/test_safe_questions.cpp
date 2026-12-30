@@ -508,7 +508,9 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "Upgrade this song?", "dontOpen", Kind::Risky, "test_mg5235_ask_before_upgrade::startWithSong", "dontOpen"},
     {"gui/mainwindow.cpp", "The AI is still working", "keep", Kind::Risky, "closeStudioDuringASend", "keep"},
     {"gui/mainwindow.cpp", "A recording isn't decided yet", "back", Kind::Risky, "test_close_asks_about_a_take::goBackKeepsTheTake", "back"},
-    {"gui/mainwindow.cpp", "The AI's answer isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::closingAsks", "back"},
+    // One box with two titles; the comparison reads the first. As "The AI's answer isn't saved": test_unsaved_answer_kept::closingAsks.
+    {"gui/mainwindow.cpp", "A rejection isn't saved", "back", Kind::Risky, "test_unsaved_answer_kept::unstoredRejectionAsks", "back"},
+    {"gui/mainwindow.cpp", "Replace files", "No", Kind::Risky, "test_planned_midi_export::questionBox"},  // MG-4754
     {"gui/mainwindow.cpp", "Start a new count", "No", Kind::Risky, "newCountOfTheComposeRecord"},  // MG-5309
     {"gui/mainwindow.cpp", "Compose with Claude", "message", Kind::Message, ""},  // MG-5309: requests that were cut off; OK only
     {"gui/panels.cpp", "Delete composition", "No", Kind::Risky, "source only: no send, consent or paid work"},
