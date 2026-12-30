@@ -51,7 +51,7 @@ No script ticks.
 ## Phase 6: Polish
 
 - [ ] T012 Red run of T005, T008 and T015 on the code before T003 to T011 and T016, then the green run of `core.brief_personal`, `test_brief_personal_gui` and `core.proof_e_flow`; both logs named here.
-- [ ] T013 Plants P1 to P4 (plan.md), after the lead's word.
+- [ ] T013 Plants P1 to P5 (plan.md), after the lead's word.
 - [ ] T014 Area tests of `tests/ai` and `tests/gui`, `agent-ninja-product`, and the renewed lists if the check asks for them.
 
 ## Dependencies

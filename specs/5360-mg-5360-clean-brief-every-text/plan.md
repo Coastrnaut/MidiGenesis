@@ -78,8 +78,9 @@ tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
    `kMaxIntentChars` at a whole character.
 5. **Send guard.** `prepareWrite` sets `p.personal = reviewBrief(approved)`. `sendOnce` and `sendBrief` stay as they are.
 6. **Window.** `reviewPersonal` takes the review instead of the sentence and returns the choice only; its two callers clean: `prepareAiBrief` with
-   `cleanSentence` (the sentence's own scan and the repeats of Design 4), `write` with `cleanBrief`, then `setBrief`. Edit: with a finding in the sentence as today; else W1, focus on the section names when
-   a finding has `field == "sections"`, else on the sentence.
+   `cleanSentence` (the sentence's own scan and the repeats of Design 4), `write` with `cleanBrief`, then `setBrief`.
+   Edit: with a finding in the sentence as today; else W1 with the focus on the section names when every finding has `field == "sections"`, else W2 with
+   the focus on the sentence.
 7. **sanitise** skips findings with a `field`: their places belong to another text.
 
 ## Plants (patches only, run after the lead's word)
@@ -88,6 +89,7 @@ tests/ai/brief_personal_check.cpp, tests/gui/test_brief_personal_gui.cpp
 - P2: the list of free texts misses the section names → the section case red in both tests.
 - P3: `prepareWrite` scans the sentence only → the guard case red.
 - P4: the checksum is always the sentence's → "a Keep of the sentence doesn't cover a new detail" red.
+- P5: the AI brief step uses `sanitise` again → `sanitiseAtTheAiBriefTakesRepeats` red.
 
 ## Complexity Tracking
 
