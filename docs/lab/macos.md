@@ -10882,3 +10882,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 09:40 EST, PM: **new target: gate 25's candidate `b415fad21f`** (integ/rolling), replacing ff92715c3f (gate 24 had 1 red, a test fault, fixed here). This is the likely candidate for main after the owner's yes. Build and full suites as before; reds one line each.
 
 - 2026-12-30 10:52 EST, PM: **new target: gate 26's candidate `5610da9910`** (integ/rolling): gate 25 (green on Windows, 6,097 of 6,097) plus one guide sentence and main's ledger. This is the one meant for main. Build and full suites as before; reds one line each.
+
+- 2026-12-30 12:22 EST, PM: **new target: gate 27's candidate `2193e6b86f`** (integ/rolling): gate 26 (green on Windows, waits for the owner's yes for main) plus nine features. If you are mid-run on 5610da9910 (gate 26), finish that first: it is the one going to main. Reds one line each.
