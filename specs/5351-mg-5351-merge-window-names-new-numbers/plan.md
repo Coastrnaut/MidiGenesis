@@ -13,7 +13,8 @@ test_studio_merge.
 
 ## Constitution Check
 
-Principles I to V: pass (offline; the text is Qt-free; nothing is written differently; tests first). Post-design re-check: unchanged, pass.
+Principles I to VII: pass (offline; the text is Qt-free; nothing is written differently; tests first; no result is claimed before a log shows it; the text stays in the
+window and goes into no log; no new dependency or licence). Post-design re-check: unchanged, pass.
 
 ## Design by FR
 
