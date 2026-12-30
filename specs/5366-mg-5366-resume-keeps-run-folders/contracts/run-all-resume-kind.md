@@ -14,5 +14,8 @@ Messages (proposed; the owner approves the wording):
 - unknown: `refused: <file or entry folder> doesn't say whether this run was a registered one, so resuming it with
   --dev-bin could remove its records. Nothing was changed. Start a new run folder.`
 
-`--resume DIR --bin-root B` isn't changed. A new run's journal starts with
+A folder that holds development results too gets the message for a mixed folder of MG-5367
+(specs/5367-mg-5367-bin-root-resume-dev/contracts/run-all-registered-resume.md); code and exit code are the same.
+
+`--resume DIR --bin-root B` isn't changed here; see MG-5367. A new run's journal starts with
 `{"checksum":…,"event":"start","inputs_sha256":…,"mode":"registered"|"dev","seq":1,"stage":"plan"}`.

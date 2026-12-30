@@ -322,61 +322,85 @@ bool resumedRerunAll(const fs::path& runDir) {
     return it->second.asBool();
 }
 
-// MG-5366: a --dev-bin resume of `runDir` is refused (exit 7) when a registered run made the folder, or when its kind can't
-// be told and it holds an entry's files or a summary. Reads only; the marks and their order are in
-// specs/5366-mg-5366-resume-keeps-run-folders/data-model.md. A folder without a journal keeps the answer of the checks after it.
-void refuseOtherKind(const fs::path& runDir) {
-    const auto log = readBytes(runDir / "journal.jsonl");
-    if (!log) return;
-    const auto refuse = [](const std::string& why) {
-        throw EvidenceError(kExitRefused, "evidence.refused.resume_mode", "refused: " + why);
-    };
-    const auto refuseRegistered = [&](const std::string& file) {
-        // Owner wording (MG-5366, draft).
-        refuse("this run folder belongs to a registered run (" + file + "). Resuming it with --dev-bin would remove its records. "
-               "Nothing was changed. Resume it with --bin-root, or start a new run folder.");
+// Which kind of run wrote a run folder (MG-5366, MG-5367): the first file that says registered, the first that says
+// development, and the first part that says neither ("" = none). The marks and their order are in
+// specs/5366-mg-5366-resume-keeps-run-folders/data-model.md and specs/5367-mg-5367-bin-root-resume-dev/data-model.md.
+struct FolderKind {
+    std::string registered, development, unknown;
+    bool journalSaysDev = false;  // for the whole folder, whatever its parts say
+};
+
+// Reads only.
+FolderKind folderKind(const fs::path& runDir, const std::string& journal) {
+    FolderKind k;
+    const auto first = [](std::string& slot, const std::string& file) {
+        if (slot.empty()) slot = file;
     };
     const auto text = [](const std::optional<mg::Json>& doc, const char* name) {
         const auto* m = doc ? member(*doc, name) : nullptr;
         return m && m->isString() ? m->asString() : std::string();
     };
-    bool dev = false;  // the journal says that the whole folder is a development run's
     std::size_t start = 0;
-    while (start < log->size()) {
-        const auto end = std::min(log->find('\n', start), log->size());
-        const auto rec = parseJson(std::string_view(*log).substr(start, end - start));
+    while (start < journal.size()) {
+        const auto end = std::min(journal.find('\n', start), journal.size());
+        const auto rec = parseJson(std::string_view(journal).substr(start, end - start));
         start = end + 1;
         const std::string sum = text(rec, "checksum");
         if (sum.empty() || sum != checksumOf(*rec)) continue;  // a damaged record says nothing
         const std::string mode = text(rec, "mode");
-        if (mode == "registered") refuseRegistered("journal.jsonl");
-        dev = dev || mode == "dev";
+        if (mode == "registered") first(k.registered, "journal.jsonl");
+        if (mode == "dev") first(k.development, "journal.jsonl");
+        k.journalSaysDev = k.journalSaysDev || mode == "dev";
     }
     std::error_code ec;
-    std::string unknown;  // the first part that doesn't say development
     const std::string summaryMode = text(readJson(runDir / "summary.json"), "mode");
-    if (summaryMode == "registered") refuseRegistered("summary.json");
-    if (text(readJson(runDir / "selfcheck.json"), "mode") == "registered") refuseRegistered("selfcheck.json");
-    if (summaryMode != "dev" && fs::exists(runDir / "summary.json", ec)) unknown = "summary.json";
+    if (summaryMode == "registered") first(k.registered, "summary.json");
+    else if (summaryMode == "dev") first(k.development, "summary.json");
+    else if (fs::exists(runDir / "summary.json", ec)) first(k.unknown, "summary.json");
+    // a self-check can be run later with development programs, so its "dev" says nothing about the run
+    if (text(readJson(runDir / "selfcheck.json"), "mode") == "registered") first(k.registered, "selfcheck.json");
     std::vector<fs::path> folders;
     fs::directory_iterator it(runDir, ec);
     for (const fs::directory_iterator end; !ec && it != end; it.increment(ec))
         if (std::error_code dirError; it->is_directory(dirError) && pathToUtf8(it->path().filename()).starts_with("E-"))
             folders.push_back(it->path());
-    if (ec && unknown.empty()) unknown = pathToUtf8(runDir.filename());  // a folder that can't be listed isn't shown to be empty
+    if (ec) first(k.unknown, pathToUtf8(runDir.filename()));  // a folder that can't be listed isn't shown to be empty
     std::sort(folders.begin(), folders.end());
     for (const auto& folder : folders) {
-        bool dry = false;
+        bool says = false;
         for (const fs::path& f : {folder / "result.json", folder / "manifest.json", run::stateFile(folder)}) {
             const std::string mode = text(readJson(f), "mode");
-            if (mode == "registered") refuseRegistered(relativeUtf8(f, runDir));
-            dry = dry || mode == "dry";
+            if (mode == "registered") first(k.registered, relativeUtf8(f, runDir));
+            if (mode == "dry") first(k.development, relativeUtf8(f, runDir));
+            says = says || mode == "registered" || mode == "dry";
         }
-        if (!dry && unknown.empty() && !filesUnder(folder).empty()) unknown = pathToUtf8(folder.filename());
+        if (!says && k.unknown.empty() && !filesUnder(folder).empty()) k.unknown = pathToUtf8(folder.filename());
     }
-    if (!dev && !unknown.empty())
-        // Owner wording (MG-5366, draft).
-        refuse(unknown + " doesn't say whether this run was a registered one, so resuming it with --dev-bin could remove its records. "
+    return k;
+}
+
+// A resume of `runDir` with the other kind of programs than its own is refused (exit 7), and so is one of a folder with
+// results of both kinds. A --dev-bin resume is refused too when the kind can't be told and an entry's files or a summary could
+// be lost. A folder without a journal keeps the answer of the checks after it.
+void refuseOtherKind(const fs::path& runDir, bool withBinRoot) {
+    const auto journal = readBytes(runDir / "journal.jsonl");
+    if (!journal) return;
+    const FolderKind k = folderKind(runDir, *journal);
+    const auto refuse = [](const std::string& why) {
+        throw EvidenceError(kExitRefused, "evidence.refused.resume_mode", "refused: " + why);
+    };
+    // Owner wording (MG-5366 and MG-5367, draft).
+    if (!k.registered.empty() && !k.development.empty())
+        refuse("this run folder holds results of a registered run (" + k.registered + ") and of a development run (" + k.development +
+               "), so it can't be resumed. Nothing was changed. Start a new run folder.");
+    if (withBinRoot && !k.development.empty())
+        refuse("this run folder belongs to a development run (" + k.development + "). Resuming it with --bin-root would count its "
+               "results as registered ones. Nothing was changed. Resume it with --dev-bin, or start a new run folder.");
+    if (!withBinRoot && !k.registered.empty())
+        refuse("this run folder belongs to a registered run (" + k.registered + "). Resuming it with --dev-bin would remove its records. "
+               "Nothing was changed. Resume it with --bin-root, or start a new run folder.");
+    if (!withBinRoot && !k.journalSaysDev && !k.unknown.empty())
+        refuse(k.unknown + " doesn't say whether this run was a registered one, so resuming it with --dev-bin could remove its records. "
                          "Nothing was changed. Start a new run folder.");
 }
 }  // namespace
@@ -403,9 +427,9 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         for (const auto& n : notes) std::fprintf(stderr, "mg_evidence run-all: note: %s\n", n.c_str());
         std::fflush(stderr);
         if (r) throw EvidenceError(kExitRefused, "evidence.refused." + r->code, "refused: " + r->reason);
-    } else if (a.resume) {
-        refuseOtherKind(fs::absolute(*a.resume).lexically_normal());  // MG-5366: before anything in the run folder changes
     }
+    // MG-5366, MG-5367: before anything in the run folder changes
+    if (a.resume) refuseOtherKind(fs::absolute(*a.resume).lexically_normal(), a.binRoot.has_value());
     // MG-4536: a resume plans with the stopped run's own full-rerun choice (plan.json `rerun_all`, absent = false), so a
     // stopped --rerun-all run keeps its plan and its finished entries; a choice that cannot be read is refused here,
     // before the journal is opened and before anything in the run folder is removed or written.
