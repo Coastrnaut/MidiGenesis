@@ -14676,7 +14676,7 @@ Output schema (`result`):
       "type": "string"
     },
     "revision": {
-      "description": "the new version; absent on a dry run, as are the next four",
+      "description": "the new version; absent on a dry run, as are token and sequence",
       "type": "string"
     },
     "score_hash": {

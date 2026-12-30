@@ -69,7 +69,6 @@ Result<Json> cmdLyricFit(Invocation& inv) {
     auto fit = gen::fitLyricToTrack(work, id, words.asString());
     if (!fit.ok()) return lyricError(fit.error());
     Json out = fitJson(fit.value());
-    if (inv.dryRun) return out;  // the report only; nothing is stored
     const std::string label = "words fitted to part " + std::to_string(id) + " (studio cli)";
     auto env = ws::envelopeWithScore(head->envelope, std::move(work), "manual edit: " + label);
     if (!env.ok()) return Result<Json>(env.error());
@@ -83,9 +82,11 @@ Result<Json> cmdLyricFit(Invocation& inv) {
     if (!c.ok()) return Result<Json>(c.error());
     auto snap = inv.service.snapshotAt(c->revision.str());
     if (!snap.ok()) return Result<Json>(snap.error());
-    out["revision"] = c->revision.str();
-    out["token"] = c->token.str();
-    out["sequence"] = Json(c->sequence);
+    if (!inv.dryRun) {  // MG-5347: a dry run committed into the scratch copy; its version leads nowhere, its hashes are the real ones
+        out["revision"] = c->revision.str();
+        out["token"] = c->token.str();
+        out["sequence"] = Json(c->sequence);
+    }
     out["content_hash"] = snap->revision.envelopeHash;
     out["score_hash"] = snap->revision.scoreHash;
     return out;
@@ -116,7 +117,7 @@ void addLyricCommands(Registry& r) {
             "text": {"type": "string"}, "stressed": {"type": "boolean"}, "bar": {"type": "integer", "description": "1-based bar of the first note"},
             "notes": {"type": "integer"}, "tick": {"type": "integer"}}}},
         "text": {"type": "string", "description": "the report lines"},
-        "revision": {"type": "string", "description": "the new version; absent on a dry run, as are the next four"},
+        "revision": {"type": "string", "description": "the new version; absent on a dry run, as are token and sequence"},
         "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "required";
