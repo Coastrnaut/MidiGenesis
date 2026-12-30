@@ -213,8 +213,8 @@ the command line, MidiGenesis refuses the removal when it can tell that an assis
 
 - It does not encrypt the file. A person who gets the song's folder, an archive or an export can open everything.
 - It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record,
-  also those to Claude Code from the AI panel. A song that was made in the New song window with an earlier version has no link to the
-  requests made there, so the dialog doesn't list them.
+  also those to Claude Code from the AI panel. A song that was made in the New song window with an earlier version may have no link to
+  the requests made there, so the dialog may not list them. It can then say "No earlier send of this song is recorded."
 - A request that already runs is not stopped. Claude Code can continue by itself inside a request that was started before the
   mark was set.
 - An assistant that can read files on your computer, such as Claude Code in a terminal, can open the song's files without
