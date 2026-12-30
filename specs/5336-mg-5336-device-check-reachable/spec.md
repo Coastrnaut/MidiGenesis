@@ -59,6 +59,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 - The button is pressed twice: it can't be pressed while the check runs.
 - The window is closed while the check runs: the check ends without a report.
+- The sound driver blocks when the device is started or stopped: the window waits for it, as it does with Play today, and the report comes when
+  the driver answers. The program sets no limit for that; SC-001 speaks of a driver that answers.
 - The check never starts by itself, also not when the window or the panel opens.
 
 ## Requirements *(mandatory)*
@@ -77,7 +79,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 ### Measurable Outcomes
 
-- **SC-001**: A person gets the report with 1 press and in under 2 seconds.
+- **SC-001**: A person gets the report with 1 press and in under 2 seconds, when the sound driver answers.
 - **SC-002**: 3 of 3 results of the check have their own words, and 2 of 2 reasons for not checking.
 - **SC-003**: 0 changes in the song and the undo list; 0 checks without a press.
 
