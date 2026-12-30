@@ -16,6 +16,9 @@ cmake_minimum_required(VERSION 3.25)
 #   refusals      the run preflight refuses a cap above the stream's cap file (over_stream_cap) and a key that is not the
 #                 stream's (stream_key_mismatch); a paid profile without a stream passes with the note stream_unregistered
 #   run_all_busy  a run-all of p1 while p1's lock is held is refused stream_busy before anything is written; o's run-all is not
+#   run_all_holds a run-all of p1 holds p1's lock from before its first entry to its last: while each of its three entries
+#                 runs, a second run-all of p1 is refused stream_busy with nothing written, and the entry itself starts
+#                 (E01 and E03 pass the stream step); afterwards the lock is free
 #   busy          a run of p1 while p1's lock is held (stream hold) is refused stream_busy, nothing written; a second
 #                 holder of p1 is refused; a run of o while p1 is held takes o's lock normally
 #   not_held      run --stream-held yes with p1 free is refused stream_lock_not_held; under stream hold p1 it passes
@@ -327,6 +330,70 @@ if(NOT rc_all_p1 EQUAL 7 OR NOT "${out_all_p1}${err_all_p1}" MATCHES "stream_bus
     set(ok FALSE)
 endif()
 case_done(run_all_busy ok "p1: exit ${rc_all_p1} ${out_all_p1}${err_all_p1}; o: exit ${rc_all_o} ${out_all_o}${err_all_o}")
+
+# a whole run-all: each entry is started through during.cmake, which first tries the second run-all and then runs the entry
+set(ALL "${WORK}/shared/all_holds")
+file(READ "${PR}/p1.json" text)
+string(REPLACE "[\"E03\"]" "[\"E01\", \"E02\", \"E03\"]" text "${text}")
+file(WRITE "${PR}/p1_all.json" "${text}")
+file(COPY_FILE "${TOOL_DIR}/mg_repo_check${EXT}" "${B}/release/mg_repo_check${EXT}")  # run-all's own check for connections
+execute_process(COMMAND "${TOOL}" registry write --root "${R}" --registry "${WORK}/shared/registry_all.json"
+                RESULT_VARIABLE rc_w OUTPUT_VARIABLE out_w ERROR_VARIABLE err_w)
+set(run_all "${TOOL}" run-all --root "${R}" --registry "${WORK}/shared/registry_all.json" --bin-root "${B}" --profile "${PR}/p1_all.json"
+            --spend-journal "${L1}" --clock "${CLOCK}")
+list(JOIN run_all "\" \"" run_all_q)
+set(run_all_q "\"${run_all_q}\"")
+file(WRITE "${WORK}/shared/during.cmake" "# the entry's own command: every argument after this script
+set(args \"\")
+set(at -1)
+math(EXPR last \"\${CMAKE_ARGC} - 1\")
+foreach(i RANGE \${last})
+    if(at GREATER -1)
+        list(APPEND args \"\${CMAKE_ARGV\${i}}\")
+    elseif(CMAKE_ARGV\${i} STREQUAL \"-P\")
+        set(at -2)
+    elseif(at EQUAL -2)
+        set(at \${i})
+    endif()
+endforeach()
+list(FIND args --entry n)
+math(EXPR n \"\${n} + 1\")
+list(GET args \${n} entry)
+execute_process(COMMAND ${run_all_q} --out \"${ALL}_second_\${entry}\"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 600)
+file(WRITE \"${WORK}/shared/second_\${entry}.txt\" \"exit \${rc} \${o}\${e}\")
+execute_process(COMMAND \"${TOOL}\" \${args} RESULT_VARIABLE rc TIMEOUT 600)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR \"entry exit \${rc}\")
+endif()
+")
+execute_process(COMMAND ${run_all} --out "${ALL}" --test-runner "[\"${CMAKE_COMMAND}\", \"-P\", \"${WORK}/shared/during.cmake\"]"
+                RESULT_VARIABLE rc_a OUTPUT_VARIABLE out_a ERROR_VARIABLE err_a TIMEOUT 900)
+set(ok TRUE)
+set(why "registry: exit ${rc_w} ${out_w}${err_w}; run-all: exit ${rc_a} ${out_a}${err_a}")
+foreach(id 01 02 03)  # E02 stops at its unvalidated method, before the stream step
+    set(second "not tried")
+    if(EXISTS "${WORK}/shared/second_E${id}.txt")
+        file(READ "${WORK}/shared/second_E${id}.txt" second)
+    endif()
+    set(att "")
+    if(EXISTS "${ALL}/E-${id}/attempts.jsonl")
+        file(READ "${ALL}/E-${id}/attempts.jsonl" att)
+    endif()
+    if(NOT second MATCHES "^exit 7 .*stream_busy" OR EXISTS "${ALL}_second_E${id}" OR att STREQUAL ""
+       OR (NOT id STREQUAL "02" AND NOT att MATCHES "\"step\": ?\"stream\""))
+        set(ok FALSE)
+        string(APPEND why "; E${id}: second run-all ${second}; attempts ${att}")
+    endif()
+endforeach()
+ev(FREE stream show --streams "${SS}" --json)
+string(REGEX MATCHALL "\"lock\": \"free\"" frees "${FREE_OUT}")
+list(LENGTH frees nfree)
+if(NOT nfree EQUAL 2)
+    set(ok FALSE)
+    string(APPEND why "; afterwards: ${FREE_OUT}")
+endif()
+case_done(run_all_holds ok "${why}")
 execute_process(COMMAND ${HOLD} "${TOOL}" run --entry E03 --root "${R}" --bin-root "${B}" --profile "${PR}/p1.json"
                         --spend-journal "${L1}" --out "${WORK}/shared/run_busy" --clock "${CLOCK}"
                 RESULT_VARIABLE rc_b OUTPUT_VARIABLE out_b ERROR_VARIABLE err_b TIMEOUT 600)
