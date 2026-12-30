@@ -215,7 +215,8 @@ struct KeySpan {
 // tuned by key only when no note of any other part sounds on its key with it (overlapping or touching, since the end reset of
 // one and the start of the other share a tick) and no note of its own part that holds a tuning (its bend or an earlier key
 // tuning) overlaps it on any channel; and its end reset waits until every note of its own part on that key that sounds at its
-// end has ended, so the reset never retunes a sounding note.
+// end has ended, so the reset never retunes a sounding note. MG-5363: both checks look until that reset, not only until the
+// note's end, because a note that starts on the key during the wait would sound with this key tuning.
 int tuneByKey(const RawTrack& track, std::vector<RawEvent>& out, const std::vector<int>& channels, const std::vector<const TunedNote*>& tuned,
               const std::vector<TunedNote*>& gaps, const std::vector<OwnBend>& own, std::vector<int>& channelOf,
               const std::vector<KeySpan>& otherParts) {
@@ -236,11 +237,17 @@ int tuneByKey(const RawTrack& track, std::vector<RawEvent>& out, const std::vect
     int count = 0;
     for (TunedNote* n : gaps) {
         const int key = keyOf(n);
+        Tick resetAt = n->end;  // T010: not while another note of this part on that key still sounds
+        for (bool moved = true; moved;) {
+            moved = false;
+            for (const TunedNote* h : everyNote)
+                if (h != n && keyOf(h) == key && h->start < resetAt && resetAt < h->end) { resetAt = h->end; moved = true; }
+        }
         const bool ownOverlap = std::any_of(holding.begin(), holding.end(), [&](const TunedNote* h) {
-            return keyOf(h) == key && h->start < n->end && n->start < h->end;
+            return keyOf(h) == key && h->start < resetAt && n->start < h->end;
         });
         const bool otherSounds = std::any_of(otherParts.begin(), otherParts.end(), [&](const KeySpan& h) {
-            return h.key == key && h.start <= n->end && n->start <= h.end;
+            return h.key == key && h.start <= resetAt && n->start <= h.end;
         });
         if (ownOverlap || otherSounds) continue;
         for (const int ch : channels) {
@@ -256,12 +263,6 @@ int tuneByKey(const RawTrack& track, std::vector<RawEvent>& out, const std::vect
             if (selected.insert(ch).second)
                 for (const auto& [number, value] : {std::pair{101, 0}, {100, 3}, {6, 0}, {101, 127}, {100, 127}}) out.push_back(controller(0, ch, number, value));
             out.push_back(keyTuning(n->start, key, target));
-            Tick resetAt = n->end;  // T010: not while another note of this part on that key still sounds
-            for (bool moved = true; moved;) {
-                moved = false;
-                for (const TunedNote* h : everyNote)
-                    if (h != n && keyOf(h) == key && h->start < resetAt && resetAt < h->end) { resetAt = h->end; moved = true; }
-            }
             out.push_back(keyTuning(resetAt, key, key));
             n->channel = ch;
             channelOf[n->on] = channelOf[n->off] = ch;
