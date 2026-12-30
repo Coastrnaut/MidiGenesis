@@ -2844,6 +2844,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QMessageBox:Merge from branch",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Merge from branch",
+      "modal": true,
+      "entries": [
+        "function:MergeDialog::askChangedBranch"
+      ],
+      "files": [
+        "src/gui/merge_dialog.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QMessageBox:Promote candidate",
       "kind": "source-scan",
       "class": "QMessageBox",
@@ -7948,6 +7962,7 @@
       "dialog:QMessageBox:Delete this request?",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
+      "dialog:QMessageBox:Merge from branch",
       "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Promote draft",
       "dialog:QMessageBox:Recover",
@@ -7972,6 +7987,6 @@
     "actions": 94,
     "docks": 16,
     "controls": 292,
-    "dialogs": 77
+    "dialogs": 78
   }
 }
