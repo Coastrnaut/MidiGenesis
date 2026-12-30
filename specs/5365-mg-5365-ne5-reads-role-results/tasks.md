@@ -15,10 +15,10 @@
 
 ## Phase 3: User Story 1 - A song from role-result answers is rebuilt (P1)
 
-**Independent test**: folders R-01 to R-07 and R-20 to R-22
+**Independent test**: folders R-01 to R-07 and R-20 to R-23
 
 - [ ] T003 [US1] Hand-write tests/oracles/ne5/q10_role/base (true folder: bare, fenced and with text around; a stand-in name; no track) and cases R-02 (P+), R-03 (note from nowhere), R-04 (note
-  lost), R-05 (tool copy, latest current result of the window), R-06 (tool copy called `model_direct`), R-07 (change by id), R-20 (cut off), R-21 (nested deeper than 32), R-22 (other format name)
+  lost), R-05 (tool copy, latest current result of the window), R-06 (tool copy called `model_direct`), R-07 (change by id), R-20 (cut off), R-21 (nested deeper than 32), R-22 (other format name), R-23 (velocity 0)
   with their lines in expected.txt
 - [ ] T004 [US1] Write tests/oracles/ne5/q10_role_result.cpp (reader and tool copies: "`pitch` 0-127, `start` >= 0, `duration` >= 1, `velocity` 1-127, all whole numbers"), declare it in q10.h, read `window` of a
   receipt in q10_records.cpp, call it in q10_rebuild.cpp, add it to both lists of Register.cmake

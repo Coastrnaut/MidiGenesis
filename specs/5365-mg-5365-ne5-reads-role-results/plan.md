@@ -25,7 +25,7 @@ comparison, and windows that know their track. A new test judges synthetic folde
 
 **Constraints**: no product header, link or code read (PROTOCOL.md); no change under `tests/oracles/ne5/q10/`
 
-**Scale/Scope**: one new source file, four changed ones, one test script, one base folder and 21 small variants
+**Scale/Scope**: one new source file, four changed ones, one test script, one base folder and 22 small variants
 
 ## Constitution Check
 
