@@ -6,6 +6,8 @@
 #include <map>
 #include <tuple>
 
+#include "midigenesis/theory/theory.h"
+
 namespace mg::ws {
 namespace {
 
@@ -28,7 +30,7 @@ int barLinesInside(const Composition& c, const Note& n) {
 }
 
 std::string fromTo(long long a, long long b) { return std::to_string(a) + " -> " + std::to_string(b); }
-std::string keyText(const KeySignature& k) { return std::to_string(k.tonic) + " " + k.scale; }
+std::string keyText(const KeySignature& k) { return theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }  // MG-5358: by name
 
 void sortList(std::vector<ListEntry>& l) {
     std::sort(l.begin(), l.end(), [](const ListEntry& a, const ListEntry& b) {

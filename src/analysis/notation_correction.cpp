@@ -40,7 +40,7 @@ CorrectionOutcome correctNotation(Composition& song, const NotationCorrection& c
         if (!(next.key == k) || !next.keyDeclared) {
             next.key = k;
             next.keyDeclared = true;
-            changes.push_back("opening key set to tonic " + std::to_string(k.tonic) + " " + k.scale);
+            changes.push_back("opening key set to " + theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale);  // MG-5358: by name
         }
     }
 
