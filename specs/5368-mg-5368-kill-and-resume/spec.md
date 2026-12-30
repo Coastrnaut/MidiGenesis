@@ -116,7 +116,7 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 - **FR-005**: Every file of a finished entry MUST be the same before and after the resume, with none added or removed, and the
   resume's record MUST list exactly the finished stages as taken over.
 - **FR-006**: For each journal record there MUST be a second case with the first half of that record at the journal's end. It is
-  named as torn and never counts.
+  named as torn and never counts. Inside the first record there is no plan yet: the resume is refused (FR-003) and names nothing.
 - **FR-007**: After a stop inside a file the target MUST be absent or complete, and no temporary file may be left after the resume.
 - **FR-008**: The count of starts MUST be shown to work by a case in which a second start is right (story 1, scenario 3).
 - **FR-009**: The tests MUST need no window program, no Python, no provider, no key and no network, and touch only their own
