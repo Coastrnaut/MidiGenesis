@@ -99,9 +99,9 @@ Autonomous run: each question is answered with a documented default (reversible)
 - **FR-003**: The announced next step for these refusals MUST be the one that unlocks the track.
 - **FR-004**: A note edit, a new note and a controller edit for a locked track MUST be refused with `pianoroll.track_locked`, also when the
   track isn't in the edit scope.
+- **FR-005**: The song, its version, the undo list and the lock MUST NOT change by any of these refusals. No lock check is weakened.
 - **FR-006**: Without a selection, and with nothing editable because of a lock, deleting, moving, resizing, louder, softer, duplicate, a typed
   velocity and quantize in the roll MUST be refused as in FR-001.
-- **FR-005**: The song, its version, the undo list and the lock MUST NOT change by any of these refusals. No lock check is weakened.
 
 ## Success Criteria *(mandatory)*
 
