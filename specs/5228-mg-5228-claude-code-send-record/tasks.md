@@ -30,7 +30,7 @@ None: the two stories touch different routes.
 
 **Goal**: each started call has a record. **Independent test**: `killedCallIsNamedOnce`.
 
-- [ ] T007 [US2] Tests `killedCallIsNamedOnce`, `startNotSavedStartsNothing`, `endedCallsAreNotNamed`, `notStartedIsMarked`, `runningCallIsNotNamed`, `newSongCallIsNamed` in tests/gui/test_mg5228_send_records.cpp
+- [ ] T007 [US2] Tests `killedCallIsNamedOnce`, `readOnlyWindowMakesNoPromise`, `startNotSavedStartsNothing`, `endedCallsAreNotNamed`, `notStartedIsMarked`, `runningCallIsNotNamed`, `newSongCallIsNamed` in tests/gui/test_mg5228_send_records.cpp
 - [ ] T008 [US2] Start record (schema `mg.studio_cli_start/1`, events `start`, `not_started`, `told`), the lock per call and `start_id` in src/qt/cli_studio_route.cpp
 - [ ] T009 [US2] `openCliCalls` ("no `not_started`, no `told` and no call record with its `start_id` exists, and its lock is free"), `cliCallsTold` and the notice's text in include/midigenesis/qt/cli_studio_route.h and src/qt/cli_studio_route.cpp
 - [ ] T010 [US2] `verbCliFolder` and `saveKeptCliRecord` in src/gui/ai_connection.h, src/gui/ai_connection.cpp, src/gui/ai_connection_wiring.h, src/gui/ai_connection_wiring.cpp; the notice at the opening in src/gui/mainwindow.h and src/gui/mainwindow.cpp

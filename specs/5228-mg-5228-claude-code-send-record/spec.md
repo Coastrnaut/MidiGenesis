@@ -16,11 +16,15 @@
   API a record that can't be opened refuses the send; a record that can't be closed is passed over without a word. A Claude Code call has no record of its own song until it has ended.
 - Q: When does a record that could not be closed hold the next send on the Claude API? → A: Every next send of the studio, for any song, until the line is saved. A new try saves it
   first. This is the rule of Claude Code (FR-002).
+- Q: Which requests to the Claude API are held? → A: Those of the AI verbs, the brief, Write and the New song window. Generate > Compose and the AI roles go another way and keep records of their own; an unsaved
+  line here doesn't hold them, and this feature changes nothing there.
+- Q: Does an unsaved call record of Claude Code hold a second window too? → A: No, only its own window, as before (MG-4707). The start record of the second window's call must be saved first, so a full disk or a locked
+  folder stops it as well. What can get through is one call whose own record can be written, and Claude Code books no amount of money. The Claude API holds every window, because each request there costs money.
 - Q: Is an amount held for the refused send? → A: No. The look comes before an amount is reserved and before any question to the person, so nothing has to be given back.
 - Q: The record was deleted or replaced by the person meanwhile. Does the kept line hold the sends for good? → A: No. A record that is gone has its own refusal for its own song
   (rulings 367 and 451). A new record that doesn't know the call takes no line about it; the kept line is let go.
 - Q: A Claude Code call whose end isn't known: how often is it named? → A: Once, in a window that asks and can write; a note says that it was told. It holds no money, so there is nothing
-  to decide later. A window that only reads, or that asks nothing, names it and notes nothing.
+  to decide later. A window that only reads, or that asks nothing, names it and notes nothing; its notice doesn't say that the call is listed only once.
 - Q: A call that still runs in another window of the studio? → A: It is not named as ended. The studio can tell a running call from one that was cut off.
 - Q: A Claude Code call from the New song window belongs to a song without a folder. Which song shows it? → A: The next one that is opened, as for the Claude API (ruling 450).
 
@@ -68,6 +72,7 @@ call was started and that nothing shows how it ended.
 - The line about the answer fails and the closing line too: both are kept and saved in their order.
 - The studio is closed while a line is still kept: it is tried once more then. If that fails too, the call is named at the next opening, as today: once too often, never silently lost.
 - The studio is ended by force while a line is kept: the same.
+- A window has the song open read-only: it shows the notice at each opening and notes nothing.
 - Two windows of one studio: the kept lines of the Claude API belong to the program, so both windows hold and both can save them.
 - The start was recorded, but Claude Code then wasn't started (the counter or the budget of proof runs couldn't be saved): the record says so, and nothing is named.
 - The song was used with an earlier version: calls that ended before this version have no start record and are never named.
@@ -79,14 +84,14 @@ call was started and that nothing shows how it ended.
 ### Functional Requirements
 
 - **FR-001**: On the Claude API, when a line about the answer or the end of a call can't be saved, the result MUST say so beside the answer, in the words that Claude Code has.
-- **FR-002**: The unsaved line MUST be kept, and each later send MUST save it first. While that fails, the send MUST be refused before any question, amount or record, with the folder named.
+- **FR-002**: The unsaved line MUST be kept, and each later send of the AI verbs, the brief, Write and the New song window MUST save it first. While that fails, the send MUST be refused before any question, amount or record, with the folder named.
 - **FR-003**: Kept lines MUST be saved in their order, each at most once. They MUST also be tried when a song is opened for writing and when the window closes.
 - **FR-004**: A kept line about a record that is gone MUST NOT hold a send of another song. A kept line about a call that a new record doesn't know MUST be let go.
 - **FR-005**: Before Claude Code is started, the studio MUST save a start record of the call beside the song's call records: time, number, model, version, kind of request and the fingerprint of the text; never the text
   itself. If it can't be saved, nothing is started or counted.
 - **FR-006**: The call record that is written at the end MUST name its start record. A start that didn't lead to a call MUST be marked so.
 - **FR-007**: When a song is opened, the studio MUST name each Claude Code call of it, and of songs that had no folder, that has a start record, no end and isn't running. In a window that
-  asks, it is named once.
+  asks and can write, it is named once, and only there the notice says so.
 - **FR-008**: The feature MUST NOT send or start anything by itself, and MUST NOT change the counting of calls or money.
 
 ### How each requirement is shown
@@ -102,7 +107,7 @@ Stand-ins only: a scripted answer in place of the Claude API, the test's own pro
 | FR-005 to FR-007 (real stop) | `killedCallIsNamedOnce` | nothing is named |
 | FR-005 | `startNotSavedStartsNothing` | Claude Code is started |
 | FR-006 | `endedCallsAreNotNamed`, `notStartedIsMarked` | no start record |
-| FR-007 | `runningCallIsNotNamed`, `newSongCallIsNamed` | nothing is named |
+| FR-007 | `runningCallIsNotNamed`, `newSongCallIsNamed`, `readOnlyWindowMakesNoPromise` | nothing is named |
 | FR-008 | each case above counts the sends and starts | - |
 
 Planted faults for AC-5 (only after the owner's yes): leave out the look before the send (AC-1); leave out the saving of the kept line (AC-2); leave out the start record (AC-4).
@@ -127,5 +132,6 @@ Planted faults for AC-5 (only after the owner's yes): leave out the look before 
 - Asking the person to send the request again, or to close a record, belongs to MG-4666. This feature only tells.
 - A failed line in the budget of the Claude API is not part of this: the amount then stays held at its highest value, which is the safe side.
 - Whether an answer was on its way when the studio stopped can't be known; the notice says so.
-- The list of earlier sends shown when a private mark is set reads the call records, as before. A cut-off Claude Code call isn't in it. That gap is told to the lead, as a change to a privacy text needs the owner.
+- The list of earlier sends shown when a private mark is set doesn't show the Claude Code calls of the AI panel at all: it looks in the song's folder, and they are recorded in the application's data folder. That is older
+  than this feature and belongs to MG-5354, with the cut-off calls.
 - The wording waits for the owner's yes.

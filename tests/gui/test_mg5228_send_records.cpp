@@ -315,11 +315,34 @@ private slots:
         QCOMPARE(int(notices.shown.size()), 1);
         QCOMPARE(notices.shown[0].first, QStringLiteral("A Claude Code call without a known end"));
         QVERIFY2(notices.shown[0].second.contains(QStringLiteral(" UTC - call 1 - claude-opus-5-5 - section_edit, mock")), qPrintable(notices.shown[0].second));
+        QVERIFY(notices.shown[0].second.contains(QStringLiteral("It is listed only this once.")));
         QCOMPARE(eventsOf(cli.file("started.jsonl")), (std::vector<std::string>{"start", "told"}));
         const Opened last = openSong(d, true);
         QCOMPARE(int(notices.shown.size()), 1);
         QVERIFY(!last.status.contains(QStringLiteral("Claude Code call")));
         QVERIFY(!QFile::exists(cli.file("calls.jsonl")));
+    }
+
+    // FR-007: a window that opens the song read-only asks but notes nothing, so it doesn't promise that the call is listed only once.
+    void readOnlyWindowMakesNoPromise() {
+        QTemporaryDir tmp;
+        const QDir d(tmp.path());
+        Notices notices;
+        MainWindow first(windowOptions(d, false));
+        QVERIFY(first.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Records")).ok());
+        const Cli cli(d, first.document()->workspaceService()->info().id.str());
+        plant(cli.file("started.jsonl"), startLine("cut-off", 1, false));
+        for (int i = 1; i <= 2; ++i) {
+            MainWindow second(windowOptions(d, true));
+            second.document()->setRecoveryDecider([](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}}; });
+            QVERIFY(second.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Records")).ok());
+            QVERIFY(second.document()->workspaceReadOnly());
+            QCOMPARE(int(notices.shown.size()), i);
+            QVERIFY2(!notices.shown.back().second.contains(QStringLiteral("only this once")), qPrintable(notices.shown.back().second));
+            second.close();
+        }
+        QCOMPARE(eventsOf(cli.file("started.jsonl")), std::vector<std::string>{"start"});
+        first.close();
     }
 
     // FR-005: no start record, no start; the call is not counted.
@@ -351,7 +374,7 @@ private slots:
         QCOMPARE(start.value()["outbound_sha256"].asString(), out->callRecord["outbound_sha256"].asString());
         CliOpenCalls read = openCliCalls(cli.data(), cli.id);
         QVERIFY(read.calls.empty() && !read.unreadable);
-        QVERIFY(cliOpenCallsText(read).empty());
+        QVERIFY(cliOpenCallsText(read, true).empty());
 
         plant(cli.file("started.jsonl"), "{\"schema\":\"mg.studio_cli_start/1\",\"eve");  // damaged: costs only itself
         plant(cli.file("started.jsonl"), startLine("cut-off", 2, false));

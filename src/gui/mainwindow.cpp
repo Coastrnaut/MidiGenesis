@@ -2520,7 +2520,7 @@ void MainWindow::showOpenCliCalls(const std::string& projectId) {
                                            : tr("%1 Claude Code calls have no known end.").arg(read.calls.size()));
         return;
     }
-    showOpenCallsNotice(this, qt::cliOpenCallsText(read));
+    showOpenCallsNotice(this, qt::cliOpenCallsText(read, writes));
     if (writes) qt::cliCallsTold(read);
 }
 

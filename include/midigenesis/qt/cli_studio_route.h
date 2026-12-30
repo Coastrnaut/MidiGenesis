@@ -141,8 +141,8 @@ struct CliOpenCalls {
 CliOpenCalls openCliCalls(const QString& dataDir, const std::string& projectId);
 // The person closed the notice that named them: they are not named again. A line that can't be written names a call once more.
 void cliCallsTold(const CliOpenCalls& read);
-// The notice (its first line is the title); empty when there is nothing to show.
-std::string cliOpenCallsText(const CliOpenCalls& read);
+// The notice (its first line is the title); empty when there is nothing to show. `onlyOnce`: the window notes that they were told.
+std::string cliOpenCallsText(const CliOpenCalls& read, bool onlyOnce);
 
 class CliStudioRoute {
 public:

@@ -35,4 +35,5 @@ The new cases make the file read-only instead, which is a real failure of the wr
 
 ## 6. Another gap, not mended here
 
-`earlierSends` (the list shown when a private mark is set) reads `calls.jsonl` only, so a cut-off call isn't in it. It is a privacy text; the lead is told.
+`earlierSends` (the list shown when a private mark is set) reads `provider/claude-cli/calls.jsonl` in the song's folder. The AI panel records its Claude Code calls in the application's data folder, so none of them is in
+the list, cut off or not. MG-5354 mends it.

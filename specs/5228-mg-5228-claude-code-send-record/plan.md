@@ -23,7 +23,7 @@ start, and its call record names that start. When a song is opened, a start with
 
 **Project Type**: desktop application
 
-**Performance Goals**: one more line per Claude Code call; at the opening of a song one small file is read, and the call records only when it holds a start
+**Performance Goals**: one more line per Claude Code call; at the opening of a song the start records of all songs are read, one small file each, to find calls without a song folder, and the call records only when it holds a start
 
 **Constraints**: the route of the Claude API stays free of Qt; no new kind of line in `calls.jsonl`, because `studio proof-d record` refuses it
 

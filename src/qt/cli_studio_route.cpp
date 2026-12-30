@@ -297,16 +297,18 @@ void cliCallsTold(const CliOpenCalls& read) {
         (void)appendSharedLine(QString::fromStdString(c.startFile), startEvent("told", c.id, QDateTime::currentSecsSinceEpoch()), std::chrono::seconds(2));
 }
 
-std::string cliOpenCallsText(const CliOpenCalls& read) {
+std::string cliOpenCallsText(const CliOpenCalls& read, bool onlyOnce) {
     if (read.calls.empty()) return {};
     // Owner wording (MG-5228, draft).
     std::string text = read.calls.size() == 1
                            ? "A Claude Code call without a known end\n"
                              "This call was started, and nothing shows how it ended. The studio may have stopped while it ran. It may have used a part of your "
-                             "Claude plan. The studio did not send it again and will not send it again by itself. It is listed only this once.\n"
+                             "Claude plan. The studio did not send it again and will not send it again by itself."
                            : "Claude Code calls without a known end\n"
                              "These calls were started, and nothing shows how they ended. The studio may have stopped while they ran. They may have used a part of "
-                             "your Claude plan. The studio did not send them again and will not send them again by itself. They are listed only this once.\n";
+                             "your Claude plan. The studio did not send them again and will not send them again by itself.";
+    if (onlyOnce) text += read.calls.size() == 1 ? " It is listed only this once." : " They are listed only this once.";
+    text += "\n";
     for (const CliOpenCall& c : read.calls) {
         std::string at = c.at.substr(0, 16);  // to the minute, as in the notice of the Claude API
         if (at.size() == 16) at[10] = ' ';

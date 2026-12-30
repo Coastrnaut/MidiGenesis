@@ -22,7 +22,7 @@ written to again; no restart is needed."
 Refused start, Claude Code: "Not sent: the record of this Claude Code call could not be saved in <folder>. Claude Code was not started."
 
 Notice, one call: title "A Claude Code call without a known end". Text: "This call was started, and nothing shows how it ended. The studio may have stopped while it ran. It may have
-used a part of your Claude plan. The studio did not send it again and will not send it again by itself. It is listed only this once." Then one row: time, call number, model, kind.
+used a part of your Claude plan. The studio did not send it again and will not send it again by itself. It is listed only this once." The last sentence stands only in a window that can write. Then one row: time, call number, model, kind.
 
 Several calls: title "Claude Code calls without a known end". Text: the same in the plural.
 
