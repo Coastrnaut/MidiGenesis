@@ -266,22 +266,38 @@ void TestNarrativeEnergy::targetCurvesMatchDeclaredShapes() {
                     for (std::size_t i = 1; i < peaks.size(); ++i) QVERIFY(peaks[i] > peaks[i - 1]);
                 }
             }
-    // Other spans than 24 bars: at least two peaks from 6 bars on, each later one higher. The target is read at the middle of
-    // each bar; with three peaks over 7, 8 or 10 bars a later one is not higher (computed by hand), so these are left out.
-    for (int bars = 6; bars <= 64; ++bars) {
-        for (std::uint64_t seed = 1; seed <= 10; ++seed) {
-            RandomStream r(seed);
-            const auto curve = ne::targetCurve("ne_multiple_climaxes", bars, r);
-            QVERIFY(curve.ok());
-            std::vector<double> e, peaks;
+    // MG-5340: every span from 4 to 64 bars. The target is read at the middle of each bar, so in a short span a dip or a
+    // step up can be missing; the description names these spans, and there are no others. A top of equal bars is one peak.
+    const auto peaksOf = [](std::uint64_t seed, int bars) {
+        RandomStream r(seed);
+        const auto curve = ne::targetCurve("ne_multiple_climaxes", bars, r);
+        std::vector<double> e, peaks;
+        if (curve.ok())
             for (const auto& x : curve.value()) e.push_back(x.energy());
-            for (std::size_t b = 1; b + 1 < e.size(); ++b)
-                if (e[b] > e[b - 1] + 1e-9 && e[b] >= e[b + 1] - 1e-9) peaks.push_back(e[b]);
-            QVERIFY2(peaks.size() >= 2, qPrintable(QString("%1 bars, seed %2").arg(bars).arg(seed)));
-            if (bars == 7 || bars == 8 || bars == 10) continue;
-            for (std::size_t i = 1; i < peaks.size(); ++i) QVERIFY2(peaks[i] > peaks[i - 1], qPrintable(QString("%1 bars, seed %2").arg(bars).arg(seed)));
+        for (std::size_t b = 0; b < e.size(); ++b) {
+            const std::size_t first = b;
+            while (b + 1 < e.size() && std::abs(e[b + 1] - e[first]) <= 1e-9) ++b;
+            if ((first == 0 || e[first - 1] < e[first]) && (b + 1 == e.size() || e[b + 1] < e[first])) peaks.push_back(e[first]);
+        }
+        return peaks;
+    };
+    const std::map<std::size_t, std::set<int>> named = {{2, {4}}, {3, {4, 5, 6, 7, 8, 10}}};
+    std::set<std::size_t> counts;
+    for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+        const std::size_t count = peaksOf(seed, 64).size();  // the seed decides it first, so it is the same for every span
+        QVERIFY(count == 2 || count == 3);
+        counts.insert(count);
+        for (int bars = 4; bars <= 64; ++bars) {
+            const auto peaks = peaksOf(seed, bars);
+            bool rises = peaks.size() == count;
+            for (std::size_t i = 1; i < peaks.size(); ++i) rises = rises && peaks[i] > peaks[i - 1] + 1e-9;
+            QVERIFY2(rises != (named.at(count).count(bars) > 0), qPrintable(QString("%1 bars, seed %2").arg(bars).arg(seed)));
         }
     }
+    QCOMPARE(counts.size(), std::size_t{2});  // seeds with two and with three peaks were both seen
+    QCOMPARE(GeneratorRegistry::builtin().info("ne_multiple_climaxes").value().description,
+             std::string("Two or three energy peaks separated by dips, each peak higher than the previous one. With three peaks over 4 to 8 or "
+                         "10 bars, or two over 4, a dip or a step up can be missing."));
     RandomStream rng(1);
     auto u = ne::targetCurve("ne_unknown", 8, rng);
     QVERIFY(!u.ok() && u.error().code == "energy.unknown_strategy");

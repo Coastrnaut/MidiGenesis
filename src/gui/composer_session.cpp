@@ -1015,7 +1015,7 @@ bool ComposerSessionService::mayReplaceSession() {
         svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
         // gate 12 list, B5 (decision 476): one form for one change and one for several
         setRefusal(unsavedAnswers() == 1
-                       ? tr("Not started: 1 change of the last AI answer is not saved in the song yet. Approve or reject them, or start again "
+                       ? tr("Not started: 1 change of the last AI answer is not saved in the song yet. Approve or reject it, or start again "
                             "when the song can be saved. Nothing was sent.")
                        : tr("Not started: %1 changes of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
                             "when the song can be saved. Nothing was sent.").arg(unsavedAnswers()));

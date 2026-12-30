@@ -212,6 +212,7 @@ struct StopRig {
     std::function<std::optional<UsageReading>(int k)> figures;  // reading k; unset: 10% and 20%
 
     StopRig(const fs::path& root, const std::string& caseName, const Arm& a) : name(caseName), arm(a) {
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
         r.run = root / ("stop-" + caseName);
         r.planted.subscription = true;
         r.planted.delayMs = 0;
@@ -663,6 +664,8 @@ MG_TEST_MAIN(factory_run_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_factory_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(root);
     const Arm arm = mockArm(root);
+    Arm sideBySide = arm;
+    sideBySide.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start on a route that reads the usage
 
     // --- MG-5223: the second look right before a paid song starts. First, because noStop ends the program after 120 s when a
     // waiting song is never woken; the cases below would use up CTest's time limit before that.
@@ -1415,7 +1418,7 @@ MG_TEST_MAIN(factory_run_check) {
             };
             RunOptions plan;
             plan.dryRun = true;
-            const auto planned = r.go(arm, pool(3), plan);
+            const auto planned = r.go(sideBySide, pool(3), plan);
             (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
             RunOptions two;
             two.jobs = 2;
@@ -1429,7 +1432,7 @@ MG_TEST_MAIN(factory_run_check) {
                 if (k >= 5) askedAgain = true;
                 return UsageReading{10, 20, t.load(), "planted"};
             };
-            const auto res = r.go(arm, pool(3), two);
+            const auto res = r.go(sideBySide, pool(3), two);
             check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
                   "MG-5006: no third song starts while song 1 is still being recorded: sends " + std::to_string(r.planted.sends.load()) + " " + (res.ok() ? res.value().code : res.error().code));
         }
@@ -1899,7 +1902,7 @@ MG_TEST_MAIN(factory_run_check) {
         int plantAfter = 1000;
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(12), plan);
+        auto planned = r.go(sideBySide, pool(12), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 12;
@@ -1908,7 +1911,7 @@ MG_TEST_MAIN(factory_run_check) {
             const int n = ++readings;
             return UsageReading{n > plantAfter ? 96.0 : 10.0, 20.0, ++t, "planted"};
         };
-        auto res = r.go(arm, pool(12), o);
+        auto res = r.go(sideBySide, pool(12), o);
         check(res.ok() && res.value().state == "done" && r.planted.peak == 12, "jobs 12 with a fresh reading per start: 12 in flight");
         {
             const Json rec = readJson(r.run / "cells" / "003" / "attempt-1" / "record.json");
@@ -1924,11 +1927,11 @@ MG_TEST_MAIN(factory_run_check) {
         // flight, so the first 4 readings are the 4 start readings on a loaded runner too (CI saw 3 starts otherwise).
         q.planted.gather = 4;
         q.planted.answer = [](int) { return ok("x"); };
-        auto planned2 = q.go(arm, pool(12), plan);
+        auto planned2 = q.go(sideBySide, pool(12), plan);
         (void)writeConsent(q.run, planned2.value().planSha256, q.clock, kTestProgramSha256);
         readings = 0;
         plantAfter = 4;
-        auto paused = q.go(arm, pool(12), o);
+        auto paused = q.go(sideBySide, pool(12), o);
         check(paused.ok() && paused.value().code == "cli.usage.five_hour_pause" && q.planted.sends == 4, "96% after 4 starts: 0 further starts");
         RunOptions bad;
         bad.jobs = 17;
@@ -2185,7 +2188,7 @@ MG_TEST_MAIN(factory_run_check) {
         };
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(4), plan);
+        auto planned = r.go(sideBySide, pool(4), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 2;
@@ -2201,7 +2204,7 @@ MG_TEST_MAIN(factory_run_check) {
             if (k >= 5) gateAskedAgain = true;
             return UsageReading{10.0, 20.0, ++t, "planted"};
         };
-        const auto res = r.go(arm, pool(4), o);
+        const auto res = r.go(sideBySide, pool(4), o);
         const Json rec1 = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         check(res.ok() && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5 && r.planted.sends == 2 &&
                   !fs::exists(r.run / "cells" / "003" / "attempt-1"),
@@ -2243,7 +2246,7 @@ MG_TEST_MAIN(factory_run_check) {
         };
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(4), plan);
+        auto planned = r.go(sideBySide, pool(4), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 2;
@@ -2261,7 +2264,7 @@ MG_TEST_MAIN(factory_run_check) {
             return UsageReading{10.0, 20.0, ++t, "planted"};
         };
         // song 1's own reading after the send comes while #4 is held: for "usage_after" it is the one that gives no figures
-        const auto res = r.go(arm, pool(4), o);
+        const auto res = r.go(sideBySide, pool(4), o);
         const std::string code = why == "cli.weekly_limit" ? "factory.weekly_limit" : why == "usage_after" ? "factory.usage_unsettled" : "factory.reply_unsaved";
         check(sawRead && sawStop, "MG-4562 (" + why + "): the rig held the reading before song 3 until song 1's reason to stop was known");
         check(r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),

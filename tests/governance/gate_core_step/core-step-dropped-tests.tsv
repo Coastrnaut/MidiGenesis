@@ -773,6 +773,8 @@ backlog.mg_5284.taken_state	same test, same sources, runs in test-release	yes
 backlog.mg_5284.whole_after_cancel	same test, same sources, runs in test-release	yes
 backlog.mg_5306.running_mark	same test, same sources, runs in test-release	yes
 backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
+backlog.mg_5331.ac01_refused_plans	same test, same sources, runs in test-release	yes
+backlog.mg_5331.ac02_listed_once	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
@@ -1599,6 +1601,10 @@ cli.render.ab_loudness_match	same test, same sources, runs in test-release	yes
 cli.render.loop_audition	same test, same sources, runs in test-release	yes
 cli.replace_errors	same test, same sources, runs in test-release	yes
 cli.restyle	same test, same sources, runs in test-release	yes
+cli.review_scripts.blocked_key	same test, same sources, runs in test-release	yes
+cli.review_scripts.quiet_key	same test, same sources, runs in test-release	yes
+cli.review_scripts.sound_parity	same test, same sources, runs in test-release	yes
+cli.review_scripts.target_rules	same test, same sources, runs in test-release	yes
 cli.score_audit	same test, same sources, runs in test-release	yes
 cli.score_check	same test, same sources, runs in test-release	yes
 cli.screen_common_label	same test, same sources, runs in test-release	yes

@@ -2,7 +2,8 @@
 #   1. the project cannot be written (a folder has its name; on Windows also a read-only project): exit 3, "both
 #      files are as before" (MG-5271's words), the old plan keeps every byte and a new plan does not appear;
 #   2. outputs and inputs are not mixed up: exit 2, nothing written;
-#   3. editing in place works, and only the two files and the project's .bak remain.
+#   3. editing in place works, and only the two files and a .bak of each remain (MG-5326: the plan's holds the author's
+#      comment). In 1 and 2 an older .bak of the plan stays as it is.
 #   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -P mgl_pair_together.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -65,6 +66,8 @@ foreach(_command patch fill)
     file(COPY "${WORK}/start/" DESTINATION "${DIR}")
     set(_run ${_${_command}})
 
+    file(WRITE "${DIR}/song.mgl.bak" "an older copy\n")
+
     # 1 a failed write of the project
     file(MAKE_DIRECTORY "${DIR}/folder.mgproj")
     unchanged(3 "; both files are as before" ${_run} --out-plan song.mgl --out-project folder.mgproj)
@@ -87,19 +90,35 @@ foreach(_command patch fill)
         unchanged(2 "--out-project is the patch file: patch.json; nothing was written" ${_run} --out-plan new.mgl --out-project patch.json)
     endif()
 
+    # MG-5326: the plan's .bak is a file that the command writes, too
+    string(REPLACE ";song.mgl;" ";song.mgl.bak;" _from_bak "${_run}")
+    unchanged(2 "the backup of --out-plan is the plan: song.mgl.bak; nothing was written" ${_from_bak} --out-plan song.mgl --out-project new.mgproj)
+    string(REPLACE ";song.mgproj" ";song.mgl.bak" _from_bak "${_run}")
+    unchanged(2 "the backup of --out-plan is the project: song.mgl.bak; nothing was written" ${_from_bak} --out-plan song.mgl --out-project new.mgproj)
+    if(_command STREQUAL "patch")
+        string(REPLACE ";patch.json" ";song.mgl.bak" _from_bak "${_run}")
+        unchanged(2 "the backup of --out-plan is the patch file: song.mgl.bak; nothing was written" ${_from_bak} --out-plan song.mgl --out-project new.mgproj)
+    endif()
+    unchanged(2 "--out-project and the backup of --out-plan are the same file: song.mgl.bak; nothing was written" ${_run} --out-plan song.mgl --out-project song.mgl.bak)
+    unchanged(2 "the project can't be saved as 'new.mgl.bak': saving the plan uses that file; nothing was written" ${_run} --out-plan new.mgl --out-project new.mgl.bak)
+
     # 3 new files, and the same bytes in place
     run(${_run} --out-plan new.mgl --out-project new.mgproj)
     if(NOT rc EQUAL 0)
         fail("${_command} to new files: exit ${rc}; ${err}")
     endif()
+    if(err MATCHES "[.]bak")
+        fail("${_command} to new files: a copy is named: ${err}")
+    endif()
     file(SHA256 "${DIR}/song.mgproj" _old_project)
+    file(SHA256 "${DIR}/song.mgl" _old_plan)
     run(${_run} --out-plan song.mgl --out-project song.mgproj)
     if(NOT rc EQUAL 0)
         fail("${_command} in place: exit ${rc}; ${err}")
     endif()
     string(FIND "${err}" "note: --out-project replaced the project song.mgproj; its earlier content is in song.mgproj.bak" _at)
-    if(NOT err MATCHES "note: --out-plan replaced the plan song\\.mgl; no copy of its earlier content is kept")
-        fail("${_command} in place: the note that the plan has no copy is missing: ${err}")
+    if(NOT err MATCHES "note: --out-plan replaced the plan song\\.mgl; its earlier content is in song\\.mgl\\.bak")
+        fail("${_command} in place: the note about song.mgl.bak is missing: ${err}")
     endif()
     if(_at EQUAL -1)
         fail("${_command} in place: the note about song.mgproj.bak is missing: ${err}")
@@ -115,11 +134,28 @@ foreach(_command patch fill)
     if(NOT _bak STREQUAL _old_project)
         fail("${_command} in place: the .bak is not the old project")
     endif()
+    file(SHA256 "${DIR}/song.mgl.bak" _bak)
+    if(NOT _bak STREQUAL _old_plan)
+        fail("${_command} in place: the .bak is not the plan as it was written by hand")
+    endif()
     file(GLOB _now RELATIVE "${DIR}" "${DIR}/*" "${DIR}/.mg-*")
     list(REMOVE_DUPLICATES _now)
     list(SORT _now)
-    if(NOT "${_now}" STREQUAL "folder.mgproj;new.mgl;new.mgproj;patch.json;song.mgl;song.mgproj;song.mgproj.bak")
+    if(NOT "${_now}" STREQUAL "folder.mgproj;new.mgl;new.mgproj;patch.json;song.mgl;song.mgl.bak;song.mgproj;song.mgproj.bak")
         fail("${_command}: files after the runs: ${_now}")
+    endif()
+
+    # MG-5326: a change that leaves the plan's text alone (quieter notes) doesn't cost the hand-written plan its copy
+    run(revision song.mgl song.mgproj)
+    string(STRIP "${out}" _now)
+    file(WRITE "${DIR}/patch.json" "{\"mgl_patch\":1,\"base_revision\":\"${_now}\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"BASS\",\"velocity_offset\":-5}]}")
+    run(patch song.mgl song.mgproj patch.json --out-plan song.mgl --out-project song.mgproj)
+    if(NOT rc EQUAL 0 OR NOT err MATCHES "--out-project replaced the project" OR err MATCHES "--out-plan replaced")
+        fail("${_command}, then a change of the project alone: exit ${rc}; ${err}")
+    endif()
+    file(SHA256 "${DIR}/song.mgl.bak" _bak)
+    if(NOT _bak STREQUAL _old_plan)
+        fail("${_command}, then a change of the project alone: the .bak is no longer the plan as it was written by hand")
     endif()
 endforeach()
 

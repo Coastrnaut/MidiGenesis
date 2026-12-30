@@ -78,6 +78,28 @@ rewrite_settings(llm "${settings}")
 run_reproduce(d "${WORK}/llm/generation_settings.json")
 expect("llm engine: exit 5 nondeterministic (got ${d_RC}: ${d_OUT})" d_RC EQUAL 5 AND d_OUT MATCHES "nondeterministic")
 
+# MG-5329: an engine this program does not have, as the export writes it, is named; exit 5 and no word about AI.
+copy_bundle(engine)
+file(READ "${WORK}/engine/generation_settings.json" settings)
+string(JSON track MEMBER "${settings}" engines 0)
+string(JSON settings SET "${settings}" engines "${track}" "\"planted_engine\"")
+string(JSON settings SET "${settings}" missingAssets "[\"planted_engine\"]")
+string(JSON settings SET "${settings}" deterministic false)
+rewrite_settings(engine "${settings}")
+run_reproduce(f "${WORK}/engine/generation_settings.json")
+expect("missing engine: exit 5 and its name (got ${f_RC}: ${f_OUT})" f_RC EQUAL 5 AND f_OUT MATCHES
+       "not reproduced: engine missing: 'planted_engine' is not in this program's engine list")
+expect("missing engine: no word about AI" NOT f_OUT MATCHES "nondeterministic")
+
+# MG-5329: no stored request, exit 5.
+copy_bundle(request)
+file(READ "${WORK}/request/generation_settings.json" settings)
+string(JSON settings REMOVE "${settings}" request)
+string(JSON settings SET "${settings}" deterministic false)
+rewrite_settings(request "${settings}")
+run_reproduce(g "${WORK}/request/generation_settings.json")
+expect("no request: exit 5 (got ${g_RC}: ${g_OUT})" g_RC EQUAL 5 AND g_OUT MATCHES "not reproduced: no compose request recorded")
+
 # 5. a path that does not exist, exit 3.
 run_reproduce(e "${WORK}/no-such-bundle/generation_settings.json")
 expect("missing path: exit 3 (got ${e_RC})" e_RC EQUAL 3)
@@ -93,5 +115,5 @@ expect("docs name the song level, the binary level and cmake/repro_manifest.cmak
 if(failures GREATER 0)
     message(FATAL_ERROR "reproduce_answers: ${failures} failure(s)")
 endif()
-message(STATUS "reproduce answers asserted: 5 of 5")
+message(STATUS "reproduce answers asserted: 7 of 7")
 message("reproduce_answers: OK")

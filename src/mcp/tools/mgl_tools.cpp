@@ -197,7 +197,7 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     lintOptions.engineCells = true;  // MG-3793: every refusing engine cell, with track, section and the engine's limits
     auto report = mgl::lintPlan(*parsed.document, lintOptions);
     mgl::PlanPlaces(&*parsed.document, source).apply(report.findings);  // MG-4024
-    const Json j = mgl::lintReportJson(report);
+    Json j = mgl::lintReportJson(report);
     // MG-4121 (re-check of MG-1710): the one plan check of mgl.validate (loading, the generator-free stages and, when they
     // pass within the limits, the MG-1258 engine stage) runs once on the same source, and each of its errors becomes an
     // error finding with validate's code, line and hint, after lint's own findings and once per code, line and column.
@@ -206,40 +206,13 @@ ToolOutcome runLint(const Json& args, ToolContext&) {
     const std::vector<mgl::SongFlag>& flags = check.flags;  // MG-1982: of the song that stage compiled
     // MG-3793: the engine-stage errors stay as MG-1258 defined them (the first refusing cell, now from the plan check);
     // the lint's lint.engine.precondition findings add every refusing cell with its track, section and the engine's limits.
-    std::vector<const mgl::Diagnostic*> added;
-    for (const auto& d : check.diagnostics) {
-        if (d.severity != mgl::Severity::Error) continue;
-        bool known = false;
-        for (const auto& f : report.findings)
-            known = known || (f.rule == d.code && f.location.line == d.location.line && f.location.column == d.location.column);
-        for (const auto* a : added)
-            known = known || (a->code == d.code && a->location.line == d.location.line && a->location.column == d.location.column);
-        if (!known) added.push_back(&d);
-    }
-    Json findings = j["findings"];
-    for (const auto* d : added) {
-        // The list keeps its schema bound (kMaxLintFindings and lint's own "rest dropped" note); `errors` counts them all.
-        if (findings.asArray().size() >= mgl::kMaxLintFindings + 1) break;
-        Json e = Json::object();
-        e["rule"] = Json(d->code);
-        e["severity"] = Json(mgl::severityName(d->severity));
-        e["line"] = Json(d->location.line);
-        e["column"] = Json(d->location.column);
-        e["path"] = Json(d->path);
-        e["message"] = Json(d->message);
-        e["hint"] = Json(d->hint);
-        e["track"] = Json(std::string());
-        e["section"] = Json(std::string());
-        e["theme"] = Json(std::string());
-        if (d->place && d->place->complete()) e["place"] = mgl::placeJson(*d->place);
-        findings.push(std::move(e));
-    }
-    const auto checkErrors = static_cast<std::int64_t>(added.size());
-    o.structured["ok"] = Json(j["ok"].asBool(false) && checkErrors == 0);
+    const auto added = mgl::checkErrorsNotInLint(report, check.diagnostics);
+    mgl::addCheckErrors(j, added);  // shared with `midigenesis mgl validate --lint --json` (MG-5331)
+    o.structured["ok"] = j["ok"];
     o.structured["parseOk"] = Json(true);
-    o.structured["errors"] = Json(j["errors"].asInt() + checkErrors);
+    o.structured["errors"] = j["errors"];
     o.structured["warnings"] = j["warnings"];
-    o.structured["findings"] = findings;
+    o.structured["findings"] = j["findings"];
     o.structured["rulesSkipped"] = j["rulesSkipped"];
     if (!flags.empty()) o.structured["flags"] = mgl::songFlagsJson(flags);
     std::string text;

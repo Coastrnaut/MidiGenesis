@@ -951,6 +951,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `previewProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewStop` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewTrack` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `soundDeviceCheck` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 | MG-5336: plays a short sound on the output device; only when pressed |
+| `soundDeviceReport` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 | MG-5336 text only: what the check found |
 | `providerAllowlist` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerCapabilities` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerLimitsRefused` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-4692 names a typed limit that was not taken |

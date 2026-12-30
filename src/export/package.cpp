@@ -1153,15 +1153,46 @@ Status checkBundleFiles(const std::string& folder) {
     return detail::checkRendererEntry(root, m.value());
 }
 
+namespace {
+// An AI model or a mock wrote the track (reproducibilityManifest marks the same names as not deterministic).
+bool aiOrMockEngine(const std::string& engine) {
+    return engine.rfind("neural:", 0) == 0 || engine.rfind("llm:", 0) == 0 || engine.find("mock") != std::string::npos;
+}
+
+// MG-5329: the sentence that names the engines this program does not have (contracts/reproduce-answers.md).
+std::string missingEngineReason(const std::vector<std::string>& names) {
+    constexpr std::size_t kNamed = 5;
+    std::string list;
+    for (std::size_t i = 0; i < std::min(names.size(), kNamed); ++i) list += (i ? ", '" : "'") + names[i] + "'";
+    if (names.size() > kNamed) list += " and " + std::to_string(names.size() - kNamed) + " more";
+    return (names.size() == 1 ? "engine missing: " + list + " is not" : "engines missing: " + list + " are not") +
+           " in this program's engine list, so the song cannot be made again exactly";
+}
+}  // namespace
+
 ReproCheck reproduce(const Json& m, const std::string& expected) {
     ReproCheck r;
-    bool neural = false;
-    for (const auto& [k, v] : m["engines"].asObject())
-        if (v.asString().rfind("neural:", 0) == 0 || v.asString().rfind("llm:", 0) == 0) neural = true;
-    for (const auto& a : m["missingAssets"].asArray()) r.missingAssets.push_back(a.asString());
-    if (!m["deterministic"].asBool() || neural) { r.reason = "neural/LLM or mock engines are nondeterministic; exact reproduction is not expected"; return r; }
-    if (!r.missingAssets.empty()) { r.reason = "missing assets: cannot reproduce"; return r; }
+    // MG-5329: the reasons themselves are asked first and the mark "deterministic" last. The export sets this mark to false for
+    // every one of them, so it does not say which one it is.
+    bool aiOrMock = false, nameless = false;
+    std::set<std::string> missing;  // named in the file, not in this program's catalogue
+    const auto lookUp = [&](const std::string& engine) {
+        if (aiOrMockEngine(engine)) aiOrMock = true;
+        else if (engine != "import" && !gen::GeneratorRegistry::builtin().contains(engine)) {
+            const std::string name = text::cutBetweenLetters(text::oneLine(engine), 80);
+            if (name.empty()) nameless = true;
+            else missing.insert(name);
+        }
+    };
+    for (const auto& [track, engine] : m["engines"].asObject()) lookUp(engine.asString());
+    for (const auto& engine : m["missingAssets"].asArray()) lookUp(engine.asString());  // two tracks of one name share an entry above
+    r.missingAssets.assign(missing.begin(), missing.end());
+    const std::string nondeterministic = "neural/LLM or mock engines are nondeterministic; exact reproduction is not expected";
+    if (aiOrMock) { r.reason = nondeterministic; return r; }
     if (!m.contains("request")) { r.reason = "no compose request recorded"; return r; }
+    if (!missing.empty()) { r.reason = missingEngineReason(r.missingAssets); return r; }
+    if (nameless) { r.reason = "a track names no engine, so the song cannot be made again exactly"; return r; }
+    if (!m["deterministic"].asBool() && m["missingAssets"].asArray().empty()) { r.reason = nondeterministic; return r; }
     r.deterministic = true;
     gen::ComposeReport report;
     const gen::ComposeRequest req = requestFromImpl(m["request"]);

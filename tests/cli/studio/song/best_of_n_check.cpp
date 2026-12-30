@@ -282,7 +282,10 @@ MG_TEST_MAIN_ARGS(studio_song_best_of_n_check, int argc, char** argv) {
     script["replies"] = replies;
     const std::string mock = "mock:" + writeFile("silent.mock.json", script.dump());
     auto none = run(create("silent", {"--provider", mock, "--attempts", "3", "--until", "generate"}));
-    EXPECT(none.code != 0 && none.errCode() == "studio.song.attempts_failed", "all attempts failed: " + none.describe());
+    // MG-5330: exit 5, as for a refused plan; 1 would call it a fault of the program.
+    EXPECT(none.code == 5 && none.errCode() == "studio.song.attempts_failed", "all attempts failed: " + none.describe());
+    EXPECT(none.describe().find("every one of the 3 attempts failed (see attempts.list); nothing was generated") != std::string::npos,
+           "the message is unchanged: " + none.describe());
     const Json& listed = none.result()["attempts"]["list"];
     EXPECT(listed.isArray() && listed.asArray().size() == 3, "every failed attempt is listed: " + none.result().dump());
     if (listed.isArray())

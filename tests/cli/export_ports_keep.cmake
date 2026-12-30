@@ -55,6 +55,14 @@ if(NOT rc EQUAL 2 OR NOT err MATCHES "the file for port 2 is the --routing file"
     fail("--routing as a port file: exit ${rc}; ${err}")
 endif()
 files_are("a refused --routing" song-port1.mid lanes.mgproj)
+# MG-5327: a port file that is a project under another name
+file(COPY_FILE "${WORK}/lanes.mgproj" "${WORK}/new-port2.mid")
+run(export lanes.mgproj --out new.mid --ports 3)
+if(NOT rc EQUAL 2 OR NOT err MATCHES "error: the file for port 2 new-port2\\.mid is a MidiGenesis project, and a MIDI file would replace it; nothing was written")
+    fail("a project as a port file: exit ${rc}; ${err}")
+endif()
+files_are("a refused port file" song-port1.mid lanes.mgproj new-port2.mid)
+file(REMOVE "${WORK}/new-port2.mid")
 
 # 2 older port files
 run(export lanes.mgproj --out new.mid --ports 3)

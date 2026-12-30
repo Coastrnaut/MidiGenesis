@@ -422,7 +422,10 @@ Result<QuantizePreview> LayeredRollEditor::previewQuantize(const QuantizeOptions
     preview_.reset();
     view_->clearQuantizePreview();
     const std::vector<NoteTarget>& sel = view_->gesture().selection();
-    if (sel.empty()) return Result<QuantizePreview>::fail("pianoroll.empty_selection", "Nothing is selected.");
+    if (sel.empty()) {
+        const GestureResult none = view_->gesture().refuseWithoutSelection();
+        return Result<QuantizePreview>::fail(none.code, none.message);
+    }
     auto p = quantizePreview(doc_->comp(), sel, options);
     if (!p.ok()) return p;
     preview_ = p.value();

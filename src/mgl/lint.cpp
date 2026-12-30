@@ -940,4 +940,40 @@ Json lintReportJson(const LintReport& r) {
     return j;
 }
 
+std::vector<const Diagnostic*> checkErrorsNotInLint(const LintReport& r, const std::vector<Diagnostic>& check) {
+    std::vector<const Diagnostic*> out;
+    for (const auto& d : check) {
+        if (d.severity != Severity::Error) continue;
+        const auto samePlace = [&d](const SourceLocation& l) { return l.line == d.location.line && l.column == d.location.column; };
+        const bool known = std::any_of(r.findings.begin(), r.findings.end(), [&](const LintFinding& f) { return f.rule == d.code && samePlace(f.location); }) ||
+                           std::any_of(out.begin(), out.end(), [&](const Diagnostic* o) { return o->code == d.code && samePlace(o->location); });
+        if (!known) out.push_back(&d);
+    }
+    return out;
+}
+
+void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors) {
+    if (errors.empty()) return;
+    Json findings = report["findings"];
+    for (const auto* d : errors) {
+        if (findings.asArray().size() >= kMaxLintFindings + 1) break;
+        Json e = Json::object();
+        e["rule"] = Json(d->code);
+        e["severity"] = Json(severityName(d->severity));
+        e["line"] = Json(d->location.line);
+        e["column"] = Json(d->location.column);
+        e["path"] = Json(d->path);
+        e["message"] = Json(d->message);
+        e["hint"] = Json(d->hint);
+        e["track"] = Json(std::string());
+        e["section"] = Json(std::string());
+        e["theme"] = Json(std::string());
+        if (d->place && d->place->complete()) e["place"] = placeJson(*d->place);
+        findings.push(std::move(e));
+    }
+    report["findings"] = std::move(findings);
+    report["errors"] = Json(report["errors"].asInt() + static_cast<std::int64_t>(errors.size()));
+    report["ok"] = Json(false);
+}
+
 }  // namespace mg::mgl

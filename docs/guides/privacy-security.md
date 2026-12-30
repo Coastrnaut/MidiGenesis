@@ -168,7 +168,7 @@ the text without saying so.
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
@@ -238,6 +238,11 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
 - **Answers of a session that can be resumed.** The song's record of the run holds the answers that arrived, except one
   that broke off or that a safety check refused, so that Resume doesn't ask for them again.
+- **Answers of the AI roles.** When a run of the **Session** tab in a song folder asks a model that can cost money, the song keeps every answer of
+  the roles, and what the roles read from the song with their tools. An interrupted run can then go on without asking again for these answers.
+  With a model on your own computer the song keeps them only in some runs, for example in a resumed one or in one from an AI plan with tools.
+  They stay in the song after the run has ended, without a time limit. No command deletes them, **Delete all records...** neither.
+  They are in every archive (also a portable one), every backup and every copy of the song folder, but not in an exported `.mgproj` file.
 - **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
   in the song; see the next section.
 - **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
@@ -430,7 +435,7 @@ Both transcript mechanisms are **off by default**.
 - **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
-  of the Claude API for this song are deleted too, also those you didn't use.
+  of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -442,7 +447,8 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 ## Archives, backups and exports
 
-- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. A **protected**
+- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. It does carry the answers of the AI roles, see
+  [Text that is kept without transcripts](#text-that-is-kept-without-transcripts). A **protected**
   archive keeps both; its transcripts are ciphertext that opens only for the same Windows account. Archives made before
   this rule can hold the records (never their text) and still open.
 - **Backups** exclude transcripts unless you include them and keep the records without text. **Project exports** never include them.
@@ -652,7 +658,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
@@ -681,7 +687,7 @@ There are two transcript mechanisms. Both are **off by default**.
 - The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
-  of the Claude API for this song are deleted too, also those you didn't use.
+  of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
@@ -706,7 +712,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
   transcripts and no records of AI exchanges: the transcript tables, the transcript settings and the audit rows are
-  removed from the copy. A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
+  removed from the copy. It does carry the answers of the AI roles, see
+  [Text that is kept without transcripts](#text-that-is-kept-without-transcripts). A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
   for the same Windows account. Archives made before this rule can hold the rows (never their text) and still open.
 - **Backups** follow the same rule: transcripts are excluded unless you include them for that backup. A backup stays with
   you and keeps the audit rows, so that restoring it loses nothing.
