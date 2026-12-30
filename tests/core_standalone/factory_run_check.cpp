@@ -1553,6 +1553,8 @@ MG_TEST_MAIN(factory_run_check) {
             writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
                                                                {"request_sha256", readJson(r.run / "run.json")["cells"].asArray()[static_cast<std::size_t>(cell - 1)]["request_sha256"]}}).dump());
             writeFile(attempt / "stream.jsonl", stream);
+            const fs::path log = r.run / "events.log";  // the runner writes this line before each send (MG-4833)
+            writeFile(log, (fs::exists(log) ? readFile(log) : std::string()) + "2027-01-15T08:00:00Z\tstart\t" + std::to_string(cell) + "\t1\tsending\t\n");
         };
         const auto planned = [&](Runner& r, const std::string& name, int songs) {
             r.run = root / name;
@@ -1613,9 +1615,10 @@ MG_TEST_MAIN(factory_run_check) {
             const auto again = r.go(arm, pool(2), one);
             check(again.ok() && r.planted.sends == 1 && again.value().state != "stopped", "MG-5006: and then song 2 is sent: " + shown(again));
         }
-        for (const char* file : {"cells/001/attempt-1/recovery.json", "events.log"}) {  // the stop can't be marked as told: it comes again and names the file
+        {  // the stop can't be marked as told: it comes again and names the file
+            const char* file = "cells/001/attempt-1/recovery.json";
             Runner r;
-            planned(r, "stops-killed-again-" + fs::path(file).stem().string(), 2);
+            planned(r, "stops-killed-again-recovery", 2);
             unfinished(r, 1, key + said);
             std::error_code none;
             fs::remove(r.run / file, none);
@@ -1630,6 +1633,26 @@ MG_TEST_MAIN(factory_run_check) {
             (void)r.go(arm, pool(2), one);
             const auto after = r.go(arm, pool(2), one);
             check(after.ok() && r.planted.sends == 1 && after.value().state != "stopped", std::string("MG-5006: once ") + file + " can be used, the song that is left is sent: " + shown(after));
+        }
+        {  // events.log can't be read: MG-4833 refuses every start and names it; with the file back, the stop is told and then the rest is sent
+            Runner r;
+            planned(r, "stops-killed-again-events", 2);
+            unfinished(r, 1, key + said);
+            const fs::path log = r.run / "events.log";
+            const std::string kept = readFile(log);
+            fs::remove(log);
+            writeFile(log / "in-the-way", "x");
+            for (int k = 1; k <= 2; ++k) {
+                const auto res = r.go(arm, pool(2), one);
+                check(!res.ok() && res.error().code == "factory.record_unreadable" && r.planted.sends == 0 && res.error().message.find("events.log") != std::string::npos,
+                      "MG-5006 with MG-4833: a list of the started songs that can't be read is named, start " + std::to_string(k) + ": " + shown(res));
+            }
+            fs::remove_all(log);
+            writeFile(log, kept);
+            const auto told = r.go(arm, pool(2), one);
+            check(told.ok() && told.value().code == "factory.api_key_source" && r.planted.sends == 0, "MG-5006: with events.log back, the stop is told first: " + shown(told));
+            const auto after = r.go(arm, pool(2), one);
+            check(after.ok() && r.planted.sends == 1 && after.value().state != "stopped", "MG-5006: and then the song that is left is sent: " + shown(after));
         }
         {  // events.log can't be written at a live stop: the person hears that the stop comes again
             Runner r;

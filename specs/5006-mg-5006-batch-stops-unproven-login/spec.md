@@ -73,6 +73,7 @@ A failure comes back that the program has no rule for. It does not send the next
 - The run has stopped for another reason when a second song shows a fault of this feature: the first code stays, and the message says what the second song showed.
 - The network mode is changed to Offline or Local only while a song runs, and that song had used an API key: the batch pauses as before, and the message names the key too.
 - The program ends between the reply and the stop: the next start judges the stored output (`stream.jsonl`) by the same rules before it sends anything, also with several songs at a time, for a rerun and for an interleave (FR-013). A last line that was cut off is left out. When nothing whole came, or no fault shows, the song is uncertain as before.
+- `events.log` can't be read at the next start, or is gone: MG-4833 refuses that start first (`factory.record_unreadable`, FR-020 there), names the file and sends nothing. Once the file is back, that start tells the stop of FR-013, and the one after it sends the songs that are left.
 - Two batches in two programs do not tell each other: the stop belongs to the batch whose answer showed the fault.
 - The output is larger than 64 MiB: the part before that size is read for the login, the session and the model.
 - An interleave of several runs stops as a whole, as for every other stop.
