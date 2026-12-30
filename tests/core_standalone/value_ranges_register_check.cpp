@@ -60,6 +60,9 @@ const std::string kHead = "MGL 1\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 
 const std::string kWide = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK; REGISTER C3..C7 }\n";
 const std::string kTight = kHead + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C5 }\n";
 const std::string kTop = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK; REGISTER C4..G9 }\n";
+// One note at the start of the section, so ENERGY a TO b is heard at a only.
+const std::string kRamp = "MGL 1\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 1 BAR { ENERGY 0.2 TO 0.9 }\nHARMONY main { Am }\n"
+                          "THEME ONE { MOTIF A4; RHYTHM 1/1 }\nTRACK LEAD { ROLE LEAD; THEME ONE }\n";
 const std::string kNone = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK }\n";
 
 void registerMode(const RangeFilter& f) {
@@ -88,30 +91,55 @@ void registerMode(const RangeFilter& f) {
     }
 }
 
+// The word that starts an item: the first quoted capital word behind `at`.
+void addWord(std::set<std::string>& out, const std::string& line, std::size_t at) {
+    const auto a = line.find('"', at);
+    if (a == std::string::npos) return;
+    const auto b = line.find('"', a + 1);
+    const std::string word = line.substr(a + 1, b == std::string::npos ? b : b - a - 1);
+    if (!word.empty() && std::all_of(word.begin(), word.end(), [](char c) { return (c >= 'A' && c <= 'Z') || c == '_'; })) out.insert(word);
+}
+
+// The settings of the grammar's own rules (docs/mgl/grammar.md): each choice of sitem, level, kitem and oitem, and the
+// statements under "Header and global statements" but COMPOSITION (a title). The keyword table alone leaves out contextual words.
 std::vector<std::string> fromGrammar(const std::string& repo) {
     std::ifstream in(repo + "/docs/mgl/grammar.md");
     std::set<std::string> out;
-    std::string line;
-    bool inIndex = false;
+    std::string line, heading;
+    bool inItem = false;
     while (std::getline(in, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.rfind("## ", 0) == 0) inIndex = line == "## Keyword index";
-        if (!inIndex || line.rfind("| `", 0) != 0) continue;
-        const auto a = line.find('`', 3);
-        if (a == std::string::npos) continue;
-        const auto bar = line.find('|', a);
-        if (bar == std::string::npos) continue;
-        const std::string word = line.substr(3, a - 3), used = line.substr(bar + 1);
-        if (used.find("TRACK item") != std::string::npos || used.find("SECTION item") != std::string::npos || used.find("IN override") != std::string::npos)
-            out.insert(word);
+        if (line.rfind("## ", 0) == 0) heading = line;
+        const auto eq = line.find(" = ");
+        const std::string rule = eq == std::string::npos ? std::string() : line.substr(0, line.find(' '));
+        const bool starts = rule == "sitem" || rule == "level" || rule == "kitem" || rule == "oitem";
+        if (starts) inItem = true;
+        if (heading == "## Header and global statements" && line.find("= \"") != std::string::npos && line.find(" ;") != std::string::npos && rule != "composition")
+            addWord(out, line, line.find('='));
+        if (!inItem) continue;
+        // One choice in each place where a `|` stands outside quotes and brackets, and one behind the `=`.
+        int depth = 0;
+        bool quoted = false;
+        if (starts) addWord(out, line, line.find('='));
+        for (std::size_t i = starts ? line.find('=') : 0; i < line.size(); ++i) {
+            if (line[i] == '"') quoted = !quoted;
+            if (quoted) continue;
+            if (line[i] == '(' || line[i] == '[' || line[i] == '{') ++depth;
+            if (line[i] == ')' || line[i] == ']' || line[i] == '}') --depth;
+            if (line[i] == '|' && depth == 0) addWord(out, line, i);
+            if (line[i] == '[' && rule == "level") addWord(out, line, i);  // INTENSITY n [ POLYPHONY n ]
+        }
+        if (line.ends_with(" ;")) inItem = false;
     }
-    for (const char* w : {"KEY", "METER", "PICKUP", "PPQ", "TEMPO"}) out.insert(w);
+    out.erase("IN");  // the block that holds the overrides, not a setting of its own
     return {out.begin(), out.end()};
 }
 
 void notTriedMode(const std::string& repo, const WordFilter& f) {
     const auto grammar = fromGrammar(repo);
-    check(grammar.size() > 20, "the grammar's keyword index was read (" + std::to_string(grammar.size()) + " settings)");
+    check(grammar.size() > 30, "the grammar's rules were read (" + std::to_string(grammar.size()) + " settings)");
+    for (const char* w : {"ENDING", "KEY_CHANGE", "INTENSITY", "POLYPHONY", "DRUM_MAP", "ANCHOR", "SCALE", "TYPE", "MUTE"})
+        check(std::find(grammar.begin(), grammar.end(), w) != grammar.end(), std::string("the reader finds ") + w + " in the grammar");
     const std::vector<std::string> tried = {"DENSITY", "ENERGY", "PARAM", "REGISTER", "TENSION", "VARIATION"};
     for (const auto& t : tried) check(std::find(grammar.begin(), grammar.end(), t) != grammar.end(), "the tried setting " + t + " is a grammar setting");
     const auto listed = f(mgl::settingsNotTried());
@@ -122,6 +150,28 @@ void notTriedMode(const std::string& repo, const WordFilter& f) {
         check(isTried != isListed, g + " must be either tried or named in the list, not " + (isTried ? "both" : "neither"));
     }
     for (const auto& l : listed) check(std::find(grammar.begin(), grammar.end(), l) != grammar.end(), "the list names " + l + ", which is not a grammar setting");
+
+    // A PARAM that the engine does not declare belongs to the plan's own line; one that it declares is tried.
+    const auto plan = parse(kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; DENSITY 0.5; PARAM density_mode = 1; IN A { PARAM energy_entry = 0.2 } }\n");
+    check(plan.has_value(), "the plan with track parameters parses");
+    if (!plan) return;
+    const auto own = f(mgl::settingsNotTried(*plan));
+    for (const char* w : {"PARAM density_mode", "PARAM energy_entry"}) check(std::find(own.begin(), own.end(), w) != own.end(), std::string(w) + " is named for its plan");
+    check(own.size() == listed.size() + 2 && std::is_sorted(own.begin(), own.end()), "nothing else is added and the line is sorted");
+}
+
+// ENERGY a TO b: both ends are numbers of the plan.
+void energyRamp() {
+    const auto plan = parse(kRamp);
+    check(plan.has_value(), "the ramp plan parses");
+    if (!plan) return;
+    const auto report = mgl::identicalOutputRanges(*plan);
+    check(report.compiled && report.valuesTried == 2, "ENERGY 0.2 TO 0.9 gives " + std::to_string(report.valuesTried) + " numbers, want 2");
+    // The section holds no note after its first tick, so the ramp's end changes nothing and its range is the whole scale.
+    const auto* end = rangeOf(report.ranges, "/sections/0/energy_to");
+    const std::string want = "section A ENERGY TO 0.9: the same notes from 0 to 1 (11 values tried)";
+    check(end && mgl::formatValueRange(*end) == want, "the end of the ramp: '" + (end ? mgl::formatValueRange(*end) : std::string("no line")) + "', want '" + want + "'");
+    check(rangeOf(report.ranges, "/sections/0/energy") == nullptr, "the start of the ramp is heard, so it has no range");
 }
 
 void sameMode() {
@@ -160,7 +210,10 @@ MG_TEST_MAIN_ARGS(value_ranges_register_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "register";
     const std::string repo = argc > 2 ? argv[2] : ".";
     if (mode == "register") registerMode(asIs);
-    else if (mode == "nottried") notTriedMode(repo, allWords);
+    else if (mode == "nottried") {
+        notTriedMode(repo, allWords);
+        energyRamp();
+    }
     else if (mode == "same") sameMode();
     else if (mode == "planted") {
         planted("register left out", [] { registerMode(leftOut); });
