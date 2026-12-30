@@ -196,14 +196,16 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
 
     // MG-5363: in version 1 the end of a key tuning waits for the part's later note on the key (62 at 0..480 and 240..720, so
     // until 720). Another part's note (P12, on its own channel) or a note of the part with its own bend that starts during the
-    // wait would sound with that key tuning. Then no note is tuned by key, and both 62s are named.
+    // wait would sound with that key tuning. Then no note is tuned by key, and both 62s are named. In `chain` the 61 holds the
+    // part's bend until 1080, so all three 62s are without a channel and the wait of the first goes over two overlaps, to 1080.
     struct Wait { const char* name; std::vector<Note> last; Tick other; int keyTuned, notKept; };
     const std::vector<Note> two{{0, 0, 480, 61, 90}, {0, 0, 480, 62, 90}, {0, 240, 480, 62, 90}};
     std::vector<Note> three = two;
     three.push_back({0, 600, 480, 62, 90});  // starts during the wait; the part's own channel is free again, so it has a bend
+    const std::vector<Note> chain{{0, 0, 1080, 61, 90}, {0, 0, 480, 62, 90}, {0, 240, 480, 62, 90}, {0, 600, 480, 62, 90}};
     for (const Wait& w : {Wait{"another part during the wait", two, 600, 0, 2}, Wait{"another part at its end", two, 720, 0, 2},
-                          Wait{"another part after it", two, 960, 1, 1}, Wait{"another part in a longer chain", three, 900, 0, 2},
-                          Wait{"own note with a bend", three, -1, 0, 2}}) {
+                          Wait{"another part after it", two, 960, 1, 1}, Wait{"another part in a longer chain", chain, 900, 0, 3},
+                          Wait{"the longer chain alone", chain, -1, 2, 1}, Wait{"own note with a bend", three, -1, 0, 2}}) {
         Composition song = crowded(w.last);
         if (w.other >= 0) song.tracks[12].notes.push_back({song.allocateId(), w.other, 60, 62, 90});
         midi::SmfExportReport r;
