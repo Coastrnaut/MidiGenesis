@@ -1,0 +1,43 @@
+# Tasks: A run of all entries can be stopped at every point and resumed
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/run-all-stops.md, quickstart.md
+**Tests**: they are the feature. Boxes are ticked from a build or test log, its name and sha beside them.
+
+## Phase 1: Setup
+
+- [ ] T001 Add tests/evidence/run_all_stops/run_all_stops.cpp as a program of `mg_core_tests` and the three CTest entries of the contract to tests/r6/experiments.cmake; correct the comment there that still names the retired tests
+
+## Phase 2: Foundational
+
+- [ ] T002 In tests/evidence/run_all_stops/run_all_stops.cpp, the stand-in entry (mode `entry`): the files of data-model.md, one line in the list of starts, and the waiting form that stops half-way and ends by itself after 60 s (research R3, R5)
+- [ ] T003 In the same file, the made-up root of two entries, the uninterrupted run, the list of points and its check (RSP-000, RSP-001; FR-001, FR-002)
+- [ ] T004 In the same file, the stop at a point, the state of a stopped run and the comparison after its resume, with the refusal before the plan is written (RSP-002 to RSP-008; FR-003 to FR-005, FR-007)
+
+## Phase 3: User Story 1 - A run stopped between two records goes on where it stopped (P1)
+
+**Independent test**: `evidence.run_all_stopped_between_records`
+
+- [ ] T005 [US1] Mode `between` in tests/evidence/run_all_stops/run_all_stops.cpp: every point before a record, and the case with a changed file of a finished entry (RSP-009; FR-008)
+
+## Phase 4: User Story 2 - A record that was cut off is not believed (P1)
+
+**Independent test**: `evidence.run_all_stopped_in_record`
+
+- [ ] T006 [US2] Mode `record` in the same file: the same points with the first half of the next record added (RSP-010; FR-006)
+
+## Phase 5: User Story 3 - A file or an entry that was cut off leaves nothing behind (P2)
+
+**Independent test**: `evidence.run_all_stopped_in_file`
+
+- [ ] T007 [US3] Mode `file` in the same file: every other point (RSP-011, RSP-012), E82 stopped while it works (RSP-013), and a resume stopped while it repairs the journal; FR-007
+
+## Phase 6: Polish
+
+- [ ] T008 Add the three names to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake (FR-010)
+- [ ] T009 Green run and times: quickstart.md steps 2 to 4, log named here; a test over 10 s leaves the list of T008
+- [ ] T010 Rows for the three tests in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005, T006, T007 → T008 → T009 → T010. All in one file, so nothing runs in parallel.
+Smallest useful part: phases 1 to 3.

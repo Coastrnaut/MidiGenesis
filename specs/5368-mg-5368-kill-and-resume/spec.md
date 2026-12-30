@@ -30,6 +30,8 @@ resumes it. It checks that nothing is lost and that nothing runs twice. It repla
   run again: its result isn't proven.
 - Q: One test or several? → A: Three, so that each stays short and they can run side by side: between records, inside a
   record, inside a file or an entry.
+- Q: What must happen after a stop before the plan is written? → A: The resume is refused and changes nothing, as MG-4536
+  decided: without plan.json it can't know the run's choice. No entry has started by then, so nothing is lost.
 - Q: What happens to the old test sources that nothing uses any more? → A: They stay for now. Deleting them is a separate,
   reported clean-up.
 
@@ -47,12 +49,14 @@ never stopped.
 
 **Acceptance Scenarios**:
 
-1. **Given** a run that is stopped right before any of its journal records, **When** it is resumed, **Then** it ends complete with
-   the same content as a run that was never stopped.
+1. **Given** a run whose plan is written and that is stopped right before any of its journal records, **When** it is resumed,
+   **Then** it ends complete with the same content as a run that was never stopped.
 2. **Given** the same, **When** it is resumed, **Then** each entry that had finished isn't started again and all its files are
    unchanged, and every other entry is started exactly once by the resume.
 3. **Given** a stopped run in which a file of a finished entry was changed afterwards, **When** it is resumed, **Then** that entry
    is started again, the resume says which file was the reason, and the content is right again.
+4. **Given** a run that is stopped before its plan is written, **When** it is resumed, **Then** the resume is refused, no file
+   changes and no entry has been started.
 
 ---
 
@@ -90,7 +94,7 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 
 ### Edge Cases
 
-- **Before the first record**: the journal is empty; everything runs, once.
+- **Before the first record**: the journal is empty and there is no plan: story 1, scenario 4.
 - **After the last record**: the run had finished; that isn't a stop.
 - **A new kind of point**: when the program gets a new point, the tests cover it without being changed. A journal record that is
   written without a point before it makes them fail.
@@ -105,7 +109,8 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
   out. The run and everything it started are ended by force.
 - **FR-002**: The tests MUST fail when the list lacks the start or the end of a stage, or when the journal holds more
   records than there are points before a record.
-- **FR-003**: After each stop and resume the run MUST be complete and have the content root of the uninterrupted run.
+- **FR-003**: After each stop and resume the run MUST be complete and have the content root of the uninterrupted run. When
+  the plan wasn't written yet, the resume MUST be refused instead, with every file unchanged and no entry started.
 - **FR-004**: For each entry the tests MUST count the starts. After the resume there are as many as before it when the entry
   had finished, and exactly one more when it hadn't.
 - **FR-005**: Every file of a finished entry MUST be the same before and after the resume, with none added or removed, and the
@@ -127,8 +132,8 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of the points that the program names are stopped at and resumed, and every resume ends with the content of
-  an uninterrupted run.
+- **SC-001**: 100% of the points that the program names are stopped at and resumed. Every resume ends with the content of
+  an uninterrupted run, or, before the plan is written, in a refusal that changes nothing.
 - **SC-002**: 100% of the journal records are also cut in half once, with the same result.
 - **SC-003**: No finished entry is started again in any of these cases, and none of its files changes.
 - **SC-004**: Each of the three tests takes under 10 s in the gate.
