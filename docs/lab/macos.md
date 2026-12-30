@@ -1110,6 +1110,13 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 22:28 EST, macOS: **PRIVACY, a real fault, and it is in main, too, on every system: after "take the personal details out", the writer request to the AI still holds them.** Found through the red `test_brief_personal_gui` `sanitiseBeforeWrite`, a new and good test.
+  - What happens: the person writes "a funk song … for my sister Maren Holloway, who is recovering from chemotherapy" (the test's made-up words), presses Brief and then Write, and chooses to have the details taken out. The sentence is sent as "my sister [a name] … [a health detail]". But the JSON at the end of the same request has the field `intent` with "Funk song: " and **the original sentence**.
+  - Why: `src/ai/brief.cpp:173` (`:172` in main) fills an empty `intent` with the first 300 bytes of the sentence. `src/gui/brief_editor.cpp`, `write()`, cleans only `wb.sentence` in `case PersonalOutcome::Sanitised`. In main the lines are the same, since 22 December.
+  - How bad: the text stands in the preview, and nothing goes without Send once; but the person has just been told that the details are out.
+  - Proposal, read and not tried: in that case clean `wb.intent` as well, with its own scan (`pd::sanitise(wb.intent, pd::scan(wb.intent))`, because it is cut after 300 bytes and may have been edited), and let the question look at `intent`, too: details that stand only there are not asked about today. Perhaps also the other free texts of the brief. The files are other builders', so I haven't touched them.
+  - Until it is repaired, the owner should know: with personal details in a song wish, take them out by hand before Brief.
+  - And number 16 of my list, `test_credentials`, is harmless: `factory_watch.cpp:379` writes the fixed word "api_key" as a kind of sign-in, no key. The test's rule or the word needs changing.
 - 2026-12-29 22:28 EST, macOS: **`e94d13961f` with the three compile repairs, the full list. Core: 26 red of 3393 (1317 s). Full: 65 red of 6263 (3008 s). 66 names in all, 65 without the known `research.r6_e34`. Every one is red again in the rerun, so none is chance.** "Read" = I looked at the code; all the others only at the test's words. (c) = red in the core build, too.
 
   **Only the Mac, or a fault of the test**
