@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "../support/make_song_folder.h"
 #include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_new_song_window.h"
@@ -140,6 +141,10 @@ struct Cli {
         route->setProgram(p);
         route->setClock([t = QDateTime::currentSecsSinceEpoch() - 300]() mutable { return ++t; });  // a reading is always newer than the last start
         transport = std::make_shared<CliRouteVerbTransport>(route, data, [this](CliSendPreviewDialog& dlg) -> std::optional<CliSendOutcome> {
+            if (!route->hasConsent(transport->projectId())) {  // the window would ask, and nobody answers here
+                qWarning("no consent for the song %s", transport->projectId().c_str());
+                return std::nullopt;
+            }
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
             const QString shown = dlg.pressSend();
@@ -193,6 +198,7 @@ private slots:
     // US1: a request of the AI panel through each of the two AIs is in the notice of this song, and in no other song's.
     void panelSendsAreListed() {
         QTemporaryDir d;
+        for (const char* name : {"one.mgworkspace", "two.mgworkspace"}) QVERIFY(mgtest::newSongFolder(d.filePath(name), QStringLiteral("Earlier sends")));
         {
             MainWindow w(windowOptions(d));
             QVERIFY(openSong(w, d.filePath("one.mgworkspace")));
@@ -235,7 +241,7 @@ private slots:
         Cli cli;
         QVERIFY(cli.open(d));
         win.panel()->setTransport(cli.transport);
-        const std::string number = cli.transport->projectId();  // the window's own song number; the consent belongs to it
+        const std::string number = win.panel()->songId();  // the window's own song number; the consent belongs to it
         QVERIFY(cli.route->recordConsent(number).ok());
         const std::shared_ptr<VerbTransport> api = apiTransport(d), code = cli.transport;
         QVERIFY(ask(*win.panel(), cliLast ? api : code));
@@ -268,7 +274,7 @@ private slots:
             Cli cli;
             QVERIFY(cli.open(d));
             win.panel()->setTransport(cli.transport);
-            QVERIFY(cli.route->recordConsent(cli.transport->projectId()).ok());
+            QVERIFY(cli.route->recordConsent(win.panel()->songId()).ok());
             QVERIFY(ask(*win.panel(), cli.transport));
             QVERIFY(ask(*win.panel(), apiTransport(d)));
             w.document()->setOtherSongQuestion([] { return Status::fail("test.not_now", "not now"); });
@@ -322,7 +328,7 @@ private slots:
             Cli cli;
             QVERIFY(cli.open(d));
             win.panel()->setTransport(cli.transport);
-            QVERIFY(cli.route->recordConsent(cli.transport->projectId()).ok());
+            QVERIFY(cli.route->recordConsent(win.panel()->songId()).ok());
             QVERIFY(ask(*win.panel(), apiTransport(d)));
             file = pathOf(win.panel()->answerBox()->routeFile());
             QVERIFY(std::filesystem::exists(file));

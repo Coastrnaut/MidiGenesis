@@ -500,6 +500,7 @@ const Question kQuestions[] = {
     {"gui/mainwindow.cpp", "title", "Cancel", Kind::Risky, "source only: no send, consent or paid work", "Cancel"},      // private parts
     {"gui/mainwindow.cpp", "title", "Save", Kind::KeepsWork, "", "Cancel"},    // unsaved changes
     {"gui/mainwindow.cpp", "Song text", "none", Kind::Message, ""},  // Ok only
+    {"gui/mainwindow.cpp", "Autosave is off for this song", "none", Kind::Message, ""},  // MG-4922: Ok only; it stops nothing
     {"gui/mainwindow.cpp", "Import MIDI", "Cancel", Kind::Risky, "source only: no send, consent or paid work", "Cancel"},
     {"gui/mainwindow.cpp", "Restore version", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/mainwindow.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},

@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "../support/make_song_folder.h"
 #include "ai_connection.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -275,6 +276,7 @@ private slots:
     void openingSavesTheKeptLine() {
         QTemporaryDir tmp;
         const QDir d(tmp.path());
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
         const Opened first = openSong(d, false);
         QVERIFY(!first.id.empty());
         const QString folder = d.filePath("claude-api"), record = apiRecord(folder, first.id);
@@ -299,6 +301,7 @@ private slots:
         QTemporaryDir tmp;
         const QDir d(tmp.path());
         Notices notices;
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
         const std::string id = openSong(d, true).id;
         QVERIFY(!id.empty());
         QVERIFY(notices.shown.empty());
@@ -328,6 +331,7 @@ private slots:
         QTemporaryDir tmp;
         const QDir d(tmp.path());
         Notices notices;
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
         MainWindow first(windowOptions(d, false));
         QVERIFY(first.openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Records")).ok());
         const Cli cli(d, first.document()->workspaceService()->info().id.str());
@@ -428,6 +432,7 @@ private slots:
         QTemporaryDir tmp;
         const QDir d(tmp.path());
         Notices notices;
+        QVERIFY(mgtest::newSongFolder(d.filePath("song.mgworkspace"), QStringLiteral("Records")));
         const std::string id = openSong(d, true).id;
         QVERIFY(!id.empty());
         const Cli own(d, id), newSong(d, "new-song"), otherSong(d, "other-song");
