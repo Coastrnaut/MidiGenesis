@@ -24,6 +24,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Which words go with it? → A: Only 0xC0000135 gets words: "a DLL it needs was not found" (research), then the names of the DLLs, where they can be found.
 - Q: How is the DLL found? → A: From the lists of needed DLLs in the program and in the package's own DLLs. A DLL that is neither in the package's program folder nor
   part of Windows is missing. DLLs that a program loads later, on its own, aren't in question: they don't stop the start.
+- Q: What counts as part of Windows? → A: What the checking machine has in its System32 folder, and the names that Windows resolves by itself (`api-ms-win-…`, `ext-ms-…`).
+  A DLL that another product put into System32 counts too: the program starts with it, so it isn't what stopped the start.
 - Q: And if no missing DLL is found? → A: The words stand without a name.
 - Q: Other ways to end, such as the time limit? → A: As before, in the words that the starter reports, on one line.
 
@@ -60,7 +62,8 @@ A person who builds a package reads the report and knows which file is missing.
 
 - A program that returns -1 ends with 0xFFFFFFFF, so it has a status.
 - A program file that can't be read as one has no list of DLLs: the words stand without a name.
-- Several missing DLLs are all named.
+- Several missing DLLs are all named, each once.
+- A DLL that only the checking machine has in System32 isn't reported as missing: this check looks at one machine only.
 - On Linux and macOS the check runs, but this feature's cases are those of Windows.
 
 ## Requirements *(mandatory)*
@@ -70,7 +73,8 @@ A person who builds a package reads the report and knows which file is missing.
 - **FR-001**: An end with a status of 0xC0000000 or above MUST be recorded as its decimal number.
 - **FR-002**: The FAIL line MUST keep the form `exited <number>: <message>` and, for such a status, end with `[status 0x…]`; for 0xC0000135 with
   `[status 0xC0000135: a DLL it needs was not found]`, with the names after a colon where they are known.
-- **FR-003**: A DLL MUST be named only when it is needed at the start, isn't in the package's program folder and isn't part of Windows.
+- **FR-003**: A DLL MUST be named only when it is needed at the start, isn't in the package's program folder and isn't part of Windows on the
+  checking machine.
 - **FR-004**: Every other exit code MUST be reported unchanged.
 - **FR-005**: The check MUST fail when the number of recorded starts differs from the plan.
 - **FR-006**: A recorded end MUST be one line, without tabs.
