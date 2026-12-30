@@ -31,5 +31,5 @@ Plants (2026-12-24): planted-4286-retry-stored-key caught by backlog.mg_4286.ret
 planted-4286-replace-not-chosen and -replace-old-copy no longer apply (stale); -silent-fallback not run.
 
 2026-12-30: T011 and T014 are closed (gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log, test-product.log). T013 stays open: no log of a run on
-3bb541766c is kept. What exists instead: joint-23dec-planted-switched.txt and planted-4286-retry-stored-key.ctest.log, where every test
-that T013 names is red in at least one planted fault but replaced_key_is_used, replace_keeps_other_settings and rejected_accounts_refused.
+3bb541766c is kept. What exists instead: joint-23dec-planted-rounds.txt, joint-23dec-planted-switched.txt and planted-4286-retry-stored-key.ctest.log. In them
+each test that T013 names is red with at least one planted fault, but rejected_accounts_refused, the control that came with the fix.
