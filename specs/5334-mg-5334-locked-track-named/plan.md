@@ -25,6 +25,7 @@ Principles I to V: pass (offline; core without Qt; no lock check removed or weak
 | FR-003 | `src/gui/accessible_alerts.cpp` | no change: the code gives the step |
 | FR-004 | `src/pianoroll/edit.cpp` (validateCreate, validateEdit), `src/pianoroll/expression.cpp` | the lock is asked before the scope |
 | FR-005 | all | only refusals change |
+| FR-006 | `src/pianoroll/gesture.cpp` (refuseWithoutSelection), `src/gui/pianoroll_raster.cpp`, `src/gui/pianoroll_edit.cpp` | one function gives the refusal for an empty selection; the keys, duplicate, velocity and quantize use it |
 
 ## Project Structure
 

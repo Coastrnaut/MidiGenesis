@@ -18,7 +18,9 @@ A locked track can't be edited in the piano roll. Three refusals don't help the 
 3. An edit that another part of the program hands to the editor gets the code `pianoroll.out_of_scope`; the spec of MG-2662 names
    `pianoroll.track_locked`.
 
-In all three nothing is changed; only the reason is wrong or missing.
+A key that changes the selected notes says "Nothing is selected." while a locked track is active, although nothing in it can be selected.
+
+In all of these nothing is changed; only the reason is wrong or missing.
 
 ## Clarifications
 
@@ -33,6 +35,8 @@ Autonomous run: each question is answered with a documented default (reversible)
   because the person chose it and one step makes it editable.
 - Q: Focus mode, and the click hits a note of a locked track that isn't the active one? → A: As today: the message says how to make the track
   active. The next click then names the lock.
+- Q: And the keyboard? → A: With nothing selected and nothing editable because of a lock, a command that changes the selected notes gives the
+  same code and message as the click. When some chosen track can be edited, or no lock is the reason, it still says "Nothing is selected."
 - Q: What does a direct edit get for a track that is locked and also outside the edit scope? → A: `pianoroll.track_locked`. The lock is the
   stronger reason: no choice of tracks would let the edit through.
 
@@ -49,6 +53,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 1. **Given** a locked track is active, **When** the person clicks in the roll, **Then** the message says that the track is locked and the next
    step is "Unlock the track in Track controls, or choose another track with Alt+Down."
 2. **Given** the active track is hidden, or there is none, **When** the person clicks, **Then** the message and the next step are as before.
+3. **Given** a locked track is active, **When** the person presses a key that deletes, moves, resizes or makes notes louder or softer, or uses
+   duplicate, a typed velocity or quantize, **Then** the message and the next step are those of the click.
 
 ### User Story 2 - With several tracks chosen the lock is named (Priority: P1)
 
@@ -78,6 +84,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 - The scope changed between the start and the end of an edit: `pianoroll.scope_changed`, as before (checked first).
 - Drawing into a locked track already names the lock; its words stay.
+- Not part of this feature, as before: the line that names the edit mode ("Nothing can be edited (track_locked)."), copying with nothing
+  selected, and the velocity and controller lanes below the roll, which say "Nothing is selected."
 - Pasting onto a locked track says "not in the edit scope; choose a mapping", as before; it isn't part of this feature.
 
 ## Requirements *(mandatory)*
@@ -91,6 +99,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - **FR-003**: The announced next step for these refusals MUST be the one that unlocks the track.
 - **FR-004**: A note edit, a new note and a controller edit for a locked track MUST be refused with `pianoroll.track_locked`, also when the
   track isn't in the edit scope.
+- **FR-006**: Without a selection, and with nothing editable because of a lock, deleting, moving, resizing, louder, softer, duplicate, a typed
+  velocity and quantize in the roll MUST be refused as in FR-001.
 - **FR-005**: The song, its version, the undo list and the lock MUST NOT change by any of these refusals. No lock check is weakened.
 
 ## Success Criteria *(mandatory)*
@@ -100,6 +110,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 - **SC-001**: 3 of 3 ways to edit a locked track name the lock (before: 0 with a fitting step).
 - **SC-002**: 0 changes in the song, its version and the undo list.
 - **SC-003**: 0 changes in the words for hidden, not editable, not chosen and missing tracks.
+- **SC-004**: 8 of 8 commands of FR-006 name the lock (before: 0).
 
 ## Assumptions
 

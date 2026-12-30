@@ -381,6 +381,22 @@ void TestComposerAccessibilityExt::lockedTrackNextStep() {
     QVERIFY2(told.first().contains(QStringLiteral("track %1 is locked.").arg(s.bass)), qPrintable(told.first()));
     QVERIFY2(told.first().endsWith(QStringLiteral("Unlock the track in Track controls, or choose another track with Alt+Down.")),
              qPrintable(told.first()));
+    // A key, duplicate, a typed velocity and quantize give the same reason.
+    const QString reason = refused.first().at(1).toString();
+    roll->setFocus(Qt::ShortcutFocusReason);
+    QTest::keyClick(roll, Qt::Key_Up);
+    QCOMPARE(refused.count(), 2);
+    QVERIFY(!roll->duplicateSelection());
+    QCOMPARE(refused.count(), 3);
+    roll->setSelectionVelocity(90);
+    QCOMPARE(refused.count(), 4);
+    for (const auto& one : refused) {
+        QCOMPARE(one.at(0).toString(), QStringLiteral("pianoroll.track_locked"));
+        QCOMPARE(one.at(1).toString(), reason);
+    }
+    const auto quantized = w.studioShell()->rollEditor()->previewQuantize({});
+    QVERIFY(!quantized.ok());
+    QCOMPARE(QString::fromStdString(quantized.error().code), QStringLiteral("pianoroll.track_locked"));
     QCOMPARE(toJson(w.document()->comp()).dump(), before);
     QCOMPARE(w.document()->revisionToken(), version);
     QCOMPARE(w.document()->canUndo(), undo);

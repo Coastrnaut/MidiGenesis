@@ -15,6 +15,9 @@ description: "Task list for MG-5334: a locked track is named as the reason, with
 - [ ] T002 [P] [US1] Slot lockedTrackNextStep in `tests/gui/test_composer_accessibility_ext.cpp`, registered as backlog.mg_5334.ac01_next_step in `tests/qt/CMakeLists.txt` (FR-001, FR-003, FR-005)
 - [ ] T003 [US1] Name the lock for an empty scope in `src/pianoroll/gesture.cpp` (FR-001)
 
+- [ ] T011 [US1] Keys, duplicate, typed velocity and quantize with a locked active track in `tests/core_standalone/pianoroll_focus_check.cpp` and `tests/gui/test_composer_accessibility_ext.cpp` (FR-006); red at the commit "MG-5334 mend test"
+- [ ] T012 [US1] One refusal for an empty selection in `src/pianoroll/gesture.cpp`, used by `src/gui/pianoroll_raster.cpp` and `src/gui/pianoroll_edit.cpp` (FR-006)
+
 ## Phase 2: User Story 2 - Several tracks are chosen (P1)
 
 **Goal**: the lock of a chosen track is told. **Independent test**: core.pianoroll_multiedit.
@@ -37,4 +40,4 @@ description: "Task list for MG-5334: a locked track is named as the reason, with
 
 ## Dependencies
 
-T001, T002, T004, T006, T007 first (red), then T003, T005, T008, T009; T010 last. T002, T006 and T007 can be written in parallel.
+T001, T002, T004, T006, T007 first (red), then T003, T005, T008, T009; T011 before T012; T010 last. T002, T006 and T007 can be written in parallel.

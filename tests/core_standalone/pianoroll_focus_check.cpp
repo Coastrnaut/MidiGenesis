@@ -170,6 +170,11 @@ int checkGestures() {
     r = gt.press(ts.value(), o, vp, 80, rowY(vp, 60));
     CHECK(r.kind == Kind::Refused && r.code == "pianoroll.track_locked" && !gt.pressed());
     CHECK(r.message == "Nothing can be edited here: track " + std::to_string(f.b) + " is locked.");
+    // The keys too: nothing can be selected in a locked track, so "Nothing is selected" would send the person the wrong way.
+    for (const GestureResult& key : {gt.deleteSelection(), gt.nudge(ts.value(), 0, 1), gt.nudgeGrid(ts.value(), 1), gt.changeVelocity(ts.value(), 8),
+                                     gt.resizeEdge(ts.value(), RollGesture::Edge::End, 1)})
+        CHECK(key.kind == Kind::Refused && key.code == "pianoroll.track_locked" && key.message == r.message);
+    CHECK(none.deleteSelection().code == "pianoroll.empty_selection");  // no lock: as before
 
     // Locked note in the active track: refused, never dragged.
     Composition lk = f.song;
