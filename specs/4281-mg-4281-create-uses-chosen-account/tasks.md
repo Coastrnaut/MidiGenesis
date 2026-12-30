@@ -57,8 +57,10 @@
 
 - [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4281-other-account.patch,
   planted-4281-silent-fallback.patch; each makes its tests in quickstart.md fail
-- [ ] T013 Green on the fix: `^backlog\.mg_428[01]\.` and the existing tests of the Create page, the connect dialog, the key file
-  panel, spend safety and the verb route
+- [X] T013 Green on the fix: `^backlog\.mg_428[01]\.` and the existing tests of the Create page, the connect dialog, the key file
+  panel, spend safety and the verb route (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: all 23 tests of
+  the regex, test_ai_song_flow, test_connect_claude_dialog, test_key_file_panel, gui.r6_composer_respects_session_limits and
+  test_verb_api_route_follows_limits Passed)
 
 ## Dependencies
 
@@ -72,5 +74,6 @@ the same change, because without it a freshly pasted key would no longer be used
 
 ## Phase 7: Convergence
 
-- [ ] T014 Cover the two edge cases without a test (Compose moved on to the next account; the key file is deleted while the studio is
-  open) in `rejected_accounts_refused` of tests/gui/test_mg4281_create_account.cpp per Edge Cases (partial)
+- [X] T014 Cover the two edge cases without a test (Compose moved on to the next account; the key file is deleted while the studio is
+  open) in `rejected_accounts_refused` of tests/gui/test_mg4281_create_account.cpp per Edge Cases (partial) (2026-12-30: gate run
+  20261230T071838Z at 28eb1d3d34, test-product.log: backlog.mg_4281.rejected_accounts_refused Passed)
