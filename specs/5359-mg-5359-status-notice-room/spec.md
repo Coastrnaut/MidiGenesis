@@ -18,6 +18,8 @@ Autonomous run: documented, reversible defaults of the agent, not the owner's ap
 - Q: How much room may a notice take? → A: At most half of the bar; a longer one is in the tooltip, as before.
 - Q: Which fields may step aside? → A: Only status texts without a button: backup, free space, transport, in this order. The autosave field shows only a failure, so it stays.
 - Q: May a field step aside while it warns? → A: No. "Autosave failed", "Backup failed" and too little free space stay.
+- Q: May the AI button shorten to "AI" while approvals wait? → A: No (lead ruling 551, 2026-12-30). One or more approvals waiting count as a warning: the button keeps its
+  full text, for example "AI: 1 to approve".
 - Q: How long may a field be aside? → A: Ten seconds for each notice, and never while it has the keyboard focus.
 - Q: Do the short words of the fields also end after ten seconds? → A: No. They stay as long as the notice; their full texts are in the tooltips.
 
@@ -59,6 +61,8 @@ gets the keyboard focus.
 3. **Given** a field that stepped aside, **When** it gets the keyboard focus, **Then** it is shown at once and stays while it has the focus.
 4. **Given** a failed backup, a failed autosave or too little free space, **When** a notice needs the room, **Then** that warning stays.
 5. **Given** any notice, **When** fields step aside, **Then** the save status, the version branch, the note of an own profile and every button stay.
+6. **Given** one or more approvals that wait for the person, **When** a notice needs the room, **Then** the AI button keeps its whole text, for
+   example "AI: 1 to approve".
 
 ### Edge Cases
 
@@ -74,12 +78,13 @@ gets the keyboard focus.
 
 - **FR-001**: While a notice is shown, the bar MUST keep free the width of its text, at most half of the bar's width.
 - **FR-002**: The bar MUST first use the short words of its fields, in the order they have today, and only as many as needed.
+  The AI button MUST NOT use its short word while one or more approvals wait: that counts as a warning, as a failed backup or too little free space does.
 - **FR-003**: If that is not enough, status fields MUST step aside one at a time until the notice fits, in this order: backup, free space, transport.
-  No other field steps aside, and none does while it shows a warning (failed autosave, failed backup, too little free space).
+  No other field steps aside, and none does while it shows a warning (failed autosave, failed backup, too little free space, approvals waiting on the AI button).
 - **FR-004**: A field that stepped aside MUST come back when the notice ends, after ten seconds, or when it gets the keyboard focus. The short
-  words of FR-002 stay as long as the notice.
+  words of FR-002 stay as long as the notice; the AI button gets its full text back with the next refresh of the AI activity that finds an approval waiting.
 - **FR-005**: A field that is aside MUST stay reachable with Tab and keep its name and description for a screen reader.
-- **FR-006**: Without a notice the bar MUST look exactly as it does today.
+- **FR-006**: Without a notice the bar MUST look exactly as it does today, with one exception: the AI button does not shorten while approvals wait (FR-002).
 - **FR-007**: The bar MUST still settle (MG-5287): left alone, it is laid out at most 5 times in one second.
 - **FR-008**: The save status MUST keep its full text at every size (MG-535 FR-005).
 
@@ -94,7 +99,9 @@ gets the keyboard focus.
 
 - **SC-001**: At 100, 150, 200 and 225 % on a 1280 pixel wide window, 100 % of the width of "Saved version 12." is visible.
 - **SC-002**: 0 fields stay aside after the notice ended or after ten seconds.
-- **SC-003**: 0 changes of the bar when no notice is shown.
+- **SC-003**: 0 changes of the bar when no notice is shown and no approval waits.
+- **SC-004**: While at least one approval waits, 100 % of the AI button's text is shown, with and without a notice, from the next refresh of the
+  AI activity that finds the approval (FR-004).
 
 ## Assumptions
 
