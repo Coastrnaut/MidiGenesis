@@ -24,7 +24,7 @@
 
 #include "../support/held_file.h"
 #include "../support/mock_http_server.h"
-#include "../support/new_song_folder.h"
+#include "../support/make_song_folder.h"
 #include "../support/old_consents.h"
 #include "accessible_naming.h"
 #include "ai_answer_box.h"

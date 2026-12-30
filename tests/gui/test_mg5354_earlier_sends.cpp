@@ -312,7 +312,7 @@ private slots:
     // song window offers it, also when the song is deleted, and its file is kept.
     void unusedAnswerStaysWithItsSong() {
         QTemporaryDir d;
-        const auto api = pathOf(verbApiFolder(d.filePath("settings.ini")));
+        const auto api = verbApiFolder(d.filePath("settings.ini"));
         std::filesystem::path file;
         std::string song;
         QString folder;

@@ -42,7 +42,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "mock_http_server.h"
-#include "new_song_folder.h"
+#include "make_song_folder.h"
 #include "panels.h"
 #include "provider_studio.h"
 

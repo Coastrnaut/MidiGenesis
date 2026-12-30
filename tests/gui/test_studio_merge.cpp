@@ -145,8 +145,9 @@ void TestStudioMerge::newNumbersAreNamed() {
     QVERIFY2(dlg.statusText().contains(named), qPrintable(dlg.statusText()));
     QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
     QVERIFY2(dlg.statusText().startsWith(QStringLiteral("Merged into main. ") + named), qPrintable(dlg.statusText()));
-    const Track* organ = doc.comp().findTrack(newId);
-    QVERIFY(organ && organ->name == "Organ");
+    const auto& tracks = doc.comp().tracks;
+    const auto organ = std::find_if(tracks.begin(), tracks.end(), [&](const Track& t) { return t.id == newId; });
+    QVERIFY(organ != tracks.end() && organ->name == "Organ");
 }
 
 // MG-3050: a draft that brings other chords under the bass and the lead of the song: the window names both parts, the bar and "chords".

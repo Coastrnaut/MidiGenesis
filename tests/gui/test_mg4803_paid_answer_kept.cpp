@@ -18,7 +18,7 @@
 #include <memory>
 #include <sstream>
 
-#include "../support/new_song_folder.h"
+#include "../support/make_song_folder.h"
 #include "ai_answer_box.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"

@@ -18,7 +18,7 @@
 #include <QtTest>
 
 #include "../support/mg5234_stand_in_person.h"
-#include "../support/new_song_folder.h"
+#include "../support/make_song_folder.h"
 #include "ai_connection_wiring.h"
 #include "ai_settings_page.h"
 #include "connect_claude_dialog.h"
