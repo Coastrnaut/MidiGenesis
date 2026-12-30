@@ -70,8 +70,9 @@ The computer stops while a record is being written, so half of it is in the jour
 
 **Acceptance Scenarios**:
 
-1. **Given** a run stopped inside any of its journal records, **When** it is resumed, **Then** the half record is left out and
-   named in the resume's own record and in the run's log, its stage runs again, and scenario 1 and 2 of story 1 hold.
+1. **Given** a run whose plan is written and that is stopped inside any of its journal records, **When** it is resumed, **Then** the half
+   record is left out and named in the resume's own record and in the run's log, its stage runs again, and scenario 1 and 2 of story 1 hold.
+2. **Given** a stopped run whose last record is whole but has a wrong checksum, **When** it is resumed, **Then** the outcome is the same.
 
 ---
 
@@ -97,7 +98,7 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 - **Before the first record**: the journal is empty and there is no plan: story 1, scenario 4.
 - **After the last record**: the run had finished; that isn't a stop.
 - **A new kind of point**: when the program gets a new point, the tests cover it without being changed. A journal record that is
-  written without a point before it makes them fail.
+  written without a point before it makes them fail, and so does a point that is gone.
 - **A damaged record in the middle**: not part of this; `evidence.r7_run_all` covers it.
 - **The kill itself fails or comes too late**: the test fails and says so; it isn't counted as a stop.
 
@@ -107,7 +108,8 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 
 - **FR-001**: The tests MUST take the list of points from an uninterrupted run and stop one run at each of them, with none left
   out. The run and everything it started are ended by force.
-- **FR-002**: The tests MUST fail when the list lacks the start or the end of a stage, or when the journal holds more
+- **FR-002**: The tests MUST fail when the list lacks the start or the end of a stage or one of the seven other points of the data
+  model (more are allowed), or when the journal holds more
   records than there are points before a record.
 - **FR-003**: After each stop and resume the run MUST be complete and have the content root of the uninterrupted run. When
   the plan wasn't written yet, the resume MUST be refused instead, with every file unchanged and no entry started.
@@ -117,12 +119,14 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
   resume's record MUST list exactly the finished stages as taken over.
 - **FR-006**: For each journal record there MUST be a second case with the first half of that record at the journal's end. It is
   named as torn and never counts. Inside the first record there is no plan yet: the resume is refused (FR-003) and names nothing.
+  One more case has a last record that is whole but has a wrong checksum: it doesn't count either, and the reason is named.
 - **FR-007**: After a stop inside a file the target MUST be absent or complete, and no temporary file may be left after the resume.
 - **FR-008**: The count of starts MUST be shown to work by a case in which a second start is right (story 1, scenario 3).
 - **FR-009**: The tests MUST need no window program, no Python, no provider, no key and no network, and touch only their own
   temporary folder.
-- **FR-010**: The tests MUST be part of the gate when each takes under 10 s. One that takes longer is taken out of the gate's
-  list by name, and its log is then named for each release.
+- **FR-010**: The tests MUST be part of the gate within these limits (ruling 567): the one between records stays up to 120 s, as a named
+  exception, because it guards against lost work; each of the other two stays while it takes under 30 s. One that takes longer is
+  taken out of the gate's list by name, and its log is then named for each release.
 
 ### Key Entities
 
@@ -136,7 +140,7 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
   an uninterrupted run, or, before the plan is written, in a refusal that changes nothing.
 - **SC-002**: 100% of the journal records are also cut in half once, with the same result.
 - **SC-003**: No finished entry is started again in any of these cases, and none of its files changes.
-- **SC-004**: Each of the three tests takes under 10 s in the gate.
+- **SC-004**: In the gate the test between records takes at most 120 s, and each of the other two under 30 s.
 
 ## Assumptions
 
@@ -146,5 +150,9 @@ The run stops while it writes a file, packs the bundle, or while an entry is wor
 - The file system keeps what was written before the stop. Data that is lost in the disk's own memory isn't covered.
 - A finished file that the run doesn't write in one step, such as the log, has no point.
 - The run uses development programs. A registered run has the same journal and the same resume; MG-5366 and MG-5367 cover the difference.
+- The tests start no Python, but CMake registers them only where it finds Python, and making the root needs git. Without Python
+  they are missing without a word; so a log counts only when it shows all three names.
+- A resume has one more point, inside its own record (resume.json). It isn't stopped at: the file only reports, and a second resume
+  writes it again.
 - One entry at a time. Several at once (`--jobs`) aren't covered, as before.
 - Only the test programs are new, so no text that a person sees changes.

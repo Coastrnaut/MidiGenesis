@@ -15,9 +15,9 @@ in the entry's place. No product code changes.
 **Storage**: a temporary folder of its own
 **Testing**: CTest `evidence.run_all_stopped_between_records`, `evidence.run_all_stopped_in_record`, `evidence.run_all_stopped_in_file`
 **Target Platform**: Windows, Linux, macOS
-**Performance Goals**: under 10 s for each test (FR-010); about 20 short program runs in each
+**Performance Goals**: the limits of FR-010; about 20 short program runs in each test
 **Constraints**: only options that `run-all` has already (`--test-pause-file`, `--test-pause-at`, `--test-runner`, `--test-probe-cmd`)
-**Scale/Scope**: one source file of about 330 lines, three CTest entries, one list
+**Scale/Scope**: one source file of about 400 lines, three CTest entries, one list
 
 ## Constitution Check
 

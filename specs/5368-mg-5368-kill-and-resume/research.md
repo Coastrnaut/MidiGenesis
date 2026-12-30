@@ -8,12 +8,13 @@ Commit cf1b87619f (2026-12-15) took these out of CTest; their sources are still 
 |---|---|---|
 | `r6_journal_kill_points` (8 parts) | 60 stops at the first point of each kind and at drawn points; content root after the resume | all points: FR-001, FR-003 |
 | `r6_journal_atomic` | stop inside each file; target whole or absent; temporary file removed; half-made entry folder removed | FR-007, story 3 |
-| `r6_journal_torn_record` | half or damaged last record; damaged record in the middle | half record at every place: FR-006. Damaged ones: `evidence.r7_run_all` |
+| `r6_journal_torn_record` | half or damaged last record; damaged record in the middle | half record at every place, and a whole last one with a wrong checksum: FR-006. Damaged in the middle: `evidence.r7_run_all` |
 | `r6_journal_resume` | finished entry reused; changed file runs its stage again; registry change; wrong options | FR-004, FR-005, FR-008. Registry change and options: `evidence.run_all_resume_rerun_all` |
 | `r6_journal_reference` | made the shared root for the others | not needed |
 
-Not taken over: "a finished run resumed takes over everything" and "`--test-no-verify` takes a changed file over". The first is
-the same code path as the last point here; the second is a test-only option.
+Not taken over: "a finished run resumed takes over everything" and "`--test-no-verify` takes a changed file over". In the
+first no work is at stake: at the last point here everything but the bundle is taken over, and the torn case of `evidence.r7_run_all` comes
+close to it. The second is a test-only option.
 
 ## R2. Points
 
@@ -50,3 +51,4 @@ the same code path as the last point here; the second is a test-only option.
 
 - The program is right today by reading, so the tests are expected to be green from the first run. No fault is planted in the program.
 - Instead one case makes a second start right (a file of a finished entry was changed) and expects the count to show it (FR-008).
+  In the same case the comparison of files must find a difference, so it can fail too.

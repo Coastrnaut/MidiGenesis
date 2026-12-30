@@ -342,7 +342,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_release: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
-    # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
+    # journal cases); a run stopped at every point is evidence.run_all_stopped_* in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all
              COMMAND mg_core_tests r7_pipeline_harness --case run_all
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
