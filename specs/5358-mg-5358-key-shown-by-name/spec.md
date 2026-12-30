@@ -11,7 +11,7 @@ the shared rule of today." Found by the search for MG-5355 (its research, R7).
 
 ## The problem
 
-Inside the program a key is a number from 0 to 11 and a scale. Three texts print that number:
+Inside the program a key is a number from 0 to 11 and a scale. Three texts print that number (two more are left out on purpose, see Assumptions):
 
 | # | Text | Today | After |
 |---|------|-------|-------|
@@ -105,5 +105,9 @@ Whoever shows the three-list comparison or the correction's change lines gets a 
 - The names follow the shared rule as it is on the branch point `check/gate-17-all` (d39f6cf120), not MG-5353's change.
 - MG-2277's contract (a passed feature) gives the old line "opening key set to tonic T SCALE". This feature replaces that
   one line; `amendments/001.md` in the old spec folder says so, and nothing else there is edited.
+- Two more places write a key as a number and are left out on purpose:
+  - the pivot chord's label in a made plan, "(pivot: vi in 0M)" (src/generators/tonal_motion.cpp:50, :117). Changing it could change made songs; it
+    needs its own id.
+  - the lead composer's refusal "unknown key '13 major'" (src/orchestration/specialists/lead_composer.cpp:466). A number outside 0 to 11 has no name.
 - Nothing reads these texts back: no other source file, script or user document that was searched holds them (see research).
 - Offline: no provider, network, key or cost is involved. No text here is sent to an AI.

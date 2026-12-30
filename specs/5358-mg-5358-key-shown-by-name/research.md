@@ -8,7 +8,7 @@ Read at d39f6cf120 (`check/gate-17-all`).
 - The comparison `compareThreeLists` and the correction `correctNotation` have no caller in `src`, `include` or `tools`, only
   their own tests (MG-3485, MG-2277). Neither test pins the key text.
 - `recipes show` is printed by the command line only. One test pins it: `cli.recipes_show` ("key 0 major").
-- Searched for the old texts: `docs/user`, `docs/lab/engineering`, `scripts/experiments`, `tools`, `src`, `include`, and the
+- Searched for the old texts: `docs/cli`, `docs/mgl`, `docs/guides`, `docs/lab/engineering`, `scripts/experiments`, `tools`, `src`, `include`, and the
   test folders for workspace, analysis, core, command line, windows and MCP. Not searched: past run folders and the rest of
   docs/lab.
 - Not stored, hashed or sent: the rows are built when asked for.
