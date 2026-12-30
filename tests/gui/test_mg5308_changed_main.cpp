@@ -153,7 +153,7 @@ private slots:
         QCOMPARE(tokenOf(*s.song, "main"), mainWas);
         QCOMPARE(tokenOf(*s.song, "draft-auto"), draftWas);
         QCOMPARE(s.song->history("main", 1000)->size(), versions);
-        QCOMPARE(s.bar->statusText(), QStringLiteral("Not promoted: you said no because main changed. Nothing was stored. The window shows the new main now."));
+        QCOMPARE(s.bar->statusText(), QStringLiteral("Not promoted: you said no because main changed. Nothing was promoted. The window shows the new main now."));
         QCOMPARE(s.w->document()->comp().tracks[0].notes[7].pitch, 47);
         s.answer([](const QString&) { return false; });
         s.promote->click();

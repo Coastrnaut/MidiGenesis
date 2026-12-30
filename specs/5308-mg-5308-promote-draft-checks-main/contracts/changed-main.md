@@ -16,8 +16,7 @@ refused with `ws.service.stale`.
 Question (all words are drafts for the owner): "Main changed since this window last showed it:" + one line for each place + "The draft is merged into main as it is now; conflicting changes
 still stop the promotion. Your yes is for this version of main only. Promote the draft anyway?" With more than 12 places: 12 and "and N more".
 When it can't be named: "Main changed since this window last showed it. What changed can't be named."
-Status after No, on main: "Not promoted: you said no because main changed. Nothing was stored. The window shows the new main now." On another branch, often
-the draft: "Not promoted: you said no because main changed. Nothing was promoted."
+Status after No: "Not promoted: you said no because main changed. Nothing was promoted." and, on main, "The window shows the new main now."
 
 Places: "track 10 (Bass) bar 3, 1 change", "track 5 (Pad): added", "track 5 (Pad): removed", "track 5 (Pad): its settings", "the chord in bar 4", "the section at bar 9", "the lock of ...",
 "a locked region", "the title", "the key", "the tempo", "the metre", "the plan", "the song's rules", "other song settings", "other details of the song".

@@ -97,7 +97,7 @@ main that the question was about.
   place in plain words: notes by track and bars, tracks, chords and sections by bar, locks, and song settings; at most 12, then the number of the others.
 - **FR-003**: A yes MUST count only for the version of main that the question was about. When main has changed again at the time of the store,
   nothing is stored and the person is asked again, with the newer change.
-- **FR-004**: After a No, main and the draft MUST be unchanged and the status line says so. When the window shows main, it shows the new main then.
+- **FR-004**: After a No, main and the draft MUST be unchanged, but for an edit of the person that was stored at the press, and the status line says that nothing was promoted. When the window shows main, it shows the new main then.
 - **FR-005**: When the content is the same, no question comes. The person's own edit, stored at the click, is never named as a change.
 - **FR-006**: A change that can't be named MUST be asked too, and the question says that it can't be named.
 - **FR-007**: The other rules of a promotion stay: conflicts refuse, material locked in main stays, places that may sound wrong are asked, and
@@ -127,7 +127,7 @@ In the real window, with a song of the test and a second writer on it (`tests/gu
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the tested cases with a main changed by another writer, no version is stored before a yes to a question that names the change.
-- **SC-002**: After a No, main and the draft are the same as before the press.
+- **SC-002**: After a No, main is the same as before the press, and the draft is the same but for an edit of the person that was stored at the press.
 - **SC-003**: After a yes, both the other writer's change and the draft's change are in main.
 - **SC-004**: With an unchanged main the number of questions is the same as before this feature.
 

@@ -1566,7 +1566,7 @@ void StudioShell::consolidateDocks() {
                                 followStoredSong();
                                 const bool shows = doc->bridge() && doc->bridge()->head().revision.id == mainPerson->head().revision.id;
                                 return Error{SessionControlsBar::kMainChanged,
-                                             (shows ? tr("you said no because main changed. Nothing was stored. The window shows the new main now.")
+                                             (shows ? tr("you said no because main changed. Nothing was promoted. The window shows the new main now.")
                                                     : tr("you said no because main changed. Nothing was promoted."))
                                                  .toStdString()};
                             };
