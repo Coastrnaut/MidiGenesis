@@ -149,6 +149,8 @@ bool namedValue(std::string_view t) {
 
 }  // namespace
 
+bool keyShapedText(std::string_view text) { return wordPattern(text); }
+
 bool secretLikeText(std::string_view text) { return wordPattern(text) || mixedRun(text) || namedValue(text); }
 
 }  // namespace mgevidence

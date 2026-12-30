@@ -487,6 +487,19 @@ edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Co
     return r;
 }
 
+std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics) {
+    for (const auto& d : diagnostics) {
+        if (d.severity != mgl::Severity::Error) continue;
+        std::string text = d.code + ": " + d.message;
+        if (!d.hint.empty()) text += "; " + d.hint;
+        if (d.code.rfind("mgl.tx.locked_", 0) == 0) text += std::string(". ") + kWhoUnlocks;
+        return text;
+    }
+    return "transaction refused";
+}
+
+std::string lockRefusal(const std::string& message) { return message + " " + kWhoUnlocks; }
+
 Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& sessionId, const std::string& projectId,
                                                             const mgl::Transaction& tx, const std::string& fromCandidate) {
     Session* s = session(sessionId);
@@ -504,14 +517,11 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     const Composition before = work.score;
     auto receipt = mgl::applyTransaction(work, tx);
     if (!receipt.ok) {
-        std::string msg = "transaction refused";
-        for (const auto& d : receipt.diagnostics)
-            if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
-        return Error{"mcp.workspace.transaction_refused", msg};
+        return Error{"mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics)};
     }
     // MG-3558: no tool stores a candidate that changes locked material.
     if (const auto st = orch::checkLocksBeforeSaving(before, work.score); !st.ok())
-        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message)};
     Candidate c;
     do c.id = newId("c_");
     while (s->candidates.count(c.id));
@@ -527,6 +537,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.notes = receipt.diagnostics;
     c.padBassRepairs = receipt.padBassRepairs;
     c.engineSwaps = receipt.engineSwaps;
+    c.droppedNotes = receipt.droppedOverlaps;
     c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
@@ -766,13 +777,10 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     t.baseRevision = mgl::revisionOf(work);  // the song revision above is the staleness check
     auto receipt = mgl::applyTransaction(work, t);
     if (!receipt.ok) {
-        std::string msg = "transaction refused";
-        for (const auto& d : receipt.diagnostics)
-            if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
-        return Error{"mcp.workspace.transaction_refused", msg};
+        return Error{"mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics)};
     }
     if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
-        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message)};
     auto env = ws::compiledEnvelope(head->envelope, work.plan, work.score);
     if (!env.ok()) return env.error();
     ws::ChangeRequest req;
@@ -791,6 +799,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     p.transactionJson = mgl::transactionToJson(tx).dump();
     p.diff = receipt.diff;
     p.engineSwaps = receipt.engineSwaps;
+    p.droppedNotes = receipt.droppedOverlaps;
     auto [pit, ok] = song.proposals.emplace(p.id, std::move(p));
     (void)ok;
     return &pit->second;

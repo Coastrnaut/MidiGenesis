@@ -658,7 +658,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "cfa4f594408a938cc9513844b7fe6d7a1368ba0dc3db6d740946566c7cc6b0e8",
+   "description_sha256": "861119354c79c3481176eb1feb5efaf71b84cc561bd5a56d8db38243a5a94a4f",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1614,7 +1614,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "389cabab3edfd8d0d68dca2890573ab8fcad91121c36898222afb63f489e3232",
+   "description_sha256": "b31c53991b27fe8c1d118100d346b5a6330a931b66de8f91fccb25f2a01a53ee",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2590,7 +2590,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "f451375eeebfa65b9f0ebf71432576b575efa1fb76136603a13ee86a2cf782dc",
+   "description_sha256": "d1fadb54e144cfee786b5f88eaa151b9fd13e9109929ba05a6191a257dad5909",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -3613,7 +3613,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "160fe348b67406bca45d4fce69a4bc3fe22435fd09640d510e2bda575dd302d8",
+   "description_sha256": "bacbd622fbe1f6a543f68149daa64de9dfcacd69b32f8e27f55fc29e875f4768",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",

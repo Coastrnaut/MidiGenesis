@@ -167,6 +167,23 @@ int mappings() {
     toA.mode = MappingMode::ActiveTrack;
     toA.activeTrack = A;
     CHECK(pasteEdit(c, clip, 2, toA, focusA).ok());
+    // As clicks and keys do (MG-5334): a chosen track that is locked is the reason, not the scope; one that was not chosen keeps the scope's words.
+    Composition shut = c;
+    shut.tracks[1].locked = true;
+    const LayerOrder layers = LayerOrder::fromScene(Scene::build(shut).value());
+    for (const PasteMode mode : {PasteMode::Merge, PasteMode::Replace, PasteMode::Insert}) {
+        bad = pasteEdit(shut, clip, 2, {}, multiTrackScope(shut, layers, {A, B, C}), mode);
+        CHECK(!bad.ok() && bad.error().code == "pianoroll.track_locked" && bad.error().message == "Track " + std::to_string(B) + " is locked.");
+        bad = pasteEdit(shut, clip, 2, {}, multiTrackScope(shut, layers, {A, C}), mode);
+        CHECK(!bad.ok() && bad.error().code == "pianoroll.paste_unmapped_track");
+    }
+    TrackMapping toB;
+    toB.mode = MappingMode::ActiveTrack;
+    toB.activeTrack = B;
+    LayerOrder front = layers;
+    front.active = B;
+    bad = pasteEdit(shut, clip, 2, toB, focusScope(shut, front));
+    CHECK(!bad.ok() && bad.error().code == "pianoroll.track_locked");
     // Missing source track for same-tracks mapping.
     Composition gone = c;
     gone.tracks.erase(gone.tracks.begin() + 1);

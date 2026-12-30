@@ -522,6 +522,8 @@ tool-result	mcp:arrangement.templates:out/items/*/id	data-only	mcp-results	-
 tool-result	mcp:arrangement.templates:out/items/*/name	data-only	mcp-results	-
 tool-result	mcp:candidate.create:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:candidate.create:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:candidate.create:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:candidate.create:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:candidate.create:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:candidate.create:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:candidate.create:out/engine_swaps/*/message	data-only	mcp-results	-
@@ -630,6 +632,8 @@ tool-result	mcp:chart.write:out/track	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/approval	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:edit.apply:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:edit.apply:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:edit.apply:out/engine_swaps/*/message	data-only	mcp-results	-
@@ -650,6 +654,8 @@ tool-result	mcp:edit.compare:out/summary/sections_changed/*	data-only	mcp-result
 tool-result	mcp:edit.compare:out/summary/tracks_changed/*	data-only	mcp-results	-
 tool-result	mcp:edit.compare:out/to_revision	data-only	mcp-results	-
 tool-result	mcp:edit.preview:out/base_revision	data-only	mcp-results	-
+tool-result	mcp:edit.preview:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:edit.preview:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:edit.preview:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:edit.preview:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:edit.preview:out/engine_swaps/*/message	data-only	mcp-results	-
@@ -814,6 +820,8 @@ tool-result	mcp:evolve.search:out/population_final/*/id	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/replay/note	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/revision	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/stored/*/candidate_id	data-only	mcp-results	-
+tool-result	mcp:evolve.search:out/stored/*/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:evolve.search:out/stored/*/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/stored/*/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/stored/*/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:evolve.search:out/stored/*/engine_swaps/*/message	data-only	mcp-results	-
@@ -858,6 +866,8 @@ tool-result	mcp:export.musicxml:out/version	data-only	mcp-results	-
 tool-result	mcp:export.musicxml:out/xml	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:generator.apply:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:generator.apply:out/engine_swaps/*/message	data-only	mcp-results	-
@@ -957,6 +967,8 @@ tool-result	mcp:harmony.voicing:out/voicings/*/names/*	data-only	mcp-results	-
 tool-result	mcp:harmony.voicing:out/voicings/*/symbol	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:melody.apply_motif:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:melody.apply_motif:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/note	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/project_id	data-only	mcp-results	-
 tool-result	mcp:melody.apply_motif:out/revision	data-only	mcp-results	-
@@ -1144,6 +1156,8 @@ tool-result	mcp:recipe.validate:out/findings/*/message	data-only	mcp-results	-
 tool-result	mcp:rhythm.accent:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:rhythm.apply:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:rhythm.apply:out/candidate_id	data-only	mcp-results	-
+tool-result	mcp:rhythm.apply:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:rhythm.apply:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:rhythm.apply:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:rhythm.apply:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:rhythm.apply:out/engine_swaps/*/message	data-only	mcp-results	-
@@ -1259,6 +1273,8 @@ tool-result	mcp:workspace.open_song:out/summary/tracks/*/name	data-only	mcp-resu
 tool-result	mcp:workspace.revise_song:out/base_revision	data-only	mcp-results	-
 tool-result	mcp:workspace.revise_song:out/diff/sections_changed/*	data-only	mcp-results	-
 tool-result	mcp:workspace.revise_song:out/diff/tracks_changed/*	data-only	mcp-results	-
+tool-result	mcp:workspace.revise_song:out/dropped_notes/*/reason	data-only	mcp-results	-
+tool-result	mcp:workspace.revise_song:out/dropped_notes/*/track	data-only	mcp-results	-
 tool-result	mcp:workspace.revise_song:out/engine_swaps/*/asked	data-only	mcp-results	-
 tool-result	mcp:workspace.revise_song:out/engine_swaps/*/code	data-only	mcp-results	-
 tool-result	mcp:workspace.revise_song:out/engine_swaps/*/message	data-only	mcp-results	-

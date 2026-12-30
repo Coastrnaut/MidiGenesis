@@ -17,6 +17,8 @@ mg_windows_only_tests(REASON "Windows ZIP package install check (DLL layout, VC+
     TESTS governance.r6_install_without_python)
 mg_windows_only_tests(REASON "Windows ZIP package start check (.exe launch plan, clean-PATH launch, 0xC0000135 loader status), Linux and macOS start their packages in linux-ci and the macOS bundle smoke (MG-1734)"
     TESTS backlog.cap_0270.ac05_packaged_start_smoke)
+mg_windows_only_tests(REASON "Windows end statuses (0xC0000135 and others) of a program started by the package check (MG-3785), a POSIX exit code has 8 bits"
+    TESTS build.package_check_loader_status)
 mg_windows_only_tests(REASON "Windows loader path of the troubleshooting guide (Qt6Core.dll missing from PATH, empty platform plugin folder through qt.conf, MG-3840 W7-118)"
     TESTS gui.studio_missing_runtime)
 mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"

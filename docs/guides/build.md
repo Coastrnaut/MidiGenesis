@@ -117,7 +117,8 @@ cmake -DMG_PKG_PREFIX=C:\MidiGenesis -P cmake/check_package.cmake
 cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -P cmake/check_package.cmake
 ```
 
-The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. A launch on a
+The package check also fails when a shipped Qt DLL or plugin is not covered by the attribution page. When Windows can't start a
+program of the package, the check gives the status and names the missing DLL where it can. A launch on a
 clean Windows machine without Qt or Visual Studio has not been verified yet, and no release has been published.
 Launch smoke tests and the other package-check options are in the [full build guide](#reference-build-test-install-and-package-windows-11-x64).
 

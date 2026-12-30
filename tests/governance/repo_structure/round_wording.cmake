@@ -1,11 +1,12 @@
-# MG-1184: CTest driver of `mg_repo_check round-wording` on the planted tree tests/governance/repo_structure/round_wording/tree.
+# MG-1184: driver of `mg_repo_check round-wording` on the planted tree tests/governance/repo_structure/round_wording/tree.
 #   - the inventory equals round_wording/expected.tsv byte for byte (one planted row of every class and kind);
 #   - the summary equals round_wording/expected-summary.txt;
 #   - each planted bad allow-list in round_wording/bad/ (and a missing file) stops the command with exit code 2 and
 #     its message.
 #
 #   cmake -DREPO_CHECK=<mg_repo_check> -DLEDGER=<mg_ledger> -DSRC=<repo root> -DMODE=inventory -P round_wording.cmake
-# Included from tests/governance/CMakeLists.txt (not script mode), the file registers its CTest entries instead.
+# It is started by hand: no CTest entry runs it since 2026-12-15 (specs/1184-*/amendments/001.md). Included from
+# tests/governance/CMakeLists.txt (not script mode), the file returns at once and registers nothing.
 cmake_minimum_required(VERSION 3.25)
 
 if(NOT CMAKE_SCRIPT_MODE_FILE)
