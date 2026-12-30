@@ -44,4 +44,7 @@ mgl.mg4137_cadence_names.ac01 to ac04, core.mgl_tension_cadence and test_mgl_har
 | FR-008 | direction_effects.cpp:305-306 | ac03, third case |
 | SC-001 to SC-004 | as FR-002, FR-001, FR-004/008, FR-005 | ac01, ac02, ac03, ac04 and CLI AC-1 to AC-4 |
 
-No gap found. The 8 open checklist boxes are about the wording of the spec and wait for a reader.
+No gap found. The 8 checklist boxes that were open here have been judged and ticked since.
+
+At 25f1369be9 (2026-12-30) the source files of this section's table are unchanged. The seven tests Passed again: gate MG-1807 run 20261230T185651Z,
+C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef.
