@@ -12,8 +12,8 @@ in with a new one.
 ## Background (facts at 50381219bd)
 
 When two versions of a song each added a track or a note, both can have the same number. The merge keeps both and gives the one from the other version a new number.
-The command line and the server for assistants list the pairs of old and new numbers. The merge window says only how many changes come, and after the merge
-"Merged into main.". The guide says so as a gap. A person who works with the numbers, for example in commands or in a note to someone, isn't told.
+The command line and the server for assistants list the pairs of old and new numbers. The merge window said only how many changes come, and after the merge
+"Merged into main.". The guide said so as a gap. A person who works with the numbers, for example in commands or in a note to someone, wasn't told.
 
 ## Clarifications
 
@@ -26,6 +26,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: How are notes named? → A: By track and bars, as this window does since MG-4263 (FR-004), with the pairs of numbers of the first five notes of a track and the number
   of the others. A long list would hide the rest of the text. The full list stays in the answer of the command line and of the server.
 - Q: Tracks? → A: All, with name, old and new number.
+- Q: What else can get a new number? → A: Nothing: in a song only tracks and notes have numbers.
+- Q: Whose number is the old one? → A: The one in the version that is merged in. In the current version another track or note may still have it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,6 +48,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 ### Edge Cases
 
 - More than five notes of one track: five pairs, then "and N more".
+- The old number still belongs to a track or note of the current version, and nothing changes there: the text names only what came in.
 - A track without a name is named by its number only.
 - A track that doesn't come (left out, or outside the chosen part) isn't named.
 
