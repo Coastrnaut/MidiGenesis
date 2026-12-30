@@ -57,4 +57,7 @@ Read at b40115a3d4 on 2026-12-30 by an agent that built none of this feature. Th
 :4065-4066 -> :2756 cmdChartWrite -> :2846; overlaps printed :2849; src/mcp/tools/mgl_tools.cpp:947 (chart.write) and :1001 (chart.morph).
 Unmoved: src/mgl/chart_writer.cpp:777 and :1122 (keepParent), :1437 (withOverlaps), :1448 and :1451 (the two entry points).
 cli.chart_noop_receipt, cli.write_noop_overlap, mcp.chart_noop and cli.cli_faults_bytes Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log.
-No gap found. The 21 open checklist boxes are about the wording of the spec and wait for a reader.
+No gap found. The 21 checklist boxes that were open here have been judged and ticked since (closeout/reads-g22-c.md).
+
+At 25f1369be9 (2026-12-30) the three source files of this section are unchanged. The four tests Passed again: gate MG-1807 run 20261230T185651Z,
+C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef.
