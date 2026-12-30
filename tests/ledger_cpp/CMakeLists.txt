@@ -204,6 +204,12 @@ add_test(NAME ledger_cpp.no_lost_record
             "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/small_ledger.cmake")
 set_tests_properties(ledger_cpp.no_lost_record PROPERTIES
     PASS_REGULAR_EXPRESSION "small_ledger.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-126: the pages that name a feature's test and evidence and what waits for the owner, on three planted records.
+add_test(NAME ledger_cpp.report_pages
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/report_pages"
+            -P "${_mg_ledger_dir}/planning/report_pages.cmake")
+set_tests_properties(ledger_cpp.report_pages PROPERTIES
+    PASS_REGULAR_EXPRESSION "report_pages.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
 # MG-652, MG-1086: what `mg_ledger premerge`, `lint` and `spec-lifecycle apply` promise to refuse, on small planted repositories
 # under the build tree (their large case sets went with cf1b87619f). In the gate.
 add_test(NAME ledger_cpp.premerge_refusals

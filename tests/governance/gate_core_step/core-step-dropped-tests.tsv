@@ -1928,6 +1928,7 @@ ledger_cpp.crash_saves	same test, same sources, runs in test-release	yes
 ledger_cpp.no_lost_record	same test, same sources, runs in test-release	yes
 ledger_cpp.premerge_refusals	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
+ledger_cpp.report_pages	same test, same sources, runs in test-release	yes
 ledger_cpp.spec_delete_refused	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes
