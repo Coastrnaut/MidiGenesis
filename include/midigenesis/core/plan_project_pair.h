@@ -1,5 +1,6 @@
 #pragma once
 // MG-5271: a song's plan and its project saved together: both files are new or both are as before (specs/5271-*).
+// MG-5326: each leaves its earlier content as `<file>.bak`; after a failed save an older .bak is back, too (specs/5326-*).
 // Two files can't be replaced in one step. So a note with the whole new project is stored beside the project first
 // (`.<project file>.unfinished-save`); it goes when both files are in place. If the program is stopped in between, the next
 // command that is given the two files finishes the save from it. Qt-free.
@@ -46,10 +47,12 @@ struct PairOptions {
     std::function<void(PairStep)> reached = {};  // tests only: called when the note, the plan, the project is in place
     std::chrono::milliseconds lockWait{10000};   // for another program that works on the same project
     PairLock* lock = nullptr;                    // the caller's; without it one is held for the call only
+    platform::SaveOptions keep = {};             // tests only: the switches of the step that gives a kept project its name
     std::function<void(const PairNews&)> say = {};  // savePlanAndProject: what it did about an earlier save, also when it then fails
+    bool* planCopied = nullptr;  // savePlanAndProject: set to whether the plan's .bak is new (not for a new plan or the same text)
 };
 
-// pair.same_file: the plan would be the project, its backup or the note.
+// pair.same_file: the plan would be the project, its backup or the note, or the project would be the plan's backup.
 Status checkPairNames(const std::filesystem::path& plan, const std::filesystem::path& project);
 
 // Saves both files. An unfinished save of the same project is finished first. A failure's message names the file and ends with

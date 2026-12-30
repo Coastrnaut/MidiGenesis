@@ -80,8 +80,8 @@ struct Arm {
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
-    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used before any song of the
-    // run folder has a settled before and after reading; absent: no planned estimate. Pinned in the label and plan hash.
+    // MG-4573: `"usage_points_per_song"` (0.1..100), the planned usage points one song takes, used until a song of the
+    // run folder that came in full has given a figure (until then a larger figure of the folder counts, MG-5323); absent: no planned estimate. Pinned in the label and plan hash.
     std::optional<double> usagePointsPerSong;
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
     // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
@@ -362,7 +362,8 @@ struct RunOptions {
     std::function<std::int64_t()> clock;  // seconds since the epoch (test seam; default: system clock)
     std::function<std::int64_t()> steadyClock;  // seconds on a clock that is never set back (test seam; default: steady_clock)
     std::function<void(const std::string& line)> print;  // one line per finished attempt, after its record
-    std::function<void(const std::string& line)> onWaiting;  // MG-5245: what the songs have waited for since 5 s; "": the wait is over
+    // What the songs wait for: MG-5245 (since 5 s), MG-5323 (the first song, at once); "": the wait is over.
+    std::function<void(const std::string& line)> onWaiting;
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
@@ -394,7 +395,8 @@ struct RunOptions {
     // lock (the unsaved file's name, the refusal's code, "record.json", "usage_after", "model" or "model-resolved.json").
     std::function<void(const std::string& why)> onStopComing;
     // MG-5223, for tests only: called with ("reply", cell) right after a send has returned, and with ("waits", 0) when a job begins
-    // to wait for the song of another job that is being closed. closingLineMs: after this wait one line is printed.
+    // to wait for the song of another job that is being closed. MG-5006: ("status", 0) comes when status.json holds the end of the run and
+    // events.log not yet. closingLineMs: after this wait one line is printed.
     std::function<void(const char* step, int cell)> onStep;
     int closingLineMs = 60000;
     bool failStartEvent = false;    // test seam: the `start` event append fails (MG-4707 FR-005)
@@ -408,6 +410,7 @@ struct RunOptions {
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
+    bool faultsOnly = false;  // MG-5006: sends nothing; it only stops for untoldFaults (an interleave asks every run first)
     // MG-4047: no send before this time (seconds since the epoch): an interleave passes on the session limit that another
     // of its runs met. 0: none; the run folder's own records are always read (sessionLimitUntil).
     std::int64_t holdUntil = 0;
@@ -534,7 +537,7 @@ Json lostRecordsAccepted(const std::filesystem::path& runDir);
 Result<std::string> releasedBy(const std::filesystem::path& runDir);
 // MG-4573: the five-hour usage points one song of this arm takes: the largest settled share of one song in this run folder
 // (its reading after it minus its reading before it, above 0, divided by the songs going; unsettled songs and other arms left
-// out), else the arm's usage_points_per_song, else none. Not an upper limit: one song may use more. from: "records", "arm" or
+// out). While none of these songs came in full, the arm's usage_points_per_song when that is larger (MG-5323). Else none. Not an upper limit: one song may use more. from: "records", "arm" or
 // "none"; songs: the songs that gave a figure.
 // 2026-12-25 (ruling 327): five-hour points only. Each song's rise is divided by the average number of this folder's songs going
 // while it ran; a song counts only with a before reading at or before its start (at most kUsageBeforeMaxAgeSeconds older), an
@@ -544,8 +547,13 @@ struct UsageEstimate {
     std::optional<double> fiveHour;
     std::string from = "none";
     int songs = 0;
+    int full = 0;  // MG-5323: those of `songs` whose answer came in full; a failed or cut-off song can have used a part only
+    int fullNoFigure = 0;  // MG-5323: songs that came in full and after which the login still showed no five-hour figure
 };
 UsageEstimate usageEstimate(const std::filesystem::path& runDir, const Arm& arm);
+// MG-5323: is the use of one whole song known (the plan names it, or a song that came in full showed it)? Until then a batch makes one song
+// at a time, unless fullNoFigure and the reading say that the login has no five-hour figure (ruling 531).
+bool usageKnown(const UsageEstimate& e, const Arm& arm);
 // MG-4573: the headroom refusal before a send: when the five-hour figure plus the estimate for this song and every song still
 // going reaches the arm's pause limit. The weekly window has no headroom check (ruling 327: a song starts below 100%).
 // code "" when the song may start. waitOwn (code ""): the song fits alone but not beside the songs still going, so the run waits
@@ -732,6 +740,29 @@ std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell)
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// MG-5006: a song's answer that stops the batch: a wrong or unproven login or session, another model, or a failure that no rule knows.
+struct BatchFault {
+    int cell = 0, attempt = 0;
+    std::string code;                // the failure's own code
+    std::string found;               // its words
+    std::string folder;              // cells/NNN/attempt-K
+    std::vector<std::string> files;  // the kept texts of the answer, in that folder
+    std::vector<std::string> texts;  // the same texts, only from storedStreamFault
+    bool keyToo = false;             // the answer names an API key
+    bool reached = true;             // false: nothing was started for this song
+    bool unreadable = false;         // the stored output is there and can't be read
+    bool earlier = false;            // the answer came in an earlier start; the run that starts now stops for it
+    std::string untoldFile;          // the file (from the run folder) that can't be used, so that this stop comes at every start; "": none
+    std::string nextAction;          // for the song's record
+};
+std::string batchFaultRunCode(const std::string& code);
+std::string batchFaultMessage(const BatchFault& f);
+// The program ended between the answer and the outcome: judges the stored stream.jsonl by the rules of the live answer, without a last
+// line that was cut off. nullopt: no fault, or no whole line came. Reads only.
+std::optional<BatchFault> storedStreamFault(const std::filesystem::path& runDir, int cell, int attempt);
+// The faults for which no run has stopped yet, because the program ended first (each song's last attempt, by number). The next run stops
+// for them before its first send. Reads only.
+std::vector<BatchFault> untoldFaults(const std::filesystem::path& runDir);
 // MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
 // the runner is gone).
 Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});

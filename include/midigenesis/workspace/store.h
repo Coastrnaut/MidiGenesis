@@ -588,8 +588,9 @@ struct JournalCheckpointResult {
     std::int64_t walBytesBefore = 0, walBytesAfter = 0;
 };
 
-// MG-883: the pinned run ordinal: the number of stored events created at `clock` (to the millisecond). A pinned studio
-// run on a project derives its identifier stream from it (pinnedRunSeed in ids.h).
+// MG-883: the pinned run ordinal: the number of stored events created at `clock` (to the millisecond), among all events of
+// the song however many there are (MG-5341). A pinned studio run on a project derives its identifier stream from it
+// (pinnedRunSeed in ids.h).
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock);
 
 class WorkspaceStore {

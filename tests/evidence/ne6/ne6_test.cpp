@@ -2,6 +2,8 @@
 //   ne6_test <case> --exe <mg_evidence> --stub <mg_ne6_cell_stub> --fixtures <dir> --work <dir> [--repo <dir>]
 // Cases: order_resume, block_kinds, cell_workspace, guards, no_second_journal, reserve_last_2u (MG-1150); kill_restart_hold (MG-1151). Temporary folders only, mock adapter,
 // no key file, no network. Prints "ne6_test <case>: OK" when every check holds, else each failure and exit 1.
+// reserve_last_2u takes --race-first N --race-count M: the block start and refusal checks run with race 0, and the CTest
+// parts share the 20 races (tests/evidence/ne6/ne6.cmake).
 // ne6.reserve_last_2u runs on the applied MG-1079 journal (amendment 003); the tamper and planted-candidate parts run
 // in order_resume and cell_workspace.
 #include "../../../tools/evidence/ne6/ne6.h"
@@ -34,6 +36,7 @@ namespace {
 std::vector<std::string> failures;
 std::string exe, stub;
 fs::path fixtures, work, repo;
+int raceFirst = 0, raceCount = 20;  // reserve_last_2u: the races of this part
 
 void check(bool ok, const std::string& what) {
     if (!ok) failures.push_back(what);
@@ -468,7 +471,7 @@ std::int64_t maxReservedDuringReplay(const fs::path& journal, int& reserves, int
     return peak;
 }
 
-void caseReserveLast2u() {
+void blockStartAndRefusals() {
     const fs::path pilot = fixtures / "order-pilot.txt";
     {  // block start and release (pilot 16U = 4000000)
         const fs::path dir = journalRun("j-ok", 4000000, 100000000);
@@ -492,11 +495,17 @@ void caseReserveLast2u() {
                   !fs::exists(dir / "rec" / "cells"),
               std::string("refused block ") + name + ": " + r.err);
     }
-    // MG-1150 T016/T008: 20 repetitions; each also refuses a tampered copy of the order before any cell and reads the
+}
+
+void caseReserveLast2u() {
+    check(raceFirst >= 0 && raceCount > 0, "the part runs at least one race");
+    if (raceFirst == 0) blockStartAndRefusals();
+    const fs::path pilot = fixtures / "order-pilot.txt";
+    // MG-1150 T016/T008: 20 repetitions over all parts; each also refuses a tampered copy of the order before any cell and reads the
     // journal invariant kappa(S + H) + R <= Cap per pot and globally after the race. The race uses the pilot order (one
     // 16U block) so 20 repetitions stay inside the CTest timeout; each kind's exact amount is in block_kinds.
     int clean = 0, invariantOk = 0, tamperOk = 0, plantedOk = 0;
-    for (int i = 0; i < 20; ++i) {
+    for (int i = raceFirst; i < raceFirst + raceCount; ++i) {
         const fs::path dir = journalRun("j-race-" + std::to_string(i), 4000000, 100000000);
         Run a, b;
         std::thread ta([&] { a = runCmd(pilot, sha(pilot), dir / "params.json", dir / "rec-a", {"--cell-command", stub, "--sleep-ms", "20"}); });
@@ -543,10 +552,11 @@ void caseReserveLast2u() {
         for (const auto& rd : r2.reads) seen = seen || rd.sha256 == candSha;
         if (r1.status == "closed" && !seen && r2.reads.empty()) ++plantedOk;
     }
-    check(plantedOk == 20, "planted prior-cell candidate absent in every repetition (" + std::to_string(plantedOk) + " of 20)");
-    check(clean == 20, "two drivers never hold more than the pot together (" + std::to_string(clean) + " of 20)");
-    check(invariantOk == 20, "journal invariant holds per pot and globally after every race (" + std::to_string(invariantOk) + " of 20)");
-    check(tamperOk == 20, "tampered order refused before any cell in every repetition (" + std::to_string(tamperOk) + " of 20)");
+    const std::string of = " of " + std::to_string(raceCount) + ")";
+    check(plantedOk == raceCount, "planted prior-cell candidate absent in every repetition (" + std::to_string(plantedOk) + of);
+    check(clean == raceCount, "two drivers never hold more than the pot together (" + std::to_string(clean) + of);
+    check(invariantOk == raceCount, "journal invariant holds per pot and globally after every race (" + std::to_string(invariantOk) + of);
+    check(tamperOk == raceCount, "tampered order refused before any cell in every repetition (" + std::to_string(tamperOk) + of);
 }
 
 void caseNoSecondJournal() {
@@ -834,6 +844,8 @@ int main(int argc, char** argv) {
         else if (k == "--fixtures") fixtures = v;
         else if (k == "--work") work = v;
         else if (k == "--repo") repo = v;
+        else if (k == "--race-first") raceFirst = std::atoi(v.c_str());
+        else if (k == "--race-count") raceCount = std::atoi(v.c_str());
     }
     try {
         std::error_code ec;

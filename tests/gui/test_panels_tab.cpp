@@ -19,6 +19,7 @@
 #include <QTemporaryDir>
 #include <QTreeWidget>
 #include <QtTest>
+#include <cmath>
 #include <set>
 
 #include "keymap.h"
@@ -351,7 +352,8 @@ void TestPanelsTab::switchingKeepsLoopSelectionAndUnsavedValues() {
         QString bad;
         if (!w.transport()->isPlaying()) bad += " not playing;";
         if (t.loopStart != 1.0 || t.loopEnd != 5.0) bad += QStringLiteral(" loop %1-%2;").arg(t.loopStart).arg(t.loopEnd);
-        if (t.position < 1.0 || t.position > 5.0) bad += QStringLiteral(" position %1;").arg(t.position);
+        // Without an audio device nothing is read from the song, so the playhead stays at 2.0 while it plays: any other place is a reset.
+        if (std::abs(t.position - 2.0) > 1e-6) bad += QStringLiteral(" position %1;").arg(t.position);
         if (s->selection().notes() != notes) bad += " selected notes;";
         if (s->selection().tracks() != tracks || s->selection().activeTrack() != lead.id) bad += " selected track;";
         if (name->text() != "Half-typed name") bad += " typed name '" + name->text() + "';";

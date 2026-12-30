@@ -294,6 +294,7 @@ void invalidPlans() {
         {"syntax.mgl", "MGL 1\nCOMPOSITION \"Broken\"\nTRACK LEAD { ROLE LEAD; REGISTER\n", 4, "studio.parse.mgl", "parse"},
         {"validation.mgl", replaced(main01, "ENGINE bass_octave", "ENGINE no_such_engine"), 5, "studio.validation.mgl", nullptr},
         {"lint.mgl", replaced(main01, "ROLE BASS; REGISTER C2..C3", "ROLE BASS; REGISTER C6..C7"), 5, "studio.validation.mgl", "lint"},
+        {"beyond.mgl", main01 + "\nPATCH TRACK LEAD BAR 99 { VELOCITY 80 }\n", 5, "studio.validation.mgl", "validation"},  // MG-1716
     };
     for (const auto& c : cases) {
         const std::string path = writeTemp(c.file, c.text);
@@ -306,6 +307,12 @@ void invalidPlans() {
         // lint needs no song and refuses the same way
         auto l = plan("lint", "", {"--mgl", path});
         EXPECT(l.code == c.exit && code(l) == c.code, std::string("lint ") + c.file + why(l));
+        if (std::string(c.file) == "beyond.mgl")  // MG-1716: the person is told that the patch lies after the last bar, 40
+            for (const RunOut* out : {&r, &l}) {
+                const std::string said = out->env["result"]["diagnostics"].dump();
+                EXPECT(said.find("mgl.patch.beyond_song") != std::string::npos && said.find("(bar 40)") != std::string::npos,
+                       "a patch at bar 99 of a 40-bar song is refused with its last bar" + why(*out));
+            }
     }
 }
 

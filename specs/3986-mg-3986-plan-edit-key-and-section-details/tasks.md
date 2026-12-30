@@ -84,3 +84,7 @@ US1 is a useful first step alone. Then US2 with US3, because a rename without th
 ## Gate 4c review (2026-12-25)
 
 - T020 open: five planted faults ran red (spec-handover/3986-plants-run-2026-12-24/), four are not yet planted (rows by position, section order, prompt reader left out, key texts compared).
+
+## Phase 10: Convergence
+
+- [ ] T028 Test in the window that two rows of one name, a row without a name and a name that can't be used store nothing (`refusedSectionNameStoresNothing` in `tests/gui/test_ai_song_flow.cpp`), per SC-004 (partial; reader UU, gate 4c review 2026-12-25). Written 2026-12-26, not run yet

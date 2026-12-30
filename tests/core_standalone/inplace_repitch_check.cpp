@@ -22,6 +22,7 @@
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -264,6 +265,18 @@ int caseChartMorph(const std::string& dir) {
             // durations only shortened (reported trims), pitches in key, no same-pitch overlap.
             const int changed = compareGroups(tag, key, before, out);
             int trims = static_cast<int>(r.value()["repitch_trims"].size());
+            // MG-3649 FR-006: the trace of this morph names exactly the notes of the two lists, with their reason.
+            for (const auto& [kind, list, reason] : {std::array<std::string, 3>{"trimmed", "repitch_trims", "same_pitch_trim"},
+                                                     std::array<std::string, 3>{"reverted", "repitch_reverted", "locked_overlap"}}) {
+                std::set<std::int64_t> listed, traced;
+                for (const auto& x : r.value()[list].asArray()) listed.insert(x["index"].asInt());
+                for (const auto& o : r.value()["edit_trace"]["occurrences"].asArray())
+                    if (o["kind"].asString() == kind) {
+                        traced.insert(o["ids"]["scope_index"].asInt());
+                        if (o["reason"].asString() != reason) fail(tag + ": the trace gives a " + kind + " note the reason " + o["reason"].dump());
+                    }
+                if (listed != traced) fail(tag + ": the trace and " + list + " name different notes");
+            }
             if (changed == 0 && mustChange(id)) fail(tag + ": no pitch changed");
             if (mustChange(id)) std::printf("%s: %d pitches changed, %d trims\n", tag.c_str(), changed, trims);
         }

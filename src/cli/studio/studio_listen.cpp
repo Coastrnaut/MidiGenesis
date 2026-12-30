@@ -751,7 +751,8 @@ CatalogInfo unblindCatalog() {
         "key_dir": {"type": "string", "minLength": 1, "maxLength": 4096},
         "sheet": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the returned sheet.csv (sheet v2)"},
         "locked_sha256": {"type": "string", "minLength": 64, "maxLength": 64, "description": "the sheet sha256 research locked before unblinding"},
-        "of_record": {"type": "boolean", "description": "refuse anything but an owner-run sheet"}}})js");
+        "of_record": {"type": "boolean", "description": "refuse anything but an owner-run sheet"},
+        "overwrite": {"type": "boolean", "description": "replace earlier results.csv and counts.json with other content"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "label", "synthetic", "packet_id"], "properties": {
         "schema": {"type": "string", "enum": ["mg.listen.unblind/1"]}, "label": {"type": "string"}, "synthetic": {"type": "boolean"},
         "packet_id": {"type": "string"}, "counts_sha256": {"type": "string"}, "results_sha256": {"type": "string"}}})js");

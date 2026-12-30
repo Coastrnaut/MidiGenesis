@@ -91,6 +91,25 @@ elseif(MODE STREQUAL "bend")
             ps_check("the pad got an extra bend: ${_pads}" _np EQUAL 2)
         endif()
     endforeach()
+    # SC-003: a lane that already ends at centre is written as it stands. The same song with that last bend in its own lane gives
+    # the same bytes in every MIDI file as the one the export finished, and no line.
+    ps_track(_done 10 Lead lead 0 80 false "[1,0,960,60,90,0,false,\"\"],[2,960,960,62,90,0,false,\"\"]" "[480,2,0,1024],[1440,2,0,2048],[1920,2,0,0]")
+    ps_project("${WORK}/centred.mgproj" 1 "" "${_done},${_pad}")
+    file(MAKE_DIRECTORY "${WORK}/centred-out")
+    execute_process(COMMAND "${CLI}" midi-export "${WORK}/centred.mgproj" --dir "${WORK}/centred-out" --name bend
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e TIMEOUT 300)
+    ps_check("the export of the centred song failed (${_rc})" _rc EQUAL 0)
+    string(REPLACE ";" "," _o "${_o}")  # a ";" would split the checks' arguments
+    ps_check("a lane already at centre is reported as changed" NOT "${_o}" MATCHES "midi_bend_centred:")
+    ps_tree(_finished "${WORK}/out/bend")
+    ps_tree(_as_is "${WORK}/centred-out/bend")
+    list(FILTER _finished INCLUDE REGEX "\\.mid=")
+    list(FILTER _as_is INCLUDE REGEX "\\.mid=")
+    list(LENGTH _as_is _n)
+    string(REPLACE ";" "," _finished "${_finished}")
+    string(REPLACE ";" "," _as_is "${_as_is}")
+    ps_check("expected the song file and two stems, got ${_n}: ${_as_is}" _n GREATER 2)
+    ps_check("the centred lane is not written as it stands: ${_as_is} against ${_finished}" "${_as_is}" STREQUAL "${_finished}")
     execute_process(COMMAND "${TOOL}" midi_round_trip_check last_bend "${WORK}/out/bend/bend.mid"
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _imp ERROR_VARIABLE _e TIMEOUT 120)
     ps_check("the product import failed: ${_imp}${_e}" _rc EQUAL 0)

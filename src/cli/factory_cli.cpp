@@ -575,7 +575,9 @@ int cmdPick(const std::vector<std::string>& args) {
             return factoryUsage();
         }
     }
-    auto r = factory::pickPlayFirst(run, count);
+    std::string note;
+    auto r = factory::pickPlayFirst(run, count, &note);
+    if (!note.empty()) std::cerr << "note: " << note << "\n";
     if (!r) return factoryFail(r.error().code.rfind("io.", 0) == 0 ? 3 : 5, r.error().code, r.error().message);
     const Json& doc = r.value();
     for (const auto& p : doc["picks"].asArray()) {

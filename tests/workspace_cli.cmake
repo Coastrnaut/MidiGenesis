@@ -33,6 +33,13 @@ mg_test_program(mg_qt_tests mg3070_rescue_procedure workspace_qt/mg3070_rescue_p
 target_link_libraries(mg3070_rescue_procedure PRIVATE mg_ws_cli mg_core mg_workspace_qt Qt6::Core)
 mg_apply_flags(mg3070_rescue_procedure)
 add_test(NAME workspace.rescue_procedure COMMAND mg_qt_tests mg3070_rescue_procedure "${PROJECT_SOURCE_DIR}/docs/architecture/README.md")
+# MG-3070 SC-004: each planted fault makes the same run fail.
+add_test(NAME workspace.rescue_procedure_planted COMMAND mg_qt_tests mg3070_rescue_procedure "${PROJECT_SOURCE_DIR}/docs/architecture/README.md" --plants)
+set_tests_properties(workspace.rescue_procedure_planted PROPERTIES PASS_REGULAR_EXPRESSION "mg3070_rescue_procedure: planted OK" TIMEOUT 600 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-323 FR-005: the song store never puts a value into SQL text.
+add_test(NAME workspace.sql_values_bound COMMAND ${CMAKE_COMMAND} "-DSOURCES=${PROJECT_SOURCE_DIR}/src/workspace_qt"
+         -P "${PROJECT_SOURCE_DIR}/tests/workspace_qt/sql_values_bound.cmake")
 set_tests_properties(workspace.rescue_procedure PROPERTIES PASS_REGULAR_EXPRESSION "mg3070_rescue_procedure: OK" TIMEOUT 300 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 

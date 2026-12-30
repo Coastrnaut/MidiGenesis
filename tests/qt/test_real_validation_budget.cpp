@@ -106,6 +106,7 @@ private slots:
     void anotherSharesFileCantBeRead();
     void theMoneyLockFailsInTheMiddle();
     void aCorrectionNeedsTheMoneyLock();
+    void aDryRunLeavesTheMoneyFilesAlone();
 
 private:
     QTemporaryDir dir_;
@@ -1054,6 +1055,31 @@ void TestRealValidationBudget::aCorrectionNeedsTheMoneyLock() {
     mgrv::testing::setLockThatFails(Lock::None);
     QCOMPARE(fix({"--mock", "yes"}, text), 0);
     QCOMPARE(mgrv::testing::spendDifferencesOf(spend), 0);
+}
+
+// MG-1079 FR-016 (the tool's half of B2): a dry run beside a spend file and a journal that already hold a request sends
+// nothing and writes neither of them.
+void TestRealValidationBudget::aDryRunLeavesTheMoneyFilesAlone() {
+    const QString spend = fresh("dry.jsonl");
+    QCOMPARE(QString::fromStdString(mgrv::testing::wireProbe(base(spend, fresh("dry-before")), 1, mgrv::testing::WireProbeMode::Answer)[0].code), QString("ok"));
+    const QByteArray spentBefore = readAll(spend), journalBefore = readAll(spend + ".journal");
+    QVERIFY(!spentBefore.isEmpty() && !journalBefore.isEmpty());
+    const Books booksBefore = booksOf(spend);
+    QVERIFY(booksBefore.spendFile > 0 && booksBefore.journal > 0);
+    const QString out = fresh("dry-out");
+    QCOMPARE(mgrv::run(QStringList{"real_validation", "fullsong", "--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--out", out, "--work",
+                                   fresh("dry-work"), "--spend-file", spend, "--windows", "first-window-per-track"}),
+             0);
+    const auto spy = mgrv::transportSpy();
+    QCOMPARE(spy.chainBuilds, std::int64_t(0));
+    QCOMPARE(spy.adapterSends, std::int64_t(0));
+    QCOMPARE(spy.wireSends, std::int64_t(0));
+    QCOMPARE(spy.transportAttempts, std::int64_t(0));
+    QCOMPARE(spy.hostLookups, std::int64_t(0));
+    QVERIFY(readJson(QDir(out).filePath("dry-run.json"))["run_worst_usd"].asDouble() > 0);  // it did count what a run may cost
+    QVERIFY(readAll(spend) == spentBefore);
+    QVERIFY(readAll(spend + ".journal") == journalBefore);
+    QVERIFY(booksOf(spend) == booksBefore);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_budget, TestRealValidationBudget)

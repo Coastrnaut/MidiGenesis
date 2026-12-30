@@ -32,6 +32,7 @@
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -199,6 +200,7 @@ private slots:
     void auditRecordsAndRedactsKeys();
     void localProviderNeedsNoConsentAndNeverFallsBackRemote();
     void suiteEvidenceIsClassifiedMock();
+    void theProductChainKeepsTheSameRules();
 };
 
 void TestCloudRegression::credentialMissingSendsNothing() {
@@ -633,6 +635,68 @@ void TestCloudRegression::suiteEvidenceIsClassifiedMock() {
     f.write(QByteArray::fromStdString(ev.dump(2)));
     f.close();
     QVERIFY(!QString::fromStdString(ev.dump()).contains("FAKE"));
+}
+
+// FR-001..FR-004 on the chain that the program itself builds (ProviderFactory, budget outside consent and account failover),
+// with the real Claude adapter against the same fake server: consent, key failover, usage limits, the request limit, redaction.
+void TestCloudRegression::theProductChainKeepsTheSameRules() {
+    const auto content = [](StructuredRequest r) {
+        r.content = SongContent::noSong();
+        return r;
+    };
+    const auto chainOn = [](Stack& s, int maxRequests) {
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        o.claude = s.cfg;
+        o.consentStore = s.consent.get();
+        o.consentRequest = s.consentReq;
+        o.accounts = s.pool;
+        BudgetLimits lim;
+        lim.maxRequests = maxRequests;
+        lim.maxRateLimitRetries = 0;
+        o.budget = lim;
+        ProviderFactory f;
+        return f.build(std::move(o));
+    };
+    {   // no consent: nothing is sent; after the grant unusable keys fail over in file order; a revoked consent stops the next one
+        Stack s(true, {}, {}, false);
+        s.srv.script = {{401, "Unauthorized", claudeError("authentication_error", "invalid x-api-key"), {}},
+                        {403, "Forbidden", claudeError("permission_error", "no permission"), {}},
+                        ok200(), ok200()};
+        auto chain = chainOn(s, 0);
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        QVERIFY(!chain.value()->isMock());
+        QCOMPARE(chain.value()->send(content(req())).failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(s.srv.requests.size(), 0);
+        s.consent->grant(s.consentReq, ConsentScope::Session);
+        const auto r = chain.value()->send(content(req("my key is " + kKeyB.toStdString())));
+        QVERIFY2(r.ok, r.failure.message.c_str());
+        QCOMPARE(keysSeen(s.srv), QStringList({kKeyA, kKeyB, kKeyC}));
+        QCOMPARE(chain.value()->budgetLedger().totals().outputTokens, std::int64_t(3));
+        for (const auto& raw : s.srv.requests) QVERIFY(!bodyOf(raw).contains("FAKE"));
+        QVERIFY(!QString::fromStdString(auditToJson(chain.value()->audit()).dump()).contains("FAKE"));
+        s.consent->revoke(s.consentReq);
+        QCOMPARE(chain.value()->send(content(req())).failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(s.srv.requests.size(), 3);
+    }
+    {   // a usage limit never changes the account and is not repeated
+        Stack s;
+        s.srv.script = {{429, "Error", claudeError("rate_limit_error", "rate limited"), "retry-after: 30\r\nx-should-retry: false\r\n"}, ok200()};
+        auto chain = chainOn(s, 0);
+        QVERIFY(chain.ok());
+        QCOMPARE(chain.value()->send(content(req())).failure.kind, FailureKind::RateLimited);
+        QCOMPARE(keysSeen(s.srv), QStringList({kKeyA}));
+        QCOMPARE(QString::fromStdString(s.pool->activeEmail()), fixtureAccount("a"));
+    }
+    {   // the request limit stops the second request before the network
+        Stack s;
+        s.srv.script = {ok200(), ok200()};
+        auto chain = chainOn(s, 1);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(content(req())).ok);
+        QCOMPARE(chain.value()->send(content(req())).failure.kind, FailureKind::LimitExceeded);
+        QCOMPARE(s.srv.requests.size(), 1);
+    }
 }
 
 MG_QTEST_MAIN(test_cloud_regression, TestCloudRegression)

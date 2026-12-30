@@ -41,6 +41,19 @@ if(problem)
     message(FATAL_ERROR "bench_field_name: ${problem}")
 endif()
 
+# FR-003: the two fields carry the same explanation where they are defined. The comment marks and line breaks are taken out first.
+file(READ "${SRC}/include/midigenesis/evolution/comparative_benchmark.h" _header)
+string(REGEX REPLACE "[ \t\r\n]*\n[ \t]*//[ \t]*" " " _header "${_header}")
+function(header_says text)
+    string(FIND "${_header}" "${text}" at)
+    if(at EQUAL -1)
+        message(FATAL_ERROR "bench_field_name: comparative_benchmark.h does not say: ${text}")
+    endif()
+endfunction()
+header_says("`accepted` counts the refinement proposals the search kept. It is not a number of accepted songs")
+header_says("arms without refinement have 0.")
+header_says("yes/no: this plan answer passed its checks (Cell::accepted is a count)")
+
 # Planted copies: one without each statement, and no document at all.
 file(READ "${_document}" good)
 string(REPLACE "\r\n" "\n" good "${good}")

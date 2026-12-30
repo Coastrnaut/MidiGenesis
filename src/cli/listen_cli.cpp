@@ -74,7 +74,7 @@ int cmdPackage(std::map<std::string, std::string>& opts) {
     auto p = pref::planListeningPackage(d);
     if (!p.ok()) return listenFail(5, p.error());
     if (auto s = pref::writeListeningPackage(p.value(), opts["out"], opts["key"]); !s.ok())
-        return listenFail(s.error().code == "pref.loop.io" ? 3 : 5, s.error());
+        return listenFail(s.error().code == "pref.loop.io" ? 3 : s.error().code == "pref.loop.same_file" ? 2 : 5, s.error());
     std::size_t repeats = 0;
     for (const auto& t : p.value().trials)
         if (t.repeatOf != 0) ++repeats;

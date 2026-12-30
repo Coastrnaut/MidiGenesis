@@ -9,7 +9,12 @@ message("${out}${err}")
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "task_success_harness exited ${rc}")
 endif()
-execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}" RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
+# MG-554 FR-007 and MG-556 FR-006: these hold in this run too, not only in the recorded one.
+execute_process(COMMAND "${CHECKER}" task-success --root "${ROOT}" "${OUT}" --require "${REQUIRE}"
+                        --require-acceptance professional:shared_revision=met
+                        --require-acceptance professional:no_inactive_track_change=met
+                        --require-acceptance collaborative:draft_persists=met --require-acceptance collaborative:main_protected=met
+                RESULT_VARIABLE rc2 OUTPUT_VARIABLE out2 ERROR_VARIABLE err2)
 message("${out2}${err2}")
 if(NOT rc2 EQUAL 0)
     message(FATAL_ERROR "task_success_check exited ${rc2}")
@@ -21,6 +26,12 @@ endif()
 execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --runs 1 --counts-only RESULT_VARIABLE rc4 OUTPUT_QUIET ERROR_QUIET)
 if(NOT rc4 EQUAL 2)
     message(FATAL_ERROR "missing --out not refused as usage (exit ${rc4})")
+endif()
+# FR-011: the bound on the time is part of the usage (at least 10 s), and an unknown journey is refused before any run.
+execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}.none" --counts-only --timeout-s 5 RESULT_VARIABLE rc6 OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND "${EXE}" ${PROGRAM} --plan "${PLAN}" --out "${OUT}.none" --counts-only --journeys nosuch RESULT_VARIABLE rc7 OUTPUT_QUIET ERROR_QUIET)
+if(NOT rc6 EQUAL 2 OR NOT rc7 EQUAL 2 OR EXISTS "${OUT}.none")
+    message(FATAL_ERROR "a timeout of 5 s or an unknown journey was not refused (exit ${rc6}, ${rc7})")
 endif()
 execute_process(COMMAND "${EXE}" ${PROGRAM} --check-dialogs RESULT_VARIABLE rc5 OUTPUT_VARIABLE out5 ERROR_VARIABLE err5)  # MG-5296
 message("${out5}${err5}")

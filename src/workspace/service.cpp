@@ -736,6 +736,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         auto d = rd.revision(*req.draftSource);
         if (!d.ok()) return d.error();
         if (!d.value()) return R::fail("ws.service.draft_source", "no draft version " + req.draftSource->str());
+        // MG-2900: approving a stored draft is a door into the song too; a draft that is rejected now is refused as at promotion.
+        if (auto st = refuseRejectedCandidate(rd, *req.draftSource); !st.ok()) return st.error();
         draftHash = d.value()->envelopeHash;
     }
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
@@ -807,6 +809,14 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
         return tx.error();
     }
     auto& w = *tx.value();
+    auto out = writeSequence(w, requests, caller);
+    if (!out.ok()) return out.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
+}
+
+Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller) {
+    using R = Result<std::vector<CommitResult>>;
     std::vector<CommitResult> out;
     out.reserve(requests.size());
     std::string base = requests.front().baseToken;
@@ -821,7 +831,6 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
         out.push_back(std::move(c).take());
     }
     if (out.empty()) return R::fail("ws.service.noop", "the change does not alter the version");
-    if (auto s = w.commit(); !s.ok()) return s.error();
     return out;
 }
 
@@ -1018,6 +1027,28 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
     if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
     if (auto s = w.commit(); !s.ok()) return s.error();
     return c;
+}
+
+// MG-4256: as commitOnNewBranch, for a change that is stored as several versions.
+Result<std::vector<CommitResult>> WorkspaceService::commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
+                                                                              std::vector<ChangeRequest> requests, const Actor& creator,
+                                                                              const Actor& caller) {
+    using R = Result<std::vector<CommitResult>>;
+    if (requests.empty()) return R::fail("ws.service.sequence", "no change to store");
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, creator);
+    if (!rec.ok()) return rec.error();
+    for (auto& r : requests) r.branch = rec->name;
+    auto out = writeSequence(w, requests, caller);
+    if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
 }
 
 // The checks and writes of one new branch inside an open write transaction (no store commit).

@@ -152,6 +152,10 @@ Result<Json> blockEndCheck(const fs::path& runDir, std::int64_t now, const Liven
             if (f.size() < 4) continue;
             const auto cell = wholeNumber(f[2]), attempt = wholeNumber(f[3]);
             if (!cell || !attempt) continue;
+            if (f[1] == "end" && f.size() > 5 && f[4] == "pending") {  // MG-4858: nothing was started, and the attempt was taken back
+                starts.erase(std::remove(starts.begin(), starts.end(), std::pair<int, int>{*cell, *attempt}), starts.end());
+                continue;
+            }
             if (f[1] == "start") starts.emplace_back(*cell, *attempt);
             if (f[1] == "end" || f[1] == "uncertain" || f[1] == "recovered") closed.insert({*cell, *attempt});
         }

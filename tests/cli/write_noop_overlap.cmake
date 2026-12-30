@@ -99,4 +99,13 @@ string(JSON unchanged ERROR_VARIABLE changed GET "${out}" unchanged)
 if(NOT err STREQUAL "" OR NOT noOverlaps OR NOT changed)
     message(FATAL_ERROR "a velocity change on a lane that already shared its register: expected a real edit with no note: ${err}")
 endif()
+# MG-3615 SC-006: a refused morph policy (an unknown key, a value outside its bounds) writes no chart and leaves the parent as it was.
+foreach(refused "{\"no_such_key\":1}" "{\"transpose\":500}")
+    run(5 chart-morph "${FIXTURE}" --dialect funk --lane BASS --section 3 --policy "${refused}" --approve-sha256 "${parent}"
+        --out "${DIR}/refused.mgchart")
+    file(SHA256 "${FIXTURE}" written)
+    if(EXISTS "${DIR}/refused.mgchart" OR NOT written STREQUAL parent OR out MATCHES "source_sha256")
+        message(FATAL_ERROR "chart-morph wrote or answered a refused policy ${refused}: ${out}")
+    endif()
+endforeach()
 message(STATUS "write_noop_overlap: OK")

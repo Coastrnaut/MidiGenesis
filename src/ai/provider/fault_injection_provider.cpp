@@ -23,6 +23,7 @@ constexpr ClassName kClassNames[] = {
     {FaultClass::UncertainDelivery, "uncertain_delivery"},
     {FaultClass::Latency, "latency"},
     {FaultClass::Usage, "usage"},
+    {FaultClass::OutputLimit, "output_limit"},
 };
 
 constexpr const char* kDefaultMalformedText = "{\"malformed\": ";
@@ -248,6 +249,9 @@ StructuredResponse FaultInjectionProvider::send(const StructuredRequest& req) {
                 break;
             case FaultClass::TruncatedStream:
                 fail(makeFailure(FailureKind::MalformedResponse, "stream.incomplete", "the stream ended before message_stop; partial output is discarded (injected)"));
+                break;
+            case FaultClass::OutputLimit:
+                fail(makeFailure(FailureKind::LimitExceeded, "response.truncated", "the output limit was reached before any answer was produced (injected)", 200));
                 break;
             case FaultClass::Timeout:
                 fail(makeFailure(FailureKind::Timeout, "provider.timeout", "injected timeout after " + std::to_string(e->latencyMs) + " ms (simulated)"));

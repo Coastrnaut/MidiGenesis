@@ -15,6 +15,8 @@
 #include "studio_proposal_records.h"
 
 #include "midigenesis/core/text.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
 #include "midigenesis/workspace/stale_parts.h"
@@ -79,9 +81,19 @@ ProposalRecord fromJson(const Json& j) {
     return r;
 }
 
-Result<ProposalRecord> findProposal(Invocation& inv) {
+// MG-2901: one damaged record doesn't take the list away; the answer says that the song could not be asked.
+Result<std::vector<ProposalRecord>> listedProposals(Invocation& inv, Status* checked = nullptr) {
+    Status asked = okStatus();
+    auto all = loadProposals(inv.service, &asked);
+    if (all.ok() && !asked.ok())
+        inv.warnings.push_back("it could not be checked whether a waiting proposal is already in the song or was rejected (" + asked.error().code + ")");
+    if (checked) *checked = asked;
+    return all;
+}
+
+Result<ProposalRecord> findProposal(Invocation& inv, Status* checked = nullptr) {
     const std::string id = argWord(inv.params, 0);
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv, checked);
     if (!all.ok()) return all.error();
     for (const auto& p : all.value())
         if (p.id == id) return p;
@@ -94,9 +106,19 @@ Status requireStaged(const ProposalRecord& p) {
                         "proposal " + p.id + " is already " + p.state + "; a decided proposal is never decided again (nothing was changed)"});
 }
 
+// For accept and reject. MG-2901: when the song can't say whether it holds the proposal already, nothing is decided on a guess.
+Result<ProposalRecord> findToDecide(Invocation& inv) {
+    Status checked = okStatus();
+    auto found = findProposal(inv, &checked);
+    if (!found.ok()) return found.error();
+    if (auto s = requireStaged(found.value()); !s.ok()) return s.error();
+    if (!checked.ok()) return checked.error();
+    return found;
+}
+
 // ---------------- list / show ----------------
 R cmdProposalsList(Invocation& inv) {
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     const std::string state = str(inv.params, "state");
     Json list = Json::array();
@@ -116,7 +138,7 @@ R cmdProposalsShow(Invocation& inv) {
 
 // ---------------- check (MG-3050) ----------------
 R cmdProposalsCheck(Invocation& inv) {
-    auto all = loadProposals(inv.service);
+    auto all = listedProposals(inv);
     if (!all.ok()) return all.error();
     auto head = inv.service.snapshot("main");
     if (!head.ok()) return head.error();
@@ -148,10 +170,9 @@ R cmdProposalsCheck(Invocation& inv) {
 
 // ---------------- accept ----------------
 R cmdProposalsAccept(Invocation& inv) {
-    auto found = findProposal(inv);
+    auto found = findToDecide(inv);
     if (!found.ok()) return found.error();
     ProposalRecord p = std::move(found).take();
-    if (auto s = requireStaged(p); !s.ok()) return s.error();
     const std::string base = str(inv.params, "base");
     if (base.empty())
         return R::fail("studio.usage.base", "give --base REVISION, the head of main you reviewed; nothing was changed");
@@ -293,10 +314,9 @@ R cmdProposalsAccept(Invocation& inv) {
 
 // ---------------- reject ----------------
 R cmdProposalsReject(Invocation& inv) {
-    auto found = findProposal(inv);
+    auto found = findToDecide(inv);
     if (!found.ok()) return found.error();
     ProposalRecord p = std::move(found).take();
-    if (auto s = requireStaged(p); !s.ok()) return s.error();
     p.reason = str(inv.params, "reason");
     if (!inv.dryRun)
         if (auto s = appendProposalEvent(inv, kProposalRejectedEvent, p); !s.ok()) return s.error();
@@ -393,36 +413,112 @@ Status appendProposalEvent(Invocation& inv, const char* kind, ProposalRecord r) 
         payload["refusal"] = r.refusal;
         payload["base"] = r.refusedBase;
     }
+    std::vector<ws::EventRecord> events;
+    if (k == kProposalRejectedEvent) {  // MG-4888: the window's record first; the check before every promotion reads it
+        auto id = ws::RevisionId::parse(r.id);
+        if (!id.ok()) return id.error();
+        auto rid = ids.next<ws::IdKind::Event>();
+        if (!rid.ok()) return rid.error();
+        events.push_back(ws::EventRecord{rid.value(), ws::kCandidateRejectedEvent, r.id,
+                                         orch::rejectionPayload(id.value(), r.candidateHash, {}, ws::Actor::user(), r.reason), at});
+    }
     auto tx = inv.service.store().write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
+    for (const auto& e : events)
+        if (auto s = w.appendEvent(e); !s.ok()) return s.error();
     if (auto s = w.appendEvent(ws::EventRecord{eid.value(), k, r.id, payload.dump(), at}); !s.ok()) return s.error();
     return w.commit();
 }
 
-Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service) {
+Result<std::vector<ProposalRecord>> loadProposals(ws::WorkspaceService& service, Status* checked) {
     using RP = Result<std::vector<ProposalRecord>>;
     auto rd = service.store().read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->events(kMaxEventsScanned);  // newest first
     if (!evs.ok()) return evs.error();
-    std::vector<ProposalRecord> out;
+    std::vector<ProposalRecord> out, asStaged;  // asStaged: the staged record of each, for a withdrawn rejection
     std::map<std::string, std::size_t> index;
     for (auto it = evs.value().rbegin(); it != evs.value().rend(); ++it) {  // oldest first
         const auto& e = *it;
+        if (e.kind == ws::kCandidateRejectedEvent || e.kind == ws::kCandidateReinstatedEvent) {  // MG-4888: decided in the window
+            auto f = e.subject ? index.find(*e.subject) : index.end();
+            auto j = Json::parse(e.payload);
+            const bool readable = j.ok() && j.value().isObject() && j.value()["schema"].asString() == orch::kRejectionSchema;
+            if (f == index.end()) continue;
+            ProposalRecord& p = out[f->second];
+            if (e.kind == ws::kCandidateRejectedEvent && p.state == "staged") {
+                p.state = "rejected";
+                p.reason = readable ? j.value()["rationale"].asString() : std::string();  // a damaged rejection still counts
+                p.at = ws::formatUtc(e.createdAt);
+            } else if (e.kind == ws::kCandidateReinstatedEvent && readable && p.state == "rejected") {
+                p = asStaged[f->second];
+                p.at = ws::formatUtc(e.createdAt);
+            }
+            continue;
+        }
         if (e.kind != kProposalStagedEvent && e.kind != kProposalAcceptedEvent && e.kind != kProposalRejectedEvent) continue;
         auto j = Json::parse(e.payload);
-        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) continue;
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kProposalSchema) {
+            auto f = e.kind == kProposalRejectedEvent && e.subject ? index.find(*e.subject) : index.end();
+            if (f != index.end() && out[f->second].state == "staged") {  // MG-4888: damaged, still a rejection
+                out[f->second].state = "rejected";
+                out[f->second].at = ws::formatUtc(e.createdAt);
+            }
+            continue;
+        }
         ProposalRecord r = fromJson(j.value());
         if (r.id.empty()) continue;
         auto f = index.find(r.id);
         if (f == index.end()) {
             if (e.kind != kProposalStagedEvent) continue;  // a decision without a staged record is ignored
             index[r.id] = out.size();
+            asStaged.push_back(r);
             out.push_back(std::move(r));
         } else if (out[f->second].state == "staged") {  // only the first decision counts
             out[f->second] = std::move(r);
         }
+    }
+    const auto unchecked = [checked](const Error& e) {
+        if (checked && checked->ok()) *checked = e;
+    };
+    // MG-2901: accepted, but stopped before the accepted record was stored: the version names the proposal.
+    if (std::any_of(out.begin(), out.end(), [](const ProposalRecord& p) { return p.state == "staged"; })) {
+        auto decided = ws::decidedDrafts(*rd.value());
+        if (!decided.ok()) unchecked(decided.error());
+        for (ProposalRecord& p : out) {
+            if (!decided.ok()) break;
+            auto id = ws::RevisionId::parse(p.id);
+            const auto taken = id.ok() ? decided->taken.find(id.value()) : decided->taken.end();
+            if (p.state != "staged" || taken == decided->taken.end()) continue;
+            for (const ws::TakenDraft& t : taken->second) {
+                if (t.chosenParts) continue;
+                p.state = "accepted";
+                p.acceptedRevision = t.version.str();
+                p.at = ws::formatUtc(t.at);
+                break;
+            }
+        }
+    }
+    // MG-2900: the shared reader has the last word on rejected or not, also for a rejection made in the composer session.
+    auto steps = ws::rejectionSteps(*rd.value());
+    if (!steps.ok()) {
+        unchecked(steps.error());
+        return RP(std::move(out));
+    }
+    if (auto s = rd.value()->whole(); !s.ok()) unchecked(s.error());  // MG-5313: a decision may stand in the part that wasn't read
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        ProposalRecord& p = out[i];
+        if (p.state == "accepted") continue;
+        auto id = ws::RevisionId::parse(p.id);
+        const auto of = id.ok() ? steps->find(id.value()) : steps->end();
+        const bool rejected = of != steps->end() && of->second.back().rejected;
+        if (rejected == (p.state == "rejected")) continue;
+        const std::string at = of != steps->end() ? ws::formatUtc(of->second.back().at) : p.at;
+        const std::string reason = rejected ? of->second.back().reason : std::string();
+        p = asStaged[i];
+        p.at = at;
+        if (rejected) p.state = "rejected", p.reason = reason;
     }
     return RP(std::move(out));
 }

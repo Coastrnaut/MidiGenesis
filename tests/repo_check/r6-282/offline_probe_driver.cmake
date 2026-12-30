@@ -90,6 +90,38 @@ if(rc EQUAL 0 AND NOT e AND n GREATER 0 AND nviol STREQUAL "[]" AND okv STREQUAL
 endif()
 check(ok "seeded/allow: exit 0, endpoints observed, ok (exit ${rc}): ${err}")
 
+# ---- 3a. the listener rule on the command line (MG-3079, FR-003): the same child, whose listener on 127.0.0.1 is now a
+# violation although loopback is allowed, and the report says that the rule was on
+# Without the option the record has no deny_listeners field (contracts/offline-probe-listeners.md). A text that is no watch
+# record has none either, so the field allow_loopback, which every record has, must be there.
+function(rule_off var json)
+    json_get(loopback "${json}" allow_loopback)
+    json_get(rule "${json}" deny_listeners)
+    set(${var} FALSE PARENT_SCOPE)
+    if(loopback STREQUAL "ON" AND rule STREQUAL "NOTFOUND")
+        set(${var} TRUE PARENT_SCOPE)
+    endif()
+endfunction()
+rule_off(ok "${out}")
+check(ok "seeded/allow: not a watch record, or it says that the listener rule was on: ${out}")
+foreach(_planted "" "{}" "{\"allow_loopback\": true, \"deny_listeners\": true}")
+    rule_off(accepted "${_planted}")
+    set(ok TRUE)
+    if(accepted)
+        set(ok FALSE)
+    endif()
+    check(ok "planted record accepted as one with the listener rule off: '${_planted}'")
+endforeach()
+probe(watch --deny-listeners --timeout 30 -- ${child} seeded)
+json_get(nviol "${out}" violations)
+json_get(rule "${out}" deny_listeners)
+json_get(okv "${out}" ok)
+set(ok FALSE)
+if(rc EQUAL 1 AND nviol MATCHES "LISTEN" AND rule STREQUAL "ON" AND okv STREQUAL "OFF")
+    set(ok TRUE)
+endif()
+check(ok "seeded/deny-listeners: exit 1, the listener is a violation, the rule is recorded (exit ${rc}, rule ${rule}): ${err}")
+
 # ---- 4. quiet child: samples, zero endpoints, ok (the command-line exit code is 0)
 probe(watch --timeout 30 -- ${child} quiet)
 json_get(samples "${out}" samples)

@@ -122,6 +122,7 @@ private slots:
     void proposalThroughState();
     void rejectsPlantedVariants();
     void outsideAndDistance();
+    void lockedNoteAndSectionAreReallyTried();
 };
 
 void TestOrchRevision::roleProfile() {
@@ -264,6 +265,61 @@ void TestOrchRevision::lockedUntouched() {
     approveLock(*st2, t);
     const auto r2 = orch::proposeRevisions(*st2->current(), criticOf(*st2->current()));
     for (const auto& cand : r2.candidates) QVERIFY(cand.track != first.track);
+}
+
+// SC-003, FR-005: the lock is on a note that the free variant changes, so "nothing locked changed" can fail; and a locked
+// section is skipped before any variant is tried.
+void TestOrchRevision::lockedNoteAndSectionAreReallyTried() {
+    auto st = makeState(projectFrom(kFixture));
+    const auto s0 = st->current();
+    const auto free = orch::proposeRevisions(*s0, criticOf(*s0));
+    QVERIFY2(free.ok(), why(free).c_str());
+    const auto same = [](const Note& a, const Note& b) { return a.start == b.start && a.pitch == b.pitch && a.duration == b.duration && a.velocity == b.velocity; };
+    const orch::RevisionCandidate* changing = nullptr;
+    Note note;
+    for (const auto& cand : free.candidates) {
+        mgl::Project copy = s0->project;
+        QVERIFY(mgl::applyTransaction(copy, cand.transaction).ok);
+        const auto& after = track(copy.score, cand.track)->notes;
+        for (const auto& n : track(s0->project.score, cand.track)->notes)
+            if (!changing && std::none_of(after.begin(), after.end(), [&](const Note& x) { return same(x, n); })) {
+                changing = &cand;
+                note = n;
+            }
+    }
+    QVERIFY2(changing, "no free variant removes or changes a note");
+    orch::LockEdit e;
+    e.target = orch::LockTarget::Note;
+    e.noteId = note.id;
+    approveLock(*st, e);
+    const auto s = st->current();
+    mgl::Project copy = s->project;
+    mgl::Transaction again = changing->transaction;  // the very change that took the note away
+    again.baseRevision = s->contentRevision;
+    if (mgl::applyTransaction(copy, again).ok) QVERIFY(orch::lockViolations(s->project.score, copy.score).empty());
+    const auto& kept = track(copy.score, changing->track)->notes;
+    QVERIFY(std::any_of(kept.begin(), kept.end(), [&](const Note& x) { return x.id == note.id && same(x, note); }));
+
+    auto st2 = makeState(projectFrom(kFixture));
+    const int sectionBars = 4;  // sections A and B of the fixture
+    const std::string label = (changing->bar - 1) / sectionBars == 0 ? "A" : "B";
+    orch::LockEdit l;
+    l.target = orch::LockTarget::Section;
+    l.name = label;
+    approveLock(*st2, l);
+    const auto crit = criticOf(*st2->current());
+    orch::RevisionRequest all;
+    all.maxFindings = 16;
+    const auto res = orch::proposeRevisions(*st2->current(), crit, all);
+    int skippedThere = 0;
+    for (const auto& f : crit.findings) {
+        if (f.kind == "track" || ((f.bar - 1) / sectionBars == 0 ? "A" : "B") != label) continue;
+        for (const auto& r : res.rejected) QVERIFY2(r.findingId != f.id, r.reason.c_str());
+        for (const auto& c : res.candidates) QVERIFY(c.findingId != f.id);
+        for (const auto& r : res.skipped)
+            if (r.findingId == f.id && r.reason.find("locked") != std::string::npos) ++skippedThere;
+    }
+    QVERIFY2(skippedThere > 0, why(res).c_str());
 }
 
 void TestOrchRevision::protectedAndTrackWide() {

@@ -6,7 +6,7 @@
 #      also on the ws host); L2 every perturbation row: sha256 and moved equal E64, not_applicable writes nothing (core
 #      host; first song also ws); L3 every swap row equals E02 or is not_applicable; R1/K1 the real-output fixture
 #      (tests/fixtures/r7/lab/real/outputs.json) is regenerated equal and holds every key MG-934, MG-938 and MG-930 read;
-#   L4 exits 2 (kind, strength, seed, --plan misuse), 3 (missing), 5 (a plan read as SMF), 7 (existing output); dry run
+#   L4 exits 2 (kind, strength, seed, --plan misuse), 3 (missing), 4 (a swap plan that is no UTF-8 text), 5 (a plan read as SMF), 7 (existing output); dry run
 #      writes nothing; repeat byte-identical; no absolute path.
 #   cmake -DWS=<ws> -DCORE=<core> -DREPO=<repo> -DWORK=<dir> -P lab_cli.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -187,6 +187,12 @@ foreach(_h "${CORE}" "${WS}")
     run(_rc _o "${_h}" studio lab perturb --input tests/fixtures/mgl/compile/reference.mgl --kind jitter --strength 1 --seed 1 --out "${WORK}/${_hn}-v.mid")
     if(NOT _rc EQUAL 5)
         fail("L4 ${_hn} a plan read as SMF: exit ${_rc}, want 5")
+    endif()
+    string(ASCII 255 _byte)
+    file(WRITE "${WORK}/${_hn}-plan.mgl" "MGL 1\n// ${_byte}\nSECTION A 4 BARS\n")
+    run(_rc _o "${_h}" studio lab perturb --input ${_song} --kind swap --plan "${WORK}/${_hn}-plan.mgl" --out "${WORK}/${_hn}-u.mid")
+    if(NOT _rc EQUAL 4 OR NOT _o MATCHES "studio[.]parse[.]plan" OR EXISTS "${WORK}/${_hn}-u.mid")
+        fail("L4 ${_hn} a swap plan that is no UTF-8 text: exit ${_rc}, want 4 and no file: ${_o}")
     endif()
     run(_rc _o "${_h}" studio lab control --kind random --like ${_song} --seed 7 --out "${WORK}/${_hn}-r1.mid")
     run(_rc2 _o2 "${_h}" studio lab control --kind random --like ${_song} --seed 7 --out "${WORK}/${_hn}-r1.mid")

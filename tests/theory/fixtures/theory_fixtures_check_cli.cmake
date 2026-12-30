@@ -6,6 +6,8 @@
 #  - check-definitions --root <repo> --self-test: exit 0, outcome pass;
 #  - a root without the inputs: 3 studio.io.inputs (all three commands); write-manifest without --out: 2 studio.usage.params;
 #  - MG-1022: --definitions FILE is required by all three (2 studio.usage.input_missing without it);
+#  - MG-5064: write-manifest never replaces the manifest that it reads (2 studio.usage.output_is_input, no file changed);
+#    into its own folder with nothing to change it is 0;
 #  - no result carries the scratch folder or repository path.
 # write-manifest's byte identity is proved in core.r7_theory_fixtures_check (it regenerates the test split).
 # Inputs: -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DREPO=<source root> -DWORK=<scratch dir>
@@ -55,6 +57,53 @@ if(NOT _rcc EQUAL 0 OR NOT _resc STREQUAL _res)
     fail("check: the Qt-free host's result differs (exit ${_rcc})")
 endif()
 
+# MG-725 FR-001: each of the nine rules (sections 3 to 11) and the key-finding procedure (section 12) states its
+# definition, a source with the place in it (a part, a numbered section or a quoted heading) and a worked example.
+function(definition_gaps text out_var)
+    set(_gaps "")
+    foreach(_n RANGE 3 12)
+        math(EXPR _next "${_n} + 1")
+        string(FIND "${text}" "\n## ${_n}. " _from)
+        string(FIND "${text}" "\n## ${_next}. " _to)
+        if(_from EQUAL -1 OR _to LESS_EQUAL _from)
+            string(APPEND _gaps " ${_n}:section")
+            continue()
+        endif()
+        math(EXPR _len "${_to} - ${_from}")
+        string(SUBSTRING "${text}" ${_from} ${_len} _section)
+        if(NOT _section MATCHES "\n\\*\\*Definition\\.\\*\\*")
+            string(APPEND _gaps " ${_n}:definition")
+        endif()
+        if(NOT _section MATCHES "\n\\*\\*Worked example")
+            string(APPEND _gaps " ${_n}:example")
+        endif()
+        string(FIND "${_section}" "\n**Sources.**" _at)
+        if(_at EQUAL -1)
+            string(APPEND _gaps " ${_n}:source")
+            continue()
+        endif()
+        string(SUBSTRING "${_section}" ${_at} -1 _sources)
+        string(FIND "${_sources}" "\n\n" _end)
+        string(SUBSTRING "${_sources}" 0 ${_end} _sources)
+        if(NOT _sources MATCHES "Part [IV]+ |] [0-9]+\\.[0-9]+|section [0-9]+|] \"")
+            string(APPEND _gaps " ${_n}:place")
+        endif()
+    endforeach()
+    set(${out_var} "${_gaps}" PARENT_SCOPE)
+endfunction()
+file(READ "${DEFS}" _definitions)
+string(REPLACE "\r\n" "\n" _definitions "${_definitions}")
+definition_gaps("${_definitions}" _gaps)
+if(NOT _gaps STREQUAL "")
+    fail("the definitions lack:${_gaps}")
+endif()
+# planted: a rule without its definition is seen
+string(REGEX REPLACE "(\n## 6\\. [^\n]*\n\n)\\*\\*Definition\\.\\*\\*" "\\1" _planted "${_definitions}")
+definition_gaps("${_planted}" _gaps)
+if(NOT _gaps MATCHES " 6:definition")
+    fail("a rule without its definition was not seen:${_gaps}")
+endif()
+
 # planted: a copy of the fixtures and the definitions with one byte appended to a dev .mid
 set(_copy "${WORK}/copy")
 file(COPY "${REPO}/tests/r6/theory/fixtures" DESTINATION "${_copy}/tests/r6/theory")
@@ -90,6 +139,28 @@ expect_error("check-definitions missing inputs" check-definitions 3 studio.io.in
 expect_error("write-manifest missing inputs" write-manifest 3 studio.io.inputs --root "${WORK}/empty" --definitions "${DEFS}"
              --out "${WORK}/empty")
 expect_error("write-manifest without --out" write-manifest 2 studio.usage.params --root "${REPO}" --definitions "${DEFS}")
+# MG-5064: the manifest under --root says the same with one line end more, so it would be replaced; a dev file is changed
+# too, which would be written before it
+set(_own "${WORK}/own/tests/r6/theory/fixtures")
+file(COPY "${REPO}/tests/r6/theory/fixtures" DESTINATION "${WORK}/own/tests/r6/theory")
+run("${WS}" write-manifest _om _rcm --root "${WORK}/own" --definitions "${DEFS}" --out "${_own}" --overwrite)
+file(SHA256 "${_own}/manifest.json" _same)
+file(SHA256 "${REPO}/tests/r6/theory/fixtures/manifest.json" _committed)
+if(NOT _rcm EQUAL 0 OR NOT _same STREQUAL _committed)
+    fail("write-manifest in place with nothing to change: exit ${_rcm} ${_om}")
+endif()
+file(APPEND "${_own}/manifest.json" "\n")
+file(APPEND "${_own}/dev/${_mid}" "x")
+file(SHA256 "${_own}/manifest.json" _manifest)
+file(SHA256 "${_own}/dev/${_mid}" _changed)
+expect_error("write-manifest over the manifest it reads" write-manifest 2 studio.usage.output_is_input --root "${WORK}/own"
+             --definitions "${DEFS}" --out "${_own}" --overwrite)
+file(SHA256 "${_own}/manifest.json" _manifest_now)
+file(SHA256 "${_own}/dev/${_mid}" _changed_now)
+if(NOT _manifest STREQUAL _manifest_now OR NOT _changed STREQUAL _changed_now)
+    fail("the refused write-manifest changed a file")
+endif()
+
 foreach(_a check check-definitions)
     expect_error("${_a} without --definitions" ${_a} 2 studio.usage.input_missing --root "${REPO}")
 endforeach()

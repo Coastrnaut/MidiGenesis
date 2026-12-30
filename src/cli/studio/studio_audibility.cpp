@@ -15,11 +15,13 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <utility>
 
 #include "studio_core.h"
 
 #include "midigenesis/analysis/audibility.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -77,7 +79,8 @@ std::string shaOfBytes(const std::vector<std::uint8_t>& b) { return sha256Hex(b)
 
 // The folder identity used for the kit (fx_state_sha256) and for a title's mix (mix_sha256): sha256 of the lines
 // "<file name>\t<sha256 of the file>\n" for the listed files that exist, in name order. Absent files are left out.
-Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const char*> names) {
+// `contents`, when given, gets the bytes of each of these files.
+Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const char*> names, std::map<std::string, std::string>* contents = nullptr) {
     std::string lines;
     std::vector<std::string> sorted(names.begin(), names.end());
     std::sort(sorted.begin(), sorted.end());
@@ -89,6 +92,7 @@ Result<std::string> folderSha(const fs::path& dir, std::initializer_list<const c
         auto b = midi::readFileBytes(pathToUtf8(f));
         if (!b) return Error{"studio.io.audibility", "cannot read " + pathToUtf8(f)};
         lines += n + "\t" + sha256Hex(b.value()) + "\n";
+        if (contents) (*contents)[n].assign(b.value().begin(), b.value().end());
     }
     return sha256Hex(lines);
 }
@@ -106,10 +110,38 @@ Result<fs::path> rootOf(const Invocation& inv) {
     return p;
 }
 
-Status writeNew(const fs::path& file, const std::string& text) {
+Status writeNew(Invocation& inv, const fs::path& file, const std::string& text) {
     std::error_code ec;
     fs::create_directories(file.parent_path(), ec);
-    return midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
+    auto st = midi::writeFileAtomic(pathToUtf8(file), std::vector<std::uint8_t>(text.begin(), text.end()));
+    if (st.ok() || st.error().code != "io.folder_flush") return st;
+    inv.warnFolderNotFlushed(st.error().message);  // the file is in place
+    return okStatus();
+}
+
+// As writeNew, but never over a file: io.exists when there is one, also when another program made it in that instant.
+Status writeOnlyNew(Invocation& inv, const fs::path& file, const std::string& text) {
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    platform::SaveOptions options;
+    options.keepUnconfirmed = true;
+    auto st = platform::saveNew(file, text, options);
+    if (st.ok() || st.error().code != "io.folder_flush") return st;
+    inv.warnFolderNotFlushed(st.error().message);
+    return okStatus();
+}
+
+// MG-4917: the text of a plan.json or jobs.tsv with the sha256 of this permit in place of its own. Unchanged when the text
+// holds no whole sha256 at that place, so that whatever else a person wrote there counts as an edit.
+std::string withPermit(std::string text, const std::string& permitSha) {
+    for (const std::string before : {"permit\t", "\"permit_sha256\": \""}) {
+        const auto at = text.find(before);
+        if (at == std::string::npos) continue;
+        const auto from = at + before.size();
+        const auto end = text.find_first_not_of("0123456789abcdef", from);
+        if (end != std::string::npos && end - from == permitSha.size()) return text.replace(from, permitSha.size(), permitSha);
+    }
+    return text;
 }
 
 std::string fmt(double x) {
@@ -188,6 +220,44 @@ R cmdPlan(Invocation& inv) {
     if (fs::exists(root.value() / "lease.lock", ec))
         return R::fail("studio.refused.audibility.lease", "the working root is leased (lease.lock): a render may be running");
 
+    // MG-4917: a cell id pins the content of its cell.json and of its mix, so a file with other content in a job folder is
+    // not a job file of this command. plan.json and jobs.tsv change with every permit: an earlier one is kept under a new name.
+    const auto otherContent = [&](const fs::path& file, const std::string* wanted) {
+        if (!fs::exists(file, ec)) return false;
+        const auto now = midi::readFileBytes(pathToUtf8(file));
+        return !wanted || !now || std::string(now.value().begin(), now.value().end()) != *wanted;
+    };
+    std::string inTheWay;
+    for (const auto& c : cells.value()) {
+        const fs::path dir = root.value() / "jobs" / c.id;
+        const std::string cellText = c.json.dump(2) + "\n";
+        if (inTheWay.empty() && otherContent(dir / "cell.json", &cellText)) inTheWay = pathToUtf8(dir / "cell.json");
+        for (const char* n : kMixFiles) {
+            const fs::path src = mix / pathFromUtf8(c.json["title"].asString()) / n;
+            std::string mixText;
+            const bool given = fs::exists(src, ec);
+            if (given) {
+                const auto b = midi::readFileBytes(pathToUtf8(src));
+                if (!b) return R::fail("studio.io.audibility", "cannot read " + pathToUtf8(src));
+                mixText.assign(b.value().begin(), b.value().end());
+            }
+            if (inTheWay.empty() && otherContent(dir / n, given ? &mixText : nullptr)) inTheWay = pathToUtf8(dir / n);
+        }
+    }
+    if (const fs::path file = root.value() / "plan.json"; inTheWay.empty() && fs::exists(file, ec)) {
+        const auto old = jsonOf(pathToUtf8(file), "plan.json");
+        if (!old || old.value()["schema"].asString() != kPlanSchema) inTheWay = pathToUtf8(file);
+    }
+    if (const fs::path file = root.value() / "jobs.tsv"; inTheWay.empty() && fs::exists(file, ec)) {
+        const auto old = midi::readFileBytes(pathToUtf8(file));
+        if (!old || std::string(old.value().begin(), old.value().end()).rfind("permit\t", 0) != 0) inTheWay = pathToUtf8(file);
+    }
+    const auto foreign = [](const std::string& file, const std::string& state) {
+        return R::fail("studio.output.exists", "a file that this command did not write has the name of a job file: " + file + "; " + state +
+                                                   "; move it away or choose another --root");
+    };
+    if (!inTheWay.empty()) return foreign(inTheWay, "nothing was written");
+
     // Jobs: <root>/jobs/<cell id>/ with cell.json and the title's mix files; jobs.tsv for the REAPER script.
     std::ostringstream tsv;
     tsv << "permit\t" << permitSha << "\ttemplate\t" << pathToGenericUtf8(tpl) << "\tkit\t" << pathToGenericUtf8(kit) << "\n";
@@ -195,12 +265,26 @@ R cmdPlan(Invocation& inv) {
     for (const auto& c : cells.value()) {
         const fs::path dir = root.value() / "jobs" / c.id;
         if (!inv.dryRun) {
-            if (auto s = writeNew(dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
-            for (const char* n : kMixFiles) {
-                const fs::path src = mix / pathFromUtf8(c.json["title"].asString()) / n;
-                if (fs::exists(src, ec)) fs::copy_file(src, dir / n, fs::copy_options::overwrite_existing, ec);
-                else fs::remove(dir / n, ec);
+            if (auto s = writeNew(inv, dir / "cell.json", c.json.dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
+            // MG-4760: a job is planned only with the exact mix that the cell names. It is read and compared first, so that no copy of a
+            // mix that changed meanwhile is ever made: after a stop the next plan would take it for another program's file.
+            const std::string title = c.json["title"].asString();
+            std::map<std::string, std::string> files;
+            auto current = folderSha(mix / pathFromUtf8(title), kMixFiles, &files);
+            if (!current) return R(current.error());
+            if (current.value() != mixSha[title])
+                return R::fail("studio.io.audibility", "the mix of title " + title + " changed while the plan was made; run the plan again");
+            for (const auto& [name, content] : files) {
+                if (fs::exists(dir / name, ec)) continue;  // MG-4917: one that is there has the same content
+                const auto st = writeOnlyNew(inv, dir / name, content);
+                if (st.ok()) continue;
+                if (st.error().code == "io.exists") return foreign(pathToUtf8(dir / name), "no plan was written");
+                return R::fail("studio.io.audibility", "cannot copy the mix file " + name + " of title " + title + " into the job folder");
             }
+            auto copied = folderSha(dir, kMixFiles);
+            if (!copied) return R(copied.error());
+            if (copied.value() != mixSha[title])
+                return R::fail("studio.io.audibility", "the job folder of cell " + c.id + " changed while the plan was made; run the plan again");
         }
         const Json& cc = c.json["cc"];
         std::string curve;
@@ -221,8 +305,26 @@ R cmdPlan(Invocation& inv) {
     plan["cells_sha256"] = shaOfBytes(cellsBytes.value());
     plan["cells"] = Json(ids);
     if (!inv.dryRun) {
-        if (auto s = writeNew(root.value() / "plan.json", Json(plan).dump(2) + "\n"); !s) return R::fail("studio.io.audibility", s.error().message);
-        if (auto s = writeNew(root.value() / "jobs.tsv", tsv.str()); !s) return R::fail("studio.io.audibility", s.error().message);
+        // MG-4917: an earlier plan may hold a person's edits, so each file that changes is first kept under a new name.
+        const std::pair<const char*, std::string> planFiles[] = {{"plan.json", Json(plan).dump(2) + "\n"}, {"jobs.tsv", tsv.str()}};
+        for (const auto& [name, content] : planFiles) {
+            const fs::path file = root.value() / name;
+            if (!otherContent(file, &content)) continue;
+            const auto bytes = midi::readFileBytes(pathToUtf8(file));
+            if (!bytes) return R::fail("studio.io.audibility", "cannot read " + pathToUtf8(file));
+            const std::string earlier(bytes.value().begin(), bytes.value().end());
+            if (withPermit(earlier, permitSha) == content) continue;  // only the permit is new: there is no edit to keep
+            fs::path kept;
+            for (int i = 1; kept.empty(); ++i) {
+                const fs::path next = root.value() / (file.stem().string() + "-earlier-" + std::to_string(i) + file.extension().string());
+                if (!fs::exists(next, ec)) kept = next;
+            }
+            if (!writeOnlyNew(inv, kept, earlier).ok())  // on the disk before the earlier file is replaced
+                return R::fail("studio.io.audibility", "the earlier plan file could not be kept, so it was not replaced: " + pathToUtf8(file));
+            inv.warnings.push_back("studio.audibility.kept: the earlier " + std::string(name) + " was kept as " + pathToUtf8(kept.filename()));
+        }
+        for (const auto& [name, content] : planFiles)
+            if (auto s = writeNew(inv, root.value() / name, content); !s) return R::fail("studio.io.audibility", s.error().message);
     }
     JsonObject out;
     out["outcome"] = "planned";
@@ -242,7 +344,7 @@ struct Written {
 
 // One receipt file per distinct body: <receipts>/<first 16 hex digits of the cell id>/<content sha>.json (the short
 // folder keeps paths under the Windows limit); an existing file is never replaced.
-Result<Written> storeReceipt(const fs::path& receipts, const au::Receipt& r, const std::string& createdUtc, bool dryRun) {
+Result<Written> storeReceipt(Invocation& inv, const fs::path& receipts, const au::Receipt& r, const std::string& createdUtc, bool dryRun) {
     const std::string folder = r.body["cell_id"].asString().substr(0, 16);
     const fs::path file = receipts / folder / (r.contentSha + ".json");
     std::error_code ec;
@@ -250,7 +352,7 @@ Result<Written> storeReceipt(const fs::path& receipts, const au::Receipt& r, con
     if (fs::exists(file, ec) || dryRun) return w;
     Json body = r.body;
     body["created_utc"] = createdUtc;
-    if (auto s = writeNew(file, body.dump(2) + "\n"); !s) return Error{"studio.io.audibility", s.error().message};
+    if (auto s = writeNew(inv, file, body.dump(2) + "\n"); !s) return Error{"studio.io.audibility", s.error().message};
     w.created = true;
     return w;
 }
@@ -445,7 +547,7 @@ R cmdReceipt(Invocation& inv) {
             r.body["repeat"] = repeat;
             r.contentSha = sha256Hex(r.body.dump());
         }
-        auto w = storeReceipt(receipts, r, created, inv.dryRun);
+        auto w = storeReceipt(inv, receipts, r, created, inv.dryRun);
         if (!w) return R(w.error());
         createdCount += w.value().created ? 1 : 0;
         ++counts[v.verdict];
@@ -681,6 +783,7 @@ R cmdProbeCells(Invocation& inv) {
         if (!p["track"].isString() || !p["key"].isInt() || (!p["tick"].isNull() && !p["tick"].isInt()) || !p["velocities"].isArray() ||
             !p["midi"].isString() || !p["setup"].isString())
             return R::fail("studio.validation.audibility", where + ": needs title, midi, setup, track, key and velocities (tick optional)");
+        inv.alsoReads.insert(inv.alsoReads.end(), {rel(p["midi"].asString()), rel(p["setup"].asString())});  // MG-4917
         auto midiBytes = bytesOf(rel(p["midi"].asString()), "the probe MIDI");
         if (!midiBytes) return R(midiBytes.error());
         auto setup = jsonOf(rel(p["setup"].asString()), "the setup");

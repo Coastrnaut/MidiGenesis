@@ -212,7 +212,9 @@ In a song session of a workspace project:
   Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
   A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
-  version, refused if the song changed meanwhile or a lock is touched.
+  version, refused if the song changed meanwhile or a lock is touched. A rejected change is kept: in **Candidate decisions**
+  you can restore it, wherever you rejected it, once its version was stored. Restoring opens it for a decision again and
+  changes neither the song nor its notes; nothing is sent.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, records the open tasks and closes the studio.
 
@@ -246,7 +248,7 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   next request to a model in that tab and closing the studio ask first. If the program crashes or the power fails, the
   answer is lost, also when you paid for it.
 - An answer of a role that couldn't be used is shown in the Session tab, with the role's name. The studio itself writes
-  it to no file; but the song's record of a run that can be resumed can hold it, and a transcript, if you switched
+  it to no file; but the song's record of the run can hold it, and a transcript, if you switched
   transcripts on, a copy with private data removed. The next session or resume with a model and closing the studio ask
   before it goes.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
@@ -510,6 +512,8 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 
 This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
 which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
+The approval keeps the roles that you ticked. If the generation starts later with **Start generation**, also after a restart, it uses those roles. For
+a plan whose approval names no roles, the page shows the boxes and asks you first. The lead composer then takes genre and length from the Brief tab.
 
 ### Consent
 
@@ -1521,7 +1525,7 @@ there. **Delete selected**, **Delete all** and **Delete expired** each ask first
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
 dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
 there are; **Delete all records...** removes them all together with every transcript. The stored answers of the Claude API for
-this song are deleted too, also those you didn't use. A portable archive leaves the records and the transcripts out
+this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song. A portable archive leaves the records and the transcripts out
 by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
@@ -1684,16 +1688,31 @@ The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more 
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
 checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
-does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
-the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
+(or a key that differs from one you gave) does not replace it. The status names both values, and each has a box "Use the plan's
+...", which is off at first. Type the plan's value in the Plan editor and the box goes on; type the brief's and it goes off; a click
+on the box decides again. A value of your own that is neither of the two is always used, whatever the box says. The line above
+**Approve plan and generate** names each of these values and whose it is, and the approval record keeps it. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
 You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
 and nothing is stored or generated.
 
+**Which plan Approve uses.** A line on the Compose with AI page says it before you press. It is what the Plan editor shows, saved
+or not, as long as it comes from the AI's plan that waits for your review. A plan that you save there stays linked to the AI's
+plan: when you open the song again and choose Compose with AI, the plan that you saved last for it is back in the editor.
+If the editor holds another plan (**New plan**, a plan from the brief, another plan of the list, or one saved by an older version), or
+if you rejected your saved plan, approval stops, says why, and nothing is started or sent. **File > Compose with AI** brings the
+AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
+when your saved one can't be used.
+
+Not every field of the Plan editor changes this song. The name, the key, the tempo, the metre and the sections (name, bars, order)
+do. The prompt, genre, mood, target duration, instruments, constraints and the boxes of **Work to plan** don't: the AI has already
+written its plan. If you change one of them, a line on the Compose with AI page names it before you press Approve. To have such a
+change used, change the brief and ask for a new plan.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
-`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text,
 such as `E and dark`, is refused.
 
 A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:

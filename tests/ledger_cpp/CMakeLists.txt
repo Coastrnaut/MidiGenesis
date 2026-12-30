@@ -50,6 +50,15 @@ mg_ledger_case_files(_s set 03 05 06)
 mg_ledger_case_files(_c commands 03 09)
 mg_ledger_cases_command(_mg_ledger_validator_cmd NAME ledger_validator CASES ${_v} ${_s} ${_c})
 add_test(NAME governance.ledger_validator COMMAND ${_mg_ledger_validator_cmd})
+# Two short sets of the same cases for the gate (MG-006, MG-134, MG-146); the whole sets above take longer and stay full.
+# pass_rules: skipped dependency, pass without checks, mock only, failed check, changed log, mock as a real run, unknown state.
+mg_ledger_case_files(_v validate 02 03 04 05 07 09 12)
+mg_ledger_cases_command(_mg_ledger_pass_rules_cmd NAME ledger_pass_rules CASES ${_v})
+add_test(NAME governance.ledger_pass_rules COMMAND ${_mg_ledger_pass_rules_cmd})
+# audit_rules: check not in the manifest, other revision, dirty tree, missing plan, open task, open checklist, open question.
+mg_ledger_case_files(_v validate 15 16 17 20 21 22 23)
+mg_ledger_cases_command(_mg_ledger_audit_rules_cmd NAME ledger_audit_rules CASES ${_v})
+add_test(NAME governance.ledger_audit_rules COMMAND ${_mg_ledger_audit_rules_cmd})
 mg_ledger_case_files(_s set 10 11 12 13 14 15)
 mg_ledger_case_files(_v validate 28 29 30 31 39)
 mg_ledger_cases_command(_mg_ledger_wording_cmd NAME ledger_wording CASES ${_s} ${_v})
@@ -64,8 +73,7 @@ mg_ledger_case_files(_e extend 41 42 43)
 mg_ledger_cases_command(_mg_ledger_extend6_cmd NAME ledger_extend_round6 CASES ${_e})
 mg_ledger_case_files(_e extend 61 62 63 64 65 66 67)
 mg_ledger_cases_command(_mg_ledger_amend_cmd NAME round6_amend_sequence CASES ${_e})
-set_tests_properties(governance.ledger_validator
-
+set_tests_properties(governance.ledger_validator governance.ledger_pass_rules governance.ledger_audit_rules
      PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_ledger_pass}" TIMEOUT 600
     LABELS "governance;ledger_cpp")
 
@@ -77,8 +85,7 @@ set_tests_properties(governance.ledger_validator
 # time at gate CG) the rest of the suite keeps running beside them.
 set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger_cpp_record_diff
     governance.r6_ledger_cpp_set_diff governance.r6_ledger_cpp_lint_diff governance.r6_mg_ledger_commands
-    governance.ledger_validator
-
+    governance.ledger_validator governance.ledger_pass_rules governance.ledger_audit_rules
     PROPERTIES RESOURCE_LOCK mg_ledger_checkout_cases)
 
 file(GLOB _mg_ledger_report_cases CONFIGURE_DEPENDS "${_mg_ledger_dir}/cases/reports/[0-9]*.cmake")
@@ -183,6 +190,46 @@ add_test(NAME governance.ledger_crash_safety
             "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/crash.cmake")
 set_tests_properties(governance.ledger_crash_safety PROPERTIES
     PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
+# MG-142 FR-004, SC-002: the recorder of a finished CI run (refused states, commit mismatch, sha256 of the raw data) on the
+# fixture exports under fixtures/ci; no network call.
+add_test(NAME ledger_cpp.ci_evidence
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/ci_evidence" -P "${_mg_ledger_dir}/ci_evidence.cmake")
+set_tests_properties(ledger_cpp.ci_evidence PROPERTIES
+    PASS_REGULAR_EXPRESSION "ci_evidence.cmake: all cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-3434: several writers at once, a held file and a crash between plan and ledger, on a ledger of three planted records, so
+# that the gate can run them (crash.cmake on the real ledger takes minutes).
+add_test(NAME ledger_cpp.no_lost_record
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/no_lost_record"
+            "-DSTANDIN=$<TARGET_FILE:mg_start_failure_standin>" -P "${_mg_ledger_dir}/planning/small_ledger.cmake")
+set_tests_properties(ledger_cpp.no_lost_record PROPERTIES
+    PASS_REGULAR_EXPRESSION "small_ledger.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-126: the pages that name a feature's test and evidence and what waits for the owner, on three planted records.
+add_test(NAME ledger_cpp.report_pages
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/report_pages"
+            -P "${_mg_ledger_dir}/planning/report_pages.cmake")
+set_tests_properties(ledger_cpp.report_pages PROPERTIES
+    PASS_REGULAR_EXPRESSION "report_pages.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# MG-652, MG-1086: what `mg_ledger premerge`, `lint` and `spec-lifecycle apply` promise to refuse, on small planted repositories
+# under the build tree (their large case sets went with cf1b87619f). In the gate.
+add_test(NAME ledger_cpp.premerge_refusals
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/premerge_refusals" -P "${_mg_ledger_dir}/premerge_refusals.cmake")
+set_tests_properties(ledger_cpp.premerge_refusals PROPERTIES
+    PASS_REGULAR_EXPRESSION "premerge_refusals.cmake: all cases passed" TIMEOUT 300 LABELS "ledger_cpp")
+add_test(NAME ledger_cpp.spec_delete_refused
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/spec_delete_refused" -P "${_mg_ledger_dir}/spec_lifecycle/refusal.cmake")
+set_tests_properties(ledger_cpp.spec_delete_refused PROPERTIES
+    PASS_REGULAR_EXPRESSION "refusal.cmake: all [0-9]+ cases ok" TIMEOUT 300 LABELS "ledger_cpp")
+# The whole check takes minutes and stays outside the gate; these two parts of it (a few seconds each) run in every gate.
+foreach(_part saves race)
+    add_test(NAME ledger_cpp.crash_${_part}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/crash_${_part}" -DCASES=${_part} -P "${_mg_ledger_dir}/planning/crash.cmake")
+    set_tests_properties(ledger_cpp.crash_${_part} PROPERTIES
+        PASS_REGULAR_EXPRESSION "crash.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "ledger_cpp")
+endforeach()
 # Phase 2 wave 0 (owner decision 97, "### 5. Live ledger"): archived ledger rows, `mg_ledger compact` with its
 # before/after comparison, restore/reopen, planted bad stubs and the readers (validate, backlog, views, premerge, lint,
 # bind/record/set/wording) on a disposable repository under the build tree; the repository ledger is never read or

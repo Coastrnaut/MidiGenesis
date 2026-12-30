@@ -690,6 +690,15 @@ int caseMcp(const fs::path& fix) {
     CK(err);  // the input schema's enum refuses another dialect
     callTool("", "funk", &err);
     CK(err);  // and an empty source
+    {  // MG-3726 FR-004: a note of length 0 reaches the reader of the check as a warning, not as an error
+        const std::string head = "CHART 3\nSONG \"t\"\nTEMPO 100\nMETRE 4/4\nSWING 50\nKEY C D E F G A B\nPAT b BASS\nN 3:2:G1:90 9:2:A1:90\n"
+                                 "SECTION \"A\" bars=1\n1 b\nTAKE KICK 0 120 36 100 480 ";
+        const Json zero = callTool(head + "0 36 100\nEND OF SONG\n", "funk", &err);
+        CK(!err && zero.dump().find("chart.write.zero_length_note") != std::string::npos);
+        const Json clean = callTool(head + "120 36 100\nEND OF SONG\n", "funk", &err);
+        CK(!err && clean.dump().find("chart.write.zero_length_note") == std::string::npos);
+        CK(zero["accepted"].dump() == clean["accepted"].dump());
+    }
     std::printf("chart_check_check: mcp equals the core result on %d charts\n", compared);
     std::printf("chart_check_check mcp: OK\n");
     return 0;

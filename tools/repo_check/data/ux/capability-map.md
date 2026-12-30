@@ -378,8 +378,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `generatorSeedPolicy` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > SeedPolicy | 3 |  |
 | `generatorStartBar` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > StartBar | 3 |  |
 | `generatorStatus` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Status | 3 |  |
-| `generatorGuardNote` | control | Generators dock | Compose | Professional | Compose workspace > Generators > Preview of a pad or bass strategy | 3 | MG-1544 says what the pad and bass guard would change and why; changes nothing |
-| `generatorStop` | control | Generators dock | Compose | Professional | Compose workspace > Generators > Preview, then Stop | 3 | MG-1544 gives up the running preview; its result is never shown |
+| `generatorGuardNote` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview of a pad or bass strategy | 3 | MG-1544 says what the pad and bass guard would change and why; changes nothing |
+| `generatorStop` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Preview, then Stop | 3 | MG-1544 gives up the running preview; its result is never shown |
 | `generatorTable` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Table | 3 |  |
 | `generatorTarget` | control | Generators dock | Compose | Professional | Compose workspace > Generators; View menu > Generators > Target | 3 |  |
 | `instrumentPreviewPitch` | control | Instrument browser dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument browser | 2 | MG-515 audition pitch |
@@ -951,6 +951,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `previewProgram` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewStop` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
 | `previewTrack` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 |  |
+| `soundDeviceCheck` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 | MG-5336: plays a short sound on the output device; only when pressed |
+| `soundDeviceReport` | control | Instrument preview dock | Arrange | Both | Arrange workspace > Sound panel; View menu > Instrument preview | 2 | MG-5336 text only: what the check found |
 | `providerAllowlist` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerCapabilities` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
 | `providerLimitsRefused` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-4692 names a typed limit that was not taken |
@@ -1918,7 +1920,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioPayloadLost` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4379 the saved payload choice cannot be read, so the payload is shown |
 | `resumeChoice` | control | Composer session, question before Resume | Compose | Both | Header > Session controls > Resume | 1 | MG-3940 the items that will continue from the saved records |
 | `revisionRequestModelChange` | control | View > Compare candidates > Revision (Compare dock) | Compose | Both | View menu > Compare candidates > Revision tab | 2 | MG-3945 says that the model of the role changed since the candidate was made |
-| `sessionAnswerDropBox` | control | Main window (question before it closes or opens another song) | Global | Both | Shown when the window closes while the composer session holds AI work | 0 | MG-4399 question before an AI answer that could not be saved is lost |
+| `sessionAnswerDropBox` | control | Main window (question before it closes or opens another song) | Global | Both | Shown when the window closes while the composer session holds AI work | 0 | MG-4399 question before an AI answer or a rejection (MG-2900) that could not be saved is lost |
 | `sessionRequestRunsBox` | control | Main window (question before it closes or opens another song) | Global | Both | Shown when the window closes while the composer session holds AI work | 0 | MG-4399 question before the window closes while a request of the session runs |
 | `transcriptDeleteRecordsButton` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-4207 deletes the records of AI exchanges; asks first |
 | `transcriptEmptyLabel` | control | Transcripts dialog (Tools > Transcripts, workspace projects) | Global | Professional | Tools menu > Transcripts; command search | 3 | MG-4207 why the list is empty |

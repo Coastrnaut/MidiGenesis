@@ -8,7 +8,7 @@
 # <list> <args>`; with FIXTURE the check runs on that folder as its root without a file list. A non-zero exit of the
 # program fails the test; with SKIP_RETURN_CODE <n> (MG-1142: 77, passed through by the driver) that exit is a CTest
 # skip (Not Run), never a pass. Every registration is also written to <build>/repo_check/registrations.txt
-# (`<name>\t<subcommand>` per line) at the end of configure, for governance.r6_repo_check_batch_parity.
+# (`<name>\t<subcommand>` per line) at the end of configure, for `mg_repo_check batch-parity` (by hand; no CTest).
 # Portable: no cmd, powershell or Windows-only CMake commands.
 include_guard(GLOBAL)
 

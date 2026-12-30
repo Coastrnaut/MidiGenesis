@@ -89,7 +89,8 @@ bool hasErrors(const std::vector<Diagnostic>& ds);
 // U+200E/F, U+202A..U+202E, U+2066..U+2069 (`\u{XXXX}`); clips to maxBytes with "...". Applied by DiagnosticSink::report (message,
 // hint, path) and formatDiagnostic, so diagnostics never carry raw input control sequences.
 std::string sanitizeText(std::string_view text, std::size_t maxBytes = 1024);
-// MG-166: sanitizes every text field and keeps at most `limit` diagnostics plus one final "mgl.too_many_diagnostics" error;
+// MG-166: sanitizes every text field and keeps at most `limit` diagnostics plus one final "mgl.too_many_diagnostics" (an error
+// when the whole list has one, else a warning, MG-5331);
 // applied where stages concatenate diagnostics (compile, preview, plan check) so API results stay bounded.
 void boundDiagnostics(std::vector<Diagnostic>& ds, std::size_t limit = 100);
 std::size_t countCode(const std::vector<Diagnostic>& ds, const std::string& code);

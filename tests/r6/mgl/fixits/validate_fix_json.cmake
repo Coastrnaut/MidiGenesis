@@ -10,6 +10,7 @@
 #    text output of the fixable plan is unchanged too (fixes appear in JSON only). Since MG-1982 the goldens of
 #    warning-only, a plan without notes, also have its flag song.no_notes.
 #    Since MG-4024 the goldens of unknown-chord and warning-only also name the place of each warning; nothing else changed.
+#    Since MG-5331 the goldens of unknown-chord and fixable, both refused plans, have ok false and their error as a finding.
 # Inputs: -DMG=<midigenesis> -DMCP=<midigenesis_mcp> [-DWS=<midigenesis_ws>] -DGOLDEN=<tests/r6/mgl/fixits/golden>
 #         -DWORK=<scratch dir>
 cmake_minimum_required(VERSION 3.25)
@@ -81,6 +82,30 @@ foreach(_n plain-song unknown-chord warning-only fixable)
                     string(JSON _b ERROR_VARIABLE _eb GET "${_nv}" ${i} ${k})
                     if(NOT "${_a}|${_ea}" STREQUAL "${_b}|${_eb}")
                         fail("fixable: validation ${i} field ${k} changed ('${_a}' -> '${_b}')")
+                    endif()
+                endforeach()
+            endforeach()
+        endif()
+        # MG-5331: a refused plan answers ok false, and its error is a finding.
+        foreach(k ok errors warnings)
+            string(JSON _a ERROR_VARIABLE _ea GET "${_gjo}" ${k})
+            string(JSON _b ERROR_VARIABLE _eb GET "${_jo}" ${k})
+            if(NOT "${_a}|${_ea}" STREQUAL "${_b}|${_eb}")
+                fail("fixable: ${k} is '${_b}', golden '${_a}'")
+            endif()
+        endforeach()
+        string(JSON _gf LENGTH "${_gjo}" findings)
+        string(JSON _nf LENGTH "${_jo}" findings)
+        if(NOT _gf EQUAL _nf)
+            fail("fixable: ${_nf} findings, golden ${_gf}")
+        else()
+            math(EXPR _last "${_gf} - 1")
+            foreach(i RANGE ${_last})
+                foreach(k rule severity message hint line column)
+                    string(JSON _a ERROR_VARIABLE _ea GET "${_gjo}" findings ${i} ${k})
+                    string(JSON _b ERROR_VARIABLE _eb GET "${_jo}" findings ${i} ${k})
+                    if(NOT "${_a}|${_ea}" STREQUAL "${_b}|${_eb}")
+                        fail("fixable: finding ${i} field ${k} changed ('${_a}' -> '${_b}')")
                     endif()
                 endforeach()
             endforeach()

@@ -24,6 +24,9 @@ namespace mg::ws {
 
 inline constexpr const char* kSessionRecordSchema = "mg.composer.session/1";
 inline constexpr const char* kSessionDraftKey = "composer.session";
+// JSON "proposals" holds at most this many, those that wait for a decision first. The others follow in "more_proposals" (MG-4399), written
+// only when there are more: programs before it skip that key, and refuse a record whose first list is longer. Only the size of a stored
+// draft bounds the second list; a record that is too big is not written, and the write says so.
 inline constexpr std::size_t kMaxSessionProposals = 64;
 inline constexpr std::size_t kMaxSessionTasks = 64;
 inline constexpr std::size_t kMaxSessionText = 2000;

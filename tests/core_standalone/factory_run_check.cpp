@@ -212,6 +212,7 @@ struct StopRig {
     std::function<std::optional<UsageReading>(int k)> figures;  // reading k; unset: 10% and 20%
 
     StopRig(const fs::path& root, const std::string& caseName, const Arm& a) : name(caseName), arm(a) {
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
         r.run = root / ("stop-" + caseName);
         r.planted.subscription = true;
         r.planted.delayMs = 0;
@@ -663,6 +664,8 @@ MG_TEST_MAIN(factory_run_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_factory_check_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(root);
     const Arm arm = mockArm(root);
+    Arm sideBySide = arm;
+    sideBySide.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start on a route that reads the usage
 
     // --- MG-5223: the second look right before a paid song starts. First, because noStop ends the program after 120 s when a
     // waiting song is never woken; the cases below would use up CTest's time limit before that.
@@ -1213,6 +1216,298 @@ MG_TEST_MAIN(factory_run_check) {
         check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
+    // --- MG-5006 (ruling 360): a wrong login or session, another model or an unknown failure stops the batch; the answer is kept
+    {
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n";
+        const std::string said = R"({"type":"assistant","message":{"id":"a","model":"m","content":[{"type":"text","text":"SONG \"kept\""}],"stop_reason":"end_turn"}})" "\n";
+        RunOptions o;
+        o.jobs = 1;
+        struct Case {
+            const char* name;
+            FailureKind kind;
+            const char* code;
+            const char* runCode;
+            const char* words;
+        };
+        for (const Case& c : {Case{"key", FailureKind::PolicyRefused, "cli.api_key_source", "factory.api_key_source", "may have been charged to the account of the API key"},
+                              Case{"open", FailureKind::PolicyRefused, "cli.isolation_void", "factory.isolation_void", "Switch off in Claude Code"},
+                              Case{"model", FailureKind::PolicyRefused, "cli.model_swap", "factory.model_swap", "For another model, make a new plan"},
+                              Case{"new", FailureKind::Unsupported, "cli.not_known_here", "factory.unknown_failure", "No rule knows this failure (cli.not_known_here)"}}) {
+            Runner r;
+            r.run = root / ("stops-" + std::string(c.name));
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(c.kind, c.code, "planted reason");
+                x.rawStream = init + said;
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            const std::string tag = std::string("MG-5006 (") + c.name + "): ";
+            check(res.ok() && res.value().code == c.runCode && res.value().exitCode == 5 && r.planted.sends == 1, tag + "one send, exit 5: " + (res.ok() ? res.value().code : res.error().code));
+            const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+            const Json rec = readJson(attempt / "record.json");
+            check(rec["state"].asString() == "failed" && rec["code"].asString() == c.code && rec["reply_sha256"].asString().empty(), tag + "failed under its own code, no song");
+            check(rec["stopped_text"]["files"].asArray().size() == 1 && readFile(attempt / "reply-1.txt") == "SONG \"kept\"", tag + "the text is kept and named");
+            const std::string m = res.ok() ? res.value().message : std::string();
+            for (const std::string& w : {std::string("Song 1: planted reason."), std::string(c.words), std::string("cells/001/attempt-1 (reply-1.txt)"),
+                                         std::string("start the run again"), std::string("factory rerun --cell 1")})
+                check(m.find(w) != std::string::npos, tag + "the message says \"" + w + "\": " + m);
+            const auto again = r.go(arm, pool(2), o);
+            check(again.ok() && r.planted.sends == 2 && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  tag + "started again, only song 2 is sent");
+        }
+        // ruling 524: a server fault of the API says nothing about the login: that song fails, the batch goes on. The HTTP status decides:
+        // Claude's own error body gives claude.api_error, other providers give openai.TYPE, and only a body without a type gives http.NNN.
+        for (const auto& [code, status] : std::vector<std::pair<std::string, int>>{{"http.500", 500}, {"claude.api_error", 500}, {"openai.server_error", 503}}) {
+            Runner r;
+            r.run = root / ("server-" + code);
+            r.planted.answer = [&, c = code, s = status](int n) {
+                SendOutcome x = ok("x");
+                if (n <= 2) {
+                    x = failed(FailureKind::ServerError, c, "planted server error");
+                    x.response.failure.httpStatus = s;
+                }
+                return x;
+            };
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 3 && res.value().state != "stopped" && res.value().state != "paused" &&
+                      readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["state"].asString() == "failed" && !fs::exists(r.run / "cells" / "001" / "attempt-2") &&
+                      readJson(r.run / "cells" / "003" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  "ruling 524: " + code + " fails its song alone, every song is sent once: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+            std::istringstream lines(readFile(r.run / "events.log"));  // as if the program had ended before the end of the run was written
+            std::string kept;
+            for (std::string line; std::getline(lines, line);)
+                if (line.find("\trunner_end\t") == std::string::npos) kept += line + "\n";
+            writeFile(r.run / "events.log", kept);
+            const auto next = r.go(arm, pool(3), o);
+            check(next.ok() && next.value().state != "stopped" && r.planted.sends == 3,
+                  "ruling 524: " + code + " in a record does not stop the next start: " + (next.ok() ? next.value().code + " " + next.value().message : next.error().code));
+        }
+        {  // nothing came: the message says so
+            Runner r;
+            r.run = root / "stops-empty";
+            r.planted.answer = [](int) { return failed(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started"); };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 1 && res.value().message.find("No text came") != std::string::npos && res.value().message.find("The text that came") == std::string::npos,
+                  "MG-5006: a failure without an answer claims none");
+        }
+        // a call that ended early, or that the model's safety check stopped, still shows which login it had
+        const std::string stop = R"({"type":"result","subtype":"success","is_error":true,"stop_reason":"refusal","terminal_reason":"api_error","session_id":"s"})" "\n";
+        for (const bool late : {true, false}) {
+            Runner r;
+            r.run = root / (late ? "stops-late" : "stops-safety");
+            r.planted.answer = [&](int) {
+                SendOutcome x = late ? failed(FailureKind::Timeout, "cli.timeout", "the CLI run passed its wall-clock limit") : failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+                x.rawStream = init + said + (late ? std::string() : stop);
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.api_key_source")}, {"void_rule", Json("")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 1 &&
+                      (!late || res.value().message.find("the call also ended with cli.timeout") != std::string::npos),
+                  std::string("MG-5006: the login decides after ") + (late ? "a time limit: " : "a safety stop: ") + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+        }
+        {  // two at a time: the song that already runs ends and is recorded, no third one starts
+            Runner r;
+            r.run = root / "stops-two";
+            r.planted.gather = 2;
+            r.planted.answer = [](int n) { return n == 1 ? failed(FailureKind::PolicyRefused, "cli.isolation_void", "planted reason") : ok("x"); };
+            RunOptions two;
+            two.jobs = 2;
+            const auto res = r.go(arm, pool(3), two);
+            check(res.ok() && res.value().code == "factory.isolation_void" && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  "MG-5006: a song that already ran is recorded, and the batch is stopped");
+        }
+        {  // FR-009: a record of an earlier version with the label "another model" stops no later start; it is not rewritten
+            Runner r;
+            r.run = root / "old-label";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "cli.model_swap", "invented older reading");
+                x.rawStream = init + said + R"({"type":"assistant","message":{"id":"b","model":"<synthetic>","content":[{"type":"text","text":"Planted trouble."}]}})" "\n";
+                return x;
+            };
+            (void)r.go(arm, pool(3), o);
+            const fs::path file = r.run / "cells" / "001" / "attempt-1" / "record.json";
+            JsonObject old = readJson(file).asObject();  // as an earlier version wrote it
+            old.erase("stopped_text");
+            writeFile(file, Json(old).dump() + "\n");
+            const std::string before = readFile(file);
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 3 && res.value().state != "stopped" && res.value().state != "paused" && readFile(file) == before,
+                  "MG-5006: an old label stops nothing: " + (res.ok() ? res.value().code : res.error().code));
+            check(runStatus(r.run).ok(), "MG-5006: a run with an old label can be read");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            const auto rerun = r.go(arm, pool(3), again);
+            check(rerun.ok() && r.planted.sends == 4, "MG-5006: a song with an old label can be sent again by the person: " + (rerun.ok() ? rerun.value().code : rerun.error().code));
+        }
+        // FR-003, FR-004: an error class that the reader does not know stops at once; the others at the second of the same kind
+        {
+            Runner r;
+            r.run = root / "unknown-class";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::MalformedResponse, "cli.uncertain", "an error of a kind not known here ('planted_class')");
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.uncertain")}, {"unknown_error_class", Json("planted_class")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.unknown_failure" && res.value().exitCode == 5 && r.planted.sends == 1 && res.value().message.find("planted_class") != std::string::npos,
+                  "MG-5006: an unknown error class stops the batch: " + (res.ok() ? res.value().message : res.error().code));
+        }
+        for (const char* code : {"cli.execution_error", "cli.uncertain", "cli.malformed"}) {
+            Runner r;
+            r.run = root / ("twice-" + std::string(code).substr(4));
+            r.planted.answer = [&](int n) {
+                SendOutcome x = failed(FailureKind::ServerError, code, "planted");
+                x.errorKey = n == 1 ? "a" : "b";  // the first differs from the second: no brake yet
+                return x;
+            };
+            const auto res = r.go(arm, pool(5), o);
+            check(res.ok() && res.value().code == "factory.repeated_error" && res.value().exitCode == 5 && r.planted.sends == 3,
+                  std::string("MG-5006: ") + code + " twice in a row stops the batch: " + (res.ok() ? res.value().code : res.error().code));
+        }
+        {  // a program that never started: the message claims no payment
+            Runner r;
+            r.run = root / "not-started";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::Unsupported, "cli.start_failed", "planted");
+                x.reachedModel = false;
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 1 && res.value().message.find("pay again") == std::string::npos &&
+                      res.value().message.find("Nothing was sent for this song") != std::string::npos && res.value().message.find("(cli.start_failed)") != std::string::npos &&
+                      readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["next_action"].asString().find("pay again") == std::string::npos,
+                  "MG-5006: nothing was started, so nothing is said to be paid again: " + (res.ok() ? res.value().message : res.error().code));
+        }
+        // another model: also after a call that ended early, and after a safety stop whose messages all came from that model
+        for (const char* ended : {"cli.timeout", "cli.output_too_large", "cli.continued", ""}) {
+            const bool safety = !*ended;
+            Runner r;
+            r.run = root / ("model-late-" + std::string(safety ? "safety" : std::string(ended).substr(4)));
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(safety ? FailureKind::PolicyRefused : FailureKind::Timeout, safety ? "cli.model_swap" : ended, "planted ending");
+                x.rawStream = init + said + (safety ? stop : std::string());
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.model_swap")}, {"void_rule", Json("")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.model_swap" && r.planted.sends == 1,
+                  std::string("MG-5006: another model decides after ") + (safety ? "a safety stop: " : std::string(ended) + ": ") + (res.ok() ? res.value().code : res.error().code));
+        }
+        {  // three songs, two at a time, a slow after-send reading of song 1: the stop is there before it, so song 3 never starts
+            Runner r;
+            r.run = root / "stops-before-reading";
+            r.planted.subscription = true;
+            r.planted.gather = 2;
+            std::atomic<int> reads{0};
+            std::atomic<bool> reading{false}, askedAgain{false};
+            std::atomic<std::int64_t> t{1800000000};
+            const auto waitFor = [](const std::atomic<bool>& what, int seconds) {
+                const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
+                while (!what && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            };
+            r.planted.answer = [&](int n) {
+                if (n == 1) return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+                if (n == 2) waitFor(reading, 30);
+                return ok("x");
+            };
+            RunOptions plan;
+            plan.dryRun = true;
+            const auto planned = r.go(sideBySide, pool(3), plan);
+            (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
+            RunOptions two;
+            two.jobs = 2;
+            two.clock = [&t] { return ++t; };
+            two.usage = [&]() -> std::optional<UsageReading> {
+                const int k = ++reads;  // 1, 2: before songs 1 and 2; 3: after song 1; 5: a job asks for song 3
+                if (k == 3) {
+                    reading = true;
+                    waitFor(askedAgain, 5);
+                }
+                if (k >= 5) askedAgain = true;
+                return UsageReading{10, 20, t.load(), "planted"};
+            };
+            const auto res = r.go(sideBySide, pool(3), two);
+            check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+                  "MG-5006: no third song starts while song 1 is still being recorded: sends " + std::to_string(r.planted.sends.load()) + " " + (res.ok() ? res.value().code : res.error().code));
+        }
+        {  // the run has already stopped for another reason: the API key of the other song is named too
+            Runner r;
+            r.run = root / "stops-both";
+            r.planted.gather = 2;
+            r.planted.answer = [](int n) {
+                return n == 1 ? failed(FailureKind::PolicyRefused, "cli.isolation_void", "first planted reason") : failed(FailureKind::PolicyRefused, "cli.api_key_source", "second planted reason");
+            };
+            RunOptions two;
+            two.jobs = 2;
+            const auto res = r.go(arm, pool(3), two);
+            const std::string said2 = res.ok() ? res.value().message : res.error().code;
+            check(r.planted.sends == 2 && said2.find("first planted reason") != std::string::npos && said2.find("second planted reason") != std::string::npos && said2.find("also showed") != std::string::npos,
+                  "MG-5006: both reasons are in the message: " + said2);
+        }
+        {  // the answer cannot be stored and shows an API key: the stop for the file keeps its code, the key is named
+            Runner r;
+            r.run = root / "stops-unsaved-key";
+            r.planted.answer = [&](int) {
+                SendOutcome x = failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+                x.rawStream = init + said;
+                x.streamUnsaved = true;
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.reply_unsaved" && r.planted.sends == 1 && res.value().message.find("also showed: planted reason") != std::string::npos,
+                  "MG-5006: an unsaved answer and an API key are both named: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+        }
+        {  // an open session and an API key together: both are named
+            Runner r;
+            r.run = root / "open-and-key";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "cli.isolation_void", "the session loaded a plugin");
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("cli.isolation_void")}, {"auth_source", Json("PLANTED")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "factory.isolation_void" && res.value().message.find("charged to the account of the API key") != std::string::npos,
+                  "MG-5006: the API key is named beside the open session: " + (res.ok() ? res.value().message : res.error().code));
+        }
+        {  // the network was closed while the song ran, and it had used an API key: the pause names the key
+            Runner r;
+            r.run = root / "offline-and-key";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(FailureKind::PolicyRefused, "net.offline", "the network mode is Offline");
+                x.reachedModel = true;
+                x.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json("net.offline")}, {"auth_source", Json("PLANTED")}})}})}});
+                return x;
+            };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && res.value().code == "net.offline" && r.planted.sends == 1 && res.value().message.find("charged to the account of the API key") != std::string::npos,
+                  "MG-5006: a pause by Offline names the API key too: " + (res.ok() ? res.value().code + " " + res.value().message : res.error().code));
+        }
+        // a failure of one song only: the next song is sent, for every such code
+        const std::vector<std::pair<FailureKind, const char*>> alone = {
+            {FailureKind::Refusal, "cli.safety_stop"},          {FailureKind::MalformedResponse, "cli.malformed"},
+            {FailureKind::MalformedResponse, "cli.empty_reply"}, {FailureKind::Timeout, "cli.timeout"},               {FailureKind::Timeout, "cli.idle_timeout"},
+            {FailureKind::ServerError, "cli.error_result"},     {FailureKind::ServerError, "cli.execution_error"},   {FailureKind::LimitExceeded, "cli.max_turns"},
+            {FailureKind::LimitExceeded, "cli.continued"},      {FailureKind::LimitExceeded, "cli.output_too_large"}, {FailureKind::InvalidRequest, "cli.prompt_too_long"}};
+        for (const auto& [kind, code] : alone) {
+            Runner r;
+            r.run = root / ("goes-on-" + std::string(code).substr(4));
+            const SendOutcome first = failed(kind, code, "planted");
+            r.planted.answer = [&first](int n) { return n == 1 ? first : ok("x"); };
+            const auto res = r.go(arm, pool(2), o);
+            check(res.ok() && r.planted.sends == 2 && res.value().state != "stopped" && res.value().state != "paused" &&
+                      readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied",
+                  std::string("MG-5006: after ") + code + " the batch goes on with song 2: " + (res.ok() ? res.value().code : res.error().code));
+        }
+    }
+
     // --- MG-4369 T036 (SC-005): an old record without `repeats` reads as before (not measured, no note); one with it says so
     {
         Runner r;
@@ -1242,6 +1537,197 @@ MG_TEST_MAIN(factory_run_check) {
               "a record with repeats shows the count and the plain words");
         check(cellStates(r.run).value()[0].repeats.isNull() && cellStates(r.run).value()[0].repeatsNote.empty(),
               "the old record's cell holds no repeats");
+    }
+    // --- MG-5006: the program ended between such an answer and the stop. The next start judges the stored output by the rules of the live
+    // answer, keeps its text and stops before its first send; the start after that sends the songs that are left.
+    {
+        const auto initLine = [](const std::string& model, const std::string& key, const std::string& plugins = "") {
+            return R"({"type":"system","subtype":"init","session_id":"s","model":")" + model + R"(","tools":[],"mcp_servers":[],"plugins":[)" + plugins + R"(],"apiKeySource":")" + key + "\"}\n";
+        };
+        const auto saidLine = [](const std::string& model) {
+            return R"({"type":"assistant","message":{"id":"a","model":")" + model + R"(","content":[{"type":"text","text":"SONG \"kept\""}],"stop_reason":"end_turn"}})" "\n";
+        };
+        const std::string key = initLine("mock-model", "ANTHROPIC_API_KEY"), clean = initLine("mock-model", "none"), said = saidLine("mock-model");
+        const auto unfinished = [](Runner& r, int cell, const std::string& stream) {  // as a program leaves it that ended before the outcome
+            const fs::path attempt = r.run / "cells" / ("00" + std::to_string(cell)) / "attempt-1";
+            writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                                                               {"request_sha256", readJson(r.run / "run.json")["cells"].asArray()[static_cast<std::size_t>(cell - 1)]["request_sha256"]}}).dump());
+            writeFile(attempt / "stream.jsonl", stream);
+        };
+        const auto planned = [&](Runner& r, const std::string& name, int songs) {
+            r.run = root / name;
+            r.planted.answer = [](int) { return ok("x"); };
+            RunOptions plan;
+            plan.dryRun = true;
+            (void)r.go(arm, pool(songs), plan);
+        };
+        const auto shown = [](const Result<RunResult>& res) { return res.ok() ? res.value().code + " " + res.value().message : res.error().code + " " + res.error().message; };
+        RunOptions one;
+        one.jobs = 1;
+        struct Kept {
+            const char* name;
+            std::string stream;
+            const char* code;
+            const char* words;
+            bool text;
+        };
+        for (const Kept& k : {Kept{"key", key + said, "factory.api_key_source", "may have been charged", true},
+                              Kept{"key-cut-line", key + R"({"type":"assistant","message":{"id":"a","mo)", "factory.api_key_source", "No text came", false},
+                              Kept{"open", initLine("mock-model", "none", R"({"name":"p"})") + said, "factory.isolation_void", "plugin", true},
+                              Kept{"open-and-key", initLine("mock-model", "ANTHROPIC_API_KEY", R"({"name":"p"})") + said, "factory.isolation_void", "also used an API key", true},
+                              Kept{"model", initLine("other-model", "none") + saidLine("other-model"), "factory.model_swap", "which models your login can use", true},
+                              Kept{"no-init", said, "factory.isolation_void", "nothing", true}}) {
+            const std::string tag = std::string("MG-5006, ended before the stop (") + k.name + "): ";
+            Runner r;
+            planned(r, "stops-killed-" + std::string(k.name), 3);
+            unfinished(r, 1, k.stream);
+            const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+            const std::string record = readFile(attempt / "record.json");
+            const auto res = r.go(arm, pool(3), one);
+            check(res.ok() && res.value().code == k.code && res.value().exitCode == 5 && r.planted.sends == 0, tag + "stopped before the first send: " + shown(res));
+            const std::string m = res.ok() ? res.value().message : std::string();
+            check(m.find(" This is from an earlier start, not from this one. The batch stops, so that you can check it first.") != std::string::npos,
+                  tag + "the message says that the fault is not from this start: " + m);
+            check(m.find("Song 1: ") == 0 && m.find(k.words) != std::string::npos && m.find(k.text ? "cells/001/attempt-1 (reply-1.txt)" : "cells/001/attempt-1") != std::string::npos,
+                  tag + "the message names the song, the fault and the kept answer: " + m);
+            check(!k.text || readFile(attempt / "reply-1.txt") == "SONG \"kept\"", tag + "the text of the answer is kept");
+            const auto states = cellStates(r.run).value();
+            check(states[0].state == "failed" && states[0].attempt == 1 && states[1].attempt == 0 && states[2].attempt == 0 && readFile(attempt / "record.json") == record,
+                  tag + "song 1 failed, its record is as it was, and no other song was started");
+            const auto again = r.go(arm, pool(3), one);
+            check(again.ok() && r.planted.sends == 2 && again.value().state != "stopped" && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  tag + "started again, the two other songs are sent and song 1 is not: " + shown(again));
+        }
+        {  // the stored output is there and can't be read: nobody knows whether text came
+            Runner r;
+            planned(r, "stops-killed-unreadable", 2);
+            unfinished(r, 1, "");
+            const fs::path stream = r.run / "cells" / "001" / "attempt-1" / "stream.jsonl";
+            fs::remove(stream);
+            writeFile(stream / "in-the-way", "x");
+            const auto res = r.go(arm, pool(2), one);
+            const std::string m = shown(res);
+            check(res.ok() && res.value().code == "factory.isolation_void" && r.planted.sends == 0 && m.find("(stream.jsonl) can't be read") != std::string::npos &&
+                      m.find("The output is in cells/001/attempt-1; whether text came is not known.") != std::string::npos && m.find("No text came") == std::string::npos,
+                  "MG-5006, ended before the stop: an output that can't be read is said to be that: " + m);
+            const auto again = r.go(arm, pool(2), one);
+            check(again.ok() && r.planted.sends == 1 && again.value().state != "stopped", "MG-5006: and then song 2 is sent: " + shown(again));
+        }
+        for (const char* file : {"cells/001/attempt-1/recovery.json", "events.log"}) {  // the stop can't be marked as told: it comes again and names the file
+            Runner r;
+            planned(r, "stops-killed-again-" + fs::path(file).stem().string(), 2);
+            unfinished(r, 1, key + said);
+            std::error_code none;
+            fs::remove(r.run / file, none);
+            writeFile(r.run / file / "in-the-way", "x");
+            for (int k = 1; k <= 2; ++k) {
+                const auto res = r.go(arm, pool(2), one);
+                const std::string m = shown(res), again = std::string(" This stop comes again at every start until ") + file + " can be read and written.";
+                check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0 && m.find(again) != std::string::npos && m.find(again) == m.rfind(again),
+                      std::string("MG-5006: the file that brings the stop back is named, start ") + std::to_string(k) + ": " + m);
+            }
+            fs::remove_all(r.run / file);
+            (void)r.go(arm, pool(2), one);
+            const auto after = r.go(arm, pool(2), one);
+            check(after.ok() && r.planted.sends == 1 && after.value().state != "stopped", std::string("MG-5006: once ") + file + " can be used, the song that is left is sent: " + shown(after));
+        }
+        {  // events.log can't be written at a live stop: the person hears that the stop comes again
+            Runner r;
+            r.run = root / "stops-log-blocked";
+            r.planted.answer = [&](int) {
+                fs::remove(r.run / "events.log");
+                writeFile(r.run / "events.log" / "in-the-way", "x");
+                return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason");
+            };
+            const auto res = r.go(arm, pool(2), one);
+            const std::string m = shown(res);
+            check(res.ok() && r.planted.sends == 1 && m.find(" until events.log can be read and written.") != std::string::npos && m.find("earlier start") == std::string::npos &&
+                      readJson(r.run / "status.json")["message"].asString() == res.value().message,
+                  "MG-5006: a live stop that events.log can't take: " + m);
+        }
+        {  // the message is stored before events.log says that it was told
+            Runner r;
+            r.run = root / "stops-order";
+            r.planted.answer = [](int) { return failed(FailureKind::PolicyRefused, "cli.api_key_source", "planted reason"); };
+            std::string message, log;
+            RunOptions seen = one;
+            seen.onStep = [&](const char* step, int) {
+                if (std::string(step) != "status") return;
+                message = readJson(r.run / "status.json")["message"].asString();
+                log = readFile(r.run / "events.log");
+            };
+            const auto res = r.go(arm, pool(2), seen);
+            check(res.ok() && !message.empty() && message == res.value().message && !log.empty() && log.find("\trunner_end\t") == std::string::npos &&
+                      log.find("\tstop\t0\t") == std::string::npos && readFile(r.run / "events.log").find("\trunner_end\t") != std::string::npos,
+                  "MG-5006: status.json holds the message before events.log has the end: " + message + " | " + log);
+        }
+        {  // two at a time: both answers are told at once, and nothing is sent
+            Runner r;
+            planned(r, "stops-killed-two", 4);
+            unfinished(r, 1, key + said);
+            unfinished(r, 2, initLine("mock-model", "none", R"({"name":"p"})") + said);
+            RunOptions two;
+            two.jobs = 2;
+            const auto res = r.go(arm, pool(4), two);
+            check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0 && res.value().message.find("Song 2 also showed: ") != std::string::npos,
+                  "MG-5006, ended before the stop, two at a time: no send, both songs named: " + shown(res));
+            const auto again = r.go(arm, pool(4), two);
+            check(again.ok() && r.planted.sends == 2 && again.value().state != "stopped", "MG-5006: and then songs 3 and 4 are sent: " + shown(again));
+        }
+        {  // a rerun is a start too: first the stop, then the person's second yes
+            Runner r;
+            planned(r, "stops-killed-rerun", 2);
+            unfinished(r, 1, key + said);
+            RunOptions rerun = one;
+            rerun.rerunCell = 1;
+            const auto res = r.go(arm, pool(2), rerun);
+            check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0, "MG-5006, ended before the stop: a rerun stops first: " + shown(res));
+            const auto again = r.go(arm, pool(2), rerun);
+            check(again.ok() && r.planted.sends == 1 && fs::exists(r.run / "cells" / "001" / "attempt-2" / "record.json"), "MG-5006: and sends the song when it is asked again: " + shown(again));
+        }
+        for (const auto& [name, stream] : std::vector<std::pair<std::string, std::string>>{{"nothing", ""}, {"first-line-cut", key.substr(0, 40)}, {"clean", clean + said}}) {
+            Runner r;  // no fault is seen: the song stays uncertain as before, and the next one is sent
+            planned(r, "stops-killed-" + name, 2);
+            unfinished(r, 1, stream);
+            const auto res = r.go(arm, pool(2), one);
+            const auto states = cellStates(r.run).value();
+            check(res.ok() && r.planted.sends == 1 && states[0].state == "uncertain" && states[0].code == "factory.runner_gone",
+                  "MG-5006, ended before the stop (" + name + "): uncertain, nothing is claimed: " + shown(res));
+        }
+        {  // the record was finished, and the program ended before the run could say why it stops: the same message, once
+            Runner r;
+            r.run = root / "stops-killed-late";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                CliExpectations e;
+                e.model = "mock-model";
+                SendOutcome x;
+                x.response = parseCliStream(key + said, e, false).response;
+                x.rawStream = key + said;
+                return x;
+            };
+            const auto live = r.go(arm, pool(2), one);
+            check(live.ok() && live.value().code == "factory.api_key_source" && r.planted.sends == 1, "MG-5006: the live stop: " + shown(live));
+            std::istringstream lines(readFile(r.run / "events.log"));
+            std::string kept;
+            for (std::string line; std::getline(lines, line);)
+                if (line.find("\tstop\t0\t") == std::string::npos && line.find("\trunner_end\t") == std::string::npos) kept += line + "\n";
+            writeFile(r.run / "events.log", kept);
+            const auto res = r.go(arm, pool(2), one);
+            std::string later = live.ok() ? live.value().message : std::string();  // the live message, and that it is not from this start
+            const std::string stops = " The batch stops, because the next song would go the same way.";
+            if (const auto at = later.find(stops); at != std::string::npos)
+                later.replace(at, stops.size(), " This is from an earlier start, not from this one. The batch stops, so that you can check it first.");
+            check(res.ok() && live.ok() && res.value().code == live.value().code && res.value().message == later && later != live.value().message && r.planted.sends == 1,
+                  "MG-5006: ended after the record and before the stop: the same message as from an earlier start, no send: " + shown(res));
+            const auto again = r.go(arm, pool(2), one);
+            check(again.ok() && r.planted.sends == 2 && again.value().state != "stopped", "MG-5006: and then the song that is left is sent: " + shown(again));
+            Runner k;  // the same answer, judged from the stored output alone
+            planned(k, "stops-killed-same", 2);
+            unfinished(k, 1, key + said);
+            const auto stored = k.go(arm, pool(2), one);
+            check(stored.ok() && live.ok() && stored.value().message == later, "MG-5006: the stored answer gives the message of the live one: " + shown(stored));
+        }
     }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
@@ -1416,7 +1902,7 @@ MG_TEST_MAIN(factory_run_check) {
         int plantAfter = 1000;
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(12), plan);
+        auto planned = r.go(sideBySide, pool(12), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 12;
@@ -1425,7 +1911,7 @@ MG_TEST_MAIN(factory_run_check) {
             const int n = ++readings;
             return UsageReading{n > plantAfter ? 96.0 : 10.0, 20.0, ++t, "planted"};
         };
-        auto res = r.go(arm, pool(12), o);
+        auto res = r.go(sideBySide, pool(12), o);
         check(res.ok() && res.value().state == "done" && r.planted.peak == 12, "jobs 12 with a fresh reading per start: 12 in flight");
         {
             const Json rec = readJson(r.run / "cells" / "003" / "attempt-1" / "record.json");
@@ -1441,11 +1927,11 @@ MG_TEST_MAIN(factory_run_check) {
         // flight, so the first 4 readings are the 4 start readings on a loaded runner too (CI saw 3 starts otherwise).
         q.planted.gather = 4;
         q.planted.answer = [](int) { return ok("x"); };
-        auto planned2 = q.go(arm, pool(12), plan);
+        auto planned2 = q.go(sideBySide, pool(12), plan);
         (void)writeConsent(q.run, planned2.value().planSha256, q.clock, kTestProgramSha256);
         readings = 0;
         plantAfter = 4;
-        auto paused = q.go(arm, pool(12), o);
+        auto paused = q.go(sideBySide, pool(12), o);
         check(paused.ok() && paused.value().code == "cli.usage.five_hour_pause" && q.planted.sends == 4, "96% after 4 starts: 0 further starts");
         RunOptions bad;
         bad.jobs = 17;
@@ -1702,7 +2188,7 @@ MG_TEST_MAIN(factory_run_check) {
         };
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(4), plan);
+        auto planned = r.go(sideBySide, pool(4), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 2;
@@ -1718,7 +2204,7 @@ MG_TEST_MAIN(factory_run_check) {
             if (k >= 5) gateAskedAgain = true;
             return UsageReading{10.0, 20.0, ++t, "planted"};
         };
-        const auto res = r.go(arm, pool(4), o);
+        const auto res = r.go(sideBySide, pool(4), o);
         const Json rec1 = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
         check(res.ok() && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5 && r.planted.sends == 2 &&
                   !fs::exists(r.run / "cells" / "003" / "attempt-1"),
@@ -1760,7 +2246,7 @@ MG_TEST_MAIN(factory_run_check) {
         };
         RunOptions plan;
         plan.dryRun = true;
-        auto planned = r.go(arm, pool(4), plan);
+        auto planned = r.go(sideBySide, pool(4), plan);
         (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 2;
@@ -1778,7 +2264,7 @@ MG_TEST_MAIN(factory_run_check) {
             return UsageReading{10.0, 20.0, ++t, "planted"};
         };
         // song 1's own reading after the send comes while #4 is held: for "usage_after" it is the one that gives no figures
-        const auto res = r.go(arm, pool(4), o);
+        const auto res = r.go(sideBySide, pool(4), o);
         const std::string code = why == "cli.weekly_limit" ? "factory.weekly_limit" : why == "usage_after" ? "factory.usage_unsettled" : "factory.reply_unsaved";
         check(sawRead && sawStop, "MG-4562 (" + why + "): the rig held the reading before song 3 until song 1's reason to stop was known");
         check(r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
@@ -1876,7 +2362,7 @@ MG_TEST_MAIN(factory_run_check) {
             else writeFile(r.run / why, "");
         };
         r.planted.answer = [&](int n) {
-            return n == 2 ? failed(FailureKind::PolicyRefused, "cli.planted_refusal", "planted refusal") : ok("SONG \"x\"\nEND OF SONG\n");
+            return n == 2 ? failed(FailureKind::InvalidRequest, "cli.prompt_too_long", "planted refusal")  /* MG-5006: a code that no rule names would stop the run */ : ok("SONG \"x\"\nEND OF SONG\n");
         };
         RunOptions plan;
         plan.dryRun = true;

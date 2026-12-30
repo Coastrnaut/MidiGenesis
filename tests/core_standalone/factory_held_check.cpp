@@ -79,6 +79,7 @@ struct Drill {
     std::set<int> wasBooked;
     std::atomic<bool> offline{false};
     std::atomic<int> usagePercent{-1};  // -1: a route without a usage reading and an approval
+    Json caps;  // the cost cap, part of the plan that is approved
     std::function<void(RunOptions&)> more;
     std::vector<std::string> waiting;
     std::mutex m;
@@ -102,6 +103,7 @@ struct Drill {
         o.jobs = jobs;
         o.heartbeatSeconds = heartbeatSeconds;
         o.control = std::move(control);
+        o.caps = caps;
         o.programSha256 = std::string(64, 'e');  // the approval names it (MG-4369: "unknown" never matches)
         o.clock = [this] { return clock.load(); };
         o.steadyClock = [this] { return steady.load(); };
@@ -232,10 +234,29 @@ std::string takeAs(const fs::path& run, std::int64_t now) {
 
 }  // namespace
 
+// MG-4858 with MG-4833: a start line counts as a sent song, except after a whole line which says that nothing was started.
+void takenBackStart(const fs::path& root) {
+    const fs::path run = root / "taken_back";
+    fs::create_directories(run / "cells");
+    const std::string start = "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n", back = "2027-01-15T08:00:01Z\tend\t3\t1\tpending\tcli.usage.weekly_stop\n";
+    const auto last = [&](const std::string& log) {
+        std::ofstream(run / "events.log", std::ios::binary | std::ios::trunc) << log;
+        const AttemptsSeen seen = attemptsSeen(run, 3);
+        return seen.sure ? seen.last : -1;
+    };
+    check(last(start) == 1, "MG-4858: a start line alone counts as a sent song");
+    check(last(start + back) == 0, "MG-4858: taken back, the song was not sent");
+    check(last(start + back + start) == 1, "MG-4858: started again, it counts again");
+    check(last(start + back.substr(0, back.find("ding\t"))) == 1, "MG-4858: a line cut off inside the word takes nothing back");
+    check(last(start + "2027-01-15T08:00:01Z\tend\t3\t1\trefused\tcli.usage.weekly_stop\n") == 1, "MG-4858: every other end keeps the start");
+    check(last(start + "2027-01-15T08:00:01Z\tend\t4\t1\tpending\tcli.usage.five_hour_pause\n") == 1, "MG-4858: the line of another song takes nothing back");
+}
+
 MG_TEST_MAIN(factory_held_check) {
     const fs::path root = fs::temp_directory_path() / ("mg_factory_held_" + std::to_string(platform::currentProcessId()));
     fs::remove_all(root);
     fs::create_directories(root);
+    takenBackStart(root);
 
     for (const auto howLong : {500ms, 2000ms}) {
         const std::string ms = std::to_string(howLong.count());
@@ -479,6 +500,72 @@ MG_TEST_MAIN(factory_held_check) {
         check(r.code == "factory.lock_held" && d.sent(1) == 1 && d.sent(3) == 0, "B2 the run ends itself" + told(r));
         check(d.sent(2) == 0 && r.sends == 1 && d.state(2) == "refused", "B2 the booked song doesn't start after that" + told(r));
         check(has(r.message, "Song 2 was not sent.") && has(r.message, "factory rerun --cell 2"), "B2 the text names the song" + told(r));
+    }
+    // MG-5323: song 1 came in full and showed no five-hour figure, so songs 2 and 3 go side by side. Song 3 is booked and then waits for the lock.
+    // Meanwhile the figure comes, song 2 is still being made and nobody can tell what a song uses. The cap has room for three songs: a booking
+    // that is kept leaves none for song 3.
+    for (const bool waits : {false, true}) {  // true: with "wait for the reset"
+        const std::string name = std::string("MG-5323 booked, use unknown") + (waits ? ", waits for the reset" : "");
+        Drill d(root, waits ? "booked-unknown-waits" : "booked-unknown", 3);
+        d.usagePercent = 10;
+        d.caps = usdCaps("3", "1").value();
+        const auto times = [&](const std::string& what) {
+            const std::string log = get(d.run / "events.log");
+            int n = 0;
+            for (auto at = log.find(what); at != std::string::npos; at = log.find(what, at + 1)) ++n;
+            return n;
+        };
+        std::atomic<bool> fiveHour{false};
+        std::thread other;
+        d.more = [&](RunOptions& o) {
+            o.usage = [&]() -> std::optional<UsageReading> {
+                const bool five = fiveHour;
+                UsageReading u{five ? 10.0 : 0.0, 10, d.clock, "reader"};
+                u.fiveHourReported = five;
+                return u;
+            };
+            if (!waits) return;
+            o.waitForReset = true;
+            o.resetPollSeconds = o.resetTickMs = 1;
+            o.print = [&d, say = o.print](const std::string& line) {
+                say(line);
+                if (has(line, "\"waiting\"")) d.clock += 2;  // the next look at the usage is due
+            };
+        };
+        d.booked = [&](int n) {
+            if (n != 3) return;
+            check(d.waitFor([&] { return d.sent(2) == 1; }), name + ": song 2 is under way");
+            const std::string mine = get(d.lock());
+            put(d.lock(), "{");
+            fiveHour = true;
+            other = std::thread([&, mine] {
+                check(d.waitFor([&] { return times("\tlock_wait\t3\t") == 1; }, 20s), name + ": song 3 waits for the lock");
+                put(d.lock(), mine);
+            });
+        };
+        d.during = [&](int n) {
+            if (n == 2) d.waitFor([&] { return times("\tusage_headroom\t3\t") > 0 || d.sent(3) > 0; }, 20s);
+        };
+        auto control = std::make_shared<RunControl>();
+        const RunResult r = d.go(2, 30, control);
+        if (other.joinable()) other.join();
+        check(times("\tusage_headroom\t3\t") == 1 && times("\tend\t3\t1\tpending\tfactory.usage_headroom_five_hour") == 1,
+              name + ": song 3 is refused once and its booking given back once" + told(r));
+        check(control->going == 0, name + ": no song counts as going at the end: " + std::to_string(control->going));
+        if (waits) {
+            check(r.state == "done" && d.eachOnce() && r.sends == 3, name + ": after the wait song 3 is sent, once" + told(r));
+            check(times("\treset_wait\t") == 1, name + ": the run waited" + told(r));
+            continue;
+        }
+        check(r.state == "paused" && r.code == "factory.usage_headroom_five_hour" && r.exitCode == 4, name + ": the run pauses" + told(r));
+        check(has(r.message, "this run can't tell yet how much of your five-hour usage one song takes, and other songs are still being made; cell 3 was not started; this song was not sent; the next start of the run sends it"),
+              name + ": the reason" + told(r));
+        check(d.sent(3) == 0 && d.allSends() == 2 && r.sends == 2 && !fs::exists(attemptFolder(d.run, 3, 1)),
+              name + ": nothing was sent for song 3, and songs 1 and 2 alone count: " + std::to_string(r.sends) + told(r));
+        const RunResult rest = d.go(2);
+        check(rest.state == "done" && d.eachOnce() && rest.sends == 1, name + ": the next Start sends song 3, and no other song again" + told(rest));
+        const RunResult again = d.go(2);
+        check(d.eachOnce() && again.sends == 0, name + ": one more Start sends nothing" + told(again));
     }
     if constexpr (kHoldsBlock) {  // N1: the log is held from the moment at which the run's files are checked: no song is left out silently
         Drill d(root, "log-at-start", 3);

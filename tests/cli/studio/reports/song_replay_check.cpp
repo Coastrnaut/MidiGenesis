@@ -1,5 +1,5 @@
 // MG-2609: the build of every version and audit row, and the replay of a song's kept plans.
-// replay, difference, toolchain, creation DIR, changed_file DIR, two_builds, audit.
+// replay, difference, sound_rules (MG-5322), toolchain, creation DIR, changed_file DIR, two_builds, audit.
 #include "mg_test_main.h"
 
 #include <algorithm>
@@ -8,6 +8,8 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/replay.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/history_replay.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -19,25 +21,33 @@ using namespace mg;
 
 namespace {
 
-mgl::Project planned(int tempo, std::uint64_t seed) {
-    const auto parsed = mgl::parseText("MGL 1\nCOMPOSITION \"Replay\"\nKEY C_MAJOR\nTEMPO " + std::to_string(tempo) + R"(
-METER 4/4
-SECTION VERSE 4 BARS { TYPE VERSE; ENERGY 0.5 }
-HARMONY main { C | G | Am | F }
-TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
-TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
-)");
+mgl::Project madeFrom(const std::string& plan, std::uint64_t seed, int soundRules) {
+    const auto parsed = mgl::parseText(plan);
     mgl::Project p;
     EXPECT(parsed.ok(), "the plan of the test is valid");
     if (!parsed.ok()) return p;
     p.plan = *parsed.document;
     mgl::CompileOptions options;
     options.seed = seed;
+    options.soundRules = soundRules;
     const auto compiled = mgl::compile(p.plan, options);
     EXPECT(compiled.ok(), "the plan of the test compiles");
     if (compiled.ok()) p.score = *compiled.composition;
     return p;
 }
+
+std::string bandPlan(int tempo, const std::string& verse) {
+    return "MGL 1\nCOMPOSITION \"Replay\"\nKEY C_MAJOR\nTEMPO " + std::to_string(tempo) + "\nMETER 4/4\nSECTION VERSE 4 BARS { TYPE VERSE; " + verse + R"( }
+HARMONY main { C | G | Am | F }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
+)";
+}
+
+mgl::Project planned(int tempo, std::uint64_t seed) { return madeFrom(bandPlan(tempo, "ENERGY 0.5"), seed, mgl::CompileOptions{}.soundRules); }
+
+// MG-5322: a section with an ENERGY and a TENSION, in which sound rules 2 and 3 give other loudness.
+mgl::Project tense(int tempo, int soundRules) { return madeFrom(bandPlan(tempo, "ENERGY 0.6; TENSION 0.9"), 7, soundRules); }
 
 std::string saveCompiled(Song& song, const mgl::Project& p, std::optional<ws::PlanOrigin> origin = std::nullopt) {
     auto svc = song.service();
@@ -141,6 +151,54 @@ void difference() {
     b[13] = static_cast<std::uint8_t>(b[13] ^ 1);
     const auto beat = mgl::firstEventDifference(a, b);
     EXPECT(beat && beat->track == -1 && beat->recorded->text != beat->replayed->text, "different ticks per beat are named");
+}
+
+std::string markOf(const mgl::Project& p) {
+    const auto it = p.score.metadata.find(mgl::kSoundRulesMetadata);
+    return it == p.score.metadata.end() ? std::string("none") : it->second;
+}
+
+std::string fileHash(const mgl::Project& p) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(p.score, midi::SmfExportVersion::V3))); }
+
+// MG-5322: every version is made again under the sound rules of its own mark, and a real change is still named.
+void soundRuleMarks() {
+    for (const auto& [mark, rules] : {std::pair{"2", 2}, std::pair{"3", 3}, std::pair{"4", 2}, std::pair{"", 2}})
+        EXPECT(mgl::storedCompile({{mgl::kSoundRulesMetadata, mark}}).soundRules == rules, std::string("the rules of the mark '") + mark + "'");
+    EXPECT(mgl::storedCompile({}).soundRules == 1, "a song without the mark is from sound rules 1");
+
+    // The songs of this test differ from rule to rule; otherwise the replays below would show nothing.
+    const std::string arp = "MGL 1\nCOMPOSITION \"Arp\"\nKEY A_MINOR\nSECTION A 4 BARS\nTRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }\n";
+    const mgl::Project one = madeFrom(arp, 7, 1), two = madeFrom(arp, 7, 2), three = tense(120, 3);
+    EXPECT(markOf(one) == "none" && markOf(two) == "2" && markOf(three) == "3", "the marks: " + markOf(one) + ", " + markOf(two) + ", " + markOf(three));
+    EXPECT(fileHash(one) != fileHash(two), "rules 1 and 2 give other notes for the arpeggio");
+    EXPECT(fileHash(three) != fileHash(tense(120, 2)), "rules 2 and 3 give other loudness for the tense verse");
+
+    {  // one version of each rule in one history
+        Song song(oneBass());
+        const std::vector<std::string> made{saveCompiled(song, one), saveCompiled(song, two), saveCompiled(song, three)};
+        const Answer r = song.studio({"song", "replay"});
+        EXPECT(r.code == 0 && r.result()["outcome"].asString() == "reproduced" && r.result()["first_difference"].isNull(), "nothing changed, so nothing differs: " + r.text());
+        EXPECT(r.result()["counts"]["reproduced"].asInt() == 3 && r.result()["counts"]["differs"].asInt() == 0, "three versions are the same: " + r.result()["counts"].dump());
+        for (const std::string& revision : made)
+            EXPECT(versionOf(r.result(), revision)["state"].asString() == "reproduced", "each rule: " + versionOf(r.result(), revision).dump());
+        const Answer newest = song.studio({"reproduce"});  // reads the mark in the same way
+        EXPECT(newest.code == 0 && newest.result()["smf_sha256"].asString() == fileHash(three), "studio reproduce gives the same file: " + newest.text());
+    }
+    {  // three versions of rules 3; one note of the second is a semitone higher than its plan makes it
+        Song song(oneBass());
+        const std::string before = saveCompiled(song, tense(120, 3));
+        mgl::Project p = tense(100, 3);
+        p.score.tracks[1].notes[2].pitch += 1;
+        const std::string changed = saveCompiled(song, p);
+        const std::string after = saveCompiled(song, tense(90, 3));
+        const Answer r = song.studio({"song", "replay"});
+        const Json& d = r.result()["first_difference"];
+        EXPECT(r.code == 0 && r.result()["outcome"].asString() == "differs" && r.result()["counts"]["differs"].asInt() == 1, "one version differs: " + r.text());
+        EXPECT(d["revision"].asString() == changed && d["state"].asString() == "differs" && d["track_name"].asString() == p.score.tracks[1].name, "the changed version and part are named: " + d.dump());
+        EXPECT(d["kept"].isObject() && d["replayed"].isObject() && d["kept"]["event"].asString() != d["replayed"]["event"].asString(), "both events are shown: " + d.dump());
+        for (const std::string& revision : {before, after})
+            EXPECT(versionOf(r.result(), revision)["state"].asString() == "reproduced", "the versions around it are the same: " + versionOf(r.result(), revision).dump());
+    }
 }
 
 void toolchain() {
@@ -363,13 +421,14 @@ MG_TEST_MAIN_ARGS(song_replay_check, int argc, char** argv) {
             otherStates();
         }
         else if (mode == "difference") difference();
+        else if (mode == "sound_rules") soundRuleMarks();
         else if (mode == "toolchain") toolchain();
         else if (mode == "creation" && argc == 3) creation(argv[2]);
         else if (mode == "changed_file" && argc == 3) changedFile(argv[2]);
         else if (mode == "two_builds") twoBuilds();
         else if (mode == "audit") audit();
         else {
-            std::printf("usage: song_replay_check replay|difference|toolchain|creation DIR|changed_file DIR|two_builds|audit\n");
+            std::printf("usage: song_replay_check replay|difference|sound_rules|toolchain|creation DIR|changed_file DIR|two_builds|audit\n");
             return 2;
         }
     } catch (const std::exception& e) {

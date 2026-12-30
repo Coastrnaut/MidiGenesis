@@ -9,6 +9,7 @@
 // records and the unchanged older rows (no draft field in any other record) are checked.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -53,6 +54,37 @@ ChangeRequest change(const Snapshot& base, RevisionEnvelope env, ChangeKind kind
     r.reason = std::move(reason);
     r.scope = std::move(scope);
     return r;
+}
+
+// MG-2887 FR-004: the only fields a version's record may have. This list is the test's own: a new field for a prompt, a
+// transcript or an answer has to be added here, where it is seen, and not only in the program.
+bool onlyKnownFields(const std::string& payload) {
+    const std::set<std::string> known = {"actor", "branch", "kind", "revision", "sequence", "meta", "author_type", "role", "base_revision",
+                                         "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "build", "draft_source",
+                                         "decision", "plan_origin", "recall"};
+    const auto only = [](const mg::Json& object, const std::set<std::string>& fields) {
+        if (!object.isObject()) return false;
+        for (const auto& [name, value] : object.asObject())
+            if (!fields.count(name)) {
+                std::fprintf(stderr, "unexpected field: %s\n", name.c_str());
+                return false;
+            }
+        return true;
+    };
+    auto record = mg::Json::parse(payload);
+    if (!record.ok() || !only(record.value(), known)) return false;
+    const mg::Json& r = record.value();
+    // "meta" is the number of the record's form and holds nothing else; the undo record has its three fields.
+    if (r.contains("meta") && !(r["meta"].isNumber() && r["meta"].asInt() == 1)) {
+        std::fprintf(stderr, "meta is not the number 1\n");
+        return false;
+    }
+    if (r["history"].isObject() && !only(r["history"], {"undo", "redo", "push"})) return false;
+    return (!r["provider"].isObject() || only(r["provider"], {"profile", "model"})) &&
+           (!r.contains("draft_source") || only(r["draft_source"], {"revision", "hash"})) &&
+           (!r.contains("decision") || r["decision"].isString()) &&  // the decision's id, not its words
+           (!r.contains("plan_origin") || only(r["plan_origin"], {"model", "audit_id"})) &&
+           (!r.contains("recall") || only(r["recall"], {"input", "source", "event_digest"}));
 }
 
 struct Expect {
@@ -183,6 +215,7 @@ int checkAllOperations() {
         CHECK(e.payload.find("sk-") == std::string::npos);
         CHECK(e.payload.find('@') == std::string::npos);
         CHECK(e.payload.find("draft_source") == std::string::npos);  // MG-2887: older-shape records unchanged
+        if (e.kind == "revision.committed") CHECK(onlyKnownFields(e.payload));
     }
     // Unknown and malformed ids.
     CHECK(CODE(s.revisionMetadata(processIdGenerator().next<IdKind::Revision>()->str()), "ws.service.revision"));
@@ -398,6 +431,7 @@ int checkDraftApproval() {
         int withDraft = 0;
         for (const auto& e : rd.value()->events(10000).value()) {
             CHECK(e.payload.find(kSentinel) == std::string::npos);
+            if (e.kind == "revision.committed") CHECK(onlyKnownFields(e.payload));
             if (e.payload.find("draft_source") != std::string::npos) {
                 ++withDraft;
                 CHECK(e.subject == a1->revision.str() || e.subject == a2->revision.str());
@@ -421,6 +455,44 @@ int checkDraftApproval() {
     auto m4 = s.revisionMetadata(a4->revision.str());
     CHECK(m4.ok() && m4->draftSource && m4->resultHash != d2Hash);
     CHECK(m4->editedKnown && !m4->editedBeforeApproval);
+    return 0;
+}
+
+// MG-2887 FR-004: the three fields that only some versions carry (a decision, the origin of a plan, the compiled plan) hold
+// ids, a hash and labels. The words of the decision and the plan's text stay out of the version's record.
+int checkRareFields() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Rare");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    auto compile = change(s.snapshot("main").value(), envelopeFromScore(scoreWith(1)).value(), ChangeKind::MglCompile, "compile the plan");
+    compile.planOrigin = PlanOrigin{"claude-opus-4", 3};
+    compile.recall = CompileRecall{std::string("MGL 1\n# ") + kSentinel + "\n", "plan.mgl"};
+    auto compiled = s.commit(compile, Actor::user());
+    CHECK(compiled.ok());
+    auto approve = change(s.snapshot("main").value(), envelopeFromScore(scoreWith(2)).value(), ChangeKind::Approval, "approve");
+    approve.decision = DecisionInput{DecisionKind::Approve, std::nullopt, std::string("because ") + kSentinel};
+    auto approved = s.commit(approve, Actor::user());
+    CHECK(approved.ok() && approved->decision);
+    auto md = s.revisionMetadata(compiled->revision.str());
+    CHECK(md.ok() && md->planOrigin && md->planOrigin->auditId == 3 && md->recall && md->recall->input == compile.recall->input);
+    CHECK(s.revisionMetadata(approved->revision.str()).ok());
+    auto rd = store.read();
+    CHECK(rd.ok());
+    int seen = 0;
+    for (const auto& e : rd.value()->events(10000).value()) {
+        if (e.kind != "revision.committed") continue;
+        CHECK(onlyKnownFields(e.payload));
+        CHECK(e.payload.find(kSentinel) == std::string::npos);
+        for (const char* field : {"\"decision\":", "\"plan_origin\":", "\"recall\":"}) seen += e.payload.find(field) != std::string::npos ? 1 : 0;
+    }
+    CHECK(seen == 3);
+    // A text in one of these fields, or a field beside them, is seen.
+    const std::string mark = R"({"actor":"user","kind":"mgl_compile",)";
+    CHECK(onlyKnownFields(mark + R"("plan_origin":{"audit_id":3,"model":"m"}})"));
+    CHECK(!onlyKnownFields(mark + R"("plan_origin":{"audit_id":3,"model":"m","prompt":"x"}})"));
+    CHECK(!onlyKnownFields(mark + R"("recall":{"input":"h","source":"s","event_digest":"d","text":"x"}})"));
+    CHECK(!onlyKnownFields(mark + R"("decision":{"rationale":"x"}})"));
     return 0;
 }
 
@@ -485,6 +557,7 @@ MG_TEST_MAIN(workspace_revision_metadata_core_check) {
     if (checkProviderValidation()) return 1;
     if (checkDriftAndFailures()) return 1;
     if (checkDraftApproval()) return 1;
+    if (checkRareFields()) return 1;
     if (checkDamagedDraftSource()) return 1;
     std::printf("workspace_revision_metadata_check: OK\n");
     return 0;

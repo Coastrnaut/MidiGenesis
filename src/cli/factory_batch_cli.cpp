@@ -89,6 +89,14 @@ std::string aliasLine(const fac::Arm& a) {
     return "model: alias: " + a.modelAlias + " (the CLI resolves it at send time; each cell records the model that answered)\n";
 }
 
+// MG-5323: the planned use per song switches the first song alone off, so the person sees it before the approval ("" when the arm has none).
+std::string plannedUseLine(const fac::Arm& a) {
+    if (!a.usagePointsPerSong) return "";
+    const mg::Json& arm = a.json;  // the number as it is written in the plan
+    return "planned use of one song: " + arm["usage_points_per_song"].dump() + "% of the five-hour window; songs go side by side from the start by this number\n" +
+           (*a.usagePointsPerSong < 1 ? "note: that is less than 1%. If a song takes more, the songs made at once can pass the limit; they are then cut off, and paid for.\n" : "");
+}
+
 std::optional<long long> number(const std::string& s) {
     if (s.empty() || s.size() > 12) return std::nullopt;
     for (char c : s)
@@ -151,7 +159,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         << "\n";
     out << "arm " << a.route << " " << a.model << " sheet " << a.sheet << " label " << a.label << "\n";
     if (!a.modelAlias.empty()) out << aliasLine(a);  // MG-3909
-    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n";
+    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n" << plannedUseLine(a);
     if (a.route == "cli")
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
@@ -330,7 +338,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
-                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
+                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds",
+                                                 "--fake-job-fail", "--fake-job-fail-after-exit"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
                                                "--auto-usage", "--wait-for-reset", "--pay-again"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
@@ -705,6 +714,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
+        out << plannedUseLine(arm.value());
         out << fac::kRestartCostText << "\n";
         if (arm.value().allowContinuation) out << kContinuationLine << joinChecksLine(arm.value().json);
         warnContinuation(err, arm.value());

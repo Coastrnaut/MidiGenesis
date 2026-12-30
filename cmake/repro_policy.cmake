@@ -154,6 +154,14 @@ if(NOT _job STREQUAL "")
     elseif(NOT _job MATCHES "--target [$]programs" OR NOT _job MATCHES "-DPROGRAMS=[$]programs")
         _fail(job-programs "the repro-release job does not build and check the programs by name")
     endif()
+    # MG-1012, FR-009: the time limit, and the report that is kept when the two folders differ
+    if(NOT _job MATCHES "\n    timeout-minutes: 240\n")
+        _fail(job-limit "the repro-release job has no time limit of 240 minutes")
+    endif()
+    if(NOT _job MATCHES "\n        if: [$]{{ !cancelled[(][)] }}\n        uses: actions/upload-artifact@"
+       OR NOT _job MATCHES "\n          path: repro/\n")
+        _fail(job-report "the repro-release job does not keep the manifests and the compare report after a difference")
+    endif()
 endif()
 
 # ---- US3: the reproducibility flags ----

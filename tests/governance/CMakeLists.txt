@@ -2,6 +2,31 @@
 # CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
 # from tests/CMakeLists.txt; register new tests of this area here.
 
+# The source census is a C++ program and needs no Python.
+# MG-974 (the platform plan HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/testkit.cmake")
+# MG-664: source census regenerated from the committed evidence equals the committed census; X8 counts (CC-002) from
+# the pinned copy tests/fixtures/r6_corpus_census/x8-results.md (MG-1119, sha256 guard, planted count, no docs/lab/paper
+# input), checked before the missing-local-sources skip. Registered again for the pending MG-1119 after Phase 2 D3
+# (cf1b87619f) retired it.
+mg_r7_converted_test(
+    NAME governance.r6_corpus_census
+    PROGRAM corpus_census_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_census_check.cpp"
+    SUBJECT_HEADERS midigenesis/analysis/corpus.h
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    OLD_HARNESS tests/r6/corpus/test_corpus_census.py)
+add_test(NAME governance.r6_corpus_census COMMAND mg_core_tests corpus_census_check "$<TARGET_FILE:midigenesis_studio_core>"
+         "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
+set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
+    SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
+# The same program on made-up runs: never skipped, so the gate checks the census too.
+add_test(NAME governance.r6_corpus_census_planted COMMAND mg_core_tests corpus_census_check
+         "$<TARGET_FILE:midigenesis_studio_core>" planted "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census_planted")
+set_tests_properties(governance.r6_corpus_census_planted PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "corpus census planted: OK")
 # Governance tooling tests (MG-006 ledger validator, MG-133 SBOM). Python is a development
 # tool here, never a product requirement; if absent these tests are reported as not run.
 find_package(Python3 3.10 COMPONENTS Interpreter)
@@ -31,25 +56,6 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_reference PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference: OK" TIMEOUT 300)
     add_test(NAME governance.r6_theory_reference_frozen COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" frozen)
     set_tests_properties(governance.r6_theory_reference_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference frozen: OK" TIMEOUT 300)
-    # MG-974 (the platform plan HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
-    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/testkit.cmake")
-    # MG-664: source census regenerated from the committed evidence equals the committed census; X8 counts (CC-002) from
-    # the pinned copy tests/fixtures/r6_corpus_census/x8-results.md (MG-1119, sha256 guard, planted count, no docs/lab/paper
-    # input), checked before the missing-local-sources skip. Registered again for the pending MG-1119 after Phase 2 D3
-    # (cf1b87619f) retired it.
-    mg_r7_converted_test(
-        NAME governance.r6_corpus_census
-        PROGRAM corpus_census_check RUNNER mg_core_tests
-        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_census_check.cpp"
-        SUBJECT_HEADERS midigenesis/analysis/corpus.h
-        SUBJECT_LIBS mg_core
-        ALLOW_INCLUDES r6_test_util.h
-        ALLOW_LINKS mg_r6_testkit
-        OLD_HARNESS tests/r6/corpus/test_corpus_census.py)
-    add_test(NAME governance.r6_corpus_census COMMAND mg_core_tests corpus_census_check "$<TARGET_FILE:midigenesis_studio_core>"
-             "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
-    set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
-        SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
     # MG-739: MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
     # record counts, turns and removal, registry join, unregistered codes, determinism; canary refusal and report scan
     # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still
@@ -205,8 +211,8 @@ if(Python3_FOUND)
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900
                              SKIP_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: Not Run")  # chore C48-2: test_power.py Not Run
     endforeach()
-    # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
-    # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
+    # No CTest since 2026-12-15 (owner decision 96), run by hand with mg_repo_check: research-register (MG-140),
+    # source-register (RP-174), evaluation-protocol (MG-315), round4-accessibility-gate (MG-608).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-867 (R6-291): the MG-290 research backlog check is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     # MG-317 governance.workspace_adr(_negative): mg_repo_check workspace-adr, tests/repo_check/batches/r6-293.cmake (MG-869).
@@ -229,11 +235,8 @@ if(Python3_FOUND)
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
 
-    # MG-315 governance.evaluation_protocol(_negative): mg_repo_check evaluation-protocol, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-608 governance.round4_accessibility_gate(_negative): mg_repo_check round4-accessibility-gate,
-    # tests/repo_check/batches/r6-279.cmake (MG-855).
     # MG-495 governance.provider_privacy(_negative): mg_repo_check provider-privacy, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-867 (R6-291): the final reconciliation (MG-301, MG-580, MG-610) is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     # MG-584: governance.ia_catalogue(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
@@ -263,13 +266,11 @@ if(Python3_FOUND)
     # MG-300, MG-149: docs.check, docs.check_negative, docs.mgl_grammar_complete and docs.mgl_grammar_complete_negative
     # moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check docs-check and mgl-grammar-doc through the job driver,
     # MG-853).
-    # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-605 docs.panel_reference(_negative) and MG-606 docs.round4_scripted_journeys(_negative): mg_repo_check
-    # panel-reference and round4-journeys, tests/repo_check/batches/r6-279.cmake (MG-855).
+    # No CTest since 2026-12-15 (owner decision 96), run by hand with mg_repo_check: round3-guides (MG-572..MG-574, MG-604),
+    # round4-journeys (MG-606), round4-research and round5-research (MG-583, MG-613), journey-record-hygiene (MG-658).
+    # MG-605 docs.panel_reference(_negative): mg_repo_check panel-reference, tests/repo_check/batches/r6-279.cmake (MG-855).
     # docs.audit_fields(_selftest) and docs.guide_audit_facts(_negative) moved to tests/repo_check/batches/r6-273.cmake
     # (mg_repo_check audit-fields and guide-audit-facts, MG-849).
-    # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
-    # tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # MG-870: governance.ledger_validator no longer writes .autonomy/evidence (its cases plant logs in scratch
     # folders), so it no longer takes the mg_autonomy_evidence lock that governance.baseline_negative holds.
@@ -282,7 +283,6 @@ if(Python3_FOUND)
     # tests/repo_check/batches/r6-278.cmake (MG-854).
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
-    # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
     # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
     # MG-1116: pinned-source citations recount and the counting-rule parity (tests/r6/paper/citations/citations.cmake).
@@ -353,9 +353,6 @@ endif()
 
 # MG-661: frozen human-reference band file vs the paper lit records, the metric registry and the built-in table:
 # mg_repo_check style-band-sources, tests/repo_check/batches/mg-866-claims.cmake (MG-866).
-
-# MG-658 (R6-251) governance.round5_journey_record_hygiene: mg_repo_check journey-record-hygiene,
-# tests/repo_check/batches/mg-866-runs.cmake (MG-866).
 
 # MG-841: `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
 # temporary repositories under the tests build directory; probe steps only, no product tree is configured or built.
@@ -439,7 +436,8 @@ set_tests_properties(governance.r6_gate_temp PROPERTIES TIMEOUT 300
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
 # builds (MG-4425): the build trees of finished or idle work folders; about 40 planted folders, so more time under load.
-foreach(_mg842_t cmake refusals builds)
+# lost_work: the refusals that keep a person's commits, short enough for the gate.
+foreach(_mg842_t cmake refusals builds lost_work)
     add_test(NAME governance.r6_agent_slot_${_mg842_t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_agent_slot_${_mg842_t}"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/agent_slot/slot_${_mg842_t}_test.cmake")

@@ -528,6 +528,32 @@ private slots:
             QCOMPARE(s.starts(), 0);
         }
     }
+    // MG-4858: a song of the Ask view and of the Run page leaves the login's usage record at its start, as the send window does (no usage
+    // was read here). Once that record is lost, the next song is refused at its last look.
+    void songStartLeavesTheUsageRecord() {
+        for (const bool runPage : {false, true}) {
+            Studio s;
+            QVERIFY(s.open(NetworkMode::ApprovedRemote));
+            auto env = FactoryAskView::envFor(s.w.get());
+            auto* page = s.w->findChild<FactoryRunPage*>();
+            QVERIFY(env && env->resolve && page && page->routeResolver());
+            auto made = (runPage ? page->routeResolver() : env->resolve)(s.arm(), s.folder("run"));
+            QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+            const QDir share(s.d.filePath("share"));
+            const QStringList kind = {"midigenesis-claude-usage-state-v4-*.json"};
+            QVERIFY(share.entryList(kind, QDir::Files).isEmpty());
+            const auto first = made.value()->makeSender()->send(songRequest(), s.folder("attempt"));
+            QVERIFY2(first.reachedModel.value_or(false), first.response.failure.message.c_str());
+            const QStringList records = share.entryList(kind, QDir::Files);
+            QCOMPARE(records.size(), 1);
+            QVERIFY(QFile::remove(share.filePath(records[0])));
+            const int before = s.starts();
+            const auto second = made.value()->makeSender()->send(songRequest(), s.folder("attempt-2"));
+            QVERIFY(!second.reachedModel.value_or(false));
+            QCOMPARE(QString::fromStdString(second.response.failure.code), QString("cli.usage.state_missing"));
+            QCOMPARE(s.starts(), before);
+        }
+    }
     void localOnlyJustBeforeStart() {
         Studio s;
         QVERIFY(s.open(NetworkMode::ApprovedRemote));

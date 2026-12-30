@@ -475,6 +475,22 @@ void pipelineCases(const Commands& x) {
         const auto shown = x.run({"pipeline", "lead.json", "--project", name});
         check(shown.exitCode == 0, std::string("pipeline without --out only prints, ") + p.name);
     }
+    {  // FR-009: the look at the locks changes nothing that is written. A lock on bars that the command leaves alone gives the same bytes
+       // as no lock at all.
+        Composition c = base;
+        (void)setRegionLocks(c, {region("elsewhere", 0, 2 * kBar, {base.tracks[0].id})});
+        check(saveProject(x.file("elsewhere.mgproj"), c).ok(), "save elsewhere");
+        x.done({"pipeline", "lead.json", "--project", "elsewhere.mgproj", "--out", "elsewhere-lead.mid"}, "elsewhere-lead.mid", "pipeline, a lock elsewhere");
+        const auto free = midi::readFileBytes(x.file("plain-lead.mid")), locked = midi::readFileBytes(x.file("elsewhere-lead.mid"));
+        check(free.ok() && locked.ok() && free.value() == locked.value(), "pipeline writes the same bytes with no lock and with a lock elsewhere");
+        for (const char* name : {"plain", "elsewhere"})
+            x.done({"beat-feel", std::string(name) + ".mgproj", "--track", "Lead", "--delay-beats", "1", "--delay-ms", "30", "--out", std::string(name) + "-feel.mgproj"},
+                   std::string(name) + "-feel.mgproj", std::string("beat-feel, ") + name);
+        const auto a = loadProject(x.file("plain-feel.mgproj")), b = loadProject(x.file("elsewhere-feel.mgproj"));
+        check(a.ok() && b.ok() && midi::writeSmf(midi::compositionToSmf(a.value())) == midi::writeSmf(midi::compositionToSmf(b.value())) &&
+                  midi::writeSmf(midi::compositionToSmf(a.value())) != midi::writeSmf(midi::compositionToSmf(base)),
+              "beat-feel writes the same music with no lock and with a lock elsewhere");
+    }
     // A locked note is kept (as before), a locked track is refused by the older check.
     Composition note = base;
     note.tracks[1].notes[12].locked = true;
@@ -895,8 +911,8 @@ std::vector<Writer> writersIn(const std::string& file, const std::string& source
             continue;
         }
         if (has(line, "refuseLocked(")) checked = true;
-        if (!listed && (has(line, "saveAny(") || has(line, "saveProject(") || has(line, "savePair(") || has(line, "savePlanAndProject(") ||
-                        has(line, "compositionToSmf("))) {
+        if (!listed && (has(line, "saveAny(") || has(line, "saveProject(") || has(line, "projectText(") || has(line, "savePair(") ||
+                        has(line, "savePlanAndProject(") || has(line, "compositionToSmf("))) {
             found.push_back({file, function, checked});
             listed = true;
         }

@@ -244,7 +244,9 @@ struct CliStreamRecord {
     std::string voidRule;  // "" or tools | plugins | mcp_servers | hook_event | no_init
     bool mock = false;
     CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
-    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); else ""
+    std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); MG-5006 FR-011: also of an
+                           // error during execution and of a call that wrote nothing; else ""
+    std::string unknownErrorClass;  // MG-5006: the error class that made this reply cli.uncertain, because no rule knows it; else ""
     // MG-4119: Claude's safety check. refusalRetries counts Claude Code's own retry lines (isSynthetic and
     // refusal_retry) in any stream; safetyStop is true when the result is an error with stop_reason "refusal".
     int refusalRetries = 0;
@@ -265,6 +267,8 @@ struct CliStreamRecord {
 // The model name under which Claude Code writes its own messages, for example an error (MG-3912). It is no model.
 inline constexpr const char* kCliSyntheticModel = "<synthetic>";
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// MG-4858: the usage limit that ended this reply, whatever tools its session offered; kind "" when none did.
+CliLimit cliLimitOfReply(std::string_view stream);
 // MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
 // reached the output limit and it asks the model to go on. MG-4119: false for its retry after Claude's safety check
 // stopped a reply (`"refusal_retry": true`); that is no continuation (see cliRefusalRetryLine).

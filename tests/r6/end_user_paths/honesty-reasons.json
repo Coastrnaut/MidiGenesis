@@ -689,7 +689,9 @@
         "skills_commands.cmake",
         "skills_cover.cmake",
         "skills_lint.cmake",
+        "skills_table.cmake",
         "slot_cmake_test.cmake",
+        "slot_lost_work_test.cmake",
         "slot_refusals_test.cmake",
         "song_album_driver.cmake",
         "song_resume_pinned.cmake",
@@ -973,6 +975,28 @@
         "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
+    },
+    {
+      "id": "ledger-report-pages-mg126",
+      "programs": [
+        "report_pages.cmake"
+      ],
+      "reason": "MG-126. Each check is counted; when one or more fail, the script ends with message(FATAL_ERROR) (non-zero exit) before the line that says all cases are ok, which is its last line (planning/common.cmake, _lg_finish)."
+    },
+    {
+      "id": "ledger-no-lost-record-mg3434",
+      "programs": [
+        "small_ledger.cmake"
+      ],
+      "reason": "MG-3434. Each check is counted; when one or more fail, the script ends with message(FATAL_ERROR) (non-zero exit) before the line that says all cases are ok, which is its last line (planning/common.cmake, _lg_finish)."
+    },
+    {
+      "id": "ledger-refusals-mg652-mg1086",
+      "programs": [
+        "premerge_refusals.cmake",
+        "refusal.cmake"
+      ],
+      "reason": "MG-652 and MG-1086. Every failed case is collected, and one or more of them ends the script with message(FATAL_ERROR) (non-zero exit) before the line that says all cases passed, which is the last line of the script."
     },
     {
       "id": "r8-g1-drivers",

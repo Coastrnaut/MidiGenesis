@@ -462,8 +462,26 @@ int scaffoldCompilesInOrder() {
         auto c = build(mgl::scaffoldText(o).value());
         if (!c) std::fprintf(stderr, "%s does not compile\n", t.id.c_str());
         CHECK(c && c->sections.size() == t.sections.size());
-        for (std::size_t i = 0; i < t.sections.size(); ++i) CHECK(c->sections[i].label == upper(t.sections[i].label));
+        for (std::size_t i = 0; i < t.sections.size(); ++i)
+            CHECK(c->sections[i].label == upper(t.sections[i].label) && c->sections[i].bars == t.sections[i].bars);
     }
+    // US1-2: the short verse-chorus form, typed here from the spec; the drums rest in the outro (its last 4 of 48 bars).
+    mgl::ScaffoldOptions o;
+    o.templateId = "song_verse_chorus_short";
+    const auto song = build(mgl::scaffoldText(o).value());
+    CHECK(song);
+    const std::vector<std::pair<std::string, int>> want = {{"INTRO", 4}, {"VERSE1", 8}, {"CHORUS1", 8}, {"VERSE2", 8}, {"CHORUS2", 8}, {"CHORUS3", 8}, {"OUTRO", 4}};
+    CHECK(song->sections.size() == want.size());
+    for (std::size_t i = 0; i < want.size(); ++i) CHECK(song->sections[i].label == want[i].first && song->sections[i].bars == want[i].second);
+    const Tick outro = song->timeMap.barToTick(44);
+    std::size_t before = 0;
+    for (const auto& t : song->tracks)
+        if (t.role == TrackRole::Drums)
+            for (const auto& n : t.notes) {
+                CHECK(n.start < outro);
+                ++before;
+            }
+    CHECK(before > 0);
     std::printf("mgl_arrange_group_check scaffold_compile: OK\n");
     return 0;
 }

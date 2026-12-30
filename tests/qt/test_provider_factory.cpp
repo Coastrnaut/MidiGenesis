@@ -979,6 +979,70 @@ private slots:
         QVERIFY(audit.records.front().transcript.has_value());
         QVERIFY(&chain.value()->audit() == &audit);
     }
+
+    // MG-482 SC-003: a consent that is taken back stops the next request of a chain that was built, and had sent, with it.
+    void revokedConsentStopsTheNextRequest() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        store.grant(req, ConsentScope::Session);
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.script = {okResponse(), okResponse()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(seam.last->calls(), 1);
+        store.revoke(req);
+        const auto r = chain.value()->send(simpleRequest());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
+    // MG-1693 FR-002, FR-003: the record of a request holds the context length that the settings of its own route hold; a local
+    // route without one, and the Claude route, say why there is none.
+    void contextLengthOfEachRoute() {
+        QTemporaryDir dir;
+        auto log = std::make_shared<CallIdentityLog>(std::filesystem::path(dir.filePath("calls.jsonl").toStdU16String()));
+        ProviderFactory f;
+        MockSeam local{localCaps()};
+        local.install(f);
+        f.setCallIdentityLog(log);
+        for (const int tokens : {8192, 0}) {
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            o.local->contextTokens = tokens;
+            auto chain = f.build(std::move(o));
+            QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+            QVERIFY(chain.value()->send(simpleRequest()).ok);
+        }
+        MockSeam cloud{claudeCapabilities()};
+        cloud.install(f);
+        ProviderChainOptions oc;
+        oc.claude = ClaudeConfig{};
+        oc.claude->consent = [] { return true; };
+        auto cc = f.build(std::move(oc));
+        QVERIFY2(cc.ok(), cc.ok() ? "" : cc.error().message.c_str());
+        QVERIFY(cc.value()->send(simpleRequest()).ok);
+        const auto all = log->readAll();
+        QVERIFY(all.ok());
+        QCOMPARE(all.value().records.size(), std::size_t(3));
+        const auto length = [&all](std::size_t i) { return all.value().records[i].contextLength; };
+        QVERIFY(length(0).known && length(0).value == "8192" && length(0).source == "settings");
+        QVERIFY(!length(1).known && length(1).value.empty());
+        QCOMPARE(QString::fromStdString(length(1).reason), QString::fromLatin1(kContextNotReportedReason));
+        QVERIFY(!length(2).known);
+        QCOMPARE(QString::fromStdString(length(2).reason), QString::fromLatin1(kCloudRuntimeReason));
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_provider_factory, ProviderFactoryTest)

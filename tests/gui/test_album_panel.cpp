@@ -14,7 +14,9 @@
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -48,6 +50,17 @@ QByteArray readAll(const QString& path) {
 QMap<QString, QString> hashes(const QJsonArray& files) {
     QMap<QString, QString> out;
     for (const auto& v : files) out[v.toObject()["name"].toString()] = v.toObject()["sha256"].toString();
+    return out;
+}
+
+// Every file under `dir`, by name; without the database's own helper files, which come and go with its connections.
+QStringList filesUnder(const QString& dir) {
+    QStringList out;
+    for (QDirIterator it(dir, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+        const QString f = it.next();
+        if (!f.endsWith("-wal") && !f.endsWith("-shm") && !f.endsWith("-journal")) out << f;
+    }
+    out.sort();
     return out;
 }
 
@@ -107,8 +120,32 @@ private slots:
             panelFiles = doc0.object()["result"].toObject()["files"].toArray();
             QVERIFY(!panelFiles.isEmpty());
             // A refusal is shown, not thrown: exporting into the project folder is refused by the command.
+            ws::AlbumService albums(*doc.workspaceService());
+            const auto before = albums.head();
+            QVERIFY(before.ok() && before.value());
+            const QStringList filesBefore = filesUnder(project);
             QVERIFY(!panel.exportTo(project));
             QVERIFY(panel.message().contains("refused"));
+            QVERIFY2(panel.message().contains("studio.output.inside_project"), qPrintable(panel.message()));
+            // SC-003 and FR-004: nothing was written and the album is the same.
+            QCOMPARE(filesUnder(project), filesBefore);
+            const auto after = albums.head();
+            QVERIFY(after.ok() && after.value());
+            QCOMPARE(after.value()->token(), before.value()->token());
+            // A folder that doesn't exist is refused too, and is not made.
+            const QString nowhere = tmp.filePath("not-there");
+            QVERIFY(!panel.exportTo(nowhere));
+            QVERIFY(panel.message().contains("refused"));
+            QVERIFY(!QFileInfo::exists(nowhere));
+            // FR-007: as the window docks it, without a folder of its own, the panel works on the song that is open.
+            const QString viaDocked = tmp.filePath("docked-export");
+            QVERIFY(QDir().mkpath(viaDocked));
+            AlbumPanel docked(&doc);
+            QCOMPARE(docked.trackIds(), panel.trackIds());
+            QVERIFY2(docked.exportTo(viaDocked), qPrintable(docked.message()));
+            const auto doc1 = QJsonDocument::fromJson(QByteArray::fromStdString(docked.lastResult().dump()));
+            QCOMPARE(hashes(doc1.object()["result"].toObject()["files"].toArray()), hashes(panelFiles));
+            QCOMPARE(QDir(viaDocked).entryList(QDir::Files, QDir::Name), QDir(viaPanel).entryList(QDir::Files, QDir::Name));
         }
         // The project is closed; the CLI exports the same album.
         QProcess ws;

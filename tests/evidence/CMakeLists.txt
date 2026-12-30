@@ -64,6 +64,11 @@ if(Python3_EXECUTABLE)
     set_tests_properties(evidence.r7_registry PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_registry: OK")
 endif()
+# The refusal of a key-like word alone, also by `op` (MG-956): no Python, no studio program, so the gate can run it.
+add_test(NAME evidence.key_like_word_refused
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/key_like_word_refused"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/registry/key_refusal.cmake")
+set_tests_properties(evidence.key_like_word_refused PROPERTIES LABELS evidence TIMEOUT 300)
 # selfcheck and transcript start the studio CLI (midigenesis_ws, a Qt target), so the Qt-free core build skips them.
 if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis AND TARGET mg_repo_check
    AND TARGET midigenesis_ws)
@@ -99,13 +104,17 @@ set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 P
 find_package(Git QUIET)
 add_executable(mg_evidence_standin_cli "${CMAKE_CURRENT_LIST_DIR}/runner/standin_cli.cpp")
 mg_apply_flags(mg_evidence_standin_cli)
-foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|result,deviations")
+# The 19 preflight cases plant a git repository each, so they run in five parts (-DSHARD=K/5) that the gate can hold.
+foreach(_mg_r7 "evidence.r7_preflight|preflight|1/5" "evidence.r7_preflight.part2|preflight|2/5"
+               "evidence.r7_preflight.part3|preflight|3/5" "evidence.r7_preflight.part4|preflight|4/5"
+               "evidence.r7_preflight.part5|preflight|5/5" "evidence.r7_result_check|result,deviations|1/1")
     string(REPLACE "|" ";" _mg_r7 "${_mg_r7}")
     list(GET _mg_r7 0 _mg_r7_name)
     list(GET _mg_r7 1 _mg_r7_cases)
+    list(GET _mg_r7 2 _mg_r7_shard)
     add_test(NAME ${_mg_r7_name}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DSHARD=${_mg_r7_shard}" "-DGIT=${GIT_EXECUTABLE}"
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
 endforeach()

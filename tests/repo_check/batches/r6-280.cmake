@@ -1,7 +1,7 @@
 # MG-611: tests/resources/generated/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool
 # table (was scripts/role_toolsets_doc.py). The batch driver runs `mg_core_tests role_tool_use_check --json` through
-# execute_process and passes the saved table to the subcommand; the registration joins MG_REPO_CHECK_REGISTRATIONS so
-# governance.r6_repo_check_batch_parity sees it.
+# execute_process and passes the saved table to the subcommand; the registration joins MG_REPO_CHECK_REGISTRATIONS, the list
+# that `mg_repo_check batch-parity` reads (run by hand since 2026-12-15).
 add_test(NAME core.role_toolsets_doc
     COMMAND ${CMAKE_COMMAND}
         "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"

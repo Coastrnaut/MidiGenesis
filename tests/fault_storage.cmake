@@ -57,7 +57,8 @@ if(TARGET test_fault_consent_race)
 endif()
 
 # MG-567: archive portability. A song with a full life and a DPAPI-protected transcript is exported; the helper process
-# fault_portable_import (workspace adapter only: no cipher, no credential store, no provider code) imports it with another
+# fault_portable_import (its own source calls the workspace adapter only: no cipher, no credential store, no provider code;
+# it runs inside the shared mg_qt_tests program, which does contain them) imports it with another
 # user profile, working directory and a target path with spaces and non-ASCII characters; canonical states must match.
 if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests fault_portable_import tools/fault_portable_import.cpp)

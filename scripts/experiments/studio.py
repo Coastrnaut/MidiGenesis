@@ -1314,7 +1314,8 @@ class api:
 
     @staticmethod
     def listen_unblind(client, *words, branch: str = None, key_dir: str = None, locked_sha256: str = None,
-                       of_record: bool = None, packet_id: str = None, sheet: str = None, **host) -> Result:
+                       of_record: bool = None, overwrite: bool = None, packet_id: str = None, sheet: str = None,
+                       **host) -> Result:
         return client.call("listen unblind", *words, **given(locals()))
 
     @staticmethod

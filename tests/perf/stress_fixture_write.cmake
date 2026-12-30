@@ -1,6 +1,7 @@
 # MG-543 stress_fixture_tool write driver (perf.stress_fixture_tool_write): writes a case, refuses an existing file
 # (exit 3, file untouched; this is the refusal check of T008), refuses an unknown case (exit 2), and replaces the file
-# only with --overwrite. -DEXE=<tool> -DOUT=<file.mid>
+# only with --overwrite. Then `measure --reps 1` (FR-006): every case of `list` with a creation time and a peak memory.
+# -DEXE=<tool> -DOUT=<file.mid>
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 file(REMOVE "${OUT}")
 execute_process(COMMAND "${EXE}" ${PROGRAM} write song160 "${OUT}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
@@ -29,4 +30,25 @@ if(NOT rc4 EQUAL 0 OR replaced STREQUAL before OR size LESS 800000)
     message(FATAL_ERROR "--overwrite did not replace the file (exit ${rc4}, ${size} bytes)")
 endif()
 file(REMOVE "${OUT}")
+execute_process(COMMAND "${EXE}" ${PROGRAM} list RESULT_VARIABLE rc5 OUTPUT_VARIABLE cases ERROR_QUIET)
+string(REGEX MATCHALL "[a-z0-9_]+ +seed [0-9]+ notes [0-9]+" cases "${cases}")
+list(LENGTH cases n)
+if(NOT rc5 EQUAL 0 OR n EQUAL 0)
+    message(FATAL_ERROR "list names no case (exit ${rc5})")
+endif()
+execute_process(COMMAND "${EXE}" ${PROGRAM} measure --reps 1 RESULT_VARIABLE rc6 OUTPUT_VARIABLE measured ERROR_VARIABLE err6)
+message("${measured}${err6}")
+if(NOT rc6 EQUAL 0)
+    message(FATAL_ERROR "measure failed (exit ${rc6})")
+endif()
+foreach(case IN LISTS cases)
+    string(REGEX MATCH "^([a-z0-9_]+) +seed [0-9]+ notes ([0-9]+)" _ "${case}")
+    set(name "${CMAKE_MATCH_1}")
+    if(NOT measured MATCHES "(^|\n)${name} +${CMAKE_MATCH_2} notes: creation n=1 p50 [0-9.]+ ms, max [0-9.]+ ms;[^\n]* process peak working set ([0-9.]+) MiB")
+        message(FATAL_ERROR "measure: no creation time and peak memory for ${name}")
+    endif()
+    if(NOT CMAKE_MATCH_2 GREATER 0)
+        message(FATAL_ERROR "measure: peak memory ${CMAKE_MATCH_2} for ${name}")
+    endif()
+endforeach()
 message("stress_fixture_tool write: OK")

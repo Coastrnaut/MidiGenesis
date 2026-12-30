@@ -126,6 +126,8 @@ Result<fs::path> outFolder(Invocation& inv) {
 
 // Refuses when any planned name exists and --overwrite is not given (nothing is written then).
 Status checkTargets(Invocation& inv, const fs::path& dir, const std::vector<std::string>& names) {
+    for (const auto& n : names)
+        if (auto kept = inv.keepInputs({pathToUtf8(dir / pathFromUtf8(n))}); !kept.ok()) return kept;  // MG-4917
     if (inv.params["overwrite"].asBool()) return okStatus();
     std::error_code ec;
     for (const auto& n : names)
@@ -438,6 +440,9 @@ Result<Json> cmdExport(Invocation& inv) {
         // MG-1041 amendment 002: refused in a dry run too, and --overwrite is no way out.
         if (exporter::existingBundle(pathToUtf8(dir.value()), folder) == exporter::ExistingBundle::Other)
             return Result<Json>::fail("studio.output.exists", "the output '" + folder + "' already exists and is not a song bundle; it was not changed and is never replaced, so choose another folder");
+        if (const auto others = exporter::otherFilesInBundle(pathToUtf8(dir.value()), folder); !others.empty())  // MG-4876
+            return Result<Json>::fail("studio.output.exists", "the bundle '" + folder + "' also holds files that the export did not make: " + others +
+                                                                  "; nothing was changed. Move them out of that folder, or choose another folder");
         if (auto s = checkTargets(inv, dir.value(), {folder, manifestName}); !s.ok()) return Result<Json>(s.error());
         if (inv.dryRun) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));

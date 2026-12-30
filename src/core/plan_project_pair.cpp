@@ -51,8 +51,8 @@ struct SavedNote {
     std::string projectText;
 };
 
-fs::path backupOf(const fs::path& project) {
-    fs::path p = project;
+fs::path backupOf(const fs::path& file) {
+    fs::path p = file;
     p += ".bak";
     return p;
 }
@@ -146,7 +146,40 @@ void dropNote(const fs::path& project) {
     platform::tryWhileHeld({note}, [&] { return fs::remove(note, ec) || !ec; });  // one that stays is found "all done" by the next command
 }
 
-Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
+// The backup of a file as it is before a save.
+struct OlderBackup {
+    fs::path file;
+    bool none = false;
+    std::optional<std::string> text = {};  // nullopt: there is none, or it can't be read
+    bool known() const { return none || text; }
+};
+OlderBackup olderBackup(const fs::path& saved) {
+    OlderBackup b{backupOf(saved)};
+    std::error_code ec;
+    b.none = !fs::exists(b.file, ec) && !ec;
+    if (b.none) return b;
+    if (auto text = platform::readLimited(b.file, kMaxProjectFileBytes + kMaxHeaderBytes); text.ok()) b.text = std::move(text.value());
+    return b;
+}
+
+// After a failed save: the older backup is put back, a new one goes. What to say when that fails, else empty.
+std::string putBack(const OlderBackup& b) {
+    if (fingerprint(b.file) == (b.none ? std::string() : sha256Hex(*b.text))) return {};
+    std::error_code ec;
+    const bool back = b.none ? platform::tryWhileHeld({b.file}, [&] { return fs::remove(b.file, ec) || !ec; })
+                             : inPlace(writeTextAtomic(pathToUtf8(b.file), *b.text, false));
+    return back ? std::string() : "; the backup " + quoted(b.file) + " was changed and couldn't be put back";
+}
+
+// As saveProject. When it fails, the backup is as it was, too (MG-4759).
+Status writeProject(const fs::path& project, const std::string& text) {
+    const OlderBackup older = olderBackup(project);
+    const auto st = writeTextAtomic(pathToUtf8(project), text);
+    if (inPlace(st) || !older.known()) return st;
+    return Status::fail(st.error().code, st.error().message + putBack(older));
+}
+
+Result<PairNews> keepSong(const SavedNote& n, const fs::path& project, const platform::SaveOptions& naming) {
     const auto name = [&](int i) {
         fs::path p = project.stem();
         p += ".stopped-save" + (i > 1 ? "-" + std::to_string(i) : std::string()) + ".mgproj";
@@ -166,9 +199,9 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
         if (!there) st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
         if (!inPlace(st)) break;
         there = true;
-        st = platform::placeNewFile(written, name(i));
+        st = platform::placeNewFile(written, name(i), naming);
+        if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = platform::writeFileIfNew(name(i), n.projectText);
         if (!st.ok() && st.error().code == "io.exists") continue;
-        if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = writeTextAtomic(pathToUtf8(name(i)), n.projectText, false);  // such a disk: free a moment ago
         break;
     }
     fs::remove(written, ec);
@@ -182,15 +215,15 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project) {
 }
 
 // The caller holds the lock.
-Result<PairNews> finish(const SavedNote& n, const fs::path& project) {
+Result<PairNews> finish(const SavedNote& n, const fs::path& project, const platform::SaveOptions& naming) {
     const auto state = stateOf(n, project);
     if (!state.ok()) return Result<PairNews>(state.error());
-    if (state.value() == State::Changed) return keepSong(n, project);
+    if (state.value() == State::Changed) return keepSong(n, project, naming);
     if (state.value() == State::NothingLeft) {
         dropNote(project);
         return PairNews{};
     }
-    if (const auto st = writeTextAtomic(pathToUtf8(project), n.projectText); !st.ok())
+    if (const auto st = writeProject(project, n.projectText); !st.ok())
         return Result<PairNews>::fail(st.error().code, "an earlier save of " + quoted(project) + " and its plan was stopped between the two files and can't be finished: " +
                                                            st.error().message + "; " + quoted(n.plan.lexically_normal()) + " is new and " + quoted(project) +
                                                            (inPlace(st) ? " is new, too, which the disk didn't confirm" : " is as before"));
@@ -230,10 +263,13 @@ Status checkPairNames(const fs::path& plan, const fs::path& project) {
     for (const fs::path& own : {backupOf(project), unfinishedSaveFile(project)})
         if (sameFile(plan, own))
             return Status::fail("pair.same_file", "the plan can't be saved as " + quoted(plan) + ": saving the project uses that file; nothing was written");
+    if (sameFile(project, backupOf(plan)))  // MG-5326
+        return Status::fail("pair.same_file", "the project can't be saved as " + quoted(project) + ": saving the plan uses that file; nothing was written");
     return okStatus();
 }
 
 Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options) {
+    if (options.planCopied) *options.planCopied = false;
     if (const auto names = checkPairNames(f.plan, f.project); !names.ok()) return names;
     const auto failed = [](const fs::path& file, const Error& e, const std::string& now) {
         return Status::fail(e.code, "cannot write " + quoted(file) + ": " + e.message + now);
@@ -245,7 +281,7 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
     const auto earlier = readNote(f.project);
     if (!earlier.ok()) return Status(earlier.error());
     if (earlier.value().note) {
-        const auto done = finish(*earlier.value().note, f.project);
+        const auto done = finish(*earlier.value().note, f.project, options.keep);
         if (!done.ok()) return Status(done.error());
         if (options.say && !done.value().message.empty()) options.say(done.value());
     } else if (options.say && !earlier.value().news.message.empty()) {
@@ -263,6 +299,16 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
         if (!text.ok()) return failed(f.plan, {"io.read", "the file that is there can't be read, so it couldn't be put back"}, kAsBefore);
         oldPlan = std::move(text.value());
     }
+    // MG-5326: the earlier plan is kept as the earlier project is. The same text again leaves an older copy alone: that may be the one written by hand.
+    const bool copies = oldPlan && *oldPlan != f.planText;
+    OlderBackup planBackup;
+    if (copies) {
+        if (const auto st = platform::checkReplaceable(backupOf(f.plan)); !st.ok()) return failed(backupOf(f.plan), st.error(), kAsBefore);
+        planBackup = olderBackup(f.plan);
+        if (!planBackup.known())
+            return failed(f.plan, {"io.read", "the backup " + quoted(planBackup.file) + " can't be read, so it couldn't be put back"}, kAsBefore);
+    }
+    const auto backupBack = [&] { return copies ? putBack(planBackup) : std::string(); };
 
     const fs::path note = unfinishedSaveFile(f.project);
     if (const auto st = writeTextAtomic(pathToUtf8(note), noteText(f, oldPlan ? sha256Hex(*oldPlan) : "", *projectBefore), false); !st.ok()) {
@@ -271,29 +317,35 @@ Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options)
     }
     if (options.reached) options.reached(PairStep::Note);
 
-    const auto plan = writeTextAtomic(pathToUtf8(f.plan), f.planText, false);
+    const auto plan = writeTextAtomic(pathToUtf8(f.plan), f.planText, copies);
     if (!inPlace(plan)) {
+        const std::string kept = backupBack();
         dropNote(f.project);
-        return failed(f.plan, plan.error(), kAsBefore);
+        return failed(f.plan, plan.error(), kept + kAsBefore);
     }
     if (options.reached) options.reached(PairStep::Plan);
 
     // "Song" and "song" are one file on many disks, which shows only when there is one.
     bool same = false;
     for (const fs::path& other : {f.project, backupOf(f.project), note}) same = same || (fs::equivalent(f.plan, other, ec) && !ec);
-    const auto project = same ? Status::fail("pair.same_file", "the plan can't be the project, its backup or the note of this save")
-                              : writeTextAtomic(pathToUtf8(f.project), f.projectText);
+    same = same || (fs::equivalent(f.project, backupOf(f.plan), ec) && !ec);
+    const auto project = same ? Status::fail("pair.same_file", "the plan can't be the project, its backup or the note of this save, and the project can't be the plan's backup")
+                              : writeProject(f.project, f.projectText);
     if (!inPlace(project)) {
         bool back = false;
         if (oldPlan) back = inPlace(writeTextAtomic(pathToUtf8(f.plan), *oldPlan, false));
         else back = fs::remove(f.plan, ec) || !ec;
         if (back) {
+            const std::string kept = backupBack();
             dropNote(f.project);
-            return failed(f.project, project.error(), kAsBefore);
+            return failed(f.project, project.error(), kept + kAsBefore);
         }
-        return failed(f.project, project.error(), "; " + quoted(f.plan) + " is new and couldn't be put back, " + quoted(f.project) +
+        // The plan's backup stays: it is the only place of the earlier plan, and the next save replaces it.
+        return failed(f.project, project.error(), "; " + quoted(f.plan) + " is new and couldn't be put back" +
+                                                      (copies ? " (the earlier plan is in " + quoted(backupOf(f.plan)) + ")" : std::string()) + ", " + quoted(f.project) +
                                                       " is as before; the next 'mgl patch' or 'mgl fill' with these two files finishes the save");
     }
+    if (options.planCopied) *options.planCopied = copies;
     if (options.reached) options.reached(PairStep::Project);
     // Not confirmed by the disk: the note stays, so that a power cut now can still be made good.
     if (!plan.ok()) return failed(f.plan, plan.error(), "; both files are new");
@@ -312,7 +364,7 @@ Result<PairNews> finishUnfinishedSave(const fs::path& plan, const fs::path& proj
     if (!found.ok()) return Result<PairNews>(found.error());
     if (!found.value().note) return found.value().news;
     if (!sameFile(found.value().note->plan, plan)) return PairNews{};
-    return finish(*found.value().note, project);
+    return finish(*found.value().note, project, options.keep);
 }
 
 Result<UnfinishedSave> unfinishedSave(const fs::path& plan, const fs::path& project) {

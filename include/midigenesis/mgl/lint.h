@@ -80,6 +80,13 @@ std::string formatLintFinding(const LintFinding& f);
 //  "rulesRun":[...],"rulesSkipped":[{rule,reason}]}
 Json lintReportJson(const LintReport& r);
 
+// MG-4121, MG-5331: the errors of the plan check (mgl::checkPlan) that `r` has no finding for with the same code, line and column,
+// each once and in the check's order. The pointers are into `check`.
+std::vector<const Diagnostic*> checkErrorsNotInLint(const LintReport& r, const std::vector<Diagnostic>& check);
+// Adds them to lintReportJson(r): each is an error finding after the lint's own, `errors` counts them all and `ok` is false when
+// there is one. The list of findings keeps its limit (kMaxLintFindings and one more line).
+void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors);
+
 // What the lint measured about an engine for a role and register (exposed for tests and tools).
 struct EngineProbe {
     bool known = false;               // registered and runnable

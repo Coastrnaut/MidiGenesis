@@ -115,9 +115,11 @@ QByteArray bytes(const fs::path& p) {
     return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
 }
 
-void mockFiles(const fs::path& dir) {
+// `planned`: with a planned use per song, so that a route that reads the usage makes songs side by side from the start (MG-5323).
+void mockFiles(const fs::path& dir, bool planned = false) {
     put(dir / "mock.json", "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"}}");
-    put(dir / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json"})");
+    put(dir / "arm.json", std::string(R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock","mock":"mock.json")") +
+                              (planned ? R"(,"usage_points_per_song":0.1})" : "}"));
 }
 
 constexpr const char* kRefused = "planted: the folder refuses the file";
@@ -129,7 +131,7 @@ Status refuses(const fs::path& run, const std::string& name, bool on) {
 }
 
 FactoryAskView::Env askEnv(const fs::path& root, ValvePtr valve, FactoryRunHold::FlagFile flagFile = {}, bool guarded = false) {
-    mockFiles(root);
+    mockFiles(root, guarded);
     FactoryAskView::Env env;
     env.runsFolder = QString::fromStdString(pathToUtf8(root / "runs"));
     env.arm = [root] { return fac::readArm(root / "arm.json"); };

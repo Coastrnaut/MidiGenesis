@@ -15,6 +15,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -58,6 +59,8 @@ struct IterationOptions {
     // MG-4237: the key rule of the brief re-check (default estimate_v1, the MG-674/MG-1054 rule; new callers name
     // scale_share_v2).
     KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;
+    // Tests only: may replace a round's proposals before the best one is taken (plants a candidate; never recorded).
+    std::function<void(RevisionResult&)> candidateHook;
 };
 std::optional<std::string> validateIterationOptions(const IterationOptions& options);
 

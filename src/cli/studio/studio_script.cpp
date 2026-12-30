@@ -306,6 +306,9 @@ Result<ScriptRun> execute(Invocation& inv, const std::vector<Json>& lines, bool 
     opt.clock = inv.clock;
     opt.inputPath = inv.inputPath;
     opt.registry = &registry;
+    opt.alsoReads = inv.alsoReads;  // MG-4917: no line replaces the script or the transcript that is being run
+    for (const char* k : {"script", "transcript"})
+        if (inv.params[k].isString()) opt.alsoReads.push_back(inv.params[k].asString());
     opt.store = inv.store;  // MG-767: store-backed lines (studio auto) use the same project
     opt.ids = inv.ids;
     opt.now = inv.now;

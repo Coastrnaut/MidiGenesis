@@ -296,7 +296,7 @@ the reason and never run.
 `oracle.export_bundle` (the C++ oracle `mg_oracle_bundle`, tests/oracles/fileformat, MG-861) parses each exported
 bundle with an SMF parser written independently of the product reader (standard library only, no product code) and checks: type 1, PPQ, initial tempo, identical end-of-track tick on all
 tracks (synchronization), balanced note on/off per track (no stuck notes), note count vs manifest,
-per-track files carrying the same tempo map, WAV format/duration, and every manifest SHA-256.
+per-track files with the same opening tempo as the song (later tempo changes in them are not compared), WAV format/duration, and every manifest SHA-256.
 
 ### Observed DAW imports
 | DAW | Installed on reference host | Import observed | Result |
@@ -624,6 +624,7 @@ Open the **Instrument preview** dock (bottom area, next to Quality/Variations/Jo
 | Preview mode | *Short phrase* (two bars around the track's median pitch; drum tracks play their own most used keys) or *Track excerpt* (the track's first four bars) |
 | Preview instrument / Stop | Render the preview with the active backend and play it |
 | Apply program to track | Writes the chosen program to the track as one undo step (refused for locked tracks) |
+| Check sound device | Plays a short sound on the computer's output device and reports below the button whether the device was found and took the sound. Whether you heard it is for you to judge. It isn't done while something plays |
 
 The preview uses exactly the same backend, MIDI channel, bank and program as a full render, so the instrument
 you hear in preview is the instrument of the export ("same instrument": identity
@@ -1072,6 +1073,9 @@ Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalo
 range), then Prepare merge. Where both branches changed the same thing, a table shows base, current and incoming
 values and you choose Keep current, Take incoming, Take base or a manual value before Merge. The result is one version
 with both branches as parents; locks are respected.
+
+When both branches added a track or a note, the merged song has both, without a question. If the number that MidiGenesis gave to the
+new track or note is already in use, the one from the other branch gets a new number; the window does not list these new numbers.
 
 When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
 as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other

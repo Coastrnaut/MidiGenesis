@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 456,
+    "schema": 457,
     "sidecar": 1,
     "studio": 218,
     "trace": 2
@@ -4976,6 +4976,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.cli_usage_taken/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.collab.milestones/1",
       "owner": "MG-368",
       "owner_source": "source-header",
@@ -6751,10 +6760,10 @@
     {
       "kind": "schema",
       "name": "mg.rejection/1",
-      "owner": "MG-509",
+      "owner": "MG-389",
       "owner_source": "source-header",
       "registry": "source",
-      "spec_path": "specs/509-mg-509-reject-and-retain",
+      "spec_path": "specs/389-mg-389-history-storage-budget",
       "support": "supported"
     },
     {
@@ -9496,10 +9505,10 @@
     {
       "kind": "studio",
       "name": "proposals reject",
-      "owner": "MG-688",
-      "owner_source": "source-header",
+      "owner": "MG-2900",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/688-mg-688-role-task-and-proposal-commands",
+      "spec_path": "specs/2900-mg-2900-additions-mg-509-pcps",
       "support": "supported"
     },
     {
@@ -9577,10 +9586,10 @@
     {
       "kind": "studio",
       "name": "range variants",
-      "owner": "MG-3706",
-      "owner_source": "source-header",
+      "owner": "MG-4917",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/3706-mg-3706-cross-genre-chart-profile",
+      "spec_path": "specs/4917-mg-4917-mg4755-open-rows",
       "support": "supported"
     },
     {
