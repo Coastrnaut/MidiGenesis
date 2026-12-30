@@ -8,28 +8,28 @@
 
 ## Completeness
 
-- [ ] CHK001 Are all places named that can say that a run was a development run, and those that don't count? [Completeness, Spec §FR-005, data-model]
-- [ ] CHK002 Is it stated what the operator reads in each case of a refusal? [Completeness, Spec §FR-002, §FR-004, contract]
-- [ ] CHK003 Is every change that a resume makes covered by "create, change or remove any file"? [Completeness, Spec §FR-003]
+- [x] CHK001 Are all places named that can say that a run was a development run, and those that don't count? [Completeness, Spec §FR-005, data-model]
+- [x] CHK002 Is it stated what the operator reads in each case of a refusal? [Completeness, Spec §FR-002, §FR-004, contract]
+- [x] CHK003 Is every change that a resume makes covered by "create, change or remove any file"? [Completeness, Spec §FR-003]
 
 ## Clarity
 
-- [ ] CHK004 Would two readers sort the same folder alike: development, registered, mixed, without a mark? [Clarity, data-model]
-- [ ] CHK005 Is it clear which file a message names when several have a mark? [Clarity, data-model]
+- [x] CHK004 Would two readers sort the same folder alike: development, registered, mixed, without a mark? [Clarity, data-model]
+- [x] CHK005 Is it clear which file a message names when several have a mark? [Clarity, data-model]
 
 ## Consistency
 
-- [ ] CHK006 Do the rules agree with MG-5366's for the same folder and the other kind of resume? [Consistency, data-model]
+- [x] CHK006 Do the rules agree with MG-5366's for the same folder and the other kind of resume? [Consistency, data-model]
 - [ ] CHK007 Is the one change to MG-5366 (the message for a mixed folder) named as such? [Consistency, Spec §FR-004]
-- [ ] CHK008 Is the different treatment of a folder without a mark in the two resumes explained? [Consistency, Spec §Clarifications, research R3]
+- [x] CHK008 Is the different treatment of a folder without a mark in the two resumes explained? [Consistency, Spec §Clarifications, research R3]
 
 ## Coverage
 
-- [ ] CHK009 Are stopped, finished, older and mixed folders each covered by a scenario? [Coverage, Spec §User Story 1, §User Story 2]
-- [ ] CHK010 Is the older registered run with an unmarked unfinished entry covered? [Coverage, Spec §User Story 3]
-- [ ] CHK011 Are a damaged record, a damaged result and a self-check run later addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the case that still can't be told named, with its effect? [Assumption, Spec §Assumptions]
+- [x] CHK009 Are stopped, finished, older and mixed folders each covered by a scenario? [Coverage, Spec §User Story 1, §User Story 2]
+- [x] CHK010 Is the older registered run with an unmarked unfinished entry covered? [Coverage, Spec §User Story 3]
+- [x] CHK011 Are a damaged record, a damaged result and a self-check run later addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is the case that still can't be told named, with its effect? [Assumption, Spec §Assumptions]
 
 ## Measurability
 
-- [ ] CHK013 Can each success criterion be measured by comparing files and exit codes? [Measurability, Spec §SC-001 to §SC-003]
+- [x] CHK013 Can each success criterion be measured by comparing files and exit codes? [Measurability, Spec §SC-001 to §SC-003]
