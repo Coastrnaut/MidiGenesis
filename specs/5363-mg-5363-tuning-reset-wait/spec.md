@@ -15,6 +15,17 @@ the first note's end, not until the restoring message. In between, another part'
 Only version 1 exports have the wait: versions 2 and 3 shorten a note that the next note of its key overlaps. Version 1 is kept to
 reproduce older files.
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Should the note be refused, or should the tuning be restored before the other part's note starts? → A: refused. Restoring earlier would
+  change the tuning of the first part's later note while it sounds, which amendment 001 of MG-3916 (point 2) forbids.
+- Q: Does the report also name the other part's note? → A: no. After the change that note keeps its own tuning, so there is nothing to name.
+- Q: May the bytes of a version 1 file change? → A: only for a song in which this fault occurs; every other file stays the same (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every note out of tune is named (Priority: P1)
