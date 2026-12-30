@@ -11,5 +11,4 @@ ctest --preset agent-ninja-release -R "mg_5308|journey_followups|safe_questions|
 | `backlog.mg_5308.*` | the cases of the table "How each requirement is shown" in [spec.md](spec.md) |
 | `test_journey_followups` | as before: no new question with an unchanged main |
 
-By hand: open a song folder with a session's draft in the studio. A second writer needs the folder's lock, so a change from outside is only possible through a program that the studio
-itself lets in (an assistant connected to the open song), or in the test.
+By hand: show the session's draft branch in the studio, change main meanwhile (for example approve a change for main in the Approvals tab), then press **Promote draft**.

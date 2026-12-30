@@ -26,7 +26,7 @@ a word. Promote draft never takes a main that changed after the person saw it wi
 
 ### User Story 1 - The changed main is named before the draft goes in (Priority: P1)
 
-A person works in the studio with a session's draft. Meanwhile another program (for example a connected assistant that works in the open song) stores a new
+A person works in the studio with a session's draft. Meanwhile another program or another part of the studio stores a new
 version of main. The window still shows the old one. The person presses **Promote draft**. The studio says that main changed, names what
 changed, and asks whether the draft should go into the main as it is now.
 
