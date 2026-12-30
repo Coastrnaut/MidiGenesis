@@ -9,7 +9,7 @@
 **Goal**: every bad note fails with file, line and reason. **Independent Test**: `governance.research_records_selftest` and `governance.research_rules_sources`.
 
 - [X] T001 [US1] In the self-test of `tools/repo_check/checks/research_rules.cpp`, plant a ledger with RP-331 and RP-372 and these rules files. Passing: `From: RP-331 (16 rows), R-IDEA-4131`, `From: RP-372:i41684.`, `From: rows 26, 32`, `  - source: RP-331`, a placeholder `source: RP-NNN` in backquotes and one in a code block, a prose line "Source texts are ...", a file without notes, an empty folder and a missing default folder (both say 0 rules files). Failing, one file each, with line and reason text of contracts/rules-part.md: `source RP-331`, `source: RP-99999`, `From: RP-99999`, `From: RP-12`, `From: RP-33l`, `From:`, file name `RP-99999-topic.md`, file name `topic.md`; one file with two bad lines; a missing folder given by `--rules-dir` (exit 2).
-- [ ] T002 [US1] Implement the part `rules` in `tools/repo_check/checks/research_rules.cpp` and add it with `--rules-dir` to `tools/repo_check/checks/research_records.cpp`, until T001 passes. (Implemented and compiled; run deferred to the final test run.)
+- [x] T002 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.cap_0517.ac01_add_checker_research_ledger no. 3593 Passed, which runs T001's planted cases, amendments/002.md point 1) [US1] Implement the part `rules` in `tools/repo_check/checks/research_rules.cpp` and add it with `--rules-dir` to `tools/repo_check/checks/research_records.cpp`, until T001 passes. (Implemented and compiled; run deferred to the final test run.)
 
 ## Phase 2: Registration and evidence
 
