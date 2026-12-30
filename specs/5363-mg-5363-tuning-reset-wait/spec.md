@@ -24,6 +24,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
 - Q: Should the note be refused, or should the tuning be restored before the other part's note starts? → A: refused. Restoring earlier would
   change the tuning of the first part's later note while it sounds, which amendment 001 of MG-3916 (point 2) forbids.
 - Q: Does the report also name the other part's note? → A: no. After the change that note keeps its own tuning, so there is nothing to name.
+- Q: What about a note of the same part that starts during the wait and has a bend of its own? → A: the same rule. It would get the key tuning
+  and its bend together, so it would sound wrong and unnamed too (found while planning; scenario 3).
 - Q: May the bytes of a version 1 file change? → A: only for a song in which this fault occurs; every other file stays the same (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -44,7 +46,9 @@ keep its tuning is in the export report.
    tuning for that key, and the report counts both notes of the first part as not kept.
 2. **Given** the same song with the other part's note starting after the second note's end, **When** it is exported as version 1, **Then**
    the first note is tuned by key as today, and the report counts one note tuned by key and one not kept.
-3. **Given** a song exported as version 2 or 3, **When** it is exported again after this change, **Then** its file and report are the same
+3. **Given** a tuned song in which a third note of the first part starts on that key during the wait and has a bend of its own, **When** it is
+   exported as version 1, **Then** the first two notes are counted as not kept and the file has no key tuning for that key.
+4. **Given** a song exported as version 2 or 3, **When** it is exported again after this change, **Then** its file and report are the same
    as before.
 
 ### Edge Cases
@@ -58,8 +62,8 @@ keep its tuning is in the export report.
 
 ### Functional Requirements
 
-- **FR-001**: The export MUST NOT tune a note by key when a note of another part sounds on that key at any time from the note's start up to
-  and including the time at which the key's tuning is restored.
+- **FR-001**: The export MUST NOT tune a note by key when, from the note's start until the key's tuning is restored, another note
+  sounds on that key that is (a) of another part, the time of restoring included, or (b) of the same part with a bend of its own.
 - **FR-002**: A note refused by FR-001 MUST keep its channel's bend and MUST be counted in the part's existing `tuning_gap` / `dropped`
   item. No new kind of item and no new wording is added.
 - **FR-003**: When the restoring message doesn't wait (no overlap within the part on that key), the file and the report MUST stay the same
@@ -78,7 +82,8 @@ keep its tuning is in the export report.
 - **SC-001**: In the song of scenario 1 the report counts 0 notes tuned by key and 2 not kept, and the file has 0 key tuning messages.
   Before the change it was 1 and 1.
 - **SC-002**: In the song of scenario 2 the report counts 1 note tuned by key and 1 not kept, before and after the change.
-- **SC-003**: All other cases of the MG-3916 test keep their results, including the recorded hash of the song without tuning.
+- **SC-003**: In the song of scenario 3 the report counts 0 notes tuned by key and 2 not kept. Before the change it was 1 and 1.
+- **SC-004**: All other cases of the MG-3916 test keep their results, including the recorded hash of the song without tuning.
 
 ## Assumptions
 
