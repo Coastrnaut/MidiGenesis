@@ -82,7 +82,7 @@ gets the keyboard focus.
 - **FR-003**: If that is not enough, status fields MUST step aside one at a time until the notice fits, in this order: backup, free space, transport.
   No other field steps aside, and none does while it shows a warning (failed autosave, failed backup, too little free space, approvals waiting on the AI button).
 - **FR-004**: A field that stepped aside MUST come back when the notice ends, after ten seconds, or when it gets the keyboard focus. The short
-  words of FR-002 stay as long as the notice; the AI button gets its full text back at once when an approval starts to wait.
+  words of FR-002 stay as long as the notice; the AI button gets its full text back with the next refresh of the AI activity that finds an approval waiting.
 - **FR-005**: A field that is aside MUST stay reachable with Tab and keep its name and description for a screen reader.
 - **FR-006**: Without a notice the bar MUST look exactly as it does today, with one exception: the AI button does not shorten while approvals wait (FR-002).
 - **FR-007**: The bar MUST still settle (MG-5287): left alone, it is laid out at most 5 times in one second.
