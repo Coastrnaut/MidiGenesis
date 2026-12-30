@@ -52,4 +52,5 @@ No golden song, golden state, MIDI file or registered file moves.
 
 - score.abc and score.ly write each black key as a sharp with its accidental, in flat keys too (`abcPitch`, `lyPitch`), and score.abc names
   the minor key on D# "Ebm", which has six flats (`abcKey`).
-- A church mode in the score has its root's major signature, in the MIDI file its parent scale's (MG-4194).
+- A church mode in the score has its root's major signature, in the MIDI file its parent scale's (MG-4194). MG-4216 owns that; the
+  names follow whatever signature the writer then gives, with no further change.
