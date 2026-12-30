@@ -201,6 +201,7 @@ signals:
     void fallbackRequired(const QString& reason);
     void generationStarted();
     void planValueChoicesChanged();  // MG-1280
+    void rolesChanged();             // MG-1589: another choice of roles
     void reviewChanged();            // MG-3985: reviewLine() may read differently now
     void planSectionsChanged();      // MG-3775
     // MG-3775: on (re)open at generate or approve, the adopted plan as MGL for the plan card, with its source.
