@@ -54,7 +54,7 @@
   tests/gui/test_mg4286_every_page_account.cpp
 - [X] T010 [US3] `replaceKey` chooses the stored key and says so; `saveSettings` keeps the stored key file and account, in
   src/gui/ai_settings_page.h and src/gui/ai_settings_page.cpp
-- [ ] T011 (2026-12-30, open: the code is there, src/gui/settings_window.cpp:347, but no test in the gate's log goes through the classic window) [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
+- [ ] T011 (2026-12-30, open: the code is there, src/gui/settings_window.cpp:347; its test backlog.mg_4286.classic_window_reads_again is written, not built; ticked when a gate's log shows it green) [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
 
 ## Phase 6: Polish
 

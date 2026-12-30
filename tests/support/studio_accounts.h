@@ -176,6 +176,7 @@ struct Start {
     QString song = QStringLiteral("song");  // MG-4650: the song folder (<song>.mgworkspace) under the same install
     QString install;                // MG-5309: the folder of the settings and the library, shared with another process; empty = its own
     enum class Launch { No, Person, SmokeTest } launch = Launch::No;  // MG-5309: MainWindow::launch, as the program starts
+    QString shell = QStringLiteral("studio2");  // MG-4286: "classic" = the classic window
 };
 
 struct StudioWindow {
@@ -252,7 +253,7 @@ struct StudioWindow {
         o.extensionDir = at("extensions");
         o.autosaveMs = 0;
         o.audioDevice = false;
-        o.shell = QStringLiteral("studio2");
+        o.shell = how.shell;
         songName = how.song;
         if (how.workspace) o.workspaceDir = at(songName + ".mgworkspace");
         // launch() opens the folder and never makes a song (MG-4856).

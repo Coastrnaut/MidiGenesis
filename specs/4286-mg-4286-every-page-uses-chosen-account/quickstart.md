@@ -9,7 +9,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 1. Expected on commit 3bb541766c (tests only; not run; the planted runs of 2026-12-23 stand for it): every test but
    `chosen_account_used` fails.
    `replace_keeps_other_settings` came later: it is red on commit b71fc64f1c (test only), where every other test passes.
-2. On the fix: every test passes, also the control `rejected_accounts_refused`, which came with the fix. The keys are invented and made at run time; the tests print whose key was used, never a key.
+2. On the fix: every test passes, also the control `rejected_accounts_refused`, which came with the fix. `classic_window_reads_again` came on 2026-12-30; no red run of it exists. The keys are invented and made at run time; the tests print whose key was used, never a key.
 
 | Patch in C:/GIT/MidiGenesis-tmp/spec-handover | Must fail |
 |---|---|

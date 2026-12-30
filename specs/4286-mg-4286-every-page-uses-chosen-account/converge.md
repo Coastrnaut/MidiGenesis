@@ -41,4 +41,4 @@ again at every press, FR-007 (another change in AI settings keeps the chosen acc
 classic window reading the settings again (T011). The tests check the first three on the fix.
 
 2026-12-30, after a second check of the ticks: T011 is open again. Its code is there (src/gui/settings_window.cpp:347), but no
-test found in the gate's log goes through the classic window, so the log does not show it. T014 stays closed.
+test found in the gate's log goes through the classic window, so the log does not show it. T014 stays closed. The test backlog.mg_4286.classic_window_reads_again was written the same day and is not built yet.
