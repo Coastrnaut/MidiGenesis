@@ -243,9 +243,10 @@ const std::vector<Auto>& automatic() {
          {"core.regression_library", "core.regression_selftest", "benchmark.round1_baseline", "core.metric_baseline"}},
         {"T04", "Performance within the default-gate ceilings", {"perf.selftest", "perf.ceiling"}},
         // MG-867: the research backlog check is retired (docs/lab/engineering/rounds/round6/retired-checks.md)
-        // MG-5343: the research register, protocol, owner review and active scope tests are no longer registered (decision 96)
-        {"T05", "Threat model, ledger and architecture checks clean",
-         {"governance.threat_model", "governance.ledger_validator", "governance.architecture"}},
+        // MG-5343: the research register, protocol and owner review tests are no longer registered (decision 96); the
+        // active scope test is registered again (MG-138 amendment 001)
+        {"T05", "Threat model, ledger, scope and architecture checks clean",
+         {"governance.threat_model", "governance.ledger_validator", "governance.active_scope", "governance.architecture"}},
         {"T06", "Comparative benchmark and metric validity reports reproduce", {"benchmark.comparative_report", "metrics.validity_report"}},
         {"T07", "Exported MusicXML validates against the official schema", {"export.musicxml_xsd"}},
         {"T08", "MCP stdio server is interactive (modern, legacy and interactive sessions)",
