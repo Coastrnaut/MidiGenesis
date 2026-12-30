@@ -1110,6 +1110,48 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 22:28 EST, macOS: **`e94d13961f` with the three compile repairs, the full list. Core: 26 red of 3393 (1317 s). Full: 65 red of 6263 (3008 s). 66 names in all, 65 without the known `research.r6_e34`. Every one is red again in the rerun, so none is chance.** "Read" = I looked at the code; all the others only at the test's words. (c) = red in the core build, too.
+
+  **Only the Mac, or a fault of the test**
+  1. `test_open_progress`: read. It crashed (signal 11) in the new `windowShowsTheProgressOfASlowOpen`: the test's watcher searches the dialog's children while the dialog is being deleted. Fault of the test. Repaired in `387a306f9c`, 6 of 6 green; not built on Windows or Linux.
+  2. `governance.gate_core_step_dropped_list`, `core.gate_core_step_dropped_list` (c): read. The four `cli.review_scripts.*` stand inside `if(MG_EXPERIMENT_PYTHON AND WIN32)` in `tests/cli/CMakeLists.txt:154`, so the Mac and Linux don't have them. They need their rows in the list of Windows-only tests.
+
+  **A fault of the program on every system**
+  3. `core.util_place_new_file` (c): read; my note before this one, `saveNew` leaves the prepared file.
+
+  **Lists and rules**
+  4. `governance.architecture`, `governance.architecture_indirect`: read; `composer_session.cpp:1699` opens the store itself.
+  5. `build.studio_own_profile` (c): `cli_studio_route.cpp:588`, `:1947`.
+  6. `core.unspecified_order` (c): `bundle_recovery.cpp:194`.
+  7. `ux.capability_map` (c), `ux.capability_map_negative` (c), `governance.r6_repo_check_helpers`, `governance.temp_leak` (only follows the one before): 5 controls without a row.
+  8. `ux.inventory_drift`: dock `instrumentPreviewDock` with the new `soundDeviceCheck`, and a question box.
+  9. `test_safe_questions` `listMatchesSource`: question boxes and the test's list differ.
+  10. `ai.untrusted_text_boundary` (c), `mcp.stdio_legacy` (c), `mcp.stdio_modern` (c): new MCP fields; the stored tool catalogue.
+  11. `governance.r6_test_honesty`: at least 7 tests without a reason (`cli.factory_takes`, `cli.export_ports_keep`, `cli.output_never_input`, `cli.mgl_song_theme`, `cli.aliases_page_exit`, `catalog.lab_shortlist_exits`, `backlog.cap_0490b.ac01…`).
+  12. `governance.r6_tooling_portable`: `tests/cli/review_scripts.cmake:115` names a `.cmd` file. `governance.r7_thin_wrappers`: `scaffold_test.py:152`.
+  13. `core.r6_mgl_diag_registry` (c): code `mgl.decompile.plan_not_used` isn't in `src/mgl`.
+  14. `docs.jargon_check`: `docs/mgl/README.md:369`, INSTRUMENT. `docs.plan_and_critique_texts`: a sentence about the key is missing in `ai-composer.md`.
+  15. `catalog.f07_overlap_table` (c): 292 rows, 299 expected.
+  16. `test_credentials` `secretNeverPersistedInPlaintext`: it finds `apiKey"` or the like in `src/ai/factory/factory_watch.cpp`. **Please look at this one early**: perhaps only a name, but it is the guard for keys.
+
+  **Money, usage, factory**
+  17. `core.factory_run` (c), `core.factory_interleave` (c): read; `events.log` "is missing" in planted runs without one.
+  18. `core.factory_cells` (c): cell 3 refused. `cli.factory_hold_before_start`. `cli.factory_unsaved_two_jobs`: after a kill, cell 1 stays "sending" instead of uncertain. `cli.factory_first_song_alone`, `test_factory_first_song_alone`.
+  19. `core.cli_usage_reader` (c; line 495), `test_claude_cli_usage_reader`: a refused five-hour limit isn't read as refused.
+  20. `test_claude_cli_studio_route`: `cli.usage.state_missing` in `proofBudgetDurableAndCapturedCasesFree`. `test_real_validation_role_outcomes`: exit 3 instead of 0 (through ctest, with its stand-in).
+
+  **Answers, approvals, rejections**
+  21. `test_unsaved_answer_kept`, `test_run_controls_stop_sends`, `test_mg2900_restore_every_rejection`, `backlog.mg2900.start_with_a_rejection`, `.unsaved_answer_refuses`, `.unstored_rejection_said`, `backlog.mg5022.waiting_rejection_refuses_no_resume`: a rejection that could not be stored isn't found again.
+  22. `test_mg2901_approval_known_after_stop`: the stage is "proposal" instead of "stored".
+  23. `test_verb_api_route_follows_limits`: an unrelated change retires the session.
+  24. `core.workspace_selective_merge_standalone` (c; line 298), `core.workspace_storage_budget_standalone` (c; line 272).
+  25. `test_ai_song_flow_roles` (`chosenRolesRun`), `test_plan_edit_unused_fields` and `gui.plan_edit_unused_fields` (the line has no accessible name), `test_layered_roll_move` (a refused edit makes two versions).
+
+  **Music and commands**
+  26. `cli.midi_over_song` (c), `cli.metre_words`, `cli.metre_words_planted`: `song.bad_length`, a song of 4 bars is refused for a form of 6 sections.
+  27. `core.adherence_reading_stored` (c), `mcp.adherence_reading_schema_planted` (c), `backlog.r8_362.ac05` (c), `backlog.r8_441.ac03` (c), `core.chart_refresh` (c), `core.mg5271_pair` (c), `cli.suggest_batch` (c), `cli.export_ports_keep` (c), `test_ai` (`promptCompiler`: jazz_waltz instead of jazz), `test_mcp_generators` (`applyGuardsPadBass`), `test_brief_personal_gui` (`sanitiseBeforeWrite`: words of the person stay; privacy, so rather early).
+
+  I stay here and go on when you name something. If one of these is green on Windows, tell me: that one is mine.
 - 2026-12-29 21:44 EST, macOS: **first two of the list read in the code; neither is the Mac's.**
   - `core.util_place_new_file`: **a real fault of the program, on every system.** `saveNew` (`src/platform/platform.cpp`): when the disk can neither rename without replacing nor link, the file is written under its own name by `writeFileIfNew`, and then `if (placed.ok()) return placed;` comes before `fs::remove(tmp, ec)`. The prepared file stays beside the saved one. Proposal: `if (placed.ok()) { fs::remove(tmp, ec); return placed; }` (after an ordinary save there is nothing left to remove). Read only, not tried.
   - `core.factory_run`, `core.factory_interleave`: `guard::look` calls a missing `events.log` "gone" when earlier records exist (MG-4833's rule), and the planted runs of MG-5006 have records without that log. Either their setup writes one, or the rule needs an exception: yours to say.
