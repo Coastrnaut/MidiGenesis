@@ -88,6 +88,8 @@ A compose whose drafts are all saved makes the same song and the same list of ca
 - The parts were joined to a draft equal to the old one: the save is refused as "no change"; there is nothing to lose, but the rule for a failed save still holds.
 - The song is open for reading only: nothing can be stored; as the first case.
 - The draft moved and the time limit is reached in the same group: both are said, each for its own bar ranges, and the review doesn't run.
+- The draft moves during a group in which no part fits (all held back, refused, failed or over a limit): that group doesn't notice it, because there is nothing to join. The next group with a
+  fitting part does. When there is none and no review runs, the answer names the version before the move; no part is lost and none is called written.
 - The program is killed between the last answer and the write: not covered. The parts exist only in memory until the group ends (see Assumptions).
 
 ## Requirements *(mandatory)*
@@ -112,7 +114,7 @@ A compose whose drafts are all saved makes the same song and the same list of ca
 ### Wording that a person sees (waits for the owner's yes)
 
 - **W1**, at the end of the error message: "; N of M finished parts were kept as candidates" (for one finished part: "; 1 of 1 finished part was kept as a candidate" or
-  "; 0 of 1 finished part was kept as a candidate"). M counts every finished part of the group, also one that had a candidate before..
+  "; 0 of 1 finished part was kept as a candidate"). M counts every finished part of the group, also one that had a candidate before.
 - **W2**, the reason of a missing bar range: "finished, but the draft was changed meanwhile; kept as a candidate". In the machine-readable answer: `draft_moved`.
 
 ### Key Entities
