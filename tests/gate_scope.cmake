@@ -138,7 +138,9 @@ set(MG_GATE_JOINED_TESTS
     # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
     evidence.op_transcript_schema evidence.op_transcript_redaction
     # MG-4168: a title whose newest revision is damaged or missing
-    evidence.history_title evidence.history_prov)
+    evidence.history_title evidence.history_prov
+    # MG-1506: split bundles, checksum lists and sealed names in kit verify
+    evidence.kit_records_bundle_parts evidence.kit_records_sha256sums evidence.kit_records_sealed_names)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
