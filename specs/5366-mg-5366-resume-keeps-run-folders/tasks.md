@@ -30,13 +30,13 @@
 
 **Independent test**: RRK-003, RRK-004, RRK-023
 
-- [ ] T008 [US2] Tests: older folder whose unfinished entry holds only a log, the same with a kind in a journal record whose checksum is wrong, and one whose summary can't be read: refused, named, unchanged (RRK-003, RRK-004); older folder with no entry's files and no summary: resumed (RRK-023)
+- [ ] T008 [US2] Tests: older folder whose unfinished entry holds only a log, the same with a kind in a journal record whose checksum is wrong, one whose summary can't be read, and one whose unfinished entry holds a development mark and a result that can't be read: refused, named, unchanged (RRK-003, RRK-004); older folder with no entry's files and no summary: resumed (RRK-023)
 - [ ] T009 [US2] In tools/evidence/runall.cpp, the unknown kind in `refuseOtherKind` (FR-003)
 
 ## Phase 6: Polish
 
-- [ ] T010 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here
-- [ ] T011 The resume tests that must not change pass: quickstart.md step 3 (SC-004)
+- [ ] T010 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here. The gate doesn't run this test, so a green gate is no proof
+- [ ] T011 The resume tests that must not change pass: quickstart.md step 3 (SC-004): `evidence.run_all_resume_rerun_all`, `evidence.r7_run_all`, `evidence.run_all_named_sealed_refused`, `evidence.run_all_left_out_recorded`, `evidence.run_preflight_selftest`. A run stopped at every point is MG-5368
 - [ ] T012 The owner approves the two messages of contracts/run-all-resume-kind.md
 - [ ] T013 Rows for `evidence.run_all_resume_kind` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 

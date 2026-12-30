@@ -19,3 +19,5 @@ A folder that holds development results too gets the message for a mixed folder 
 
 `--resume DIR --bin-root B` isn't changed here; see MG-5367. A new run's journal starts with
 `{"checksum":…,"event":"start","inputs_sha256":…,"mode":"registered"|"dev","seq":1,"stage":"plan"}`.
+When a resume plans again (the registry changed, or the first plan record was damaged), that later `start` record of stage
+`plan` carries the `mode` of the resuming programs too.

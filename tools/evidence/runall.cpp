@@ -372,6 +372,8 @@ FolderKind folderKind(const fs::path& runDir, const std::string& journal) {
             const std::string mode = text(readJson(f), "mode");
             if (mode == "registered") first(k.registered, relativeUtf8(f, runDir));
             if (mode == "dry") first(k.development, relativeUtf8(f, runDir));
+            // each of the three that is there must say it (MG-5356): one that can't be read may be a registered run's
+            else if (mode != "registered" && fs::exists(f, ec)) first(k.unknown, relativeUtf8(f, runDir));
             says = says || mode == "registered" || mode == "dry";
         }
         if (!says && k.unknown.empty() && !filesUnder(folder).empty()) k.unknown = pathToUtf8(folder.filename());
