@@ -466,6 +466,7 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     // for that cell in the candidate's plan copy (MG-3577), then replaces the copy's motif, so every other consumer of
     // the theme keeps its notes. A clone refusal (mgl.clone.*) stages nothing. The project itself never changes.
     std::string clone, cellTrack;
+    std::vector<mgl::DroppedNote> dropped;  // MG-5352: of the cell's own transaction
     Result<const Candidate*> c = Error{"mcp.workspace.unavailable", ""};
     if (a.contains("track") || a.contains("section")) {
         if (!a.contains("track") || !a.contains("section"))
@@ -495,14 +496,12 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
         tx.baseRevision = mgl::revisionOf(result);
         auto receipt = mgl::applyTransaction(result, tx);
         if (!receipt.ok) {
-            std::string msg = "transaction refused";
-            for (const auto& d : receipt.diagnostics)
-                if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
-            return fail("mcp.workspace.transaction_refused", msg);
+            return fail("mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics));
         }
         if (const auto st = orch::checkLocksBeforeSaving(work.score, result.score); !st.ok())
             return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
         tx.baseRevision = a["base_revision"].asString();
+        dropped = receipt.droppedOverlaps;
         c = ctx.workspace->storeCandidate(sid, pid, std::move(result), from, "melody.apply_motif", mgl::transactionToJson(tx).dump());
     } else {
         c = ctx.workspace->createCandidate(sid, pid, tx, from);
@@ -522,6 +521,7 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
     prov["tool_version"] = Json(kToolVersion);
     prov["theme"] = Json(op.theme);
     prov["transaction"] = Json(clip(mgl::transactionToJson(tx).dump(), 8192));
+    noteDroppedNotes(r, clone.empty() ? cand.droppedNotes : dropped);
     r["provenance"] = std::move(prov);
     if (!clone.empty()) {
         r["theme_clone"] = Json(clone);
@@ -741,10 +741,10 @@ void registerMelodyTools(ToolRegistry& r) {
                           {"track", laneRefSchema("with section: edit this plan track's cell only (the theme is cloned for it first)")},
                           {"section", stringSchema(1, 64, "with track: edit this section's cell only")}},
                          {"session_id", "project_id", "base_revision", "theme", "motif", "rhythm"}),
-            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
+            withDroppedNotes(parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
-              "provenance":{"type":"object"},"theme_clone":{"type":"string"},"note":{"type":"string"}}})"),
+              "provenance":{"type":"object"},"theme_clone":{"type":"string"},"note":{"type":"string"}}})")),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, applyMotif);
     addTool(r, "melody.harmonize", "Propose chords under a melody",
             "Writes a chord track under a melody track, the same chords and notes as the command midigenesis harmonize, and keeps the "

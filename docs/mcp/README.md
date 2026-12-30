@@ -810,8 +810,8 @@ Contract: `specs/187-mg-187-generator-tools/contracts/generator-tools.md`. Disco
   strings; first `hp_*`), `generator.arpeggio` (`arp_up`). They behave exactly like `generator.run`.
 - `generator.apply` (candidate_write; `candidate.write`, `score.read`): `session_id`, `project_id`, optional `candidate_id`,
   `base_revision`, `track`, `strategy`, `seed` and either `section` or `from_bar`/`to_bar`. It applies the MGL transaction
-  `adjust_track {engine}` + `regenerate_phrase {seed}` through `candidate.create`'s path, so locked tracks, sections and notes
-  and the base revision are enforced and the project and its file are unchanged. The track's plan parameters are kept (no
+  `adjust_track {engine}` + `regenerate_phrase {seed}` through `candidate.create`'s path, so a locked track or section is refused, locked notes
+  stay, the base revision is enforced and the project and its file are unchanged. The track's plan parameters are kept (no
   parameter overrides in this path); a region where a section override selects another engine is refused
   (`mcp.generator.section_override`) so provenance always names the strategy used.
 - Errors: `registry.unknown|disabled|unknown_param|param_range`, `mcp.generator.duplicate_param|too_many_notes|region|
@@ -988,6 +988,11 @@ Contract: `specs/194-mg-194-transactional-edit-tools/contracts/edit-tools.md`. A
   locked material (`mcp.edit.refused` with the engine code, e.g. `mgl.tx.locked_track`), a stale base revision
   (`mcp.edit.stale_revision`), a malformed patch (`mcp.edit.bad_patch`), full storage (`mcp.workspace.too_many_candidates`) or a
   candidate of another project (`mcp.edit.project_mismatch`). Results state `project_changed: false`.
+  A refusal gives the advice that belongs to its message, and for a lock says that only the person can unlock it.
+- Locked notes stay when bars are written again. A new note that has the pitch of a note that stays, at the same time, is left out. `dropped_notes`
+  lists these notes (`track`, `bar`, `beat`, `pitch`, `reason`; at most 200) and `dropped_note_count` counts them all; both are absent when nothing
+  was left out. They are in the answers of `edit.preview`, `edit.apply`, `candidate.create`, `generator.apply` (not with `context`), `rhythm.apply`,
+  `melody.apply_motif`, `workspace.revise_song` and in each stored result of `evolve.search`. Tell the person about them.
   **The candidate stays in this session and is gone when the session closes; the studio cannot see it.** To keep the music, start
   the server with `--grant export.render`, call `export.midi` and save the file. To work on a song of the studio, use
   `midigenesis_ws_mcp` ([Workspace server](#workspace-server)).

@@ -78,6 +78,7 @@ struct Candidate {
     std::string replay;
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the song's pad and bass guard repaired
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: the bars its transaction wrote with another engine, or left silent
+    std::vector<mgl::DroppedNote> droppedNotes;  // MG-5352: new notes its transaction left out because a kept note has their pitch and time
     std::vector<mgl::Diagnostic> notes;  // MG-3551: what the transaction's receipt said although it went well
     // MG-3590: the MG-3578 record of this candidate (whole-song scope; base token = the base revision; tool = the origin;
     // no prompts, transcripts or credentials). Candidate tools return it; nothing here applies a candidate to a song.
@@ -86,6 +87,10 @@ struct Candidate {
 // MG-3590: the MG-3578 record of a candidate made from `before` (revision `baseRevision`) with result `after`.
 edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Composition& after, const std::string& baseRevision,
                                              const std::string& tool, const std::string& parentRecordId);
+
+// MG-5352: "<code>: <message> (<advice>)" of a refused transaction's first error; for a lock also who can unlock it.
+inline constexpr const char* kWhoUnlocks = "Only the person can unlock it: ask them, or change another part.";
+std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics);
 
 // MG-194 undo receipt: the state a removed candidate was derived from.
 struct UndoReceipt {
@@ -105,6 +110,7 @@ struct SongProposal {
     std::string transactionJson;
     mgl::ScoreDiff diff;
     std::vector<gen::EngineSwap> engineSwaps;  // MG-4274
+    std::vector<mgl::DroppedNote> droppedNotes;  // MG-5352
 };
 struct SessionSong {
     std::string id;  // "g_" + 32 lowercase hex

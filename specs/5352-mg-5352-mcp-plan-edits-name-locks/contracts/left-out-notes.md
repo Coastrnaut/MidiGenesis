@@ -13,3 +13,4 @@ Bar and beat count from 1. At most 200 entries; the count has all. Both are abse
 
 A refused transaction: `<code>: <message> (<advice>)`, without the brackets when the message has no advice. For the codes `mgl.tx.locked_…` then
 `. Only the person can unlock it: ask them, or change another part.` The code before it (`mcp.workspace.transaction_refused`, `mcp.edit.refused`) stays.
+`mcp.harmony.locked_bar`, the refusal of `harmony.apply` before any edit, ends with the same sentence.

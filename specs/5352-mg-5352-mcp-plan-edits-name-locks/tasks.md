@@ -11,7 +11,7 @@ description: "Task list for MG-5352: plan edits over MCP say what a lock left ou
 
 **Goal**: the list in every answer. **Independent test**: test_mcp_edit. No setup or foundation is needed.
 
-- [ ] T001 [US1] A locked note under a new one, through five tools, and an edit without one, in `tests/unit/test_mcp_edit.cpp` (FR-001 to FR-003)
+- [ ] T001 [US1] A locked note under a new one, through six tools, and an edit without one, in `tests/unit/test_mcp_edit.cpp` (FR-001 to FR-003)
 - [ ] T002 [US1] Keep the list in `include/midigenesis/mcp/workspace.h` and `src/mcp/workspace.cpp` (FR-001)
 - [ ] T003 [US1] The two functions in `src/mcp/tools/tool_support.h` and their calls in `src/mcp/tools/` (FR-001 to FR-003); the new text fields in `tests/ai/boundary/free-text-fields.tsv`
 

@@ -650,6 +650,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["gate_range_check_version"] = Json(static_cast<std::int64_t>(analysis::kRangeCheckVersion));  // MG-4139
         addHeard(e, cand->notes);
         noteEngineSwaps(e, cand->engineSwaps);
+        noteDroppedNotes(e, cand->droppedNotes);
         st.push_back(std::move(e));
     }
     Json rep = Json::object();
@@ -1239,7 +1240,7 @@ void registerEvolutionTools(ToolRegistry& r) {
         Json& gene = out["properties"]["individuals"]["items"]["properties"]["genome"]["items"];
         gene = withEngineSwaps(gene);
         Json& kept = out["properties"]["stored"]["items"];
-        kept = withEngineSwaps(kept);
+        kept = withDroppedNotes(withEngineSwaps(kept));
         return out;
     };
     addTool(r, "evolve.search", "Run a bounded evolutionary search",

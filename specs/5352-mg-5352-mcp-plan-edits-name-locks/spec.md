@@ -89,4 +89,4 @@ Autonomous run: each question is answered with a documented default (reversible)
 ## Assumptions
 
 - The tools' answer descriptions gain two fields. Recorded lists of the tools change with them; they are renewed by their own tool.
-- `melody.apply_motif`, `workspace.revise_song` and `evolve.search` use the same function as the tools with a test of their own.
+- `workspace.revise_song` and `evolve.search` use the same functions as the six tools with a test of their own.

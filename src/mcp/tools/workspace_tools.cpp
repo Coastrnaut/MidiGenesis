@@ -198,6 +198,7 @@ ToolOutcome createCandidate(const Json& a, ToolContext& ctx) {
     r["sections_changed"] = stringsArray(d.sectionsChanged);
     support::addHeard(r, c.value()->notes);
     support::noteEngineSwaps(r, c.value()->engineSwaps);
+    support::noteDroppedNotes(r, c.value()->droppedNotes);
     return ok(std::move(r));
 }
 
@@ -320,6 +321,7 @@ ToolOutcome reviseSong(const Json& a, ToolContext& ctx) {
     r["base_revision"] = Json(p.value()->baseToken);
     r["diff"] = std::move(diff);
     support::noteEngineSwaps(r, p.value()->engineSwaps);
+    support::noteDroppedNotes(r, p.value()->droppedNotes);
     return ok(std::move(r));
 }
 
@@ -353,6 +355,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
         addBuiltin(r, std::move(s));
     };
     const auto swapped = [](const std::string& out) { return support::withEngineSwaps(Json::parse(out).value()).dump(); };  // MG-4274
+    const auto leftOut = [](const std::string& out) { return support::withDroppedNotes(Json::parse(out).value()).dump(); };  // MG-5352
     add("workspace.open_session", "Open a workspace session",
         "Opens an isolated session over the workspace roots the user configured when starting the server. Returns an opaque "
         "session id; projects, candidates and ids are private to the session and discarded when it closes.",
@@ -400,7 +403,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "Applies an MGL transaction to a copy of an open project (or of one of its candidates) and keeps the result as a "
         "temporary in-memory candidate. Locked tracks, sections, chords and notes are refused; the base revision must match. "
         "The project itself and its file are not changed.",
-        std::move(candIn), swapped(candOut.dump()).c_str(), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, createCandidate);
+        std::move(candIn), leftOut(swapped(candOut.dump())).c_str(), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, createCandidate);
     add("candidate.list", "List session candidates", "Lists the temporary candidates of a session with their revisions.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["candidates"],"properties":{"candidates":{"type":"array","items":{"type":"object",
@@ -452,7 +455,7 @@ void registerWorkspaceTools(ToolRegistry& r) {
     add("workspace.revise_song", "Propose a revision of a song",
         "Applies an MGL transaction to the current revision of a song (locked tracks, sections, chords and notes are refused) "
         "and keeps the result as a proposal with its diff. Nothing changes until workspace.commit_song.",
-        std::move(reviseIn), swapped(reviseOut).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
+        std::move(reviseIn), leftOut(swapped(reviseOut)).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
     const std::string commitOut = withSummary(R"({"type":"object","required":["revision","summary"],"properties":{}})", {"revision"});
     add("workspace.commit_song", "Commit a proposed revision",
         "Commits a proposal as the song's new revision when base_revision is still the song's revision (else ws.service.stale). "

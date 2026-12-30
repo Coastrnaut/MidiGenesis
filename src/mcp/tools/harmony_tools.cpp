@@ -318,7 +318,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         const int bar = static_cast<int>(revs[i]["bar"].asInt());
         for (const auto& l : h->locks)
             if (bar >= l.from && bar <= l.to)
-                return fail("mcp.harmony.locked_bar", "bar " + std::to_string(bar) + " of harmony '" + name + "' is locked in the plan",
+                return fail("mcp.harmony.locked_bar", "bar " + std::to_string(bar) + " of harmony '" + name + "' is locked in the plan. " + kWhoUnlocks,
                             "/revisions/" + std::to_string(i) + "/bar");
         mgl::TxOp op;
         op.kind = mgl::TxOpKind::ReviseChord;
@@ -341,10 +341,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         const mgl::Project before = work;
         auto receipt = mgl::applyTransaction(work, tx);
         if (!receipt.ok) {
-            std::string msg = "transaction refused";
-            for (const auto& d : receipt.diagnostics)
-                if (d.severity == mgl::Severity::Error) { msg = d.code + ": " + d.message; break; }
-            return fail("mcp.workspace.transaction_refused", msg);
+            return fail("mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics));
         }
         if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
             return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
