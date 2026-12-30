@@ -54,3 +54,8 @@ US1 alone would leave fields away for as long as a notice stays, so US1 and US2 
 ## Phase 6: Convergence
 
 - [ ] T013 Check in tests/gui/test_storage_status.cpp and tests/gui/test_studio_backup.cpp that the free-space label with too little space and the backup label after a failed backup do not take part in stepping aside, and do so otherwise per US2/AC4 (partial)
+
+## Phase 7: Ruling 551
+
+- [ ] T014 [US2] Red test: with one approval waiting and a long notice, the AI button shows "AI: 1 to approve" in full in tests/gui/test_ai_activity_view.cpp (contract 9)
+- [ ] T015 [US2] The AI button's short text is its full text while approvals wait in src/gui/ai_activity_view.cpp (contract 9)

@@ -11,3 +11,4 @@ Adds to `specs/5287-mg-5287-status-bar-settles/contracts/status-bar-fit.md`. Its
 6. `setStatusBarStepsAside(control, rank)`: a rank of 0 or more takes part; a negative rank ends it.
 7. `setStatusBarNoticeTime(bar, ms)`: how long fields may stay aside for one notice; ten seconds when not called (tests use less).
 8. `statusBarAside(control)` is true while the field is aside. `clippedText` leaves such a label out.
+9. The AI button has the short text "AI" only while no approval waits. With one or more, its short text is its full text, so rule 2 never shortens it.

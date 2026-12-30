@@ -26,7 +26,7 @@ for Qt, so Tab and screen readers still reach them. They come back when the noti
 
 **Performance Goals**: the bar settles: at most 5 layouts in one second when left alone
 
-**Constraints**: no new visible words; no change without a notice
+**Constraints**: no new visible words; no change without a notice, except that waiting approvals stay whole
 
 **Scale/Scope**: one bar, about ten fields
 
@@ -63,8 +63,10 @@ src/gui/text_scale.cpp                         clippedText leaves out a label th
 src/gui/mainwindow.cpp                         the backup label takes part unless a backup failed
 src/gui/storage_status.cpp                     takes part unless space is low
 src/gui/transport_status.cpp                   takes part, last
+src/gui/ai_activity_view.cpp                   no short word while approvals wait
 tests/gui/test_text_scale.cpp                  the notice at four sizes
 tests/gui/test_status_bar_settles.cpp          stepping aside, coming back, settling
+tests/gui/test_ai_activity_view.cpp            the summary with a notice; approvals waiting stay whole
 ```
 
 **Structure Decision**: all in the existing files; no new file, no CMake change.
