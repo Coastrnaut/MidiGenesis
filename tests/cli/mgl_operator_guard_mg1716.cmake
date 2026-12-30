@@ -1,6 +1,6 @@
 # MG-1716 (specs/1716-mg-1716-mgl-plan-and-diagnostics-operator-guard) backlog.cap_0260.ac01..ac03:
 #   ac01 `mgl format P --out P` (same file by three spellings) exits 2 and leaves P byte-identical; --out NEW exits 0.
-#   ac02 `mgl validate` refuses a PATCH that starts after the song's last bar with exit 5 (mgl.patch.beyond_song); `mgl compile` and MCP mgl.validate too.
+#   ac02 `mgl validate` refuses a PATCH that starts after the song's last bar with exit 5 (mgl.patch.beyond_song); `mgl compile` (also over a song given as --base) and MCP mgl.validate too.
 #   ac03 `mgl validate` refuses a PATCH on an unknown track with exit 5, and MCP mgl.validate returns ok false.
 # Each case also runs its planted fault and fails if the check would pass on it.
 # Inputs: -DEXE=<midigenesis> -DMCP=<midigenesis_mcp> -DDIR=<work dir> -DCASE=ac01|ac02|ac03
@@ -83,6 +83,25 @@ elseif(CASE STREQUAL "ac02")
     run(_out _rc mgl compile "${DIR}/beyond.mgl" --out "${DIR}/beyond.mid")
     if(_rc EQUAL 0 OR NOT _out MATCHES "mgl\\.patch\\.beyond_song" OR EXISTS "${DIR}/beyond.mid")
         fail("compile of a patch at bar 9 of a 4-bar song exited ${_rc}: ${_out}")
+    endif()
+    # Over a song (--base): the same refusal, no file, and the song file as it was; a patch inside the song still compiles.
+    file(WRITE "${DIR}/song.mgl" "${_head}")
+    run(_out _rc mgl compile "${DIR}/song.mgl" --out "${DIR}/song.mid" --project "${DIR}/song.mgproj")
+    if(NOT _rc EQUAL 0)
+        fail("the 4-bar song was not compiled (exit ${_rc}): ${_out}")
+    endif()
+    file(SHA256 "${DIR}/song.mgproj" _song)
+    run(_out _rc mgl compile "${DIR}/beyond.mgl" --base "${DIR}/song.mgproj" --out "${DIR}/over.mid" --project "${DIR}/over.mgproj")
+    file(SHA256 "${DIR}/song.mgproj" _song_now)
+    if(NOT _rc EQUAL 5 OR NOT _out MATCHES "mgl\\.patch\\.beyond_song" OR NOT _out MATCHES "\\(bar 4\\)")
+        fail("compile of a patch at bar 9 over a 4-bar song was not refused with exit 5 and its last bar (exit ${_rc}): ${_out}")
+    endif()
+    if(EXISTS "${DIR}/over.mid" OR EXISTS "${DIR}/over.mgproj" OR NOT _song STREQUAL _song_now)
+        fail("the refused compile over a song wrote a file or changed the song")
+    endif()
+    run(_out _rc mgl compile "${DIR}/inside.mgl" --base "${DIR}/song.mgproj" --out "${DIR}/inside.mid")
+    if(NOT _rc EQUAL 0 OR NOT EXISTS "${DIR}/inside.mid")
+        fail("a patch at bar 2 over a 4-bar song was refused (exit ${_rc}): ${_out}")
     endif()
     file(READ "${DIR}/beyond.mgl" _src)
     string(REPLACE "\n" "\\n" _src "${_src}")
