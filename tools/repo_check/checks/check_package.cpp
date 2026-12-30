@@ -386,6 +386,41 @@ std::vector<ReleaseCase> testLibraryCases() {
     return v;
 }
 
+// The bytes of a small program file that only names the DLLs it needs, at the start and later.
+std::string plantedProgram(const std::vector<std::string>& needed, const std::vector<std::string>& later) {
+    const auto put = [](std::string& s, std::size_t at, std::uint32_t v, int bytes) {
+        for (int i = 0; i < bytes; ++i) s[at + static_cast<std::size_t>(i)] = static_cast<char>((v >> (8 * i)) & 0xFF);
+    };
+    constexpr std::uint32_t kPe = 0x40, kOpt = kPe + 24, kSection = kOpt + 240, kRaw = 0x200, kVa = 0x1000, kSize = 0x1000;
+    std::string f(kRaw + kSize, '\0');
+    f.replace(0, 2, "MZ");
+    put(f, 0x3C, kPe, 4);
+    f.replace(kPe, 2, "PE");
+    put(f, kPe + 6, 1, 2);       // one section
+    put(f, kPe + 20, 240, 2);    // size of the optional header
+    put(f, kOpt, 0x20B, 2);      // 64 bit
+    put(f, kSection + 8, kSize, 4);
+    put(f, kSection + 12, kVa, 4);
+    put(f, kSection + 16, kSize, 4);
+    put(f, kSection + 20, kRaw, 4);
+    const std::uint32_t laterAt = 0x400;
+    std::uint32_t nameAt = 0x800;
+    const auto name = [&](const std::string& n) {
+        const std::uint32_t at = nameAt;
+        f.replace(kRaw + at, n.size(), n);
+        nameAt += static_cast<std::uint32_t>(n.size()) + 1;
+        return kVa + at;
+    };
+    put(f, kOpt + 112 + 8 * 1, kVa, 4);
+    for (std::uint32_t i = 0; i < needed.size(); ++i) put(f, kRaw + 20 * i + 12, name(needed[i]), 4);
+    put(f, kOpt + 112 + 8 * 13, kVa + laterAt, 4);
+    for (std::uint32_t i = 0; i < later.size(); ++i) {
+        put(f, kRaw + laterAt + 32 * i, 1, 4);
+        put(f, kRaw + laterAt + 32 * i + 4, name(later[i]), 4);
+    }
+    return f;
+}
+
 // Launch-result cases (new: the driver records launches; no Python counterpart takes results, so these are not planted
 // for the parity run).
 std::vector<ReleaseCase> launchCases() {
@@ -416,8 +451,24 @@ std::vector<ReleaseCase> launchCases() {
                      return "";
                  }});
     v.push_back({"launch_unexpected_exit", results("0"), args, 1, {"FAIL: midigenesis_visualhost.exe  exited 0: "}});
-    v.push_back({"launch_crash_code", results("3221225781"), args, 1,
-                 {"midigenesis_visualhost.exe  exited 3221225781: usage: missing\targument\n"}});
+    v.push_back({"launch_crash_code", results("3221225477"), args, 1,
+                 {"midigenesis_visualhost.exe  exited 3221225477: usage: missing\targument [status 0xC0000005]\n"}});
+    // MG-3785: no readable list of DLLs, then a program whose missing DLLs can be named. Present, system and later-loaded ones aren't.
+    v.push_back({"launch_missing_dll", results("3221225781"), args, 1,
+                 {"midigenesis_visualhost.exe  exited 3221225781: usage: missing\targument [status 0xC0000135: a DLL it needs was not found]\n"}});
+    v.push_back({"launch_missing_dll_named", [results](const fs::path& d, const fs::path& r) {
+                     results("3221225781")(d, r);
+                     py::writeText(d / "pkg/bin/midigenesis_visualhost.exe",
+                                   plantedProgram({"MG_Here.dll", "api-ms-win-crt-heap-l1-1-0.dll", "mg_gone.dll"}, {"mg_later.dll"}));
+                     py::writeText(d / "pkg/bin/mg_here.dll", plantedProgram({"mg_gone.dll", "mg_deep.dll", "mg_here.dll"}, {}));
+                 },
+                 args, 1, {"[status 0xC0000135: a DLL it needs was not found: mg_gone.dll, mg_deep.dll (needed by mg_here.dll)]\n"}, {"mg_later"}});
+    v.push_back({"launch_records_missing", [results](const fs::path& d, const fs::path& r) {
+                     results("2")(d, r);
+                     const std::string t = rel::readBytes(d / "results.txt").value_or("");
+                     py::writeText(d / "results.txt", t.substr(0, t.rfind("L\t")));
+                 },
+                 args, 1, {"FAIL: 5 of 6 programs were started\n"}});
     v.push_back({"launch_plan_lists_programs", [](const fs::path& d, const fs::path&) { completePackage(d); },
                  {"{dir}/pkg", "--launch-plan", "--no-gui"}, 0, {"2\tmidigenesis_visualhost.exe", "0\tmidigenesis.exe\tcatalog"},
                  {"midigenesis_studio.exe"}});

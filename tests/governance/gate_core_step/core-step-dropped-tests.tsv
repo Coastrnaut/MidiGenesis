@@ -1115,6 +1115,7 @@ build.core_warnings_fatal	same test, same sources, runs in test-release	yes
 build.incremental_graph	same test, same sources, runs in test-release	yes
 build.option_split_fp	same test, same sources, runs in test-release	yes
 build.oracle_warnings	same test, same sources, runs in test-release	yes
+build.package_check_loader_status	same test, same sources, runs in test-release	yes
 build.parallel_compile	same test, same sources, runs in test-release	yes
 build.qt_free_core_guard	same test, same sources, runs in test-release	yes
 build.real_run_split	same test, same sources, runs in test-release	yes
