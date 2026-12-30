@@ -365,8 +365,8 @@ is regrouped into the section's meter (above). `midigenesis midi-export` and `st
 ### Genre (MG-1396)
 
 `GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown
-id is `mgl.sem.unknown_genre`. A track that states no ENGINE, THEME or PATCH takes the engine that the preset has for its role, and
-a track without INSTRUMENT or PROGRAM the preset's instrument; the note `mgl.compile.genre_default` names each one (MG-3763). What
+id is `mgl.sem.unknown_genre`. A track that states no `ENGINE`, `THEME` or `PATCH` takes the engine that the preset has for its role, and
+a track without `INSTRUMENT` or `PROGRAM` the preset's instrument; the note `mgl.compile.genre_default` names each one (MG-3763). What
 the plan states itself stays as it is. A project saved by `mgl compile --project` keeps the genre, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.

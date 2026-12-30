@@ -1212,6 +1212,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
     if (on && it == v.end()) v.push_back(role);
     if (!on && it != v.end()) v.erase(it);
     chosenRoles_ = std::move(v);
+    emit rolesChanged();
 }
 
 // MG-5313 (owner wording, draft): in the place of Start generation.
@@ -1468,6 +1469,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addWidget(roles_);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
+    connect(flow_, &AiSongFlow::rolesChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshRoles(); });  // MG-3985: Start generation is offered or not
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refreshRoles(); });
     // MG-3775: the adopted plan's sections and where each stands (generate and approve only).

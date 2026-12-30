@@ -33,7 +33,7 @@ endfunction()
 # MG-3986 FR-013: the key texts the Plan editor reads (guide) and the brief file reads (command guide).
 set(_g docs/guides/ai-composer.md)
 promise(${_g} "The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`, `Bb`, `B-flat`).")
-promise(${_g} "A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text, such as `E and dark`, is refused.")
+promise(${_g} "A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text, such as `E and dark`, is refused.")
 promise(docs/cli/README.md "its `key.value` can be `F#m`, `F# minor`, `B-flat` or `E`, which is E major, and a text that isn't one key is refused with `studio.validation.brief`")
 # MG-3986 FR-008: the table of section edits, one row each.
 promise(${_g} "| you rename a row, move it, or both | the row keeps its type, energy, harmony and other details")

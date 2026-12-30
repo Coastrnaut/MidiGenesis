@@ -218,13 +218,15 @@ void TestRealValidationRoleOutcomes::offlineByDesignRule() {
 void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced_data() {
     QTest::addColumn<QString>("script");
     QTest::addColumn<QString>("code");
-    QTest::newRow("refused") << "role_refused" << "refusal";
-    QTest::newRow("empty") << "role_empty" << "invalid_answer";
+    QTest::addColumn<int>("wanted");  // a refusal stops every further request of the run (exit 3), an empty answer doesn't
+    QTest::newRow("refused") << "role_refused" << "refusal" << 3;
+    QTest::newRow("empty") << "role_empty" << "invalid_answer" << 0;
 }
 void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
     QFETCH(QString, script);
     QFETCH(QString, code);
-    QCOMPARE(run(claude(script, script)), 0);
+    QFETCH(int, wanted);
+    QCOMPARE(run(claude(script, script)), wanted);
     const Json r = result(script);
     const auto withCode = [&](const Json& of) {
         std::vector<std::string> roles;
@@ -234,7 +236,14 @@ void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
     };
     const std::vector<std::string> roles = withCode(r);
     QCOMPARE(roles.size(), withCode(clean_).size() + 1);
-    QCOMPARE(r["generation"]["roles_fallback"].asInt(), clean_["generation"]["roles_fallback"].asInt() + 1);
+    std::int64_t stopped = 0;  // the roles after a refusal: not asked, so they fall back too
+    for (const auto& o : r["generation"]["role_outcomes"].asArray())
+        if (o["fallback_reason"].asString().find("real.halted") != std::string::npos) {
+            QCOMPARE(o["calls"].asInt(), std::int64_t(0));
+            ++stopped;
+        }
+    QCOMPARE(stopped > 0, wanted == 3);
+    QCOMPARE(r["generation"]["roles_fallback"].asInt(), clean_["generation"]["roles_fallback"].asInt() + 1 + stopped);
     QCOMPARE(r["generation"]["roles_truncated"].asInt(), std::int64_t(0));
     checkAnnounced(r);
     const std::string summary = r["generation"]["role_summary"]["text"].asString();

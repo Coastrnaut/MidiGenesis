@@ -1704,6 +1704,7 @@
         "control:instrumentPreviewDock/previewPlay",
         "control:instrumentPreviewDock/previewStop",
         "control:instrumentPreviewDock/previewApplyProgram",
+        "control:instrumentPreviewDock/soundDeviceCheck",
         "control:instrumentPreviewDock/instrumentSource",
         "control:instrumentPreviewDock/fluidLibraryPath",
         "control:instrumentPreviewDock/fluidLibraryBrowse",
@@ -2661,6 +2662,7 @@
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::askToStopRequests",
         "function:MainWindow::build",
+        "function:MainWindow::confirmReplace",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::installRecoveryQuestion",
@@ -5503,6 +5505,21 @@
       "focusable": true
     },
     {
+      "id": "control:instrumentPreviewDock/soundDeviceCheck",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Check sound device",
+      "tool_tip": "",
+      "accessible_name": "Check sound device",
+      "spoken_name": "Check sound device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:instrumentPreviewDock/instrumentSource",
       "owner": "dock:instrumentPreviewDock",
       "type": "QComboBox",
@@ -7954,7 +7971,7 @@
     "menus": 10,
     "actions": 94,
     "docks": 16,
-    "controls": 291,
+    "controls": 292,
     "dialogs": 77
   }
 }

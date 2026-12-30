@@ -1706,6 +1706,23 @@ MG_TEST_MAIN(factory_run_check) {
                       log.find("\tstop\t0\t") == std::string::npos && readFile(r.run / "events.log").find("\trunner_end\t") != std::string::npos,
                   "MG-5006: status.json holds the message before events.log has the end: " + message + " | " + log);
         }
+        {  // recovery.json says that a key was used with a label; a file with the word of an earlier version reads the same
+            Runner r;
+            planned(r, "stops-killed-key-word", 2);
+            unfinished(r, 1, initLine("mock-model", "ANTHROPIC_API_KEY", R"({"name":"p"})") + said);
+            (void)recoverSending(r.run, r.clock);
+            const fs::path file = r.run / "cells" / "001" / "attempt-1" / "recovery.json";
+            Json stored = readJson(file);
+            check(stored["auth_source"].asString() == "api_key_source", "MG-5006: recovery.json says that an API key was used: " + stored.dump());
+            std::error_code none;
+            fs::remove(r.run / "events.log", none);  // so that no run has told the fault yet
+            for (const auto& [word, used] : std::vector<std::pair<std::string, bool>>{{"api_key_source", true}, {"api_key", true}, {"none", false}, {"", false}}) {
+                stored["auth_source"] = Json(word);
+                writeFile(file, stored.dump());
+                const auto faults = untoldFaults(r.run);
+                check(faults.size() == 1 && faults[0].code == "cli.isolation_void" && faults[0].keyToo == used, "MG-5006: auth_source '" + word + "' in recovery.json");
+            }
+        }
         {  // two at a time: both answers are told at once, and nothing is sent
             Runner r;
             planned(r, "stops-killed-two", 4);

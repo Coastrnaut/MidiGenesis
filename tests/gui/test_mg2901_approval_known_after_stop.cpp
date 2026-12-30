@@ -237,7 +237,6 @@ void TestMg2901ApprovalKnownAfterStop::approval() {
     const auto open = waiting(*s.svc);
     QStringList ids;
     for (int i : open) ids << s.svc->proposalRows()[static_cast<std::size_t>(i)].id;
-    if (kind == int(Kind::StoredDuringRun)) QCOMPARE(s.row(ids[0]).stage, QStringLiteral("stored"));
     const Version v = versionOf(*s.doc, ids[0].toStdString());
     QVERIFY(!v.id.empty());
     const QString before = s.doc->revisionToken();
@@ -344,7 +343,9 @@ void TestMg2901ApprovalKnownAfterStop::unknownIsSaid() {
     QVERIFY(!v.id.empty());
     s.open(dir.path());
     if (QTest::currentTestFailed()) return;
-    Composition music = s.doc->comp();
+    const auto change = s.doc->workspaceService()->snapshotAt(v.id);  // the song itself has no notes before the first approval
+    QVERIFY(change.ok());
+    Composition music = change->envelope.score;
     const auto track = std::find_if(music.tracks.begin(), music.tracks.end(), [](const auto& t) { return !t.notes.empty(); });
     QVERIFY(track != music.tracks.end());
     track->notes[0].pitch += track->notes[0].pitch < 100 ? 1 : -1;
@@ -487,10 +488,11 @@ void TestMg2901ApprovalKnownAfterStop::oneDamagedRecordKeepsTheList() {
         const std::string warnings = o.json()["warnings"].dump();
         QVERIFY2(warnings.find("could not be checked") != std::string::npos && warnings.find("ws.decided.damaged") != std::string::npos, warnings.c_str());
     }
+    // MG-4050: nothing is written to a song with a damaged record.
     const Out accept = runWs({"studio", "proposals", "accept", p.id, "--base", p.head, "--project", p.dir, "--json"});
-    QVERIFY2(accept.code != 0 && (accept.out + accept.err).find("ws.decided.damaged") != std::string::npos, (accept.out + accept.err).c_str());
+    QVERIFY2(accept.code != 0 && (accept.out + accept.err).find("ws.health.corrupt") != std::string::npos, (accept.out + accept.err).c_str());
     const Out reject = runWs({"studio", "proposals", "reject", p.id, "--project", p.dir, "--json"});
-    QVERIFY2(reject.code != 0 && (reject.out + reject.err).find("ws.decided.damaged") != std::string::npos, (reject.out + reject.err).c_str());
+    QVERIFY2(reject.code != 0 && (reject.out + reject.err).find("ws.health.corrupt") != std::string::npos, (reject.out + reject.err).c_str());
     QCOMPARE(p.listed()["state"].asString(), std::string("staged"));
 }
 

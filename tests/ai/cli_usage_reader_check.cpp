@@ -492,7 +492,8 @@ void streamCases() {
         const SharedUsage::Refused got = refusedInReply(*w, 5);
         EXPECT(got.weekly.from == 1797958267 && got.weekly.until == 1798146000 && got.fiveHour.from == 0);
         const auto f = refusal("five_hour", windows, written);
-        EXPECT(f && f->fiveHourRejected && !f->weeklyRejected && refusedInReply(*f, 5).fiveHour.until == 1798146000);
+        // The reset time lies two days on: the five-hour limit holds no longer than its window from the refusal (FR-013).
+        EXPECT(f && f->fiveHourRejected && !f->weeklyRejected && refusedInReply(*f, 5).fiveHour.until == 1797958266 + 5 * 3600);
     }
     const auto undated = refusal("seven_day", "", "");
     EXPECT(undated && undated->weeklyRejected && refusedInReply(*undated, 1797950000).weekly.from == 1797950001);

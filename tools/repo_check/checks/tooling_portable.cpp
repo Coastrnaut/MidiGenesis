@@ -64,6 +64,10 @@ const std::vector<AllowEntry>& realAllowlist() {
          "MG-4730 case git-list: a stand-in for mg_repo_check that keeps a copy of the list it is given. The cleanup starts "
          "the check as one program without arguments of its own, and the only such file that a CMake script can write on "
          "Windows is a one-line .cmd that starts cmake -P. Inside if(CMAKE_HOST_WIN32); other hosts write a /bin/sh file"},
+        {"tests/cli/review_scripts.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-3678 case sound_parity: a stand-in for midigenesis_ws that gives the program's own answer with one field changed. The "
+         "review script starts it as one program, and the only such file that a CMake script can write on Windows is a one-line "
+         ".cmd. The cli.review_scripts tests are registered on Windows only (tests/windows_only.cmake)"},
         {"tests/cli/kill_at_write.cmake", {"shell-command"}, Kind::Temporary, "MG-4849",
          "fix/mac-tests-0a: the kill-at-write launcher on Windows is a PowerShell script (launch.ps1) that ends the program "
          "at once when the watcher asks; other hosts use the /bin/sh launcher. Temporary until MG-4849 replaces it with a "
