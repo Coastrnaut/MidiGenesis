@@ -1,0 +1,52 @@
+# Tasks: The status bar keeps room for a short notice
+
+**Input**: Design documents from `specs/5359-mg-5359-status-notice-room/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/notice-room.md, quickstart.md
+
+**Tests**: written before the code (lead's order).
+
+Boxes stay open until a reviewer's report or a test log (tick rule).
+
+## Phase 1: Setup
+
+- [ ] T001 Measure the notice and every field at 100, 150, 200 and 225 % and record the numbers in specs/5359-mg-5359-status-notice-room/research.md
+
+## Phase 2: Foundational
+
+- [ ] T002 Declare `setStatusBarStepsAside`, `statusBarAside` and the changed rules in src/gui/status_bar_fit.h (contract 6, 7)
+
+## Phase 3: User Story 1 - Read a short notice at large text (P1)
+
+**Goal**: the notice is whole at the four sizes.
+
+**Independent Test**: `test_text_scale`, and the notice cases of `test_status_bar_settles`.
+
+- [ ] T003 [P] [US1] Red test: at 100, 150, 200 and 225 % "Saved version 12." fits before the first field in tests/gui/test_text_scale.cpp
+- [ ] T004 [P] [US1] Red tests: a notice shortens and then moves fields aside in the given order and only as many as needed; at most half of the bar; low rank first in tests/gui/test_status_bar_settles.cpp (contract 1, 2)
+- [ ] T005 [US1] Count the notice and the size grip in the need, and move ranked fields aside in src/gui/status_bar_fit.cpp (contract 1, 2, 3)
+- [ ] T006 [US1] Ranks: autosave 0 and backup 1 in src/gui/mainwindow.cpp, free space 2 unless space is low in src/gui/storage_status.cpp, transport 3 in src/gui/transport_status.cpp
+- [ ] T007 [US1] Leave labels that are aside out of `clippedText` in src/gui/text_scale.cpp (contract 7)
+
+## Phase 4: User Story 2 - The fields come back (P1)
+
+**Goal**: no field stays away.
+
+**Independent Test**: the coming-back cases of `test_status_bar_settles`.
+
+- [ ] T008 [US2] Red tests: back at the end of the notice, after the time, with the focus; an aside field stays visible for Qt with its name and Tab stop; a new notice starts the time again; without a notice nothing changes; the bar settles with a field aside in tests/gui/test_status_bar_settles.cpp (contract 3, 4, 5)
+- [ ] T009 [US2] The ten seconds, the end of the notice and the focus start a fit, and all three are in the fit key in src/gui/status_bar_fit.cpp (contract 3, 5)
+
+## Phase 5: Polish
+
+- [ ] T010 Run test_text_scale, test_status_bar_settles, test_connection_status_indicator and the tests of the storage, transport and backup labels by name; record the result in the commit message
+- [ ] T011 A person looks at a real window at 225 % (quickstart.md step 3)
+- [ ] T012 The lead's step before the gate: renew the generated lists and record MG-5359 in .autonomy/ledger.json
+
+## Dependencies & Execution Order
+
+T001 → T002 → T003 and T004 (parallel, two files) → T005 → T006, T007 → T008 → T009 → T010 → T011, T012.
+
+## Implementation Strategy
+
+US1 alone would leave fields away for as long as a notice stays, so US1 and US2 join together.
