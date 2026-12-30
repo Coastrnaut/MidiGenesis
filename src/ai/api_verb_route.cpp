@@ -871,7 +871,79 @@ RecordCheck lineOfCall(const fs::path& calls, const Json& line) {
         return bad("route.api.no_such_call", "the record holds no opening line of this call; nothing was written");
     };
 }
+
+// MG-5228: a line about a call that could not be saved. It is kept with the key of the call's opening line, so that it never goes
+// to another call of the same number in a record that was begun anew.
+struct KeptLine {
+    std::string openKey, text;
+};
+struct KeptLines {
+    std::timed_mutex m;
+    std::map<fs::path, std::vector<KeptLine>> byRecord;
+};
+KeptLines& keptLines() {
+    static KeptLines k;
+    return k;
+}
+constexpr const char* kNoRecord = "route.api.record_missing";
+constexpr const char* kNoSuchCall = "route.api.no_such_call";
+Status appendCallLine(const fs::path& calls, const KeptLine& line, std::chrono::milliseconds wait) {
+    RecordAppendOptions ao;
+    ao.lockWait = wait;
+    const auto added = appendRecordLine(calls, [&]() -> Result<std::string> {
+        std::error_code ec;
+        if (!fs::exists(calls, ec) && !ec) return bad(kNoRecord, "the record of this song's Claude API requests is not there; nothing was written");
+        const auto log = readCalls(calls);
+        if (!log.ok()) return log.error();
+        for (const auto& [n, r] : log.value().records)
+            if (r["event"].asString() == "open" && r["resend_key"].asString() == line.openKey) return line.text;
+        return bad(kNoSuchCall, "the record holds no opening line of this call; nothing was written");
+    }, ao);
+    return added.ok() ? okStatus() : Status(added.error());
+}
+// The lock of `k` is held. False when a line of `calls` stays unsaved although its record is there.
+bool saveKept(KeptLines& k, const fs::path& calls, std::chrono::milliseconds wait) {
+    const auto it = k.byRecord.find(calls);
+    if (it == k.byRecord.end()) return true;
+    auto& lines = it->second;
+    while (!lines.empty()) {
+        const Status s = appendCallLine(calls, lines.front(), wait);
+        if (!s.ok() && s.error().code == kNoRecord) return true;  // that record has its own refusal (ruling 367); the line waits for it
+        if (!s.ok() && s.error().code != kNoSuchCall) return false;
+        lines.erase(lines.begin());
+    }
+    k.byRecord.erase(it);
+    return true;
+}
+// Saves one line about a call after the ones kept before it; false: it is not in the record.
+bool addCallLine(const fs::path& calls, KeptLine line) {
+    KeptLines& k = keptLines();
+    const std::lock_guard<std::timed_mutex> g(k.m);
+    auto& lines = k.byRecord[calls];
+    lines.push_back(std::move(line));
+    const std::chrono::milliseconds wait{10000};
+    while (lines.size() > 1) {
+        const Status s = appendCallLine(calls, lines.front(), wait);
+        if (!s.ok() && s.error().code != kNoSuchCall) return false;
+        lines.erase(lines.begin());
+    }
+    const Status s = appendCallLine(calls, lines.front(), wait);
+    if (s.ok() || s.error().code == kNoSuchCall) k.byRecord.erase(calls);
+    return s.ok();
+}
 }  // namespace
+
+std::optional<fs::path> saveKeptRecordLines(const fs::path& folder, std::chrono::milliseconds wait) {
+    KeptLines& k = keptLines();
+    const std::unique_lock<std::timed_mutex> g(k.m, wait);
+    if (!g.owns_lock()) return folder / "projects";  // another send is saving a line right now
+    std::vector<fs::path> records;
+    for (const auto& [calls, lines] : k.byRecord)
+        if (calls.parent_path().parent_path().parent_path() == folder) records.push_back(calls);
+    for (const fs::path& calls : records)
+        if (!saveKept(k, calls, wait)) return calls.parent_path();
+    return std::nullopt;
+}
 
 Status recordAnswer(const fs::path& folder, const std::string& project, const std::string& callId, const std::string& way) {
     constexpr std::string_view kPrefix = "api-call-";
@@ -1475,6 +1547,15 @@ Status writeSongStoredMark(const fs::path& folder, const std::string& key, const
 }
 }  // namespace
 
+std::optional<Error> ApiVerbRoute::keptRecordProblem() const {
+    auto held = saveKeptRecordLines(o_.folder);
+    if (!held) return std::nullopt;
+    // Owner wording (MG-5228, draft): as for Claude Code (MG-4707).
+    return bad("route.api.record_unwritable", "Not sent: the record of the last Claude API call could not be saved in " + pathToUtf8(held->make_preferred()) +
+                                                  ". Every new try saves it first, so the Claude API goes on as soon as that folder can be written to "
+                                                  "again; no restart is needed.");
+}
+
 std::optional<Error> ApiVerbRoute::answerPlaceProblem(const std::string& projectId) const {
     const fs::path answers = projectDir(projectId) / kAnswerFolder;
     if (answerFolderUsable(answers)) return std::nullopt;
@@ -1965,7 +2046,7 @@ std::vector<GivenBack> giveBackNeverSent(const fs::path& folder, const std::stri
 }
 
 void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
-                               SendOutcome& out) {
+                               const std::string& openKey, SendOutcome& out) {
     const fs::path dir = projectDir(projectId) / kAnswerFolder;
     std::error_code ec;
     fs::path file;
@@ -2001,10 +2082,9 @@ void ApiVerbRoute::storeAnswer(const std::string& projectId, std::int64_t call, 
     a["sha256"] = sha256Hex(out.reply);
     a["bytes"] = Json(static_cast<std::int64_t>(out.reply.size()));
     a["at"] = Json(recordTime(o_));
-    // Ruling 494: through lineOfCall as every line about a call (ruling 367): a record that is gone or replaced is named, never
-    // begun anew. A failed line changes nothing else; the answer stays in the window and in its file.
-    const fs::path calls = projectDir(projectId) / "calls.jsonl";
-    (void)appendRecordLine(calls, lineOfCall(calls, a), RecordAppendOptions{});
+    // Ruling 494: as every line about a call (ruling 367): a record that is gone or replaced is named, never begun anew. A failed
+    // line changes nothing else; the answer stays in the window and in its file. MG-5228: and the line is kept.
+    if (!addCallLine(projectDir(projectId) / "calls.jsonl", {openKey, a.dump()})) out.callRecordLost = true;
 }
 
 Result<std::int64_t> ApiVerbRoute::nextCallNumber(const std::string& projectId) const {
@@ -2281,6 +2361,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (retired())
         return refuse("route.api.retired",
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
+    if (const auto no = keptRecordProblem()) return refuse(no->code, no->message);  // MG-5228: before anything is read, asked or booked
     // MG-1364: the resend checks read the record while this route is busy, so two resends of one key cannot both pass.
     const fs::path calls = projectDir(projectId) / "calls.jsonl";
     if (const int m = recordMissing(projectDir(projectId)); m != 0)
@@ -2407,7 +2488,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     out.usage = r.usage;
     // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
     out.reply = r.text.empty() ? r.refusedText : r.text;
-    if (!out.reply.empty()) storeAnswer(projectId, call, id, r, out);  // MG-5231: before the settle, the closing line and the return
+    if (!out.reply.empty()) storeAnswer(projectId, call, id, r, open["resend_key"].asString(), out);  // MG-5231: before the settle, the closing line and the return
     if (o_.afterAnswerStoredForTest) o_.afterAnswerStoredForTest();
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
@@ -2532,12 +2613,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (more) close["cost_unknown"] = true;
     close["request_id"] = r.requestId;
     close["at"] = Json(recordTime(o_));
-    RecordAppendOptions ao;
-    if (failNextClose_) {
-        ao.append.failAt = platform::AppendFault::Open;
-        failNextClose_ = false;
-    }
-    (void)appendRecordLine(calls, lineOfCall(calls, close), ao);  // a failed close stays open: reported as uncertain
+    if (std::exchange(failNextClose_, false)) return out;  // a test's stop of the program before the closing line
+    // MG-5228: a closing line that can't be saved is said, kept and saved before the next send; until then the call stays open.
+    if (!addCallLine(calls, {open["resend_key"].asString(), close.dump()})) out.callRecordLost = true;
     return out;
 }
 

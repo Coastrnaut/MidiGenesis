@@ -124,6 +124,7 @@ struct SendOutcome {
     // could not be written.
     std::string answerFile;
     bool answerStored = false;
+    bool callRecordLost = false;  // MG-5228: a line about this call could not be saved; it is kept and saved before the next send
 };
 
 // MG-5284 (FR-004): what a request asked for, recorded on its opening line; codes and numbers only, never a word the person wrote.
@@ -346,6 +347,11 @@ struct CostRecordProblem {
     std::filesystem::path file;
 };
 
+// MG-5228: saves the lines about earlier calls that could not be saved, in their order; they live in this program, for every route
+// of `folder`. Gives the folder of the first record that still can't be written, or nothing. `wait`: for each lock.
+std::optional<std::filesystem::path> saveKeptRecordLines(const std::filesystem::path& folder,
+                                                         std::chrono::milliseconds wait = std::chrono::milliseconds(10000));
+
 class ApiVerbRoute {
 public:
     // route.api.key_ring (a multi-key ring can roll over), route.api.no_cap, route.api.no_model, route.api.no_provider.
@@ -361,6 +367,9 @@ public:
 
     // MG-5231 FR-005, ruling 488: why this song's answer could not be kept (send() refuses with it), or nothing. Makes the folder.
     std::optional<Error> answerPlaceProblem(const std::string& projectId) const;
+
+    // MG-5228 FR-002: the refusal while the record of an earlier call can't be saved (route.api.record_unwritable), or nothing. Tries it first.
+    std::optional<Error> keptRecordProblem() const;
 
     // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;
@@ -413,7 +422,7 @@ public:
     bool stopped() const;
     std::string stopReason() const;
 
-    // Test switch only: the next closing line fails to be written (FR-016).
+    // Test switch only: no closing line, as if the program ended before it (FR-016); it is not kept either (MG-5228).
     void failNextCloseForTest() { failNextClose_ = true; }
     void failNextAnswerWriteForTest() { o_.failAnswerWriteForTest = true; }  // MG-5231
 
@@ -423,7 +432,8 @@ private:
     std::optional<CostRecordProblem> checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const;
     bool takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const;
     // MG-5231: writes the answer to its file and the call's answer line (before the settle and the closing line).
-    void storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r, SendOutcome& out);
+    void storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
+                     const std::string& openKey, SendOutcome& out);
     Result<std::int64_t> nextCallNumber(const std::string& projectId) const;  // refuses when a song's record can't be read
     struct Resend {
         std::string callId;

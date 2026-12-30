@@ -62,6 +62,9 @@ mg::ai::ProviderTarget localSearchTarget();
 // MG-4716: the Claude API route's data folder (`claude-api` beside the settings file, or in the app data folder when the
 // settings file is the default one). The route and the reopen notice both use it.
 std::filesystem::path verbApiFolder(const QString& settingsFile);
+// MG-5228: the data folder of the window's own Claude Code route (`claude-cli` in the same place); the route and the notice at the
+// opening of a song both use it.
+QString verbCliFolder(const QString& settingsFile);
 
 class StudioAiConnection : public QObject {
     Q_OBJECT

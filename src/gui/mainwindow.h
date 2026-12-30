@@ -200,6 +200,9 @@ public:
     // for MG-4666's indicator.
     // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
+    // MG-5228: after showOpenApiCalls: names the Claude Code calls of the song that were started and have no known end, once in a window
+    // that asks and writes. Starts nothing.
+    void showOpenCliCalls(const std::string& projectId);
     // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
     void offerUnusedApiAnswers(const std::string& projectId);
     // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.

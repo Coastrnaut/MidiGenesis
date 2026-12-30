@@ -13,6 +13,7 @@
 #include <QString>
 #include <QStringList>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <functional>
@@ -122,6 +123,26 @@ struct CliSendOutcome {
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
     bool callRecordLost = false;       // MG-4774: the send ran, but its line in calls.jsonl could not be written
 };
+
+// MG-5228: a Claude Code call that was started and has no end in the records: the studio stopped while it ran, or its record was lost.
+struct CliOpenCall {
+    std::string startFile;  // the started.jsonl it is in (UTF-8 path)
+    std::string id, verb, model, at;
+    std::int64_t callNumber = 0;
+    bool mock = false;
+    bool newSong = false;  // sent for a song that had no folder yet
+};
+struct CliOpenCalls {
+    std::vector<CliOpenCall> calls;  // oldest first
+    bool unreadable = false;         // a record can't be read: there may be more
+};
+// The open calls of the song `projectId` under `dataDir`, and those of songs without a folder. A call that still runs, here or in
+// another window, is not among them. Reads only.
+CliOpenCalls openCliCalls(const QString& dataDir, const std::string& projectId);
+// The person closed the notice that named them: they are not named again. A line that can't be written names a call once more.
+void cliCallsTold(const CliOpenCalls& read);
+// The notice (its first line is the title); empty when there is nothing to show.
+std::string cliOpenCallsText(const CliOpenCalls& read);
 
 class CliStudioRoute {
 public:
@@ -243,6 +264,8 @@ public:
     // (tried again at the next send); send refuses with persistence.paused meanwhile (and while the studio's paid-work
     // check says the song cannot be saved).
     bool callRecordFailed() const { return recordFailed_.load(); }
+    // MG-5228: writes the kept call record now; its file when that still fails (empty while another thread is writing it), else nothing.
+    std::optional<QString> saveKeptRecord(std::chrono::milliseconds wait);
 
     // ---- MG-3662: automatic usage reader ----
     // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
@@ -402,6 +425,7 @@ private:
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
     std::atomic<bool> recordFailed_{false};  // MG-4707 FR-004
+    std::timed_mutex recordMutex_;            // MG-5228: the two below; the window saves the record too
     QString pendingRecordFile_;               // MG-4707: the call record not written yet, tried again before the next send
     std::string pendingRecord_;
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send

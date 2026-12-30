@@ -39,6 +39,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_connection_wiring.h"  // MG-5228
 #include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_answer_box.h"       // MG-5231: hasAnswer
@@ -47,6 +48,8 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/core/record_append.h"          // MG-5228: kWindowRecordWait
+#include "midigenesis/qt/cli_studio_route.h"         // MG-5228
 #include "midigenesis/qt/paid_work_gate.h"         // MG-4707
 #include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
@@ -1960,6 +1963,7 @@ Status MainWindow::openProject(const QString& path) {
     // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
     if (st && !doc_->workspaceService()) {
         (void)showOpenApiCalls(verbApiProjectId());
+        showOpenCliCalls(verbApiProjectId());  // MG-5228: the same key
         offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
     }
     return st;
@@ -2453,6 +2457,7 @@ void MainWindow::afterSongAttached() {
     // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
     if (doc_->workspaceService()) {
         (void)showOpenApiCalls(verbApiProjectId());
+        showOpenCliCalls(verbApiProjectId());  // MG-5228
         offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
     }
 }
@@ -2473,6 +2478,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     lastOpenApiCallsProject_ = projectId;
     const auto folder = verbApiFolder(opt_.settingsFile);
     const bool writes = doc_ && doc_->workspaceService() && !doc_->workspaceReadOnly();
+    if (writes) (void)ai::apiroute::saveKeptRecordLines(folder, kWindowRecordWait);  // MG-5228: a call that ended isn't named as open
     auto givenBack = ai::apiroute::giveBackNeverSent(folder, projectId, writes);
     auto read = ai::apiroute::openCallsOf(folder, projectId);
     read.givenBack = std::move(givenBack);
@@ -2500,6 +2506,22 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);
     return openApiCalls_;
+}
+
+void MainWindow::showOpenCliCalls(const std::string& projectId) {
+    // A song file without a workspace has no writer of its own; its records lie in the data folder, so it may write them.
+    const bool writes = !doc_ || !doc_->workspaceService() || !doc_->workspaceReadOnly();
+    if (auto* wiring = findChild<AiConnectionWiring*>(); wiring && writes) wiring->saveKeptCliRecord();
+    const qt::CliOpenCalls read = qt::openCliCalls(verbCliFolder(opt_.settingsFile), projectId);
+    if (read.unreadable) addToStatus(tr("The record of earlier Claude Code calls can't be read."));
+    if (read.calls.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt) {  // this window asks no questions
+        addToStatus(read.calls.size() == 1 ? tr("A Claude Code call has no known end.")
+                                           : tr("%1 Claude Code calls have no known end.").arg(read.calls.size()));
+        return;
+    }
+    showOpenCallsNotice(this, qt::cliOpenCallsText(read));
+    if (writes) qt::cliCallsTold(read);
 }
 
 void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
@@ -4626,6 +4648,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     const auto gone = qScopeGuard([this, e] {
         if (!e->isAccepted()) return;
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
+        (void)ai::apiroute::saveKeptRecordLines(verbApiFolder(opt_.settingsFile), kWindowRecordWait);  // MG-5228: the last try
     });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.

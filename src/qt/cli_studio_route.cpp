@@ -24,6 +24,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimeZone>
+#include <QUuid>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -186,7 +187,20 @@ CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
                                             : toPath(QFileInfo(settingsFile_).absolutePath()) / ws::kConsentStoreFileName) {
 }
 
-CliStudioRoute::~CliStudioRoute() = default;
+CliStudioRoute::~CliStudioRoute() {
+    (void)saveKeptRecord(std::chrono::seconds(2));  // MG-5228: the last try; without it the call is named when the song is opened
+}
+
+std::optional<QString> CliStudioRoute::saveKeptRecord(std::chrono::milliseconds wait) {
+    const std::unique_lock<std::timed_mutex> lock(recordMutex_, wait);
+    if (!lock.owns_lock()) return QString();
+    if (!recordFailed_.load()) return std::nullopt;
+    if (!appendSharedLine(pendingRecordFile_, pendingRecord_, wait)) return pendingRecordFile_;
+    recordFailed_ = false;
+    pendingRecordFile_.clear();
+    pendingRecord_.clear();
+    return std::nullopt;
+}
 
 std::int64_t CliStudioRoute::now() const { return clock_ ? clock_() : QDateTime::currentSecsSinceEpoch(); }
 
@@ -197,6 +211,109 @@ QString CliStudioRoute::proofCountFile() const {
 
 QString CliStudioRoute::providerFolder(const QString& projectDir) {
     return QDir(projectDir).filePath(QStringLiteral("provider/claude-cli"));
+}
+
+// MG-5228: the start record of a call (contract: specs/5228-mg-5228-claude-code-send-record/data-model.md).
+namespace {
+constexpr const char* kStartSchema = "mg.studio_cli_start/1";
+QString startedFile(const QString& providerFolder) { return QDir(providerFolder).filePath(QStringLiteral("started.jsonl")); }
+// Held by the thread that sends, from before the start record to after the call record; the system frees it when the program ends.
+std::string runningCallLock(const std::string& id) { return "mg-claude-code-call-" + id; }
+std::string startEvent(const char* event, const std::string& id, std::int64_t at) {
+    return Json(JsonObject{{"schema", kStartSchema}, {"event", event}, {"id", id}, {"at", isoTime(at)}}).dump();
+}
+// The starts that a call record names; nullopt when the call records can't be read.
+std::optional<std::set<std::string>> endedStarts(const QString& providerFolder) {
+    const auto lines = readRecordLines(toPath(QDir(providerFolder).filePath(QStringLiteral("calls.jsonl"))));
+    if (!lines.ok()) return std::nullopt;
+    std::set<std::string> ended;
+    for (const RecordLine& line : lines.value())
+        if (const auto j = Json::parse(line.text); j.ok() && j.value()["start_id"].isString()) ended.insert(j.value()["start_id"].asString());
+    return ended;
+}
+void addOpenStarts(const QString& providerFolder, bool newSongsOnly, CliOpenCalls& out) {
+    const QString file = startedFile(providerFolder);
+    const auto lines = readRecordLines(toPath(file));  // a missing file has no line
+    if (!lines.ok()) {
+        out.unreadable = true;
+        return;
+    }
+    std::vector<CliOpenCall> open;
+    std::set<std::string> settled;
+    for (const RecordLine& line : lines.value()) {
+        const auto parsed = Json::parse(line.text);
+        if (!parsed.ok() || parsed.value()["schema"].asString() != kStartSchema) continue;  // a damaged line costs only itself
+        const Json& j = parsed.value();
+        if (j["event"].asString() != "start") {
+            settled.insert(j["id"].asString());
+            continue;
+        }
+        CliOpenCall c;
+        c.startFile = pathToUtf8(toPath(file));
+        c.id = j["id"].asString();
+        c.verb = j["verb"].asString();
+        c.model = j["model"].asString();
+        c.at = j["at"].asString();
+        c.callNumber = j["call_number"].asInt();
+        c.mock = j["mock"].asBool(false);
+        c.newSong = j["no_stored_song"].asBool(false);
+        if (!newSongsOnly || c.newSong) open.push_back(std::move(c));
+    }
+    const auto drop = [&open](const std::set<std::string>& ids) {
+        open.erase(std::remove_if(open.begin(), open.end(), [&ids](const CliOpenCall& c) { return ids.count(c.id) != 0; }), open.end());
+    };
+    drop(settled);
+    if (open.empty()) return;
+    auto ended = endedStarts(providerFolder);
+    if (ended) drop(*ended);
+    std::set<std::string> running;
+    for (const CliOpenCall& c : open)
+        if (platform::NamedProcessLock lock(runningCallLock(c.id)); !lock.acquire(false) && !lock.createFailed()) running.insert(c.id);
+    drop(running);
+    if (open.empty()) return;
+    ended = endedStarts(providerFolder);  // a call that ended between the two looks has its record by now
+    if (!ended) {
+        out.unreadable = true;
+        return;
+    }
+    drop(*ended);
+    out.calls.insert(out.calls.end(), open.begin(), open.end());
+}
+}  // namespace
+
+CliOpenCalls openCliCalls(const QString& dataDir, const std::string& projectId) {
+    CliOpenCalls out;
+    const QDir projects(QDir(dataDir).filePath(QStringLiteral("projects")));
+    const QString own = QString::fromStdString(projectId);
+    if (!own.isEmpty()) addOpenStarts(CliStudioRoute::providerFolder(projects.filePath(own)), false, out);
+    for (const QString& name : projects.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+        if (name != own) addOpenStarts(CliStudioRoute::providerFolder(projects.filePath(name)), true, out);
+    std::stable_sort(out.calls.begin(), out.calls.end(), [](const CliOpenCall& a, const CliOpenCall& b) { return a.at < b.at; });
+    return out;
+}
+
+void cliCallsTold(const CliOpenCalls& read) {
+    for (const CliOpenCall& c : read.calls)
+        (void)appendSharedLine(QString::fromStdString(c.startFile), startEvent("told", c.id, QDateTime::currentSecsSinceEpoch()), std::chrono::seconds(2));
+}
+
+std::string cliOpenCallsText(const CliOpenCalls& read) {
+    if (read.calls.empty()) return {};
+    // Owner wording (MG-5228, draft).
+    std::string text = read.calls.size() == 1
+                           ? "A Claude Code call without a known end\n"
+                             "This call was started, and nothing shows how it ended. The studio may have stopped while it ran. It may have used a part of your "
+                             "Claude plan. The studio did not send it again and will not send it again by itself. It is listed only this once.\n"
+                           : "Claude Code calls without a known end\n"
+                             "These calls were started, and nothing shows how they ended. The studio may have stopped while they ran. They may have used a part of "
+                             "your Claude plan. The studio did not send them again and will not send them again by itself. They are listed only this once.\n";
+    for (const CliOpenCall& c : read.calls) {
+        std::string at = c.at.substr(0, 16);  // to the minute, as in the notice of the Claude API
+        if (at.size() == 16) at[10] = ' ';
+        text += "\n" + at + " UTC - call " + std::to_string(c.callNumber) + " - " + c.model + (c.verb.empty() ? "" : " - " + c.verb) +
+                (c.newSong ? ", in the New song window" : "") + (c.mock ? ", mock" : "");
+    }
+    return text;
 }
 
 namespace {
@@ -1048,17 +1165,13 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     // MG-4707 FR-004: nothing paid starts while the song cannot be saved or the last call record was not written.
-    if (recordFailed_.load() && appendSharedLine(pendingRecordFile_, pendingRecord_)) {  // the record is written now: go on
-        recordFailed_ = false;
-        pendingRecordFile_.clear();
-        pendingRecord_.clear();
-    }
-    if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs); held || recordFailed_.load()) {
+    const auto unsaved = saveKeptRecord(std::chrono::seconds(10));
+    if (const auto held = cliAnswerHold(p.projectDir, p.answerKeptBesideSongs); held || unsaved) {
         out.decision.code = held ? held->code : std::string(kPersistencePausedCode);
         // Owner wording (MG-4707, draft).
         out.decision.message = held ? held->message
                                     : "Not sent: the last Claude Code call record could not be saved in " +
-                                          QDir::toNativeSeparators(QFileInfo(pendingRecordFile_).absolutePath()).toStdString() +
+                                          QDir::toNativeSeparators(QFileInfo(*unsaved).absolutePath()).toStdString() +
                                           ". Every new try saves it first, so Claude Code goes on as soon as that folder can be written to again; no "
                                           "restart is needed.";
         return out;
@@ -1122,6 +1235,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
 
     bool started = false;
     std::int64_t startedAt = 0;
+    // MG-5228: this call's own name and its running mark; both windows of a song can tell a running call from one that was cut off.
+    const std::string startId = QUuid::createUuid().toString(QUuid::Id128).left(24).toStdString();
+    platform::NamedProcessLock running(runningCallLock(startId));
+    (void)running.acquire(false);
+    const QString startFile = p.projectDir.isEmpty() ? QString() : startedFile(providerFolder(p.projectDir));
     std::vector<std::string> sentArgs;
     std::string authMode;
     ClaudeCodeCliConfig cfg;
@@ -1206,9 +1324,29 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         if (stopped()) return makeFailure(FailureKind::PolicyRefused, out.decision.code, out.decision.message);
         const std::int64_t t = now();
         const std::int64_t call = latest.state.personalCallsStarted + 1;
+        // MG-5228 FR-005: the start is on disk before the call is counted and started, so a stop of the program leaves a trace of it.
+        if (!startFile.isEmpty()) {
+            Json start(JsonObject{{"schema", kStartSchema}, {"event", "start"}, {"id", startId}, {"call_number", call}, {"verb", p.verb},
+                                  {"model", p.model}, {"cli_version", prog.cliVersion}, {"outbound_sha256", p.outboundSha256},
+                                  {"mock", prog.fake}, {"at", isoTime(t)}});
+            if (p.answerKeptBesideSongs) start["no_stored_song"] = Json(true);
+            if (!appendSharedLine(startFile, start.dump())) {
+                GuardDecision u;
+                u.code = kPersistencePausedCode;
+                // Owner wording (MG-5228, draft).
+                u.message = "Not sent: the record of this Claude Code call could not be saved in " +
+                            QDir::toNativeSeparators(QFileInfo(startFile).absolutePath()).toStdString() + ". Claude Code was not started.";
+                out.decision = u;
+                return makeFailure(FailureKind::PolicyRefused, u.code, u.message);
+            }
+        }
+        const auto notStarted = [&] {
+            if (!startFile.isEmpty()) (void)appendSharedLine(startFile, startEvent("not_started", startId, now()));
+        };
         if (latest.state.settings.proofRun != ProofRun::None && !prog.fake) {
             if (auto w = appendProofBudgetRow(toPath(proofBudgetFile()), ProofBudgetRow{latest.state.settings.proofRun, p.projectId, call, t},
                                                   toPath(proofCountFile())); !w) {
+                notStarted();
                 GuardDecision u;
                 // MG-4775: checked again under the record's lock; another window may have taken the last send since.
                 const bool spent = w.error().code == "proof.budget_spent";
@@ -1228,6 +1366,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         if (auto s = write(latest.state, latest.log); !s) {
             // The counter could not be saved: still counted in memory; the attempt goes ahead only when the record of
             // a proof run was written (above). Outside a proof run the personal cap is refused rather than lost.
+            notStarted();
             GuardDecision u;
             u.code = "cli.settings.write";
             u.message = "the call counter could not be saved; nothing was started";
@@ -1334,6 +1473,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     JsonObject rec = out.callRecord.asObject();
     rec["flags"] = Json(recordFlags(sentArgs));
     rec["auth_mode"] = authMode;
+    rec["start_id"] = startId;  // MG-5228: closes the start record
     if (out.servedModel) {  // MG-1329: only when another model, or none, was reported
         rec["model_served"] = *out.servedModel;
         rec["model_pinned"] = p.model;
@@ -1347,6 +1487,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     if (!p.projectDir.isEmpty())
         out.callRecordLost = !appendSharedLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     if (out.callRecordLost) {  // MG-4707 FR-004: it is kept here and holds the next send of this window until it is written
+        const std::lock_guard<std::timed_mutex> lock(recordMutex_);
         pendingRecordFile_ = QDir(folder).filePath(QStringLiteral("calls.jsonl"));
         pendingRecord_ = out.callRecord.dump();
         recordFailed_ = true;
