@@ -257,8 +257,8 @@ std::string keyXml(const KeySignature& k) {
     return "<key><fifths>" + std::to_string(fifthsFor(k)) + "</fifths><mode>" + (fifthsFor(k) == fifthsFor({k.tonic, "major"}) ? "major" : "minor") +
            "</mode></key>";
 }
-// The notes follow the signature in major, minor and the scales built on them. The other scales, church modes among them, keep the
-// names they had: their written signature isn't yet their own (MG-4216). With 0 fifths only the natural notes come from the signature.
+// The notes follow the signature in major, minor and the scales built on them. The church modes keep the names they had until
+// their written signature is their own (MG-4216); the remaining scales keep them too, a known limit. With 0 fifths only the natural notes come from the signature.
 Spelling spellingOf(const KeySignature& k) {
     bool follows = false;
     for (const char* s : {"major", "ionian", "major_pentatonic", "minor", "aeolian", "harmonic_minor", "melodic_minor", "minor_pentatonic", "blues"})

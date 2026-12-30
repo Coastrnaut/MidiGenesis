@@ -30,7 +30,7 @@ None: no shared part has to exist first.
 
 ## Phase 5: User Story 3 - The other scores stay as they are (P1)
 
-**Independent test**: `core.musicxml_fidelity_standalone`, `core.mg4194.key_signature`
+**Independent test**: `core.mg5349.score_spelling.modes`, `core.musicxml_fidelity_standalone`, `core.mg4194.key_signature`
 
 - [ ] T006 [US3] In tests/core_standalone/mg5349_score_spelling_check.cpp, case `keys`: the 99 other keys of the nine scales keep every name; case `modes`: the 168 keys of the 14 other scales keep every name, C# dorian by name (FR-002, FR-007, SC-003); green before and after T005
 - [ ] T007 [US3] The pinned score hashes in tests/core_standalone/musicxml_fidelity_check.cpp and the signatures in tests/core_standalone/mg4194_key_signature_check.cpp pass unchanged (FR-005, FR-007, SC-003)

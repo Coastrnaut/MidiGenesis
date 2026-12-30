@@ -87,7 +87,7 @@ In the nine scales that follow the signature, on every root, a note that the sig
 
 A person who exported a song in any key other than the nine gets the same score file as before.
 
-**Why this priority**: scores are compared and shared; a fix for two keys must not move the others.
+**Why this priority**: scores are compared and shared; a fix for nine keys must not move the others.
 
 **Independent Test**: the pinned score hashes of the existing tests.
 
