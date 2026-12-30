@@ -9,9 +9,11 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPlainTextEdit>
+#include <QSizeGrip>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <algorithm>
 
 #include "mainwindow.h"
 #include "panels.h"
@@ -106,6 +108,18 @@ void TestTextScale::legibleAtLargeText() {
         w.statusBar()->showMessage(QStringLiteral("Saved version 12."));
         QStringList bad = legibility(w);
         QVERIFY2(bad.isEmpty(), qPrintable(QStringLiteral("%1 % (window %2 px): ").arg(p).arg(w.width()) + bad.join(QStringLiteral("; "))));
+        // The short notice is painted from the left edge up to the first permanent field; it needs its whole width there.
+        int fields = 0, firstField = w.statusBar()->width();
+        for (QObject* o : w.statusBar()->children()) {
+            auto* field = qobject_cast<QWidget*>(o);
+            if (!field || qobject_cast<QSizeGrip*>(field) || !field->isVisibleTo(w.statusBar())) continue;
+            ++fields;
+            firstField = std::min(firstField, field->x());
+        }
+        const int needed = w.statusBar()->fontMetrics().horizontalAdvance(w.statusBar()->currentMessage());
+        const QString room = QStringLiteral("%1 %: the notice needs %2 px, %3 px are free before the first of %4 fields").arg(p).arg(needed).arg(firstField - 8).arg(fields);
+        qInfo("%s", qPrintable(room));
+        QVERIFY2(needed <= firstField - 8, qPrintable(room));  // Qt keeps 6 px on the left and 2 px before the field
         // Save status: its whole text fits at every size.
         auto* badge = w.findChild<QLabel*>("saveBadge");
         QVERIFY(badge);
