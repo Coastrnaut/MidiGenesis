@@ -451,7 +451,8 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         const Snapshot snap = buildSnapshot(current, snapshot.constraints, snapshot.sequence, snapshot.parent);
         RoleContext rctx;
         rctx.seed = o.seed + 100000ULL * static_cast<std::uint64_t>(r);
-        const auto rev = proposeRevisions(snap, cur.report, o.revision, rctx);
+        auto rev = proposeRevisions(snap, cur.report, o.revision, rctx);
+        if (o.candidateHook) o.candidateHook(rev);
         if (!rev.ok() || rev.candidates.empty()) {
             stop(IterationStop::NoCandidate, rev.ok() ? std::string("no revision candidate") : rev.error.code + ": " + rev.error.message);
             break;
