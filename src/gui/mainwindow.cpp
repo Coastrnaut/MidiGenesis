@@ -26,6 +26,7 @@
 #include "roll_sound_cues.h"
 #include "originality_panel.h"
 #include "panel_help.h"
+#include "status_bar_fit.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
@@ -4013,6 +4014,7 @@ void MainWindow::updateBackupStatus() {
     const QString full = doc_->backupStatusText();
     const QString shortText = s->lastFailure ? tr("Backup failed") : s->lastSuccessAt ? tr("Backup ok") : tr("No backup yet");
     backupLabel_->setText(shortText);
+    setStatusBarStepsAside(backupLabel_, s->lastFailure ? -1 : 0);  // MG-5359: a failure stays in sight
     backupLabel_->setToolTip(full);
     backupLabel_->setAccessibleName(tr("Backup status: %1").arg(full));
 }
