@@ -323,6 +323,18 @@ private slots:
     }
     // MG-085
     void originalityFlagsCopiedMotif() {
+        // MG-1026: the fingerprint of a known melody keeps its values (steps held at an octave, lengths up to four times as long).
+        std::vector<Note> known;
+        const int pitches[] = {60, 64, 62, 79, 60, 65, 65, 72}, lengths[] = {480, 240, 240, 960, 480, 120, 480, 480};
+        for (int i = 0; i < 8; ++i) {
+            Note n;
+            n.start = i * 960;
+            n.pitch = pitches[i];
+            n.duration = lengths[i];
+            known.push_back(n);
+        }
+        const std::vector<std::uint64_t> wanted{0x166db8e0cafd315eull, 0xbfb247fbb01a37b0ull};
+        QCOMPARE(fingerprint(known).grams, wanted);
         ReferenceCorpus corpus;
         std::vector<Note> ref;
         const int tune[] = {67, 69, 71, 67, 71, 72, 74, 72, 71, 69, 67, 66, 67};
