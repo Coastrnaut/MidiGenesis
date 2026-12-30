@@ -616,6 +616,10 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
         if (!head.ok()) return keepAndFail(head.error());
         if (head.value().token.str() != base.token.str()) {
             report.baseMoved = true;
+            const KeptParts parts = keepFinishedParts(service, ids, base, jobs, results);  // MG-5362: the draft is not joined
+            if (parts.failure) return withKeptParts(*parts.failure, parts);
+            for (std::size_t i = 0; i < report.jobs.size(); ++i)
+                if (parts.records[i]) report.jobs[i].candidateRecordHash = parts.records[i];
         } else {
             auto env = ws::candidateEnvelope(base.envelope, merged, "parallel batch merge");
             if (!env.ok()) return keepAndFail(env.error());
