@@ -66,8 +66,8 @@ Offline is the reason and what to do.
 - **FR-001**: While the person's chosen network mode is Offline, a look for a local model from the AI settings page MUST make no connection,
   whether it starts because the page opens, by Detect, or by picking a server that needs its key.
 - **FR-002**: The mode MUST be read when the look starts and before every request of it, so that choosing Offline stops a running look.
-- **FR-003**: The page MUST name Offline as the reason and say how to go on. A look that was stopped after a request MUST NOT claim that nothing
-  was contacted.
+- **FR-003**: The page MUST name Offline as the reason; for a refused look it MUST also say how to go on. A look that was stopped after a request
+  MUST NOT claim that nothing was contacted.
 - **FR-004**: A stored key of a local server MUST NOT be read for a refused look.
 - **FR-005**: With Local only, with online mode, and with no mode chosen, the look MUST stay as it was: the same addresses, order and results.
 - **FR-006**: A network mode that is lost or can't be read MUST count as Offline.
