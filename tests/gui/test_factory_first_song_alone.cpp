@@ -169,6 +169,8 @@ void TestFactoryFirstSongAlone::aloneAndSaid() {
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
     QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
+    QTest::qWait(500);  // a second song that starts a little later is caught too
+    QCOMPARE(b.valve->started.load(), 1);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
     QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);
@@ -184,6 +186,8 @@ void TestFactoryFirstSongAlone::noFiveHourFigure() {
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
     QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
+    QTest::qWait(500);  // a second song that starts a little later is caught too
+    QCOMPARE(b.valve->started.load(), 1);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
     QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);
