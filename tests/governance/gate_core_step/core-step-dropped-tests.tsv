@@ -608,6 +608,7 @@ backlog.mg_2609.ac04_creation	same test, same sources, runs in test-release	yes
 backlog.mg_2609.ac06_changed_file_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2609.ac07_two_builds	same test, same sources, runs in test-release	yes
 backlog.mg_2609.ac09_audit_build	same test, same sources, runs in test-release	yes
+backlog.mg_2738.ac01_negative_needs_a_reason	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac01_note_origin	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac02_held_note_at_the_edge	same test, same sources, runs in test-release	yes
 backlog.mg_2882.ac01_planted	same test, same sources, runs in test-release	yes
@@ -653,6 +654,7 @@ backlog.mg_3111.ac01	same test, same sources, runs in test-release	yes
 backlog.mg_3111.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3111.ac01_refusals	same test, same sources, runs in test-release	yes
 backlog.mg_3111.ac01_unchanged	same test, same sources, runs in test-release	yes
+backlog.mg_3154.ac01_second_run_keeps_songs	same test, same sources, runs in test-release	yes
 backlog.mg_3359.ac01_verse_and_chorus_together	same test, same sources, runs in test-release	yes
 backlog.mg_3378.ac01_hanging	same test, same sources, runs in test-release	yes
 backlog.mg_3378.ac01_planted	same test, same sources, runs in test-release	yes
@@ -778,6 +780,14 @@ backlog.mg_5309.core_words	same test, same sources, runs in test-release	yes
 backlog.mg_5322.ac01_sound_rules_replayed	same test, same sources, runs in test-release	yes
 backlog.mg_5331.ac01_refused_plans	same test, same sources, runs in test-release	yes
 backlog.mg_5331.ac02_listed_once	same test, same sources, runs in test-release	yes
+backlog.mg_5354.cut_off	same test, same sources, runs in test-release	yes
+backlog.mg_5354.gaps	same test, same sources, runs in test-release	yes
+backlog.mg_5354.new_song	same test, same sources, runs in test-release	yes
+backlog.mg_5354.not_sent	same test, same sources, runs in test-release	yes
+backlog.mg_5354.other_answer	same test, same sources, runs in test-release	yes
+backlog.mg_5354.places	same test, same sources, runs in test-release	yes
+backlog.mg_5354.two_songs	same test, same sources, runs in test-release	yes
+backlog.mg_5354.words	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
@@ -1172,6 +1182,7 @@ chart.early_note	same test, same sources, runs in test-release	yes
 chart.early_note_fixtures_identical	same test, same sources, runs in test-release	yes
 cli.additive_compare	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
+cli.adherence.theme_return	same test, same sources, runs in test-release	yes
 cli.adherence.unmeasured_listed	same test, same sources, runs in test-release	yes
 cli.adherence_reading	same test, same sources, runs in test-release	yes
 cli.adherence_reading_planted	same test, same sources, runs in test-release	yes
