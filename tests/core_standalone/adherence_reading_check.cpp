@@ -171,10 +171,11 @@ std::string storedProblem(const Composition& c, const BriefMaker& stored, const 
 }
 
 std::string refusalProblem(const fs::path& fixtures) {
+    const std::string range = "from 2 to " + std::to_string(static_cast<int>(ai::kNewestRequestReading));
     for (const char* f : {"bad-one.json", "bad-unknown.json", "bad-text.json", "bad-half.json"}) {
         auto b = adherenceBriefFromText(slurp(fixtures / "adherence_reading" / f));
         if (b.ok()) return std::string(f) + ": accepted";
-        if (b.error().code != "adherence.brief.value" || b.error().message.find("from 2 to 3") == std::string::npos)
+        if (b.error().code != "adherence.brief.value" || b.error().message.find(range) == std::string::npos)
             return std::string(f) + ": " + b.error().code + " " + b.error().message;
     }
     for (const char* f : {"marked.json", "marked2.json", "stored.json", "plain.json", "noprompt.json"})
