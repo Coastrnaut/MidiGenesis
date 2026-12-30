@@ -477,7 +477,7 @@ if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)
     target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
     # MG-5229: a real dry run with a share takes no lock, opens no live record and says so (no request, folders of the test).
-    foreach(_mg5229 IN ITEMS dryRunTakesNoLock dryRunOpensNoLiveRecord dryRunSaysWhatItDidNotRead dryRunLeavesTheRecordOfARunAlone
+    foreach(_mg5229 IN ITEMS dryRunTakesNoLock dryRunOpensNoLiveRecord dryRunSaysWhatItDidNotRead dryRunRefusesASongCapAboveTheShare dryRunLeavesTheRecordOfARunAlone
             practiceDryRunAddsNothingToAResult)
         add_test(NAME backlog.mg_5229.${_mg5229} COMMAND $<TARGET_FILE:mg_qt_tests> test_real_validation_authz ${_mg5229})
         set_tests_properties(backlog.mg_5229.${_mg5229} PROPERTIES TIMEOUT 300 ENVIRONMENT

@@ -26,7 +26,7 @@
 **Goal**: "accepted" promises nothing about the money left. **Independent test**: `dryRunSaysWhatItDidNotRead`.
 
 - [x] T006 [US2] (the same log: dryRunSaysWhatItDidNotRead no. 1676 Passed) Test `dryRunSaysWhatItDidNotRead` in tests/qt/test_real_validation_authz.cpp: the sentence, `recorded_amounts` = `not_read`, no amount as spent or left, the refusal of a run that alone is above a cap
-- [ ] T007 [US2] The caps, the credit gate, the song cap, the limits and the preflight of `production` in tests/tools/real_validation.cpp
+- [ ] T007 [US2] The caps, the credit gate, the song cap, the limits and the preflight of `production` in tests/tools/real_validation.cpp (Still open 2026-12-30: reads-g31.md found no dry-run test of a song cap above the share's cap. Test written: backlog.mg_5229.dryRunRefusesASongCapAboveTheShare; syntax checked, not built. Open until a gate has run it.)
 
 ## Phase 4: After the outside reading
 
