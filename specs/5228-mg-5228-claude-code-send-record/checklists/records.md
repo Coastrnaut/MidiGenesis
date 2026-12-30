@@ -9,34 +9,34 @@ none.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is it said for both ways to reach Claude what is recorded before a send and what after it? [Completeness, Spec §Clarifications, §FR-005, §FR-006]
-- [ ] CHK002 Is it said what the person reads when a record can't be saved, both beside an answer and at a refused send? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 Is it said what a start record holds and what it never holds? [Completeness, Spec §FR-005]
+- [x] CHK001 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it said for both ways to reach Claude what is recorded before a send and what after it? [Completeness, Spec §Clarifications, §FR-005, §FR-006]
+- [x] CHK002 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it said what the person reads when a record can't be saved, both beside an answer and at a refused send? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK003 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it said what a start record holds and what it never holds? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is it clear which sends an unsaved line holds, and what ends the hold? [Clarity, Spec §FR-002, §Clarifications]
-- [ ] CHK005 Is "a call without a known end" defined so that a running, an older and an ended call are not meant? [Clarity, Spec §FR-007, §Edge Cases]
-- [ ] CHK006 Is it clear how often a cut-off call is named, and in which kind of window? [Clarity, Spec §FR-007, §Clarifications]
+- [x] CHK004 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it clear which sends an unsaved line holds, and what ends the hold? [Clarity, Spec §FR-002, §Clarifications]
+- [x] CHK005 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is "a call without a known end" defined so that a running, an older and an ended call are not meant? [Clarity, Spec §FR-007, §Edge Cases]
+- [x] CHK006 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it clear how often a cut-off call is named, and in which kind of window? [Clarity, Spec §FR-007, §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Does the hold fit the existing refusal for a record that is gone? [Consistency, Spec §FR-004, §Clarifications]
-- [ ] CHK008 Are the rules for the Claude API and for Claude Code the same where they can be, and is each difference given a reason? [Consistency, Spec §Clarifications]
+- [x] CHK007 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Does the hold fit the existing refusal for a record that is gone? [Consistency, Spec §FR-004, §Clarifications]
+- [x] CHK008 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Are the rules for the Claude API and for Claude Code the same where they can be, and is each difference given a reason? [Consistency, Spec §Clarifications]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK009 Is a stop by force covered for each moment: before the start, during the call, with a line still unsaved? [Coverage, Spec §User Story 2, §Edge Cases]
-- [ ] CHK010 Is a second window covered, both for the hold and for a running call? [Coverage, Spec §Edge Cases, §User Story 2]
-- [ ] CHK011 Are a damaged and an unreadable record covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK009 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is a stop by force covered for each moment: before the start, during the call, with a line still unsaved? [Coverage, Spec §User Story 2, §Edge Cases]
+- [x] CHK010 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is a second window covered, both for the hold and for a running call? [Coverage, Spec §Edge Cases, §User Story 2]
+- [x] CHK011 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Are a damaged and an unreadable record covered? [Edge Case, Spec §Edge Cases]
 
 ## Measurability
 
-- [ ] CHK012 Can each success criterion be counted with stand-ins? [Measurability, Spec §SC-001 to §SC-004]
+- [x] CHK012 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Can each success criterion be counted with stand-ins? [Measurability, Spec §SC-001 to §SC-004]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK013 Is it said what stays with MG-4666, and which gap is left open and told? [Assumption, Spec §Assumptions]
+- [x] CHK013 (C:/GIT/MidiGenesis-tmp/closeout/reads-5228.md, read at 89a1cd2991) Is it said what stays with MG-4666, and which gap is left open and told? [Assumption, Spec §Assumptions]
 
 ## Notes
 

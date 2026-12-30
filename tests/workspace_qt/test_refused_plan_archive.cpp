@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 
+#include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/workspace/archive.h"
@@ -124,6 +125,41 @@ private slots:
         QVERIFY(v.value()->refusedMglMissing);
         QVERIFY(v.value()->refusedMgl.empty());
         QCOMPARE(QString::fromStdString(v.value()->refusedMglHash), QString::fromStdString(refusedHash_));
+    }
+
+    // MG-5293: the text of a failed plan request stays out too, and the flow's note says so in the copy.
+    void failedAttemptTextStaysLocal() {
+        QVERIFY(QDir().mkpath(dir_.filePath(QStringLiteral("failed"))));
+        auto store = SqliteWorkspaceStore::open(u8(dir_.filePath(QStringLiteral("failed/song.db"))));
+        QVERIFY(store.ok());
+        auto svc = WorkspaceService::create(*store.value(), "Failed plan song");
+        QVERIFY(svc.ok());
+        orch::SongSessionPlanner planner(svc.value());
+        planner.setKeepUnusedText(true);
+        auto cut = reply(kBad2);
+        cut.stopReason = ai::StopReason::MaxTokens;
+        ai::ScriptedModelProvider p("scripted-planner", ai::claudeCapabilities(), {cut});
+        const auto out = planner.run(p, orch::defaultPlanDraft(), "brief");
+        QVERIFY(out.ok());
+        QCOMPARE(out.value().status, orch::LlmPlanStatus::ProviderFailed);
+        const auto here = composer::flowSnapshot(svc.value(), "main");
+        QVERIFY(here.ok());
+        QVERIFY2(QString::fromStdString(here.value().note).contains(QStringLiteral(" Its text is kept in this song:")), here.value().note.c_str());
+
+        const QString target = dir_.filePath(QStringLiteral("failed/copy.mgarchive"));
+        ArchiveRequest req;
+        req.target = u8(target);
+        const auto r = exportArchive(*store.value(), req, sqliteStoreOpener());
+        QVERIFY2(r.ok(), r.ok() ? "" : (r.error().code + ": " + r.error().message).c_str());
+        auto copy = openArchived(target, dir_.filePath(QStringLiteral("x5")), nullptr);
+        QVERIFY(copy);
+        QVERIFY(!hasBlob(*copy, contentHash(BlobKind::Draft, kBad2)));
+        auto there = WorkspaceService::open(*copy);
+        QVERIFY(there.ok());
+        const auto note = composer::flowSnapshot(there.value(), "main");
+        QVERIFY(note.ok());
+        QCOMPARE(QString::fromStdString(note.value().note),
+                 QStringLiteral("The last plan request failed (incomplete). Its text is not in this copy (archives leave refused plans out). Ask again or continue offline."));
     }
 
     void explicitIncludeKeepsIt() {

@@ -545,6 +545,15 @@ MG_TEST_MAIN(role_loop_resume_check) {
                 const bool same = o.fallback && u.text == k.text && u.held == k.held && u.refusedByCheck == k.refused && u.raw == k.raw && u.brokeOff == k.brokeOff;
                 if (!same) std::printf("5293 unused, %s, tools %d: '%s' held %d refused %d raw %d broke off %d\n", k.what, int(tools), u.text.c_str(), int(u.held), int(u.refusedByCheck), int(u.raw), int(u.brokeOff));
                 check(same, k.what);
+                RoleOutcome before = o;  // the record is the one of an outcome that knows no such words, with the same fields as before
+                before.unusedAnswer = {};
+                const Json record = roleOutcomeToJson(o);
+                check(record.dump() == roleOutcomeToJson(before).dump(), "5293: the outcome's record doesn't depend on the words");
+                std::string keys;
+                for (const auto& [key, value] : record.asObject())
+                    if (key != "tools_withheld") keys += key + " ";
+                check(keys == "calls fallback fallback_reason fallback_reason_code role source stage stop_reason_raw tool_loop truncated truncated_responses ",
+                      "5293: the outcome's record has no new field");
             }
         for (const bool tools : {true, false}) {  // the same answer, now from the record of the run
             Fixture f;
@@ -586,6 +595,14 @@ MG_TEST_MAIN(role_loop_resume_check) {
             opts.maxIterations = 1;
             const auto limit = ai::runToolLoop(asks, oneTurnRequest(), {t}, opts);
             check(limit.failure.code == "tool.loop_limit" && limit.lastAnswer.text.empty(), "5293: the limit of calls gives none");
+            more.usage.outputTokens = 5;
+            more.usage.reported = true;
+            ai::ScriptedModelProvider spends("qwen-mock", ai::localCompatibleCapabilities(false), {more, more});
+            ai::ToolLoopOptions budget;
+            budget.maxIterations = 3;
+            budget.outputBudgetTokens = 5;
+            const auto spent = ai::runToolLoop(spends, oneTurnRequest(), {t}, budget);
+            check(spends.calls() == 1 && spent.failure.code == "tool.budget_exhausted" && spent.lastAnswer.text.empty(), "5293: a used-up budget gives none");
             ai::ScriptedModelProvider last("qwen-mock", ai::localCompatibleCapabilities(false), {more, stopped(ai::StopReason::MaxTokens, "max_tokens")});
             opts.finalTurnWithoutTools = true;
             const auto ended = ai::runToolLoop(last, oneTurnRequest(), {t}, opts);
@@ -721,13 +738,16 @@ MG_TEST_MAIN(role_loop_resume_check) {
         runSession(first, p1);
         const std::size_t before = eventCount(f);
         ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), turns(1, 4));
-        int gateAsked = 0;
+        int gateAsked = 0, toldLost = 0;
         const auto look = [&](const std::string& run, const std::string& modelId) {
             auto cfg = resumed(model, f.policy(run));
             cfg.model = modelId;
             cfg.mayStartRole = [&] { return ++gateAsked > 0; };  // MG-4707
-            return rolesAskedAgain(project(), cfg, f.records(run));
+            auto records = f.records(run);
+            records.onNotRecorded = [&](const UnrecordedAnswer&) { ++toldLost; };  // MG-5292
+            return rolesAskedAgain(project(), cfg, std::move(records));
         };
+        f.store.setReadOnly(true);  // nothing could be recorded, and the look has no answer to lose
         auto same = look("ck", "");
         check(same.ok() && same.value().empty(), "the same request: no role is asked again");
         auto other = look("ck", "another-model");
@@ -738,6 +758,8 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(none.ok() && none.value().empty(), "a run without answers has nothing to ask again");
         check(model.calls() == 0 && eventCount(f) == before, "the look sends and records nothing");
         check(gateAsked == 0, "the look never asks the gate of the run");
+        check(toldLost == 0, "5292: the look tells nobody of a lost answer");
+        f.store.setReadOnly(false);
 
         std::vector<int> asked;  // the calls that were left
         bool yes = false;

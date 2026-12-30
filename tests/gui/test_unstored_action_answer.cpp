@@ -29,16 +29,20 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "../support/mock_http_server.h"
+#include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
+#include "ai_song_flow.h"
 #include "approval_inbox_panel.h"
 #include "connect_claude_dialog.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/store.h"
@@ -243,6 +247,7 @@ private slots:
     void endOfTheWindowsSession_data();
     void endOfTheWindowsSession();
     void closingTheStudioAsks();
+    void closingAsksActionBeforePlan();
 
 private:
     void openVary(int count);
@@ -654,6 +659,49 @@ void TestUnstoredActionAnswer::closingTheStudioAsks() {
     QVERIFY(song_);
     QCOMPARE(waiting(), std::size_t(1));
     QCOMPARE(model_->calls.load(), 1);
+}
+
+// MG-5292: the answer of the action is asked about first, then a plan's answer that the song could not store either.
+void TestUnstoredActionAnswer::closingAsksActionBeforePlan() {
+    askWhileFull(1, 1);
+    if (QTest::currentTestFailed()) return;
+    w_->document()->saveTracker()->clearFailure();
+    QVERIFY(other_->run(QStringLiteral("CREATE TRIGGER noplan BEFORE INSERT ON events WHEN NEW.kind = '%1' BEGIN SELECT RAISE(ABORT, 'no space left'); END")
+                            .arg(QString::fromUtf8(kLlmPlanResultEvent))));
+    (void)w_->composeWithAi();
+    ai::StructuredResponse words;
+    words.text = "Which key do you want?";
+    words.stopReason = ai::StopReason::EndTurn;
+    auto planner = std::make_shared<ai::ScriptedModelProvider>("scripted-planner", ai::claudeCapabilities(), std::vector{words, words});
+    AiSongFlow* flow = w_->studioShell()->aiSongFlow();
+    flow->setProviderSource([planner] { return AiSongFlow::Connection{planner, {}, {}}; });
+    flow->setBriefSource([] {
+        composer::SongBrief b;
+        b.prompt = "A warm evening song.";
+        return b;
+    });
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 60000);
+    QCoreApplication::processEvents();
+    auto* panel = w_->findChild<AiSongFlowPanel*>();
+    auto* box = panel ? panel->findChild<AiAnswerBox*>() : nullptr;
+    QVERIFY2(box && box->hasAnswer(), qPrintable(flow->statusText()));
+    {
+        Answerer person([](QMessageBox* q) { press(q, QStringLiteral("Go back")); });
+        QVERIFY(!w_->close());
+        QCOMPARE(person.asked, 1);
+        QCOMPARE(person.named, QStringLiteral("actionAnswerDropBox"));
+        QVERIFY(roomAgain());  // the action's answer can be stored now, the plan's can't
+        QVERIFY(!w_->close());
+        QCOMPARE(person.asked, 2);
+        QCOMPARE(person.named, QStringLiteral("aiAnswerDropBox"));
+        QCOMPARE(w_->statusText(), QStringLiteral("Not closed: an answer of the AI is only in this window."));
+        QVERIFY(box->hasAnswer());
+    }
+    Answerer person([](QMessageBox* q) { press(q, QStringLiteral("Discard the answer")); });
+    QVERIFY(w_->close());
+    QCOMPARE(person.asked, 1);
 }
 
 MG_QTEST_MAIN(test_unstored_action_answer, TestUnstoredActionAnswer)
