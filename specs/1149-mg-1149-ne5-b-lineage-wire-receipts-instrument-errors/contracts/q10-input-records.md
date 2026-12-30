@@ -61,7 +61,7 @@ MG-1134's list is fixed (its data-model.md, "Records folder"), and no field has 
 Limits that stay: the wire record doesn't hold the draft of a check-built answer, so its link to the model rests on the answer record and the receipt. Research has to confirm that the overlap rule is a
 declared export rule of q10-rule-v2 section 4(2); until then NE5' isn't run on a real folder (ruling 385).
 
-**T033 (2026-12-30), compared with specs/1134-mg-1134-fullsong-records-resume (data-model.md "Records folder", its contract, and
+**T033 (2026-12-30, before MG-5365; the three gaps below are closed since), compared with specs/1134-mg-1134-fullsong-records-resume (data-model.md "Records folder", its contract, and
 src/orchestration/fullsong_records.cpp).** MG-1134 now writes `<run>/records/` with this contract's file and field names. No field is
 renamed. What differs:
 
@@ -80,8 +80,6 @@ renamed. What differs:
 | `manifest.sha256` | `manifest.json` | none: fixtures only |
 
 Extra fields there (`window_key`, `issues`, `wall_ms`, `failure_code`, `source`, `attempt`, `revision`) are not read here.
-For the lead: until the three gaps are closed, NE5' must not be run on a real MG-1134 folder. It does not refuse it; it fails the song
-falsely. Ruling 385 holds such a run back today.
 Whose gaps: MG-1149's own. MG-1134's spec (Assumptions) says that reading the product's answer documents is MG-1149's work. The other two
 are settled in neither spec; they belong here too, because MG-1134's records are true as they are. The repair is MG-5365.
 Corrected on 2026-12-30 after an outside read (closeout/reads-g22-c.md, second part).
