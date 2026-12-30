@@ -124,6 +124,36 @@ else()
         math(EXPR i "${i} + 1")
     endforeach()
 endif()
+# FR-006 (T011): a log line may hold more than the classes need. None of the planted private values below reaches the JSON
+# or the text report, for an answer, a refusal, a failed request, one refused before sending and one without an answer.
+set(planted PLANTED-PROMPT PLANTED-RESPONSE PLANTED-REQUEST-ID PLANTED-REQUEST-KEY PLANTED-KEY-LABEL PLANTED-ACCOUNT PLANTED-MESSAGE)
+set(P [=["id":"PLANTED-REQUEST-ID","request_key":"PLANTED-REQUEST-KEY","key_label":"PLANTED-KEY-LABEL","account":"PLANTED-ACCOUNT","prompt":"PLANTED-PROMPT","response_text":"PLANTED-RESPONSE","failure_message":"PLANTED-MESSAGE"]=])
+set(PD "{\"event\":\"dispatch\",${P},\"worst_usd\":0.01}")
+set(PR "{\"event\":\"result\",${P},\"failed_before_sending\":false")
+write_log(private.jsonl "{\"event\":\"key_ring\",${P}}" "{\"event\":\"refused\",${P},\"reason\":\"cap\"}"
+          "${PD}" "${PR},\"ok\":true,\"stop_reason\":\"end_turn\",\"failure_kind\":\"\",\"failure_code\":\"\",\"http_status\":200}"
+          "${PD}" "${PR},\"ok\":false,\"stop_reason\":\"\",\"failure_kind\":\"overloaded\",\"failure_code\":\"provider.overloaded\",\"http_status\":529}"
+          "${PD}"
+          "${PD}" "${PR},\"ok\":true,\"stop_reason\":\"refusal\",\"failure_kind\":\"\",\"failure_code\":\"\",\"http_status\":200}")
+classify(private.jsonl)
+want_field(private "${out_json}" 1 result classes content_refusal)
+want_field(private "${out_json}" 1 result classes provider_failure)
+want_field(private "${out_json}" 1 result classes uncertain)
+want_field(private "${out_json}" 1 result classes not_sent)
+want_field(private "${out_json}" 1 result classes answered)
+execute_process(COMMAND "${EXE}" refusal-classes --wire "${WORK}/private.jsonl" RESULT_VARIABLE rc OUTPUT_VARIABLE o
+                ERROR_VARIABLE e TIMEOUT 120)
+if(NOT out_rc STREQUAL "0" OR NOT rc STREQUAL "0" OR NOT o MATCHES "refusal-classes: songs=1 refused=1")
+    list(APPEND failures "private: exit ${out_rc} and ${rc}: ${o}${e}")
+endif()
+file(READ "${WORK}/private.jsonl" log_text)
+foreach(value IN LISTS planted)
+    string(FIND "${log_text}" "${value}" in_log)  # the value is really in the log, so its absence below says something
+    string(FIND "${out_json}${o}${e}" "${value}" in_report)
+    if(in_log EQUAL -1 OR NOT in_report EQUAL -1)
+        list(APPEND failures "private: ${value} is not in the log, or it is in the report")
+    endif()
+endforeach()
 # Text form: the summary line names the rate.
 execute_process(COMMAND "${EXE}" refusal-classes --wire "${WORK}/song-refused.jsonl" --wire "${WORK}/song-done.jsonl"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)

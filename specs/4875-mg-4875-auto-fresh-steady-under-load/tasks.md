@@ -10,7 +10,7 @@
 
 ## Phase 2: Polish
 
-- [ ] T004 Converge through the Skill tool after T002
+- [ ] T004 (2026-12-30: speckit-converge run on b40115a3d4, no finding, no task added; see converge.md) Converge through the Skill tool after T002
 
 ## Dependencies
 

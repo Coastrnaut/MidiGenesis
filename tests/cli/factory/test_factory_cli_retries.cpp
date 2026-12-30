@@ -131,6 +131,32 @@ MG_TEST_MAIN_ARGS(factory_cli_retries, int argc, char** argv) {
     const QJsonArray cellsJson = QJsonDocument::fromJson(two.statusJson.toUtf8()).object()["cells"].toArray();
     check(!cellsJson.isEmpty() && cellsJson[0].toObject()["repeats"].toObject()["count"].toInt(-1) == 2, "status --json holds repeats");
 
+    // SC-005: a record from before this feature has no `repeats`. It is shown as the same song without the count, nothing is claimed
+    // about repeats, and reading it doesn't change it.
+    {
+        const QString runDir = base + "/two/run", file = runDir + "/cells/001/attempt-1/record.json";
+        QJsonObject before = two.record;
+        before.remove("repeats");
+        const QByteArray bytes = QJsonDocument(before).toJson();
+        write(file, bytes);
+        const Out text = run(QStringLiteral(MG_WS_EXE), {"factory", "status", "--run", runDir});
+        const Out json = run(QStringLiteral(MG_WS_EXE), {"factory", "status", "--run", runDir, "--json"});
+        QJsonObject want = cellsJson.isEmpty() ? QJsonObject() : cellsJson[0].toObject();
+        const QString note = want["repeats_note"].toString();
+        want.remove("repeats");
+        want.remove("repeats_note");
+        const QJsonArray got = QJsonDocument::fromJson(json.out.toUtf8()).object()["cells"].toArray();
+        check(json.code == 0 && got.size() == 1 && got[0].toObject() == want, "an old record: every other field as before, no repeats: " +
+                                                                                  json.out.left(400).toStdString());
+        QString wantText = two.status;
+        wantText.replace("\r\n", "\n").remove("  " + note + "\n");
+        QString gotText = text.out;
+        gotText.replace("\r\n", "\n");
+        check(text.code == 0 && !note.isEmpty() && gotText == wantText && !gotText.contains("repeated the request"),
+              "an old record: the text as before, without the sentence: " + gotText.left(400).toStdString());
+        check(read(file) == bytes, "an old record is not rewritten");
+    }
+
     // (b) the number reaches the program; the person's own value does not, and is named
     check(one.env["CLAUDE_CODE_MAX_RETRIES"].toString() == "0", "CLAUDE_CODE_MAX_RETRIES=0 reaches Claude Code");
     const Cell own = oneCell(base, "own", "success.jsonl", {"CLAUDE_CODE_MAX_RETRIES=7"});

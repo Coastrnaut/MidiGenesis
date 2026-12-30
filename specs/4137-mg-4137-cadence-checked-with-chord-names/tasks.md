@@ -36,8 +36,8 @@
 ## Phase 7: Polish
 
 - [X] T013 (none needed: ac07 cadences all have an approach chord; the MG-152 Qt case and the coverage text changed) Update existing goldens that read the effects text or JSON for a cadence without an approach chord (tests/core_standalone/direction_effects_check.cpp) only where FR-008 changes them; report each change
-- [ ] T014 (waits for the combined build a77082abc298e8674) Build only my targets through the token after the gate (`midigenesis mg4137_cadence_names_check direction_effects_check`), run `-R "mg4137|r8_366|mgl_tension_cadence|harmony"` through the test pool
-- [ ] T015 Converge: FR/SC/AC table with code line and assertion in specs/4137-mg-4137-cadence-checked-with-chord-names/converge.md
+- [X] T014 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: all tests of the feature Passed; the log is the run of the product guards) (waited for the combined build a77082abc298e8674) Build only my targets through the token after the gate (`midigenesis mg4137_cadence_names_check direction_effects_check`), run `-R "mg4137|r8_366|mgl_tension_cadence|harmony"` through the test pool
+- [ ] T015 (2026-12-30, written and read in closeout/reads-g22-c.md, second part: met; open, because a text has no build or test log: converge.md, last section, read at b40115a3d4) Converge: FR/SC/AC table with code line and assertion in specs/4137-mg-4137-cadence-checked-with-chord-names/converge.md
 
 ## Dependencies
 

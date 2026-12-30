@@ -38,7 +38,7 @@ not the product MGL grammar.
 
 ## MG-1134 field map
 
-MG-1134's record field list is not yet fixed. When it is, any field whose name differs from this contract is listed
+State of 2026-12-10, replaced by the T033 comparison of 2026-12-30 below: MG-1134's record field list is not yet fixed. When it is, any field whose name differs from this contract is listed
 here as `MG-1134 name -> NE5' name` (read-only rename, no product code read). Until then this contract is the source of
 truth for the fixtures. If MG-1134 lacks a field named here, that is raised to MG-1134 (its sidecar AC) before
 MG-1149 implement starts.
@@ -48,6 +48,31 @@ this date, so there is nothing to map yet. Under the lead's brief ("where MG-112
 verify them in T001/T002 with a divergence note") implement proceeds on this contract as the source of truth; the field
 map is filled when MG-1134 fixes its list, and the gap list below goes to MG-1134 as its sidecar acceptance input. Open
 item for the lead: re-compare before the MG-1149 gate.
+
+**T033 (2026-12-30), compared with specs/1134-mg-1134-fullsong-records-resume (data-model.md "Records folder", its contract, and
+src/orchestration/fullsong_records.cpp).** MG-1134 now writes `<run>/records/` with this contract's file and field names. No field is
+renamed. What differs:
+
+| Here | MG-1134 | Effect |
+|---|---|---|
+| `windows.json` | the windows are in `song.json` | as already read (table below) |
+| `answers/<w>.txt` | `answers/<window>-<attempt>.txt` | none: the reader follows `bytes_file` |
+| `answer_source` provider or mock | `provider` or `checkpoint`; never `mock` | the check for a mock answer in a real run rests on `run_label` alone |
+| the answer's hash equals the wire record's hash | `answer_source` `check`: the wire hash is that of the model's reply, not of the checked draft | **gap**: read as `wire_mismatch` |
+| `transform_chain` | also `smf_overlap_shift`, `smf_overlap_trim` | **gap**: the note differs from the rebuild (`multiset_differs`) |
+| `native.jsonl` with five kinds | only the kind `offline_window` | the other kinds never occur there |
+| `arm` GEN or P+ | also the name of the variant on other routes | those songs are refused with `ne5.input.unreadable` |
+| `events` may hold `crash_merge_export` | always empty | a partial export after a crash is not marked |
+| answer text in the note subset below | the role-result document as received | **gap**: its notes read as undeclared constructs |
+| `ne5-song.json` | not written | the MG-1148 multiset step is left out |
+| `manifest.sha256` | `manifest.json` | none: fixtures only |
+
+Extra fields there (`window_key`, `issues`, `wall_ms`, `failure_code`, `source`, `attempt`, `revision`) are not read here.
+For the lead: until the three gaps are closed, NE5' must not be run on a real MG-1134 folder. It does not refuse it; it fails the song
+falsely. Ruling 385 holds such a run back today.
+Whose gaps: MG-1149's own. MG-1134's spec (Assumptions) says that reading the product's answer documents is MG-1149's work. The other two
+are settled in neither spec; they belong here too, because MG-1134's records are true as they are. The repair is MG-5365.
+Corrected on 2026-12-30 after an outside read (closeout/reads-g22-c.md, second part).
 
 Fields and files NE5' reads beyond the first table (implement, 2026-12-10; each is a field MG-1134 must provide or map):
 

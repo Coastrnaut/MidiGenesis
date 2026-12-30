@@ -60,3 +60,6 @@ MVP is US1 (the class rule, AC-1). US2 gives the song outcome and the halt check
 
 - T009 (closed later the same day from the CI full run): backlog.cap_0066.ac01_classify_content_refusal_api_stop_re passed in gate 4c, but evidence.r7_skeleton, governance.cmake_script_policy and r7_evidence_no_qt are not in the gate's product run.
 - T011 open: the planted prompt/response/request-id/key-label case (FR-006) is not written.
+
+Note 2026-12-30: T011 is written (case "private" in tests/evidence/refusal_classes/refusal_classes.cmake: seven planted values, JSON and text
+report); not run. The box waits for the log of the gate.

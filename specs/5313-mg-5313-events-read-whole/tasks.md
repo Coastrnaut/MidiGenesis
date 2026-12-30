@@ -83,7 +83,7 @@ Sources of the ticks, set by hand on 2026-12-29: **R0** = closeout/converge-5313
 - [x] T020 (R; log G, the guide by reading; the words still wait for the owner's yes) The new sentences in `src/gui/ai_song_flow.cpp` (a plan; the reason in place of "Start generation"), `src/gui/brief_editor.cpp` (the "Repair" line), `src/gui/session_controls_bar.cpp` (Resume and Start in the run controls), `src/gui/run_policy_panel.cpp` (refused rules) and `src/orchestration/approval_inbox.cpp` (the cause), the endings in `src/orchestration/sentence_song.cpp` and `src/cli/studio/studio_song.cpp`, and the paragraph with the cancel that couldn't be saved and the known limit in `docs/guides/ai-composer.md`, on a commit of their own; all in `closeout/words-5313.md` for the owner; read with the wording list (FR-005, FR-012)
 - [x] T021 (R; logs G and O) Build and run the tests of `quickstart.md` at the head, and once at the commit that holds all story tests and no code; note for each test whether it was red there (SC-001 to SC-007)
 - [x] T022 (R is that reading) An outside reader compares the code with table 5 of `research.md` (FR-004) and does the converge
-- [ ] T023 Generated lists on a last commit of their own
+- [X] T023 (2026-12-30: the lists on main hold the feature, 43 rows in tests/test-audit.tsv; governance.interface_index and test_audit Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Generated lists on a last commit of their own
 
 ---
 
@@ -138,4 +138,4 @@ leaves now (T011). The test gets a whole session; no code changed. Green at 9b9e
 
 **Known limit**: a song that is damaged already when it is opened is opened read-only, as before this feature.
 
-**Open**: T023 (generated lists, by the lead), the owner's yes to the words of T020.
+**Open**: the owner's yes to the words of T020.

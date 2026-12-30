@@ -19,8 +19,8 @@
   Note: Done: tests/core/CMakeLists.txt:1195-1197 and core-step-dropped-tests.tsv:303.
 - [x] T004 [US1] In src/cli/studio/studio_album_export.cpp: with `songMarks`, call `midi::addPlanMarks(score, file)` after addSongMarks for `--format mid`, and set `opt.planMarks = songMarks` for `--format package`; change the `song_marks` option description to name sections (energy, tension) and motifs
   Note: Done: src/cli/studio/studio_album_export.cpp:303 addPlanMarks for mid, :385 opt.planMarks for package, :1355 description. File not created by this group (noted in the report).
-- [ ] T005 [US1] Regenerate the generated catalogues with cmake/regen_generated.cmake and commit the changed files
-  Note: Not done on this branch. The cmake/regen_generated.cmake header says agents no longer regenerate catalogues on group branches; the lead regenerates on main. Until then governance.r6_studio_catalog_docs fails on tests/resources/generated/reference/cli/command-catalog.md (the song_marks description).
+- [X] T005 (2026-12-30: the catalogues on main are current; governance.r6_studio_catalog_docs Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) [US1] Regenerate the generated catalogues with cmake/regen_generated.cmake and commit the changed files
+  Note: Not done on the branch that built this; done on main since. The cmake/regen_generated.cmake header says agents no longer regenerate catalogues on group branches; the lead regenerates on main. Until then governance.r6_studio_catalog_docs fails on tests/resources/generated/reference/cli/command-catalog.md (the song_marks description).
 
 ## Phase 3: Polish
 
