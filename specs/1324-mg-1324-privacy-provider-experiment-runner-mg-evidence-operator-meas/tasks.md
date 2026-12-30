@@ -94,9 +94,9 @@ a box is ticked only after the build and the named test have passed. The test an
 
 ## Phase 10: Convergence
 
-- [ ] T033 Bring evidence.record_scan_unreadable and evidence.record_scan_compressed into the gate (a false "0 hits" is the worst failure of this scan) per FR-007, FR-010 and SC-006 (partial)
-- [ ] T034 Bring evidence.record_scan_paths and evidence.record_scan_secrets into the gate per FR-002, FR-003 and FR-004 (partial)
-- [ ] T035 Bring evidence.record_scan_personal_list, _utf16, _names and _accented into the gate per FR-005, FR-006 and T029-T032 (partial)
+- [x] T033 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: evidence.record_scan_unreadable no. 5053 and evidence.record_scan_compressed no. 5056 Passed in the gate) Bring evidence.record_scan_unreadable and evidence.record_scan_compressed into the gate (a false "0 hits" is the worst failure of this scan) per FR-007, FR-010 and SC-006 (partial)
+- [x] T034 (the same log, evidence.record_scan_paths no. 5057 and evidence.record_scan_secrets no. 5058 Passed) Bring evidence.record_scan_paths and evidence.record_scan_secrets into the gate per FR-002, FR-003 and FR-004 (partial)
+- [x] T035 (the same log, evidence.record_scan_personal_list no. 5054, _utf16 no. 5055, _names no. 5059 and _accented no. 5063 Passed) Bring evidence.record_scan_personal_list, _utf16, _names and _accented into the gate per FR-005, FR-006 and T029-T032 (partial)
 - [X] T036 Measure SC-005 (1,000 files under 10 s) once and record it in plan.md Results per SC-005 (missing) (2026-12-30: 211 to 299 ms, C:/GIT/MidiGenesis-tmp/closeout/mg1324-t036-sc005.log)
 
 ## Gate 4c review (2026-12-25)
