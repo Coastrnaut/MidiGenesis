@@ -337,7 +337,7 @@ MG_TEST_MAIN_ARGS(adherence_reading_check, int argc, char** argv) {
             else std::printf("adherence_reading_check: planted fault not caught: %s\n", what);
         };
         expectFail("the field left out of tools/list", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p.mutObject().erase("reading"); }); }, newest));
-        expectFail("a wrong upper bound", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p["reading"]["maximum"] = Json(4); }); }, newest));
+        expectFail("a wrong upper bound", mcpProblem(fixtures, [&](Json& l) { reading(l, [](Json& p) { p["reading"]["maximum"] = Json(newest + 1); }); }, newest));
         expectFail("the brief sent without the mark", mcpProblem(fixtures, {}, 0));
         expectFail("the note left out without the mark", mcpProblem(fixtures, {}, newest, [](Json& s) {
                        const std::function<void(Json&)> drop = [&](Json& j) {
