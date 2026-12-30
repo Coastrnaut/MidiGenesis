@@ -115,7 +115,7 @@ In the real window, with a song of the test and a second writer on it (`tests/gu
 | FR-001 | `windowOnTheDraft` | stored |
 | FR-003 | `mainChangesWhileAsked`, `mainChangesDuringThePlaces` | the refusal without a name |
 | FR-005 | `sameContentAsksNothing`; `promoteStoresPendingEditFirst` of `test_journey_followups` as it is | green at once; plant: compare the ids only |
-| FR-002, FR-006 | `placesInWords` (the list itself) | doesn't exist |
+| FR-002, FR-006 | `placesInWords` (the list itself), `longListAndNoName` (the question) | doesn't exist |
 | FR-008 | no code that sends; `noKeepsMain` compares the number of versions | - |
 
 ### Key Entities

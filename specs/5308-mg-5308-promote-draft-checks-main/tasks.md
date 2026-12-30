@@ -21,7 +21,7 @@
 
 **Goal**: no silent take. **Independent test**: `namesTheChangeAndMerges`.
 
-- [ ] T004 [US1] Tests `namesTheChangeAndMerges`, `noKeepsMain`, `windowOnTheDraft` in tests/gui/test_mg5308_changed_main.cpp
+- [ ] T004 [US1] Tests `namesTheChangeAndMerges`, `noKeepsMain`, `windowOnTheDraft`, `longListAndNoName` in tests/gui/test_mg5308_changed_main.cpp
 - [ ] T005 [US1] `askMainChanged` (No is the default; 12 places, then the number of the others) and the status after a No in src/gui/session_controls_bar.h and src/gui/session_controls_bar.cpp
 - [ ] T006 [US1] Compare and ask before the merge in src/gui/studio_shell.cpp
 

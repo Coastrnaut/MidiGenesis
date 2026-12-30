@@ -2773,6 +2773,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_sc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5308: Promote draft names a main that changed after the window last showed it, and asks first (offscreen; no model).
+    foreach(_cm "names_the_change;namesTheChangeAndMerges" "no_keeps_main;noKeepsMain" "window_on_the_draft;windowOnTheDraft"
+                "main_changes_while_asked;mainChangesWhileAsked" "main_changes_during_the_places;mainChangesDuringThePlaces"
+                "same_content_asks_nothing;sameContentAsksNothing" "long_list_and_no_name;longListAndNoName" "places_in_words;placesInWords")
+        list(GET _cm 0 _cm_name)
+        list(GET _cm 1 _cm_slot)
+        add_test(NAME backlog.mg_5308.${_cm_name} COMMAND mg_studio_tests test_mg5308_changed_main ${_cm_slot})
+        set_tests_properties(backlog.mg_5308.${_cm_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
     # request (tests/gui/test_run_controls_stop_sends.cpp, offscreen; scripted mock, no network).
     target_link_libraries(test_run_controls_stop_sends PRIVATE Qt6::Sql)  # the test is another program that holds the song
