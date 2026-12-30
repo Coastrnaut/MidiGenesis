@@ -1,0 +1,268 @@
+// MG-5354: the earlier sends of a song are read from every place that records one, and a gap is said (Qt-free, no model, no network).
+// One case for each argument; contract: specs/5354-mg-5354-earlier-sends-every-place/contracts/notice.md.
+//   places    each of the four places holds a send of its own; another song's sends, refusals and stand-ins stay out
+//   new_song  calls of the New song window belong to the song they were stored as
+//   cut_off   a call or booked request without an end is listed as one that may have been sent, and nothing twice
+//   gaps      each place in turn can't be read: it is named, the others stay, and "no earlier send" isn't said
+//   words     the sentences of the contract
+#include "mg_test_main.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/provider_audit.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/utc_time.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+#define SAYS(x, text) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d): %s\n", #x, __FILE__, __LINE__, (text).c_str()); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+using namespace mg::ws;
+namespace fs = std::filesystem;
+namespace ar = mg::ai::apiroute;
+
+const char* const kNone = "No earlier send of this song is recorded.";
+bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+
+void add(const fs::path& file, const std::string& line) {
+    fs::create_directories(file.parent_path());
+    std::ofstream(file, std::ios::binary | std::ios::app) << line << "\n";
+}
+
+struct Yard {
+    fs::path root;
+    MemoryWorkspaceStore store;
+    std::string id;
+
+    explicit Yard(const std::string& name) : root(fs::current_path() / ("mg5354_" + name)) {
+        std::error_code ec;
+        fs::remove_all(root, ec);
+        fs::create_directories(song());
+        auto made = WorkspaceService::create(store, "Earlier sends");
+        if (made.ok()) id = made.value().info().id.str();
+    }
+    ~Yard() {
+        std::error_code ec;
+        fs::remove_all(root, ec);
+    }
+    fs::path song() const { return root / "song"; }
+    fs::path data() const { return root / "data"; }
+    fs::path cli(const std::string& number) const { return data() / "claude-cli" / "projects" / number / "provider" / "claude-cli"; }
+    fs::path api(const std::string& number) const { return data() / "claude-api" / "projects" / ar::projectKey(number); }
+    EarlierSends read() { return earlierSends(store, pathToUtf8(song()), pathToUtf8(data())); }
+    std::string notice() { return privateMarkNotice(read()); }
+
+    bool exchange(const std::string& model, const std::string& at, AuditOutcome outcome = AuditOutcome::Completed, bool mock = false,
+                  std::optional<ProviderAttemptId> attempt = std::nullopt) {
+        ProviderAuditRecord r;
+        r.attempt = attempt;
+        r.sessionLabel = "s";
+        r.role = "melody";
+        r.providerProfile = r.providerKind = "claude";
+        r.providerName = "Claude";
+        r.mock = mock;
+        r.model = model;
+        r.schemaHash = r.requestHash = std::string(64, 'a');
+        r.outcome = outcome;
+        if (outcome == AuditOutcome::Completed) r.responseHash = std::string(64, 'b');
+        else r.failureKind = r.failureCode = "refused";
+        r.createdAt = parseUtc(at).value();
+        return ProviderAuditLog(store).append(r).ok();
+    }
+    // A booked request that was given to the network.
+    std::optional<ProviderAttemptId> booked(const std::string& model, const std::string& profile = "claude") {
+        ProviderBudgetLedger ledger(store);
+        if (!ledger.openSession("s", {}).ok()) return std::nullopt;
+        ReservationRequest r;
+        r.sessionLabel = "s";
+        r.role = "melody";
+        r.providerProfile = profile;
+        r.model = model;
+        r.costMicros = 0;
+        auto a = ledger.reserve(r);
+        if (!a.ok() || !ledger.markDispatched(a.value().id).ok()) return std::nullopt;
+        return a.value().id;
+    }
+};
+
+std::string cliCall(const std::string& model, const std::string& at, const std::string& startId = {}, bool mock = false) {
+    return "{\"schema\":\"mg.studio_cli_call/1\",\"model\":\"" + model + "\",\"started_at\":\"" + at + "\",\"mock\":" + (mock ? "true" : "false") +
+           (startId.empty() ? std::string() : ",\"start_id\":\"" + startId + "\"") + "}";
+}
+std::string cliStart(const std::string& startId, const std::string& model, const std::string& at, bool mock = false) {
+    return "{\"schema\":\"mg.studio_cli_start/1\",\"event\":\"start\",\"id\":\"" + startId + "\",\"model\":\"" + model + "\",\"mock\":" + (mock ? "true" : "false") +
+           ",\"at\":\"" + at + "\"}";
+}
+std::string cliEvent(const std::string& event, const std::string& startId, const std::string& song = {}) {
+    return "{\"schema\":\"mg.studio_cli_start/1\",\"event\":\"" + event + "\",\"id\":\"" + startId + "\"" +
+           (song.empty() ? std::string() : ",\"song\":\"" + song + "\"") + ",\"at\":\"2026-12-01T10:00:00Z\"}";
+}
+std::string apiOpen(int call, const std::string& model, const std::string& at, bool mock = false) {
+    return "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"open\",\"call\":" + std::to_string(call) + ",\"id\":\"api-call-" + std::to_string(call) +
+           "\",\"model\":\"" + model + "\",\"mock\":" + (mock ? "true" : "false") + ",\"at\":" + std::to_string(parseUtc(at).value().ms) + "}";
+}
+std::string apiClose(int call) {
+    return "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"close\",\"call\":" + std::to_string(call) + ",\"id\":\"api-call-" + std::to_string(call) + "\",\"outcome\":\"ok\"}";
+}
+
+int places() {
+    Yard y("places");
+    CHECK(!y.id.empty());
+    SAYS(has(y.notice(), kNone), y.notice());  // every place read, all empty: the sentence of before, word for word
+
+    CHECK(y.exchange("model-store", "2026-12-01T10:00:00.000Z"));
+    add(y.song() / "provider" / "claude-cli" / "calls.jsonl", cliCall("model-folder", "2026-12-02T10:00:00Z"));
+    add(y.cli(y.id) / "calls.jsonl", cliCall("model-panel", "2026-12-03T10:00:00Z"));
+    add(y.api(y.id) / "calls.jsonl", apiOpen(1, "model-api", "2026-12-04T10:00:00.250Z"));
+    add(y.api(y.id) / "calls.jsonl", apiClose(1));
+    // None of these is a send of this song.
+    CHECK(y.exchange("model-refused", "2026-12-05T10:00:00.000Z", AuditOutcome::Refused) && y.exchange("model-stand-in", "2026-12-05T10:00:00.000Z", AuditOutcome::Completed, true));
+    add(y.cli(y.id) / "calls.jsonl", cliCall("model-stand-in", "2026-12-05T10:00:00Z", {}, true));
+    add(y.cli("another-song") / "calls.jsonl", cliCall("model-other", "2026-12-05T10:00:00Z"));
+    add(y.api(y.id) / "calls.jsonl", apiOpen(2, "model-stand-in", "2026-12-05T10:00:00.000Z", true));
+    add(y.api("another-song") / "calls.jsonl", apiOpen(1, "model-other", "2026-12-05T10:00:00.000Z"));
+
+    const EarlierSends all = y.read();
+    const std::string text = privateMarkNotice(all);
+    SAYS(all.sends.size() == 4 && all.unread.empty() && all.damagedLines == 0 && !all.noFolder, text);
+    SAYS(has(text, "Sent earlier: 2026-12-04T10:00:00Z to Claude API model-api; 2026-12-03T10:00:00Z to Claude Code model-panel; "
+                   "2026-12-02T10:00:00Z to Claude Code model-folder; 2026-12-01T10:00:00Z to Claude model-store."), text);
+    SAYS(!has(text, "cut off") && !has(text, "model-other") && !has(text, "stand-in") && !has(text, "model-refused"), text);
+    return 0;
+}
+
+int newSong() {
+    Yard y("new_song");
+    add(y.cli("new-window-1") / "started.jsonl", cliStart("a", "model-cli", "2026-12-01T10:00:00Z"));
+    add(y.cli("new-window-1") / "calls.jsonl", cliCall("model-cli", "2026-12-01T10:00:00Z", "a"));
+    add(y.cli("new-window-2") / "started.jsonl", cliStart("b", "model-elsewhere", "2026-12-01T11:00:00Z"));
+    add(y.cli("new-window-2") / "started.jsonl", cliEvent("song_stored", "", "another-song"));
+    add(y.api("new-window-1") / "calls.jsonl", apiOpen(1, "model-api", "2026-12-02T10:00:00.000Z"));
+    add(y.api("new-window-1") / "calls.jsonl", apiClose(1));
+    SAYS(has(y.notice(), kNone), y.notice());  // nothing says yet that it is this song
+
+    add(y.cli("new-window-1") / "started.jsonl", cliEvent("song_stored", "", y.id));
+    CHECK(ar::markSongStoring(y.data() / "claude-api", ar::projectKey("new-window-1"), y.id).ok());
+    const auto listed = [&] {
+        const std::string text = y.notice();
+        return has(text, "2026-12-02T10:00:00Z to Claude API model-api; 2026-12-01T10:00:00Z to Claude Code model-cli.") && !has(text, "model-elsewhere") ? std::string() : text;
+    };
+    SAYS(listed().empty(), listed());  // also when the program stops while the song is stored
+    CHECK(ar::markSongStored(y.data() / "claude-api", ar::projectKey("new-window-1"), y.id).ok());
+    SAYS(listed().empty(), listed());
+    return 0;
+}
+
+int cutOff() {
+    Yard y("cut_off");
+    const fs::path starts = y.cli(y.id) / "started.jsonl";
+    add(starts, cliStart("ended", "model-ended", "2026-12-01T10:00:00Z"));
+    add(y.cli(y.id) / "calls.jsonl", cliCall("model-ended", "2026-12-01T10:00:00Z", "ended"));
+    add(starts, cliStart("open", "model-open", "2026-12-02T10:00:00Z"));
+    add(starts, cliStart("told", "model-told", "2026-12-03T10:00:00Z"));
+    add(starts, cliEvent("told", "told"));  // the notice of MG-5228 was closed; the call may still have been sent
+    add(starts, cliStart("never", "model-never", "2026-12-04T10:00:00Z"));
+    add(starts, cliEvent("not_started", "never"));
+    add(starts, cliStart("fake", "model-stand-in", "2026-12-04T10:00:00Z", true));
+    add(y.api(y.id) / "calls.jsonl", apiOpen(1, "model-api", "2026-12-05T10:00:00.000Z"));
+    std::string text = y.notice();
+    SAYS(has(text, "2026-12-01T10:00:00Z to Claude Code model-ended.") && has(text, "2026-12-02T10:00:00Z to Claude Code model-open (cut off, may have been sent)"), text);
+    SAYS(has(text, "to Claude Code model-told (cut off, may have been sent)") && has(text, "2026-12-05T10:00:00Z to Claude API model-api (cut off, may have been sent)"), text);
+    SAYS(!has(text, "model-never") && !has(text, "stand-in") && y.read().sends.size() == 4, text);
+
+    // A booked request that was given to the network: alone it is cut off; with its exchange the send is listed once.
+    Yard b("cut_off_booked");
+    const auto lost = b.booked("model-lost"), known = b.booked("model-known"), unsent = b.booked("model-unsent"), replay = b.booked("model-replay", "cli-replay");
+    CHECK(lost && known && unsent && replay && b.exchange("model-known", "2026-12-06T10:00:00.000Z", AuditOutcome::Completed, false, known));
+    Settlement none;
+    none.outcome = SettleOutcome::FailedUnsent;
+    none.failureCode = "refused";
+    CHECK(ProviderBudgetLedger(b.store).settle(*unsent, none).ok());
+    text = b.notice();
+    SAYS(b.read().sends.size() == 2 && has(text, "to claude model-lost (cut off, may have been sent)") && has(text, "2026-12-06T10:00:00Z to Claude model-known"), text);
+    return 0;
+}
+
+// Every record gone bad in turn, with a send in another place.
+int gaps() {
+    struct Gap {
+        const char* what;
+        const char* named;
+        std::function<void(Yard&)> make;
+    };
+    const auto folderAt = [](const fs::path& file) { fs::create_directories(file); };  // a folder in the place of the file
+    const std::vector<Gap> all = {
+        {"the song folder's calls", "the record of Claude Code calls", [&](Yard& y) { folderAt(y.song() / "provider" / "claude-cli" / "calls.jsonl"); }},
+        {"the panel's calls", "the record of Claude Code calls", [&](Yard& y) { folderAt(y.cli(y.id) / "calls.jsonl"); }},
+        {"the panel's starts", "the record of Claude Code calls", [&](Yard& y) { folderAt(y.cli(y.id) / "started.jsonl"); }},
+        {"the starts of another number", "the record of Claude Code calls", [&](Yard& y) { folderAt(y.cli("new-window") / "started.jsonl"); }},
+        {"the folder of all Claude Code calls", "the record of Claude Code calls", [](Yard& y) { add(y.data() / "claude-cli" / "projects", "a file"); }},
+        {"the Claude API calls", "the record of Claude API calls", [&](Yard& y) { folderAt(y.api(y.id) / "calls.jsonl"); }},
+        {"the song's Claude API folder", "the record of Claude API calls", [](Yard& y) { add(y.api(y.id), "a file"); }},
+        {"the folder of all Claude API calls", "the record of Claude API calls", [](Yard& y) { add(y.data() / "claude-api" / "projects", "a file"); }},
+        {"the Claude API calls gone, their costs damaged", "the record of Claude API calls", [](Yard& y) { add(y.api(y.id) / "budget-journal.jsonl", "{\"damag"); }},
+        {"the mark of a new song", "the record of Claude API calls", [](Yard& y) { add(y.api("new-window") / "song-stored", "?"); }},
+    };
+    for (const Gap& g : all) {
+        std::fprintf(stderr, "gap: %s\n", g.what);
+        Yard y("gaps");
+        g.make(y);
+        std::string text = y.notice();
+        SAYS(has(text, std::string("MidiGenesis can't read ") + g.named + ", so sends may be missing here.") && !has(text, kNone), text);
+        CHECK(y.exchange("model-store", "2026-12-01T10:00:00.000Z"));
+        text = y.notice();
+        SAYS(has(text, "2026-12-01T10:00:00Z to Claude model-store.") && has(text, g.named), text);
+    }
+
+    Yard y("gaps_lines");  // single damaged lines are counted over all records, a newer version's line too
+    add(y.cli(y.id) / "calls.jsonl", "{\"schema\":\"mg.stud");
+    add(y.cli(y.id) / "started.jsonl", "{\"schema\":\"mg.studio_cli_start/2\",\"event\":\"start\"}");
+    add(y.api(y.id) / "calls.jsonl", "{\"schema\":\"mg.studio_api_call/2\",\"event\":\"open\"}");
+    std::string text = y.notice();
+    SAYS(has(text, "3 lines of the record of earlier sends can't be read, so sends may be missing here.") && !has(text, kNone), text);
+
+    // The place of the data folder isn't known: never "no earlier send".
+    text = privateMarkNotice(earlierSends(y.store, pathToUtf8(y.song()), {}));
+    SAYS(has(text, "MidiGenesis can't read the record of Claude Code calls and the record of Claude API calls, so sends may be missing here.") && !has(text, kNone), text);
+    return 0;
+}
+
+int words() {
+    EarlierSends all;
+    all.unread = {"this song's own record", "the record of Claude Code calls", "the record of Claude API calls"};
+    std::string text = privateMarkNotice(all);
+    SAYS(has(text, "MidiGenesis can't read this song's own record, the record of Claude Code calls and the record of Claude API calls, so sends may be missing here."), text);
+    EarlierSends none;
+    none.noFolder = true;
+    text = privateMarkNotice(none);
+    SAYS(text.ends_with("This song has no song folder, so sends of it aren't recorded under its name.") && !has(text, kNone), text);
+    EarlierSends many;
+    for (int i = 1; i <= 7; ++i) many.sends.push_back({"2026-12-0" + std::to_string(i) + "T10:00:00Z", "Claude Code m", i == 7});
+    text = privateMarkNotice(many);
+    SAYS(has(text, "Sent earlier: 2026-12-07T10:00:00Z to Claude Code m (cut off, may have been sent); 2026-12-06T10:00:00Z to Claude Code m;") && text.ends_with("; and 2 more."), text);
+    SAYS(has(text, "isn't encrypted"), text);
+    return 0;
+}
+}  // namespace
+
+MG_TEST_MAIN_ARGS(earlier_sends_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    int bad = 2;
+    if (which == "places") bad = places();
+    else if (which == "new_song") bad = newSong();
+    else if (which == "cut_off") bad = cutOff();
+    else if (which == "gaps") bad = gaps();
+    else if (which == "words") bad = words();
+    else std::fprintf(stderr, "usage: earlier_sends_check places|new_song|cut_off|gaps|words\n");
+    if (bad == 0) std::printf("earlier_sends_check %s: OK\n", which.c_str());
+    return bad;
+}

@@ -72,6 +72,14 @@ mg_private_test(private.cli.assistant private_marks_cli_check assistant)
 set_tests_properties(private.cli.person PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=0;CLAUDECODE=0;CODEX_SANDBOX=0")
 set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=1")
 
+# MG-5354: the earlier sends that the notice before a mark lists, from every place that records one.
+mg_test_program(mg_core_tests earlier_sends_check core_standalone/earlier_sends_check.cpp)
+target_link_libraries(earlier_sends_check PRIVATE mg_core)
+mg_apply_flags(earlier_sends_check)
+foreach(_case places new_song cut_off gaps words)
+    mg_private_test(backlog.mg_5354.${_case} earlier_sends_check ${_case})
+endforeach()
+
 # MG-4342: the public pages and the program's own texts.
 mg_test_program(mg_core_tests private_docs_check core_standalone/private_docs_check.cpp)
 target_link_libraries(private_docs_check PRIVATE mg_core)
