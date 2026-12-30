@@ -84,15 +84,16 @@ Validate stays as today (no new refusal), and effects names the cadence as unche
 
 ### User Story 4 - Committed plans keep their notes (Priority: P1)
 
-Every committed plan with a cadence goal compiles to the same notes as before, and none gets a new refusal.
+Every committed plan with a cadence goal that compiled before compiles to the same notes, and none gets a new refusal.
 
-**Independent Test**: compile each committed plan with a cadence goal; it compiles, and validation gives no cadence
-mismatch.
+**Independent Test**: compile each committed plan with a cadence goal; the 19 plans that compiled before still compile to
+the same notes with no cadence mismatch, and the 2 formatter fixtures of SC-004 are refused as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** each committed plan with a cadence goal, **When** compiled, **Then** it compiles and the notes are produced
-   by the unchanged compiler (the change touches only checks and reports).
+1. **Given** each committed plan with a cadence goal, **When** compiled, **Then** it gives the same exit code and
+   the same notes as before (19 compile, the 2 formatter fixtures of SC-004 are refused as before; the change touches only
+   checks and reports).
 
 ### Edge Cases
 
@@ -141,7 +142,7 @@ mismatch.
 - **SC-002**: 5 of 5 right named cadences (four in C major, one in D minor) pass, and 1 of 1 plan with a key change is
   read in the new key.
 - **SC-003**: 2 of 2 unreadable cases (borrowed chord, no key) are named as not checked; 0 say "as planned".
-- **SC-004**: 19 of the 21 tracked plans with a cadence goal (listed in research R5) still compile with no cadence
+- **SC-004**: 19 of the 21 tracked plans with a cadence goal (listed in tests/fixtures/mgl/mg4137/base-hashes.tsv) still compile with no cadence
   mismatch and give the same notes as the compiler before this change. The other 2, the formatter fixtures
   tests/fixtures/mgl/format/extended.canonical.mgl and extended.loose.mgl (one plan in two layouts), are refused before
   and after this change, exit 5 and no MIDI: they exist to test the formatter's layout and carry a numeral half-cadence
