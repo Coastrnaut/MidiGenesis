@@ -1136,7 +1136,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5354: the notice before a mark lists what the AI panel and the New song window sent (offscreen, stand-ins).
-    foreach(_mg5354 IN ITEMS panelSendsAreListed newSongSendsAreListed songWithoutFolder)
+    foreach(_mg5354 IN ITEMS panelSendsAreListed newSongSendsAreListed twoSongsFromOneWindow linkThatCannotBeWritten unusedAnswerStaysWithItsSong songWithoutFolder)
         add_test(NAME backlog.mg_5354.${_mg5354} COMMAND mg_studio_tests test_mg5354_earlier_sends ${_mg5354})
         set_tests_properties(backlog.mg_5354.${_mg5354} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

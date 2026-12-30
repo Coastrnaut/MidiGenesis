@@ -78,7 +78,7 @@ set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT
 mg_test_program(mg_core_tests earlier_sends_check core_standalone/earlier_sends_check.cpp)
 target_link_libraries(earlier_sends_check PRIVATE mg_core)
 mg_apply_flags(earlier_sends_check)
-foreach(_case places new_song cut_off gaps words)
+foreach(_case places new_song two_songs other_answer not_sent cut_off gaps words)
     mg_private_test(backlog.mg_5354.${_case} earlier_sends_check ${_case})
 endforeach()
 

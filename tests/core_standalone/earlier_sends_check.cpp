@@ -2,6 +2,9 @@
 // One case for each argument; contract: specs/5354-mg-5354-earlier-sends-every-place/contracts/notice.md.
 //   places    each of the four places holds a send of its own; another song's sends, refusals and stand-ins stay out
 //   new_song  calls of the New song window belong to the song they were stored as
+//   two_songs one New song window from which two songs were stored: both list its calls
+//   other_answer  an unused answer of the other AI stays with the stored song, once, also when that song is deleted
+//   not_sent  a request of the Claude API that never left the computer isn't listed
 //   cut_off   a call or booked request without an end is listed as one that may have been sent, and nothing twice
 //   gaps      each place in turn can't be read: it is named, the others stay, and "no earlier send" isn't said
 //   words     the sentences of the contract
@@ -14,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -78,6 +82,18 @@ struct Yard {
         r.createdAt = parseUtc(at).value();
         return ProviderAuditLog(store).append(r).ok();
     }
+    // One request in the cost record of the Claude API; `end`: how it was settled, none while it is open. Returns the reservation.
+    std::string cost(const std::string& number, const std::string& request, std::optional<ai::SettleOutcome> end = std::nullopt) {
+        fs::create_directories(api(number));
+        ai::JournalHeader header;
+        header.globalCapMicros = 1000000;
+        header.pots["studio"] = 1000000;
+        auto journal = ai::BudgetJournal::openOrCreate(api(number) / "budget-journal.jsonl", header);
+        if (!journal.ok()) return {};
+        auto id = journal.value().reserveAndDispatch("studio", 1000, {"2026-12-01", std::string(64, 'a'), {}}, std::nullopt, request);
+        if (!id.ok() || (end && !journal.value().settle(id.value(), *end, 0, request).ok())) return {};
+        return id.value();
+    }
     // A booked request that was given to the network.
     std::optional<ProviderAttemptId> booked(const std::string& model, const std::string& profile = "claude") {
         ProviderBudgetLedger ledger(store);
@@ -109,6 +125,12 @@ std::string cliEvent(const std::string& event, const std::string& startId, const
 std::string apiOpen(int call, const std::string& model, const std::string& at, bool mock = false) {
     return "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"open\",\"call\":" + std::to_string(call) + ",\"id\":\"api-call-" + std::to_string(call) +
            "\",\"model\":\"" + model + "\",\"mock\":" + (mock ? "true" : "false") + ",\"at\":" + std::to_string(parseUtc(at).value().ms) + "}";
+}
+// The opening line as the studio writes it: with its reservation in the cost record of `number`.
+std::string apiBooked(int call, const std::string& model, const std::string& at, const std::string& number, const std::string& reservation) {
+    std::string line = apiOpen(call, model, at);
+    line.pop_back();
+    return line + ",\"no_stored_song\":true,\"journal\":\"project\",\"project\":\"" + ar::projectKey(number) + "\",\"reservation\":\"" + reservation + "\"}";
 }
 std::string apiClose(int call) {
     return "{\"schema\":\"mg.studio_api_call/1\",\"event\":\"close\",\"call\":" + std::to_string(call) + ",\"id\":\"api-call-" + std::to_string(call) + "\",\"outcome\":\"ok\"}";
@@ -162,6 +184,85 @@ int newSong() {
     return 0;
 }
 
+int twoSongs() {
+    Yard first("two_songs_a"), second("two_songs_b");
+    const fs::path data = first.data(), api = data / "claude-api";
+    const std::string window = "new-window", key = ar::projectKey(window);
+    add(first.api(window) / "calls.jsonl", apiOpen(1, "model-api", "2026-12-02T10:00:00.000Z"));
+    add(first.api(window) / "calls.jsonl", apiClose(1));
+    const auto store = [&](const Yard& y) { return ar::linkStoredSong(api, key, y.id).ok() && ar::markSongStoring(api, key, y.id).ok(); };
+    const auto lists = [&](Yard& y) {
+        const std::string text = privateMarkNotice(earlierSends(y.store, pathToUtf8(y.song()), pathToUtf8(data)));
+        return has(text, "Sent earlier: 2026-12-02T10:00:00Z to Claude API model-api.") && !has(text, "can't read");
+    };
+    CHECK(store(first) && ar::markSongStored(api, key, first.id).ok() && lists(first) && !lists(second));
+    CHECK(store(second));  // the program can stop here, or storing the second song can fail
+    CHECK(lists(first) && lists(second));
+    CHECK(ar::markSongStored(api, key, second.id).ok() && lists(first) && lists(second));
+
+    // A record whose mark an earlier version wrote: the song it names isn't lost when the next one is stored.
+    fs::remove(first.api(window) / "stored-songs.jsonl");
+    CHECK(ar::markSongStored(api, key, first.id).ok() && store(second) && lists(first) && lists(second));
+
+    // While an answer is taken for the second song, the mark stays; the first song's calls are found all the same.
+    add(first.api(window) / "replies" / "api-call-1.5.taken.txt", "CHART");
+    fs::remove(first.api(window) / "stored-songs.jsonl");
+    CHECK(ar::linkStoredSong(api, key, first.id).ok() && !ar::markSongStoring(api, key, first.id).ok() && lists(first) && lists(second));
+
+    // Only a number is written, one line for each song, and a song is named once.
+    CHECK(ar::linkStoredSong(api, key, first.id).ok() && !ar::linkStoredSong(api, key, "C:/Songs/one").ok() && !ar::linkStoredSong(api, "../x", first.id).ok());
+    std::ifstream in(first.api(window) / "stored-songs.jsonl");
+    int lines = 0;
+    for (std::string line; std::getline(in, line); ++lines) {
+        const auto j = Json::parse(line);
+        SAYS(j.ok() && j.value().asObject().size() == 2 && (j.value()["song"].asString() == first.id || j.value()["song"].asString() == second.id), line);
+    }
+    CHECK(lines == 2);
+    CHECK(ar::linkStoredSong(api, ar::projectKey("asked-nothing"), first.id).ok() && !fs::exists(first.api("asked-nothing")));  // no record, no line
+    return 0;
+}
+
+// The Claude API was asked first and its answer not used; then the answer of Claude Code became the song.
+int otherAnswer() {
+    Yard y("other_answer");
+    const std::string window = "new-window", key = ar::projectKey(window), booked = y.cost(window, "api-call-1", ai::SettleOutcome::Charged);
+    const fs::path api = y.data() / "claude-api", file = y.api(window) / "replies" / "api-call-1.txt";
+    CHECK(!booked.empty());
+    add(y.api(window) / "calls.jsonl", apiBooked(1, "model-api", "2026-12-02T10:00:00.000Z", window, booked));
+    add(y.api(window) / "calls.jsonl", apiClose(1));
+    add(file, "CHART unused");
+    CHECK(ar::newSongAnswers(api).size() == 1);
+    CHECK(ar::linkStoredSong(api, key, y.id).ok() && ar::markSongStoring(api, key, y.id).ok());
+    CHECK(ar::newSongAnswers(api).size() == 1 && ar::storedSongAnswers(api, y.id).empty());  // in one place, never in both
+    CHECK(ar::markSongStored(api, key, y.id).ok());
+    CHECK(ar::newSongAnswers(api).empty() && ar::unusedAnswers(api, y.id).empty());
+    CHECK(ar::storedSongAnswers(api, y.id).size() == 1);  // the song offers it once
+    fs::remove_all(y.song());  // the person deletes the song: nobody offers the answer, and its file is kept
+    CHECK(ar::newSongAnswers(api).empty() && ar::newSongAnswersUnread(api).count == 0 && fs::exists(file));
+    return 0;
+}
+
+int notSent() {
+    Yard y("not_sent");
+    const auto call = [&](int n, const std::string& model, std::optional<ai::SettleOutcome> end, bool closed) {
+        const std::string booked = y.cost(y.id, "api-call-" + std::to_string(n), end);
+        add(y.api(y.id) / "calls.jsonl", apiBooked(n, model, "2026-12-0" + std::to_string(n) + "T10:00:00.000Z", y.id, booked));
+        if (closed) add(y.api(y.id) / "calls.jsonl", apiClose(n));
+        return !booked.empty();
+    };
+    CHECK(call(1, "model-no-connection", ai::SettleOutcome::NotSent, true));
+    CHECK(call(2, "model-no-connection", ai::SettleOutcome::NotSent, false));  // stopped before the closing line: the cost record says it
+    SAYS(has(y.notice(), kNone), y.notice());
+    CHECK(call(3, "model-refused-there", ai::SettleOutcome::RateLimited, true));  // it reached the provider
+    CHECK(call(4, "model-unknown", ai::SettleOutcome::Uncertain, true));
+    CHECK(call(5, "model-paid", ai::SettleOutcome::Charged, true));
+    const std::string text = y.notice();
+    SAYS(y.read().sends.size() == 3 && !has(text, "model-no-connection") && has(text, "model-refused-there") && has(text, "model-unknown") && has(text, "model-paid"), text);
+    fs::remove(y.api(y.id) / "budget-journal.jsonl");  // without the cost record it can't be told: listed
+    CHECK(y.read().sends.size() == 5);
+    return 0;
+}
+
 int cutOff() {
     Yard y("cut_off");
     const fs::path starts = y.cli(y.id) / "started.jsonl";
@@ -210,6 +311,19 @@ int gaps() {
         {"the song's Claude API folder", "the record of Claude API calls", [](Yard& y) { add(y.api(y.id), "a file"); }},
         {"the folder of all Claude API calls", "the record of Claude API calls", [](Yard& y) { add(y.data() / "claude-api" / "projects", "a file"); }},
         {"the Claude API calls gone, their costs damaged", "the record of Claude API calls", [](Yard& y) { add(y.api(y.id) / "budget-journal.jsonl", "{\"damag"); }},
+        {"the Claude API calls empty, their costs show a request", "the record of Claude API calls",
+         [](Yard& y) {
+             (void)y.cost(y.id, "api-call-1", ai::SettleOutcome::Charged);
+             std::ofstream(y.api(y.id) / "calls.jsonl", std::ios::binary).flush();
+         }},
+        {"an older copy of the Claude API calls", "the record of Claude API calls",
+         [](Yard& y) {
+             const std::string first = y.cost(y.id, "api-call-1", ai::SettleOutcome::NotSent);
+             (void)y.cost(y.id, "api-call-2", ai::SettleOutcome::Uncertain);
+             add(y.api(y.id) / "calls.jsonl", apiBooked(1, "model-never-left", "2026-12-01T10:00:00.000Z", y.id, first));
+         }},
+        {"the opening line of a Claude API call gone", "the record of Claude API calls", [](Yard& y) { add(y.api(y.id) / "calls.jsonl", apiClose(1)); }},
+        {"the stored songs of a new song", "the record of Claude API calls", [](Yard& y) { add(y.api("new-window") / "stored-songs.jsonl", "?"); }},
         {"the mark of a new song", "the record of Claude API calls", [](Yard& y) { add(y.api("new-window") / "song-stored", "?"); }},
     };
     for (const Gap& g : all) {
@@ -252,6 +366,14 @@ int words() {
     none.noFolder = true;
     text = privateMarkNotice(none);
     SAYS(text.ends_with("This song has no song folder, so sends of it aren't recorded under its name.") && !has(text, kNone), text);
+    EarlierSends command;  // `studio private add` doesn't know a studio that was started with --profile
+    command.otherStudios = true;
+    const std::string gap = "The records of a studio that was started with --profile aren't read here, so sends may be missing here.";
+    text = privateMarkNotice(command);
+    SAYS(text.ends_with(gap) && !has(text, kNone), text);
+    command.sends.push_back({"2026-12-01T10:00:00Z", "Claude Code m"});
+    text = privateMarkNotice(command);
+    SAYS(has(text, "to Claude Code m.") && text.ends_with(gap), text);
     EarlierSends many;
     for (int i = 1; i <= 7; ++i) many.sends.push_back({"2026-12-0" + std::to_string(i) + "T10:00:00Z", "Claude Code m", i == 7});
     text = privateMarkNotice(many);
@@ -266,10 +388,13 @@ MG_TEST_MAIN_ARGS(earlier_sends_check, int argc, char** argv) {
     int bad = 2;
     if (which == "places") bad = places();
     else if (which == "new_song") bad = newSong();
+    else if (which == "two_songs") bad = twoSongs();
+    else if (which == "other_answer") bad = otherAnswer();
+    else if (which == "not_sent") bad = notSent();
     else if (which == "cut_off") bad = cutOff();
     else if (which == "gaps") bad = gaps();
     else if (which == "words") bad = words();
-    else std::fprintf(stderr, "usage: earlier_sends_check places|new_song|cut_off|gaps|words\n");
+    else std::fprintf(stderr, "usage: earlier_sends_check places|new_song|two_songs|other_answer|not_sent|cut_off|gaps|words\n");
     if (bad == 0) std::printf("earlier_sends_check %s: OK\n", which.c_str());
     return bad;
 }

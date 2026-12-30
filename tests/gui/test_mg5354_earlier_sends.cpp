@@ -72,10 +72,10 @@ public:
     using ai::ScriptedModelProvider::ScriptedModelProvider;
     bool isMock() const override { return false; }
 };
-std::shared_ptr<VerbTransport> apiTransport(const QTemporaryDir& d) {
+std::shared_ptr<ar::ApiVerbRoute> apiRoute(const QTemporaryDir& d, const std::string& text) {
     ai::StructuredResponse r;
     r.ok = true;
-    r.text = reply();
+    r.text = text;
     r.stopReason = ai::StopReason::EndTurn;
     r.requestId = "req-stand-in";
     r.usage.reported = true;
@@ -93,9 +93,22 @@ std::shared_ptr<VerbTransport> apiTransport(const QTemporaryDir& d) {
     price.outputPerMTok = 5.0;
     (void)o.prices.set(price);
     auto provider = std::make_shared<Paid>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
-    return std::make_shared<ApiRouteVerbTransport>(ar::ApiVerbRoute::create(std::move(provider), std::move(o)).value(),
-                                                   [](const ar::Preview&, const QString&) { return true; });
+    return ar::ApiVerbRoute::create(std::move(provider), std::move(o)).value();
 }
+std::shared_ptr<VerbTransport> apiTransport(const QTemporaryDir& d, const std::string& text = reply()) {
+    return std::make_shared<ApiRouteVerbTransport>(apiRoute(d, text), [](const ar::Preview&, const QString&) { return true; });
+}
+std::string otherReply() {  // another song, so that a second Create changes something
+    std::string text = reply();
+    if (const auto at = text.find("TEMPO 140"); at != std::string::npos) text.replace(at, 9, "TEMPO 141");
+    return text;
+}
+struct ApiChosen {  // the connection that a New song window finds when it is made
+    explicit ApiChosen(const QTemporaryDir& d) {
+        installApiVerbTransport([] { return true; }, [&d] { return apiRoute(d, reply()); }, [] {});
+    }
+    ~ApiChosen() { installApiVerbTransport([] { return false; }, []() -> std::shared_ptr<ar::ApiVerbRoute> { return nullptr; }, [] {}); }
+};
 
 // Claude Code through the studio's own route and preview, in the folder that the window with these settings uses.
 struct Cli {
@@ -243,6 +256,95 @@ private slots:
         const auto j = Json::parse(line);
         QVERIFY2(j.ok() && j.value().asObject().size() == 5 && j.value()["song"].asString() == w.document()->workspaceService()->info().id.str(), line.c_str());
         w.close();
+    }
+
+    // US1 scenario 6: one New song window stores two songs. The first isn't opened, so the window can store a second one.
+    void twoSongsFromOneWindow() {
+        QTemporaryDir d;
+        MainWindow w(windowOptions(d));
+        QString first, second;
+        {
+            AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+            Cli cli;
+            QVERIFY(cli.open(d));
+            win.panel()->setTransport(cli.transport);
+            QVERIFY(cli.route->recordConsent(cli.transport->projectId()).ok());
+            QVERIFY(ask(*win.panel(), cli.transport));
+            QVERIFY(ask(*win.panel(), apiTransport(d)));
+            w.document()->setOtherSongQuestion([] { return Status::fail("test.not_now", "not now"); });
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            first = win.savedFolder();
+            QVERIFY2(!first.isEmpty() && !w.document()->workspaceService(), qPrintable(win.statusText()));
+            QVERIFY(ask(*win.panel(), apiTransport(d, otherReply())));
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            second = win.savedFolder();
+            QVERIFY2(!second.isEmpty() && second != first, qPrintable(win.statusText()));
+        }
+        QVERIFY(asReal(d) > 0);
+        w.document()->setOtherSongQuestion({});
+        for (const QString& folder : {first, second}) {
+            QVERIFY(openSong(w, folder));
+            const QString text = noticeOf(w);
+            QVERIFY2(text.contains(QStringLiteral("to Claude Code ") + kCliModel) && text.contains(QStringLiteral("to Claude API ") + kApiModel), qPrintable(text));
+        }
+        w.close();
+    }
+
+    // The link from the calls to the stored song can't be written: the song is stored and the window says it.
+    void linkThatCannotBeWritten() {
+        QTemporaryDir d;
+        MainWindow w(windowOptions(d));
+        AiNewSongWindow win(w.document(), [folder = d.filePath("songs")] { return folder; }, &w);
+        QVERIFY(ask(*win.panel(), apiTransport(d)));
+        const auto key = pathOf(win.panel()->answerBox()->routeFile()).parent_path().parent_path();
+        QVERIFY(std::filesystem::create_directories(key / "stored-songs.jsonl"));  // a folder in the place of the file
+        QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+        QVERIFY(w.document()->workspaceService());
+        QVERIFY2(win.statusText().contains(QStringLiteral("The song is stored in ")) &&
+                     win.statusText().contains(QStringLiteral("MidiGenesis couldn't note which AI requests this song came from. The list of earlier sends "
+                                                              "under Edit > Private parts may leave them out.")),
+                 qPrintable(win.statusText()));
+        QVERIFY2(!noticeOf(w).contains(kNone), qPrintable(noticeOf(w)));
+        w.close();
+    }
+
+    // The Claude API answered and wasn't used, then Claude Code's answer became the song: the paid answer stays with that song. No New
+    // song window offers it, also when the song is deleted, and its file is kept.
+    void unusedAnswerStaysWithItsSong() {
+        QTemporaryDir d;
+        const auto api = pathOf(verbApiFolder(d.filePath("settings.ini")));
+        std::filesystem::path file;
+        std::string song;
+        QString folder;
+        {
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [songs = d.filePath("songs")] { return songs; }, &w);
+            Cli cli;
+            QVERIFY(cli.open(d));
+            win.panel()->setTransport(cli.transport);
+            QVERIFY(cli.route->recordConsent(cli.transport->projectId()).ok());
+            QVERIFY(ask(*win.panel(), apiTransport(d)));
+            file = pathOf(win.panel()->answerBox()->routeFile());
+            QVERIFY(std::filesystem::exists(file));
+            QVERIFY(ask(*win.panel(), cli.transport));
+            QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+            QVERIFY(w.document()->workspaceService());
+            song = w.document()->workspaceService()->info().id.str();
+            folder = win.savedFolder();
+            w.close();
+        }
+        QVERIFY(ar::newSongAnswers(api).empty());
+        QCOMPARE(ar::storedSongAnswers(api, song).size(), std::size_t{1});
+        const ApiChosen chosen(d);
+        for (const bool deleted : {false, true}) {
+            if (deleted) QVERIFY(QDir(folder).removeRecursively());
+            MainWindow w(windowOptions(d));
+            AiNewSongWindow win(w.document(), [songs = d.filePath("songs")] { return songs; }, &w);
+            QVERIFY2(!win.panel()->answerBox()->hasAnswer(), qPrintable(win.statusText()));
+            QVERIFY(std::filesystem::exists(file));
+            win.reject();
+            w.close();
+        }
     }
 
     // US2 scenario 4: a song without a song folder has no record of its own; that isn't "no earlier send".

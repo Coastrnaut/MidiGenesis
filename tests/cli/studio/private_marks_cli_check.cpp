@@ -83,11 +83,12 @@ int person() {
     SAYS(r.code == 0 && r.result()["state"].asString() == "none" && r.result()["marks"].size() == 0, r);
     SAYS(r.result()["ai"].asString() == "No part of this song is marked private.", r);
 
-    // One mark of each kind; the answer says what the mark does and that nothing was sent before.
+    // One mark of each kind; the answer says what the mark does and which records it can't know (MG-5354: never "no earlier send").
     r = y.run({"add", "--kind", "track", "--tracks", bird});
     SAYS(r.code == 0 && r.result()["mark"].asString() == "pm1" && r.result()["state"].asString() == "parts", r);
     SAYS(r.result()["notice"].asString().find("isn't encrypted") != std::string::npos, r);
-    SAYS(r.result()["notice"].asString().find("No earlier send of this song is recorded.") != std::string::npos, r);
+    SAYS(r.result()["notice"].asString().ends_with("The records of a studio that was started with --profile aren't read here, so sends may be missing here."), r);
+    SAYS(r.result()["notice"].asString().find("No earlier send") == std::string::npos, r);
     // MG-5354: a call that the studio's AI panel recorded in its data folder is an earlier send of this song too.
     const std::filesystem::path calls = ws::studioDataFolder() / "claude-cli" / "projects" / ws::WorkspaceService::open(*y.store).value().info().id.str() / "provider" / "claude-cli";
     std::filesystem::create_directories(calls);
