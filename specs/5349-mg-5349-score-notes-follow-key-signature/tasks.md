@@ -8,7 +8,7 @@ A task box is ticked only when a build or test log proves it (TICK-RULE.md); the
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the test program `mg5349_score_spelling_check` with the four cases `core.mg5349.score_spelling.sharps`, `.keys`, `.changes` and `.chords` in tests/core/CMakeLists.txt
+- [ ] T001 Register the test program `mg5349_score_spelling_check` with the five cases `core.mg5349.score_spelling.sharps`, `.keys`, `.modes`, `.changes` and `.chords` in tests/core/CMakeLists.txt
 
 ## Phase 2: Foundational
 
@@ -20,11 +20,11 @@ None: no shared part has to exist first.
 
 - [ ] T002 [US1] Test `sharps` in tests/core_standalone/mg5349_score_spelling_check.cpp: names and octaves of the seven notes in F# major and in the minor key on D#, no finding of the notation check; red before T005 (FR-001, FR-006, SC-001)
 
-## Phase 4: User Story 2 - One rule for every key (P1)
+## Phase 4: User Story 2 - One rule for major, minor and their relatives (P1)
 
 **Independent test**: `core.mg5349.score_spelling.keys`, `.changes` and `.chords`
 
-- [ ] T003 [US2] Test `keys` in tests/core_standalone/mg5349_score_spelling_check.cpp: twelve notes in every known scale on every root, no spelling mistake, notes outside the signature as before, and the earlier rule as a planted fault; red before T005 (FR-001, FR-002, SC-002)
+- [ ] T003 [US2] Test `keys` in tests/core_standalone/mg5349_score_spelling_check.cpp: twelve notes in the nine scales on every root, no spelling mistake, notes outside the signature as before, and the earlier rule as a planted fault for exactly nine keys; red before T005 (FR-001, FR-002, SC-002)
 - [ ] T004 [US2] Tests `changes` (C major to F# major, a note held from E flat major into E major) and `chords` (a chord without a text, one with its own text) in the same file; red before T005 (FR-003, FR-004)
 - [ ] T005 [US1] [US2] `Spelling`, `spellingOf` and `spell` in src/export/package.cpp, used for notes, held notes and chord symbols (FR-001 to FR-004, FR-006)
 
@@ -32,7 +32,7 @@ None: no shared part has to exist first.
 
 **Independent test**: `core.musicxml_fidelity_standalone`, `core.mg4194.key_signature`
 
-- [ ] T006 [US3] In tests/core_standalone/mg5349_score_spelling_check.cpp, case `keys`: the eleven other major and eleven other natural minor keys keep every name (FR-007)
+- [ ] T006 [US3] In tests/core_standalone/mg5349_score_spelling_check.cpp, case `keys`: the 99 other keys of the nine scales keep every name; case `modes`: the 168 keys of the 14 other scales keep every name, C# dorian by name (FR-002, FR-007, SC-003); green before and after T005
 - [ ] T007 [US3] The pinned score hashes in tests/core_standalone/musicxml_fidelity_check.cpp and the signatures in tests/core_standalone/mg4194_key_signature_check.cpp pass unchanged (FR-005, FR-007, SC-003)
 
 ## Phase 6: Polish

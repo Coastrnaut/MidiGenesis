@@ -13,17 +13,19 @@
 
 Read from the two tables, not from a run. Major and natural minor: only F# major and D#/Eb minor. Also: harmonic and melodic minor on D#; major pentatonic, whole
 tone, chromatic, in_sen and octatonic_hw on F#; minor pentatonic, blues and hungarian minor on D#; and several roots of the church modes, phrygian and
-lydian dominant, octatonic_wh and hirajoshi. An F lydian score, for example, has one flat and wrote A# where the signature has Bb.
+lydian dominant, octatonic_wh and hirajoshi. An F lydian score, for example, has one flat and writes A# where the signature has Bb.
+
+The rule is used in nine scales only (spec, The scales). An outside reader counted that a rule for all scales changes 61 of the 276 keys, 23 of them
+church modes, and that C# dorian would go from right names under a wrong signature to mixed names. Lead's ruling, 2026-12-29: modes follow with MG-4216.
 
 ## R3: why the shared naming stays
 
-`keyPrefersFlats` names keys and chords in about 40 places: song texts (`KEY Eb_MINOR`, `KEY Gb_MAJOR`), generated chord symbols that are stored in songs, plan and role
-prompts, and the program that builds the registered harmony tests (`tools/evidence/harmonise.cpp`; 18 of its songs in
-`tests/r6/theory/fixtures/dev` say `KEY Eb_MINOR`). A change there would change prompts and registered material for no gain in the score.
+`keyPrefersFlats` names keys and chords in about 40 places: song texts (`KEY Eb_MINOR`, `KEY Gb_MAJOR`), generated chord symbols that are stored in songs,
+and texts sent to an AI. A change there would move those for no gain in the score. (An earlier version of this page said that the registered harmony
+tests come from it too. They don't: `src/theory/fixtures_v1.cpp` has its own table of names.)
 
-**Open for the lead**: the program still says "Gb major" for a key that its files write with six sharps, and a generated song in F# major has
-chord symbols such as Gb and Ebm in its own text, which the score prints as they stand (MG-2246). That needs its own id, since it changes stored songs
-and prompt texts.
+**Open, MG-5353**: the program still says "Gb major" for a key that its files write with six sharps, and a generated song in F# major has
+chord symbols such as Gb and Ebm in its own text, which the score prints as they stand (MG-2246).
 
 ## R4: pinned files and lines that move
 
@@ -53,4 +55,4 @@ No golden song, golden state, MIDI file or registered file moves.
 - score.abc and score.ly write each black key as a sharp with its accidental, in flat keys too (`abcPitch`, `lyPitch`), and score.abc names
   the minor key on D# "Ebm", which has six flats (`abcKey`).
 - A church mode in the score has its root's major signature, in the MIDI file its parent scale's (MG-4194). MG-4216 owns that; the
-  names follow whatever signature the writer then gives, with no further change.
+  modes then join the list in `spellingOf`.

@@ -7,8 +7,8 @@
 ## Summary
 
 The score writer has two rules: a table gives the key signature, and `theory::keyPrefersFlats` picks sharp or flat names for the notes. They disagree
-where the table says six sharps, and in some modal and symmetric scales. The writer now names a note from the signature it has just written; only
-notes outside the signature still ask `keyPrefersFlats`.
+where the table says six sharps, and in some modal and symmetric scales. In major, minor and the scales built on them the writer now names a note from
+the signature it has just written; notes outside the signature, and all notes in the 14 other scales, still ask `keyPrefersFlats`.
 
 ## Technical Context
 
@@ -49,14 +49,16 @@ No violation, before and after the design.
 
 All in `src/export/package.cpp`.
 
-- **FR-001, FR-002**: `struct Spelling { int fifths; bool flats; }` with `spellingOf(key)` = `fifthsFor(key)` and `keyPrefersFlats(key)`.
+- **FR-001, FR-002**: `struct Spelling { int fifths; bool flats; }` with `spellingOf(key)`: `fifthsFor(key)` in the
+  nine scales, 0 in the others (then only the natural notes come from the signature, as today), and `keyPrefersFlats(key)`.
   `spell(midi, Spelling)` walks the letters in the order F C G D A E B, gives each its accidental in the signature and takes the letter that sounds as the
   note. If there is none, the two tables of today decide by `flats`.
 - **FR-003**: the names carried over a bar line (`carryFlats`, `Carry::flats`) carry the whole `Spelling`.
 - **FR-004**: `chordNoteName` and `chordSymbolXml` take the `Spelling`; the branch for a text that names the note is unchanged.
 - **FR-005**: `fifthsFor`, `keyXml` and `src/midi/smf.cpp` are not touched.
 - **FR-006**: the octave is counted from the letter: `(midi - accidental) / 12 - 1`.
-- **FR-007**: in the eleven other major and eleven other natural minor keys the signature and `keyPrefersFlats` give the same names (test case `keys`).
+- **FR-007**: in the 99 other keys of the nine scales the signature and `keyPrefersFlats` give the same names (test case `keys`); the other scales don't
+  use the signature (test case `modes`).
 - **FR-008**: the four tests get a note held over a change from E flat major to E major.
 - **FR-009**: the list stands in [research.md](research.md).
 

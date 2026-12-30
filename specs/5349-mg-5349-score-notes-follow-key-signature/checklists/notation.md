@@ -32,6 +32,7 @@
 
 - [ ] CHK011 Are key changes, held notes, drum parts and modal or symmetric scales covered? [Coverage, Spec Edge Cases, US2]
 - [ ] CHK012 Is every place where names stay different (screens, prompts, score.abc, score.ly) named as out of scope? [Coverage, Spec Assumptions]
+- [ ] CHK013 Are the scales that follow the signature, and those that don't, listed exactly, with the reason and what comes later? [Clarity, Spec The scales]
 
 ## Notes
 

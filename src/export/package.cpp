@@ -218,7 +218,7 @@ std::string xmlEscape(const std::string& s) {
     return o;
 }
 struct Pitch { char step; int alter; int octave; };
-// MG-5349: how notes are named: by the written key signature, and by `flats` for the notes that the signature doesn't hold.
+// MG-5349: how notes are named: by `fifths` of the key signature, and by `flats` for the notes that it doesn't hold.
 struct Spelling { int fifths = 0; bool flats = false; };
 Pitch spell(int midi, const Spelling& s) {
     static const char letters[7] = {'F', 'C', 'G', 'D', 'A', 'E', 'B'};  // the order of the sharps; the flats come from the end
@@ -257,7 +257,14 @@ std::string keyXml(const KeySignature& k) {
     return "<key><fifths>" + std::to_string(fifthsFor(k)) + "</fifths><mode>" + (fifthsFor(k) == fifthsFor({k.tonic, "major"}) ? "major" : "minor") +
            "</mode></key>";
 }
-Spelling spellingOf(const KeySignature& k) { return {fifthsFor(k), theory::keyPrefersFlats(k.tonic, k.scale)}; }
+// The notes follow the signature in major, minor and the scales built on them. The other scales, church modes among them, keep the
+// names they had: their written signature isn't yet their own (MG-4216). With 0 fifths only the natural notes come from the signature.
+Spelling spellingOf(const KeySignature& k) {
+    bool follows = false;
+    for (const char* s : {"major", "ionian", "major_pentatonic", "minor", "aeolian", "harmonic_minor", "melodic_minor", "minor_pentatonic", "blues"})
+        follows = follows || k.scale == s;
+    return {follows ? fifthsFor(k) : 0, theory::keyPrefersFlats(k.tonic, k.scale)};
+}
 // Key in force at `bar` (0-based): the latest key change at or before it, else the song key.
 KeySignature keyAtBarOf(const Composition& c, int bar) {
     const KeyChange* best = nullptr;

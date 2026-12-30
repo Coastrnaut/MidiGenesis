@@ -1,12 +1,14 @@
 // MG-5349 core.mg5349.score_spelling.<case>: the notes of score.musicxml are named by the key signature written before them.
 //   sharps    F# major and the minor key on D#: six sharps and F# G# A# B C# D# E#, each in its octave;
-//   keys      every built-in scale on every root with all twelve notes: a note that the signature holds has its name, another
-//             the name of before; PF: the rule before fails, of the major and natural minor keys, for exactly these two;
+//   keys      every built-in scale on every root with all twelve notes. Nine scales (major, minor and their relatives) follow the
+//             signature; PF: the rule before fails for exactly nine keys, all on F# or D#;
+//   modes     the fourteen other scales, church modes among them, keep the names of before (until MG-4216), such as C# dorian;
 //   changes   C major to F# major at bar 2; a note held from E flat major into E major keeps its name and is reported (MG-1529);
 //   chords    a chord symbol without a text is named by the same rule, the song's own text stays (MG-2246).
 // Qt-free (mg_core only), offline, made-up songs. specs/5349-mg-5349-score-notes-follow-key-signature.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -75,6 +77,13 @@ Names signatureNames(int fifths) {
     return out;
 }
 
+// The scales whose notes follow the signature (spec, FR-001).
+bool follows(const std::string& scale) {
+    for (const char* s : {"major", "ionian", "major_pentatonic", "minor", "aeolian", "harmonic_minor", "melodic_minor", "minor_pentatonic", "blues"})
+        if (scale == s) return true;
+    return false;
+}
+
 const std::vector<int> kTwelve = {60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71};
 
 int sharps() {
@@ -99,8 +108,9 @@ int sharps() {
 
 int keys() {
     int songs = 0, wrong = 0;
-    Names differs;  // the major and natural minor keys in which the rule before gives another name
-    for (const auto& scale : theory::builtinScales())
+    Names differs;  // the keys in which the rule before gives another name
+    for (const auto& scale : theory::builtinScales()) {
+        if (!follows(scale.name)) continue;
         for (int tonic = 0; tonic < 12; ++tonic) {
             const auto score = exporter::toMusicXml(song({tonic, scale.name}, kTwelve));
             CHECK(score.ok());
@@ -119,7 +129,7 @@ int keys() {
                 std::fprintf(stderr, "%d %s: %s, expected %s4\n", tonic, scale.name.c_str(), names[i].c_str(), want.c_str());
                 ++wrong;
             }
-            if (!same && (scale.name == "major" || scale.name == "minor")) differs.push_back(std::to_string(tonic) + " " + scale.name);
+            if (!same) differs.push_back(std::to_string(tonic) + " " + scale.name);
             const auto back = exporter::readMusicXml(xml);
             CHECK(back.ok());
             if (!back.value().notation.empty()) {
@@ -128,9 +138,37 @@ int keys() {
             }
             ++songs;
         }
-    CHECK(songs == 276);
-    CHECK(differs == (Names{"6 major", "3 minor"}));  // PF: the rule before; the other 22 keys keep every name (FR-007)
+    }
+    CHECK(songs == 108);
+    std::sort(differs.begin(), differs.end());
+    for (const auto& k : differs) std::fprintf(stderr, "changed: %s\n", k.c_str());
+    CHECK(differs == (Names{"3 aeolian", "3 blues", "3 harmonic_minor", "3 melodic_minor", "3 minor", "3 minor_pentatonic", "6 ionian", "6 major",
+                            "6 major_pentatonic"}));  // PF: the rule before; the other 99 keys keep every name (FR-007)
     CHECK(wrong == 0);
+    return 0;
+}
+
+int modes() {
+    int songs = 0;
+    for (const auto& scale : theory::builtinScales()) {
+        if (follows(scale.name)) continue;
+        for (int tonic = 0; tonic < 12; ++tonic) {
+            const auto score = exporter::toMusicXml(song({tonic, scale.name}, kTwelve));
+            CHECK(score.ok());
+            const auto names = written(score.value().xml);
+            CHECK(names.size() == 12);
+            for (int p = 0; p < 12; ++p) {
+                const std::string before = theory::spellPitchClass(p, theory::keyPrefersFlats(tonic, scale.name)) + "4";
+                if (names[static_cast<std::size_t>(p)] == before) continue;
+                std::fprintf(stderr, "%d %s: %s, before %s\n", tonic, scale.name.c_str(), names[static_cast<std::size_t>(p)].c_str(), before.c_str());
+                return 1;
+            }
+            ++songs;
+        }
+    }
+    CHECK(songs == 168);
+    const auto dorian = exporter::toMusicXml(song({1, "dorian"}, {61, 63, 64, 66, 68, 70, 71}));
+    CHECK(dorian.ok() && written(dorian.value().xml) == (Names{"C#4", "D#4", "E4", "F#4", "G#4", "A#4", "B4"}));
     return 0;
 }
 
@@ -179,9 +217,10 @@ MG_TEST_MAIN_ARGS(mg5349_score_spelling_check, int argc, char** argv) {
     int rc = 2;
     if (which == "sharps") rc = sharps();
     else if (which == "keys") rc = keys();
+    else if (which == "modes") rc = modes();
     else if (which == "changes") rc = changes();
     else if (which == "chords") rc = chords();
-    else std::fprintf(stderr, "usage: mg5349_score_spelling_check sharps|keys|changes|chords\n");
+    else std::fprintf(stderr, "usage: mg5349_score_spelling_check sharps|keys|modes|changes|chords\n");
     if (rc == 0) std::printf("mg5349_score_spelling_check: OK %s\n", which.c_str());
     return rc;
 }
