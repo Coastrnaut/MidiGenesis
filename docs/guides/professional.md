@@ -624,6 +624,7 @@ Open the **Instrument preview** dock (bottom area, next to Quality/Variations/Jo
 | Preview mode | *Short phrase* (two bars around the track's median pitch; drum tracks play their own most used keys) or *Track excerpt* (the track's first four bars) |
 | Preview instrument / Stop | Render the preview with the active backend and play it |
 | Apply program to track | Writes the chosen program to the track as one undo step (refused for locked tracks) |
+| Check sound device | Plays a short sound on the computer's output device and reports below the button whether the device was found and took the sound. Whether you heard it is for you to judge. It isn't done while something plays |
 
 The preview uses exactly the same backend, MIDI channel, bank and program as a full render, so the instrument
 you hear in preview is the instrument of the export ("same instrument": identity

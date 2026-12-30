@@ -386,7 +386,7 @@ void resets(const fs::path& root) {
         check(r.readAt.size() > before && r.readAt[before] >= reset, "no usage reading before the known reset");
     }
     {  // two jobs and a cell cap: the cap counts over the whole command
-        Rig r(root, "cap", 6);
+        Rig r(root, "cap", 6, 0.5);  // MG-5323: planned, so that songs go side by side from the start
         std::atomic<bool> waited{false};
         r.figures = [&](int) -> std::optional<UsageReading> {
             // MG-4573: 99% before the limit, so one song uses about 1 point and the songs after the reset (20%) fit
@@ -531,7 +531,7 @@ void safeWaiting(const fs::path& root) {
               "a limit refusal without figures after it: the run waits and goes on with the other songs: " + code);
     }
     {  // MG-4858 (ruling 376): two jobs, no figures after either; song 2 is refused without a named window: one wait, and the run goes on
-        Rig r(root, "unsettled_unnamed_pair", 4);
+        Rig r(root, "unsettled_unnamed_pair", 4, 0.5);  // MG-5323: planned, so that songs go side by side from the start
         r.answer = [good = r.answer](int cell) { return cell == 2 ? failed(FailureKind::SpendLimit, "cli.usage_limit", "limit") : good(cell); };
         std::atomic<int> after{0};
         r.figures = [&](int) -> std::optional<UsageReading> {
@@ -558,7 +558,7 @@ void safeWaiting(const fs::path& root) {
               "a limit refusal and a refusal of the reader stop the run; no wait begins");
     }
     {  // two jobs: song 2 reaches the limit while song 1 has no figures after it
-        Rig r(root, "unsettled_pair", 4);
+        Rig r(root, "unsettled_pair", 4, 0.5);  // MG-5323: planned, so that songs go side by side from the start
         std::atomic<int> after{0};
         r.figures = [&](int) -> std::optional<UsageReading> {
             if (r.attempts() < 2) return r.reading(20);
@@ -688,7 +688,7 @@ void endings(const fs::path& root) {
 // MG-4810: eight songs go at once. The limit halts the run after the first answer, and then one of the others turns out not to
 // have left: the message is about the songs that did leave. [planted: the number put in at the halt -> 8]
 void countedWhenAllEnded(const fs::path& root) {
-    Rig r(root, "eight", 9);
+    Rig r(root, "eight", 9, 0.5);  // MG-5323: planned, so that songs go side by side from the start
     r.step = 1;  // eight jobs look at the same time
     std::atomic<bool> full{false};
     std::atomic<int> going{0};

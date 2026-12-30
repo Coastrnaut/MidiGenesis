@@ -1,5 +1,5 @@
 {
-  "errors": 0,
+  "errors": 1,
   "findings": [
     {
       "column": 1,
@@ -12,9 +12,21 @@
       "severity": "warning",
       "theme": "",
       "track": "T"
+    },
+    {
+      "column": 18,
+      "hint": "did you mean bass_octave?",
+      "line": 3,
+      "message": "engine 'bass_octav' is not a registered strategy",
+      "path": "/tracks/0/engine",
+      "rule": "mgl.sem.unknown_engine",
+      "section": "",
+      "severity": "error",
+      "theme": "",
+      "track": ""
     }
   ],
-  "ok": true,
+  "ok": false,
   "rulesRun": [
     "lint.names.duplicate",
     "lint.channels.budget",

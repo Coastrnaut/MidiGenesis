@@ -956,10 +956,14 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
                 songs.push_back(std::move(sg));
             }
     for (const Song& sg : songs) {
-        if (!sg.mine || sg.end == kGoing || sg.end <= sg.start) continue;  // a song of length 0 gives no estimate
+        if (!sg.mine || sg.end == kGoing) continue;
         const Json& b = sg.rec["budget"];
         if (!b.isObject() || !b["settled"].isBool() || !b["settled"].asBool(false)) continue;
         const Json &before = b["usage_before"], &after = b["usage_after"];
+        // MG-5323: "held" alone is no whole song: a declined or cut-off one is held too
+        const bool whole = sg.rec["class"].asString() == "ok" || sg.rec["state"].asString() == "replied";
+        if (whole && after.isObject() && !after["five_hour_percent"].isNumber()) ++e.fullNoFigure;
+        if (sg.end <= sg.start) continue;  // a song of length 0 gives no estimate
         if (!before.isObject() || !after.isObject() || !before["read_at"].isInt() || !after["read_at"].isInt()) continue;
         // a figure is "before" only when read at or before the start and at most 300 s earlier, "after" only when read at or
         // after the end (a reading shared from before the end is not one)
@@ -976,15 +980,18 @@ UsageEstimate usageEstimate(const fs::path& runDir, const Arm& arm) {
         const double going = overlap / static_cast<double>(sg.end - sg.start);  // >= 1: its own overlap is its length
         e.fiveHour = std::max(e.fiveHour.value_or(0.0), rise / std::max(1.0, going));
         ++e.songs;
+        if (whole) ++e.full;
     }
-    if (e.songs > 0) {
-        e.from = "records";
-    } else if (arm.usagePointsPerSong) {
-        e.fiveHour = *arm.usagePointsPerSong;  // five-hour points
+    if (e.songs > 0) e.from = "records";
+    // Five-hour points. MG-5323 (ruling 531): while no song came in full, the records can hold parts of songs only, so the larger number counts.
+    if (arm.usagePointsPerSong && e.full == 0 && *arm.usagePointsPerSong > e.fiveHour.value_or(0.0)) {
+        e.fiveHour = *arm.usagePointsPerSong;
         e.from = "arm";
     }
     return e;
 }
+
+bool usageKnown(const UsageEstimate& e, const Arm& arm) { return arm.usagePointsPerSong || e.full > 0; }
 
 namespace {
 std::string points(double v) {
@@ -1753,7 +1760,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     }
     int going = 0;  // MG-4573: sends started by this runner and not yet ended (under m)
     std::int64_t lastEnded = 0;  // MG-4573 (ruling 356): the end of this runner's last song that really ended (under m)
-    int ownWaitGoing = 0;  // MG-4573 (ruling 327): the songs going when the gate chose to wait for one of them (under m)
+    // MG-4573 (ruling 327), MG-5323: a job that waits for one of this run's songs looks again after each end. The number of songs going can't
+    // tell it: the job whose song has ended takes the next song at once, and the number is the same again.
+    int endings = 0;  // the songs of this runner that have ended (under m)
+    int ownWaitSaid = 0;  // MG-4573: the cell whose wait for an own song was printed last (under m)
+    int aloneWaitSaid = 0;  // MG-5323: the cell whose wait for the first song was said, 0: none (under m)
+    const auto aloneWaitIsOver = [&] {  // under m
+        if (std::exchange(aloneWaitSaid, 0) != 0 && opt.onWaiting) opt.onWaiting("");
+    };
     // MG-5223: the songs whose reply has come and whose record and stops are not all there yet. While there is one, no song starts:
     // only then is it known whether the run goes on. closingMutex is taken last and for one step only (m may be held, never the other
     // way round); a number is taken out only under m, so a job that waits on `closed` misses no signal.
@@ -1797,6 +1811,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         halt = "paused"; haltCode = waitCause = h.code; haltMessage = h.message;
     };
     std::optional<std::int64_t> lastSend = lastSendStart(run);
+    const std::int64_t sentBefore = lastSend.value_or(-1);  // MG-5323: the last start of a runner before this one
     const std::int64_t sendsBefore = startedSends(run);  // FR-010: the per-send sequence starts from the folder's attempts
     bool quietWaiting = false;
     std::atomic<int> recordWrites{0};
@@ -1937,6 +1952,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         bool quiet = false;
         bool tooLate = false;     // after the wait the run had ended already
         std::optional<Stop> end;  // the wait was too long, the lock is lost, or another program holds the approval
+        std::string back;         // MG-5323: the refusal's code; the booking is taken back and the song stays to be sent
     };
     auto quietNow = [&] { return !opt.quietDir.empty() && (fileSet(opt.quietDir / "QUIET") || fileSet(opt.quietDir / "gate.lock")); };  // FR-007
     const Error toldBefore{kRunStoppingCode, "the run was told to stop before this song started; nothing was sent"};
@@ -2005,7 +2021,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (std::exchange(waitLineSaid, false) && opt.onWaiting) opt.onWaiting("");
     };
 
-    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5, kWaitOwn = 6 };  // kWaitOwn: MG-4573, until `going` is below ownWaitGoing
+    enum Gate { kStop = 0, kGo = 1, kWait = 2, kClosing = 3, kLock = 4, kLog = 5, kWaitOwn = 6 };  // kWaitOwn: MG-4573, until one of this run's songs has ended
     const auto stops = [&](const std::optional<Stop>& found) {  // under m: the run ends for this reason
         if (!found) return false;
         halt = found->state; haltCode = found->code; haltMessage = found->message;
@@ -2079,7 +2095,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     // under m, on a subscription route: FR-009: re-read before every send. `others`: songs under way beside this one; `before`, `seq`:
     // the latest start and the number of starts without this song.
-    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, bool booked = false) -> int {
+    auto readUsage = [&](int cell, int others, std::optional<std::int64_t> before, std::int64_t seq, Booked* booked = nullptr) -> int {
         std::optional<UsageReading> reading;
         if (opt.usage) {
             try { reading = opt.usage(); } catch (...) { reading.reset(); }
@@ -2125,14 +2141,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
         }
         // MG-4573 (ruling 356): a reading without a five-hour figure (a reply's weekly event) or read before this run's last song ended never
-        // answers the five-hour check: one full reading first; without one, pause. With no estimate there is nothing to check (FR-002), and
-        // a login whose report has only the weekly figure goes on as before (MG-3770 FR-003).
+        // answers the five-hour check: one full reading first; without one, pause, also with no estimate (MG-5323 FR-004: the unknown
+        // figure can be 99%). A full report with only the weekly figure is an answer (MG-3770 FR-003): with a known use one song at a time goes (ruling 533, below).
         const UsageEstimate est = usageEstimate(run, arm);
-        const auto noAnswer = [&] { return u.halt.empty() && (!u.reading.fiveHourReported || u.reading.readAt < lastEnded); };
+        // MG-5323: a shared figure of the second in which the runner before started its last song, or older, doesn't hold that song's use.
+        const auto tooOld = [&](const UsageReading& r) { return r.readAt < lastEnded || (r.shared && r.readAt <= sentBefore); };
+        const auto noAnswer = [&] { return u.halt.empty() && (!u.reading.fiveHourReported || tooOld(u.reading)); };
         if (noAnswer()) {
+            // A source with no full report of its own (typed-in figures, tests): its own reading is one, a shared one or a reply's isn't.
+            bool fullHad = !opt.usageFull && !u.reading.shared && u.reading.source != kUsageStreamSource;
             std::optional<UsageReading> full;
             if (opt.usageFull) {
-                try { full = opt.usageFull(lastEnded); } catch (...) { full.reset(); }
+                try { full = opt.usageFull(std::max(lastEnded, sentBefore + 1)); } catch (...) { full.reset(); }
                 if (full) full->sendsSeen = seq;
             }
             if (!full && routeHolds()) return kStop;
@@ -2140,8 +2160,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (full) {
                 reading = full;
                 u = checkUsage(reading, arm, now(), before, seq);
+                fullHad = !tooOld(*full);
             }
-            if (noAnswer() && est.fiveHour) {
+            if (noAnswer() && (!fullHad || (est.fiveHour && tooOld(u.reading)))) {
                 u.halt = "paused"; u.code = "factory.usage_unknown";
                 u.message = "no five-hour usage figure could be read before cell " + std::to_string(cell) + "; this song was not sent";
             }
@@ -2168,11 +2189,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         }
         if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message + noEstimate; return kStop; }
         // MG-4573: start no song that the usage left cannot finish (this song and every song still going at one estimate each)
-        const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell, !booked);
+        const HeadroomRefusal h = usageHeadroom(u.reading, est, arm, others, cell, booked == nullptr);
         if (h.waitOwn) {  // ruling 327: it fits alone; one of this run's own songs ends first, then the usage is read again
+            aloneWaitIsOver();
             appendEvent(run, now(), "usage_wait_own", cell, 0, "waiting", note + " going=" + std::to_string(others));
-            if (opt.print) opt.print(h.message);  // said once per wait
-            ownWaitGoing = going;
+            if (std::exchange(ownWaitSaid, cell) != cell && opt.print) opt.print(h.message);  // once for each waiting song, not by every job
             return kWaitOwn;
         }
         if (!h.code.empty()) {
@@ -2180,6 +2201,36 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (canWait) reachHeadroom(u.reading, h);  // MG-3910: waited for once every going send has ended
             else { halt = h.state; haltCode = h.code; haltMessage = h.message; }
             return kStop;
+        }
+        // MG-5323: nobody can tell yet what one song uses, so no song starts beside another one. A song that ends without a figure of a
+        // whole song changes nothing here: one waiting song starts alone, the others wait again. Ruling 531: also when the login shows no
+        // five-hour figure, which may come only with the first message. A whole song after which there still was none: the login has none.
+        // Ruling 533: with a known use and no figure to compare it with, one song at a time until a figure appears.
+        const bool noFigure = !u.reading.fiveHourReported && est.fiveHour.has_value();
+        const bool alone = noFigure || (!usageKnown(est, arm) && (u.reading.fiveHourReported || est.fullNoFigure == 0));
+        if (alone && others > 0) {
+            const std::string unknown = noFigure ? "your usage report shows no five-hour figure, so this run can't tell whether another song still fits"
+                                                 : "this run can't tell yet how much of your five-hour usage one song takes";
+            const std::string number = std::to_string(cell);
+            if (booked) {  // it never waits for another song (MG-5245)
+                const HeadroomRefusal beside{"paused", "factory.usage_headroom_five_hour",
+                                             unknown + ", and other songs are still being made; cell " + number + " was not started; this song was not sent"};
+                booked->back = beside.code;
+                appendEvent(run, now(), "usage_headroom", cell, 0, "paused", note + " going=" + std::to_string(others));
+                if (canWait) reachHeadroom(u.reading, beside);
+                else { halt = beside.state; haltCode = beside.code; haltMessage = beside.message; }
+                return kStop;
+            }
+            if (aloneWaitSaid != cell) {  // once for each waiting song, not by every job
+                aloneWaitSaid = cell;
+                appendEvent(run, now(), "usage_wait_own", cell, 0, "waiting", note + " going=" + std::to_string(others));
+                const std::string line = others == 1 ? "Only one song is being made for now: " + unknown + ". Cell " + number + " waits until that song has ended."
+                                                     : "No further song starts for now: " + unknown + ". Cell " + number + " waits until the " + std::to_string(others) +
+                                                           " songs that are being made have ended.";
+                if (opt.print) opt.print(line);
+                if (opt.onWaiting) opt.onWaiting(line);
+            }
+            return kWaitOwn;
         }
         Json figuresBefore = readingJson(u.reading);
         budget = Json(JsonObject{{"receipt_id", Json("usage:" + sha256Hex(figuresBefore.dump()))}, {"usage_before", figuresBefore},
@@ -2196,9 +2247,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     // reply, a STOP file, Offline, ...), so every stop is looked at again after it, right before the song is booked.
     auto gate = [&](double waited, double waitedLog) -> int {
         int g = look(waited, waitedLog);
-        if (g != kGo || !rt.usesSubscriptionGuard()) return g;
-        if (g = readUsage(work[next]->number, going, lastSend, sendsBefore + res.sends); g == kGo) g = look(waited, waitedLog);
-        if (g != kGo) gateHold.reset();  // a hold found by this reading counts for this look only
+        if (g == kGo && rt.usesSubscriptionGuard()) {
+            if (g = readUsage(work[next]->number, going, lastSend, sendsBefore + res.sends); g == kGo) g = look(waited, waitedLog);
+            if (g != kGo) gateHold.reset();  // a hold found by this reading counts for this look only
+        }
+        if (g == kGo || g == kStop || g == kWait) aloneWaitIsOver();  // MG-5323: it starts, nothing more starts, or a quiet time holds it
         return g;
     };
 
@@ -2213,7 +2266,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             return toldBefore;
         }
         const bool stop = capReached(0) || (rt.usesSubscriptionGuard() && readUsage(cell, going - 1, lastSend == started ? sendBefore : lastSend,
-                                                                                    sendsBefore + res.sends - 1, true) != kGo);
+                                                                                    sendsBefore + res.sends - 1, &b) != kGo);
         hold = std::exchange(gateHold, std::nullopt);
         if (!stop && rt.usesSubscriptionGuard()) rec["budget"] = budget;
         return stop ? std::optional<Error>(toldBefore) : std::nullopt;
@@ -2267,7 +2320,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 waitFile = g == kLock || g == kLog;
                 waitLog = g == kLog;
                 waitOwn = g == kWaitOwn;
-                ownSeen = ownWaitGoing;
+                ownSeen = endings;
                 if (g == kGo) {
                 cell = work[next++];
                 heldBefore = std::exchange(gateHold, std::nullopt);
@@ -2346,7 +2399,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 while (!personHolds()) {
                     std::this_thread::sleep_for(std::chrono::milliseconds(std::clamp(opt.quietPollMs, 1, 200)));
                     std::lock_guard<std::mutex> lock(m);
-                    if (going < ownSeen || !halt.empty()) break;
+                    if (endings != ownSeen || !halt.empty()) break;
                 }
                 continue;
             }
@@ -2404,16 +2457,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // MG-4858: a refused limit that another program stored since the gate: nothing was started, so the attempt is taken back and
             // the song stays to be sent. The log says so first (MG-4833: its start line counts as a start until then). When the log or the
             // folder can't be changed, the song keeps a refused attempt (below).
-            if (!out.response.ok && !out.reachedModel.value_or(true) && refusedLimitCode(out.response.failure.code)) {
-                const Error limit{out.response.failure.code, out.response.failure.message};
+            // MG-5323: the same for a booked song that would go beside others while nobody can tell what a song uses; the halt is set already.
+            if (!out.response.ok && !out.reachedModel.value_or(true) && (refusedLimitCode(out.response.failure.code) || !booked.back.empty())) {
+                const Error limit{booked.back.empty() ? out.response.failure.code : booked.back, out.response.failure.message};
                 std::lock_guard<std::mutex> lock(m);
                 std::error_code ec;
                 if (appendEvent(run, now(), "end", cell->number, attempt, "pending", limit.code) && (fs::remove_all(dir, ec), !ec) && !fs::exists(dir, ec) && !ec) {
                     --going;
+                    ++endings;
                     if (opt.control) --opt.control->going;
                     --res.sends;
                     --res.songsSent;
                     if (lastSend == started) lastSend = sendBefore;
+                    if (!canWait && !booked.back.empty() && haltCode == booked.back) haltMessage += "; the next start of the run sends it";
                     work.insert(work.begin() + static_cast<std::ptrdiff_t>(next), cell);
                     (void)writeStatusTsv(run, true);
                     if (halt.empty()) {
@@ -2879,6 +2935,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!saved.ok() || !settled) tellStop(saved.ok() ? "usage_after" : "record.json");  // MG-4562: the halt follows below
             std::lock_guard<std::mutex> lock(m);
             --going;  // MG-4573: an ended song reserves nothing, settled or not
+            ++endings;
             if (!heldBack) lastEnded = std::max(lastEnded, ended);  // ruling 356: a reading from before this no longer answers the check
             if (!resp.ok && !out.reachedModel.value_or(!failedBeforeSending(resp.failure))) --res.songsSent;  // MG-4810
             if (opt.control) --opt.control->going;  // MG-4852
@@ -3036,7 +3093,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (lastSend == started) lastSend = sendBefore;
                 bool gateWords = haltMessage == gateMessage;
                 if (booked.end && halt.empty()) gateWords = stops(booked.end);
-                if (booked.tooLate || (booked.end && haltCode == booked.end->code)) {
+                if (booked.tooLate || !booked.back.empty() || (booked.end && haltCode == booked.end->code)) {
                     if (haltMessage.empty() || haltMessage.back() != '.') haltMessage += '.';
                     haltMessage += " Song " + std::to_string(cell->number) + " was not sent. Make it with Rerun, or with factory rerun --cell " +
                                    std::to_string(cell->number) + ".";

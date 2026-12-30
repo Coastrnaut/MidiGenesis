@@ -248,7 +248,7 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   next request to a model in that tab and closing the studio ask first. If the program crashes or the power fails, the
   answer is lost, also when you paid for it.
 - An answer of a role that couldn't be used is shown in the Session tab, with the role's name. The studio itself writes
-  it to no file; but the song's record of a run that can be resumed can hold it, and a transcript, if you switched
+  it to no file; but the song's record of the run can hold it, and a transcript, if you switched
   transcripts on, a copy with private data removed. The next session or resume with a model and closing the studio ask
   before it goes.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
@@ -1525,7 +1525,7 @@ there. **Delete selected**, **Delete all** and **Delete expired** each ask first
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
 dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
 there are; **Delete all records...** removes them all together with every transcript. The stored answers of the Claude API for
-this song are deleted too, also those you didn't use. A portable archive leaves the records and the transcripts out
+this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song. A portable archive leaves the records and the transcripts out
 by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.

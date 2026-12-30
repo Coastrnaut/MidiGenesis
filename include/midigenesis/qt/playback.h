@@ -1,9 +1,11 @@
 #pragma once
 // Preview playback transport (MG-099): renders with the offline synth and streams PCM through Qt Multimedia.
 // Transport logic is testable without a device; a separate smoke test touches the real default output.
+#include <QAudioDevice>
 #include <QAudioFormat>
 #include <QIODevice>
 #include <QObject>
+#include <functional>
 #include <memory>
 
 #include "midigenesis/export/audio.h"
@@ -84,6 +86,10 @@ public:
     bool isPlaying() const;
     PcmSource* source() { return source_; }
     static QAudioFormat format(int sampleRate, int channels);
+    // MG-5336: how play(true) finds the output device; empty = the system's default output. Tests plant a missing device.
+    using DeviceSource = std::function<QAudioDevice()>;
+    void setDeviceSource(DeviceSource source) { deviceSource_ = std::move(source); }
+    const DeviceSource& deviceSource() const { return deviceSource_; }
 
 signals:
     void stateChanged(bool playing);
@@ -91,11 +97,13 @@ signals:
 private:
     PcmSource* source_ = nullptr;
     QAudioSink* sink_ = nullptr;
+    DeviceSource deviceSource_;
     int sampleRate_ = 44100;
 };
 
 struct DeviceSmoke { bool deviceFound = false; bool started = false; QString deviceName; QString error; qint64 bytesConsumed = 0; };
 // Plays a short rendered phrase on the default output for `ms` milliseconds (no human audibility check).
-DeviceSmoke smokeTestDefaultOutput(int ms = 400);
+// The device is found through `source` when one is given (MG-5336), else it is the system's default output.
+DeviceSmoke smokeTestDefaultOutput(int ms = 400, const PreviewPlayer::DeviceSource& source = {});
 
 }  // namespace mg::qt

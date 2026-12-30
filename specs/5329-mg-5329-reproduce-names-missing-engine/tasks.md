@@ -1,0 +1,52 @@
+---
+description: "Task list for MG-5329: reproduce names a missing engine"
+---
+
+# Tasks: `reproduce` names a missing engine
+
+**Input**: `specs/5329-mg-5329-reproduce-names-missing-engine/` (spec.md, plan.md, research.md, data-model.md, contracts/reproduce-answers.md, quickstart.md)
+
+**Tests**: required and first. The commit with the tests stands before the commit with the repair.
+
+**Boxes**: this branch does not build. A box is ticked only from a build or test log, with its path (tick rule of 2026-12-26).
+
+## Phase 1: Setup and foundation
+
+None: both test programs exist.
+
+## Phase 2: User Story 1 - the missing engine is named (P1)
+
+**Goal**: FR-001, FR-004, FR-005. **Independent test**: `core.export.request_keeps_fields`, `backlog.r8_049.ac02`
+
+- [ ] T001 [US1] Test first, in `tests/core_standalone/request_fields_check.cpp`: the answer word for word for one missing engine (marked at the export, and unknown only now), for two on three tracks, for seven, for a name with a line break and 200 letters, and for a track without a name; a file that lists an engine this program has is compared (SC-001)
+- [ ] T002 [P] [US1] Test first, in `tests/cli/reproduce_answers.cmake`: a copy of the exported song with one unknown engine name gives exit 5, the name, and no word "nondeterministic"
+
+## Phase 3: User Story 2 - an AI song keeps its answer (P1)
+
+**Goal**: FR-002. **Independent test**: the same two
+
+- [ ] T003 [US2] In `tests/core_standalone/request_fields_check.cpp`: `llm:`, `neural:` and mock names give the sentence of before, letter for letter, also beside a missing engine and without a request; so does a file with the mark and no reason (SC-002)
+
+## Phase 4: User Story 3 - a song without a request says so (P2)
+
+**Goal**: FR-003. **Independent test**: the same two
+
+- [ ] T004 [US3] Test first, in both files: settings without a request give `no compose request recorded`, also when an engine is not in the catalogue
+
+## Phase 5: The repair
+
+- [ ] T005 [US1] In `src/export/package.cpp`, change the order of the questions in `reproduce` and add the helper that makes the sentence; "at most five names, then `and N more`", "cut to 80 bytes at most"
+- [ ] T006 [P] [US1] In `docs/cli/README.md`, name the missing engine and the missing request among the reasons for exit 5 (FR-007)
+
+## Phase 6: Polish
+
+- [ ] T007 Read the diff: no export field, exit code, golden song or stored hash changes (FR-006, SC-003)
+- [ ] T008 Build and run the tests of quickstart.md: red on the test commit, green at the tip (SC-004). Whoever builds the branch does this
+
+## Dependencies
+
+T001..T004 before T005. T006 is independent. T008 last.
+
+## Implementation strategy
+
+One repair serves all three stories, so they are delivered together.

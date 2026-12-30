@@ -161,7 +161,7 @@ Status PreviewPlayer::play(bool useDevice) {
     if (source_->frames() == 0) return Status::fail("playback.empty", "nothing loaded");
     source_->setPlaying(true);
     if (useDevice && !sink_) {
-        QAudioDevice dev = QMediaDevices::defaultAudioOutput();
+        QAudioDevice dev = deviceSource_ ? deviceSource_() : QMediaDevices::defaultAudioOutput();
         if (dev.isNull()) { source_->setPlaying(false); return Status::fail("playback.no_device", "no audio output device"); }
         sink_ = new QAudioSink(dev, format(sampleRate_, 2), this);
         sink_->start(source_);
@@ -189,9 +189,9 @@ double PreviewPlayer::position() const { return double(source_->frame()) / sampl
 double PreviewPlayer::duration() const { return double(source_->frames()) / sampleRate_; }
 bool PreviewPlayer::isPlaying() const { return source_->playing(); }
 
-DeviceSmoke smokeTestDefaultOutput(int ms) {
+DeviceSmoke smokeTestDefaultOutput(int ms, const PreviewPlayer::DeviceSource& source) {
     DeviceSmoke r;
-    QAudioDevice dev = QMediaDevices::defaultAudioOutput();
+    QAudioDevice dev = source ? source() : QMediaDevices::defaultAudioOutput();
     if (dev.isNull()) { r.error = "no default audio output device"; return r; }
     r.deviceFound = true;
     r.deviceName = dev.description();
@@ -201,6 +201,7 @@ DeviceSmoke smokeTestDefaultOutput(int ms) {
     for (int i = 0; i < 4; ++i) t.notes.push_back({c.allocateId(), Tick(i) * 240, 200, 72 + i * 2, 70});
     c.tracks.push_back(t);
     PreviewPlayer p;
+    p.setDeviceSource(source);
     if (auto st = p.load(c); !st) { r.error = QString::fromStdString(st.error().message); return r; }
     auto st = p.play(true);
     if (!st) { r.error = QString::fromStdString(st.error().message); return r; }

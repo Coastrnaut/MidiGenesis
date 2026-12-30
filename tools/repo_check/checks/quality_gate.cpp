@@ -243,9 +243,9 @@ const std::vector<Auto>& automatic() {
          {"core.regression_library", "core.regression_selftest", "benchmark.round1_baseline", "core.metric_baseline"}},
         {"T04", "Performance within the default-gate ceilings", {"perf.selftest", "perf.ceiling"}},
         // MG-867: the research backlog check is retired (docs/lab/engineering/rounds/round6/retired-checks.md)
-        {"T05", "Research register, protocol, threat model, ledger and scope checks clean",
-         {"governance.research_register", "governance.protocol", "governance.threat_model",
-          "governance.ledger_validator", "governance.owner_review", "governance.active_scope", "governance.architecture"}},
+        // MG-5343: the research register, protocol, owner review and active scope tests are no longer registered (decision 96)
+        {"T05", "Threat model, ledger and architecture checks clean",
+         {"governance.threat_model", "governance.ledger_validator", "governance.architecture"}},
         {"T06", "Comparative benchmark and metric validity reports reproduce", {"benchmark.comparative_report", "metrics.validity_report"}},
         {"T07", "Exported MusicXML validates against the official schema", {"export.musicxml_xsd"}},
         {"T08", "MCP stdio server is interactive (modern, legacy and interactive sessions)",
@@ -886,6 +886,13 @@ int dispatch(const Context& ctx) {
 const std::string kTermA = std::string("pat") + "ent";
 const std::string kTermB = std::string("I") + "P pol" + "icy";
 
+// The tests a criterion names.
+std::vector<std::string> criterionTests(const std::string& id) {
+    for (const auto& a : automatic())
+        if (id == a.id) return a.tests;
+    return {};
+}
+
 struct Neg {
     int total = 0, failed = 0, skipped = 0;
     void expect(const std::string& name, bool ok, const std::string& why) {
@@ -976,6 +983,35 @@ int cmdNegative(const Context& ctx, const Args& a) {
         tests.erase(std::remove_if(tests.begin(), tests.end(), [](const Value& t) { return t.str() == "core.planner_inline_forms"; }), tests.end());
         rejected("recorded_run_missing_registered_test", d, "stale: registered test core.planner_inline_forms is not in the recorded run", true);
     }
+    // MG-5343: a criterion that names a test the build no longer has can never be met.
+    if (!a.registered && !a.registeredError) {
+        ++n.total;
+        ++n.skipped;
+        std::cout << "skip t05_names_registered_tests: needs --registered (run under CTest)\n";
+    } else {
+        std::string why = a.registeredError.value_or("");
+        if (a.registered) {
+            const auto json = py::readText(*a.registered);
+            if (!json) {
+                why = "cannot read " + utf8(*a.registered);
+            } else {
+                try {
+                    const auto names = registeredTests(*json);
+                    for (const auto& t : criterionTests("T05"))
+                        if (std::find(names.begin(), names.end(), t) == names.end()) why += (why.empty() ? "" : ", ") + t + " is not registered";
+                } catch (const std::exception& e) {
+                    why = e.what();
+                }
+            }
+        }
+        n.expect("t05_names_registered_tests", why.empty(), why);
+    }
+    {
+        Value d = *base;
+        auto& tests = d["test_run"]["tests"].items();
+        tests.erase(std::remove_if(tests.begin(), tests.end(), [](const Value& t) { return t.str() == "governance.threat_model"; }), tests.end());
+        rejected("t05_test_missing", d, "T05: status does not follow the recorded run");
+    }
     {
         Value d = *base;
         d.set("technical_gate", Value::string(d["technical_gate"].str() == "fail" ? "pass" : "fail"));
@@ -1065,10 +1101,29 @@ void selfTest(Cases& c, const Context&) {
              "run output: " + join(r.lines, " | "));
     const auto repText = py::readText(t.root() / kReport);
     const auto rep = repText ? py::loads(*repText) : std::nullopt;
-    // 27 recorded tests: the mapped criterion tests (MG-867 removed the retired backlog check from T05) plus three
-    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 27 && (*rep)["test_run"]["not_run"].size() == 1 &&
+    // 23 recorded tests: the 21 tests the criteria name (MG-5343: three of them for T05) and the two planted x tests
+    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 23 && (*rep)["test_run"]["not_run"].size() == 1 &&
                                      (*rep)["probe"].isNull() && (*rep)["scan_scope"]["T10"].str() == "5 walked files; commit messages not available",
              "report shape differs");
+    // MG-5343: T05 is met by its three tests; without one of them it is not met and names it.
+    const std::string summary = py::readText(t.root() / kSummary).value_or("");
+    c.expect("run/t05-met",
+             summary.find("| T05 | Threat model, ledger and architecture checks clean | pass | 3 of 3 mapped tests passed | - |") != std::string::npos,
+             "summary: " + summary);
+    {
+        TempTree m("quality_gate_t05");
+        m.write("docs/lab/engineering/release/owner-evidence/daw-imports.json", "{}\n");
+        const std::string entry = "<testcase name=\"governance.threat_model\" status=\"run\"/>";
+        std::string less = junit;
+        if (const auto at = less.find(entry); at != std::string::npos) less.erase(at, entry.size());
+        m.write("junit.xml", less);
+        Context mc;
+        mc.root = m.root();
+        mc.args = {"run", "--junit", utf8(m.root() / "junit.xml"), "--revision", "abc1234"};
+        const Outcome o = runCaptured(&run, mc);
+        c.expect("run/t05-test-missing", o.exit == 0 && o.contains("T05 fail") && o.contains("[governance.threat_model not in the recorded run]"),
+                 "run output: " + join(o.lines, " | "));
+    }
     ctx.args = {"check"};
     const Outcome ok = runCaptured(&run, ctx);
     c.expect("check/clean", ok.exit == 0 && ok.contains("stale-check: skipped (no --build-dir)") && ok.contains("quality gate report: OK"),
