@@ -53,7 +53,7 @@ name with `ctest -N` and adds it). The change touches tests/ and CMake files, so
 ## Phase 5: Polish
 
 - [X] T010 Regenerate the interface index for `pinStatus` and the two codes in audit.h; confirm with `governance.interface_index` in the product guards (reader tick01, 2026-12-24: governance.interface_index Passed)
-- [ ] T011 Run the CTest regex and `ctest --preset agent-ninja-product` through the test token; report per test, with part B marked "waits on MG-1329" if it is not built
+- [X] T011 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: the 8 tests of the regex Passed, among them backlog.cap_0045.ac01_pin_certified_only_by_matching_reply and backlog.cap_0045.ac02_local_plan_call_loopback_bypass; the log is the run of the product guards) Run the CTest regex and `ctest --preset agent-ninja-product` through the test token; report per test, with part B marked "waits on MG-1329" if it is not built
 
 ## Dependencies
 
