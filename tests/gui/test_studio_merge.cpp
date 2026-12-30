@@ -94,6 +94,7 @@ void TestStudioMerge::prepareResolveAndMerge() {
     QCOMPARE(ws::conflictRows(*dlg.staged()).front().key, rows.front().key);  // deterministic
     QVERIFY(dlg.setChoice(0, ws::ConflictChoice::TakeIncoming));
     QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(dlg.statusText(), QStringLiteral("Merged into main."));  // MG-5351: nothing got a new number
     QCOMPARE(versions(doc), before + 1);
     QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
     QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
