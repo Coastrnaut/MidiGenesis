@@ -28,7 +28,7 @@
 ## Phase 5: Polish
 
 - [ ] T007 Add `evidence.selfcheck_keeps_record` to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake; it leaves the list when it takes over 10 s
-- [ ] T008 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here
+- [ ] T008 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here; each shows the test's name
 - [ ] T009 The tests that must not change pass: quickstart.md step 3 (FR-006, SC-003), log named here
 - [ ] T010 The owner approves the two notes of contracts/selfcheck-keeps-record.md
 - [ ] T011 A row for the test in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own

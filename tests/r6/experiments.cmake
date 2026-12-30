@@ -259,8 +259,8 @@ endif()
 # pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
 # slot binaries only; offline, never of record.
 # Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
-# governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
-# below). The journal's stop-and-resume tests are evidence.run_all_stopped_* above (MG-5368; the governance.r6_journal_* ones were retired).
+# (the programs r6_selfcheck_preflight, _postflight and _planted are no longer registered as tests; the self-check's are
+# evidence.r7_selfcheck and evidence.selfcheck_keeps_record). The journal's stop-and-resume tests are evidence.run_all_stopped_* above (MG-5368; the governance.r6_journal_* ones were retired).
 # MG-970: the bundle and self-check harnesses are C++ programs running `mg_evidence bundle write|verify`, `run-all` and
 # `selfcheck` as subprocesses (converted from tests/r6/pipeline/{bundle,selfcheck}/test_<name>.py; zips read and written
 # with the test-only tests/r6/hb/hb_zip); same names, labels, timeouts and pass patterns.

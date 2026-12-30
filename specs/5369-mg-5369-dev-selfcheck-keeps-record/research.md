@@ -10,9 +10,10 @@ writes selfcheck-probe.json before that. `run-all` calls the two checks itself a
 ## R2. Do it without saving, or refuse?
 
 - **Decision**: without saving.
-- **Rationale**: `governance.r6_selfcheck_preflight` (SPR-009) runs a check with development programs over a registered record, and
-  `governance.r6_selfcheck_postflight` (SPO-003, SPO-004) a check without programs. All of them read only the printed result. A refusal would
-  break them and take a useful look away.
+- **Rationale**: without its two writes a check only looks, so a refusal would protect nothing more and would take a useful look away.
+  Somebody with development programs, or none, can still check a registered run's results.
+- **Not a reason**: the old programs `r6_selfcheck_preflight` and `r6_selfcheck_postflight` (SPR-009, SPO-003, SPO-004) check registered folders in this way too,
+  but CTest doesn't register them any more; only their sources are left.
 - **Alternatives considered**: refusing with exit 7 as MG-5366 does (there the resume removes work, so it can't go on);
   another file name (it would be an undeclared file of the run folder, which the check itself reports).
 

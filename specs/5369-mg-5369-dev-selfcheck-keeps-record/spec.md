@@ -20,12 +20,12 @@ so the registered run's self-check record is lost. Source: MG-5366, Assumptions;
 ### Session 2026-12-30 (nobody was asked: recorded defaults, each reversible)
 
 - Q: Refuse such a check, or do it without saving? → A: Do it without saving. Looking at a registered folder with other programs
-  is useful and harmless; only the overwriting is wrong. Existing tests check registered folders in that way and read the printed result.
+  is useful and harmless; only the overwriting is wrong.
 - Q: The order names development programs. What about a check of the results only, without any programs? → A: The same.
   It loses the same record: the checks of the programs and the word "registered".
 - Q: What if the record can't be read, or doesn't say which programs it used? → A: It is kept too, as in MG-5366: it may be a
   registered run's.
-- Q: And the observation? → A: It belongs to the record. Both are kept or both are written.
+- Q: And the observation? → A: It belongs to the record. When the record is kept, so is the observation; otherwise each is written as before.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -64,7 +64,8 @@ read the result, and the run's own record is still there afterwards.
 ### Edge Cases
 
 - **A stopped registered run without a record yet**: the check saves its result as before. Nothing is lost: the run writes both
-  files again when it is resumed.
+  files again when it is resumed. As today, a check with another project folder may leave another fingerprint of the fixture list there;
+  the resumed run then fails that check until the file is removed.
 - **The run itself**: a run of all entries writes its record as before; this is only about the separate command.
 - **A record lost earlier**: it says development now and can't be told from a real one. It isn't brought back.
 - **Usage errors, missing folder**: today's answers and exit codes stay.
@@ -99,4 +100,6 @@ read the result, and the run's own record is still there afterwards.
 - A self-check with registered programs may still replace a registered record, also with a check of one part only. That is
   today's behaviour and not part of this order.
 - The note is a text that a person sees: the owner approves its wording.
+- The test starts no Python, but CMake registers it only where it finds Python, and making the root needs git. Without Python it
+  is missing without a word; so a log counts only when it shows its name.
 - Nothing here sends anything to a provider, and no key is read.

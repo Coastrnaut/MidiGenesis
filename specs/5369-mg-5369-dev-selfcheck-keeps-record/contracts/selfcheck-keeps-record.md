@@ -14,10 +14,10 @@ Notes on the error output (proposed; the owner approves the wording):
 | Id | What it proves |
 |---|---|
 | SKR-000 | the made-up root is there |
-| SKR-001 | registered record; checks `pre` and `all` with development programs, `post` without: result printed, exit 0 |
+| SKR-001 | registered record; checks `pre` and `all` with development programs, `post` without: exit 0, and the printed result is the same as that of the same check on a folder without a record |
 | SKR-002 | the same: every file unchanged, none added |
 | SKR-003 | the same: note 1, once |
-| SKR-004 | record that can't be read, or without a `mode`: as SKR-001 and SKR-002, with note 2 |
+| SKR-004 | record that can't be read, without a `mode`, or with an unknown one: as SKR-001 and SKR-002, with note 2 |
 | SKR-005 | no record, or one that says `dev` or `none`: the record equals the printed result, no note |
 | SKR-006 | the check of the programs writes the observation in the cases of SKR-005 |
 | SKR-007 | registered record and `--bin-root`: the record equals the printed result, no note |

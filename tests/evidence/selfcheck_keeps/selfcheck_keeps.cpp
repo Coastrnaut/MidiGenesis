@@ -50,13 +50,16 @@ public:
     bool ok = false;
     Strings development, registered;
 
-    // The result is printed, nothing in the folder changes, `note` stands on the error output once.
+    // The result is printed as without a record, nothing in the folder changes, `note` stands on the error output once.
     void kept(const std::string& name, const std::string& record, const std::string& phase, const Strings& programs,
               const std::string& note, const char* idResult, const char* idFiles, const char* idNote) {
         const fs::path run = folder(record);
         const auto before = hb::digest(run);
         const auto r = check(run, phase, programs);
         rep_.check(printed(r, phase, programs.empty() ? "none" : "dev"), idResult, name + ": " + r.brief());
+        const auto plain = check(folder(""), phase, programs);  // the same check where there is no record: the same result
+        rep_.check(plain.code() == r.code() && mgh::canonical(plain.doc) == mgh::canonical(r.doc), idResult,
+                   name + ": other than without a record: " + mgh::canonical(r.doc) + ", " + mgh::canonical(plain.doc));
         rep_.check(!before.empty() && hb::digest(run) == before, idFiles, name + ": a file was changed, added or removed");
         rep_.check(count(r.r.err, note) == 1 && count(r.r.err, kNote) == 1, idNote, name + ": the note, error output: " + r.r.err);
     }
@@ -124,6 +127,7 @@ void run(mgh::Report& rep, const hb::Bins& bins) {
     lab.kept("registered record, results checked", reg, "post", {}, kRegistered, "SKR-001", "SKR-002", "SKR-003");
     lab.kept("record that can't be read", "{\"mode\": \"regis", "all", lab.development, kUnknown, "SKR-004", "SKR-004", "SKR-004");
     lab.kept("record without a kind", "{\"checks\": []}\n", "post", {}, kUnknown, "SKR-004", "SKR-004", "SKR-004");
+    lab.kept("record of an unknown kind", recordOf("other"), "post", {}, kUnknown, "SKR-004", "SKR-004", "SKR-004");
 
     lab.saved("no record", "", "all", lab.development, "dev", "SKR-005");
     lab.saved("development record", recordOf("dev"), "pre", lab.development, "dev", "SKR-005");
