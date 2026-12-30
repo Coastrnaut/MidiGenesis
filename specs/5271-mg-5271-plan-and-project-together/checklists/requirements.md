@@ -15,17 +15,17 @@
 
 - [ ] No [NEEDS CLARIFICATION] markers remain
 - [ ] Requirements are testable and unambiguous
-- [x] Success criteria are measurable (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b)
-- [x] Success criteria are technology-agnostic (no implementation details) (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b)
-- [x] All acceptance scenarios are defined (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b; since then only the order of two scenarios changed, as its N8 asks)
+- [ ] Success criteria are measurable
+- [ ] Success criteria are technology-agnostic (no implementation details)
+- [ ] All acceptance scenarios are defined
 - [ ] Edge cases are identified
 - [ ] Scope is clearly bounded
-- [x] Dependencies and assumptions identified (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b)
+- [ ] Dependencies and assumptions identified
 
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b)
+- [ ] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
 - [ ] No implementation details leak into specification
 
