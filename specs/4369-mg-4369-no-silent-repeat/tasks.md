@@ -72,7 +72,7 @@ Goal: structure A or B gives cli.network with came_back; anything else keeps tod
 - [X] T034 Planted faults 2 and 2b, a repeat line not counted, one per reader: skip `system/api_retry` in the provider's reader (claude_cli_stream.cpp), test_claude_cli_stream red; skip it in the factory's reader (factory_join.cpp), cli.factory_cli_retries red; log named [log: C:/GIT/MidiGenesis-tmp/mg4119-logs/ mg4369-plant-p2-line-not-counted.log, mg4369-plant-p2b-factory-line-not-counted.log]
 - [X] T035 Planted fault 3, the Ask view's old call without the sum: test_factory_ask approvalNamesThisProgram red; log named [log: C:/GIT/MidiGenesis-tmp/mg4119-logs/ mg4369-plant-p3-ask-view-old-call.log]
 - [ ] T036 Old records read as before (SC-005): an attempt record of 2026-12-22 and a cell record without `repeats` open and show unchanged
-- [ ] T037 Hand groups G1 and G2 to acd7 (a list of commit ids, in order) for round2/factory-2; name the files changed on both sides
+- [X] T037 (2026-12-30: nothing left to hand over: G1 and G2 are on main since gate 2, as the outside converge at fc642405e1 read them) Hand groups G1 and G2 to acd7 (a list of commit ids, in order) for round2/factory-2; name the files changed on both sides
 
 ## Dependencies
 
@@ -101,3 +101,7 @@ one; the code goes to a77 or acd7 uncompiled if the build stays closed.
 - [X] T044 Show Claude Code's own repeats in the brief part of the AI panel (Get AI brief, Write, repair): ProofEPanel::dispatcher keeps each send's repeatsNote and the status says it (src/gui/brief_editor.cpp; test tests/gui/test_proof_e_gui.cpp repeatsAreSaidOnTheBriefPanel) per FR-007 (reader FF) (reader tick01, 2026-12-24: src/gui/brief_editor.cpp:721, :822; test_proof_e_gui Passed)
 - [X] T045 Test the cell record with two repeats: api_retry_two.jsonl gives count 2 and both lines with error word and status (tests/qt/test_claude_cli_provider.cpp cellRecordNamesTwoRepeats) per SC-001 (reader FF, R15) (reader tick01, 2026-12-24: test_claude_cli_provider.cpp:157; test_claude_cli_provider Passed)
 - [X] T046 Test the way through CliRouteVerbTransport: the fake's two repeat lines reach the brief panel's status through the studio route's call record (tests/gui/test_verb_reply_kept.cpp codeRepeatsAreSaidInThePanel) per SC-001, FR-007 (reader FF, R15) (reader tick01, 2026-12-24: test_verb_reply_kept.cpp:1429; test_verb_reply_kept Passed)
+
+Note 2026-12-30: T036 is written: an attempt record without `repeats` through `factory status`, text and `--json`
+(tests/cli/factory/test_factory_cli_retries.cpp; the file stays as it is), and a cell record without it
+(tests/qt/test_claude_cli_provider.cpp, cellRecordNamesTwoRepeats). Not built; the box waits for the log of the gate.
