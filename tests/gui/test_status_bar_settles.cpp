@@ -471,6 +471,7 @@ private slots:
         NoticeBar t;
         const int all = t.need(true) + t.noticeNeed() + 10;
         QVERIFY(t.show(all));
+        t.saved->setFocus();  // a window gives the focus to its first field, and a field with the focus never steps aside
         const int backup = probeWidth(t.backup, t.backup->text()), space = probeWidth(t.space, t.space->text());
         const QList<QPair<int, QString>> steps{{all, QString()}, {all - backup / 2, "backup"}, {all - backup - space / 2, "backup space"},
                                                {all - backup - space - 30, "backup space transport"}};
@@ -526,7 +527,7 @@ private slots:
         QCOMPARE(t.aside(), QStringLiteral("backup"));
         QTRY_COMPARE_WITH_TIMEOUT(t.aside(), QString(), 3000);  // the time is up, the notice stays
         QCOMPARE(t.bar.currentMessage(), QStringLiteral("Saved version 13."));
-        QVERIFY(t.backup->width() > 0);
+        QTRY_VERIFY(t.backup->width() > 0);  // the layout follows the fit
 
         t.bar.showMessage(t.notice);
         QTRY_COMPARE(t.aside(), QStringLiteral("backup"));
@@ -538,7 +539,7 @@ private slots:
         QTest::keyClick(t.space, Qt::Key_Tab);
         QTRY_VERIFY2(t.backup->hasFocus(), "Tab reaches the field that is aside");
         QTRY_COMPARE(t.aside(), QStringLiteral("space"));  // the focus brings it back; the next one makes room
-        QVERIFY(t.backup->width() > 0);
+        QTRY_VERIFY(t.backup->width() > 0);
     }
 
     // MG-5359, edge case: a field its owner hides while it is aside is whole when it is shown again. Rank -1 ends stepping aside.
@@ -558,7 +559,7 @@ private slots:
         QTRY_COMPARE(t.aside(), QStringLiteral("backup"));
         setStatusBarStepsAside(t.backup, -1);
         QTRY_COMPARE(t.aside(), QStringLiteral("space"));
-        QVERIFY(t.backup->width() > 0);
+        QTRY_VERIFY(t.backup->width() > 0);
     }
 
     // MG-5359 FR-007: the bar settles with a field aside.
