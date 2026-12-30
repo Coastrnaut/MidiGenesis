@@ -1,0 +1,46 @@
+# Tasks: A development resume never changes a registered run's folder
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/run-all-resume-kind.md, quickstart.md
+**Tests**: first, with made-up run folders only. Boxes are ticked from a build or test log, its name and sha beside them.
+
+## Phase 1: Setup
+
+- [ ] T001 Add mode `kind` to tests/evidence/run_all_resume/run_all_resume.cpp and the test `evidence.run_all_resume_kind` to tests/r6/experiments.cmake
+
+## Phase 2: Foundational
+
+- [ ] T002 In tests/evidence/run_all_resume/run_all_resume.cpp, make one finished registered and one finished development run in a planted root of two entries, and cut copies of them to "stopped after the first entry": the journal ends after that entry's `done` record, the second entry's folder holds only its running state, the summary stays (RRK-000)
+
+## Phase 3: User Story 1 - The records of a registered run survive a wrong resume (P1)
+
+**Independent test**: RRK-001, RRK-002, RRK-010
+
+- [ ] T003 [US1] Tests in tests/evidence/run_all_resume/run_all_resume.cpp: stopped, stopped and older (no kind in the journal), older without a summary, finished, and mixed: each `--dev-bin` resume exits 7 with `evidence.refused.resume_mode` and names the file (RRK-001); every file has the same sha256, none added or removed, a planted `.tmp` file included (RRK-002)
+- [ ] T004 [US1] Test: the first journal record of a new run holds `mode` `registered` or `dev` (RRK-010)
+- [ ] T005 [US1] In tools/evidence/journal.h and tools/evidence/journal.cpp, `Journal::mode` is written as field `mode` of the record `start plan` (FR-005, FR-008)
+- [ ] T006 [US1] In tools/evidence/runall.cpp, `refuseOtherKind` reads the marks of data-model.md in its order and refuses; called for a `--dev-bin` resume before plan.json's choice is read (FR-001, FR-002, FR-004, FR-006)
+
+## Phase 4: User Story 3 - A resume with the right programs works as before (P1)
+
+**Independent test**: RRK-020..RRK-022, RRK-024
+
+- [ ] T007 [US3] Tests: the stopped registered run resumes with `--bin-root` (RRK-020), the stopped development run with `--dev-bin`, new (RRK-021) and older (RRK-022), and with a damaged result in the unfinished entry when the journal says `dev` (RRK-024): the first entry's files unchanged, outcome complete, the summary's mode right
+
+## Phase 5: User Story 2 - A folder whose kind can't be told is kept (P2)
+
+**Independent test**: RRK-003, RRK-004, RRK-023
+
+- [ ] T008 [US2] Tests: older folder whose unfinished entry holds only a log, and one whose summary can't be read: refused, named, unchanged (RRK-003, RRK-004); older folder with no entry's files and no summary: resumed (RRK-023)
+- [ ] T009 [US2] In tools/evidence/runall.cpp, the unknown kind in `refuseOtherKind` (FR-003)
+
+## Phase 6: Polish
+
+- [ ] T010 Red run on the tests' commit and green run on the tip: quickstart.md steps 1 and 2, logs named here
+- [ ] T011 The resume tests that must not change pass: quickstart.md step 3 (SC-004)
+- [ ] T012 The owner approves the two messages of contracts/run-all-resume-kind.md
+- [ ] T013 Rows for `evidence.run_all_resume_kind` in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
+
+## Dependencies
+
+T001, T002 → T003, T004, T007, T008 (tests) → T005, T006, T009 (code) → T010, T011 → T013. T012 stands alone.
+All tests lie in one file, so nothing runs in parallel. Smallest useful part: phases 1 to 4.
