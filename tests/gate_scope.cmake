@@ -135,6 +135,8 @@ set(MG_GATE_JOINED_TESTS
     evidence.run_all_left_out_recorded
     # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
     evidence.key_like_word_refused
+    # MG-1336: the spend ledger check on made-up files: an unregistered policy, a sealed path, no input path in the report (0.2 s)
+    evidence.spend_reconcile_cli
     # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
     evidence.op_transcript_schema evidence.op_transcript_redaction
     # MG-4168: a title whose newest revision is damaged or missing

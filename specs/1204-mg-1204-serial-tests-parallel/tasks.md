@@ -36,7 +36,7 @@ EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only t
 ## Phase 6: Polish
 
 - [x] T012 `ctest -R "^(governance|docs)\.|^build\.tier"` plus tests/r6 operator and the gui window tests through the test pool; EVD/targeted-tests.txt
-- [ ] T013 After two gates: per-test times from the manifests into EVD/timing.md (SC-004; measured only)
+- [ ] T013 (open: no build or test log proves it, tick rule 1; waits for the owner. The text says it is replaced by SC-004a (amendment 001 part 3), not done: nobody made timing.md; reader's report C:/GIT/MidiGenesis-tmp/closeout/reads-g22-d.md part 3, ruling 559) After two gates: per-test times from the manifests into EVD/timing.md (SC-004; measured only)
 
 ## Dependencies
 
@@ -55,12 +55,11 @@ drafted in commit "MG-1204 WIP"; those tasks are ticked only after the build and
 
 ## Phase 8: Convergence
 
-- [ ] T017 Give test_review_hub RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68) as FR-004 requires, or record why it runs without a lock, per FR-004 (partial)
-- [ ] T018 Decide whether the 8 sharded parity/replay tests (now labelled `full`) belong in the gate, and record the decision, per FR-001..FR-003 and SC-003 (partial)
-- [ ] T019 Close or retire the SC-004 timing measurement (T013) now that the sharded checks are outside the gate per SC-004 (partial)
+- [ ] T017 (open: half of it is a text, which no log proves, tick rule 5; waits for the owner. The reason is recorded: amendment 001 part 1, text by research from its reading J1204, and the comment in tests/studio_pages.cmake; the test half is proven: test_review_hub, no. 2058, Passed without the lock in gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51) Give test_review_hub RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68) as FR-004 requires, or record why it runs without a lock, per FR-004 (partial)
+- [ ] T018 Decide whether the 8 sharded parity/replay tests (now labelled `full`) belong in the gate, and record the decision, per FR-001..FR-003 and SC-003 (partial) 2026-12-30: all 8 passed with case counts in windows-ci run 52648030020 on a14ae37733 (evidence/ci-full-run.md), but the client changed afterwards; the next full run on main can meet the condition of amendment 001.
+- [ ] T019 (open: a text, no build or test log proves it, tick rule 1; waits for the owner. A reader found it met: reader's report C:/GIT/MidiGenesis-tmp/closeout/reads-g22-d.md part 3, ruling 559: amendment 001 part 3 retires the measurement; SC-004 not met, replaced by SC-004a) Close or retire the SC-004 timing measurement (T013) now that the sharded checks are outside the gate per SC-004 (partial)
 
 ## Gate 4c review (2026-12-25)
 
-- T013, T019 open: no timing.md from two gates' manifests exists and SC-004 is neither measured nor retired.
-- T017 open: test_review_hub still has no RESOURCE_LOCK qt-offscreen (tests/studio_pages.cmake:68 sets only TIMEOUT) and no reason is recorded.
+- T013, T017 and T019 were open on that day; amendment 001 answers them (2026-12-30).
 - T018 open: no recorded decision on the 8 sharded parity/replay tests labelled full.

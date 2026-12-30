@@ -313,6 +313,22 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
                "redacted: recorded with the hash of the body sent");
     }
 
+    // (11) MG-1228 T019: a call log that cannot be written (a folder in its place) refuses the request before any connection, and
+    // the message names the command line's own folder, not the song library.
+    {
+        fs::remove(scratch / "provider-calls.jsonl");
+        fs::create_directories(scratch / "provider-calls.jsonl");
+        const int before = server.connections;
+        const fs::path out = scratch / "no-call-log";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        const std::string said = r.env["error"]["message"].isString() ? r.env["error"]["message"].asString() : std::string();
+        EXPECT(r.code != 0 && said.find("identity.write_failed") != std::string::npos && said.find("in the MidiGenesis settings folder") != std::string::npos,
+               "unwritable call log: refused, and the message names the settings folder " + describe(r));
+        EXPECT(server.connections == before && !fs::exists(out / "reply.txt"), "unwritable call log: nothing was sent");
+        fs::remove(scratch / "provider-calls.jsonl");
+    }
+
     // (10) MG-4227: Offline stored in the studio refuses the request before any connection; the files say that nothing was sent.
     {
         {

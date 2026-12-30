@@ -335,6 +335,8 @@ QString AiSettingsPage::setGrammarOptions(bool serverAccepts, bool constrainPlan
     serverAccepts = now.local.supportsGrammar;
     constrainPlans = now.local.constrainPlans;
     const QString text = !constrainPlans ? tr("Plans are not constrained to the grammar.")
+                         : serverAccepts && !qt::endpointIsLoopback(now.localEndpoint)
+                             ? tr("Plans will be refused: a grammar is sent only to a server on this computer.")
                          : serverAccepts ? tr("Plans from the local model are constrained to the MGL grammar.")
                                          : tr("Plans will be refused until the connected server is ticked as accepting a grammar.");
     localStatus_->setText(text);

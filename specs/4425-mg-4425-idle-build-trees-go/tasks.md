@@ -48,7 +48,7 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 ## Phase 6: Polish
 
-- [ ] T013 Register governance.r6_agent_slot_builds in tests/governance/CMakeLists.txt, add it to tests/gate_scope.cmake beside r6_agent_slot_refusals and to tests/governance/dispositions.json; tests/test-audit.tsv is regenerated from a configured tree (integration builder); run it with governance.build_token and the two older slot tests
+- [X] T013 (windows-ci run 52648030020 on a14ae37733, job logs: governance.r6_agent_slot_builds no. 3346, governance.build_token no. 3349, r6_agent_slot_cmake no. 3344 and r6_agent_slot_refusals no. 3345 Passed; the test and cmake/agent_slot.cmake are the same on b40115a3d4) Register governance.r6_agent_slot_builds in tests/governance/CMakeLists.txt, add it to tests/gate_scope.cmake beside r6_agent_slot_refusals and to tests/governance/dispositions.json; tests/test-audit.tsv is regenerated from a configured tree (integration builder); run it with governance.build_token and the two older slot tests
 - [X] T014 [P] docs/guides/build.md: the command, both times, the delete option, what is never removed (FR-015) — docs/guides/build.md, section 6
 
 ## Dependencies
@@ -66,4 +66,4 @@ Story 1 and story 3 together are the first useful step: a list that can be trust
 
 ## Phase 8: Convergence
 
-- [ ] T016 Show governance.r6_agent_slot_builds and governance.build_token green on a recorded run of the commit (CI log, or the gate with GATE_STEPS including the full governance scope), or record why the full-scope CI run is the proof; today both are excluded from the product gate by tests/gate_scope.cmake:55-59, per FR-001..FR-014, SC-001..SC-004 (partial)
+- [X] T016 (the same CI run: governance.r6_agent_slot_builds no. 3346 in job test (2), governance.build_token no. 3349 in job test (5), both Passed) Show governance.r6_agent_slot_builds and governance.build_token green on a recorded run of the commit (CI log, or the gate with GATE_STEPS including the full governance scope), or record why the full-scope CI run is the proof; today both are excluded from the product gate by tests/gate_scope.cmake:55-59, per FR-001..FR-014, SC-001..SC-004 (partial)

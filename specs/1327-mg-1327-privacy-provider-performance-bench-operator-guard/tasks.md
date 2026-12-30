@@ -9,7 +9,7 @@ ledger area, no common file or name).
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1327-mg-1327-privacy-provider-performance-bench-operator-guard/RESUME.md
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1327-mg-1327-privacy-provider-performance-bench-operator-guard/RESUME.md (open: no other task needs the file; the same task of MG-1336 was waived by the lead) Waived by amendments/001.md (ruling 556). The box stays open until a reader has seen that text.
 
 ## Phase 2: Foundational
 
@@ -39,7 +39,7 @@ ledger area, no common file or name).
 - [X] T012 Add the row `backlog.cap_0041.ac01_whole_song_hatching_crossing_notes<TAB>same test, same sources, runs in test-release<TAB>yes` to tests/governance/gate_core_step/core-step-dropped-tests.tsv in sorted position (as the cap_0010 rows)
 - [X] T013 Add a reviewed entry (id `whole-song-crossing-mg1327`, programs `whole_song_crossing_check`, reason: Qt-free bench with an independent geometric reference and a start-only culling plant that must fail) to tests/r6/end_user_paths/honesty-reasons.json; check with `mg_repo_check test-honesty` ("test honesty: OK")
 - [X] T014 Confirm no interface-index change (no CLI, MCP, schema literal or studio action); run the interface index with `-DMODE=check` ("0 defects")
-- [ ] T015 Build `whole_song_crossing_check whole_song_bench_check` through the build token and run the regex above through the test token; the MG-1296 rows must still pass; record results in RESUME.md
+- [ ] T015 Build `whole_song_crossing_check whole_song_bench_check` through the build token and run the regex above through the test token; the MG-1296 rows must still pass; record results in RESUME.md Run so far: gate 22 (test-product.log of 20261230T111809Z) passed cap_0041.ac01, cap_0010.ac01 to ac03, governance.interface_index and governance.r6_test_honesty; governance.gate_core_step_dropped_list runs only in CI. See amendments/001.md: it counts from a later CI run on main.
 
 ## Dependencies
 
@@ -51,5 +51,5 @@ MVP is US1 plus US2 together (the acceptance item needs both); US2's plant is re
 
 ## Phase 6: Convergence
 
-- [ ] T016 Let the hatched timing enforce the 33 ms target when asked in an optimized build (`bench.target_missed`), per FR-006 (missing)
-- [ ] T017 Test `bench.no_crossing_note` and `bench.missing_note`, per FR-002 and FR-003 (partial)
+- [X] T016 (gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51: backlog.cap_0041.ac01_whole_song_hatching_crossing_notes, no. 648, Passed; its part targetOnRequest: a slow drawing fails with the code only when asked) Let the hatched timing enforce the 33 ms target when asked in an optimized build (`bench.target_missed`), per FR-006 (missing)
+- [X] T017 (same log and test, no. 648, Passed; its part presenceRefusals: each code comes alone) Test `bench.no_crossing_note` and `bench.missing_note`, per FR-002 and FR-003 (partial)

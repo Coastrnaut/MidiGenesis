@@ -2490,7 +2490,7 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac11_export_not_written;exportNotWritten"
                   "backlog.mg4350.ac12_updated_song_draft_close;updatedSongDraftClose"
                   "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop"
-                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst")
+                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst" "backlog.mg4350.ac15_session_and_storage_warning;sessionAndStorageWarning")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})
