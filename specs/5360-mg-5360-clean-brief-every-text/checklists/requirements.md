@@ -34,3 +34,6 @@
 - Boxes are ticked only from an outside reader's written report, with the source named here.
 - Ticked 2026-12-29 from `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md` (reading of 1e05064b1d). Five boxes were not met there; the spec was
   repaired after it (L1 to L6), and they are ticked from the same file's "Second reading: ab3de840aa".
+- Opened again 2026-12-30 (`C:/GIT/MidiGenesis-tmp/closeout/tick-audit-g17-23.md`), for an outside reader: "Success criteria are measurable" (SC-001 changed
+  after the second reading) and "Feature meets measurable outcomes" (ticked before the green log existed).
+  Both ticked again the same day from `C:/GIT/MidiGenesis-tmp/closeout/reads-g22-d.md`, section 5 (outside reader, spec at b8f8474f4c: both met).
