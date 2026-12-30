@@ -108,6 +108,7 @@ private slots:
         w.statusBar()->showMessage(QString(400, QLatin1Char('m')));
         QTRY_VERIFY(statusBarCompact(w.statusBar()));
         QTest::qWait(100);
+        QVERIFY2(button->property("mgStatusShownCompact").toBool(), "the bar was too narrow for this button too, so its short text is the one shown");
         QCOMPARE(button->text(), QStringLiteral("AI: 1 to approve"));
         QVERIFY2(button->width() >= button->minimumSizeHint().width(), qPrintable(QString::number(button->width())));
         checkSummary(w, button, QStringLiteral("AI: 1 to approve"));
