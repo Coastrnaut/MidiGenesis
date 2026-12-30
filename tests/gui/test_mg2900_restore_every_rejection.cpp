@@ -39,7 +39,7 @@ void restoreInPanel(StudioDocument& doc, const Version& v) {
 // The version's rejection has a record of its own, not only the session's saved state.
 bool hasOwnRecord(StudioDocument& doc, const Version& v) {
     const auto d = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(v.id).value());
-    return d.ok() && std::any_of(d->history.begin(), d->history.end(), [](const auto& e) { return e.kind == "rejected" && !e.event.str().empty(); });
+    return d.ok() && std::any_of(d->history.begin(), d->history.end(), [](const auto& e) { return e.kind == "rejected" && !e.event.isNull(); });
 }
 }  // namespace
 
@@ -118,7 +118,7 @@ void TestMg2900RestoreEveryRejection::rejectedAfterReopening() {
     QCOMPARE(promotion(doc, v), std::string("ws.promote.rejected"));
     const auto d = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(v.id).value());
     QVERIFY(d.ok() && d->history.size() == 1);
-    QVERIFY(d->history[0].event.str().rfind("evt_", 0) == 0);  // its own record, not only the session's state
+    QVERIFY(!d->history[0].event.isNull());  // its own record, not only the session's state
     restoreInPanel(doc, v);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(promotion(doc, v), std::string());

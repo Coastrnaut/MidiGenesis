@@ -1830,9 +1830,10 @@ private slots:
         auto u = r.route->readUsage();  // the shared reading was dropped: a normal read is taken
         QVERIFY(u.ok() && !u.value().shared && u.value().weeklyPercent == 50.0);
         QCOMPARE(r.starts().size(), 1);
-        // Five-hour rejected: the pause, never the weekly stop.
+        // Five-hour rejected after that read (one from before it holds nothing, MG-4858): the pause, never the weekly stop.
+        r.t += 10;
         const std::string five = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\","
-                                 "\"rateLimitType\":\"five_hour\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:08Z\"}\n";
+                                 "\"rateLimitType\":\"five_hour\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:18Z\"}\n";
         auto f = r.route->shareReplyReading(five);
         QVERIFY(f && f->fiveHourRejected && !f->weeklyRejected);
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *f).code), QString("cli.usage.five_hour_pause"));
@@ -1851,11 +1852,11 @@ private slots:
         QCOMPARE(QString::fromStdString(next.route->check(next.prepare(), held.value()).code), QString("cli.usage.five_hour_pause"));
         QCOMPARE(next.starts().size(), 0);
         // Extra usage in one event of the reply stops this lane.
-        auto x = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:09Z", "allowed", ",\"isUsingOverage\":true"));
+        auto x = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:19Z", "allowed", ",\"isUsingOverage\":true"));
         QVERIFY(x && x->usingOverage);
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *x).code), QString("cli.usage.extra_usage"));
         // A second lane of the login reads it from the shared file, also after a newer, lower percentage.
-        QVERIFY(r.route->shareReplyReading(event("0.01", "2026-12-22T16:51:11Z", "allowed")));
+        QVERIFY(r.route->shareReplyReading(event("0.01", "2026-12-22T16:51:21Z", "allowed")));
         Rig second;
         second.open("usage_ok.txt");
         second.route->setUsageShareFolder(r.tmp.path());
@@ -2309,7 +2310,8 @@ private slots:
             r.t += 10;
             const auto read = r.route->readUsage();
             QVERIFY2(read.ok(), read.ok() ? "" : read.error().message.c_str());
-            QCOMPARE(startsWith(r, false), 1);
+            QCOMPARE(startsWith(r, true), 1);  // the program read the usage itself, and nothing was sent
+            QCOMPARE(startsWith(r, false), 0);
             QCOMPARE(codeOf(r), QString());
         }
     }
