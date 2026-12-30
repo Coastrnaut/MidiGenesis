@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/evidence/run_all_stops/run_all_stops.cpp, the stand-in entry (mode `entry`): the files of data-model.md, one line in the list of starts, and the waiting form that stops half-way and ends by itself after 60 s (research R3, R5)
+- [ ] T002 In tests/evidence/run_all_stops/run_all_stops.cpp, the stand-in entry (mode `entry`): the files of data-model.md, one line in the list of starts, and the waiting form that stops half-way and ends by itself after 60 s (research R3, R5; FR-009)
 - [ ] T003 In the same file, the made-up root of two entries, the uninterrupted run, the list of points and its check (RSP-000, RSP-001; FR-001, FR-002)
 - [ ] T004 In the same file, the stop at a point, the state of a stopped run and the comparison after its resume, with the refusal before the plan is written (RSP-002 to RSP-008; FR-003 to FR-005, FR-007)
 

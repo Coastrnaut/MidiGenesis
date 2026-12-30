@@ -66,6 +66,22 @@ if(TARGET mg_evidence)
     add_test(NAME evidence.run_all_resume_registered COMMAND mg_core_tests run_all_resume registered ${_mg_hb_args})
     set_tests_properties(evidence.run_all_resume_registered PROPERTIES LABELS evidence TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "run_all_resume_registered: OK")
+    # MG-5368: a run is ended by force at every point that the program names (before each journal record, inside each record, in each
+    # file and while an entry works) and resumed: nothing finished is lost or started again. The entries are this program itself.
+    mg_test_program(mg_core_tests run_all_stops "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_stops/run_all_stops.cpp")
+    target_link_libraries(run_all_stops PRIVATE mg_test_harness hb_test_support)
+    target_include_directories(run_all_stops PRIVATE "${PROJECT_SOURCE_DIR}/tests/r6/pipeline/resume")  # journal_common.h
+    mg_apply_flags(run_all_stops)
+    foreach(_mg_stop IN ITEMS "between_records between" "in_record record" "in_file file")
+        separate_arguments(_mg_stop)
+        list(GET _mg_stop 0 _mg_stop_name)
+        list(GET _mg_stop 1 _mg_stop_mode)
+        add_test(NAME evidence.run_all_stopped_${_mg_stop_name}
+                 COMMAND mg_core_tests run_all_stops ${_mg_stop_mode} --mg-evidence "$<TARGET_FILE:mg_evidence>"
+                         --midigenesis "$<TARGET_FILE:midigenesis>" --source "${PROJECT_SOURCE_DIR}" --stand-in "$<TARGET_FILE:mg_core_tests>")
+        set_tests_properties(evidence.run_all_stopped_${_mg_stop_name} PROPERTIES LABELS evidence TIMEOUT 600
+                             PASS_REGULAR_EXPRESSION "run_all_stops_${_mg_stop_mode}: OK")
+    endforeach()
     # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
     # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
     mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
@@ -235,9 +251,8 @@ endif()
 # pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
 # slot binaries only; offline, never of record.
 # Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
-# governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
 # governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
-# below) and governance.r6_journal_kill_points.
+# below). The journal's stop-and-resume tests are evidence.run_all_stopped_* above (MG-5368; the governance.r6_journal_* ones were retired).
 # MG-970: the bundle and self-check harnesses are C++ programs running `mg_evidence bundle write|verify`, `run-all` and
 # `selfcheck` as subprocesses (converted from tests/r6/pipeline/{bundle,selfcheck}/test_<name>.py; zips read and written
 # with the test-only tests/r6/hb/hb_zip); same names, labels, timeouts and pass patterns.

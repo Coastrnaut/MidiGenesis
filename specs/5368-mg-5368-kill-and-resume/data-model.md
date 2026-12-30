@@ -1,6 +1,6 @@
 # Data model: MG-5368
 
-**Points** of a run with two entries, in order. R: before a journal record. F: inside a file, or while packing.
+**Points** of a run with two entries (E82 depends on E81), in order. R: before a journal record. F: inside a file, or while packing.
 
 | Kind | Names |
 |---|---|
