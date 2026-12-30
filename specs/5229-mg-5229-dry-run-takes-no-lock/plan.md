@@ -67,6 +67,7 @@ tests/qt/CMakeLists.txt                            backlog.mg_5229.<name>
 2. The run lock is made only when a real run or a key check needs it.
 3. The caps of the plan, the credit gate, the limits and the preflight of `production` compare the run alone and say what was not read.
 4. `--spend-records`: the path checks, then no file.
+5. A folder that holds a run is refused before the first file, and a dry run adds nothing to a result.
 
 ## Complexity Tracking
 

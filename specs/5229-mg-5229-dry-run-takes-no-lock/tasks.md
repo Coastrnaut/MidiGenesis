@@ -28,14 +28,20 @@
 - [ ] T006 [US2] Test `dryRunSaysWhatItDidNotRead` in tests/qt/test_real_validation_authz.cpp: the sentence, `recorded_amounts` = `not_read`, no amount as spent or left, the refusal of a run that alone is above a cap
 - [ ] T007 [US2] The caps, the credit gate, the song cap, the limits and the preflight of `production` in tests/tools/real_validation.cpp
 
-## Phase 4: Polish
+## Phase 4: After the outside reading
+
+- [ ] T010 [US2] `dryRunSaysWhatItDidNotRead` for the end date and `--allowance-usd` of all four commands and the upper limits of `production`; `dryRunLeavesTheRecordOfARunAlone`; in tests/qt/test_real_validation_authz.cpp
+- [ ] T011 [US2] `production` uses the fixed limits of the other commands and says "at most"; the last line of an accepted plan; in tests/tools/real_validation.cpp
+- [ ] T012 [US1] A folder that holds a run is refused, and a dry run never adds to a result, in tests/tools/real_validation.cpp
+
+## Phase 5: Polish
 
 - [ ] T008 Build, then `ctest -R "mg_5229|real_validation|real_song|fsc|fsa"` on the merged tree; the log is named here
 - [ ] T009 The planted fault of AC-3 (a real dry run asks for the lock), after the owner's own yes; the log is named here
 
 ## Dependencies
 
-- T001 and T002 first; T003 before T004 and T005; T006 before T007; T008 last. T009 waits for the owner.
+- T001 and T002 first; T003 before T004 and T005; T006 before T007; T010 before T011 and T012; T008 last. T009 waits for the owner.
 
 ## Implementation strategy
 

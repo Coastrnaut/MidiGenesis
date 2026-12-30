@@ -2502,6 +2502,14 @@ std::string aloneAbove(const std::string& code, double worst, std::int64_t limit
     if (worstMicrosOf(worst) <= limitMicros) return {};
     return code + ": the run's worst case " + usd6(worst) + " USD alone exceeds the " + limit;
 }
+std::string verdictLine(const std::string& verdict, bool unread) {
+    return verdict + (unread && verdict == "accepted" ? " (what is already spent was not checked)" : "");
+}
+// Why the run's worst case passes --allowance-usd, "" when it doesn't or none is given.
+std::string aboveAllowance(double worst) {
+    if (!g_share.allowanceMicros || worstMicrosOf(worst) <= *g_share.allowanceMicros) return {};
+    return "budget.over_allowance: the run's worst case " + usd6(worst) + " USD exceeds the allowance " + usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) + " USD";
+}
 // MG-1079 FR-005 limit report (six-decimal USD strings), written only when --allowance-usd is given.
 Json limitReport() {
     Json l = Json::object();
@@ -2646,9 +2654,7 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     }
     if (g_share.allowanceMicros) {
         j["limits"] = limitReport();
-        if (worstMicrosOf(runWorst) > *g_share.allowanceMicros)
-            reasons.push(Json("budget.over_allowance: the run's worst case " + usd6(runWorst) + " USD exceeds the allowance " +
-                              usd6(static_cast<double>(*g_share.allowanceMicros) / 1e6) + " USD"));
+        if (const std::string why = aboveAllowance(runWorst); !why.empty()) reasons.push(Json(why));
     }
     j["verdict"] = reasons.asArray().empty() ? "accepted" : "refused";
     j["reasons"] = reasons;
@@ -2665,7 +2671,7 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
     else if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
                     caps.contains("combined_room_usd") ? (", combined room " + usd6(caps["combined_room_usd"].asDouble())).c_str() : "");
-    std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
+    std::printf("  verdict: %s\n", verdictLine(j["verdict"].asString(), caps.contains("recorded_amounts")).c_str());
     for (const auto& r : reasons.asArray()) std::printf("    - %s\n", r.asString().c_str());
     std::fflush(stdout);
     return reasons.asArray().empty() ? 0 : 3;
@@ -9439,12 +9445,9 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     if (songM > stopM)
         reasons.push(Json("the song's worst case " + std::to_string(song) + " USD exceeds the stop line " + std::to_string(pf.stopLine) +
                           " USD (80% of the run allowance " + std::to_string(allowance) + " USD)"));
-    if (g_share.amountsUnread && songM > capM)  // MG-5229
-        reasons.push(Json("the song's worst case " + std::to_string(song) + " USD alone exceeds the hard cap " + std::to_string(cap) + " USD"));
-    else if (committedM + songM > capM)
+    if (!g_share.amountsUnread && committedM + songM > capM)  // MG-5229: else dryCaps below, with the other fixed limits
         reasons.push(Json("committed " + std::to_string(committed) + " USD plus the song's worst case " + std::to_string(song) +
                           " USD exceeds the hard cap " + std::to_string(cap) + " USD"));
-    pf.accepted = reasons.asArray().empty();
     Json aj = Json::object();
     aj["requested"] = albumRequested;
     aj["worst_usd"] = album;
@@ -9460,8 +9463,15 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
         albumReason = "the song and the album bible together would pass the hard cap";
     } else {
         pf.album = true;
-        albumReason = "fits under the stop line and the hard cap";
+        albumReason = "fits under the stop line and the hard cap" + std::string(g_share.amountsUnread ? ", if enough is left in the share" : "");
     }
+    const double runWorst = song + (pf.album ? album : 0.0);
+    Json fixedLimits = Json::object();
+    if (g_share.amountsUnread) {  // MG-5229 FR-005: no amount is given, also not 0
+        fixedLimits = dryCaps("claude", runWorst, mock, reasons);
+        if (const std::string why = aboveAllowance(runWorst); !why.empty()) reasons.push(Json(why));
+    }
+    pf.accepted = reasons.asArray().empty();
     aj["included"] = pf.album;
     aj["reason"] = albumReason;
     pf.stages = stageTable(pf.album, s.st.qwenMaxTokens);
@@ -9471,9 +9481,9 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     j["mock"] = mock;
     j["hard_cap_usd"] = kHardCapUsd;
     j["cap_usd"] = cap;
-    if (g_share.amountsUnread) {  // MG-5229: no amount, also not 0
-        j["recorded_amounts"] = "not_read";
-        j["note"] = amountsUnreadNote();
+    if (g_share.amountsUnread) {
+        for (const auto& [k, v] : fixedLimits.asObject()) j[k] = v;
+        j["allowance_note"] = "at most; less when less is left in the share";  // of allowance_usd and stop_line_usd
     } else {
         j["committed_usd"] = committed;
         j["remaining_usd"] = remaining;
@@ -9486,7 +9496,7 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     j["qwen_model"] = s.st.qwenModel;
     j["price_source"] = kPriceSource;
     j["claude_song_worst_usd"] = song;
-    j["claude_worst_usd"] = song + (pf.album ? album : 0.0);
+    j["claude_worst_usd"] = runWorst;
     j["album"] = aj;
     j["stages"] = stages;
     j["prompt_version"] = kPromptVersion;
@@ -9505,7 +9515,9 @@ void printPreflight(const Preflight& pf) {
     else
         std::printf("  hard cap %.6f USD, cap %.6f, committed %.6f, remaining %.6f\n", j["hard_cap_usd"].asDouble(), j["cap_usd"].asDouble(),
                     j["committed_usd"].asDouble(), j["remaining_usd"].asDouble());
-    std::printf("  run allowance %.6f USD, stop line (80%%) %.6f USD\n", j["allowance_usd"].asDouble(), j["stop_line_usd"].asDouble());
+    const bool unread = j.contains("recorded_amounts");
+    std::printf(unread ? "  run allowance at most %.6f USD, stop line (80%%) at most %.6f USD; less when less is left in the share\n"
+                       : "  run allowance %.6f USD, stop line (80%%) %.6f USD\n", j["allowance_usd"].asDouble(), j["stop_line_usd"].asDouble());
     std::printf("  %-5s %-7s %7s %6s %12s %12s  %s\n", "stage", "lane", "max_out", "repair", "worst/turn", "worst", "title");
     for (const auto& r : j["stages"].asArray())
         std::printf("  %-5s %-7s %7lld %6lld %12.6f %12.6f  %s\n", r["key"].asString().c_str(), r["lane"].asString().c_str(),
@@ -9520,7 +9532,7 @@ void printPreflight(const Preflight& pf) {
                     l["cap_cumulative_usd"].asString().c_str(), l["allowance_usd"].asString().c_str(), spent.c_str(), g_share.amountsUnread ? "" : " USD",
                     l["run_spent_usd"].asString().c_str(), l["run_reserved_usd"].asString().c_str());
     }
-    std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
+    std::printf("  verdict: %s\n", verdictLine(j["verdict"].asString(), unread).c_str());
     for (const auto& r : j["reasons"].asArray()) std::printf("    - %s\n", r.asString().c_str());
     std::fflush(stdout);
 }
@@ -10171,6 +10183,24 @@ int runFolderGate(const Args& a, const QString& cmd) {
         std::fprintf(stderr, "real.work_folder_used: %s holds the song project of an earlier run, and this start does not continue that run with its "
                              "own --checkpoint and the same song settings; nothing was done. Name a new --work folder; the same --checkpoint replays the saved answers there.\n",
                      work.toStdString().c_str());
+        return 2;
+    }
+    return 0;
+}
+
+// MG-5229: no lock keeps a real dry run out while a lane runs, so it never writes into a folder that holds a run. 0 = go on, 2 = refused.
+int dryRunFolderGate(const QString& outDir) {
+    if (!g_share.amountsUnread || outDir.isEmpty()) return 0;
+    const QDir folder(outDir);
+    for (const char* name : {"result.json", "summary.json", "wire.jsonl", "cells.jsonl", "preflight.json"}) {
+        const QString path = folder.filePath(name);
+        if (!QFileInfo::exists(path)) continue;
+        if (QString(name) == "preflight.json") {  // the plan of an earlier dry run is no run
+            const Json plan = prod::readJsonFile(path);
+            if (plan.isObject() && plan["recorded_amounts"].asString() == "not_read") continue;
+        }
+        std::fprintf(stderr, "real.out_holds_run: %s holds the %s of a run; nothing was written. Name another --out folder for the dry run.\n",
+                     outDir.toStdString().c_str(), name);
         return 2;
     }
     return 0;
@@ -10932,6 +10962,7 @@ int run(const QStringList& args) {
         return testing::kStoppedAtBarrier;
     }
     if (const int code = resolveShare(a); code != 0) return code;
+    if (const int code = dryRunFolderGate(a.get("out")); code != 0) return code;
     std::optional<RingRunLock> ringLock;  // MG-5229: made only for a run that needs it; a dry run must not stand in the way of a paid one
     if (g_share.ring && !g_share.mock && !g_share.amountsUnread && !ringLock.emplace().acquire()) {
         std::fprintf(stderr, "blocked: %s; nothing was sent\n", ringLock->reason("another key-ring run of real_validation is active (one at a time)"));
@@ -10956,7 +10987,7 @@ int run(const QStringList& args) {
     else if (cmd == "production") code = cmdProduction(a);
     else return 2;
     closeSpendRecords();  // MG-1337
-    stampRecords(a.get("out"), started);
+    if (!g_share.amountsUnread) stampRecords(a.get("out"), started);  // MG-5229: a result there now is the one of a lane
     if (recordFailed()) {  // MG-1134 FR-020, whatever else the command reports
         std::fprintf(stderr, "real.record_write: not written: %s; no further request was sent after that; %s\n", failedRecordFiles().c_str(),
                      kRecordNextStep);

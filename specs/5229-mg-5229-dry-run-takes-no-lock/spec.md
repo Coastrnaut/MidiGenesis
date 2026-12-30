@@ -35,6 +35,8 @@ These are the builder's decisions, each reversible, reported to the lead.
 - Q: May the person still give `--spend-file FILE` to a dry run without a share? → A: Yes, as before. The person names that file, it is only read, and no share or key belongs to it.
 - Q: Is the budget profile still read? → A: Yes. `--budget-profile FILE` is a file with limits that the person names. It is no ledger, and a lane doesn't write it. The profile's ledger beside the key ring ledger, which says whether an owner-only share is open, is a live record and isn't read. The plan says that this was not checked.
 - Q: What happens to `--spend-records FILE` on a real dry run with a share? → A: The checks of the path stay. No file is written, because its first line holds amounts of the key ring and a dry run has no answer to record.
+- Q: What if `--out` names the folder of a run? → A: The dry run stops with exit 2 and writes nothing there. The lock used to keep it out of a live lane's folder; now nothing else would. The plan of an earlier dry run there is replaced as before.
+- Q: `production` takes its run allowance and stop line from the money left. What does its plan say? → A: The highest they can be, called "at most", and that they are less when less is left.
 - Q: Does a real dry run need to know where the live records are? → A: No. It works too where their folder isn't known.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -69,8 +71,11 @@ The person must not take "accepted" for "there is enough money left".
 2. **Given** a run whose worst case alone is above the cap, **When** the real dry run ends, **Then** the verdict is `refused` with the reason, exit 3.
 3. **Given** a practice dry run whose worst case doesn't fit the amounts in its own ledger, **When** it ends, **Then** it is refused as before.
 
+4. **Given** a real dry run of `production` with a share, **When** it ends, **Then** its run allowance, stop line and "the album fits" are given as "at most" or "if enough is left", in print and in the written plan.
+
 ### Edge Cases
 
+- `--out` holds a result, a summary, a request log, finished cells or the plan of a real `production` run: exit 2 with the name of the file, and nothing is written.
 - `--dry-run yes --preflight yes` with a real share: a key check. It needs a record, takes the run lock and reads the key, as before.
 - `--backend cli` with a dry run: nothing is booked, the plan says so as before, and no lock is taken.
 - A name that is no share, or `--spend-file` beside `--share`: refused with exit 2 as before, without a look at the live records.
@@ -82,12 +87,14 @@ The person must not take "accepted" for "there is enough money left".
 
 - **FR-001**: A real dry run MUST NOT ask for the run lock or the money lock.
 - **FR-002**: A real dry run with a share MUST NOT open, list or look for any live record, and MUST NOT need to know where they are.
-- **FR-003**: A real dry run MUST print and write its plan with every cell, its worst case and the run's worst case, with the same amounts as today.
-- **FR-004**: The plan of a real dry run with a share MUST say in print and in the written file that what is already spent was not read, and that a real run checks it before its first request. It MUST NOT give a recorded amount or an amount left, also not 0. For a budget profile it MUST add that it was not checked whether the share is open and whether the keys belong to the profile.
-- **FR-005**: The verdict of a real dry run with a share MUST still be `refused` when the run's worst case alone is above the share's cap, the cap over all shares, the credit gate (`fullsong`), the allowance of this run or the profile's cap, or when the end date has passed.
+- **FR-003**: A real dry run MUST print and write its plan with every cell, its worst case and the run's worst case, with the same worst cases as today.
+- **FR-004**: When Claude is paid, the plan of a real dry run with a share MUST say in print and in the written file that what is already spent was not read, and that a real run checks it before its first request. It MUST NOT give a recorded amount or an amount left, also not 0. A limit that
+  depends on the amount left MUST be called the highest it can be. An accepting last line MUST say that what is already spent was not checked. For a budget profile it MUST add that it was not checked whether the share is open and whether the keys belong to the profile.
+- **FR-005**: The verdict of a real dry run with a share MUST still be `refused` when the run's worst case alone is above the share's cap, the cap over all shares, the credit gate (`fullsong`), the allowance of this run or the profile's cap, or when the end date has passed. This holds for each of the four commands.
 - **FR-006**: Real runs, key checks and practice runs, dry or not, MUST keep their locks, checks, texts and exit codes.
 - **FR-007**: A real dry run MUST send nothing and read no key, as before.
 - **FR-008**: `--spend-records FILE` on a real dry run with a share MUST keep its checks of the path and write no file.
+- **FR-009**: A real dry run with a share MUST NOT write into a folder that holds a run, and MUST NOT change a result that a lane writes there meanwhile.
 
 ## Success Criteria *(mandatory)*
 
