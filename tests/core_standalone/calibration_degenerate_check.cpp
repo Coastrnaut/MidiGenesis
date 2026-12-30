@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/core/project.h"
@@ -62,6 +63,10 @@ MG_TEST_MAIN(calibration_degenerate_check) {
     // ---- US1: fewer degenerate bands in every style ----
     const auto c1 = countsOf(p1.value()), c2 = countsOf(p2.value());
     CD_CHECK(c1.size() == 3 && c2.size() == 3);
+    // SC-003: the original set's report stays as it is. Pinned as degenerate and sufficient bands in each style (2026-12-29); the counts in
+    // the spec (35 of 94, 43 of 95, 25 of 95) are of a smaller metric catalogue. A new metric changes these numbers on purpose.
+    const std::map<std::string, std::pair<int, int>> pinned = {{"pop_rock", {51, 132}}, {"common_practice", {57, 127}}, {"electronic", {43, 133}}};
+    for (const auto& [style, want] : pinned) CD_CHECK(c1.count(style) && c1.at(style).degenerate == want.first && c1.at(style).sufficient == want.second);
     for (const auto& [style, a] : c1) {
         const auto& b = c2.at(style);
         std::printf("%s: original set %d of %d degenerate; richer set %d of %d degenerate\n", style.c_str(), a.degenerate, a.sufficient,
