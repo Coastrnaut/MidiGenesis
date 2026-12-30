@@ -43,7 +43,7 @@
 
 - [ ] T011 Run `core.r6_mgl_version_corpus` and `core.r6_mgl_migration_registry` unchanged; record in research.md that no corpus document has a finding (or list the warnings if any)
 - [ ] T012 Run planted faults F1-F4, record the failing test in research.md, revert
-- [ ] T013 Run the feature regex and the touched-area tests through the test token
+- [x] T013 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: mgl.name_validation no. 5380, core.r6_mgl_version_corpus no. 427, core.r6_mgl_migration_registry no. 428, governance.interface_index no. 877 and governance.r6_test_honesty no. 4626 Passed; touched areas: cli.mgl_* 106, mcp.* 68 and workspace.* 14 Passed; mcp.export_musicxml_xsd skipped) Run the feature regex and the touched-area tests through the test token
 
 ## Dependencies
 

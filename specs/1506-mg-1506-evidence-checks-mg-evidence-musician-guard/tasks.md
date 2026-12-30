@@ -52,9 +52,9 @@ T001 first; then the stories in order, because they share integrity.cpp; T008 ->
 
 ## Phase 8: Convergence
 
-- [ ] T016 Bring evidence.kit_records_sealed_names into the gate (drop `full` or add a gate-scoped case) per FR-007, FR-010 and SC-003 (partial)
-- [ ] T017 Bring evidence.kit_records_bundle_parts into the gate per FR-001, FR-004..FR-006 and SC-002 (partial)
-- [ ] T018 Bring evidence.kit_records_sha256sums into the gate per FR-002, FR-003, FR-011 and SC-001 (partial)
+- [x] T016 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: evidence.kit_records_sealed_names no. 4992 Passed in the gate) Bring evidence.kit_records_sealed_names into the gate (drop `full` or add a gate-scoped case) per FR-007, FR-010 and SC-003 (partial)
+- [x] T017 (the same log, evidence.kit_records_bundle_parts no. 4990 Passed) Bring evidence.kit_records_bundle_parts into the gate per FR-001, FR-004..FR-006 and SC-002 (partial)
+- [x] T018 (the same log, evidence.kit_records_sha256sums no. 4991 Passed) Bring evidence.kit_records_sha256sums into the gate per FR-002, FR-003, FR-011 and SC-001 (partial)
 
 ## Gate 4c review (2026-12-25)
 

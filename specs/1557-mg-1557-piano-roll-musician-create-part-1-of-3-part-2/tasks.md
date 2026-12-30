@@ -23,7 +23,7 @@
 
 ## Phase 3: Outside converge (2026-12-25)
 
-- [ ] T007 FR-004 on the MCP route: `generator.describe` for rg_metric_displacement returns the rhythm-only text as `seed_note` (tests/unit/test_mcp_generators.cpp, describeSeedNote) (written 2026-12-25; not built)
+- [x] T007 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: test_mcp_generators no. 1343 Passed, slot describeSeedNote) FR-004 on the MCP route: `generator.describe` for rg_metric_displacement returns the rhythm-only text as `seed_note` (tests/unit/test_mcp_generators.cpp, describeSeedNote) (written 2026-12-25; not built)
 - [X] T008 Edge cases: an engine whose seed changes only the loudness, or only the length, gets the same text (tests/core_standalone/seed_note_check.cpp, check 6). "Several pitched tracks" can't occur: an engine run returns one note list (written 2026-12-25; 2026-12-30: backlog.cap_0181.ac01_engine_seed_sensitivity_reported Passed at 1f8ed4413d, C:/GIT/MidiGenesis-tmp/closeout/g22-a-core-green-1f8ed4413d.log)
 
 ## Dependencies

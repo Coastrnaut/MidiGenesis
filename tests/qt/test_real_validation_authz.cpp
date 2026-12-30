@@ -138,6 +138,7 @@ private slots:
     void dryRunTakesNoLock();
     void dryRunOpensNoLiveRecord();
     void dryRunSaysWhatItDidNotRead();
+    void dryRunRefusesASongCapAboveTheShare();
     void dryRunLeavesTheRecordOfARunAlone();
     void anyDryRunLeavesTheRecordOfARunAlone();
     void practiceDryRunKeepsToPracticeFolders();
@@ -1410,6 +1411,21 @@ void TestRealValidationAuthz::dryRunSaysWhatItDidNotRead() {
         QVERIFY(d.plan["album"]["included"].asBool());
         QVERIFY2(d.text.contains("included: fits under the stop line and the hard cap, if enough is left in the share"), qPrintable(d.text));
     }
+}
+
+// US2: a song cap above the share's cap is refused, and the reason names the share's cap, since what is left of it was not read.
+void TestRealValidationAuthz::dryRunRefusesASongCapAboveTheShare() {
+    const QStringList args = dryRuns().front().second + QStringList{"--variant", "plan_only", "--song-cap-usd"};
+    const Dry equal = dryRun("fullsong", args + QStringList{"400"}, "songcap-equal", path("songcap-studio"));
+    QVERIFY2(equal.code == 0 && equal.plan["verdict"].asString() == "accepted" && !equal.text.contains("budget.song_cap_over_room"), qPrintable(equal.text));
+    const Dry above = dryRun("fullsong", args + QStringList{"400.000001"}, "songcap-above", path("songcap-studio"));
+    QVERIFY2(above.code == 3 && above.plan["verdict"].asString() == "refused", qPrintable(above.text));
+    QCOMPARE(above.plan["song_cap_usd"].asDouble(), 400.000001);
+    QCOMPARE(int(above.plan["reasons"].asArray().size()), 1);
+    QCOMPARE(QString::fromStdString(above.plan["reasons"].asArray()[0].asString()),
+             QString("budget.song_cap_over_room: the song cap is above the share's cap of 400.000000 USD"));
+    QVERIFY(spyZero());
+    QVERIFY(!QFileInfo::exists(path("songcap-studio")));
 }
 
 // A folder that holds a run is refused before anything is written there. The plan of an earlier dry run is no run.
