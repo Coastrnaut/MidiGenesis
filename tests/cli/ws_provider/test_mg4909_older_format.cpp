@@ -333,12 +333,21 @@ private slots:
     void couldNotBeChecked() {
         const QString dir = tmp_.filePath(QStringLiteral("busy"));
         QVERIFY(makeOlder(dir, source_, 3));
-        for (const char* fault : {"ws.store.busy", "ws.store.io"}) {
-            const OpenHook hook([fault](ws::SqliteOptions& o) {
-                if (o.integrityCheckOnly) o.simulatedReadOnlyOpenFailureForTest = fault;
+        // The second open fails with the fault. The first one leaves its journal helper files beside the song; an I/O fault
+        // is read as unchangeable instead only when they are gone.
+        const QString wal = songFile(dir) + QStringLiteral("-wal"), shm = songFile(dir) + QStringLiteral("-shm");
+        for (const auto& [fault, answered] : {std::pair{"ws.store.busy", false}, {"ws.store.io", false}, {"ws.store.io", true}}) {
+            const OpenHook hook([&wal, &shm, fault = fault, answered = answered](ws::SqliteOptions& o) {
+                if (!o.integrityCheckOnly) return;
+                o.simulatedReadOnlyOpenFailureForTest = fault;
+                if (answered) {
+                    QCOMPARE(QFileInfo(wal).size(), qint64(0));  // nothing of the song lies in it
+                    QVERIFY((!QFile::exists(wal) || QFile::remove(wal)) && (!QFile::exists(shm) || QFile::remove(shm)));
+                } else if (!QFile::exists(wal)) {
+                    QFile f(wal);
+                    QVERIFY(f.open(QIODevice::WriteOnly));
+                }
             });
-            // The second open fails with the fault; an I/O fault without journal files is read as unchangeable instead.
-            const bool answered = std::string(fault) == "ws.store.io";
             const Out v = runWs({"validate", u8(dir)});
             const Json h = runWs({"health", u8(dir), "--json"}).json();
             QCOMPARE(v.code, answered ? wscli::kExitOk : wscli::kExitValidation);
@@ -627,10 +636,12 @@ private slots:
         const QByteArray before = bytesOf(songFile(dir));
         std::string said;
         QVERIFY(allExit(dir, wscli::kExitValidation, &said));
-        QVERIFY2(has(said, "upgrade steps: ws.store.corrupt") && !has(said, "was changed"), said.c_str());
+        // Unreadable, not altered: neither sentence about an altered record ("nothing was changed" is said, and is right).
+        const auto altered = [](const std::string& text) { return has(text, "earlier upgrades was changed") || has(text, "ws.schema.pin"); };
+        QVERIFY2(has(said, "upgrade steps: ws.store.corrupt") && !altered(said), said.c_str());
         const Out r = runWs({"backup", u8(dir)});
         const std::string all2 = r.out + r.err;
-        QVERIFY2(r.code == wscli::kExitValidation && has(all2, "ws.health.corrupt") && !has(all2, "was changed"), all2.c_str());
+        QVERIFY2(r.code == wscli::kExitValidation && has(all2, "ws.health.corrupt") && !altered(all2), all2.c_str());
         QCOMPARE(bytesOf(songFile(dir)), before);
     }
 
