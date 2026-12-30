@@ -102,6 +102,7 @@ From closeout/converge-5362.md (outside reading of 12e7f3d7a5, findings F1 to F3
 - [ ] T013 Print the final hash and the sha256 of the report of the compose without a fault in `tests/workspace/parallel_context/results_kept_check.cpp`, run it with the program of 6b10a8a7ae and with the
   tip's, compare them and name both logs per SC-003 (partial). The line is printed since the commit after 6c8dc87a56; the two runs (`quickstart.md`, "The same song as before") and their logs are open
 - [ ] T014 Say in `specs/5362-mg-5362-keep-merged-results/spec.md`, Edge Cases, that a move in a group without a fitting part is noticed at the next group that has one per FR-005 (partial)
-- [ ] T015 A case with a moved draft and a reached time limit in the same group in `tests/workspace/parallel_context/results_kept_check.cpp`: each range has its own reason and no review runs per Edge Cases (partial)
+- [ ] T015 A case with a moved draft and a reached time limit in the same group in `tests/workspace/parallel_context/results_kept_check.cpp`: each range has its own reason and no review runs per Edge Cases (partial).
+  Written: `checkDraftMovedAndTimeUp` (`batch`, with W1) and `checkComposeMovedAndTimeUp` (`compose`, with W2); a log is open
 - [ ] T016 In `tests/workspace/parallel_context/results_kept_check.cpp`, count the stored parts before the sentence W1 in every case with a failed write, and print the error when the compose with a moved draft
   fails, so that a red run shows the loss itself (closeout/reads-5362.md, third reading, R1). Written after the logs of T002, T003 and T005; the runs of T013 are the first with it

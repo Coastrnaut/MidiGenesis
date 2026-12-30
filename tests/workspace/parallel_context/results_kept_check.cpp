@@ -1,8 +1,8 @@
 // Qt-free check of MG-5362 (specs/5362-mg-5362-keep-merged-results): finished parts are kept as candidates when a group ends
 // without a stored joined draft. `batch`: the draft's write fails, a candidate's write fails too, the head can't be read, a
 // held-back part can't be stored, the song is read-only, the draft moved meanwhile. `compose`: a short song whose draft a person
-// edits during the run isn't called complete, and one without a fault stays as it was. Local work functions and a counting
-// stand-in only; no provider and no network.
+// edits during the run isn't called complete, also when the time limit is reached in the same group, and one without a fault stays
+// as it was. Local work functions and a counting stand-in only; no provider and no network.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -305,6 +305,33 @@ int checkDraftMoved() {
     return 0;
 }
 
+// The draft moved, and the time limit was reached before the last part started: the finished parts are kept, the last one keeps its
+// own reason and isn't counted as finished. Then the same with a failed write.
+int checkDraftMovedAndTimeUp() {
+    for (const bool writeFails : {false, true}) {
+        World w;
+        if (setup(w)) return 1;
+        std::string movedTo;
+        std::vector<RoleJob> jobs{job("harmony", "harmony_specialist", "Chords", 1, 2, 57),
+                                  job("melody", "melody_specialist", "Lead", 3, 4, 72, personMovesMain(w, movedTo, writeFails ? 0 : -1)),
+                                  job("bass", "bass_specialist", "Bass", 5, 6, 40)};
+        jobs[2].work = [](const ws::Snapshot&, SharedBudget&) -> Result<Json> { return Error{"orch.parallel.budget_time", "the time limit was reached"}; };
+        auto r = run(w, jobs);
+        CHECK(!movedTo.empty() && r.ok() == !writeFails);
+        CHECK((storedThree(w, jobs) == std::vector<int>{writeFails ? 0 : 1, 1, 0}));
+        CHECK(w.svc->snapshot("main").take().token.str() == movedTo && draftsNamed(*w.svc, "parallel/") == 0);
+        if (writeFails) {
+            CHECK(r.error().code == "ws.store.io");
+            CHECK(endsWith(r.error().message, "; 1 of 2 finished parts were kept as candidates"));
+            continue;
+        }
+        CHECK(r.value().baseMoved && r.value().jobs.size() == 3);
+        CHECK(r.value().jobs[0].candidateRecordHash && r.value().jobs[1].candidateRecordHash && !r.value().jobs[2].candidateRecordHash);
+        CHECK(r.value().jobs[2].outcome == JobOutcome::BudgetExhausted && r.value().jobs[2].errorCode == "orch.parallel.budget_time");
+    }
+    return 0;
+}
+
 // ---------------- compose ----------------
 
 gen::ComposeRequest shortSong() {
@@ -385,6 +412,24 @@ private:
     std::atomic<int>& sent_;
 };
 
+// The person edits the newest draft: one note's loudness. Empty when it didn't work.
+struct DraftEdit {
+    std::string branch, hash;
+};
+DraftEdit editNewestDraft(ws::WorkspaceService& svc) {
+    DraftEdit done{newestDraft(svc), {}};
+    auto bridge = ws::DocumentBridge::attach(svc, done.branch);
+    if (!bridge.ok()) return done;
+    Composition c = bridge.value().score();
+    for (auto& t : c.tracks)
+        if (!t.notes.empty()) {
+            t.notes.front().velocity = t.notes.front().velocity == 33 ? 34 : 33;
+            break;
+        }
+    if (bridge.value().edit(c, "the person's edit during the compose").ok()) done.hash = svc.snapshot(done.branch).take().revision.envelopeHash;
+    return done;
+}
+
 int checkComposeMoved() {
     const Planned planned = plannedParts();
     CHECK(planned.ok);
@@ -411,16 +456,9 @@ int checkComposeMoved() {
     o.onStage = [&](const StageProgress& p) {
         if (stagesSeen.empty() || stagesSeen.back() != p.name) stagesSeen.push_back(p.name);
         if (p.name != "rhythm" || !edited.empty()) return;
-        edited = newestDraft(svc);
-        auto bridge = ws::DocumentBridge::attach(svc, edited);
-        if (!bridge.ok()) return;
-        Composition c = bridge.value().score();
-        for (auto& t : c.tracks)
-            if (!t.notes.empty()) {
-                t.notes.front().velocity = t.notes.front().velocity == 33 ? 34 : 33;
-                break;
-            }
-        if (bridge.value().edit(c, "the person's edit during the compose").ok()) editedHash = svc.snapshot(edited).take().revision.envelopeHash;
+        const DraftEdit done = editNewestDraft(svc);
+        edited = done.branch;
+        editedHash = done.hash;
     };
     auto r = runFullSongWorkflow(svc, o);
     CHECK(!editedHash.empty());
@@ -474,6 +512,98 @@ int checkComposeMoved() {
     return 0;
 }
 
+// The person edits the draft when the stage "rhythm" starts, and the time limit is reached after the first part with notes of that
+// stage's first group. That part is kept and named with its own reason, the rest of the group is named as out of time.
+int checkComposeMovedAndTimeUp() {
+    auto made = gen::composeSong(shortSong());
+    CHECK(made.ok());
+    const Composition reference = std::move(made).take();
+    std::optional<StudyWindow> finished;     // the first part of the group that has notes
+    std::vector<StudyWindow> outOfTime;      // every part behind it, also one without notes: it wasn't started
+    int startedParts = 0;                    // of the group, up to and with `finished`
+    std::size_t written = 0, later = 0;
+    for (const auto& w : studyWindows(reference)) {
+        const bool notes = !windowPatch(reference, w).add.empty();
+        if (inGroup(w, {TaskKind::Bass, TaskKind::Rhythm}, 0)) {
+            if (finished) {
+                outOfTime.push_back(w);
+                continue;
+            }
+            ++startedParts;
+            if (notes) finished = w;
+        } else if (notes) {
+            ++(w.kind == TaskKind::Harmony || w.kind == TaskKind::Motif ? written : later);
+        }
+    }
+    CHECK(finished && !outOfTime.empty() && written > 0 && later > 0);
+
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "song").take();
+    std::atomic<int> sent{0};
+    DraftEdit edit;
+    int readings = 0;  // of the clock since the edit: each part of the group reads it once before it starts
+    FullSongOptions o;
+    o.request = shortSong();
+    o.critiqueRounds = 1;
+    o.workers = 1;  // the parts run in order
+    o.variant = WorkflowVariant::PlanOnly;
+    o.providers = [&sent] { return std::make_unique<CountingStandIn>(sent); };
+    o.providerWindows = [](const StudyWindow& w) { return w.kind == TaskKind::Orchestration; };
+    o.budget.maxWallMs = 1000;
+    o.clock = [&]() -> std::int64_t { return !edit.hash.empty() && ++readings > startedParts ? 5000 : 0; };
+    o.onStage = [&](const StageProgress& p) {
+        if (p.name == "rhythm" && edit.branch.empty()) edit = editNewestDraft(svc);
+    };
+    auto r = runFullSongWorkflow(svc, o);
+    CHECK(!edit.hash.empty());
+    if (!r.ok()) std::fprintf(stderr, "the compose with a moved draft and a time limit ended with %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
+    CHECK(r.ok());
+    const FullSongReport& rep = r.value();
+
+    // Nothing is lost: the person's edit is in the named draft, and the finished part with all its notes is a candidate.
+    CHECK(rep.finalBranch == edit.branch && rep.finalHash == edit.hash);
+    std::size_t candidates = 0, notesKept = 0;
+    for (const auto& b : svc.branches().take()) {
+        if (b.name.rfind("candidate/", 0) != 0) continue;
+        ++candidates;
+        const Composition kept = svc.snapshot(b.name).take().envelope.score;
+        for (const auto& t : kept.tracks)
+            if (t.name == finished->track) notesKept += t.notes.size();
+    }
+    CHECK(candidates == 1 && notesKept == windowPatch(reference, *finished).add.size());
+
+    // Both are said, each for its own bar ranges.
+    CHECK(songOutcome(rep) == SongOutcome::Incomplete && !rep.stop);
+    std::size_t moved = 0, timed = 0, notAsked = 0, writtenFound = 0;
+    for (const auto& m : rep.missing) {
+        if (m.reason == "draft_moved") {
+            ++moved;
+            CHECK(m.key == finished->key && m.code == kMovedCode);
+        } else if (m.reason == missing::kBudget) {
+            ++timed;
+            CHECK(m.code == "orch.parallel.budget_time");
+            CHECK(std::any_of(outOfTime.begin(), outOfTime.end(), [&m](const StudyWindow& w) { return w.key == m.key; }));
+        } else {
+            CHECK(m.reason == missing::kNotAsked);
+            ++notAsked;
+        }
+    }
+    for (const auto& s : rep.sections) writtenFound += s.written;
+    CHECK(moved == 1 && timed == outOfTime.size() && notAsked == later && writtenFound == written);
+    const auto lines = missingPartLines(rep);
+    const std::string line = finished->track + ", bars " + std::to_string(finished->fromBar) + "-" + std::to_string(finished->toBar) + ": " + kMovedWords + " (" +
+                             kMovedCode + ")";
+    CHECK(std::find(lines.begin(), lines.end(), line) != lines.end());
+    CHECK(std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return endsWith(l, ": the budget is used up (orch.parallel.budget_time)"); }));
+    CHECK(rep.timeStop && rep.timeStop->remaining.size() == outOfTime.size());
+    CHECK(std::none_of(rep.timeStop->remaining.begin(), rep.timeStop->remaining.end(), [&](const RemainingWindow& x) { return x.key == finished->key; }));
+
+    // No review and no further request.
+    CHECK(rep.roundsRun == 0 && rep.critiqueStop == kTimeStopCritique && sent == 0);
+    for (const auto& s : rep.stages) CHECK(s.name != "review" && s.name != "orchestration");
+    return 0;
+}
+
 int checkComposeUnchanged() {
     const Planned planned = plannedParts();
     CHECK(planned.ok);
@@ -511,13 +641,13 @@ MG_TEST_MAIN_ARGS(results_kept_check, int argc, char** argv) {
     if (part == "batch") {
         // Every case runs, so one red case doesn't hide another.
         const int red = checkDraftWriteFails() + checkNothingFinished() + checkDraftUnreadable() + checkHeldBackWriteFails() + checkEveryWriteRefused() +
-                        checkDraftMoved();
+                        checkDraftMoved() + checkDraftMovedAndTimeUp();
         if (red) return 1;
         std::printf("results_kept_check batch: OK\n");
         return 0;
     }
     if (part == "compose") {
-        const int red = checkComposeMoved() + checkComposeUnchanged();
+        const int red = checkComposeMoved() + checkComposeMovedAndTimeUp() + checkComposeUnchanged();
         if (red) return 1;
         std::printf("results_kept_check compose: OK\n");
         return 0;
