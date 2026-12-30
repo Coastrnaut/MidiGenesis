@@ -525,7 +525,12 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
                 break;
             }
         }
-        if (!with.empty() || !staleWith.empty() || options.storeJobCandidates) {
+        // The change on the combined draft of the results merged so far. One that no longer fits there is a conflict too, and
+        // like every conflict it is stored, also when merged results are not (ParallelOptions::storeJobCandidates).
+        std::optional<IngestResult> applied;
+        if (with.empty() && staleWith.empty()) applied = checkNotePatch(merged, job.scope, in.patch);
+        const bool fits = applied && applied->outcome == IngestOutcome::Accepted && applied->candidate;
+        if (!fits || options.storeJobCandidates) {
             auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock},
                                                  base, in, ws::utcNow());
             if (!stored.ok()) return stored.error();
@@ -547,8 +552,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             report.jobs.push_back(std::move(jr));
             continue;
         }
-        const IngestResult applied = checkNotePatch(merged, job.scope, in.patch);
-        if (applied.outcome != IngestOutcome::Accepted || !applied.candidate) {
+        if (!fits) {
             // Disjoint by footprint but not applicable on the combined draft: keep it separate, never force it.
             jr.outcome = JobOutcome::Conflict;
             jr.conflictWith = "merged-draft";
@@ -556,7 +560,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             report.jobs.push_back(std::move(jr));
             continue;
         }
-        merged = *applied.candidate;
+        merged = *applied->candidate;
         mergedFootprints.push_back(MergedEntry{job.key, in.footprint, harmonic});
         anyMerged = true;
         jr.outcome = JobOutcome::Merged;

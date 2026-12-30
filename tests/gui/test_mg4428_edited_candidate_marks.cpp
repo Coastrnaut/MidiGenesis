@@ -3,10 +3,12 @@
 // model (specs/4428-mg-4428-edited-candidate-marks). The candidate of a stand-in model is planted in the song folder; no
 // provider, no network. Slots:
 //   ac01 windowEditHasTwoAuthors: Edit as child, a key press in the roll, Keep as child, Apply; a new window; undo.
+//   ac01 redoAndDiscardKeepTheMarks: Edit > Undo and Redo; the tab's Undo, Discard, the applied version restored.
 //   ac02 fileEditHasTwoAuthors: `candidate export`, a changed file, `candidate edit`, Apply in the window.
 //   ac03 exportAndHistoryNameModel: `studio export --ai-provenance` and `studio revision show`.
 //   ac04 offlineVariantStaysPersons: the same edit of an offline engine's candidate names no model.
 #include "mg_test_main.h"
+#include <QAction>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
@@ -246,6 +248,41 @@ private slots:
         QVERIFY(selectId(*tab, child));
         QVERIFY2(tab->undoSelected(), qPrintable(tab->statusText()));
         QCOMPARE(marks(again), std::string(16, 'P'));
+    }
+
+    // FR-007 in the window: Edit > Undo and Redo, then Undo of the tab, Discard, and the applied version restored.
+    void redoAndDiscardKeepTheMarks() {
+        QTemporaryDir d;
+        const QString folder = d.filePath("song");
+        const auto parent = plantSong(folder, orch::CandidateSource::AiVerb, true);
+        QVERIFY(parent);
+        MainWindow w(options(d, folder));
+        w.show();
+        CandidateFlowPanel* tab = keptTab(w);
+        QVERIFY(tab);
+        const std::string child = editInWindow(*tab, *parent);
+        QVERIFY(!child.empty());
+        QVERIFY(applyInTab(*tab, child));
+        QCOMPARE(marks(w), expected("PAAAA"));
+        const QString applied = QString::fromStdString(w.document()->workspaceService()->snapshot("main").value().revision.id.str());
+        auto* undo = w.findChild<QAction*>("actionUndo");
+        auto* redo = w.findChild<QAction*>("actionRedo");
+        QVERIFY(undo && redo);
+        undo->trigger();
+        QCOMPARE(marks(w), std::string(16, 'P'));
+        redo->trigger();
+        QCOMPARE(marks(w), expected("PAAAA"));
+        QVERIFY(tab->refresh());
+        QVERIFY(selectId(*tab, child));
+        QVERIFY2(tab->undoSelected(), qPrintable(tab->statusText()));
+        QCOMPARE(marks(w), std::string(16, 'P'));
+        QVERIFY(selectId(*tab, child));
+        QVERIFY2(tab->discardSelected(), qPrintable(tab->statusText()));
+        QVERIFY2(selectId(*tab, *parent) && tab->discardSelected(), qPrintable(tab->statusText()));
+        QCOMPARE(tab->rowCount(), 0);
+        QString why;
+        QVERIFY2(w.document()->restoreVersion(applied, &why), qPrintable(why));
+        QCOMPARE(marks(w), expected("PAAAA"));  // read from the discarded child
     }
 
     void fileEditHasTwoAuthors() {

@@ -141,7 +141,8 @@ AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     net.mode = qt::NetworkMode::LocalOnly;
     // The window's key store, and only the key stored for the saved address (MG-4734).
     std::shared_ptr<qt::CredentialStore> store = store_ ? store_ : std::shared_ptr<qt::CredentialStore>(qt::makePlatformCredentialStore());
-    const auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
+    auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
+    cfg.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-2335 FR-003: Offline stops this check too
     std::atomic<bool> cancel{false};
     const auto list = qt::listCompatibleModels(cfg, cancel);
     if (!list.ok) {

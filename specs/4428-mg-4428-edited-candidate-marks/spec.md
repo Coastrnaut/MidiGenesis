@@ -141,7 +141,9 @@ it. In the piano roll the two notes are theirs. The rest of the candidate's note
   child was discarded.
 - **FR-008**: An export with the AI mark on MUST carry the mark and name the model for such a version.
 - **FR-009**: Versions and kept candidates stored before this feature MUST be read as before. Nothing stored is rewritten.
-- **FR-010**: A version's own record MUST get no new field, so that earlier builds still read the song.
+- **FR-010**: A version's own record MUST get no new field, so that earlier builds still read the song. A kept child does get one, the
+  note of its edit. An earlier build passes over it: it lists the child as an ordinary kept candidate, reports no damage, and shows neither
+  the model nor whose notes are whose. A child applied there is stored as the person's work alone, as before this feature.
 - **FR-011**: A kept child whose record of the person's notes is malformed, or names a note that the child does not hold, MUST be listed as
   damaged and MUST NOT be applied.
 - **FR-012**: The record holds note numbers and the model's label only. No provider is contacted, and no text, prompt or path is stored.

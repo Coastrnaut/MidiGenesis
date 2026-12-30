@@ -163,7 +163,7 @@ void checkSongs(mgh::Report& rep, const Planted& pl, const JsonValue& man, const
     }
     const std::map<std::string, std::string> want = {
         {"file", "release/reference_plan_s7.mid"}, {"kind", "midi"}, {"experiment", "E93"}, {"arm", "release"},
-        {"unit", "reference_plan"}, {"seed", "7"}, {"sha256", mgh::sha256Hex(bytes)}};
+        {"unit", "reference_plan"}, {"seed", "7"}, {"model", ""}, {"sha256", mgh::sha256Hex(bytes)}};
     bool listed = false;
     for (const auto& row : rows) {
         bool all = true;
@@ -325,7 +325,7 @@ int caseRunner(const Env& env) {
         }
     }
     rep.check(r.exitCode == 0 && isNull(man.find("fixture_set_sha256")) && fx && contains(str(*fx, {"detail"}), "missing"),
-              "RN-024", "missing fixture manifest not recorded as null: " + canon(man.find("fixture_set_sha256")) + " " + canon(fx));
+              "RN-025", "missing fixture manifest not recorded as null: " + canon(man.find("fixture_set_sha256")) + " " + canon(fx));
     return rep.finish();
 }
 

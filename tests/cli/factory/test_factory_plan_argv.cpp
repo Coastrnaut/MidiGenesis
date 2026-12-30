@@ -5,7 +5,7 @@
 //             hash; a mock arm shows `argv_sha256 -`; after a send the record's argv_sha256 is the planned one and the run
 //             label's flags field is cell 1's hash.
 //   mismatch  cli.factory_argv_mismatch: after consent the fake route's test-only extra argument (--fake-extra-arg) changes
-//             the command line: exit 4, factory.argv_mismatch with both hashes, the fake never starts; run again: the same;
+//             the command line: exit 4, factory.argv_mismatch with both hashes, the fake never starts; run again: the same; `factory rerun --cell 1`: the same;
 //             NOT: without the change the cell is sent once. A cli run.json without argv_sha256: factory.plan_without_argv, exit 4.
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -176,9 +176,19 @@ int modeMismatch(const QString& d) {
         check(!started(r, i + 1) && !QDir(QStringLiteral("%1/cells/00%2/attempt-1").arg(r).arg(i + 2)).exists(),
               "mismatch: the program never started for the cell, and no later cell was tried");
     }
+    // rerun of the refused cell with the same change: refused the same way in a second attempt, and nothing starts
+    QStringList again = args;
+    again[1] = "rerun";
+    again << "--cell" << "1" << "--fake-extra-arg" << "--planted-extra";
+    const Out rr = run(again, {"FAKE_CLAUDE_RECORD=" + rec});
+    const QString second = r + "/cells/001/attempt-2";
+    check(rr.code == 4 && rr.out.contains("factory.argv_mismatch") &&
+              rr.out.contains("cell 1: the command line differs from the approved plan (planned " + h1 + ", now ") &&
+              QFile::exists(second + "/record.json") && !QFile::exists(second + "/stream.jsonl"),
+          "rerun: exit 4, factory.argv_mismatch, the program never started: exit " + std::to_string(rr.code) + "\n" + rr.out.toStdString());
     // NOT: the same plan without the change sends the next cell (3), once
     const Out ok = run(QStringList(args) << "--cap-cells" << "1", {"FAKE_CLAUDE_RECORD=" + rec});
-    check(started(r, 3) && !QDir(r + "/cells/003/attempt-2").exists() && !QDir(r + "/cells/001/attempt-2").exists(),
+    check(started(r, 3) && !QDir(r + "/cells/003/attempt-2").exists() && !QDir(r + "/cells/001/attempt-3").exists(),
           "NOT: without the change cell 3 is sent once:\n" + ok.out.toStdString());
     // An older cli plan (no argv_sha256) is refused before anything starts
     const QString o = d + "/old";

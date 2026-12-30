@@ -8,8 +8,8 @@
 // declared motif used 4 times each: removed == inside == 20, mask_exact; the unrelated-copy control is caught.
 // Planted faults, each rejected: an identity probe (probe_unchanged, counted missed); a flagged pair counted in the
 // baseline (a whole flag margin drops to 0 or below); a mask that removes one note outside a use (mask_exact false); a
-// copy masked away (declaring the copied notes a motif) is the code plant planted-2704-unrelated-masked.patch outside the
-// repository, rejected by the unrelated_copy == caught check below.
+// copy masked away (the copied notes declared a motif) reads missed, also when the pair was flagged before the copy; a
+// song whose mode_change copy has the same notes is probe_unchanged and counted missed in the album's miss rate.
 // Edge cases: a one-song album (probes run, palette and baseline empty, unrelated copy not_applicable); a drums-only
 // song (probes not_applicable). Rerun byte-identical; the four-song album under 60 s. FR-008: after the controls every
 // song has the same notes and track order and the album the same order (code plant planted-2704-song-changed.patch).
@@ -216,6 +216,31 @@ MG_TEST_MAIN_ARGS(album_dup_controls_check, int argc, char** argv) {
     {
         auto row = dupProbeRow("one", base[0], base[0], DupProbeKind::Transpose);
         CHECK(row.ok() && row->outcome == "probe_unchanged" && row->flags.empty());
+        // The same through the album controls: a song in C major that only plays C, D, F and G has none of the notes a
+        // mode change moves, so its mode_change copy is unchanged and counts as missed.
+        Composition plain = base[0];
+        plain.key = {0, "major"};
+        const int kept[] = {0, 2, 5, 7};
+        for (auto& t : plain.tracks)
+            if (t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel)
+                for (auto& n : t.notes) n.pitch = n.pitch / 12 * 12 + kept[n.pitch % 4];
+        std::vector<AlbumSongInput> songs = {{"plain", &plain}, {"two", &base[1]}};
+        auto r = albumDuplicates(songs, {});
+        CHECK(r.ok());
+        auto c = albumDuplicateControls(songs, {}, r.value());
+        CHECK_MSG(c.ok(), c.ok() ? "" : c.error().message);
+        std::size_t missedTwo = 0, unchanged = 0;
+        for (const auto& p : c->probes) {
+            if (p.kind != DupProbeKind::ModeChange) continue;
+            if (p.song == "plain") {
+                CHECK_MSG(p.outcome == "probe_unchanged" && p.flags.empty(), p.outcome);
+                ++unchanged;
+            } else {
+                missedTwo += p.outcome == "missed";
+            }
+        }
+        CHECK(unchanged == 1 && c->missRates[2].count == 2 && c->missRates[2].missed == 1 + missedTwo);
+        CHECK(c->missRates[2].rate && std::abs(*c->missRates[2].rate - static_cast<double>(1 + missedTwo) / 2.0) < 1e-9);
     }
 
     // ---- mask specificity and the unrelated-copy control ----
@@ -237,7 +262,38 @@ MG_TEST_MAIN_ARGS(album_dup_controls_check, int argc, char** argv) {
         std::printf("unrelated copy: %s %s %s bars %d-%d %s\n", c->unrelatedCopy.outcome.c_str(),
                     c->unrelatedCopy.track.c_str(), c->unrelatedCopy.label.c_str(), c->unrelatedCopy.bar,
                     c->unrelatedCopy.barLast, c->unrelatedCopy.reason.c_str());
-        CHECK(c->unrelatedCopy.outcome == "caught");
+        CHECK(r->pairs.size() == 1 && r->pairs[0].verdict == "clear" && r->pairs[0].flags.empty());
+        CHECK(c->unrelatedCopy.outcome == "caught" && c->unrelatedCopy.priorVerdict == "clear");
+        CHECK(albumDuplicateControlsJson(c.value())["unrelated_copy"]["prior_verdict"].asString() == "clear");
+
+        // The copied notes declared a motif: the mask takes the copy away and the control reads missed. The report given
+        // is the one without that motif, so the control picks the same passage.
+        AlbumMotifInput copied{"COPIED", {}};
+        const Tick from = a.timeMap.barToTick(c->unrelatedCopy.bar - 1), to = a.timeMap.barToTick(c->unrelatedCopy.barLast);
+        for (const auto& t : a.tracks)
+            if (t.name == c->unrelatedCopy.track)
+                for (const auto& n : t.notes)
+                    if (n.start >= from && n.start < to) copied.notes.push_back(n);
+        CHECK(copied.notes.size() >= 16);
+        auto away = albumDuplicateControls(songs, {hook, copied}, r.value());
+        CHECK_MSG(away.ok(), away.ok() ? "" : away.error().message);
+        CHECK(away->unrelatedCopy.track == c->unrelatedCopy.track && away->unrelatedCopy.bar == c->unrelatedCopy.bar);
+        CHECK_MSG(away->unrelatedCopy.outcome == "missed", away->unrelatedCopy.outcome);
+
+        // The same pair with itself: flagged before the copy. The copy is caught by its own flags; masked away it is
+        // missed, although the pair still has flags.
+        const Composition again = a;
+        std::vector<AlbumSongInput> twins = {{"two", &a}, {"again", &again}};
+        auto rt = albumDuplicates(twins, {hook});
+        CHECK(rt.ok() && rt->pairs.size() == 1 && rt->pairs[0].verdict == "flagged");
+        auto seen = albumDuplicateControls(twins, {hook}, rt.value());
+        CHECK_MSG(seen.ok(), seen.ok() ? "" : seen.error().message);
+        CHECK(seen->unrelatedCopy.outcome == "caught" && seen->unrelatedCopy.priorVerdict == "flagged");
+        auto still = albumDuplicates(twins, {hook, copied});
+        CHECK(still.ok() && still->pairs[0].verdict == "flagged");
+        auto hidden = albumDuplicateControls(twins, {hook, copied}, rt.value());
+        CHECK_MSG(hidden.ok(), hidden.ok() ? "" : hidden.error().message);
+        CHECK_MSG(hidden->unrelatedCopy.outcome == "missed" && hidden->unrelatedCopy.priorVerdict == "flagged", hidden->unrelatedCopy.outcome);
 
         // Planted: a mask that removes one note outside every use.
         AlbumMotifOptions opt;

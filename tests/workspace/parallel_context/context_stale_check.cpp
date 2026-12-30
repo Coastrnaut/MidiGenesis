@@ -3,7 +3,8 @@
 // specs/1237-mg-1237-parallel-role-merge-reports-harmonic-context-conflicts). Cases: ac1 (bars 5-8 named, both plan
 // orders, 1/2/8 workers x 10 runs with equal digests), planted (contextCheck=false merges both: today's footprint-only
 // rule), ac2 (disjoint bars, drums, bass + melody, explicit no-harmony declaration, analysis job). Work functions are
-// local mocks; no provider and no network.
+// local mocks; no provider and no network. merged_draft (T013): a result that no longer fits the combined draft is a conflict
+// of that kind and is stored. digest (T014): without a context_stale job the digest is the one from before this feature.
 #include "mg_test_main.h"
 #include <chrono>
 #include <cstdio>
@@ -15,6 +16,7 @@
 #include <thread>
 #include <vector>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -205,12 +207,118 @@ int caseAc2() {
     return 0;
 }
 
+// The song has no sections, so its last note sets its length. "bass" takes away the only note of bar 40; "melody" writes in
+// bar 45, which is near enough to the end of the song it read (bar 40) and too far from the end of the shortened one (bar 1).
+// The two share no cell and no bar, so only the combined draft shows that they do not fit together.
+int caseMergedDraft() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "merged-draft").take();
+    auto person = ws::DocumentBridge::attach(svc).take();
+    Composition c = song();
+    c.sections.clear();
+    const StableId first = c.allocateId(), last = c.allocateId();
+    c.tracks[2].notes = {{first, 0, 960, 40, 90}, {last, 39 * kBar, 960, 40, 90}};
+    CHECK(person.edit(c, "seed").ok());
+    const ws::Snapshot base = svc.snapshot("main").take();
+    CHECK(base.envelope.score.totalBars() == 40);
+    const Composition& before = base.envelope.score;
+    StableId lastNow = 0;
+    for (const auto& n : before.tracks[2].notes)
+        if (n.start == 39 * kBar) lastNow = n.id;
+    CHECK(lastNow != 0);
+    TaskGraph plan;
+    addPlan(plan, "bass", TaskKind::Bass);
+    addPlan(plan, "melody", TaskKind::Motif);
+
+    RoleJob cut = job("bass", "bass_specialist", "Bass", 40, 40, 40);
+    cut.scope = IngestScope::song("bass_specialist");
+    cut.work = [lastNow](const ws::Snapshot&, SharedBudget&) -> Result<Json> {
+        NotePatch p;
+        p.remove.push_back(lastNow);
+        return roleResultDocument("takes the last note away", {}, p);
+    };
+    RoleJob late = job("melody", "melody_specialist", "Lead", 45, 45, 72);
+    late.scope = IngestScope::song("melody_specialist");
+
+    for (const bool storeAll : {true, false}) {
+        ParallelOptions options;
+        options.storeJobCandidates = storeAll;
+        SharedBudget budget;
+        auto r = runParallelBatch(svc, ws::processIdGenerator(), plan, base, {cut, late}, budget, options);
+        CHECK(r.ok());
+        const JobReport* b = find(r.value(), "bass");
+        const JobReport* m = find(r.value(), "melody");
+        CHECK(b && b->outcome == JobOutcome::Merged && b->conflictKind.empty());
+        CHECK(m && m->outcome == JobOutcome::Conflict && m->conflictKind == "merged_draft" && m->conflictWith == "merged-draft");
+        CHECK(m->overlapCells.empty() && m->contextBars.empty());
+        CHECK(m->candidateRecordHash.has_value());  // never lost, also when merged results are not stored on their own
+        CHECK(b->candidateRecordHash.has_value() == storeAll);
+    }
+    // Alone, the late phrase is fine: it is the combined draft that refuses it.
+    SharedBudget budget;
+    auto alone = runParallelBatch(svc, ws::processIdGenerator(), plan, base, {late}, budget);
+    CHECK(alone.ok() && find(alone.value(), "melody")->outcome == JobOutcome::Merged);
+    std::printf("merged_draft: a result that no longer fits the combined draft is held back, named and stored\n");
+    return 0;
+}
+
+// The digest as it was before MG-1237: no conflict kind and no context bars, whatever the job's outcome.
+std::string digestBefore(const BatchReport& r) {
+    Json j = Json::object();
+    j["base"] = r.baseToken;
+    j["base_moved"] = r.baseMoved;
+    j["merged_hash"] = r.mergedHash ? Json(*r.mergedHash) : Json();
+    Json arr = Json::array();
+    for (const auto& x : r.jobs) {
+        Json o = Json::object();
+        o["key"] = x.key;
+        o["outcome"] = std::string(jobOutcomeName(x.outcome));
+        o["result"] = x.resultHash;
+        Json cells = Json::array();
+        for (const auto& c : x.overlapCells) cells.push(Json(c));
+        o["cells"] = cells;
+        o["conflict_with"] = x.conflictWith;
+        o["findings"] = static_cast<std::int64_t>(x.findings);
+        o["error"] = x.errorCode;
+        arr.push(o);
+    }
+    j["jobs"] = arr;
+    return sha256Hex(j.dump());
+}
+
+int caseDigest() {
+    World w;
+    setup(w);
+    auto run = [&](const std::vector<RoleJob>& jobs, bool check) {
+        SharedBudget budget;
+        ParallelOptions options;
+        options.contextCheck = check;
+        return runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, options);
+    };
+    // One merged job and one ordinary overlap conflict, none stale: the same digest with the check on, with it off, and
+    // as it was before this feature.
+    const std::vector<RoleJob> overlap = {job("harmony", "harmony_specialist", "Chords", 5, 8, 57), job("melody", "melody_specialist", "Chords", 5, 8, 72)};
+    auto on = run(overlap, true), off = run(overlap, false);
+    CHECK(on.ok() && off.ok());
+    CHECK(find(on.value(), "melody")->conflictKind == "overlap");
+    CHECK(on.value().digest() == off.value().digest());
+    CHECK(on.value().digest() == digestBefore(on.value()));
+    // A stale job is in the digest with its kind and bars, so there the two differ.
+    auto stale = run({job("harmony", "harmony_specialist", "Chords", 5, 8, 57), job("melody", "melody_specialist", "Lead", 5, 8, 72)}, true);
+    CHECK(stale.ok() && find(stale.value(), "melody")->conflictKind == "context_stale");
+    CHECK(stale.value().digest() != digestBefore(stale.value()));
+    std::printf("digest: unchanged without a context_stale job (check on, check off and the earlier form agree)\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(parallel_context_check) {
     if (caseAc1() != 0) return 1;
     if (casePlanted() != 0) return 1;
     if (caseAc2() != 0) return 1;
+    if (caseMergedDraft() != 0) return 1;
+    if (caseDigest() != 0) return 1;
     std::printf("context_stale_check: OK\n");
     return 0;
 }

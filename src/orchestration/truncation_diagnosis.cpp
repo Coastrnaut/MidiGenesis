@@ -11,6 +11,7 @@ std::string interruptedMaterialName(InterruptedMaterial m) {
     case InterruptedMaterial::Plan: return "plan";
     case InterruptedMaterial::RoleToolCall: return "role_tool_call";
     case InterruptedMaterial::RoleAnswer: return "role_answer";
+    case InterruptedMaterial::Unknown: return "unknown";
     case InterruptedMaterial::None: break;
     }
     return "none";
@@ -39,10 +40,19 @@ std::string clipCauseName(ClipCause c) {
 RoleDiagnosis diagnoseReply(const ReplyFacts& r) {
     RoleDiagnosis d;
     d.role = r.role;
+    d.usageReported = r.usageReported;
+    if (r.usageReported) {
+        d.outputTokens = r.outputTokens;
+        d.reasoningTokens = r.reasoningTokens;
+    }
+    if (r.httpStatus != 200) {  // an error reply delivered nothing and was not cut off at the output limit
+        d.status = DeliveryStatus::NoAnswer;
+        return d;
+    }
     const bool cutOff = r.stopReason == "max_tokens";
     if (cutOff) {
-        d.material = r.material == InterruptedMaterial::None ? InterruptedMaterial::RoleAnswer : r.material;
-        const bool reasoningOnly = r.visibleChars == 0 && r.outputTokens > 0 && r.reasoningTokens * 10 >= r.outputTokens * 9;
+        d.material = r.material == InterruptedMaterial::None ? InterruptedMaterial::Unknown : r.material;
+        const bool reasoningOnly = r.usageReported && r.visibleChars == 0 && r.outputTokens > 0 && r.reasoningTokens * 10 >= r.outputTokens * 9;
         d.cause = reasoningOnly ? ClipCause::ReasoningExhausted : ClipCause::OutputLimit;
     } else if (!r.musicValid) {
         d.cause = ClipCause::InvalidMusic;
@@ -74,6 +84,8 @@ Json roleDiagnosisToJson(const RoleDiagnosis& d) {
     j["cause"] = clipCauseName(d.cause);
     j["recoverable_notes"] = std::string(d.recoverable ? "yes" : "no");
     j["recovered_notes"] = d.recoveredNotes;
+    j["output_tokens"] = d.usageReported ? Json(d.outputTokens) : Json(std::string("not reported"));
+    j["reasoning_tokens"] = d.usageReported ? Json(d.reasoningTokens) : Json(std::string("not reported"));
     return j;
 }
 

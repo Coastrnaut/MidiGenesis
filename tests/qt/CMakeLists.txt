@@ -67,7 +67,7 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2334 (R8-061, extends MG-139): consent for a server on another computer, and the checked address.
     foreach(_mg2334 IN ITEMS "ac01|lanConsentTexts|lanTextVersionAsksAgain|lanNeedsConsentEveryPolicy|loopbackAndClaudeUnchanged|publicCompatibleKeepsCloudText|revertFails"
-                             "ac02|mismatchRefused|equalPassesToGuard|originTable|factoryMismatchRefused|factorySetsCheckedOrigin|redirectNeverFollowed|revertFails")
+                             "ac02|mismatchRefused|equalPassesToGuard|originTable|originTableThroughTheTransport|factoryMismatchRefused|factorySetsCheckedOrigin|redirectNeverFollowed|revertFails")
         string(REPLACE "|" ";" _mg2334 "${_mg2334}")
         list(POP_FRONT _mg2334 _name)
         add_test(NAME backlog.r8_061.${_name} COMMAND mg_qt_tests test_mg2334_local_network_consent ${_mg2334})
@@ -1937,7 +1937,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4428: an edited candidate of a model shows the person's and the model's notes apart (offscreen, stand-in model).
     foreach(_em "ac01_window_two_authors;windowEditHasTwoAuthors" "ac02_file_two_authors;fileEditHasTwoAuthors"
-            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons")
+            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons"
+            "fr007_redo_discard_keep_marks;redoAndDiscardKeepTheMarks")
         list(GET _em 0 _em_name)
         list(GET _em 1 _em_slot)
         add_test(NAME backlog.mg_4428.${_em_name} COMMAND mg_studio_tests test_mg4428_edited_candidate_marks ${_em_slot})

@@ -1,6 +1,6 @@
 # MG-3024: `midigenesis preview ID --response` and `preview --response-role ROLE` (specs/3024-*): the JSON report, the
 # role list whose verdicts equal the single reports, the refusals, the time of the lead list (SC-003, under 10 s), and
-# the bytes of the preview without the new options (the earlier build's hash, FR-006).
+# the bytes of the preview's MIDI file and of its manifest without the new options (the earlier build's hashes, FR-006).
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -34,13 +34,13 @@ if(written)
 endif()
 
 # 2. The lead role: one entry per enabled lead strategy in id order, each verdict equal to its single report.
-string(TIMESTAMP t0 "%s")
+string(TIMESTAMP t0 "%s%f")  # microseconds
 run(0 preview --response-role lead)
-string(TIMESTAMP t1 "%s")
+string(TIMESTAMP t1 "%s%f")
 set(list "${out}")
-math(EXPR seconds "${t1} - ${t0}")
-if(seconds GREATER 10)
-    message(FATAL_ERROR "the lead list took ${seconds} s (SC-003: under 10 s)")
+math(EXPR ms "(${t1} - ${t0}) / 1000")
+if(ms GREATER_EQUAL 10000)
+    message(FATAL_ERROR "the lead list took ${ms} ms (SC-003: under 10 s)")
 endif()
 string(JSON role GET "${list}" role)
 string(JSON n LENGTH "${list}" strategies)
@@ -94,7 +94,7 @@ if(EXISTS "${DIR}/x.mid" OR EXISTS "${DIR}/x.json")
 endif()
 
 # 4. Without the new options the preview is unchanged: its lines and the bytes of the earlier build (FR-006).
-run(0 preview contour_arch --seed 1 --out "${DIR}/a.mid")
+run(0 preview contour_arch --seed 1 --out "${DIR}/a.mid" --manifest "${DIR}/a.json")
 if(out MATCHES "verdict|strategy_response")
     message(FATAL_ERROR "response text without the option: ${out}")
 endif()
@@ -105,4 +105,10 @@ file(SHA256 "${DIR}/a.mid" got)
 if(NOT got STREQUAL "${BASE_SHA}")
     message(FATAL_ERROR "preview contour_arch --seed 1 wrote ${got}, the earlier build wrote ${BASE_SHA}")
 endif()
-message("cli.preview_response: OK (${n} lead strategies, ${flat} flat, ${checked} compared, ${seconds} s)")
+file(READ "${DIR}/a.json" manifest)
+string(REPLACE "\r" "" manifest "${manifest}")
+string(SHA256 got "${manifest}")
+if(NOT got STREQUAL "${BASE_MANIFEST_SHA}")
+    message(FATAL_ERROR "preview contour_arch --seed 1 wrote the manifest ${got}, the earlier build ${BASE_MANIFEST_SHA}: ${manifest}")
+endif()
+message("cli.preview_response: OK (${n} lead strategies, ${flat} flat, ${checked} compared, ${ms} ms)")
