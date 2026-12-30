@@ -2,7 +2,7 @@
 // entries and what depends on them, and every report says so. Runs on a planted pipeline root (tests/r6/hb) with the
 // planted entries E81 to E86; an entry is sealed by the planted root's own sealed list and paid by its own results
 // registry. No registered entry of the repository is ever started.
-//   mg_core_tests run_all_skips <sealed|paid|named|dependent|counts|nothing> --mg-evidence EXE --midigenesis EXE
+//   mg_core_tests run_all_skips <sealed|paid|recorded|named|dependent|counts|nothing> --mg-evidence EXE --midigenesis EXE
 //                 --studio-core EXE --python EXE --source DIR
 #include "files.h"
 #include "hb_evidence.h"
@@ -111,6 +111,45 @@ void paid(mgh::Report& rep, const Bins& bins) {
     rep.check(fieldOf(r.doc, "E82", "status") == "not_run" && fieldOf(r.doc, "E82", "reason") == "paid_run_of_record",
               "RSK-011", "the paid entry is recorded with its reason: " + show(rowOf(r.doc, "E82")));
     rep.check(neverStarted(out, "E82"), "RSK-012", "the paid entry was started");
+}
+
+// The gate's part of the full run (specs/3811-.../amendments/002.md): the folder of studio programs is empty, so the check
+// before the run fails and no entry can start, whatever the guard does. The run still writes down every entry: a sealed one,
+// a paid one and one that needs the sealed one each with its own reason, and only the ordinary one with the failed check. An
+// entry that is no longer left out would carry that reason too.
+void recorded(mgh::Report& rep, const Bins& bins) {
+    PipelineRoot p(bins, {"E81", "E82", "E83", "E85"}, Deps{{"E83", {"E81"}}});
+    if (!planted(rep, p)) return;
+    seal(p, "\"E81\"");
+    pay(p, "E82");
+    p.commit();
+    const fs::path empty = p.tmp() / "no-programs", out = p.tmp() / "full";
+    fs::create_directories(empty);
+    const auto r = p.run({"run-all", "--dev-bin", empty.string(), "--out", out.string()});
+    rep.check(r.code() == 0 && r.str("outcome") == "selfcheck_failed", "RSK-070", "a full run without studio programs: " + r.brief());
+    const std::pair<const char*, const char*> want[] = {{"E81", "holdout_sealed"},
+                                                        {"E82", "paid_run_of_record"},
+                                                        {"E83", "depends on skipped E81"},
+                                                        {"E85", "preflight failed (selfcheck.json)"}};
+    for (const auto& [id, reason] : want) {
+        rep.check(fieldOf(r.doc, id, "status") == "not_run" && fieldOf(r.doc, id, "reason") == reason, "RSK-071",
+                  std::string(id) + " is not_run with the reason " + reason + ": " + show(rowOf(r.doc, id)));
+        rep.check(neverStarted(out, id), "RSK-072", std::string(id) + " was started");
+    }
+    // the summary and the bundle say what was left out; the ordinary entry is not counted among the skipped ones
+    const std::map<std::string, std::string> left = {{want[0].first, want[0].second}, {want[1].first, want[1].second},
+                                                     {want[2].first, want[2].second}};
+    const auto manifest = readJson(out / "bundle-manifest.json");
+    for (const auto* c : {r.doc.find("coverage"), manifest.find("coverage")}) {
+        auto n = [&](const char* k) { return c ? hb::text(c->find(k)) : std::string(); };
+        rep.check(n("registered") == "4" && n("ran") == "0" && n("reused") == "0" && n("skipped") == "3" && n("not_completed") == "1",
+                  "RSK-073", "the numbers of the coverage: " + show(c));
+        const auto* list = c ? c->find("skipped_entries") : nullptr;
+        std::map<std::string, std::string> skipped;
+        if (list)
+            for (const auto& x : list->items) skipped[hb::text(x.find("id"))] = hb::text(x.find("reason"));
+        rep.check(skipped == left, "RSK-074", "the skipped entries with their reasons: " + show(c));
+    }
 }
 
 void named(mgh::Report& rep, const Bins& bins) {
@@ -345,12 +384,13 @@ MG_TEST_MAIN_ARGS(run_all_skips, int argc, char** argv) {
     mgh::Report rep("run_all_skips_" + mode);
     const Bins bins = hb::parseBins(argc, argv);
     if (!rep.check(bins.error.empty() && !bins.midigenesis.empty() && !bins.studioCore.empty() && !bins.python.empty(), "RSK-900",
-                   "usage: run_all_skips <sealed|paid|named|dependent|counts> --mg-evidence --midigenesis --studio-core "
+                   "usage: run_all_skips <sealed|paid|recorded|named|dependent|counts> --mg-evidence --midigenesis --studio-core "
                    "--python --source (" + bins.error + ")"))
         return rep.finish();
     try {
         if (mode == "sealed") sealed(rep, bins);
         else if (mode == "paid") paid(rep, bins);
+        else if (mode == "recorded") recorded(rep, bins);
         else if (mode == "named") named(rep, bins);
         else if (mode == "dependent") dependent(rep, bins);
         else if (mode == "counts") counts(rep, bins);
