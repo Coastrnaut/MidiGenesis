@@ -8,7 +8,7 @@
 - first log: `mg5368-green-6a4e768168.log` (03d6fb155cf9): two of them fail at 6a4e768168 by a fault of the test: the changed-file and wrong-checksum cases reused a finished run. c9c1f8bbb3 mends it;
 - other resume tests: `mg5366-5367-green-6a4e768168.log` (0e7dae99cc3f) and `chain-unchanged-green-6a4e768168.log` (0f32df404708); since then only this test program has changed.
 
-T001, T002 and T008 stay open: they are proven by reading the text or the code, not by a log.
+T001 and T002 stay open: they are proven by reading the text or the code, not by a log.
 
 ## Phase 1: Setup
 
@@ -40,7 +40,7 @@ T001, T002 and T008 stay open: they are proven by reading the text or the code, 
 
 ## Phase 6: Polish
 
-- [ ] T008 Add the three names to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake (FR-010)
+- [x] T008 (Green log: all three tests have the label `tier_gate`, none has `full`; ruling 568) Add the three names to `MG_GATE_JOINED_TESTS` in tests/gate_scope.cmake (FR-010)
 - [x] T009 (Green log; other resume tests) Green run and times: quickstart.md steps 2 to 4, log named here; it shows all three names; a test over its limit in FR-010 leaves the list of T008
 - [ ] T010 Rows for the three tests in tests/test-audit.tsv and tests/governance/gate_core_step/core-step-dropped-tests.tsv, in a last commit of their own
 
