@@ -9,11 +9,13 @@ refused transaction, with its advice.
 
 ## Technical Context
 
-C++20 in the MCP library (no Qt, no network). No new dependency. Testing: test_mcp_edit, test_mcp_generators, test_mcp_rhythm, the MCP catalogue checks.
+C++20 in the MCP library (no Qt, no network). No new dependency. Testing: test_mcp_edit (new cases for six
+tools), the other test_mcp_* programs and the MCP catalogue checks (nothing else may change).
 
 ## Constitution Check
 
-Principles I to V: pass (offline; core untouched; locks as strong as before; tests first). Post-design re-check: unchanged, pass.
+Principles I to VII: pass (offline; core untouched; locks as strong as before; tests first; no result is claimed before a log shows it; the answers name tracks, bars
+and pitches of the song that the assistant edits anyway; no new dependency or licence). Post-design re-check: unchanged, pass.
 
 ## Design by FR
 
@@ -23,6 +25,7 @@ Principles I to V: pass (offline; core untouched; locks as strong as before; tes
 | FR-001 to FR-003 | `src/mcp/tools/tool_support.h` | `noteDroppedNotes` and `withDroppedNotes`, as for engine swaps |
 | FR-001 | the tools' files in `src/mcp/tools/` | call them |
 | FR-004, FR-005 | `src/mcp/workspace.cpp` | `transactionRefusal(diagnostics)`; used in the five places that made this text |
+| FR-005 | `src/mcp/tools/harmony_tools.cpp` | the refusal of a locked bar before any edit ends with the same sentence |
 | FR-006 | none | |
 
 ## Project Structure
