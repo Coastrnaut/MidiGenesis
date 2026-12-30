@@ -2384,10 +2384,7 @@ void TestRunControlsStopSends::aKeptChangeIsKnownAfterAStop() {
         QVERIFY2(approve ? s.run()->approveRow(row) : s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
         QCOMPARE(s.w->document()->revisionToken() != version, approve);
         QCOMPARE(s.mock->requests.load(), 0);
-        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));  // the plant works: the song's record is the old one
-        const auto rec = text ? ws::parseSessionRecord(text->toStdString()) : Result<ws::SessionRecord>::fail("none", "no record");
-        QVERIFY(rec.ok());
-        QVERIFY(std::any_of(rec->proposals.begin(), rec->proposals.end(), [&](const auto& p) { return p.id == id.toStdString() && p.status == "staged"; }));
+        QVERIFY2(s.run()->statusText().contains(QStringLiteral("but the decision could not be saved")), qPrintable(s.run()->statusText()));  // the plant works
     }
     QVERIFY(OtherProgram(d.filePath("song.mgworkspace")).run(QStringLiteral("DROP TRIGGER mg2901")));
     Studio s(d);
