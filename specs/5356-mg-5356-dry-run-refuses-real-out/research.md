@@ -26,13 +26,20 @@ All facts are from reading the code at b8f8474f4c.
 
 ## R4. Where the check sits in `real_validation`
 
-- **Decision**: beside the practice check, before the authorization check.
-- **Rationale**: a refused authorization writes `authorization-refused.json` into the folder.
+- **Decision**: first of all checks, before the backend check, the practice check and the authorization check. It needs only the arguments.
+- **Rationale**: a refused backend writes `cli-preflight-refused.json` into the folder, a refused authorization `authorization-refused.json`.
 - **Alternatives**: where MG-5229 put it, after the share is read. Rejected: the folder wouldn't stay unchanged.
 
 ## R5. `brief.json` and `dry-run.json`
 
 - **Decision**: neither counts as a record. **Rationale**: a dry run writes both.
+
+## R5a. The second folder and the key check (reader's F2 and F3, lead ruling 562)
+
+- **Decision**: `--evidence-dir` gets the same check as `--out`, before anything is written. With `--preflight yes` beside `--dry-run yes` any record refuses.
+- **Rationale**: the copy replaces the five files in that folder; the key check always writes `result.json`, whatever was there.
+- **Alternatives**: another file name for the result of the key check. Rejected: its readers know this one, and a key check alone keeps its behaviour.
+- **Limit**: of the row files (`cells.jsonl`, `cli-cells.jsonl`, `cli-usage.jsonl`) the first row decides. MG-4538 keeps `bench` from mixing practice and real rows.
 
 ## R6. Commands left alone
 
