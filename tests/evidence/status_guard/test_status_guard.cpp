@@ -8,8 +8,10 @@
 #include "files.h"
 
 #include <iostream>
+#include <map>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 using namespace mgevidence;
@@ -133,6 +135,59 @@ void paid(const fs::path& work) {
     check(r.exit == 7 && r.code == "evidence.refused.sealed", "sealed wins over paid (got " + r.code + ")");
     check(r.message.find("sealed entries [E01]") != std::string::npos && r.message.find("paid entries [E02]") != std::string::npos,
           "the refusal names both lists: " + r.message);
+}
+
+// Every file under `dir` with its bytes.
+std::map<std::string, std::string> filesOf(const fs::path& dir) {
+    std::map<std::string, std::string> m;
+    std::error_code ec;
+    for (fs::recursive_directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        if (it->is_regular_file(ec)) m[pathToUtf8(it->path().lexically_relative(dir))] = readBytes(it->path()).value_or("(unreadable)");
+    return m;
+}
+
+// MG-5356: a run that isn't registered never touches the folder of a registered one. The folders are made up.
+void outHoldsRun(const fs::path& work) {
+    const fs::path root = plantRoot(work);
+    const fs::path rec = records(work, "none", "");
+    const std::string registered = R"({"entry": "E01", "mode": "registered"})", dry = R"({"entry": "E01", "mode": "dry"})";
+    using Files = std::vector<std::pair<std::string, std::string>>;
+    struct Case {
+        std::string name;
+        Files files;
+        std::string held;  // the file that the refusal names; empty: the dry run goes on
+    };
+    const std::vector<Case> cases = {
+        {"finished", {{"result.json", registered}, {"manifest.json", registered}, {"attempts.jsonl", "{}\n"}, {"result.md", "# Result"}, {"deviations.md", "none"}}, "result.json"},
+        {"no-result", {{"manifest.json", registered}, {"attempts.jsonl", "{}\n"}}, "manifest.json"},
+        {"stopped", {{".mg-run/state.json", registered}, {"attempts.jsonl", "{}\n"}}, "state.json"},
+        {"mixed", {{"result.json", dry}, {"manifest.json", registered}}, "manifest.json"},
+        {"broken", {{"result.json", "{not json"}}, "result.json"},
+        {"no-mode", {{"result.json", R"({"entry": "E01"})"}}, "result.json"},
+        {"only-attempts", {{"attempts.jsonl", "{}\n"}}, "attempts.jsonl"},
+        {"only-text", {{"result.md", "# Result"}}, "result.md"},
+        {"dry", {{"result.json", dry}, {"manifest.json", dry}, {"attempts.jsonl", "{}\n"}, {"result.md", "# Result"}}, ""},
+        {"dry-stopped", {{".mg-run/state.json", dry}, {"attempts.jsonl", "{}\n"}}, ""},
+        {"empty", {{"attempts.jsonl", ""}}, ""},
+    };
+    for (const Case& c : cases)
+        for (const std::string how : {"--dry-run", "--mock", "--dev-bin"}) {
+            const fs::path out = work / ("held-" + c.name + how);
+            for (const auto& [name, text] : c.files) write(out / pathFromUtf8(name), text);
+            const auto before = filesOf(out);
+            std::vector<std::string> w = {"run", "--entry", "E01", "--root", pathToUtf8(root), how};
+            if (how == "--dev-bin") w.push_back(pathToUtf8(root));
+            w.insert(w.end(), {"--out", pathToUtf8(out), "--status-records", pathToUtf8(rec)});
+            const Run r = cli(w);
+            const std::string at = c.name + " " + how + " (got " + r.code + ")";
+            if (c.held.empty()) {  // the planted root has no entry to run, so it ends right after the check
+                check(r.code != "evidence.refused.out_holds_run", "a dry run's own folder goes on: " + at);
+                continue;
+            }
+            check(r.exit == 7 && r.code == "evidence.refused.out_holds_run", "refused: " + at);
+            check(r.message.find(" holds the " + c.held + " of a registered run") != std::string::npos, "the refusal names the file: " + r.message);
+            check(filesOf(out) == before, "nothing changed: " + at);
+        }
 }
 
 void single(const fs::path& work) {
@@ -276,7 +331,10 @@ int main(int argc, char** argv) {
     fs::create_directories(work, ec);
     if (name == "sealed") sealed(work);
     else if (name == "paid") paid(work);
-    else if (name == "single") single(work);
+    else if (name == "single") {
+        single(work);
+        outHoldsRun(work);
+    }
     else if (name == "malformed") malformed(work);
     else if (name == "list" && argc == 4) list(work, pathFromUtf8(argv[3]));
     else return 2;

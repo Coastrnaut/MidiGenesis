@@ -6,7 +6,8 @@ All facts are from reading the code at b8f8474f4c.
 
 - **Decision**: `result.json`, `manifest.json` and `.mg-run/state.json` each carry `mode`. Any of them that isn't `dry` refuses. If none exists but
   `attempts.jsonl`, `deviations.md` or `result.md` has content, the kind is unknown and it refuses too.
-- **Rationale**: every dry run writes `mode: dry` into all three; a run stopped halfway keeps its state file.
+- **Rationale**: every dry run writes `mode: dry` into all three; a run stopped halfway keeps its state file. A dry run now writes the
+  state file first, so one that stops in its checks is known too. A dry-run folder left that way by an older version is refused once.
 - **Alternatives**: refusing every folder with a result, as a registered run does. Rejected: `out/r6-dry/E-nn` is reused by design.
 
 ## R2. How `real_validation` recognises a practice record

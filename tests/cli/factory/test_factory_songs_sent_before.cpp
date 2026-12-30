@@ -7,6 +7,8 @@
 #include "midigenesis/ai/factory.h"
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
+#include <QMap>
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
@@ -128,6 +130,20 @@ MG_TEST_MAIN_ARGS(factory_songs_sent_before, int argc, char** argv) {
         check(o.code == 4 && sent(r, 1) && !sent(r, 2) && o.out.contains("cli.usage.five_hour_pause") && o.out.contains(before) && !o.out.contains("nothing was sent"),
               "limit after song 1: exit " + std::to_string(o.code) + "\n" + o.out.toStdString());
         check(read(r + "/status.json").contains(before.toUtf8()) && !read(r + "/status.json").contains("nothing was sent"), "the stored state says the same");
+        {  // MG-5356: a dry run on the folder of a started run changes no byte
+            const auto files = [&r] {
+                QMap<QString, QByteArray> m;
+                for (QDirIterator it(r, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+                    const QString f = it.next();
+                    m[f] = read(f);
+                }
+                return m;
+            };
+            const auto held = files();
+            const Out dry = start(r, {"--dry-run"}, readings(report(10, 20), report(10, 20)));
+            check(dry.code == 0 && dry.out.contains("plan sha256 ") && files() == held, "a dry run leaves a started run as it is: exit " +
+                  std::to_string(dry.code) + "\n" + dry.out.toStdString());
+        }
         // the next start sent no song of its own: its words are about that start
         const Out again = start(r, {}, readings(report(96, 24), report(96, 24)));
         check(again.code == 4 && !sent(r, 2) && again.out.contains("nothing was sent") && !again.out.contains("no further song was sent"),

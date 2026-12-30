@@ -227,6 +227,26 @@ void removeTree(const fs::path& p) {
     fs::remove_all(p, ec);
 }
 
+// MG-5356: the first file in `dir` that isn't known to come from a dry run (a registered run's, or one whose kind can't be read);
+// empty when the folder is free. Reads only.
+std::string recordNotFromADryRun(const fs::path& dir) {
+    bool dry = false;
+    for (const fs::path& f : {dir / "result.json", dir / "manifest.json", stateFile(dir)}) {
+        std::error_code ec;
+        if (!fs::exists(f, ec)) continue;
+        const auto j = readJson(f);
+        if (!j || !j->isObject() || (*j)["mode"].asString() != "dry") return pathToUtf8(f.filename());
+        dry = true;
+    }
+    if (dry) return {};
+    for (const char* name : {"attempts.jsonl", "result.md", "deviations.md"}) {  // these don't say what kind of run wrote them
+        std::error_code ec;
+        const auto size = fs::file_size(dir / name, ec);
+        if (!ec && size > 0) return name;
+    }
+    return {};
+}
+
 }  // namespace
 
 // `mg_evidence freeze-env` (MG-769 amendment 001, research certificate B, F5 completion): the freeze-environment record
@@ -353,6 +373,14 @@ Outcome runEntryCommand(const Args& a) {
         if (auto v = a.value("sealed-list")) sealedList = resolvePath(pathFromUtf8(*v));
         guard::refuseSealedOrPaid(guard::loadGuardInputs(root, named, sealedList), {eid}, "entry " + eid);
     }
+    if (!registered) {  // MG-5356: the files of an earlier run are removed below; those of a registered run never are
+        const fs::path dir = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out")))
+                                            : root / pathFromUtf8(kDryResults) / ("E-" + nn2(eid.substr(1)));
+        if (const std::string held = recordNotFromADryRun(dir); !held.empty())
+            throw EvidenceError(kExitRefused, "evidence.refused.out_holds_run",
+                                pathToUtf8(dir.filename()) + " holds the " + held +
+                                    " of a registered run, or of one whose kind can't be read; nothing was changed. Name another --out folder.");
+    }
     const FreezeLoad loaded = loadFreezeEntries(root);
     const FreezeEntry* e = loaded.find(eid);
     if (!e)
@@ -436,6 +464,8 @@ Outcome runEntryCommand(const Args& a) {
     s.runId = pathToUtf8(runDir.filename());
     s.tool = sibling("mg_evidence");
     s.poller = sibling("mg_evidence_poll");
+    if (!registered && !saveState(s))  // MG-5356: says from the start that this folder is a dry run's, also when it stops in its checks
+        throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the run state");
     writeBytes(out / "attempts.jsonl", "");
 
     // the seven checks (MG-915 preflight)
