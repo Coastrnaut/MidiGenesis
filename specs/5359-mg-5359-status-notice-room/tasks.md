@@ -25,7 +25,7 @@ Boxes stay open until a reviewer's report or a test log (tick rule).
 - [ ] T003 [P] [US1] Red test: at 100, 150, 200 and 225 % "Saved version 12." fits before the first field in tests/gui/test_text_scale.cpp
 - [ ] T004 [P] [US1] Red tests: a notice shortens and then moves fields aside in the given order and only as many as needed; at most half of the bar; low rank first in tests/gui/test_status_bar_settles.cpp (contract 1, 2)
 - [ ] T005 [US1] Count the notice and the size grip in the need, and move ranked fields aside in src/gui/status_bar_fit.cpp (contract 1, 2, 3)
-- [ ] T006 [US1] Ranks: autosave 0 and backup 1 in src/gui/mainwindow.cpp, free space 2 unless space is low in src/gui/storage_status.cpp, transport 3 in src/gui/transport_status.cpp
+- [ ] T006 [US1] Ranks: backup 0 unless a backup failed in src/gui/mainwindow.cpp, free space 1 unless space is low in src/gui/storage_status.cpp, transport 2 in src/gui/transport_status.cpp
 - [ ] T007 [US1] Leave labels that are aside out of `clippedText` in src/gui/text_scale.cpp (contract 8)
 
 ## Phase 4: User Story 2 - The fields come back (P1)

@@ -15,7 +15,7 @@
 ## Stepping aside
 
 - [ ] CHK004 Is the order of the fields complete, and is it said which fields never step aside? [Completeness, Spec §FR-003, US2 scenario 5]
-- [ ] CHK005 Is the exception for the low-space warning stated wherever the order is? [Consistency, Spec §FR-003, Clarifications]
+- [ ] CHK005 Is the exception for warnings stated wherever the order is? [Consistency, Spec §FR-003, Clarifications]
 - [ ] CHK006 Does the rule agree with MG-535 FR-005 about the save status? [Consistency, Spec §FR-008]
 - [ ] CHK007 Is it defined what happens when stepping aside is not enough? [Coverage, Spec §Edge Cases]
 

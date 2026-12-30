@@ -7,7 +7,7 @@
 ## Summary
 
 The fit of the status bar (`status_bar_fit.cpp`, MG-536 and MG-5287) shortens fields until the fields fit. It now also counts the notice, at
-most half of the bar. When the short words are not enough, four status labels step aside in a fixed order: they get the width 0 but stay visible
+most half of the bar. When the short words are not enough, three status labels step aside in a fixed order: they get the width 0 but stay visible
 for Qt, so Tab and screen readers still reach them. They come back when the notice ends, after ten seconds, or with the keyboard focus.
 
 ## Technical Context
@@ -60,7 +60,7 @@ specs/5359-mg-5359-status-notice-room/
 ```text
 src/gui/status_bar_fit.h, status_bar_fit.cpp   the room for the notice, stepping aside, the ten seconds
 src/gui/text_scale.cpp                         clippedText leaves out a label that stepped aside
-src/gui/mainwindow.cpp                         autosave and backup labels take part
+src/gui/mainwindow.cpp                         the backup label takes part unless a backup failed
 src/gui/storage_status.cpp                     takes part unless space is low
 src/gui/transport_status.cpp                   takes part, last
 tests/gui/test_text_scale.cpp                  the notice at four sizes
