@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
@@ -497,6 +498,9 @@ int checkComposeUnchanged() {
         }
         CHECK(r.value().finalHash == hash && j.dump() == report);
     }
+    // For the comparison with another build of the program (SC-003). Not fixed here: the report holds computed numbers that may
+    // differ on another platform. The report is hashed without its version id.
+    std::printf("the compose without a fault: final hash %s, report sha256 %s\n", hash.c_str(), sha256Hex(report).c_str());
     return 0;
 }
 
