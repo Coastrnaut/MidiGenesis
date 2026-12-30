@@ -18,7 +18,7 @@ A local model sometimes writes MGL that does not parse; each repair costs time. 
 restrict what the model writes to a grammar. MG-724 already generates the MGL text grammar from one production table.
 This feature lets a person switch on grammar-constrained decoding for a local model run: when the server says it can
 use a grammar, the request carries the generated MGL grammar and the run record says `constrained: on`; when it cannot,
-nothing is added and the run says so. The option is off by default, and with it off nothing about requests changes.
+the studio refuses the request before anything is recorded or sent and says why (FR-010). The option is off by default, and with it off nothing about requests changes.
 
 ## Clarifications
 
@@ -77,6 +77,8 @@ to the generated MGL grammar, and the run record says on (AC-1).
 
 ### User Story 2 - Off by default, nothing changes (Priority: P1)
 
+The record that says `off` is the library function's; the studio stores no record for a request without a grammar (FR-013).
+
 **Independent Test**: With the option off (default) the prepared request is byte-for-byte the request without this
 feature: its audit digest equals the digest of the same request built without the option, and the existing request
 body goldens still pass (AC-2).
@@ -89,6 +91,8 @@ body goldens still pass (AC-2).
 ---
 
 ### User Story 3 - Unsupported backend is announced (Priority: P2)
+
+This story is about the library function; the studio refuses (FR-010).
 
 **Independent Test**: The option on with a mock backend without support: no grammar in the request, the record says
 `unsupported` with the announcement "Grammar-constrained decoding is not available on this model server; this run is not
