@@ -12,24 +12,11 @@
 #include <string>
 #include <string_view>
 
+#include "midigenesis/core/fnv.h"  // the FNV-1a routine and its two bases
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
 
 namespace mg {
-
-inline constexpr std::uint64_t kMgFnvBasis = 1469598103934665603ull;
-inline constexpr std::uint64_t kStdFnvBasis = 14695981039346656037ull;
-inline constexpr std::uint64_t kFnvPrime = 1099511628211ull;
-
-constexpr std::uint64_t fnv1a64Update(std::uint64_t h, std::string_view bytes) {
-    for (char c : bytes) {
-        h ^= static_cast<unsigned char>(c);
-        h *= kFnvPrime;
-    }
-    return h;
-}
-
-constexpr std::uint64_t fnv1a64(std::string_view bytes, std::uint64_t basis) { return fnv1a64Update(basis, bytes); }
 
 namespace detail {
 constexpr std::array<std::uint32_t, 256> makeCrc32Table() {

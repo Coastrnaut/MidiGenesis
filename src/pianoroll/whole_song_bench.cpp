@@ -77,6 +77,7 @@ void PixelBackend::lines(DrawLayer, const DrawStyle& style, std::span<const Line
 void PixelBackend::texts(DrawLayer, const DrawStyle&, std::span<const TextCmd> cmds) { texts_ += cmds.size(); }
 
 std::uint64_t PixelBackend::checksum() const {
+    // Mixes whole pixels, not bytes, so it is not FNV-1a and doesn't use core/fnv.h: other values would come out (MG-1026).
     std::uint64_t h = 1469598103934665603ull;
     for (std::uint32_t v : px_) {
         h ^= v;
