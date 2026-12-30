@@ -130,7 +130,9 @@ set(MG_GATE_JOINED_TESTS
     research.review_gate research.review_gate_negative
     # MG-3810, MG-3811: a sealed entry is refused before anything starts (3.5 to 9.5 s in the slots' runs of record)
     evidence.sealed_equiv_run_refused evidence.sealed_prereg_entry_refused evidence.sealed_prereg_script_refused
-    evidence.run_all_named_sealed_refused)
+    evidence.run_all_named_sealed_refused
+    # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
+    evidence.key_like_word_refused)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
