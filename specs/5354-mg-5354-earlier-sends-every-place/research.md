@@ -11,7 +11,10 @@
 4. **New song window.** Decision for the Claude API: use the mark `song-stored` that MG-5284 writes, also while the song is being stored. Decision for Claude Code: one line in `started.jsonl` of the
    window's own number, event `song_stored`, written before the song is stored, only where that file exists. Alternatives: moving the records to the song's folder (a paid record would be rewritten); a new file (one more
    to explain). The window marks both records whatever AI it used last, because a person can change the AI between two asks.
+   Added after the outside reading: the mark names one song, so a second song stored from the same window took the calls away from the first. Decision: a list beside it that only grows. Alternative: further lines in the mark; but
+   the mark must stay as it is while an answer is taken for another song, and then the second song would not be noted.
 5. **An unreadable place.** Decision: named, and the others are still read. A missing folder or file is empty. For the Claude API a missing record beside a cost record with requests counts as unreadable (ruling 367).
    A mark that can't be read in another key counts as unreadable too: that key may be this song's.
 6. **Where the data folder is.** Decision: the window gives the folder it uses itself; the command line takes `studioDataFolder()`, which `studio provider` already uses. No folder given counts as unreadable, never as empty.
+   The command always adds that studios with `--profile` weren't read: it can't find out whether there is one.
 7. **Song without a folder.** Decision: own sentence. The panel then records under a name shared by all such songs, so nothing can be said about one song.

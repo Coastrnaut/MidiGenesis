@@ -25,7 +25,17 @@
 - Q: Which records are not read, because they name no song? → A: The list of provider calls beside the library, the cost record of Compose for songs without a folder, and the runs of the song
   factory. The reports say so; the notice speaks of what is recorded for this song.
 - Q: And the command line? → A: `studio private add` shows the same notice and reads the same places, with the studio's usual data folder, or the one of the settings file that
-  MIDIGENESIS_STUDIO_SETTINGS names. A studio that was started with `--profile` keeps its data elsewhere, and the command can't know where; its page says so.
+  MIDIGENESIS_STUDIO_SETTINGS names. A studio that was started with `--profile` keeps its data elsewhere, and the command can't know where; its notice and its page say so, and it never says that no send is
+  recorded.
+
+### Session 2026-12-29, after the outside reading
+
+- Q: Two songs can be stored from one New song window. Whose are its calls? → A: Both songs': each came from what was asked there. Every stored song is noted; the later one doesn't replace the earlier one. Who is offered an
+  unused answer doesn't change: only the song that was stored last (MG-5284).
+- Q: And when noting it fails? → A: The song is stored all the same, and the window stays open and says that the list of earlier sends may leave these requests out.
+- Q: What if requests are gone from a record of the Claude API, but the cost record or a closing line still shows them? → A: The record counts as one that can't be read, also when the person made an empty file so that the song
+  can send again.
+- Q: And a Claude API request that never left the computer? → A: It isn't listed when the cost record has it as not sent. Without that record it can't be told and is listed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -43,7 +53,8 @@ A person asks the AI panel to change a song. Later they open "Private parts" to 
 2. **Given** a song and a finished Claude API call of the AI panel, **When** the person opens "Private parts", **Then** the notice lists it with its time and model.
 3. **Given** a song that was made in the New song window with either of them and then stored, **When** the person opens "Private parts" on the stored song, **Then** the calls made there are listed.
 4. **Given** a call of another song, **When** the person opens "Private parts", **Then** that call is not listed.
-5. **Given** any of these songs, **When** a person marks it with `studio private add`, **Then** the same notice is shown.
+5. **Given** any of these songs, **When** a person marks it with `studio private add`, **Then** the same notice is shown, and it adds that the records of a studio started with `--profile` weren't read.
+6. **Given** a New song window from which two songs were stored, **When** the person opens "Private parts" on either, **Then** the calls of that window are listed.
 
 ---
 
@@ -65,6 +76,9 @@ One of the records is damaged, locked or gone, or a call was cut off. The notice
 ### Edge Cases
 
 - A record of calls that is gone while the cost record beside it shows requests: it counts as a record that can't be read.
+- A record of Claude API calls that is empty, or an older copy, while the cost record shows more requests: the same.
+- The note that a song was stored from a window can't be written: the window says it; the song is stored.
+- An answer of the other AI that wasn't used: it stays with the stored song and is offered there, once. When that song is deleted, nobody offers it; its file stays.
 - The studio's data folder doesn't exist: nothing was recorded there; it is empty, not unreadable.
 - Lines written by a newer version count as lines that can't be read.
 - A call that is running just now is listed as one that may have been sent.
@@ -78,12 +92,13 @@ One of the records is damaged, locked or gone, or a call was cut off. The notice
 
 - **FR-001**: The notice MUST be built from all four places named in the Clarifications, in the studio and on the command line.
 - **FR-002**: A call without a recorded end MUST be listed, marked as one that may have been sent.
-- **FR-003**: Calls made in the New song window MUST be listed with the song they were stored as.
-- **FR-004**: A place that can't be read, or whose location isn't known, MUST be named in the notice, and MUST NOT hide the sends of the other places.
-- **FR-005**: "No earlier send of this song is recorded." MUST appear only when every place was read whole and none holds a send.
+- **FR-003**: Calls made in the New song window MUST be listed with every song that was stored from that window by this version or a later one. When that can't be noted, the window MUST say so.
+- **FR-004**: A place that can't be read, or whose location isn't known, MUST be named in the notice, and MUST NOT hide the sends of the other places. On the command line this includes the studios with `--profile`.
+- **FR-005**: "No earlier send of this song is recorded." MUST appear only when every place was read whole and none holds a send. A record from which requests are gone, as its costs or closing lines
+  show, was not read whole.
 - **FR-006**: For a song without a song folder the notice MUST say that its sends aren't recorded for the song.
-- **FR-007**: Refused requests and stand-ins MUST NOT be listed, and no send twice.
-- **FR-008**: Reading MUST change nothing, send nothing and keep nothing open. The only new record is one line in the start record of Claude Code that names the stored song by its number; it holds no text, title or path.
+- **FR-007**: Refused requests, requests that the records have as never sent, and stand-ins MUST NOT be listed, and no send twice. A request that the provider refused did leave and is listed.
+- **FR-008**: Reading MUST change nothing, send nothing and keep nothing open. The only new records name a stored song by its number: one line in the start record of Claude Code, and one line in a list beside the Claude API record. They hold no text, title or path.
 
 ### Key Entities
 
@@ -92,7 +107,7 @@ One of the records is damaged, locked or gone, or a call was cut off. The notice
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: After a send by each of the two AIs of the panel, the notice lists it in 100% of the test cases, also after the song was made in the New song window.
+- **SC-001**: After a send by each of the two AIs of the panel, the notice lists it in 100% of the test cases, also after the song was made in the New song window (by this version or a later one), and for each of two songs from one window.
 - **SC-002**: With each of the places made unreadable in turn, the notice never says that no send is recorded, and names the record.
 - **SC-003**: The sends of the readable places stay in the list in each of these cases.
 - **SC-004**: The notice for a song without any send, with all places readable, is unchanged word for word.
@@ -100,5 +115,8 @@ One of the records is damaged, locked or gone, or a call was cut off. The notice
 ## Assumptions
 
 - The branch stands on MG-5228, whose start record makes a cut-off Claude Code call visible. Without it, FR-002 can't hold for Claude Code.
+- Songs that were made in the New song window before this version: their Claude Code calls, and Claude API calls from before MG-5284, carry no link to the song. The notice of such a song doesn't list them and can still say
+  "No earlier send of this song is recorded." This is told to the owner; guessing from the AI model that a version names is not part of this feature.
+- A song that had no song folder when it was sent, and got one later, has no link to those calls either. The same holds in the studio for a song that was sent from a studio with `--profile`.
 - The privacy guide's text is not changed here; the new line in the start record is told to the lead, because the guide's row for that file waits for the owner (MG-5228).
 - The new sentences are drafts until the owner has seen them.

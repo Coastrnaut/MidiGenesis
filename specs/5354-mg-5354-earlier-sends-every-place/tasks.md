@@ -38,11 +38,15 @@
 
 - [ ] T011 [P] A data folder of their own for tests/gui/test_private_marks_panel.cpp and tests/cli/studio/private_marks_cli_check.cpp, so that no test looks into the person's folder
 - [ ] T012 [P] Which folders the command reads, on the page of `studio private`
+- [ ] T014 [US1] Outside reading: cases `two_songs`, `other_answer` and `not_sent` and four rows of `gaps` in tests/core_standalone/earlier_sends_check.cpp; `twoSongsFromOneWindow`, `linkThatCannotBeWritten` and `unusedAnswerStaysWithItsSong` in tests/gui/test_mg5354_earlier_sends.cpp
+- [ ] T015 [US1] The list `stored-songs.jsonl` in src/ai/api_verb_route.cpp, written by src/gui/ai_new_song_window.cpp, which says when a link can't be written
+- [ ] T016 [US2] Requests gone from a Claude API record, and requests that never left, in src/ai/api_verb_route.cpp
+- [ ] T017 [US2] The studios with `--profile` in the notice of src/cli/studio/studio_private.cpp
 - [ ] T013 Build, then `ctest -R "mg_5354|private\.|mg_5228|mg_5284|api_verb_route"` and the area tests on the merged tree; the log is named here
 
 ## Dependencies
 
-- T001 and T002 first; T003 and T004 before T005 to T008; T009 before T010; T013 last. T011 goes with T008.
+- T001 and T002 first; T003 and T004 before T005 to T008; T009 before T010; T014 before T015 to T017; T013 last. T011 goes with T008.
 
 ## Implementation strategy
 
