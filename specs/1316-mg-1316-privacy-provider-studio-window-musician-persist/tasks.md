@@ -37,7 +37,7 @@ error codes: `orch.llmplan.not_rate_limited`, `orch.llmplan.retry_provider`, `or
 ## Phase 4: Polish
 
 - [x] T012 Re-run `cmake --preset windows-msvc-ninja` (tests/ai_song_flow.cmake changed), then build Release through the build token
-- [X] T013 (gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51, all Passed: backlog.cap_0030.ac01 no. 5976, core.llm_song_plan no. 5963, core.ai_song_flow no. 5965, core.plan_continuation no. 5964, test_ai_song_flow no. 1752, test_ai_song_flow_retry_rate_limited no. 2154) Run the targeted regex after the final `git merge main`; `core.llm_song_plan` and `core.plan_continuation` must pass unchanged (request bytes of non-retry requests are unchanged)
+- [ ] T013 (taken back 2026-12-30, closeout/reads-g22-d.md part 4: c69352c01e changed plan_retry_check, the program of backlog.cap_0030.ac01, after this log; open until the next gate has run it. The log so far: gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51, all Passed: backlog.cap_0030.ac01 no. 5976, core.llm_song_plan no. 5963, core.ai_song_flow no. 5965, core.plan_continuation no. 5964, test_ai_song_flow no. 1752, test_ai_song_flow_retry_rate_limited no. 2154) Run the targeted regex after the final `git merge main`; `core.llm_song_plan` and `core.plan_continuation` must pass unchanged (request bytes of non-retry requests are unchanged)
 
 ## Dependencies
 
