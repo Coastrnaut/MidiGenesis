@@ -13,6 +13,9 @@ cmake_minimum_required(VERSION 3.25)
 #   lock_check    distinct names, one holder per lock, streams independent
 #   shared_ledger the AC-1 planted failure: lane o's profile names p1's ledger and is refused stream_shared_ledger
 #                 before any step, nothing written; p1's own profile passes the preflight
+#   refusals      the run preflight refuses a cap above the stream's cap file (over_stream_cap) and a key that is not the
+#                 stream's (stream_key_mismatch); a paid profile without a stream passes with the note stream_unregistered
+#   run_all_busy  a run-all of p1 while p1's lock is held is refused stream_busy before anything is written; o's run-all is not
 #   busy          a run of p1 while p1's lock is held (stream hold) is refused stream_busy, nothing written; a second
 #                 holder of p1 is refused; a run of o while p1 is held takes o's lock normally
 #   not_held      run --stream-held yes with p1 free is refused stream_lock_not_held; under stream hold p1 it passes
@@ -273,8 +276,53 @@ if(NOT rc_r EQUAL 7 OR NOT "${out_r}${err_r}${res_r}" MATCHES "stream_shared_led
 endif()
 case_done(shared_ledger ok "o: exit ${rc_o} ${out_o}; p1: exit ${rc_p} ${out_p}; run: exit ${rc_r} ${out_r}${err_r}; tree '${st}'")
 
+# ---- US2: the other refusals of the stream step, and the old route ----
+# preflight(<prefix> <profile> <ledger>): run-preflight of E03; sets <prefix>_RC and <prefix>_OUT
+macro(preflight prefix file ledger)
+    ev(${prefix} run-preflight --root "${R}" --entry E03 --bin-root "${B}" --profile "${PR}/${file}" --spend-journal "${ledger}" --json)
+endmacro()
+stream_profile("${PR}/p1_cap.json" t1334-p1 key-4 196)
+file(READ "${PR}/p1.json" text)
+string(REPLACE "key-4" "key-6" other_key "${text}")
+file(WRITE "${PR}/p1_key.json" "${other_key}")
+string(REPLACE "\"stream\": \"t1334-p1\", " "" no_stream "${text}")
+file(WRITE "${PR}/p1_no_stream.json" "${no_stream}")
+preflight(CAP p1_cap.json "${L1}")
+preflight(KEY p1_key.json "${L1}")
+preflight(OLD p1_no_stream.json "${L1}")
+file(SHA256 "${L1}" l1_after)
+set(ok TRUE)
+if(NOT CAP_RC EQUAL 7 OR NOT CAP_OUT MATCHES "\"code\": \"over_stream_cap\"" OR NOT KEY_RC EQUAL 7
+   OR NOT KEY_OUT MATCHES "\"code\": \"stream_key_mismatch\"" OR NOT OLD_RC EQUAL 0 OR NOT OLD_OUT MATCHES "stream_unregistered: "
+   OR OLD_OUT MATCHES "\"step\": \"stream\"" OR out_p MATCHES "stream_unregistered" OR NOT l1_before STREQUAL l1_after)
+    set(ok FALSE)
+endif()
+case_done(refusals ok "cap: exit ${CAP_RC} ${CAP_OUT}; key: exit ${KEY_RC} ${KEY_OUT}; no stream: exit ${OLD_RC} ${OLD_OUT}")
+
 # ---- US3: one run per stream, streams independent ----
 set(HOLD "${TOOL}" stream hold --streams "${SS}" --lane t1334-p1 --)
+# the planted entries with hashes that are not the root's, so no run-all can start an analysis
+set(rows "")
+foreach(id E01 E02 E03)
+    list(APPEND rows "{\"id\": \"${id}\", \"depends_on\": [], \"cost\": \"offline\", \"entry_sha256\": \"planted\"}")
+endforeach()
+list(JOIN rows ", " rows)
+file(WRITE "${WORK}/shared/registry.json" "{\"schema\": \"midigenesis.r6.evidence_registry.v1\", \"entries\": [${rows}]}\n")
+foreach(id p1 o)
+    set(ledger "${L1}")
+    if(id STREQUAL "o")
+        set(ledger "${LO}")
+    endif()
+    execute_process(COMMAND ${HOLD} "${TOOL}" run-all --root "${R}" --registry "${WORK}/shared/registry.json" --bin-root "${B}" --profile "${PR}/${id}.json" --spend-journal "${ledger}"
+                            --out "${WORK}/shared/all_${id}" RESULT_VARIABLE rc_all_${id} OUTPUT_VARIABLE out_all_${id}
+                    ERROR_VARIABLE err_all_${id} TIMEOUT 600)
+endforeach()
+set(ok TRUE)
+if(NOT rc_all_p1 EQUAL 7 OR NOT "${out_all_p1}${err_all_p1}" MATCHES "stream_busy" OR EXISTS "${WORK}/shared/all_p1"
+   OR "${out_all_o}${err_all_o}" MATCHES "stream_busy|stream_lock_")
+    set(ok FALSE)
+endif()
+case_done(run_all_busy ok "p1: exit ${rc_all_p1} ${out_all_p1}${err_all_p1}; o: exit ${rc_all_o} ${out_all_o}${err_all_o}")
 execute_process(COMMAND ${HOLD} "${TOOL}" run --entry E03 --root "${R}" --bin-root "${B}" --profile "${PR}/p1.json"
                         --spend-journal "${L1}" --out "${WORK}/shared/run_busy" --clock "${CLOCK}"
                 RESULT_VARIABLE rc_b OUTPUT_VARIABLE out_b ERROR_VARIABLE err_b TIMEOUT 600)
