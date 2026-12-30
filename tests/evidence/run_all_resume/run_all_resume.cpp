@@ -3,7 +3,9 @@
 // run, and the summary still says rerun_all true. A resume that cannot read the stopped run's choice from plan.json is
 // refused (exit 7) and changes nothing; a registry change keeps MG-971's behaviour (every stage runs again). Planted
 // three-entry root only (tests/r6/hb, E81, E82, E83); mg_evidence runs as a subprocess; offline, no provider.
-//   mg_core_tests run_all_resume rerun_all --mg-evidence EXE --midigenesis EXE --studio-core EXE --python EXE --source DIR
+// Mode `kind` is MG-5366 (specs/5366-mg-5366-resume-keeps-run-folders): a `--dev-bin` resume of a registered run's folder,
+// or of one whose kind can't be told, is refused and changes no file; a resume with the run's own programs works as before.
+//   mg_core_tests run_all_resume rerun_all|kind --mg-evidence EXE --midigenesis EXE --studio-core EXE --python EXE --source DIR
 #include "files.h"
 #include "journal_common.h"
 #include "mg_test_main.h"
@@ -166,6 +168,167 @@ void rerunAll(mgh::Report& rep, const hb::Bins& bins) {
     rep.check(journal::resume(*p, stopped, {"--rerun-all"}).code() == 2, "RRA-011", "--resume with --rerun-all: not exit 2");
 }
 
+// ---- MG-5366 ----
+
+void put(const fs::path& f, const std::string& text) {
+    std::error_code ec;
+    fs::create_directories(f.parent_path(), ec);
+    mgh::writeBytes(f, text);
+}
+
+std::string joined(const Strings& lines) {
+    std::string s;
+    for (const auto& l : lines) s += l + "\n";
+    return s;
+}
+
+bool planStart(const std::string& line) { return contains(line, R"("event":"start")") && contains(line, R"("stage":"plan")"); }
+
+// The journal as it was before MG-5366: no kind in the record `start plan`, its checksum worked out again.
+std::string withoutKind(const std::string& journalText) {
+    Strings out;
+    for (std::string l : journal::lines(journalText)) {
+        for (const std::string mode : {R"("mode":"registered",)", R"("mode":"dev",)"}) {
+            const auto at = l.find(mode);
+            if (!planStart(l) || at == std::string::npos) continue;
+            l.erase(at, mode.size());
+            const std::string key = R"("checksum":")";
+            const auto c = l.find(key);
+            if (c == std::string::npos) continue;
+            std::string bare = l;
+            bare.erase(c, key.size() + 64 + 2);  // the name, the value, its closing quote and the comma
+            l.replace(c + key.size(), 64, mgh::sha256Hex(bare));
+        }
+        out.push_back(l);
+    }
+    return joined(out);
+}
+
+// A copy of a finished run, cut to "stopped after E81": the journal ends with E81's `done` record, E-82 holds only the
+// running state that says `mode`, and a leftover that a resume would remove. The summary stays.
+fs::path cut(const fs::path& finished, const fs::path& parent, const std::string& mode, bool older) {
+    const fs::path to = parent / "run";
+    copyTree(finished, to);
+    Strings kept;
+    for (const auto& l : journal::lines(hb::readText(to / "journal.jsonl"))) {
+        kept.push_back(l);
+        if (contains(l, R"("event":"done")") && contains(l, R"("stage":"E81")")) break;
+    }
+    mgh::writeBytes(to / "journal.jsonl", older ? withoutKind(joined(kept)) : joined(kept));
+    std::error_code ec;
+    fs::remove_all(to / "E-82", ec);
+    fs::remove(to / "bundle.zip", ec);
+    fs::remove(to / "bundle-manifest.json", ec);
+    put(to / "E-82" / ".mg-run" / "state.json", R"({"mode": ")" + mode + "\"}\n");
+    put(to / "E-82" / "left.tmp", "planted leftover");
+    return to;
+}
+
+void kind(mgh::Report& rep, const hb::Bins& bins) {
+    hb::PlantOptions opt;
+    opt.evidenceBuild = true;
+    hb::PipelineRoot p(bins, {"E81", "E82"}, {}, opt);
+    if (!rep.check(p.ok(), "RRK-000", "planted root: " + p.error())) return;
+    const std::string binRoot = p.binRoot().string();
+    const fs::path reg = p.tmp() / "registered" / "run", dev = p.tmp() / "dev" / "run";
+    const auto a = p.run({"run-all", "--bin-root", binRoot, "--out", reg.string()});
+    const auto b = p.run(journal::runArgs(p, dev));
+    const bool regOk = rep.check(a.code() == 0 && a.str("outcome") == "complete" && a.str("mode") == "registered", "RRK-000",
+                                 "registered run: " + a.brief());
+    const bool devOk = rep.check(b.code() == 0 && b.str("outcome") == "complete" && b.str("mode") == "dev", "RRK-000",
+                                 "development run: " + b.brief());
+    if (!regOk || !devOk) return;
+
+    // the first record of a new run says its kind
+    for (const auto& [folder, mode] : {std::pair{reg, std::string("registered")}, std::pair{dev, std::string("dev")}}) {
+        const auto lines = journal::lines(hb::readText(folder / "journal.jsonl"));
+        const std::string first = lines.empty() ? std::string() : lines.front();
+        rep.check(planStart(first) && contains(first, R"("mode":")" + mode + "\""), "RRK-010",
+                  mode + " run, first journal record: " + first);
+    }
+
+    // refused with exit 7, the file named, nothing changed
+    const auto refused = [&](const std::string& name, const fs::path& f, const std::string& file, const char* idAnswer, const char* idFiles) {
+        const auto before = hb::digest(f);
+        const auto r = journal::resume(p, f, {"--json"});
+        const std::string text = r.r.out + r.r.err;
+        rep.check(r.code() == 7 && contains(text, "evidence.refused.resume_mode") && contains(text, file), idAnswer,
+                  name + ": refused, naming " + file + ": " + r.brief());
+        rep.check(!before.empty() && hb::digest(f) == before, idFiles, name + ": a file was changed, added or removed");
+    };
+    std::error_code ec;
+    refused("stopped", cut(reg, p.tmp() / "r-new", "registered", false), "journal.jsonl", "RRK-001", "RRK-002");
+    refused("stopped, older", cut(reg, p.tmp() / "r-old", "registered", true), "summary.json", "RRK-001", "RRK-002");
+    {
+        const fs::path f = cut(reg, p.tmp() / "r-old-results", "registered", true);
+        fs::remove(f / "summary.json", ec);
+        fs::remove(f / "selfcheck.json", ec);
+        refused("stopped, older, no summary", f, "E-81/", "RRK-001", "RRK-002");
+    }
+    {
+        const fs::path f = p.tmp() / "r-finished" / "run";
+        copyTree(reg, f);
+        refused("finished", f, "journal.jsonl", "RRK-001", "RRK-002");
+    }
+    refused("mixed", cut(dev, p.tmp() / "r-mixed", "registered", false), "E-82/.mg-run/state.json", "RRK-001", "RRK-002");
+
+    // the kind can't be told
+    {
+        const fs::path f = cut(dev, p.tmp() / "u-log", "dry", true);
+        fs::remove_all(f / "E-82", ec);
+        put(f / "E-82" / "runner.log", "stopped\n");
+        // the same with a kind in a record whose checksum is wrong: it doesn't count
+        const fs::path g = p.tmp() / "u-damaged" / "run";
+        copyTree(f, g);
+        std::string text = hb::readText(g / "journal.jsonl");
+        const std::string from = R"("event":"start",)";
+        const auto at = text.find(from);
+        if (at != std::string::npos) text.replace(at, from.size(), from + R"("mode":"dev",)");
+        mgh::writeBytes(g / "journal.jsonl", text);
+        refused("unknown entry", f, "E-82", "RRK-003", "RRK-004");
+        rep.check(at != std::string::npos, "RRK-000", "the damaged record was planted");
+        refused("kind in a damaged record", g, "E-82", "RRK-003", "RRK-004");
+    }
+    {
+        const fs::path f = cut(dev, p.tmp() / "u-summary", "dry", true);
+        mgh::writeBytes(f / "summary.json", "{not json");
+        refused("unreadable summary", f, "summary.json", "RRK-003", "RRK-004");
+    }
+
+    // the run's own kind of programs: E81 kept unchanged, E82 run again, the summary says the kind
+    const auto goesOn = [&](const std::string& name, const fs::path& f, const std::string& mode, const char* id) {
+        const auto before = hb::digest(f / "E-81");
+        const auto r = mode == "registered" ? p.run({"run-all", "--bin-root", binRoot, "--resume", f.string()}) : journal::resume(p, f);
+        const auto rec = journal::resumeDoc(f);
+        rep.check(r.code() == 0 && r.str("outcome") == "complete" && r.str("mode") == mode, id, name + ": " + r.brief());
+        rep.check(has(hb::strings(rec.find("reused")), "E81") && has(hb::strings(rec.find("rerun")), "E82") && !before.empty() &&
+                      hb::digest(f / "E-81") == before,
+                  id, name + ": reused " + hb::text(rec.find("reused")) + " rerun " + hb::text(rec.find("rerun")));
+        rep.check(hb::text(readJson(f / "summary.json").find("mode")) == mode, id, name + ": the summary's mode");
+    };
+    goesOn("registered", cut(reg, p.tmp() / "o-reg", "registered", false), "registered", "RRK-020");
+    goesOn("development", cut(dev, p.tmp() / "o-dev", "dry", false), "dev", "RRK-021");
+    goesOn("development, older", cut(dev, p.tmp() / "o-dev-old", "dry", true), "dev", "RRK-022");
+    {
+        const fs::path f = cut(dev, p.tmp() / "o-dev-damaged", "dry", false);
+        fs::remove_all(f / "E-82" / ".mg-run", ec);
+        put(f / "E-82" / "result.json", "{\"mode\": \"dr");
+        goesOn("development, damaged result", f, "dev", "RRK-024");
+    }
+    // nothing to lose: no entry's files and no summary, only the journal's plan records
+    {
+        const fs::path f = p.tmp() / "o-empty" / "run";
+        Strings two;
+        for (const auto& l : journal::lines(hb::readText(dev / "journal.jsonl")))
+            if (contains(l, R"("stage":"plan")")) two.push_back(l);
+        put(f / "journal.jsonl", withoutKind(joined(two)));
+        put(f / "plan.json", hb::readText(dev / "plan.json"));
+        fs::create_directories(f / "E-81", ec);  // an empty entry folder doesn't count
+        const auto r = journal::resume(p, f);
+        rep.check(r.code() == 0 && r.str("outcome") == "complete", "RRK-023", "no entry's files, no kind: " + r.brief());
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(run_all_resume, int argc, char** argv) {
@@ -173,10 +336,11 @@ MG_TEST_MAIN_ARGS(run_all_resume, int argc, char** argv) {
     mgh::Report rep("run_all_resume_" + mode);
     const hb::Bins bins = hb::parseBins(argc, argv);
     if (!rep.check(bins.error.empty() && !bins.studioCore.empty() && !bins.python.empty(), "RRA-900",
-                   "usage: run_all_resume rerun_all --mg-evidence --midigenesis --studio-core --python --source (" + bins.error + ")"))
+                   "usage: run_all_resume rerun_all|kind --mg-evidence --midigenesis --studio-core --python --source (" + bins.error + ")"))
         return rep.finish();
     try {
         if (mode == "rerun_all") rerunAll(rep, bins);
+        else if (mode == "kind") kind(rep, bins);
         else rep.check(false, "RRA-901", "unknown mode " + mode);
     } catch (const std::exception& e) {
         rep.check(false, "RRA-902", std::string("exception: ") + e.what());

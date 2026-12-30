@@ -58,6 +58,10 @@ if(TARGET mg_evidence)
     add_test(NAME evidence.run_all_resume_rerun_all COMMAND mg_core_tests run_all_resume rerun_all ${_mg_hb_args})
     set_tests_properties(evidence.run_all_resume_rerun_all PROPERTIES LABELS evidence TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "run_all_resume_rerun_all: OK")
+    # MG-5366: a --dev-bin resume of a registered run's folder, or of one whose kind can't be told, is refused and changes no file.
+    add_test(NAME evidence.run_all_resume_kind COMMAND mg_core_tests run_all_resume kind ${_mg_hb_args})
+    set_tests_properties(evidence.run_all_resume_kind PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "run_all_resume_kind: OK")
     # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
     # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
     mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
