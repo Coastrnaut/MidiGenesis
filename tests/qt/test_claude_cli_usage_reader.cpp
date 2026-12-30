@@ -2193,6 +2193,8 @@ private slots:
     void aPlantedHelpInTheTemporaryFolderIsNotUsed() {
         Rig r;
         CliProgram p = r.program("usage_ok.txt");
+        // A version of this run only: another test stores the stand-in's help in the shared test data folder under the usual one.
+        p.cliVersion = "0.0.0-fake (" + QDir(r.tmp.path()).dirName().toStdString() + ")";
         const std::string help = runFake({"--help"}, QProcessEnvironment::systemEnvironment(), {}).out.toStdString();
         QVERIFY(checkCliHelp(help, false).missingRequired.empty());  // a full listing
         p.fake = false;  // the real program's store
