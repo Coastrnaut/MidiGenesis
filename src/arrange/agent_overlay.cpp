@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/timeline/status_words.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::arrange {
@@ -139,7 +140,7 @@ std::string AgentOverlay::text() const {
         if (it.revision) os << ", revision " << it.revision->str();
         if (it.kind != OverlayItemKind::Task && (it.revision || !it.branch.empty()))
             os << ", notes +" << it.added << " -" << it.removed << " ~" << it.changed << (it.harmonyChanged ? ", harmony changed" : "");
-        if (it.stale) os << " (prepared against an older version)";
+        if (it.stale) os << tl::kOlderVersionWords;
         if (!it.note.empty()) os << " (" << it.note << ")";
     }
     return os.str();
