@@ -55,9 +55,10 @@ MG_TEST_MAIN(task_card_profile_name_check) {
     check(unnamed.profileName == "Claude API, model claude-test" && names(unnamed, "Claude API", "claude-test", plain.id), "no label: kind and model");
     const TaskCard cut = cardFor(lengthy.id, &reg);
     check(cut.profileName == std::string(59, 'a') + " ..." && has(cut.lines().at(3), lengthy.id), "a long label shows 60 characters");
-    // 80 characters without a blank: the first 60, then "...".
-    const auto eighty = profile("eighty-test", std::string(60, 'd') + std::string(20, 'e'));
-    check(reg.add(eighty).ok() && cardFor(eighty.id, &reg).profileName == std::string(60, 'd') + "...", "80 characters: the first 60 and \"...\"");
+    // 80 characters, cut inside a word: the first 60, then "...".
+    const std::string label80 = "The Qwen on the big computer in the music room upstairs, warm in the evening hours";
+    const auto eighty = profile("eighty-test", label80.substr(0, 80));
+    check(label80.size() > 80 && reg.add(eighty).ok() && cardFor(eighty.id, &reg).profileName == label80.substr(0, 60) + "...", "80 characters: the first 60 and \"...\"");
 
     // The last request went to another model than the profile names today: the card shows both.
     SessionTaskView task;

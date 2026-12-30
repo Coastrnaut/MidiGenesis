@@ -47,5 +47,5 @@ One small increment (about 1 hour): US1 and US2 together.
 - T003 stays open, and the test disagrees with the spec: task_card_profile_name_check.cpp:57 expects 59 characters plus ' ...' where FR-006 and T003 say the first 60 characters followed by '...', and the file has no case for a recorded model that differs from the configured one. backlog.r8_250.ac01 passed in gate 4c.
 
 Note 2026-12-30: T003 is written, the two missing cases included: a recorded model that differs from the configured one, and 80 characters
-without a blank. The reading of the 60-character case above was wrong: the label is 59 letters, a blank, then more, so its first 60
+cut inside a word. The reading of the 60-character case above was wrong: the label is 59 letters, a blank, then more, so its first 60
 characters end with the blank, and "59 letters, blank, ..." is what FR-006 asks. Not run; the box waits for the log of the gate.
