@@ -3,11 +3,15 @@
 // stays while the window goes on in a new one. The real main window, offscreen; scratch folders, nothing sent. What a start offers
 // and names, and the size of the file, are MG-4496's (test_recovery_journal_kept, core.recovery_journal*).
 #include "mg_test_main.h"
+#include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QMessageBox>
+#include <QPointer>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <memory>
 #include <vector>
@@ -56,6 +60,23 @@ std::unique_ptr<MainWindow> working(const QTemporaryDir& d, const char* title, i
     w->document()->setComposition(song(title, pitch), "work");
     if (!w->runAutosave().ok()) return nullptr;
     return w;
+}
+
+// Opens another song and answers each question about the unsaved one with `button`; gives the number of questions.
+int openOther(MainWindow& w, const QString& path, QMessageBox::StandardButton button) {
+    int asked = 0;
+    QPointer<QMessageBox> last;
+    QTimer poll;
+    QObject::connect(&poll, &QTimer::timeout, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || box == last || box->objectName() != "importUnsavedBox") return;
+        last = box;
+        ++asked;
+        box->button(button)->click();
+    });
+    poll.start(5);
+    (void)w.openProject(path);
+    return asked;
 }
 
 QString titleOf(MainWindow& w) { return QString::fromStdString(w.document()->comp().title); }
@@ -234,6 +255,57 @@ private slots:
             QVERIFY(next.checkRecovery());
             QCOMPARE(titleOf(next), QString("New"));
             QCOMPARE(bytes(first), old);
+        }
+    }
+
+    // FR-006, FR-008: "Discard" when another song is opened deletes this window's own file and the one its song was restored from,
+    // and nothing of another window that runs. Before the answer, and after "Cancel", every file is as it was.
+    void dontSaveWhenAnotherSongIsOpened() {
+        for (const bool restored : {false, true}) {
+            QTemporaryDir d;
+            const QString first = d.filePath("recovery.mgj"), other = d.filePath("other.mgproj");
+            QVERIFY(saveProject(other.toStdString(), song("Other", 48)).ok());
+            std::unique_ptr<MainWindow> a;
+            if (restored) {  // the restored file can't be written, so the window has two files
+                QVERIFY(working(d, "Old", 60));
+                QVERIFY(QFile::setPermissions(first, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+                a = std::make_unique<MainWindow>(opts(d));
+                a->setRecoveryDecider([] { return true; });
+                QVERIFY(a->checkRecovery());
+                a->document()->setComposition(song("Mine", 62), "work");
+                QVERIFY2(a->runAutosave().ok(), qPrintable(a->statusText()));
+            } else {
+                a = working(d, "Mine", 62);
+                QVERIFY(a);
+            }
+            const QString own = a->document()->journalPath();
+            QCOMPARE(QFileInfo(own).fileName(), QString(restored ? "recovery-2.mgj" : "recovery.mgj"));
+            auto b = working(d, "B", 72);  // runs beside it
+            QVERIFY(b);
+            const QString second = b->document()->journalPath();
+            QVERIFY(second != own && second != first);
+            const QByteArray ofA = bytes(own), ofB = bytes(second), ofFirst = bytes(first);
+            QVERIFY(!ofA.isEmpty() && !ofB.isEmpty() && !ofFirst.isEmpty());
+
+            QCOMPARE(openOther(*a, other, QMessageBox::Cancel), 1);
+            QCOMPARE(titleOf(*a), QString("Mine"));
+            QCOMPARE(bytes(own), ofA);
+            QCOMPARE(bytes(first), ofFirst);
+            QCOMPARE(bytes(second), ofB);
+
+            QCOMPARE(openOther(*a, other, QMessageBox::Discard), 1);
+            QCOMPARE(titleOf(*a), QString("Other"));
+            QVERIFY(!QFile::exists(own));
+            QVERIFY(!QFile::exists(first));  // the restored one; without a restore it is the window's own
+            QCOMPARE(bytes(second), ofB);
+
+            a.reset();
+            b.reset();  // both stop without a close: only B's song is offered
+            MainWindow next(opts(d));
+            next.setRecoveryDecider([] { return true; });
+            QVERIFY(next.checkRecovery());
+            QCOMPARE(titleOf(next), QString("B"));
+            QVERIFY2(!next.statusText().contains("Other recovery files"), qPrintable(next.statusText()));
         }
     }
 };
