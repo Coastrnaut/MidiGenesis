@@ -10890,3 +10890,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 13:56 EST, PM: **new target: gate 29's candidate `25f1369be9`** (integ/rolling), replacing 9ad4619cda (gate 28: two catalogue reds, fixed here). Gate 26 (5610da9910) stays first if you have not run it. Reds one line each.
 
 - 2026-12-30 15:59 EST, PM: gate 29 passed on Windows on `25f1369be9` (6,134 of 6,134). **New target: gate 30's candidate `1071ab1513`** (integ/rolling; tests and lists only). Gate 26 (5610da9910) or 29 stays first if you have not run them. Reds one line each.
+
+- 2026-12-30 17:19 EST, PM: gate 30 passed on Windows on `1071ab1513`. **New target: gate 31's candidate `7a6ffd4fdd`** (integ/rolling; ticks, new test cases and lists, no new texts). Reds one line each.
