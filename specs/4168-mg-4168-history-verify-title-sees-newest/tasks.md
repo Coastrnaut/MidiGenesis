@@ -46,8 +46,8 @@ T001-T003 first; T004 before T005-T008; US1 and US2 share the planted stores; T0
 
 ## Phase 7: Convergence
 
-- [ ] T011 Bring the feature's proof into the gate: give `evidence.history_title` (and `evidence.history_prov`, the MG-2082 prov mode SC-003 names) the gate scope, or register a tier_gate test running `mg_evidence_history_test title`, in tests/evidence/CMakeLists.txt or tests/gate_scope.cmake (today the `evidence.` prefix is `full`, so gate 2 ran neither), per FR-001..FR-010 and SC-001..SC-003 (partial)
-- [ ] T012 tests/evidence/history/test_history.cpp mode `title`: check the refusal texts the person reads ("--title is not a plain title name", "does not verify (N broken revisions); nothing exported") and `counts` (revisions, intact, broken) on a planted case, per FR-006, FR-008 and FR-010 (partial)
+- [x] T011 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: evidence.history_title no. 5034 and evidence.history_prov no. 5033 Passed in the gate) Bring the feature's proof into the gate: give `evidence.history_title` (and `evidence.history_prov`, the MG-2082 prov mode SC-003 names) the gate scope, or register a tier_gate test running `mg_evidence_history_test title`, in tests/evidence/CMakeLists.txt or tests/gate_scope.cmake (today the `evidence.` prefix is `full`, so gate 2 ran neither), per FR-001..FR-010 and SC-001..SC-003 (partial)
+- [x] T012 (the same log, evidence.history_title no. 5034 Passed; the texts and counts are checked at test_history.cpp:336-365) tests/evidence/history/test_history.cpp mode `title`: check the refusal texts the person reads ("--title is not a plain title name", "does not verify (N broken revisions); nothing exported") and `counts` (revisions, intact, broken) on a planted case, per FR-006, FR-008 and FR-010 (partial)
 
 ## Gate 4c review (2026-12-25)
 
