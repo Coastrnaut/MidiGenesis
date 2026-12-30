@@ -7,7 +7,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind the id: the lead runs `mg_ledger bind MG-4254` after the gate (not this agent); spec folder specs/4254-mg-4254-adherence-reads-whole-words
+- [x] T001 (2026-12-30: the ledger names this folder in spec_path) Bind the id: the lead runs `mg_ledger bind MG-4254` after the gate (not this agent); spec folder specs/4254-mg-4254-adherence-reads-whole-words
 - [x] T002 [P] Made-up fixtures in tests/fixtures/adherence_reading/: a short made-up song (song.mgchart or .mid built in the test), stored.json `{"prompt": "jazz in C sharp minor"}`, marked.json with `"reading": 3`, marked2.json with `"reading": 2`, bad-one.json (`"reading": 1`), bad-four.json (4), bad-text.json ("3"), bad-half.json (2.5), plain.json (both readings the same: "jazz at 90 bpm in F# major, with guitar"), noprompt.json (tempo and key only, with `"reading": 3`)
 
 ## Phase 2: Foundational (tests first, red on the base)
@@ -16,7 +16,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 - [x] T004 Register core.adherence_reading_{reading,stored,report,planted} in tests/core/CMakeLists.txt with PASS_REGULAR_EXPRESSION "adherence_reading_check <mode>: OK"
 - [x] T005 CLI driver tests/cli/adherence_reading.cmake (cmake_minimum_required 3.25): `adherence SONG --prompt "jazz in C sharp minor"` (no arpeggio item, "reading": 3), `--prompt "A thorny, pleading song about a crusade"` (no horn, lead or mood), `--brief stored.json` (arpeggio as before, "reading": 1, reading_note), `--brief marked.json` (no arpeggio, no note), the four bad marks (exit 5, adherence.brief.value, nothing on standard output), `--brief noprompt.json` (no reading); PLANT mode reads the expectations against the earliest reading's twin texts and every expectation must miss
 - [x] T005b [P] Studio way (US1 scenario 4): tests/gui/test_failure_class_card.cpp gains a case with the description "jazz in C sharp minor": the card lists no unmet arpeggio part and equals what `adherence --prompt` marks unmet (stand-in song, QT_QPA_PLATFORM=offscreen); registered beside backlog.cap_0247.ac04 in tests/qt/CMakeLists.txt
-- [ ] T006 Register cli.adherence_reading and cli.adherence_reading_planted in tests/cli/CMakeLists.txt; honesty entry "adherence-reading-mg4254" in tests/r6/end_user_paths/honesty-reasons.json; sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [x] T006 (2026-12-30: both tests, governance.r6_test_honesty and the rows are on main; the three tests Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Register cli.adherence_reading and cli.adherence_reading_planted in tests/cli/CMakeLists.txt; honesty entry "adherence-reading-mg4254" in tests/r6/end_user_paths/honesty-reasons.json; sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 3: User Story 1 - a typed text is checked the way the plan reads it (P1)
 
@@ -42,7 +42,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 
 ## Phase 6: Polish
 
-- [ ] T014 After the lead's go: one build, then the targeted run (quickstart.md step 5 plus `^cli\.adherence_unmeasured$`, tests/scripts adherence_cli_check, gui failure_class_card with QT_QPA_PLATFORM=offscreen and a timeout, `^governance\.(interface_index|r6_test_honesty)$`)
+- [x] T014 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: the adherence tests, test_failure_class_card, governance.interface_index and governance.r6_test_honesty Passed) After the lead's go: one build, then the targeted run (quickstart.md step 5 plus `^cli\.adherence_unmeasured$`, tests/scripts adherence_cli_check, gui failure_class_card with QT_QPA_PLATFORM=offscreen and a timeout, `^governance\.(interface_index|r6_test_honesty)$`)
 - [x] T015 Converge (speckit-converge) and report every new test name to the lead
 
 ## Dependencies
