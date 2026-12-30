@@ -93,4 +93,5 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 - The shapes are the known ones; this is redaction, not a guarantee (as MG-737 says of the arguments).
 - Text of a model isn't looked for: recorded sessions use only offline, mock and replay providers.
+- The comparison of both programs runs where Python is present; the gate's own run checks the program `mg_evidence op`.
 - The person isn't told at once that an output wasn't kept; no new words are shown.

@@ -4,7 +4,7 @@
 # the argument position is added; the planted value is in no file of the sessions folder; hashes and long paths pass.
 # MG-5348: a key-shaped value (all made up) in a program's output or in a placed file is not kept in blobs/, in `op` and in the
 # client of studio.py alike; both write the same files, and the sessions still replay.
-# Redaction, not access control. `cmake -P` with -DPYTHON -DREPO -DBIN -DWORK; offline.
+# Redaction, not access control. `cmake -P` with -DPYTHON (or -DOP_EXE: then without the client) -DREPO -DBIN -DWORK; offline.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 include("${CMAKE_CURRENT_LIST_DIR}/transcript_common.cmake")
 file(REMOVE_RECURSE "${WORK}")
@@ -100,71 +100,125 @@ mg_op(ok studio info --input "${hexdir}/song.json" ${MG_TR_CLOCK} ${S})
 mg_op_expect(ok 0 completed "a hash and a long path are not secret-like")
 mg_tr_verify(v base verified - - "the session still verifies after the refusals" --chain --schema)
 
-# MG-5348: the kept bytes. The same steps with `op` and with the client, one after the other at the same path (outputs may name it).
-file(WRITE "${WORK}/kept_bytes.py" [=[
-import json, os, shutil, subprocess, sys
+# MG-5348: the kept bytes. The same steps with `op` and then, where Python is given, with the client of studio.py, both at the
+# same path (an output may name it). Neither may leave a planted key in a file of the session outside the scratch folder.
+set(kept "${WORK}/kept")
+set(session "${kept}/sessions/s")
+set(K --session s --sessions "${kept}/sessions" --root "${WORK}")
+set(keys "sk-ant-api03-FAKEplantedVALUE000000000000" "sk-PLANTEDsecretVALUE0000000000" "Bearer PLANTEDsecretVALUE0001" "AKIAFAKEPLANTEDSEC01")
+file(READ "${WORK}/song.json" song)
+foreach(i RANGE 3)
+    list(GET keys ${i} key)
+    string(REPLACE "\"Original Study\"" "\"${key}\"" planted "${song}")
+    if(planted STREQUAL song)
+        mg_op_fail("the fixture's title is not Original Study: no key was planted")
+    endif()
+    file(WRITE "${kept}/song${i}.json" "${planted}")
+endforeach()
+
+# mg_kept_check(<who>): the finished session of `op` or of the client: no key in it, the right outputs kept, and it replays.
+function(mg_kept_check who)
+    file(GLOB_RECURSE files RELATIVE "${session}" "${session}/*")
+    list(FILTER files EXCLUDE REGEX "^scratch/")
+    foreach(f IN LISTS files)
+        file(READ "${session}/${f}" hex HEX)
+        foreach(i RANGE 3)
+            list(GET keys ${i} key)
+            string(HEX "${key}" key_hex)
+            string(FIND "${hex}" "${key_hex}" at)
+            if(NOT at EQUAL -1)
+                get_filename_component(folder "${f}" DIRECTORY)
+                mg_op_fail("${who}: planted key ${i} is kept in ${folder}/")
+            endif()
+        endforeach()
+    endforeach()
+    # Six recorded programs: info on the ordinary song, info on the four planted ones, snapshot.
+    file(STRINGS "${session}/transcript.jsonl" records REGEX "\"template\":\"studio\"")
+    list(LENGTH records n)
+    if(NOT n EQUAL 6)
+        mg_op_fail("${who}: ${n} recorded programs, expected 6")
+    endif()
+    set(at 0)
+    foreach(r IN LISTS records)
+        string(JSON digest GET "${r}" stdout_sha256)
+        string(JSON size GET "${r}" stdout_bytes)
+        if(NOT digest MATCHES "^[0-9a-f]+$" OR NOT size GREATER 0)
+            mg_op_fail("${who}: program ${at} has no hash or size of its output")
+        endif()
+        if(at EQUAL 0)
+            set(text "")
+            if(EXISTS "${session}/blobs/${digest}")
+                file(READ "${session}/blobs/${digest}" text)
+            endif()
+            if(NOT text MATCHES "Original Study")
+                mg_op_fail("${who}: the output with the ordinary title is not kept")
+            endif()
+        elseif(at LESS 5 AND EXISTS "${session}/blobs/${digest}")
+            mg_op_fail("${who}: the output of planted song ${at} is kept")
+        endif()
+        math(EXPR at "${at} + 1")
+    endforeach()
+    file(STRINGS "${session}/inputs.jsonl" placed)
+    list(LENGTH placed n)
+    if(NOT n EQUAL 4)
+        mg_op_fail("${who}: ${n} placed files listed, expected 4")
+    endif()
+    mg_op(r replay ${K} --fresh "${kept}/fresh-${who}")
+    mg_op_expect(r 0 replayed "${who}: replay of the session with withheld outputs")
+    set(MG_OP_FAILURES "${MG_OP_FAILURES}" PARENT_SCOPE)
+endfunction()
+
+mg_op(r studio info --input "${WORK}/song.json" ${MG_TR_CLOCK} ${K} --bin "${BIN}")
+mg_op_expect(r 0 completed "info on the ordinary song")
+foreach(i RANGE 3)
+    file(COPY "${kept}/song${i}.json" DESTINATION "${session}/scratch")
+endforeach()
+foreach(i RANGE 3)
+    mg_op(r studio info --input song${i}.json ${MG_TR_CLOCK} ${K})
+    mg_op_expect(r 0 completed "info on planted song ${i}")
+endforeach()
+mg_op(r studio snapshot --input song0.json --out x.mid ${MG_TR_CLOCK} ${K})
+mg_op_expect(r 0 completed "snapshot of a planted song")
+file(COPY "${session}/" DESTINATION "${kept}/op")
+mg_kept_check(op)
+# A placed file that is gone from the scratch folder has no kept copy: the replay names it.
+file(REMOVE "${session}/scratch/song1.json")
+mg_op(r replay ${K} --fresh "${kept}/fresh-missing")
+string(JSON code ERROR_VARIABLE jerr GET "${r_OUT}" error code)
+if(NOT code STREQUAL "op.io.input" OR NOT r_OUT MATCHES "song1\\.json")
+    mg_op_fail("a missing placed file is not named: ${r_OUT}")
+endif()
+
+if(DEFINED PYTHON)
+    file(REMOVE_RECURSE "${session}")
+    file(WRITE "${WORK}/kept_bytes.py" [=[
+import json, shutil, sys
 from pathlib import Path
-work, bin_dir, lib = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
-sys.path.insert(0, str(lib))
-from studio import Client, api, sha256
-KEYS = ["sk-ant-api03-FAKEplantedVALUE000000000000", "sk-PLANTEDsecretVALUE0000000000", "Bearer PLANTEDsecretVALUE0001", "AKIAFAKEPLANTEDSEC01"]
-song = json.loads((work / "song.json").read_text(encoding="utf-8"))
-sessions = work / "kept" / "sessions"
-sdir = sessions / "s"
-bad = []
-def check(ok, text):
-    if not ok:
-        bad.append(text)
-        print("problem: " + text)
-def op(verb, *args):
-    p = subprocess.run([sys.executable, "-I", str(lib / "studio.py"), "op", *verb.split(), *args, "--session", "s", "--sessions", str(sessions),
-                        "--root", str(work)], capture_output=True, stdin=subprocess.DEVNULL, timeout=900)
-    return json.loads(p.stdout.decode("utf-8"))
-def tool(command, **options):
-    r = op("studio " + command, *[x for k, v in options.items() for x in ("--" + k, str(v))], "--bin", bin_dir)
-    check(r["ok"] and r["result"]["outcome"] == "completed", f"op studio {command}: {json.dumps(r)[:600]}")
-def client(command, **options):
-    getattr(api, command)(Client(session="s", bin=bin_dir, root=work, sessions=sessions), **options)
-def record(run):
-    """One session; its files outside the scratch folder: relative path -> bytes."""
-    shutil.rmtree(sessions, ignore_errors=True)
-    pin = {"clock": "2026-01-01T00:00:00Z", "seed": 7}
-    run("info", input=work / "song.json", **pin)
-    for i, key in enumerate(KEYS):
-        (sdir / "scratch" / f"song{i}.json").write_text(json.dumps(dict(song, title=key)), encoding="utf-8")
-    for i in range(len(KEYS)):
-        run("info", input=f"song{i}.json", **pin)
-    run("snapshot", input="song0.json", out="x.mid", **pin)
-    return {f.relative_to(sdir).as_posix(): f.read_bytes() for f in sdir.rglob("*") if f.is_file() and "scratch" not in f.relative_to(sdir).parts[:-1]}
-kept = {}
-for name, run in (("op", tool), ("client", client)):
-    files = kept[name] = record(run)
-    for path, data in files.items():
-        for i, key in enumerate(KEYS):
-            check(key.encode() not in data, f"{name}: planted key {i} is kept in {path.split('/')[0]}")
-    children = [r for r in map(json.loads, files["transcript.jsonl"].decode().splitlines()) if r["kind"] == "child" and r["template"] == "studio"]
-    check(len(children) == 6 and all(r["exit"] == 0 and r["stdout_bytes"] > 0 for r in children), f"{name}: 6 recorded programs with their output's size")
-    held = ["blobs/" + r["stdout_sha256"] in files for r in children[:5]]
-    check(held == [True] + [False] * 4, f"{name}: only the output with the ordinary title is kept: {held}")
-    if held[0]:
-        check(song["title"].encode() in files["blobs/" + children[0]["stdout_sha256"]], f"{name}: the output shows the title")
-    placed = [json.loads(x) for x in files["inputs.jsonl"].decode().splitlines()]
-    check(sorted(x["path"] for x in placed) == [f"song{i}.json" for i in range(4)] and not any("blobs/" + x["sha256"] in files for x in placed),
-          f"{name}: the placed files are listed and not kept")
-    r = op("replay", "--fresh", str(work / "kept" / ("fresh-" + name)))
-    check(r["ok"] and r["result"]["outcome"] == "replayed", f"{name}: the session replays: {json.dumps(r)[:900]}")
-    if name == "client":
-        (sdir / "scratch" / "song1.json").unlink()
-        r = op("replay", "--fresh", str(work / "kept" / "fresh-missing"))
-        check(not r["ok"] and r["error"]["code"] == "op.io.input" and "song1.json" in r["error"]["message"], f"a missing placed file is named: {json.dumps(r)[:600]}")
-same = [{k: v for k, v in kept[n].items() if k.startswith("blobs/") or k in ("inputs.jsonl", "scratch-state.json")} for n in ("op", "client")]
-check(same[0] == same[1], f"op and the client write the same files: {sorted(k for k in set(same[0]) | set(same[1]) if same[0].get(k) != same[1].get(k))}")
-print(f"kept bytes: {'OK' if not bad else 'FAILED'}")
+kept, bin_dir, lib = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+sys.path.insert(0, lib)
+from studio import Client, api
+session = kept / "sessions" / "s"
+pin = {"clock": "2026-01-01T00:00:00Z", "seed": 7}
+def client():
+    return Client(session="s", bin=bin_dir, root=kept.parent, sessions=kept / "sessions")
+api.info(client(), input=kept.parent / "song.json", **pin)
+for i in range(4):
+    shutil.copyfile(kept / f"song{i}.json", session / "scratch" / f"song{i}.json")
+for i in range(4):
+    api.info(client(), input=f"song{i}.json", **pin)
+api.snapshot(client(), input="song0.json", out="x.mid", **pin)
+def files(folder):
+    found = [f for f in (folder / "blobs").iterdir()] + [folder / "inputs.jsonl", folder / "scratch-state.json"]
+    return {f.name: f.read_bytes() for f in found}
+op, mine = files(kept / "op"), files(session)
+print("differ: " + ", ".join(sorted(k for k in op.keys() | mine.keys() if op.get(k) != mine.get(k))))
 ]=])
-execute_process(COMMAND "${PYTHON}" -I "${WORK}/kept_bytes.py" "${WORK}" "${BIN}" "${REPO}/scripts/experiments"
-                RESULT_VARIABLE kept_code OUTPUT_VARIABLE kept_out ERROR_VARIABLE kept_err TIMEOUT 500)
-if(NOT kept_code EQUAL 0 OR NOT kept_out MATCHES "kept bytes: OK")
-    mg_op_fail("kept bytes: exit ${kept_code}\n${kept_out}${kept_err}")
+    execute_process(COMMAND "${PYTHON}" -I "${WORK}/kept_bytes.py" "${kept}" "${BIN}" "${REPO}/scripts/experiments"
+                    RESULT_VARIABLE code OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+    if(NOT code EQUAL 0 OR NOT out MATCHES "differ: \r?\n")
+        mg_op_fail("op and the client do not write the same files (exit ${code}): ${out}${err}")
+    endif()
+    mg_kept_check(client)
 endif()
 
 mg_op_report(r6_operator_transcript_redaction "${n_shapes} secret shapes refused on new and existing sessions; nothing stored; 4 key shapes not kept")

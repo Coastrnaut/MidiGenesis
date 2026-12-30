@@ -3,9 +3,10 @@
 Build `mg_evidence`, `midigenesis_studio_core` and `midigenesis_ws` (Release), then:
 
 ```text
-ctest --preset agent-ninja-release -R "r6_operator_transcript|r6_studio_client_smoke|r7_op_|r6_operator_replay"
+ctest --preset agent-ninja-release -R "op_transcript_|r6_operator_transcript|r6_studio_client_smoke|r7_op_|r6_operator_replay"
 ```
 
-Expected: all pass. At the commit "MG-5348 test" governance.r6_operator_transcript_redaction is red with "kept in blobs" for both programs; the lines
-for the ordinary title, the equal files and the replay are green before and after, except the one for the missing file, which is red before (the kept
-copy was used). See [contracts/kept-bytes.md](contracts/kept-bytes.md). All keys in the test are made up.
+Expected: all pass. evidence.op_transcript_redaction (every gate, once joined with check/gate-17-all) runs the `op` half;
+governance.r6_operator_transcript_redaction (registered-run suite, needs Python) adds the client and the comparison of both. With the code files as they
+were before the commit "MG-5348 code", both are red: "planted key N is kept in blobs/", "the output of planted song N is kept", and "a missing placed file
+is not named" (the kept copy was used). The ordinary title, the equal files and the replay are green before and after. See [contracts/kept-bytes.md](contracts/kept-bytes.md). All keys in the test are made up.
