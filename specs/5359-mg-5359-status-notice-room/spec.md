@@ -9,6 +9,18 @@
 **Input**: MG-5359 (lead ruling 546, 2026-12-29): the short notice in the status bar is cut off from 150 % text size on. MG-535 FR-006 asks
 that "a short notice MUST fit the bar at every size on a 1280-pixel-wide window"; nobody had measured the notice itself.
 
+## Clarifications
+
+### Session 2026-12-29
+
+Autonomous run: documented, reversible defaults of the agent, not the owner's approvals.
+
+- Q: How much room may a notice take? → A: At most half of the bar; a longer one is in the tooltip, as before.
+- Q: Which fields may step aside? → A: Only status texts without a button: autosave, backup, free space, transport, in this order.
+- Q: May the free space step aside while it warns of too little space? → A: No. That warning stays.
+- Q: How long may a field be aside? → A: Ten seconds for each notice, and never while it has the keyboard focus.
+- Q: Do the short words of the fields also end after ten seconds? → A: No. They stay as long as the notice; their full texts are in the tooltips.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a short notice at large text (Priority: P1)
@@ -45,7 +57,8 @@ gets the keyboard focus.
 2. **Given** a field that stepped aside and a notice that stays, **When** ten seconds have passed, **Then** the field is back; the notice is still
    the bar's tooltip and accessible description.
 3. **Given** a field that stepped aside, **When** it gets the keyboard focus, **Then** it is shown at once and stays while it has the focus.
-4. **Given** any notice, **When** fields step aside, **Then** the save status, the version branch, the note of an own profile and every button stay.
+4. **Given** a warning of too little free space, **When** a notice needs its room, **Then** the warning stays.
+5. **Given** any notice, **When** fields step aside, **Then** the save status, the version branch, the note of an own profile and every button stay.
 
 ### Edge Cases
 
@@ -62,8 +75,9 @@ gets the keyboard focus.
 - **FR-001**: While a notice is shown, the bar MUST keep free the width of its text, at most half of the bar's width.
 - **FR-002**: The bar MUST first use the short words of its fields, in the order they have today, and only as many as needed.
 - **FR-003**: If that is not enough, status fields MUST step aside one at a time until the notice fits, in this order: autosave, backup, free space,
-  transport. No other field steps aside.
-- **FR-004**: A field that stepped aside MUST come back when the notice ends, after ten seconds, or when it gets the keyboard focus.
+  transport. No other field steps aside, and the free space does not while it warns of too little space.
+- **FR-004**: A field that stepped aside MUST come back when the notice ends, after ten seconds, or when it gets the keyboard focus. The short
+  words of FR-002 stay as long as the notice.
 - **FR-005**: A field that is aside MUST stay reachable with Tab and keep its name and description for a screen reader.
 - **FR-006**: Without a notice the bar MUST look exactly as it does today.
 - **FR-007**: The bar MUST still settle (MG-5287): left alone, it is laid out at most 5 times in one second.
