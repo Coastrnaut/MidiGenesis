@@ -467,7 +467,7 @@ const Question kQuestions[] = {
     {"gui/brief_editor.cpp", "Personal details in the brief", "cancel", Kind::Risky, "test_brief_personal_gui::defaultBoxCancelsOnEscape", "cancel"},
     {"gui/brief_editor.cpp", "Send a repair request?", "No", Kind::Risky, "repairRequest", "No"},
     {"gui/cli_send_preview.cpp", "Allow Claude Code (subscription)?", "deny", Kind::Risky, "cliConsent"},
-    {"gui/compare_dock.cpp", "Accept the candidate", "No", Kind::Risky, "source only: no send, consent or paid work", "No"},
+    {"gui/compare_dock.cpp", "Accept the candidate", "No", Kind::Risky, "test_mg5370_accepts_changed_branch::acceptNoKeepsTheBranch", "No"},
     {"gui/composer_session.cpp", "Imported song", "No", Kind::Risky, "importedSongInTheComposerSession", "No"},
     {"gui/composer_session.cpp", "Start a new composer session", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/composer_session.cpp", "Resume interrupted run", "cancel", Kind::Risky, "test_mg4765_resume_model::anotherModelIsAsked", "cancel"},

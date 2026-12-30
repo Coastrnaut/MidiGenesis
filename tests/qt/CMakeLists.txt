@@ -2838,6 +2838,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5350.${_cb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5370: Accept the candidate (A/B page) and Accept part (candidate decisions) do the same (offscreen; no model).
+    foreach(_ca "accept_names_the_change;acceptNamesTheChange" "accept_no_keeps_the_branch;acceptNoKeepsTheBranch" "accept_asks_again;acceptAsksAgain"
+                "accept_asks_nothing_more;acceptAsksNothingMore" "part_names_the_change;partNamesTheChange" "part_no_keeps_the_branch;partNoKeepsTheBranch"
+                "part_asks_again;partAsksAgain" "part_after_preview;partAfterPreview" "part_preview_made_again;partPreviewMadeAgain"
+                "part_asks_nothing_more;partAsksNothingMore" "own_edit_is_never_named;ownEditIsNeverNamed")
+        list(GET _ca 0 _ca_name)
+        list(GET _ca 1 _ca_slot)
+        add_test(NAME backlog.mg_5370.${_ca_name} COMMAND mg_studio_tests test_mg5370_accepts_changed_branch ${_ca_slot})
+        set_tests_properties(backlog.mg_5370.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4749: Cancel run, Pause and Save & close stop the AI run that is sending; the saved session is checked before each
     # request (tests/gui/test_run_controls_stop_sends.cpp, offscreen; scripted mock, no network).
     target_link_libraries(test_run_controls_stop_sends PRIVATE Qt6::Sql)  # the test is another program that holds the song
