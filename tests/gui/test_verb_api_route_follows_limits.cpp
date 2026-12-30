@@ -1126,15 +1126,14 @@ void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
-// MG-4106 FR-004, SC-002: another number of requests, saved in the Provider Studio after the preview, is not what the session
-// is built from: it is kept, and the prepared request goes out on it, once.
+// MG-4106 FR-004, SC-002: how long transcripts are kept, saved in the Provider Studio after the preview, is not what the session is
+// built from: it is kept, and the prepared request goes out on it, once. (The number of requests is, since MG-4735 FR-001.)
 void TestVerbApiRouteFollowsLimits::windowUnrelatedChangeKeepsPreview() {
     Studio st;
     QVERIFY(st.open());
-    const auto p = prefs();
     QVERIFY(st.prepare());
     QSignalSpy saved(st.w->providerStudio(), &ProviderStudio::prefsChanged);
-    QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests + 7, p.budgetMaxTotalTokens, p.budgetMaxCost));
+    QVERIFY(st.w->providerStudio()->setTranscriptRetention(30));
     QCOMPARE(saved.count(), 1);  // the window's connection was told
     QVERIFY2(!st.session->retired(), "a change that has nothing to do with the session retired it");
     QVERIFY(st.conn->verbApiRoute() == st.session);
