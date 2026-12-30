@@ -19,6 +19,7 @@ const QString kKept = QStringLiteral("Its text is kept in this song: choose Show
 const QString kBeginning = QStringLiteral("The beginning of its text (64 KiB) is kept in this song: choose Show refused plan. "
                                           "You can read, copy or save all of it above.");                                                       // U2
 const QString kNotKept = QStringLiteral("Its text isn't kept in the song. You can read, copy or save it above.");                               // U3
+const QString kNoText = QStringLiteral("The reply held no MGL text to keep; choose Show refused plan to type a plan yourself.");
 const QString kFirstKept = QStringLiteral("The plan that came first is kept in this song: choose Show refused plan to read and repair it locally.");  // U4
 const QString kSecondAbove = QStringLiteral(" What came of the second answer is above.");                                                       // U4b
 const QString kEnded = QStringLiteral("The plan request ended without a usable plan. Its text is kept only in this song");                      // U5a
@@ -256,11 +257,22 @@ void TestCutAnswerKept::planWithoutMglOpens() {
     QCOMPARE(s.planMock->requests.load(), 2);
     SAYS(s.flow()->statusText(), kKept);
     SAYS_NOT(s.flow()->statusText(), kFirstKept);
+    SAYS_NOT(s.flow()->statusText(), kNoText);
     SHOWS(s.plan(), kQuestion);
     SAYS_NOT(s.plan().w->whereText(), kSecondNote);
     const Shown v = showRefused(s);
     QVERIFY(v.button);
     QCOMPARE(v.text.toStdString(), kPart);
+
+    QTemporaryDir again;  // two empty replies: only then the studio says that there was no text to keep
+    Studio e(again);
+    askPlan(e, {says(""), says("")});
+    QCOMPARE(e.planMock->requests.load(), 2);
+    SAYS(e.flow()->statusText(), kNoText);
+    QVERIFY(!e.plan().shown());
+    const Shown none = showRefused(e);
+    QVERIFY(none.button);
+    QCOMPARE(none.text, QString());
 }
 
 void TestCutAnswerKept::planTooLongBox() {
@@ -337,7 +349,7 @@ void TestCutAnswerKept::planFailedWithoutTextAsToday() {
     Studio s(d);
     askPlan(s, {fails("http.500", 500)});
     SAYS(s.flow()->statusText(), QStringLiteral("the plan request failed (server_error, http.500)"));
-    for (const QString& words : {QStringLiteral("Show refused plan"), QStringLiteral("kept in this song"), QStringLiteral("above")})
+    for (const QString& words : {kNoText, QStringLiteral("Show refused plan"), QStringLiteral("kept in this song"), QStringLiteral("above")})
         SAYS_NOT(s.flow()->statusText(), words);
     QVERIFY(!showRefused(s).button);
     QVERIFY(!s.plan().shown());
@@ -462,6 +474,22 @@ void TestCutAnswerKept::roleHeldInSong() {
     QVERIFY(!s.w->close());
     QCOMPARE(back.asked, QStringList{kHeldQuestion});
     SHOWS(s.session(), kPart);
+    back.timer.stop();
+
+    // Two answers: the song's record has to hold both, or the box and the question say that they are only in this window.
+    const std::string other = "Another part.";
+    for (const auto& [answers, held] : std::vector<std::pair<std::vector<ai::StructuredResponse>, bool>>{
+             {{cut(kPart), broke(other)}, false}, {{broke(kPart), cut(other)}, false}, {{cut(kPart), cut(other)}, true}}) {
+        QTemporaryDir two;
+        Studio t(two);
+        QVERIFY2(runRoles(t, answers), qPrintable(t.run()->statusText()));
+        SHOWS(t.session(), titleOf(kChecker).toStdString() + "\n" + kPart + "\n\n" + titleOf(kMaker).toStdString() + "\n" + other);
+        QCOMPARE(t.session().w->whereText().contains(kHeld), held);
+        QCOMPARE(t.session().w->whereText().contains(QStringLiteral("This answer is only in this window. If the window closes")), !held);
+        Presser stay(QStringLiteral("Go back"));
+        QVERIFY(!t.w->close());
+        QCOMPARE(stay.asked, QStringList{held ? kHeldQuestion : kPaidQuestion});
+    }
 }
 
 // MG-5292 shows an answer that the song couldn't record: it stands in the box once, with that message only.

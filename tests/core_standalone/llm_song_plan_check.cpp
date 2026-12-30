@@ -614,6 +614,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         for (const auto& c : cases) {
             std::string payload[2];
             Json stored[2];
+            std::vector<Json> requests[2];  // the request events, the newest first
             for (const bool keep : {true, false}) {
                 ws::MemoryWorkspaceStore st;
                 auto own = ws::WorkspaceService::create(st, "kept", ids).take();
@@ -633,8 +634,10 @@ MG_TEST_MAIN(llm_song_plan_check) {
                 LP_CHECK(countEvents(st, kLlmPlanRequestEvent) == c.script.size());
                 payload[keep ? 0 : 1] = std::string(llmPlanStatusName(out->status)) + "/" + out->failureCode;
                 const auto rows = st.read().value()->events(500).take();
-                for (const auto& e : rows)
+                for (const auto& e : rows) {
                     if (e.kind == kLlmPlanResultEvent) stored[keep ? 0 : 1] = Json::parse(e.payload).take();
+                    if (e.kind == kLlmPlanRequestEvent) requests[keep ? 0 : 1].push_back(Json::parse(e.payload).take());
+                }
                 if (!keep) {  // as before this feature: a failed attempt keeps nothing, and nothing is handed on after a stored result
                     LP_CHECK(ask.value().unstoredText.empty() && out->keptPart.empty() && view->keptPart.empty());
                     LP_CHECK(out->status != failed || (out->refusedMgl.empty() && !planTextCanBeRepaired(*view)));
@@ -658,6 +661,16 @@ MG_TEST_MAIN(llm_song_plan_check) {
             for (const auto& [key, value] : stored[1].asObject())
                 LP_CHECK(key == "schema" || key == "attempt" || key == "status" || key == "reasons" || key == "reasons_dropped" || key == "provenance" ||
                          key == "failure" || key == kLocalOnlyDraftField);
+            for (auto& sent : requests)
+                for (Json& j : sent) {
+                    LP_CHECK(j["attempt"].isString() && !j.contains(kKeptPartField));
+                    j.mutObject().erase("attempt");
+                }
+            LP_CHECK(requests[1].size() == c.script.size() && requests[0] == requests[1]);  // the record of each request, with the plan it answers
+            for (const Json& j : requests[1])
+                for (const auto& [key, value] : j.asObject())
+                    LP_CHECK(key == "schema" || key == "turn" || key == "requestDigest" || key == "briefHash" || key == "provider" || key == "providerKind" ||
+                             key == "model" || key == "mock" || key == "defaultsMarked" || key == "rejected" || key == kLocalOnlyDraftField);
             for (Json& j : stored)
                 for (const char* own : {"attempt", kLocalOnlyDraftField, kKeptPartField}) j.mutObject().erase(own);
             if (!(stored[0] == stored[1])) {
