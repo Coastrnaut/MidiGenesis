@@ -6,9 +6,9 @@
 
 **Note**: `[x]` means that a reviewer found the requirement well written; it says nothing about the code. The reader ticks, not the writer.
 
-- [ ] CHK001 Is each result of the check defined with what the report must tell? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is it clear what the report may not claim? [Clarity, Spec §FR-003]
-- [ ] CHK003 Are the cases in which the check isn't done defined? [Coverage, Spec §FR-004, §Clarifications]
+- [x] CHK001 Is each result of the check defined with what the report must tell? [Completeness, Spec §FR-002]
+- [x] CHK002 Is it clear what the report may not claim? [Clarity, Spec §FR-003]
+- [x] CHK003 Are the cases in which the check isn't done defined? [Coverage, Spec §FR-004, §Clarifications]
 - [ ] CHK004 Is it stated when the check may run? [Clarity, Spec §FR-005, §Edge Cases]
-- [ ] CHK005 Are keyboard use, spoken name and announcement required? [Coverage, Spec §FR-001, §FR-002]
-- [ ] CHK006 Do the rules for Play agree with those for the check about a missing device? [Consistency, Spec §FR-002, §FR-006]
+- [x] CHK005 Are keyboard use, spoken name and announcement required? [Coverage, Spec §FR-001, §FR-002]
+- [x] CHK006 Do the rules for Play agree with those for the check about a missing device? [Consistency, Spec §FR-002, §FR-006]

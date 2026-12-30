@@ -6,7 +6,7 @@
 
 **Note**: `[x]` means that a reviewer found the requirement well written; it says nothing about the code. The reader ticks, not the writer.
 
-- [ ] CHK001 Is the exit code given as a number and is its reason named? [Clarity, Spec §FR-001, §Clarifications]
-- [ ] CHK002 Is everything that must stay the same listed? [Completeness, Spec §FR-002]
-- [ ] CHK003 Does the spec agree with the contract of MG-1406? [Consistency, Spec §Background]
-- [ ] CHK004 Are the neighbouring cases (one attempt, some failed) covered? [Coverage, Spec §Edge Cases]
+- [x] CHK001 Is the exit code given as a number and is its reason named? [Clarity, Spec §FR-001, §Clarifications]
+- [x] CHK002 Is everything that must stay the same listed? [Completeness, Spec §FR-002]
+- [x] CHK003 Does the spec agree with the contract of MG-1406? [Consistency, Spec §Background]
+- [x] CHK004 Are the neighbouring cases (one attempt, some failed) covered? [Coverage, Spec §Edge Cases]

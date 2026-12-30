@@ -8,17 +8,17 @@
 
 ## Completeness and clarity
 
-- [ ] CHK001 Is it defined when `ok` is false, for errors of the lint rules, of the plan check and of `--brief`? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 Is "already a finding" defined by code, line and column? [Clarity, Spec §FR-002]
+- [x] CHK001 Is it defined when `ok` is false, for errors of the lint rules, of the plan check and of `--brief`? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 Is "already a finding" defined by code, line and column? [Clarity, Spec §FR-002]
 - [ ] CHK003 Are the fields that must not change named one by one? [Completeness, Spec §FR-003]
 
 ## Consistency
 
 - [ ] CHK004 Does the spec agree with MG-1258 FR-005 and with MG-4121 on what the lint answers? [Consistency, Spec §FR-004]
-- [ ] CHK005 Is the changed evidence of MG-750 (two committed answers) named, with the fields that change? [Consistency, Spec §Assumptions]
+- [x] CHK005 Is the changed evidence of MG-750 (two committed answers) named, with the fields that change? [Consistency, Spec §Assumptions]
 
 ## Coverage and measurability
 
 - [ ] CHK006 Are a plan that can't be read, too many errors and an error without a line covered? [Coverage, Spec §Edge Cases]
 - [ ] CHK007 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-003]
-- [ ] CHK008 Is it stated that nothing is sent or stored? [Non-functional, Spec §Assumptions]
+- [x] CHK008 Is it stated that nothing is sent or stored? [Non-functional, Spec §Assumptions]
