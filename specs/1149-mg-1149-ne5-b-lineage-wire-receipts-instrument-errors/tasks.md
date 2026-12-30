@@ -111,5 +111,8 @@ the feature's acceptance `ne5.lineage_receipts` 54/54), US4 (freeze). One group 
 
 ## Phase 8: Convergence
 
-- [ ] T033 Compare contracts/q10-input-records.md with MG-1134's record list, now fixed in specs/1134-mg-1134-fullsong-records-resume (settings line, `generation`, `final`, kept song). It has no lineage sidecar, no tool-result receipts and no wire `result` fields, so the "MG-1134 field map" section is still empty. Record the result there and raise the missing fields to the lead as an MG-1134 acceptance gap per T003 and the spec Assumptions (partial)
+- [X] T033 (2026-12-30: contracts/q10-input-records.md, "T033"; the sentence below on missing records is out of date) Compare contracts/q10-input-records.md with MG-1134's record list, now fixed in specs/1134-mg-1134-fullsong-records-resume (settings line, `generation`, `final`, kept song). It has no lineage sidecar, no tool-result receipts and no wire `result` fields, so the "MG-1134 field map" section is still empty. Record the result there and raise the missing fields to the lead as an MG-1134 acceptance gap per T003 and the spec Assumptions (partial)
 - [ ] T034 Test the `ne5.bounds` refusals (65 windows, more than 100 000 notes, transform depth 33) in tests/oracles/ne5/Q10LineageReceipts.cmake and require exit 7 with no report. Also refuse a sidecar parent chain deeper than 32, which tests/oracles/ne5/q10_sidecar.cpp:52 now stops following without any failure, per FR-011 (partial)
+
+Note 2026-12-30: T034 is written (step 5 of tests/oracles/ne5/Q10LineageReceipts.cmake and the refusal in q10_sidecar.cpp); not built. The
+box waits for the log of the gate.

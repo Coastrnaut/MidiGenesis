@@ -49,6 +49,24 @@ verify them in T001/T002 with a divergence note") implement proceeds on this con
 map is filled when MG-1134 fixes its list, and the gap list below goes to MG-1134 as its sidecar acceptance input. Open
 item for the lead: re-compare before the MG-1149 gate.
 
+**T033 (2026-12-30), compared with specs/1134-mg-1134-fullsong-records-resume (data-model.md "Records folder", its contract, and
+src/orchestration/fullsong_records.cpp).** MG-1134 now writes `<run>/records/` with this contract's file and field names. No field is
+renamed. What differs:
+
+| Here | MG-1134 | Effect |
+|---|---|---|
+| `windows.json` | the windows are in `song.json` | as already read (table below) |
+| `answers/<w>.txt` | `answers/<window>-<attempt>.txt` | none: the reader follows `bytes_file` |
+| `answer_source` provider or mock | `provider`, `checkpoint` or `check` | none: only `mock` has a meaning here |
+| `arm` GEN or P+ | also the name of the variant on other routes | those songs are refused with `ne5.input.unreadable` |
+| `events` may hold `crash_merge_export` | always empty | a partial export after a crash is not marked |
+| answer text in the note subset below | the role-result document as received | **gap**: its notes read as undeclared constructs |
+| `ne5-song.json` | not written | the MG-1148 multiset step is left out |
+| `manifest.sha256` | `manifest.json` | none: fixtures only |
+
+Extra fields there (`window_key`, `issues`, `wall_ms`, `failure_code`, `source`, `attempt`, `revision`) are not read here.
+For the lead: the answer text is the one difference that keeps NE5' from judging a real MG-1134 folder.
+
 Fields and files NE5' reads beyond the first table (implement, 2026-12-10; each is a field MG-1134 must provide or map):
 
 | File / field | Use |
