@@ -336,12 +336,12 @@ int modeExport(const std::string& song, const fs::path& work) {
         auto edit = ws::applyManualEdit(empty.envelope, horn, "two notes");
         EXPECT(edit.ok(), "the song is made" + (edit.ok() ? std::string() : ": " + edit.error().message));
         if (!edit.ok()) continue;
-        ws::ChangeRequest change;
-        change.branch = "main";
-        change.baseToken = empty.token.str();
-        change.proposed = edit.value();
-        change.reason = "two notes";
-        auto stored = made.value().commit(change, ws::hostActor(ws::Host::Cli));
+        ws::ChangeRequest twoNotes;
+        twoNotes.branch = "main";
+        twoNotes.baseToken = empty.token.str();
+        twoNotes.proposed = edit.value();
+        twoNotes.reason = "two notes";
+        auto stored = made.value().commit(twoNotes, ws::hostActor(ws::Host::Cli));
         EXPECT(stored.ok(), "the song is stored" + (stored.ok() ? std::string() : ": " + stored.error().message));
         for (const char* format : {"musicxml", "package"}) {
             auto r = runStudio(cmd({"export", "--format", format, "--out", (work / (name + "_out")).generic_string()}, keyed.dir), keyed.host());
