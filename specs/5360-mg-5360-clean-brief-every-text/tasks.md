@@ -6,8 +6,8 @@ description: "Tasks for MG-5360"
 
 **Input**: Design documents from `specs/5360-mg-5360-clean-brief-every-text/`
 
-**Tests**: asked for by the order (red first). **Box rule**: a task is ticked only from a build or test log or an outside reader's written report, with the source named.
-No script ticks.
+**Tests**: asked for by the order (red first). **Box rule**: a task is ticked only from a build or test log, with the source named.
+Tasks about texts only (T001, T002) have no such log and stay open until the owner answers how they are ticked. No script ticks.
 
 ## Phase 1: Setup
 
