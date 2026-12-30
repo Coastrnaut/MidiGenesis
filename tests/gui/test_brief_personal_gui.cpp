@@ -12,6 +12,8 @@
 #include <QTimer>
 #include <QtTest>
 
+#include <utility>
+
 #include "brief_editor.h"
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/ai/brief_personal.h"
@@ -33,12 +35,18 @@ public:
     VerbSendResult send(const ai::verbs::VerbRequest& req) override {
         texts.push_back(req.text);
         VerbSendResult r;
+        if (!answer.empty()) {  // MG-5360: one scripted answer, then recorded only
+            r.ok = true;
+            r.reply = std::exchange(answer, {});
+            return r;
+        }
         r.failureCode = "test.recorded";
         r.failureText = "recorded only";
         return r;
     }
     void cancel() override {}
     std::vector<std::string> texts;
+    std::string answer;
 };
 
 struct Song {
@@ -328,6 +336,35 @@ private slots:
         (void)panel.confirmSend();
         QCOMPARE(t->texts.size(), std::size_t(1));
         QVERIFY(noWords(QString::fromStdString(t->texts[0])));
+    }
+
+    // MG-5360 SC-001 on the way over the AI: Sanitise at the AI brief also replaces the name where it stands again without a
+    // cue word, so neither the AI brief's request nor the writer request holds it, and Write has nothing left to ask.
+    void sanitiseAtTheAiBriefTakesRepeats() {
+        const QString sentence = QStringLiteral("a funk song at 104 BPM for my sister Maren Holloway, Maren loves horns, Holloway too");
+        const std::string clean = "a funk song at 104 BPM for my sister [a name], [a name] loves horns, [a name] too";
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<Recording>();
+        panel.setTransport(t);
+        int asked = 0;
+        panel.setPersonalChoice([&asked](const QString&) {
+            ++asked;
+            return pd::Choice::Sanitise;
+        });
+        panel.setSentence(sentence);
+        QVERIFY(panel.prepareAiBrief());
+        QCOMPARE(panel.outboundText().toStdString(), ai::brief::interpreterText(clean));
+        QCOMPARE(panel.findChild<QPlainTextEdit*>("proofESentence")->toPlainText().toStdString(), clean);
+        t->answer = ai::brief::briefJson(ai::brief::localBrief(clean).value());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(panel.editor()->brief().sentence, clean);
+        QVERIFY(panel.write());
+        QCOMPARE(asked, 1);
+        QVERIFY(noWords(panel.outboundText()));
+        (void)panel.confirmSend();
+        QCOMPARE(t->texts.size(), std::size_t(2));
+        for (const auto& text : t->texts) QVERIFY(noWords(QString::fromStdString(text)));
     }
 
     // MG-5360 FR-008: Edit names the brief when the sentence holds no detail, and goes to the section names when one is there.
