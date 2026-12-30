@@ -60,7 +60,7 @@ None. The two stories share only the file of T004.
 
 **Goal**: nothing changes without a fault.
 
-**Independent test**: `ctest -R "^core\.(parallel_roles_standalone|parallel_role_context_stale|full_song_standalone|edit_transaction_scope)"`, files unchanged.
+**Independent test**: `ctest -R "^(core\.(parallel_roles_standalone|parallel_role_context_stale|full_song_standalone)|backlog\.r8_198\.ac01)$"`, files unchanged.
 
 - [ ] T009 [US3] In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, as many candidates as the report has held-back parts, the number of drafts is the
   number of groups and the plan's draft, and two runs give the same final hash and the same report. The existing tests named above stay unedited.
