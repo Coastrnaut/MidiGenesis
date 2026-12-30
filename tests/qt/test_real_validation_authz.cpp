@@ -134,6 +134,10 @@ private slots:
     void theCommandsThatContactNobodyReadNoKey();
     void everyOptionIsSortedHere();
     void withoutTheMoneyLockNoKeyIsRead();  // ruling 466
+    // MG-5229: a dry run beside a live lane.
+    void dryRunTakesNoLock();
+    void dryRunOpensNoLiveRecord();
+    void dryRunSaysWhatItDidNotRead();
 
 private:
     std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
@@ -171,6 +175,42 @@ private:
     }
     QString refusal(const QString& out, const char* key) const {
         return QString::fromStdString(readJson(QDir(out).filePath("authorization-refused.json"))[key].asString());
+    }
+    // MG-5229: the four real dry runs with a share, without --out and --work.
+    std::vector<std::pair<const char*, QStringList>> dryRuns() const {
+        return {{"fullsong", {"--provider", "claude", "--windows", "first-window-per-track"}},
+                {"bench", {"--provider", "claude", "--arms", "claude-direct-mgl", "--seeds", "1", "--repo", mockRepo()}},
+                {"aisong", {"--provider", "claude", "--brief-id", "P002", "--repo", mockRepo()}},
+                {"production", {}}};
+    }
+    struct Dry {
+        int code = -1;
+        Json plan;
+        QString text;
+    };
+    // One of them as the person starts it: the studio's folder is one of the test, and MG_NO_LIVE_CALLS isn't set, since with it no live
+    // record is known. Nothing can be sent: it is a dry run, the safety stop for real runs is on, and no lock with a real name is made.
+    Dry dryRun(const char* cmd, QStringList args, const QString& name, const QString& studio) const {
+        const QByteArray before = qgetenv("LOCALAPPDATA");
+        const auto restore = qScopeGuard([&] {
+            qputenv("MG_NO_LIVE_CALLS", "1");
+            qputenv("LOCALAPPDATA", before);
+            mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::None);
+        });
+        qputenv("LOCALAPPDATA", studio.toUtf8());
+        qunsetenv("MG_NO_LIVE_CALLS");
+        mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::KeyRingRun);
+        Dry d;
+        args << "--dry-run" << "yes" << "--share" << "engineering" << "--out" << path(name);
+        if (mgrv::optionNamesFor(cmd).count("work")) args << "--work" << path(name + "-work");
+        {
+            const mgtest::PrintedText capture(path(name + ".txt").toStdString());
+            d.code = run(cmd, args);
+        }
+        QFile f(path(name + ".txt"));
+        if (f.open(QIODevice::ReadOnly)) d.text = QString::fromUtf8(f.readAll());
+        d.plan = readJson(QDir(path(name)).filePath(QString(cmd) == "production" ? "preflight.json" : "dry-run.json"));
+        return d;
     }
     QTemporaryDir dir_;
     QString path(const QString& n) const { return dir_.filePath(n); }
@@ -1249,6 +1289,77 @@ void TestRealValidationAuthz::withoutTheMoneyLockNoKeyIsRead() {
     QCOMPARE(go("aisong", {"--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--out", path("lock-local"), "--work", path("lock-local-work")}, false), 0);
     QCOMPARE(go("resolve", {"--provider", "claude", "--choice", "abandon", "--out", path("lock-abandon")}, false), 2);  // as today: no --db
     QVERIFY2(!text.contains("real.spend_lock"), text.constData());
+}
+
+// MG-5229 AC-1, AC-2: the lock for one paid run at a time can't be had, as beside a live lane; the plan is printed all the same and no
+// lock was asked for. A run that isn't dry still needs the lock.
+void TestRealValidationAuthz::dryRunTakesNoLock() {
+    for (const auto& [cmd, args] : dryRuns()) {
+        const int asked = mgrv::testing::locksAskedFor();
+        const Dry d = dryRun(cmd, args, QString("nolock-") + cmd, path("nolock-studio"));
+        QVERIFY2(d.code == 0 && d.plan["verdict"].asString() == "accepted" && d.text.contains("verdict: accepted"), qPrintable(QString("%1: exit %2 %3").arg(cmd).arg(d.code).arg(d.text)));
+        QCOMPARE(mgrv::testing::locksAskedFor(), asked);
+        QVERIFY(spyZero());
+    }
+    const QByteArray before = qgetenv("LOCALAPPDATA");
+    const auto restore = qScopeGuard([&] {
+        qputenv("MG_NO_LIVE_CALLS", "1");
+        qputenv("LOCALAPPDATA", before);
+        mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::None);
+    });
+    qputenv("LOCALAPPDATA", path("nolock-studio").toUtf8());
+    qunsetenv("MG_NO_LIVE_CALLS");
+    mgrv::testing::setLockThatFails(mgrv::testing::BrokenLock::KeyRingRun);
+    const int asked = mgrv::testing::locksAskedFor();
+    QCOMPARE(run("fullsong", {"--provider", "local", "--variant", "offline", "--share", "engineering", "--out", path("nolock-real")}), 3);
+    QCOMPARE(mgrv::testing::locksAskedFor(), asked + 1);
+}
+
+// US1 scenario 3: with damaged live records the plan is the same as with none. No cost record file is written either.
+void TestRealValidationAuthz::dryRunOpensNoLiveRecord() {
+    const QString bad = path("damaged-studio"), records = bad + "/MidiGenesis/MidiGenesis Studio";
+    QVERIFY(QDir().mkpath(records + "/r6-share-research.jsonl"));  // a folder in the place of another share's file
+    for (const char* name : {"keyring-ledger.json", "r6-share-engineering.jsonl", "r6-opening-balance.jsonl"}) {
+        QFile f(QDir(records).filePath(name));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"damag") > 0);
+    }
+    const auto plain = [](Json j) {
+        j["utc"] = "";
+        return QString::fromStdString(j.dump());
+    };
+    for (const auto& [cmd, args] : dryRuns()) {
+        const Dry none = dryRun(cmd, args, QString("rec-none-") + cmd, path("no-studio")), damaged = dryRun(cmd, args, QString("rec-bad-") + cmd, bad);
+        QVERIFY2(none.code == 0 && damaged.code == 0, qPrintable(QString("%1: %2 %3 %4").arg(cmd).arg(none.code).arg(damaged.code).arg(damaged.text)));
+        QCOMPARE(plain(damaged.plan), plain(none.plan));
+    }
+    QVERIFY(!QFileInfo::exists(path("no-studio")));
+    const QString costs = path("rec-costs") + "/costs.jsonl";
+    QCOMPARE(dryRun("fullsong", dryRuns().front().second + QStringList{"--spend-records", costs}, "rec-costs", bad).code, 0);
+    QVERIFY(!QFileInfo::exists(costs));
+    QCOMPARE(dryRun("fullsong", dryRuns().front().second + QStringList{"--spend-records", path("elsewhere.jsonl")}, "rec-costs-2", bad).code, 2);
+}
+
+// US2: the plan names what it didn't read, gives no amount as spent or left, and still refuses a run that alone is above a cap.
+void TestRealValidationAuthz::dryRunSaysWhatItDidNotRead() {
+    const QString note = "what is already spent was not read, a real run checks it before its first request";
+    for (const auto& [cmd, args] : dryRuns()) {
+        const bool production = QString(cmd) == "production";
+        const Dry d = dryRun(cmd, args + QStringList{"--allowance-usd", "100"}, QString("say-") + cmd, path("say-studio"));
+        QVERIFY2(d.code == 0 && d.text.contains(note), qPrintable(d.text));
+        const Json& caps = production ? d.plan : d.plan["caps"];
+        QCOMPARE(caps["recorded_amounts"].asString(), std::string("not_read"));
+        QCOMPARE(QString::fromStdString(caps["note"].asString()), note);
+        QCOMPARE(d.plan["limits"]["share_spent_usd"].asString(), std::string("not read"));
+        const std::string written = d.plan.dump();
+        for (const char* amount : {"committed_usd", "room_usd", "combined_used_usd", "combined_room_usd", "used_usd", "profile_used_usd", "remaining_usd"})
+            QVERIFY2(written.find(std::string("\"") + amount + "\"") == std::string::npos, amount);
+        QVERIFY2(!d.text.contains("committed") && !d.text.contains("remaining") && !d.text.contains("room "), qPrintable(d.text));
+
+        const Dry over = dryRun(cmd, args + QStringList{"--cap", "0.000001"}, QString("say-over-") + cmd, path("say-studio"));
+        QVERIFY2(over.code == 3 && over.plan["verdict"].asString() == "refused" && over.text.contains(" USD alone exceeds the "), qPrintable(over.text));
+    }
+    const Dry gate = dryRun("fullsong", dryRuns().front().second, "say-gate", path("say-studio"));
+    QVERIFY(gate.plan["caps"]["credit_gate"]["gate_usd"].asDouble() > 0);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

@@ -574,7 +574,11 @@ double spendPending(const QString& path) {
 
 // Tests only (testing::setLockThatFails): a folder that doesn't exist is part of the name, so no system can make this lock.
 std::atomic<mgrv::testing::BrokenLock> g_brokenLock{mgrv::testing::BrokenLock::None};
-std::string lockName(mgrv::testing::BrokenLock which, const char* name) { return g_brokenLock == which ? "none\\none/none" : name; }
+std::atomic<int> g_locksAskedFor{0};  // testing::locksAskedFor
+std::string lockName(mgrv::testing::BrokenLock which, const char* name) {
+    ++g_locksAskedFor;
+    return g_brokenLock == which ? "none\\none/none" : name;
+}
 
 // Serializes the spend check and the dispatch line across concurrent real_validation processes.
 // Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealSpendLedger mutex, waited on without
@@ -11054,6 +11058,7 @@ int spendDifferencesOf(const QString& spendFile) {
     return c.error.empty() ? static_cast<int>(c.differences.size()) : -1;
 }
 void setLockThatFails(BrokenLock which) { g_brokenLock = which; }
+int locksAskedFor() { return g_locksAskedFor; }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
 std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd) {
     const ReservationCheck c = reservationCheck(spendFile, cap, 0, worstMicrosOf(worstUsd));
