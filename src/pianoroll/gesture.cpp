@@ -369,9 +369,16 @@ bool RollGesture::forgetSong() {
     return had;
 }
 
+GestureResult RollGesture::refuseWithoutSelection() const {
+    if (scope_.empty())  // MG-5334: nothing can be selected in a locked track, so the lock is the reason
+        for (const auto& ex : scope_.excluded)
+            if (ex.reason == "track_locked") return refuse("pianoroll.track_locked", "Nothing can be edited here: track " + id(ex.trackId) + " is locked.");
+    return refuse("pianoroll.empty_selection", "Nothing is selected.");
+}
+
 GestureResult RollGesture::deleteSelection() {
     cancel();
-    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    if (selection_.empty()) return refuseWithoutSelection();
     GestureResult r;
     r.kind = GestureResult::Kind::Edit;
     r.edit = makeEdit(EditKind::Delete);
@@ -394,7 +401,7 @@ GestureResult RollGesture::selectAll(const Scene& scene) {
 
 GestureResult RollGesture::nudge(const Scene& scene, Tick deltaTick, int deltaPitch) {
     cancel();
-    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    if (selection_.empty()) return refuseWithoutSelection();
     Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0;
     int minPitch = kMaxPitch, maxPitch = kMinPitch;
     for (const auto& t : selection_)
@@ -600,7 +607,7 @@ GestureResult RollGesture::nudgeGrid(const Scene& scene, int steps) {
 
 GestureResult RollGesture::changeVelocity(const Scene& scene, int deltaVelocity) {
     cancel();
-    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    if (selection_.empty()) return refuseWithoutSelection();
     int minV = 127, maxV = 1;
     bool any = false;
     for (const auto& t : selection_)
@@ -676,7 +683,7 @@ void RollGesture::cancelPick() {
 
 GestureResult RollGesture::resizeEdge(const Scene& scene, Edge edge, int steps) {
     cancel();
-    if (selection_.empty()) return refuse("pianoroll.empty_selection", "Nothing is selected.");
+    if (selection_.empty()) return refuseWithoutSelection();
     const NoteItem* anchor = nullptr;  // earliest start; ties: lowest ID (the selection is ID-ordered)
     Tick minStart = std::numeric_limits<Tick>::max(), maxEnd = 0, minDur = std::numeric_limits<Tick>::max();
     StableId shortest = 0;
