@@ -11,3 +11,6 @@
 - [ ] CHK003 Is it defined when a DLL counts as missing, and which are never named? [Clarity, Spec §FR-003]
 - [ ] CHK004 Is the unchanged part of the line stated? [Consistency, Spec §FR-002, §FR-004]
 - [ ] CHK005 Are ends without a number (time limit) and files that can't be read covered? [Coverage, Spec §Clarifications, §Edge Cases]
+- [ ] CHK006 Is "part of Windows" defined so that two readers name the same DLLs, and is its limit to one machine stated? [Clarity, Spec §FR-003, §Edge Cases]
+- [ ] CHK007 Can each success criterion be counted from the planted cases that the stories name? [Measurability, Spec §SC-001 to §SC-003]
+- [ ] CHK008 Is it stated on which systems the requirements hold? [Coverage, Spec §Edge Cases]
