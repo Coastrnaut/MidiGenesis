@@ -1928,7 +1928,14 @@ generators.additive_groupings_by_role	same test, same sources, runs in test-rele
 generators.additive_hats_rewrite_keeps_kicks	same test, same sources, runs in test-release	yes
 generators.compound_metre_grouping	same test, same sources, runs in test-release	yes
 generators.label_material_reuse	same test, same sources, runs in test-release	yes
+ledger_cpp.ci_evidence	same test, same sources, runs in test-release	yes
+ledger_cpp.crash_race	same test, same sources, runs in test-release	yes
+ledger_cpp.crash_saves	same test, same sources, runs in test-release	yes
+ledger_cpp.no_lost_record	same test, same sources, runs in test-release	yes
+ledger_cpp.premerge_refusals	same test, same sources, runs in test-release	yes
 ledger_cpp.r7_portable	same test, same sources, runs in test-release	yes
+ledger_cpp.report_pages	same test, same sources, runs in test-release	yes
+ledger_cpp.spec_delete_refused	same test, same sources, runs in test-release	yes
 listen.draw_oracle	same test, same sources, runs in test-release	yes
 listen.draw_unit	same test, same sources, runs in test-release	yes
 listen.excerpt_audio	same test, same sources, runs in test-release	yes
@@ -2102,6 +2109,10 @@ ne6.kill_restart_hold	same test, same sources, runs in test-release	yes
 ne6.no_second_journal	same test, same sources, runs in test-release	yes
 ne6.order_resume	same test, same sources, runs in test-release	yes
 ne6.reserve_last_2u	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part2	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part3	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part4	same test, same sources, runs in test-release	yes
+ne6.reserve_last_2u.part5	same test, same sources, runs in test-release	yes
 oracle.cli_bundle	same test, same sources, runs in test-release	yes
 oracle.lock_contract	same test, same sources, runs in test-release	yes
 oracle.metric_calibration	same test, same sources, runs in test-release	yes

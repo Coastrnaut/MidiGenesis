@@ -2,7 +2,7 @@
 # and the SBOM run with Python removed from PATH (PATH = the CMake folder and the system folder) and write byte for byte what the former Python tools wrote for the
 # same synthetic tree (golden files in tests/repo_check/r6-281/golden/, made by those tools before their deletion).
 # Also covers the ZIP path (one top-level folder, unsafe member refused) and the clean-PATH launch path with a stand-in
-# program (no real Qt program starts). Offline; everything is written under MG_WORK.
+# program (no real Qt program starts), and that the SBOM command refuses what nobody has reviewed (MG-133). Offline; everything is written under MG_WORK.
 #
 #   cmake -DMG_ROOT=<repo> -DMG_TOOL=<mg_repo_check> -DMG_STANDIN=<mg_package_standin> -DMG_WORK=<dir>
 #         -P tests/repo_check/drivers/r6-281-install-without-python.cmake
@@ -94,6 +94,35 @@ if(NOT _rc EQUAL 0)
     problem("mg_repo_check sbom exited ${_rc}")
 endif()
 same_file("${MG_WORK}/package.spdx.json" "${GOLD}/package.spdx.json" "SBOM")
+
+# 5b. MG-133, MG-856: what the SBOM command must refuse, on the same small package and repository (its own self-test walks
+#     the whole repository for each case and takes too long for the gate).
+function(refused_sbom label root package want_rc)  # the remaining arguments: texts the person must see
+    execute_process(COMMAND "${MG_TOOL}" sbom --root "${root}" --package "${package}" --created 2026-01-01T00:00:00Z
+                            --out refused.spdx.json
+                    WORKING_DIRECTORY "${MG_WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
+    if(NOT _rc EQUAL want_rc)
+        problem("SBOM, ${label}: exit ${_rc}, want ${want_rc}")
+    endif()
+    foreach(_text IN LISTS ARGN)
+        string(FIND "${_out}" "${_text}" _at)
+        if(_at EQUAL -1)
+            problem("SBOM, ${label}: the output does not say '${_text}'")
+        endif()
+    endforeach()
+    set(_problems "${_problems}" PARENT_SCOPE)
+endfunction()
+foreach(_file mystery.dll player.sf2 model.safetensors)
+    file(REMOVE_RECURSE "${MG_WORK}/odd")
+    file(COPY "${MG_WORK}/pkg/" DESTINATION "${MG_WORK}/odd")
+    file(WRITE "${MG_WORK}/odd/bin/${_file}" "synthetic")
+    refused_sbom("a package with ${_file}" "${FIX}/repo" odd 1 "UNRESOLVED" "bin/${_file}" "HOLD DISTRIBUTION")
+endforeach()
+file(COPY "${FIX}/repo/" DESTINATION "${MG_WORK}/copied-repo")
+set(_foreign "GNU General")  # in two parts, so that this file itself holds no foreign license text
+file(WRITE "${MG_WORK}/copied-repo/src/copied.cpp" "// licensed under the ${_foreign} Public License\n")
+refused_sbom("a source file under another license" "${MG_WORK}/copied-repo" pkg 1 "UNRESOLVED" "src/copied.cpp" "HOLD DISTRIBUTION")
+refused_sbom("no package folder" "${FIX}/repo" no-such-package 2 "package directory not found: no-such-package")
 
 # 6. ZIP: one top-level folder passes with the same report (source = the zip argument); two folders and an unsafe
 #    member are refused.
