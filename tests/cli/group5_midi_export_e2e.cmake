@@ -114,9 +114,11 @@ foreach(attempt 1 2 3 4 5)
         # Under load the kill at the start can come late and land in the run's own write, leaving the saver's hidden
         # .<clip>.<ext>.<computer mark>.<process id>-<n>.tmp (macOS, 48 copies at once, 2026-12-25: 27 of 192). That
         # attempt was not at the start. The file stays, as in a person's folder: the program removes it after 7 days
-        # (MG-4970). The next attempt has a folder of its own.
+        # (MG-4970). One step later the new file already has its working name <clip>.<ext>.new-part (gate 16): that stays as
+        # well, and the next export names it. Only this run can have left one here. The next attempt has a folder of its own.
         file(STRINGS "${DIR}/kill-${attempt}/pid" kpid LIMIT_COUNT 1)
-        file(GLOB own LIST_DIRECTORIES false "${clips}/.${clip}.*.${kpid}-*.tmp")
+        file(GLOB own LIST_DIRECTORIES false "${clips}/.${clip}.*.${kpid}-*.tmp"
+             "${clips}/${clip}.mid.new-part*" "${clips}/${clip}.wav.new-part*")
         if(NOT own)
             break()
         endif()
