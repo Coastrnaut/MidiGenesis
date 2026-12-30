@@ -70,6 +70,6 @@ The lead or a reviewer meets one of the five promises and finds in the ledger no
 
 ## Assumptions
 
-- The lead copies the ledger notes and allocates the proposed id. Until then AC-1 isn't met in full.
+- The lead copies the ledger notes and binds MG-5357 (decided 2026-12-29). Until then AC-1 isn't met in full.
 - Ruling 504 already accepted the leftover of MG-1211 as a recorded difference of an experiment tool.
 - "Read" means read in the code. Nothing was built or run for this feature.

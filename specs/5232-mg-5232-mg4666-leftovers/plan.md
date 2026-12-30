@@ -34,7 +34,7 @@ Read the five promises and the code of today, then write one disposition for eac
 ```text
 specs/5232-mg-5232-mg4666-leftovers/
 ├── spec.md, plan.md, research.md, quickstart.md, tasks.md
-├── contracts/dispositions.md     the five entries with their ledger notes, and the proposed id
+├── contracts/dispositions.md     the five entries with their ledger notes, and the new id MG-5357
 └── checklists/
 ```
 

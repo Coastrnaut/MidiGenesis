@@ -29,13 +29,13 @@ A scope leak is an AI answer that changes notes outside the asked place.
 - **Today**: such an answer is refused and the song stays as it is. The leak is written beside the call (src/gui/cli_verb_transport.cpp:221) and named in the record that is made afterwards (src/cli/studio/studio_proof_d.cpp:116-119). The check before a send (src/ai/cli_send_guard.cpp, `decideSend`)
   doesn't look at it, so the next send of proof D can start. A failed writing of the leak isn't told.
 - **For the person**: at most three more sends of the subscription after a leak; no notes are lost.
-- **Decision**: own id, as long as one of the four sends of proof D is left. The count never starts again, so when all four are used there is nothing to stop and the note alone is enough. The count is in the owner's proof budget record, which wasn't read here.
-- **Proposed id**: "Proof D starts no further send after a scope leak".
+- **Decision**: own id, MG-5357 (the lead's decision of 2026-12-29).
+- **MG-5357**: "Proof D starts no further send after a scope leak".
   - *Scope*: the check before a send of proof D reads the outcomes beside the calls of proof D.
   - *AC-1*: after an outcome with a scope leak, the next send of proof D is refused with the reason, and nothing is started. Planted: the check ignores the outcome.
   - *AC-2*: an outcome that is missing, damaged or couldn't be written counts as "not known" and refuses as well, with its own reason.
   - *AC-3*: sends outside proof D are as before.
-- **Ledger note**: "MG-5232: FR-006's stop on a scope leak isn't enforced before the next send; the leak is refused, recorded and named afterwards. Own id MG-NNNN while a send of proof D is left; else nothing remains. The weekly stop at 79% in the same sentence is replaced by the owner's
+- **Ledger note**: "MG-5232: FR-006's stop on a scope leak isn't enforced before the next send; the leak is refused, recorded and named afterwards. MG-5357 builds it. The weekly stop at 79% in the same sentence is replaced by the owner's
   decisions 338 and 341 (100%)."
 
 ## MG-3662: a usage reading every five minutes during a run

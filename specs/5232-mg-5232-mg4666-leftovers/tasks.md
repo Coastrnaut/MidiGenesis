@@ -13,12 +13,12 @@
 **Goal**: five dispositions and the full list. **Independent test**: quickstart.md.
 
 - [ ] T001 [US1] The list of places that send several paid requests for one action, in specs/5232-mg-5232-mg4666-leftovers/research.md
-- [ ] T002 [US1] The five dispositions with ledger notes and the proposed id, in specs/5232-mg-5232-mg4666-leftovers/contracts/dispositions.md
+- [ ] T002 [US1] The five dispositions with ledger notes and the new id MG-5357, in specs/5232-mg-5232-mg4666-leftovers/contracts/dispositions.md
 
 ## Phase 2: Polish
 
 - [ ] T003 An outside reader follows specs/5232-mg-5232-mg4666-leftovers/quickstart.md; the report is named here
-- [ ] T004 The lead copies the five ledger notes into .autonomy/ledger.json and decides on the proposed id for MG-3592
+- [ ] T004 The lead copies the five ledger notes into .autonomy/ledger.json; MG-3592's own id is MG-5357 (decided 2026-12-29)
 
 ## Dependencies
 
