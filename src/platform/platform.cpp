@@ -600,6 +600,7 @@ mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, 
         placed = writeFileIfNew(target, bytes);
         if (placed.ok() && (options.failAt == SaveStep::FolderFlush || (!kWindows && detail::flushNaming(target, sys) != 0)))
             placed = mg::Status::fail("io.folder_flush", "");
+        fs::remove(tmp, ec);  // only now: a power cut before the flush then leaves the prepared file, never neither of the two
     }
     if (placed.ok()) return placed;
     const mg::Error e = placed.error();
