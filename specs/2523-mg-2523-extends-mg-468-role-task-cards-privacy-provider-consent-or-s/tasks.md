@@ -19,7 +19,7 @@ Tests are requested (FR-008).
 ## Phase 2: User Story 1 - Card names the profile (P1)
 
 - [X] T002 [US1] In `src/orchestration/roles/role_task_cards.cpp` (provider text at line 105): when `profiles` is set and the task is not offline, look up `profiles->find(id)`; found -> name = label unless `ai::redactText` alters it, else "<kind>, model <model>"; providerText "<name> (<kind>, model <model>), profile <id>"; not found -> "profile <id> is not configured on this computer", `profileConfigured=false` (reader tick01, 2026-12-24: src/orchestration/roles/role_task_cards.cpp:46-62; backlog.r8_250.ac01 Passed)
-- [ ] T003 [US1] Write `tests/core_standalone/task_card_profile_name_check.cpp`: labelled, unlabelled, unknown, offline, secret-like and 80-character labels (the 80-character label shows its first 60 characters followed by "..."); recorded model differing from configured model; prints `task_card_profile_name_check: OK`; Q1-Q3 as sub-cases
+- [X] T003 [US1] (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: backlog.r8_250.ac01 no. 5779 Passed) Write `tests/core_standalone/task_card_profile_name_check.cpp`: labelled, unlabelled, unknown, offline, secret-like and 80-character labels (the 80-character label shows its first 60 characters followed by "..."); recorded model differing from configured model; prints `task_card_profile_name_check: OK`; Q1-Q3 as sub-cases
 
 ## Phase 3: User Story 2 - Unchanged without profiles (P1)
 
