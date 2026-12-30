@@ -51,5 +51,5 @@ MVP is US1 plus US2 together (the acceptance item needs both); US2's plant is re
 
 ## Phase 6: Convergence
 
-- [X] T016 (gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51: backlog.cap_0041.ac01_whole_song_hatching_crossing_notes, no. 648, Passed; targetOnRequest: a slow drawing fails with the code only when asked, and passes with a printed note otherwise) Let the hatched timing enforce the 33 ms target when asked in an optimized build (`bench.target_missed`), per FR-006 (missing)
-- [X] T017 (gate 22 on b40115a3d4, C:/GIT/MidiGenesis/.claude/worktrees/gate/.autonomy/evidence/MG-1807/20261230T111809Z/test-product.log, sha256 67e8e96f51: backlog.cap_0041.ac01_whole_song_hatching_crossing_notes, no. 648, Passed; presenceRefusals: both codes, each as the only failure) Test `bench.no_crossing_note` and `bench.missing_note`, per FR-002 and FR-003 (partial)
+- [ ] T016 Let the hatched timing enforce the 33 ms target when asked in an optimized build (`bench.target_missed`), per FR-006 (missing)
+- [ ] T017 Test `bench.no_crossing_note` and `bench.missing_note`, per FR-002 and FR-003 (partial)
