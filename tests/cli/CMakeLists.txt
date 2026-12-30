@@ -2731,10 +2731,10 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
-# MG-767: the studio auto group (run arms and inspection, exit codes, 10-run batch under the offline probe,
+# MG-767: the studio auto group (run arms and inspection, exit codes, every ending, 10-run batch under the offline probe,
 # no promotion); midigenesis_ws, the Qt-free host for its refusal and mg_repo_check for the probe.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET mg_repo_check)
-    foreach(_mg767_mode run exit_codes batch no_promote)
+    foreach(_mg767_mode run exit_codes batch outcomes no_promote)
         add_test(NAME cli.r6_auto_${_mg767_mode}
             COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg767_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>"
                     "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DRC_EXE=$<TARGET_FILE:mg_repo_check>"
