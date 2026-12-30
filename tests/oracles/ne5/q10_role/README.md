@@ -27,6 +27,11 @@ Notes, records and verdicts were worked out by hand from the public rules (MG-11
 | R-19 | planted: no wire record for window 3, whose first note shortens the note before |
 | R-20 to R-23 | planted: answer of window 3 cut off, nested too deep, of another format, with velocity 0 |
 | R-24 | true: overlaps one tick apart, see below |
+| R-25 | planted: answer of window 3 with pitch -1, pitch 128 and velocity 128 |
+| R-26 | planted: answer of window 3 with a start before the song (-1) |
+| R-27 | planted: answer of window 3 with duration 0 and duration -480 |
+| R-28 | planted: answer of window 3 with half values (pitch 62.5, start 1920.5, duration 480.5, velocity 70.5); a reader that cuts them would find the exported note |
+| R-29 | true: the smallest and largest values that count: pitch 0 and 127, velocity 1 and 127, duration 1 (start 0 is in `base/`) |
 
 R-14, piano, answer to export (start-end):
 

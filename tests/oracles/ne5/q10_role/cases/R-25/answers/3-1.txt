@@ -1,0 +1,1 @@
+{"schema": "mg.role.result/1", "summary": "made up", "findings": [], "patch": {"add": [{"track": "Piano", "pitch": -1, "start": 1920, "duration": 480, "velocity": 70}, {"track": "Piano", "pitch": 128, "start": 1920, "duration": 480, "velocity": 70}, {"track": "Piano", "pitch": 62, "start": 1920, "duration": 480, "velocity": 128}], "remove": [], "modify": []}}
