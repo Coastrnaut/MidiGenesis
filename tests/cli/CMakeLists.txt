@@ -3112,9 +3112,10 @@ add_test(NAME cli.mgl_pair_together COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE
 set_tests_properties(cli.mgl_pair_together PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "mgl_pair_together: OK")
 # MG-4846: a failed second file puts the first one back, one test for each command that writes several files.
 foreach(_mg_route chart-import midi-export recipes preview)
-    add_test(NAME cli.second_file_first_back_${_mg_route} COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DROUTE=${_mg_route}
+    string(REPLACE "-" "_" _mg_route_name "${_mg_route}")  # test names hold no hyphen (the gate's core-step list)
+    add_test(NAME cli.second_file_first_back_${_mg_route_name} COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DROUTE=${_mg_route}
         "-DRECIPE=${MG_FIXTURE_DIR}/recipes/custom_valid.json" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/second_file_first_back_${_mg_route}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/second_file_first_back.cmake")
-    set_tests_properties(cli.second_file_first_back_${_mg_route} PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "second_file_first_back: OK")
+    set_tests_properties(cli.second_file_first_back_${_mg_route_name} PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "second_file_first_back: OK")
 endforeach()
 # MG-2205: the role-to-instrument routing dictionary at MIDI export (written when missing, edited, used, refusals).
 add_test(NAME backlog.cap_0564.ac01_role_to_instrument_routing_dictionary COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
