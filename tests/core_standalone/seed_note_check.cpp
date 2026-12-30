@@ -8,7 +8,8 @@
 //   4. drums-only engines are not pitched;
 //   5. MG-1557 (CAP-0181 AC1 failure case "Seed changes only rhythm; pitches identical"): a planted lead engine whose
 //      seed shifts note starts and keeps every pitch gets "seed leaves the pitches unchanged (measured: ...)"; a test-local
-//      copy of the earlier rule (whole notes only) gives it the empty note, so the old code is caught.
+//      copy of the earlier rule (whole notes only) gives it the empty note, so the old code is caught;
+//   6. MG-1557: the same words for an engine whose seed changes only the loudness, and for one that changes only the length.
 // Written and compiled; run in the owner's final test run (2026-12-12 direction). Usage: seed_note_check.
 #include "mg_test_main.h"
 
@@ -120,6 +121,26 @@ MG_TEST_MAIN(seed_note_check) {
     CHECK(oldRuleNote(toy, rhythmInfo.value()).empty());  // the planted copy of the earlier rule misses it
     // The seed-ignoring engine keeps its earlier note word for word (FR-002).
     CHECK(seedIndependenceNote(toy, toyInfo.value()) == oldRuleNote(toy, toyInfo.value()));
+
+    // 6. MG-1557: a seed that changes only the loudness, or only the length, is told in the same words.
+    for (const bool loudness : {true, false}) {
+        StrategyInfo e = info;
+        e.id = loudness ? "toy_loudness_only" : "toy_length_only";
+        e.name = loudness ? "Loudness only" : "Length only";
+        CHECK(toy.add(e, [loudness](const StrategyInput& in, RandomStream& rng) -> Result<std::vector<Note>> {
+                      std::vector<Note> v;
+                      const Tick beat = in.ctx.timeMap.ticksPerBeat(in.startBar);
+                      for (int k = 0; k < 8; ++k) {
+                          const int draw = static_cast<int>(rng.range(0, 20));
+                          v.push_back({0, in.ctx.barTick(in.startBar) + k * beat, loudness ? beat : beat - draw, 62 + k, loudness ? 80 + draw : 90});
+                      }
+                      return v;
+                  }).ok());
+        const auto added = toy.info(e.id);
+        CHECK(added.ok());
+        CHECK(measureSeedSensitivity(toy, e.id, catalogFixtureInput(added.value())) == std::optional<bool>(true));
+        CHECK(startsWith(seedIndependenceNote(toy, added.value()), kPitchesNote));
+    }
 
     // 4. drums only.
     StrategyInfo drums = info;

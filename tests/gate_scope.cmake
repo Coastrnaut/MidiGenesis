@@ -136,7 +136,15 @@ set(MG_GATE_JOINED_TESTS
     # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
     evidence.key_like_word_refused
     # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
-    evidence.op_transcript_schema evidence.op_transcript_redaction)
+    evidence.op_transcript_schema evidence.op_transcript_redaction
+    # MG-4168: a title whose newest revision is damaged or missing
+    evidence.history_title evidence.history_prov
+    # MG-1506: split bundles, checksum lists and sealed names in kit verify
+    evidence.kit_records_bundle_parts evidence.kit_records_sha256sums evidence.kit_records_sealed_names
+    # MG-1324: record-scan never says "0 hits" for a record that it could not read completely
+    evidence.record_scan_unreadable evidence.record_scan_personal_list evidence.record_scan_utf16
+    evidence.record_scan_compressed evidence.record_scan_paths evidence.record_scan_secrets evidence.record_scan_names
+    evidence.record_scan_links evidence.record_scan_colours evidence.record_scan_length_bytes evidence.record_scan_accented)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE

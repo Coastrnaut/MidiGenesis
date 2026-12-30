@@ -97,7 +97,7 @@ a box is ticked only after the build and the named test have passed. The test an
 - [ ] T033 Bring evidence.record_scan_unreadable and evidence.record_scan_compressed into the gate (a false "0 hits" is the worst failure of this scan) per FR-007, FR-010 and SC-006 (partial)
 - [ ] T034 Bring evidence.record_scan_paths and evidence.record_scan_secrets into the gate per FR-002, FR-003 and FR-004 (partial)
 - [ ] T035 Bring evidence.record_scan_personal_list, _utf16, _names and _accented into the gate per FR-005, FR-006 and T029-T032 (partial)
-- [ ] T036 Measure SC-005 (1,000 files under 10 s) once and record it in plan.md Results per SC-005 (missing)
+- [X] T036 Measure SC-005 (1,000 files under 10 s) once and record it in plan.md Results per SC-005 (missing) (2026-12-30: 211 to 299 ms, C:/GIT/MidiGenesis-tmp/closeout/mg1324-t036-sc005.log)
 
 ## Gate 4c review (2026-12-25)
 
