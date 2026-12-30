@@ -12,6 +12,7 @@
 
 #include "midigenesis/arrange/agent_overlay.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/timeline/cues.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -186,6 +187,11 @@ MG_TEST_MAIN(agent_overlay_check) {
         auto o2 = agentOverlayFor(svc).take();
         CHECK(o2.items[0].stale && o2.items[1].stale);
         CHECK(o2.text().find("prepared against an older version") != std::string::npos);
+        // MG-5345: the words that the colour check holds for this state are the ones listed here.
+        std::string words;
+        for (const auto& s : tl::cueCatalog(roll::TrackPalette::builtin(), roll::Theme::Light))
+            if (s.surface == "overlay.status" && s.state == "stale") words = s.text;
+        CHECK(words.rfind("staged", 0) == 0 && words.size() > 6 && o2.text().find(words.substr(6)) != std::string::npos);
         // Candidate A now also differs from the head in the bass outro note (the person's change is not in it).
         CHECK(o2.items[0].changed == 4);
     }
