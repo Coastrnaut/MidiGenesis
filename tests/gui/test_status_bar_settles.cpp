@@ -243,6 +243,67 @@ struct TestBar {
     void verdict() const { QVERIFY2(overBound.isEmpty(), qPrintable(overBound.join(QStringLiteral("; ")))); }
 };
 
+// MG-5359 (specs/5359-mg-5359-status-notice-room): a bar whose fields step aside for a notice, in the order backup, space, transport.
+struct NoticeBar {
+    QStatusBar bar;
+    QLabel *ai, *saved, *transport, *space, *backup;
+    const QString notice = QStringLiteral("Saved version 12.");
+
+    NoticeBar() {
+        bar.setSizeGripEnabled(false);
+        const auto label = [this](const char* text) {
+            auto* l = new QLabel(QString::fromLatin1(text), &bar);
+            l->setFocusPolicy(Qt::TabFocus);
+            bar.addPermanentWidget(l);
+            return l;
+        };
+        transport = label("");
+        setStatusBarTexts(transport, QStringLiteral("Stopped, bar 1, beat 1 of 64"), QStringLiteral("Stopped"));
+        setStatusBarStepsAside(transport, 2);
+        saved = label("No unsaved changes");
+        ai = label("");
+        setStatusBarTexts(ai, QStringLiteral("AI: no song workspace"), QStringLiteral("AI"));
+        space = label("120 GB free");
+        setStatusBarStepsAside(space, 1);
+        backup = label("Backup ok");
+        setStatusBarStepsAside(backup, 0);
+        installStatusBarFit(&bar);
+    }
+    QList<QLabel*> all() const { return {transport, saved, ai, space, backup}; }
+    int need(bool shortTexts) const {
+        int n = 0;
+        for (QLabel* l : all()) {
+            const QVariant s = l->property(shortTexts ? "mgStatusCompactText" : "mgStatusFullText");
+            n += probeWidth(l, s.isValid() ? s.toString() : l->text()) + 6;
+        }
+        return n;
+    }
+    int noticeNeed() const { return bar.fontMetrics().horizontalAdvance(notice) + 8; }
+    bool show(int width) {
+        bar.setFixedWidth(width);
+        bar.show();
+        return QTest::qWaitForWindowExposed(&bar);
+    }
+    // Before the first field, without Qt's margins.
+    int free() const {
+        int x = bar.width();
+        for (QLabel* l : all())
+            if (l->isVisible()) x = std::min(x, l->x());
+        return x - 8;
+    }
+    QString aside() const {
+        QStringList out;
+        for (QLabel* l : {backup, space, transport, saved, ai})
+            if (statusBarAside(l)) out << (l == backup ? "backup" : l == space ? "space" : l == transport ? "transport" : "other");
+        return out.join(' ');
+    }
+    QString look() const {
+        QStringList out;
+        for (QLabel* l : all()) out << QStringLiteral("%1 [%2] %3+%4").arg(l->text(), l->accessibleDescription()).arg(l->x()).arg(l->width());
+        return out.join(QStringLiteral("; "));
+    }
+};
+
 MainWindow::Options windowOptions(QTemporaryDir& d) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
@@ -379,6 +440,137 @@ private slots:
         CHECK(t.settle(QStringLiteral("after a plain widget's text grew")));
         CHECK(changes(before, "a plain widget's text grew"));
         t.verdict();
+    }
+
+    // MG-5359 FR-001, FR-002, FR-006: with room for all nothing changes; with less, short texts come first and nothing steps aside.
+    void noticeShortensOnlyAsNeeded() {
+        NoticeBar t;
+        QVERIFY(t.show(t.need(false) + t.noticeNeed() + 40));
+        QTest::qWait(100);
+        const QString before = t.look();
+        t.bar.showMessage(t.notice);
+        QTest::qWait(100);
+        QCOMPARE(t.look(), before);
+        t.bar.clearMessage();
+        t.bar.setFixedWidth(t.need(false) + 40);
+        QTest::qWait(100);
+        QVERIFY(!statusBarCompact(&t.bar));
+        const QString without = t.look();
+        t.bar.showMessage(t.notice);
+        QTest::qWait(100);
+        QVERIFY(statusBarCompact(&t.bar));
+        QCOMPARE(t.aside(), QString());
+        QVERIFY2(t.free() >= t.noticeNeed() - 8, qPrintable(QString::number(t.free())));
+        t.bar.clearMessage();
+        QTest::qWait(100);
+        QCOMPARE(t.look(), without);
+    }
+
+    // MG-5359 FR-003: fields step aside one at a time in their order; the save status and the AI field stay.
+    void noticeMovesFieldsAsideInOrder() {
+        NoticeBar t;
+        const int all = t.need(true) + t.noticeNeed() + 10;
+        QVERIFY(t.show(all));
+        const int backup = probeWidth(t.backup, t.backup->text()), space = probeWidth(t.space, t.space->text());
+        const QList<QPair<int, QString>> steps{{all, QString()}, {all - backup / 2, "backup"}, {all - backup - space / 2, "backup space"},
+                                               {all - backup - space - 30, "backup space transport"}};
+        for (const auto& [width, want] : steps) {
+            QVERIFY2(t.noticeNeed() <= width / 2, "the notice is short for this bar");
+            t.bar.clearMessage();
+            t.bar.setFixedWidth(width);
+            QTest::qWait(100);
+            QCOMPARE(t.aside(), QString());
+            t.bar.showMessage(t.notice);
+            QTest::qWait(100);
+            QCOMPARE(t.aside(), want);
+            QVERIFY2(t.free() >= t.noticeNeed() - 8, qPrintable(QStringLiteral("%1 px wide: %2 free").arg(width).arg(t.free())));
+            QCOMPARE(t.saved->width() >= probeWidth(t.saved, t.saved->text()), true);
+        }
+    }
+
+    // MG-5359 FR-001: a long notice gets half of the bar, not more.
+    void longNoticeGetsHalfOfTheBar() {
+        NoticeBar t;
+        const QString longNotice = QString(400, QLatin1Char('m'));
+        QVERIFY(t.show(2 * t.need(true) + 40));
+        t.bar.showMessage(longNotice);
+        QTest::qWait(100);
+        QCOMPARE(t.aside(), QString());
+        t.bar.setFixedWidth(2 * t.need(true) - 20);
+        QTest::qWait(100);
+        QCOMPARE(t.aside(), QStringLiteral("backup"));
+    }
+
+    // MG-5359 FR-004, FR-005: aside is not gone, and each way back works.
+    void fieldsComeBack() {
+        NoticeBar t;
+        setStatusBarNoticeTime(&t.bar, 1500);
+        QVERIFY(t.show(t.need(true) + t.noticeNeed() - 20));
+        QTest::qWait(100);
+        const QString before = t.look();
+        t.bar.showMessage(t.notice);
+        QTest::qWait(100);
+        QCOMPARE(t.aside(), QStringLiteral("backup"));
+        QCOMPARE(t.backup->width(), 0);
+        QVERIFY(t.backup->isVisible());
+        QCOMPARE(t.backup->text(), QStringLiteral("Backup ok"));
+        QCOMPARE(t.backup->focusPolicy(), Qt::TabFocus);
+        t.bar.clearMessage();  // the notice ends
+        QTest::qWait(100);
+        QCOMPARE(t.look(), before);
+
+        t.bar.showMessage(t.notice);
+        QTest::qWait(900);
+        t.bar.showMessage(QStringLiteral("Saved version 13."));  // a new notice starts the time again
+        QTest::qWait(900);
+        QCOMPARE(t.aside(), QStringLiteral("backup"));
+        QTRY_COMPARE_WITH_TIMEOUT(t.aside(), QString(), 3000);  // the time is up, the notice stays
+        QCOMPARE(t.bar.currentMessage(), QStringLiteral("Saved version 13."));
+        QVERIFY(t.backup->width() > 0);
+
+        t.bar.showMessage(t.notice);
+        QTRY_COMPARE(t.aside(), QStringLiteral("backup"));
+        t.bar.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&t.bar));
+        t.ai->setFocus();
+        QTRY_VERIFY(t.ai->hasFocus());
+        QTest::keyClick(t.ai, Qt::Key_Tab);  // space
+        QTest::keyClick(t.space, Qt::Key_Tab);
+        QTRY_VERIFY2(t.backup->hasFocus(), "Tab reaches the field that is aside");
+        QTRY_COMPARE(t.aside(), QStringLiteral("space"));  // the focus brings it back; the next one makes room
+        QVERIFY(t.backup->width() > 0);
+    }
+
+    // MG-5359, edge case: a field its owner hides while it is aside is whole when it is shown again. Rank -1 ends stepping aside.
+    void ownersChoiceStays() {
+        NoticeBar t;
+        QVERIFY(t.show(t.need(true) + t.noticeNeed() - 20));
+        t.bar.showMessage(t.notice);
+        QTRY_COMPARE(t.aside(), QStringLiteral("backup"));
+        t.backup->hide();
+        QTRY_COMPARE(t.aside(), QString());
+        QVERIFY(!t.backup->isVisible());
+        t.bar.clearMessage();
+        t.backup->show();
+        QTest::qWait(100);
+        QVERIFY(t.backup->width() >= probeWidth(t.backup, t.backup->text()));
+        t.bar.showMessage(t.notice);
+        QTRY_COMPARE(t.aside(), QStringLiteral("backup"));
+        setStatusBarStepsAside(t.backup, -1);
+        QTRY_COMPARE(t.aside(), QStringLiteral("space"));
+        QVERIFY(t.backup->width() > 0);
+    }
+
+    // MG-5359 FR-007: the bar settles with a field aside.
+    void settlesWithAFieldAside() {
+        NoticeBar t;
+        QVERIFY(t.show(t.need(true) + t.noticeNeed() - 20));
+        t.bar.showMessage(t.notice);
+        QTest::qWait(200);
+        QCOMPARE(t.aside(), QStringLiteral("backup"));
+        LayoutCounter counter(&t.bar);
+        QTest::qWait(1000);
+        QVERIFY2(counter.count <= kTestBarLayouts, qPrintable(QStringLiteral("laid out %1 times").arg(counter.count)));
     }
 
     // SC-001: the studio window asked for 420 px (the Mac's measurement), its bar showing short texts. Counts the bar and

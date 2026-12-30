@@ -173,6 +173,10 @@ void setStatusBarCompactRank(QWidget* control, int rank) {
     if (control) control->setProperty(kRank, rank);
 }
 
+void setStatusBarStepsAside(QWidget*, int) {}
+bool statusBarAside(const QWidget*) { return false; }
+void setStatusBarNoticeTime(QStatusBar*, int) {}
+
 void setStatusBarSpokenTexts(QWidget* control, const QString& full, const QString& compact) {
     if (!control) return;
     control->setProperty(kSpoken, true);
