@@ -274,6 +274,55 @@ private slots:
         QCOMPARE(pitchIn(*s.song, "main", 9), 48);
     }
 
+    // Story 3: both branches changed after Prepare, and the source changed the prepared note once more. The list of changes names
+    // the same note, but not the value that the person prepared: nothing is stored or asked before they have looked at it.
+    void mergeShowsNewValues() {
+        Studio s;
+        QVERIFY(s.start());
+        MergeDialog dlg(s.doc, 0, s.w.get());
+        dlg.sourceBox()->setCurrentText("alt");
+        QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+        const auto prepared = dlg.staged()->applied;
+        const int was = pitchIn(*s.song, "main", 2);
+        QVERIFY(setPitch(*s.song, "alt", 2, 52));
+        QVERIFY(setPitch(*s.song, "main", 7, 47));
+        const std::string theirs = tokenOf(*s.song, "main");
+        QVERIFY2(!dlg.mergeNow(), qPrintable(dlg.statusText()));
+        QCOMPARE(s.asked.size(), 0);
+        QCOMPARE(tokenOf(*s.song, "main"), theirs);
+        QCOMPARE(pitchIn(*s.song, "main", 2), was);
+        QVERIFY(dlg.staged()->applied == prepared);  // the names alone don't tell the two apart
+        QVERIFY2(dlg.statusText().startsWith("Branch main has a new version, so the merge was prepared again. Nothing was merged: look at it, then press Merge."),
+                 qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+        QCOMPARE(s.asked.size(), 1);
+        QVERIFY2(s.asked[0].contains("(Bass) bar 8, 1 change"), qPrintable(s.asked[0]));
+        QCOMPARE(pitchIn(*s.song, "main", 2), 52);
+        QCOMPARE(pitchIn(*s.song, "main", 7), 47);
+    }
+
+    // Story 3: the studio itself follows the other writer's version while the merge window is open. The person prepared before it,
+    // so it is named all the same, also when they press Prepare once more.
+    void mergeNamesAFollowedChange() {
+        for (const bool prepareTwice : {false, true}) {
+            Studio s;
+            QVERIFY(s.start());
+            MergeDialog dlg(s.doc, 0, s.w.get());
+            dlg.sourceBox()->setCurrentText("alt");
+            QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+            QVERIFY(setPitch(*s.song, "main", 7, 47));
+            QVERIFY(s.doc->followCommittedHead());
+            QCOMPARE(s.shown(7), 47);
+            if (prepareTwice) QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+            QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+            QCOMPARE(s.asked.size(), 1);
+            QVERIFY2(s.asked[0].contains("(Bass) bar 8, 1 change"), qPrintable(s.asked[0]));
+            QVERIFY(s.noIsDefault);
+            QCOMPARE(pitchIn(*s.song, "main", 7), 47);
+            QCOMPARE(pitchIn(*s.song, "main", 2), 50);
+        }
+    }
+
     // Story 4: an unchanged branch, and one with new versions but the same content: no question.
     void mergeAsksNothing() {
         for (const bool sameContent : {false, true}) {

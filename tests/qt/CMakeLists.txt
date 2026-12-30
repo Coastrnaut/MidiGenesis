@@ -2828,7 +2828,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-5350: Merge from branch and Promote candidate do the same for the active branch (offscreen; no model).
     foreach(_cb "merge_names_the_change;mergeNamesTheChange" "merge_no_keeps_the_branch;mergeNoKeepsTheBranch" "merge_asks_again;mergeAsksAgain"
-                "merge_after_prepare;mergeAfterPrepare" "merge_shows_new_rows;mergeShowsNewRows" "merge_asks_nothing;mergeAsksNothing"
+                "merge_after_prepare;mergeAfterPrepare" "merge_shows_new_rows;mergeShowsNewRows" "merge_shows_new_values;mergeShowsNewValues"
+                "merge_names_a_followed_change;mergeNamesAFollowedChange" "merge_asks_nothing;mergeAsksNothing"
                 "candidate_names_the_change;candidateNamesTheChange" "candidate_no_keeps_the_branch;candidateNoKeepsTheBranch"
                 "candidate_asks_again;candidateAsksAgain" "candidate_asks_nothing;candidateAsksNothing" "own_edit_is_stored_first;ownEditIsStoredFirst")
         list(GET _cb 0 _cb_name)

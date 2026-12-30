@@ -55,3 +55,8 @@ T001, T004, T007, T009, T011 before T002, T003; those before T005, T008, T010. T
 ## Phase 8: Convergence
 
 - [ ] T016 Tests with an edit of the person that isn't stored yet, alone and with another writer's version, for both commands in tests/gui/test_mg5350_changed_branch.cpp per FR-006 (partial)
+
+## Phase 9: The reader's points (closeout/reads-5350.md, M1 and S1)
+
+- [ ] T017 [US3] Slot mergeShowsNewValues in tests/gui/test_mg5350_changed_branch.cpp, then the comparison of the source's version in `prepareAgain` in src/gui/merge_dialog.cpp per FR-004
+- [ ] T018 [US3] Slot mergeNamesAFollowedChange in the same file, then the version seen at Prepare in src/gui/merge_dialog.cpp per User Story 3, scenario 2
