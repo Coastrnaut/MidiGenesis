@@ -61,7 +61,7 @@ private:
     std::vector<ws::ConflictRow> rows_;
     QString preparedFrom_;             // the source of staged_
     ws::MergeScope preparedScope_;     // as the person chose it
-    std::optional<SeenVersion> seen_;  // after a press of Merge; before, the version the window shows counts
+    std::optional<SeenVersion> seen_;  // shown at the first Prepare, then what a yes was about; empty: the version shown at Merge
 };
 
 }  // namespace mg::gui

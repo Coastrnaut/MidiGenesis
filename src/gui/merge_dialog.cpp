@@ -108,7 +108,12 @@ ws::MergeScope MergeDialog::currentScope() const {
     return s;
 }
 
-bool MergeDialog::prepare() { return prepareFrom(source_->currentText(), currentScope()); }
+bool MergeDialog::prepare() {
+    // MG-5350: the studio may follow another writer while this window is open. An edit that waits here is stored at Merge and is the
+    // person's own, so then the version shown after that counts.
+    if (!seen_ && doc_->bridge() && !doc_->hasPendingEdits()) seen_ = shownVersion(*doc_->bridge());
+    return prepareFrom(source_->currentText(), currentScope());
+}
 
 bool MergeDialog::prepareFrom(const QString& source, const ws::MergeScope& scope) {
     QString why;
@@ -204,14 +209,15 @@ ws::ConflictChoice MergeDialog::choiceIn(int row) const {
 
 // MG-5350: the choices are answers to rows, so they stand for every row that is still the same.
 bool MergeDialog::prepareAgain() {
-    const auto applied = staged_->applied;
+    const auto applied = staged_->applied;  // names only, so a newer version of the source counts as different too
+    const ws::RevisionId incoming = staged_->incomingRevision;
     const auto rows = rows_;
     std::vector<ws::ConflictChoice> choices;
     for (int r = 0; r < static_cast<int>(rows.size()); ++r) choices.push_back(choiceIn(r));
     const QString source = preparedFrom_;
     const ws::MergeScope scope = preparedScope_;
     if (!prepareFrom(source, scope)) return false;
-    bool same = applied == staged_->applied && rows.size() == rows_.size();
+    bool same = incoming == staged_->incomingRevision && applied == staged_->applied && rows.size() == rows_.size();
     for (std::size_t now = 0; now < rows_.size(); ++now) {
         const auto was = std::find_if(rows.begin(), rows.end(), [&](const ws::ConflictRow& row) {
             const ws::ConflictRow& it = rows_[now];
