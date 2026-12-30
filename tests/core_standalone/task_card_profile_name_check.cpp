@@ -55,6 +55,22 @@ MG_TEST_MAIN(task_card_profile_name_check) {
     check(unnamed.profileName == "Claude API, model claude-test" && names(unnamed, "Claude API", "claude-test", plain.id), "no label: kind and model");
     const TaskCard cut = cardFor(lengthy.id, &reg);
     check(cut.profileName == std::string(59, 'a') + " ..." && has(cut.lines().at(3), lengthy.id), "a long label shows 60 characters");
+    // 80 characters without a blank: the first 60, then "...".
+    const auto eighty = profile("eighty-test", std::string(60, 'd') + std::string(20, 'e'));
+    check(reg.add(eighty).ok() && cardFor(eighty.id, &reg).profileName == std::string(60, 'd') + "...", "80 characters: the first 60 and \"...\"");
+
+    // The last request went to another model than the profile names today: the card shows both.
+    SessionTaskView task;
+    task.key = "bass@s01";
+    task.record.role = "bass_specialist";
+    task.record.providerProfile = labelled.id;
+    task.region.song = true;
+    TaskAttemptView earlier;
+    earlier.provider.emplace();
+    earlier.provider->model = "qwen-earlier";
+    const TaskCard both = buildTaskCard(task, {earlier}, {}, &reg);
+    check(names(both, "Living room Qwen", "model qwen-test", labelled.id) && has(both.lines().at(3), "; model qwen-earlier"),
+          "the configured and the recorded model are both shown");
 
     const auto stranger = profile("elsewhere", "Never shown");
     const TaskCard unknown = cardFor(stranger.id, &reg);
