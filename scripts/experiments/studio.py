@@ -53,6 +53,7 @@ CHILD_TIMEOUT = 900
 # Secret-like arguments (MG-737, redaction rather than access control): refused before anything runs or is recorded.
 SECRET_TEXT = (re.compile(r"sk-ant-"), re.compile(r"sk-[A-Za-z0-9_-]{20,}"), re.compile(r"(?i)\bbearer\s+\S"),
                re.compile(r"AKIA[A-Z0-9]{16}"))
+SECRET_BYTES = tuple(re.compile(p.pattern.encode("ascii")) for p in SECRET_TEXT)  # the same shapes in a program's output
 SECRET_OPTION = re.compile(r"(?i)(^|-)(key|token|password|secret)$")  # api-key, access-key, secret-key end in key
 SECRET_RUN = re.compile(r"[A-Za-z0-9+=_-]{40,}")
 
@@ -304,7 +305,10 @@ def run_child(session, verb, template_id, argv, bin_dir, scratch=None):
 
 
 def keep_blob(session, data: bytes):
-    """Content-addressed copy of a child's stdout or output file (local sidecar, not part of the chain)."""
+    """Content-addressed copy of a child's stdout or output file (local sidecar, not part of the chain). Bytes that hold a
+    key-shaped value are not kept (MG-5348; keepBlob in tools/evidence/op_child.cpp decides alike)."""
+    if any(p.search(data) for p in SECRET_BYTES):
+        return
     blob = session.dir / "blobs" / sha256(data)
     if not blob.is_file():
         blob.parent.mkdir(parents=True, exist_ok=True)

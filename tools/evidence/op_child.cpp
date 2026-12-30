@@ -7,6 +7,7 @@
 #include "experiments.h"
 #include "proc.h"
 #include "run.h"
+#include "secret.h"
 
 #include "midigenesis/core/platform.h"
 
@@ -219,6 +220,7 @@ std::vector<std::string> fill(const std::string& id, const Values& values) {
 }
 
 void keepBlob(const Session& s, const std::string& data) {
+    if (keyShapedText(data)) return;  // MG-5348: the record keeps hash and size; keep_blob in studio.py decides alike
     const fs::path blob = s.dir / "blobs" / sha256(data);
     if (isFile(blob)) return;
     std::error_code ec;

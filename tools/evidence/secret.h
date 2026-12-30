@@ -22,4 +22,8 @@ std::optional<std::size_t> secretLike(const std::vector<std::string>& argv);
 // 64-character lower-case hex digest.
 bool secretLikeText(std::string_view text);
 
+// MG-5348: only the four key shapes (sk-ant-, sk- with 20+, "bearer" with a value, AKIA with 16), without the rules for
+// names and long runs, which ordinary song data can match. The same patterns as SECRET_TEXT in studio.py, on bytes.
+bool keyShapedText(std::string_view text);
+
 }  // namespace mgevidence
