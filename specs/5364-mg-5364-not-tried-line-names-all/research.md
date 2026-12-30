@@ -19,7 +19,7 @@
 
 - **Decision**: a PARAM is named when the engine that applies to it (the IN block's own, else the track's) doesn't have it.
 - **Rationale**: this is the same question that decides today whether a PARAM is tried, so tried and named can't overlap. The plan check lets only
-  `density_mode` and `energy_entry` through; any other unknown name is an error.
+  `density_mode` and `energy_entry` through on a track, and only `density_mode` in an IN block; any other unknown name is an error.
 - **Alternatives considered**: naming both always (wrong for a plan that has neither).
 
 ## R4. The end of the ramp

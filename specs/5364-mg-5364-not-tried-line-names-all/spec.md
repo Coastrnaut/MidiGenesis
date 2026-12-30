@@ -28,6 +28,7 @@ Answered with reversible defaults; no question went to the owner.
 
 - Q: Which part of the page decides what a setting is? → A: Its rules: each choice of a SECTION item, of a level of single bars, of a TRACK item and of an IN
   override, and each statement under "Header and global statements" but COMPOSITION, which is a title. `IN` itself is left out: it only holds overrides.
+  The length in `SECTION A 4 BARS` is left out too: like the section's name it is part of the SECTION statement, not one of its items.
 - Q: Are the insides of HARMONY, THEME, PHRASE and PATCH named too (MOTIF, CADENCE, BEND ...)? → A: No. The line names HARMONY and THEME as a whole, as today;
   the owner's words W6 have no others. PHRASE and PATCH write notes out, they aren't settings with a neighbouring value.
 - Q: Is the end of `ENERGY a TO b` named or tried? → A: Tried, like its start. The line has only the word ENERGY for both, and ENERGY counts as tried.
@@ -64,7 +65,7 @@ A person whose track has `PARAM density_mode = 1` reads that this value wasn't t
 **Acceptance Scenarios**:
 
 1. **Given** a track with `PARAM density_mode = 1`, **When** the command runs, **Then** the last line has `PARAM density_mode` between `MUTE` and `PICKUP`.
-2. **Given** an IN block with `PARAM energy_entry = 0.2`, **When** the command runs, **Then** the last line has `PARAM energy_entry`.
+2. **Given** a track with `PARAM energy_entry = 0.2` and an IN block with `PARAM density_mode = 1`, **When** the command runs, **Then** the last line has both names, each once.
 3. **Given** a PARAM that is a value of its engine, **When** the command runs, **Then** the last line doesn't name it.
 
 ---

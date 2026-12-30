@@ -152,9 +152,10 @@ void notTriedMode(const std::string& repo, const WordFilter& f) {
     for (const auto& l : listed) check(std::find(grammar.begin(), grammar.end(), l) != grammar.end(), "the list names " + l + ", which is not a grammar setting");
 
     // A PARAM that the engine does not declare belongs to the plan's own line; one that it declares is tried.
-    const auto plan = parse(kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; DENSITY 0.5; PARAM density_mode = 1; IN A { PARAM energy_entry = 0.2 } }\n");
+    const auto plan = parse(kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; DENSITY 0.5; PARAM energy_entry = 0.2; IN A { PARAM density_mode = 1 } }\n");
     check(plan.has_value(), "the plan with track parameters parses");
     if (!plan) return;
+    check(mgl::identicalOutputRanges(*plan).compiled, "the plan with track parameters compiles, so the command prints its line");
     const auto own = f(mgl::settingsNotTried(*plan));
     for (const char* w : {"PARAM density_mode", "PARAM energy_entry"}) check(std::find(own.begin(), own.end(), w) != own.end(), std::string(w) + " is named for its plan");
     check(own.size() == listed.size() + 2 && std::is_sorted(own.begin(), own.end()), "nothing else is added and the line is sorted");

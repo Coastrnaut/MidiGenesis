@@ -26,7 +26,7 @@ None.
 
 **Goal**: `PARAM name` for its plan. **Independent test**: the same two programs.
 
-- [ ] T004 [US2] tests/core_standalone/value_ranges_register_check.cpp: one PARAM on a track, one in an IN block, nothing else added
+- [ ] T004 [US2] tests/core_standalone/value_ranges_register_check.cpp: `energy_entry` on a track, `density_mode` in an IN block, in a plan that compiles; nothing else added
 - [ ] T005 [US2] tests/cli/value_ranges_register.cmake: a second plan whose last line has `MUTE, PARAM density_mode, PICKUP`
 - [ ] T006 [US2] src/mgl/value_ranges.cpp and include/midigenesis/mgl/value_ranges.h: the list for a plan ("sorted, no entry twice"); src/cli/mgl_cli.cpp prints it
 
