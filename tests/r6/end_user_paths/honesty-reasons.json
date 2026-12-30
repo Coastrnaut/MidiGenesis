@@ -1880,6 +1880,20 @@
         "metre_words.cmake"
       ],
       "reason": "MG-4310, MG-5030: a command that doesn't end with 0 ends the script with message(FATAL_ERROR); a wrong metre prints FAIL and counts. The last statement prints the OK line only when nothing was counted, else 'metre_words: <n> failures', which the planted test must print."
+    },
+    {
+      "id": "package-check-loader-status",
+      "programs": [
+        "package-check-loader-status.cmake"
+      ],
+      "reason": "Each wrong answer of the package check is printed and counted, and one or more of them ends the script with message(FATAL_ERROR) and the number (non-zero exit) before the OK line, which is the last line of the script."
+    },
+    {
+      "id": "opening-is-safe-mg4856",
+      "programs": [
+        "mg4856_opening_is_safe.cmake"
+      ],
+      "reason": "MG-4856. A program that isn't refused, a folder that changed, or a finished song that doesn't open ends the script with message(FATAL_ERROR) at that check (non-zero exit); the OK line is the last line of the script."
     }
   ]
 }
