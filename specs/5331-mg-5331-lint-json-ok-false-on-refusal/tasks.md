@@ -31,6 +31,9 @@ description: "Task list for MG-5331: the lint's JSON answer says ok false for a 
 - [ ] T006 [US3] In the same test: exit code 5 or 6 for the refused plans, 0 and no error for a good plan (FR-003)
 - [ ] T007 [US3] Renew `ok`, `errors` and `findings` in `tests/r6/mgl/fixits/golden/unknown-chord.lint.json` and `fixable.lint.json`, and compare these fields of `fixable` in `tests/r6/mgl/fixits/validate_fix_json.cmake`
 
+- [ ] T012 [US3] Plan many_warnings and the cut lists in `tests/mcp/mgl_lint_cli_check.cpp` (FR-006); red at the commit "MG-5331 mend test"
+- [ ] T013 [US3] Severity of the closing line in `src/mgl/diagnostic.cpp`, and its comment in `include/midigenesis/mgl/diagnostic.h` (FR-006)
+
 ## Phase 5: User Story 2 - The command and the MCP tool give the same errors (P2)
 
 **Goal**: one list of errors. **Independent test**: `ctest -R "mg_5331|mg4121"`
@@ -45,7 +48,7 @@ description: "Task list for MG-5331: the lint's JSON answer says ok false for a 
 
 ## Dependencies
 
-T001 and T003 first (red). T002 before T004, T005 and T009. T007 with T004. T011 last. T010 at any time.
+T001 and T003 first (red). T002 before T004, T005 and T009. T007 with T004. T012 before T013. T011 last. T010 at any time.
 
 ## Implementation strategy
 

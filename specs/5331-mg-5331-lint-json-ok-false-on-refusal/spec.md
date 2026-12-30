@@ -25,6 +25,10 @@ Autonomous run: each question is answered with a documented default (reversible)
   listed once, and the lint's own finding stays.
 - Q: Do warnings and notes of the plan check become findings too? → A: No, only errors. `warnings` counts the lint's warnings as before.
 - Q: Do `validation` and `validationOk` stay? → A: Yes, unchanged, so a program that reads them today still can.
+- Q: The check keeps at most 100 messages and closes a cut list with `mgl.too_many_diagnostics`, always an error. A good plan with more than
+  100 warnings then answers `ok` false (`--lint --json`, `mgl validate --json`, the MCP tools `mgl.validate` and `mgl.lint`), or is even
+  refused with exit code 5, when its compile has more than 100 messages. → A: The closing line is an error only when the whole list, also the
+  part that was cut, has an error; else it is a warning. All these answers take it from one place, so all are cured by it.
 - Q: What about an error that `--brief` finds? → A: It makes the plan refused today (`validationOk` false), so it is an error finding too.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -72,13 +76,18 @@ A script or an assistant checks a plan with `--lint --json` before it makes a so
 1. **Given** a refused plan, **When** it is checked with `--lint --json`, **Then** the exit code is the one of before (5 for a patch
    overlap, 6 for an engine that refuses its register).
 2. **Given** a plan without an error, **When** it is checked, **Then** the JSON answer is byte for byte the one of before.
-3. **Given** any plan, **When** it is checked without `--json`, **Then** the output is the one of before.
+3. **Given** any plan with at most 100 messages, **When** it is checked without `--json`, **Then** the output is the one of before.
+4. **Given** a good plan with more than 100 warnings, **When** it is checked in any of these ways, **Then** it is accepted: `ok` is true, no
+   error is counted, the exit code is 0, and the closing line is a warning.
 
 ### Edge Cases
 
-- More errors than the list of findings holds: the list keeps its limit, `errors` counts them all, `ok` is false.
+- More than 100 errors: the check stops its list at 100 and adds the closing line, so `errors` counts at most these 101 and those of the lint
+  rules; `ok` is false.
+- More than 100 messages without an error: the closing line is a warning and `ok` is true.
+- 100 warnings and an error behind them: the error itself may be cut; the closing line is an error, so `ok` is false.
 - A plan that can't be read at all: as today, the messages stand on the error stream, no JSON answer is printed, and the exit code is 4.
-- An error without a line: it is a finding with line 0, as in `validation`.
+- An error without a line: it is a finding with line 0 and column 0. In `validation` line and column are left out for it.
 
 ## Requirements *(mandatory)*
 
@@ -89,10 +98,13 @@ A script or an assistant checks a plan with `--lint --json` before it makes a so
 - **FR-002**: Every error of the plan check, with or without a brief, that is not already a finding with the same code, line and column
   MUST be a finding of severity `error`, after the lint's own findings, with the check's code, place, message and hint; `errors` MUST
   count it.
-- **FR-003**: The exit codes, the text output, `validation`, `validationOk`, `warnings`, `rulesRun` and `rulesSkipped` MUST NOT change.
-- **FR-004**: The command and the MCP tool `mgl.lint` MUST take these findings from one shared piece of code.
+- **FR-003**: The exit codes, the text output, `validation`, `validationOk`, `warnings`, `rulesRun`, `rulesSkipped` and `flags` MUST NOT
+  change, except as FR-006 says.
+- **FR-004**: The command and the MCP tool `mgl.lint` MUST give the same answer for the same plan.
 - **FR-005**: The guide `docs/mgl/README.md` MUST say that `ok` covers the plan check and the lint. Accepted when that sentence stands
   beside the sentence about `--json` of the lint.
+- **FR-006**: The closing line of a list that was cut MUST be an error only when the whole list has an error, and a warning otherwise. A plan
+  without an error MUST NOT be refused, or answered with `ok` false, because it has many warnings.
 
 ### Key Entities
 
@@ -104,10 +116,13 @@ A script or an assistant checks a plan with `--lint --json` before it makes a so
 
 - **SC-001**: 0 of the tested refused plans answer `ok` true (before: 2 of 2 without a lint error).
 - **SC-002**: For every tested plan the command and the MCP tool list the same error codes and lines.
-- **SC-003**: For every tested plan without an error the answer is unchanged, byte for byte.
+- **SC-003**: For every tested plan without an error and with at most 100 messages the answer is unchanged, byte for byte.
+- **SC-004**: A good plan with 110 warnings is accepted in 4 of 4 answers: lint and plain JSON, lint as text, the MCP tool (before: 0).
 
 ## Assumptions
 
+- A reader that stops early (more than 100 messages while a plan is read or laid out) still closes with an error, because nothing behind the
+  stop was looked at. That isn't part of this feature.
 - `studio plan lint` already counts the errors of both and is out of scope.
 - The answer goes to the person's own program on this computer. Nothing is sent, stored or resent.
 - Two committed answers of MG-750 (`unknown-chord`, `fixable`) hold the fault itself; they are renewed, and only in `ok`, `errors` and

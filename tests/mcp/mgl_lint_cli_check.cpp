@@ -39,8 +39,16 @@ struct Plan {
 const std::string kGood =
     "MGL 1\nKEY C_MAJOR\nSECTION S 2 BARS\nTHEME T { MOTIF C4 E4 G4 E4; RHYTHM 1/4 1/4 1/4 1/4 }\nTRACK A { ROLE lead; THEME T }\n";
 
+// A good plan with one warning (mgl.compile.no_effect) for each of 110 themes that no track plays: more than the list of messages holds.
+std::string manyWarnings() {
+    std::string s = kGood;
+    for (int i = 0; i < 110; ++i) s += "THEME U" + std::to_string(i) + " { MOTIF C5 E5 G5 C5; RHYTHM 1/4 1/4 1/4 1/4; DEVELOPMENT INVERSION }\n";
+    return s;
+}
+
 std::vector<Plan> plans() {
     return {{"good", kGood, 0, "", ""},
+            {"many_warnings", manyWarnings(), 0, "", ""},
             // a patch note over a theme note of the same pitch
             {"overlap", "MGL 1\nSECTION S 2 BARS\nTHEME T { MOTIF C4; RHYTHM 1/4 }\nTRACK A { ROLE lead; THEME T }\n"
                         "PATCH TRACK A BARS 1..1 { NOTE C4 AT BAR 1 LENGTH 1/4 }\n", 5, "mgl.patch.overlap", ""},
@@ -105,6 +113,18 @@ int refused(const std::string& exe, const fs::path& work) {
         wrongYes += !good && cli["ok"].asBool(false);
         check((cli["errors"].asInt() > 0) == !good, who + ": errors is " + std::to_string(cli["errors"].asInt()));
         check(missingIn(cli).empty(), who + ": errors of the plan check that are not one finding each: " + missingIn(cli));
+        if (who == "many_warnings") {  // the list was cut, and nothing in it is an error, on the other routes too
+            const auto plain = mg::platform::runCommand(exe, {"mgl", "validate", file.string(), "--json"}, mg::platform::CommandOptions{});
+            const auto listed = Json::parse(plain.out);
+            check(plain.exitCode == 0 && listed.ok(), who + ": validate --json accepts it: " + std::to_string(plain.exitCode));
+            if (listed.ok()) {
+                const Json& last = listed.value()["diagnostics"].asArray().back();
+                check(listed.value()["ok"].asBool(false), who + ": validate --json answers ok");
+                check(last["code"].asString() == "mgl.too_many_diagnostics" && last["severity"].asString() == "warning", who + ": the closing line is a warning: " + last.dump());
+            }
+            const auto lines = mg::platform::runCommand(exe, {"mgl", "validate", file.string(), "--lint"}, mg::platform::CommandOptions{});
+            check(lines.exitCode == 0 && lines.out.find(" errors=0 ") != std::string::npos, who + ": the text output counts no error");
+        }
         if (*p.code) check(errorsOf(cli).find(p.code) != std::string::npos, who + ": no finding " + p.code + ": " + errorsOf(cli));
         if (*p.briefGenre) continue;  // the MCP tool takes no brief
         Json a = Json::object();
@@ -168,6 +188,15 @@ int once() {
     mg::mgl::addCheckErrors(full, mg::mgl::checkErrorsNotInLint(mg::mgl::LintReport{}, many));
     check(full["errors"].asInt() == count, "all errors are counted: " + std::to_string(full["errors"].asInt()));
     check(full["findings"].asArray().size() == mg::mgl::kMaxLintFindings + 1, "the list keeps its limit");
+
+    // The closing line of a cut list is an error only when the whole list had one, also behind the cut.
+    std::vector<mg::mgl::Diagnostic> cut(150, error(1, "mgl.c", Severity::Warning));
+    std::vector<mg::mgl::Diagnostic> cutWithError = cut;
+    cutWithError.back().severity = Severity::Error;
+    mg::mgl::boundDiagnostics(cut);
+    mg::mgl::boundDiagnostics(cutWithError);
+    check(cut.size() == 101 && !mg::mgl::hasErrors(cut), "150 warnings: cut, and no error");
+    check(cutWithError.size() == 101 && cutWithError.back().severity == Severity::Error, "an error behind the cut is still told");
     if (failures) return 1;
     std::printf("mgl_lint_cli_check once: OK\n");
     return 0;

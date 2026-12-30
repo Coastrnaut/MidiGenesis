@@ -36,6 +36,7 @@ Post-design re-check: unchanged, pass.
 | FR-004 | `src/mcp/tools/mgl_tools.cpp` (runLint) | uses the same two functions; its answer stays |
 | FR-003 | the same | exit codes and text output are not touched |
 | FR-005 | `docs/mgl/README.md` | one sentence |
+| FR-006 | `src/mgl/diagnostic.cpp` (boundDiagnostics) | the closing line takes its severity from the whole list; the lint, `validate --json`, `mgl.validate` and the strict compile of the plan check use this function |
 
 ## Project Structure
 
