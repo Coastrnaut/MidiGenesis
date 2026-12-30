@@ -9,7 +9,7 @@ description: "Tasks for MG-5362"
 **Tests**: asked for by the order (red first). **Box rule**: a task is ticked only from a build or test log, with the source named, one box at a time by hand.
 
 Not tasks, because no log can prove them: the ledger bind (the lead's), the owner's yes to W1 and W2, and the outside reader's answers to the two checklists.
-T004 to T011 wait for the bind and the readers; W1 and W2 may be on the branch, but don't reach `main` before the owner's yes.
+The code (T004, T006 to T008) waits for the bind and the readers; W1 and W2 may be on the branch, but don't reach `main` before the owner's yes.
 
 ## Phase 1: Setup
 
@@ -29,7 +29,8 @@ None. The two stories share only the file of T004.
 - [ ] T002 [US1] Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `batch`, with `MemoryWorkspaceStore` and local work functions, each case with `storeJobCandidates` off:
   - only the draft's write fails (`failNextCommitForTest`), three parts: error `ws.store.io`, the message ends with "; 3 of 3 finished parts were kept as candidates", and three candidates with the
     right role and notes are found after `WorkspaceService::open` on the same store;
-  - the same with one more failed write at the second candidate (`failCommitAfterForTest`): "2 of 3", the first and the third are there;
+  - the same with one more failed write at each candidate in turn (`failCommitAfterForTest`, SC-001): "2 of 3", the other two are there;
+  - the draft can't be read when the group ends (a base snapshot whose branch name isn't in the song): the error of the read, "3 of 3";
   - two parts that fit and a third that overlaps, whose write fails, and a fourth part behind it: all that can be stored are stored;
   - every write refused (`setReadOnly`, set by the last work function): "0 of 3", the error of the first write;
   - one part: "; 1 of 1 finished part was kept as a candidate"; no finished part: the message is as before;
@@ -61,7 +62,7 @@ None. The two stories share only the file of T004.
 
 **Independent test**: `ctest -R "^core\.(parallel_roles_standalone|parallel_role_context_stale|full_song_standalone|edit_transaction_scope)"`, files unchanged.
 
-- [ ] T009 [US3] In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, the number of candidates is 0, the number of drafts is the
+- [ ] T009 [US3] In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, as many candidates as the report has held-back parts, the number of drafts is the
   number of groups and the plan's draft, and two runs give the same final hash and the same report. The existing tests named above stay unedited.
 
 ## Phase 6: Polish
