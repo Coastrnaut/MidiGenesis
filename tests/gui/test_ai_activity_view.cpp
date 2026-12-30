@@ -50,6 +50,15 @@ QTreeWidgetItem* rowContaining(QTreeWidget* tree, const QString& text) {
     return nullptr;
 }
 
+// MG-5359: while the status bar shows a notice, a crowded bar shortens the button to "AI". The whole summary is then in its
+// tooltip and description, and on the button again when the notice ends.
+void checkSummary(MainWindow& w, QToolButton* button, const QString& summary) {
+    QVERIFY2(button->toolTip().startsWith(summary + QStringLiteral(". ")), qPrintable(button->toolTip()));
+    QVERIFY2(button->accessibleDescription().startsWith(summary + QStringLiteral(". ")), qPrintable(button->accessibleDescription()));
+    w.statusBar()->clearMessage();
+    QTRY_COMPARE(button->text(), summary);
+}
+
 }  // namespace
 
 class TestAiActivityView : public QObject {
@@ -66,7 +75,8 @@ private slots:
         auto* view = w.findChild<AiActivityView*>(QStringLiteral("aiActivityView"));
         QVERIFY(view);
         QVERIFY(view->refresh());
-        QCOMPARE(button->text(), QStringLiteral("AI: idle"));
+        checkSummary(w, button, QStringLiteral("AI: idle"));
+        if (QTest::currentTestFailed()) return;
         QVERIFY(view->detailText().contains(QStringLiteral("Nothing is running.")));
         // MG-594 toolbar is shown in the Studio 2.0 shell.
         auto* bar = w.findChild<QToolBar*>(QStringLiteral("toolbarAiActions"));
@@ -93,7 +103,8 @@ private slots:
         QVERIFY(dock && !dock->isVisible());
         QTest::mouseClick(button, Qt::LeftButton);  // one step, no menu
         QVERIFY(dock->isVisible());
-        QCOMPARE(button->text(), QStringLiteral("AI: 1 to approve"));
+        checkSummary(w, button, QStringLiteral("AI: 1 to approve"));
+        if (QTest::currentTestFailed()) return;
         const QString text = view->detailText();
         QVERIFY(text.contains(QStringLiteral("Waiting for your approval (1)")));
         QVERIFY(text.contains(QStringLiteral("0 of 1 tasks finished (1 waiting approval)")));
@@ -135,7 +146,8 @@ private slots:
         QVERIFY(window && !window->isVisible());
         QTest::mouseClick(button, Qt::LeftButton);
         QVERIFY(window->isVisible());
-        QCOMPARE(button->text(), QStringLiteral("AI: idle"));
+        checkSummary(w, button, QStringLiteral("AI: idle"));
+        if (QTest::currentTestFailed()) return;
         window->close();
     }
 
