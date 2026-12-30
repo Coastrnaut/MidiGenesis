@@ -28,8 +28,14 @@ TEST      backlog.mg_4286.* (12 slots, tier_gate)
 ```
 
 Plants (2026-12-24): planted-4286-retry-stored-key caught by backlog.mg_4286.retry_refused and retry_uses_chosen_account.
-planted-4286-replace-not-chosen and -replace-old-copy no longer apply (stale); -silent-fallback not run.
+planted-4286-replace-not-chosen and -replace-old-copy no longer apply (stale); -silent-fallback not run
+that day; it ran on 2026-12-23 (joint-23dec-planted-switched.txt).
 
 2026-12-30: T011 and T014 are closed (gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log, test-product.log). T013 stays open: no log of a run on
 3bb541766c is kept. What exists instead: joint-23dec-planted-rounds.txt, joint-23dec-planted-switched.txt and planted-4286-retry-stored-key.ctest.log. In them
 each test that T013 names is red with at least one planted fault, but rejected_accounts_refused, the control that came with the fix.
+
+2026-12-30, later: T013 is closed with a new text, from an independent read (closeout/reads-g22-c.md). The planted runs of
+2026-12-23 take out the part of the fix that decides whose key is used, not the whole fix. No red run exists for: Retry asking
+again at every press, FR-007 (another change in AI settings keeps the chosen account), the texts of FR-003 and FR-008, and the
+classic window reading the settings again (T011). The tests check the first three on the fix.
