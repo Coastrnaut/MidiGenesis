@@ -967,7 +967,7 @@ mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--
 mg_test_program(mg_core_tests name_validation_check "${CMAKE_CURRENT_LIST_DIR}/name_validation_check.cpp")
 target_link_libraries(name_validation_check PRIVATE mg_core)
 mg_apply_flags(name_validation_check)
-add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970")
+add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions-v3")
 set_tests_properties(mgl.name_validation PROPERTIES PASS_REGULAR_EXPRESSION "name_validation_check: OK" TIMEOUT 300)
 # MG-1971 (specs/1971-mg-1971-mgl-plan-and-diagnostics-system-guard-part-2-of--part-5): a fraction for a whole-number
 # parameter is refused on every path; the audit finds parameters an engine rounds down without a catalogue mark.
