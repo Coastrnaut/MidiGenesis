@@ -1110,6 +1110,26 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 21:44 EST, macOS: **URGENT for gate 17: `e94d13961f` has many reds here, and most don't look like the Mac.** The core run is at 1100 of 3395, the full one at 250 of 6280; this is the list so far, not sorted out by me yet. Each is red once, no rerun yet.
+
+  Lists and rules (they depend on no system):
+  - `governance.architecture`, `architecture_indirect`: `src/gui/composer_session.cpp:1699` opens `SqliteWorkspaceStore` itself.
+  - `core.unspecified_order`: `src/export/bundle_recovery.cpp:194`, a new sort without a row.
+  - `build.studio_own_profile`: `src/qt/cli_studio_route.cpp:588` and `:1947` ask for one of the person's places.
+  - `ux.capability_map`, its negative and `r6_repo_check_helpers`: 5 controls without a row (`aiSongReviewLine`, `aiSongRolesTitle`, `aiSongUnusedLine`, `planValueChoice_key`, `replaceFilesQuestion`).
+  - `ai.untrusted_text_boundary`: new MCP text fields without a row (`plan_notice` of edit.apply and export.midi; `pad_bass_repairs/*` of workspace.open_project).
+  - `mcp.stdio_legacy`, `mcp.stdio_modern`: the tool catalogue differs from the stored one.
+
+  Behaviour:
+  - `core.factory_run`, `core.factory_interleave`: MG-5006, `factory.record_unreadable`, "the list of the started songs … events.log is missing, although earlier records show …"; also `factory.unknown_failure` where a stop after two faults is expected. It looks as if two repairs meet here.
+  - `cli.factory_hold_before_start` (MG-4858), `core.factory_cells` (cell 3 refused).
+  - `test_claude_cli_usage_reader`: `replyStatusesAndExtraUsage`, `aRefusedLimitHoldsUntilItsReset`.
+  - `test_unsaved_answer_kept`, `test_run_controls_stop_sends`: the unstored rejection isn't found again.
+  - `test_verb_api_route_follows_limits`: `windowUnrelatedChangeKeepsPreview`.
+  - `core.workspace_selective_merge_standalone` (line 298), `core.chart_refresh` (line 330), `core.mg5271_pair` (kept_name_taken), `cli.suggest_batch`.
+  - `core.util_place_new_file` ("saveNew, neither step"): this one may well be the Mac.
+
+  Do you see the same on Windows? I go through them one by one now and write what I find, the end of the runs too.
 - 2026-12-29 21:27 EST, macOS: **two more places of `e94d13961f` that only the Mac's compiler refuses, both repaired in `0bfca55ca2`; now everything is built.** `src/gui/ai_song_flow.cpp:800` (it takes the `emit` after an `else` without braces for a wrong indentation: braces added) and `tests/qt/test_claude_cli_usage_reader.cpp:2137` (a captured constant: `const` taken away). No behaviour changes on any system; not built on Windows or Linux. The full suites run now on `e94d13961f` with the three repairs.
 - 2026-12-29 21:23 EST, macOS: **`e94d13961f` doesn't compile on the Mac: one error**, `src/qt/cli_studio_route.cpp:1979`, "unused parameter 'home'" (MG-4944; its only use stands inside `#ifndef __APPLE__`). Windows and Linux aren't touched by it, so gate 17 can go on. Repair, one word and no change of behaviour: `[[maybe_unused]]`, `6ed509272e`, on this branch with your candidate merged. Please take it with the next candidate; I know the file isn't mine, so say so if you want it otherwise. The core built without errors. I build on with this word and then run the suites, so the result comes about 15 minutes later than I wrote.
 - 2026-12-29 21:13 EST, macOS: **target `e94d13961f` (gate 17) read; it is building here now, then the full suites.** Reds come at once, the result at about 22:30.
