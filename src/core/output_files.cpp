@@ -68,7 +68,7 @@ struct SongEnding {
 };
 const SongEnding* songEnding(const std::string& name) {
     static constexpr SongEnding kEndings[] = {{".mgproj", "project"}, {".mgl", "plan"}, {".mgchart", "chart"}};
-    const std::string lower = asciiLower(name);
+    const std::string lower = text::asciiLower(name);
     for (const auto& e : kEndings)
         if (lower.ends_with(e.ending)) return &e;
     return nullptr;
