@@ -405,6 +405,25 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         refused("replace_mac_name_own_content", {"._manifest.json"}, ": '._manifest.json'; ");
         refused("replace_mac_name_folder", {"._composition.json/take.wav"}, ": '._composition.json'; ", kMacHiddenFile);
     }
+    // MG-5346: a link with such a name isn't a Mac's hidden file, whatever it leads to. It has no line of its own in expected.txt, because Windows
+    // may refuse to make links; a wrong result adds one.
+    {
+        const fs::path p = folderWith(root, "replace_mac_name_link", &first);
+        const fs::path target = root / "replace_mac_name_link_target";
+        const fs::path link = p / "song" / "._manifest.json";
+        writeAll(target, kMacHiddenFile);
+        std::error_code ec;
+        fs::create_symlink(target, link, ec);
+        if (ec) {
+            std::fprintf(stderr, "replace_mac_name_link: not checked, no link could be made here (%s)\n", ec.message().c_str());
+        } else {
+            const Files before = tree(p);
+            const auto r = exportSong(p, second, true);
+            const bool kept = tree(p) == before && fs::is_symlink(link) && readAll(target) == kMacHiddenFile;
+            if (codeOf(r) != "bundle.other_files" || !kept || !has(allNotes(r), "'._manifest.json'"))
+                got.push_back("replace_mac_name_link " + codeOf(r) + (kept ? " nothing_changed" : " changed"));
+        }
+    }
     // MG-5346: on a stick without Mac file rights every file of the bundle has such a hidden file beside it. They go with the old bundle.
     {
         const fs::path p = folderWith(root, "replace_mac_files", &first);

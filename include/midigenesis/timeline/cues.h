@@ -4,7 +4,8 @@
 // A catalogue of every state the studio distinguishes for locks, proposal status and layers, per surface (piano-roll
 // note and layer, timeline lane header, clip, section marker and lane selection, overlay status, approvals list), with the outline,
 // fill pattern and text the product draws for it. The roll entries come from roll::cuesFor and the timeline entries
-// from the same functions buildTimelineDrawList uses, the words from status_words.h, so the catalogue cannot drift from what is painted. The audit
+// from the same functions buildTimelineDrawList uses, the words from status_words.h, so the
+// catalogue cannot drift from what is painted. The audit
 // reports any two states of one surface that differ only by colour. The cue board draws one tile per state, every
 // tile of a surface in the same track colour, so a rendered check under simulated colour vision can only succeed
 // through noncolour cues. View state only; nothing here touches the song.

@@ -402,7 +402,9 @@ private slots:
             while (!answers.contains('\n') && t.elapsed() < 30000) pump();
             t.restart();
             while ((server.connected() || bridge.state() == QLocalSocket::ConnectedState) && t.elapsed() < 10000) pump();
+            const qint64 ended = t.elapsed();
             QVERIFY2(!server.connected(), qPrintable(way + QStringLiteral(": the parent keeps serving after the refusal")));
+            QVERIFY2(ended < 1500, qPrintable(QStringLiteral("%1: the connection ended %2 ms after the refusal").arg(way).arg(ended)));  // FR-002
             QVERIFY(!server.poll(0));
             QVERIFY(bridge.state() != QLocalSocket::ConnectedState);
             QVERIFY2(answers.count('\n') == 1, qPrintable(QStringLiteral("%1: %2 answers").arg(way).arg(answers.count('\n'))));
