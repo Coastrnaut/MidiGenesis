@@ -1656,6 +1656,26 @@ MG_TEST_MAIN(factory_run_check) {
             const auto after = r.go(arm, pool(2), one);
             check(after.ok() && r.planted.sends == 1 && after.value().state != "stopped", "MG-5006: and then the song that is left is sent: " + shown(after));
         }
+        {  // events.log is gone and the person approves the plan again without it: the stop is told, and no song without a folder is sent
+            Runner r;
+            planned(r, "stops-killed-log-approved", 3);
+            unfinished(r, 1, key + said);
+            fs::remove(r.run / "events.log");
+            const auto refused = r.go(arm, pool(3), one);
+            check(!refused.ok() && refused.error().code == "factory.record_unreadable" && r.planted.sends == 0, "MG-5006 with MG-4833: without events.log the start is refused: " + shown(refused));
+            const Status yes = writeConsent(r.run, planSha256(readJson(r.run / "run.json")), r.clock, kTestProgramSha256);
+            check(yes.ok(), "MG-5006 with MG-4833: the plan is approved without the file" + (yes.ok() ? std::string() : ": " + yes.error().message));
+            const auto told = r.go(arm, pool(3), one);
+            check(told.ok() && told.value().code == "factory.api_key_source" && told.value().exitCode == 5 && r.planted.sends == 0 &&
+                      told.value().message.find("Song 1: ") == 0 && told.value().message.find("may have been charged") != std::string::npos,
+                  "MG-5006 with MG-4833: after that approval the stop is told before any send: " + shown(told));
+            for (int k = 1; k <= 2; ++k) {
+                const auto after = r.go(arm, pool(3), one);
+                check(after.ok() && after.value().state != "stopped" && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "002" / "attempt-1") &&
+                          !fs::exists(r.run / "cells" / "003" / "attempt-1") && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                      "MG-4833: a song without a folder may have been sent, so it is not sent again in this plan, start " + std::to_string(k) + ": " + shown(after));
+            }
+        }
         {  // events.log can't be written at a live stop: the person hears that the stop comes again
             Runner r;
             r.run = root / "stops-log-blocked";
