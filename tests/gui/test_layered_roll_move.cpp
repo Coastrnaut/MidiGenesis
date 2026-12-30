@@ -503,8 +503,8 @@ void TestLayeredRollMove::invalidEditsLeaveSongAndHistory() {
             r.doc.setComposition(locked, QStringLiteral("locked"));
         }
         const std::string before = toJson(r.doc.comp()).dump();
+        const int steps = undoSteps(r.doc);  // undoes and redoes, which stores versions: the version is read after it
         const QString version = r.doc.revisionToken();
-        const int steps = undoSteps(r.doc);
         NoteEdit edit;
         edit.kind = bad == Bad::Missing ? EditKind::Delete : EditKind::Move;
         edit.targets = {{bad == Bad::Missing ? StableId(99999) : r.n0, r.A}};
