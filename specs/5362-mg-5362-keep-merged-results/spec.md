@@ -10,6 +10,21 @@
 written side by side and then joined into one draft. A whole-song compose keeps only that draft, not the single parts. When the draft can't be saved, the
 finished parts are gone, and in one case the compose still counts them as written.
 
+## Clarifications
+
+### Session 2026-12-30
+
+Autonomous run: documented, reversible defaults of the agent, not the owner's approvals.
+
+- Q: Should every part always be stored as a candidate, so that nothing can be lost? → A: No. A whole song has many parts; the list would fill up. Candidates are made only when the
+  joined draft isn't stored.
+- Q: Does a failed write end the group with an error, although its parts were kept? → A: Yes, as today. The error stays the first one; only the count is added.
+- Q: After a moved draft, does the compose go on with the newer draft? → A: No. Later parts were planned on the parts that are not in the draft now. The compose asks nothing more,
+  lists what is missing and ends.
+- Q: Does the group's report call a part "merged" when the draft moved? → A: Yes, as today: the word says that the parts fit together. The report also says that the draft moved.
+  The whole-song compose, which a person reads, must not count it as written.
+- Q: Is anything put into the draft again by itself later? → A: No. The person takes a candidate over, or not.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failed save doesn't cost the finished parts (Priority: P1)
