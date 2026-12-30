@@ -63,7 +63,7 @@ keep its tuning is in the export report.
 ### Functional Requirements
 
 - **FR-001**: The export MUST NOT tune a note by key when, from the note's start until the key's tuning is restored, another note
-  sounds on that key that is (a) of another part, the time of restoring included, or (b) of the same part with a bend of its own.
+  sounds on that key that is (a) of another part, a note that only touches that time at either end included, or (b) of the same part with a bend of its own.
 - **FR-002**: A note refused by FR-001 MUST keep its channel's bend and MUST be counted in the part's existing `tuning_gap` / `dropped`
   item. No new kind of item and no new wording is added.
 - **FR-003**: When the restoring message doesn't wait (no overlap within the part on that key), the file and the report MUST stay the same
