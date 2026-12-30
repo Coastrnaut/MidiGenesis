@@ -16859,3 +16859,47 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5354 — The list of earlier sends reads every place where a send of the song is recorded
 
 **Dependency:** MG-5228. **Spec slug:** mg-5354-earlier-sends-every-place. **Scope:** PRIVACY. Before a part of a song is made private, the notice lists its earlier sends. earlierSends (src/workspace/private_present.cpp:170) reads the Claude Code calls only in the song folder (provider/claude-cli/calls.jsonl), but the AI panel writes them to claude-cli/projects/SONG-ID in the program's data folder. So the notice can say 'No earlier send of this song is recorded.' after a Claude Code send. Rule: the notice reads all four places (the song's own record with its booked requests, the Claude Code calls in the song folder, and the Claude Code and Claude API calls in the data folder), lists a call that was cut off as one that may have been sent, and names a place that can't be read. **Acceptance:** AC-1: after a send by Claude Code and by the Claude API from the panel the notice lists it, also when the song was made in the New song window [planted: today's code] | AC-2: with each place made unreadable in turn the notice names that record, keeps the sends of the other places and never says that no send is recorded [planted] | AC-3: a call without a recorded end is listed as one that may have been sent; refused requests and stand-ins are not listed, and no send twice | AC-4: 'No earlier send of this song is recorded.' comes only when every place was read whole and is empty, word for word as before | AC-5: studio private add reads the same places.
+
+#### MG-5355 — Key names are flat in every place (MG-5353 part C)
+
+**Dependency:** none. **Spec slug:** mg-5355-flat-key-names. **Scope:** MG-5353 part C: key names are not yet flat everywhere. **Acceptance:** AC-1: every key name the program shows or writes follows the flat spelling rule of MG-5353.
+
+#### MG-5356 — A dry run refuses an --out folder that holds a real run
+
+**Dependency:** none. **Spec slug:** mg-5356-dry-run-refuses-real-out. **Scope:** a dry run may write into an --out folder that already holds a real run. **Acceptance:** AC-1: a dry run into a folder holding a real run is refused and the folder is unchanged.
+
+#### MG-5357 — Proof D stops after a scope leak
+
+**Dependency:** none. **Spec slug:** mg-5357-proof-d-stops-after-scope-leak. **Scope:** proof D goes on after a scope leak. **Acceptance:** AC-1: after a scope leak proof D stops and names the leak.
+
+#### MG-5358 — A key is shown by its name, not as a number
+
+**Dependency:** none. **Spec slug:** mg-5358-key-shown-by-name. **Scope:** keys are shown as numbers in some places. **Acceptance:** AC-1: every place that shows a key shows its name.
+
+#### MG-5359 — The status bar keeps room for a notice
+
+**Dependency:** none. **Spec slug:** mg-5359-status-bar-room-for-notice. **Scope:** a notice in the status bar can be cut off by other items. **Acceptance:** AC-1: a notice is shown whole; a waiting approval counts as a warning and never shortens (ruling 551).
+
+#### MG-5360 — Privacy: every text of a brief is cleaned before Brief
+
+**Dependency:** none. **Spec slug:** mg-5360-clean-every-brief-text. **Scope:** personal details in some brief texts (including repeated names) reach the AI brief step. **Acceptance:** AC-1: no personal detail of any brief text reaches the outbound brief; repeated names are caught (ruling 549).
+
+#### MG-5361 — Look for a local model obeys Offline
+
+**Dependency:** none. **Spec slug:** mg-5361-local-detect-obeys-offline. **Scope:** Look for a local model (src/qt/local_detect.cpp) asks 127.0.0.1 while Offline, also when AI settings opens (older; MG-589 allows loopback detection). **Acceptance:** AC-1: while Offline the page makes no connection, not even to this computer, and says why; Online and Local only unchanged.
+
+#### MG-5362 — Merged results are kept when the joined draft can't be stored
+
+**Dependency:** none. **Spec slug:** mg-5362-keep-merged-results. **Scope:** with storeJobCandidates off, merged results are stored nowhere if the draft moved or the save fails (concurrent_realisation.cpp, full_song_workflow.cpp). **Acceptance:** AC-1: finished parts become candidates when the joined draft isn't stored; normal runs unchanged [planted: save fails] | AC-2: after a moved draft the compose lists the missing parts and does not call the song complete.
+
+#### MG-5363 — A version 1 export waits for the tuning reset before reusing a key
+
+**Dependency:** none. **Spec slug:** mg-5363-tuning-reset-wait. **Scope:** in version 1 exports another note on a key can sound with the wrong tuning before the reset, unreported (tuning_table.cpp). **Acceptance:** AC-1: a note that would overlap the tuning reset is not tuned by key and is counted in the report; versions 2 and 3 unchanged.
+
+#### MG-5364 — The not-tried line names every grammar item
+
+**Dependency:** none. **Spec slug:** mg-5364-not-tried-line-names-all. **Scope:** the not-tried line leaves out ENDING and KEY_CHANGE (MG-4184). **Acceptance:** AC-1: the line names every grammar item the page names (owner words W6).
+
+#### MG-5365 — NE5' reads role-result answers and the exporter's overlap transforms
+
+**Dependency:** none. **Spec slug:** mg-5365-ne5-reads-role-results. **Scope:** NE5' gives a false verdict on some MG-1134 folders (role-result answers, check-built hashes, overlap transforms). **Acceptance:** AC-1: NE5' judges a real MG-1134 folder rightly in all three cases.

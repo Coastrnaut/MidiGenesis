@@ -269336,9 +269336,295 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5355",
+      "name": "Key names are flat in every place (MG-5353 part C)",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5355-flat-key-names",
+      "spec_path": "specs/5355-mg-5355-flat-key-names",
+      "scope": "MG-5353 part C: key names are not yet flat everywhere",
+      "acceptance": "AC-1: every key name the program shows or writes follows the flat spelling rule of MG-5353",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5356",
+      "name": "A dry run refuses an --out folder that holds a real run",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5356-dry-run-refuses-real-out",
+      "spec_path": "specs/5356-mg-5356-dry-run-refuses-real-out",
+      "scope": "a dry run may write into an --out folder that already holds a real run",
+      "acceptance": "AC-1: a dry run into a folder holding a real run is refused and the folder is unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5357",
+      "name": "Proof D stops after a scope leak",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5357-proof-d-stops-after-scope-leak",
+      "spec_path": "specs/5357-mg-5357-proof-d-stops-after-scope-leak",
+      "scope": "proof D goes on after a scope leak",
+      "acceptance": "AC-1: after a scope leak proof D stops and names the leak",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5358",
+      "name": "A key is shown by its name, not as a number",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5358-key-shown-by-name",
+      "spec_path": "specs/5358-mg-5358-key-shown-by-name",
+      "scope": "keys are shown as numbers in some places",
+      "acceptance": "AC-1: every place that shows a key shows its name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5359",
+      "name": "The status bar keeps room for a notice",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5359-status-bar-room-for-notice",
+      "spec_path": "specs/5359-mg-5359-status-bar-room-for-notice",
+      "scope": "a notice in the status bar can be cut off by other items",
+      "acceptance": "AC-1: a notice is shown whole; a waiting approval counts as a warning and never shortens (ruling 551)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5360",
+      "name": "Privacy: every text of a brief is cleaned before Brief",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5360-clean-every-brief-text",
+      "spec_path": "specs/5360-mg-5360-clean-every-brief-text",
+      "scope": "personal details in some brief texts (including repeated names) reach the AI brief step",
+      "acceptance": "AC-1: no personal detail of any brief text reaches the outbound brief; repeated names are caught (ruling 549)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead reservation 12-29"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5361",
+      "name": "Look for a local model obeys Offline",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5361-local-detect-obeys-offline",
+      "spec_path": "specs/5361-mg-5361-local-detect-obeys-offline",
+      "scope": "Look for a local model (src/qt/local_detect.cpp) asks 127.0.0.1 while Offline, also when AI settings opens (older; MG-589 allows loopback detection)",
+      "acceptance": "AC-1: while Offline the page makes no connection, not even to this computer, and says why; Online and Local only unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader a7b4 reads-g22.md N2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5362",
+      "name": "Merged results are kept when the joined draft can't be stored",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5362-keep-merged-results",
+      "spec_path": "specs/5362-mg-5362-keep-merged-results",
+      "scope": "with storeJobCandidates off, merged results are stored nowhere if the draft moved or the save fails (concurrent_realisation.cpp, full_song_workflow.cpp)",
+      "acceptance": "AC-1: finished parts become candidates when the joined draft isn't stored; normal runs unchanged [planted: save fails] | AC-2: after a moved draft the compose lists the missing parts and does not call the song complete",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader a0c8/ae55 reads-g22-b.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5363",
+      "name": "A version 1 export waits for the tuning reset before reusing a key",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5363-tuning-reset-wait",
+      "spec_path": "specs/5363-mg-5363-tuning-reset-wait",
+      "scope": "in version 1 exports another note on a key can sound with the wrong tuning before the reset, unreported (tuning_table.cpp)",
+      "acceptance": "AC-1: a note that would overlap the tuning reset is not tuned by key and is counted in the report; versions 2 and 3 unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader ae55 reads-g22-b.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5364",
+      "name": "The not-tried line names every grammar item",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5364-not-tried-line-names-all",
+      "spec_path": "specs/5364-mg-5364-not-tried-line-names-all",
+      "scope": "the not-tried line leaves out ENDING and KEY_CHANGE (MG-4184)",
+      "acceptance": "AC-1: the line names every grammar item the page names (owner words W6)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader a7b4 reads-g22-c.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5365",
+      "name": "NE5' reads role-result answers and the exporter's overlap transforms",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5365-ne5-reads-role-results",
+      "spec_path": "specs/5365-mg-5365-ne5-reads-role-results",
+      "scope": "NE5' gives a false verdict on some MG-1134 folders (role-result answers, check-built hashes, overlap transforms)",
+      "acceptance": "AC-1: NE5' judges a real MG-1134 folder rightly in all three cases",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T12:24:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader a7b4 reads-g22-c.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-30T00:41:25+00:00",
+  "updated_utc": "2026-12-30T12:24:58+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -269614,7 +269900,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4068,
+    "count": 4079,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
