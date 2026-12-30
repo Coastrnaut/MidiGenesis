@@ -17,6 +17,7 @@
 #include <QLockFile>
 #include <QProcess>
 #include <QTemporaryDir>
+#include <QThread>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -150,6 +151,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         return c;
     };
     auto typedFigures = [&](const Case& c) {  // a fresh typed reading (MG-3770), so the runner's own checks pass
+        // Figures of the second in which the last song started count as older than it, so a run that has sent something waits for the next one.
+        if (QFileInfo::exists(c.run + "/events.log")) QThread::msleep(static_cast<unsigned long>(1010 - QDateTime::currentMSecsSinceEpoch() % 1000));
         const qint64 now = QDateTime::currentSecsSinceEpoch();
         write(c.run + "/usage.json", QStringLiteral(R"({"five_hour_percent":10,"weekly_percent":20,"read_at":%1,"source":"entered"})").arg(now).toUtf8());
     };
