@@ -11,10 +11,19 @@ description: "Tasks for MG-5362"
 Not tasks, because no log can prove them: the ledger bind (the lead's), the owner's yes to W1 and W2, and the outside reader's answers to the two checklists.
 The code (T004, T006 to T008) waits for the bind and the readers; W1 and W2 may be on the branch, but don't reach `main` before the owner's yes.
 
+**Logs named at the boxes** (2026-12-30, Windows, in `closeout/`, with the start of their sha256):
+
+- red log: `mg5362-red-6b10a8a7ae.log` (1ef75a992e0e383c), both new tests fail at 6b10a8a7ae, before the code;
+- green log: `mg5362-green-d428291a87.log` (bfe76b022263cdb4), both pass at d428291a87;
+- neighbours log: `mg5362-neighbours-d428291a87.log` (a7c99dab32a0c01b), the four unchanged tests pass at d428291a87;
+- registration log: `mg5362-registration-d428291a87.log` (433f0a6df5809c59), arguments, pass text and TIMEOUT of the two tests.
+
+T004 and T008 stay open: their code is covered by the green log, but no log shows their comments and their line in the guide.
+
 ## Phase 1: Setup
 
-- [ ] T001 Add the core program `results_kept_check` (`tests/workspace/parallel_context/results_kept_check.cpp`) in `tests/workspace/CMakeLists.txt` with two tests: `core.parallel_results_kept`
-  (argument `batch`) and `core.full_song_moved_draft` (argument `compose`), each with its own "OK" line as pass text and TIMEOUT 300.
+- [x] T001 Add the core program `results_kept_check` (`tests/workspace/parallel_context/results_kept_check.cpp`) in `tests/workspace/CMakeLists.txt` with two tests: `core.parallel_results_kept`
+  (argument `batch`) and `core.full_song_moved_draft` (argument `compose`), each with its own "OK" line as pass text and TIMEOUT 300. (Registration log, green log)
 
 ## Phase 2: Foundational
 
@@ -26,7 +35,7 @@ None. The two stories share only the file of T004.
 
 **Independent test**: `ctest -R "^core\.parallel_results_kept$"`
 
-- [ ] T002 [US1] Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `batch`, with `MemoryWorkspaceStore` and local work functions, each case with `storeJobCandidates` off:
+- [x] T002 [US1] (Red log, green log) Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `batch`, with `MemoryWorkspaceStore` and local work functions, each case with `storeJobCandidates` off:
   - only the draft's write fails (`failNextCommitForTest`), three parts: error `ws.store.io`, the message ends with "; 3 of 3 finished parts were kept as candidates", and three candidates with the
     right role and notes are found after `WorkspaceService::open` on the same store;
   - the same with one more failed write at each candidate in turn (`failCommitAfterForTest`, SC-001): "2 of 3", the other two are there;
@@ -36,7 +45,7 @@ None. The two stories share only the file of T004.
   - one part: "; 1 of 1 finished part was kept as a candidate"; no finished part: the message is as before;
   - `reportNextCommitFailedForTest`: the draft is stored and the parts are too (a double is allowed);
   - `storeJobCandidates` on and the draft's write fails: as many candidates as parts, none twice.
-- [ ] T003 [US2] Red first in the same file: a work function moves the draft (a person's edit through `DocumentBridge`): `baseMoved`, no joined draft, the moved head is unchanged, every
+- [x] T003 [US2] (Red log, green log) Red first in the same file: a work function moves the draft (a person's edit through `DocumentBridge`): `baseMoved`, no joined draft, the moved head is unchanged, every
   finished part is `merged` and names a candidate that can be loaded; `digest()` is equal for `storeJobCandidates` on and off.
 - [ ] T004 [US1] The helper and the ways out (a), (b) and (d) of plan.md, Design 1 to 3, in `src/orchestration/parallel_roles.cpp`; W1; the comments on `ParallelOptions::storeJobCandidates` and
   `runParallelBatch` in `include/midigenesis/orchestration/parallel_roles.h` say what is kept.
@@ -47,12 +56,12 @@ None. The two stories share only the file of T004.
 
 **Independent test**: `ctest -R "^core\.(parallel_results_kept|full_song_moved_draft)$"`
 
-- [ ] T005 [US2] Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: a short song (`FullSongOptions::request`) whose newest draft gets a person's edit when the stage
+- [x] T005 [US2] (Red log, green log) Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: a short song (`FullSongOptions::request`) whose newest draft gets a person's edit when the stage
   "rhythm" starts (`onStage`): `outcome` is `incomplete`, `complete` false; the ranges of the moved group have `"reason": "draft_moved"`, `"paused": false`, `"code": "orch.parallel.base_moved"`;
   the later ranges `not_asked`; `stopped_at` is null; no review ran; the named draft's hash is the one of the draft's head, with the person's edit in it; written ranges and missing ranges
   together are the planned ones; the line for a person has W2 word for word. A mock provider for the last stage gets 0 requests.
-- [ ] T006 [US2] Way out (c) of plan.md, Design 3, in `src/orchestration/parallel_roles.cpp`: keep, fill in `candidateRecordHash`, go on with the report.
-- [ ] T007 [US2] `missing::kDraftMoved`, `FullSongReport::draftMoved` in `include/midigenesis/orchestration/full_song_workflow.h`; the counts, the end of the stages, the fresh draft and the review
+- [x] T006 [US2] Way out (c) of plan.md, Design 3, in `src/orchestration/parallel_roles.cpp`: keep, fill in `candidateRecordHash`, go on with the report. (Red log, green log)
+- [x] T007 [US2] (Red log, green log) `missing::kDraftMoved`, `FullSongReport::draftMoved` in `include/midigenesis/orchestration/full_song_workflow.h`; the counts, the end of the stages, the fresh draft and the review
   (plan.md, Design 5 to 7) in `src/orchestration/full_song_workflow.cpp`.
 - [ ] T008 [US2] `missingReasonFor` and W2 in `src/orchestration/song_outcome.cpp`; one line with the new reason in `docs/cli/README.md`, in the list after "A song with a missing part is never called complete".
 
@@ -62,12 +71,12 @@ None. The two stories share only the file of T004.
 
 **Independent test**: `ctest -R "^(core\.(parallel_roles_standalone|parallel_role_context_stale|full_song_standalone)|backlog\.r8_198\.ac01)$"`, files unchanged.
 
-- [ ] T009 [US3] In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, as many candidates as the report has held-back parts, the number of drafts is the
+- [x] T009 [US3] (Green log, neighbours log) In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, as many candidates as the report has held-back parts, the number of drafts is the
   number of groups and the plan's draft, and two runs give the same final hash and the same report. The existing tests named above stay unedited.
 
 ## Phase 6: Polish
 
-- [ ] T010 Red run of `core.parallel_results_kept` and `core.full_song_moved_draft` on the code before T004 (the commit of T001 to T003, T005 and T009), then the green run of the tests in `specs/5362-mg-5362-keep-merged-results/quickstart.md`;
+- [x] T010 (Red log, green log, neighbours log) Red run of `core.parallel_results_kept` and `core.full_song_moved_draft` on the code before T004 (the commit of T001 to T003, T005 and T009), then the green run of the tests in `specs/5362-mg-5362-keep-merged-results/quickstart.md`;
   both logs named here.
 - [ ] T011 Tests of the touched areas (`tests/workspace`, `tests/core_standalone`, and the command-line and assistant suites, whose compose shows the new reason) and `agent-ninja-product`; the renewed lists
   (`tests/test-audit.tsv` and the core-step list) in a separate last commit.
