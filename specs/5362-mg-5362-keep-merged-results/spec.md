@@ -135,11 +135,12 @@ A compose whose drafts are all saved makes the same song and the same list of ca
 ## Assumptions
 
 - Today only the program's own composer uses the whole-song compose; no AI service is asked there. The rule is the same for both.
-- In the command line and for an assistant the song is locked for others during a compose, so a moved draft is rare there. A failed write isn't.
+- In the command line and for an assistant the song is locked for others during a compose, so a moved draft is rare there. A failed write doesn't depend on that lock; how
+  often it happens isn't known.
 - The realisation experiment (both of its runs) works on a song of its own in memory that nobody else can change. It gets FR-001 to FR-005 through the shared code; nothing of
   its own changes.
 - The candidates are found where held-back parts are found today: Edit > Candidate decisions.
 - Storing each paid answer as soon as it arrives, so that a killed program loses none, is out of scope. The note on MG-373 already makes it a condition for any paid
   whole-song command (MG-4723, MG-4652).
 - MG-4723 stores a part that doesn't fit the joined draft; that code is there and stays. MG-5162 (parts lost when the song moves, no spec folder yet) is the same
-  loss as User Story 2; the lead decides which id keeps it.
+  loss as User Story 2; it stays covered by this feature (ruling 561).
