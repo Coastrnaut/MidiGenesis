@@ -11,7 +11,7 @@ resumes it. It checks that nothing is lost and that nothing runs twice. It repla
 ## Words
 
 - **Run**: one `mg_evidence run-all`, with its folder, its journal and one folder per entry.
-- **Entry**: one experiment of the run. It counts as **finished** when the journal holds its whole "done" record.
+- **Entry**: one experiment of the run. It counts as **finished** when the journal holds its whole "done" record, with the right checksum.
 - **Stage**: the plan, each entry, the summary, the bundle.
 - **Point**: a moment that the program names itself: before each journal record, inside each file that is written in one
   step, and while the bundle is packed.
