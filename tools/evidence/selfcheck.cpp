@@ -183,7 +183,8 @@ bool violates(const mg::Json& ep) {
     return listening && !loop(host(l.isString() ? l.asString() : ""));
 }
 
-std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o, const fs::path& run) {
+std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o, const fs::path& run,
+                                bool save) {
     std::vector<mg::Json> lines;
     const mg::Json res = checkRegistry(root, reg);
     std::vector<std::string> bad;
@@ -293,7 +294,7 @@ std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const
     mg::Json command = mg::Json::array();
     command.push(mg::Json(pathToUtf8(pathFromUtf8(cmd[0]).filename())));
     probe["command"] = command;
-    if (!atomicWrite(run / "selfcheck-probe.json", dumps(probe, Form::Pretty)))
+    if (save && !atomicWrite(run / "selfcheck-probe.json", dumps(probe, Form::Pretty)))
         throw EvidenceError(kExitIo, "evidence.io.write", "cannot write selfcheck-probe.json");
     std::vector<std::string> hits;
     std::int64_t nHits = 0;
@@ -447,16 +448,28 @@ std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run, cons
 
 std::vector<mg::Json> selfcheckPreflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o,
                                          const fs::path& run) {
-    return preflight(root, reg, o, run);
+    return preflight(root, reg, o, run, true);
 }
 
 std::vector<mg::Json> selfcheckPostflight(const fs::path& root, const fs::path& run, const mg::Json& entries) {
     return postflight(root, run, &entries);
 }
 
-mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o) {
+// The kinds and what happens to each: specs/5369-mg-5369-dev-selfcheck-keeps-record/data-model.md.
+SelfcheckRecord selfcheckRecord(const fs::path& run, const SelfcheckOptions& o) {
+    std::error_code ec;
+    if (o.binRoot || (!fs::exists(run / "selfcheck.json", ec) && !ec)) return SelfcheckRecord::Written;
+    const auto old = readJson(run / "selfcheck.json");
+    const auto* m = old ? member(*old, "mode") : nullptr;
+    const std::string mode = m && m->isString() ? m->asString() : std::string();
+    if (mode == "dev" || mode == "none") return SelfcheckRecord::Written;
+    return mode == "registered" ? SelfcheckRecord::KeptRegistered : SelfcheckRecord::KeptUnknown;
+}
+
+mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o, SelfcheckRecord record) {
+    const bool save = record == SelfcheckRecord::Written;
     std::vector<mg::Json> lines;
-    if (o.phase != "post") lines = preflight(root, reg, o, run);
+    if (o.phase != "post") lines = preflight(root, reg, o, run, save);
     if (o.phase != "pre")
         for (auto& l : postflight(root, run)) lines.push_back(std::move(l));
     mg::Json checks = mg::Json::array();
@@ -471,7 +484,7 @@ mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& ru
     doc["mode"] = mg::Json(o.binRoot ? "registered" : o.devBin ? "dev" : "none");
     doc["checks"] = std::move(checks);
     doc["outcome"] = mg::Json(failed ? "selfcheck_failed" : "pass");
-    if (!atomicWrite(run / "selfcheck.json", dumps(doc, Form::Pretty)))
+    if (save && !atomicWrite(run / "selfcheck.json", dumps(doc, Form::Pretty)))
         throw EvidenceError(kExitIo, "evidence.io.write", "cannot write selfcheck.json");
     return doc;
 }

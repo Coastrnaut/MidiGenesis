@@ -6,6 +6,7 @@
 #include "selfcheck.h"
 #include "transcript.h"
 
+#include <cstdio>
 #include <regex>
 
 namespace mgevidence {
@@ -136,7 +137,13 @@ Command selfcheckCommand() {
                                 "run folder " + pathToUtf8(run.filename()) + " missing or not a folder");
         const fs::path root = rootOf(a);
         const mg::Json reg = loadRegistry(registryOf(a, root));
-        return Outcome::ok(selfcheck(root, reg, run, o));
+        const SelfcheckRecord record = selfcheckRecord(run, o);
+        const mg::Json result = selfcheck(root, reg, run, o, record);
+        if (record != SelfcheckRecord::Written)  // owner wording (MG-5369, draft)
+            std::fprintf(stderr, "mg_evidence selfcheck: note: the self-check record in this folder %s registered run, so it was kept and "
+                                 "nothing in the folder was changed. This result is only shown here.\n",
+                         record == SelfcheckRecord::KeptRegistered ? "belongs to a" : "doesn't say whether it belongs to a");
+        return Outcome::ok(result);
     };
     return c;
 }

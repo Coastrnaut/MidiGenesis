@@ -169,6 +169,7 @@ void Journal::append(const std::string& event, const std::string& stage, const s
     r["event"] = mg::Json(event);
     r["stage"] = mg::Json(stage);
     r["inputs_sha256"] = mg::Json(inputs);
+    if (event == "start" && stage == "plan" && !mode.empty()) r["mode"] = mg::Json(mode);
     if (event == "done") {
         r["outputs"] = outputs ? *outputs : mg::Json::object();
         r["status"] = status ? *status : mg::Json::object();
