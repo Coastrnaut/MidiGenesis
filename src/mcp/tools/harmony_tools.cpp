@@ -344,7 +344,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
             return fail("mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics));
         }
         if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
-            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
+            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message));
         Json r = Json::object();
         r["preview"] = Json(true);
         r["project_id"] = Json(a["project_id"].asString());

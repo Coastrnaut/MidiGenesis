@@ -34,7 +34,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: And when nothing was left out? → A: The answer is as before.
 - Q: `generator.apply` with `context`? → A: It works by another way that has no such list. It isn't named there; the field's absence there says nothing. The tool's text says so.
 - Q: The words after a refusal by a lock? → A: The advice that the message has, then "Only the person can unlock it: ask them, or change another part."
-- Q: Locks found only when the result is compared (sections, bars, notes)? → A: Their messages have advice already and stay.
+- Q: Locks found only when the result is compared (`locks.refused`: sections, bars, notes)? → A: Their advice says "Unlock it first", which an assistant can't do. So the
+  same sentence follows: only the person can unlock it. The message before it stays.
 
 ## User Scenarios & Testing *(mandatory)*
 

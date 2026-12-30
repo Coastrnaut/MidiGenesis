@@ -401,7 +401,8 @@ void registerWorkspaceTools(ToolRegistry& r) {
     candOut["properties"]["heard"] = support::heardSchema();
     add("candidate.create", "Create a candidate from a transaction",
         "Applies an MGL transaction to a copy of an open project (or of one of its candidates) and keeps the result as a "
-        "temporary in-memory candidate. Locked tracks, sections, chords and notes are refused; the base revision must match. "
+        "temporary in-memory candidate. A change of a locked track, section or chord is refused; locked notes stay and the rest of the "
+        "edit goes on; the base revision must match. "
         "The project itself and its file are not changed.",
         std::move(candIn), leftOut(swapped(candOut.dump())).c_str(), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, createCandidate);
     add("candidate.list", "List session candidates", "Lists the temporary candidates of a session with their revisions.",
@@ -453,8 +454,8 @@ void registerWorkspaceTools(ToolRegistry& r) {
         "diff":{"type":"object","properties":{"notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},
         "notes_modified":{"type":"integer","minimum":0},"tracks_changed":{"type":"array","items":{"type":"string"}},"sections_changed":{"type":"array","items":{"type":"string"}}}}}})", {"base_revision"}, false);
     add("workspace.revise_song", "Propose a revision of a song",
-        "Applies an MGL transaction to the current revision of a song (locked tracks, sections, chords and notes are refused) "
-        "and keeps the result as a proposal with its diff. Nothing changes until workspace.commit_song.",
+        "Applies an MGL transaction to the current revision of a song (a change of a locked track, section or chord is "
+        "refused; locked notes stay and the rest of the edit goes on) and keeps the result as a proposal with its diff. Nothing changes until workspace.commit_song.",
         std::move(reviseIn), leftOut(swapped(reviseOut)).c_str(), {"workspace.session", "candidate.write"}, SideEffect::CandidateWrite, reviseSong);
     const std::string commitOut = withSummary(R"({"type":"object","required":["revision","summary"],"properties":{}})", {"revision"});
     add("workspace.commit_song", "Commit a proposed revision",

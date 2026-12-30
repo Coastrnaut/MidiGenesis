@@ -270,8 +270,8 @@ projects and 32 candidates; `workspace.quota` reports the current limits and usa
 [protocol notes](#reference-midigenesis-mcp-protocol-pin-and-compatibility-matrix).
 
 No tool stores a candidate that changes locked material: a locked track, note, chord or section, or a region lock. The
-refusal says `locks.refused` (or the narrower code of the step that found it) with the track, the bars and the lock, and
-`edit.preview` says the same before. `evolve.search` turns such versions down and goes on with others.
+refusal says `locks.refused` (or the narrower code of the step that found it) with the track, the bars and the lock, and that only
+the person can unlock it; `edit.preview` says the same before. `evolve.search` turns such versions down and goes on with others.
 
 ## Workspace server
 

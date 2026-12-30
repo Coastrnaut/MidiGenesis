@@ -499,7 +499,7 @@ ToolOutcome applyMotif(const Json& a, ToolContext& ctx) {
             return fail("mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics));
         }
         if (const auto st = orch::checkLocksBeforeSaving(work.score, result.score); !st.ok())
-            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message);
+            return fail("mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message));
         tx.baseRevision = a["base_revision"].asString();
         dropped = receipt.droppedOverlaps;
         c = ctx.workspace->storeCandidate(sid, pid, std::move(result), from, "melody.apply_motif", mgl::transactionToJson(tx).dump());
@@ -554,7 +554,7 @@ ToolOutcome harmonizeTool(const Json& a, ToolContext& ctx) {
         return fail(code, clip(st.error().message), code == "harmonize.name_taken" ? "/name" : "");
     }
     if (const auto st = orch::checkLocksBeforeSaving(start.score, result.score); !st.ok())
-        return fail("mcp.workspace.transaction_refused", st.error().code + ": " + clip(st.error().message));
+        return fail("mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(clip(st.error().message)));
     if (ctx.expired()) return fail("mcp.tool.timeout", "the call took too long; nothing was stored");
 
     std::string note = "a proposal: the song changes only when the person accepts it. The chord track is in the notes, not in the "

@@ -498,6 +498,8 @@ std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics) 
     return "transaction refused";
 }
 
+std::string lockRefusal(const std::string& message) { return message + " " + kWhoUnlocks; }
+
 Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& sessionId, const std::string& projectId,
                                                             const mgl::Transaction& tx, const std::string& fromCandidate) {
     Session* s = session(sessionId);
@@ -519,7 +521,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     }
     // MG-3558: no tool stores a candidate that changes locked material.
     if (const auto st = orch::checkLocksBeforeSaving(before, work.score); !st.ok())
-        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message)};
     Candidate c;
     do c.id = newId("c_");
     while (s->candidates.count(c.id));
@@ -778,7 +780,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
         return Error{"mcp.workspace.transaction_refused", transactionRefusal(receipt.diagnostics)};
     }
     if (const auto st = orch::checkLocksBeforeSaving(before.score, work.score); !st.ok())
-        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + st.error().message};
+        return Error{"mcp.workspace.transaction_refused", st.error().code + ": " + lockRefusal(st.error().message)};
     auto env = ws::compiledEnvelope(head->envelope, work.plan, work.score);
     if (!env.ok()) return env.error();
     ws::ChangeRequest req;

@@ -91,6 +91,8 @@ edit::CandidateRecord sessionCandidateRecord(const Composition& before, const Co
 // MG-5352: "<code>: <message>; <advice>" of a refused transaction's first error; for a lock also who can unlock it.
 inline constexpr const char* kWhoUnlocks = "Only the person can unlock it: ask them, or change another part.";
 std::string transactionRefusal(const std::vector<mgl::Diagnostic>& diagnostics);
+// The same for a lock found when the result is compared: the message of checkLocksBeforeSaving, then who can unlock it.
+std::string lockRefusal(const std::string& message);
 
 // MG-194 undo receipt: the state a removed candidate was derived from.
 struct UndoReceipt {

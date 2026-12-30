@@ -26,6 +26,7 @@ and pitches of the song that the assistant edits anyway; no new dependency or li
 | FR-001 | the tools' files in `src/mcp/tools/` | call them |
 | FR-004, FR-005 | `src/mcp/workspace.cpp` | `transactionRefusal(diagnostics)`; used in the five places that made this text |
 | FR-005 | `src/mcp/tools/harmony_tools.cpp` | the refusal of a locked bar before any edit ends with the same sentence |
+| FR-005 | `src/mcp/workspace.cpp`, `src/mcp/tools/` | `lockRefusal(message)`: the same sentence after the message of `checkLocksBeforeSaving` (`locks.refused`), wherever a tool passes it on |
 | FR-006 | none | |
 
 ## Project Structure

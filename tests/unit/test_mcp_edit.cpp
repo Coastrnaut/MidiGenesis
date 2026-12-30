@@ -161,6 +161,7 @@ void TestMcpEdit::lockedMaterialRefused() {
                                l.reason = "keep the bass";
                                QVERIFY(setRegionLocks(c, {l}).ok());
                            }}};
+    const std::string who = "Only the person can unlock it: ask them, or change another part.";  // MG-5352
     for (const Case& k : cases) {
         mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
         const auto o = f.open("duo.mgl");
@@ -185,11 +186,14 @@ void TestMcpEdit::lockedMaterialRefused() {
         auto arranged = f.call("arrangement.apply", with(t, {{"base_revision", Json(open.revision)},
                                                              {"changes", Json(JsonArray{args({{"track", Json("BASS")}, {"velocity_offset", Json(5)}})})}}));
         QVERIFY2(hasCode(arranged, "locks.refused"), arranged.text.c_str());
+        for (const std::string& text : {applied.text, shown.structured["refusal"]["message"].asString(), created.text, arranged.text})
+            QVERIFY2(text.find(who) != std::string::npos, text.c_str());
         // a plan in another key over the song: the locked bars would stand in that key
         std::string inG = kDuo;
         inG.replace(inG.find("C_MAJOR"), 7, "G_MAJOR");
         auto compiled = f.call("mgl.compile_candidate", with(t, {{"source", Json(inG)}}));
         QVERIFY2(hasCode(compiled, "mcp.compile.locked") && compiled.text.find("its key would change from bar") != std::string::npos, compiled.text.c_str());
+        QVERIFY2(compiled.text.find(who) != std::string::npos, compiled.text.c_str());
         QCOMPARE(snapshot(f, o.session), before);
     }
     // A locked note in an unlocked track is kept, and the rest of the track changes.

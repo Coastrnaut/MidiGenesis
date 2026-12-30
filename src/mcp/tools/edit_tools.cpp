@@ -130,7 +130,7 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
     if (receipt.ok)
         if (const auto st = orch::checkLocksBeforeSaving(t.value().project->score, copy.score); !st.ok()) {
             receipt.ok = false;
-            locked = Refusal{"mcp.edit.refused", clip(st.error().code + ": " + st.error().message), ""};
+            locked = Refusal{"mcp.edit.refused", clip(st.error().code + ": " + lockRefusal(st.error().message)), ""};
         }
     Json r = Json::object();
     r["ok"] = Json(receipt.ok);
