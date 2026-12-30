@@ -23,6 +23,10 @@ function(_mg_r6_283_add name check driver)
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${name}\t${check}")
 endfunction()
 
+# MG-570, MG-1285: every refusal of a gate's evidence (other commit, unclean tree, changed log, missing test or step, failed
+# hosted run) on planted manifests only, back since 2026-12-29. The check of recorded gates itself stays retired (cf1b87619f).
+_mg_r6_283_add(governance.gate_evidence_negative gate-evidence GateEvidence.cmake
+    DEFS "-DMODE=selftest" PASS "self-test: OK" TIMEOUT 300)
 # MG-291: the committed quality report's internal consistency and a fresh recomputation of every criterion (was
 # scripts/quality_gate.py check); the release check (MODE=check with BUILD_DIR and PROBE) also requires every
 # registered test in the recorded run.

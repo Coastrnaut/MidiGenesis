@@ -67,6 +67,9 @@ It times configure, a clean build, a no-op build, three incremental builds, the 
 fresh directory, and writes `<dir>/<name>.json` plus one log per step. It is a portable CMake script, so it does not
 record the host CPU load or the number of concurrent compiler processes during a step.
 
+To measure the program itself, run `cmake -DQUICK=ON -P cmake/perf_gate.cmake`: it runs the benchmarks of the Release build
+and compares them with the recorded baselines (`QUICK=ON` is a short trial; its values do not count).
+
 Build speed options (parallel compile, an opt-in compiler cache) are described in the
 [full build guide](#reference-build-test-install-and-package-windows-11-x64).
 

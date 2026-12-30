@@ -134,7 +134,9 @@ set(MG_GATE_JOINED_TESTS
     # MG-3811: a full run that cannot start anything still records the sealed and the paid entry as left out (one plan, one run)
     evidence.run_all_left_out_recorded
     # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
-    evidence.key_like_word_refused)
+    evidence.key_like_word_refused
+    # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
+    evidence.op_transcript_schema evidence.op_transcript_redaction)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
@@ -184,11 +186,17 @@ set(MG_GATE_GOVERNANCE
     ledger_pass_rules ledger_audit_rules gate_quiet r6_gate_workflow_manifest_equal r6_fuzz_oracle_selftest
     r6_agent_slot_lost_work r6_mgl_grammar_diff_planted release_regression_runner
     r8_reproduce_rules_readers r8_reproduce_rules_readers_selftest r8_research_map_readers r8_research_map_readers_selftest r6_style_band_sources r8_style_band_pinned
-    r6_corpus_census r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
+    r6_corpus_census r6_corpus_census_planted r6_drift_clean r6_drift_planted r6_drift_planted_slow r6_drift_unmarked r6_tables_render r6_tables_deterministic
     r8_manuscript_markers r8_manuscript_markers_selftest
     r6_citations_recount r8_citations_rule_parity
     # MG-681 and MG-888, away from cf1b87619f, back since 2026-12-29: planted inputs only
     r6_fault_set_manifest r6_operator_transcript_dirty
+    # MG-659, away and back like them: the real frozen fixture set against its manifest
+    r6_fixture_manifest
+    # MG-570, MG-1285: the planted refusals of a gate's evidence, away and back like them
+    gate_evidence_negative
+    # MG-961: the operator's skill texts, without Python
+    operator_skills_table
     # MG-138, away from cf1b87619f, back since 2026-12-29: the owner's rule against specialized neural music models
     active_scope active_scope_negative)
 set(MG_GATE_DOCS

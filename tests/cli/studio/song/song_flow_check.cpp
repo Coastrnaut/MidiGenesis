@@ -783,8 +783,25 @@ void cutMode() {
         m["outcome"] = "cut";
         EXPECT(!st::receivedReply(m, "", 0).isObject(), "a cut without a text has no received object");
     }
-    // T021: a provider failure response.truncated is a cut too (the Claude adapter's way of reporting one); the mock
-    // cannot give that code, so the shared check is tested directly. [planted: the response.truncated branch removed]
+    // The failure response.truncated (how the Claude adapter reports a cut before any answer) through both commands: named
+    // as a cut without a text, one call, main unchanged. [planted: the response.truncated branch removed -> another code]
+    {
+        project("cut-limit");
+        consentAndBudget("cut-limit");
+        const std::string before = mainHead("cut-limit");
+        auto r = run(create("cut-limit", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-limit", {whole}, "output_limit")}));
+        auto s = run({"provider", "send", "--project", "cut-limit", "--prompt", "hi", "--provider",
+                      "mock:" + mockScript("cut-limit-send", {whole}, "output_limit")});
+        for (const auto* x : {&r, &s}) {
+            const std::string msg = x->env["error"]["message"].asString();
+            EXPECT(x->code == 10 && x->errCode() == "studio.provider.reply_cut", "output limit before an answer: exit 10 reply_cut: " + describe(*x));
+            EXPECT(msg.find("cut at the output limit") != std::string::npos && msg.find("returned no text") != std::string::npos,
+                   "output limit before an answer: the message says that no text came: " + msg);
+            EXPECT(!hasKey(x->result(), "received"), "output limit before an answer: no received text: " + x->result().dump());
+        }
+        EXPECT(r.result()["calls"].asInt() == 1 && mainHead("cut-limit") == before, "output limit before an answer: one call, main unchanged");
+    }
+    // T021: the shared check itself. [planted: the response.truncated branch removed]
     {
         mg::ai::StructuredResponse truncated;
         truncated.ok = false;

@@ -16,6 +16,10 @@
 //      stored content is then damaged; the next request is refused (a branch that can no longer be read). Planted: the
 //      rule before the reader's finding (an unreadable head refused only without the flag) would serve it.
 //   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <MIDI file> <scratch dir>
+// MG-3591 cli.ws_mcp_lanes (SC-003, tool server): the 32-lane song (two empty lanes, two locked) is edited through the
+// server, merged into main, read by a server started anew and exported by midigenesis_ws: every lane keeps its id, name,
+// place, emptiness and lock. The client can neither lock a lane nor change a locked one.
+//   ws_mcp_send_rights_live <midigenesis_ws> <midigenesis_ws_mcp> <mg_core_tests> <scratch dir> lanes
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -31,6 +35,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -164,6 +169,88 @@ bool runWs(const QString& exe, const QStringList& args) {
     return p.waitForFinished(120000) && p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
 }
 QString q(const fs::path& p) { return QString::fromStdString(mg::pathToUtf8(p)); }
+
+// MG-3591: `got` has the lanes of `want`, one by one.
+void expectSameLanes(const mg::Composition& want, const mg::Composition& got, const std::string& when) {
+    expect(got.tracks.size() == want.tracks.size(), when + ": " + std::to_string(got.tracks.size()) + " lanes");
+    for (std::size_t i = 0; i < want.tracks.size() && i < got.tracks.size(); ++i) {
+        const auto &a = want.tracks[i], &b = got.tracks[i];
+        expect(a.id == b.id && a.name == b.name && a.locked == b.locked && a.notes.size() == b.notes.size(),
+               when + ": lane " + std::to_string(i + 1) + " '" + a.name + "' came back as '" + b.name + "', id " + std::to_string(b.id) +
+                   ", notes " + std::to_string(b.notes.size()) + (b.locked ? ", locked" : ", not locked"));
+    }
+}
+
+int lanesThroughServer(const QString& wsExe, const QString& mcpExe, const QString& writer, const fs::path& root) {
+    const fs::path file = root / "lanes32.mgproj", song = root / "song", out = root / "out.mgproj";
+    expect(runWs(writer, {"export_planned_check", "--write-lanes32", q(file)}), "write the 32-lane project");
+    const auto original = mg::loadProject(mg::pathToUtf8(file));
+    expect(original.ok() && original.value().tracks.size() == 32, "the project has 32 lanes");
+    expect(runWs(wsExe, {"import", q(file), "--into", q(song), "--json"}), "import the project");
+    if (g_failures) return 1;
+    const QStringList args{"--workspace", q(song), "--send-rights-confirmed", "--grant-propose", "--grant-merge", "main"};
+    Json whole = Json::object();
+    whole["include_score"] = Json(true);
+    const auto scoreOf = [&](Host& host, std::string& token) {
+        const Json r = host.tool("song.read", whole)["result"]["structuredContent"];
+        token = r["revision_token"].asString();
+        const auto j = Json::parse(r["score"].asString());
+        return j.ok() ? mg::compositionFromJson(j.value()) : mg::Result<mg::Composition>::fail("t", "no score");
+    };
+    mg::Composition edited;
+    {
+        Host host;
+        expect(host.start(mcpExe, args), "the server starts");
+        std::string token;
+        const auto read = scoreOf(host, token);
+        expect(read.ok(), "the server gives the song");
+        if (!read.ok()) return 1;
+        expectSameLanes(original.value(), read.value(), "after the import");
+        const auto propose = [&](const mg::Composition& c) {
+            Json a = Json::object();
+            a["base_revision"] = Json(token);
+            a["score"] = Json(mg::toJson(c).dump());
+            return host.tool("song.propose", a)["result"];
+        };
+        mg::Composition locks = read.value(), lockedNote = read.value();
+        locks.tracks[3].locked = true;
+        lockedNote.tracks[1].notes.front().pitch += 1;
+        expect(propose(locks)["isError"].asBool(false), "a client that locks a lane is refused");
+        expect(propose(lockedNote)["isError"].asBool(false), "a client that changes a locked lane is refused");
+        edited = read.value();
+        edited.tracks[2].notes.front().pitch += 1;
+        const Json stored = propose(edited);
+        expect(stored["structuredContent"]["candidate_branch"].isString(), "the edit is stored: " + stored.dump().substr(0, 300));
+        Json m = Json::object();
+        m["from"] = stored["structuredContent"]["candidate_branch"];
+        m["into"] = Json("main");
+        m["base_revision"] = Json(token);
+        m["apply"] = Json(true);
+        const Json merged = host.tool("song.merge", m)["result"];
+        expect(merged["structuredContent"]["applied"].asBool(false), "the edit is merged into main: " + merged.dump().substr(0, 300));
+        host.stop();
+    }
+    {
+        Host host;
+        expect(host.start(mcpExe, args), "the server starts again");
+        std::string token;
+        const auto read = scoreOf(host, token);
+        expect(read.ok(), "the server gives the song again");
+        if (read.ok()) {
+            expectSameLanes(edited, read.value(), "after the merge and a new start");
+            const auto& notes = read.value().tracks.size() > 2 ? read.value().tracks[2].notes : edited.tracks[5].notes;
+            expect(!notes.empty() && notes.front().pitch == edited.tracks[2].notes.front().pitch, "the edit is in the song");
+        }
+        host.stop();
+    }
+    expect(runWs(wsExe, {"export", q(song), "--out", q(out), "--json"}), "export the song");
+    const auto exported = mg::loadProject(mg::pathToUtf8(out));
+    expect(exported.ok(), "the exported project opens");
+    if (exported.ok()) expectSameLanes(edited, exported.value(), "in the exported project");
+    if (g_failures) return 1;
+    std::printf("ws_mcp_lanes: OK\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
@@ -180,6 +267,7 @@ MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root, ec);
+    if (argc > 5 && std::string(argv[5]) == "lanes") return lanesThroughServer(wsExe, mcpExe, mid, root);
 
     // A. Own song, read-only host, an import by another program while it runs.
     {
