@@ -31,6 +31,7 @@
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
 #include "../support/mock_http_server.h"
 #include "studio_shell.h"
@@ -272,6 +273,9 @@ private slots:
             ps.localEndpoint = baseOf(chosen);
             ps.localModel = QStringLiteral("test/mock-local");
             qt::saveProviderSettings(st, ps);
+            qt::NetworkSettings net;
+            net.mode = qt::NetworkMode::LocalOnly;  // MG-2335: Retry asks nobody while no mode is stored (it counts as Offline)
+            qt::saveNetworkSettings(st, net);
         }
         QVERIFY(s.open());
         auto* status = s.wiring()->indicator();
@@ -306,6 +310,9 @@ private slots:
             ps.localEndpoint = baseOf(other);
             ps.localModel = QStringLiteral("test/mock-local");
             qt::saveProviderSettings(st, ps);
+            qt::NetworkSettings net;
+            net.mode = qt::NetworkMode::LocalOnly;  // MG-2335: Retry asks nobody while no mode is stored (it counts as Offline)
+            qt::saveNetworkSettings(st, net);
         }
         QVERIFY(s.open());
         AiSettingsPage* page = s.wiring()->openAiSettings();
