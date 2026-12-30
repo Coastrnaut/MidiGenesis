@@ -653,7 +653,7 @@ private slots:
     }
 
     // Candidate decisions, Accept part with an edit not yet stored: the edit is stored first, the accept (previewed on
-    // the stored song) is refused as stale instead of the edit being stored over the accepted part; preview again and
+    // the older song) makes a new preview instead of storing the edit over the accepted part; look at it and
     // accept: the song has both.
     void acceptPartStoresPendingEditFirst_data() {
         QTest::addColumn<bool>("refused");
