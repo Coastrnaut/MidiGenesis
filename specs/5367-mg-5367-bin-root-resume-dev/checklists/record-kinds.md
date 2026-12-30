@@ -20,7 +20,7 @@
 ## Consistency
 
 - [x] CHK006 Do the rules agree with MG-5366's for the same folder and the other kind of resume? [Consistency, data-model]
-- [ ] CHK007 Is the one change to MG-5366 (the message for a mixed folder) named as such? [Consistency, Spec §FR-004]
+- [x] CHK007 Is the one change to MG-5366 (the message for a mixed folder) named as such? [Consistency, Spec §FR-004]
 - [x] CHK008 Is the different treatment of a folder without a mark in the two resumes explained? [Consistency, Spec §Clarifications, research R3]
 
 ## Coverage
