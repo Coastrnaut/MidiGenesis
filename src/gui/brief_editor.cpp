@@ -568,14 +568,13 @@ bool ProofEPanel::prepareAiBrief() {
         return false;
     }
     std::string sentence = sentence_->toPlainText().toStdString();
-    const auto review = ai::personal::scan(sentence);
     std::string keptSha;
     // MG-4260 (reader AA 8): the question comes before a new run starts, so that its Cancel or Edit leaves the earlier
     // song's Apply in place.
-    switch (reviewPersonal(review, &keptSha)) {  // MG-3450: before the preview, never after
+    switch (reviewPersonal(ai::personal::scan(sentence), &keptSha)) {  // MG-3450: before the preview, never after
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
-            sentence = ai::personal::sanitise(sentence, review);
+            sentence = ai::personal::cleanSentence(sentence);  // MG-5360: a repeat of the words too
             sentence_->setPlainText(q(sentence));
             break;
         case PersonalOutcome::Go: break;

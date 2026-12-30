@@ -317,6 +317,10 @@ void addPieces(const Review& review, std::vector<Piece>& out) {
     }
 }
 
+void longestFirst(std::vector<Piece>& pieces) {
+    std::stable_sort(pieces.begin(), pieces.end(), [](const Piece& x, const Piece& y) { return x.words.size() > y.words.size(); });
+}
+
 // Every piece that stands in `text` as whole words, replaced; the longest first (`pieces` is sorted). A suggestion that is
 // already there stays.
 std::string replacePieces(std::string_view text, const std::vector<Piece>& pieces) {
@@ -358,6 +362,14 @@ void cutToChars(std::string& s, std::size_t max) {
 
 }  // namespace
 
+std::string cleanSentence(std::string_view sentence) {
+    const Review review = scan(sentence);
+    std::vector<Piece> pieces;
+    addPieces(review, pieces);
+    longestFirst(pieces);
+    return replacePieces(sanitise(sentence, review), pieces);
+}
+
 Review reviewBrief(const brief::Brief& b) {
     brief::Brief copy = b;
     const bool copied = copiedIntentOf(copy) != nullptr;
@@ -391,7 +403,7 @@ brief::Brief cleanBrief(brief::Brief b) {
         addPieces(reviews.back(), pieces);
     }
     if (pieces.empty()) return b;
-    std::stable_sort(pieces.begin(), pieces.end(), [](const Piece& x, const Piece& y) { return x.words.size() > y.words.size(); });
+    longestFirst(pieces);
     for (std::size_t i = 0; i < texts.size(); ++i) *texts[i].text = replacePieces(sanitise(*texts[i].text, reviews[i]), pieces);
     if (copied) b.intent = brief::localIntent(*copied, b.sentence);
     cutToChars(b.intent, brief::kMaxIntentChars);

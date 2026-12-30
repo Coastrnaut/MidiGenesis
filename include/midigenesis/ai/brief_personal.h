@@ -48,6 +48,10 @@ Review scan(std::string_view sentence);
 // Every flagged span replaced by its suggestion; every other byte unchanged. Findings of other texts are skipped.
 std::string sanitise(std::string_view sentence, const Review& review);
 
+// MG-5360: the sentence with every flagged span replaced, and the same words (or one word of a name) wherever else they stand
+// in it as whole words. A sentence without a detail comes back unchanged. What Sanitise sends of a sentence.
+std::string cleanSentence(std::string_view sentence);
+
 // MG-5360: the details of every free text of the brief (sentence, intent, tuning, feel, section names, lane roles, and a
 // parent that is no checksum), each named once. The findings of the sentence come first; one of another text is added only
 // when its words are not part of words already listed. Nothing added: this is scan(sentence), so a Keep of the sentence

@@ -258,6 +258,10 @@ void caseBrief() {
     EXPECT(lc.sentence == pd::sanitise(kSentence, pd::scan(kSentence)));
     EXPECT(lc.intent == br::localBrief(lc.sentence).value().intent);
     EXPECT(!holdsAnyWord(br::writerBriefBlock(lc), lr) && !pd::reviewBrief(lc).flagged());
+    // The sentence alone: a repeat without a cue goes too, by the same letters and capitals, as whole words.
+    EXPECT(pd::cleanSentence("for my sister Maren Holloway; Maren, maren, Marena, Holloway") ==
+           "for my sister [a name]; [a name], maren, Marena, [a name]");
+    EXPECT(pd::cleanSentence(clean) == clean);
     // A detail across the place where the intent is cut (300 bytes): no part of it stays.
     std::string far = clean;
     while (far.size() < 288) far += " na";
