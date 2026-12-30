@@ -1,0 +1,3 @@
+{"note_id": "0:1", "origin": "model_direct", "cause_ref": "req-1", "transform_chain": [], "parent_note_id": "", "multiplicity_index": 0, "state": "current", "binary_identity": "bin-A", "run_label": "real", "tuple": ["piano", 0, "Piano", 0, 480, 60, 90]}
+{"note_id": "0:2", "origin": "model_direct", "cause_ref": "req-1", "transform_chain": [], "parent_note_id": "", "multiplicity_index": 0, "state": "current", "binary_identity": "bin-A", "run_label": "real", "tuple": ["piano", 0, "Piano", 480, 960, 64, 80]}
+{"note_id": "0:3", "origin": "model_direct", "cause_ref": "req-3", "transform_chain": [], "parent_note_id": "", "multiplicity_index": 0, "state": "current", "binary_identity": "bin-A", "run_label": "real", "tuple": ["piano", 0, "Piano", 1920, 2400, 62, 70]}

@@ -1,0 +1,1 @@
+{"schema": "mg.role.result/1", "summary": "made up", "findings": [], "patch": {"add": [], "remove": [], "modify": [{"id": 3, "pitch": 65}]}}

@@ -1,0 +1,40 @@
+{
+ "song_id": "made-up/brief-a/s1/gen",
+ "arm": "P+",
+ "division": 480,
+ "end_tick": 3840,
+ "tick_rounding": 1,
+ "windows": [
+  {
+   "window": 1,
+   "key": "piano@1-1",
+   "start_tick": 0,
+   "end_tick": 1920,
+   "route": "provider"
+  },
+  {
+   "window": 2,
+   "key": "bass@1-1",
+   "start_tick": 0,
+   "end_tick": 1920,
+   "route": "provider"
+  },
+  {
+   "window": 3,
+   "key": "piano@2-2",
+   "start_tick": 1920,
+   "end_tick": 3840,
+   "route": "provider"
+  }
+ ],
+ "roles": {
+  "piano": {
+   "track": "Piano",
+   "channel": 0
+  },
+  "bass": {
+   "track": "Bass",
+   "channel": 1
+  }
+ }
+}
