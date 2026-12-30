@@ -120,6 +120,7 @@
 #include "midigenesis/shell/layout.h"
 #include "midigenesis/shell/consolidation.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include <QCryptographicHash>
 #include <QFileInfo>
@@ -1543,6 +1544,32 @@ void StudioShell::consolidateDocks() {
                                 return Error{"orch.session.mode", "only autonomous and collaborative sessions work on a draft to promote"};
                             auto mainPerson = ws::DocumentBridge::attach(s.song, "main");
                             if (!mainPerson.ok()) return mainPerson.error();
+                            // MG-5308: a main with other content than the window last showed is named and asked before anything is stored.
+                            auto* doc = w_->document();
+                            std::optional<ws::RevisionId> seen = doc->mainSeen();
+                            const auto takesMain = [&]() -> bool {
+                                const ws::Snapshot& now = mainPerson->head();
+                                if (s.song.readOnly() || (seen && *seen == now.revision.id)) return true;
+                                QStringList places;
+                                if (const auto before = seen ? s.song.snapshotAt(seen->str()) : Result<ws::Snapshot>(Error{"ws.diff.unknown", "not known"}); before.ok()) {
+                                    for (const auto& t : ws::changedPlaces(before->envelope, now.envelope)) places << QString::fromStdString(t);
+                                    if (places.isEmpty()) {  // a new version with the same content
+                                        seen = now.revision.id;
+                                        return true;
+                                    }
+                                }
+                                if (!b->askMainChanged(places)) return false;
+                                seen = now.revision.id;
+                                return true;
+                            };
+                            const auto keptMain = [&]() -> Error {
+                                followStoredSong();
+                                const bool shows = doc->bridge() && doc->bridge()->head().revision.id == mainPerson->head().revision.id;
+                                return Error{SessionControlsBar::kMainChanged,
+                                             (shows ? tr("you said no because main changed. Nothing was stored. The window shows the new main now.")
+                                                    : tr("you said no because main changed. Nothing was stored."))
+                                                 .toStdString()};
+                            };
                             const std::string why = "promoted by the person in Run controls";
                             Result<orch::ModeDecision> r = Error{"orch.session.mode", "not promoted"};
                             orch::PromotionSummary merged;  // MG-834: the draft is merged into main (three-way)
@@ -1553,19 +1580,27 @@ void StudioShell::consolidateDocks() {
                                 return orch::CollaborativeMode(s.song, s.sessions)
                                     .promote(sid, mainPerson.value(), orch::TaskActor::user(), why, &merged, accepted);
                             };
-                            r = promote({});
-                            // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these, in this version of the draft.
-                            if (!r.ok() && r.error().code == "ws.merge.semantic") {
-                                const auto shown = merged.held;
-                                QStringList found;
-                                for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
-                                if (!b->askFindings(found))
-                                    return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
-                                r = promote(shown);
-                                if (!r.ok() && r.error().code == "ws.merge.semantic")
-                                    return Error{r.error().code, "the draft changed meanwhile, so your yes does not count for it; promote again to see its places now"};
+                            for (;;) {
+                                if (!takesMain()) return keptMain();
+                                r = promote({});
+                                // MG-4704 FR-011: musical findings hold the draft until the person says yes to exactly these, in this version of the draft.
+                                if (!r.ok() && r.error().code == "ws.merge.semantic") {
+                                    const auto shown = merged.held;
+                                    QStringList found;
+                                    for (const auto& t : merged.findingTexts) found << QString::fromStdString(t);
+                                    if (!b->askFindings(found))
+                                        return Error{r.error().code, "you kept main as it is because of the places that may sound wrong"};
+                                    r = promote(shown);
+                                    if (!r.ok() && r.error().code == "ws.merge.semantic")
+                                        return Error{r.error().code, "the draft changed meanwhile, so your yes does not count for it; promote again to see its places now"};
+                                }
+                                if (r.ok() || r.error().code != "ws.service.stale") break;
+                                // MG-5308: main moved after it was read here, so nothing was stored: the newer main is asked in its turn.
+                                const ws::RevisionId tried = mainPerson->head().revision.id;
+                                if (const auto moved = mainPerson->refresh(); !moved.ok() || mainPerson->head().revision.id == tried) break;
                             }
                             if (!r.ok()) return r.error();
+                            doc->sawMain(mainPerson->head().revision.id);
                             followStoredSong();
                             auto draft = s.song.snapshot(view.value().record.branch.str());
                             const QString name = QString::fromStdString(draft.ok() ? draft.value().branch.name : view.value().record.branch.str());

@@ -89,6 +89,7 @@ struct StudioDocument::WorkspaceLink {
     std::string dbPath;  // MG-611: the database file, for stores opened on other threads (one store per thread)
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
+    std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
@@ -1314,6 +1315,16 @@ bool StudioDocument::followCommittedHead(QString* error) {
     return true;
 }
 
+std::optional<ws::RevisionId> StudioDocument::mainSeen() const {
+    if (!ws_) return std::nullopt;
+    const ws::Snapshot& shown = ws_->bridge->head();
+    return shown.branch.kind == ws::BranchKind::Main ? shown.revision.id : ws_->mainSeen;
+}
+
+void StudioDocument::sawMain(const ws::RevisionId& version) {
+    if (ws_) ws_->mainSeen = version;
+}
+
 StudioDocument::PlanStatus StudioDocument::planStatus() const {
     PlanStatus s;
     if (ws_) {
@@ -1795,6 +1806,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     saveTimer_->stop();
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
+    ws_->mainSeen = mainSeen();  // MG-5308
     ws_->bridge.emplace(std::move(bridge).take());
     ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
@@ -1884,6 +1896,10 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     link->bridge.emplace(std::move(bridge).take());
     link->bridge->setListeningAids(ws::ListeningAids::Allowed);  // MG-3938: the person's own edits, as in a classic song
+    if (link->bridge->head().branch.kind != ws::BranchKind::Main)  // MG-5308: main as it is at the opening
+        if (const auto all = link->service->branches(); all.ok())
+            for (const auto& b : all.value())
+                if (b.kind == ws::BranchKind::Main) link->mainSeen = b.head;
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());

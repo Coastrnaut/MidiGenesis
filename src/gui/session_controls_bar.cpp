@@ -322,6 +322,8 @@ bool SessionControlsBar::promote() {
         // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
         if (r.error().code == mg::orch::kPromotedUnrecordedCode)
             setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+        else if (r.error().code == kMainChanged)  // "Main is unchanged" would contradict the question
+            setStatus(tr("Not promoted: %1").arg(QString::fromStdString(r.error().message)));
         else
             setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
         return false;
@@ -331,11 +333,27 @@ bool SessionControlsBar::promote() {
     return true;
 }
 
+namespace {
+QStringList firstOnes(const QStringList& all) {
+    constexpr qsizetype kShown = 12;  // the box must fit on the screen
+    QStringList shown = all.mid(0, kShown);
+    if (all.size() > kShown) shown << SessionControlsBar::tr("and %1 more").arg(all.size() - kShown);
+    return shown;
+}
+}  // namespace
+
+// Owner wording, draft (MG-5308).
+bool SessionControlsBar::askMainChanged(const QStringList& places) {
+    const QString what = places.isEmpty() ? tr("Main changed since this window last showed it. What changed can't be named.")
+                                          : tr("Main changed since this window last showed it:\n\n%1").arg(firstOnes(places).join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(what + QStringLiteral("\n\n") +
+                                              tr("The draft is merged into main as it is now; conflicting changes still stop the promotion. "
+                                                 "Your yes is for this version of main only.\n\nPromote the draft anyway?"));
+}
+
 // Owner wording, draft (MG-4704 FR-011).
 bool SessionControlsBar::askFindings(const QStringList& findings) {
-    constexpr qsizetype kShown = 12;  // the box must fit on the screen
-    QStringList shown = findings.mid(0, kShown);
-    if (findings.size() > kShown) shown << tr("and %1 more").arg(findings.size() - kShown);
+    const QStringList shown = firstOnes(findings);
     const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
                          "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
                          "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")

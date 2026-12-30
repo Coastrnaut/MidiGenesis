@@ -240,6 +240,10 @@ public:
     // document's own bridge made that commit. The other writer's version becomes the next undo step. Legacy mode:
     // nothing to follow (true). Errors: the pending-edit save error codes, ws.service.*/ws.store.* of the read.
     bool followCommittedHead(QString* error = nullptr);
+    // MG-5308: main as this window last showed it: the version shown now, or, while another branch is shown, the one it showed before
+    // (main at the opening when it showed none). Empty: not known. sawMain: the person made this version from another branch.
+    std::optional<ws::RevisionId> mainSeen() const;
+    void sawMain(const ws::RevisionId& version);
     // Code of the last refusal ("" after a success).
     QString lastErrorCode() const { return lastErrorCode_; }
     // The bridge while attached (MG-328..MG-331 reuse it), else null.

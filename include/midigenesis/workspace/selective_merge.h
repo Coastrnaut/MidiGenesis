@@ -159,6 +159,9 @@ std::string restPartText(const RestPart& part);
 // The same changes for a person: notes by track and bars, a track by its name, chords and sections by their bar, a lock by what it
 // locks. Any other part keeps its name ("tempo"). Separated by "; ".
 std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items);
+// MG-5308: what `now` has that `seen` does not, for a person: notes by track and bars, tracks, chords, sections, locks, and the
+// song's settings by name. Empty only when the content is the same; "other details of the song" when nothing else can be named.
+std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const RevisionEnvelope& now);
 
 // MG-4263 (FR-013): what version `version` still holds that version `into` does not have, measured by preparing a merge of
 // the whole song: everything that merge would take, ask or leave out, without what the person decided earlier. Nothing left
