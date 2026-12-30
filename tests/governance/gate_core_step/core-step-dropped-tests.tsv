@@ -2151,6 +2151,7 @@ midi.song_text	same test, same sources, runs in test-release	yes
 ne5.independent_multiset	same test, same sources, runs in test-release	yes
 ne5.lineage_receipts	same test, same sources, runs in test-release	yes
 ne5.link_check	same test, same sources, runs in test-release	yes
+ne5.role_results	same test, same sources, runs in test-release	yes
 ne6.block_kinds	same test, same sources, runs in test-release	yes
 ne6.cell_workspace	same test, same sources, runs in test-release	yes
 ne6.guards	same test, same sources, runs in test-release	yes
