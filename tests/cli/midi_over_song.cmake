@@ -68,7 +68,7 @@ endforeach()
 file(COPY_FILE "${WORK}/groove.mgl" "${WORK}/other.mgl")
 file(COPY_FILE "${WORK}/src.mgchart" "${WORK}/other.mgchart")
 
-set(_generate generate --bars 4 --seed 1)
+set(_generate generate --bars 16 --seed 1)
 set(_preview preview bass_root_fifth)
 set(_pipeline pipeline pipe.json)
 set(_export export groove.mid)
