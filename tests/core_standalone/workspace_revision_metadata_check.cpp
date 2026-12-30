@@ -60,7 +60,8 @@ ChangeRequest change(const Snapshot& base, RevisionEnvelope env, ChangeKind kind
 // transcript or an answer has to be added here, where it is seen, and not only in the program.
 bool onlyKnownFields(const std::string& payload) {
     const std::set<std::string> known = {"actor", "branch", "kind", "revision", "sequence", "meta", "author_type", "role", "base_revision",
-                                         "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "build", "draft_source"};
+                                         "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "build", "draft_source",
+                                         "decision", "plan_origin", "recall"};
     const auto only = [](const mg::Json& object, const std::set<std::string>& fields) {
         if (!object.isObject()) return false;
         for (const auto& [name, value] : object.asObject())
@@ -80,7 +81,10 @@ bool onlyKnownFields(const std::string& payload) {
     }
     if (r["history"].isObject() && !only(r["history"], {"undo", "redo", "push"})) return false;
     return (!r["provider"].isObject() || only(r["provider"], {"profile", "model"})) &&
-           (!r.contains("draft_source") || only(r["draft_source"], {"revision", "hash"}));
+           (!r.contains("draft_source") || only(r["draft_source"], {"revision", "hash"})) &&
+           (!r.contains("decision") || r["decision"].isString()) &&  // the decision's id, not its words
+           (!r.contains("plan_origin") || only(r["plan_origin"], {"model", "audit_id"})) &&
+           (!r.contains("recall") || only(r["recall"], {"input", "source", "event_digest"}));
 }
 
 struct Expect {
@@ -454,6 +458,44 @@ int checkDraftApproval() {
     return 0;
 }
 
+// MG-2887 FR-004: the three fields that only some versions carry (a decision, the origin of a plan, the compiled plan) hold
+// ids, a hash and labels. The words of the decision and the plan's text stay out of the version's record.
+int checkRareFields() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Rare");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    auto compile = change(s.snapshot("main").value(), envelopeFromScore(scoreWith(1)).value(), ChangeKind::MglCompile, "compile the plan");
+    compile.planOrigin = PlanOrigin{"claude-opus-4", 3};
+    compile.recall = CompileRecall{std::string("MGL 1\n# ") + kSentinel + "\n", "plan.mgl"};
+    auto compiled = s.commit(compile, Actor::user());
+    CHECK(compiled.ok());
+    auto approve = change(s.snapshot("main").value(), envelopeFromScore(scoreWith(2)).value(), ChangeKind::Approval, "approve");
+    approve.decision = DecisionInput{DecisionKind::Approve, std::nullopt, std::string("because ") + kSentinel};
+    auto approved = s.commit(approve, Actor::user());
+    CHECK(approved.ok() && approved->decision);
+    auto md = s.revisionMetadata(compiled->revision.str());
+    CHECK(md.ok() && md->planOrigin && md->planOrigin->auditId == 3 && md->recall && md->recall->input == compile.recall->input);
+    CHECK(s.revisionMetadata(approved->revision.str()).ok());
+    auto rd = store.read();
+    CHECK(rd.ok());
+    int seen = 0;
+    for (const auto& e : rd.value()->events(10000).value()) {
+        if (e.kind != "revision.committed") continue;
+        CHECK(onlyKnownFields(e.payload));
+        CHECK(e.payload.find(kSentinel) == std::string::npos);
+        for (const char* field : {"\"decision\":", "\"plan_origin\":", "\"recall\":"}) seen += e.payload.find(field) != std::string::npos ? 1 : 0;
+    }
+    CHECK(seen == 3);
+    // A text in one of these fields, or a field beside them, is seen.
+    const std::string mark = R"({"actor":"user","kind":"mgl_compile",)";
+    CHECK(onlyKnownFields(mark + R"("plan_origin":{"audit_id":3,"model":"m"}})"));
+    CHECK(!onlyKnownFields(mark + R"("plan_origin":{"audit_id":3,"model":"m","prompt":"x"}})"));
+    CHECK(!onlyKnownFields(mark + R"("recall":{"input":"h","source":"s","event_digest":"d","text":"x"}})"));
+    CHECK(!onlyKnownFields(mark + R"("decision":{"rationale":"x"}})"));
+    return 0;
+}
+
 // MG-2887: damaged draft fields in a stored record are reported as damaged, never half-read.
 int checkDamagedDraftSource() {
     auto runCase = [](const std::string& kind, const std::string& draftJson, bool damaged) -> int {
@@ -515,6 +557,7 @@ MG_TEST_MAIN(workspace_revision_metadata_core_check) {
     if (checkProviderValidation()) return 1;
     if (checkDriftAndFailures()) return 1;
     if (checkDraftApproval()) return 1;
+    if (checkRareFields()) return 1;
     if (checkDamagedDraftSource()) return 1;
     std::printf("workspace_revision_metadata_check: OK\n");
     return 0;

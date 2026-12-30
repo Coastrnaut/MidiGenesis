@@ -5,6 +5,8 @@ refusals and the step refusals.
 
     python -I -B scaffold_test.py [BIN_DIR]      (BIN_DIR or MG_BIN_DIR holds midigenesis and mg_evidence)
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -142,4 +144,37 @@ with tempfile.TemporaryDirectory(prefix="mg-scaffold-") as tmp:
     assert "BASS section 3" in msg, msg
     assert not (tmp / "plans" / "drop.json").exists() and not (tmp / "plans" / "same.json").exists()
     print("refusals OK:", msg, flush=True)
+
+    # 5. FR-008: another number of sections. FR-012: the command guide names every field.
+    longer = tmp / "in" / "longer.mgchart"
+    longer.write_bytes(parent.read_bytes() + b"\nSECTION \"More\" 1\n")
+    refused("section count differs", step=longer, out=tmp / "plans" / "longer.json")
+    guide = (ROOT / "docs/cli/README.md").read_text(encoding="utf-8")
+    guide = guide[guide.index("##### Plan scaffold from a registered step"):guide.index("#### Experiment lifecycle")]
+    unnamed = [k for k in plan["$fields"] if "`%s`" % k.replace("[]", "").split(".")[-1] not in guide]
+    assert not unnamed, unnamed
+
+    # 6. Planted notes and planted runs (the true ones take minutes): 4096 changed notes are written and 4097 are not; a run
+    # that gives another chart, or none, is reported as false or null with exit 3, and the plan stays (FR-009, FR-010).
+    count = 0
+    ex.chart_notes = lambda chart, dialect, lane, section: (
+        [dict(pitch=40, start=i, duration=1, velocity=60 + (chart.name == step.name)) for i in range(count)]
+        if (lane, section) == ("BASS", 1) else [], [])
+    given = dict(parent_midi=out.parent / "parent.mid", verify=False)
+    count = 4096
+    assert ex.scaffold(**dict(base, out=tmp / "plans" / "most.json", **given))["edits"] == 4096
+    count = 4097
+    refused("4097 changed notes exceed the 4096-edit limit", out=tmp / "plans" / "more.json", **given)
+    assert not (tmp / "plans" / "longer.json").exists() and not (tmp / "plans" / "more.json").exists()
+    count = 1
+    for name, row, want in (("other", dict(source_sha256="0" * 64), False), ("none", dict(reason="stopped early"), None)):
+        ex.run = lambda *a, **k: dict(stop="planted stop", decisions=[dict(row, id="step")])
+        target, text = tmp / "plans" / ("run-%s.json" % name), io.StringIO()
+        with contextlib.redirect_stdout(text):
+            code = ex.scaffold_main(["--parent", str(parent), "--step", str(step), "--lead", "CLAV", "--kit", "symbolic", "--mix",
+                                      "symbolic", "--parent-midi", str(given["parent_midi"]), "--out", str(target)])
+        said = json.loads(text.getvalue())
+        assert code == 3 and said["reproduced"] is want and said["stop"] == "planted stop" and target.is_file(), said
+        assert (said["step_sha256"], said["candidate_sha256"]) == (ex.digest(step), row.get("source_sha256")), said
+    print("sections, field list, 4096 notes and an unproved plan OK", flush=True)
 print("scaffold: OK")

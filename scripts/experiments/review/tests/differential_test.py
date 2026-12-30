@@ -560,6 +560,10 @@ def main():
             known[json.loads(path.read_text(encoding="utf-8"))["input_sha256"]] = r
             print("old failure", json.dumps(r), flush=True)
         items = cases(a.fixtures, a.seed, a.count)
+        # FR-001: the seed and the count alone decide the cases and their order.
+        named = lambda seed: [(c["id"], sha(c["data"])) for c in cases(a.fixtures, seed, a.count)]
+        check(named(a.seed) == [(c["id"], sha(c["data"])) for c in items], "the same seed gives the same cases in the same order")
+        check(named(a.seed + 1) != named(a.seed), "another seed gives other cases")
         rows = legs(tools, tmp / "legs", items)
         new = []
         for c in items:

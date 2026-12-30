@@ -1,10 +1,10 @@
 # Feature Specification: "Each climax higher than the last" holds, or the words say where it does not
 
-**Feature Branch**: `feat/g17-audit-faults-2`
+**Feature Branch**: `audit/tests-3`
 
 **Created**: 2026-12-29
 
-**Status**: Draft. Specification only. Nothing is built until option A or B below is chosen.
+**Status**: Draft. Option A is chosen (ruling 532 of the lead, 2026-12-29).
 
 **Input**: MG-5340: "Three climaxes over 7, 8 and 10 bars rise strictly." Acceptance: AC-1 three climaxes over 7, 8 and 10 bars rise
 strictly, or the words of the specification are changed by a recorded decision; AC-2 every other length up to 64 bars still rises.
@@ -46,18 +46,19 @@ song and plan fixtures found none.
 
 ## The choice
 
-- **Option A, recommended: change the words.** The description says where a step up can be missing. No note, kept value or song changes.
+- **Option A, chosen by ruling 532: change the words.** The description says where a step up can be missing. No note, kept value or song changes.
   It can be taken back at any time.
 - **Option B: change the notes** at 7, 8 and 10 bars, by moving each climax to the middle of its bar. The climaxes are then 0.8, 0.9 and
   1.0. All values above change, and old songs get the false `differs`, unless the old notes stay available as version 1.
 
-The requirements below are for option A. Option B needs its own plan, with the changed goldens named to the lead first.
+The requirements below are for option A. Moving the climaxes at 7, 8 and 10 bars belongs into the next collected permanent version of the
+music (decision 456), where the changed goldens are named first.
 
 ## Clarifications
 
 ### Session 2026-12-29
 
-- Q: Who chooses? → A: The lead. AC-1 asks for a recorded decision, and a golden value may not change without being named first.
+- Q: Who chooses? → A: The lead. Option A is chosen by ruling 532 of 2026-12-29, the recorded decision that AC-1 asks for.
 - Q: Does "rise" mean the plan or the sound? → A: The planned energy per bar. A top that lasts two equal bars counts as one climax.
 - Q: What about a section with its own TENSION? → A: It shifts the whole plan and can cut the highest climaxes to the same limit. This is
   how MG-673 made it, and it stays outside this feature.
