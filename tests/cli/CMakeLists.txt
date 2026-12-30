@@ -249,6 +249,18 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME cli.chart_velocity_official
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/velocity_official_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
+    # MG-3618, MG-3676, MG-3678, MG-3715: chart_review.py --patch-check and accept.py --studio and --target-rules by their own
+    # command lines, one test per answer (tests/cli/review_scripts.cmake; exit status decides).
+    foreach(_part blocked_key quiet_key sound_parity target_rules)
+        add_test(NAME cli.review_scripts.${_part}
+            COMMAND ${CMAKE_COMMAND} -DPART=${_part} "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
+                    "-DREVIEW=${PROJECT_SOURCE_DIR}/scripts/experiments/review" "-DBIN=$<TARGET_FILE_DIR:midigenesis>"
+                    "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DCHART=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+                    "-DRULES=${PROJECT_SOURCE_DIR}/resources/target/chart-synthetic-rnb.json"
+                    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/review_scripts/${_part}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/review_scripts.cmake")
+        set_tests_properties(cli.review_scripts.${_part} PROPERTIES TIMEOUT 300 ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:mg_evidence>")
+    endforeach()
     # MG-3641: N candidates against one O with the decision-154 guards and one scorer start; byte identity with the
     # single commands, guard-first refusal and the 50-candidate timing (printed).
     add_test(NAME cli.chart_score_batch
