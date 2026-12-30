@@ -27,8 +27,8 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 ## Acceptance Criteria Quality
 
-- [x] CHK011 Does each ledger AC map to a story and a measurable SC? [Traceability, Spec §SC-001..004] (note: AC-1 US1/SC-001, AC-2 US2/SC-002, AC-3 US3/SC-003, AC-4 US4/SC-004) (2026-12-30, closeout/reads-g22-c.md: each AC has its story and a counted SC)
-- [x] CHK012 Is the set of "committed plans" for SC-004 named so it can be counted? [Measurability, Spec §SC-004] (note: SC-004 names the file with the 21 tracked plans) (2026-12-30, closeout/reads-g22-c.md: met with the replacement sentences of that report, now in SC-004 and User Story 4; the file has 21 rows, 19 with exit 0 and 2 with exit 5)
+- [ ] CHK011 Does each ledger AC map to a story and a measurable SC? [Traceability, Spec §SC-001..004] (note: AC-1 US1/SC-001, AC-2 US2/SC-002, AC-3 US3/SC-003, AC-4 US4/SC-004)
+- [ ] CHK012 Is the set of "committed plans" for SC-004 named so it can be counted? [Measurability, Spec §SC-004] (note: fixed: SC-004 names the 21 tracked plans of research R5)
 
 ## Scenario and Edge Case Coverage
 
@@ -38,7 +38,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 ## Dependencies and Assumptions
 
 - [x] CHK015 Is the reason for using repository plans instead of the owner's 28 stated? [Assumption, Spec §Assumptions] (note: Assumptions: owner's song folders are not opened (FAULT-BRIEF))
-- [x] CHK016 Are the frozen items (grammar, codes, instrumentForTrack) named as untouched? [Dependency, Spec §Assumptions] (note: Assumptions: no grammar/schema change, no new code, instrumentForTrack untouched) (2026-12-30, closeout/reads-g22-c.md: Assumptions, third point)
+- [ ] CHK016 Are the frozen items (grammar, codes, instrumentForTrack) named as untouched? [Dependency, Spec §Assumptions] (note: Assumptions: no grammar/schema change, no new code, instrumentForTrack untouched)
 
 ## Notes
 
