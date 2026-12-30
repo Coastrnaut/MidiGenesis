@@ -277,9 +277,13 @@ endif()
 case_done(shared_ledger ok "o: exit ${rc_o} ${out_o}; p1: exit ${rc_p} ${out_p}; run: exit ${rc_r} ${out_r}${err_r}; tree '${st}'")
 
 # ---- US2: the other refusals of the stream step, and the old route ----
-# preflight(<prefix> <profile> <ledger>): run-preflight of E03; sets <prefix>_RC and <prefix>_OUT
+# preflight(<prefix> <profile> <ledger>): run-preflight of E03 by TOOL, the frozen copy in the bin root (any other
+# mg_evidence is refused wrong_build before the stream step); sets <prefix>_RC and <prefix>_OUT (stdout and stderr)
 macro(preflight prefix file ledger)
-    ev(${prefix} run-preflight --root "${R}" --entry E03 --bin-root "${B}" --profile "${PR}/${file}" --spend-journal "${ledger}" --json)
+    execute_process(COMMAND "${TOOL}" run-preflight --root "${R}" --entry E03 --bin-root "${B}" --profile "${PR}/${file}"
+                            --spend-journal "${ledger}" --json RESULT_VARIABLE ${prefix}_RC OUTPUT_VARIABLE ${prefix}_OUT
+                            ERROR_VARIABLE ${prefix}_ERR TIMEOUT 600)
+    string(APPEND ${prefix}_OUT "${${prefix}_ERR}")
 endmacro()
 stream_profile("${PR}/p1_cap.json" t1334-p1 key-4 196)
 file(READ "${PR}/p1.json" text)
