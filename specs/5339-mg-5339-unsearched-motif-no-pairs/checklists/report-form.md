@@ -6,7 +6,7 @@
 
 **Note**: `[x]` means that a reviewer found the requirement well written; it says nothing about the code. The reader ticks, not the writer.
 
-- [ ] CHK001 Is it stated which members an unsearched motif keeps, and with which values? [Clarity, Spec §Clarifications, §FR-001]
-- [ ] CHK002 Is it stated when a motif can't be searched? [Completeness, Spec §Background]
-- [ ] CHK003 Is an unsearched motif kept apart from a song without a version? [Consistency, Spec §Clarifications]
-- [ ] CHK004 Does the rule agree with FR-004a of MG-1415? [Consistency, Spec §Background]
+- [x] CHK001 Is it stated which members an unsearched motif keeps, and with which values? [Clarity, Spec §Clarifications, §FR-001]
+- [x] CHK002 Is it stated when a motif can't be searched? [Completeness, Spec §Background]
+- [x] CHK003 Is an unsearched motif kept apart from a song without a version? [Consistency, Spec §Clarifications]
+- [x] CHK004 Does the rule agree with FR-004a of MG-1415? [Consistency, Spec §Background]
