@@ -7,7 +7,9 @@
 #include <QtTest>
 
 #include <algorithm>
+#include <functional>
 #include <string>
+#include <vector>
 
 #include "../support/mcp_workspace_fixture.h"
 #include "midigenesis/core/region_locks.h"
@@ -72,6 +74,8 @@ private slots:
     void toolsRegistered();
     void applyIsAtomic();
     void lockedMaterialRefused();  // MG-3558
+    void leftOutNotesAreNamed();   // MG-5352
+    void refusalsSayHowToGoOn();   // MG-5352
     void staleRevisionRefused();
     void previewMatchesApply();
     void undoChain();
@@ -201,6 +205,119 @@ void TestMcpEdit::lockedMaterialRefused() {
     const auto& notes = f.ws()->session(o.session)->candidates.at(r.structured["candidate_id"].asString()).project.score.tracks[0].notes;
     QVERIFY(std::find(notes.begin(), notes.end(), kept) != notes.end());
     QVERIFY(notes.back().velocity != open.project.score.tracks[0].notes.back().velocity);
+}
+
+// MG-5352: a new note that meets a locked note of the same pitch is left out, and every tool that writes bars again names it.
+void TestMcpEdit::leftOutNotesAreNamed() {
+    const char* plan = R"(MGL 1
+COMPOSITION "Left out"
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+SECTION A 4 BARS
+HARMONY { C | F | G | C }
+THEME MAIN { MOTIF E5 G5 r A5; RHYTHM 1/4 1/8 1/8 1/2 }
+TRACK BASS { ROLE bass; ENGINE bass_octave; REGISTER C2..C3 }
+TRACK MEL { ROLE lead; THEME MAIN }
+TRACK DRUMS { ROLE drums; ENGINE drums_rock }
+)";
+    const auto bass = [](const std::string& rev) { return patch(rev, R"({"op":"regenerate_phrase","track":"BASS","seed":5,"section":"A"})"); };
+    const auto region = [](const std::string& rev, const char* track, const char* strategy) {
+        return args({{"base_revision", Json(rev)}, {"track", Json(track)}, {"strategy", Json(strategy)}, {"seed", Json(5)}, {"section", Json("A")}});
+    };
+    const auto motif = [](const std::string& rev) {
+        return args({{"base_revision", Json(rev)}, {"theme", Json("MAIN")}, {"motif", Json(JsonArray{Json("C5"), Json("D5")})},
+                     {"rhythm", Json(JsonArray{Json("1/2"), Json("1/2")})}});
+    };
+    struct Case { const char *name, *tool, *track; std::function<Json(const std::string&)> ask; };
+    const Case cases[] = {
+        {"candidate.create", "candidate.create", "BASS", [&](const std::string& rev) { return args({{"transaction", Json(bass(rev))}}); }},
+        {"edit.apply", "edit.apply", "BASS", [&](const std::string& rev) { return args({{"patch", Json(bass(rev))}}); }},
+        {"generator.apply", "generator.apply", "BASS", [&](const std::string& rev) { return region(rev, "BASS", "bass_walking"); }},
+        {"rhythm.apply", "rhythm.apply", "DRUMS", [&](const std::string& rev) { return region(rev, "DRUMS", "drums_breakbeat"); }},
+        {"melody.apply_motif", "melody.apply_motif", "MEL", motif},
+        {"melody.apply_motif, one cell", "melody.apply_motif", "MEL",
+         [&](const std::string& rev) { return with(motif(rev), {{"track", Json("MEL")}, {"section", Json("A")}}); }},
+    };
+    for (const auto& c : cases) {
+        mgtest::McpWorkspaceFixture f({{"p.mgl", plan}});
+        const auto o = f.open("p.mgl");
+        const auto ask = [&](const char* tool, Json a) {
+            a["session_id"] = Json(o.session);
+            a["project_id"] = Json(o.project);
+            return f.call(tool, a);
+        };
+        const auto trackOf = [&](mgl::Project& p) -> Track& {
+            return *std::find_if(p.score.tracks.begin(), p.score.tracks.end(), [&](const Track& t) { return t.name == c.track; });
+        };
+        // Nothing is locked: nothing is left out for a kept note, and the answer has no list.
+        const auto free = ask(c.tool, c.ask(o.revision));
+        QVERIFY2(!free.isError, (std::string(c.name) + ": " + free.text).c_str());
+        QVERIFY2(!free.structured.contains("dropped_notes") && !free.structured.contains("dropped_note_count"), c.name);
+        mgl::Project made = f.ws()->session(o.session)->candidates.at(free.structured["candidate_id"].asString()).project;
+        QVERIFY2(!trackOf(made).notes.empty(), c.name);
+        const Note first = trackOf(made).notes.front();
+
+        // The person locks a note of the pitch and time of the first new note: that new note is left out, and the answer says so.
+        auto& open = f.ws()->session(o.session)->open.at(o.project);
+        Note mine = first;
+        mine.id = open.project.score.allocateId();
+        mine.locked = true;
+        trackOf(open.project).notes = {mine};
+        open.revision = mgl::revisionOf(open.project);
+        const auto r = ask(c.tool, c.ask(open.revision));
+        QVERIFY2(!r.isError, (std::string(c.name) + ": " + r.text).c_str());
+        QVERIFY2(r.structured["dropped_notes"].isArray() && !r.structured["dropped_notes"].asArray().empty(), c.name);
+        const auto& list = r.structured["dropped_notes"].asArray();
+        QCOMPARE(r.structured["dropped_note_count"].asInt(), static_cast<std::int64_t>(list.size()));
+        const auto at = open.project.score.timeMap.positionAt(first.start);
+        QCOMPARE(list[0]["track"].asString(), std::string(c.track));
+        QCOMPARE(list[0]["bar"].asInt(), std::int64_t{at.bar + 1});
+        QCOMPARE(list[0]["beat"].asInt(), std::int64_t{at.beat + 1});
+        QCOMPARE(list[0]["pitch"].asInt(), std::int64_t{first.pitch});
+        QCOMPARE(list[0]["reason"].asString(), std::string(mgl::kDroppedOverlapReason));
+
+        // The preview names the same notes as the edit, and both the ones that the engine itself reports (as the command line does).
+        if (std::string(c.tool) != "edit.apply") continue;
+        const auto pv = ask("edit.preview", c.ask(open.revision));
+        QVERIFY2(pv.structured["ok"].asBool(false), pv.text.c_str());
+        QCOMPARE(pv.structured["dropped_notes"].dump(), r.structured["dropped_notes"].dump());
+        QCOMPARE(pv.structured["dropped_note_count"].asInt(), r.structured["dropped_note_count"].asInt());
+        mgl::Project copy = open.project;
+        const auto receipt = mgl::applyTransaction(copy, *mgl::loadTransactionJson(bass(open.revision)).transaction);
+        QCOMPARE(receipt.droppedOverlaps.size(), list.size());
+    }
+}
+
+// MG-5352: a refusal keeps the advice of its message; a lock says who can unlock it.
+void TestMcpEdit::refusalsSayHowToGoOn() {
+    const char* who = "Only the person can unlock it: ask them, or change another part.";
+    const std::string ops = R"({"op":"regenerate_phrase","track":"BASS","seed":5,"section":"A"})";
+    struct Case { const char *code, *advice; std::function<void(Composition&)> lock; };
+    const Case cases[] = {{"mgl.tx.locked_track", "unlock the track first", [](Composition& c) { c.tracks[0].locked = true; }},
+                          {"mgl.tx.locked_section", "unlock the section first", [](Composition& c) { c.sections[0].locked = true; }}};
+    for (const auto& c : cases) {
+        mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+        const auto o = f.open("duo.mgl");
+        auto& open = f.ws()->session(o.session)->open.at(o.project);
+        c.lock(open.project.score);
+        open.revision = mgl::revisionOf(open.project);
+        const std::string before = snapshot(f, o.session);
+        const Json t = target(o);
+        const auto applied = f.call("edit.apply", with(t, {{"patch", Json(patch(open.revision, ops))}}));
+        const auto created = f.call("candidate.create", with(t, {{"transaction", Json(patch(open.revision, ops))}}));
+        const auto pv = f.call("edit.preview", with(t, {{"patch", Json(patch(open.revision, ops))}}));
+        QVERIFY2(hasCode(applied, "mcp.edit.refused") && hasCode(created, "mcp.workspace.transaction_refused"), (applied.text + " / " + created.text).c_str());
+        for (const std::string& text : {applied.text, created.text, pv.structured["refusal"]["message"].asString()})
+            QVERIFY2(text.find(c.code) != std::string::npos && text.find(c.advice) != std::string::npos && text.find(who) != std::string::npos, text.c_str());
+        QCOMPARE(snapshot(f, o.session), before);
+    }
+    // Another reason: its advice, and no word about unlocking.
+    mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
+    const auto o = f.open("duo.mgl");
+    const auto stale = f.call("edit.apply", with(target(o), {{"patch", Json(patch("r1-" + std::string(64, '0'), ops))}}));
+    QVERIFY2(hasCode(stale, "mcp.edit.stale_revision: mgl.tx.stale_revision: ") && stale.text.find(" (") != std::string::npos, stale.text.c_str());
+    QVERIFY2(stale.text.find("unlock") == std::string::npos, stale.text.c_str());
 }
 
 void TestMcpEdit::staleRevisionRefused() {
