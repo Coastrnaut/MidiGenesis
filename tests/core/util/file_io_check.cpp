@@ -306,6 +306,8 @@ void leftoversCase(const fs::path& dir, const fs::path& runner) {
     expect(pf::computerMark("pc", "a1") != pf::computerMark("pc", "b2") && pf::computerMark("pc", "a1") == pf::computerMark("PC", "A1"),
            "MG-4970: two computers of the same name have two marks");
     expect(pf::computerMark("pc", "").empty() && pf::computerMark("", "a1").empty(), "MG-4970: no mark when the computer cannot be told");
+    // MG-1026: marks stand in the names of files on disk, so the value itself is fixed: FNV-1a 64 from the project basis over "pc\na1".
+    expect(pf::computerMark("PC", "a1") == "4d8d88436a6f2e22", "MG-1026: the mark of a known computer keeps its value: " + pf::computerMark("PC", "a1"));
     const std::string other = mark == "0123456789abcdef" ? "fedcba9876543210" : "0123456789abcdef";
     const std::string g = std::to_string(gone), self = std::to_string(pf::currentProcessId());
     const fs::path stale = dir / "lo" / (".clip.mid." + mark + "." + g + "-3.tmp");
