@@ -11,28 +11,28 @@
 ## Phase 1: Setup
 
 - [x] T001 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.mg_5229.dryRunTakesNoLock no. 1674 Passed) The count of the locks asked for, `testing::locksAskedFor()`, in tests/tools/real_validation.h and tests/tools/real_validation.cpp
-- [x] T002 (the same log: backlog.mg_5229.* no. 1674 to 1678 Passed) Register `backlog.mg_5229.<name>` in tests/qt/CMakeLists.txt
+- [x] T002 (the log of gate 30: backlog.mg_5229.* no. 1674 to 1678 Passed) Register `backlog.mg_5229.<name>` in tests/qt/CMakeLists.txt
 
 ## Phase 2: User Story 1 - Plan the next run while a lane is running (P1)
 
 **Goal**: no lock, no live record. **Independent test**: `dryRunTakesNoLock`.
 
-- [x] T003 [US1] (the same log: no. 1674 and 1675 Passed) Tests `dryRunTakesNoLock` (four commands with a lock that can't be had; a real run is still refused) and `dryRunOpensNoLiveRecord` in tests/qt/test_real_validation_authz.cpp
-- [x] T004 [US1] (the same log: dryRunTakesNoLock no. 1674, dryRunOpensNoLiveRecord no. 1675 Passed) The share of a real dry run without paths, and the run lock only for a run that needs it, in tests/tools/real_validation.cpp
-- [x] T005 [US1] (the same log: dryRunOpensNoLiveRecord no. 1675 Passed) `--spend-records` on a real dry run: the path checks and no file, in tests/tools/real_validation.cpp
+- [x] T003 [US1] (the log of gate 30: no. 1674 and 1675 Passed) Tests `dryRunTakesNoLock` (four commands with a lock that can't be had; a real run is still refused) and `dryRunOpensNoLiveRecord` in tests/qt/test_real_validation_authz.cpp
+- [x] T004 [US1] (the log of gate 30: dryRunTakesNoLock no. 1674, dryRunOpensNoLiveRecord no. 1675 Passed) The share of a real dry run without paths, and the run lock only for a run that needs it, in tests/tools/real_validation.cpp
+- [x] T005 [US1] (the log of gate 30: dryRunOpensNoLiveRecord no. 1675 Passed) `--spend-records` on a real dry run: the path checks and no file, in tests/tools/real_validation.cpp
 
 ## Phase 3: User Story 2 - The plan says what it doesn't know (P1)
 
 **Goal**: "accepted" promises nothing about the money left. **Independent test**: `dryRunSaysWhatItDidNotRead`.
 
-- [x] T006 [US2] (the same log: dryRunSaysWhatItDidNotRead no. 1676 Passed) Test `dryRunSaysWhatItDidNotRead` in tests/qt/test_real_validation_authz.cpp: the sentence, `recorded_amounts` = `not_read`, no amount as spent or left, the refusal of a run that alone is above a cap
-- [ ] T007 [US2] The caps, the credit gate, the song cap, the limits and the preflight of `production` in tests/tools/real_validation.cpp (Still open 2026-12-30: reads-g31.md found no dry-run test of a song cap above the share's cap. Test written: backlog.mg_5229.dryRunRefusesASongCapAboveTheShare; syntax checked, not built. Open until a gate has run it.)
+- [x] T006 [US2] (the log of gate 30: dryRunSaysWhatItDidNotRead no. 1676 Passed) Test `dryRunSaysWhatItDidNotRead` in tests/qt/test_real_validation_authz.cpp: the sentence, `recorded_amounts` = `not_read`, no amount as spent or left, the refusal of a run that alone is above a cap
+- [x] T007 [US2] (gate 31, run 20261230T222057Z at 7a6ffd4fdd, C:/GIT/MidiGenesis-tmp/evidence-backup-g31/test-product.log, sha256 690cf4d1ce: backlog.mg_5229.dryRunSaysWhatItDidNotRead no. 1676, dryRunRefusesASongCapAboveTheShare no. 1677 Passed) The caps, the credit gate, the song cap, the limits and the preflight of `production` in tests/tools/real_validation.cpp
 
 ## Phase 4: After the outside reading
 
-- [x] T010 [US2] (the same log: no. 1676, 1677 and 1678 Passed) `dryRunSaysWhatItDidNotRead` for the end date and `--allowance-usd` of all four commands and the upper limits of `production`; `dryRunLeavesTheRecordOfARunAlone` and `practiceDryRunAddsNothingToAResult`; in tests/qt/test_real_validation_authz.cpp
-- [x] T011 [US2] (the same log: dryRunSaysWhatItDidNotRead no. 1676, dryRunTakesNoLock no. 1674 Passed) `production` uses the fixed limits of the other commands and says "at most"; the last line of an accepted plan; in tests/tools/real_validation.cpp
-- [x] T012 [US1] (the same log: no. 1677 and 1678 Passed) A folder that holds a run is refused, and a dry run never adds to a result, in tests/tools/real_validation.cpp
+- [x] T010 [US2] (the log of gate 30: no. 1676, 1677 and 1678 Passed) `dryRunSaysWhatItDidNotRead` for the end date and `--allowance-usd` of all four commands and the upper limits of `production`; `dryRunLeavesTheRecordOfARunAlone` and `practiceDryRunAddsNothingToAResult`; in tests/qt/test_real_validation_authz.cpp
+- [x] T011 [US2] (the log of gate 30: dryRunSaysWhatItDidNotRead no. 1676, dryRunTakesNoLock no. 1674 Passed) `production` uses the fixed limits of the other commands and says "at most"; the last line of an accepted plan; in tests/tools/real_validation.cpp
+- [x] T012 [US1] (the log of gate 30: no. 1677 and 1678 Passed) A folder that holds a run is refused, and a dry run never adds to a result, in tests/tools/real_validation.cpp
 
 ## Phase 5: Polish
 
