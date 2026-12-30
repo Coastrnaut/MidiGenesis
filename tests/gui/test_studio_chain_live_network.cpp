@@ -8,6 +8,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
+#include <QToolButton>
 #include <atomic>
 #include <thread>
 
