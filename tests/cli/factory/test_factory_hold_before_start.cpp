@@ -451,9 +451,12 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
     // ---- MG-4858: the refused limit appears during the last song's check of the program: that song isn't marked and is sent later ----
     for (const bool weekly : {true, false}) {
         Case c = fresh(true);
-        typedFigures(c);
-        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "2", c.env);
-        check(started(c, 1) && started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + one.out.toStdString());
+        QString sent;
+        for (int song = 1; song <= 2; ++song) {  // typed figures are asked for anew after every song
+            typedFigures(c);
+            sent += run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env).out;
+        }
+        check(started(c, 1) && started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + sent.toStdString());
         typedFigures(c);
         const QString record = limitRecord(weekly, QDateTime::currentSecsSinceEpoch() + 3600);
         Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.state + "|1|" + record);
