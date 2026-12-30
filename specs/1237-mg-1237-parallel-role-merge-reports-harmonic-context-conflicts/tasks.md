@@ -37,9 +37,9 @@
 
 ## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
 
-- [ ] T013 Add a case to tests/workspace/parallel_context/context_stale_check.cpp in which a disjoint result does not apply on the combined draft, and assert conflictKind == "merged_draft" (FR-005) (written 2026-12-25: caseMergedDraft, on a song without sections whose last note one result takes away; not built)
-- [ ] T014 Pin the digest of one batch with no context_stale job, computed with contextCheck = true and with contextCheck = false, and assert both are equal (FR-006) (written 2026-12-25: caseDigest, which also compares with a test copy of the digest from before the feature; not built)
-- [ ] T015 Store a merged_draft result as its own candidate also when merged results are not stored on their own, as parallel_roles.h promises for every conflict ("never lost"); caseMergedDraft asserts it with storeJobCandidates off (written 2026-12-25; not built)
+- [x] T013 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: core.parallel_role_context_stale no. 974 Passed, caseMergedDraft) Add a case to tests/workspace/parallel_context/context_stale_check.cpp in which a disjoint result does not apply on the combined draft, and assert conflictKind == "merged_draft" (FR-005) (written 2026-12-25: caseMergedDraft, on a song without sections whose last note one result takes away; not built)
+- [x] T014 (the same log and test, no. 974, caseDigest) Pin the digest of one batch with no context_stale job, computed with contextCheck = true and with contextCheck = false, and assert both are equal (FR-006) (written 2026-12-25: caseDigest, which also compares with a test copy of the digest from before the feature; not built)
+- [x] T015 (the same log and test, no. 974, caseMergedDraft with storeJobCandidates off) Store a merged_draft result as its own candidate also when merged results are not stored on their own, as parallel_roles.h promises for every conflict ("never lost"); caseMergedDraft asserts it with storeJobCandidates off (written 2026-12-25; not built)
 
 ## Dependencies
 
