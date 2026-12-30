@@ -21,3 +21,16 @@ points. All in tests/cli/group4/auto_fresh_end_to_end.cmake: the points list 1..
 start after the twelfth, the folder `kill-<start number>`, the final checks, and one delete, at the start. At most 52 starts (SC-002).
 Log: Passed in 10.9 s in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log. SC-001's 48 copies at once rest on the Mac's own count (spec.md,
 Assumptions); no log of it is kept here.
+
+## Gate 31, 2026-12-30: one more cause of a chance failure
+
+- What happened: in gate 31 (run 20261230T222057Z at 7a6ffd4fdd) the test failed once after 2.6 s and passed on the rerun in 11.1 s. The
+  watcher stopped at `file STRINGS file ".../kill-4/pid" cannot be read` (tests/cli/kill_at_write.cmake:91). It was no timeout, and no
+  other test uses that folder.
+- Cause: the launcher writes `pid.tmp` and renames it to `pid`. On Windows the new name can be seen a moment before the file can be opened,
+  and CMake stops the script when it can't open it. Shown apart from the test: of files renamed that way and read at once, the 93rd could
+  not be read.
+- Repair: the watcher no longer reads `pid`. It never used the number (the launcher ends the program); only the file's existence counts.
+  All four tests that use kill_at_write.cmake get it. FR-001 to FR-004 and the final checks are unchanged.
+- Checked without a build: kill_at_write with a harmless program, 6 of 6 killed at start, and two starts that ended by themselves were
+  reported so. The test itself is still to be run by a gate.

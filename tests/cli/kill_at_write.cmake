@@ -88,7 +88,8 @@ if(DEFINED MG_KAW_DIR)
             return()
         endif()
     endwhile()
-    file(STRINGS "${MG_KAW_DIR}/pid" pid LIMIT_COUNT 1)
+    # Only that the file is there counts; it isn't read: right after the launcher's rename Windows can still refuse to open it
+    # (gate 31, MG-4875), and the launcher itself ends the program.
     set(changes 0)
     if(MG_KAW_AT EQUAL 0)
         _kaw_kill(krc)
