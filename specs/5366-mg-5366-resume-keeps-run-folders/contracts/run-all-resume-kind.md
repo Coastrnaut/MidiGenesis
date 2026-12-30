@@ -16,3 +16,5 @@ Messages (proposed; the owner approves the wording):
 
 `--resume DIR --bin-root B` isn't changed. A new run's journal starts with
 `{"checksum":…,"event":"start","inputs_sha256":…,"mode":"registered"|"dev","seq":1,"stage":"plan"}`.
+When a resume plans again (the registry changed, or the first plan record was damaged), that later `start` record of stage
+`plan` carries the `mode` of the resuming programs too.
