@@ -96,7 +96,7 @@ A person starts the studio after a crash and leaves the question open, or restor
 - **FR-005**: A window that shows a song from a song folder MUST NOT keep another window from offering a recovery file.
 - **FR-006**: A normal close, a save, or the answer "don't save" when the window closes or another song is opened, MUST delete only this window's own file, and the file that its song was restored from (FR-007).
 - **FR-007**: When the file that a song was restored from can't be written, the window MUST save itself in a new file and MUST keep the old one unchanged until FR-006 deletes both.
-- **FR-008**: The names, the format of the files, the question and its answers MUST stay as they are.
+- **FR-008**: The names, the format of the files, the question and its answers MUST stay as they are. Accepted when a recovery file written before this change is offered and restored with the same question and answers, and "don't save" when another song is opened deletes only this window's own file and the file that its song was restored from.
 
 ### Key Entities
 
@@ -113,7 +113,7 @@ A person starts the studio after a crash and leaves the question open, or restor
 
 ## Assumptions
 
-- MG-4496 is there. Its named lock, its list of files in use and its offer are used.
+- MG-4496 is there: its way of telling which recovery file a running window uses, and its offer, are used.
 - One window shows one song, so one start restores one song.
 - An older version of the studio that is open at the same time doesn't know the locks and still uses `recovery.mgj`.
 - Two sign-in sessions of one person on Windows aren't kept apart.

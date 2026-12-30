@@ -64,7 +64,8 @@ and the time of its last change.
 **Acceptance Scenarios**:
 
 1. **Given** a folder with a healthy song of an older format, **When** the person runs `library rebuild` and `library list`, **Then** the
-   entry has the state "ok" and the same title, numbers and last change as the same song in the current format.
+   entry has the state "ok" and the same title, numbers and last change as the same song in the current format (for a song whose every version is
+   reached by a branch; otherwise the older entry counts every stored version).
 2. **Given** the same song, **When** the library has read it, **Then** no file in its folder has changed: no upgrade, no safety copy.
 
 ### Edge Cases
@@ -79,7 +80,8 @@ and the time of its last change.
 ### Functional Requirements
 
 - **FR-001**: `library rebuild`, `library list` and `library resolve` MUST read identity, title, numbers of versions and branches, position
-  and last change of a song of any older format, and treat the song like one of the current format.
+  and last change of a song of any older format, and treat the song like one of the current format, except that its numbers
+  count every stored version (Clarifications).
 - **FR-002**: `library resolve` MUST answer "found" for an older song at its remembered place and MUST NOT point the library to a copy.
 - **FR-003**: Reading an older song for the library MUST NOT change any file in its folder, apart from the two journal helper files (`-wal`,
   `-shm`) that any reader may make; they are no part of the song.
@@ -96,8 +98,8 @@ and the time of its last change.
 
 - **SC-001**: In the oldest and the newest older format, resolve names the remembered place in 100% of the tested cases, with and without a
   copy elsewhere; before this change it did in none.
-- **SC-002**: All 6 compared facts of an entry (state, title, versions, branches, position, last change) equal those of the same song in the
-  current format.
+- **SC-002**: For a tested song whose every stored version is reached by a branch, all 6 compared facts of an entry (state, title, versions,
+  branches, position, last change) equal those of the same song in the current format.
 - **SC-003**: 0 files of the older song's folder change, the two journal helper files left out.
 - **SC-004**: Each planted fault of quickstart.md turns its named test red.
 

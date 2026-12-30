@@ -124,7 +124,8 @@ A person's song grows above 64 MiB.
 ### Measurable Outcomes
 
 - **SC-001**: A song with 2,000,000 controller points, the most that a song folder accepts, is saved, opened, exported, checked and imported, and all points are the same afterwards.
-- **SC-002**: 100% of the project files, recovery copies and journal states that the program writes can be read by it.
+- **SC-002**: Each kind that the program writes (project file, recovery copy, journal state), at the largest size allowed, is read back by `core.project_limits` with the same values. The test lowers
+  the limit for this; a project file and a journal state with 13 million values are also read back at the real limit.
 - **SC-003**: After each refusal every file has the same bytes as before.
 - **SC-004**: With the code of today planted, the tests of this feature fail; all earlier tests pass. One of them states the number of values that a project file may have; it states the new number.
 

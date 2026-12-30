@@ -100,7 +100,9 @@ from before exists.
 - **FR-004**: The refusal of a reading open of an older song MUST name both formats and what upgrades the song.
 - **FR-005**: The import MUST NOT list the tempo or the ticks per quarter note of a version-0 file as not imported when they were
   applied, and MUST name a value that is not a number together with the value used instead.
-- **FR-006**: The architecture guide MUST describe the note and the two ways to restore a safety copy.
+- **FR-006**: The architecture guide MUST describe the note and the two ways to restore a safety copy. Accepted when its section "Schema upgrades" says that a
+  command that writes prints one line on the error stream with the folder of the safety copy, and names **File > Restore Backup as New
+  Workspace...** and `midigenesis_ws restore` as the two ways to make a new song from it.
 
 ### Key Entities
 

@@ -99,6 +99,8 @@ damaged.
 - **FR-001**: Before the safety copy and the first upgrade step, every command that opens an older song for writing MUST make the whole check
   that `validate` makes for an older song, and MUST refuse the song when it finds anything.
 - **FR-002**: The refusal MUST leave the bytes of the song file and of its journal (`-wal`) unchanged and MUST NOT make a safety copy.
+  One exception: a rollback journal that a stopped program left is rolled back first (Edge Cases); the song file then holds its last whole
+  state, and nothing else changes.
 - **FR-003**: The refusal MUST name the code, up to three findings, the number of further ones, the format, both ways to restore a backup and
   the export.
 - **FR-004**: `export` to `.mid`, `.mgproj` and `.json` MUST read an older song through a temporary copy that is upgraded instead of the song,

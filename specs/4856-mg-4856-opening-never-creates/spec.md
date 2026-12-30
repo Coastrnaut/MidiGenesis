@@ -130,7 +130,10 @@ A person chooses New Song, gives it a name and a place, and gets an open, empty 
   into (Edge Cases). The open that follows MUST then stop without making a song; it may bring the journal into the file.
 - **FR-002**: A refusal MUST create, change and remove nothing in the folder: no song file, no lock file, no journal file. One
   exception: a song file that disappears after the check (Edge Cases) can leave the lock file.
-- **FR-003**: The three refusals MUST each have their own text and code (see New wording).
+- **FR-003**: The three refusals MUST each have their own text. The studio and `midigenesis_ws_mcp` with write rights use the texts and codes
+  of New wording. The writing commands of `midigenesis_ws` and the `studio` commands keep `ws.cli.not_found` for a missing folder and
+  `ws.cli.not_workspace` for a folder without the song file, with their own texts, and give an unfinished song file as `ws.cli.not_workspace`
+  with the text of `ws.open.unfinished` (contracts/ways-to-a-song.md).
 - **FR-004**: New Song, `midigenesis_ws create` and the imports MUST make songs as before.
 - **FR-005**: A finished song MUST never be refused by this check, also when its newest changes are only in its journal.
 - **FR-006**: The studio MUST refuse before it asks about unsaved changes, and its window MUST go on painting while it looks.

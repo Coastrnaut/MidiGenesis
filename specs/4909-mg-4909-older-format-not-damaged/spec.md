@@ -160,7 +160,8 @@ A person checks a song that is really damaged, in the current or an older format
 
 ### Key Entities
 
-- **Older format**: the song file's own format number, below the number this program writes, and what was found damaged in it.
+- **Older format**: a song file format number from 1 up to one below the number this program writes. A file with format 0 or none is no older
+  format; it holds no finished song.
 
 ## New wording (defaults, for the owner's list)
 
