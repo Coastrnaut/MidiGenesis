@@ -10880,3 +10880,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 08:20 EST, PM: **gate 23 passed on Windows on `b8f8474f4c`, 6,081 of 6,081. New target: gate 24's candidate `ff92715c3f`** (integ/rolling; gate 23 plus two groups of features, the privacy guide rows and small mends). This is the one that should go to main after the owner's yes, so a full Mac run of it matters most. Build and full suites as before; reds one line each.
 
 - 2026-12-30 09:40 EST, PM: **new target: gate 25's candidate `b415fad21f`** (integ/rolling), replacing ff92715c3f (gate 24 had 1 red, a test fault, fixed here). This is the likely candidate for main after the owner's yes. Build and full suites as before; reds one line each.
+
+- 2026-12-30 10:52 EST, PM: **new target: gate 26's candidate `5610da9910`** (integ/rolling): gate 25 (green on Windows, 6,097 of 6,097) plus one guide sentence and main's ledger. This is the one meant for main. Build and full suites as before; reds one line each.
