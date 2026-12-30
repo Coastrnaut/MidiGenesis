@@ -55,7 +55,14 @@ promise(${_c} "A sentence that names a track without bars or a section is `not_c
 # MG-4350 FR-010: the branch a song opens on, the way back to main, and Export that can't write.
 promise(docs/guides/professional.md "A song opens on the branch that this window last showed, and the status line names the branch when it isn't main. The same command goes back to main.")
 promise(docs/guides/professional.md "shows the song without changing it. An existing file is never overwritten; when nothing could be written, the window says why.")
-promise(docs/guides/troubleshooting.md "shows the song without changing it. An existing file is never overwritten; when nothing could be written, the window says why. A song opens on the branch that this window last showed. **Edit > Switch branch...** goes back to main.")
+# The troubleshooting guide says this in both of its parts on a crash.
+read_guide(docs/guides/troubleshooting.md _text)
+string(REGEX MATCHALL "shows the song without changing it[.] An existing file is never overwritten, when nothing could be written, the window says why[.]" _both "${_text}")
+list(LENGTH _both _n)
+if(NOT _n EQUAL 2)
+    message("FAIL docs/guides/troubleshooting.md: what Export does when it can't write stands ${_n} times, expected 2")
+    math(EXPR _failures "${_failures} + 1")
+endif()
 
 if(_failures GREATER 0)
     message(FATAL_ERROR "plan_and_critique_texts: ${_failures} promise(s) missing or doubled")

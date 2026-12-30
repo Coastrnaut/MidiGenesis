@@ -55,8 +55,6 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
   An existing file is never overwritten; when nothing could be written, the window says why.
 
-A song opens on the branch that this window last showed. **Edit > Switch branch...** goes back to main.
-
 If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
 or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
 only copy of those edits.
