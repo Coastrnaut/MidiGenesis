@@ -130,7 +130,9 @@ Result<Json> cmdAdd(Invocation& inv) {
     ws::PrivateMarksChange step;
     step.branch = inv.branch();
     step.add = std::move(mark).take();
-    return change(inv, step, ws::privateMarkNotice(ws::earlierSends(inv.service.store(), inv.projectDir, pathToUtf8(ws::studioDataFolder()))));
+    ws::EarlierSends sends = ws::earlierSends(inv.service.store(), inv.projectDir, pathToUtf8(ws::studioDataFolder()));
+    sends.otherStudios = true;  // MG-5354: where a studio with --profile keeps its records isn't known here
+    return change(inv, step, ws::privateMarkNotice(sends));
 }
 
 Result<Json> cmdRemove(Invocation& inv) {

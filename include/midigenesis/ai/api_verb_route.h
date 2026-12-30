@@ -317,8 +317,13 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 // Reads folder/projects/<projectKey(projectId)>/calls.jsonl, and (ruling 450) the open calls marked `no_stored_song` of every
 // other project folder. Never writes or creates; a missing folder or file gives an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
-// MG-5354: every recorded request of the song `projectId`: those of its own record, and those of a New song window whose
-// `song-stored` mark names it (also while it is being stored). Stand-ins are left out; without a closing line `ended` is false.
+// MG-5354: notes that `songId` was stored from the requests of `key` (a New song window): one line in projects/<key>/stored-songs.jsonl
+// with the song's number, beside the `song-stored` mark, which names one song only. Called before that mark is written, so that the song
+// it names until then is noted too. Nothing is written when nothing was asked under `key`.
+Status linkStoredSong(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
+// MG-5354: every recorded request of the song `projectId`: those of its own record, and those of a New song window that it was stored
+// from (linkStoredSong, or a `song-stored` mark that names it, also while it is being stored). Stand-ins and requests that the cost record
+// has as never sent are left out; without a closing line `ended` is false.
 struct SongSend {
     std::int64_t at = 0;  // ms, UTC
     std::string model;
@@ -327,7 +332,7 @@ struct SongSend {
 struct SongSends {
     std::vector<SongSend> sends;
     std::size_t damagedLines = 0;  // lines that can't be read or that a newer version wrote: each may be one more request
-    bool unreadable = false;       // a record is there that can't be read, or it is gone although its costs show requests
+    bool unreadable = false;       // a record is there that can't be read, or requests are gone from it (its costs or closing lines show them)
 };
 SongSends songSends(const std::filesystem::path& folder, const std::string& projectId);  // reads only
 // Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.

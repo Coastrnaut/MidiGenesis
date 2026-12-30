@@ -1517,10 +1517,13 @@ bool newSongKey(const fs::path& folder, const std::string& key) {
         if (rec.json["event"].asString() == "open" && rec.json["no_stored_song"].asBool(false)) return true;
     return false;
 }
+bool songIdOnly(const std::string& key, const std::string& songId) {
+    const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
+    return keyOk && !songId.empty() && songId.size() <= 200 && songId.find_first_of("/\\\r\n:\"") == std::string::npos;
+}
 Status writeSongStoredMark(const fs::path& folder, const std::string& key, const std::string& songId, const std::string& head,
                            const std::string& ownTaken) {
-    const bool keyOk = key.size() == 16 && key.find_first_not_of("0123456789abcdef") == std::string::npos;
-    if (!keyOk || songId.empty() || songId.size() > 200 || songId.find_first_of("/\\\r\n:") != std::string::npos)
+    if (!songIdOnly(key, songId))
         return bad("route.api.mark_refused", "the song-stored mark takes a song id only, never a path");
     // Core reading section 2, gap 3: a mark that names another song, or that can't be read, is never replaced while the key still has
     // a taken answer (a window may be storing it into that song). A key whose answers folder can't be looked at counts as having one.
@@ -1547,6 +1550,101 @@ Status writeSongStoredMark(const fs::path& folder, const std::string& key, const
 }
 }  // namespace
 
+// MG-5354: `projects/<key>/stored-songs.jsonl`: every song that was stored from this record, one line for each. The mark above names only
+// the last one, because it decides who is offered the unused answers.
+namespace {
+const char* const kStoredSongs = "stored-songs.jsonl";
+const char* const kStoredSongSchema = "mg.studio_api_song/1";
+
+std::optional<std::set<std::string>> storedSongsOf(const fs::path& folder, const std::string& key) {  // nullopt: a part can't be read
+    const auto lines = readRecordLines(folder / "projects" / key / kStoredSongs);
+    if (!lines.ok()) return std::nullopt;
+    std::set<std::string> songs;
+    for (const RecordLine& line : lines.value()) {
+        const auto j = Json::parse(line.text);
+        if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kStoredSongSchema || !j.value()["song"].isString()) return std::nullopt;
+        songs.insert(j.value()["song"].asString());
+    }
+    return songs;
+}
+
+struct CostState {
+    std::string request;
+    JournalRequestState state = JournalRequestState::Reserved;
+};
+std::map<std::string, CostState> costStatesIn(const fs::path& journal) {  // by reservation; empty when it is missing or can't be read
+    std::map<std::string, CostState> out;
+    std::ifstream in(journal, std::ios::binary);
+    if (!in) return out;
+    std::stringstream bytes;
+    bytes << in.rdbuf();
+    if (const auto details = journalRequestDetails(bytes.str()); details.ok())
+        for (const JournalRequestDetail& d : details.value().requests) out[d.id] = {d.request, d.state};
+    return out;
+}
+
+// The requests in one record. The costs are read first: a request that starts meanwhile is then never taken for a missing one.
+void addSendsOf(const fs::path& folder, const std::string& key, SongSends& out) {
+    const fs::path dir = folder / "projects" / key;
+    const auto costs = costStatesIn(dir / "budget-journal.jsonl");
+    if (recordMissing(dir) != 0) out.unreadable = true;  // ruling 367
+    const auto log = readCalls(dir / "calls.jsonl");
+    if (!log.ok()) {
+        out.unreadable = true;
+        return;
+    }
+    out.damagedLines += log.value().damaged.size() + log.value().newer.size();
+    std::set<std::int64_t> opened, closed;
+    std::set<std::string> listed;  // call id and reservation; the call id alone where a line names no reservation
+    for (const auto& rec : log.value().records) {
+        const std::string event = rec.json["event"].asString();
+        if (event == "open") {
+            opened.insert(rec.json["call"].asInt());
+            listed.insert(rec.json["id"].asString() + "|" + rec.json["reservation"].asString());
+        } else if (event == "close" || event == "answer") {
+            if (event == "close") closed.insert(rec.json["call"].asInt());
+            if (opened.count(rec.json["call"].asInt()) == 0) out.unreadable = true;  // its opening line is gone
+        }
+    }
+    // A request that was given to the network and that this record doesn't list: a part of the record is gone, also when the person made
+    // an empty file so that this song can send again (MG-4776).
+    for (const auto& [reservation, cost] : costs) {
+        const bool never = cost.state == JournalRequestState::Reserved || cost.state == JournalRequestState::Released || cost.state == JournalRequestState::NotSent;
+        if (!never && cost.request.rfind("api-call-", 0) == 0 && listed.count(cost.request + "|" + reservation) == 0 && listed.count(cost.request + "|") == 0)
+            out.unreadable = true;
+    }
+    std::map<fs::path, std::map<std::string, CostState>> shared;  // calls from before MG-4716 have their costs elsewhere
+    for (const auto& rec : log.value().records) {
+        const Json& j = rec.json;
+        if (j["event"].asString() != "open" || j["mock"].asBool(false)) continue;
+        if (const auto path = journalPathFor(folder, j)) {
+            if (shared.count(*path) == 0) shared[*path] = costStatesIn(*path);
+            const auto& states = shared[*path];
+            const auto cost = states.find(j["reservation"].asString());
+            if (cost != states.end() && cost->second.request == j["id"].asString() && cost->second.state == JournalRequestState::NotSent) continue;
+        }
+        out.sends.push_back({j["at"].asInt(), j["model"].asString(), closed.count(j["call"].asInt()) != 0});
+    }
+}
+}  // namespace
+
+Status linkStoredSong(const fs::path& folder, const std::string& key, const std::string& songId) {
+    if (!songIdOnly(key, songId)) return bad("route.api.mark_refused", "the list of stored songs takes a song id only, never a path");
+    std::error_code ec;
+    const fs::path dir = folder / "projects" / key;
+    if (!fs::exists(dir, ec) && !ec) return okStatus();  // nothing was asked under this key
+    const auto known = storedSongsOf(folder, key);
+    std::vector<std::string> add{songId};
+    // The song that the mark names now: an earlier version wrote only the mark, and the next one replaces it.
+    if (const SongStoredMark mark = songStoredMark(folder, key); mark.state != SongStoredMark::State::Unreadable && !mark.songId.empty() && mark.songId != songId)
+        add.insert(add.begin(), mark.songId);
+    for (const std::string& song : add) {
+        if (known && known->count(song) != 0) continue;
+        if (auto s = appendRecordLine(dir / kStoredSongs, Json(JsonObject{{"schema", kStoredSongSchema}, {"song", song}}).dump()); !s.ok()) return s.error();
+    }
+    return okStatus();
+}
+
 SongSends songSends(const fs::path& folder, const std::string& projectId) {
     SongSends out;
     const std::string own = projectKey(projectId);
@@ -1564,27 +1662,13 @@ SongSends songSends(const fs::path& folder, const std::string& projectId) {
             const std::string key = pathToUtf8(it->path().filename());
             if (key == own) continue;
             const SongStoredMark mark = songStoredMark(folder, key);
-            if (mark.state == SongStoredMark::State::Unreadable) out.unreadable = true;  // it may name this song
-            else if (mark.state != SongStoredMark::State::None && mark.songId == projectId) keys.push_back(key);
+            const auto songs = storedSongsOf(folder, key);
+            if (mark.state == SongStoredMark::State::Unreadable || !songs) out.unreadable = true;  // it may name this song
+            if ((mark.state != SongStoredMark::State::None && mark.songId == projectId) || (songs && songs->count(projectId) != 0)) keys.push_back(key);
         }
         if (ec) out.unreadable = true;
     }
-    for (const std::string& key : keys) {
-        const fs::path dir = projects / key;
-        if (recordMissing(dir) != 0) out.unreadable = true;  // ruling 367
-        const auto log = readCalls(dir / "calls.jsonl");
-        if (!log.ok()) {
-            out.unreadable = true;
-            continue;
-        }
-        out.damagedLines += log.value().damaged.size() + log.value().newer.size();
-        std::set<std::int64_t> closed;
-        for (const auto& rec : log.value().records)
-            if (rec.json["event"].asString() == "close") closed.insert(rec.json["call"].asInt());
-        for (const auto& rec : log.value().records)
-            if (rec.json["event"].asString() == "open" && !rec.json["mock"].asBool(false))
-                out.sends.push_back({rec.json["at"].asInt(), rec.json["model"].asString(), closed.count(rec.json["call"].asInt()) != 0});
-    }
+    for (const std::string& key : keys) addSendsOf(folder, key, out);
     return out;
 }
 

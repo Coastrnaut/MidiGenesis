@@ -349,11 +349,15 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
         if (!named && std::filesystem::exists(api.first / "projects" / api.second / "calls.jsonl", ec)) marks.push_back(api);
     }
     std::string storedId;
+    bool linked = true;  // MG-5354: whether the stored song finds the requests of this window
     const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
-        if (!data.isEmpty()) qt::cliCallsStoredAs(QDir(data).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
-        for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
+        if (!data.isEmpty()) linked = qt::cliCallsStoredAs(QDir(data).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
+        for (const auto& [folder, k] : marks) {
+            linked = ai::apiroute::linkStoredSong(folder, k, id).ok() && linked;  // before the mark, which forgets the song stored before
+            (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
+        }
     };
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
@@ -410,8 +414,12 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     panel_->answerStored(written && opened && orch::sentence::recordBrief(*doc_->workspaceService(), *run).ok());
     if (opened) emit songStored(dir);
     else emit songKept(dir, stored->notOpened);
-    if (mayCloseNow()) return accept();
-    const QString why = panel_->closesWhenStopped() ? status_->text() : tr("This window stays open because of another answer or request of the AI.");
+    const bool mayClose = mayCloseNow();
+    if (mayClose && linked) return accept();
+    QString why;
+    if (!mayClose) why = panel_->closesWhenStopped() ? status_->text() : tr("This window stays open because of another answer or request of the AI.");
+    if (!linked)  // Owner wording (MG-5354, draft): the window stays open so that it is read
+        why = (why + QLatin1Char(' ') + tr("MidiGenesis couldn't note which AI requests this song came from. The list of earlier sends under Edit > Private parts may leave them out.")).trimmed();
     status_->setText((opened ? tr("The song is stored in %1.").arg(QDir::toNativeSeparators(dir)) : stored->notOpened) + QLatin1Char(' ') + why);
 }
 

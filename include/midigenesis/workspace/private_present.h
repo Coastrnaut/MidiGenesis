@@ -42,6 +42,7 @@ struct EarlierSends {
     std::size_t damagedLines = 0;  // MG-4774: lines of the records that can't be read, each perhaps one more send
     std::vector<std::string> unread;  // the places that can't be read, by the names of the notice
     bool noFolder = false;            // a song without a song folder: its sends aren't recorded under its name
+    bool otherStudios = false;        // the reader doesn't know whether a studio with --profile sent this song too (the command line)
 };
 // `folder`: the song's folder (may be empty). `dataFolder`: the studio's data folder, which holds claude-cli and claude-api; empty: not
 // known, which counts as unreadable. A place that can't be read is named and hides no other. Reads only.

@@ -297,11 +297,11 @@ void cliCallsTold(const CliOpenCalls& read) {
         (void)appendSharedLine(QString::fromStdString(c.startFile), startEvent("told", c.id, QDateTime::currentSecsSinceEpoch()), std::chrono::seconds(2));
 }
 
-void cliCallsStoredAs(const QString& dataDir, const std::string& projectId, const std::string& storedSong) {
+bool cliCallsStoredAs(const QString& dataDir, const std::string& projectId, const std::string& storedSong) {
     const QString file = startedFile(CliStudioRoute::providerFolder(QDir(dataDir).filePath(QStringLiteral("projects/") + QString::fromStdString(projectId))));
-    if (projectId.empty() || storedSong.empty() || !QFileInfo::exists(file)) return;
-    (void)appendSharedLine(file, Json(JsonObject{{"schema", kStartSchema}, {"event", "song_stored"}, {"id", ""}, {"song", storedSong},
-                                                 {"at", isoTime(QDateTime::currentSecsSinceEpoch())}}).dump(), std::chrono::seconds(2));
+    if (projectId.empty() || storedSong.empty() || !QFileInfo::exists(file)) return true;
+    return appendSharedLine(file, Json(JsonObject{{"schema", kStartSchema}, {"event", "song_stored"}, {"id", ""}, {"song", storedSong},
+                                                  {"at", isoTime(QDateTime::currentSecsSinceEpoch())}}).dump(), std::chrono::seconds(2));
 }
 
 std::string cliOpenCallsText(const CliOpenCalls& read, bool onlyOnce) {

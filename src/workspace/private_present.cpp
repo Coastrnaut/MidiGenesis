@@ -315,7 +315,7 @@ EarlierSends earlierSends(WorkspaceStore& store, const std::string& folder, cons
     return all;
 }
 
-// Owner wording (MG-5354, draft): the cut-off sends, the places that can't be read, the song without a folder.
+// Owner wording (MG-5354, draft): the cut-off sends, the places that can't be read, the song without a folder, the studios with --profile.
 std::string privateMarkNotice(const EarlierSends& all) {
     std::string text = "AI features and connected assistants of MidiGenesis no longer get this part. For now they don't get the rest of this song either. "
                        "The file isn't encrypted: an assistant that can read your files can still read it. What was sent earlier can't be called back.";
@@ -336,7 +336,8 @@ std::string privateMarkNotice(const EarlierSends& all) {
         text += ", so sends may be missing here.";
     }
     if (all.noFolder) text += " This song has no song folder, so sends of it aren't recorded under its name.";
-    if (sends.empty() && all.damagedLines == 0 && all.unread.empty() && !all.noFolder) text += " No earlier send of this song is recorded.";
+    if (all.otherStudios) text += " The records of a studio that was started with --profile aren't read here, so sends may be missing here.";
+    if (sends.empty() && all.damagedLines == 0 && all.unread.empty() && !all.noFolder && !all.otherStudios) text += " No earlier send of this song is recorded.";
     return text;
 }
 

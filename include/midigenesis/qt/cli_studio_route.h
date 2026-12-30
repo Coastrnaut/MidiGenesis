@@ -142,8 +142,8 @@ CliOpenCalls openCliCalls(const QString& dataDir, const std::string& projectId);
 // The person closed the notice that named them: they are not named again. A line that can't be written names a call once more.
 void cliCallsTold(const CliOpenCalls& read);
 // MG-5354: the calls recorded under `dataDir` for the New song window's own number belong to the song `storedSong` from now on (one line
-// with that number, no title and no path). Nothing is written when that window called nothing.
-void cliCallsStoredAs(const QString& dataDir, const std::string& projectId, const std::string& storedSong);
+// with that number, no title and no path). Nothing is written when that window called nothing. False: the line couldn't be written.
+bool cliCallsStoredAs(const QString& dataDir, const std::string& projectId, const std::string& storedSong);
 // The notice (its first line is the title); empty when there is nothing to show. `onlyOnce`: the window notes that they were told.
 std::string cliOpenCallsText(const CliOpenCalls& read, bool onlyOnce);
 
