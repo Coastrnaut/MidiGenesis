@@ -1,0 +1,3 @@
+Here is the window {as asked}:
+{"schema": "mg.role.result/1", "summary": "made up", "findings": [], "patch": {"add": [{"pitch": 62, "start": 1920, "duration": 480, "velocity": 70}], "remove": [], "modify": []}}
+It closes the phrase.

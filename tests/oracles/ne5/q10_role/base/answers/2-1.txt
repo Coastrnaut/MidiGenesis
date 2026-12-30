@@ -1,0 +1,20 @@
+```json
+{
+ "schema": "mg.role.result/1",
+ "summary": "made up",
+ "findings": [],
+ "patch": {
+  "add": [
+   {
+    "track": "Track 2",
+    "pitch": 36,
+    "start": 0,
+    "duration": 960,
+    "velocity": 100
+   }
+  ],
+  "remove": [],
+  "modify": []
+ }
+}
+```

@@ -1,0 +1,24 @@
+# MG-5365: hand-written verdict per folder. id | q10 | cause | flags | origins with a count | failures as stage/kind/window ("-" = none)
+R-01 | 1 | none | - | model_direct=4 | -
+R-02 | 1 | none | - | model_direct=4 | -
+R-03 | 0 | model | product_defect_exporter | model_direct=4 unattributed=1 | rebuild/non_qualifying_origin/3
+R-04 | 0 | model | product_defect_exporter | model_direct=3 | rebuild/multiset_differs/2
+R-05 | 1 | none | - | model_direct=3 model_selected_tool=1 | -
+R-06 | 0 | instrument | - | model_direct=3 model_selected_tool=1 | sidecar/wrong_cause/1
+R-07 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
+R-08 | 1 | none | - | model_direct=4 | -
+R-09 | 0 | instrument | - | model_direct=2 | record/wire_mismatch/1
+R-10 | 0 | instrument | - | model_direct=2 | record/wire_mismatch/1
+R-11 | 0 | instrument | - | model_direct=2 | record/wire_mismatch/1
+R-12 | 0 | instrument | - | model_direct=2 | record/wire_mismatch/1
+R-13 | 0 | instrument | - | model_direct=2 | record/wire_mismatch/1
+R-14 | 1 | none | - | model_direct=16 | -
+R-15 | 0 | model | product_defect_exporter | model_direct=15 unattributed=1 | rebuild/multiset_differs/1 rebuild/non_qualifying_origin/1
+R-16 | 0 | instrument | - | model_direct=16 | sidecar/wrong_chain/1
+R-17 | 0 | model | route_configuration_defect | model_direct=3 native_autonomous=1 | rebuild/non_qualifying_origin/3
+R-18 | 0 | instrument | - | model_direct=3 | record/missing_wire/2
+R-19 | 0 | instrument | - | model_direct=3 | record/missing_wire/3
+R-20 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
+R-21 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
+R-22 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
+R-23 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3

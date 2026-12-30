@@ -65,3 +65,10 @@ add_test(NAME ne5.lineage_receipts COMMAND ${CMAKE_COMMAND}
     "-DNE5=$<TARGET_FILE:mg_oracle_ne5>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DQ=${MG_NE5_DIR}/q10"
     "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5_q10" -P "${MG_NE5_DIR}/Q10LineageReceipts.cmake")
 set_tests_properties(ne5.lineage_receipts PROPERTIES TIMEOUT 900)
+
+# MG-5365: ne5.role_results: synthetic folders in MG-1134's form (role-result answers, check-built answers, overlaps moved
+# by the export) against a hand-written expectation file. Judged by exit code (FATAL_ERROR on any failure, no pass pattern).
+add_test(NAME ne5.role_results COMMAND ${CMAKE_COMMAND}
+    "-DNE5=$<TARGET_FILE:mg_oracle_ne5>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>" "-DQ=${MG_NE5_DIR}/q10" "-DR=${MG_NE5_DIR}/q10_role"
+    "-DWORK=${CMAKE_BINARY_DIR}/oracles/ne5_role" -P "${MG_NE5_DIR}/Q10RoleResults.cmake")
+set_tests_properties(ne5.role_results PROPERTIES TIMEOUT 300)
