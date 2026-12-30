@@ -446,7 +446,10 @@ private slots:
         QCOMPARE(songBytes(song), before);
         QCOMPARE(userVersion(song), 10);
         QVERIFY(safetyCopies(song).isEmpty());
-        MainWindow w(opts(d, song));
+        MainWindow w(opts(d, QString()));
+        w.document()->setUpgradeDecider([](const QString&) { return true; });  // MG-5235: the person says yes
+        const auto opened = w.openSongWorkspace(song, QStringLiteral("Old"));
+        QVERIFY2(opened.ok(), opened.ok() ? "" : opened.error().message.c_str());
         settle();
         QVERIFY(w.document()->attached());
         QVERIFY(w.document()->songDamage().problems.isEmpty());
