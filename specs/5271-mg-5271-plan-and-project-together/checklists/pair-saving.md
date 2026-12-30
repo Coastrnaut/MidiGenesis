@@ -16,15 +16,15 @@
 ## After a stop
 
 - [x] CHK005 (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b; since then only the order of AC5 and AC6 changed, as its N8 asks) Is every moment of a stop covered, not only the one between the files? [Coverage, Spec §US2/AC1, AC5]
-- [ ] CHK006 Is it decided when a save is finished and when it is dropped? [Clarity, Spec §Clarifications, data-model]
+- [x] CHK006 (C:/GIT/MidiGenesis-tmp/closeout/reads-g32-specs.md, sha256 e88792baae, read at cd0451833d) Is it decided when a save is finished and when it is dropped? [Clarity, Spec §Clarifications, data-model]
 - [x] CHK007 (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b) Is a file that somebody changed afterwards protected? [Edge Case, Spec §FR-006]
 - [x] CHK008 (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b) Do the rules for reading commands agree with their promise to write nothing? [Consistency, Spec §FR-005]
-- [ ] CHK009 Is it stated which programs don't look for an unfinished save? [Boundary, Spec §Limits]
+- [x] CHK009 (C:/GIT/MidiGenesis-tmp/closeout/reads-g32-specs.md, sha256 e88792baae, read at cd0451833d) Is it stated which programs don't look for an unfinished save? [Boundary, Spec §Limits]
 
 ## Two programs, and the normal case
 
 - [x] CHK010 (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b) Are two saves of the same project at the same time addressed? [Edge Case, Spec §FR-008]
-- [ ] CHK011 Can "as before this change" be checked objectively? [Measurability, Spec §FR-009, §SC-004]
+- [x] CHK011 (C:/GIT/MidiGenesis-tmp/closeout/reads-g32-specs.md, sha256 e88792baae, read at cd0451833d) Can "as before this change" be checked objectively? [Measurability, Spec §FR-009, §SC-004]
 - [x] CHK012 (C:/GIT/MidiGenesis-tmp/closeout/converge-5271-g14.md, read at 3014cc9e8b) Is it said what the file beside the project holds and who may read it? [Privacy, Spec §Assumptions, plan]
 
 ## Notes
