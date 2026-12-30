@@ -183,6 +183,7 @@ int casePool() {
     CHECK(checkPool(poolToJson(q.value())).empty());
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     std::printf("factory_brief_check: two 1000-brief pools written and checked in %lld ms\n", static_cast<long long>(ms));
+    CHECK(ms < 10000);  // MG-3653 SC-004 gives one pool 10 s; both took 0.6 s in a gate run under load (2026-12-29)
     // determinism
     CHECK(poolToJson(makePool("funk", 50, 2701).value()).dump() == poolToJson(makePool("funk", 50, 2701).value()).dump());
     CHECK(poolToJson(makePool("funk", 50, 2701).value()).dump() != poolToJson(makePool("funk", 50, 2702).value()).dump());
