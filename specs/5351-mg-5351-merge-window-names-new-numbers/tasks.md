@@ -23,4 +23,8 @@ description: "Task list for MG-5351: the merge window names the new numbers"
 
 ## Dependencies
 
-T001 and T002 first, then T003, T004 and T005; T006 last.
+T001 and T002 first, then T003, then T004 (it calls T003's function); T005 at any time; T006 last.
+
+**In parallel**: T001 and T002 (different files); T005 beside T003.
+
+**Order of delivery**: one story, delivered as a whole.
