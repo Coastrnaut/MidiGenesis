@@ -170,13 +170,15 @@ void fillFromProfile(Brief& b, const Profile& p, const std::set<std::string>& sa
     if (!said.count("checks")) b.checks = p.checks;
     if (!said.count("kit_ref")) b.kitRef = p.kit;
     if (!said.count("locks")) b.locks.clear();
-    if (!said.count("intent")) b.intent = p.name + " song: " + b.sentence.substr(0, 300);
+    if (!said.count("intent")) b.intent = localIntent(p, b.sentence);
     b.explicitFields.clear();
     b.inferredFields.clear();
     for (const auto& f : briefFields()) (said.count(f) ? b.explicitFields : b.inferredFields).push_back(f);
 }
 
 }  // namespace
+
+std::string localIntent(const Profile& p, std::string_view sentence) { return p.name + " song: " + std::string(sentence.substr(0, 300)); }
 
 const std::vector<std::string>& briefFields() {
     static const std::vector<std::string> f = {"profile", "intent", "lanes", "locks", "tempo", "metre_map",
