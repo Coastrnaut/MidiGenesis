@@ -139,6 +139,7 @@ private slots:
     void dryRunOpensNoLiveRecord();
     void dryRunSaysWhatItDidNotRead();
     void dryRunLeavesTheRecordOfARunAlone();
+    void practiceDryRunAddsNothingToAResult();
 
 private:
     std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
@@ -1403,6 +1404,28 @@ void TestRealValidationAuthz::dryRunLeavesTheRecordOfARunAlone() {
         const QString again = QString("again-") + cmd;
         QCOMPARE(dryRun(cmd, args, again, path("held-studio")).code, 0);
         QCOMPARE(dryRun(cmd, args, again, path("held-studio")).code, 0);
+    }
+}
+
+// Any dry run, also one with practice answers: a result written in its folder just now is another run's and stays byte for byte.
+void TestRealValidationAuthz::practiceDryRunAddsNothingToAResult() {
+    for (const auto& [cmd, args] : dryRuns()) {
+        const QString out = path(QString("practice-") + cmd);
+        QVERIFY(QDir().mkpath(out));
+        const QByteArray bytes = R"({"schema":"a.run/1","ok":true})";
+        for (const char* record : {"result.json", "summary.json"}) {
+            QFile f(QDir(out).filePath(record));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size());
+        }
+        QStringList all = args + QStringList{"--mock", "yes", "--dry-run", "yes", "--out", out};
+        if (mgrv::optionNamesFor(cmd).count("work")) all << "--work" << out + "-work";
+        (void)run(cmd, all);
+        QVERIFY2(QFileInfo::exists(QDir(out).filePath(QString(cmd) == "production" ? "preflight.json" : "dry-run.json")), cmd);  // it ran to its end
+        for (const char* record : {"result.json", "summary.json"}) {
+            QFile f(QDir(out).filePath(record));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QCOMPARE(f.readAll(), bytes);
+        }
     }
 }
 
