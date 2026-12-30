@@ -447,6 +447,8 @@ private slots:
     void resumedRunKeepsEarlierChanges();
     void resumeWithoutItsModelChangesNothing();
     void leadComposerRunIsNotOffered();
+    void aKeptChangeIsKnownAfterAStop_data();
+    void aKeptChangeIsKnownAfterAStop();
     void changesOnlyInMemoryAreSavedFirst();
     void unstoredRejectionRefusesNoResume_data();
     void unstoredRejectionRefusesNoResume();
@@ -2323,6 +2325,80 @@ bool otherMusic(ws::SessionRecord& rec, ws::SessionProposalRecord& p) {
     return false;
 }
 }  // namespace
+
+void TestRunControlsStopSends::aKeptChangeIsKnownAfterAStop_data() {
+    QTest::addColumn<bool>("approve");
+    QTest::newRow("approved") << true;
+    QTest::newRow("rejected") << false;
+}
+
+// MG-2901: a change of the interrupted run that the resumed run didn't make again (stage "stored") is decided, and the program stops
+// before the session's state is saved. The song opened again knows the decision and takes no second one.
+void TestRunControlsStopSends::aKeptChangeIsKnownAfterAStop() {
+    QFETCH(bool, approve);
+    WholeRun whole;
+    runWhole(&whole, R"({"commentary":"Checked the song."})");
+    if (QTest::currentTestFailed()) return;
+    QTemporaryDir d;
+    std::optional<ws::SessionId> sid;
+    interruptAt(d, whole.requests - 1, &sid);  // the last but one
+    if (QTest::currentTestFailed()) return;
+    const auto rowOf = [](const Studio& s, const QString& id) {
+        const auto rows = s.run()->proposalRows();
+        return static_cast<int>(std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.id == id; }) - rows.begin());
+    };
+    QString id;
+    QStringList before;
+    std::atomic<bool> atSecond{false}, goOn{false};
+    {
+        Studio s(d);
+        s.paid = true;
+        std::string second;  // the role of the first change that the first role didn't make
+        for (const auto& r : s.run()->proposalRows())
+            if (second.empty() && r.role != s.run()->proposalRows().front().role) second = r.role.toStdString();
+        QVERIFY(!second.empty());
+        s.run()->setDurableLoopTaskResolver([&, second](ws::WorkspaceStore& store, std::string_view role) {  // as in resumedRunKeepsEarlierChanges
+            if (role == second && QThread::currentThread() != qApp->thread()) {
+                atSecond = true;
+                for (int i = 0; i < 12000 && !goOn; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            return orch::sessionRoleTask(*sid)(store, role);
+        });
+        const auto release = qScopeGuard([&] { goOn = true; });
+        SessionControlsBar* bar = s.controls();
+        QVERIFY(bar);
+        s.mock = std::make_shared<CountingMock>();
+        s.mock->paid = true;
+        QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(atSecond.load(), 60000);
+        (void)pressCancel(bar);
+        goOn = true;
+        ENDS(s);
+        for (const auto& r : s.run()->proposalRows())
+            if (r.approvable && r.stage == QStringLiteral("stored")) id = r.id;
+        QVERIFY2(!id.isEmpty(), "no change is kept from the interrupted run alone");
+        before = waitingIn(s);
+        const QString version = s.w->document()->revisionToken();
+        QVERIFY(OtherProgram(s.song).run(QStringLiteral("CREATE TRIGGER mg2901 BEFORE INSERT ON checkpoints BEGIN SELECT RAISE(ABORT, 'full'); END")));
+        const int row = rowOf(s, id);
+        QVERIFY2(approve ? s.run()->approveRow(row) : s.run()->rejectRow(row), qPrintable(s.run()->statusText()));
+        QCOMPARE(s.w->document()->revisionToken() != version, approve);
+        QCOMPARE(s.mock->requests.load(), 0);
+        const auto text = s.w->document()->draft(QString::fromUtf8(ws::kSessionDraftKey));  // the plant works: the song's record is the old one
+        const auto rec = text ? ws::parseSessionRecord(text->toStdString()) : Result<ws::SessionRecord>::fail("none", "no record");
+        QVERIFY(rec.ok());
+        QVERIFY(std::any_of(rec->proposals.begin(), rec->proposals.end(), [&](const auto& p) { return p.id == id.toStdString() && p.status == "staged"; }));
+    }
+    QVERIFY(OtherProgram(d.filePath("song.mgworkspace")).run(QStringLiteral("DROP TRIGGER mg2901")));
+    Studio s(d);
+    const int row = rowOf(s, id);
+    QVERIFY(row < static_cast<int>(s.run()->proposalRows().size()));
+    QCOMPARE(s.run()->proposalRows()[static_cast<std::size_t>(row)].status, approve ? QStringLiteral("applied") : QStringLiteral("rejected"));
+    before.removeAll(id);
+    QCOMPARE(waitingIn(s), approve ? QStringList() : before);
+    QVERIFY(!s.run()->approveRow(row));
+    QVERIFY(!s.run()->rejectRow(row));
+}
 
 // MG-5022: the change made from the last answer could not be stored, so the run ended. It can be resumed. Resume saves the change first; while
 // that fails nothing starts and nobody is asked to pay again.
