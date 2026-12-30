@@ -136,7 +136,9 @@ set(MG_GATE_JOINED_TESTS
     # MG-908, MG-956: a word that looks like a key is refused, by `mg_evidence` and by its `op` (seven short program starts)
     evidence.key_like_word_refused
     # MG-737: the operator's transcripts, asked from mg_evidence without Python (new, not timed yet)
-    evidence.op_transcript_schema evidence.op_transcript_redaction)
+    evidence.op_transcript_schema evidence.op_transcript_redaction
+    # MG-4168: a title whose newest revision is damaged or missing
+    evidence.history_title evidence.history_prov)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
