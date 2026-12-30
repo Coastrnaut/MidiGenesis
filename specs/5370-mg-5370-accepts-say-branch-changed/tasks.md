@@ -50,3 +50,8 @@ Independent test: slots acceptAsksNothingMore, partAsksNothingMore, ownEditIsNev
 ## Dependencies
 
 T001, T003, T006, T008, T010 (one commit) before T002; that before T004, T007, T009. T005 with T004. T011 to T014 last. The first story alone is already useful.
+
+## Phase 8: Convergence
+
+- [ ] T015 Test in tests/gui/test_mg5370_accepts_changed_branch.cpp: the decisions window is closed, or another branch is opened, while the question of Accept part is open; nothing is stored per Edge Cases (partial)
+- [ ] T016 Say in spec.md which stated behaviour of MG-508 and MG-1382 this feature replaces (refused as stale) and which older test follows it (tests/gui/test_ab_audition.cpp, acceptKeepsLocksAndNewerEdits) per FR-003, FR-004 (partial)
