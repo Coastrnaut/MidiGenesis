@@ -747,7 +747,6 @@ MG_TEST_MAIN(role_loop_resume_check) {
             records.onNotRecorded = [&](const UnrecordedAnswer&) { ++toldLost; };  // MG-5292
             return rolesAskedAgain(project(), cfg, std::move(records));
         };
-        f.store.setReadOnly(true);  // nothing could be recorded, and the look has no answer to lose
         auto same = look("ck", "");
         check(same.ok() && same.value().empty(), "the same request: no role is asked again");
         auto other = look("ck", "another-model");
@@ -759,7 +758,6 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(model.calls() == 0 && eventCount(f) == before, "the look sends and records nothing");
         check(gateAsked == 0, "the look never asks the gate of the run");
         check(toldLost == 0, "5292: the look tells nobody of a lost answer");
-        f.store.setReadOnly(false);
 
         std::vector<int> asked;  // the calls that were left
         bool yes = false;
@@ -793,6 +791,29 @@ MG_TEST_MAIN(role_loop_resume_check) {
         check(last.ok() && last.value().size() == 1 && last.value()[0].callsLeft == 0, "the look says that no call is left");
         go(model, "third-model");
         check(model.calls() == 2 && asked.size() == 3 && asked.back() == 0 && eventCount(f) == spent, "no call left: nothing is sent or recorded, also after Yes");
+    }
+
+    // ---- MG-5292: a stored failure whose code says "not recorded": a run that replays it tells of a lost answer, the look must not ----
+    {
+        Fixture f;
+        check(f.setup(), "fixture (5292 look)");
+        ai::ScriptedModelProvider first("qwen-mock", ai::localCompatibleCapabilities(false), {failed(ai::FailureKind::MalformedResponse, "toolloop.record", 200)});
+        runSession(first, f.policy("cz"));
+        check(first.calls() == 1 && f.loop("cz").countedSends == 1, "5292: one request that counts, so the look reads its record");
+        const std::size_t before = eventCount(f);
+        int told = 0;
+        const auto telling = [&] {
+            auto records = f.records("cz");
+            records.onNotRecorded = [&](const UnrecordedAnswer&) { ++told; };
+            return records;
+        };
+        ai::ScriptedModelProvider model("qwen-mock", ai::localCompatibleCapabilities(false), {endTurn("{}")});
+        const auto looked = rolesAskedAgain(project(), resumed(model, f.policy("cz")), telling());
+        check(looked.ok() && looked.value().empty(), "5292: the same request, so no role is asked again");
+        check(told == 0, "5292: the look passes no word of it on");
+        check(model.calls() == 0 && eventCount(f) == before, "5292: the look sends and records nothing");
+        runSession(model, f.policy(telling()));
+        check(told > 0 && model.calls() == 0, "5292: a run over the same record does tell, so the case can fail");
     }
 
     // ---- MG-4765: a request that may have been charged counts like an answered one; one that the provider refused doesn't ----
