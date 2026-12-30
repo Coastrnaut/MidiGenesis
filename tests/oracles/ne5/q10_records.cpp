@@ -80,6 +80,14 @@ std::vector<JValue> lines(const std::string& text, int& bad) {
     return out;
 }
 
+// The track of a window, from MG-1134's key `<role>@<bars>`; a second window with the very same key is `<role>-2`.
+std::string windowRole(const std::string& key, std::map<std::string, int>& seen) {
+    const std::size_t at = key.find('@');
+    if (at == std::string::npos) return "";
+    const int n = ++seen[key];
+    return key.substr(0, at) + (n > 1 ? "-" + std::to_string(n) : "");
+}
+
 }  // namespace
 
 std::string readFileOrEmpty(const fs::path& p, bool& ok) {
@@ -127,10 +135,11 @@ Case readCase(const fs::path& dir) {
     s.tickRounding = std::max<std::int64_t>(1, num(sj, "tick_rounding", 1));
     if (s.id.empty() || (s.arm != "GEN" && s.arm != "P+"))
         throw Q10Refusal("ne5.input.unreadable", "song.json lacks song_id or arm GEN|P+");
+    std::map<std::string, int> keys;
     if (sj.has("windows") && sj["windows"].kind == JValue::Kind::Array)
         for (const JValue& w : sj["windows"].arr)
             s.windows.push_back(Window{static_cast<int>(num(w, "window")), num(w, "start_tick"), num(w, "end_tick"),
-                                       str(w, "route").empty() ? "provider" : str(w, "route")});
+                                       str(w, "route").empty() ? "provider" : str(w, "route"), windowRole(str(w, "key"), keys)});
     if (sj.has("roles") && sj["roles"].kind == JValue::Kind::Object)
         for (const auto& [role, o] : sj["roles"].obj) s.roles[role] = RoleOut{str(o, "track"), static_cast<int>(num(o, "channel"))};
     if (static_cast<int>(s.windows.size()) > kMaxWindows)
@@ -150,7 +159,8 @@ Case readCase(const fs::path& dir) {
         for (const JValue& a : lines(text, c.answersUnparseable))
             c.answers.push_back(Answer{static_cast<int>(num(a, "window")), str(a, "request_id"), str(a, "bytes_file"),
                                        str(a, "response_sha256"), str(a, "answer_source"),
-                                       static_cast<int>(num(a, "attempt")), flag(a, "accepted")});
+                                       static_cast<int>(num(a, "attempt")), flag(a, "accepted"),
+                                       static_cast<int>(num(a, "from_check"))});
     if ((c.wirePresent = load(c, "wire.jsonl", text)))
         for (const JValue& w : lines(text, c.wireUnparseable))
             c.wires.push_back(Wire{str(w, "request_id"), str(w, "response_sha256"), static_cast<int>(num(w, "window")),
@@ -159,7 +169,8 @@ Case readCase(const fs::path& dir) {
     if (load(c, "receipts.jsonl", text))
         for (const JValue& r : lines(text, ignored))
             c.receipts.push_back(Receipt{str(r, "result_id"), str(r, "tool"), str(r, "song_id"), str(r, "arm"),
-                                         str(r, "draft_state"), flag(r, "delivered_before_answer"), notes(r, "notes")});
+                                         str(r, "draft_state"), flag(r, "delivered_before_answer"), notes(r, "notes"),
+                                         static_cast<int>(num(r, "window"))});
     if (load(c, "native.jsonl", text))
         for (const JValue& r : lines(text, ignored))
             c.natives.push_back(Native{str(r, "kind"), flag(r, "announced"), notes(r, "notes")});

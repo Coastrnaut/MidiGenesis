@@ -8,6 +8,7 @@ set(MG_NE5_SOURCES
     "${MG_NE5_DIR}/ne5.cpp"
     "${MG_NE5_DIR}/q10_records.cpp"
     "${MG_NE5_DIR}/q10_answer_reader.cpp"
+    "${MG_NE5_DIR}/q10_role_result.cpp"
     "${MG_NE5_DIR}/q10_rebuild.cpp"
     "${MG_NE5_DIR}/q10_sidecar.cpp"
     "${MG_NE5_DIR}/q10_classify.cpp"
