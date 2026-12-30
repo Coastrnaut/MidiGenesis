@@ -54,7 +54,7 @@
   tests/gui/test_mg4286_every_page_account.cpp
 - [X] T010 [US3] `replaceKey` chooses the stored key and says so; `saveSettings` keeps the stored key file and account, in
   src/gui/ai_settings_page.h and src/gui/ai_settings_page.cpp
-- [ ] T011 [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
+- [ ] T011 (2026-12-30, open: the code is there, src/gui/settings_window.cpp:347, but no test in the gate's log goes through the classic window) [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
 
 ## Phase 6: Polish
 
@@ -65,7 +65,7 @@
   of commit 3bb541766c but the control `chosen_account_used` fails. Not run on 3bb541766c itself. Never red:
   `rejected_accounts_refused` (a control that came with the fix), and, as separate parts, Retry's new checker at every press,
   FR-007 and the refusal texts.
-- [ ] T014 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: all backlog.mg_4280, 4281, 4286 and 4287 tests and the neighbours of quickstart.md that the gate runs Passed) Green on the fix: `^backlog\.mg_(428[0167])\.` and the neighbours listed in quickstart.md
+- [X] T014 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: all backlog.mg_4280, 4281, 4286 and 4287 tests and the neighbours of quickstart.md that the gate runs Passed) Green on the fix: `^backlog\.mg_(428[0167])\.` and the neighbours listed in quickstart.md
 
 ## Dependencies
 

@@ -39,3 +39,6 @@ each test that T013 names is red with at least one planted fault, but rejected_a
 2026-12-23 take out the part of the fix that decides whose key is used, not the whole fix. No red run exists for: Retry asking
 again at every press, FR-007 (another change in AI settings keeps the chosen account), the texts of FR-003 and FR-008, and the
 classic window reading the settings again (T011). The tests check the first three on the fix.
+
+2026-12-30, after a second check of the ticks: T011 is open again. Its code is there (src/gui/settings_window.cpp:347), but no
+test found in the gate's log goes through the classic window, so the log does not show it. T014 stays closed.
