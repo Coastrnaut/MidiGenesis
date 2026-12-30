@@ -90,6 +90,9 @@ public:
         std::shared_ptr<qt::CredentialStore> credentialStore;  // MG-172: empty = the platform store (MG-989)
         QString credentialTarget;                               // MG-172: empty = MG-169 default target
         QString workspaceDir;  // MG-327 migration flag: attach the document to this song workspace folder (empty = legacy)
+        // MG-4856, ruling 298: workspaceDir must hold a song. launch(), the only way the program makes its window, sets it;
+        // a window made in code without it (tests) may start with a new song in an empty folder.
+        bool workspaceMustExist = false;
         // MG-521: MIDI input interface; empty = native WinMM. Tests inject qt::MockMidiInputPort (MOCK evidence).
         std::function<std::unique_ptr<qt::MidiInputPort>()> midiInputPortFactory;
         // MG-523: MIDI output interface; empty = native WinMM. Tests inject qt::MockMidiOutputPort (MOCK evidence).
@@ -200,6 +203,9 @@ public:
     // for MG-4666's indicator.
     // MG-4803: also names the answers of the song that were not kept, and marks them as told once the person closed the box.
     std::size_t showOpenApiCalls(const std::string& projectId);
+    // MG-5228: after showOpenApiCalls: names the Claude Code calls of the song that were started and have no known end, once in a window
+    // that asks and writes. Starts nothing.
+    void showOpenCliCalls(const std::string& projectId);
     // MG-5231: after showOpenApiCalls: finds the song's stored answers that weren't used; reads only.
     void offerUnusedApiAnswers(const std::string& projectId);
     // The person deleted the records of this song's AI exchanges (Tools > Transcripts): its title and stored answers go too.
@@ -341,6 +347,7 @@ public:
     Status openProject(const QString& path);
     // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
     // doc.open.busy while another open runs.
+    // MG-4856: it never makes a song: a folder without a finished one is refused and stays as it is.
     Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
@@ -504,6 +511,7 @@ private:
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049
+    Status openSongFolder(const QString& dir, const QString& title, bool mayCreate);  // MG-4856
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     std::size_t openApiCalls_ = 0;  // MG-4716
     std::vector<ai::apiroute::UnusedAnswer> unusedApiAnswers_;  // MG-5231
@@ -550,7 +558,10 @@ private:
     MglEditorPanel* mgl_ = nullptr;
     QTimer* autosave_;
     QLabel* autosaveLabel_ = nullptr;  // MG-3913: "Autosave failed" during a failure streak, empty otherwise
+    bool askingRecovery_ = false;      // MG-4877: the question about a recovery file is open
     bool autosaveFailing_ = false;     // MG-3913: inside a failure streak
+    QPointer<QWidget> autosaveTooLarge_;  // MG-4922: says once that a song is too large for the journal
+    bool autosaveTooLargeTold_ = false;
     QLabel* saveBadge_ = nullptr;  // MG-342: save status (pending / saving / saved version N / failed)
     QLabel* branchBadge_ = nullptr;  // MG-382: active branch as text (attached workspaces only)
     QAction* retrySave_ = nullptr;      // MG-342: explicit retry after a storage failure

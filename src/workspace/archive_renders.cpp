@@ -161,7 +161,7 @@ Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) 
         const std::string scoreHash = rec.value()->scoreHash;
         auto blob = reader.blobs().get(scoreHash, BlobKind::Score);
         if (!blob.ok()) return R::fail("ws.archive.render", "a head score cannot be read");
-        auto sj = Json::parse(blob.value());
+        auto sj = Json::parse(blob.value(), Json::ownTextLimits(kMaxBlobBytes));  // MG-4922
         if (!sj.ok()) return R::fail("ws.archive.render", "a head score is not JSON");
         auto score = compositionFromJson(sj.value());
         if (!score.ok()) return R::fail("ws.archive.render", "a head score does not load");

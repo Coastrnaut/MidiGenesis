@@ -163,7 +163,7 @@ void checkSongs(mgh::Report& rep, const Planted& pl, const JsonValue& man, const
     }
     const std::map<std::string, std::string> want = {
         {"file", "release/reference_plan_s7.mid"}, {"kind", "midi"}, {"experiment", "E93"}, {"arm", "release"},
-        {"unit", "reference_plan"}, {"seed", "7"}, {"sha256", mgh::sha256Hex(bytes)}};
+        {"unit", "reference_plan"}, {"seed", "7"}, {"model", ""}, {"sha256", mgh::sha256Hex(bytes)}};
     bool listed = false;
     for (const auto& row : rows) {
         bool all = true;
@@ -197,23 +197,22 @@ void checkErrorMode(mgh::Report& rep, const Env& env) {
     SetErrorMode(0);
     const std::string probe = "import ctypes; print(ctypes.windll.kernel32.GetErrorMode())";
     std::string scripts = (env.repo / "scripts" / "experiments").string();
-    for (const char* mod : {"json", "freeze", "run_experiment", "evidence", "studio", "corpus"}) {
-        const std::string code = "import subprocess, sys; sys.path.insert(0, r'" + scripts + "'); import " + mod +
+    for (const char* mod : {"json", "freeze", "run_experiment", "evidence", "studio", "corpus", "validity"}) {
+        // Prints the mode that the module asked for itself (0 when it asked for none), then the grandchild's mode.
+        const std::string code = "import ctypes, subprocess, sys; k = ctypes.windll.kernel32; real = k.SetErrorMode; asked = [0]; "
+                                 "k.SetErrorMode = lambda m: (asked.append(m), real(m))[1]; sys.path.insert(0, r'" + scripts + "'); real(0); import " + mod +
                                  "; r = subprocess.run([sys.executable, '-I', '-c', '" + probe +
-                                 "'], capture_output=True, text=True); print(r.stdout.strip())";
+                                 "'], capture_output=True, text=True); print(asked[-1], r.stdout.strip())";
         const auto r = runProc(env.python.string(), {"-I", "-c", code}, {}, {}, 120.0);
-        long long mode = -1;
+        long long asked = -1, mode = -1;
         std::istringstream in(r.out);
-        std::string w, last;
-        while (in >> w) last = w;
-        if (r.exitCode == 0 && !last.empty()) {
-            try { mode = std::stoll(last); } catch (...) { mode = -1; }
-        }
-        const bool set = mode >= 0 && (mode & 0x8003) == 0x8003;
+        const bool read = r.exitCode == 0 && in >> asked >> mode;
+        // json is the control: it asks for nothing. Its grandchild's mode says nothing in a gate, because the gate's test
+        // launcher (mg_job_run) sets the mode of every process that starts, whoever started it.
         const bool wantSet = std::string(mod) != "json";
-        rep.check(mode >= 0 && set == wantSet, "RN-001",
-                  std::string(mod) + ": a grandchild's error mode is " + std::to_string(mode) + " (want 0x8003 " +
-                      (wantSet ? "set" : "clear") + "): " + tail(r.err, 300));
+        rep.check(read && (wantSet ? (asked & 0x8003) == 0x8003 && (mode & 0x8003) == 0x8003 : asked == 0), "RN-001",
+                  std::string(mod) + ": it asked for error mode " + std::to_string(asked) + " and a grandchild has " + std::to_string(mode) +
+                      (wantSet ? " (want 0x8003 set in both): " : " (want no request, 0): ") + tail(r.err, 300));
     }
     SetErrorMode(saved);
 #else
@@ -325,7 +324,7 @@ int caseRunner(const Env& env) {
         }
     }
     rep.check(r.exitCode == 0 && isNull(man.find("fixture_set_sha256")) && fx && contains(str(*fx, {"detail"}), "missing"),
-              "RN-024", "missing fixture manifest not recorded as null: " + canon(man.find("fixture_set_sha256")) + " " + canon(fx));
+              "RN-025", "missing fixture manifest not recorded as null: " + canon(man.find("fixture_set_sha256")) + " " + canon(fx));
     return rep.finish();
 }
 

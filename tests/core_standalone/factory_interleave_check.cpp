@@ -371,6 +371,7 @@ MG_TEST_MAIN(factory_interleave_check) {
             writeFile(attempt / "record.json", Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(std::int64_t{1799999900})},
                                                                {"request_sha256", readJson(attempt.parent_path().parent_path().parent_path() / "run.json")["cells"].asArray()[2]["request_sha256"]}}).dump());
             writeFile(attempt / "stream.jsonl", R"({"type":"system","subtype":"init","session_id":"s","model":"m","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"ANTHROPIC_API_KEY"})" "\n");
+            writeFile(root / "fault-kept" / ("run" + second) / "events.log", "2027-01-15T07:58:20Z\tstart\t3\t1\tsending\t\n");  // written before each send (MG-4833)
             auto stopped = f.go(28, "fault-kept");
             check(stopped.ok() && stopped.value().code == "factory.api_key_source" && stopped.value().exitCode == 5 && f.log.sends.empty() &&
                       stopped.value().message.find("run " + second + ": Song 3: ") == 0,

@@ -290,6 +290,9 @@ had sent before: how many requests were answered (the Claude API charges them; a
 - **Requests of the tab AI verbs whose record wasn't closed** (Claude API): shown once each time the song opens, with
   time, model, key label and amount, grouped by what the song's spending record knows about them. The studio does not send
   them again; see [details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api).
+- **Claude Code calls without a known end**: calls that were started and whose end was never recorded, for example because the
+  studio was stopped while Claude Code worked. Each is named once, with time, call number, model and kind. The studio does not
+  start them again.
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
@@ -610,7 +613,7 @@ This is the actual behaviour of a song session in a workspace project.
 | You assign a task to a role and provider | The assignment, in the task's assignment history | The task with its provider profile |
 | Before a request is sent | The request intent, its budget reservation and a journal entry, in one save; if saving fails, new requests pause (`ws.journal.persistence`) | Nothing is sent until this save succeeds |
 | The request is sent | A dispatch mark, saved before the request leaves | The task is running |
-| An AI verb request (Create, Ask, Section edit, Global change) is sent | On the Claude API route: its budget reservation and dispatch mark in the song's provider ledger, saved before it leaves. On the Claude Code route: one line in the song's `calls.jsonl`. Neither keeps a journal entry (MG-4610) | The send's outcome in the AI panel |
+| An AI verb request (Create, Ask, Section edit, Global change) is sent | On the Claude API route: its budget reservation and dispatch mark in the song's provider ledger, saved before it leaves. On the Claude Code route: one line in the song's `started.jsonl` before Claude Code starts, and one in its `calls.jsonl` when the call ends. If either route can't save the record of a finished call, the panel says so and sends nothing more until it is saved. Neither keeps a journal entry (MG-4610) | The send's outcome in the AI panel |
 | A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
 | A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
 | An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |

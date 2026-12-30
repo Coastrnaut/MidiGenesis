@@ -249,6 +249,10 @@ MG_TEST_MAIN(role_fallback_check) {
         check(a.prov.fallbackCode == kFallbackRefusal, "refusal: refusal");
         a = ask(reply(true, "not json", ai::StopReason::EndTurn, "end_turn"));
         check(a.prov.fallbackCode == kFallbackInvalidAnswer, "non-JSON: invalid_answer");
+        auto m = reply(false, "", ai::StopReason::EndTurn, "end_turn");
+        m.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "response.malformed_json", "not JSON (mock)");
+        a = ask(m);
+        check(a.prov.fallbackCode == kFallbackInvalidAnswer, "non-JSON refused by the reply check: invalid_answer");
         auto s = reply(false, "", ai::StopReason::None, "");
         s.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "server error (mock)", 500);
         a = ask(s);

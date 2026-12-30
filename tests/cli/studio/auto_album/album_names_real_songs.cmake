@@ -1,7 +1,8 @@
 # MG-4262 cli.album_names_real_songs: an album names only songs that were made, and what the compiler warns about reaches the person
 # (midigenesis_ws, offline, made-up songs).
 #  - refused: `studio auto album` with one bad text, two bad texts, a text without a part, and as a dry run: exit 5, orch.auto.loop.plan, every
-#    bad track with its line and the compiler's message; no branch and no album is written.
+#    bad track with its line and the compiler's message; no branch and no album is written. An empty text: exit 4, the brief is refused and
+#    names the first such track.
 #  - warned: a song whose bass is silent and one whose bass another engine plays, through `album add-track` (JSON and text),
 #    `studio album add-track`, `studio auto run` and `studio auto album`.
 #  - quiet: a good song through the same commands has no warning and none of the new fields, except the number 0 of `album add-track`.
@@ -67,6 +68,7 @@ song(silent "ENGINE bass_root_fifth; ROLE BASS; REGISTER C#2..C#2")
 song(swapped "ENGINE bass_walking; ROLE BASS; REGISTER C2..G2")
 file(WRITE "${WORK}/bad.mgl" "MGL 1\nCOMPOSITION \"bad\"\nKEY G_MAJOR\nSECTION A 4 BARS\nHARMONY main { H7 }\n")
 file(WRITE "${WORK}/no_part.mgl" "MGL 1\n")
+file(WRITE "${WORK}/empty.mgl" "")
 
 # Writes NAME.json, an album of the two songs FIRST and SECOND.
 function(brief name first second)
@@ -97,6 +99,9 @@ project(refused)
 ws(studio branch list --project "${WORK}/refused" --json)
 string(JSON _branches GET "${out}" result branches)
 # refusal WHAT FIRST SECOND PATTERN [OPTIONS]: the run is refused with this message and nothing is written.
+set(_refused_exit 5)
+set(_refused_code "orch.auto.loop.plan")
+set(_refused_end "Nothing was written[.]$")
 function(refusal what first second pattern)
     brief("${what}" ${first} ${second})
     file(SHA256 "${WORK}/refused/workspace.sqlite" _store)
@@ -105,12 +110,14 @@ function(refusal what first second pattern)
     if(NOT _store_after STREQUAL _store)
         fail("${what}: the refused run changed the file of the workspace")
     endif()
-    expect_exit(5 "${what}")
+    expect_exit(${_refused_exit} "${what}")
     value(_code error code)
-    expect_text(_code "^orch[.]auto[.]loop[.]plan$" "${what}: code")
+    if(NOT _code STREQUAL _refused_code)
+        fail("${what}: code '${_code}', want ${_refused_code}")
+    endif()
     value(_message error message)
     expect_text(_message "${pattern}" "${what}: message")
-    expect_text(_message "Nothing was written[.]$" "${what}: message")
+    expect_text(_message "${_refused_end}" "${what}: message")
     ws(studio branch list --project "${WORK}/refused" --json)
     value(_now result branches)
     if(NOT _now STREQUAL _branches)
@@ -123,6 +130,13 @@ refusal(second good bad "^track t2 \"Second\" [(]line 5[)]: .mgl[.]parse[.]bad_c
 refusal(both bad bad "^track t1 \"First\" [(]line 5[)]: .*; track t2 \"Second\" [(]line 5[)]: ")
 refusal(no_part no_part good "^track t1 \"First\": .orch[.]auto[.]loop[.]no_part. ")
 refusal(dry good bad "^track t2 \"Second\" " --dry-run)
+# An empty text is refused with the brief, before any text is compiled (the bad text of t2 is not named).
+set(_refused_exit 4)
+set(_refused_code "studio.parse.album_brief")
+set(_refused_end "^plan of track 't1' must be a non-empty MGL text$")
+refusal(empty_first empty bad "'t1'")
+set(_refused_end "^plan of track 't2' must be a non-empty MGL text$")
+refusal(empty_second bad empty "'t2'")
 
 # ---- warned and quiet ----
 # The warning of the compiler and the entry of the list; `none` for the good song.

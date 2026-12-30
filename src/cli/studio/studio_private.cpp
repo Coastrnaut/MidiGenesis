@@ -9,8 +9,10 @@
 #include "studio_core.h"
 
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/workspace/cli_driver.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/private_present.h"
 
 namespace mg::studio {
@@ -128,7 +130,9 @@ Result<Json> cmdAdd(Invocation& inv) {
     ws::PrivateMarksChange step;
     step.branch = inv.branch();
     step.add = std::move(mark).take();
-    return change(inv, step, ws::privateMarkNotice(ws::earlierSends(inv.service.store(), inv.projectDir)));
+    ws::EarlierSends sends = ws::earlierSends(inv.service.store(), inv.projectDir, pathToUtf8(ws::studioDataFolder()));
+    sends.otherStudios = true;  // MG-5354: where a studio with --profile keeps its records isn't known here
+    return change(inv, step, ws::privateMarkNotice(sends));
 }
 
 Result<Json> cmdRemove(Invocation& inv) {

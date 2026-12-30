@@ -29,8 +29,9 @@ inline constexpr int kFaultFormatVersion = 1;
 inline constexpr const char* kMockLabel = "mock";
 
 // `None` is the record value of a call without a schedule entry; it is never accepted in a schedule.
-enum class FaultClass { None, Refusal, MalformedOutput, TruncatedStream, Timeout, RateLimited, ServerError, UncertainDelivery, Latency, Usage };
-std::string faultClassName(FaultClass c);                       // none | refusal | malformed_output | ... | usage
+enum class FaultClass { None, Refusal, MalformedOutput, TruncatedStream, Timeout, RateLimited, ServerError, UncertainDelivery, Latency, Usage,
+                        OutputLimit };  // output_limit (MG-4205): cut before any answer, as the Claude adapter reports it (response.truncated)
+std::string faultClassName(FaultClass c);                       // none | refusal | malformed_output | ... | usage | output_limit
 std::optional<FaultClass> parseFaultClass(std::string_view s);  // schedulable classes only (not "none")
 
 struct FaultEntry {

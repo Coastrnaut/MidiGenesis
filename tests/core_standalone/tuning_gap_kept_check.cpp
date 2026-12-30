@@ -22,6 +22,10 @@ namespace {
 using namespace mg;
 using Bytes = std::vector<std::uint8_t>;
 
+// MG-3916 SC-003: sha256 of the V3 file of the test song with its tuning record removed (recorded from this test's
+// first run on integ/rolling 8d6b3e0d23; the bytes before MG-3916 are pinned by tuning_table_check's same_bytes corpus).
+constexpr const char* kPlainSongSha256 = "552658fa1fa4cb1a7f4a49ab87f5900809c1f006e944f39e63eb10d3523e78a1";
+
 midi::SongTuning tuning() {
     midi::SongTuning t;
     t.name = "planted";
@@ -168,6 +172,50 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
         return d.kind == "tuning_gap" && d.disposition == "dropped" && d.detail.rfind("1 notes kept on the channel's bend", 0) == 0;
     }));
 
+    // Convergence T010 (research R208): key tuning changes tuning program 0 for every channel. Two parts (P13 on channel 14,
+    // P14 on channel 15) each hold a gap note on key 62 at 0..480 with different channel bends: one key tuning cannot serve
+    // both, so neither is tuned by key; both are reported dropped and the file carries no key tuning that the other hears.
+    // (Notes that start together take the channel bend from the lowest key up, so each part's lower note keeps the bend.)
+    Composition twoParts = crowded({{0, 0, 480, 55, 90}, {0, 0, 480, 62, 90}});
+    twoParts.tracks[13].notes = {{twoParts.allocateId(), 0, 480, 60, 90}, {twoParts.allocateId(), 0, 480, 62, 90}};
+    midi::SmfExportReport twoReport;
+    const Bytes twoFile = midi::writeSmf(midi::compositionToSmf(twoParts, midi::SmfExportVersion::V3, &twoReport));
+    int twoKeyTuned = 0, twoNotKept = 0;
+    for (const auto& g : twoReport.tuningGaps) { twoKeyTuned += g.keyTuned; twoNotKept += g.notKept; }
+    std::fprintf(stderr, "two parts: %zu rows, tuned by key %d, not kept %d, out of tune %d\n", twoReport.tuningGaps.size(), twoKeyTuned,
+                 twoNotKept, outOfTune(twoFile));
+    CHECK(twoReport.tuningGaps.size() == 2 && twoKeyTuned == 0 && twoNotKept == 2);
+    CHECK(!hasKeyTuning(twoFile));
+    CHECK(outOfTune(twoFile) == twoNotKept);  // every note heard out of tune is one the report names
+    // A plain note of another part on the same key (P12 plays 62 with its own bend) also keeps a gap's key tuning away.
+    Composition shared = kept;
+    shared.tracks[12].notes[0].pitch = 62;
+    midi::SmfExportReport sharedReport;
+    midi::compositionToSmf(shared, midi::SmfExportVersion::V3, &sharedReport);
+    CHECK(sharedReport.tuningGaps.size() == 1 && sharedReport.tuningGaps[0].keyTuned == 1 && sharedReport.tuningGaps[0].notKept == 1);
+
+    // MG-5363: in version 1 the end of a key tuning waits for the part's later note on the key (62 at 0..480 and 240..720, so
+    // until 720). Another part's note (P12, on its own channel) or a note of the part with its own bend that starts during the
+    // wait would sound with that key tuning. Then no note is tuned by key, and both 62s are named. In `chain` the 61 holds the
+    // part's bend until 1080, so all three 62s are without a channel and the wait of the first goes over two overlaps, to 1080.
+    struct Wait { const char* name; std::vector<Note> last; Tick other; int keyTuned, notKept; };
+    const std::vector<Note> two{{0, 0, 480, 61, 90}, {0, 0, 480, 62, 90}, {0, 240, 480, 62, 90}};
+    std::vector<Note> three = two;
+    three.push_back({0, 600, 480, 62, 90});  // starts during the wait; the part's own channel is free again, so it has a bend
+    const std::vector<Note> chain{{0, 0, 1080, 61, 90}, {0, 0, 480, 62, 90}, {0, 240, 480, 62, 90}, {0, 600, 480, 62, 90}};
+    for (const Wait& w : {Wait{"another part during the wait", two, 600, 0, 2}, Wait{"another part at its end", two, 720, 0, 2},
+                          Wait{"another part after it", two, 960, 1, 1}, Wait{"another part in a longer chain", chain, 900, 0, 3},
+                          Wait{"the longer chain alone", chain, -1, 2, 1}, Wait{"own note with a bend", three, -1, 0, 2}}) {
+        Composition song = crowded(w.last);
+        if (w.other >= 0) song.tracks[12].notes.push_back({song.allocateId(), w.other, 60, 62, 90});
+        midi::SmfExportReport r;
+        const Bytes bytes = midi::writeSmf(midi::compositionToSmf(song, midi::SmfExportVersion::V1, &r));
+        const int keyTuned = r.tuningGaps.size() == 1 ? r.tuningGaps[0].keyTuned : -1, notKept = r.tuningGaps.size() == 1 ? r.tuningGaps[0].notKept : -1;
+        std::fprintf(stderr, "wait, %s: tuned by key %d, not kept %d\n", w.name, keyTuned, notKept);
+        CHECK(keyTuned == w.keyTuned && notKept == w.notKept);
+        CHECK(hasKeyTuning(bytes) == (w.keyTuned > 0));
+    }
+
     // An unreadable record: one item for the song.
     Composition broken = kept;
     broken.metadata[midi::kTuningMetadata] = "planted 0 1 two";
@@ -183,7 +231,12 @@ MG_TEST_MAIN(tuning_gap_kept_check) {
     Composition plain = kept;
     plain.metadata.erase(midi::kTuningMetadata);
     midi::SmfExportReport plainReport;
-    CHECK(!hasKeyTuning(midi::writeSmf(midi::compositionToSmf(plain, midi::SmfExportVersion::V3, &plainReport))) && plainReport.tuningGaps.empty());
+    const Bytes plainBytes = midi::writeSmf(midi::compositionToSmf(plain, midi::SmfExportVersion::V3, &plainReport));
+    CHECK(!hasKeyTuning(plainBytes) && plainReport.tuningGaps.empty());
+    // SC-003: the song without tuning exports byte-identically; its file hash is recorded here.
+    const std::string plainHash = sha256Hex(std::string(plainBytes.begin(), plainBytes.end()));
+    std::printf("song without tuning: %zu bytes, sha256 %s\n", plainBytes.size(), plainHash.c_str());
+    CHECK(plainHash == kPlainSongSha256);
     Composition roomy = kept;
     roomy.tracks.resize(3);
     midi::SmfExportReport roomyReport;

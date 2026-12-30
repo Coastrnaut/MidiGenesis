@@ -3,8 +3,8 @@
 // readings are not shared here, so the third usage start of the fake is the first after-send reading; it answers after 5 s.
 // The stop of MG-3930 must come before that reading: its reply_unsaved event is in events.log while the reading is still
 // held, no start line follows it, the run ends with exit 5, and the printed line names the file. NOT: the same run without
-// the folder sends all 4. KILL: the runner ended during the held reading and started again sends no cell twice and never
-// takes cell 1 for answered.
+// the folder sends all 4. KILL: the runner ended during the held reading. Started again it can't read cell 1's output, so it says that
+// and stops before any send (MG-5006 FR-013); the start after it sends the songs that are left, no cell twice, and cell 1 not again.
 // The checks go by the order of the events, not by a number of sends: when cell 2 ends before cell 1, its job may start
 // cell 3 before cell 1's failure is known, and that is allowed. When cell 1's reply comes while the second job is still reading the
 // usage for cell 2, cell 2 rightly never starts (MG-5223); core.factory_run holds a second send under way with a barrier.
@@ -227,15 +227,21 @@ MG_TEST_MAIN_ARGS(factory_unsaved_two_jobs, int argc, char** argv) {
         check(b.rigged && b.eventDuringRead, "KILL: the stop was recorded before the runner was ended");
         // The second job may not have booked cell 2 yet; cell 2 is then sent after the restart, and only then.
         check(sent(r, 1, 1) && !startAfterStop(read(r + "/events.log")), "KILL: no send started between the stop and the end");
+        const QByteArray before = read(r + "/events.log"), kept = read(cellDir(r, 1, 1) + "/record.json");
+        Out told = run(ws, runArgs(r), {ok});
+        check(told.code == 5 && (told.out + told.err).contains("factory.isolation_void") && (told.out + told.err).contains("(stream.jsonl) can't be read") &&
+                  read(r + "/events.log").count("\tstart\t") == before.count("\tstart\t"),
+              "KILL: the next start names the output that can't be read and stops before any send: exit " + std::to_string(told.code) + "\n" +
+                  told.out.toStdString() + told.err.toStdString());
         Out again = run(ws, runArgs(r), {ok});
         const QByteArray log = read(r + "/events.log");
         bool once = true;
         for (int cell = 1; cell <= 4; ++cell) once = once && starts(log, cell) == 1 && sent(r, cell, 1) && !sent(r, cell, 2);
         check(once, "KILL: every cell is sent exactly once in all, cell 1 is not sent again: exit " + std::to_string(again.code) + "\n" + log.toStdString() + again.err.toStdString());
         const QString state = record(r, 1, 1).value("state").toString();
-        check(again.code == 3 && log.contains("\tuncertain\t1\t1\t") && state != "replied" &&
-                  QRegularExpression("(^|\\n)1\\t[^\\n]*uncertain").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),
-              "KILL: cell 1 stays open for a person after the restart, shown as uncertain (exit 3): exit " + std::to_string(again.code) + ", state " +
+        check(again.code == 3 && log.contains("\trecovered\t1\t1\tfailed\tcli.isolation_void") && state != "replied" && read(cellDir(r, 1, 1) + "/record.json") == kept &&
+                  QRegularExpression("(^|\\n)1\\t[^\\n]*\\tfailed\\t").match(QString::fromUtf8(read(r + "/status.tsv"))).hasMatch(),
+              "KILL: cell 1 stays open for a person, shown as failed, its record as it was (exit 3): exit " + std::to_string(again.code) + ", state " +
                   state.toStdString() + "\n" + read(r + "/status.tsv").toStdString());
     }
 

@@ -157,6 +157,32 @@ int checkDroppedPaths() {
     return 0;
 }
 
+// MG-4911: the tempo of a file of song version 0 is read, so the import does not call it "not imported".
+int checkVersionZeroTempo() {
+    const auto fileOf = [](const char* name, const char* body) {
+        const fs::path p = g_dir / name;
+        const std::string b(body);
+        const std::string whole = mg::projectText(song(60, false));
+        auto header = mg::Json::parse(whole.substr(0, whole.find('\n')));
+        header.value()["contentSha256"] = mg::sha256Hex(b);
+        writeAll(p, header.value().dump() + "\n" + b + "\n");
+        return u8(p);
+    };
+    auto r = readLegacy(fileOf("v0.mgproj", R"({"schema":"midigenesis.composition","schemaVersion":0,"title":"Old","ppq":960,"bpm":90,"nextId":1,"tracks":[]})"),
+                        LegacyFormat::Project);
+    CHECK(r.ok());
+    CHECK(r->envelope.score.timeMap.ppq() == 960);
+    for (const auto& d : r->dropped) CHECK(d.where != "/bpm" && d.where != "/ppq");
+    // A tempo that is no number was not read: that is said, with the tempo used instead.
+    auto t = readLegacy(fileOf("v0-text.mgproj", R"({"schema":"midigenesis.composition","schemaVersion":0,"title":"Old","ppq":960,"bpm":"90","nextId":1,"tracks":[]})"),
+                        LegacyFormat::Project);
+    CHECK(t.ok());
+    bool named = false;
+    for (const auto& d : t->dropped) named = named || (d.where == "/bpm" && d.what.find("120 BPM") != std::string::npos);
+    CHECK(named);
+    return 0;
+}
+
 int checkMidi() {
     // A MIDI file from the legacy writer imports with the legacy importer's score.
     const fs::path p = g_dir / "song.mid";
@@ -334,7 +360,7 @@ MG_TEST_MAIN(workspace_legacy_import_core_check) {
     const mgtest::TempGuard tempGuard(g_dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(g_dir);
     int rc = 0;
-    for (auto f : {checkFormats, checkDroppedPaths, checkProject, checkProjectUnknownFieldsAndCorruption, checkMidi, checkMgl, checkJournal, checkSongText})
+    for (auto f : {checkFormats, checkDroppedPaths, checkVersionZeroTempo, checkProject, checkProjectUnknownFieldsAndCorruption, checkMidi, checkMgl, checkJournal, checkSongText})
         if (f() != 0) rc = 1;
     std::error_code ec;
     fs::remove_all(g_dir, ec);

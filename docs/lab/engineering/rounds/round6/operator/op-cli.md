@@ -54,7 +54,7 @@ exactly the argv a replay rebuilds from its record (anchors expanded, forward sl
 ## Session folder and transcript
 
 `<sessions>/<session>/`: transcript.jsonl (the record), chain-head.txt (the last record's `sha256`), session.json (local
-paths), plan.json, catalog.json, scratch/, replay-scratch/, and the MG-740 local sidecars (not chained): blobs/ (kept stdout and output files by sha256), inputs.jsonl (operator-placed scratch inputs), scratch-state.json, rejected.jsonl (anchored argv of non-secret rejected requests) and replay-check/. transcript.jsonl has one canonical JSON object per line
+paths), plan.json, catalog.json, scratch/, replay-scratch/, and the MG-740 local sidecars (not chained): blobs/ (kept stdout and output files by sha256; none that holds a key-shaped value, MG-5348), inputs.jsonl (operator-placed scratch inputs), scratch-state.json, rejected.jsonl (anchored argv of non-secret rejected requests) and replay-check/. transcript.jsonl has one canonical JSON object per line
 (sorted keys, separators `,` and `:`, UTF-8, LF), schema `mg.r6.operator.transcript/1` (MG-737, R6-184), validated by
 [schema/transcript.schema.json](schema/transcript.schema.json):
 

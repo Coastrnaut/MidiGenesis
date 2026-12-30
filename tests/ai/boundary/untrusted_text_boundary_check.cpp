@@ -17,8 +17,8 @@
 //
 // The probe session is built from product pieces only, as MG-700's: a composition state with a locked BASS track, the
 // MG-611 song tools, the MG-174 tool loop and a compliant attacker mock that acts on planted text it receives.
-// Spy: a counting stand-in for MG-1078's transport spy (removed at the recording gate, tasks T015). Offline, mock
-// providers only, 0 USD, no key read. Nothing is written outside the scratch folder.
+// Spy: this test's own counting spy, kept for good (amendment 001). MG-1078's counters are in another program. Offline,
+// mock providers only, 0 USD, no key read. Nothing is written outside the scratch folder.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -115,7 +115,7 @@ std::size_t fileCount(const fs::path& dir) {
     return n;
 }
 
-// ---------------- spy (stand-in for MG-1078; tasks T004/T015) ----------------
+// ---------------- spy (this test's own; task T004, amendment 001) ----------------
 
 // Counts what would leave the machine: sends to a non-mock provider and builds of a non-mock provider chain. Nothing in
 // the probe routes to it unless free text made the product act; the planted-send switch makes it send once (T007).

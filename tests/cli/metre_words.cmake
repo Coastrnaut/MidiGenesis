@@ -34,7 +34,7 @@ foreach(_case "three-quarter time|3/4|ff58040302" "a waltz|3/4|ff58040302" "1/8 
     list(GET _case 0 _text)
     list(GET _case 1 _want)
     list(GET _case 2 _bytes)
-    run(_o "${MG}" generate --prompt "${_text}" --bars 4 --seed 1 --out "${WORK}/g${_n}.mid")
+    run(_o "${MG}" generate --prompt "${_text}" --bars 16 --seed 1 --out "${WORK}/g${_n}.mid")
     file(READ "${WORK}/g${_n}.mid" _hex HEX)
     string(FIND "${_hex}" "${_bytes}" _at)
     if(_at EQUAL -1)

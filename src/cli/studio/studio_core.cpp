@@ -125,6 +125,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.rights.not_imported", kExitRefused},   // MG-1290: a song of the person's own has no rights question
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
+        {"studio.song.attempts_failed", kExitValidation},  // MG-5330: no attempt of the plan gave a song
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
@@ -179,7 +180,8 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.rights.not_imported" ||  // MG-1290
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
-        if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
+        if (code == "studio.song.plan" || code == "studio.song.attempts_failed" || code == "studio.report.false")
+            return kExitValidation;  // MG-696; MG-5330; MG-3039
         if (code == "studio.critique.reply_not_json") return kExitProvider;  // MG-1196
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path
@@ -254,6 +256,7 @@ int exitCodeFor(std::string_view codeView) {
                                                      "ws.bridge.token",
                                                      "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
+    if (code == "ws.schema.newer") return kExitRefused;  // MG-4909: a song of a newer program version
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
     if (code == "ws.album.token") return kExitUsage;
@@ -1370,6 +1373,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            if (!access.note.empty()) err << access.note << "\n";  // MG-5235
             damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's

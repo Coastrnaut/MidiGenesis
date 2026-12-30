@@ -67,7 +67,7 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2334 (R8-061, extends MG-139): consent for a server on another computer, and the checked address.
     foreach(_mg2334 IN ITEMS "ac01|lanConsentTexts|lanTextVersionAsksAgain|lanNeedsConsentEveryPolicy|loopbackAndClaudeUnchanged|publicCompatibleKeepsCloudText|revertFails"
-                             "ac02|mismatchRefused|equalPassesToGuard|originTable|factoryMismatchRefused|factorySetsCheckedOrigin|redirectNeverFollowed|revertFails")
+                             "ac02|mismatchRefused|equalPassesToGuard|originTable|originTableThroughTheTransport|factoryMismatchRefused|factorySetsCheckedOrigin|redirectNeverFollowed|revertFails")
         string(REPLACE "|" ";" _mg2334 "${_mg2334}")
         list(POP_FRONT _mg2334 _name)
         add_test(NAME backlog.r8_061.${_name} COMMAND mg_qt_tests test_mg2334_local_network_consent ${_mg2334})
@@ -476,6 +476,13 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_real_validation_authz PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_authz PROPERTIES TIMEOUT 300)
     target_compile_definitions(test_real_validation_authz PRIVATE MG_RV_SOURCE="${CMAKE_CURRENT_SOURCE_DIR}/tools/real_validation.cpp")
+    # MG-5229: a real dry run with a share takes no lock, opens no live record and says so (no request, folders of the test).
+    foreach(_mg5229 IN ITEMS dryRunTakesNoLock dryRunOpensNoLiveRecord dryRunSaysWhatItDidNotRead dryRunLeavesTheRecordOfARunAlone
+            practiceDryRunAddsNothingToAResult)
+        add_test(NAME backlog.mg_5229.${_mg5229} COMMAND $<TARGET_FILE:mg_qt_tests> test_real_validation_authz ${_mg5229})
+        set_tests_properties(backlog.mg_5229.${_mg5229} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;MG_NO_LIVE_CALLS=1")
+    endforeach()
     # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
     # Serial because it times the reservation check (under 5 ms each) and races two of its own processes over the spend lock.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
@@ -730,7 +737,7 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced|mg1320_consent_windows)$")
+        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced|mg1320_consent_windows|mg5228_send_records|mg5354_earlier_sends)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -1127,6 +1134,18 @@ if(MIDIGENESIS_BUILD_QT)
         separate_arguments(_mg4146_slots)
         add_test(NAME backlog.mg_4146.${_mg4146_ac} COMMAND mg_studio_tests test_mg4146_ai_authorship ${_mg4146_slots})
         set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5228: a lost call record is said and holds the next send; a cut-off Claude Code call is named once (offscreen, stand-ins).
+    foreach(_mg5228 IN ITEMS apiLostRecordIsSaidAndHolds openingSavesTheKeptLine killedCallIsNamedOnce readOnlyWindowMakesNoPromise startNotSavedStartsNothing endedCallsAreNotNamed notStartedIsMarked runningCallIsNotNamed newSongCallIsNamed)
+        add_test(NAME backlog.mg_5228.${_mg5228} COMMAND mg_studio_tests test_mg5228_send_records ${_mg5228})
+        set_tests_properties(backlog.mg_5228.${_mg5228} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5354: the notice before a mark lists what the AI panel and the New song window sent (offscreen, stand-ins).
+    foreach(_mg5354 IN ITEMS panelSendsAreListed newSongSendsAreListed twoSongsFromOneWindow linkThatCannotBeWritten unusedAnswerStaysWithItsSong songWithoutFolder)
+        add_test(NAME backlog.mg_5354.${_mg5354} COMMAND mg_studio_tests test_mg5354_earlier_sends ${_mg5354})
+        set_tests_properties(backlog.mg_5354.${_mg5354} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4803: a paid answer counts as kept only once it was kept (offscreen, scripted stand-in).
@@ -1736,6 +1755,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown --profile "${_mg_studio_profiles}/startup_unknown_shell")
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4856: the real program never makes a song in a folder it was asked to open (RESOURCE_LOCK as studio.startup_workspace).
+    add_test(NAME studio.mg4856_opening_is_safe COMMAND ${CMAKE_COMMAND} "-DSTUDIO=$<TARGET_FILE:midigenesis_studio>"
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4856_studio" -P "${CMAKE_CURRENT_SOURCE_DIR}/qt/studio_opening_is_safe.cmake")
+    set_tests_properties(studio.mg4856_opening_is_safe PROPERTIES TIMEOUT 240 RESOURCE_LOCK qt-offscreen ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3531 (W7-60): the studio program opens an existing song workspace made by midigenesis_ws, shows the window on
     # that song, exits normally and releases the workspace (lock description "released", then a write by the command
     # line). Judged by its exit code; the planted held description is refused inside the script. It keeps RESOURCE_LOCK
@@ -1839,6 +1863,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_249.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5334: a click with a locked track active names the lock and the step that unlocks it.
+    add_test(NAME backlog.mg_5334.ac01_next_step COMMAND mg_studio_tests test_composer_accessibility_ext lockedTrackNextStep)
+    set_tests_properties(backlog.mg_5334.ac01_next_step PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2382 (R8-109): MG-221's composer session extended (tools on/off compared on accepted events, the staged plan
     # through six panel contracts, staged changes pending after a cancel), planted variants.
     set_tests_properties(test_composer_session_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
@@ -1909,7 +1937,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4428: an edited candidate of a model shows the person's and the model's notes apart (offscreen, stand-in model).
     foreach(_em "ac01_window_two_authors;windowEditHasTwoAuthors" "ac02_file_two_authors;fileEditHasTwoAuthors"
-            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons")
+            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons"
+            "fr007_redo_discard_keep_marks;redoAndDiscardKeepTheMarks")
         list(GET _em 0 _em_name)
         list(GET _em 1 _em_slot)
         add_test(NAME backlog.mg_4428.${_em_name} COMMAND mg_studio_tests test_mg4428_edited_candidate_marks ${_em_slot})
@@ -2230,7 +2259,7 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_ea "compose_refused;composeRefused" "session_refused;sessionRefused" "status_check_refused;statusCheckRefused" "batch_refused;batchRefused"
                 "batch_results_refused;batchResultsRefused" "retry_refused;retryRefused" "retry_uses_chosen_account;retryUsesChosenAccount"
                 "removed_stored_key_refused;removedStoredKeyRefused" "rejected_accounts_refused;rejectedAccountsRefused" "replaced_key_is_used;replacedKeyIsUsed"
-                "replace_keeps_other_settings;replaceKeepsOtherSettings" "chosen_account_used;chosenAccountUsed")
+                "replace_keeps_other_settings;replaceKeepsOtherSettings" "classic_window_reads_again;classicWindowReadsAgain" "chosen_account_used;chosenAccountUsed")
         list(GET _ea 0 _ea_name)
         list(GET _ea 1 _ea_slot)
         add_test(NAME backlog.mg_4286.${_ea_name} COMMAND mg_studio_tests test_mg4286_every_page_account ${_ea_slot})
@@ -2418,8 +2447,10 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_dmg "backlog.mg4049.ac01_damaged_older_version;damagedOlderVersion"
                  "backlog.mg4049.ac02_damaged_newest_read_only;damagedNewestReadOnly"
                  "backlog.mg4049.ac03_intact_song_saves;intactSongSaves"
-                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_opens;emptyFileOpens"
+                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_refused;emptyFileRefused"
                  "backlog.mg4049.ac06_old_and_damaged_refused;oldAndDamagedRefused"
+                 "backlog.mg_4947.ac02_studio_refuses_altered_steps;oldWithAlteredStepsRefused"
+                 "backlog.mg_4909.ac10_studio_busy_not_damaged;oldAndBusyNotDamaged"
                  "backlog.mg4049.ac07_recent_song_shows_notice;recentSongShowsNotice"
                  "backlog.mg4049.ac08_check_shows_progress;checkShowsProgress"
                  "backlog.mg4049.ac09_new_song_way_busy;newSongWayBusy"
@@ -2432,6 +2463,18 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # The progress window appears after 500 ms: these two depend on time and run alone.
     set_tests_properties(backlog.mg4049.ac08_check_shows_progress test_mg4049_damaged_song_guard PROPERTIES RUN_SERIAL TRUE)
+    # MG-4856: opening never creates a song (tests/gui/test_mg4856_opening_is_safe.cpp, offscreen; folders in a temporary directory).
+    target_link_libraries(test_mg4856_opening_is_safe PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_op "ac01_recent_song_refused;recentSongRefused" "ac02_start_with_folder_refused;startWithFolderRefused"
+                "ac03_unfinished_file_refused;unfinishedFileRefused" "ac04_new_song_still_creates;newSongStillCreates"
+                "ac05_song_opens_when_it_arrives;opensWhenItArrives" "ac06_song_after_crash_opens;songAfterCrashOpens"
+                "ac07_big_unfinished_file_not_filled;bigUnfinishedFileIsNotFilled")
+        list(GET _op 0 _op_name)
+        list(GET _op 1 _op_slot)
+        add_test(NAME backlog.mg4856.${_op_name} COMMAND mg_studio_tests test_mg4856_opening_is_safe ${_op_slot})
+        set_tests_properties(backlog.mg4856.${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4350: the recovery question and the after-open steps from every door (tests/gui/test_mg4350_recovery_every_door.cpp,
     # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
     foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"
@@ -2447,7 +2490,7 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac11_export_not_written;exportNotWritten"
                   "backlog.mg4350.ac12_updated_song_draft_close;updatedSongDraftClose"
                   "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop"
-                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst")
+                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst" "backlog.mg4350.ac15_session_and_storage_warning;sessionAndStorageWarning")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})

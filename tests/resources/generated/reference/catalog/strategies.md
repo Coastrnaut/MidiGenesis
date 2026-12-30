@@ -539,7 +539,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 | 266 | `ne_delayed_climax` | Delayed climax | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `ee155a4f0b4f` |
 |  |  | Energy rises slowly to a single peak at 75-85 % of the span, then falls quickly. |  |  |  |  |  |  |
 | 267 | `ne_multiple_climaxes` | Multiple climaxes | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `9b70cacdad30` |
-|  |  | Two or three energy peaks separated by dips, each peak higher than the previous one (short spans of four to six bars may merge a dip). |  |  |  |  |  |  |
+|  |  | Two or three energy peaks separated by dips, each peak higher than the previous one. With three peaks over 4 to 8 or 10 bars, or two over 4, a dip or a step up can be missing. |  |  |  |  |  |  |
 | 268 | `ne_controlled_release` | Controlled release | 1 | energy | lead | - | composite energy of density, dynamics and register against a target curve (cf. Farbood 2012; Braga et al. 2025); original implementation | `c7cc788b9805` |
 |  |  | High energy held, then released linearly to a quiet, sparse, low ending. |  |  |  |  |  |  |
 | 269 | `ot_register_partition` | Register partition | 1 | orchestration | strings | - | general orchestration practice: stratification, doubling, antiphony, layering (cf. McAdams, Goodchild and Soden 2022; Huron 1989); original implementation | `d7591270a33a` |

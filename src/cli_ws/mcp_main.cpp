@@ -178,7 +178,7 @@ int main(int argc, char** cargv) {
     ws::SqliteWorkspaceStore* sqlite = nullptr;  // MG-4384: the store the check before a write reads
     const bool writer = propose || mergeTarget.has_value();
     if (writer) {
-        auto o = ws::openWorkspaceDirectory(dir, "midigenesis_ws_mcp " MIDIGENESIS_VERSION);
+        auto o = ws::openExistingWorkspaceDirectory(dir, "midigenesis_ws_mcp " MIDIGENESIS_VERSION);
         if (!o.ok()) {
             std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", o.error().code.c_str(), o.error().message.c_str());
             return 3;

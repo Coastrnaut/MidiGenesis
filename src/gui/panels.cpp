@@ -583,8 +583,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4227: what Offline means, also for work that is already running. MG-4438: and what neither mode stops.
     const QString goesOn = QLatin1Char(' ') + tr("A song batch that was started from the command line goes on sending to Anthropic; to stop "
                                                  "it, run factory stop with its run folder.");
-    mode_->setItemData(0, tr("The studio sends nothing, and work that is already running in it is stopped. A model on this "
-                             "computer can still be found when you look for it.") + goesOn, Qt::ToolTipRole);
+    mode_->setItemData(0, tr("The studio sends nothing, and work that is already running in it is stopped. Only Connect AI "
+                             "and Compose with AI can still look for a model on this computer, and they ask you first.") + goesOn, Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
     mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "

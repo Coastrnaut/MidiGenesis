@@ -230,7 +230,7 @@ Result<RefusedAnswerList> refusedAnswers(ws::WorkspaceStore& store) {
         r.at = e.createdAt;
         if (p["notes"].isString()) {
             auto bytes = rd.value()->blobs().get(p["notes"].asString(), ws::BlobKind::Patch);
-            auto notes = bytes.ok() ? Json::parse(bytes.value()) : Result<Json>(bytes.error());
+            auto notes = bytes.ok() ? Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes)) : Result<Json>(bytes.error());
             auto patch = notes.ok() ? notePatchFromJson(notes.value()) : Result<NotePatch>(notes.error());
             if (patch.ok()) r.notes = std::move(patch).take();
             else ++out.unreadable;

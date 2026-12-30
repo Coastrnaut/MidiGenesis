@@ -81,6 +81,7 @@ struct Collision {
 struct FailedCall {
     std::string tool;
     Json arguments;
+    SeedRange range = SeedRange::None;
     std::string content;
 };
 struct ToolScreen {

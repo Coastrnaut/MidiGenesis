@@ -2,10 +2,11 @@
 // response flags a flat strategy. Modes:
 //   flat        a test-only strategy that writes the same four notes for any setting and seed is "flat", every line
 //               "unchanged"; a seed-independent copy is "flat" with its seed line "by_design"; a strategy with a single-
-//               value setting is "flat" with that line "single_value"; the JSON names the schema and every line
+//               value setting is "flat" with that line "single_value"; the JSON names the schema and every line; a
+//               strategy whose default run fails has the one line "default", failed with its code, and is "unknown"
 //   responsive  the built-in contour_arch is "responsive" and at least one of its settings is "changed"
-//   planted     three mutated reports are refused by validateStrategyResponse: a flat strategy called responsive, a
-//               responsive one called flat, one setting line dropped
+//   planted     four mutated reports are refused by validateStrategyResponse: a flat strategy called responsive, a
+//               responsive one called flat, one setting line dropped, one invented line added
 // Qt-free, offline, writes nothing. Usage: strategy_response_check flat|responsive|planted [...]
 #include "mg_test_main.h"
 #include <algorithm>
@@ -44,6 +45,16 @@ GeneratorRegistry withFlat() {
     }
     if (!reg.declareSeedPolicy("toy_flat_independent", SeedPolicy::Independent, "always the same notes (test only)").ok())
         std::fprintf(stderr, "could not declare the seed policy\n");
+    StrategyInfo f;
+    f.id = "toy_fails";
+    f.name = f.id;
+    f.category = "melody";
+    f.roles = {TrackRole::Lead};
+    f.description = "Always refuses (test only).";
+    f.provenance = "test fixture";
+    f.params = {{"density", 0, 1, 0.5, "never read"}};
+    const auto refuses = [](const StrategyInput&, RandomStream&) { return Result<std::vector<Note>>::fail("toy.refused", "this strategy always refuses"); };
+    if (!reg.add(f, refuses).ok()) std::fprintf(stderr, "could not add toy_fails\n");
     return reg;
 }
 
@@ -75,6 +86,14 @@ int flat() {
     CHECK(strategyResponseVerdict({{"a", {1}, "failed", "x"}, {"seed", {2}, "unchanged", ""}}) == "unknown");
     CHECK(strategyResponseVerdict({{"a", {1}, "failed", "x"}, {"seed", {2}, "changed", ""}}) == "responsive");
     CHECK(strategyResponseVerdict({{"a", {}, "single_value", ""}, {"seed", {2}, "by_design", ""}}) == "flat");
+    // The default run itself fails: one line "default" with the failure's code and no line for the settings or the seed.
+    auto fails = strategyResponse("toy_fails", ctx, 8, reg);
+    CHECK(fails.ok() && fails.value().verdict == "unknown" && fails.value().lines.size() == 1);
+    CHECK(fails.value().lines[0].name == "default" && fails.value().lines[0].outcome == "failed" && !fails.value().lines[0].code.empty());
+    std::printf("flat: toy_fails unknown, default failed with %s\n", fails.value().lines[0].code.c_str());
+    CHECK(fails.value().role == TrackRole::Lead && validateStrategyResponse(fails.value(), reg).ok());
+    const Json fj = strategyResponseJson(fails.value());
+    CHECK(fj["verdict"].asString() == "unknown" && fj["lines"].size() == 1 && !fj["lines"].asArray()[0]["code"].asString().empty());
     // An unknown strategy is refused with the preview's error.
     CHECK(!strategyResponse("no_such_strategy", ctx, 8, reg).ok());
     std::printf("flat: toy_flat flat (4 lines unchanged), toy_flat_independent flat (seed by_design), toy_flat_single flat\n");

@@ -24,6 +24,7 @@
 #include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/timeline/cues.h"
 
 #include <map>
 #include <string>
@@ -321,6 +322,16 @@ private slots:
         QVERIFY(panel.rowTexts()[orig].contains("STALE") && panel.rowTexts()[orig].contains("Replaced by " + QString::fromStdString(repl.substr(0, 12))));
         const int rrow = rowOf(repl);
         QVERIFY(rrow >= 0 && !panel.items()[static_cast<std::size_t>(rrow)].stale);
+        // MG-5345: each row's state begins with the words that the colour check holds for it.
+        std::map<std::string, QString> words;
+        for (const auto& s : mg::tl::cueCatalog(mg::roll::TrackPalette::builtin(), mg::roll::Theme::Light))
+            if (s.surface == "approvals.status") words[s.state] = QString::fromStdString(s.text);
+        QCOMPARE(words.size(), std::size_t(2));
+        for (int r = 0; r < panel.itemCount(); ++r) {
+            const QString shown = panel.findChild<QTreeWidget*>("approvalInboxList")->topLevelItem(r)->text(5);
+            const QString expected = words[panel.items()[static_cast<std::size_t>(r)].stale ? "stale" : "waiting"];
+            QVERIFY2(!expected.isEmpty() && shown.startsWith(expected), qPrintable(shown));
+        }
         QVERIFY(panel.rowTexts()[rrow].contains("Replaces " + QString::fromStdString(cand["bass@s02"].substr(0, 12))));
         const auto replaced = loadCandidate(song, repl);
         const auto original = loadCandidate(song, cand["bass@s02"]);

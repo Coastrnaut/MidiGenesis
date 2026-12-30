@@ -86,7 +86,7 @@ MetricSpec harmonicSpec(std::string id, MetricKind kind, std::string formula, st
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_harmonic.cpp synthetic harmony comparisons; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_harmonic.cpp synthetic harmony comparisons; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 const std::string kTension = " (chord tone = pitch class in the chord, or interval above the root listed in metadata analysis.tensions)";

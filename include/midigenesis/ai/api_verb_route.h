@@ -124,6 +124,7 @@ struct SendOutcome {
     // could not be written.
     std::string answerFile;
     bool answerStored = false;
+    bool callRecordLost = false;  // MG-5228: a line about this call could not be saved; it is kept and saved before the next send
 };
 
 // MG-5284 (FR-004): what a request asked for, recorded on its opening line; codes and numbers only, never a word the person wrote.
@@ -316,6 +317,24 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 // Reads folder/projects/<projectKey(projectId)>/calls.jsonl, and (ruling 450) the open calls marked `no_stored_song` of every
 // other project folder. Never writes or creates; a missing folder or file gives an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-5354: notes that `songId` was stored from the requests of `key` (a New song window): one line in projects/<key>/stored-songs.jsonl
+// with the song's number, beside the `song-stored` mark, which names one song only. Called before that mark is written, so that the song
+// it names until then is noted too. Nothing is written when nothing was asked under `key`.
+Status linkStoredSong(const std::filesystem::path& folder, const std::string& key, const std::string& songId);
+// MG-5354: every recorded request of the song `projectId`: those of its own record, and those of a New song window that it was stored
+// from (linkStoredSong, or a `song-stored` mark that names it, also while it is being stored). Stand-ins and requests that the cost record
+// has as never sent are left out; without a closing line `ended` is false.
+struct SongSend {
+    std::int64_t at = 0;  // ms, UTC
+    std::string model;
+    bool ended = false;
+};
+struct SongSends {
+    std::vector<SongSend> sends;
+    std::size_t damagedLines = 0;  // lines that can't be read or that a newer version wrote: each may be one more request
+    bool unreadable = false;       // a record is there that can't be read, or requests are gone from it (its costs or closing lines show them)
+};
+SongSends songSends(const std::filesystem::path& folder, const std::string& projectId);  // reads only
 // Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.
 void setOpenCallsAfterRecordReadForTest(std::function<void()> hook);
 // MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Their
@@ -346,6 +365,11 @@ struct CostRecordProblem {
     std::filesystem::path file;
 };
 
+// MG-5228: saves the lines about earlier calls that could not be saved, in their order; they live in this program, for every route
+// of `folder`. Gives the folder of the first record that still can't be written, or nothing. `wait`: for each lock.
+std::optional<std::filesystem::path> saveKeptRecordLines(const std::filesystem::path& folder,
+                                                         std::chrono::milliseconds wait = std::chrono::milliseconds(10000));
+
 class ApiVerbRoute {
 public:
     // route.api.key_ring (a multi-key ring can roll over), route.api.no_cap, route.api.no_model, route.api.no_provider.
@@ -361,6 +385,9 @@ public:
 
     // MG-5231 FR-005, ruling 488: why this song's answer could not be kept (send() refuses with it), or nothing. Makes the folder.
     std::optional<Error> answerPlaceProblem(const std::string& projectId) const;
+
+    // MG-5228 FR-002: the refusal while the record of an earlier call can't be saved (route.api.record_unwritable), or nothing. Tries it first.
+    std::optional<Error> keptRecordProblem() const;
 
     // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;
@@ -413,7 +440,7 @@ public:
     bool stopped() const;
     std::string stopReason() const;
 
-    // Test switch only: the next closing line fails to be written (FR-016).
+    // Test switch only: no closing line, as if the program ended before it (FR-016); it is not kept either (MG-5228).
     void failNextCloseForTest() { failNextClose_ = true; }
     void failNextAnswerWriteForTest() { o_.failAnswerWriteForTest = true; }  // MG-5231
 
@@ -423,7 +450,8 @@ private:
     std::optional<CostRecordProblem> checkCostRecords(const std::string& projectId, std::int64_t* elsewhere) const;
     bool takeLimitLock(std::optional<platform::NamedProcessLock>& lock) const;
     // MG-5231: writes the answer to its file and the call's answer line (before the settle and the closing line).
-    void storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r, SendOutcome& out);
+    void storeAnswer(const std::string& projectId, std::int64_t call, const std::string& id, const StructuredResponse& r,
+                     const std::string& openKey, SendOutcome& out);
     Result<std::int64_t> nextCallNumber(const std::string& projectId) const;  // refuses when a song's record can't be read
     struct Resend {
         std::string callId;

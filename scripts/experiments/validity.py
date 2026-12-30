@@ -42,6 +42,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import freeze  # noqa: E402,F401  (no Windows error dialogs for this process and its children)
 from stats import RandomStream  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]

@@ -421,6 +421,16 @@ mg_apply_flags(parallel_context_check)
 add_test(NAME core.parallel_role_context_stale COMMAND mg_core_tests parallel_context_check)
 set_tests_properties(core.parallel_role_context_stale PROPERTIES PASS_REGULAR_EXPRESSION "context_stale_check: OK" TIMEOUT 300)
 
+# MG-5362: finished parts are kept as candidates when a group ends without a stored joined draft (a write fails, the draft can't
+# be read, the draft moved), and a compose whose draft moved isn't called complete. Qt-free, local work functions only.
+mg_test_program(mg_core_tests results_kept_check workspace/parallel_context/results_kept_check.cpp)
+target_link_libraries(results_kept_check PRIVATE mg_core)
+mg_apply_flags(results_kept_check)
+add_test(NAME core.parallel_results_kept COMMAND mg_core_tests results_kept_check batch)
+set_tests_properties(core.parallel_results_kept PROPERTIES PASS_REGULAR_EXPRESSION "results_kept_check batch: OK" TIMEOUT 300)
+add_test(NAME core.full_song_moved_draft COMMAND mg_core_tests results_kept_check compose)
+set_tests_properties(core.full_song_moved_draft PROPERTIES PASS_REGULAR_EXPRESSION "results_kept_check compose: OK" TIMEOUT 300)
+
 # MG-1240: draft promotion lists harmonic interference (ac1 bars 3-4 with both chord lists, planted check-off, ac2 no
 # false flags). Qt-free.
 mg_test_program(mg_core_tests promotion_interference_check workspace/promotion_interference/promotion_interference_check.cpp)

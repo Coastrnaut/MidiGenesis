@@ -24,6 +24,7 @@
 
 #include "../support/held_file.h"
 #include "../support/mock_http_server.h"
+#include "../support/make_song_folder.h"
 #include "../support/old_consents.h"
 #include "accessible_naming.h"
 #include "ai_answer_box.h"
@@ -421,7 +422,8 @@ struct OpenBatch {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg4353-memory";
         w = std::make_unique<MainWindow>(o);
-        if (folder && !w->openSongWorkspace(d.filePath("song.mgworkspace"), QStringLiteral("Song")).ok()) qFatal("no song folder");  // MG-4707, ruling 369
+        const QString song = d.filePath("song.mgworkspace");
+        if (folder && !(mgtest::newSongFolder(song, QStringLiteral("Song")) && w->openSongWorkspace(song, QStringLiteral("Song")).ok())) qFatal("no song folder");  // MG-4707, ruling 369
         studio = w->providerStudio();
         studio->setConsentPrompter([this](const qt::ConsentRequest&) {
             ++asked;

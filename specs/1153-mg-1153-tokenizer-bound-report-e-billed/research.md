@@ -2,13 +2,17 @@
 
 All decisions are documented reversible defaults (autonomous run, no blocking questions).
 
-## D1 Pre-fixed column list (provisional until MG-1134)
+## D1 Pre-fixed column list (settled: MG-1134 uses the same)
 
 - **Decision**: the usage file header is exactly, in this order: `request_id`, `lane`, `bound_version`, `e_micro_usd`,
   `input`, `cache_read`, `cache_write_5m`, `cache_write_1h`, `output`, `size_tier`, `service_tier`, `priority_tier`,
   `batch_tier`, `fees`. Order is fixed so the header comparison is one exact string match per column.
 - **T001 (implement, 2026-12-10)**: MG-1134 unspecified, provisional list kept (no specs/ folder or field list for
   MG-1134 on this branch); re-compare at T016 and before the gate.
+- **T018 (2026-12-30), compared again**: same. specs/1134-mg-1134-fullsong-records-resume (data-model.md, "Usage row") takes the 14 columns
+  in this order, and its test compares the header (tests/qt/fs/fsc_records.cpp, `fullsong.fsc_usage_rows`). E, lane, cache-write
+  duration, tiers and fees are there for each request, so no gap goes back to MG-1134. Three values to know: `lane` is the experiment's
+  name; `bound_version` is `wire-worst/1`; without a reported service tier the three tier columns are `-`, which this report refuses.
 - **Rationale**: spec FR-003 lists these groups; the two cache-write durations are the ones the provider reports today;
   `bound_version` gives the report the "bound version named in the rows" (FR-005).
 - **Alternatives**: free column order (rejected: harder to refuse unknown columns and to read); one generic

@@ -30,19 +30,25 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
 // may not have. Without marks nothing changes.
 Composition withPresentPrivateMarks(Composition song, const PrivateMarks& present);
 
-// Requests to an AI that this song has a record of: the request records of the song, and the calls of Claude Code in the song's folder
-// (`folder` may be empty). Stand-ins and requests that never left are left out. Oldest first.
+// Requests to an AI that this song has a record of, oldest first (MG-5354: from every place that records one). Stand-ins and requests
+// that never left are left out.
 struct EarlierSend {
     std::string at;  // UTC, as recorded
     std::string to;  // the AI and its model
+    bool cutOff = false;  // no end is recorded: it may have been sent
 };
 struct EarlierSends {
     std::vector<EarlierSend> sends;
-    std::size_t damagedLines = 0;  // MG-4774: lines of the Claude Code record that can't be read, each perhaps one more send
+    std::size_t damagedLines = 0;  // MG-4774: lines of the records that can't be read, each perhaps one more send
+    std::vector<std::string> unread;  // the places that can't be read, by the names of the notice
+    bool noFolder = false;            // a song without a song folder: its sends aren't recorded under its name
+    bool otherStudios = false;        // the reader doesn't know whether a studio with --profile sent this song too (the command line)
 };
-Result<EarlierSends> earlierSends(WorkspaceStore& store, const std::string& folder);
+// `folder`: the song's folder (may be empty). `dataFolder`: the studio's data folder, which holds claude-cli and claude-api; empty: not
+// known, which counts as unreadable. A place that can't be read is named and hides no other. Reads only.
+EarlierSends earlierSends(WorkspaceStore& store, const std::string& folder, const std::string& dataFolder);
 // What a person reads when they mark something: what the mark does, what it doesn't, and the earlier sends (at most 5, the newest first).
-std::string privateMarkNotice(const Result<EarlierSends>& sends);
+std::string privateMarkNotice(const EarlierSends& sends);
 
 // The present marks through a store opened just for this question. Never fails: see above.
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open);

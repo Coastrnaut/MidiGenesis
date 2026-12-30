@@ -129,7 +129,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     if (!compiled.ok()) return compileRefusal(compiled.diagnostics);
     if (base) {  // independent lock audit (fail closed)
         if (const auto st = orch::checkLocksBeforeSaving(*base, *compiled.composition, orch::ControllerSource::PlanOnly); !st.ok())  // MG-3558
-            return fail("mcp.compile.locked", clip(st.error().message));
+            return fail("mcp.compile.locked", lockRefusal(clip(st.error().message)));
     }
     bool sessionProject = false;
     if (pid.empty()) {

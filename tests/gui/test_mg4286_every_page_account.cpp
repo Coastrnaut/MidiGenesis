@@ -19,6 +19,7 @@
 #include "connection_status_indicator.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/qt/local_detect.h"
+#include "settings_window.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -119,6 +120,20 @@ QString replaceKey(AiSettingsPage& page, const QString& key) {
     page.findChild<QPushButton*>("aiKeyReplace")->click();
     return page.findChild<QLabel*>("aiKeyStatus")->text();
 }
+
+// The classic window gives its AI settings page neither a key store nor a search for a local model, so the page takes the
+// computer's own. Here the store is the test's double, and the page is not told that it is shown: that would start the search.
+class ClassicPage : public QObject {
+public:
+    explicit ClassicPage(std::shared_ptr<AccountStore> keys) {
+        qt::setPlatformCredentialStoreForTests([keys] { return keys; });
+        qApp->installEventFilter(this);
+    }
+    ~ClassicPage() override { qt::setPlatformCredentialStoreForTests({}); }
+    bool eventFilter(QObject* o, QEvent* e) override {
+        return e->type() == QEvent::Show && qobject_cast<AiSettingsPage*>(o) != nullptr;
+    }
+};
 }  // namespace
 
 class TestMg4286EveryPageAccount : public QObject {
@@ -140,6 +155,7 @@ private slots:
     void rejectedAccountsRefused();
     void replacedKeyIsUsed();
     void replaceKeepsOtherSettings();
+    void classicWindowReadsAgain();
     void chosenAccountUsed();
 };
 
@@ -351,6 +367,38 @@ void TestMg4286EveryPageAccount::replaceKeepsOtherSettings() {
     QCOMPARE(limit->value(), 3);
     QCOMPARE(s.w->models()->providerSettings().limits.maxRequestsPerSession, 3);
     QCOMPARE(page->settings().limits.maxRequestsPerSession, 3);
+}
+
+// The classic window (T011): Settings > AI has no status bar behind it, and a change there is used by the Models panel and by
+// Generate > Compose at once, without a new start.
+void TestMg4286EveryPageAccount::classicWindowReadsAgain() {
+    StudioWindow s;
+    const ClassicPage classic(s.keys);
+    Start how = twoAccounts(kBob);
+    how.shell = QStringLiteral("classic");
+    s.open(how);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(!s.w->findChild<AiConnectionWiring*>("aiConnectionWiring"));  // this is the classic window
+    QCOMPARE(s.w->models()->activeAccountEmail(), kBob);
+    SettingsWindow* settings = settingsWindowFor(s.w.get());
+    QVERIFY(settings && settings->openSection("ai"));
+    auto* page = qobject_cast<AiSettingsPage*>(settings->page("aiSettings"));
+    QVERIFY(page);
+
+    (void)page->setPinnedModel(QStringLiteral("claude-other-model"));
+    QCOMPARE(s.w->models()->providerSettings().claudePinnedModel, QStringLiteral("claude-other-model"));
+    QCOMPARE(s.w->models()->activeAccountEmail(), kBob);  // another change keeps the chosen account
+    (void)page->setPinnedModel(QString());
+    QVERIFY(s.w->models()->providerSettings().claudePinnedModel.isEmpty());
+
+    const QString said = replaceKey(*page, keyOf(kPasted));
+    QVERIFY2(said.contains("from now on"), qPrintable(said));
+    QCOMPARE(s.stored().selectedAccount, kCredentialManager);
+    QCOMPARE(s.w->models()->providerSettings().selectedAccount, kCredentialManager);
+    QVERIFY(s.w->models()->activeAccountEmail().isEmpty());
+    s.compose();
+    QVERIFY2(onlyOwner(s.requests.list(), kPasted), qPrintable("billed: " + s.requests.list().join(", ")));
+    settings->close();
 }
 
 // Control: with a usable choice every page sends with that account's key, also after a switch.

@@ -77,7 +77,7 @@ owner's yes. A task box is ticked only from its log, naming the log and the sha 
   shown, the words, before: nothing / the generic limit sentence)
 - [x] T013 Guard tests stay green: `ctest -R "^(core\.r6_role_late_answer_kept|backlog\.mg_4765\.|backlog\.mg_4735\.)"`
   (MG-832, ruling 412, MG-4735); log $H/guards.log
-- [ ] T014 Targeted tests after the last merge of main: the feature's cases, the orchestration and qt area tests with the
+- [ ] T014 Targeted tests after the last merge of main: the feature's cases, the orchestration and qt area tests with the 2026-12-30: in gate 22 every case of this feature and test_mg4649_loop_time passed; the area had one red, test_mg5354_earlier_sends (not of this feature). Open until a gate is green on the area.
   NOT-OUTSIDE-THE-GATE pattern and the key-store list excluded (names in the log), `ctest --preset agent-ninja-product` because
   tests/ and CMake changed; logs $H/area.log, $H/product.log
 - [x] T017 The part's user path with a kill (cycle-time rule 2(d)): backlog.mg_4649.window_kill_and_restart, a separate studio

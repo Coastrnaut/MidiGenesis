@@ -49,6 +49,7 @@ struct Rig {
     QTemporaryDir tmp;
     std::int64_t t = kT0;
     std::unique_ptr<CliStudioRoute> route;
+    bool sharesUsage = false;  // the usage record lies in tmp, for the fake program too
     QString record() const { return tmp.filePath("fake-record.json"); }
     QString project() const { return tmp.filePath("project"); }
 
@@ -69,6 +70,7 @@ struct Rig {
     void open(bool chosen = true, const char* fixtureName = "success.jsonl", const char* mode = "replay", bool fake = true) {
         route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
         route->setClock([this] { return t; });
+        if (sharesUsage) route->setUsageShareFolder(tmp.path());
         QVERIFY(route->load().ok());
         if (chosen && !route->state().chosen) QVERIFY(route->choose(true).ok());
         if (route->state().settings.model.empty()) {  // no model id is built into the product: the person enters it
@@ -639,6 +641,7 @@ private slots:
         const auto refused = w.route->send(q, UsageReading{40, 30, w.t - 2, "entered"});
         QVERIFY(!refused.response.ok);
         QCOMPARE(QString::fromStdString(refused.response.failure.code), QString("identity.write_failed"));
+        QVERIFY2(refused.response.failure.message.find("in its Claude Code data folder") != std::string::npos, refused.response.failure.message.c_str());
         QCOMPARE(w.route->programStarts(), 0);  // the guard before the start never ran: nothing started or counted
     }
     // MG-4619 FR-006, FR-013: the call record says how the reply ended (the raw stop reason, or "" and inferred when Claude Code
@@ -889,6 +892,7 @@ private slots:
     }
     void proofBudgetDurableAndCapturedCasesFree() {
         Rig r;
+        r.sharesUsage = true;  // MG-4858: a login that has sent before needs its usage record, also when the program changes below
         r.open();
         QVERIFY(r.route->recordConsent("proj-1").ok());
         auto s = r.route->state().settings;

@@ -1,0 +1,95 @@
+cmake_minimum_required(VERSION 3.25)
+# CTest build.package_check_loader_status (MG-3785): how the package check starts a program and reports its end.
+#   1. mg_start_clean (cmake/start_clean.cmake): a loader status, a crash and an ordinary code come back as numbers; the program sees
+#      the clean variables; the caller's are the same afterwards, and what wasn't set is still not set;
+#   2. the whole check on a planted package: the FAIL line of a program with a loader error names the status, all others pass.
+# The programs are the stand-in (mg_package_standin); no real program starts. Everything is written under MG_WORK.
+#
+#   cmake -DMG_ROOT=<repo> -DMG_TOOL=<mg_repo_check> -DMG_STANDIN=<mg_package_standin> -DMG_WORK=<dir>
+#         -P tests/repo_check/drivers/package-check-loader-status.cmake
+foreach(_v MG_ROOT MG_TOOL MG_STANDIN MG_WORK)
+    if(NOT DEFINED ${_v})
+        message(FATAL_ERROR "${_v} is required")
+    endif()
+endforeach()
+include("${MG_ROOT}/cmake/start_clean.cmake")
+set(_n 0)
+macro(problem text)
+    math(EXPR _n "${_n} + 1")
+    message("FAIL: ${text}")
+endmacro()
+file(REMOVE_RECURSE "${MG_WORK}")
+file(MAKE_DIRECTORY "${MG_WORK}")
+
+# 1. One start at a time.
+file(COPY_FILE "${MG_STANDIN}" "${MG_WORK}/midigenesis.exe")
+file(WRITE "${MG_WORK}/empty.txt" "")
+set(ENV{QTDIR} "the caller's Qt")
+set(ENV{CMAKE_PREFIX_PATH} "one;two")
+unset(ENV{QT_PLUGIN_PATH})
+set(_path "$ENV{PATH}")
+set(ENV{MG_STANDIN_FAIL} "midigenesis")
+# "code of the stand-in|expected number": DLL not found, access violation, stack overflow, C++ exception, ordinary codes.
+foreach(_case "3221225781|3221225781" "3221225477|3221225477" "3221225725|3221225725" "3765269347|3765269347" "3|3" "1|1" "0|0")
+    string(REPLACE "|" ";" _case "${_case}")
+    list(GET _case 0 _code)
+    list(GET _case 1 _want)
+    set(ENV{MG_STANDIN_FAIL_CODE} "${_code}")
+    mg_start_clean(_status _out _err "${MG_WORK}" "${MG_WORK}" "${MG_WORK}/empty.txt" "${MG_WORK}/midigenesis.exe" --version)
+    if(NOT "${_status}" STREQUAL "${_want}" OR NOT _err MATCHES "standin failure")
+        problem("a program that ends with ${_code} is reported as '${_status}' (want ${_want}): ${_err}")
+    endif()
+endforeach()
+unset(ENV{MG_STANDIN_FAIL})
+unset(ENV{MG_STANDIN_FAIL_CODE})
+mg_start_clean(_status _out _err "${MG_WORK}" "${MG_WORK}" "${MG_WORK}/empty.txt" "${CMAKE_COMMAND}" -E environment)
+if(NOT _status STREQUAL "0" OR _out MATCHES "QTDIR=" OR _out MATCHES "CMAKE_PREFIX_PATH=" OR NOT _out MATCHES "System32")
+    problem("the started program sees the caller's Qt variables, or no clean PATH (exit ${_status})")
+endif()
+mg_start_clean(_status _out _err "${MG_WORK}" "${MG_WORK}" "${MG_WORK}/empty.txt" "${MG_WORK}/no-such-program.exe")
+if(_status MATCHES "^[0-9]+$" OR _status MATCHES "[\r\n\t]" OR _status STREQUAL "")
+    problem("a program that can't be started is reported as '${_status}'")
+endif()
+if(NOT "$ENV{PATH}" STREQUAL "${_path}" OR NOT "$ENV{QTDIR}" STREQUAL "the caller's Qt" OR NOT "$ENV{CMAKE_PREFIX_PATH}" STREQUAL "one;two")
+    problem("a variable of the caller changed")
+endif()
+if(DEFINED ENV{QT_PLUGIN_PATH})
+    problem("QT_PLUGIN_PATH was not set before the start and is set now")
+endif()
+
+# 2. The whole check on a planted package.
+set(FIX "${MG_ROOT}/tests/repo_check/r6-281")
+set(PKG "${MG_WORK}/package")
+file(STRINGS "${FIX}/package-files.txt" _files)
+foreach(_rel IN LISTS _files)
+    file(WRITE "${PKG}/${_rel}" "synthetic ${_rel}")
+endforeach()
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG_QT_ATTRIBUTION_TOOL=${MG_TOOL}" "-DMG_QT_DOCS=${FIX}/qt-docs/Qt-6.11.1"
+                        "-DMG_QT_PACKAGE=${PKG}" "-DMG_QT_ROOT=${MG_ROOT}" -P "${MG_ROOT}/cmake/qt_attribution.cmake"
+                RESULT_VARIABLE _rc)
+execute_process(COMMAND "${MG_TOOL}" check-package "${PKG}" --launch-plan --no-gui OUTPUT_VARIABLE _plan RESULT_VARIABLE _plan_rc)
+if(NOT _rc EQUAL 0 OR NOT _plan_rc EQUAL 0)
+    message(FATAL_ERROR "the planted package is not complete (${_rc}, ${_plan_rc})")
+endif()
+string(REGEX MATCHALL "[a-z_]+\\.exe" _programs "${_plan}")
+list(REMOVE_DUPLICATES _programs)
+foreach(_exe IN LISTS _programs)
+    file(COPY_FILE "${MG_STANDIN}" "${PKG}/bin/${_exe}")
+endforeach()
+set(ENV{MG_STANDIN_FAIL} "midigenesis_ws")
+set(ENV{MG_STANDIN_FAIL_CODE} "3221225781")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG_PKG_TOOL=${MG_TOOL}" "-DMG_PKG_PREFIX=${PKG}" -DMG_PKG_LAUNCH=ON -DMG_PKG_NO_GUI=ON
+                        "-DMG_PKG_MANIFEST=${MG_WORK}/manifest.json" -P "${MG_ROOT}/cmake/check_package.cmake"
+                WORKING_DIRECTORY "${MG_WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
+message("${_out}")
+string(FIND "${_out}" "FAIL: midigenesis_ws.exe --version exited 3221225781: standin failure [status 0xC0000135: a DLL it needs was not found]" _at)
+string(REGEX MATCHALL "FAIL:" _fails "${_out}")
+list(LENGTH _fails _count)
+if(NOT _rc EQUAL 1 OR _at EQUAL -1 OR NOT _count EQUAL 1)
+    problem("the loader error is not the one FAIL line with its status (exit ${_rc}, ${_count} FAIL lines)")
+endif()
+
+if(_n GREATER 0)
+    message(FATAL_ERROR "package check loader status: ${_n} problem(s)")
+endif()
+message("package check loader status: OK")

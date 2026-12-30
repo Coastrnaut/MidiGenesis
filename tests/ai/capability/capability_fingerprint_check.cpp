@@ -8,8 +8,8 @@
 // unsupported or unknown is refused before the provider sees the request (spy sends 0), an unasked unknown fact refuses
 // nothing, a supported request is sent once, and a change of the facts within one run stops that run's later sends
 // (capability.changed, both fingerprints recorded, nothing resent). FR-005: the MG-1031 scanner finds nothing in the
-// canonical bytes. Mock providers only; no key read; 0 USD. Spy: a counting stand-in for MG-1078's transport spy
-// (removed at the recording gate, tasks T014).
+// canonical bytes. Mock providers only; no key read; 0 USD. Spy: this test's own counting adapter, kept for
+// good (amendment 001); MG-1078's counters are in another program.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -69,7 +69,7 @@ std::optional<CapabilityFacts> factsFromFile(const fs::path& p) {
     return f;
 }
 
-// Stand-in spy: the mock adapter counts every request that reached it (would have reached the transport).
+// The test's own spy: the mock adapter counts every request that reached it (would have reached the transport).
 class SpyMock final : public ModelProvider {
 public:
     explicit SpyMock(ProviderCapabilities caps) : caps_(caps) {}

@@ -150,7 +150,10 @@ Result<std::string> writeRecoveryCopy(const std::string& folder, const Compositi
         const std::string name = base + (n == 1 ? std::string() : "-" + std::to_string(n)) + ".mgproj";
         const fs::path p = dir / pathFromUtf8(name);
         if (fs::exists(p, ec)) continue;
-        if (auto st = saveProject(pathToUtf8(p), music); !st.ok()) return R::fail("ws.recovery.write", "the recovery copy could not be written");
+        if (auto st = saveProject(pathToUtf8(p), music); !st.ok()) {
+            const bool tooLarge = st.error().code == "project.too_large";  // MG-4922: another try would end the same way
+            return R::fail("ws.recovery.write", "the recovery copy could not be written" + (tooLarge ? ": " + st.error().message : std::string()));
+        }
         return pathToUtf8(p);
     }
     return R::fail("ws.recovery.write", "no free recovery file name in this folder");

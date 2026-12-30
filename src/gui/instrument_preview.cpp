@@ -1,5 +1,6 @@
 // MG-294 studio instrument preview panel.
 #include "instrument_preview.h"
+#include "accessible_alerts.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/qt/usersettings.h"
 
@@ -13,6 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPointer>
 #include <QPushButton>
 #include <QSettings>
 #include <QVBoxLayout>
@@ -37,6 +39,19 @@ std::unique_ptr<QSettings> openSettings(const QString& file) {
     return qt::openUserSettings(file);
 }
 }  // namespace
+
+QString soundDeviceReport(const qt::DeviceSmoke& r) {
+    if (!r.deviceFound)
+        return InstrumentPreviewPanel::tr("Sound device check: no audio output device was found. Connect or turn on an audio output, then check again.");
+    if (r.started)
+        return InstrumentPreviewPanel::tr("Sound device check: %1 took the sound. If you heard nothing, check its volume and whether it is the device you listen to.")
+            .arg(r.deviceName);
+    if (r.error.isEmpty())
+        return InstrumentPreviewPanel::tr("Sound device check: %1 was found, but it took no sound. Check that it is on and that no other program holds it.")
+            .arg(r.deviceName);
+    return InstrumentPreviewPanel::tr("Sound device check: %1 was found, but it took no sound (%2). Check that it is on and that no other program holds it.")
+        .arg(r.deviceName, r.error);
+}
 
 InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::TransportService* transport, const QString& settingsFile,
                                                const QStringList& manifestFiles, const QString& userManifest, QWidget* parent)
@@ -65,6 +80,15 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
     buttons->addWidget(stop_);
     buttons->addWidget(apply_);
     root->addLayout(buttons);
+
+    // MG-5336: the check of the sound device, with its own report.
+    deviceCheck_ = named(new QPushButton(tr("Check sound device"), this), "soundDeviceCheck", tr("Check sound device"));
+    deviceReport_ = named(new QLabel(this), "soundDeviceReport", tr("Sound device report"));
+    deviceReport_->setWordWrap(true);
+    deviceReport_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    deviceReport_->hide();  // until there is a report
+    root->addWidget(deviceCheck_);
+    root->addWidget(deviceReport_);
 
     // MG-514: explicit instrument source with a visible fallback and SoundFont rights.
     auto* sourceForm = new QFormLayout();
@@ -142,6 +166,7 @@ InstrumentPreviewPanel::InstrumentPreviewPanel(StudioDocument* doc, qt::Transpor
     connect(track_, &QComboBox::currentIndexChanged, this, [this] { syncProgram(); });
     connect(play_, &QPushButton::clicked, this, [this] { preview(); });
     connect(stop_, &QPushButton::clicked, this, [this] { stop(); });
+    connect(deviceCheck_, &QPushButton::clicked, this, [this] { checkSoundDevice(); });
     connect(apply_, &QPushButton::clicked, this, [this] {
         QString err;
         if (!applyProgram(&err)) status_->setText(err);
@@ -297,6 +322,33 @@ bool InstrumentPreviewPanel::preview() {
 
 void InstrumentPreviewPanel::stop() {
     if (transport_->isOwner(transport::TransportOwner::InstrumentPreview)) transport_->stop();
+}
+
+void InstrumentPreviewPanel::showDeviceReport(const QString& text) {
+    deviceReport_->setText(text);
+    deviceReport_->show();
+    announce(deviceReport_, AlertLevel::Polite, text);
+}
+
+void InstrumentPreviewPanel::checkSoundDevice() {
+    if (transport_->isPlaying()) {
+        showDeviceReport(tr("Sound device check: not done, because something is playing. Stop it, then check again."));
+        return;
+    }
+    if (!transport_->useDevice()) {
+        showDeviceReport(tr("Sound device check: not done, because this window plays without an audio device."));
+        return;
+    }
+    const bool focused = deviceCheck_->hasFocus();
+    deviceCheck_->setEnabled(false);
+    deviceReport_->setText(tr("Sound device check: a short sound is played now."));
+    deviceReport_->show();
+    const QPointer<InstrumentPreviewPanel> self(this);  // the check waits in an event loop; the window can close meanwhile
+    const qt::DeviceSmoke result = qt::smokeTestDefaultOutput(400, transport_->player()->deviceSource());
+    if (!self) return;
+    deviceCheck_->setEnabled(true);
+    if (focused) deviceCheck_->setFocus();  // a disabled button gave it away
+    showDeviceReport(soundDeviceReport(result));
 }
 
 bool InstrumentPreviewPanel::applyProgram(QString* error) {

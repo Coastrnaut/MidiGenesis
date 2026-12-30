@@ -31,6 +31,8 @@
 //   updatedSongDraftClose   a song last closed on a draft by a studio that did not remember the branch yet: no false question
 //   unsavedSongFirst        a stopped song from the start screen while an unsaved song is in the window: first the question about the
 //                           unsaved song (MG-4349), and the recovery question only after it was given up
+//   sessionAndStorageWarning  a song from the start screen's list with a saved composer session and a storage budget that is
+//                           nearly used up: the session is back and the warning is said (the other after-open steps, FR-004)
 //   updatedSongRealStop     the same song after a real stop, with an outside close record on another branch: still asked
 // Not doors today (by reading): File > Open takes .mgproj and song texts only (mainwindow.cpp:772-776), the window takes
 // no drops, main.cpp reads only --workspace (a folder given by a double click is ignored), there is no second window in
@@ -66,6 +68,7 @@
 #include "ai_verb_preview.h"
 #include "ai_verb_transport.h"
 #include "brief_panel.h"
+#include "composer_session.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "mgl_editor.h"
@@ -75,6 +78,8 @@
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "quick_start_wizard.h"
@@ -368,7 +373,38 @@ private slots:
     void updatedSongDraftClose();
     void updatedSongRealStop();
     void unsavedSongFirst();
+    void sessionAndStorageWarning();
 };
+
+// FR-004: the saved composer session and the storage warning, after the start screen's door.
+void TestMg4350RecoveryEveryDoor::sessionAndStorageWarning() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(song).ok());
+        QVERIFY(doc.setComposition(seed(64), "work"));
+        ws::SessionRecord rec;
+        rec.origin = "brief";
+        rec.providerMode = "offline";
+        rec.status = "completed";
+        QVERIFY(doc.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump())).ok());
+        // the smallest budget with the earliest warning (1 % of 1 MiB), and more text than that
+        QVERIFY(doc.saveDraft("mgl.source", "MGL 1\n// " + QString(40000, QLatin1Char('x')) + "\n").ok());
+        QVERIFY(ws::setStorageBudget(*doc.workspaceService(), ws::kMinBudgetBytes, 1, ws::Actor::user()).ok());
+        QVERIFY(doc.shutdown().ok());
+    }
+    MainWindow w(shellOpts(d));
+    QStringList said;
+    connect(w.statusBar(), &QStatusBar::messageChanged, this, [&said](const QString& text) { said << text; });
+    QVERIFY(!w.composerSession()->statusText().contains(QStringLiteral("Restored the saved composer session")));
+    Answerer a;
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(a.asked, 0);
+    QVERIFY2(w.composerSession()->statusText().contains(QStringLiteral("Restored the saved composer session")),
+             qPrintable(w.composerSession()->statusText()));
+    QVERIFY(!said.filter(QStringLiteral("Storage approaching the budget")).isEmpty());
+}
 
 // FR-007: the question about the unsaved song comes before the stopped song is looked at; Cancel leaves that song untouched.
 void TestMg4350RecoveryEveryDoor::unsavedSongFirst() {
@@ -445,7 +481,7 @@ void TestMg4350RecoveryEveryDoor::secondSongInWindow() {
     if (QTest::currentTestFailed()) return;
     const QByteArray before = songBytes(crashed);
     MainWindow w(opts(d, QString()));
-    QVERIFY(w.openSongWorkspace(first, QStringLiteral("first")).ok());  // a new song: nothing to ask
+    QVERIFY(w.document()->attachWorkspace(first, QStringLiteral("first")).ok());  // a new song: nothing to ask
     Answerer a;
     // Not a door today (red run 2026-12-23): a window that shows a song refuses a second one before any scan, so nothing is
     // opened, nothing is written and no question is due. Opening another song from such a window is MG-4349's path.

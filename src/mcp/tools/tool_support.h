@@ -294,6 +294,33 @@ inline Json withEngineSwaps(Json answerSchema) {
     return answerSchema;
 }
 
+// MG-5352: the new notes that an edit left out because a note that stays has the same pitch at that time; nothing when there is none.
+inline constexpr std::size_t kMostDroppedNotes = 200;
+inline void noteDroppedNotes(Json& answer, const std::vector<mgl::DroppedNote>& dropped) {
+    if (dropped.empty()) return;
+    JsonArray list;
+    for (const auto& d : dropped) {
+        if (list.size() == kMostDroppedNotes) break;
+        Json e = Json::object();
+        e["track"] = Json(d.track);
+        e["bar"] = Json(d.bar);
+        e["beat"] = Json(d.beat);
+        e["pitch"] = Json(d.pitch);
+        e["reason"] = Json(d.reason);
+        list.push_back(std::move(e));
+    }
+    answer["dropped_notes"] = Json(std::move(list));
+    answer["dropped_note_count"] = Json(static_cast<std::int64_t>(dropped.size()));
+}
+inline Json withDroppedNotes(Json answerSchema) {
+    answerSchema["properties"]["dropped_notes"] = parse(R"({"type":"array","maxItems":200,
+        "description":"new notes that were left out because a note that stays, such as a locked one, has the same pitch at that time; tell the person","items":{"type":"object",
+        "required":["track","bar","beat","pitch","reason"],"properties":{"track":{"type":"string"},"bar":{"type":"integer","minimum":1},
+        "beat":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},"reason":{"type":"string"}}}})");
+    answerSchema["properties"]["dropped_note_count"] = parse(R"({"type":"integer","minimum":1,"description":"how many notes were left out; absent when none was"})");
+    return answerSchema;
+}
+
 // Registers a built-in tool from its parts.
 inline void addTool(ToolRegistry& r, const char* name, const char* title, const std::string& description, Json in, Json out,
                     std::vector<std::string> caps, SideEffect se, ToolHandler h) {

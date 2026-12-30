@@ -332,7 +332,7 @@ MG_TEST_MAIN_ARGS(r6_mock_provider_check, int argc, char** argv) {
     }
 
     for (FaultClass c : {FaultClass::Refusal, FaultClass::MalformedOutput, FaultClass::TruncatedStream, FaultClass::Timeout, FaultClass::RateLimited,
-                         FaultClass::ServerError, FaultClass::UncertainDelivery, FaultClass::Latency, FaultClass::Usage})
+                         FaultClass::ServerError, FaultClass::UncertainDelivery, FaultClass::Latency, FaultClass::Usage, FaultClass::OutputLimit})
         check(parseFaultClass(faultClassName(c)) == c, "class name round trip " + faultClassName(c));
     check(!parseFaultClass("none").has_value(), "none not schedulable");
 

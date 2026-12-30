@@ -309,8 +309,8 @@ private slots:
         const QString goesOn = QStringLiteral("A song batch that was started from the command line goes on sending to Anthropic; to stop it, "
                                               "run factory stop with its run folder.");
         QCOMPARE(tooltipOf(*box, NetworkMode::Offline),
-                 QStringLiteral("The studio sends nothing, and work that is already running in it is stopped. A model on this computer can still "
-                                "be found when you look for it. ") + goesOn);
+                 QStringLiteral("The studio sends nothing, and work that is already running in it is stopped. Only Connect AI and Compose with AI "
+                                "can still look for a model on this computer, and they ask you first. ") + goesOn);  // MG-5361
         QCOMPARE(tooltipOf(*box, NetworkMode::LocalOnly),
                  QStringLiteral("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped when "
                                 "it is running, because it sends to Anthropic. ") + goesOn);

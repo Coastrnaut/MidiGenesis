@@ -13,6 +13,12 @@ target_link_libraries(portable_math_check PRIVATE mg_core)
 mg_apply_flags(portable_math_check)
 add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
+# MG-4922: what is written of a very big song can be read again, or it is refused before anything is written.
+mg_test_program(mg_core_tests project_limits_check core_standalone/project_limits_check.cpp)
+target_link_libraries(project_limits_check PRIVATE mg_core)
+mg_apply_flags(project_limits_check)
+add_test(NAME core.project_limits COMMAND mg_core_tests project_limits_check)
+set_tests_properties(core.project_limits PROPERTIES PASS_REGULAR_EXPRESSION "project_limits_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
 # MG-3786: the notes of every generator, editor and three songs equal one table on every system.
 mg_test_program(mg_core_tests note_table_check core_standalone/note_table_check.cpp)
 target_link_libraries(note_table_check PRIVATE mg_core)
@@ -902,6 +908,8 @@ mg_apply_flags(melody_guards_check)
 mg_test_stamp_command(core.melody_guards _mg_stamped_cmd mg_core_tests melody_guards_check)
 add_test(NAME core.melody_guards COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+add_test(NAME core.melody_guards_genres COMMAND mg_core_tests melody_guards_check genres)  # MG-622 SC-001, every cookbook genre
+set_tests_properties(core.melody_guards_genres PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check genres: OK" TIMEOUT 300)
 # MG-2122: Qt-free bass guard on the evolve search (core cases, guarded search winners, planted skipped step).
 mg_test_program(mg_core_tests bass_guard_check core_standalone/bass_guard_check.cpp)
 target_link_libraries(bass_guard_check PRIVATE mg_mcp)
@@ -1676,6 +1684,10 @@ if(TARGET mg_workspace_qt)
         add_test(NAME backlog.r8_372.${_ac} COMMAND mg_qt_tests archive_check_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/r8_372_${_ac}")
         set_tests_properties(backlog.r8_372.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 ENVIRONMENT "${_mg2645_env}")
     endforeach()
+    # MG-4922: the largest song that a folder accepts is opened, exported, checked and imported (about 1 GB of memory).
+    add_test(NAME backlog.mg_4922.big_song COMMAND mg_qt_tests archive_check_check big_song "${CMAKE_CURRENT_BINARY_DIR}/mg4922_big_song")
+    set_tests_properties(backlog.mg_4922.big_song PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK" TIMEOUT 600 RUN_SERIAL TRUE
+        ENVIRONMENT "${_mg2645_env}")
     # MG-5322: a version made with sound rules 3 is made again under rules 3.
     add_test(NAME backlog.mg_5322.ac01_check_archive COMMAND mg_qt_tests archive_check_check sound_rules "${CMAKE_CURRENT_BINARY_DIR}/mg_5322")
     set_tests_properties(backlog.mg_5322.ac01_check_archive PROPERTIES PASS_REGULAR_EXPRESSION "archive_check_check: OK sound_rules" TIMEOUT 600
@@ -3590,3 +3602,11 @@ mg_apply_flags(compare_by_id_check)
 add_test(NAME backlog.cap_0230.ac05_compare_two_versions_by_id COMMAND mg_core_tests compare_by_id_check)
 set_tests_properties(backlog.cap_0230.ac05_compare_two_versions_by_id PROPERTIES
                      PASS_REGULAR_EXPRESSION "compare_by_id_check: OK" TIMEOUT 300)
+# MG-5358: the three-list comparison and the key correction show a key by its name, not by a number.
+mg_test_program(mg_core_tests mg5358_key_by_name_check core_standalone/mg5358_key_by_name_check.cpp)
+target_link_libraries(mg5358_key_by_name_check PRIVATE mg_core)
+mg_apply_flags(mg5358_key_by_name_check)
+foreach(_mg5358 compare correct)
+    add_test(NAME core.mg5358.key_by_name.${_mg5358} COMMAND mg_core_tests mg5358_key_by_name_check ${_mg5358})
+    set_tests_properties(core.mg5358.key_by_name.${_mg5358} PROPERTIES PASS_REGULAR_EXPRESSION "mg5358_key_by_name_check: OK ${_mg5358}" TIMEOUT 120)
+endforeach()

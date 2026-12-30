@@ -242,6 +242,7 @@ struct MissingPart {
     std::string reason;
     std::string code;     // the job's error or clash code, "" when there is none
 };
+inline constexpr const char* kDraftMovedCode = "orch.parallel.base_moved";  // MG-5362: the code of missing::kDraftMoved
 namespace missing {
 inline constexpr const char* kInvalid = "invalid";      // no valid answer after the allowed tries
 inline constexpr const char* kClash = "clash";          // held back: it clashes with another part
@@ -251,6 +252,7 @@ inline constexpr const char* kCancelled = "cancelled";
 inline constexpr const char* kNoNotes = "no_notes";     // valid answers, but the whole track is empty
 inline constexpr const char* kRefused = "refused";      // MG-1370: the AI service declined the request
 inline constexpr const char* kNotAsked = "not_asked";   // MG-1370: the song stopped before this range was finished
+inline constexpr const char* kDraftMoved = "draft_moved";  // MG-5362: finished, but the draft changed meanwhile; kept as a candidate
 }  // namespace missing
 
 // MG-1370: the bar range whose request the AI service declined. It ends the song: no retry, no further request.
@@ -298,6 +300,9 @@ struct FullSongReport {
     // notes elsewhere (information only).
     std::vector<MissingPart> missing, leftEmpty;
     std::optional<StopRecord> stop;  // MG-1370
+    // MG-5362: the draft changed while a group was written. That group is kept as candidates (its ranges are in `missing`), nothing
+    // more is asked, no review runs, and the final draft is the changed one. Not in toJson; `missing` says it.
+    bool draftMoved = false;
     std::vector<SectionState> sections;  // MG-1592, song order
     Json toJson() const;
 };

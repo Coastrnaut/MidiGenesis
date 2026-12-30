@@ -248,6 +248,7 @@ Json checkReport(const Json& checkResult, const Composition* song) {
     j["rules"] = rules;
     j["refusals"] = refusals;
     j["note"] = "conventions, versions and places are read from the check's own findings; nothing is re-measured";
+    if (!song) j["note"] = j["note"].asString() + "; a note list is in 4/4 at 480 ticks per quarter (the check refuses any other), so every place is counted that way";
     return j;
 }
 

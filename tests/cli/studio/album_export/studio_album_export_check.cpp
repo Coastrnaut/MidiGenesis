@@ -314,6 +314,41 @@ int modeExport(const std::string& song, const fs::path& work) {
             EXPECT(r.code == 0 && r.out.find("could not be read back") != std::string::npos, "the export says that the notation was not checked: " + r.out);
         }
     }
+    // MG-1529: a mistake in the notation is named. F# major has an E# where the score writes F; C major has none.
+    for (const int tonic : {6, 0}) {
+        const std::string name = "key" + std::to_string(tonic);
+        TestProject keyed;
+        keyed.dir = work / name;
+        fs::create_directories(keyed.dir);
+        fs::create_directories(work / (name + "_out"));
+        auto made = ws::WorkspaceService::create(*keyed.store, name);
+        EXPECT(made.ok(), "the project " + name);
+        if (!made.ok()) continue;
+        const ws::Snapshot empty = made.value().snapshot("main").value();
+        mg::Composition horn = empty.envelope.score;
+        horn.key = {tonic, "major"};
+        mg::Track t;
+        t.id = horn.allocateId();
+        t.name = "Horn";
+        t.role = mg::TrackRole::Lead;
+        t.notes = {{horn.allocateId(), 0, 1920, 71, 90}, {horn.allocateId(), 1920, 1920, 65, 90}};
+        horn.tracks.push_back(t);
+        auto edit = ws::applyManualEdit(empty.envelope, horn, "two notes");
+        EXPECT(edit.ok(), "the song is made" + (edit.ok() ? std::string() : ": " + edit.error().message));
+        if (!edit.ok()) continue;
+        ws::ChangeRequest twoNotes;
+        twoNotes.branch = "main";
+        twoNotes.baseToken = empty.token.str();
+        twoNotes.proposed = edit.value();
+        twoNotes.reason = "two notes";
+        auto stored = made.value().commit(twoNotes, ws::hostActor(ws::Host::Cli));
+        EXPECT(stored.ok(), "the song is stored" + (stored.ok() ? std::string() : ": " + stored.error().message));
+        for (const char* format : {"musicxml", "package"}) {
+            auto r = runStudio(cmd({"export", "--format", format, "--out", (work / (name + "_out")).generic_string()}, keyed.dir), keyed.host());
+            const bool said = r.out.find("score notation: bar 2, part 1") != std::string::npos && r.out.find("1 note written as F instead of E#") != std::string::npos;
+            EXPECT(r.code == 0 && (tonic == 6 ? said : r.out.find("score notation") == std::string::npos), name + " as " + format + ": " + r.out + r.err);
+        }
+    }
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
     std::printf("r6_studio_album_export_check: OK export\n");
     return 0;

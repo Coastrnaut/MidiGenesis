@@ -14,7 +14,7 @@ python -I scripts/experiments/studio.py replay <sessions>/<S>/transcript.jsonl [
    transcript is refused before anything runs: exit 7, `op.replay.unverified`, naming the verify outcome, record and
    reason.
 2. **Fresh folder.** `--fresh DIR` must be new or empty (else exit 7, `op.replay.fresh_not_empty`); without it the
-   replay uses `<session>/replay-scratch`, recreated each time.
+   replay uses `<session>/replay-scratch`, recreated each time; files with a key-shaped value are deleted from it at the end (MG-5348).
 3. **Build.** The `version` child runs for each recorded program; `source_commit`, `preset`, `compiler` and
    `build_type` are compared with the header. A difference is refused (exit 7, `op.replay.build_mismatch`) unless
    `--cross-build` is given; a cross-build report says so and is never identity evidence. `binary_sha256_info` is never

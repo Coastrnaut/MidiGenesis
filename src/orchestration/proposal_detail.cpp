@@ -84,7 +84,7 @@ Result<std::optional<CandidateRationale>> findRationale(ws::StoreReader& rd, con
         if (!p.ok() || p.value()["candidate"].asString() != candidate) continue;
         auto bytes = rd.blobs().get(p.value()["record"].asString(), ws::BlobKind::Candidate);
         if (!bytes.ok()) return bytes.error();
-        auto j = Json::parse(bytes.value());
+        auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
         if (!j.ok()) return R::fail("orch.rationale.record", "a rationale record is not JSON");
         auto r = rationaleFrom(j.value());
         if (!r.ok()) return r.error();

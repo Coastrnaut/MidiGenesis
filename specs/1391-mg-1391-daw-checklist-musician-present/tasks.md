@@ -49,4 +49,4 @@ User Story 1 is the visible text; User Story 2 guards it and ships in the same c
 
 ## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
 
-- [ ] T013 Pin the bytes (SHA-256) of stems.json and one stem file of a fixed small song in tests/core_standalone/daw_checklist_record_check.cpp or cli.midi_export, so that a checklist-only change is proven byte-neutral for them (FR-007)
+- [X] T013 Pin the bytes (SHA-256) of stems.json and one stem file of a fixed small song in tests/core_standalone/daw_checklist_record_check.cpp or cli.midi_export, so that a checklist-only change is proven byte-neutral for them (FR-007) (written 2026-12-25 in cli.midi_export: song file, two stems and stems.json of a four-note song; 2026-12-30: cli.midi_export Passed at 1f8ed4413d, C:/GIT/MidiGenesis-tmp/closeout/g22-a-core-green-1f8ed4413d.log)

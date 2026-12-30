@@ -26,6 +26,7 @@
 #include "roll_sound_cues.h"
 #include "originality_panel.h"
 #include "panel_help.h"
+#include "status_bar_fit.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
@@ -39,6 +40,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_connection_wiring.h"  // MG-5228
 #include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
 #include "api_verb_transport.h"  // MG-4716: the reopen notice
 #include "ai_answer_box.h"       // MG-5231: hasAnswer
@@ -47,6 +49,8 @@
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/core/record_append.h"          // MG-5228: kWindowRecordWait
+#include "midigenesis/qt/cli_studio_route.h"         // MG-5228
 #include "midigenesis/qt/paid_work_gate.h"         // MG-4707
 #include "midigenesis/qt/provider_parameters.h"    // MG-4735
 #include "midigenesis/qt/studioprefs.h"            // MG-833
@@ -195,7 +199,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     QString openCallsLine;  // T075 (judge 6f): the open-calls count, shown again after the shell restores its page too
     if (!opt_.workspaceDir.isEmpty()) {
-        const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        const Status st = openSongFolder(opt_.workspaceDir, QStringLiteral("Untitled"), !opt_.workspaceMustExist);  // MG-4049: the shared way to open
         if (!st.ok()) openFailure = statusBar()->currentMessage();  // MG-5235: also after Cancel and Don't open
         else if (st.ok() && !openCallsStatus_.isEmpty()) openCallsLine = statusBar()->currentMessage();
     }
@@ -249,6 +253,7 @@ MainWindow::~MainWindow() {
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
     Options o = opt;
+    o.workspaceMustExist = true;  // MG-4856: --workspace opens a song and never makes one
     o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
     // MG-4379: a damaged settings file is copied and the person is told before the window exists, so before anything writes over
     // it. The smoke test neither asks nor writes: it judges such a file strictly and leaves it alone.
@@ -666,6 +671,7 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
+    doc_->setStudioDataFolder(QFileInfo(verbCliFolder(opt_.settingsFile)).absolutePath());  // MG-5354
     // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
     qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
         if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();
@@ -675,7 +681,8 @@ void MainWindow::build() {
         if (note->now().hasFolder) return std::nullopt;
         return std::string(qt::kNoFolderPauseText);
     }, [note = doc_->saveNote()] { return note->now().readOnly; });
-    doc_->setJournalPath(opt_.journalPath);
+    // MG-4877, MG-5305: a window that runs already uses the usual recovery file, so this one takes a name of its own.
+    if (!doc_->setJournalPath(opt_.journalPath)) (void)doc_->keepJournalForLater();
     doc_->setSecondKeptEditsFolder(QFileInfo(opt_.journalPath).absolutePath());  // MG-4370: when the song folder takes no file
     // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
     doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
@@ -1857,7 +1864,11 @@ void MainWindow::applyFollowPlayhead(bool on) {
 
 bool MainWindow::checkRecovery() {
     using Look = StudioDocument::RecoveryLook;
-    if (doc_->workspaceService() || doc_->journalPath().isEmpty()) return false;
+    if (doc_->workspaceService()) return false;
+    if (doc_->journalPath().isEmpty()) {
+        if (!opt_.journalPath.isEmpty()) statusBar()->showMessage(tr("Autosave is off in this window because no free journal name was found."));  // MG-4877
+        return false;
+    }
     const auto native = [](const QString& p) { return QDir::toNativeSeparators(p); };
     // MG-4496: every file is read once (second reading, F1). An io.* error never moves a file; a damaged one is moved aside (ruling 510,
     // R1); one of a newer version stays (N3).
@@ -1927,7 +1938,9 @@ bool MainWindow::checkRecovery() {
     }
     const Look& offered = songs[*chosen];  // this window has taken over the file it offers
     // MG-1632: Restore, Keep for later (Escape, close) or a confirmed Discard; the outcome goes to the status line.
+    askingRecovery_ = true;  // MG-4877: the file that the question is about isn't written meanwhile
     const JournalOffer answer = recoveryOffer_ ? recoveryOffer_() : JournalOffer::Keep;
+    askingRecovery_ = false;
     if (answer == JournalOffer::Restore) {
         auto st = doc_->recoverFrom(*offered.song);
         show(st ? tr("Restored the last autosaved state from the recovery journal.")
@@ -1960,6 +1973,7 @@ Status MainWindow::openProject(const QString& path) {
     // MG-4716: a song file without a workspace keeps its Claude API records under the "studio-song" key (api_verb_transport.cpp).
     if (st && !doc_->workspaceService()) {
         (void)showOpenApiCalls(verbApiProjectId());
+        showOpenCliCalls(verbApiProjectId());  // MG-5228: the same key
         offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
     }
     return st;
@@ -2367,7 +2381,9 @@ void MainWindow::installUpgradeQuestion() {
     });
 }
 
-Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
+Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) { return openSongFolder(dir, title, false); }
+
+Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool mayCreate) {
     if (openingSong_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
     openingSong_ = true;
     struct Done {
@@ -2394,7 +2410,7 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
         ~WaitDone() { doc->setOpenWait({}); }
     } waitDone{doc_};
     doc_->setOpenWait([&](bool cancellable) { return songCheckWait(progress, openClock, showProgress, cancellable); });
-    auto st = doc_->attachWorkspace(dir, title, [&](ws::OpenPhase phase) {
+    const auto observer = [&](ws::OpenPhase phase) {
         if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) showProgress();
         if (progress) {
             progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
@@ -2406,7 +2422,8 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
             return !(canCancel && progress->wasCanceled());
         }
         return true;
-    });
+    };
+    auto st = mayCreate ? doc_->attachWorkspace(dir, title, observer) : doc_->openWorkspace(dir, title, observer);
     progress.reset();
     if (!st && st.error().code == "doc.open.cancelled" && !recordingText().isEmpty()) {
         statusBar()->showMessage(QString::fromStdString(st.error().message));  // MG-4499
@@ -2453,6 +2470,7 @@ void MainWindow::afterSongAttached() {
     // MG-4716: the song's paid Claude API requests with no known outcome, after the other opening messages; read-only too.
     if (doc_->workspaceService()) {
         (void)showOpenApiCalls(verbApiProjectId());
+        showOpenCliCalls(verbApiProjectId());  // MG-5228
         offerUnusedApiAnswers(verbApiProjectId());  // MG-5231
     }
 }
@@ -2473,6 +2491,7 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     lastOpenApiCallsProject_ = projectId;
     const auto folder = verbApiFolder(opt_.settingsFile);
     const bool writes = doc_ && doc_->workspaceService() && !doc_->workspaceReadOnly();
+    if (writes) (void)ai::apiroute::saveKeptRecordLines(folder, kWindowRecordWait);  // MG-5228: a call that ended isn't named as open
     auto givenBack = ai::apiroute::giveBackNeverSent(folder, projectId, writes);
     auto read = ai::apiroute::openCallsOf(folder, projectId);
     read.givenBack = std::move(givenBack);
@@ -2500,6 +2519,22 @@ std::size_t MainWindow::showOpenApiCalls(const std::string& projectId) {
     showOpenCallsNotice(this, ai::apiroute::reopenNoticeText(read));
     answersTold(read);
     return openApiCalls_;
+}
+
+void MainWindow::showOpenCliCalls(const std::string& projectId) {
+    // A song file without a workspace has no writer of its own; its records lie in the data folder, so it may write them.
+    const bool writes = !doc_ || !doc_->workspaceService() || !doc_->workspaceReadOnly();
+    if (auto* wiring = findChild<AiConnectionWiring*>(); wiring && writes) wiring->saveKeptCliRecord();
+    const qt::CliOpenCalls read = qt::openCliCalls(verbCliFolder(opt_.settingsFile), projectId);
+    if (read.unreadable) addToStatus(tr("The record of earlier Claude Code calls can't be read."));
+    if (read.calls.empty()) return;
+    if (!opt_.workspaceRecoveryPrompt) {  // this window asks no questions
+        addToStatus(read.calls.size() == 1 ? tr("A Claude Code call has no known end.")
+                                           : tr("%1 Claude Code calls have no known end.").arg(read.calls.size()));
+        return;
+    }
+    showOpenCallsNotice(this, qt::cliOpenCallsText(read, writes));
+    if (writes) qt::cliCallsTold(read);
 }
 
 void MainWindow::songAiExchangesDeleted(const std::string& projectId) {
@@ -3639,11 +3674,9 @@ QString MainWindow::chooseExportFolder(const QString& caption) {
 
 Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QString& name) {
     ++exportAttempts_;  // MG-1077: one attempt per command (File > Export production MIDI and the Compose page)
-    exporter::ProductionOptions opt;  // defaults: no articulation events, no lanes, every non-empty track
-    opt.name = name.toStdString();
-    // MG-1517: the same "none" map as `midigenesis midi-export` without --articulations, so this export, the guided export
-    // and the command line write the same stems.json.
-    if (auto none = exporter::builtinArticulationMap("none", doc_->comp().timeMap.ppq())) opt.articulation = none.value();
+    // MG-1786: the command line's production export starts from the same options (no articulation events, no lanes, every
+    // non-empty track, and MG-1517's "none" map), so both write the same files.
+    exporter::ProductionOptions opt = exporter::defaultProductionOptions(name.toStdString(), doc_->comp().timeMap.ppq());
     opt.failAfterFile = std::exchange(nextExportFail_, std::string());
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
@@ -3722,7 +3755,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
     Status st = okStatus();
     if (!text) st = text.error();
     else {
-        auto j = Json::parse(text.value());
+        auto j = Json::parse(text.value(), projectJsonLimits());  // MG-4922
         if (!j) st = j.error();
         else {
             auto c = compositionFromJson(j.value());
@@ -4013,6 +4046,7 @@ void MainWindow::updateBackupStatus() {
     const QString full = doc_->backupStatusText();
     const QString shortText = s->lastFailure ? tr("Backup failed") : s->lastSuccessAt ? tr("Backup ok") : tr("No backup yet");
     backupLabel_->setText(shortText);
+    setStatusBarStepsAside(backupLabel_, s->lastFailure ? -1 : 0);  // MG-5359: a failure stays in sight
     backupLabel_->setToolTip(full);
     backupLabel_->setAccessibleName(tr("Backup status: %1").arg(full));
 }
@@ -4626,6 +4660,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     const auto gone = qScopeGuard([this, e] {
         if (!e->isAccepted()) return;
         for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) panel->answersLetGo();
+        (void)ai::apiroute::saveKeptRecordLines(verbApiFolder(opt_.settingsFile), kWindowRecordWait);  // MG-5228: the last try
     });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
@@ -4794,16 +4829,37 @@ void MainWindow::openTranscriptControls() {
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
 
 Status MainWindow::runAutosave() {
-    if (!doc_->dirty()) return okStatus();
+    if (!doc_->dirty() || askingRecovery_) return okStatus();
     Status st = doc_->autosave();
     if (st) {
         // A good write ends the streak: the label and a failure message still on the status bar are cleared.
         if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
         autosaveFailing_ = false;
         autosaveLabel_->clear();
+        delete autosaveTooLarge_.data();  // MG-4922: the song is protected again
+        autosaveTooLargeTold_ = false;
         return st;
     }
-    autosaveLabel_->setText(tr("Autosave failed"));
+    const bool tooLarge = st.error().code == "journal.too_large";
+    autosaveLabel_->setText(tooLarge ? tr("Autosave off: the song is too large") : tr("Autosave failed"));
+    if (tooLarge) {  // MG-4922: another try can't help, so it is said once, in a window that stops nothing
+        if (!autosaveTooLargeTold_) {
+            auto* box = new QMessageBox(QMessageBox::Warning, tr("Autosave is off for this song"),
+                                                tr("This song is too large for the autosave: %1.\n\nFrom now on your changes are not protected. If the studio or the "
+                                                   "computer stops, they are lost. Make the song smaller. The autosave goes on by "
+                                                   "itself when the song is small enough.")
+                                                    .arg(QString::fromStdString(st.error().message)),
+                                                QMessageBox::Ok, this);
+            box->setObjectName(QStringLiteral("autosaveTooLargeNotice"));
+            box->setTextFormat(Qt::PlainText);
+            box->setAttribute(Qt::WA_DeleteOnClose);
+            box->setModal(false);
+            box->show();
+            autosaveTooLarge_ = box;
+        }
+        autosaveTooLargeTold_ = autosaveFailing_ = true;
+        return st;
+    }
     if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
         autosaveFailing_ = true;
         statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")

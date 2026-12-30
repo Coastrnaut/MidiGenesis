@@ -254,6 +254,7 @@ private slots:
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
     void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
+    void grammarOptionReachesTheSongFlow();   // MG-1254 FR-010
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -800,6 +801,23 @@ void TestAiConnectionE2e::sharedRouteWaitsWhileSavingFails() {
     const auto sent = send();
     QVERIFY2(sent.ok, sent.failure.message.c_str());
     QCOMPARE(t.claude->calls(), 1);
+}
+
+// MG-1254 FR-010: the stored choice "Constrain plans to the MGL grammar" reaches the connection that the song flow asks, both ways,
+// for either AI. Asking for the connection sends nothing.
+void TestAiConnectionE2e::grammarOptionReachesTheSongFlow() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(t.conn);
+    for (const auto choice : {qt::ProviderChoice::LocalCompatible, qt::ProviderChoice::Claude}) {
+        for (const bool on : {false, true, false}) {
+            auto ps = t.settings(choice);
+            ps.local.constrainPlans = on;
+            t.use(ps);
+            QCOMPARE(t.conn->songConnection().constrainToGrammar, on);
+        }
+    }
+    QCOMPARE(t.claude->calls() + t.local->calls(), 0);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

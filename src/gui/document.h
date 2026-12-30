@@ -138,8 +138,9 @@ public:
     Status load(const QString& path);
     // Recovery journal (autosave, legacy mode). Cleared on successful save and on clean shutdown.
     // MG-4496 (ruling 511): the window also marks the path as in use (this process and, by a named lock, the others), so that no other
-    // start offers a file beside the usual one that a running window writes (the usual file is still offered; MG-5305). Returns whether the mark was got (third reading, B1): no other window of this
+    // start offers a file that a running window writes. Returns whether the mark was got (third reading, B1): no other window of this
     // process has it, and the lock is held or couldn't be created at all. The path is set either way.
+    // MG-4877, MG-5305: a window that doesn't get the mark of the usual file goes to a name of its own (keepJournalForLater).
     bool setJournalPath(const QString& p);
     static std::string journalLockNameFor(const QString& path);  // the named lock of a journal path (tests)
     // Tests only (fourth reading, T2): called with the path right before its mark is taken, the gap between looking and taking.
@@ -180,6 +181,10 @@ public:
     bool keepJournalForLater();
 
     // ---- MG-327 workspace attachment ----
+    // MG-4856, ruling 298: openWorkspace() is the way for every song that should exist already (start screen, --workspace, a
+    // song just stored or imported): a folder without a finished song is refused (ws.open.*) before anything is asked,
+    // made or locked. attachWorkspace() is New Song's way only.
+    Status openWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"), ws::OpenObserver observer = {});
     // Opens (or creates, when the directory holds no workspace) the song workspace in `dir` and attaches to its main
     // branch. When another instance holds the project lock the workspace is opened read-only. Errors: ws.lock.*,
     // ws.store.*, ws.schema.*, ws.service.*; the document is unchanged on error.
@@ -201,6 +206,7 @@ public:
         // the whole report runs again after the upgrade, before anything else is stored.
         bool beforeUpgrade = false;
         int olderVersion = 0;  // MG-5235: the older version of a song file that needs the upgrade; 0: present version or no tables yet
+        std::optional<Error> unreadable;  // MG-4909: busy or not readable now: not damaged, the open is refused
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
@@ -251,9 +257,9 @@ public:
     ws::WorkspaceService* workspaceService();  // MG-329: attached only, else null
     // MG-611: opens, on the calling thread, a store of the attached writable workspace (SQLite stores are bound to the
     // thread that opened them; the document stays the only host that opens workspace files). Empty when detached or
-    // read-only.
+    // read-only. `waitMs`: how long it waits while another program writes.
     using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
-    WorkerStoreFactory workerStoreFactory() const;
+    WorkerStoreFactory workerStoreFactory(int waitMs = 5000) const;
     // MG-4207: a read-only connection per call to the open song's database (also for a song opened read-only here);
     // empty when no song workspace is open.
     WorkerStoreFactory readStoreFactory() const;
@@ -262,8 +268,11 @@ public:
     PrivateMarks presentPrivateMarks() const;
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
-    // MG-4341: the recorded sends of this song (ws::earlierSends); none for a song file without a folder, which keeps no such record.
-    Result<ws::EarlierSends> earlierSends() const;
+    // MG-4341, MG-5354: the recorded sends of this song from every place (ws::earlierSends). A song without a folder has no record.
+    ws::EarlierSends earlierSends() const;
+    // MG-5354: the folder that holds claude-cli and claude-api, set by the window; empty: not known.
+    void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
+    QString studioDataFolder() const { return studioDataFolder_; }
     // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
@@ -315,8 +324,9 @@ public:
     // Applies one resolution per conflict (MG-385; none needed when clean) and commits the merge as the person: the
     // pending edit is stored first; the staged target must be the active branch (ws.bridge.branch). Refusals:
     // ws.merge.*, ws.bridge.*, ws.service.{stale,locked,read_only}.
+    // `newNumbers`: what got a new number in the stored version, for the person (MG-5351); empty when nothing did.
     bool commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                     QString* error = nullptr);
+                     QString* error = nullptr, QString* newNumbers = nullptr);
     QStringList versionNames() const;  // MG-380 named versions in naming order
 
     // ---- MG-386 restore ----
@@ -566,6 +576,7 @@ signals:
 
 private:
     Composition songForCopy(const Composition& song) const;  // MG-4340: for a file outside the song folder, with the present private marks
+    QString studioDataFolder_;
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
     OtherSongQuestion otherSongQuestion_;    // MG-4349
     std::optional<bool> padBassGuard_;  // MG-1544
@@ -588,7 +599,9 @@ private:
     Status mayUpgrade(const QString& dir) const;                                                  // MG-5235
     Status recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision);  // MG-4112
     std::optional<Error> damageRefusal() const;                                                   // MG-4049
-    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
+    Status attachOnce(const QString& dir, const QString& title, bool mayCreate, const ws::OpenObserver& observer);
+    Status requireSongIn(const QString& dir);  // MG-4856: ws::requireSong off the window's thread
+    Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, bool mayCreate, const ws::OpenObserver& observer);  // MG-346, MG-550
     Result<bool> askForOtherSong();  // MG-4349: true = the person gave the unsaved changes up
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     // MG-4132 FR-007: flushPending for everything the person clicks: refused or failed edits stay pending and shown, and `error`
@@ -636,6 +649,10 @@ private:
     bool journalWritten_ = false;  // MG-345: this window wrote or recovered the legacy recovery journal
     struct JournalClaim;
     std::shared_ptr<JournalClaim> journalClaim_;  // MG-4496 (ruling 511): the journal path in use by this window
+    bool journalRestored_ = false;                // MG-4877: the file at journalPath_ is the one the song was restored from
+    QString restoredPath_;                        // MG-4877: that file, when it couldn't be written and the window went on beside it
+    std::shared_ptr<JournalClaim> restoredClaim_;
+    Status autosaveBesideRestored(const Status& refused);
     std::uint64_t legacySeq_ = 1;
     std::string importMark_;  // MG-4036: the current import's mark (memory only)
     // MG-4036 (reader finding 2026-12-22): set while an edit of the song shown is applied (apply, setComposition, an

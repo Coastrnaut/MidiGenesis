@@ -28,7 +28,7 @@ hook makes a single read fail.
 Added on 2026-12-23 after reader Y: FR-006, edits left after a save that arrived stay kept: src/workspace/autosave.cpp confirmArrived,
 test arrivedRestStaysKept, not built or run yet. Known limit in spec.md: the end of the Windows session (MG-4370).
 
-Open: the planted faults (T015, T021), the refused edit's name (T017), the merge (T018), the kept rest (T019, T020).
+Open on 2026-12-23: T015, T017 to T021. All closed since (see tasks.md and the last section).
 
 ## 2026-12-24, first look by the group-2 builder (the converge that counts is the lead's named reader, 5b)
 
@@ -54,4 +54,27 @@ TEST   test_studio_autosave newerEditSurvivesRefusal and messageNamesUnsavedOnly
        not the menu or keyboard path); core.mg4265_newer_edits (gate tier, the library)
 ```
 
-Open: T014 (the touched-folder regex and the product run) stays with the group's final run.
+T014 was open here; it was done the same day (research.md R7).
+
+## 2026-12-30, the table with today's lines (T024)
+
+Commit read: b40115a3d4. By reading only, by an agent that built none of this feature. Function names are given, because the lines move.
+Log for "green": gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: core.mg4265_newer_edits, test_studio_autosave, core.workspace_autosave_standalone,
+core.fault_autosave_uncertain_standalone and test_fault_edit_race Passed.
+
+| Id | Code today | Test cases |
+|----|------------|------------|
+| FR-001 newer edits stay, in order | src/workspace/autosave.cpp:387-411 finishAsync: `pending_` is never cleared; the refused edits' names go to the first newer one (:395-400 combinedLabel); or :383-390, where all of them stay | refusedByLock, refusedAgain, changedElsewhere; newerEditSurvivesRefusal |
+| FR-002 saved next by the timer | autosave.cpp:403-407 (settleFailure :404, markPending :405, armed_ :406); src/gui/document.cpp:305 and :384 armSaveTimer | refusedByLock; newerEditSurvivesRefusal (Undo waits) |
+| FR-003 changed elsewhere: held | autosave.cpp:394 `held`, :401-402 report only | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere) |
+| FR-004 nothing to save | autosave.cpp:391 (`ws.bridge.noop`), :408 NoChange | nothingToSave; newerEditSurvivesRefusal (nothing to save) |
+| FR-005 is it stored already? | autosave.cpp:197 arrivedSteps, :238 confirmArrived; asked at :288 (flush) and :373 (finishAsync) | arrived, arrivedPlanDetached, arrivedThenOther |
+| FR-006 stored edits aren't stored again; the rest stays kept | autosave.cpp:247 erase, :250-252 restKept | arrivedWithNewer, arrivedTwoSteps, arrivedTwice, arrivedThenOtherWithNewer, arrivedRestStaysKept |
+| FR-007 never over a newer version | autosave.cpp:248 (false, the bridge keeps its version), :394 | changedElsewhere, arrivedThenOther, notArrived |
+| FR-008 never "saved" with unsaved edits | autosave.cpp:364-367, :377, :405 markPending | badgeHonest() in the cases |
+| FR-009 without a newer edit as today | autosave.cpp:412 on. Kept edits (MG-4132): autosave.cpp:383-390 with keeps (:157): every edit stays when the caller asked for it or edits were kept before; set in src/gui/document.cpp:283, :868 and :1233 | the three neighbour tests above |
+| SC-001 to SC-004 | as FR-001/004, FR-002, FR-005/006, FR-007 | as there |
+| SC-005 today's program fails | the red run of 2026-12-23 (slot6-4265-red.log); not run again | 14 of 15 cases |
+
+Still by reading only: a read error counts as "none stored" (autosave.cpp:200 and :212). No hook makes a single read fail. Nothing else is open.
+The line numbers of finishAsync and the MG-4132 branch were corrected the same day after an outside read (closeout/reads-g22-c.md, second part).

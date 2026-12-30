@@ -568,13 +568,13 @@ bool ProofEPanel::prepareAiBrief() {
         return false;
     }
     std::string sentence = sentence_->toPlainText().toStdString();
-    std::string sanitised, keptSha;
+    std::string keptSha;
     // MG-4260 (reader AA 8): the question comes before a new run starts, so that its Cancel or Edit leaves the earlier
     // song's Apply in place.
-    switch (reviewPersonal(sentence, &sanitised, &keptSha)) {  // MG-3450: before the preview, never after
+    switch (reviewPersonal(ai::personal::scan(sentence), &keptSha)) {  // MG-3450: before the preview, never after
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
-            sentence = sanitised;
+            sentence = ai::personal::cleanSentence(sentence);  // MG-5360: a repeat of the words too
             sentence_->setPlainText(q(sentence));
             break;
         case PersonalOutcome::Go: break;
@@ -639,12 +639,12 @@ bool ProofEPanel::write() {
         return true;
     }
     br::Brief wb = b;
-    std::string sanitised, keptSha;
+    std::string keptSha;
     // MG-4260 (reader AA 8): before a new run starts, so that Cancel here leaves the earlier song's Apply in place.
-    switch (reviewPersonal(wb.sentence, &sanitised, &keptSha)) {  // MG-3450: the writer request carries the sentence too
+    switch (reviewPersonal(ai::personal::reviewBrief(wb), &keptSha)) {  // MG-3450; MG-5360: the request carries the whole brief
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
-            wb.sentence = sanitised;
+            wb = ai::personal::cleanBrief(std::move(wb));
             editor_->setBrief(wb);
             break;
         case PersonalOutcome::Go: break;
@@ -667,17 +667,16 @@ bool ProofEPanel::write() {
     return true;
 }
 
-// MG-3450: the personal details of the sentence, shown to the person with a suggestion each, before any preview. The
-// person's Keep covers this exact sentence for the rest of the run; Sanitise replaces only the flagged words; Edit and
+// MG-3450: the personal details of the sentence (Write: of every free text of the brief, MG-5360), shown to the person with a suggestion each, before any preview. The
+// person's Keep covers exactly what was reviewed for the rest of the run; Sanitise replaces only the flagged words; Edit and
 // Cancel prepare nothing. The status line holds counts and the choice, never the words.
 void ProofEPanel::carryKept(const std::string& keptSha) {
     if (keptSha.empty() || !run_) return;
     if (std::find(run_->personalKept.begin(), run_->personalKept.end(), keptSha) == run_->personalKept.end()) run_->personalKept.push_back(keptSha);
 }
 
-ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha) {
+ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const ai::personal::Review& review, std::string* keptSha) {
     namespace pd = ai::personal;
-    const pd::Review review = pd::scan(sentence);
     if (!review.flagged()) return PersonalOutcome::Go;
     // MG-3450: a Keep covers the sentence for the rest of its run; a run that ensureRun() is about to replace covers nothing.
     se::Run* const current = runStaysOpen() ? run_.get() : nullptr;
@@ -703,15 +702,28 @@ ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sent
     switch (choice) {
         case pd::Choice::Keep:
             if (current) current->personalKept.push_back(review.sentenceSha256);
-            if (keptSha) *keptSha = review.sentenceSha256;  // for the run that starts after the question (carryKept)
+            *keptSha = review.sentenceSha256;  // for the run that starts after the question (carryKept)
             return PersonalOutcome::Go;
-        case pd::Choice::Sanitise:
-            *sanitised = pd::sanitise(sentence, review);
-            return PersonalOutcome::Sanitised;
-        case pd::Choice::Edit:
+        case pd::Choice::Sanitise: return PersonalOutcome::Sanitised;
+        case pd::Choice::Edit: {
+            const auto in = [&review](const char* field) {
+                return std::any_of(review.findings.begin(), review.findings.end(), [&](const pd::Finding& f) { return f.field == field; });
+            };
+            if (!in("")) {  // MG-5360: the sentence holds none of them; only the section names have a field of their own here
+                const bool sectionsOnly = std::all_of(review.findings.begin(), review.findings.end(), [](const pd::Finding& f) { return f.field == "sections"; });
+                if (sectionsOnly) editor_->sectionsEdit()->setFocus();
+                else sentence_->setFocus();
+                setStatus((sectionsOnly ? tr("Nothing was sent. The details are in the section names, not in your sentence. Change them there, then press "
+                                             "Write again (%1).")
+                                        : tr("Nothing was sent. The details are in a text of the brief that can't be changed here, not in your sentence. Press "
+                                             "Write again and choose Sanitise, or press Brief for a new brief from your sentence (%1)."))
+                              .arg(q(pd::summaryLine(review, "edit"))));
+                return PersonalOutcome::Stop;
+            }
             sentence_->setFocus();
             setStatus(tr("Nothing was sent. Edit the sentence, then prepare it again (%1).").arg(q(pd::summaryLine(review, "edit"))));
             return PersonalOutcome::Stop;
+        }
         case pd::Choice::Cancel: break;
     }
     setStatus(tr("Nothing was sent (%1).").arg(q(pd::summaryLine(review, "cancelled"))));

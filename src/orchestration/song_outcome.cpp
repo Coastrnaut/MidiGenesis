@@ -20,6 +20,7 @@ const char* reasonText(const std::string& reason) {
     if (reason == missing::kNoNotes) return "the answers had no notes";
     if (reason == missing::kRefused) return "the AI service declined the request";
     if (reason == missing::kNotAsked) return "not written, the song stopped before";
+    if (reason == missing::kDraftMoved) return "finished, but the draft was changed meanwhile; kept as a candidate";
     return "the request failed";
 }
 
@@ -82,6 +83,7 @@ std::vector<MissingPart> failedParts(const FullSongReport& report) {
 }
 
 std::string missingReasonFor(JobOutcome outcome, const std::string& code) {
+    if (code == kDraftMovedCode) return missing::kDraftMoved;  // MG-5362
     switch (outcome) {
         case JobOutcome::Conflict: return missing::kClash;
         case JobOutcome::Quarantined: return missing::kInvalid;

@@ -39,7 +39,7 @@ MetricSpec textureSpec(std::string id, std::string formula, std::string units, s
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_texture.cpp empty, monophonic, polyphonic, block-chord, layering and arch fixtures; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_texture.cpp empty, monophonic, polyphonic, block-chord, layering and arch fixtures; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 const std::string kSweep =

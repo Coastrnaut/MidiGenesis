@@ -188,7 +188,7 @@ struct Drill {
 
 bool PlantedRoute::usesSubscriptionGuard() const { return d_.usagePercent >= 0; }
 std::optional<Error> PlantedRoute::sendHold() const {
-    return d_.offline ? std::optional<Error>(Error{"provider.offline", "Offline is on"}) : std::nullopt;
+    return d_.offline ? std::optional<Error>(Error{"net.offline", "Offline is on"}) : std::nullopt;
 }
 std::unique_ptr<RouteSender> PlantedRoute::makeSender() { return std::make_unique<PlantedSender>(d_); }
 
@@ -201,7 +201,7 @@ SendOutcome PlantedSender::send(const StructuredRequest& req, const fs::path&) {
     }
     if (first && d_.booked) d_.booked(n);
     std::optional<Error> told;  // Offline and the last look, as the Claude Code route right before its program starts
-    if (d_.offline) told = Error{"provider.offline", "Offline is on"};
+    if (d_.offline) told = Error{"net.offline", "Offline is on"};
     else if (lastLook) told = lastLook();
     if (told) {
         SendOutcome refused;
@@ -445,7 +445,7 @@ MG_TEST_MAIN(factory_held_check) {
                 check(r.state == "done" && d.eachOnce() && r.sends == 2, name + ": the song starts after the hold, once" + told(r));
                 check(!fs::exists(attemptFolder(d.run, 1, 2)), name + ": it stays one attempt");
             } else {
-                const std::string code = what == "offline" ? "provider.offline" : what == "stop" ? "factory.stop_asked"
+                const std::string code = what == "offline" ? "net.offline" : what == "stop" ? "factory.stop_asked"
                                          : what == "usage" ? "cli.usage.five_hour_pause" : "factory.reply_unsaved";
                 check(r.code == code && d.sent(jobs) == 0, name + ": the song isn't started" + told(r));
                 if (what == "offline" || what == "usage")

@@ -208,9 +208,19 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             std::string body = nl == std::string::npos ? std::string() : s.substr(nl + 1);
             if (!body.empty() && body.back() == '\n') body.pop_back();
             auto original = Json::parse(body, projectJsonLimits());  // the loader's bounds (MG-551 follow-up)
-            if (original.ok())
-                for (const auto& p : droppedJsonPaths(original.value(), toJson(score.value())))
-                    r.dropped.push_back({p, "field not read by the v1 score model; not imported"});
+            if (original.ok()) {
+                // MG-4911: a file of song version 0 keeps its tempo and ticks per quarter in "bpm" and "ppq"; without a
+                // "time" they are read (migrateCompositionJson), so only a value that is no number is named.
+                const Json& o = original.value();
+                const bool versionZero = o["schemaVersion"].isInt() && o["schemaVersion"].asInt() == 0 && !o.contains("time");
+                for (const auto& p : droppedJsonPaths(o, toJson(score.value()))) {
+                    const bool bpm = versionZero && p == "/bpm", ppq = versionZero && p == "/ppq";
+                    if ((bpm && o["bpm"].isNumber()) || (ppq && o["ppq"].isNumber())) continue;
+                    r.dropped.push_back({p, bpm   ? "the tempo is not a number; 120 BPM is used instead"
+                                            : ppq ? "the ticks per quarter note are not a number; 480 is used instead"
+                                                  : "field not read by the v1 score model; not imported"});
+                }
+            }
             return finish(std::move(r), std::move(score).take(), path);
         }
         case LegacyFormat::Midi: {

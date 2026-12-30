@@ -197,6 +197,9 @@ midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj
 midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 ```
 
+**The length with `--base`.** The sections of the plan set the length of the song, not those of the base: a `PATCH` after the last bar of the
+plan is refused (`mgl.patch.beyond_song`), even when the base has that bar.
+
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
@@ -238,7 +241,8 @@ section, bar sums and bar-line crossings, theme strong beats against the plan's 
 channel budget. It also compiles the plan once with seed 1 and names each `CADENCE` that no track realises
 (`lint.harmony.cadence_not_realised`, MG-4837). Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
 ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
-prints the structured report.
+prints the structured report. Its `ok` covers both the lint and the check of the plan: it is false for every plan that `mgl validate`
+refuses, and each error of that check stands in `findings` too (MG-5331).
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 
@@ -364,8 +368,8 @@ is regrouped into the section's meter (above). `midigenesis midi-export` and `st
 ### Genre (MG-1396)
 
 `GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown
-id is `mgl.sem.unknown_genre`. A track that states no ENGINE, THEME or PATCH takes the engine that the preset has for its role, and
-a track without INSTRUMENT or PROGRAM the preset's instrument; the note `mgl.compile.genre_default` names each one (MG-3763). What
+id is `mgl.sem.unknown_genre`. A track that states no `ENGINE`, `THEME` or `PATCH` takes the engine that the preset has for its role, and
+a track without `INSTRUMENT` or `PROGRAM` the preset's instrument; the note `mgl.compile.genre_default` names each one (MG-3763). What
 the plan states itself stays as it is. A project saved by `mgl compile --project` keeps the genre, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.

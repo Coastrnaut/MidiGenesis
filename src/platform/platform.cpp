@@ -16,6 +16,9 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/fnv.h"
+#include "midigenesis/core/text.h"
+
 namespace mg::platform {
 
 namespace {
@@ -308,15 +311,7 @@ long long currentProcessId() { return static_cast<long long>(detail::currentProc
 
 std::string computerMark(std::string_view name, std::string_view installation) {
     if (name.empty() || installation.empty()) return {};
-    std::string text(name);
-    text += '\n';
-    text += installation;
-    std::uint64_t h = 1469598103934665603ULL;  // FNV-1a 64
-    for (unsigned char c : text) {
-        if (c >= 'A' && c <= 'Z') c = static_cast<unsigned char>(c - 'A' + 'a');
-        h ^= c;
-        h *= 1099511628211ULL;
-    }
+    std::uint64_t h = fnv1a64(text::asciiLower(std::string(name) + '\n' + std::string(installation)), kMgFnvBasis);  // MG-1026
     static const char* hex = "0123456789abcdef";
     std::string s(16, '0');
     for (int i = 15; i >= 0; --i, h >>= 4) s[static_cast<std::size_t>(i)] = hex[h & 0xF];
@@ -600,6 +595,7 @@ mg::Status saveNew(const std::filesystem::path& target, std::string_view bytes, 
         placed = writeFileIfNew(target, bytes);
         if (placed.ok() && (options.failAt == SaveStep::FolderFlush || (!kWindows && detail::flushNaming(target, sys) != 0)))
             placed = mg::Status::fail("io.folder_flush", "");
+        fs::remove(tmp, ec);  // only now: a power cut before the flush then leaves the prepared file, never neither of the two
     }
     if (placed.ok()) return placed;
     const mg::Error e = placed.error();

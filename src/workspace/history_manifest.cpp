@@ -128,7 +128,7 @@ Result<HistoryManifest> buildHistoryManifest(StoreReader& rd) {
         objects.insert(record);
         auto bytes = rd.blobs().get(record, BlobKind::Candidate);
         if (!bytes.ok()) continue;
-        auto rec = Json::parse(bytes.value());
+        auto rec = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));
         if (rec.ok() && rec->isObject() && rec.value()["patchHash"].isString() && rd.blobs().contains(rec.value()["patchHash"].asString()))
             objects.insert(rec.value()["patchHash"].asString());
     }

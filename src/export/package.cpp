@@ -1843,6 +1843,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
         if (!st) { cleanup(); return failed(Error{"bundle.io", "[" + st.error().code + "] " + st.error().message}); }
+        // MG-3924 (FR-001): the test hook covers manifest.json too, the last file written before the swap.
+        if (opt.failAfterFile == "manifest.json") { cleanup(); return failed(Error{"bundle.io", "[bundle.injected] simulated failure after manifest.json"}); }
     }
 #undef MG_TRY
     // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves

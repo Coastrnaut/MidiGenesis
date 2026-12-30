@@ -4,6 +4,7 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/core/call_guard.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/profile_calibration.h"
 #include "midigenesis/analysis/range_profile.h"
@@ -686,9 +687,12 @@ Fingerprint fingerprint(const std::vector<Note>& melody, int n, const std::strin
     std::vector<std::pair<int, int>> sym;
     for (std::size_t i = 1; i < m.size(); ++i) sym.push_back({std::clamp(m[i].pitch - m[i - 1].pitch, -12, 12), ratioClass(m[i - 1].duration, m[i].duration)});
     for (std::size_t i = 0; i + static_cast<std::size_t>(n) <= sym.size(); ++i) {
-        std::uint64_t h = 1469598103934665603ull;
-        for (int k = 0; k < n; ++k) { h ^= static_cast<std::uint64_t>(sym[i + static_cast<std::size_t>(k)].first + 64); h *= 1099511628211ull; h ^= static_cast<std::uint64_t>(sym[i + static_cast<std::size_t>(k)].second + 8); h *= 1099511628211ull; }
-        f.grams.push_back(h);
+        std::string bytes;  // two for each step: 52..76 for the interval, 6..10 for the length ratio (MG-1026: the shared routine)
+        for (std::size_t k = i; k < i + static_cast<std::size_t>(n); ++k) {
+            bytes += static_cast<char>(sym[k].first + 64);
+            bytes += static_cast<char>(sym[k].second + 8);
+        }
+        f.grams.push_back(fnv1a64(bytes, kMgFnvBasis));
     }
     std::sort(f.grams.begin(), f.grams.end());
     f.grams.erase(std::unique(f.grams.begin(), f.grams.end()), f.grams.end());

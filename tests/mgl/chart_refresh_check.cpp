@@ -322,12 +322,18 @@ int caseCore(const fs::path& dir) {
     CK(refused("chords", [](Composition& c) { c.chords.push_back(ChordEvent{0, 480, "A", "I", 9, {9, 1, 4}}); }, un) == 0);
     CK(refused("lane_name", [](Composition& c) { c.tracks[1].name = "Renamed"; }, un) == 0);
     CK(refused("lane_count", [](Composition& c) { c.tracks.pop_back(); }, un) == 0);
-    {  // MG-2177 FR-007: a changed source route of a lane is named, whichever part changed
-        for (int part = 0; part < 3; ++part) {
+    {  // MG-2177 FR-007: a changed source route of a lane is named. A chart's lane has no port, and a song stores the port and the
+       // channel together or neither (MG-3582), so a channel alone is no route and no difference.
+        for (const char* part : {"port and channel", "source track", "channel alone"}) {
             Composition c = base;
-            (part == 0 ? c.tracks[1].sourcePort : part == 1 ? c.tracks[1].sourceChannel : c.tracks[1].sourceTrack) += 4;
+            auto& t = c.tracks[1];
+            const bool alone = part == std::string("channel alone");
+            if (part == std::string("source track")) t.sourceTrack = 3;
+            else t.sourceChannel = 9;
+            if (part == std::string("port and channel")) t.sourcePort = 0;
             auto r = refreshed(c);
-            CK(verdictOf(r) == "refused" && r.value().refusals[0].code == un && r.value().mismatch.find("source route changed") != std::string::npos);
+            if (alone) CK(verdictOf(r) == "unchanged");
+            else CK(verdictOf(r) == "refused" && r.value().refusals[0].code == un && r.value().mismatch.find("source route changed") != std::string::npos);
         }
     }
     CK(refused("source_mismatch", [](Composition& c) { c.metadata[cp::kSourceShaKey] = std::string(64, '0'); }, "chart.refresh.source_mismatch") == 0);

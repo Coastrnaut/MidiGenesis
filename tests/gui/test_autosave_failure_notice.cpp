@@ -5,11 +5,13 @@
 #include <QApplication>
 #include <QDir>
 #include <QLabel>
+#include <QMessageBox>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "mainwindow.h"
+#include "midigenesis/core/project.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -83,6 +85,54 @@ private slots:
         QVERIFY(!w.runAutosave().ok());
         QCOMPARE(failedMessages, 2);
         QCOMPARE(label->text(), QString("Autosave failed"));
+    }
+
+    // MG-4922: a song too large for the journal is not protected; the person is told once, and the label stays.
+    void tooLargeIsToldOnce() {
+        struct Limit {
+            explicit Limit(std::size_t bytes) { mg::setProjectFileLimitForTest(bytes); }
+            ~Limit() { mg::setProjectFileLimitForTest(0); }
+        };
+        QTemporaryDir d;
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        MainWindow w(o);
+        const auto notices = [&w] { return w.findChildren<QMessageBox*>("autosaveTooLargeNotice"); };
+        auto* label = w.findChild<QLabel*>("autosaveStatusLabel");
+        QVERIFY(label);
+        w.document()->setComposition(song(60), "edit");
+        QVERIFY(w.runAutosave().ok());
+        QVERIFY(notices().isEmpty());
+        {
+            const Limit small(100);
+            for (int i = 0; i < 3; ++i) {
+                w.document()->setComposition(song(61 + i), "edit");
+                const Status st = w.runAutosave();
+                QVERIFY(!st.ok());
+                QCOMPARE(st.error().code, std::string("journal.too_large"));
+                QCOMPARE(notices().size(), i < 2 ? 1 : 0);  // closed after the second try: it does not come back
+                QCOMPARE(label->text(), QString("Autosave off: the song is too large"));
+                if (i == 0) {
+                    QVERIFY(notices()[0]->isVisible() && !notices()[0]->isModal());
+                    QVERIFY(notices()[0]->text().contains("not protected") && notices()[0]->text().contains("at most 0.1 MiB"));
+                }
+                if (i == 1) delete notices()[0];
+            }
+        }
+        // The last state that did fit is still in the journal.
+        const auto kept = mg::RecoveryJournal(w.document()->journalPath().toStdString()).recoverLatest();
+        QVERIFY(kept.ok() && kept.value().tracks.size() == 1 && kept.value().tracks[0].notes[0].pitch == 60);
+        w.document()->setComposition(song(70), "edit");
+        QVERIFY(w.runAutosave().ok());
+        QVERIFY(label->text().isEmpty());
+        const Limit again(100);  // a new streak is told again
+        w.document()->setComposition(song(71), "edit");
+        QVERIFY(!w.runAutosave().ok());
+        QCOMPARE(notices().size(), 1);
     }
 };
 

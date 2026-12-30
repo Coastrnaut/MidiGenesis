@@ -1378,7 +1378,7 @@
         {
           "file": "src/cli/studio/studio_branch.cpp",
           "calls": [
-            "diffVersions(",
+            "diffEnvelopes(",
             "resolveVersionRef(",
             "barMatches("
           ]
@@ -2927,6 +2927,7 @@
         {
           "file": "src/gui/mainwindow.cpp",
           "calls": [
+            "exporter::defaultProductionOptions(",
             "exporter::exportProductionMidi("
           ]
         }
@@ -3436,6 +3437,7 @@
         {
           "file": "src/gui/mainwindow.cpp",
           "calls": [
+            "exporter::defaultProductionOptions(",
             "exporter::exportProductionMidi("
           ]
         }

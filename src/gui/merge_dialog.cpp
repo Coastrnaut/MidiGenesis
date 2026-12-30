@@ -150,6 +150,8 @@ bool MergeDialog::prepare() {
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
                                          .arg(taken)
                                          .arg(questions));
+    if (const std::string numbers = ws::newNumbersText(*staged_); !numbers.empty())  // MG-5351
+        status_->setText(status_->text() + tr(" New numbers: %1.").arg(q(numbers)));
     // MG-4263 (FR-004): tracks and bars, not the numbers of the notes.
     const auto places = [&](const std::vector<std::string>& items) { return q(ws::changesText(*staged_, items)); };
     std::map<std::string, std::vector<std::string>> leftOut;  // MG-3563: by reason, also what stays in the draft
@@ -197,12 +199,13 @@ bool MergeDialog::mergeNow() {
         auto* box = qobject_cast<QComboBox*>(table_->cellWidget(r, 5));
         res.push_back({rows_[static_cast<std::size_t>(r)].key, static_cast<ws::ConflictChoice>(box ? box->currentData().toInt() : 0), std::nullopt});
     }
-    QString why;
-    if (!doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(source_->currentText()), &why)) {
+    QString why, numbers;
+    if (!doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(source_->currentText()), &why, &numbers)) {
         status_->setText(tr("Not merged (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
     status_->setText(tr("Merged into %1.").arg(doc_->activeBranch()));
+    if (!numbers.isEmpty()) status_->setText(status_->text() + tr(" New numbers: %1.").arg(numbers));  // MG-5351
     return true;
 }
 

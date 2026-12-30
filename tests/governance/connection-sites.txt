@@ -8,7 +8,7 @@ src/qt/claude_batch.cpp:hr|live
 src/qt/claude_connect_service.cpp:hr|live
 src/qt/llm.cpp:hr|live
 src/qt/localserver.cpp:hr|live: passes its caller's source on. One caller has none on purpose: the status check of a model on this computer (AiConnectionWiring::localCheck), which accepts only an address of this computer, only when the person starts it, and sends no song content (MG-589)
-src/qt/local_detect.cpp:hr|reason: looks for a model on this computer only (127.0.0.1, local-only setting, redirects refused); sends no song content and never leaves the computer (lead decision 23-12; MG-589)
+src/qt/local_detect.cpp:hr|live: passes its caller's source on (MG-5361: the AI settings page). The look of Connect AI and Compose with AI has none on purpose: the person allows that one look (MG-2576), and it asks this computer only (127.0.0.1, redirects refused; MG-589)
 src/gui/ai_connection.cpp:o|live
 src/gui/mainwindow.cpp:o|live
 src/gui/mainwindow.cpp:pricing|reason: holds only the prices and their approval, which are copied into the real chain (o); no provider is built from it

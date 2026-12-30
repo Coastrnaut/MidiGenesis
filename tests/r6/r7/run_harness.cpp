@@ -16,7 +16,7 @@
 // never the sealed evaluation folder, never registered inputs. Assertion ids RE-/RR-/RC-nnn: the assertion maps in
 // specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/.
 //
-//   mg_core_tests r7_run_harness --case run_entry|run_rendering|runner_context --mg-evidence EXE --dev-bin DIR
+//   mg_core_tests r7_run_harness --case run_entry|kept_songs|run_rendering|runner_context --mg-evidence EXE --dev-bin DIR
 //       [--standin EXE] --repo DIR --python EXE --git EXE
 #include "files.h"
 #include "json_canon.h"
@@ -488,14 +488,28 @@ void checkKeptSongs(const Planted& pl, const std::string& side, const Tree& firs
                std::to_string(firstFiles) + " after, " + std::to_string(secondFiles) + " of the second run");
 }
 
+// E93's analysis step replaced by the one that calls every Context route and keeps three songs of one name.
+void plantRoutes(const Planted& pl) {
+    copyFile(A.repo / "tests/r6/r7/run_routes_analysis.py", pl.root / "scripts/experiments/e93/analysis.py");
+    copyFile(A.repo / "tests/fixtures/r6/main/songs/main-01.mgl", pl.root / "song.mgl");
+}
+
+// MG-3154 T011: the kept-songs checks of run_entry's first part alone, short enough for the gate.
+void caseKeptSongs() {
+    Planted pl(plantEnv, PlantOpts{});
+    plantRoutes(pl);
+    const Pair p = pair("routes", pl, cat({"E93"}, dev()), 0);
+    checkKeptSongs(pl, "old", p.tOld);
+    checkKeptSongs(pl, "new", p.tNew);
+    note(std::string("r7_kept_songs: ") + (gFailed ? "FAILED" : "OK") + " (" + std::to_string(gCount) + " checks, " + std::to_string(gFailed) + " failed)");
+}
+
 // ---------------------------------------------------------------------------------------------- run_entry
 void caseRunEntry() {
-    const fs::path here = A.repo / "tests" / "r6" / "r7";
     // 1. every Context route through a stand-in analysis (E93's slot), plus the call-log step
     {
         Planted pl(plantEnv, PlantOpts{});
-        copyFile(here / "run_routes_analysis.py", pl.root / "scripts/experiments/e93/analysis.py");
-        copyFile(A.repo / "tests/fixtures/r6/main/songs/main-01.mgl", pl.root / "song.mgl");
+        plantRoutes(pl);
         Pair p = pair("routes", pl, cat({"E93"}, dev()), 0);
         const std::string att = get(p.tNew, "r6-dry/E-93/attempts.jsonl");
         for (const char* kind : {"\"kind\": \"call\"", "\"kind\": \"setup\"", "\"kind\": \"mcp\"", "\"kind\": \"legacy\"",
@@ -1104,6 +1118,8 @@ MG_TEST_MAIN_ARGS(r7_run_harness, int argc, char** argv) {
                 return 2;
             }
             caseRunEntry();
+        } else if (A.kase == "kept_songs") {
+            caseKeptSongs();
         } else if (A.kase == "run_rendering") {
             caseRunRendering();
         } else if (A.kase == "runner_context") {

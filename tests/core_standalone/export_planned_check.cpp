@@ -311,6 +311,12 @@ int sourceRoutes(const std::filesystem::path& fixtures) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(export_planned_check, int argc, char** argv) {
+    if (argc == 3 && std::string(argv[1]) == "--write-two-kits") {  // two drum lanes that play one key at once need two ports, with a routing too
+        Composition kits;
+        if (!declareLanes(kits, {{"Kit", TrackRole::Drums, 0}, {"Second kit", TrackRole::Drums, 0}}).ok()) return 1;
+        for (auto& t : kits.tracks) t.notes.push_back(note(kits, 0, kBar / 2, 36));
+        return saveProject(argv[2], kits).ok() ? 0 : 1;
+    }
     if (argc == 3 && std::string(argv[1]) == "--write-lanes32") {  // the CLI test's input (cli.export_ports)
         const Composition song = lanes32();
         if (std::string(argv[2]).ends_with(".mid"))  // MG-4754: the same lanes as one MIDI file (cli.export_ports_keep)
@@ -318,7 +324,7 @@ MG_TEST_MAIN_ARGS(export_planned_check, int argc, char** argv) {
         return saveProject(argv[2], song).ok() ? 0 : 1;
     }
     if (argc < 2) {
-        std::fprintf(stderr, "usage: export_planned_check <fixture dir> | --write-lanes32 <project>\n");
+        std::fprintf(stderr, "usage: export_planned_check <fixture dir> | --write-lanes32 <project> | --write-two-kits <project>\n");
         return 2;
     }
     const std::filesystem::path fixtures = argv[1];

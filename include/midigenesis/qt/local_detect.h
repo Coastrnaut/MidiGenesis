@@ -86,7 +86,8 @@ struct LocalModelOffer {
 };
 
 // SeveralModels: only an OpenAI-compatible list (no loaded state) with more than one chat model: the person chooses.
-enum class DetectState { NotAllowed, ConsentRequired, Cancelled, NoServer, TokenRequired, Malformed, NoChatModel, SeveralModels, Found };
+enum class DetectState { NotAllowed, ConsentRequired, Cancelled, NoServer, TokenRequired, Malformed, NoChatModel, SeveralModels, Found,
+                         Offline };  // MG-5361: the network mode is Offline, or it was chosen while the look ran
 QString detectStateName(DetectState s);  // not_allowed | consent_required | cancelled | no_server | ...
 QString detectStateText(DetectState s);  // one short sentence for the person
 
@@ -131,6 +132,10 @@ struct LocalDetectOptions {
     // for pickedServer (MG-4734).
     std::function<SecretSource(const QString& baseUrl)> tokenFor;
     LocalParameterDeriver deriver;  // MG-588 seam
+    // MG-5361: the person's network settings, read before the look, before each request and while one runs. Offline, or settings
+    // that cannot be read, ends the look (DetectState::Offline). Called from the look's thread too. Empty: no check (the look
+    // that the person allowed in Connect AI or Compose with AI).
+    NetworkSettingsSource liveNetwork;
 };
 // Blocking; never on the window's thread (the transport refuses it). Thread-safe: no shared state.
 LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atomic<bool>& cancel);
@@ -147,8 +152,8 @@ public:
     using Runner = std::function<LocalDetectResult(const LocalDetectOptions&, const std::atomic<bool>&)>;
     explicit LocalDetectService(QObject* parent = nullptr, Runner runner = {});
     ~LocalDetectService() override;
-    // false when a run is already in progress or the trigger is not allowed (then `finished` is emitted with
-    // NotAllowed immediately, without any thread or connection).
+    // false when a run is already in progress, the trigger is not allowed or the network mode is Offline (then `finished` is
+    // emitted with NotAllowed or Offline immediately, without any thread or connection).
     bool start(const LocalDetectOptions& o);
     void cancel();
     bool running() const;

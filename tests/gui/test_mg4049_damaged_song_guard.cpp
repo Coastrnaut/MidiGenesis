@@ -329,7 +329,7 @@ private slots:
     }
 
     // ac05: a song file without tables yet opens writable as a new song.
-    void emptyFileOpens() {
+    void emptyFileRefused() {
         QTemporaryDir d;
         const QString song = d.filePath("empty.mgworkspace");
         QVERIFY(QDir().mkpath(song));
@@ -338,14 +338,16 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly));
         }
         {
-            MainWindow w(opts(d, song));
+            // MG-4856 (ruling 298) replaces amendment 001's rule "an empty file becomes a new song": it is refused.
+            MainWindow::Options o = opts(d, song);
+            o.workspaceMustExist = true;  // as MainWindow::launch() sets it
+            MainWindow w(o);
             settle();
-            QVERIFY(w.document()->attached());
-            QVERIFY(!w.document()->workspaceReadOnly());
-            QVERIFY(w.document()->songDamage().problems.isEmpty());
-            QVERIFY(editStored(w, 61));
+            QVERIFY(!w.document()->attached());
+            QVERIFY(w.statusBar()->currentMessage().contains(QStringLiteral("ws.open.unfinished")));
         }
-        QVERIFY(!versions(song).empty());
+        QCOMPARE(QFileInfo(dbOf(song)).size(), qint64(0));
+        QCOMPARE(QDir(song).entryList(QDir::Files | QDir::Hidden).size(), 1);
     }
 
     // ac06: an old song file that is also damaged is refused: neither upgraded nor changed, no safety copy, and the
@@ -363,7 +365,8 @@ private slots:
             settle();
             QVERIFY(!w.document()->attached());
             const QString status = w.statusBar()->currentMessage();
-            QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")),
+            QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")) &&
+                         status.contains(QStringLiteral("midigenesis_ws export")),
                      qPrintable(status));
             bool noticed = false;  // and one notice in the window's notice center says the same
             if (auto* hub = w.findChild<NotificationHub*>())
@@ -377,6 +380,79 @@ private slots:
         QCOMPARE(songBytes(song), before);
         QCOMPARE(userVersion(song), 10);
         QVERIFY(safetyCopies(song).isEmpty());
+    }
+
+    // MG-4947: an old song whose record of earlier upgrades was altered is refused in the same way.
+    void oldWithAlteredStepsRefused() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old-altered.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4947_steps"));
+            c.setDatabaseName(dbOf(song));
+            QVERIFY(c.open());
+            QSqlQuery q(c);
+            QVERIFY(q.exec(QStringLiteral("UPDATE schema_migrations SET sha256 = '%1' WHERE version = 1").arg(QString(64, QLatin1Char('0')))));
+            q.finish();
+            c.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4947_steps"));
+        const QByteArray before = songBytes(song);
+        {
+            MainWindow w(opts(d, song));
+            settle();
+            QVERIFY(!w.document()->attached());
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("record of earlier upgrades was changed")), qPrintable(status));
+            QVERIFY2(status.contains(QStringLiteral("neither upgraded nor changed")) && !status.contains(QStringLiteral("midigenesis_ws export")),
+                     qPrintable(status));
+        }
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(userVersion(song), 10);
+        QVERIFY(safetyCopies(song).isEmpty());
+    }
+
+    // MG-4909: an old song that another program holds is not called damaged: the open is refused, nothing changes, no
+    // backup is offered, and once the file is free the song opens.
+    void oldAndBusyNotDamaged() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old-busy.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        QByteArray before;
+        {
+            QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4909_busy"));
+            c.setDatabaseName(dbOf(song));
+            QVERIFY(c.open());
+            QSqlQuery q(c);
+            QVERIFY(q.exec(QStringLiteral("PRAGMA journal_mode = DELETE")));  // a writer then keeps readers out
+            q.finish();
+            before = songBytes(song);
+            QVERIFY(q.exec(QStringLiteral("BEGIN EXCLUSIVE")));
+            {
+                MainWindow w(opts(d, song));
+                settle();
+                QVERIFY(!w.document()->attached());
+                const QString status = w.statusBar()->currentMessage();
+                QVERIFY2(status.contains(QStringLiteral("could not be checked (ws.store.busy")), qPrintable(status));
+                QVERIFY2(status.contains(QStringLiteral("Nothing was changed")), qPrintable(status));
+                QVERIFY2(!status.contains(QStringLiteral("damaged")) && !status.contains(QStringLiteral("backup")), qPrintable(status));
+                QVERIFY(damageNotices(w).empty());
+            }
+            QVERIFY(q.exec(QStringLiteral("ROLLBACK")));
+            q.finish();
+            c.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("mg4909_busy"));
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(userVersion(song), 10);
+        QVERIFY(safetyCopies(song).isEmpty());
+        MainWindow w(opts(d, QString()));
+        w.document()->setUpgradeDecider([](const QString&) { return true; });  // MG-5235: the person says yes
+        const auto opened = w.openSongWorkspace(song, QStringLiteral("Old"));
+        QVERIFY2(opened.ok(), opened.ok() ? "" : opened.error().message.c_str());
+        settle();
+        QVERIFY(w.document()->attached());
+        QVERIFY(w.document()->songDamage().problems.isEmpty());
     }
 
     // ac07: a recent song from the start screen opens the same way as one given at program start: the damage notice

@@ -131,6 +131,10 @@ int censusCheck(const std::string& root) {
 
 // MG-3614: the committed overlap table: one row for each historical id, one category each, and the counts of its spec (SC-001 to SC-004).
 int overlapCheck(const std::string& root) {
+    // The table is a study of the 292 engines of its time. An engine that came later is named here; it has no row, because
+    // nobody measured it for that study (MG-1546: ii_*, MG-3643: seq_recurrence).
+    static const std::set<std::string> kLater = {"ii_brass_chorale",    "ii_brass_section_hits", "ii_picked_guitar", "ii_strummed_guitar",
+                                                 "ii_wind_runs",        "ii_wind_thirds",        "seq_recurrence"};
     std::string text;
     if (!readFile(catalogDir(root) / "overlap.tsv", text)) {
         std::printf("overlap: tests/catalog/overlap.tsv missing\n");
@@ -167,6 +171,11 @@ int overlapCheck(const std::string& root) {
         }
     }
     auto want = historicalIds(root), have = ids;
+    const auto later = std::erase_if(want, [&](const std::string& id) { return kLater.count(id) != 0; });
+    if (later != kLater.size()) {
+        std::printf("overlap: %zu of the %zu later engines are in the catalogue\n", static_cast<std::size_t>(later), kLater.size());
+        ++problems;
+    }
     std::sort(want.begin(), want.end());
     std::sort(have.begin(), have.end());
     if (want.empty() || want != have) {

@@ -2067,6 +2067,35 @@ std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const Revis
     return out;
 }
 
+std::string newNumbersText(const StagedMerge& staged) {
+    constexpr std::size_t kPairs = 5;
+    std::map<StableId, StableId> oldNumber;
+    for (const auto& [from, to] : staged.renumbered) oldNumber.emplace(to, from);
+    std::string out;
+    const auto add = [&out](const std::string& text) { out += (out.empty() ? "" : "; ") + text; };
+    const Composition& song = staged.proposed.score;
+    for (const Track& t : song.tracks) {
+        const std::string name = t.name.empty() ? std::string() : " (" + t.name + ")", number = "track " + std::to_string(t.id);
+        if (const auto old = oldNumber.find(t.id); old != oldNumber.end()) add("track " + std::to_string(old->second) + name + " is now " + number);
+        std::size_t count = 0;
+        int fromBar = 0, toBar = 0;
+        std::string pairs;
+        for (const Note& n : t.notes) {
+            const auto old = oldNumber.find(n.id);
+            if (old == oldNumber.end()) continue;
+            const int bar = song.timeMap.tickToBar(n.start).bar + 1;
+            fromBar = count ? std::min(fromBar, bar) : bar;
+            toBar = count ? std::max(toBar, bar) : bar;
+            if (count++ < kPairs) pairs += (pairs.empty() ? "" : ", ") + std::to_string(old->second) + " is now " + std::to_string(n.id);
+        }
+        if (!count) continue;
+        if (count > kPairs) pairs += ", and " + std::to_string(count - kPairs) + " more";
+        add(std::to_string(count) + (count == 1 ? " note in " : " notes in ") + number + name +
+            (fromBar == toBar ? ", bar " + std::to_string(fromBar) : ", bars " + std::to_string(fromBar) + "-" + std::to_string(toBar)) + ": " + pairs);
+    }
+    return out;
+}
+
 DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version) {
     DraftRest out;
     const VersionReader read = [&reader](const std::string& id) { return versionIn(reader, id); };

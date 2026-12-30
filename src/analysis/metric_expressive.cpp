@@ -39,7 +39,7 @@ MetricSpec exprSpec(std::string id, std::string formula, std::string units, std:
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_expressive.cpp dynamics, articulation, tempo, phrase-end and missing-data fixtures; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_expressive.cpp dynamics, articulation, tempo, phrase-end and missing-data fixtures; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 std::string fmt(double v) { return std::to_string(v).substr(0, 6); }

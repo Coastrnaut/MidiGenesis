@@ -198,6 +198,13 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
             return out;
         }
     }
+    if (!route_->stopped()) {  // MG-5228: before every question; nothing is paid for while an earlier call's record can't be saved
+        if (const auto no = route_->keptRecordProblem()) {
+            out.failureCode = no->code;
+            out.failureText = no->message;
+            return out;
+        }
+    }
     if (!stored && !route_->stopped()) {  // ruling 488: before every question; the person reads which place can't be written
         if (const auto no = route_->answerPlaceProblem(project)) {
             out.failureCode = no->code;
@@ -298,6 +305,8 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& prepare
     out.replyFileComplete = o.answerStored;
     out.replyStoreFailed = !o.reply.empty() && !o.answerStored;  // MG-5231: the write failed after the answer came
     out.recordedExchange = o.recordedExchange;
+    if (o.callRecordLost)  // MG-5228: said beside the result, in the words that Claude Code has (MG-4774)
+        out.repeatsNote = o.reply.empty() ? "The record of this call couldn't be saved." : "The answer is here, but the record of this call couldn't be saved.";
     if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;

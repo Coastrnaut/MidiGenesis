@@ -2,8 +2,10 @@
 // Drives the real McpServer as midigenesis_ws_mcp sets it up (every built-in tool, the song tools of the song server, sessions
 // without folders) over an in-memory workspace, as an assistant would: list, open, refine and keep, propose, and the person
 // approves. No score text is sent. Then the rules (stale, locked, no leave to propose), every wrong id with its own code and
-// the unchanged calls by text. Each of the five planted servers must fail at its named step. No provider, no file, no network.
+// the unchanged calls by text. A drum fill made with rhythm.apply is proposed, promoted under --grant-merge main and undone by
+// the person (MG-1492 FR-003). Each of the five planted servers must fail at its named step. No provider, no file, no network.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <exception>
 #include <functional>
@@ -11,7 +13,9 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
+#include <vector>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/mutation_catalog.h"
@@ -41,6 +45,19 @@ SECTION A 4 BARS
 SECTION B 4 BARS
 HARMONY main { i | VI | III | VII }
 TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK LEAD { ROLE lead; ENGINE contour_arch }
+)";
+
+// MG-1492: the waltz of test_mcp_rhythm with a lead part.
+const char* kFillSong = R"(MGL 1
+COMPOSITION "Paper lanterns"
+TEMPO 100
+KEY C_MAJOR
+METER 3/4
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY { C | F | G | C }
+TRACK DRUMS { ROLE drums; ENGINE drums_four_on_floor }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
 )";
 
@@ -79,16 +96,19 @@ struct Harness {
     std::optional<mcp::McpServer> server;
     int id = 1;
 
-    explicit Harness(const Propose& planted = {}, bool grant = true, mcp::ProposeInput input = mcp::ProposeInput::ScoreOrCandidate) {
+    // fillSong: the song of MG-1492 without a lock, on a server that the person also started with --grant-merge main.
+    explicit Harness(const Propose& planted = {}, bool grant = true, mcp::ProposeInput input = mcp::ProposeInput::ScoreOrCandidate, bool fillSong = false) {
         svc.emplace(ws::WorkspaceService::create(store, "song").take());
         person.emplace(ws::DocumentBridge::attach(*svc).take());
         ws::CompileRequest plan;
-        plan.source = kSong;
+        plan.source = fillSong ? kFillSong : kSong;
         plan.baseToken = person->token();
         if (auto r = ws::compilePlan(*person, plan); !r.ok()) throw std::runtime_error("compile: " + r.error().message);
-        Composition locked = person->head().envelope.score;
-        lead(locked).notes.front().locked = true;  // the person locks one note
-        if (auto r = person->edit(locked, "lock the first note"); !r.ok()) throw std::runtime_error("lock: " + r.error().message);
+        if (!fillSong) {
+            Composition locked = person->head().envelope.score;
+            lead(locked).notes.front().locked = true;  // the person locks one note
+            if (auto r = person->edit(locked, "lock the first note"); !r.ok()) throw std::runtime_error("lock: " + r.error().message);
+        }
         mcp::WorkspaceConfig config;
         config.offersSong = true;
         sessions = mcp::WorkspaceSessions::create(config).take();
@@ -96,7 +116,13 @@ struct Harness {
         o.workspace = sessions.get();
         o.songWorkspace = &*svc;
         if (grant) (void)o.permissions.grantFromLaunch("candidate.write");
-        server.emplace(songServerTools(input, planted), std::move(o));
+        auto tools = songServerTools(input, planted);
+        if (fillSong) {
+            mcp::registerSongMergeTools(tools);
+            (void)o.permissions.grant("project.mutate");
+            o.songMergeTarget = std::string("main");
+        }
+        server.emplace(std::move(tools), std::move(o));
     }
     Json call(const char* tool, Json arguments) {
         Json params = args({{"name", Json(tool)}, {"arguments", std::move(arguments)},
@@ -362,6 +388,52 @@ std::string edges() {
     return {};
 }
 
+// MG-1492 FR-003: a drum fill before section B is kept on the promotion path that the other tools use, and the person's undo
+// gives the song back exactly. Only the one bar before the section changes in the song, and only when it is promoted.
+std::string fill() {
+    using Heard = std::vector<std::tuple<std::string, Tick, Tick, int, int>>;
+    const auto heard = [](const Composition& c, bool fillBar) {  // the notes of the drums in bar 4, or all the others
+        const Tick from = c.timeMap.barToTick(3), to = c.timeMap.barToTick(4);
+        Heard v;
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes)
+                if ((t.name == "DRUMS" && n.start >= from && n.start < to) == fillBar) v.emplace_back(t.name, n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    Harness h({}, true, mcp::ProposeInput::ScoreOrCandidate, true);
+    const Opened o = openSong(h);
+    STEP("fill.open", !o.project.empty());
+    const Composition song = h.svc->snapshot("main")->envelope.score;
+    const std::string before = h.token();
+    const Json f = h.call("rhythm.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)},
+                                                {"base_revision", Json(h.sessions->session(o.session)->open.at(o.project).revision)},
+                                                {"track", Json("DRUMS")}, {"strategy", Json("tr_drum_fill")}, {"seed", Json(9)}, {"fill_before", Json("B")}}));
+    if (isError(f)) std::fprintf(stderr, "rhythm.apply: %s\n", text(f).c_str());
+    STEP("fill.made", !isError(f));
+    const std::string cid = out(f)["candidate_id"].asString();
+    const Composition made = h.sessions->session(o.session)->candidates.at(cid).project.score;
+    STEP("fill.changed", heard(made, true) != heard(song, true) && heard(made, false) == heard(song, false));
+    const Json p = h.call("song.propose", byId(before, o.session, cid));
+    if (isError(p)) std::fprintf(stderr, "song.propose: %s\n", text(p).c_str());
+    STEP("fill.proposed", !isError(p) && h.token() == before);
+    Json promote = args({{"candidate_revision", out(p)["candidate_revision"]}, {"candidate_hash", out(p)["candidate_hash"]}, {"into", Json("main")}});
+    const Json shown = h.call("song.promote", promote);
+    if (isError(shown)) std::fprintf(stderr, "song.promote, preview: %s\n", text(shown).c_str());
+    STEP("fill.preview_only", !isError(shown) && h.token() == before);
+    promote["base_revision"] = Json(before);
+    promote["apply"] = Json(true);
+    const Json done = h.call("song.promote", promote);
+    if (isError(done)) std::fprintf(stderr, "song.promote: %s\n", text(done).c_str());
+    STEP("fill.promoted", !isError(done) && h.token() != before);
+    const Composition kept = h.svc->snapshot("main")->envelope.score;
+    STEP("fill.kept_in_the_song", heard(kept, true) == heard(made, true) && heard(kept, false) == heard(song, false));
+    STEP("fill.person_sees_it", h.person->refresh().ok() && h.person->canUndo());
+    STEP("fill.undone", h.person->undo().ok());
+    STEP("fill.exactly_as_before", toJson(h.svc->snapshot("main")->envelope.score).dump() == toJson(song).dump());
+    return {};
+}
+
 // ---- the planted servers ----
 
 const mcp::Candidate* candidateOf(const Json& a, mcp::ToolContext& ctx) {
@@ -423,6 +495,7 @@ MG_TEST_MAIN(mcp_propose_candidate_check) {
         fails += expectStep("ids", ids({}), "");
         fails += expectStep("text", byTextAsBefore(), "");
         fails += expectStep("edges", edges(), "");
+        fails += expectStep("fill", fill(), "");
         fails += expectStep("planted: the unchanged song is proposed", chain(proposesTheOldSong), "chain.stored_notes");
         fails += expectStep("planted: start revision read at the proposal", rules(readsTheStartLate), "rules.stale_new_base");
         fails += expectStep("planted: locks not checked", rules(ignoresLocks), "rules.locked");

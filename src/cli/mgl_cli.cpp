@@ -388,6 +388,14 @@ int writeTogether(const std::vector<FileToWrite>& files, const std::function<voi
     return code(CliExit::Io);
 }
 
+// MG-4922: a project file that couldn't be read back stops the whole command; 0 when it can.
+int refuseTooLarge(const std::string& project) {
+    const auto st = checkProjectText(project);
+    if (st.ok()) return 0;
+    std::cerr << "error: " << st.error().message << "\n";
+    return code(CliExit::Io);
+}
+
 // Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
 std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
     if (json && d.privateText) {  // MG-4340
@@ -502,6 +510,7 @@ int cmdValidate(const Args& a) {
         mgl::PlanPlaces(doc, *text).apply(lint.findings);  // MG-4024
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
+            mgl::addCheckErrors(out, mgl::checkErrorsNotInLint(lint, check.diagnostics));  // MG-5331: a refused plan never answers ok
             out["validation"] = diagnosticsJson(r.diagnostics, *text);
             out["validationOk"] = Json(r.ok);
             if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
@@ -784,6 +793,7 @@ int cmdCompile(const Args& a) {
         // MG-1398: the project keeps the plan it comes from, so `mgl decompile` can return it.
         const auto plan = mgl::formatText(*doc);
         files.push_back({a.get("project"), projectText(c, plan.ok() ? *plan.text : std::string()), true});
+        if (int w = refuseTooLarge(files.back().bytes)) return w;
     }
     if (a.has("source-map")) files.push_back({a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n"});
     if (int w = writeTogether(files, [&a] { sayReplacedInput("--project", a.get("base"), "the --base file", a.get("project")); })) return w;  // MG-4759
@@ -1415,7 +1425,10 @@ int cmdImport(const Args& a) {
     auto plan = planText(*r.plan, endsWith(a.get("out"), ".json"), in, ec);
     if (!plan) return ec;
     std::vector<FileToWrite> files;  // MG-4759: written together or not at all
-    if (a.has("project")) files.push_back({a.get("project"), projectText(*r.song, mgl::formatText(*r.plan).text.value_or(std::string())), true});
+    if (a.has("project")) {
+        files.push_back({a.get("project"), projectText(*r.song, mgl::formatText(*r.plan).text.value_or(std::string())), true});
+        if (int w = refuseTooLarge(files.back().bytes)) return w;
+    }
     if (a.has("out")) files.push_back({a.get("out"), *plan});
     if (int w = writeTogether(files)) return w;
     if (!a.has("out")) std::cout << *plan;

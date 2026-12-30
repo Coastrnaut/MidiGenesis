@@ -460,15 +460,16 @@
   },
   {
    "id": "T05",
-   "title": "Threat model, ledger and architecture checks clean",
+   "title": "Threat model, ledger, scope and architecture checks clean",
    "kind": "automatic",
    "status": "pass",
    "evidence": [
     "governance.threat_model",
     "governance.ledger_validator",
+    "governance.active_scope",
     "governance.architecture"
    ],
-   "detail": "3 of 3 mapped tests passed",
+   "detail": "4 of 4 mapped tests passed",
    "problems": [],
    "static": false
   },

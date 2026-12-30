@@ -49,6 +49,7 @@ class TestStudioMerge : public QObject {
     Q_OBJECT
 private slots:
     void prepareResolveAndMerge();
+    void newNumbersAreNamed();
     void stalePartsShown();
     void noAncestorRefused();
     void wholeSongBringsAndNames();
@@ -93,12 +94,60 @@ void TestStudioMerge::prepareResolveAndMerge() {
     QCOMPARE(ws::conflictRows(*dlg.staged()).front().key, rows.front().key);  // deterministic
     QVERIFY(dlg.setChoice(0, ws::ConflictChoice::TakeIncoming));
     QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(dlg.statusText(), QStringLiteral("Merged into main."));  // MG-5351: nothing got a new number
     QCOMPARE(versions(doc), before + 1);
     QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
     QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
     auto meta = svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take();
     QCOMPARE(QString::fromStdString(meta.operation), QStringLiteral("merge"));
     QCOMPARE(meta.mergeParents.size(), std::size_t(1));
+}
+
+// MG-5351: both branches added a track; the one that comes gets new numbers, and the person reads which.
+void TestStudioMerge::newNumbersAreNamed() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    const auto addTrack = [](Composition& c, const char* name) {
+        Track t;
+        t.id = c.allocateId();
+        t.name = name;
+        t.channel = 5;
+        Note n;
+        n.id = c.allocateId();
+        n.duration = 240;
+        n.pitch = 60;
+        t.notes.push_back(n);
+        c.tracks.push_back(t);
+        return t;
+    };
+    StableId old = 0;
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        old = addTrack(a, "Organ").id;
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    QVERIFY(doc.apply("main", [&](Composition& c) { addTrack(c, "Strings"); return okStatus(); }));
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+    const auto newId = [&]() -> StableId {
+        for (const auto& [from, to] : dlg.staged()->renumbered)
+            if (from == old) return to;
+        return 0;
+    }();
+    QVERIFY(newId != 0 && newId != old);
+    const QString named = QStringLiteral("New numbers: track %1 (Organ) is now track %2; 1 note in track %2 (Organ), bar 1: ").arg(old).arg(newId);
+    QVERIFY2(dlg.statusText().contains(named), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.statusText().startsWith(QStringLiteral("Merged into main. ") + named), qPrintable(dlg.statusText()));
+    const auto& tracks = doc.comp().tracks;
+    const auto organ = std::find_if(tracks.begin(), tracks.end(), [&](const Track& t) { return t.id == newId; });
+    QVERIFY(organ != tracks.end() && organ->name == "Organ");
 }
 
 // MG-3050: a draft that brings other chords under the bass and the lead of the song: the window names both parts, the bar and "chords".
@@ -128,6 +177,7 @@ void TestStudioMerge::stalePartsShown() {
     dlg.sourceBox()->setCurrentText("note");
     QVERIFY(dlg.prepare());
     QVERIFY2(!dlg.statusText().contains("Look at these parts"), qPrintable(dlg.statusText()));
+    QVERIFY2(!dlg.statusText().contains("New numbers"), qPrintable(dlg.statusText()));  // MG-5351: none here
     dlg.sourceBox()->setCurrentText("chords");
     dlg.scopeBox()->setCurrentIndex(2);  // bars 1-8: chords come with a bar range only
     const std::size_t before = versions(doc);

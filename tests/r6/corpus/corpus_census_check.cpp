@@ -8,10 +8,13 @@
 // census|read` (MG-913) as subprocesses. Skip rule computed by the test (corpus.py missing_local_sources): with any listed
 // recorded source absent, the old skip line is printed byte for byte and the program exits 0 (CTest SKIP_REGULAR_EXPRESSION).
 // Usage: mg_core_tests corpus_census_check STUDIO_EXE REPO_ROOT WORK_DIR
+//        mg_core_tests corpus_census_check STUDIO_EXE planted WORK_DIR  (governance.r6_corpus_census_planted: made-up runs, so it
+//        never skips: the census counts them right, is the same text twice, and a changed plan makes --check say what differs)
 // Assertion map: specs/974-mg-974-convert-corpus-mgl-holdout/evidence/test_corpus_census.assertion-map.md
 // MG-1119 (F43-D5): the X8 Inputs table is read from tests/fixtures/r6_corpus_census/x8-results.md, a byte-unchanged
 // copy of f84b7340b:docs/lab/paper/exp/x8-results.md (sha256 kX8Sha256). The input checks (sha256 guard, CC-002, a
 // planted count and CC-002b: no input path under docs/lab/paper/) run before the local-sources skip decision.
+#include "corpus_fixture_tree.h"
 #include "files.h"
 #include "mg_test_main.h"
 #include "r6_test_util.h"
@@ -279,6 +282,42 @@ int inputChecks(const fs::path& repo, const fs::path& work) {
     return c.finish();
 }
 
+// MG-664 FR-006, FR-011 on the made-up tree of corpus_fixture_tree: 2 accepted plans, 1 failed cell, 1 A4 cell, 3 calls.
+int planted(const std::string& exe, const fs::path& work) {
+    mgh::Report c("corpus census planted");
+    const fs::path root = r6t::freshDir(work, "tree");
+    ctree::makeTree(root);
+    const auto census = [&](const std::string& option, const std::string& file) {
+        return r6t::studio(exe, {"corpus", "census", "--root", r6t::text(root), "--sources", r6t::text(root / "sources.json"), option,
+                                 r6t::text(root / file)});
+    };
+    const r6t::Studio first = census("--out", "census.json");
+    const JsonValue* cen = first.result();
+    const JsonValue* accepted = at(cen, "accepted_plans");
+    c.check(first.ok() && numL(at(accepted, "total")) == 2 &&
+                r6t::sameJson(at(accepted, "by_arm"), R"({"claude-direct-mgl": 1, "claude-tools": 1})"),
+            "CP-001", "two accepted plans, one per arm: " + first.proc.err);
+    c.check(r6t::sameJson(at(at(cen, "records"), "by_kind"), R"({"call": 3, "cell": 4})"), "CP-002", "four cells and three calls");
+    c.check(r6t::sameJson(at(cen, "hash_mismatches"), "[]"), "CP-003", "no plan differs from its recorded hash");
+    c.check(r6t::sameJson(at(at(cen, "a4"), "not_sharing"), "[]") && numL(at(at(cen, "a4"), "cells")) == 1, "CP-004",
+            "the A4 cell shares its plan");
+    census("--out", "again.json");
+    const std::string text = r6t::readFile(root / "census.json");
+    c.check(!text.empty() && text == r6t::readFile(root / "again.json"), "CP-005", "the same runs give the same text");
+    c.check(!contains(text, "req_x") && !contains(text, "req_y") && !contains(text, "COMPOSITION"), "CP-006",
+            "no request id and no plan text in the census");
+    c.check(r6t::isStr(at(census("--check", "census.json").result(), "outcome"), "equal"), "CP-007", "unchanged runs check equal");
+
+    ctree::plantHashMismatch(root);
+    const r6t::Studio changed = census("--check", "census.json");
+    const JsonValue* keys = at(changed.result(), "differing_keys");
+    const std::string named = keys ? r6t::pyDumps(*keys) : std::string();
+    c.check(r6t::isStr(at(changed.result(), "outcome"), "differs"), "CP-008", "a changed plan makes the census differ");
+    c.check(contains(named, "\"accepted_plans") && contains(named, "\"hash_mismatches") && contains(named, "\"sources"), "CP-009",
+            "what differs is named: " + named);
+    return c.finish();
+}
+
 MG_TEST_MAIN_ARGS(corpus_census_check, int argc, char** argv) {
     if (argc != 4) {
         std::printf("usage: mg_core_tests corpus_census_check STUDIO_EXE REPO_ROOT WORK_DIR\n");
@@ -286,6 +325,9 @@ MG_TEST_MAIN_ARGS(corpus_census_check, int argc, char** argv) {
     }
     const fs::path repo = r6t::u8path(argv[2]);
     try {
+        if (std::string(argv[2]) == "planted") {
+            return planted(argv[1], r6t::u8path(argv[3]));
+        }
         if (inputChecks(repo, r6t::u8path(argv[3])) != 0) {
             return 1;
         }

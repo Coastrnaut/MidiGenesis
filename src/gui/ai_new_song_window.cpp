@@ -9,6 +9,8 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include <algorithm>
+#include <filesystem>
 #include <utility>
 #include <vector>
 
@@ -20,6 +22,7 @@
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/sentence_song.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "new_song_folder.h"
@@ -336,11 +339,25 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != ai::apiroute::projectKey(svc_->info().id.str()) &&
                                                         panel_->answerBox()->applied() && !panel_->broughtBackFolder().empty())
         marks.emplace_back(panel_->broughtBackFolder(), k);
+    // MG-5354: this window's record of Claude API requests too when another AI was chosen since, so that the song's earlier sends are found.
+    const QString dataFolder = doc_ ? doc_->studioDataFolder() : QString();
+    if (!dataFolder.isEmpty()) {
+        const std::pair<std::filesystem::path, std::string> api(std::filesystem::path(QDir(dataFolder).filePath(QStringLiteral("claude-api")).toStdWString()),
+                                                               ai::apiroute::projectKey(svc_->info().id.str()));
+        std::error_code ec;
+        const bool named = std::any_of(marks.begin(), marks.end(), [&](const auto& m) { return m.second == api.second && std::filesystem::equivalent(m.first, api.first, ec); });
+        if (!named && std::filesystem::exists(api.first / "projects" / api.second / "calls.jsonl", ec)) marks.push_back(api);
+    }
     std::string storedId;
+    bool linked = true;  // MG-5354: whether the stored song finds the requests of this window
     const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
-        for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
+        if (!dataFolder.isEmpty()) linked = qt::cliCallsStoredAs(QDir(dataFolder).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
+        for (const auto& [folder, k] : marks) {
+            linked = ai::apiroute::linkStoredSong(folder, k, id).ok() && linked;  // before the mark, which forgets the song stored before
+            (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
+        }
     };
     const auto stored = [&]() -> Result<StoredSong> {
         if (wholeChart) {
@@ -397,8 +414,12 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     panel_->answerStored(written && opened && orch::sentence::recordBrief(*doc_->workspaceService(), *run).ok());
     if (opened) emit songStored(dir);
     else emit songKept(dir, stored->notOpened);
-    if (mayCloseNow()) return accept();
-    const QString why = panel_->closesWhenStopped() ? status_->text() : tr("This window stays open because of another answer or request of the AI.");
+    const bool mayClose = mayCloseNow();
+    if (mayClose && linked) return accept();
+    QString why;
+    if (!mayClose) why = panel_->closesWhenStopped() ? status_->text() : tr("This window stays open because of another answer or request of the AI.");
+    if (!linked)  // Owner wording (MG-5354, draft): the window stays open so that it is read
+        why = (why + QLatin1Char(' ') + tr("MidiGenesis couldn't note which AI requests this song came from. The list of earlier sends under Edit > Private parts may leave them out.")).trimmed();
     status_->setText((opened ? tr("The song is stored in %1.").arg(QDir::toNativeSeparators(dir)) : stored->notOpened) + QLatin1Char(' ') + why);
 }
 
@@ -436,7 +457,7 @@ Result<AiNewSongWindow::StoredSong> AiNewSongWindow::storeSong(StudioDocument* d
                          : R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1).").arg(why).toStdString());
     }
     StoredSong stored{dir, {}};
-    if (auto st = doc->attachWorkspace(dir, name); !st.ok()) {
+    if (auto st = doc->openWorkspace(dir, name); !st.ok()) {
         QString why = QString::fromStdString(st.error().message);
         if (!why.endsWith(QLatin1Char('.'))) why += QLatin1Char('.');
         stored.notOpened = tr("The new song is saved in %1, but not opened. %2 You find it in the recent songs (File > Start screen...).")

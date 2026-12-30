@@ -148,10 +148,10 @@ with tempfile.TemporaryDirectory(prefix="mg-3647-") as tmp:
     tmp = Path(tmp)
     sha = ev.file_hash(FIXTURE)
 
-    def morph(lane, section, out):
+    def morph(lane, section, out, *more):
         args = [sys.executable, "-I", "-B", str(HERE / "morph.py"), str(FIXTURE), "--sha256", sha, "--dialect", "funk",
                 "--weights", "funk", "--lane", lane, "--section", str(section), "--lead", "CLAV", "--bin-dir", str(BIN),
-                "--seconds", "20", "--coverage-out", str(out)]
+                "--seconds", "20", "--coverage-out", str(out)] + list(more)
         return subprocess.run(args, capture_output=True, text=True, timeout=300)
 
     p = morph("BASS", 2, tmp / "bass.json")
@@ -165,6 +165,16 @@ with tempfile.TemporaryDirectory(prefix="mg-3647-") as tmp:
     clav_run = json.loads((tmp / "clav.json").read_text(encoding="utf-8"))
     assert clav_run["lead_tested"] and "LEAD-NOT-TESTED" not in p.stderr, clav_run["summary"]
     assert all(r["lead_changed"] == bool(r["lead_event_ids"]) for r in clav_run["records"] if r["outcome"] == "tested")
+    # FR-004: strategies skipped before scoring, here by a lock on every field, are listed as untested with their reason.
+    locks = tmp / "locks.json"
+    locks.write_text(json.dumps(dict(all_lanes=["start", "release", "duration", "velocity", "pitch"])), encoding="utf-8")
+    p = morph("BASS", 2, tmp / "locked.json", "--plan", str(locks))
+    assert p.returncode == 0, p.stderr[-500:]
+    skipped = json.loads((tmp / "locked.json").read_text(encoding="utf-8"))
+    assert skipped["untested"] == [dict(id="strategy-" + name, outcome="refused", reason="field locked")
+                                   for name in ("ex_accent_shaping", "ex_phrase_crescendo")], skipped["untested"]
+    assert skipped["requests"]["tested"] == 0 and skipped["tested_lanes"] == [], skipped["summary"]
+    assert {(c["field"], c["changed"], c["scored"]) for r in skipped["records"] for c in r["counts"]} == {("velocity", 0, 0)}
     p = morph("TPT", 1, tmp / "empty.json")
     assert p.returncode == 2 and "LEAD-NOT-TESTED CLAV" in p.stderr, p.stderr[-500:]
     assert json.loads((tmp / "empty.json").read_text(encoding="utf-8"))["requests"]["empty-scope"] == 1

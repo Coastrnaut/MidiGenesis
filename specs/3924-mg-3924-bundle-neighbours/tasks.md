@@ -16,7 +16,7 @@
 - [x] T002 [US1] In bundle_neighbour_check.cpp: export version A as bundle "song" into `<scratch>/parent` (BundleResult::files are the fault points); make neighbours "song 2", "song.previous-x", "song.partial-x" with two files each (one in a subfolder), and "Song" only when it is not the same folder as "song" (else log "Song: not told apart on this volume"); snapshot them
   Note: Done: neighbours 'song 2', 'song.previous-x', 'song.partial-x' with two files each (one in a subfolder); 'Song' is skipped on this volume (case-insensitive NTFS) and the log says so.
 - [x] T003 [US1] For each file of T002 (BundleOptions::failAfterFile) and for failAfterSwap: exportBundle of version B with replace = true fails, "song" still exists, and every neighbour snapshot is unchanged; then one successful replace: snapshots unchanged; log the number of fault points
-  Note: Done: one fault per file of BundleResult::files except manifest.json, plus failAfterSwap; every failed replace keeps 'song' and every neighbour; then one successful replace. Deviation (2026-12-22): manifest.json is written after the other files outside the per-file test switch, so it is not a fault point; the swap fault covers that step. 16 fault points logged.
+  Note: Done: one fault per file of BundleResult::files, manifest.json included, plus failAfterSwap; every failed replace keeps 'song' and every neighbour; then one successful replace. Corrected 2026-12-30: until a5fa25edc9 (2026-12-24) manifest.json was left out; since then it is a fault point too.
 - [x] T004 [US1] Planted fault `touch-neighbour`: append a byte to one neighbour file, the snapshot comparison must report it; restore the file
   Note: Done: planted touch-neighbour reported by the snapshot comparison, file restored.
 
@@ -33,7 +33,7 @@
 - [x] T006 Register `backlog.cap_0502.ac06_replace_keeps_similar_folder` in tests/core/CMakeLists.txt (mg_core only; scratch under the build tree; PASS "bundle_neighbour_check: OK", TIMEOUT 600) and add a sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
   Note: Done: tests/core/CMakeLists.txt backlog.cap_0502.ac06_replace_keeps_similar_folder (TIMEOUT 600, scratch under the build tree) and the tsv row after ac05.
 - [x] T007 Build mg_core_tests, run the feature test and the touched-area tests (quickstart.md); change src/export/bundle_recovery.cpp or src/export/production_midi.cpp only if T003 or T005 fails, and say which case failed; record outcomes in tasks.md notes
-  Note: Done 2026-12-22: run t4 failed only on the test's own manifest.json fault point (fixed in the test, no product change); rerun passes (11/11 of cap_050x and cap_0300.ac01). src/export/bundle_recovery.cpp and production_midi.cpp unchanged.
+  Note: Done 2026-12-22: run t4 failed only on the test's own manifest.json fault point (left out of the test that day; a5fa25edc9 of 2026-12-24 put it back and made it work in src/export/package.cpp); rerun passes (11/11 of cap_050x and cap_0300.ac01). src/export/bundle_recovery.cpp and production_midi.cpp unchanged.
 
 ## Dependencies
 
@@ -41,12 +41,14 @@ T001 -> T002 -> T003 -> T004; T005 after T001 (same file, sequential); T006 -> T
 
 ## Implementation Strategy
 
-One test file; no product change expected.
+One test file, and since a5fa25edc9 one line for tests in src/export/package.cpp.
 
 ## Implementation notes (2026-12-22)
 
 - First run: the fault "after manifest.json" did not fail the replace, because manifest.json (the list of the other files'
-  hashes) is written after them outside the bundle's per-file test switch. The test now skips that name; the step after it
-  is the swap, which the `failAfterSwap` case covers. 15 file fault points plus the swap. No product change.
+  hashes) is written after them outside the bundle's per-file test switch. That day the test skipped that name.
+- Corrected 2026-12-30 (reads-g22-a.md): this is no longer so. a5fa25edc9 (2026-12-24) added manifest.json to the test switch in
+  src/export/package.cpp, and the test no longer skips it. The option is empty in every normal export, so nothing changes for a
+  person. Passed in gate run MG-1807/20261230T120451Z at b8f8474f4c.
 - "Song" is not told apart from "song" on this volume (NTFS, case-insensitive folder), so 3 neighbours are checked; the log
   says so.

@@ -12,6 +12,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <string>
 #include <tuple>
@@ -68,7 +69,8 @@ Fresh freshNotes(const Composition& c, StableId track) {
     return out;
 }
 
-// The product route: edit::regenerateRegion on a copy, bars 5-8.
+// The product route: edit::regenerateRegion on a copy, bars 5-8. A refusal ends the program with exit 1: the unregenerated
+// copies of a song and its renamed twin are equal, so every rename case would pass without a single new note.
 Composition regen(Composition c, const std::vector<StableId>& tracks, std::uint64_t seed, bool contextAware = false) {
     edit::RegenSpec s;
     s.tracks = tracks;
@@ -77,7 +79,10 @@ Composition regen(Composition c, const std::vector<StableId>& tracks, std::uint6
     s.seed = seed;
     s.contextAware = contextAware;
     auto r = edit::regenerateRegion(c, s);
-    if (!r) std::fprintf(stderr, "regeneration refused: [%s] %s\n", r.error().code.c_str(), r.error().message.c_str());
+    if (!r) {
+        std::fprintf(stderr, "CHECK failed: regeneration refused: [%s] %s\n", r.error().code.c_str(), r.error().message.c_str());
+        std::exit(1);
+    }
     return c;
 }
 
@@ -102,16 +107,20 @@ int renameMode() {
     const StableId bass = c.tracks[1].id, drums = c.tracks[2].id;
     const Fresh first = freshNotes(regen(c, {bass}, 7), bass);
     CHECK(!first.empty());
+    CHECK(first != freshNotes(c, bass));  // the bars were really written again
     CHECK(freshNotes(regen(renamed(c, bass, "Low end"), {bass}, 7), bass) == first);  // (a)
     Composition verse = renamed(c, bass, "Low end");
     verse.sections[1].label = "Verse 1";
     CHECK(freshNotes(regen(verse, {bass}, 7), bass) == first);  // (b)
-    CHECK(freshNotes(regen(renamed(c, bass, "Low end"), {bass}, 7, true), bass) == freshNotes(regen(c, {bass}, 7, true), bass));  // (c)
+    const Fresh context = freshNotes(regen(c, {bass}, 7, true), bass);  // (c)
+    CHECK(!context.empty() && context != freshNotes(c, bass));
+    CHECK(freshNotes(regen(renamed(c, bass, "Low end"), {bass}, 7, true), bass) == context);
     Composition swapped = renamed(renamed(c, bass, "Drums"), drums, "Bass");  // (d) the names swap, then a case-only rename
     CHECK(freshNotes(regen(swapped, {bass}, 7), bass) == first);
     CHECK(freshNotes(regen(renamed(swapped, bass, "drums"), {bass}, 7), bass) == first);
     // Two tracks in one request, only the bass renamed: both tracks keep their fresh notes.
     const Composition both = regen(c, {bass, drums}, 7), bothRenamed = regen(renamed(c, bass, "Low end"), {bass, drums}, 7);
+    CHECK(freshNotes(both, bass) != freshNotes(c, bass) && !freshNotes(both, drums).empty() && freshNotes(both, drums) != freshNotes(c, drums));
     CHECK(freshNotes(both, bass) == freshNotes(bothRenamed, bass) && freshNotes(both, drums) == freshNotes(bothRenamed, drums));
     std::printf("rename: 5 of 5 rename cases give identical notes (%zu fresh bass notes)\n", first.size());
     std::printf("regen_isolation_check: OK rename\n");

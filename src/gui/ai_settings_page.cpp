@@ -335,6 +335,8 @@ QString AiSettingsPage::setGrammarOptions(bool serverAccepts, bool constrainPlan
     serverAccepts = now.local.supportsGrammar;
     constrainPlans = now.local.constrainPlans;
     const QString text = !constrainPlans ? tr("Plans are not constrained to the grammar.")
+                         : serverAccepts && !qt::endpointIsLoopback(now.localEndpoint)
+                             ? tr("Plans will be refused: a grammar is sent only to a server on this computer.")
                          : serverAccepts ? tr("Plans from the local model are constrained to the MGL grammar.")
                                          : tr("Plans will be refused until the connected server is ticked as accepting a grammar.");
     localStatus_->setText(text);
@@ -473,6 +475,9 @@ bool AiSettingsPage::lookForLocalModel(const QString& pickedServer) {
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
     o.configuredEndpoint = typed.isEmpty() || (typed == settings_.localEndpoint && !endpoint_->isModified()) ? now.localEndpoint : typed;
     o.consentPolicy.loopback = now.loopbackConsent;
+    qt::NetworkSettings local;  // MG-5361: a stored Offline stops the look; every other mode leaves it as it is
+    local.mode = qt::NetworkMode::LocalOnly;
+    o.liveNetwork = qt::offlineStopsSource(deps_.settingsFile, local);
     if (!pickedServer.isEmpty()) {  // MG-4734: the person picked this server; its own key goes there and nowhere else
         auto store = store_;
         o.pickedServer = pickedServer;

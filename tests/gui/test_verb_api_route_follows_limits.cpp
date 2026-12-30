@@ -363,7 +363,8 @@ void TestVerbApiRouteFollowsLimits::eachLimitMakesTheSessionOld() {
     }
 }
 
-// US1 scenario 2, SC-002: streaming, the request timeout and the request budget are not what the session is built from.
+// US1 scenario 2, SC-002: streaming and the request timeout are not what the session is built from. The number of requests is not in
+// this key; the window adds it (MG-4735 FR-001), see windowStudioCapOrPriceRetiresPreview.
 void TestVerbApiRouteFollowsLimits::unrelatedChangeKeepsIt() {
     const QString built = verbApiLimitsKey(prefs(), settings());
     auto s = settings();
@@ -838,8 +839,9 @@ void TestVerbApiRouteFollowsLimits::closingTheWindowAfterAPreview() {
     QCOMPARE(st.adapter->calls(), 0);
 }
 
-// MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider
-// Studio after the panel's preview: the kept session is retired at once and Send is refused, 0 adapter calls.
+// MG-4106 gap 1: the cap lowered (still above this request's worst case), then the output price raised, then another number of
+// requests (MG-4735 FR-001) in the Provider Studio after the panel's preview: the kept session is retired at once and Send is
+// refused, 0 adapter calls.
 void TestVerbApiRouteFollowsLimits::windowStudioCapOrPriceRetiresPreview() {
     Studio st;
     QVERIFY(st.open());
@@ -853,6 +855,11 @@ void TestVerbApiRouteFollowsLimits::windowStudioCapOrPriceRetiresPreview() {
     QVERIFY(st.prepare());
     QVERIFY(st.w->providerStudio()->setPrices(p.priceModel, QStringLiteral("10"), QStringLiteral("75"), p.currency));
     QVERIFY2(st.session->retired(), "the session was kept after the output price was raised in the Provider Studio");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
+
+    QVERIFY(st.prepare());
+    QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests + 7, p.budgetMaxTotalTokens, 4.0));  // the cap stays as set above
+    QVERIFY2(st.session->retired(), "the session was kept after the number of requests was changed in the Provider Studio");
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
@@ -1126,15 +1133,14 @@ void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
-// MG-4106 FR-004, SC-002: another number of requests, saved in the Provider Studio after the preview, is not what the session
-// is built from: it is kept, and the prepared request goes out on it, once.
+// MG-4106 FR-004, SC-002: how long transcripts are kept, saved in the Provider Studio after the preview, is not what the session is
+// built from: it is kept, and the prepared request goes out on it, once. (The number of requests is, since MG-4735 FR-001.)
 void TestVerbApiRouteFollowsLimits::windowUnrelatedChangeKeepsPreview() {
     Studio st;
     QVERIFY(st.open());
-    const auto p = prefs();
     QVERIFY(st.prepare());
     QSignalSpy saved(st.w->providerStudio(), &ProviderStudio::prefsChanged);
-    QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests + 7, p.budgetMaxTotalTokens, p.budgetMaxCost));
+    QVERIFY(st.w->providerStudio()->setTranscriptRetention(30));
     QCOMPARE(saved.count(), 1);  // the window's connection was told
     QVERIFY2(!st.session->retired(), "a change that has nothing to do with the session retired it");
     QVERIFY(st.conn->verbApiRoute() == st.session);

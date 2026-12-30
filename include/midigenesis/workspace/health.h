@@ -25,6 +25,10 @@ namespace mg::ws {
 inline constexpr std::uint64_t kDefaultMinFreeBytes = 64ull * 1024ull * 1024ull;
 
 enum class IntegrityState { Ok, Problems, Unknown };
+// MG-4909: the last sentence of the advice for a damaged song of an older format (". Without a backup, ..."): the export
+// through a temporary copy (MG-4961). Empty when the recorded upgrade steps were altered, because that export is refused.
+std::string olderExportAdvice(const std::vector<std::string>& problems);
+
 std::string_view integrityStateName(IntegrityState s);  // ok | problems | unknown
 enum class ReadOnlyCause { None, HeldByOtherSession, OpenedReadOnly, FileNotWritable };
 std::string_view readOnlyCauseName(ReadOnlyCause c);  // none | held_by_other_session | opened_read_only | file_not_writable
@@ -43,6 +47,7 @@ struct HealthFacts {
     ReadOnlyCause readOnly = ReadOnlyCause::None;
     std::string readOnlyDetail;           // e.g. the holder ("MidiGenesis 1.2, started ...")
     std::optional<Error> lastSaveFailure;  // sticky failure from a write guard
+    int olderSchema = 0;                   // MG-4909: the file's own format when it is older than this program's; not a fault
 };
 
 struct LastCommit {
@@ -61,6 +66,7 @@ struct HealthReport {
     std::uint64_t minFreeBytes = kDefaultMinFreeBytes;
     ReadOnlyCause readOnly = ReadOnlyCause::None;
     bool writesAllowed = false;
+    int olderSchema = 0;  // MG-4909: as in HealthFacts; the issue ws.health.older_format says what happens next
     std::vector<HealthIssue> issues;
 };
 

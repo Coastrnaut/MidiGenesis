@@ -376,7 +376,7 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 rec["class"] = Json("other");
                 rec["code"] = Json(fault->code);
                 rec["failure"] = Json(JsonObject{{"code", Json(fault->code)}, {"message", Json(fault->found)}});
-                rec["auth_source"] = Json(fault->keyToo ? "api_key" : "");  // that there was one, never its name
+                rec["auth_source"] = Json(fault->keyToo ? "api_key_source" : "");  // that there was one, never its name
                 if (fault->unreadable) rec["output_unreadable"] = Json(true);
                 if (!files.empty()) rec["stopped_text"] = Json(JsonObject{{"files", Json(std::move(files))}});
                 rec["next_action"] = Json(fault->nextAction);

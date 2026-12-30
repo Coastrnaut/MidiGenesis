@@ -4,7 +4,6 @@
 #include "mg_test_main.h"
 
 #include <QLabel>
-#include <QLineEdit>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -133,12 +132,10 @@ struct Batch {
         page = new FactoryRunPage(resolver(valve), panel.get());
         panel->setRunPage(page);
         page->setBatchUsage([fiveHour] { return reading(fiveHour); }, [fiveHour](std::int64_t) { return reading(fiveHour); });
-        panel->setRunDir(dir.filePath(QStringLiteral("run")));
-        std::ofstream(root / "cells.json", std::ios::binary)
-            << R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a funk song","seed":1},)"
-               R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},{"number":3,"title":"Three","brief":"a third funk song","seed":3}]})";
-        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(dir.filePath(QStringLiteral("arm.json")));
-        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(dir.filePath(QStringLiteral("cells.json")));
+        // MG-4852: the Run page reads the usage before every song only of a batch that the batch window planned; other run folders keep
+        // the figures that the person types in. The page fills in that folder's own AI and songs.
+        QVERIFY2(view->plan(threeSongs()), qPrintable(view->statusText()));
+        panel->setRunDir(view->runDir());
         QVERIFY2(page->plan(), qPrintable(text()));
         QVERIFY2(page->approve(), qPrintable(text()));
         QVERIFY2(page->start(), qPrintable(text()));
@@ -172,6 +169,8 @@ void TestFactoryFirstSongAlone::aloneAndSaid() {
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
     QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
+    QTest::qWait(500);  // a second song that starts a little later is caught too
+    QCOMPARE(b.valve->started.load(), 1);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
     QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);
@@ -187,6 +186,8 @@ void TestFactoryFirstSongAlone::noFiveHourFigure() {
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2_WITH_TIMEOUT(b.text().contains(QString::fromUtf8(kWhy)), qPrintable(b.text()), 15000);
     QTRY_COMPARE_WITH_TIMEOUT(b.valve->started.load(), 1, 15000);
+    QTest::qWait(500);  // a second song that starts a little later is caught too
+    QCOMPARE(b.valve->started.load(), 1);
     b.valve->letGo();
     QTRY_VERIFY_WITH_TIMEOUT(!b.running(), 60000);
     QTRY_VERIFY2_WITH_TIMEOUT(!b.text().contains(QStringLiteral("for now: this run can't tell yet")), qPrintable(b.text()), 15000);

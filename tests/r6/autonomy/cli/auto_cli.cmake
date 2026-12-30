@@ -1,4 +1,4 @@
-# MG-767 (R6-096) cli.r6_auto_run, cli.r6_auto_exit_codes, cli.r6_auto_batch, cli.r6_auto_no_promote: the `studio auto`
+# MG-767 (R6-096) cli.r6_auto_run, cli.r6_auto_exit_codes, cli.r6_auto_batch, cli.r6_auto_outcomes, cli.r6_auto_no_promote: the `studio auto`
 # group through the real executables (cmake -P, offline, mock provider only, 0 USD).
 #  MODE run        every arm offline on a frozen plan item 004 song and the good_plan mock script; envelope fields of the
 #                  contract; status, log (chain intact), curve (last point = final revision), faults (sum check); stop
@@ -7,6 +7,9 @@
 #  MODE batch      tests/r6/autonomy/cli/batch-10.jsonl (10 auto run requests) through `studio run --script` twice on
 #                  fresh copies: every line exit 0 and the same result sha256 per line in both transcripts; the whole
 #                  batch under `mg_repo_check offline-probe watch`.
+#  MODE outcomes   every ending of FR-004 that a command can bring about, each once: exit 0, the ending in the answer and
+#                  again in `auto status`, main unchanged. Not here: budget_cost (these runs cost nothing), budget_seconds
+#                  and cancelled (both need a clock or a second program at the right moment; core.r6_auto_stop_rules).
 #  MODE no_promote every command and flag combination of the contract; main unchanged, no promote record.
 # Inputs: -DMODE= -DWS= -DCORE= -DRC_EXE= (mg_repo_check, batch only) -DFIXTURES= (tests/fixtures) -DHERE=
 #         (tests/r6/autonomy/cli) -DROOT= -DWORK=
@@ -246,6 +249,54 @@ if(MODE STREQUAL "batch")
     file(SHA256 "${WORK}/b2/t.jsonl" _t2)
     if(NOT _t1 STREQUAL _t2)
         fail("SC-003: the transcripts of the two batch runs are not the same bytes")
+    endif()
+endif()
+
+# ---------------- MODE outcomes ----------------
+if(MODE STREQUAL "outcomes")
+    set(_p "${WORK}/p")
+    make_project("${_p}")
+    main_head("${_p}" _main0)
+    set(_scripts "${ROOT}/tests/r6/autonomy/scripts")
+    # a plan whose KEYS go too high, and a repair that changes the tempo instead: the repair is refused each time
+    set(_unmet "${_scripts}/breaking_repair.json")
+    file(READ "${_unmet}" _js)
+    string(JSON _js SET "${_js}" responses 1 "{\"kind\": \"timeout\"}")
+    file(WRITE "${WORK}/no-repair.json" "${_js}")
+    file(READ "${_scripts}/good_plan.json" _js)
+    string(JSON _js SET "${_js}" brief
+        "{\"schema\": \"midigenesis.r6.brief_targets.v1\", \"brief_id\": \"other-tempo\", \"tempo_bpm\": {\"value\": 150}}")
+    file(WRITE "${WORK}/other-tempo.json" "${_js}")
+    set(_n 0)
+    macro(ending want script)  # the remaining arguments: more options of the run
+        math(EXPR _n "${_n} + 1")
+        run("${WS}" o rc studio auto run --project "${_p}" --provider mock --mock-script "${script}" --seed 1
+            --clock 2026-01-01T00:00:00Z ${ARGN} --json)
+        string(JSON _outcome ERROR_VARIABLE _e GET "${o}" result outcome)
+        string(JSON _same_main ERROR_VARIABLE _e GET "${o}" result main_unchanged)
+        if(NOT "${rc}/${_outcome}/${_same_main}" STREQUAL "0/${want}/ON")
+            fail("${want}: the run ends with exit/outcome/main unchanged ${rc}/${_outcome}/${_same_main}")
+        endif()
+        run("${WS}" o rc studio auto status --project "${_p}" --run ${_n} --json)
+        string(JSON _outcome ERROR_VARIABLE _e GET "${o}" result outcome)
+        if(NOT "${rc}/${_outcome}" STREQUAL "0/${want}")
+            fail("${want}: auto status of run ${_n} gives exit/outcome ${rc}/${_outcome}")
+        endif()
+    endmacro()
+    ending(satisfied "${_mock}")
+    ending(plan_refused "${_scripts}/refusal.json")
+    ending(plan_malformed "${_scripts}/malformed_mgl.json")
+    ending(plan_faults_only "${WORK}/other-tempo.json")
+    ending(no_candidate "${WORK}/no-repair.json")
+    ending(not_admitted "${_mock}" --budget "{\"requests\":0}")
+    ending(budget_requests "${_unmet}" --budget "{\"requests\":1}")
+    ending(budget_evaluations "${_unmet}" --budget "{\"evaluations\":1}")
+    ending(patience "${_unmet}" --stop "{\"patience\":1,\"max_iterations\":5}")
+    ending(repeat_fail "${_unmet}" --stop "{\"patience\":10,\"repeat_fail\":2,\"max_iterations\":5}")
+    ending(max_iterations "${_unmet}" --stop "{\"patience\":10,\"max_iterations\":2}")
+    main_head("${_p}" _main1)
+    if(NOT _main0 STREQUAL _main1)
+        fail("main changed: ${_main0} -> ${_main1}")
     endif()
 endif()
 

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <fstream>
 #include <set>
 #include <string_view>
 #include <system_error>
@@ -165,12 +166,26 @@ Error notABundleError(const BundleTarget& target) {
     return Error{"bundle.exists", "'" + target.safe + "' already exists and is not a MidiGenesis bundle; it was not changed and is never replaced, so choose another folder or name"};
 }
 
+// MG-5346: "DIR/._NAME", which macOS writes beside "DIR/NAME" on a volume without its file rights. Only for a file of the bundle, and
+// only with the mark at its start (AppleDouble, RFC 1740): a person's file of that name stays theirs, also when it can't be read.
+static bool isMacFileOf(const std::set<std::string>& ownFiles, const fs::path& entry, const std::string& name) {
+    const std::size_t last = name.rfind('/') + 1;  // 0 without a folder
+    if (name.compare(last, 2, "._") != 0 || !ownFiles.contains(name.substr(0, last) + name.substr(last + 2))) return false;
+    std::error_code ec;
+    if (fs::symlink_status(entry, ec).type() != fs::file_type::regular) return false;
+    std::ifstream in(entry, std::ios::binary);
+    char start[4] = {};
+    return in.read(start, 4) && std::string_view(start, 4) == std::string_view("\x00\x05\x16\x07", 4);
+}
+
 std::vector<std::string> otherFiles(const fs::path& folder) {
     std::set<std::string> ours = {"manifest.json", "tracks", "variations"};
+    std::set<std::string> ownFiles = {"manifest.json"};
     const Json manifest = bundleManifest(folder);
     if (manifest.isObject() && manifest["files"].isObject())
         for (const auto& [name, hash] : manifest["files"].asObject()) {
             ours.insert(name);
+            ownFiles.insert(name);
             for (auto cut = name.rfind('/'); cut != std::string::npos && cut > 0; cut = name.rfind('/', cut - 1)) ours.insert(name.substr(0, cut));
         }
     std::vector<std::string> others;
@@ -186,7 +201,7 @@ std::vector<std::string> otherFiles(const fs::path& folder) {
             const std::string last = pathToUtf8(entry.filename());
             const bool isFolder = isRealFolder(entry);
             if (isFolder && ours.contains(name)) open.push_back(entry);
-            else if (!ours.contains(name) && (isFolder || (last != ".DS_Store" && last != "Thumbs.db" && last != "desktop.ini")))
+            else if (!ours.contains(name) && !isMacFileOf(ownFiles, entry, name) && (isFolder || (last != ".DS_Store" && last != "Thumbs.db" && last != "desktop.ini")))
                 others.push_back(name);
         }
         if (ec) others.push_back(at == folder ? "." : pathToGenericUtf8(at.lexically_relative(folder)));  // not readable: what it holds is not known

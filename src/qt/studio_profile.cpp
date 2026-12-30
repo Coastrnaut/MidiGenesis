@@ -181,6 +181,7 @@ const StudioProfile* studioProfile() { return inUse() ? &inUse()->profile : null
 QString studioAppDataFolder() { return inUse() ? inUse()->profile.dataDir : appData(); }
 QString studioAppLocalDataFolder() { return inUse() ? inUse()->profile.dataDir : appLocalData(); }
 QString studioDocumentsFolder() { return inUse() ? inUse()->profile.songsDir : documents(); }
+QString sharedPersonDataFolder() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation); }
 QString studioHomeFolder() { return inUse() ? QString() : QDir::homePath(); }
 
 QString keyStoreWords(QString text) {

@@ -71,20 +71,49 @@ ai::ClientTool plantedTool(const std::string& name, const char* inputSchema, std
     return t;
 }
 
-// The planted fault: a screen that keeps only the first collision of each tool.
-std::size_t firstOnlyCount(const std::vector<ai::ClientTool>& tools, const mcp::CollisionCheck& check) {
-    std::size_t n = 0;
-    for (const auto& t : tools) {
-        auto ds = mcp::buildDomains(t.definition.inputSchema, {0, 0, t.definition.name});
-        for (const auto& row : mcp::buildCombinations(ds).rows) {
-            const Json args = mcp::argumentsFor(ds, row);
-            if (check(t.definition.name, args, t.handler(args))) {
-                ++n;
-                break;
-            }
-        }
+// The calls of a screened tool that a check on seeds must flag, from the domains and rows the report states.
+std::vector<std::string> expectedCollisions(const mcp::ToolScreen& screen, const std::set<std::int64_t>& seeds) {
+    std::vector<std::string> out;
+    for (const auto& row : screen.combinations.rows) {
+        const Json args = mcp::argumentsFor(screen.domains, row);
+        if (args["seed"].isInt() && seeds.count(args["seed"].asInt())) out.push_back(args.dump());
     }
-    return n;
+    return out;
+}
+// "" when the report lists exactly those calls, in order, with their seed ranges and counts; otherwise what is wrong.
+std::string collisionDefects(const mcp::ScreenReport& report, const std::string& tool, const std::set<std::int64_t>& seeds) {
+    std::vector<std::string> want, got;
+    std::uint64_t declared = 0, control = 0;
+    for (const auto& t : report.tools)
+        if (t.tool == tool) want = expectedCollisions(t, seeds);
+    for (const auto& c : report.collisions) {
+        if (c.tool != tool) continue;
+        got.push_back(c.arguments.dump());
+        const bool inControl = c.arguments["seed"].asInt() >= mcp::kScreenSeeds;
+        ++(inControl ? control : declared);
+        if (c.range != (inControl ? mcp::SeedRange::Control : mcp::SeedRange::Declared)) return "a wrong seed range";
+    }
+    if (got != want) return std::to_string(got.size()) + " of " + std::to_string(want.size()) + " collisions listed";
+    if (report.declaredCollisions != declared || report.controlCollisions != control) return "the range counts are wrong";
+    return want.empty() ? "nothing was flagged" : "";
+}
+// The planted fault: the screen's report with only the first collision of each tool kept.
+mcp::ScreenReport firstOnly(mcp::ScreenReport report) {
+    std::set<std::string> seen;
+    std::vector<mcp::Collision> kept;
+    report.declaredCollisions = report.controlCollisions = 0;
+    for (auto& c : report.collisions)
+        if (seen.insert(c.tool).second) {
+            ++(c.range == mcp::SeedRange::Control ? report.controlCollisions : report.declaredCollisions);
+            kept.push_back(std::move(c));
+        }
+    report.collisions = std::move(kept);
+    return report;
+}
+bool noted(const mcp::ParameterDomain& d, const std::string& text) {
+    for (const auto& n : d.notes)
+        if (n.find(text) != std::string::npos) return true;
+    return false;
 }
 }  // namespace
 
@@ -118,6 +147,20 @@ MG_TEST_MAIN(role_tools_domain_screen_check) {
         EXPECT(hasDefault);
         auto bad = dom("c", R"({"type":"integer","minimum":0,"maximum":1000,"default":5000})");
         EXPECT(count(bad) == 34 && !bad.notes.empty());  // the default outside the range is not used
+        // A default that is off the step or outside the range is noted and not used, however the domain is built.
+        auto off = dom("t", R"({"type":"integer","minimum":0,"maximum":1000,"multipleOf":10,"default":15})");
+        EXPECT(count(off) == 101 && !valueSet(off).count("15") && noted(off, "default 15 is not on the step"));
+        auto outside = dom("t", R"({"type":"integer","minimum":0,"maximum":20,"default":21})");
+        EXPECT(count(outside) == 21 && noted(outside, "default 21 is outside the range"));
+        auto wide = dom("t", R"({"type":"integer","minimum":0,"maximum":100000,"multipleOf":10,"default":15})");
+        EXPECT(!wide.exhaustive && !valueSet(wide).count("15") && noted(wide, "default 15 is not on the step"));
+        auto real = dom("r", R"({"type":"number","minimum":0,"maximum":1,"multipleOf":0.25,"default":0.3})");
+        EXPECT(count(real) == 5 && noted(real, "is not on the step"));
+        auto wideReal = dom("r", R"({"type":"number","minimum":0,"maximum":100,"multipleOf":0.25,"default":0.3})");
+        EXPECT(!wideReal.exhaustive && noted(wideReal, "is not on the step"));
+        auto good = dom("t", R"({"type":"integer","minimum":0,"maximum":1000,"multipleOf":10,"default":20})");
+        auto goodReal = dom("r", R"({"type":"number","minimum":0,"maximum":100,"multipleOf":0.1,"default":0.3})");
+        EXPECT(!noted(good, "default") && !noted(goodReal, "default"));
     }
     {
         auto s = dom("seed", R"({"type":"integer","minimum":0,"maximum":4294967295})");
@@ -189,12 +232,26 @@ MG_TEST_MAIN(role_tools_domain_screen_check) {
         auto refused = mcp::screenTools({plantedTool("planted.text", R"({"type":"object","required":["t"],"properties":{"t":{"type":"string"}}})", echo)}, check);
         EXPECT(refused.verdict == "incomplete" && !refused.tools[0].refused.empty() && refused.tools[0].combinations.size() == 0);
     }
-    // planted fault: a first-only screen reports fewer collisions than there are, and that is caught
+    EXPECT(collisionDefects(report, "planted.seeded", {3, 4, 40}).empty());
+    // A failed call names the seed range of its row, in the report and in its JSON.
     {
-        const std::size_t firstOnly = firstOnlyCount(planted, check);
-        const bool caught = firstOnly != report.collisions.size();
-        EXPECT(caught);
-        std::printf("planted first-only screen: %s (%zu of %zu)\n", caught ? "caught" : "NOT caught", firstOnly, report.collisions.size());
+        auto fails = mcp::screenTools({plantedTool("planted.seedfails", seeded, [](const Json& in) {
+            const auto s = in["seed"].asInt();
+            return ai::ToolOutcome{s != 5 && s != 41, "planted failure"};
+        })}, check);
+        EXPECT(fails.failedCalls.size() == 6);  // 2 seeds x (a, b, absent)
+        const Json calls = fails.toJson()["failed_calls"];
+        EXPECT(calls.size() == 6);
+        for (const auto& f : fails.failedCalls)
+            EXPECT(f.range == (f.arguments["seed"].asInt() == 41 ? mcp::SeedRange::Control : mcp::SeedRange::Declared));
+        for (const auto& f : calls.asArray()) EXPECT(f["seed_range"].asString() == (f["arguments"]["seed"].asInt() == 41 ? "control" : "declared"));
+        EXPECT(report.toJson()["failed_calls"].asArray()[0]["seed_range"].asString() == "none");  // a tool without a seed
+    }
+    // planted fault: a screen that keeps only the first collision of a tool is caught
+    {
+        const std::string why = collisionDefects(firstOnly(report), "planted.seeded", {3, 4, 40});
+        EXPECT(!why.empty());
+        std::printf("planted first-only screen: %s (%s)\n", why.empty() ? "NOT caught" : "caught", why.c_str());
     }
 
     // ---- one real role tool, offline, on a planted workspace that it leaves unchanged ----
@@ -240,6 +297,16 @@ MG_TEST_MAIN(role_tools_domain_screen_check) {
             for (std::size_t f = 0; f < real.failedCalls.size() && f < 3; ++f)
                 std::printf("failed call %s: %s\n", real.failedCalls[f].arguments.dump().c_str(), real.failedCalls[f].content.substr(0, 300).c_str());
             EXPECT(real.failedCalls.empty() && real.verdict == "pass");
+            // The same screen with a planted check that flags two declared seeds and one control seed: every such call listed.
+            auto flagged = mcp::screenTools({*cadence}, [](const std::string&, const Json& args, const ai::ToolOutcome&) -> std::optional<std::string> {
+                const auto s = args["seed"].asInt();
+                return s == 5 || s == 6 || s == 40 ? std::optional<std::string>("planted match") : std::nullopt;
+            }, o);
+            const std::string why = collisionDefects(flagged, "harmony_cadence", {5, 6, 40});
+            if (!why.empty()) std::printf("harmony_cadence with the planted check: %s\n", why.c_str());
+            EXPECT(why.empty() && flagged.verdict == "fail" && flagged.failedCalls.empty());
+            EXPECT(flagged.declaredCollisions > 0 && flagged.controlCollisions > 0);
+            EXPECT(!collisionDefects(firstOnly(flagged), "harmony_cadence", {5, 6, 40}).empty());
             bool hasSeed = false;
             for (const auto& d : real.tools[0].domains) hasSeed = hasSeed || d.kind == "seed";
             EXPECT(hasSeed);

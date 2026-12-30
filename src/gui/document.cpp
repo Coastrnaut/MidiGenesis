@@ -28,6 +28,7 @@
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -591,9 +592,13 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
-Result<ws::EarlierSends> StudioDocument::earlierSends() const {
-    if (!ws_) return ws::EarlierSends{};
-    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
+ws::EarlierSends StudioDocument::earlierSends() const {
+    if (!ws_) {
+        ws::EarlierSends none;
+        none.noFolder = true;
+        return none;
+    }
+    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString(), studioDataFolder_.toStdString());
 }
 
 bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* error) {
@@ -1001,10 +1006,30 @@ Status StudioDocument::load(const QString& path) {
 
 Status StudioDocument::autosave() {
     if (ws_) return okStatus();  // attached: every gesture is already committed
-    if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "no journal path");
+    if (journalPath_.isEmpty()) return Status::fail("doc.no_journal", "this window has no recovery journal");
     auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_);
+    if (!st && journalRestored_ && st.error().code != "journal.too_large") st = autosaveBesideRestored(st);
     if (st) journalWritten_ = true;  // MG-345: from now on this window owns the journal it wrote
     return st;
+}
+
+// MG-4877: the restored file can't be written (read-only, for example). It stays as it is, still marked as this window's, and the
+// new state goes into a file beside it; clearJournal deletes both.
+Status StudioDocument::autosaveBesideRestored(const Status& refused) {
+    const QString restored = journalPath_;
+    auto claim = std::move(journalClaim_);
+    if (keepJournalForLater()) {
+        if (auto st = RecoveryJournal(journalPath_.toStdString()).append(comp_); st.ok()) {
+            restoredPath_ = restored;
+            restoredClaim_ = std::move(claim);
+            return st;
+        }
+        RecoveryJournal(journalPath_.toStdString()).clear();  // a new name: no half-written file stays behind
+    }
+    journalPath_ = restored;
+    journalClaim_ = std::move(claim);
+    journalRestored_ = journalWritten_ = true;
+    return refused;
 }
 
 bool StudioDocument::hasRecovery() const { return !ws_ && !journalPath_.isEmpty() && QFileInfo::exists(journalPath_) && RecoveryJournal(journalPath_.toStdString()).recoverLatest().ok(); }
@@ -1061,6 +1086,7 @@ void StudioDocument::setBeforeMarkForTest(std::function<void(const QString&)> ho
 
 bool StudioDocument::setJournalPath(const QString& p) {
     journalPath_ = p;
+    journalRestored_ = false;
     journalClaim_.reset();
     if (p.isEmpty()) return true;
     if (beforeMarkForTest()) beforeMarkForTest()(p);
@@ -1147,7 +1173,7 @@ QString StudioDocument::setAsideUnreadableJournal(const QString& path, bool* gon
 
 Status StudioDocument::recoverFrom(const Composition& song) {
     if (auto st = loadSong(song, "recovered from journal"); !st.ok()) return st;
-    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    journalWritten_ = journalRestored_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
 
@@ -1155,14 +1181,17 @@ Status StudioDocument::recover() {
     auto c = RecoveryJournal(journalPath_.toStdString()).recoverLatest();
     if (!c) return c.error();
     if (auto st = loadSong(c.value(), "recovered from journal"); !st.ok()) return st;
-    journalWritten_ = true;  // MG-345: the recovered journal is now this window's
+    journalWritten_ = journalRestored_ = true;  // MG-345: the recovered journal is now this window's
     return okStatus();
 }
 
 void StudioDocument::clearJournal(bool force) {
     if (journalPath_.isEmpty() || (!force && !journalWritten_)) return;  // MG-345: never erase another window's recovery
     RecoveryJournal(journalPath_.toStdString()).clear();
-    journalWritten_ = false;
+    if (!restoredPath_.isEmpty()) RecoveryJournal(restoredPath_.toStdString()).clear();  // MG-4877
+    restoredPath_.clear();
+    restoredClaim_.reset();
+    journalWritten_ = journalRestored_ = false;
 }
 
 bool StudioDocument::keepJournalForLater() {
@@ -1243,11 +1272,13 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
-StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory() const {
+StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory(int waitMs) const {
     if (!ws_ || !ws_->lock || ws_->dbPath.empty()) return {};
     const std::string db = ws_->dbPath;
-    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
-        auto s = ws::SqliteWorkspaceStore::open(db, ws::SqliteOptions{});  // this thread's own connection
+    return [db, waitMs]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+        ws::SqliteOptions o;
+        o.busyTimeoutMs = waitMs;
+        auto s = ws::SqliteWorkspaceStore::open(db, o);  // this thread's own connection
         if (!s.ok()) return s.error();
         return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
     };
@@ -1438,6 +1469,30 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    return attachOnce(dir, title, true, observer);
+}
+
+// MG-4856: refused before the question about an unsaved song, so nobody saves or discards for a song that cannot open.
+Status StudioDocument::openWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    if (!ws_ && !opening_)  // otherwise attachOnce has the reason
+        if (auto song = requireSongIn(dir); !song.ok()) return song;
+    return attachOnce(dir, title, false, observer);
+}
+
+// Reading a file that is only online can take a while, so the window keeps painting and offers Cancel meanwhile.
+Status StudioDocument::requireSongIn(const QString& dir) {
+    const QScopedValueRollback<bool> busy(opening_, true);
+    auto task = std::async(std::launch::async, [d = QDir(dir).absolutePath().toStdString()] { return ws::requireSong(d); });
+    bool cancel = false;
+    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        if (openWait_ && openWait_(true)) cancel = true;
+    }
+    if (auto song = task.get(); !song.ok()) return song;
+    return cancel ? Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed") : okStatus();
+}
+
+Status StudioDocument::attachOnce(const QString& dir, const QString& title, bool mayCreate, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
     if (!givenUp.ok()) return givenUp.error();
@@ -1450,8 +1505,9 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         bool& flag;
         ~Done() { flag = false; }
     } done{opening_};
-    auto st = attachImpl(dir, title, false, observer);
+    auto st = attachImpl(dir, title, false, mayCreate, observer);
     if (st.ok() && givenUp.value()) clearJournal();  // MG-4349: as in load()
+    if (st.ok() && !journalWritten_) journalClaim_.reset();  // MG-4877: a song folder needs no recovery file; the next window may offer it
     if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
         opening_ = false;
         emit workspaceAttached();
@@ -1508,7 +1564,7 @@ std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source,
 }
 
 bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vector<ws::ConflictResolution>& resolutions, const QString& label,
-                                 QString* error) {
+                                 QString* error, QString* newNumbers) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);
     if (auto g = ws::requireOrigin(ws_->bridge->head().branch, staged.target.id, staged.target.name); !g.ok())
         return fail(qs(g.error().code), qs(g.error().message), error);
@@ -1524,6 +1580,7 @@ bool StudioDocument::commitMerge(const ws::StagedMerge& staged, const std::vecto
         if (c.error().code == "ws.service.stale" && ws_->bridge->refresh().ok()) tellChanged();
         return fail(qs(c.error().code), qs(c.error().message), error);
     }
+    if (newNumbers) *newNumbers = qs(ws::newNumbersText(ready));
     ok();
     emit changed();
     return true;
@@ -1837,14 +1894,14 @@ QString StudioDocument::recoverySummary() const {
     return s;
 }
 
-Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer) {
+Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, bool mayCreate, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     // MG-550: each phase is reported before it starts; a cancel request is honoured only before anything is written.
     // MG-4049 (reader K): once this open has upgraded the song file, Cancel is no longer honoured (the file was written).
     auto proceed = [&](ws::OpenPhase p) { return !observer || observer(p) || !ws::openPhaseCancellable(p) || upgradedInOpen_; };
     const Status cancelled = Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed");
     if (!proceed(ws::OpenPhase::Lock)) return cancelled;
-    if (!QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
+    if (mayCreate && !QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
     const std::string d = QDir(dir).absolutePath().toStdString();
     auto link = std::make_unique<WorkspaceLink>();
     auto attempt = ws::ProjectLock::tryAcquire(d, MIDIGENESIS_VERSION);
@@ -1859,12 +1916,16 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // The check is part of the database phase, reported once before it (MG-550: each phase once, in order).
     if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    if (damage_.unreadable) return *damage_.unreadable;  // MG-4909
     if (damage_.cancelRequested) return cancelled;  // Cancel during the check: nothing was stored (the link releases the lock)
     if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
     if (!damage_.problems.isEmpty() && link->lock) {
         link->lock->release();
         link->lock.reset();
     }
+    // MG-4856: the file went away since openWorkspace() looked (a sync program); the store open below would make a new one.
+    if (!mayCreate)
+        if (auto song = requireSongIn(dir); !song.ok()) return song;
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
     // MG-5235: every way to open a song in the studio comes through here; nothing has written to the song file yet.
@@ -1881,7 +1942,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         opt.readOnly = link->lock == nullptr;  // damage found then: read-only from here on
     }
     auto svc = ws::WorkspaceService::open(*link->store);
-    if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly)
+    if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly && mayCreate)
         svc = ws::WorkspaceService::create(*link->store, title.toStdString());
     if (!svc.ok()) return svc.error();
     link->service.emplace(std::move(svc).take());
@@ -1941,7 +2002,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open
-                auto st = attachImpl(dir, title, true, observer);
+                auto st = attachImpl(dir, title, true, false, observer);
                 scan_ = keep;
                 return st;
             }
@@ -2023,6 +2084,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
 // again. Damage found then closes the writable open and opens the song read-only, before anything else is stored.
 Status StudioDocument::recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer) {
     damage_ = checkSongFile(link.dbPath, observer, false);  // after the upgrade: no Cancel (the file was written)
+    if (damage_.unreadable) return *damage_.unreadable;  // MG-4909
     if (damage_.problems.isEmpty()) return okStatus();
     link.store.reset();
     if (link.lock) {
@@ -2049,11 +2111,16 @@ Status StudioDocument::mayUpgrade(const QString& dir) const {
 }
 
 Status StudioDocument::oldDamagedRefusal(const SongDamage& damage) {
+    std::vector<std::string> found;
+    for (const QString& p : damage.problems) found.push_back(p.toStdString());
+    const bool exportHelps = !ws::olderExportAdvice(found).empty();  // MG-4961
     return Status::fail("ws.health.corrupt", tr("The song file is damaged (%1) and was written by an older version, so it "
                                                 "cannot be shown read-only. It was neither upgraded nor changed; restore a "
                                                 "backup as a new workspace instead.")
                                                  .arg(damage.problems.front())
-                                                 .toStdString());
+                                                 .toStdString() +
+                                             (exportHelps ? tr(" Without a backup, midigenesis_ws export can take out what is readable.").toStdString()
+                                                          : std::string()));
 }
 
 namespace {
@@ -2087,7 +2154,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     }
     struct Report {
         std::vector<std::string> problems;
-        std::string error;
+        std::string error, code;
         bool ran = false;
         bool offThread = false;
         bool beforeUpgrade = false;
@@ -2105,12 +2172,21 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         auto store = ws::SqliteWorkspaceStore::open(dbPath, ro);
         if (!store.ok()) {
             r.error = store.error().code + ": " + store.error().message;
+            r.code = store.error().code;
             return r;
         }
         r.beforeUpgrade = store.value()->schemaPending();
-        auto found = r.beforeUpgrade ? store.value()->fileProblems() : store.value()->integrityProblems();
+        auto found = [&]() -> Result<std::vector<std::string>> {
+            if (!r.beforeUpgrade) return store.value()->integrityProblems();
+            // MG-4947: the whole check of an older song, its recorded upgrade steps included, before the upgrade.
+            auto older = store.value()->olderFormat();
+            if (older.ok()) return std::move(older.value().problems);
+            if (older.error().code == "ws.store.invalid") return store.value()->fileProblems();  // a file without tables
+            return older.error();
+        }();
         if (!found.ok()) {
             r.error = found.error().code + ": " + found.error().message;
+            r.code = found.error().code;
             return r;
         }
         r.problems = std::move(found).take();
@@ -2118,6 +2194,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
             const auto about = store.value()->diagnostics();
             if (!about.ok()) {
                 r.error = about.error().code + ": " + about.error().message;
+                r.code = about.error().code;
                 return r;
             }
             r.olderVersion = about->userVersion;
@@ -2148,7 +2225,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     out.beforeUpgrade = r.beforeUpgrade;
     out.olderVersion = r.olderVersion;
     out.checkedOffWindowThread = r.offThread;
-    if (!r.ran) out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
+    if (!r.ran && ws::songCouldNotBeRead(r.code)) {  // MG-4909: it may be healthy, so nobody is sent back to a backup
+        // Not cancellable: the check after the upgrade, so the file was changed.
+        const QString said = cancellable ? tr("The song could not be checked (%1). Nothing was changed. Close other programs that use it and open it again.")
+                                         : tr("The song was upgraded, but it could not be checked (%1). Close other programs that use it and open it again.");
+        out.unreadable = Error{r.code, said.arg(qs(r.error)).toStdString()};
+    } else if (!r.ran) {
+        out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
+    }
     for (const auto& p : r.problems) out.problems << qs(p);
     return out;
 }

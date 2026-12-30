@@ -99,6 +99,7 @@ private slots:
     void parameterAndContextValidation();
     void convenienceTools();
     void applyGuardsPadBass();
+    void applyContextSurvivesRenames();
     void applyCreatesCandidate();
     void applyRefusals();
     void boundedResults();
@@ -148,6 +149,14 @@ void TestMcpGenerators::describeSeedNote() {
     auto open = f.call("generator.describe", args({{"strategy", Json("contour_arch")}}));
     QVERIFY2(!open.isError, open.text.c_str());
     QVERIFY(!open.structured.contains("seed_note"));
+    // MG-1557 (FR-004): an engine whose seed moves only the rhythm says so here, in the words of the command line.
+    auto rhythm = f.call("generator.describe", args({{"strategy", Json("rg_metric_displacement")}}));
+    QVERIFY2(!rhythm.isError, rhythm.text.c_str());
+    const auto info = gen::GeneratorRegistry::builtin().info("rg_metric_displacement");
+    QVERIFY(info.ok());
+    const std::string note = rhythm.structured["seed_note"].asString();
+    QVERIFY2(note.rfind("seed leaves the pitches unchanged (measured: seeds 1 and 2 give the same pitch sequence", 0) == 0, note.c_str());
+    QCOMPARE(note, gen::seedIndependenceNote(gen::GeneratorRegistry::builtin(), info.value()));
 }
 
 // MG-1536: generator.run with shape_notes shapes given notes with an ex_* strategy (pitches and count kept); with
@@ -526,7 +535,8 @@ void TestMcpGenerators::applyCreatesCandidate() {
 }
 
 // MG-1544 amendment 004: generator.apply with guard_pad_bass repairs the stuck line, names the repair and stores the
-// setting with the candidate; without it the candidate holds the line as the engine wrote it.
+// setting with the candidate; switched off, the candidate holds the line as the engine wrote it. An opened plan file has
+// the guard on (MG-4889): a call without the argument repairs too, and the test switches the guard off by name.
 void TestMcpGenerators::applyGuardsPadBass() {
     static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\n"
                                    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY }\n";
@@ -543,7 +553,7 @@ void TestMcpGenerators::applyGuardsPadBass() {
         const Composition& c = s->candidates.at(r.structured["candidate_id"].asString()).project.score;
         return gen::padBassFindings(c.tracks[0].notes, c.timeMap, 0, 8).size();
     };
-    const auto off = apply(nullptr, Json());
+    const auto off = apply("guard_pad_bass", Json(false));
     QVERIFY2(!off.isError, off.text.c_str());
     QVERIFY(found(off) > 0);
     QVERIFY(!off.structured.contains("pad_bass_repairs"));
@@ -552,7 +562,54 @@ void TestMcpGenerators::applyGuardsPadBass() {
     QCOMPARE(found(on), std::size_t{0});
     QVERIFY(on.structured["pad_bass_repairs"].size() > 0);
     QVERIFY(gen::padBassGuardOf(s->candidates.at(on.structured["candidate_id"].asString()).project.score).on);
+    const auto unsaid = apply(nullptr, Json());  // MG-4889: nothing said about the guard, so the opened plan's own setting holds
+    QVERIFY2(!unsaid.isError, unsaid.text.c_str());
+    QCOMPARE(found(unsaid), std::size_t{0});
+    QVERIFY(unsaid.structured["pad_bass_repairs"].size() > 0);
+    QVERIFY(gen::padBassGuardOf(s->candidates.at(unsaid.structured["candidate_id"].asString()).project.score).on);
     QVERIFY(apply("one_note_riff", Json(true)).isError);  // needs the guard
+}
+
+// MG-3051 T012: the person asks the assistant to write bars 5-8 again in context, renames the track and the section, and
+// asks once more with the same seed: the candidate holds the same new notes. Seed 8 gives others, so the case is not empty.
+void TestMcpGenerators::applyContextSurvivesRenames() {
+    static const char* kTwoSections = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY C_MAJOR\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+                                      "HARMONY { C F G C }\nTRACK BASS { ENGINE bass_octave; ROLE bass; FOLLOW HARMONY }\n";
+    mgtest::McpWorkspaceFixture f({{"a.mgl", kTwoSections}});
+    const auto o = f.open("a.mgl");
+    auto* s = f.ws()->session(o.session);
+    auto& open = s->open.at(o.project);
+    using Fresh = std::vector<std::tuple<Tick, Tick, int, int>>;
+    const auto barsOfB = [](const Composition& c) {
+        Fresh v;
+        for (const auto& n : c.tracks[0].notes)
+            if (n.start >= c.timeMap.barToTick(4) && n.start < c.timeMap.barToTick(8)) v.emplace_back(n.start, n.duration, n.pitch, n.velocity);
+        std::sort(v.begin(), v.end());
+        return v;
+    };
+    const auto again = [&](const char* track, const char* section, int seed) {
+        auto r = f.call("generator.apply", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(open.revision)},
+                                                {"track", Json(track)}, {"strategy", Json("bass_walking")}, {"seed", Json(seed)},
+                                                {"section", Json(section)}, {"context", Json(true)}}));
+        if (r.isError) {
+            qWarning("%s", r.text.c_str());
+            return Fresh{};
+        }
+        return barsOfB(s->candidates.at(r.structured["candidate_id"].asString()).project.score);
+    };
+    const Fresh old = barsOfB(open.project.score);
+    const Fresh first = again("BASS", "B", 7);
+    QVERIFY(!first.empty() && first != old);
+    QVERIFY(again("BASS", "B", 8) != first);
+    // both names changed in the plan and in the score, as a rename in the studio leaves them
+    open.project.plan.tracks[0].name = "Low end";
+    open.project.score.tracks[0].name = "Low end";
+    open.project.plan.sections[1].name = "Chorus";
+    QCOMPARE(open.project.score.sections.size(), std::size_t{2});
+    open.project.score.sections[1].label = "Chorus";
+    open.revision = mgl::revisionOf(open.project);
+    QVERIFY(open.revision != o.revision);
+    QVERIFY(again("Low end", "Chorus", 7) == first);
 }
 
 void TestMcpGenerators::applyRefusals() {

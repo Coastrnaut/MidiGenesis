@@ -217,6 +217,49 @@ private slots:
         QVERIFY(!isPrivateLanHost("https://8.8.8.8/v1"));
     }
 
+    // SC-003 (amendment 001): each pair goes through the transport itself. Another host, port or scheme is refused before
+    // any lookup and network object, in every spelling; a pair that differs in its spelling only gets past the address
+    // check, to the live-call guard. The settings allow every address the requests go to.
+    void originTableThroughTheTransport() {
+        NetworkSettings n;
+        n.mode = NetworkMode::ApprovedRemote;
+        n.localProfiles = {{"192.168.77.5", 1234, "a"}, {"192.168.77.6", 1234, "b"}, {"192.168.77.5", 1235, "c"}, {"fd00::5", 1234, "d"}};
+        n.allowlist = {{"host.example.test", 443, "e", false}, {"host.example.test", 8443, "f", false}};
+        struct Row {
+            const char* what;
+            const char* checked;
+            const char* goesTo;
+            bool same;
+        };
+        const Row rows[] = {
+            {"host", "http://192.168.77.5:1234", "http://192.168.77.6:1234/v1", false},
+            {"port", "http://192.168.77.5:1234", "http://192.168.77.5:1235/v1", false},
+            {"scheme", "http://192.168.77.5:1234", "https://192.168.77.5:1234/v1", false},
+            {"IPv6 written in full, another last group", "http://[FD00:0:0:0:0:0:0:6]:1234", "http://[fd00::5]:1234/v1", false},
+            {"trailing dot, another port", "https://host.example.test.:443", "https://host.example.test:8443/v1", false},
+            {"capitals, another scheme", "HTTP://HOST.EXAMPLE.TEST:443", "https://host.example.test/v1", false},
+            {"IPv6 written in full", "http://[FD00:0:0:0:0:0:0:5]:1234", "http://[fd00::5]:1234/v1", true},
+            {"trailing dot", "https://host.example.test.", "https://host.example.test:443/v1", true},
+            {"capitals", "HTTPS://HOST.EXAMPLE.TEST", "https://host.example.test/v1", true},
+        };
+        for (const auto& row : rows) {
+            QVERIFY2(evaluateEndpoint(row.goesTo, n).allowed, row.what);  // the network policy is not what refuses it
+            GuardedHttpRequest r;
+            r.url = row.goesTo;
+            r.network = n;
+            r.checkedOrigin = row.checked;
+            r.body = "{}";
+            const std::atomic<bool> cancel{false};
+            const auto before = transportCounters();
+            const auto res = guardedPostJson(r, cancel);
+            QVERIFY2(res.decision.code == QString(row.same ? mg::ai::kLiveRefusedCode : "net.unchecked_destination"),
+                     qPrintable(QString("%1: %2").arg(row.what, res.decision.code)));
+            QCOMPARE(transportCounters().networkObjects, before.networkObjects);
+            QCOMPARE(transportCounters().hostLookups, before.hostLookups);
+            QVERIFY(!requestLeft(res));
+        }
+    }
+
     void factoryMismatchRefused() {
         ConsentStore store(dir_.filePath("factory.ini"));
         ProviderChainOptions o;

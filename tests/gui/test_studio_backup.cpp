@@ -180,10 +180,15 @@ void TestStudioBackup::failureStaysVisible() {
     w.findChild<QAction*>("actionBackupNow")->trigger();
     QVERIFY(label->text().contains("failed", Qt::CaseInsensitive));
     QVERIFY(w.document()->backupStatusText().contains("ws.backup.root"));
+    const auto stepsAsideRank = [label] { return label->property("mgStatusStepsAsideRank"); };
+    QVERIFY(stepsAsideRank().isValid());
+    QCOMPARE(stepsAsideRank().toInt(), -1);  // MG-5359: a failure never makes room for a notice
     // Fix the location: the next backup succeeds and clears the failure.
     QVERIFY(QFile::remove(QDir(ws).filePath("backups")));
     w.findChild<QAction*>("actionBackupNow")->trigger();
     QVERIFY2(!label->text().contains("failed", Qt::CaseInsensitive), qPrintable(label->text()));
+    QVERIFY(stepsAsideRank().isValid());
+    QCOMPARE(stepsAsideRank().toInt(), 0);
 }
 
 MG_QTEST_MAIN(test_studio_backup, TestStudioBackup)

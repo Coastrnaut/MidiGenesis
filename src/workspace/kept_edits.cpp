@@ -61,7 +61,7 @@ Json toFile(const KeptEdit& e) {
 Result<KeptEdit> damaged(const char* why) { return Result<KeptEdit>::fail("ws.kept.read", why); }
 
 Result<KeptEdit> fromFile(const std::string& text, const std::string& id) {
-    auto parsed = Json::parse(text, projectJsonLimits());
+    auto parsed = Json::parse(text, Json::ownTextLimits(kMaxProjectFileBytes));  // MG-4922: without line breaks a value can be 2 bytes
     if (!parsed.ok()) return parsed.error();
     Json j = std::move(parsed).take();
     if (!j.isObject()) return damaged("not a kept edit");
@@ -113,8 +113,11 @@ Status writeKeptEdit(const std::string& folder, KeptEdit& edit) {
     Json j = toFile(edit);
     const std::string sum = sha256Hex(j.dump());
     j["sha256"] = sum;
+    const std::string text = j.dump();
+    Status st = checkProjectText(text);  // MG-4922: a file that cannot be read back is no kept edit
     // No safety copy of the earlier file: a removed kept edit must not leave its music behind.
-    if (auto st = writeTextAtomic(pathToUtf8(keptFile(folder, edit.id)), j.dump(), false); !st.ok())
+    if (st.ok()) st = writeTextAtomic(pathToUtf8(keptFile(folder, edit.id)), text, false);
+    if (!st.ok())
         return Status::fail("ws.kept.write", "the kept edit cannot be written (" + st.error().code + ")");
     return okStatus();
 }

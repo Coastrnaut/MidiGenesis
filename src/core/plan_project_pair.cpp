@@ -193,12 +193,17 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project, const pla
     Status st = okStatus();
     for (bool there = false;; ++i) {
         if (fs::exists(name(i), ec)) {
-            if (fingerprint(name(i)) == n.projectNew) break;  // kept already, by a command that couldn't remove the note
+            if (fingerprint(name(i)) == n.projectNew) {  // kept already, by a command that couldn't remove the note
+                st = okStatus();                         // an earlier name that was taken is no failure then
+                break;
+            }
             continue;
         }
-        if (!there) st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
-        if (!inPlace(st)) break;
-        there = true;
+        if (!there) {  // once; a name that was taken in that moment only leads to the next name
+            st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
+            if (!inPlace(st)) break;
+            there = true;
+        }
         st = platform::placeNewFile(written, name(i), naming);
         if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = platform::writeFileIfNew(name(i), n.projectText);
         if (!st.ok() && st.error().code == "io.exists") continue;
@@ -271,6 +276,7 @@ Status checkPairNames(const fs::path& plan, const fs::path& project) {
 Status savePlanAndProject(const PlanProjectFiles& f, const PairOptions& options) {
     if (options.planCopied) *options.planCopied = false;
     if (const auto names = checkPairNames(f.plan, f.project); !names.ok()) return names;
+    if (const auto st = checkProjectText(f.projectText); !st.ok()) return st;  // MG-4922: before anything is written
     const auto failed = [](const fs::path& file, const Error& e, const std::string& now) {
         return Status::fail(e.code, "cannot write " + quoted(file) + ": " + e.message + now);
     };

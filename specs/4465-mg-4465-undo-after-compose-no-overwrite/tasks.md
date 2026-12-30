@@ -39,5 +39,5 @@ MVP: US1 (the lost-work path). US2 guards the edits. Lands with part S on one ga
 
 ## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
 
-- [ ] T013 [US1] Extend sessionSongUndoAsksForAPlace through the main window's File > Save with a stubbed file dialog: the place window opens, its suggested name is neither old.mgproj nor new.mgproj, cancel writes nothing, close at the window leaves both files unchanged and the journal holds the shown song (FR-002, SC-001)
-- [ ] T014 [US1] In the same test, assert the offline engine's request count is unchanged by Undo and Redo (FR-006)
+- [X] T013 (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: test_composer_session and backlog.mg_4465.ac01, ac02 Passed; the window part is in sessionSongUndoAsksForAPlace) [US1] Extend sessionSongUndoAsksForAPlace through the main window's File > Save with a stubbed file dialog: the place window opens, its suggested name is neither old.mgproj nor new.mgproj, cancel writes nothing, close at the window leaves both files unchanged and the journal holds the shown song (FR-002, SC-001)
+- [X] T014 (2026-12-30: same gate run, test_composer_session Passed; the count is taken from the stand-in's requests and from the session's booked calls) [US1] In the same test, assert the offline engine's request count is unchanged by Undo and Redo (FR-006)

@@ -77,7 +77,10 @@ struct DupMaskRow {
 };
 
 struct DupUnrelatedCopy {
-    std::string outcome;  // caught | missed | not_applicable
+    // caught: the guard flags the copied notes, or it flags a pair that was clear before the copy. A flag the pair had
+    // already says nothing about the copy and does not count.
+    std::string outcome;       // caught | missed | not_applicable
+    std::string priorVerdict;  // the pair's verdict before the copy: flagged | clear (empty when not_applicable)
     std::string source, target, track, label;
     int bar = 0, barLast = 0;
     std::string reason;

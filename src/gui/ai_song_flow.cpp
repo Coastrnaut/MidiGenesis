@@ -795,8 +795,11 @@ void AiSongFlow::setUsePlanValue(const std::string& field, bool use) {
     if (std::none_of(conflicts.begin(), conflicts.end(), [&](const orch::PlanDivergence& d) { return d.field == field; })) return;
     const auto it = std::find(acceptPlanValue_.begin(), acceptPlanValue_.end(), field);
     if (use == (it != acceptPlanValue_.end())) return;
-    if (use) acceptPlanValue_.push_back(field);
-    else acceptPlanValue_.erase(it);
+    if (use) {
+        acceptPlanValue_.push_back(field);
+    } else {
+        acceptPlanValue_.erase(it);
+    }
     emit planValueChoicesChanged();
     emit reviewChanged();  // MG-3988: the line names the value
 }
@@ -1209,6 +1212,7 @@ void AiSongFlow::setRoleChosen(const std::string& role, bool on) {
     if (on && it == v.end()) v.push_back(role);
     if (!on && it != v.end()) v.erase(it);
     chosenRoles_ = std::move(v);
+    emit rolesChanged();
 }
 
 // MG-5313 (owner wording, draft): in the place of Start generation.
@@ -1465,6 +1469,7 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     lay->addWidget(roles_);
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
+    connect(flow_, &AiSongFlow::rolesChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshRoles(); });  // MG-3985: Start generation is offered or not
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refreshRoles(); });
     // MG-3775: the adopted plan's sections and where each stands (generate and approve only).

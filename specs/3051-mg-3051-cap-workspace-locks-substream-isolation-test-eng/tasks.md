@@ -55,5 +55,5 @@ MVP: the three modes in one program; product code only on a finding (T007).
 
 ## Phase 7: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
 
-- [ ] T010 In regen_isolation_check.cpp, make `regen()` fail the case when regenerateRegion refuses (today it prints and returns the unregenerated copy). Then show that case (c) (context arm) and the drums half of the two-track case really regenerate: their fresh notes differ from the original notes, or seed 8 differs (FR-001, SC-001)
+- [X] T010 (2026-12-30: backlog.mg_3051.ac01_* 3 of 3 Passed at 1f8ed4413d, C:/GIT/MidiGenesis-tmp/closeout/g22-a-core-green-1f8ed4413d.log) In regen_isolation_check.cpp, make `regen()` fail the case when regenerateRegion refuses (today it prints and returns the unregenerated copy). Then show that case (c) (context arm) and the drums half of the two-track case really regenerate: their fresh notes differ from the original notes, or seed 8 differs (FR-001, SC-001)
 - [ ] T012 Add a user-path test through MCP `generator.apply` (context on), with the track and the section renamed between two calls, comparing the candidates' fresh notes

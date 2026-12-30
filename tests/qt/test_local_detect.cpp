@@ -103,6 +103,9 @@ private slots:
     void injectedDeriverUsed();
     void applyOfferSetsOnlyLocalFields();
     void serviceRunsOffThreadAndRefusesPlainLaunch();
+    void offlineMakesNoConnection();
+    void offlineChosenWhileLooking();
+    void otherModesLookAsBefore();
 };
 
 void TestLocalDetect::detectPortsRule() {
@@ -605,6 +608,94 @@ void TestLocalDetect::serviceRunsOffThreadAndRefusesPlainLaunch() {
     QVERIFY(!svc.running());
     QVERIFY(svc.last().has_value());
     QCOMPARE(svc.last()->state, DetectState::NoServer);
+}
+
+// MG-5361: while the person's network mode is Offline (or lost) a look makes no connection, also to this computer, and reads no key.
+void TestLocalDetect::offlineMakesNoConnection() {
+    MockHttpServer srv;
+    srv.body = kOwnerV1;
+    std::atomic<bool> cancel{false};
+    int keyReads = 0;
+    std::atomic<int> runs{0};
+    LocalDetectService svc(nullptr, [&runs](const LocalDetectOptions&, const std::atomic<bool>&) { return ++runs, LocalDetectResult{}; });
+    QSignalSpy spy(&svc, &LocalDetectService::finished);
+    for (const bool lost : {false, true}) {
+        for (const bool picked : {false, true}) {
+            auto o = opts({port(srv)});
+            o.liveNetwork = [lost] { return lost ? std::optional<NetworkSettings>() : std::optional<NetworkSettings>(NetworkSettings{}); };
+            if (picked) o.pickedServer = detectBaseUrl(port(srv));
+            o.tokenFor = [&keyReads](const QString&) -> SecretSource {
+                ++keyReads;
+                return [] { return std::optional<QString>(kFakeToken); };
+            };
+            const auto r = detectLocalModels(o, cancel);
+            QCOMPARE(r.state, DetectState::Offline);
+            QCOMPARE(detectStateName(r.state), QString("offline"));
+            QCOMPARE(r.requests, 0);
+            QVERIFY(r.probed.empty() && r.keyNeeded.empty() && !r.offer);
+            QVERIFY2(r.detail.contains(QStringLiteral("othing was contacted")) && r.detail.contains(QStringLiteral("Models > Network mode")), qPrintable(r.detail));
+            QCOMPARE(r.detail.contains(networkModeLostText()), lost);
+            spy.clear();
+            QVERIFY(!svc.start(o));  // answered at once: no thread, no look
+            QCOMPARE(spy.count(), 1);
+            QCOMPARE(spy.at(0).at(0).value<LocalDetectResult>().state, DetectState::Offline);
+            QCOMPARE(spy.at(0).at(0).value<LocalDetectResult>().detail, r.detail);
+            QVERIFY(!svc.running());
+        }
+    }
+    // "Ask before contacting servers on this computer" is on as well: Offline is the reason that is named.
+    auto o = opts({port(srv)});
+    o.consentPolicy.loopback = mg::ai::LoopbackConsent::Require;
+    o.liveNetwork = [] { return std::optional<NetworkSettings>(NetworkSettings{}); };
+    QCOMPARE(detectLocalModels(o, cancel).state, DetectState::Offline);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+    QCOMPARE(keyReads, 0);
+    QCOMPARE(runs.load(), 0);
+}
+
+// MG-5361: Offline chosen while a look runs: no further request, and the text doesn't say that nothing was contacted.
+void TestLocalDetect::offlineChosenWhileLooking() {
+    std::atomic<bool> cancel{false};
+    for (const int status : {404, 401, 0}) {  // the next address would be asked; the server needs its key; no answer at all
+        MockHttpServer srv, next;
+        next.body = kOwnerV1;
+        srv.script = {reply(status == 0 ? 200 : status)};
+        srv.silent = status == 0;
+        auto o = opts({port(srv), port(next)});
+        o.requestTimeoutMs = 2000;
+        o.liveNetwork = [&srv]() -> std::optional<NetworkSettings> {
+            NetworkSettings n;
+            if (srv.connections == 0) n.mode = NetworkMode::LocalOnly;
+            return n;
+        };
+        const auto r = detectLocalModels(o, cancel);
+        QCOMPARE(r.state, DetectState::Offline);
+        QCOMPARE(r.requests, 1);
+        QCOMPARE(srv.connections, 1);
+        QCOMPARE(next.connections, 0);
+        QVERIFY(!r.offer && r.keyNeeded.empty());
+        QVERIFY2(r.detail.contains(QStringLiteral("stopped")) && !r.detail.contains(QStringLiteral("othing was contacted")), qPrintable(r.detail));
+    }
+}
+
+void TestLocalDetect::otherModesLookAsBefore() {
+    std::atomic<bool> cancel{false};
+    for (const auto mode : {NetworkMode::LocalOnly, NetworkMode::ApprovedRemote}) {
+        MockHttpServer srv;
+        srv.script = {reply(404), reply(200, kOwnerV0)};
+        auto o = opts({port(srv)});
+        o.liveNetwork = [mode] {
+            NetworkSettings n;
+            n.mode = mode;
+            return std::optional<NetworkSettings>(n);
+        };
+        const auto r = detectLocalModels(o, cancel);
+        QCOMPARE(r.state, DetectState::Found);
+        QCOMPARE(r.requests, 2);
+        QVERIFY(requestLine(srv.requests.value(0)).startsWith("GET /api/v1/models "));
+        QVERIFY(requestLine(srv.requests.value(1)).startsWith("GET /api/v0/models "));
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_local_detect, TestLocalDetect)
