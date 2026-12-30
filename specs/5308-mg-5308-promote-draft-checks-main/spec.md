@@ -9,6 +9,19 @@
 **Input**: MG-5308: "Promote draft in the window reads main again at the click, so a main that changed after the person saw it is taken without
 a word. Promote draft never takes a main that changed after the person saw it without saying so; it names the change and asks first."
 
+## Clarifications
+
+### Session 2026-12-29
+
+- Q: The window shows the draft, not main. Which main did the person see? → A: The one the window last showed; when it showed none since the song was opened, main as it was at the
+  opening (FR-001). The studio knows no better one, and a question that comes too often is the smaller harm.
+- Q: Refuse, or ask? → A: Ask. The merge keeps both sides, so a yes is a sensible answer. A refusal would send the person round once more for nothing.
+- Q: One question or two? → A: The first question of today stays as it is. The one about the changed main comes after it, only when there is a change.
+- Q: The new main and the draft are in conflict. Does the question come before that refusal? → A: Yes. The change is named first; after a yes the refusal of today follows. Nothing is stored
+  in either case.
+- Q: Does a No count for later presses? → A: No is only for this press. When the window then shows the new main, the person has seen it, and the next press doesn't ask about it. While
+  the window shows another branch, the next press asks again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The changed main is named before the draft goes in (Priority: P1)
