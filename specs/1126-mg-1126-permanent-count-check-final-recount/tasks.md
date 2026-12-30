@@ -16,7 +16,7 @@
 ## Phase 3: User Story 1 - Live tree counted on every gate (P1)
 
 - [X] T005 [US1] Add `--max-file FILE` and `--ratchet-record TSV` (first planned as `--ratchet-prev N`, amendment 001) to tools/repo_check/checks/docs_count.cpp (fail when the file's value is above the number of rows of that record, or above 2,898); keep "starts no process, opens no connection"
-- [ ] T006 [US1] Run `governance.r8_docs_count_live_planted` -> 6 of 6; `governance.r8_docs_count_live` -> pass at the ratchet value with 0 UNKNOWN (run deferred to the final test run) 2026-12-30: of the two runs, the planted cases passed (governance.r8_docs_count_selftest, windows-ci run 52648030020 on a14ae37733). The live test isn't in that run: it stays retired since cf1b87619f. Whether to end the task is the lead's call.
+- [ ] T006 [US1] Run `governance.r8_docs_count_live_planted` -> 6 of 6; `governance.r8_docs_count_live` -> pass at the ratchet value with 0 UNKNOWN (run deferred to the final test run) 2026-12-30: of the two runs, the planted cases passed (governance.r8_docs_count_selftest, windows-ci run 52648030020 on a14ae37733). The live test isn't in that run: it stays retired since cf1b87619f. Whether to end the task is the lead's call. Ended by amendments/002.md (ruling 558), not done. The box stays open until a reader has seen that text.
 
 ## Phase 4: User Story 2 - Rules explicit and matching the record (P1)
 
@@ -31,7 +31,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Confirm the live test runs in the gate and in the Windows, Linux and macOS CI jobs (Release suite); targeted tests: the two new tests, `governance.r8_docs_count_selftest`, `governance.r8_docs_spec_absence_fixture`, `^(governance|docs)\.` (registered for every platform; run deferred to the final test run) 2026-12-30: the live test is retired, so the task can't be met as written; r8_docs_count_selftest and r8_docs_spec_absence_fixture passed in the same CI run.
+- [ ] T012 Confirm the live test runs in the gate and in the Windows, Linux and macOS CI jobs (Release suite); targeted tests: the two new tests, `governance.r8_docs_count_selftest`, `governance.r8_docs_spec_absence_fixture`, `^(governance|docs)\.` (registered for every platform; run deferred to the final test run) 2026-12-30: the live test is retired, so the task can't be met as written; r8_docs_count_selftest and r8_docs_spec_absence_fixture passed in the same CI run. Ended by amendments/002.md (ruling 558), not done. The box stays open until a reader has seen that text.
 
 ## Dependencies
 
