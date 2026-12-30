@@ -269622,9 +269622,119 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5366",
+      "name": "A development resume never changes a registered run's folder",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-5366-resume-keeps-run-folders",
+      "spec_path": "specs/5366-mg-5366-resume-keeps-run-folders",
+      "scope": "run-all --resume DIR --dev-bin X refuses a registered run's folder, or one whose kind can't be told, before it changes anything; a new run writes its kind with the first journal record; repairs MG-950 and MG-4536",
+      "acceptance": "AC-1: a development resume of a registered run's folder (stopped, finished, old, new) is refused and leaves every file with the same bytes, none added or removed; AC-2: the same for a folder of unknown kind that holds an entry's files; AC-3: a resume with the run's own kind of programs ends complete, the finished entry's files unchanged; AC-4: the existing resume tests pass unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T13:56:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "finding F6 of the reader's report on MG-5356; reader report closeout/reads-5366.md (361313d1f26b); ruling 565 (names the registered evidence.run_all_* tests; the kill-and-resume test is MG-5368); branch feat/mg-5366-resume-keeps-run-folders; new words need the owner's yes before the push"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5367",
+      "name": "A registered summary never holds results of a development run",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5366"
+      ],
+      "slug": "mg-5367-bin-root-resume-dev",
+      "spec_path": "specs/5367-mg-5367-bin-root-resume-dev",
+      "scope": "run-all --resume DIR --bin-root B refuses a folder that holds results of a development run, mixed folders included, before it changes anything; repairs MG-950 and MG-4536",
+      "acceptance": "AC-1: a registered resume of a folder with a development mark (stopped, finished, old, new, mixed) is refused and leaves every file with the same bytes, none added or removed; AC-2: a registered folder resumed with registered programs ends complete, the finished entry's files unchanged; AC-3: the existing resume tests pass unchanged, those of MG-5366 included",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T13:56:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the assumptions of MG-5366; reader report closeout/reads-5367.md (6840e26556c3); ruling 566 (a registered run once resumed with --dev-bin stays refused; its good entries are made again in a new folder); branch feat/mg-5367-bin-root-resume-dev; new words need the owner's yes before the push"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5368",
+      "name": "A run of all entries can be stopped at every point and resumed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5367"
+      ],
+      "slug": "mg-5368-kill-and-resume",
+      "spec_path": "specs/5368-mg-5368-kill-and-resume",
+      "scope": "registered tests, without Qt, that stop run-all by force at every named point and inside each journal record and resume it; they replace the ones that left CTest on 2026-12-15; no program changes",
+      "acceptance": "AC-1: every point that the program names is stopped at and resumed, and each resume ends with the content of an uninterrupted run or, before the plan is written, in a refusal that changes nothing; AC-2: every journal record is also cut in half once, with the same result; AC-3: no finished entry is started again and none of its files changes; AC-4: in the gate the test between records takes at most 120 s and each of the other two under 30 s",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T13:56:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "ruling 565 (reserved there) and ruling 567 (evidence.run_all_stopped_between_records stays in the gate up to 120 s as a named exception, the other two only under 30 s each); reader report closeout/reads-5368.md (de758ce6d561); branch feat/mg-5368-kill-and-resume; no new words"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5369",
+      "name": "A self-check with other programs keeps a registered run's self-check record",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5368"
+      ],
+      "slug": "mg-5369-dev-selfcheck-keeps-record",
+      "spec_path": "specs/5369-mg-5369-dev-selfcheck-keeps-record",
+      "scope": "mg_evidence selfcheck DIR with --dev-bin or without programs no longer writes over the self-check record of a registered run, or over one whose kind can't be told; repairs MG-790 and MG-908",
+      "acceptance": "AC-1: in such a folder every file has the same bytes after the check and none is added; AC-2: in every other folder the record equals the printed result; AC-3: the existing tests of the self-check and of the runs pass unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-30T13:56:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "from the assumptions of MG-5366; reader report closeout/reads-5369.md (742ba9fa64ed); no ruling of its own; branch feat/mg-5369-dev-selfcheck-keeps-record; new words W23 and W24 need the owner's yes before the push"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-30T12:24:58+00:00",
+  "updated_utc": "2026-12-30T13:56:49+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -269900,7 +270010,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4079,
+    "count": 4083,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

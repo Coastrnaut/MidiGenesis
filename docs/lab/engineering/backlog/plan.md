@@ -16903,3 +16903,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-5365 — NE5' reads role-result answers and the exporter's overlap transforms
 
 **Dependency:** none. **Spec slug:** mg-5365-ne5-reads-role-results. **Scope:** NE5' gives a false verdict on some MG-1134 folders (role-result answers, check-built hashes, overlap transforms). **Acceptance:** AC-1: NE5' judges a real MG-1134 folder rightly in all three cases.
+
+#### MG-5366 — A development resume never changes a registered run's folder
+
+**Dependency:** none. **Spec slug:** mg-5366-resume-keeps-run-folders. **Scope:** run-all --resume DIR --dev-bin X refuses a registered run's folder, or one whose kind can't be told, before it changes anything; a new run writes its kind with the first journal record; repairs MG-950 and MG-4536. **Acceptance:** AC-1: a development resume of a registered run's folder (stopped, finished, old, new) is refused and leaves every file with the same bytes, none added or removed; AC-2: the same for a folder of unknown kind that holds an entry's files; AC-3: a resume with the run's own kind of programs ends complete, the finished entry's files unchanged; AC-4: the existing resume tests pass unchanged.
+
+#### MG-5367 — A registered summary never holds results of a development run
+
+**Dependency:** MG-5366. **Spec slug:** mg-5367-bin-root-resume-dev. **Scope:** run-all --resume DIR --bin-root B refuses a folder that holds results of a development run, mixed folders included, before it changes anything; repairs MG-950 and MG-4536. **Acceptance:** AC-1: a registered resume of a folder with a development mark (stopped, finished, old, new, mixed) is refused and leaves every file with the same bytes, none added or removed; AC-2: a registered folder resumed with registered programs ends complete, the finished entry's files unchanged; AC-3: the existing resume tests pass unchanged, those of MG-5366 included.
+
+#### MG-5368 — A run of all entries can be stopped at every point and resumed
+
+**Dependency:** MG-5367. **Spec slug:** mg-5368-kill-and-resume. **Scope:** registered tests, without Qt, that stop run-all by force at every named point and inside each journal record and resume it; they replace the ones that left CTest on 2026-12-15; no program changes. **Acceptance:** AC-1: every point that the program names is stopped at and resumed, and each resume ends with the content of an uninterrupted run or, before the plan is written, in a refusal that changes nothing; AC-2: every journal record is also cut in half once, with the same result; AC-3: no finished entry is started again and none of its files changes; AC-4: in the gate the test between records takes at most 120 s and each of the other two under 30 s.
+
+#### MG-5369 — A self-check with other programs keeps a registered run's self-check record
+
+**Dependency:** MG-5368. **Spec slug:** mg-5369-dev-selfcheck-keeps-record. **Scope:** mg_evidence selfcheck DIR with --dev-bin or without programs no longer writes over the self-check record of a registered run, or over one whose kind can't be told; repairs MG-790 and MG-908. **Acceptance:** AC-1: in such a folder every file has the same bytes after the check and none is added; AC-2: in every other folder the record equals the printed result; AC-3: the existing tests of the self-check and of the runs pass unchanged.
