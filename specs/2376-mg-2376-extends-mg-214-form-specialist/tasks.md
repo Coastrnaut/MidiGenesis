@@ -96,4 +96,4 @@ group's targeted tests.
 ## Phase 7: Convergence
 
 - [ ] T015 Reach the form specialist's `open` device from a product entry point (a CLI/MCP form proposal or the specialist stage choosing `open` for a tonic-ending non-final section), with a gated test through that entry point, per FR-005, FR-006, FR-007, FR-008, SC-002 (partial)
-- [ ] T016 Add a gated CLI test of `theme_return` through `midigenesis adherence` (or `studio adherence`): the `section.theme_return` item and the exit 5 refusal of an unknown, same or later section, per FR-001, FR-002, FR-003, FR-004 (partial)
+- [ ] T016 Add a gated CLI test of `theme_return` through `midigenesis adherence` (or `studio adherence`): the `section.theme_return` item and the exit 5 refusal of an unknown, same or later section, per FR-001, FR-002, FR-003, FR-004 (partial) Written 2026-12-30 as cli.adherence.theme_return (tests/cli/adherence_theme_return.cmake), green by hand; open until a gate has run it.
