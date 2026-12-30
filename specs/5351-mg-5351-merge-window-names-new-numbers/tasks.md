@@ -1,0 +1,26 @@
+---
+description: "Task list for MG-5351: the merge window names the new numbers"
+---
+
+# Tasks: The merge window names the new numbers
+
+**Input**: `specs/5351-mg-5351-merge-window-names-new-numbers/`. **Tests**: required and first.
+**Rule**: a task is ticked only from a build or test log, which its line then names.
+
+## Phase 1: User Story 1 - The person reads which numbers are new (P1, MVP)
+
+**Goal**: old and new number in the window. **Independent test**: test_studio_merge. No setup or foundation is needed.
+
+- [ ] T001 [P] [US1] The text for a track, one note, many notes, none and an answer's copy, in `tests/core_standalone/workspace_selective_merge_check.cpp` (FR-001, FR-002, FR-004)
+- [ ] T002 [P] [US1] The window before and after the merge in `tests/gui/test_studio_merge.cpp` (FR-001 to FR-004)
+- [ ] T003 [US1] `newNumbersText` in `include/midigenesis/workspace/selective_merge.h` and `src/workspace/selective_merge.cpp` (FR-001, FR-002)
+- [ ] T004 [US1] The two sentences in `src/gui/merge_dialog.cpp`, with the text from `src/gui/document.h` and `src/gui/document.cpp` (FR-003, FR-005)
+
+## Phase 2: Polish
+
+- [ ] T005 Replace the sentence about the gap in `docs/guides/professional.md`
+- [ ] T006 Build and run the test selection of `quickstart.md` green
+
+## Dependencies
+
+T001 and T002 first, then T003, T004 and T005; T006 last.
