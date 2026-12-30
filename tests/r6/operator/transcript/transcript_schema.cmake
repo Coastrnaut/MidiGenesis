@@ -142,5 +142,17 @@ if(n_strings LESS 20)
     mg_op_fail("the schema walk found only ${n_strings} string nodes")
 endif()
 
+# A mg_evidence without its helper program mg_evidence_poll beside it names the helper, not the program that is there.
+if(DEFINED OP_EXE)
+    get_filename_component(exe_name "${OP_EXE}" NAME)
+    string(REPLACE "mg_evidence" "mg_evidence_poll" helper "${exe_name}")
+    file(COPY "${OP_EXE}" DESTINATION "${WORK}/alone")
+    set(OP_EXE "${WORK}/alone/${exe_name}")
+    mg_op(m studio info --input "${WORK}/song.json" ${MG_TR_CLOCK} --session alone --sessions "${D}" --root "${WORK}" --bin "${BIN}")
+    if(NOT m_CODE EQUAL 3 OR NOT m_ERR MATCHES "cannot start ${helper}: " OR m_ERR MATCHES "midigenesis_")
+        mg_op_fail("mg_evidence without ${helper}: exit ${m_CODE}, ${m_ERR}")
+    endif()
+endif()
+
 list(LENGTH lines n)
 mg_op_report(r6_operator_transcript_schema "${n} records valid; provenance fields present; 3 planted violations; ${n_strings} string nodes bounded")

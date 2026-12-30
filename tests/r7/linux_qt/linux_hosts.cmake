@@ -1,5 +1,5 @@
-# MG-991 cli.r7_linux_hosts: pinned Windows outputs of the MGL command line (SHA-256 of the raw standard output,
-# tests/r7/linux_qt/host-pins.txt), a planted-pin self check so the comparison is not vacuous, the studio catalogs of both
+# MG-991 cli.r7_linux_hosts: pinned Windows outputs of the MGL command line, both studio hosts and the tool server
+# midigenesis_mcp (SHA-256 of the raw standard output, tests/r7/linux_qt/host-pins.txt), a planted-pin self check so the comparison is not vacuous, the studio catalogs of both
 # hosts free of platform-dependent bytes on every platform (no CR, no ".exe", no drive letter, no backslash path; the
 # Windows catalog bytes are written to WORK for the Linux CI comparison), and the Linux-only host checks (MCP executable
 # path, bench host block on Linux and macOS; key-ring refusal on Linux), skipped with the reason elsewhere. FATAL_ERROR on any failure.

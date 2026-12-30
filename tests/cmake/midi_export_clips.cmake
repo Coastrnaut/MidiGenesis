@@ -41,6 +41,10 @@ run(plain)
 ps_check("plain: exit ${_rc}: ${_err}" _rc EQUAL 0)
 ps_check("plain: the result line names clips: ${_out}" NOT _out MATCHES "clips=")
 ps_check("plain: a clips folder" NOT EXISTS "${WORK}/plain/song/clips")
+# The bytes of the plain song.mid, recorded once: an export without --clips (MG-3555 FR-011) and without --preview (MG-1431
+# FR-006) stays as it is. A new hash needs the reason beside it. The .mid holds whole numbers only, so it is the same on every platform.
+file(SHA256 "${WORK}/plain/song/song.mid" _plain)
+ps_check("plain: the bytes of song.mid changed: ${_plain}" _plain STREQUAL "828f75112581b280cd4b744630083fac3a24b8e46064a3778abcfa974d8b0640")
 
 # All sections.
 run(all --clips all)
