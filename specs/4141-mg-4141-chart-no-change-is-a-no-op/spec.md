@@ -157,8 +157,9 @@ file; compare the receipt with both files.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: In every no-op case of the tests (write with and without protection, morph, drum lane, near-limit chart,
-  parent with overlaps), the written file's SHA-256 equals the parent's and every hash in the reply names a file that
-  was written; each case fails on today's code.
+  parent with overlaps), the written file's SHA-256 equals the parent's, `source_sha256` and the receipt's
+  `source_sha256` equal it too, and the receipt's `midi_sha256` equals the SHA-256 of the written file's MIDI export with
+  the chart's own credit line. On the code of fb5dd0b012 the case with a protection record and the near-limit case fail.
 - **SC-002**: The MCP no-op and overlap cases give the same `source_sha256`, `unchanged` and `register_overlaps` as the
   command line for the same request.
 - **SC-003**: `cli.cli_faults_bytes` stays equal to its fb5dd0b012 recording.
