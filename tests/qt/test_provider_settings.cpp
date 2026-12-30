@@ -820,6 +820,13 @@ void TestProviderSettings::grammarOptionsAreOffAndLocalOnly() {
     QVERIFY(capabilitiesFor(q).grammarConstrained);
     QCOMPARE(capabilitiesFor(q).grammarFormat, std::string("gbnf"));
     QVERIFY(localConfigFrom(q, {}, {}).supportsGrammar);
+    for (const char* elsewhere : {"http://192.168.1.20:8080/v1", "https://models.example.test/v1"}) {  // FR-007: not on this computer
+        auto other = q;
+        other.localEndpoint = elsewhere;
+        QVERIFY2(!capabilitiesFor(other).grammarConstrained && capabilitiesFor(other).grammarFormat.empty(), elsewhere);
+        QVERIFY2(!OpenAiCompatibleProvider(localConfigFrom(other, {}, {})).capabilities().grammarConstrained, elsewhere);
+    }
+    QVERIFY(OpenAiCompatibleProvider(localConfigFrom(q, {}, {})).capabilities().grammarConstrained);
     auto claude = q;
     claude.provider = ProviderChoice::Claude;
     QVERIFY(!capabilitiesFor(claude).grammarConstrained);

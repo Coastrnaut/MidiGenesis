@@ -368,7 +368,7 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
     if (p.provider == ProviderChoice::LocalCompatible) {  // MG-178: what the user says the loaded model supports
         c.toolUse = c.toolUse && p.local.supportsTools;
         c.structuredOutput = c.structuredOutput && p.local.supportsStructuredOutput;
-        c.grammarConstrained = p.local.supportsGrammar;  // MG-1254
+        c.grammarConstrained = p.local.supportsGrammar && hostIsLoopback(p.localEndpoint);  // MG-1254 FR-007: only on this computer
         if (c.grammarConstrained) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     }
     return c;

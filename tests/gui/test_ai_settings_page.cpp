@@ -275,10 +275,23 @@ void TestAiSettingsPage::grammarOptionsAreSavedAndFollowTheServer() {
         return loadProviderSettings(st).local;
     };
     QVERIFY(stored().supportsGrammar && stored().constrainPlans);
+    QVERIFY(page.localStatus().contains("are constrained"));
     page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://127.0.0.1:5679/v1");
     QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
     QVERIFY(!stored().supportsGrammar && stored().constrainPlans);
     QVERIFY(!server->isChecked() && plans->isChecked());
+    // FR-007: a server on another computer gets no grammar, also when the box is ticked, and the page says so.
+    // Such an address is set in the Provider settings; this page itself takes only addresses on this computer.
+    {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        auto other = loadProviderSettings(st);
+        other.localEndpoint = "https://models.example.test/v1";
+        saveProviderSettings(st, other);
+    }
+    AiSettingsPage again(deps());
+    again.findChild<QCheckBox*>("aiLocalGrammarServer")->click();
+    QVERIFY(stored().supportsGrammar);
+    QVERIFY2(again.localStatus().contains("only to a server on this computer"), qPrintable(again.localStatus()));
 }
 
 void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {

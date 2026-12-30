@@ -683,8 +683,8 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
     c.toolUse = cfg_.supportsTools;                    // MG-178
     c.structuredOutput = cfg_.supportsStructuredOutput;  // MG-178
-    c.grammarConstrained = cfg_.supportsGrammar;         // MG-1254
-    if (cfg_.supportsGrammar) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
+    c.grammarConstrained = cfg_.supportsGrammar && hostIsLoopback(cfg_.baseUrl);  // MG-1254 FR-007: only on this computer
+    if (c.grammarConstrained) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     return c;
 }
 

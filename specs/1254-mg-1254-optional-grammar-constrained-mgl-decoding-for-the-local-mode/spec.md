@@ -96,8 +96,8 @@ constrained.", and the request went to the same backend (AC-3).
 
 ### Edge Cases
 
-- Option on and a cloud provider (Claude) or the offline route: treated as a backend without support (announced, no
-  grammar); the offline route sends nothing anyway.
+- Option on and a cloud provider (Claude), a server on another computer or the offline route: treated as a backend without support
+  (refused in the studio, no grammar); the offline route sends nothing anyway.
 - Option on and a mock backend with support: the record's announcement is absent, but a mock never counts as a real
   model (constitution); any evidence that names the record states the backend was a mock.
 - The grammar text is large (the full EBNF); it is attached once per request, never to an offline route.
@@ -112,10 +112,12 @@ constrained.", and the request went to the same backend (AC-3).
   MGL grammar (id, ISO 14977 EBNF text equal to the MG-724 export, SHA-256 of that text).
 - **FR-003**: With the option off, the request MUST be identical to the request without this feature (no grammar, same
   audit digest, same body bytes).
-- **FR-004**: With the option on and a backend without support, the request MUST carry no grammar and the run MUST
-  announce it; it MUST NOT switch provider.
-- **FR-005**: The run record (`mg.grammar_decoding/1`) MUST state `constrained` = `on` | `off` | `unsupported`, with
-  grammar id and SHA-256 when on and the announcement when unsupported; it MUST NOT hold the grammar text.
+- **FR-004**: With the option on and a backend without support, the studio MUST refuse (FR-010). A caller of the library function that goes
+  on without the grammar MUST announce it, and the request MUST carry no grammar. Neither may switch provider.
+- **FR-005**: The run record (`mg.grammar_decoding/1`) MUST state `constrained` = `on` with grammar id and SHA-256; it MUST NOT hold the
+  grammar text. The states `off` and `unsupported` (with the announcement) belong to the library function: the studio stores no record
+  for a request without a grammar (FR-013), and a refused request has no record. (Narrowed 2026-12-30: the studio refuses instead of
+  going on without the grammar, so it never writes `unsupported`.)
 - **FR-006**: The audit request digest MUST include the grammar's SHA-256 only when a grammar is attached.
 - **FR-007**: Only the OpenAI-compatible route to a server on this computer may advertise grammar support, and only when
   the person has stated it. Without an attached grammar the request body MUST stay byte for byte as before.
@@ -145,8 +147,8 @@ constrained.", and the request went to the same backend (AC-3).
   grammar, and the record says on (AC-1).
 - **SC-002**: With the option off, 100% of prepared requests have the unchanged digest and the existing body goldens
   pass (AC-2).
-- **SC-003**: With the option on and no support, 0 requests carry a grammar, 1 announcement is recorded, 0 provider
-  switches occur (AC-3).
+- **SC-003**: With the option on and no support, the studio sends 0 requests and shows 1 refusal; the library function
+  gives 0 requests with a grammar and 1 announcement. 0 provider switches occur in both (AC-3).
 
 - **SC-004** (AC-4): The GBNF text accepts 100% of the plan sentences of the production table, read by a checker that is
   independent of the generator, and refuses text around a plan.
