@@ -65,6 +65,9 @@ private slots:
     void approvedPlanGoBack();
     void otherSongLeavesTheBox();
     void textIsInNoFile();
+
+private:
+    void nextSessionOrder();
 };
 
 // ---- user story 1: the Session tab ----
@@ -420,13 +423,48 @@ void TestUnstoredPaidAnswer::closeAsksSession() {
     Presser back(QStringLiteral("Go back"));
     QVERIFY(s.w->close());
     QCOMPARE(back.asked, QStringList());
+    back.timer.stop();
+
+    // Asked before the question about what the session itself could not save: here a rejection.
+    QTemporaryDir third;
+    Studio r(third);
+    QVERIFY2(r.lose(says(kUnreadable), 2), qPrintable(r.run()->statusText()));
+    SHOWS(r.session(), kUnreadable);
+    QVERIFY(r.run()->persist().ok());
+    OtherProgram other(r.song);
+    QVERIFY(other.refuse("candidate.rejected"));
+    const auto rows = r.run()->proposalRows();
+    const auto at = std::find_if(rows.begin(), rows.end(), [](const auto& row) { return row.approvable; });
+    QVERIFY(at != rows.end());
+    QVERIFY(r.run()->rejectRow(static_cast<int>(at - rows.begin())));
+    QCOMPARE(r.run()->unstoredRejections(), 1);
+    Presser first(QStringLiteral("Go back"));
+    QVERIFY(!r.w->close());
+    QCOMPARE(first.asked, QStringList{kPaidQuestion});
+    r.session().w->setSavePathRunner([&](const QString&) { return r.d.filePath("kept.txt"); });
+    r.session().press("aiAnswerSave");
+    QVERIFY(!r.w->close());
+    QCOMPARE(first.asked.size(), 2);
+    SAYS(first.asked.last(), QStringLiteral("1 rejection of a change of the composer session"));
 }
 
 void TestUnstoredPaidAnswer::closeAsksPlan() {
     QTemporaryDir d;
-    Studio s(d);
+    {
+        Studio s(d);
+        QVERIFY(s.losePlan({says(goodPlan())}, orch::kLlmPlanResultEvent, {}, true));
+        closeAsks(s, true, goodPlan());
+        if (QTest::currentTestFailed()) return;
+    }
+    QTemporaryDir again;
+    Studio s(again);  // saved: no question
     QVERIFY(s.losePlan({says(goodPlan())}, orch::kLlmPlanResultEvent, {}, true));
-    closeAsks(s, true, goodPlan());
+    SHOWS(s.plan(), goodPlan());
+    s.plan().w->setSavePathRunner([&](const QString&) { return s.d.filePath("kept.txt"); });
+    s.plan().press("aiAnswerSave");
+    Presser back(QStringLiteral("Go back"));
+    QVERIFY(s.w->close());
+    QCOMPARE(back.asked, QStringList());
 }
 
 void TestUnstoredPaidAnswer::closeAsksBothOnce() {
@@ -509,12 +547,14 @@ void TestUnstoredPaidAnswer::nextSessionAsks() {
     QVERIFY2(s.lose(says(kReadable)), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kReadable);
     const int before = s.records();
+    s.count = std::make_shared<ai::SpendCount>();
     {
         Presser back(QStringLiteral("Go back"));
         QVERIFY(!s.start(std::make_shared<Mock>(std::vector{says(kReadable)})));
         QCOMPARE(back.asked, QStringList{kPaidQuestion});
     }
     QCOMPARE(s.mock->requests.load(), 0);
+    QCOMPARE(s.booked(), 0);
     QCOMPARE(s.records(), before);
     QCOMPARE(s.run()->statusText(), kNotSent);
     SHOWS(s.session(), kReadable);
@@ -523,6 +563,50 @@ void TestUnstoredPaidAnswer::nextSessionAsks() {
     QCOMPARE(discard.asked.size(), 1);
     QTRY_VERIFY_WITH_TIMEOUT(s.mock->held.load(), 60000);
     QVERIFY(!s.session().shown());
+    s.mock->released = true;
+    s.ended();
+    QVERIFY(s.booked() > 0);  // what is sent is booked
+    discard.timer.stop();
+    nextSessionOrder();
+}
+
+// A start that asks for consent: refused without a question while saving fails; else the answer is asked about before the consent.
+void TestUnstoredPaidAnswer::nextSessionOrder() {
+    QTemporaryDir d;
+    Studio s(d);
+    QVERIFY2(s.lose(says(kReadable)), qPrintable(s.run()->statusText()));
+    SHOWS(s.session(), kReadable);
+    QStringList order;
+    s.run()->setConsent(&s.allowed, [&order](const qt::ConsentRequest&) {
+        order << QStringLiteral("consent");
+        return qt::ConsentScope::Session;
+    });
+    s.mock = std::make_shared<Mock>(std::vector{says(kReadable)});
+    s.run()->setProviderSupplier([m = s.mock]() -> ComposerSessionService::ProviderAccess { return {m, {}, {}}; });
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.roles = s.roles;
+    const auto start = [&] { return s.run()->startFromPlanText(QString::fromUtf8(kSong), p); };
+    {
+        Presser back(QStringLiteral("Go back"));
+        s.doc()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        QVERIFY(!start());
+        SAYS(s.run()->statusText(), QStringLiteral("saving the song is failing"));
+        QCOMPARE(back.asked, QStringList());
+        s.doc()->saveTracker()->clearFailure();
+        QVERIFY(!start());
+        QCOMPARE(back.asked, QStringList{kPaidQuestion});
+        QCOMPARE(order, QStringList());
+        QCOMPARE(s.mock->requests.load(), 0);
+        SHOWS(s.session(), kReadable);
+    }
+    Presser discard(QStringLiteral("Discard the answer"));
+    discard.look = [&order] { order << QStringLiteral("answer"); };
+    QVERIFY2(start(), qPrintable(s.run()->statusText()));
+    s.ended();
+    QCOMPARE(order, (QStringList{QStringLiteral("answer"), QStringLiteral("consent")}));
+    QVERIFY(s.mock->requests.load() > 0);
 }
 
 void TestUnstoredPaidAnswer::resumeAsks() {
@@ -533,24 +617,34 @@ void TestUnstoredPaidAnswer::resumeAsks() {
     SAYS(s.run()->statusText(), QStringLiteral("The AI run did not finish; choose Resume interrupted run to continue it. It asks before that answer is asked for again."));
     const int before = s.records();
     s.mock = std::make_shared<Mock>(std::vector{says(kReadable)}, 1);
+    s.count = std::make_shared<ai::SpendCount>();
     {
         Presser back(QStringLiteral("Go back"));
-        QVERIFY(!s.run()->resumeRun(s.mock));
+        s.doc()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        QVERIFY(!s.run()->resumeRun(s.provider(s.mock)));  // refused without a question while saving fails
+        SAYS(s.run()->statusText(), QStringLiteral("Not resumed: saving the song is failing"));
+        QCOMPARE(back.asked, QStringList());
+        s.doc()->saveTracker()->clearFailure();
+        QVERIFY(!s.run()->resumeRun(s.provider(s.mock)));
         QCOMPARE(back.asked, QStringList{kPaidQuestion});
     }
     QCOMPARE(s.mock->requests.load(), 0);
+    QCOMPARE(s.booked(), 0);
     QCOMPARE(s.records(), before);
     QCOMPARE(s.run()->statusText(), kNotSent);
     SHOWS(s.session(), kReadable);
     Presser discard(QStringLiteral("Discard the answer"));
     s.run()->setLoopDecisionPrompter({});
-    QVERIFY(!s.run()->resumeRun(s.mock));
+    QVERIFY(!s.run()->resumeRun(s.provider(s.mock)));
     SAYS(s.run()->statusText(), QStringLiteral("Not resumed: the song holds no answer to 1 turn that was sent; decide it first."));
     SHOWS(s.session(), kReadable);  // nothing began
     s.run()->setLoopDecisionPrompter([](const auto&) { return ComposerSessionService::LoopChoice::Retry; });
-    QVERIFY2(s.run()->resumeRun(s.mock), qPrintable(s.run()->statusText()));
+    QVERIFY2(s.run()->resumeRun(s.provider(s.mock)), qPrintable(s.run()->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(s.mock->held.load(), 60000);
     QVERIFY(!s.session().shown());
+    s.mock->released = true;
+    s.ended();
+    QVERIFY(s.booked() > 0);
 }
 
 void TestUnstoredPaidAnswer::nextPlanAsks() {
@@ -560,19 +654,39 @@ void TestUnstoredPaidAnswer::nextPlanAsks() {
     SHOWS(s.plan(), goodPlan());
     const int before = s.records();
     s.planMock = std::make_shared<Mock>(std::vector{says(goodPlan())}, 1);
+    s.count = std::make_shared<ai::SpendCount>();
+    s.flow()->setBriefSource([] {  // the person has changed the brief since
+        composer::SongBrief b;
+        b.prompt = "A cold morning song.";
+        return b;
+    });
+    const auto savedBrief = [&s] {
+        const auto b = composer::loadBriefDraft(*s.doc()->workspaceService(), "main");
+        return b.ok() && b.value() ? b.value()->prompt : std::string("no brief");
+    };
     {
         Presser back(QStringLiteral("Go back"));
         QVERIFY(!s.flow()->askForPlan());
         QCOMPARE(back.asked, QStringList{kPaidQuestion});
+        auto* newPlan = s.w->findChild<QPushButton*>(QStringLiteral("aiSongNewPlan"));
+        QVERIFY(newPlan && newPlan->isEnabled());
+        newPlan->click();  // "Ask for a new plan" goes the same way
+        QCOMPARE(back.asked, (QStringList{kPaidQuestion, kPaidQuestion}));
     }
+    QCOMPARE(savedBrief(), std::string("A warm evening song."));  // asked before the brief is saved
     QCOMPARE(s.planMock->requests.load(), 0);
+    QCOMPARE(s.booked(), 0);
     QCOMPARE(s.records(), before);
     QCOMPARE(s.flow()->statusText(), kPlanNotSent);
     SHOWS(s.plan(), goodPlan());
     Presser discard(QStringLiteral("Discard the answer"));
     QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    QCOMPARE(savedBrief(), std::string("A cold morning song."));
     QTRY_VERIFY_WITH_TIMEOUT(s.planMock->held.load(), 60000);
     QVERIFY(!s.plan().shown());
+    s.planMock->released = true;
+    s.flow()->waitForIdle();
+    QVERIFY(s.booked() > 0);
 }
 
 // The repair of a plan stops at the rate limit after some words: they stand in the box (MG-5293), and the step can be asked again.
@@ -591,16 +705,26 @@ void TestUnstoredPaidAnswer::retryAsks() {
     SHOWS(s.plan(), kQuestion);
     const int before = s.records();
     s.planMock = std::make_shared<Mock>(std::vector{says(goodPlan())}, 1);
+    s.count = std::make_shared<ai::SpendCount>();
     {
         Presser back(QStringLiteral("Go back"));
         QVERIFY(!s.flow()->retryPlanStep());
         QCOMPARE(back.asked, QStringList{kPaidQuestion});
     }
     QCOMPARE(s.planMock->requests.load(), 0);
+    QCOMPARE(s.booked(), 0);
     QCOMPARE(s.records(), before);
     SHOWS(s.plan(), kQuestion);
     Presser discard(QStringLiteral("Discard the answer"));
+    s.count.reset();
+    s.planMock->pauseMs = 600000;  // the provider asks for a pause, so the request waits and the answer is still there
     QVERIFY2(s.flow()->retryPlanStep(), qPrintable(s.flow()->statusText()));
+    SHOWS(s.plan(), kQuestion);
+    QVERIFY(!s.flow()->retryPlanStep());
+    SAYS(s.flow()->statusText(), QStringLiteral("The flow is busy"));
+    QCOMPARE(discard.asked.size(), 1);  // a busy flow asks nothing
+    QCOMPARE(s.planMock->requests.load(), 0);
+    s.planMock->pauseMs = 0;
     QTRY_VERIFY_WITH_TIMEOUT(s.planMock->held.load(), 60000);
     QVERIFY(!s.plan().shown());
 }

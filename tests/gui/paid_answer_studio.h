@@ -39,6 +39,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/examples.h"
@@ -98,9 +99,11 @@ public:
     explicit Mock(std::vector<ai::StructuredResponse> answers, int holdAt = 0, bool paid = true) : paid_(paid), holdAt_(holdAt), answers_(std::move(answers)) {}
     std::atomic<int> requests{0};
     std::atomic<bool> held{false}, released{false};
+    std::atomic<int> pauseMs{0};  // the pause that the provider asks for before the next request
     std::string name() const override { return "mock-unstored"; }
     bool isMock() const override { return !paid_; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(paid_); }
+    std::int64_t pauseBeforeNextMs() const override { return pauseMs; }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
         const int n = ++requests;
@@ -120,6 +123,13 @@ private:
     bool paid_;
     int holdAt_;
     std::vector<ai::StructuredResponse> answers_;
+};
+
+// The mock behind the budget layer: what is sent, or about to be sent, is booked in `count`.
+struct Booked {
+    std::shared_ptr<Mock> mock;
+    ai::BudgetedProvider paid;
+    Booked(std::shared_ptr<Mock> m, std::shared_ptr<ai::SpendCount> count) : mock(std::move(m)), paid(*mock, {}, {}) { paid.shareCount(std::move(count)); }
 };
 
 // Answers each question of the studio with the button that starts with `press`, and keeps what was asked.
@@ -190,6 +200,7 @@ struct Studio {
     bool fromBrief = false;  // the lead composer plans a song of 30 seconds from the brief; no other role
     QTemporaryDir consent;
     qt::ConsentStore allowed{consent.filePath("consent.ini")};
+    std::shared_ptr<ai::SpendCount> count;  // set: every request goes through the budget layer
     bool endUntold = false;  // ended() stops when the run's thread has ended and the window hasn't heard of it yet
 
     explicit Studio(const QTemporaryDir& dir, const char* folder = "song.mgworkspace") : d(dir.path()), song(d.filePath(QString::fromLatin1(folder))) {
@@ -206,13 +217,19 @@ struct Studio {
         w = std::make_unique<MainWindow>(o);
         w->show();
         run()->setReplacePrompter([](int) { return true; });
-        flow()->setProviderSource([this] { return AiSongFlow::Connection{planMock, {}, {}}; });
+        flow()->setProviderSource([this] { return AiSongFlow::Connection{provider(planMock), {}, {}}; });
     }
     ~Studio() {
         for (const auto& m : {mock, planMock})
             if (m) m->released = true;  // never leave a request waiting on the mock
         w.reset();
     }
+    std::shared_ptr<ai::ModelProvider> provider(const std::shared_ptr<Mock>& m) const {
+        if (!count || !m) return m;
+        auto b = std::make_shared<Booked>(m, count);
+        return {b, &b->paid};
+    }
+    int booked() const { return count->totals().requestsSent; }  // with the requests that are running
     ComposerSessionService* run() const { return w->composerSession()->service(); }
     AiSongFlow* flow() const { return w->studioShell()->aiSongFlow(); }
     StudioDocument* doc() const { return w->document(); }
@@ -244,7 +261,7 @@ struct Studio {
             run()->setProviderSupplier([m = mock]() -> ComposerSessionService::ProviderAccess { return {m, {}, {}}; });
             return run()->startFromBrief(p);
         }
-        return run()->startFromPlanText(QString::fromUtf8(kSong), p, mock);
+        return run()->startFromPlanText(QString::fromUtf8(kSong), p, provider(mock));
     }
     void ended() {
         if (endUntold) {  // only what the run itself hands to the window
