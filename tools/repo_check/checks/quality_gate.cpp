@@ -1101,19 +1101,19 @@ void selfTest(Cases& c, const Context&) {
              "run output: " + join(r.lines, " | "));
     const auto repText = py::readText(t.root() / kReport);
     const auto rep = repText ? py::loads(*repText) : std::nullopt;
-    // 23 recorded tests: the 21 tests the criteria name (MG-5343: three of them for T05) and the two planted x tests
-    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 23 && (*rep)["test_run"]["not_run"].size() == 1 &&
+    // 24 recorded tests: the 22 tests the criteria name (MG-5343 and MG-138: four of them for T05) and the two planted x tests
+    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 24 && (*rep)["test_run"]["not_run"].size() == 1 &&
                                      (*rep)["probe"].isNull() && (*rep)["scan_scope"]["T10"].str() == "5 walked files; commit messages not available",
              "report shape differs");
-    // MG-5343: T05 is met by its three tests; without one of them it is not met and names it.
+    // MG-5343: T05 is met by its four tests; without one of them it is not met and names it.
     const std::string summary = py::readText(t.root() / kSummary).value_or("");
     c.expect("run/t05-met",
-             summary.find("| T05 | Threat model, ledger and architecture checks clean | pass | 3 of 3 mapped tests passed | - |") != std::string::npos,
+             summary.find("| T05 | Threat model, ledger, scope and architecture checks clean | pass | 4 of 4 mapped tests passed | - |") != std::string::npos,
              "summary: " + summary);
-    {
+    for (const std::string gone : {"governance.threat_model", "governance.active_scope"}) {
         TempTree m("quality_gate_t05");
         m.write("docs/lab/engineering/release/owner-evidence/daw-imports.json", "{}\n");
-        const std::string entry = "<testcase name=\"governance.threat_model\" status=\"run\"/>";
+        const std::string entry = "<testcase name=\"" + gone + "\" status=\"run\"/>";
         std::string less = junit;
         if (const auto at = less.find(entry); at != std::string::npos) less.erase(at, entry.size());
         m.write("junit.xml", less);
@@ -1121,7 +1121,7 @@ void selfTest(Cases& c, const Context&) {
         mc.root = m.root();
         mc.args = {"run", "--junit", utf8(m.root() / "junit.xml"), "--revision", "abc1234"};
         const Outcome o = runCaptured(&run, mc);
-        c.expect("run/t05-test-missing", o.exit == 0 && o.contains("T05 fail") && o.contains("[governance.threat_model not in the recorded run]"),
+        c.expect("run/t05-test-missing/" + gone, o.exit == 0 && o.contains("T05 fail") && o.contains("[" + gone + " not in the recorded run]"),
                  "run output: " + join(o.lines, " | "));
     }
     ctx.args = {"check"};
