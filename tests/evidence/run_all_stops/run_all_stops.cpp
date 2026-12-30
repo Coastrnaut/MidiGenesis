@@ -129,10 +129,11 @@ public:
     bool ok = false;
     Strings points;
 
-    // A run that is ended by force at point `at` (counted from 1).
+    // A new run that is ended by force at point `at` (counted from 1). Two stops at one point share no file.
     std::optional<Run> stoppedAt(std::size_t at) {
-        const Run run = make("p" + std::to_string(at));
-        const fs::path pause = root_.tmp() / ("p" + std::to_string(at) + "-pause.txt");
+        const std::string name = "p" + std::to_string(at) + "-" + std::to_string(++stops_);
+        const Run run = make(name);
+        const fs::path pause = root_.tmp() / (name + "-pause.txt");
         const auto cmd = command({"--out", run.folder.string(), "--test-pause-file", pause.string(), "--test-pause-at", std::to_string(at)}, run);
         if (!killed(cmd, pause, points[at - 1])) return std::nullopt;
         return run;
@@ -268,6 +269,7 @@ private:
     Run whole_;
     Strings records_;
     std::optional<std::string> content_;
+    int stops_ = 0;  // calls of stoppedAt so far
 };
 
 // ---- the three tests ----
