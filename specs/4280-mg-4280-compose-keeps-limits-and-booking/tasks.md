@@ -42,7 +42,7 @@
 - [X] T010 [P] Patches planted-4280-limit-ignored.patch and planted-4280-no-booking.patch in C:/GIT/MidiGenesis-tmp/spec-handover; each applies to the finished tree and makes its tests fail
 - [ ] T011 Merge check with `git merge-tree` against fix/mg-4227-layer2 and feat/mg-4260-3939-one-answer-rule (src/gui/mainwindow.cpp, src/qt/provider_factory.cpp)
 - [X] T012 Configure and build Release after the lead's go
-- [ ] T013 Run `^backlog\.mg_4280\.` green, and red on the code before the fix
+- [ ] T013 Run `^backlog\.mg_4280\.` green, and red with the fix's part taken out (limit ignored, no booking, limit counted per press). Two cases are never red: `no_limit_sends_both`, a control, and `cancelled_wait_sends_nothing`, which guards new code
 - [X] T014 Run the neighbours: provider factory, budget, provider entry points, key file panel, MG-4051, spend safety, AI connection, streaming studio (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: test_provider_factory, test_budget, test_provider_entrypoints, test_key_file_panel, test_mg4051_compose_fallback_announced, gui.r6_composer_respects_session_limits, gui.r6_cost_panel_shows_spend, test_ai_connection_e2e, test_ai_connection_wiring, test_streaming_studio Passed)
 
 ## Dependencies
