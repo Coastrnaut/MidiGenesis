@@ -29,6 +29,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 - Q: Which tools? → A: Those whose edits write notes again: `candidate.create`, `edit.preview`, `edit.apply`, `generator.apply`, `rhythm.apply`, `melody.apply_motif`,
   `workspace.revise_song`, and the kept results of `evolve.search`. `harmony.apply` and `arrangement.apply` leave no note out.
 - Q: What is listed? → A: Each note with track, bar, beat, pitch and the reason, as on the command line; at most 200, and the number of all.
+- Q: Which edit does the list belong to? → A: The one that the answer is about. A candidate made from another candidate doesn't repeat the notes that the first edit left
+  out. An edit with several steps lists what each step left out, as the command line does, even when a later step writes the same bars again.
 - Q: And when nothing was left out? → A: The answer is as before.
 - Q: `generator.apply` with `context`? → A: It works by another way that has no such list. It isn't named there; the field's absence there says nothing. The tool's text says so.
 - Q: The words after a refusal by a lock? → A: The advice that the message has, then "Only the person can unlock it: ask them, or change another part."
@@ -63,6 +65,7 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 ### Edge Cases
 
+- Two new notes of the same pitch that would sound together: the later one is left out and listed too, with the same reason. Songs from the engines have no such pair.
 - A note that isn't locked but sounds into the bars from before keeps its place too; the reason is worded for both.
 - More than 200 notes: the list has the first 200, the number has all.
 - The tools' text limit may cut a very long name; the codes stand first.
@@ -71,7 +74,8 @@ Autonomous run: each question is answered with a documented default (reversible)
 
 ### Functional Requirements
 
-- **FR-001**: The answers of the named tools MUST list each new note that was left out because a note that stays has the same pitch at that time.
+- **FR-001**: The answers of the named tools MUST list each new note that was left out because a note that stays has the same pitch at that time, for
+  the edit that the answer is about.
 - **FR-002**: The list MUST be the one that the command line gives for the same edit, up to 200 notes, with the number of all.
 - **FR-003**: Without such notes the answers MUST be as before.
 - **FR-004**: A refusal of an edit MUST carry the advice that belongs to its message.
