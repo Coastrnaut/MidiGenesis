@@ -467,7 +467,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         write(c.state, limitRecord(weekly, QDateTime::currentSecsSinceEpoch() - 1).toUtf8());  // its reset has come
         typedFigures(c);
         Out three = run(ws, withFake(c.args, fake), c.env);
-        check(three.code == 0 && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
+        // exit 4: figures typed in never settle a song that was sent (MG-3675), the last one included
+        check(three.code == 4 && three.out.contains("factory.usage_unsettled") && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
         check(!read(c.run + "/events.log").contains("song_taken"), "MG-4833: the start that was taken back does not count as another runner's");
     }
     // ---- the same with --wait-for-reset, for the last song and for an interleave: it waits, reads the usage and sends ----
