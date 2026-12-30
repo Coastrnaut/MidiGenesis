@@ -197,10 +197,10 @@ void checkErrorMode(mgh::Report& rep, const Env& env) {
     SetErrorMode(0);
     const std::string probe = "import ctypes; print(ctypes.windll.kernel32.GetErrorMode())";
     std::string scripts = (env.repo / "scripts" / "experiments").string();
-    for (const char* mod : {"json", "freeze", "run_experiment", "evidence", "studio", "corpus"}) {
+    for (const char* mod : {"json", "freeze", "run_experiment", "evidence", "studio", "corpus", "validity"}) {
         // Prints the mode that the module asked for itself (0 when it asked for none), then the grandchild's mode.
         const std::string code = "import ctypes, subprocess, sys; k = ctypes.windll.kernel32; real = k.SetErrorMode; asked = [0]; "
-                                 "k.SetErrorMode = lambda m: (asked.append(m), real(m))[1]; sys.path.insert(0, r'" + scripts + "'); import " + mod +
+                                 "k.SetErrorMode = lambda m: (asked.append(m), real(m))[1]; sys.path.insert(0, r'" + scripts + "'); real(0); import " + mod +
                                  "; r = subprocess.run([sys.executable, '-I', '-c', '" + probe +
                                  "'], capture_output=True, text=True); print(asked[-1], r.stdout.strip())";
         const auto r = runProc(env.python.string(), {"-I", "-c", code}, {}, {}, 120.0);
