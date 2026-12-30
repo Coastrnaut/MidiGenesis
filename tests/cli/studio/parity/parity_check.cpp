@@ -1170,14 +1170,14 @@ int modeExecute(const std::string& wsExe, const fs::path& root, const fs::path& 
     return 0;
 }
 
-// In process: the dry run's proposed content hash equals the committed one for every writing seam command. A command whose dry
-// run gives a report and no content hash (`report`) is compared by that report: what it says would happen is what happens.
+// In process: the dry run's proposed content hash equals the committed one for every writing seam command. A command that also gives
+// a report (`report`) is compared by that too: what it says would happen is what happens (MG-5347).
 struct DryCase {
     std::string command;
     std::function<std::vector<std::string>(Fixture&)> args;
     std::function<std::string(const RunOut&)> hash;
     std::function<void(Fixture&)> prepare = {};  // done to the song and to its copy first
-    bool report = false;
+    std::function<std::string(const RunOut&)> report = {};
 };
 
 int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& scratch, const fs::path& transcriptFile) {
@@ -1207,6 +1207,7 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     std::vector<DryCase> dry;
     auto mergeHash = [](const RunOut& r) { return r.result()["result"]["envelope_hash"].asString(); };
     auto contentHash = [](const RunOut& r) { return r.result()["content_hash"].asString(); };
+    auto frameHash = [](const RunOut& r) { return r.env["content_hash"].asString(); };  // private add, remove and settle name the hash only there
     dry.push_back({"branch merge", [](Fixture&) { return std::vector<std::string>{"studio", "branch", "merge", "--branch", "main", "--from", "idea"}; },
                    mergeHash});
     dry.push_back({"branch promote",
@@ -1253,11 +1254,11 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     dry.push_back({"lock remove", [](Fixture&) { return std::vector<std::string>{"studio", "lock", "remove", "--kind", "region", "--lock", "rl1", "--allow-lock-override"}; },
                    contentHash, lockFirst});
     dry.push_back({"lyric fit", [firstPart](Fixture& f) { return std::vector<std::string>{"studio", "lyric", "fit", "--track", firstPart(f), "--lyrics", "'la-la 'la"}; },
-                   reportText, {}, true});
-    dry.push_back({"private add", markArgs, reportText, {}, true});
+                   contentHash, {}, reportText});
+    dry.push_back({"private add", markArgs, frameHash, {}, reportText});
     dry.push_back({"private remove", [](Fixture&) { return std::vector<std::string>{"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai"}; },
-                   reportText, markFirst, true});
-    dry.push_back({"private settle", [](Fixture&) { return std::vector<std::string>{"studio", "private", "settle"}; }, reportText, markFirst, true});
+                   frameHash, markFirst, reportText});
+    dry.push_back({"private settle", [](Fixture&) { return std::vector<std::string>{"studio", "private", "settle"}; }, frameHash, markFirst, reportText});
     for (const auto& c : dry) {
         // midigenesis_ws serves a dry run a scratch copy of the song folder; here the copy is an equal fixture.
         Fixture f, copy;
@@ -1276,10 +1277,11 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
         RunOut cr = studio(args, f.store);
         EXPECT(cr.code == 0, c.command + ": commit " + describe(cr));
         const std::string a = c.hash(dr), b = c.hash(cr), stored = f.hashAt(f.head().revision.id.str());
-        const bool equal = !a.empty() && a == b && (c.report ? stored != f.hashAt(before) : b == stored);  // a report has no hash: the commit made a new version
+        const bool equal = !a.empty() && a == b && b == stored && stored != f.hashAt(before);  // the old version's hash would be no answer
         std::printf("DRYRUN %s proposed=%s committed=%s %s\n", c.command.c_str(), a.c_str(), b.c_str(), equal ? "equal" : "DIFFERENT");
         t << c.command << " -> dry-run " << a << ", committed " << b << ", stored head " << stored << ", " << (equal ? "equal" : "DIFFERENT") << "\n";
-        EXPECT(equal, c.command + (c.report ? ": the dry run's report equals the committed one" : ": the dry run's proposed content hash equals the committed one"));
+        EXPECT(equal, c.command + ": the dry run's proposed content hash equals the committed one");
+        if (c.report) EXPECT(!c.report(dr).empty() && c.report(dr) == c.report(cr), c.command + ": the dry run's report equals the committed one");
     }
     writeFile(transcriptFile, t.str());
     if (g_failures) return 1;
