@@ -109,7 +109,7 @@ take that away.
   `evidence.refused.resume_mode`. The message names the file that shows the kind and says that nothing was changed and
   what the operator can do.
 - **FR-003**: A development resume of a folder of unknown kind MUST be refused in the same way when the folder holds an
-  entry's files, a summary, a self-check result or a bundle.
+  entry's files or a summary. The kind is unknown when neither the journal nor each of these says development.
 - **FR-004**: A refused resume MUST NOT create, change or remove any file in the run folder, temporary leftovers included.
 - **FR-005**: A new run MUST write its kind into the journal with the first record, before the first entry starts. So a
   run that stops at any later moment has a known kind.
