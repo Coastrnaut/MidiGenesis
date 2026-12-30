@@ -14,7 +14,7 @@ Boxes stay open until a reviewer's report or a test log (tick rule).
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare `setStatusBarStepsAside`, `statusBarAside` and the changed rules in src/gui/status_bar_fit.h (contract 6, 7)
+- [ ] T002 Declare `setStatusBarStepsAside`, `statusBarAside` and the changed rules in src/gui/status_bar_fit.h (contract 6, 7, 8)
 
 ## Phase 3: User Story 1 - Read a short notice at large text (P1)
 
@@ -26,7 +26,7 @@ Boxes stay open until a reviewer's report or a test log (tick rule).
 - [ ] T004 [P] [US1] Red tests: a notice shortens and then moves fields aside in the given order and only as many as needed; at most half of the bar; low rank first in tests/gui/test_status_bar_settles.cpp (contract 1, 2)
 - [ ] T005 [US1] Count the notice and the size grip in the need, and move ranked fields aside in src/gui/status_bar_fit.cpp (contract 1, 2, 3)
 - [ ] T006 [US1] Ranks: autosave 0 and backup 1 in src/gui/mainwindow.cpp, free space 2 unless space is low in src/gui/storage_status.cpp, transport 3 in src/gui/transport_status.cpp
-- [ ] T007 [US1] Leave labels that are aside out of `clippedText` in src/gui/text_scale.cpp (contract 7)
+- [ ] T007 [US1] Leave labels that are aside out of `clippedText` in src/gui/text_scale.cpp (contract 8)
 
 ## Phase 4: User Story 2 - The fields come back (P1)
 
@@ -34,7 +34,7 @@ Boxes stay open until a reviewer's report or a test log (tick rule).
 
 **Independent Test**: the coming-back cases of `test_status_bar_settles`.
 
-- [ ] T008 [US2] Red tests: back at the end of the notice, after the time, with the focus; an aside field stays visible for Qt with its name and Tab stop; a new notice starts the time again; without a notice nothing changes; the bar settles with a field aside in tests/gui/test_status_bar_settles.cpp (contract 3, 4, 5)
+- [ ] T008 [US2] Red tests: back at the end of the notice, after the time, with the focus; an aside field stays visible for Qt with its name and Tab stop; a new notice starts the time again; without a notice nothing changes; a field that its owner hides while aside comes back whole when shown; the bar settles with a field aside in tests/gui/test_status_bar_settles.cpp (contract 3, 4, 5)
 - [ ] T009 [US2] The ten seconds, the end of the notice and the focus start a fit, and all three are in the fit key in src/gui/status_bar_fit.cpp (contract 3, 5)
 
 ## Phase 5: Polish

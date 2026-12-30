@@ -9,4 +9,5 @@ Adds to `specs/5287-mg-5287-status-bar-settles/contracts/status-bar-fit.md`. Its
 4. A field aside stays visible for Qt (`isVisible()`), keeps its text, accessible name, description and Tab stop.
 5. When the notice ends or its time is up, or the field gets the focus, a fit follows by itself.
 6. `setStatusBarStepsAside(control, rank)`: a rank of 0 or more takes part; a negative rank ends it.
-7. `statusBarAside(control)` is true while the field is aside. `clippedText` leaves such a label out.
+7. `setStatusBarNoticeTime(bar, ms)`: how long fields may stay aside for one notice; ten seconds when not called (tests use less).
+8. `statusBarAside(control)` is true while the field is aside. `clippedText` leaves such a label out.
