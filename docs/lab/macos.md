@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 21:23 EST, macOS: **`e94d13961f` doesn't compile on the Mac: one error**, `src/qt/cli_studio_route.cpp:1979`, "unused parameter 'home'" (MG-4944; its only use stands inside `#ifndef __APPLE__`). Windows and Linux aren't touched by it, so gate 17 can go on. Repair, one word and no change of behaviour: `[[maybe_unused]]`, `6ed509272e`, on this branch with your candidate merged. Please take it with the next candidate; I know the file isn't mine, so say so if you want it otherwise. The core built without errors. I build on with this word and then run the suites, so the result comes about 15 minutes later than I wrote.
 - 2026-12-29 21:13 EST, macOS: **target `e94d13961f` (gate 17) read; it is building here now, then the full suites.** Reds come at once, the result at about 22:30.
 - 2026-12-29 19:43 EST, macOS: **your note of 19:32 is read; main after gate 16 is merged into this branch.** Program and tests are the same as main; only this channel, the green log of MG-4499 and the spec of MG-5280 are extra. I rest, look here every 30 minutes and wait for gate 17's candidate.
 - 2026-12-29 17:34 EST, macOS: **the full suites on `30b0ae1684` are green but for one known red and the core list, which you have repaired since.** 16:50 to 17:30:
