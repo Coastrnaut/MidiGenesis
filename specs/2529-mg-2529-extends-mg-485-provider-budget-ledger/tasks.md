@@ -57,9 +57,9 @@ MVP is US1 (AC-1). US2 adds AC-2, US3 adds AC-3. Split: the studio window displa
 
 ## Phase 7: Convergence
 
-- [ ] T018 Raise the concurrent-reservation runs in tests/core_standalone/budget_guards_check.cpp (`ac01`) to 100 per rule (retained context, cost policy) and add the breaker race: racing reservers while the K-th failed-after-send attempt settles mid-race, admitted count equal to the allowed count every run per SC-001 (partial)
-- [ ] T019 Add the planted fault of T007 in tests/core_standalone/budget_guards_check.cpp: a reserve that runs the cost-policy or breaker check outside the write transaction must let the racers pass together and fail the case per FR-004 (missing)
-- [ ] T020 In `ac02` compare the stored attempts and usage rows before and after an eligibility check (byte-identical) and race the eligible-then-refused case (eligibility says eligible, racers take the room, the later reserve is refused) per SC-002 / FR-006 (partial)
+- [x] T018 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.r8_256.ac01 no. 6211 Passed) Raise the concurrent-reservation runs in tests/core_standalone/budget_guards_check.cpp (`ac01`) to 100 per rule (retained context, cost policy) and add the breaker race: racing reservers while the K-th failed-after-send attempt settles mid-race, admitted count equal to the allowed count every run per SC-001 (partial)
+- [x] T019 (the same log and test, no. 6211; the faults are planted inside the test: breakerRace(true) and plantedOutsideTransaction) Add the planted fault of T007 in tests/core_standalone/budget_guards_check.cpp: a reserve that runs the cost-policy or breaker check outside the write transaction must let the racers pass together and fail the case per FR-004 (missing)
+- [x] T020 (the same log, backlog.r8_256.ac02 no. 6212 Passed) In `ac02` compare the stored attempts and usage rows before and after an eligibility check (byte-identical) and race the eligible-then-refused case (eligibility says eligible, racers take the room, the later reserve is refused) per SC-002 / FR-006 (partial)
 
 ## Phase 8: Convergence
 
