@@ -64,6 +64,7 @@ struct ProgressWatch : QObject {
     QMap<QString, Shown> seen;
     explicit ProgressWatch(QWidget* w) : window(w) {}
     bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::Destroy) return false;  // a part of the dialog goes: its list of children has an empty place now
         if (auto* d = window->findChild<QProgressDialog*>(); d && d->isVisible()) {
             const auto* cancel = d->findChild<QPushButton*>();
             seen[d->labelText()] = Shown{d->value(), cancel && cancel->isVisible()};
