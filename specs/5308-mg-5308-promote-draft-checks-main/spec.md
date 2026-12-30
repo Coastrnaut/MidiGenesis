@@ -26,7 +26,7 @@ a word. Promote draft never takes a main that changed after the person saw it wi
 
 ### User Story 1 - The changed main is named before the draft goes in (Priority: P1)
 
-A person works in the studio with a session's draft. Meanwhile another program (a command, a connected assistant, a second copy) stores a new
+A person works in the studio with a session's draft. Meanwhile another program (for example a connected assistant that works in the open song) stores a new
 version of main. The window still shows the old one. The person presses **Promote draft**. The studio says that main changed, names what
 changed, and asks whether the draft should go into the main as it is now.
 
@@ -103,6 +103,20 @@ main that the question was about.
 - **FR-007**: The other rules of a promotion stay: conflicts refuse, material locked in main stays, places that may sound wrong are asked, and
   version and record are stored in one step.
 - **FR-008**: The feature sends nothing and stores nothing beyond the promotion the person said yes to.
+
+### How each requirement is shown
+
+In the real window, with a song of the test and a second writer on it (`tests/gui/test_mg5308_changed_main.cpp`).
+
+| Requirement | Test | Before the change, by reading |
+|---|---|---|
+| FR-001, FR-002, FR-007 | `namesTheChangeAndMerges` | one question, stored without a word |
+| FR-002, FR-004 | `noKeepsMain` (with the real question box; No is the default) | stored |
+| FR-001 | `windowOnTheDraft` | stored |
+| FR-003 | `mainChangesWhileAsked`, `mainChangesDuringThePlaces` | the refusal without a name |
+| FR-005 | `sameContentAsksNothing`; `promoteStoresPendingEditFirst` of `test_journey_followups` as it is | green at once; plant: compare the ids only |
+| FR-002, FR-006 | `placesInWords` (the list itself) | doesn't exist |
+| FR-008 | no code that sends; `noKeepsMain` compares the number of versions | - |
 
 ### Key Entities
 
