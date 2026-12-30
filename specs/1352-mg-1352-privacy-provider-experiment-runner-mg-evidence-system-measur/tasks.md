@@ -54,7 +54,7 @@ MVP is US1 (the class rule, AC-1). US2 gives the song outcome and the halt check
 
 ## Phase 6: Convergence
 
-- [ ] T011 Plant a prompt, a response text, a request id and a key label in the test records and check that none reaches the report per FR-006 (partial)
+- [X] T011 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: backlog.cap_0066.ac01_classify_content_refusal_api_stop_re no. 5045 Passed, case "private") Plant a prompt, a response text, a request id and a key label in the test records and check that none reaches the report per FR-006 (partial)
 
 ## Gate 4c review (2026-12-25)
 
