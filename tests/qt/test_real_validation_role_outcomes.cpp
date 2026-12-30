@@ -218,15 +218,15 @@ void TestRealValidationRoleOutcomes::offlineByDesignRule() {
 void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced_data() {
     QTest::addColumn<QString>("script");
     QTest::addColumn<QString>("code");
-    QTest::addColumn<int>("exit");  // a refusal stops every further request of the run (exit 3), an empty answer doesn't
+    QTest::addColumn<int>("wanted");  // a refusal stops every further request of the run (exit 3), an empty answer doesn't
     QTest::newRow("refused") << "role_refused" << "refusal" << 3;
     QTest::newRow("empty") << "role_empty" << "invalid_answer" << 0;
 }
 void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
     QFETCH(QString, script);
     QFETCH(QString, code);
-    QFETCH(int, exit);
-    QCOMPARE(run(claude(script, script)), exit);
+    QFETCH(int, wanted);
+    QCOMPARE(run(claude(script, script)), wanted);
     const Json r = result(script);
     const auto withCode = [&](const Json& of) {
         std::vector<std::string> roles;
@@ -242,7 +242,7 @@ void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
             QCOMPARE(o["calls"].asInt(), std::int64_t(0));
             ++stopped;
         }
-    QCOMPARE(stopped > 0, exit == 3);
+    QCOMPARE(stopped > 0, wanted == 3);
     QCOMPARE(r["generation"]["roles_fallback"].asInt(), clean_["generation"]["roles_fallback"].asInt() + 1 + stopped);
     QCOMPARE(r["generation"]["roles_truncated"].asInt(), std::int64_t(0));
     checkAnnounced(r);
