@@ -14,7 +14,7 @@
 
 ## Clarity
 
-- [ ] CHK004 Is "unknown kind" defined so that two readers would class the same folder alike? [Clarity, Spec §FR-003]
+- [x] CHK004 Is "unknown kind" defined so that two readers would class the same folder alike? [Clarity, Spec §FR-003]
 - [x] CHK005 Is it clear which mark wins when marks differ? [Clarity, Spec §Edge Cases, §FR-006]
 - [x] CHK006 Is it stated what the message must tell the operator? [Clarity, Spec §FR-002]
 
