@@ -1,6 +1,6 @@
 # Contract: a changed main at Promote draft (MG-5308)
 
-For the window this replaces the line "main changed since the person's window read it" of
+For the window this goes with the line "main changed after the promotion was given its version of main" of
 [MG-4704's contract](../../4704-mg-4704-promote-draft-through-merge/contracts/promote-and-record.md). The core call `promoteDraft` is unchanged: another main than the one it is given is
 refused with `ws.service.stale`.
 

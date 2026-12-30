@@ -60,7 +60,7 @@ src/gui/session_controls_bar.h, src/gui/session_controls_bar.cpp                
 src/gui/studio_shell.cpp                                                             the order: compare, ask, merge, ask again
 tests/gui/test_mg5308_changed_main.cpp, tests/qt/CMakeLists.txt                      tests
 docs/guides/ai-composer.md                                                           two sentences at Autonomous mode
-specs/4704-mg-4704-promote-draft-through-merge/contracts/promote-and-record.md       stays; this feature's contract replaces its line for the window
+specs/4704-mg-4704-promote-draft-through-merge/contracts/promote-and-record.md       its line on a changed main says what the core does and names this feature
 ```
 
 **Structure Decision**: the comparison sits in the shell's promoter, where main is read at the click. `promoteDraft` keeps its own check against the version it is given.
