@@ -314,9 +314,10 @@ int modeExport(const std::string& song, const fs::path& work) {
             EXPECT(r.code == 0 && r.out.find("could not be read back") != std::string::npos, "the export says that the notation was not checked: " + r.out);
         }
     }
-    // MG-1529: a mistake in the notation is named. F# major has an E# where the score writes F; C major has none.
-    for (const int tonic : {6, 0}) {
-        const std::string name = "key" + std::to_string(tonic);
+    // MG-1529: a mistake in the notation is named. An E flat held from E flat major into E major keeps its name, where E major has a D#
+    // (MG-5349); without the key change there is no mistake.
+    for (const bool changes : {true, false}) {
+        const std::string name = changes ? "key_changes" : "key_stays";
         TestProject keyed;
         keyed.dir = work / name;
         fs::create_directories(keyed.dir);
@@ -326,27 +327,28 @@ int modeExport(const std::string& song, const fs::path& work) {
         if (!made.ok()) continue;
         const ws::Snapshot empty = made.value().snapshot("main").value();
         mg::Composition horn = empty.envelope.score;
-        horn.key = {tonic, "major"};
+        horn.key = {3, "major"};
+        if (changes) horn.keyChanges = {{1, {4, "major"}}};
         mg::Track t;
         t.id = horn.allocateId();
         t.name = "Horn";
         t.role = mg::TrackRole::Lead;
-        t.notes = {{horn.allocateId(), 0, 1920, 71, 90}, {horn.allocateId(), 1920, 1920, 65, 90}};
+        t.notes = {{horn.allocateId(), 0, 3840, 63, 90}};
         horn.tracks.push_back(t);
-        auto edit = ws::applyManualEdit(empty.envelope, horn, "two notes");
+        auto edit = ws::applyManualEdit(empty.envelope, horn, "a held note");
         EXPECT(edit.ok(), "the song is made" + (edit.ok() ? std::string() : ": " + edit.error().message));
         if (!edit.ok()) continue;
         ws::ChangeRequest change;
         change.branch = "main";
         change.baseToken = empty.token.str();
         change.proposed = edit.value();
-        change.reason = "two notes";
+        change.reason = "a held note";
         auto stored = made.value().commit(change, ws::hostActor(ws::Host::Cli));
         EXPECT(stored.ok(), "the song is stored" + (stored.ok() ? std::string() : ": " + stored.error().message));
         for (const char* format : {"musicxml", "package"}) {
             auto r = runStudio(cmd({"export", "--format", format, "--out", (work / (name + "_out")).generic_string()}, keyed.dir), keyed.host());
-            const bool said = r.out.find("score notation: bar 2, part 1") != std::string::npos && r.out.find("1 note written as F instead of E#") != std::string::npos;
-            EXPECT(r.code == 0 && (tonic == 6 ? said : r.out.find("score notation") == std::string::npos), name + " as " + format + ": " + r.out + r.err);
+            const bool said = r.out.find("score notation: bar 2, part 1") != std::string::npos && r.out.find("1 note written as Eb instead of D#") != std::string::npos;
+            EXPECT(r.code == 0 && (changes ? said : r.out.find("score notation") == std::string::npos), name + " as " + format + ": " + r.out + r.err);
         }
     }
     if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;

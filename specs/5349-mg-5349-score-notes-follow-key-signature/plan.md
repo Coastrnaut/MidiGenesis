@@ -38,7 +38,7 @@ notes outside the signature still ask `keyPrefersFlats`.
 | I Native toolchains | C++ only; no platform code. |
 | II Offline, deterministic core | Qt-free, no process, no network; the name depends on key and pitch only. |
 | III Safe optional integrations | No provider, no spend. No prompt text changes. |
-| IV Verified MIDI | MIDI files are not touched; a test compares their bytes. |
+| IV Verified MIDI | The MIDI writer is not touched; the existing tests of its bytes stay as they are. |
 | V Honest verification | Test first, with the earlier rule as a planted fault inside the test. |
 | VI No unsupported claims | The notes say which names stay different elsewhere. |
 | VII Privacy and licence | Nothing personal is stored; the test songs are made up. |

@@ -96,19 +96,21 @@ int exportTools() {
     if (unread.isError) std::fprintf(stderr, "export.musicxml: %s\n", unread.structured.dump().c_str());
     CHECK(!unread.isError && unread.structured["notation"].isArray() && unread.structured["notation"].size() == 1);
     CHECK(unread.structured["notation"].asArray()[0].asString().find("could not be read back") != std::string::npos);
-    // A mistake in the notation itself: F# major has an E# where the score writes F.
+    // A mistake in the notation itself: an E flat held from E flat major into E major keeps its name, where E major has a D# (MG-5349).
     longSong.timeMap = TimeMap();
     longSong.tracks[0].name = "Horn";
     longSong.tracks[0].notes[0].start = 0;
-    longSong.tracks[0].notes[0].duration = 480;
-    longSong.tracks[0].notes[0].pitch = 65;
-    for (const int tonic : {6, 0}) {
-        longSong.key = {tonic, "major"};
+    longSong.tracks[0].notes[0].duration = 3840;
+    longSong.tracks[0].notes[0].pitch = 63;
+    longSong.key = {3, "major"};
+    for (const bool changes : {true, false}) {
+        longSong.keyChanges.clear();
+        if (changes) longSong.keyChanges.push_back({1, {4, "major"}});
         proj.project.score = longSong;
         const auto r = f.call("export.musicxml", on);
         if (r.isError) std::fprintf(stderr, "export.musicxml: %s\n", r.structured.dump().c_str());
-        CHECK(!r.isError && r.structured.contains("notation") == (tonic == 6));
-        if (tonic == 6) CHECK(r.structured["notation"].size() == 1 && r.structured["notation"].asArray()[0].asString() == "bar 1, part 1 \"Horn\": 1 note written as F instead of E#");
+        CHECK(!r.isError && r.structured.contains("notation") == changes);
+        if (changes) CHECK(r.structured["notation"].size() == 1 && r.structured["notation"].asArray()[0].asString() == "bar 2, part 1 \"Horn\": 1 note written as Eb instead of D#");
     }
     std::printf("mg4292_muted_part_mcp_check: export.midi and export.musicxml name the muted part; the file is unchanged\n");
     return 0;
