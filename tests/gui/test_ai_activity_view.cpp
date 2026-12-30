@@ -19,6 +19,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "review_hub.h"
+#include "status_bar_fit.h"
 #include "studio_shell.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 
@@ -103,6 +104,12 @@ private slots:
         QVERIFY(dock && !dock->isVisible());
         QTest::mouseClick(button, Qt::LeftButton);  // one step, no menu
         QVERIFY(dock->isVisible());
+        // MG-5359 FR-002 (ruling 551): a waiting approval stays readable while a long notice shortens the other fields.
+        w.statusBar()->showMessage(QString(400, QLatin1Char('m')));
+        QTRY_VERIFY(statusBarCompact(w.statusBar()));
+        QTest::qWait(100);
+        QCOMPARE(button->text(), QStringLiteral("AI: 1 to approve"));
+        QVERIFY2(button->width() >= button->minimumSizeHint().width(), qPrintable(QString::number(button->width())));
         checkSummary(w, button, QStringLiteral("AI: 1 to approve"));
         if (QTest::currentTestFailed()) return;
         const QString text = view->detailText();
