@@ -125,6 +125,7 @@ std::size_t draftsNamed(ws::WorkspaceService& svc, const std::string& stem) {
     return n;
 }
 
+// In the cases with a failed write the stored parts are counted before the sentence is read: a red run then shows the loss itself.
 int checkDraftWriteFails() {
     {
         World w;
@@ -133,8 +134,8 @@ int checkDraftWriteFails() {
         w.store.failNextCommitForTest();
         auto r = run(w, jobs);
         CHECK(!r.ok() && r.error().code == "ws.store.io");
-        CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
         CHECK((storedThree(w, jobs) == std::vector<int>{1, 1, 1}));
+        CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
         CHECK(draftsNamed(*w.svc, "parallel/") == 0);
     }
     // One more write fails: the version (even) or the record (odd) of each candidate in turn. The others are kept.
@@ -146,10 +147,10 @@ int checkDraftWriteFails() {
         w.store.failCommitAfterForTest(failing);
         auto r = run(w, jobs);
         CHECK(!r.ok() && r.error().code == "ws.store.io");
-        CHECK(endsWith(r.error().message, "; 2 of 3 finished parts were kept as candidates"));
         std::vector<int> want{1, 1, 1};
         want[static_cast<std::size_t>(failing / 2)] = 0;
         CHECK(storedThree(w, jobs) == want);
+        CHECK(endsWith(r.error().message, "; 2 of 3 finished parts were kept as candidates"));
     }
     // One part: the sentence is in the singular.
     {
@@ -158,8 +159,8 @@ int checkDraftWriteFails() {
         const std::vector<RoleJob> jobs{job("bass", "bass_specialist", "Bass", 5, 6, 40)};
         w.store.failNextCommitForTest();
         auto r = run(w, jobs);
-        CHECK(!r.ok() && endsWith(r.error().message, "; 1 of 1 finished part was kept as a candidate"));
-        CHECK(stored(w, jobs[0], "Bass", 40) == 1);
+        CHECK(!r.ok() && stored(w, jobs[0], "Bass", 40) == 1);
+        CHECK(endsWith(r.error().message, "; 1 of 1 finished part was kept as a candidate"));
     }
     // An uncertain write: the draft is there although the store reported a failure. The parts are kept too.
     {
@@ -180,8 +181,8 @@ int checkDraftWriteFails() {
         w.store.failCommitAfterForTest(6);
         auto r = run(w, jobs, true);
         CHECK(!r.ok() && r.error().code == "ws.store.io");
-        CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
         CHECK((storedThree(w, jobs) == std::vector<int>{1, 1, 1}));
+        CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
         CHECK(draftsNamed(*w.svc, "candidate/") == 3);
     }
     return 0;
@@ -213,8 +214,8 @@ int checkDraftUnreadable() {
     const auto jobs = threeParts();
     auto r = run(w, jobs);
     CHECK(!r.ok() && r.error().code == wanted);
-    CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
     CHECK((storedThree(w, jobs) == std::vector<int>{1, 1, 1}));
+    CHECK(endsWith(r.error().message, "; 3 of 3 finished parts were kept as candidates"));
     return 0;
 }
 
@@ -229,9 +230,9 @@ int checkHeldBackWriteFails() {
         if (again) w.store.failCommitAfterForTest(4);  // its second try fails as well
         auto r = run(w, jobs);
         CHECK(!r.ok() && r.error().code == "ws.store.io");
-        CHECK(endsWith(r.error().message, again ? "; 3 of 4 finished parts were kept as candidates" : "; 4 of 4 finished parts were kept as candidates"));
         CHECK(stored(w, jobs[0], "Chords", 57) == 1 && stored(w, jobs[1], "Bass", 40) == 1);
         CHECK(stored(w, jobs[2], "Chords", 72) == (again ? 0 : 1) && stored(w, jobs[3], "Drums", 36) == 1);
+        CHECK(endsWith(r.error().message, again ? "; 3 of 4 finished parts were kept as candidates" : "; 4 of 4 finished parts were kept as candidates"));
     }
     return 0;
 }
@@ -242,9 +243,9 @@ int checkEveryWriteRefused() {
     const auto jobs = threeParts([&w] { w.store.setReadOnly(true); });
     auto r = run(w, jobs);
     CHECK(!r.ok() && r.error().code == "ws.service.read_only");
-    CHECK(endsWith(r.error().message, "; 0 of 3 finished parts were kept as candidates"));
     w.store.setReadOnly(false);
     CHECK((storedThree(w, jobs) == std::vector<int>{0, 0, 0}));
+    CHECK(endsWith(r.error().message, "; 0 of 3 finished parts were kept as candidates"));
     return 0;
 }
 
@@ -297,8 +298,8 @@ int checkDraftMoved() {
         const auto jobs = threeParts(personMovesMain(w, movedTo, 0));
         auto r = run(w, jobs);
         CHECK(!movedTo.empty() && !r.ok() && r.error().code == "ws.store.io");
-        CHECK(endsWith(r.error().message, "; 2 of 3 finished parts were kept as candidates"));
         CHECK((storedThree(w, jobs) == std::vector<int>{0, 1, 1}));
+        CHECK(endsWith(r.error().message, "; 2 of 3 finished parts were kept as candidates"));
     }
     return 0;
 }
@@ -422,6 +423,7 @@ int checkComposeMoved() {
     };
     auto r = runFullSongWorkflow(svc, o);
     CHECK(!editedHash.empty());
+    if (!r.ok()) std::fprintf(stderr, "the compose with a moved draft ended with %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
     CHECK(r.ok());
     const FullSongReport& rep = r.value();
     CHECK(sent == 0);
