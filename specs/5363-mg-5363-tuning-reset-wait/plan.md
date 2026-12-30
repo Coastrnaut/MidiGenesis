@@ -14,7 +14,7 @@ The two checks for other notes on the key look until the note's end. The change 
 **Language/Version**: C++20.
 **Primary Dependencies**: none new.
 **Storage**: none.
-**Testing**: the existing CTest `backlog.cap_0501.ac01_fix_remaining_midi_export_drop` (program `tuning_gap_kept_check`), five new cases.
+**Testing**: the existing CTest `backlog.cap_0501.ac01_fix_remaining_midi_export_drop` (program `tuning_gap_kept_check`), six new cases.
 **Target Platform**: Windows x64 of record; Linux and macOS through the same code.
 **Project Type**: Qt-free core library.
 **Performance Goals**: none; only notes without a channel are looked at, as today.
@@ -51,7 +51,7 @@ specs/5363-mg-5363-tuning-reset-wait/
 
 ```text
 src/midi/tuning_table.cpp                          # tuneByKey: resetAt first, both checks use it
-tests/core_standalone/tuning_gap_kept_check.cpp    # five version 1 cases
+tests/core_standalone/tuning_gap_kept_check.cpp    # six version 1 cases
 ```
 
 **Structure Decision**: no new file, no new test registration.

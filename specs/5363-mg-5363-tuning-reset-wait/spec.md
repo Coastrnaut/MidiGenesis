@@ -32,7 +32,7 @@ Answered with documented, reversible defaults (autonomous run, no owner question
 
 ### User Story 1 - Every note out of tune is named (Priority: P1)
 
-A musician writes a tuned song as a version 1 MIDI file. No part changes the tuning of a note of another part, and each note that couldn't
+A musician writes a tuned song as a version 1 MIDI file. No part changes the tuning of a note of another melodic part, and each note that couldn't
 keep its tuning is in the export report.
 
 **Why this priority**: the note sounds wrong and nothing says so.
