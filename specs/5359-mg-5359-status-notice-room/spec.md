@@ -100,7 +100,8 @@ gets the keyboard focus.
 - **SC-001**: At 100, 150, 200 and 225 % on a 1280 pixel wide window, 100 % of the width of "Saved version 12." is visible.
 - **SC-002**: 0 fields stay aside after the notice ended or after ten seconds.
 - **SC-003**: 0 changes of the bar when no notice is shown and no approval waits.
-- **SC-004**: While at least one approval waits, 100 % of the AI button's text is shown, with and without a notice.
+- **SC-004**: While at least one approval waits, 100 % of the AI button's text is shown, with and without a notice, from the next refresh of the
+  AI activity that finds the approval (FR-004).
 
 ## Assumptions
 
