@@ -196,9 +196,11 @@ Result<PairNews> keepSong(const SavedNote& n, const fs::path& project, const pla
             if (fingerprint(name(i)) == n.projectNew) break;  // kept already, by a command that couldn't remove the note
             continue;
         }
-        if (!there) st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
-        if (!inPlace(st)) break;
-        there = true;
+        if (!there) {  // once; a name that was taken in that moment only leads to the next name
+            st = writeTextAtomic(pathToUtf8(written), n.projectText, false);
+            if (!inPlace(st)) break;
+            there = true;
+        }
         st = platform::placeNewFile(written, name(i), naming);
         if (!st.ok() && st.error().code == "io.no_exclusive_rename") st = platform::writeFileIfNew(name(i), n.projectText);
         if (!st.ok() && st.error().code == "io.exists") continue;
