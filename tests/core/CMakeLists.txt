@@ -902,6 +902,8 @@ mg_apply_flags(melody_guards_check)
 mg_test_stamp_command(core.melody_guards _mg_stamped_cmd mg_core_tests melody_guards_check)
 add_test(NAME core.melody_guards COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.melody_guards PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check: OK")
+add_test(NAME core.melody_guards_genres COMMAND mg_core_tests melody_guards_check genres)  # MG-622 SC-001, every cookbook genre
+set_tests_properties(core.melody_guards_genres PROPERTIES PASS_REGULAR_EXPRESSION "melody_guards_check genres: OK" TIMEOUT 300)
 # MG-2122: Qt-free bass guard on the evolve search (core cases, guarded search winners, planted skipped step).
 mg_test_program(mg_core_tests bass_guard_check core_standalone/bass_guard_check.cpp)
 target_link_libraries(bass_guard_check PRIVATE mg_mcp)
