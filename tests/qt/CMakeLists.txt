@@ -1839,6 +1839,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_249.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5334: a click with a locked track active names the lock and the step that unlocks it.
+    add_test(NAME backlog.mg_5334.ac01_next_step COMMAND mg_studio_tests test_composer_accessibility_ext lockedTrackNextStep)
+    set_tests_properties(backlog.mg_5334.ac01_next_step PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2382 (R8-109): MG-221's composer session extended (tools on/off compared on accepted events, the staged plan
     # through six panel contracts, staged changes pending after a cancel), planted variants.
     set_tests_properties(test_composer_session_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)

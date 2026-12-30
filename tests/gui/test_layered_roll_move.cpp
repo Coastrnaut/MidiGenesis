@@ -515,6 +515,7 @@ void TestLayeredRollMove::invalidEditsLeaveSongAndHistory() {
         QVERIFY(!st.ok());
         if (bad == Bad::Range) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.edit_out_of_range"));
         if (bad == Bad::Missing) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.note_missing"));
+        if (bad == Bad::LockedTrack) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.track_locked"));  // MG-5334
         QCOMPARE(toJson(r.doc.comp()).dump(), before);
         QCOMPARE(r.doc.revisionToken(), version);
         QCOMPARE(undoSteps(r.doc), steps);
