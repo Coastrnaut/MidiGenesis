@@ -18,4 +18,5 @@
 
 ## Overlap step
 
-State per track and pitch: the last note in order. `smf_overlap_trim` is added when a note's end moved, `smf_overlap_shift` when its start moved.
+State per track and pitch: the last note in order. `smf_overlap_trim` is added when a note is shortened before the next one, `smf_overlap_shift` when its start moved (a moved note may
+get a new end too; that adds no trim).

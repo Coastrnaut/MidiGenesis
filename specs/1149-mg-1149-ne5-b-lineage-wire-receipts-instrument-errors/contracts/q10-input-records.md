@@ -42,7 +42,7 @@ MG-1134's list is fixed (its data-model.md, "Records folder"), and no field has 
 
 | MG-1134 | NE5' |
 |---|---|
-| windows in `song.json`, each with `key` (`piano@1-8`) | read there; a window with a key holds only the notes of its track (MG-5365) |
+| windows in `song.json`, each with `key` (`piano@1-8`) | read there; a window with a key holds only the notes of its track (MG-5365). **Limit**: two tracks whose names give the same key part ("Lead 1" and "Lead-1") get one key and so one window number from MG-1134's writer; NE5' then reports `duplicate_record`, and such a song can't pass |
 | `answers/<window>-<attempt>.txt` | read through `bytes_file` |
 | the answer text is a role-result document (`mg.role.result/1` or `/2`), bare, in a fence or with text around it | read (MG-5365): `patch.add` only. `remove` and `modify` name notes that the records don't hold: no note, so what they changed stays unattributed |
 | `track` in an answer can be a stand-in name, or absent | the song's track of that name, else the window's own track (MG-5365) |

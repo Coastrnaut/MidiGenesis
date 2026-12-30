@@ -29,9 +29,10 @@ data-model, MG-173 FR-004, MG-1038 FR-001, MG-4717 (stand-in track names), and t
 
 ## R6 The overlap rule
 - Decision, per track and pitch, notes in order of start and then of the answer: when a note ends after the next one starts, it ends one tick before that start, but lasts at least one
-  tick; if the next one starts before the new end, it starts one tick after it and keeps its own end, but lasts at least one tick.
+  tick; if the next one starts at or before the new end, it starts one tick after it and keeps its own end, but lasts at least one tick.
 - Rationale: MG-1038 FR-001 word for word, with its two worked examples (0-480 and 240-720 give 0-239 and 240-720; 0-480 and 0-240 give 0-1 and 2-240).
-- Open in the text, chosen here: see spec, Assumptions. No fixture depends on an open point except the chain of three (shift before trim), and that is marked in its README row.
+- Open in the text, chosen here: see spec, Assumptions. Folder R-24 holds the point "one tick apart", which follows the
+  export's code after the reader's finding F1 (reads-5365.md). The chain of three depends on the order shift before trim; its README row says so.
 - Order of notes with one start: "stored id". Ids are given in the order of the answer (MG-362 FR-006), and two windows never share a start on one track.
 
 ## R7 What takes part in the overlap step
@@ -49,3 +50,5 @@ data-model, MG-173 FR-004, MG-1038 FR-001, MG-4717 (stand-in track names), and t
 ## R10 A window's track
 - Decision: the text before `@` in the window's `key`; the second window with the very same key is the role with `-2`, and so on. A window without a key holds every track, as before.
 - Rationale: MG-1134 data-model, "A role is the track's part of the window key … Two tracks with the same key part get `-2`, `-3`".
+- Limit (reads-5365.md, F3): today's writer numbers windows by their key, so two such tracks get one window number and NE5' reports `duplicate_record`. That is the writer's side; the
+  `-2` rule here can't help. Named in the field map.

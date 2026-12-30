@@ -22,3 +22,4 @@ R-20 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_
 R-21 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
 R-22 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
 R-23 | 0 | model | product_defect | model_direct=3 unattributed=1 | rebuild/non_qualifying_origin/3
+R-24 | 1 | none | - | model_direct=11 | -

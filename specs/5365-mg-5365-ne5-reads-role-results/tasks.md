@@ -34,7 +34,7 @@
 
 **Independent test**: folders R-14 to R-17
 
-- [ ] T007 [US3] Hand-write cases R-14 (overlap, two and three notes with one start, chain, touching notes, across two windows), R-15 (end one tick off), R-16 (transform left out), R-17 (engine neighbour)
+- [ ] T007 [US3] Hand-write cases R-14 (overlap, two and three notes with one start, chain, touching notes, across two windows), R-15 (end one tick off), R-16 (transform left out), R-17 (engine neighbour), R-24 (one tick apart)
 - [ ] T008 [US3] Write the overlap step of data-model.md in tests/oracles/ne5/q10_rebuild.cpp, for role-result folders only, over model, offline and merged notes
 
 ## Phase 6: User Story 4 - A record fault stays in its own window (P2)
@@ -48,7 +48,7 @@
 ## Phase 7: Polish
 
 - [ ] T011 Fill the field map in specs/1149-mg-1149-ne5-b-lineage-wire-receipts-instrument-errors/contracts/q10-input-records.md: no "not yet fixed", the closed gaps, the limits that stay
-- [ ] T012 State in tests/oracles/ne5/PROTOCOL.md what was read of the product for this feature, the new rules and that another reader works out the overlap values of R-14 to R-19 again
+- [ ] T012 State in tests/oracles/ne5/PROTOCOL.md what was read of the product for this feature, the new rules and that another reader works out the overlap values of R-14 to R-19 and R-24 again
 - [ ] T013 That reader's report on the overlap values and on the reading of rule section 4(2); research's word on the latter (not the author)
 - [ ] T014 Red run at the test commit and green run at the tip: `ctest -R "^ne5\."`, with `ne5.lineage_receipts` 54/54 and `ne5.independent_multiset` unchanged (quickstart.md)
 - [ ] T015 Row for `ne5.role_results` in the generated test lists, in a last commit of its own

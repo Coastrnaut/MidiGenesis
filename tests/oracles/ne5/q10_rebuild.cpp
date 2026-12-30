@@ -58,8 +58,8 @@ struct Placed {
 };
 
 // The export's rule for overlapping notes of one pitch on one track (MG-1038 FR-001, research.md R6): the earlier note
-// ends one tick before the next start, but lasts at least one tick; a next note that starts before that end starts one
-// tick after it and keeps its own end, but lasts at least one tick. Notes in order of start, then as they were added.
+// ends one tick before the next start, but lasts at least one tick; a next note that starts at or before that new end
+// starts one tick after it and keeps its own end, but lasts at least one tick. Notes in order of start, then as they were added.
 void resolveOverlaps(std::vector<Placed> notes) {
     auto key = [](const Placed& p) {
         return std::make_tuple(std::get<2>(*p.t), std::get<1>(*p.t), std::get<5>(*p.t), std::get<3>(*p.t));
@@ -75,7 +75,7 @@ void resolveOverlaps(std::vector<Placed> notes) {
             std::get<4>(a) = end;
             if (notes[i - 1].chain) notes[i - 1].chain->push_back("smf_overlap_trim");
         }
-        if (end > std::get<3>(b)) {
+        if (end >= std::get<3>(b)) {
             std::get<3>(b) = end + 1;
             std::get<4>(b) = std::max(std::get<4>(b), std::get<3>(b) + 1);
             if (notes[i].chain) notes[i].chain->push_back("smf_overlap_shift");

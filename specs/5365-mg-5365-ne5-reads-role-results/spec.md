@@ -171,8 +171,9 @@ A window with a record fault is set aside alone, also when another window covers
 - Ticks in an answer are absolute song ticks, as MG-362 states.
 - Research confirms the reading of rule section 4(2) before NE5' judges a real folder. Ruling 385 holds until then. If research says no, the overlap step goes out
   and the export has to avoid overlaps.
-- MG-1038's text leaves three small points open; NE5' takes: two notes one tick apart are not moved (the first is one tick long and they touch); a moved note whose
-  own end is passed lasts one tick; a note moved and then shortened names `smf_overlap_shift` before `smf_overlap_trim`.
+- MG-1038's text leaves three small points open; NE5' takes: a note that starts at the tick where the shortened note ends is moved too, to one tick
+  after it (the export does this, and MG-1038 says that its rule is what the export does today); a moved note whose own end is passed lasts one
+  tick; a note moved and then shortened names `smf_overlap_shift` before `smf_overlap_trim`.
 - The accepted draft itself isn't in the wire record. That it is the draft the model sent rests on the answer record and the receipt.
 - The answers of the GEN route are read only as far as they are role-result documents or NE5' lines.
 - No real folder, no live AI and no song of a person is used here. So AC-1 is met on synthetic folders that follow MG-1134's contract; the first real folder is judged

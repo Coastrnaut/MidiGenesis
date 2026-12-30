@@ -26,6 +26,7 @@ Notes, records and verdicts were worked out by hand from the public rules (MG-11
 | R-18 | planted: no wire record for the bass window; the piano window covers the same bar |
 | R-19 | planted: no wire record for window 3, whose first note shortens the note before |
 | R-20 to R-23 | planted: answer of window 3 cut off, nested too deep, of another format, with velocity 0 |
+| R-24 | true: overlaps one tick apart, see below |
 
 R-14, piano, answer to export (start-end):
 
@@ -39,3 +40,12 @@ R-14, piano, answer to export (start-end):
 | 62 | 1680-2160, then 1920-2400 of window 3 | 1680-1919, 1920-2400 | across two windows |
 
 The bass track also has a 60 over the piano's 60: another track, no overlap.
+
+R-24, piano, answer to export (start-end):
+
+| Pitch | Answer | Export | Why |
+|---|---|---|---|
+| 60 | 0-480, 1-481 | 0-1, 2-481 | the first keeps one tick; the second starts where it ends, so it moves (the export does this; MG-1038's text leaves it open) |
+| 64 | 0-480, 0-480, 3-483 | 0-1, 2-3, 4-483 | the same after a chain |
+| 67 | 480-481, 481-720 | the same | they only touch |
+| 72 | 960-961, 960-1440 | 960-961, 962-1440 | the first already lasts one tick: only the second changes, so only `smf_overlap_shift` |

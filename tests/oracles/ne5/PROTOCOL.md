@@ -60,9 +60,12 @@ Read for it: q10-rule-v2.md; the public spec texts of MG-1134, MG-1342, MG-362, 
 written from the text of MG-1038 FR-001 and its two examples, and the values in `q10_role/README.md` were worked out by hand from that text. Another reader works them out again before the feature passes
 (tasks.md T013). No product output set an expected value.
 
+MG-1038's text leaves open what happens to two notes one tick apart. The first version left the second note where it was. The independent reader (reads-5365.md, F1) found that the
+export moves it, and MG-1038 says that its rule is what the export does today. So for this one point the rule follows the export's code; folder R-24 holds it.
+
 | Rule | Algorithm |
 |---|---|
 | role-result answer | the first JSON object of the text that parses, when it has a `patch`; nesting at most 32; only `patch.add` |
 | tool copy | the latest current receipt of the same window, song and arm that offers the identical note; never in arm P+ |
 | check-built answer | bytes match the answer record, the request succeeded and has a hash, `from_check` >= 1, a current `window_check_draft` receipt of the window; never in arm P+ |
-| overlap | per track, channel and pitch, in order of start: the earlier note ends one tick before the next start (at least one tick long); a next note that starts before that end starts one tick after it |
+| overlap | per track, channel and pitch, in order of start: the earlier note ends one tick before the next start (at least one tick long); a next note that starts at or before that new end starts one tick after it |
