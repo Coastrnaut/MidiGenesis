@@ -2,7 +2,8 @@
 // compose, every part written before the stop stays on the composed draft, the complete sections and the last complete
 // one are reported, and the parts not written are listed apart from the limit message; the review stage is skipped
 // and main is unchanged. Without a limit (or with one never reached) nothing changes. A counting clock and one worker
-// make the stop fall on a known part. Qt-free, offline, nothing sent.
+// make the stop fall on a known part. The provider variants stop the same way: scripted mock providers, whose clock counts
+// the calls. Qt-free, offline, nothing sent.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -11,7 +12,9 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
+#include "full_song_mocks.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -68,18 +71,11 @@ bool mentionsAPart(const std::string& message, const std::vector<StudyWindow>& w
     return message.find("bars") != std::string::npos;
 }
 
-int checkStop(const Composition& reference, const std::vector<StudyWindow>& windows, std::int64_t limitMs, bool expectComplete) {
-    Run run;
-    if (compose(run, limitMs)) return 1;
+// The report and the draft of a run that stopped before the parts `remaining` started.
+int checkStopped(const Composition& reference, const std::vector<StudyWindow>& windows, Run& run, const std::set<std::string>& remaining, bool expectComplete) {
     const FullSongReport& rep = *run.report;
-    std::printf("time stop at %lld ms: %s\n", static_cast<long long>(limitMs), rep.toJson()["time_stop"].dump().c_str());
     CHECK(rep.timeStop.has_value());
     const TimeStop& ts = *rep.timeStop;
-    const std::size_t started = static_cast<std::size_t>(limitMs - 1);
-    const auto order = startOrder(windows);
-    CHECK(order.size() == windows.size());
-    std::set<std::string> remaining;
-    for (std::size_t i = started; i < order.size(); ++i) remaining.insert(order[i].key);
     // The remaining parts are exactly the windows that did not start, listed in plan order with their bars and stage.
     CHECK(ts.remaining.size() == remaining.size());
     std::size_t at = 0;
@@ -125,6 +121,94 @@ int checkStop(const Composition& reference, const std::vector<StudyWindow>& wind
     return 0;
 }
 
+int checkStop(const Composition& reference, const std::vector<StudyWindow>& windows, std::int64_t limitMs, bool expectComplete) {
+    Run run;
+    if (compose(run, limitMs)) return 1;
+    std::printf("time stop at %lld ms: %s\n", static_cast<long long>(limitMs), run.report->toJson()["time_stop"].dump().c_str());
+    const auto order = startOrder(windows);
+    CHECK(order.size() == windows.size());
+    std::set<std::string> remaining;
+    for (std::size_t i = static_cast<std::size_t>(limitMs - 1); i < order.size(); ++i) remaining.insert(order[i].key);
+    return checkStopped(reference, windows, run, remaining, expectComplete);
+}
+
+// FR-001, the provider variants. A scripted mock provider notes the part of each call.
+class CountingMock final : public ai::ModelProvider {
+public:
+    CountingMock(const Composition& reference, const std::vector<StudyWindow>& windows, bool toolUse, std::vector<std::string>& calls)
+        : reference_(reference), windows_(windows), toolUse_(toolUse), inner_(reference, windows, toolUse), calls_(calls) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto parsed = Json::parse(req.turns.front().text);
+        Json request = parsed.ok() ? std::move(parsed).take() : Json::object();
+        const StudyWindow* w = windowOfSentTask(reference_, windows_, request["task"].asString());
+        calls_.push_back(w ? w->key : std::string("unknown"));
+        if (toolUse_ || req.turns.size() == 1) return inner_.send(req);
+        request["repair"] = true;  // plan_feedback asks again in the same conversation; the mock mends its answer when it reads "repair"
+        ai::StructuredRequest again = req;
+        again.turns.front().text = request.dump();
+        return inner_.send(again);
+    }
+
+private:
+    const Composition& reference_;
+    const std::vector<StudyWindow>& windows_;
+    bool toolUse_;
+    full_song_mocks::WindowMock inner_;
+    std::vector<std::string>& calls_;
+};
+
+// The study with three sections of 8 bars: every variant is composed twice.
+gen::ComposeRequest shortStudy() {
+    gen::ComposeRequest q = referenceStudyRequest();
+    q.form = "intro:8,verse:8,outro:8";
+    return q;
+}
+
+int composeByProvider(Run& run, std::vector<std::string>& calls, WorkflowVariant variant, const Composition& reference, const std::vector<StudyWindow>& windows,
+                      std::int64_t limitMs) {
+    run.svc.emplace(ws::WorkspaceService::create(run.store, "study").take());
+    run.mainBefore = run.svc->snapshot("main").take().token.str();
+    FullSongOptions o;
+    o.request = shortStudy();
+    o.variant = variant;
+    o.workers = 1;
+    o.critiqueRounds = limitMs > 0 ? 1 : 0;
+    o.budget.maxWallMs = limitMs;
+    o.clock = [&calls] { return static_cast<std::int64_t>(calls.size()); };  // each call takes one millisecond
+    o.providers = [&reference, &windows, &calls, variant]() -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<CountingMock>(reference, windows, variant == WorkflowVariant::ToolUse, calls);
+    };
+    auto r = runFullSongWorkflow(*run.svc, o);
+    if (!r.ok()) std::fprintf(stderr, "compose failed: %s %s\n", r.error().code.c_str(), r.error().message.c_str());
+    CHECK(r.ok());
+    run.report = r.value();
+    CHECK(run.svc->snapshot("main").take().token.str() == run.mainBefore);
+    return 0;
+}
+
+// A run without a limit tells which part each call belongs to. With the limit at the last call of the `parts`-th part, the
+// same calls are made and not one more: the next part does not start, and no review asks anything.
+int checkProviderStop(WorkflowVariant variant, const Composition& reference, const std::vector<StudyWindow>& windows, std::size_t parts, bool expectComplete) {
+    Run whole, stopped;
+    std::vector<std::string> all, made;
+    if (composeByProvider(whole, all, variant, reference, windows, 0)) return 1;
+    CHECK(!whole.report->timeStop);
+    std::set<std::string> asked;
+    std::size_t calls = 0;
+    while (calls < all.size() && (asked.size() < parts || asked.count(all[calls]))) asked.insert(all[calls++]);
+    CHECK(asked.size() == parts && calls < all.size() && !asked.count("unknown"));
+    if (composeByProvider(stopped, made, variant, reference, windows, static_cast<std::int64_t>(calls))) return 1;
+    std::printf("%s: time stop after %zu calls for %zu parts, %zu calls without a limit\n", std::string(workflowVariantName(variant)).c_str(), made.size(), parts, all.size());
+    CHECK(made == std::vector<std::string>(all.begin(), all.begin() + static_cast<std::ptrdiff_t>(calls)));
+    std::set<std::string> remaining;
+    for (const auto& w : windows)
+        if (!asked.count(w.key)) remaining.insert(w.key);
+    return checkStopped(reference, windows, stopped, remaining, expectComplete);
+}
+
 int checkNoLimitUnchanged() {
     Run none, unreached;
     if (compose(none, 0) || compose(unreached, 1000000)) return 1;
@@ -148,6 +232,11 @@ MG_TEST_MAIN(time_stop_check) {
         // Stop in the last stage: the last few orchestration windows are left, some sections are complete.
         // Stop in the first stage: no section is complete, the written foundation parts are kept.
         if (checkNoLimitUnchanged() || checkStop(reference, windows, 135, true) || checkStop(reference, windows, 30, false)) return 1;
+        const Composition small = gen::composeSong(shortStudy()).take();
+        const auto parts = studyWindows(small);
+        CHECK(parts.size() > 8);
+        for (const auto variant : {WorkflowVariant::PlanOnly, WorkflowVariant::ToolUse, WorkflowVariant::PlanFeedback})
+            if (checkProviderStop(variant, small, parts, parts.size() - 1, true) || checkProviderStop(variant, small, parts, 2, false)) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
