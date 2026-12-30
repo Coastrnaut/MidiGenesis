@@ -58,7 +58,7 @@ struct CliProgram {
     mg::ai::CliOptionalSupport support;
     bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     // MG-4116 (lead ruling 2026-12-23): where each help read in full is stored under the program file's SHA-256 and
-    // version, so a later unreadable help (read twice) is confirmed by it; empty = <temp>/midigenesis-claude-help (test seam).
+    // version, so a later unreadable help (read twice) is confirmed by it; empty = claude-help in the user's data folder, MG-4858 (test seam).
     QString helpStoreDir;
     bool helpProbed = false;        // MG-4116: probeHelp ran for this program (confirmProgram runs it when not)
     int questionMs = 20000;         // how long --version and each --help may take (test seam)
