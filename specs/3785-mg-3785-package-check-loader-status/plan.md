@@ -22,7 +22,7 @@ Principles I to V: pass (offline; core untouched; tooling in CMake and C++; test
 | FR-001, FR-006, FR-007 | `cmake/start_clean.cmake` (new) | sets the clean variables, starts the program, puts them back; turns CMake's words for an abnormal end into the number |
 | FR-007 | `cmake/check_package.cmake` | calls it |
 | FR-002, FR-004, FR-005 | `tools/repo_check/checks/check_package.cpp` | status text; number of starts against the plan |
-| FR-003 | `tools/repo_check/checks/pe_imports.h` (moved out of `lab_bin.cpp`) | the list of needed DLLs, with or without the later-loaded ones |
+| FR-003 | `tools/repo_check/checks/pe_imports.h` (moved out of `lab_bin.cpp`) | the list of needed DLLs, with or without the later-loaded ones; `check_package.cpp` looks for them in the program folder, among the API set names and in System32 |
 
 ## Project Structure
 
