@@ -18,6 +18,17 @@ command does today when that folder already holds a real run:
 | `mg_evidence kit run` | refuses a folder that isn't empty |
 | `factory run --dry-run`, `factory interleave --dry-run` | write nothing into a planned run folder; another plan is refused |
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered with reversible defaults; no question went to the owner.
+
+- Q: May a dry run with practice answers use the folder of a practice run? → A: Yes, when every record in it is marked as practice; nothing real is lost.
+- Q: May a dry run without practice answers use the folder of a practice run? → A: No; MG-5229 already refuses that with a share, and one rule is easier.
+- Q: What does a record without a mark count as? → A: A real run. An old production plan without a mark is refused too; the person names another folder.
+- Q: Does the refusal come before the check of the authorization record? → A: Yes; a refused authorization writes a file into the folder.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The record of a registered experiment run survives a dry run (Priority: P1)
@@ -51,6 +62,7 @@ An operator checks an entry with a dry run and names the folder of the registere
 - The real run was stopped before it wrote a result: its request log or its running state shows it.
 - A folder holds practice records and a real one: it counts as a real run.
 - A request log without any other record doesn't say whether it is practice: it counts as a real run.
+- The authorization record is refused too: the folder is checked first, so no refusal file is written there.
 - The folder doesn't exist or is empty: as before.
 
 ## Requirements *(mandatory)*
@@ -61,6 +73,7 @@ An operator checks an entry with a dry run and names the folder of the registere
   result, a manifest or a running state of a registered run, or one of these that can't be read or doesn't name its kind.
 - **FR-002**: Every `real_validation` dry run MUST refuse an output folder that holds a record of a real run. A dry run with practice answers MAY use
   a folder whose records are all marked as practice.
+- **FR-002a**: A `real_validation` dry run without practice answers MUST refuse the folder of a practice run as well.
 - **FR-003**: A refused dry run MUST NOT create, change or delete anything in the folder, and MUST name the folder and the file it found.
 - **FR-004**: The plan of an earlier dry run MUST NOT count as a run; a production plan MUST therefore say that it is one of a dry run.
 - **FR-005**: `factory` and `mg_evidence kit run` MUST keep what they do today; the factory gets a test that a dry run on a used run folder changes
