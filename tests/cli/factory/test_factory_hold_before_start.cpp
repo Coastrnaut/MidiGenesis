@@ -17,6 +17,7 @@
 #include <QLockFile>
 #include <QProcess>
 #include <QTemporaryDir>
+#include <QThread>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -150,6 +151,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         return c;
     };
     auto typedFigures = [&](const Case& c) {  // a fresh typed reading (MG-3770), so the runner's own checks pass
+        // Figures of the second in which the last song started count as older than it, so a run that has sent something waits for the next one.
+        if (QFileInfo::exists(c.run + "/events.log")) QThread::msleep(static_cast<unsigned long>(1010 - QDateTime::currentMSecsSinceEpoch() % 1000));
         const qint64 now = QDateTime::currentSecsSinceEpoch();
         write(c.run + "/usage.json", QStringLiteral(R"({"five_hour_percent":10,"weekly_percent":20,"read_at":%1,"source":"entered"})").arg(now).toUtf8());
     };
@@ -448,9 +451,12 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
     // ---- MG-4858: the refused limit appears during the last song's check of the program: that song isn't marked and is sent later ----
     for (const bool weekly : {true, false}) {
         Case c = fresh(true);
-        typedFigures(c);
-        Out one = run(ws, withFake(c.args, fake) << "--cap-cells" << "2", c.env);
-        check(started(c, 1) && started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + one.out.toStdString());
+        QString sent;
+        for (int song = 1; song <= 2; ++song) {  // typed figures are asked for anew after every song
+            typedFigures(c);
+            sent += run(ws, withFake(c.args, fake) << "--cap-cells" << "1", c.env).out;
+        }
+        check(started(c, 1) && started(c, 2) && !started(c, 3), "MG-4858: songs 1 and 2 are sent: " + sent.toStdString());
         typedFigures(c);
         const QString record = limitRecord(weekly, QDateTime::currentSecsSinceEpoch() + 3600);
         Out two = run(ws, withFake(c.args, wrap), QStringList(c.env) << "FAKE_CLAUDE_VERSION_MARK=" + c.state + "|1|" + record);
@@ -461,7 +467,8 @@ MG_TEST_MAIN_ARGS(factory_hold_before_start, int argc, char** argv) {
         write(c.state, limitRecord(weekly, QDateTime::currentSecsSinceEpoch() - 1).toUtf8());  // its reset has come
         typedFigures(c);
         Out three = run(ws, withFake(c.args, fake), c.env);
-        check(three.code == 0 && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
+        // exit 4: figures typed in never settle a song that was sent (MG-3675), the last one included
+        check(three.code == 4 && three.out.contains("factory.usage_unsettled") && started(c, 3) && !QFileInfo::exists(cell(c, 3, 2)), "MG-4858: factory run sends song 3 once: " + three.out.toStdString());
         check(!read(c.run + "/events.log").contains("song_taken"), "MG-4833: the start that was taken back does not count as another runner's");
     }
     // ---- the same with --wait-for-reset, for the last song and for an interleave: it waits, reads the usage and sends ----

@@ -97,9 +97,9 @@ SendOutcome ok(const std::string& text) {
     o.response.isMock = true;
     return o;
 }
-SendOutcome failed(FailureKind k, const std::string& code, const std::string& msg) {
+SendOutcome failed(FailureKind k, const std::string& code, const std::string& msg, int httpStatus = 0) {
     SendOutcome o;
-    o.response.failure = makeFailure(k, code, msg);
+    o.response.failure = makeFailure(k, code, msg, httpStatus);
     return o;
 }
 
@@ -152,7 +152,7 @@ MG_TEST_MAIN(factory_cells_check) {
             o.response.model = "mock-model";
             return o;
         }
-        if (cell == 2) return failed(FailureKind::ServerError, "http.500", "planted server error");
+        if (cell == 2) return failed(FailureKind::ServerError, "http.500", "planted server error", 500);  // ruling 524: by its status, one song's failure
         return failed(FailureKind::SpendLimit, "http.402", "planted spend refusal");
     };
     RunOptions o;
