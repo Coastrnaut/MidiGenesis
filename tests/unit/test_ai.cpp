@@ -79,7 +79,7 @@ private slots:
         auto meter = compilePrompt("jazz waltz in 3/4, very experimental and complex, 90 seconds");
         QCOMPARE(meter.meter->first, 3);
         QCOMPARE(meter.meter->second, 4);
-        QCOMPARE(*meter.genre, std::string("jazz"));
+        QCOMPARE(*meter.genre, std::string("jazz_waltz"));  // a preset of its own; the longest name wins (MG-634)
         QVERIFY(!meter.tempo && !meter.key);  // not stated, so not invented
         QVERIFY(meter.creativity > 0.7);
         QVERIFY(meter.complexity > 0.7);
