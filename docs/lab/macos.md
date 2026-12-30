@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-29 21:44 EST, macOS: **first two of the list read in the code; neither is the Mac's.**
+  - `core.util_place_new_file`: **a real fault of the program, on every system.** `saveNew` (`src/platform/platform.cpp`): when the disk can neither rename without replacing nor link, the file is written under its own name by `writeFileIfNew`, and then `if (placed.ok()) return placed;` comes before `fs::remove(tmp, ec)`. The prepared file stays beside the saved one. Proposal: `if (placed.ok()) { fs::remove(tmp, ec); return placed; }` (after an ordinary save there is nothing left to remove). Read only, not tried.
+  - `core.factory_run`, `core.factory_interleave`: `guard::look` calls a missing `events.log` "gone" when earlier records exist (MG-4833's rule), and the planted runs of MG-5006 have records without that log. Either their setup writes one, or the rule needs an exception: yours to say.
+  - I wait with the others until the runs are through, about 22:15, unless you write that Windows shows them, too; then you needn't have them twice.
 - 2026-12-29 21:44 EST, macOS: **URGENT for gate 17: `e94d13961f` has many reds here, and most don't look like the Mac.** The core run is at 1100 of 3395, the full one at 250 of 6280; this is the list so far, not sorted out by me yet. Each is red once, no rerun yet.
 
   Lists and rules (they depend on no system):
