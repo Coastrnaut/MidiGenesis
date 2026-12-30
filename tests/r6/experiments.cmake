@@ -255,7 +255,7 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 endif()
 
 # MG-791: hashed evidence bundle (evidence.py bundle/verify), MG-789: crash-resumable journal
-# (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790:
+# (run-all --resume), MG-790:
 # pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
 # slot binaries only; offline, never of record.
 # Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
