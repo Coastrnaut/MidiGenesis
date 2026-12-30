@@ -17,25 +17,25 @@ Read at 7a05ba6ab5. The text under "Ledger note" is for the notes of the passed 
   tool bridge.
 - **For the person**: if the experiment tool is stopped in the middle of such a process, the tool calls until then aren't kept, and the role has to be asked again from the start.
 - **Decision**: accepted as it is (ruling 504).
-- **Condition for lifting the ban on `real_validation`**: a run through Claude Code that stopped in the middle of a role is counted as spent and is never continued by itself; asking again is a new run that a person starts. If turns are to be continued, the journal needs its own id first.
-- **Ledger note**: "MG-5232: FR-008 holds where a journal is given; the experiment tool gives none for Claude Code, because one process can't be continued turn by turn. Accepted (ruling 504). Before real_validation is allowed again: a run stopped in the middle of a role counts as spent and is
-  never continued by itself."
+- **Condition for lifting the ban on `real_validation`**: a run through Claude Code that stopped in the middle of a role isn't continued by itself. A process that started and brought no saved answer counts as a request that may have gone out, and the program never starts it again by itself. This holds today for runs with a checkpoint: the start is written first, and such a process is refused as `real.uncertain`, "not restarted" (tests/tools/real_validation.cpp, `runCliLoopCell`). Without a checkpoint there is nothing to continue. Asking again is a person's step. If turns are to be continued, the journal needs its own id first.
+- **Ledger note**: "MG-5232: FR-008 holds where a journal is given; the experiment tool gives none for Claude Code, because one process can't be continued turn by turn. Accepted (ruling 504). Before real_validation is allowed again: a process that started and brought no saved answer counts as a request that may have gone out, and the
+  program never starts it again by itself. This holds today for runs with a checkpoint (`real.uncertain`). Asking again is a person's step."
 
 ## MG-3592: stop after a scope leak
 
 A scope leak is an AI answer that changes notes outside the asked place.
 
 - **Promised**: FR-006, "The live protocol MUST stop on scope leak".
-- **Today**: such an answer is refused and the song stays as it is. The leak is written beside the call (src/gui/cli_verb_transport.cpp:221) and named in the record that is made afterwards (src/cli/studio/studio_proof_d.cpp:116-119). The check before a send (src/ai/cli_send_guard.cpp, `decideSend`)
+- **Today**: such an answer is refused and the song stays as it is. The leak is written beside the call (src/gui/cli_verb_transport.cpp:221) and named in the record afterwards only if the outcomes file is given with `--outcomes` (src/cli/studio/studio_proof_d.cpp:116-119); without it the row says "not_recorded" and no leak is counted. The check before a send (src/ai/cli_send_guard.cpp, `decideSend`)
   doesn't look at it, so the next send of proof D can start. A failed writing of the leak isn't told.
 - **For the person**: at most three more sends of the subscription after a leak; no notes are lost.
 - **Decision**: own id, MG-5357 (the lead's decision of 2026-12-29).
 - **MG-5357**: "Proof D starts no further send after a scope leak".
-  - *Scope*: the check before a send of proof D reads the outcomes beside the calls of proof D.
-  - *AC-1*: after an outcome with a scope leak, the next send of proof D is refused with the reason, and nothing is started. Planted: the check ignores the outcome.
-  - *AC-2*: an outcome that is missing, damaged or couldn't be written counts as "not known" and refuses as well, with its own reason.
+  - *Scope*: the check before a send of proof D knows whether an earlier answer of proof D leaked, in every song.
+  - *AC-1*: after an outcome with a scope leak, the next send of proof D is refused with the reason, and nothing is started. Planted: the check ignores the leak.
+  - *AC-2*: a check that is missing, damaged or couldn't be written counts as "not known" and refuses as well, with its own reason. An answer lost in a crash doesn't end proof D for good; the spec of MG-5357 says how.
   - *AC-3*: sends outside proof D are as before.
-- **Ledger note**: "MG-5232: FR-006's stop on a scope leak isn't enforced before the next send; the leak is refused, recorded and named afterwards. MG-5357 builds it. The weekly stop at 79% in the same sentence is replaced by the owner's
+- **Ledger note**: "MG-5232: FR-006's stop on a scope leak isn't enforced before the next send; the leak is refused and recorded, and is named in the record afterwards only if the outcomes file is given with `--outcomes`. MG-5357 builds it. The weekly stop at 79% in the same sentence is replaced by the owner's
   decisions 338 and 341 (100%)."
 
 ## MG-3662: a usage reading every five minutes during a run

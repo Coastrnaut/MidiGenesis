@@ -21,7 +21,7 @@ Method: every call of a provider's `send` and of the tool loop in `src/`, by sea
 |---|---|---|---|
 | src/gui/ai_connection.cpp:813 | "Vary with AI", 1 to 8 requests | yes | MG-4048; the list after a failed storing: MG-4400 (open) |
 | src/orchestration/roles/role.cpp:603, without tools | Composer: "Start session", "Approve plan and generate" | yes, each proposal as it arrives | MG-4103 (passed) |
-| src/orchestration/durable_role_loops.cpp:207 and src/workspace/durable_tool_loop.cpp:693, with tools | the same | yes, each turn | as in R5 |
+| src/orchestration/durable_role_loops.cpp:318 with src/workspace/durable_tool_loop.cpp:693, with tools | the same | yes, each turn. The way without a record (:207) is open only to models that can't charge; a paid one is refused there | as in R5 |
 | src/ai/factory/factory_run.cpp:2451 | a factory run | yes, each reply before the next song | as in R5 |
 | src/orchestration/sentence_song.cpp:396 (send at src/gui/brief_editor.cpp:757) | a song from a sentence, with repairs | yes, the first chart before a repair | as in R5 |
 
@@ -50,7 +50,7 @@ src/cli_ws/studio_host.cpp:787 (local model only); src/qt/factory_cli_route.cpp:
 | src/mcp/studio/studio_roles.cpp:433, :436 | mock or replayed answers only |
 | src/orchestration/pairwise_judge.cpp:824 | its only caller, src/cli/judge_cli.cpp:117, uses mock judges; the listening panel only shows a stored decision |
 | src/composer/album_bible_arm.cpp:127 | its only caller, src/cli/studio/studio_auto.cpp:914, passes a stand-in that answers nothing |
-| src/orchestration/full_song_workflow.cpp:809, :821, :856 | the MCP tool runs the offline variant only |
+| src/orchestration/full_song_workflow.cpp:809, :821, :856 | the MCP tool and the command line (src/cli_ws/ws_cli.cpp:2645) run the offline variant only |
 | src/evolution/comparative_benchmark.cpp:584, :595 | `studio lab` runs offline; the arms that ask an AI are run by the experiment tool |
 | src/orchestration/concurrent_realisation.cpp:83, long_plan.cpp:84, plan_rule_arms.cpp:102 and :107, plan_tool_loop.cpp:72, batch_campaign.cpp:860 | no caller in `src/` |
 | src/ai/bar_diff_request.cpp:188 | no caller in `src/` |
