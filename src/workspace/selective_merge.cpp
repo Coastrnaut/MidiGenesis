@@ -1998,7 +1998,8 @@ std::string restPartText(const RestPart& p) {
     return text + ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
 }
 
-std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
+namespace {
+std::vector<std::string> placeTexts(const StagedMerge& staged, const std::vector<std::string>& items) {
     std::vector<std::string> texts;
     for (const RestPart& part : restParts(staged, items))
         if (part.track) texts.push_back(restPartText(part));
@@ -2026,8 +2027,43 @@ std::string changesText(const StagedMerge& staged, const std::vector<std::string
         else if (kind == "version") texts.push_back("an earlier merge whose versions cannot be read");
         else texts.push_back(item);
     }
+    return texts;
+}
+}  // namespace
+
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
     std::string out;
-    for (const std::string& text : texts) out += (out.empty() ? "" : "; ") + text;
+    for (const std::string& text : placeTexts(staged, items)) out += (out.empty() ? "" : "; ") + text;
+    return out;
+}
+
+std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const RevisionEnvelope& now) {
+    const VersionDiff diff = diffEnvelopes(seen, now);
+    if (!diff.fromHash.empty() && diff.fromHash == diff.toHash) return {};
+    StagedMerge two;  // only the two songs, for the names and bars
+    two.current = seen;
+    two.incoming = now;
+    std::vector<std::string> notes;
+    for (const NoteChange& n : diff.notes) notes.push_back("note:" + std::to_string(n.note));
+    std::vector<std::string> out = placeTexts(two, notes);
+    for (const TrackChange& t : diff.tracks)
+        for (const std::string& name : placeTexts(two, {"track:" + std::to_string(t.track)}))
+            out.push_back(name + (t.kind == DiffKind::Added ? ": added" : t.kind == DiffKind::Removed ? ": removed" : ": its settings"));
+    std::vector<std::string> items;
+    for (const ChordChange& c : diff.chords) items.push_back("chord:" + std::to_string(c.start));
+    for (const SectionChange& s : diff.sections) items.push_back("section:" + std::to_string(s.startBar));
+    std::set<std::string> song;
+    for (const LockChange& l : diff.locks) {
+        if (l.subject == LockSubject::Region) song.insert("a locked region");
+        else items.push_back("lock:" + std::string(lockSubjectName(l.subject)) + ":" + l.identity);
+    }
+    for (std::string& text : placeTexts(two, items)) out.push_back(std::move(text));
+    if (diff.plan) song.insert("the plan");
+    if (!diff.constraints.empty()) song.insert("the song's rules");
+    for (const std::string& s : diff.song)
+        song.insert(s == "title" ? "the title" : s == "key" || s == "key_changes" ? "the key" : s == "tempos" ? "the tempo" : s == "meters" ? "the metre" : "other song settings");
+    out.insert(out.end(), song.begin(), song.end());
+    if (out.empty()) out.push_back("other details of the song");
     return out;
 }
 

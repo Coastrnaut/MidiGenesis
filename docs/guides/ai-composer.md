@@ -396,7 +396,8 @@ You choose a mode for each song session. The run policy panel shows, before you 
 - **Autonomous.** Nothing happens before your explicit start, which records the limits (requests, elapsed time and cost)
   and what happens to results (place valid results on the draft, or hold everything for you). Before every provider
   request the limits are checked; when one is reached, no further task starts. Results go to the draft branch only.
-  Main changes only when you promote the draft.
+  Main changes only when you promote the draft. If main has changed since the window last showed it,
+  **Promote draft** names what changed and asks first; No is the default answer.
 
 In every mode locks always apply, agents never write main, and nothing is sent without consent where consent is
 required. Changing the run policy applies to future tasks only: tasks already running, waiting for review or uncertain

@@ -159,6 +159,9 @@ std::string restPartText(const RestPart& part);
 // The same changes for a person: notes by track and bars, a track by its name, chords and sections by their bar, a lock by what it
 // locks. Any other part keeps its name ("tempo"). Separated by "; ".
 std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items);
+// MG-5308: what `now` has that `seen` does not, for a person: notes by track and bars, tracks, chords, sections, locks, and the
+// song's settings by name. Empty only when the content is the same; "other details of the song" when nothing else can be named.
+std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const RevisionEnvelope& now);
 // MG-5351: `renumbered` for a person: each track with name, old and new number, then its notes by bars with the pairs of the first five.
 // Empty when nothing got a new number. Contract: specs/5351-mg-5351-merge-window-names-new-numbers/contracts/new-numbers-text.md.
 std::string newNumbersText(const StagedMerge& staged);
