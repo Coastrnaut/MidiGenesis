@@ -62,5 +62,5 @@ T009, T010 and T011 can be written beside each other after T007. T012 is indepen
 
 ## Phase 8: Outside review (2026-12-25)
 
-- [ ] T015 Slot redoAndDiscardKeepTheMarks in tests/gui/test_mg4428_edited_candidate_marks.cpp: Undo and Redo of the Edit menu, then the tab's Undo, Discard of child and parent, and the applied version restored, all with the marks of FR-007 (written 2026-12-25; not built)
+- [x] T015 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.mg_4428.fr007_redo_discard_keep_marks no. 2542 Passed) Slot redoAndDiscardKeepTheMarks in tests/gui/test_mg4428_edited_candidate_marks.cpp: Undo and Redo of the Edit menu, then the tab's Undo, Discard of child and parent, and the applied version restored, all with the marks of FR-007 (written 2026-12-25; not built)
 - [ ] T016 FR-010 and contracts/edited-candidate.md say what an earlier build shows for a kept child with the note of its edit (provenance.md CHK016); written 2026-12-25 from the record reader before c68da9a30b, which checks no unknown field; CHK016 waits for the outside reader
