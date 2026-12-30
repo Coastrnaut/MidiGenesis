@@ -1694,9 +1694,9 @@ Status ComposerSessionService::storeRejections() {
 // The song's own connection waits 5 seconds while another program writes; this one waits a quarter of a second.
 void ComposerSessionService::tryRejectionsSoon() {
     if (unstoredRejections_.empty() || !persistsHere()) return;
-    ws::SqliteOptions soon;
-    soon.busyTimeoutMs = 250;
-    auto store = ws::SqliteWorkspaceStore::open(QDir(doc_->workspaceFolder()).filePath(q(ws::kDatabaseFileName)).toStdString(), soon);
+    const auto open = doc_->workerStoreFactory(250);
+    if (!open) return;
+    auto store = open();
     if (!store.ok()) return;
     if (auto song = ws::WorkspaceService::open(*store.value()); song.ok()) (void)storeRejectionsIn(song.value());
 }

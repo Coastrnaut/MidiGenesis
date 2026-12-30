@@ -2123,7 +2123,7 @@ private slots:
             for (const char* n : {"TEMP", "TMP", "TMPDIR"}) qputenv(n, QDir::toNativeSeparators(dir).toLocal8Bit());
             return dir;
         };
-        const std::int64_t t = 1'800'000'000;
+        std::int64_t t = 1'800'000'000;
         const auto route = [&] {
             auto r = std::make_unique<CliStudioRoute>(root.filePath("cli-route.json"), QString());
             CliProgram p;

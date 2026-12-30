@@ -1242,11 +1242,13 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
-StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory() const {
+StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory(int waitMs) const {
     if (!ws_ || !ws_->lock || ws_->dbPath.empty()) return {};
     const std::string db = ws_->dbPath;
-    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
-        auto s = ws::SqliteWorkspaceStore::open(db, ws::SqliteOptions{});  // this thread's own connection
+    return [db, waitMs]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+        ws::SqliteOptions o;
+        o.busyTimeoutMs = waitMs;
+        auto s = ws::SqliteWorkspaceStore::open(db, o);  // this thread's own connection
         if (!s.ok()) return s.error();
         return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
     };
