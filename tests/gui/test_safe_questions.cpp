@@ -525,6 +525,7 @@ const Question kQuestions[] = {
     {"gui/revision_request_panel.cpp", "Send again", "No", Kind::Risky, "sendAgain"},
     {"gui/role_config_panel.cpp", "Consent needed", "No", Kind::Risky, "consentOfARole"},
     {"gui/session_controls_bar.cpp", "Cancel run", "No", Kind::Risky, "cancelRun"},
+    {"gui/merge_dialog.cpp", "Merge from branch", "No", Kind::Risky, "test_mg5350_changed_branch::mergeNoKeepsTheBranch"},
     {"gui/session_controls_bar.cpp", "Promote draft", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/side_by_side_panel.cpp", "Promote candidate", "No", Kind::Risky, "source only: no send, consent or paid work"},
     {"gui/storage_dialog.cpp", "Remove candidates", "No", Kind::Risky, "removeCandidates"},

@@ -128,7 +128,7 @@ A yes counts only for the version the question was about.
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the tested cases with a branch changed by another writer, no version is stored before a yes to a question that names the change.
-- **SC-002**: After a No, no branch has a new version.
+- **SC-002**: After a No, no branch has a new version, but for an edit of the person that was stored at the press.
 - **SC-003**: After a yes, both the other writer's change and the merged or promoted change are in the branch.
 - **SC-004**: With an unchanged branch the number of questions is the same as before this feature.
 
