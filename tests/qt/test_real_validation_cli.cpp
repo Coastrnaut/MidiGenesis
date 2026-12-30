@@ -234,7 +234,25 @@ void TestRealValidationCli::cliRunRefusesAMisspelledSwitch() {
 void TestRealValidationCli::apiKeyVariableRefuses() {
     qputenv("ANTHROPIC_API_KEY", "planted-fake-not-a-key");
     const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("key")} + fakeSingle());
+    // MG-5356: a dry run that names the folder of a run is refused before this check could write its file there.
+    const QByteArray real = R"({"schema":"a.run/1","committed_usd":1.5})";
+    int held[2] = {-1, -1}, n = 0;
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("key-held-") + cmd);
+        QFile f(out + "/result.json");
+        if (QDir().mkpath(out) && f.open(QIODevice::WriteOnly) && f.write(real) == real.size()) {
+            f.close();
+            held[n] = run(cmd, QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", out} + fakeSingle());
+        }
+        ++n;
+    }
     qunsetenv("ANTHROPIC_API_KEY");
+    for (const int refused : held) QCOMPARE(refused, 2);
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("key-held-") + cmd);
+        QCOMPARE(QDir(out).entryList(QDir::Files | QDir::Hidden), QStringList{"result.json"});
+        QCOMPARE(readAll(out + "/result.json"), real);
+    }
     QCOMPARE(code, 3);
     const QByteArray rec = readAll(QDir(path("key")).filePath("cli-preflight-refused.json"));
     QVERIFY(rec.contains("ANTHROPIC_API_KEY"));

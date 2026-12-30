@@ -239,7 +239,7 @@ std::string recordNotFromADryRun(const fs::path& dir) {
         dry = true;
     }
     if (dry) return {};
-    for (const char* name : {"attempts.jsonl", "result.md", "deviations.md"}) {  // these don't say what kind of run wrote them
+    for (const char* name : {"attempts.jsonl", "result.md", "deviations.md", "runner-run.json"}) {  // these don't say what kind of run wrote them
         std::error_code ec;
         const auto size = fs::file_size(dir / name, ec);
         if (!ec && size > 0) return name;
@@ -373,13 +373,15 @@ Outcome runEntryCommand(const Args& a) {
         if (auto v = a.value("sealed-list")) sealedList = resolvePath(pathFromUtf8(*v));
         guard::refuseSealedOrPaid(guard::loadGuardInputs(root, named, sealedList), {eid}, "entry " + eid);
     }
-    if (!registered) {  // MG-5356: the files of an earlier run are removed below; those of a registered run never are
-        const fs::path dir = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out")))
-                                            : root / pathFromUtf8(kDryResults) / ("E-" + nn2(eid.substr(1)));
-        if (const std::string held = recordNotFromADryRun(dir); !held.empty())
-            throw EvidenceError(kExitRefused, "evidence.refused.out_holds_run",
-                                pathToUtf8(dir.filename()) + " holds the " + held +
-                                    " of a registered run, or of one whose kind can't be read; nothing was changed. Name another --out folder.");
+    if (!registered) {  // MG-5356: the files of an earlier run are removed or replaced below; those of a registered run never are
+        const auto refuseHeld = [](const fs::path& dir, const std::string& option) {
+            if (const std::string held = recordNotFromADryRun(dir); !held.empty())
+                throw EvidenceError(kExitRefused, "evidence.refused.out_holds_run",
+                                    pathToUtf8(dir.filename()) + " holds the " + held +
+                                        " of a registered run, or of one whose kind can't be read; nothing was changed. Name another " + option + " folder.");
+        };
+        refuseHeld(a.value("out") ? resolvePath(pathFromUtf8(*a.value("out"))) : root / pathFromUtf8(kDryResults) / ("E-" + nn2(eid.substr(1))), "--out");
+        if (const auto copy = a.value("evidence-dir")) refuseHeld(resolvePath(pathFromUtf8(*copy)), "--evidence-dir");
     }
     const FreezeLoad loaded = loadFreezeEntries(root);
     const FreezeEntry* e = loaded.find(eid);

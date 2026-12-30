@@ -166,6 +166,7 @@ void outHoldsRun(const fs::path& work) {
         {"no-mode", {{"result.json", R"({"entry": "E01"})"}}, "result.json"},
         {"only-attempts", {{"attempts.jsonl", "{}\n"}}, "attempts.jsonl"},
         {"only-text", {{"result.md", "# Result"}}, "result.md"},
+        {"only-runner", {{"runner-run.json", "{}"}}, "runner-run.json"},
         {"dry", {{"result.json", dry}, {"manifest.json", dry}, {"attempts.jsonl", "{}\n"}, {"result.md", "# Result"}}, ""},
         {"dry-stopped", {{".mg-run/state.json", dry}, {"attempts.jsonl", "{}\n"}}, ""},
         {"empty", {{"attempts.jsonl", ""}}, ""},
@@ -188,6 +189,24 @@ void outHoldsRun(const fs::path& work) {
             check(r.message.find(" holds the " + c.held + " of a registered run") != std::string::npos, "the refusal names the file: " + r.message);
             check(filesOf(out) == before, "nothing changed: " + at);
         }
+    // The same for the folder that gets a copy of the files; the output folder is free.
+    for (const Case& c : cases) {
+        if (c.name == "stopped" || c.name == "dry-stopped") continue;  // a copy holds no running state
+        const fs::path copy = work / ("copy-" + c.name), out = work / ("copy-" + c.name + "-out");
+        for (const auto& [name, text] : c.files) write(copy / pathFromUtf8(name), text);
+        const auto before = filesOf(copy);
+        const Run r = cli({"run", "--entry", "E01", "--root", pathToUtf8(root), "--dry-run", "--out", pathToUtf8(out), "--evidence-dir", pathToUtf8(copy),
+                           "--status-records", pathToUtf8(rec)});
+        const std::string at = "copy " + c.name + " (got " + r.code + ")";
+        if (c.held.empty()) {
+            check(r.code != "evidence.refused.out_holds_run", "a dry run's own copy goes on: " + at);
+            continue;
+        }
+        check(r.exit == 7 && r.code == "evidence.refused.out_holds_run", "refused: " + at);
+        check(r.message.find(" holds the " + c.held + " of a registered run") != std::string::npos && r.message.find("--evidence-dir") != std::string::npos,
+              "the refusal names the file and the option: " + r.message);
+        check(filesOf(copy) == before && !fs::exists(out), "nothing changed or made: " + at);
+    }
 }
 
 void single(const fs::path& work) {

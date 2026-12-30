@@ -1442,14 +1442,25 @@ void TestRealValidationAuthz::anyDryRunLeavesTheRecordOfARunAlone() {
     int n = 0;
     for (const auto& [cmd, args] : dryRuns())
         for (const bool practice : {false, true})
-            for (const char* record : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "study.sqlite", "aisong.sqlite",
-                                       "wire.jsonl", "wire-claude.jsonl", "wire-qwen.jsonl"}) {
+            for (const char* record : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "cli-cells.jsonl",
+                                       "cli-usage.jsonl", "study.sqlite", "aisong.sqlite", "wire.jsonl", "wire-claude.jsonl", "wire-qwen.jsonl"}) {
                 const QString name = QString("real-out-%1").arg(++n);
                 QVERIFY(put(name, record, real));
                 const auto before = filesOf(name);
                 const Dry d = plainDryRun(cmd, args, name, practice);
                 QVERIFY2(d.code == 2 && d.text.contains("real.out_holds_run: ") && d.text.contains(record), qPrintable(QString("%1 %2: %3").arg(cmd, record, d.text)));
                 QCOMPARE(filesOf(name), before);
+            }
+    // A key check beside the dry run writes result.json: it is refused in a folder with any record, also one of practice.
+    for (const auto& [cmd, args] : dryRuns())
+        for (const char* mark : {"false", "true"})
+            for (const char* record : {"result.json", "wire.jsonl"}) {
+                const QString name = QString("real-out-%1").arg(++n);
+                QVERIFY(put(name, record, QByteArray(R"({"schema":"a.run/1","mock":)") + mark + "}"));
+                const auto held = filesOf(name);
+                const Dry k = plainDryRun(cmd, args, name, true, {"--preflight", "yes"});
+                QVERIFY2(k.code == 2 && k.text.contains("real.out_holds_run: ") && k.text.contains(record), qPrintable(QString("%1 %2: %3").arg(cmd, record, k.text)));
+                QCOMPARE(filesOf(name), held);
             }
     // A refused authorization writes a file into the folder, so the folder is looked at first.
     QVERIFY(put("real-auth", "result.json", real) && put("real-auth-record", "auth.json", "{not json"));
@@ -1467,6 +1478,7 @@ void TestRealValidationAuthz::practiceDryRunKeepsToPracticeFolders() {
         const QString own = QString("mock-own-") + cmd, mixed = QString("mock-mixed-") + cmd, plan = QString("mock-plan-") + cmd;
         for (const QString& name : {own, mixed})
             QVERIFY(put(name, "result.json", practice) && put(name, "cells.jsonl", name == mixed ? real : practice) && put(name, "wire.jsonl", "{}\n") &&
+                    put(name, "cli-cells.jsonl", practice) && put(name, "cli-usage.jsonl", practice) &&
                     put(name, "study.sqlite", "x") && put(name, "study.run-mark.json", practice));
         const auto before = filesOf(own), mixedBefore = filesOf(mixed);
         const Dry refused = plainDryRun(cmd, args, own, false);

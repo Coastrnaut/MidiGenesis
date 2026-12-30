@@ -10190,23 +10190,24 @@ int runFolderGate(const Args& a, const QString& cmd) {
 }
 
 // MG-5229, MG-5356: a dry run never writes into a folder that holds a run; one with practice answers may use the folder of a practice
-// run. A record without a practice mark counts as real. It stands before the authorization check, which writes into the folder.
+// run. A record without a practice mark counts as real. It stands before the backend and the authorization check, which write a refusal
+// into the folder. A key check beside the dry run writes result.json, so it needs a folder without any record.
 // Reads only. 0 = go on, 2 = refused.
 int dryRunFolderGate(const Args& a) {
     const QString outDir = a.get("out");
-    if (a.get("dry-run") != "yes" || a.get("preflight") == "yes" || outDir.isEmpty()) return 0;  // a key check beside it is no dry run
-    const bool mock = a.get("mock") == "yes";
+    if (a.get("dry-run") != "yes" || outDir.isEmpty()) return 0;
+    const bool mock = a.get("mock") == "yes" && a.get("preflight") != "yes";
     const QDir folder(outDir);
     bool practiceSeen = false;
     // The request logs come last: they have no mark, so they are practice only beside a record that is.
-    for (const char* name : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "study.sqlite", "aisong.sqlite", "wire.jsonl",
-                             "wire-claude.jsonl", "wire-qwen.jsonl"}) {
+    for (const char* name : {"result.json", "summary.json", "stages.json", "preflight.json", "cells.jsonl", "cli-cells.jsonl", "cli-usage.jsonl", "study.sqlite",
+                             "aisong.sqlite", "wire.jsonl", "wire-claude.jsonl", "wire-qwen.jsonl"}) {
         const QString file = name, path = folder.filePath(file);
         if (!QFileInfo::exists(path)) continue;
         bool practice = practiceSeen;
         if (!file.startsWith("wire")) {
             Json record;
-            if (file == "cells.jsonl") {
+            if (file.endsWith("cells.jsonl") || file == "cli-usage.jsonl") {
                 QFile f(path);
                 if (f.open(QIODevice::ReadOnly))
                     if (const auto row = Json::parse(f.readLine().trimmed().toStdString()); row.ok()) record = row.value();
@@ -10964,12 +10965,12 @@ int run(const QStringList& args) {
     if (cmd == "dry-compare") return cmdDryCompare(a);  // MG-1378: reads two run folders, writes only --out; nothing is sent
     if (cmd == "gen-replay") return cmdGenReplay(a);  // MG-1147: no authorization, share, key or chain  // MG-1145: no authorization, share, key or chain; writes one file
     if (cmd == "fullsong-summary") return cmdFullsongSummary(a);  // MG-1134: reads run folders, writes one file
+    if (const int code = dryRunFolderGate(a); code != 0) return code;  // MG-5356: first; every later check may write into the folder
     if (const int code = parseBackend(a, command); code != 0) return code;  // MG-1215: --backend and the CLI options
     if (const int code = paidCheckpointGate(a, cmd); code != 0) return code;
     if (cmd == "fullsong")  // MG-1134: a checkpoint of other settings is refused before the authorization and the share
         if (const int code = fullsongCheckpointGate(a); code != 0) return code;
     if (const int code = runFolderGate(a, cmd); code != 0) return code;
-    if (const int code = dryRunFolderGate(a); code != 0) return code;
     if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = spendLockGate(); code != 0) return code;
     // MG-4538: in a test program a run without stand-ins ends here, before the share, the key ring's ledger, a key, a program or a
