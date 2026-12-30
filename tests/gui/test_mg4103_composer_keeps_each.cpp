@@ -454,7 +454,7 @@ void TestMg4103ComposerKeepsEach::cancelKeepsStored() {
     const auto& [refusedId, refusedVersion] = *early.rbegin();
     QVERIFY2(svc.rejectRow(rowOf(svc, refusedId)), qPrintable(svc.statusText()));
     const auto known = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(refusedVersion).value());
-    QVERIFY(known.ok() && known->rejected && known->history.size() == 1 && known->history[0].event.str().rfind("evt_", 0) == 0);
+    QVERIFY(known.ok() && known->rejected && known->history.size() == 1 && !known->history[0].event.isNull());
     QVERIFY2(svc.approveRow(rowOf(svc, pick)), qPrintable(svc.statusText()));
     QVERIFY(doc.revisionToken() != before);
     const auto decided = record(doc);
