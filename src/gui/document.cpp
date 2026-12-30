@@ -590,9 +590,13 @@ std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     };
 }
 
-Result<ws::EarlierSends> StudioDocument::earlierSends() const {
-    if (!ws_) return ws::EarlierSends{};
-    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
+ws::EarlierSends StudioDocument::earlierSends() const {
+    if (!ws_) {
+        ws::EarlierSends none;
+        none.noFolder = true;
+        return none;
+    }
+    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString(), studioDataFolder_.toStdString());
 }
 
 bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* error) {

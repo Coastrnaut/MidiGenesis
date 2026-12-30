@@ -317,6 +317,19 @@ std::string journalNameUnder(const std::filesystem::path& folder, const std::fil
 // Reads folder/projects/<projectKey(projectId)>/calls.jsonl, and (ruling 450) the open calls marked `no_stored_song` of every
 // other project folder. Never writes or creates; a missing folder or file gives an empty result.
 OpenCallsRead openCallsOf(const std::filesystem::path& folder, const std::string& projectId);
+// MG-5354: every recorded request of the song `projectId`: those of its own record, and those of a New song window whose
+// `song-stored` mark names it (also while it is being stored). Stand-ins are left out; without a closing line `ended` is false.
+struct SongSend {
+    std::int64_t at = 0;  // ms, UTC
+    std::string model;
+    bool ended = false;
+};
+struct SongSends {
+    std::vector<SongSend> sends;
+    std::size_t damagedLines = 0;  // lines that can't be read or that a newer version wrote: each may be one more request
+    bool unreadable = false;       // a record is there that can't be read, or it is gone although its costs show requests
+};
+SongSends songSends(const std::filesystem::path& folder, const std::string& projectId);  // reads only
 // Test seam (T076): runs after openCallsOf has read calls.jsonl and before it reads the journal; empty to clear.
 void setOpenCallsAfterRecordReadForTest(std::function<void()> hook);
 // MG-4803: the answers not kept of every song that never had a folder (the New song with AI window), whatever its project. Their

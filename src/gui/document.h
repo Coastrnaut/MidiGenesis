@@ -258,8 +258,11 @@ public:
     PrivateMarks presentPrivateMarks() const;
     // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
     std::function<PrivateMarks()> privateMarksSource() const;
-    // MG-4341: the recorded sends of this song (ws::earlierSends); none for a song file without a folder, which keeps no such record.
-    Result<ws::EarlierSends> earlierSends() const;
+    // MG-4341, MG-5354: the recorded sends of this song from every place (ws::earlierSends). A song without a folder has no record.
+    ws::EarlierSends earlierSends() const;
+    // MG-5354: the folder that holds claude-cli and claude-api, set by the window; empty: not known.
+    void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
+    QString studioDataFolder() const { return studioDataFolder_; }
     // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
@@ -562,6 +565,7 @@ signals:
 
 private:
     Composition songForCopy(const Composition& song) const;  // MG-4340: for a file outside the song folder, with the present private marks
+    QString studioDataFolder_;
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
     OtherSongQuestion otherSongQuestion_;    // MG-4349
     std::optional<bool> padBassGuard_;  // MG-1544

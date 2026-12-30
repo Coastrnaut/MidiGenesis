@@ -7,11 +7,13 @@
 #include <mutex>
 #include <set>
 
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/utc_time.h"
 
 namespace mg::ws {
 
@@ -152,59 +154,190 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
     return song;
 }
 
-Result<EarlierSends> earlierSends(WorkspaceStore& store, const std::string& folder) {
-    EarlierSends all;
-    std::vector<EarlierSend>& out = all.sends;
-    const auto toTheSecond = [](std::string at) {  // the two records keep the time with and without a fraction
-        if (const auto dot = at.find('.'); dot != std::string::npos && at.ends_with('Z')) at.replace(dot, std::string::npos, "Z");
-        return at;
-    };
-    auto reader = store.read();
-    if (!reader.ok()) return reader.error();
-    auto rows = reader.value()->providerAuditEntries(1000000);
-    if (!rows.ok()) return rows.error();
-    for (const auto& r : rows.value()) {
-        if (r.mock || r.outcome == AuditOutcome::Refused) continue;
-        out.push_back({toTheSecond(formatUtc(r.createdAt)), (r.providerName.empty() ? r.providerProfile : r.providerName) + (r.model.empty() ? "" : " " + r.model)});
+// MG-5354: where a send of a song is recorded, and what the notice says about it.
+namespace {
+namespace fs = std::filesystem;
+
+const char* const kOwnRecord = "this song's own record";
+const char* const kCliRecord = "the record of Claude Code calls";
+const char* const kApiRecord = "the record of Claude API calls";
+const char* const kCliStartSchema = "mg.studio_cli_start/1";  // written by the studio's Claude Code route
+
+std::string toTheSecond(std::string at) {  // the records keep the time with and without a fraction
+    if (const auto dot = at.find('.'); dot != std::string::npos && at.ends_with('Z')) at.replace(dot, std::string::npos, "Z");
+    return at;
+}
+std::string named(const std::string& ai, const std::string& model) { return ai + (model.empty() ? "" : " " + model); }
+
+// The exchanges and the booked requests of the song's own store. False when a part of them can't be read.
+bool addOwnRecord(StoreReader& reader, std::vector<EarlierSend>& out) {
+    auto rows = reader.providerAuditEntries(1000000);
+    auto periods = reader.sessionBudgets();
+    std::set<std::string> known;  // booked requests that an exchange names
+    if (rows.ok())
+        for (const auto& r : rows.value()) {
+            if (r.attempt) known.insert(r.attempt->str());
+            if (r.mock || r.outcome == AuditOutcome::Refused) continue;
+            out.push_back({toTheSecond(formatUtc(r.createdAt)), named(r.providerName.empty() ? r.providerProfile : r.providerName, r.model)});
+        }
+    if (!rows.ok() || !periods.ok()) return false;
+    // A booked request that was given to the network and has no exchange: the program may have stopped before the answer was recorded.
+    for (const auto& period : periods.value()) {
+        auto booked = reader.providerAttempts(period.id);
+        if (!booked.ok()) return false;
+        for (const auto& a : booked.value()) {
+            const std::string kind = a.providerProfile.starts_with("cli-") ? a.providerProfile.substr(4) : a.providerProfile.substr(0, a.providerProfile.find(':'));
+            const bool standIn = kind == "mock" || kind == "replay";
+            if (standIn || !a.dispatched || a.state == AttemptState::FailedUnsent || known.count(a.id.str()) != 0) continue;
+            const bool open = a.state == AttemptState::Dispatched || a.state == AttemptState::Uncertain;
+            out.push_back({toTheSecond(formatUtc(a.createdAt)), named(a.providerProfile, a.model), open});
+        }
     }
-    const auto calls = pathFromUtf8(folder) / "provider" / "claude-cli" / "calls.jsonl";
+    return true;
+}
+
+// The lines of base/parts.../name; nothing for a missing folder or file, nullopt when something is there that can't be read.
+std::optional<std::vector<RecordLine>> linesUnder(fs::path at, const std::vector<std::string>& parts, const char* name) {
     std::error_code ec;
-    const bool there = !folder.empty() && std::filesystem::exists(calls, ec);
-    if (ec) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};  // never taken as "no calls"
-    if (there) {
-        const auto lines = readRecordLines(calls);
-        if (!lines.ok()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
-        for (const auto& line : lines.value()) {
+    for (std::size_t i = 0; i <= parts.size(); ++i) {
+        if (i > 0) at /= pathFromUtf8(parts[i - 1]);
+        const bool there = fs::exists(at, ec);
+        if (ec) return std::nullopt;
+        if (!there) return std::vector<RecordLine>{};
+        if (!fs::is_directory(at, ec)) return std::nullopt;
+    }
+    auto lines = readRecordLines(at / name);
+    if (!lines.ok()) return std::nullopt;
+    return std::move(lines).take();
+}
+
+struct CliStarts {
+    std::vector<Json> starts;
+    std::set<std::string> notStarted;
+    std::set<std::string> songs;  // the songs that the calls of a New song window went into
+    std::size_t damaged = 0;
+};
+CliStarts startsIn(const std::vector<RecordLine>& lines) {
+    CliStarts s;
+    for (const RecordLine& line : lines) {
+        const auto j = Json::parse(line.text);
+        const std::string event = j.ok() && j.value().isObject() && j.value()["schema"].asString() == kCliStartSchema ? j.value()["event"].asString() : std::string();
+        if (event == "start") s.starts.push_back(j.value());
+        else if (event == "not_started") s.notStarted.insert(j.value()["id"].asString());
+        else if (event == "song_stored") s.songs.insert(j.value()["song"].asString());
+        else if (event != "told") ++s.damaged;  // "told" (MG-5228) ends a notice only: the call may still have been sent
+    }
+    return s;
+}
+
+// The calls recorded in one folder of Claude Code. False when a file can't be read.
+bool addCliCalls(const fs::path& base, const std::vector<std::string>& parts, EarlierSends& all) {
+    const auto calls = linesUnder(base, parts, "calls.jsonl");
+    std::set<std::string> ended;
+    if (calls)
+        for (const RecordLine& line : *calls) {
             const auto j = Json::parse(line.text);
             if (!j.ok() || !j.value().isObject()) {
                 ++all.damagedLines;  // MG-4774: one damaged line doesn't hide the others, and it is told
                 continue;
             }
-            if (!j.value()["mock"].asBool(false)) out.push_back({toTheSecond(j.value()["started_at"].asString()), "Claude Code " + j.value()["model"].asString()});
+            if (j.value()["start_id"].isString()) ended.insert(j.value()["start_id"].asString());
+            if (!j.value()["mock"].asBool(false)) all.sends.push_back({toTheSecond(j.value()["started_at"].asString()), named("Claude Code", j.value()["model"].asString())});
+        }
+    const auto started = linesUnder(base, parts, "started.jsonl");
+    if (started) {
+        const CliStarts s = startsIn(*started);
+        all.damagedLines += s.damaged;
+        for (const Json& j : s.starts) {
+            const std::string id = j["id"].asString();
+            // Without the call records an ended call can't be told from a cut-off one; that place is named instead.
+            if (!calls || j["mock"].asBool(false) || ended.count(id) != 0 || s.notStarted.count(id) != 0) continue;
+            all.sends.push_back({toTheSecond(j["at"].asString()), named("Claude Code", j["model"].asString()), true});
         }
     }
-    std::stable_sort(out.begin(), out.end(), [](const EarlierSend& a, const EarlierSend& b) { return a.at < b.at; });
+    return calls && started;
+}
+
+// The calls in the studio's data folder: those of this song, and those of a New song window that this song was stored from.
+bool addStudioCliCalls(const fs::path& base, const std::string& song, EarlierSends& all) {
+    bool whole = addCliCalls(base, {"projects", song, "provider", "claude-cli"}, all);
+    const fs::path projects = base / "projects";
+    std::error_code ec;
+    if (!fs::is_directory(projects, ec)) return whole;  // missing; anything else was found unreadable above
+    fs::directory_iterator it(projects, ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+        const std::string other = pathToUtf8(it->path().filename());
+        if (other == song) continue;
+        const std::vector<std::string> parts{"projects", other, "provider", "claude-cli"};
+        const auto lines = linesUnder(base, parts, "started.jsonl");
+        if (!lines) {
+            whole = false;
+            continue;
+        }
+        const CliStarts s = startsIn(*lines);
+        if (s.songs.count(song) != 0) {
+            whole = addCliCalls(base, parts, all) && whole;
+        } else if (s.songs.empty() && std::all_of(s.starts.begin(), s.starts.end(), [](const Json& j) { return j["no_stored_song"].asBool(false); })) {
+            all.damagedLines += s.damaged;  // the calls of a New song window: a damaged line may be the one that names this song
+        }
+    }
+    return whole && !ec;
+}
+
+bool addStudioApiCalls(const fs::path& base, const std::string& song, EarlierSends& all) {
+    const auto read = ai::apiroute::songSends(base, song);
+    for (const auto& s : read.sends) all.sends.push_back({toTheSecond(formatUtc(UtcTime{s.at})), named("Claude API", s.model), !s.ended});
+    all.damagedLines += read.damagedLines;
+    return !read.unreadable;
+}
+}  // namespace
+
+EarlierSends earlierSends(WorkspaceStore& store, const std::string& folder, const std::string& dataFolder) {
+    EarlierSends all;
+    std::string song;
+    bool own = false;
+    if (auto reader = store.read(); reader.ok()) {
+        if (auto info = reader.value()->workspace(); info.ok() && info.value()) song = info.value()->id.str();
+        own = addOwnRecord(*reader.value(), all.sends) && !song.empty();
+    }
+    bool cli = folder.empty() || addCliCalls(pathFromUtf8(folder), {"provider", "claude-cli"}, all);
+    bool api = false;
+    if (dataFolder.empty() || song.empty()) {
+        cli = false;  // where to look isn't known
+    } else {
+        cli = addStudioCliCalls(pathFromUtf8(dataFolder) / "claude-cli", song, all) && cli;
+        api = addStudioApiCalls(pathFromUtf8(dataFolder) / "claude-api", song, all);
+    }
+    if (!own) all.unread.push_back(kOwnRecord);
+    if (!cli) all.unread.push_back(kCliRecord);
+    if (!api) all.unread.push_back(kApiRecord);
+    std::stable_sort(all.sends.begin(), all.sends.end(), [](const EarlierSend& a, const EarlierSend& b) { return a.at < b.at; });
     return all;
 }
 
-std::string privateMarkNotice(const Result<EarlierSends>& sends) {
+// Owner wording (MG-5354, draft): the cut-off sends, the places that can't be read, the song without a folder.
+std::string privateMarkNotice(const EarlierSends& all) {
     std::string text = "AI features and connected assistants of MidiGenesis no longer get this part. For now they don't get the rest of this song either. "
-                       "The file isn't encrypted: an assistant that can read your files can still read it. What was sent earlier can't be called back. ";
-    if (!sends.ok()) return text + "The record of earlier sends can't be read.";
-    const auto& all = sends.value().sends;
-    const std::size_t damaged = sends.value().damagedLines;
-    const std::string missing = damaged == 0   ? std::string()
-                                : damaged == 1 ? " 1 line of the record of earlier sends can't be read, so sends may be missing here."
-                                               : " " + std::to_string(damaged) + " lines of the record of earlier sends can't be read, so sends may be missing here.";
-    if (all.empty()) return text + (damaged ? missing.substr(1) : "No earlier send of this song is recorded.");
+                       "The file isn't encrypted: an assistant that can read your files can still read it. What was sent earlier can't be called back.";
+    const auto& sends = all.sends;
     constexpr std::size_t kShown = 5;
-    text += "Sent earlier: ";
-    for (std::size_t i = 0; i < std::min(all.size(), kShown); ++i) {
-        const auto& s = all[all.size() - 1 - i];
-        text += (i ? "; " : "") + s.at + " to " + s.to;
+    for (std::size_t i = 0; i < std::min(sends.size(), kShown); ++i) {
+        const auto& s = sends[sends.size() - 1 - i];
+        text += std::string(i ? "; " : " Sent earlier: ") + s.at + " to " + s.to + (s.cutOff ? " (cut off, may have been sent)" : "");
     }
-    if (all.size() > kShown) text += "; and " + std::to_string(all.size() - kShown) + " more";
-    return text + "." + missing;
+    if (sends.size() > kShown) text += "; and " + std::to_string(sends.size() - kShown) + " more";
+    if (!sends.empty()) text += ".";
+    if (all.damagedLines > 0)
+        text += (all.damagedLines == 1 ? std::string(" 1 line") : " " + std::to_string(all.damagedLines) + " lines") +
+                " of the record of earlier sends can't be read, so sends may be missing here.";
+    if (!all.unread.empty()) {
+        text += " MidiGenesis can't read ";
+        for (std::size_t i = 0; i < all.unread.size(); ++i) text += std::string(i == 0 ? "" : i + 1 == all.unread.size() ? " and " : ", ") + all.unread[i];
+        text += ", so sends may be missing here.";
+    }
+    if (all.noFolder) text += " This song has no song folder, so sends of it aren't recorded under its name.";
+    if (sends.empty() && all.damagedLines == 0 && all.unread.empty() && !all.noFolder) text += " No earlier send of this song is recorded.";
+    return text;
 }
 
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) {

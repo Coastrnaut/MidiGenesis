@@ -9,6 +9,8 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include <algorithm>
+#include <filesystem>
 #include <utility>
 #include <vector>
 
@@ -20,6 +22,7 @@
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/orchestration/sentence_song.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "new_song_folder.h"
@@ -336,10 +339,20 @@ void AiNewSongWindow::store(const QString& sentence, bool wholeChart) {
     if (const std::string k = panel_->broughtBackKey(); !k.empty() && k != ai::apiroute::projectKey(svc_->info().id.str()) &&
                                                         panel_->answerBox()->applied() && !panel_->broughtBackFolder().empty())
         marks.emplace_back(panel_->broughtBackFolder(), k);
+    // MG-5354: this window's record of Claude API requests too when another AI was chosen since, so that the song's earlier sends are found.
+    const QString data = doc_ ? doc_->studioDataFolder() : QString();
+    if (!data.isEmpty()) {
+        const std::pair<std::filesystem::path, std::string> api(std::filesystem::path(QDir(data).filePath(QStringLiteral("claude-api")).toStdWString()),
+                                                               ai::apiroute::projectKey(svc_->info().id.str()));
+        std::error_code ec;
+        const bool named = std::any_of(marks.begin(), marks.end(), [&](const auto& m) { return m.second == api.second && std::filesystem::equivalent(m.first, api.first, ec); });
+        if (!named && std::filesystem::exists(api.first / "projects" / api.second / "calls.jsonl", ec)) marks.push_back(api);
+    }
     std::string storedId;
     const std::string ownTaken = panel_->answerBox()->applied() ? panel_->answerBox()->takenAnswer() : std::string();
     const Storing storing = [&](const std::string& id) {
         storedId = id;
+        if (!data.isEmpty()) qt::cliCallsStoredAs(QDir(data).filePath(QStringLiteral("claude-cli")), svc_->info().id.str(), id);  // MG-5354
         for (const auto& [folder, k] : marks) (void)ai::apiroute::markSongStoring(folder, k, id, ownTaken);  // finding 5: its own take
     };
     const auto stored = [&]() -> Result<StoredSong> {

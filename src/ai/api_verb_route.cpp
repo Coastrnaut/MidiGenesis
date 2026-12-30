@@ -1547,6 +1547,47 @@ Status writeSongStoredMark(const fs::path& folder, const std::string& key, const
 }
 }  // namespace
 
+SongSends songSends(const fs::path& folder, const std::string& projectId) {
+    SongSends out;
+    const std::string own = projectKey(projectId);
+    const fs::path projects = folder / "projects";
+    std::vector<std::string> keys{own};
+    std::error_code ec;
+    for (const fs::path& step : {folder, projects, projects / own}) {
+        const bool there = fs::exists(step, ec);
+        if (ec || (there && !fs::is_directory(step, ec))) return out.unreadable = true, out;
+        if (!there) break;
+    }
+    if (fs::is_directory(projects, ec)) {
+        fs::directory_iterator it(projects, ec), end;
+        for (; !ec && it != end; it.increment(ec)) {
+            const std::string key = pathToUtf8(it->path().filename());
+            if (key == own) continue;
+            const SongStoredMark mark = songStoredMark(folder, key);
+            if (mark.state == SongStoredMark::State::Unreadable) out.unreadable = true;  // it may name this song
+            else if (mark.state != SongStoredMark::State::None && mark.songId == projectId) keys.push_back(key);
+        }
+        if (ec) out.unreadable = true;
+    }
+    for (const std::string& key : keys) {
+        const fs::path dir = projects / key;
+        if (recordMissing(dir) != 0) out.unreadable = true;  // ruling 367
+        const auto log = readCalls(dir / "calls.jsonl");
+        if (!log.ok()) {
+            out.unreadable = true;
+            continue;
+        }
+        out.damagedLines += log.value().damaged.size() + log.value().newer.size();
+        std::set<std::int64_t> closed;
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "close") closed.insert(rec.json["call"].asInt());
+        for (const auto& rec : log.value().records)
+            if (rec.json["event"].asString() == "open" && !rec.json["mock"].asBool(false))
+                out.sends.push_back({rec.json["at"].asInt(), rec.json["model"].asString(), closed.count(rec.json["call"].asInt()) != 0});
+    }
+    return out;
+}
+
 std::optional<Error> ApiVerbRoute::keptRecordProblem() const {
     auto held = saveKeptRecordLines(o_.folder);
     if (!held) return std::nullopt;

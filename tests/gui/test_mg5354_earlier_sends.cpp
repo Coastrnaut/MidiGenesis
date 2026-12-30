@@ -155,6 +155,7 @@ int asReal(const QTemporaryDir& d) {
 
 // The sentence is given, the request is sent and its answer is there.
 bool ask(AiVerbPanel& panel, const std::shared_ptr<VerbTransport>& through) {
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });  // the person lets an earlier answer go
     panel.setTransport(through);
     panel.setVerb(v::Verb::Create);
     panel.setSentence(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));

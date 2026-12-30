@@ -669,6 +669,7 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
+    doc_->setStudioDataFolder(QFileInfo(verbCliFolder(opt_.settingsFile)).absolutePath());  // MG-5354
     // MG-4707: every paid door asks the open song whether paid work may start (FR-002, FR-004, FR-008), from any thread.
     qt::setPaidWorkCheck([note = doc_->saveNote()]() -> std::optional<std::string> {
         if (const auto why = StudioDocument::paidWorkPauseText(note->now())) return why->toStdString();

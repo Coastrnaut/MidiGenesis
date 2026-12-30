@@ -234,6 +234,7 @@ void TestPrivateMarksPanel::sent_before() {
     calls.close();
 
     StudioDocument doc;
+    doc.setStudioDataFolder(d.filePath(QStringLiteral("studio-data")));  // MG-5354: never the person's own folder
     QVERIFY(doc.attachWorkspace(d.path()).ok());
     PrivateMarksDialog dlg(&doc, 0, 0, 0);
     const QString text = dlg.noticeLabel()->text();

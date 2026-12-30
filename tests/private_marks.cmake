@@ -69,8 +69,10 @@ target_link_libraries(private_marks_cli_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(private_marks_cli_check)
 mg_private_test(private.cli.person private_marks_cli_check person)
 mg_private_test(private.cli.assistant private_marks_cli_check assistant)
-set_tests_properties(private.cli.person PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=0;CLAUDECODE=0;CODEX_SANDBOX=0")
-set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=1")
+set_tests_properties(private.cli.person PROPERTIES ENVIRONMENT
+    "MIDIGENESIS_AGENT_SESSION=0;CLAUDECODE=0;CODEX_SANDBOX=0;MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/private_cli_person/settings.ini")
+set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT
+    "MIDIGENESIS_AGENT_SESSION=1;MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/private_cli_assistant/settings.ini")  # MG-5354: not the person's data folder
 
 # MG-5354: the earlier sends that the notice before a mark lists, from every place that records one.
 mg_test_program(mg_core_tests earlier_sends_check core_standalone/earlier_sends_check.cpp)
