@@ -51,9 +51,9 @@ Story 1, then story 2, then story 3.
 
 ## Phase 7: Convergence
 
-- [ ] T010 Register a test that runs the `runner` case of r6_runner_harness (tests/r6/runner/runner_harness.cpp:237, MG-3154 check at :312) per FR-002 (missing)
-- [ ] T011 Bring the kept-songs checks of evidence.r7_run_entry (run_harness.cpp:452) into the gate, or a gate-scoped test of their own, per FR-002, FR-003 and SC-002 (partial)
-- [ ] T012 Check the runner's arm, unit, seed and model columns in a gate test, for a song with and without a model, per FR-004 and SC-003 (partial)
+- [x] T010 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.mg_3154.ac01_second_run_keeps_songs no. 3332 Passed) Register a test that runs the `runner` case of r6_runner_harness (tests/r6/runner/runner_harness.cpp:237, MG-3154 check at :312) per FR-002 (missing)
+- [x] T011 (the same log, backlog.mg_3154.ac01_runner_keeps_first_songs no. 4781 Passed, a gate test of its own) Bring the kept-songs checks of evidence.r7_run_entry (run_harness.cpp:452) into the gate, or a gate-scoped test of their own, per FR-002, FR-003 and SC-002 (partial)
+- [x] T012 (the same log and test, no. 4781; the index rows with and without a model are checked as RE-025, tests/r6/r7/run_harness.cpp:461-467) Check the runner's arm, unit, seed and model columns in a gate test, for a song with and without a model, per FR-004 and SC-003 (partial)
 
 ## Gate 4c review (2026-12-25)
 
