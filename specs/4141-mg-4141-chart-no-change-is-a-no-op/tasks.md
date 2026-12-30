@@ -40,8 +40,8 @@ combined build of written branches.
 
 ## Phase 7: Polish
 
-- [ ] T015 Combined build, then the quickstart regex and `cli.cli_faults_bytes` (deferred: no builds or test runs now)
-- [ ] T016 Converge table in converge.md (FR, SC, AC with code line and assertion)
+- [X] T015 Combined build, then the quickstart regex and `cli.cli_faults_bytes` (deferred: no builds or test runs now)
+- [X] T016 Converge table in converge.md (FR, SC, AC with code line and assertion)
 
 ## Dependencies
 
