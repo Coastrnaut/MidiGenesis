@@ -170,7 +170,8 @@ the text without saying so.
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `ai-run-notes` in your application data folder | Only for songs with a song folder and AI runs that can cost money: the ids of the song and the run, a number of requests and the time. The folder is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
@@ -212,7 +213,9 @@ the command line, MidiGenesis refuses the removal when it can tell that an assis
 **What a mark does not do.**
 
 - It does not encrypt the file. A person who gets the song's folder, an archive or an export can open everything.
-- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record.
+- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record,
+  also those to Claude Code from the AI panel. A song that was made in the New song window with an earlier version has no link to the
+  requests made there, so the dialog doesn't list them.
 - A request that already runs is not stopped. Claude Code can continue by itself inside a request that was started before the
   mark was set.
 - An assistant that can read files on your computer, such as Claude Code in a terminal, can open the song's files without
@@ -307,7 +310,8 @@ song made in the window **New song with AI** it is the id of that window's tempo
 |---|---|
 | `replies/call-N.txt` | The answer of call N, as plain text |
 | `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call. An answer that a check denied is not kept here: its words are only in the AI panel's window |
-| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text. For a denied answer also the reason, its size, its fingerprint and its tokens |
+| `started.jsonl` | One line per call before Claude Code starts: time, call number, model, version, kind of request and a fingerprint; no text. Later lines say that a call was not started, that you were told about it, or which song a call of the New song window went into (its number, no title) |
+| `calls.jsonl` | One line per call at its end: time, model, version, options, usage and fingerprints; no text. For a denied answer also the reason, its size, its fingerprint and its tokens |
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
@@ -382,7 +386,8 @@ This tab has its own consent and its own cost limit.
   Anthropic refused a request because of spending.
 - **What is kept.** The folder `claude-api` in your application data folder holds your consent, the song's title, one record per call and
   booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests. The AI's answers are
-  in it as plain text.
+  in it as plain text. `song-stored` and `stored-songs.jsonl`: which songs were stored from the requests of a New song window
+  (their numbers, no title).
   Each song has its own spending record (`claude-api/projects/<song>/budget-journal.jsonl`); the older shared record
   `claude-api/budget-journal.jsonl` is kept and only read. The cost limit counts all of them together, so it is the same limit
   for every song. When one of them can't be read, nothing is sent.
@@ -475,7 +480,7 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 **Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
 is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in
-`calls.jsonl` in your application data folder (see [Claude Code](#claude-code-subscription)).
+`started.jsonl` before the start and one in `calls.jsonl` at the end, in your application data folder (see [Claude Code](#claude-code-subscription)).
 
 When it is switched on, every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
@@ -661,7 +666,8 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. Of an answer that a check denied only the record line is kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `ai-run-notes` in your application data folder | Only for songs with a song folder and AI runs that can cost money: the ids of the song and the run, a number of requests and the time. The folder is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
 | The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
@@ -744,7 +750,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 ### Audit records
 
 - **Not switched on yet.** The studio and the command lines do not fill the project's audit table. A request leaves its
-  budget rows, and with Claude Code one line in `calls.jsonl` in your application data folder. The points below describe the table.
+  budget rows, and with Claude Code one line in `started.jsonl` before the start and one in `calls.jsonl` at the end, in your
+  application data folder. The points below describe the table.
 - Every exchange through a project chain adds one row: provider, model, profile id, mock flag, fingerprints (SHA-256)
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.
