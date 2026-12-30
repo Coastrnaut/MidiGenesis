@@ -295,7 +295,10 @@ int checkCommitPath() {
     StagedMerge tampered = reviewed.value();
     note(tampered.proposed.score, 1, 0).pitch += 1;
     const std::size_t stored = lockedSvc.graph().take().size();
-    CHECK(CODE(commitMerge(person, tampered, "tampered"), "ws.service.locked"));
+    // The altered note no longer fits its chord (MG-745), so the person approves that finding; the lock still refuses.
+    MergeCommitOptions approved;
+    approved.acceptSemantic = true;
+    CHECK(CODE(commitMerge(person, tampered, "tampered", approved), "ws.service.locked"));
     CHECK(lockedSvc.graph().take().size() == stored);
     CHECK(commitMerge(person, reviewed.value(), "as reviewed").ok());  // only the altered note was in the way
     return 0;
