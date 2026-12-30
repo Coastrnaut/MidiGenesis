@@ -9,13 +9,13 @@
 ## Completeness
 
 - [x] CHK001 Is it defined which version counts as seen, for both ways, after a waiting edit and after a yes? [Completeness, Spec Key Entities, data-model.md]
-- [ ] CHK002 Is every text of the feature written down, with the case it belongs to? [Completeness, contracts/accept-changed-branch.md]
+- [x] CHK002 Is every text of the feature written down, with the case it belongs to? [Completeness, contracts/accept-changed-branch.md]
 - [x] CHK003 Is it defined what is unchanged after a No and what the next press does? [Completeness, Spec FR-005, US1/AC3, US2/AC3]
 
 ## Clarity
 
-- [ ] CHK004 Is it clear when Accept part goes on with a new preview and when the person has to look at it first? [Clarity, Spec FR-004, US3]
-- [ ] CHK005 Is the reach clear, with the other ways to accept that aren't covered and the reason? [Clarity, Clarifications]
+- [x] CHK004 Is it clear when Accept part goes on with a new preview and when the person has to look at it first? [Clarity, Spec FR-004, US3]
+- [x] CHK005 Is the reach clear, with the other ways to accept that aren't covered and the reason? [Clarity, Clarifications]
 
 ## Consistency
 
@@ -35,4 +35,5 @@
 ## Notes
 
 - Boxes are ticked one at a time from a written report of the independent reader, named with its sha256 (TICK-RULE).
-- Source of the 8 ticks: closeout/reads-5370.md (sha256 1ac25816d89ed62b), read at 78303828fd. CHK002, CHK004 and CHK005 were not met there; their texts were repaired afterwards and wait for a second look.
+- Source of the first 8 ticks: closeout/reads-5370.md (sha256 1ac25816d89ed62b), read at 78303828fd. CHK002, CHK004 and CHK005 were not met there; their texts were repaired and ruled met in the second look in
+  the same file (sha256 44c47f587e83be47), read at 53b46d8ece.

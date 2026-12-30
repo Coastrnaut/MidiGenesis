@@ -14,12 +14,12 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [ ] Scope is clearly bounded
+- [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Source of the 13 ticks: the independent reader's closeout/reads-5370.md (sha256 1ac25816d89ed62b), read at 78303828fd (TICK-RULE). "Testable and unambiguous" (FR-004) and "Scope" were not met there; both texts
-  were repaired afterwards and wait for a second look. "Measurable outcomes" waits for the logs.
+- Source of the first 13 ticks: the independent reader's closeout/reads-5370.md (sha256 1ac25816d89ed62b), read at 78303828fd (TICK-RULE). "Testable and unambiguous" (FR-004) and "Scope" were not met there; both
+  texts were repaired and ruled met in the second look in the same file (sha256 44c47f587e83be47), read at 53b46d8ece. "Measurable outcomes" waits for the logs.
