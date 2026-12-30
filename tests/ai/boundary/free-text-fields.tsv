@@ -1250,6 +1250,8 @@ tool-result	mcp:workspace.open_session:out/roots/*/name	data-only	mcp-results	-
 tool-result	mcp:workspace.open_session:out/roots/*/root_id	data-only	mcp-results	-
 tool-result	mcp:workspace.open_session:out/session_id	data-only	mcp-results	-
 tool-result	mcp:workspace.open_song:out/mgl	data-only	mcp-results	-
+tool-result	mcp:workspace.open_song:out/notes_mgl	data-only	mcp-results	-
+tool-result	mcp:workspace.open_song:out/plan_note	data-only	mcp-results	-
 tool-result	mcp:workspace.open_song:out/revision	data-only	mcp-results	-
 tool-result	mcp:workspace.open_song:out/song_id	data-only	mcp-results	-
 tool-result	mcp:workspace.open_song:out/summary/title	data-only	mcp-results	-
