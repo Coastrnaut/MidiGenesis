@@ -1789,6 +1789,97 @@
       "id": "whole-song-crossing-mg1327",
       "match": "backlog\\.cap_0041\\.ac01_whole_song_hatching_crossing_notes",
       "reason": "MG-1327 whole-song bench with proposal hatching and notes that start off screen (program whole_song_crossing_check on mg_core_tests). Qt-free bench with an independent geometric reference and a start-only culling plant that must fail: each failed check prints FAIL and the program returns 1 after 'whole_song_crossing_check: FAIL <n>'; the OK line is printed only when both timing rows were measured, all 17 views drew every reference note and mark, every window held a crossing note and the plant was caught with bench.missing_crossing."
+    },
+    {
+      "id": "package-zip-test-dll-cap0490b",
+      "programs": [
+        "package_zip_test_dll.cmake"
+      ],
+      "reason": "CAP-0490 (backlog.cap_0490b.ac01): a ZIP that can't be made, a ZIP with Qt6Test.dll that isn't refused by name, or a ZIP without it that isn't accepted ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "lab-shortlist-exits",
+      "programs": [
+        "lab_shortlist_exits.cmake"
+      ],
+      "reason": "The exit codes and words of the shortlist tool: a wrong code or missing words mark the run as failed, which ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "factory-takes",
+      "programs": [
+        "factory_takes.cmake"
+      ],
+      "reason": "`factory takes` on planted histories: a wrong exit code, a missing text or a changed folder ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "aliases-page-exit",
+      "programs": [
+        "aliases_page_exit.cmake"
+      ],
+      "reason": "`aliases --check-page` on planted pages: a wrong exit code or a missing word ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "mgl-song-theme-mg1474",
+      "programs": [
+        "mgl_song_theme_mg1474.cmake"
+      ],
+      "reason": "MG-1474: a failed compile, wrong phrase letters or a MIDI file that changes without the option, or doesn't with it, ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "export-ports-keep",
+      "programs": [
+        "export_ports_keep.cmake"
+      ],
+      "reason": "A failed step prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "output-never-input",
+      "programs": [
+        "output_never_input.cmake"
+      ],
+      "reason": "An output that takes the place of an input, a changed folder or a wrong refusal prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "midi-over-song",
+      "programs": [
+        "midi_over_song.cmake"
+      ],
+      "reason": "A MIDI file written over a song, a changed folder or a wrong refusal prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "mgl-pair-together",
+      "programs": [
+        "mgl_pair_together.cmake"
+      ],
+      "reason": "A pair of files of which only one is written, or a wrong refusal, prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "second-file-first-back",
+      "programs": [
+        "second_file_first_back.cmake"
+      ],
+      "reason": "A first file that isn't taken back when the second one fails prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script. An unknown ROUTE ends it the same way."
+    },
+    {
+      "id": "studio-small-commands",
+      "programs": [
+        "studio_small_commands.cmake"
+      ],
+      "reason": "A wrong exit code or value of one of the small studio commands prints FAIL and counts; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script."
+    },
+    {
+      "id": "branch-places-mg4256",
+      "programs": [
+        "branch_places.cmake"
+      ],
+      "reason": "MG-4256: a place that isn't in the script's list, or a wrong order, prints FAIL with the file; the script then ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last line of the script. The two planted tests must end that way: their pattern names the planted file and '1 failure'."
+    },
+    {
+      "id": "metre-words-mg4310",
+      "programs": [
+        "metre_words.cmake"
+      ],
+      "reason": "MG-4310, MG-5030: a command that doesn't end with 0 ends the script with message(FATAL_ERROR); a wrong metre prints FAIL and counts. The last statement prints the OK line only when nothing was counted, else 'metre_words: <n> failures', which the planted test must print."
     }
   ]
 }
