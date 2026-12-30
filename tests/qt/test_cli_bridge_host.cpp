@@ -362,6 +362,57 @@ private slots:
             QCOMPARE(host.toolCallsExecuted(), tooLong ? 0 : 1);
         }
     }
+    // MG-5342 (FR-007 of MG-1210, the parent's side): the refusal of such a line is the last answer, whether the line comes whole or in
+    // pieces; then the parent ends the connection. A line of exactly 1 MiB is answered, and the bridge goes on.
+    void lineOverTheBoundEndsTheBridge() {
+        const QByteArray shortCall = QByteArray::fromStdString(callMsg(call("mcp-2", "bass")).dump()) + '\n';
+        for (const QString& way : {QStringLiteral("whole"), QStringLiteral("pieces"), QStringLiteral("at the bound")}) {
+            BridgeHost host(cellTools(), {});
+            BridgeHostServer server(host);
+            QVERIFY(server.listen());
+            QLocalSocket bridge;
+            bridge.connectToServer(QString::fromStdString(server.name()));
+            QVERIFY(bridge.waitForConnected(5000));
+            const bool fits = way == QStringLiteral("at the bound");
+            QByteArray line = QByteArray::fromStdString(callMsg(call("mcp-1", "bass")).dump());
+            line += QByteArray(static_cast<qsizetype>(kBridgeLineBound) + (fits ? 0 : 1) - line.size(), ' ');
+            const QByteArray rest = (way == QStringLiteral("pieces") ? QByteArray(1000, ' ') : QByteArray()) + '\n' + shortCall;
+            QByteArray answers;
+            QElapsedTimer t;
+            t.start();
+            const auto pump = [&] {
+                server.poll(20);
+                if (bridge.state() == QLocalSocket::ConnectedState) bridge.waitForReadyRead(10);
+                answers += bridge.readAll();
+            };
+            if (way == QStringLiteral("pieces")) {  // the rest is sent when the first piece has its answer
+                bridge.write(line);
+                while (!answers.contains('\n') && t.elapsed() < 30000) pump();
+                bridge.write(rest);
+            } else {
+                bridge.write(line + rest);
+            }
+            if (fits) {
+                while (answers.count('\n') < 2 && t.elapsed() < 30000) pump();
+                QCOMPARE(answers.count('\n'), 2);
+                QCOMPARE(host.toolCallsExecuted(), 2);
+                QVERIFY(server.connected());
+                continue;
+            }
+            while (!answers.contains('\n') && t.elapsed() < 30000) pump();
+            t.restart();
+            while ((server.connected() || bridge.state() == QLocalSocket::ConnectedState) && t.elapsed() < 10000) pump();
+            const qint64 ended = t.elapsed();
+            QVERIFY2(!server.connected(), qPrintable(way + QStringLiteral(": the parent keeps serving after the refusal")));
+            QVERIFY2(ended < 1500, qPrintable(QStringLiteral("%1: the connection ended %2 ms after the refusal").arg(way).arg(ended)));  // FR-002
+            QVERIFY(!server.poll(0));
+            QVERIFY(bridge.state() != QLocalSocket::ConnectedState);
+            QVERIFY2(answers.count('\n') == 1, qPrintable(QStringLiteral("%1: %2 answers").arg(way).arg(answers.count('\n'))));
+            const Json a = Json::parse(answers.left(answers.indexOf('\n')).toStdString()).value();
+            QCOMPARE(a["code"].asString(), std::string("bridge.protocol"));
+            QCOMPARE(host.toolCallsExecuted(), 0);
+        }
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(test_cli_bridge_host, CliBridgeHostTest)

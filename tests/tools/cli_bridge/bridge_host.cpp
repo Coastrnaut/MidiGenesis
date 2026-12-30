@@ -158,6 +158,7 @@ struct BridgeHostServer::Impl {
     std::function<bool(const Json&)> hold;  // MG-4433
     bool firstHeld = false;                  // the line first in the buffer has been held (counted once)
     int held = 0;
+    QElapsedTimer refused;  // MG-5342: runs from the refusal of an over-long line; from then on nothing is answered
     explicit Impl(BridgeHost& h) : host(h) {}
     bool holds(const QByteArray& line) {
         if (!hold || static_cast<std::size_t>(line.size()) > kBridgeLineBound) return false;
@@ -168,18 +169,26 @@ struct BridgeHostServer::Impl {
         return true;
     }
     void answer(const QByteArray& line) {
-        Json reply;
-        if (static_cast<std::size_t>(line.size()) > kBridgeLineBound) {
-            reply = bridgeError("bridge.protocol", "line too long");
-        } else {
-            auto parsed = Json::parse(line.toStdString());
-            reply = parsed.ok() ? host.handle(parsed.value()) : bridgeError("bridge.protocol", "not JSON");
-        }
+        auto parsed = Json::parse(line.toStdString());
+        write(parsed.ok() ? host.handle(parsed.value()) : bridgeError("bridge.protocol", "not JSON"));
+    }
+    // MG-5342: the last answer. Whatever else has arrived, or arrives later, is dropped.
+    void refuseLongLine() {
+        write(bridgeError("bridge.protocol", "line too long"));
+        buffer.clear();
+        refused.start();
+    }
+    void write(const Json& reply) {
         const std::string out = reply.dump() + "\n";
         socket->write(out.data(), static_cast<qint64>(out.size()));
         socket->flush();
     }
 };
+
+namespace {
+// The refusal stays readable for this long: on Windows, closing the pipe at once would throw it away unread.
+constexpr int kRefusalReadMs = 1000;
+}  // namespace
 
 BridgeHostServer::BridgeHostServer(BridgeHost& host) : impl_(std::make_unique<Impl>(host)) {}
 BridgeHostServer::~BridgeHostServer() {
@@ -223,18 +232,20 @@ bool BridgeHostServer::poll(int ms) {
         }
         if (d.socket) {
             if (!d.socket->bytesAvailable()) d.socket->waitForReadyRead(std::clamp(ms - static_cast<int>(t.elapsed()), 0, 50));
-            d.buffer += d.socket->readAll();
-            int nl;
-            while ((nl = d.buffer.indexOf('\n')) >= 0) {
-                const QByteArray line = d.buffer.left(nl);
-                if (d.holds(line)) break;  // MG-4433: stays first in the buffer, unanswered, until the hold lets it go
-                d.buffer.remove(0, nl + 1);
-                d.firstHeld = false;
-                d.answer(line);
-            }
-            if (static_cast<std::size_t>(d.buffer.size()) > kBridgeLineBound) {
-                d.answer(d.buffer);
-                d.buffer.clear();
+            const QByteArray arrived = d.socket->readAll();
+            if (d.refused.isValid()) {
+                if (d.refused.elapsed() >= kRefusalReadMs) d.socket->abort();
+            } else {
+                d.buffer += arrived;
+                qsizetype nl;
+                while ((nl = d.buffer.indexOf('\n')) >= 0 && static_cast<std::size_t>(nl) <= kBridgeLineBound) {
+                    const QByteArray line = d.buffer.left(nl);
+                    if (d.holds(line)) break;  // MG-4433: stays first in the buffer, unanswered, until the hold lets it go
+                    d.buffer.remove(0, nl + 1);
+                    d.firstHeld = false;
+                    d.answer(line);
+                }
+                if (static_cast<std::size_t>(nl >= 0 ? nl : d.buffer.size()) > kBridgeLineBound) d.refuseLongLine();
             }
             if (d.socket->state() != QLocalSocket::ConnectedState && !d.socket->bytesAvailable()) {
                 d.closed = true;

@@ -92,7 +92,7 @@ MetricSpec devSpec(std::string id, MetricKind kind, std::string formula, std::st
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_development.cpp known transforms, developed vs shuffled control, repeat-only melody; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_development.cpp known transforms, developed vs shuffled control, repeat-only melody; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 const std::string kCells =

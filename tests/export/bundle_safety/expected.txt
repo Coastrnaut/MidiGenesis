@@ -54,6 +54,10 @@ replace_changed_after_move ok new_at_target kept_unchanged names_it
 replace_keeps_own_file bundle.other_files bundle.other_files nothing_changed names_them
 replace_keeps_own_deep_files bundle.other_files bundle.other_files nothing_changed names_them
 replace_keeps_many_files bundle.other_files bundle.other_files nothing_changed names_them
+replace_mac_foreign_files bundle.other_files bundle.other_files nothing_changed names_them
+replace_mac_name_own_content bundle.other_files bundle.other_files nothing_changed names_them
+replace_mac_name_folder bundle.other_files bundle.other_files nothing_changed names_them
+replace_mac_files ok new_at_target no_previous
 replace_system_files ok new_at_target
 own_file_meanwhile bundle.other_files nothing_changed no_helpers
 own_file_after_move ok new_at_target kept names_it

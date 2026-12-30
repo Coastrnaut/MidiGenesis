@@ -19,12 +19,13 @@ bool carries(const AlbumMotifCell& c) {
 
 OrderLinks linksOf(const AlbumMotifResult& m, const std::vector<std::size_t>& order, const std::vector<AlbumSongInput>& songs) {
     OrderLinks l;
+    if (m.status != "searched") return l;  // MG-5339: nothing was looked for, so there is nothing to say about a pair
     for (std::size_t i = 0; i + 1 < order.size(); ++i) {
         OrderLinkPair p;
         p.from = songs[order[i]].id;
         p.to = songs[order[i + 1]].id;
-        const bool searched = m.status == "searched" && order[i] < m.cells.size() && order[i + 1] < m.cells.size();
-        p.linked = searched && carries(m.cells[order[i]]) && carries(m.cells[order[i + 1]]);
+        const bool known = order[i] < m.cells.size() && order[i + 1] < m.cells.size();
+        p.linked = known && carries(m.cells[order[i]]) && carries(m.cells[order[i + 1]]);
         l.linked += p.linked;
         l.pairs.push_back(std::move(p));
     }

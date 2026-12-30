@@ -1,8 +1,9 @@
 #pragma once
 // MG-1415: adjacent-pair motif links of an album order and of one seeded shuffled order (mg.album.motif_order_links/1),
 // read from an MG-703 album motif map. A pair of adjacent songs is linked for a motif when both songs are measured and
-// carry a whole use (type not fragmented) of it. The shuffled order is the first of at most kOrderLinkDraws seeded
-// Fisher-Yates permutations of the track positions that differs from the album order; with one track there is none.
+// carry a whole use (type not fragmented) of it. A motif that was not searched has its status and no pairs.
+// The shuffled order is the first of at most kOrderLinkDraws seeded Fisher-Yates permutations of the track positions that
+// differs from the album order; with one track there is none.
 // Descriptions, not quality judgements; never applied to the album. Contract:
 // specs/1415-mg-1415-album-musician-create-cap-0113-part-3/contracts/album-motif-order-links.md. Qt-free, offline,
 // deterministic for a seed.

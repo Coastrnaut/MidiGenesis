@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include "midigenesis/timeline/status_words.h"
 
 namespace mg::arrange {
 
@@ -40,7 +41,7 @@ std::string workText(const AgentOverlay& o, const OverlayCell& cell) {
     std::string stale;
     for (auto i : cell.items)
         if (o.items[i].stale) stale += (stale.empty() ? "" : ", ") + o.items[i].id;
-    if (!stale.empty()) out += " stale: " + stale + " (prepared against an older version)";
+    if (!stale.empty()) out += " stale: " + stale + std::string(tl::kOlderVersionWords);
     return out;
 }
 
