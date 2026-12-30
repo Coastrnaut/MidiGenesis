@@ -50,6 +50,7 @@ void StorageStatusLabel::refresh() {
     // tooltip and the accessible description, and the accessible name below keeps every fact.
     const int cut = text.indexOf(st.low ? QStringLiteral(" (needs") : QStringLiteral(","));
     setStatusBarTexts(this, text, cut > 0 ? text.left(cut) : text);
+    setStatusBarStepsAside(this, st.low ? -1 : 1);  // MG-5359: the warning stays in sight
     setAccessibleName(QString::fromStdString(st.accessible));
     setVisible(true);
     const bool becameLow = st.low && !low_;

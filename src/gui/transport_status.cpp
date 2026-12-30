@@ -49,6 +49,7 @@ QString TransportStatusLabel::compose() {
 void TransportStatusLabel::showStatus(const QString& full) {
     if (full == full_) return;
     full_ = full;
+    setStatusBarStepsAside(this, 2);  // MG-5359: last, and only for a notice
     // MG-536 follow-up: while the status bar is crowded (large text) its last part (the track) is left out of the shown text; the
     // whole status is then the accessible name.
     const int cut = int(full.lastIndexOf(QStringLiteral(" · ")));  // the last part (track, or "nothing to play")
