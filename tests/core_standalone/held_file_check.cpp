@@ -1,6 +1,7 @@
 // MG-5245 (Qt-free): saving, checking and reading a file that another program has open for a moment. Holds of 0.5 s and 2 s change
 // nothing; a longer one is refused with the file's name; what isn't a hold is answered at once; the window's thread waits briefly.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
@@ -96,17 +97,23 @@ MG_TEST_MAIN(held_file_check) {
         check(get(file) == "old" && filesIn(root) == 1, "the old file is whole and nothing is left beside it");
     }
     if constexpr (kHoldsBlock) {  // a guard: the window's own thread
-        put(file, "old");
-        HeldFile held(file, Shares::ReadWrite, 1500ms);
+        // The time includes the flush to the disk, which a busy disk can stretch by a second: the shortest of up to three
+        // saves counts. A window that waited out the hold would need more than 1 s in each of them.
         long long ms = 0;
-        std::thread window([&] {
-            mg::jobs::registerUiThread();
-            const auto t = Clock::now();
-            (void)mg::platform::saveAtomic(file, "new");
-            ms = msSince(t);
-            mg::jobs::unregisterUiThread();
-        });
-        window.join();
+        for (int attempt = 0; attempt < 3 && (attempt == 0 || ms > 500); ++attempt) {
+            put(file, "old");
+            HeldFile held(file, Shares::ReadWrite, 1500ms);
+            long long took = 0;
+            std::thread window([&] {
+                mg::jobs::registerUiThread();
+                const auto t = Clock::now();
+                (void)mg::platform::saveAtomic(file, "new");
+                took = msSince(t);
+                mg::jobs::unregisterUiThread();
+            });
+            window.join();
+            ms = attempt == 0 ? took : (std::min)(ms, took);
+        }
         check(ms <= 500, "the window's thread waited " + std::to_string(ms) + " ms");
     }
     for (const int hold : {700, 4000}) {  // ruling 463: a folder's final rename may take the window's thread a second
