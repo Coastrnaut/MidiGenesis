@@ -244,9 +244,10 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     QElapsedTimer total;
     total.start();
     p.start();
-    if (cfg.testJobFail == 2 && p.waitForStarted(30000)) (void)p.waitForFinished(5000);  // MG-4698 test seam: it ends by itself first
+    bool up = false;  // kept: QProcess says "not started" of a program that has started and already ended
+    if (cfg.testJobFail == 2 && (up = p.waitForStarted(30000))) (void)p.waitForFinished(5000);  // MG-4698 test seam: it ends by itself first
     const bool joined = tree.started(cfg.testJobFail != 0);
-    if (!p.waitForStarted(30000)) {
+    if (!up && !p.waitForStarted(30000)) {
         r.end = CliRunEnd::StartFailed;
         r.failure = makeFailure(FailureKind::Unsupported, "cli.start_failed", "the CLI program could not be started");
         r.elapsedMs = total.elapsed();
