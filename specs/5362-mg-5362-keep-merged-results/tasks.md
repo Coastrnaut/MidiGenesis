@@ -1,0 +1,86 @@
+---
+description: "Tasks for MG-5362"
+---
+
+# Tasks: Finished parts are kept when their combined draft can't be saved
+
+**Input**: Design documents from `specs/5362-mg-5362-keep-merged-results/`
+
+**Tests**: asked for by the order (red first). **Box rule**: a task is ticked only from a build or test log, with the source named, one box at a time by hand.
+
+Not tasks, because no log can prove them: the ledger bind (the lead's), the owner's yes to W1 and W2, and the outside reader's answers to the two checklists.
+T004 to T011 wait for the bind and the readers; W1 and W2 may be on the branch, but don't reach `main` before the owner's yes.
+
+## Phase 1: Setup
+
+- [ ] T001 Add the core program `results_kept_check` (`tests/workspace/parallel_context/results_kept_check.cpp`) in `tests/workspace/CMakeLists.txt` with two tests: `core.parallel_results_kept`
+  (argument `batch`) and `core.full_song_moved_draft` (argument `compose`), each with its own "OK" line as pass text and TIMEOUT 300.
+
+## Phase 2: Foundational
+
+None. The two stories share only the file of T004.
+
+## Phase 3: User Story 1 - A failed save doesn't cost the finished parts (P1)
+
+**Goal**: no way out of a group without a joined draft loses a finished part.
+
+**Independent test**: `ctest -R "^core\.parallel_results_kept$"`
+
+- [ ] T002 [US1] Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `batch`, with `MemoryWorkspaceStore` and local work functions, each case with `storeJobCandidates` off:
+  - only the draft's write fails (`failNextCommitForTest`), three parts: error `ws.store.io`, the message ends with "; 3 of 3 finished parts were kept as candidates", and three candidates with the
+    right role and notes are found after `WorkspaceService::open` on the same store;
+  - the same with one more failed write at the second candidate (`failCommitAfterForTest`): "2 of 3", the first and the third are there;
+  - two parts that fit and a third that overlaps, whose write fails, and a fourth part behind it: all that can be stored are stored;
+  - every write refused (`setReadOnly`, set by the last work function): "0 of 3", the error of the first write;
+  - one part: "; 1 of 1 finished part was kept as a candidate"; no finished part: the message is as before;
+  - `reportNextCommitFailedForTest`: the draft is stored and the parts are too (a double is allowed);
+  - `storeJobCandidates` on and the draft's write fails: as many candidates as parts, none twice.
+- [ ] T003 [US2] Red first in the same file: a work function moves the draft (a person's edit through `DocumentBridge`): `baseMoved`, no joined draft, the moved head is unchanged, every
+  finished part is `merged` and names a candidate that can be loaded; `digest()` is equal for `storeJobCandidates` on and off.
+- [ ] T004 [US1] The helper and the ways out (a), (b) and (d) of plan.md, Design 1 to 3, in `src/orchestration/parallel_roles.cpp`; W1; the comments on `ParallelOptions::storeJobCandidates` and
+  `runParallelBatch` in `include/midigenesis/orchestration/parallel_roles.h` say what is kept.
+
+## Phase 4: User Story 2 - A draft that moved doesn't cost the finished parts (P1)
+
+**Goal**: the parts are kept, and the compose doesn't call them written.
+
+**Independent test**: `ctest -R "^core\.(parallel_results_kept|full_song_moved_draft)$"`
+
+- [ ] T005 [US2] Red first in `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: a short song (`FullSongOptions::request`) whose newest draft gets a person's edit when the stage
+  "rhythm" starts (`onStage`): `outcome` is `incomplete`, `complete` false; the ranges of the moved group have `"reason": "draft_moved"`, `"paused": false`, `"code": "orch.parallel.base_moved"`;
+  the later ranges `not_asked`; `stopped_at` is null; no review ran; the named draft's hash is the one of the draft's head, with the person's edit in it; written ranges and missing ranges
+  together are the planned ones; the line for a person has W2 word for word. A mock provider for the last stage gets 0 requests.
+- [ ] T006 [US2] Way out (c) of plan.md, Design 3, in `src/orchestration/parallel_roles.cpp`: keep, fill in `candidateRecordHash`, go on with the report.
+- [ ] T007 [US2] `missing::kDraftMoved`, `FullSongReport::draftMoved` in `include/midigenesis/orchestration/full_song_workflow.h`; the counts, the end of the stages, the fresh draft and the review
+  (plan.md, Design 5 to 7) in `src/orchestration/full_song_workflow.cpp`.
+- [ ] T008 [US2] `missingReasonFor` and W2 in `src/orchestration/song_outcome.cpp`; one line with the new reason in `docs/cli/README.md`, in the list after "A song with a missing part is never called complete".
+
+## Phase 5: User Story 3 - A normal compose stays as it is (P2)
+
+**Goal**: nothing changes without a fault.
+
+**Independent test**: `ctest -R "^core\.(parallel_roles_standalone|parallel_role_context_stale|full_song_standalone|edit_transaction_scope)"`, files unchanged.
+
+- [ ] T009 [US3] In `tests/workspace/parallel_context/results_kept_check.cpp`, argument `compose`: the same short song without a fault: `complete`, the number of candidates is 0, the number of drafts is the
+  number of groups and the plan's draft, and two runs give the same final hash and the same report. The existing tests named above stay unedited.
+
+## Phase 6: Polish
+
+- [ ] T010 Red run of `core.parallel_results_kept` and `core.full_song_moved_draft` on the code before T004 (the commit of T001 to T003, T005 and T009), then the green run of the tests in `specs/5362-mg-5362-keep-merged-results/quickstart.md`;
+  both logs named here.
+- [ ] T011 Tests of the touched areas (`tests/workspace`, `tests/core_standalone`, and the command-line and assistant suites, whose compose shows the new reason) and `agent-ninja-product`; the renewed lists
+  (`tests/test-audit.tsv` and the core-step list) in a separate last commit.
+- [ ] T012 Plants P1 to P5 of `specs/5362-mg-5362-keep-merged-results/plan.md`, only after the owner's own yes; until then they stay unrun patches.
+
+## Dependencies
+
+T001 → T002, T003, T005, T009 (one commit, red) → T004 → T006 → T007 → T008 → T010 → T011. T012 waits for the owner.
+
+## Parallel opportunities
+
+None worth a second agent: the tests are one file, the code is three small files in one path. T008 can be written beside T006.
+
+## Implementation strategy
+
+US1 alone already ends the loss at a failed save, the fault that can happen today. US2 joins with it, because it uses the same helper. Merge with MG-4723 by hand if that joins first: both
+touch the loop of `runParallelBatch`.
