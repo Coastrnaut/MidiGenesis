@@ -19,7 +19,8 @@ intent. So a person who chose Sanitise still sends the name and the illness, ins
 the program has just said that the words are replaced. An AI brief can also repeat a detail in any of these texts, and a person can type
 one into a section name; today nobody is asked about those.
 
-MG-3450 stays as it is for the sentence. This feature adds the other texts of the brief at Write.
+What MG-3450 finds in the sentence, its question and its four choices stay. This feature adds the other texts of the brief at Write, and Sanitise, also at the AI
+brief step, replaces the found words wherever they are repeated (ruling 549). `amendments/001.md` of MG-3450 names both.
 
 ## Clarifications
 
