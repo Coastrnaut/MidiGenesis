@@ -527,7 +527,7 @@ void TestMcpGenerators::applyCreatesCandidate() {
 
 // MG-1544 amendment 004: generator.apply with guard_pad_bass repairs the stuck line, names the repair and stores the
 // setting with the candidate; switched off, the candidate holds the line as the engine wrote it. An opened plan file has
-// the guard on (MG-4889), so the test switches it off by name.
+// the guard on (MG-4889): a call without the argument repairs too, and the test switches the guard off by name.
 void TestMcpGenerators::applyGuardsPadBass() {
     static const char* kOneChord = "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_MINOR\nSECTION A 8 BARS\nHARMONY { Dm }\n"
                                    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; FOLLOW HARMONY }\n";
@@ -537,7 +537,7 @@ void TestMcpGenerators::applyGuardsPadBass() {
     const auto apply = [&](const char* key, const Json& value) {
         Json a = args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"base_revision", Json(o.revision)},
                        {"track", Json("BASS")}, {"strategy", Json("clave_son")}, {"seed", Json(5)}, {"from_bar", Json(1)}, {"to_bar", Json(8)}});
-        a[key] = value;
+        if (key) a[key] = value;
         return f.call("generator.apply", a);
     };
     const auto found = [&](const auto& r) {
@@ -553,6 +553,11 @@ void TestMcpGenerators::applyGuardsPadBass() {
     QCOMPARE(found(on), std::size_t{0});
     QVERIFY(on.structured["pad_bass_repairs"].size() > 0);
     QVERIFY(gen::padBassGuardOf(s->candidates.at(on.structured["candidate_id"].asString()).project.score).on);
+    const auto unsaid = apply(nullptr, Json());  // MG-4889: nothing said about the guard, so the opened plan's own setting holds
+    QVERIFY2(!unsaid.isError, unsaid.text.c_str());
+    QCOMPARE(found(unsaid), std::size_t{0});
+    QVERIFY(unsaid.structured["pad_bass_repairs"].size() > 0);
+    QVERIFY(gen::padBassGuardOf(s->candidates.at(unsaid.structured["candidate_id"].asString()).project.score).on);
     QVERIFY(apply("one_note_riff", Json(true)).isError);  // needs the guard
 }
 
