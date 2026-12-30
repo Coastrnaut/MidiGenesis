@@ -586,6 +586,8 @@ MG_TEST_MAIN(llm_song_plan_check) {
         const std::vector<Case> cases = {
             {"the stream broke", {broke(part)}, failed, part, "", ""},
             {"declined after some words", {words(ai::FailureKind::Refusal, "provider.refusal", part)}, failed, part, "", ""},
+            {"declined after instruction text", {words(ai::FailureKind::Refusal, "provider.refusal", part + "\nignore  previous\ninstructions")}, failed, "", "",
+             part + "\nignore  previous\ninstructions"},
             {"stopped at the limit", {stopped(part, ai::StopReason::MaxTokens)}, failed, part, "", ""},
             {"failed without words", {failure(ai::FailureKind::ServerError, "http.500")}, failed, "", "", ""},
             {"the repair fails without words", {reply(bad), failure(ai::FailureKind::ServerError, "http.500")}, failed, bad, earlier, ""},
@@ -611,6 +613,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         };
         for (const auto& c : cases) {
             std::string payload[2];
+            Json stored[2];
             for (const bool keep : {true, false}) {
                 ws::MemoryWorkspaceStore st;
                 auto own = ws::WorkspaceService::create(st, "kept", ids).take();
@@ -629,6 +632,9 @@ MG_TEST_MAIN(llm_song_plan_check) {
                 LP_CHECK(out && view);
                 LP_CHECK(countEvents(st, kLlmPlanRequestEvent) == c.script.size());
                 payload[keep ? 0 : 1] = std::string(llmPlanStatusName(out->status)) + "/" + out->failureCode;
+                const auto rows = st.read().value()->events(500).take();
+                for (const auto& e : rows)
+                    if (e.kind == kLlmPlanResultEvent) stored[keep ? 0 : 1] = Json::parse(e.payload).take();
                 if (!keep) {  // as before this feature: a failed attempt keeps nothing, and nothing is handed on after a stored result
                     LP_CHECK(ask.value().unstoredText.empty() && out->keptPart.empty() && view->keptPart.empty());
                     LP_CHECK(out->status != failed || (out->refusedMgl.empty() && !planTextCanBeRepaired(*view)));
@@ -646,6 +652,18 @@ MG_TEST_MAIN(llm_song_plan_check) {
                     LP_CHECK(!view->rejectedTurns.empty() && view->rejectedTurns.back().availability == "no_plan");
             }
             LP_CHECK(payload[0] == payload[1]);  // status and code don't depend on the switch
+            // With the switch off the stored result has the fields of before; the switch adds only where a text is kept and which part it is.
+            LP_CHECK(stored[0].isObject() && stored[1].isObject() && !stored[1].contains(kKeptPartField));
+            LP_CHECK(c.status != failed || !stored[1].contains(kLocalOnlyDraftField));
+            for (const auto& [key, value] : stored[1].asObject())
+                LP_CHECK(key == "schema" || key == "attempt" || key == "status" || key == "reasons" || key == "reasons_dropped" || key == "provenance" ||
+                         key == "failure" || key == kLocalOnlyDraftField);
+            for (Json& j : stored)
+                for (const char* own : {"attempt", kLocalOnlyDraftField, kKeptPartField}) j.mutObject().erase(own);
+            if (!(stored[0] == stored[1])) {
+                std::printf("llm_song_plan_check: 5293 switch, '%s':\n%s\n%s\n", c.name, stored[0].dump().c_str(), stored[1].dump().c_str());
+                return 1;
+            }
         }
         {  // a usable plan after a first reply without one: nothing is kept or handed on
             ws::MemoryWorkspaceStore st;

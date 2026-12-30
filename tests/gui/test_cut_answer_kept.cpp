@@ -7,6 +7,8 @@
 
 #include <QSqlRecord>
 
+#include "midigenesis/ai/verbs.h"
+
 using namespace paid_answer;
 
 namespace {
@@ -23,6 +25,7 @@ const QString kEnded = QStringLiteral("The plan request ended without a usable p
 const QString kSecondNote = QStringLiteral("This is what came of the second answer.");                                                          // U9
 const QString kChecked = QStringLiteral("A safety check refused this answer, so the studio doesn't store it.");                                 // U7
 const QString kHeld = QStringLiteral("The song's record of the run holds this answer, but the studio can show it only here.");                  // U10
+const QString kNotSaved = QStringLiteral("This answer couldn't be saved and is only in this window.");  // only an answer that the song could not take
 const QString kHeldQuestion = QStringLiteral("The studio can show this answer only in this window. If you go on, it closes here; the song's record of "
                                              "the run still holds it.");                                                                        // U11
 
@@ -163,7 +166,16 @@ void TestCutAnswerKept::planCutOpens() {
     const Shown v = showRefused(s);
     SAYS(v.intro, kEnded);
     OPENS(v, kCutPlan, failedReason("incomplete", orch::kPlanStopMaxTokens));
+    QCOMPARE(v.reasons.trimmed(), failedReason("incomplete", orch::kPlanStopMaxTokens));  // no line about reasons when none is stored
     QCOMPARE(s.planMock->requests.load(), 1);
+
+    QTemporaryDir again;  // cancelled while the answer was on its way: it came and is kept all the same
+    Studio c(again);
+    askPlan(c, {cut(kCutPlan)}, [&] { c.flow()->cancel(); });
+    QCOMPARE(c.planMock->requests.load(), 1);
+    SAYS(c.flow()->statusText(), QString::fromStdString(ai::verbs::cancelledAfterSend()));
+    SAYS(c.flow()->statusText(), kKept);
+    OPENS(showRefused(c), kCutPlan, failedReason("incomplete", orch::kPlanStopMaxTokens));
 }
 
 void TestCutAnswerKept::planStreamBrokeOpens() {
@@ -173,7 +185,9 @@ void TestCutAnswerKept::planStreamBrokeOpens() {
     QCOMPARE(s.planMock->requests.load(), 1);
     SAYS(s.flow()->statusText(), kKept);
     QVERIFY(!s.plan().shown());
-    OPENS(showRefused(s), kCutPlan, failedReason("network", "transport.closed"));
+    const Shown v = showRefused(s);
+    OPENS(v, kCutPlan, failedReason("network", "transport.closed"));
+    QCOMPARE(v.reasons.trimmed(), failedReason("network", "transport.closed"));
 }
 
 void TestCutAnswerKept::planDeclinedOpens() {
@@ -195,6 +209,17 @@ void TestCutAnswerKept::planFailedRepairOpensFirst() {
         SAYS_NOT(s.flow()->statusText(), kSecondAbove);
         QVERIFY(!s.plan().shown());
         OPENS(showRefused(s), kBadPlan, failedRepair("server_error", "http.500"));
+    }
+    {  // cancelled while the first answer was on its way: the repair isn't sent
+        QTemporaryDir d;
+        Studio s(d);
+        askPlan(s, {says(kBadPlan), says(goodPlan())}, [&] { s.flow()->cancel(); });
+        QCOMPARE(s.planMock->requests.load(), 1);
+        SAYS(s.flow()->statusText(), QString::fromStdString(ai::verbs::cancelledAfterSend()));
+        SAYS(s.flow()->statusText(), kFirstKept);
+        const Shown v = showRefused(s);
+        QVERIFY(v.button);
+        QCOMPARE(v.text.toStdString(), kBadPlan);
     }
     QTemporaryDir d;  // a part of it came
     Studio s(d);
@@ -345,6 +370,14 @@ void TestCutAnswerKept::planRepairRateLimited() {
     QVERIFY(s.flow()->retryAvailable());
     QVERIFY(!s.plan().shown());
     OPENS(showRefused(s), kBadPlan, failedRepair("rate_limited", "http.429"));
+
+    QTemporaryDir again;  // the repair is held back because the provider asked for a wait
+    Studio h(again);
+    askPlan(h, {says(kBadPlan), fails(ai::kRateLimitWaitCode, 0, ai::FailureKind::LimitExceeded)});
+    SAYS(h.flow()->statusText(), QStringLiteral("was held back"));
+    SAYS(h.flow()->statusText(), kFirstKept);
+    QVERIFY(!h.plan().shown());
+    OPENS(showRefused(h), kBadPlan, failedRepair("limit_exceeded", ai::kRateLimitWaitCode));
 }
 
 // ---- user story 2: the Session tab ----
@@ -356,6 +389,7 @@ void TestCutAnswerKept::roleCutShown() {
     SAYS(s.run()->statusText(), unused(kMaker));
     SHOWS(s.session(), kPart);
     SAYS(s.session().w->whereText(), QStringLiteral("This is the answer of %1.").arg(titleOf(kMaker)));
+    SAYS_NOT(s.session().w->whereText(), kNotSaved);
     QVERIFY(!s.plan().shown());
     copyAndSave(s.session(), s.d.filePath("answer.txt"), kPart);
 }
@@ -436,6 +470,7 @@ void TestCutAnswerKept::roleUnrecordedOnce() {
     Studio s(d);
     QVERIFY2(s.lose(broke(kPart), 1, kFailed), qPrintable(s.run()->statusText()));
     SHOWS(s.session(), kPart);
+    SAYS(s.session().w->whereText(), kNotSaved);
     SAYS_NOT(s.run()->statusText(), QStringLiteral("could not be used"));
     SAYS(s.run()->statusText(), QStringLiteral("An answer of %1 could not be stored in the song").arg(titleOf(kChecker)));
 }
@@ -464,6 +499,8 @@ void TestCutAnswerKept::roleCloseAsks() {
     QTemporaryDir d;
     Studio s(d);
     QVERIFY2(runRoles(s, {says(kReadable), broke(kPart)}), qPrintable(s.run()->statusText()));
+    SAYS_NOT(s.session().w->whereText(), kNotSaved);  // no save of it failed
+    SAYS(s.session().w->whereText(), QStringLiteral("This answer is only in this window. If the window closes"));
     {
         Presser back(QStringLiteral("Go back"));
         QVERIFY(!s.w->close());
@@ -565,6 +602,24 @@ void TestCutAnswerKept::deniedRawReplyOnlyInBox() {
             SAYS(s.plan().w->whereText(), QStringLiteral("The server's reply could not be read as an answer. It is shown as %1it came.")
                                               .arg(whole ? QString() : QStringLiteral("far as ")));
             QVERIFY(!showRefused(s).button);
+            Presser discard(QStringLiteral("Discard the answer"));
+            QVERIFY(s.w->close());
+        }
+        isNowhere(d, song, "Marker-5293");
+        if (QTest::currentTestFailed()) return;
+    }
+    for (const bool whole : {true, false}) {  // the same reply to a role
+        QTemporaryDir d;
+        QString song;
+        {
+            Studio s(d);
+            song = s.song;
+            auto reply = broke(body, whole ? "response.malformed" : "stream.incomplete", ai::FailureKind::MalformedResponse);
+            markRaw(reply);
+            QVERIFY2(runRoles(s, {says(kReadable), reply}), qPrintable(s.run()->statusText()));
+            SHOWS(s.session(), body);
+            SAYS(s.session().w->whereText(), QStringLiteral("The server's reply could not be read as an answer. It is shown as %1it came.")
+                                                 .arg(whole ? QString() : QStringLiteral("far as ")));
             Presser discard(QStringLiteral("Discard the answer"));
             QVERIFY(s.w->close());
         }
