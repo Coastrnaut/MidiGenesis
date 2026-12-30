@@ -11,7 +11,7 @@ must fail) and `off-changes-output` (recorded default hash altered by one byte; 
 
 ## Phase 1: Setup
 
-- [ ] T001 (2026-12-30: done in another place than planned. The hash of the file made before the feature stands in spec.md, Clarifications, session 2026-12-24, and cli.g16_generate_export_e2e compares with it, not velocity_arc_section_check.cpp; Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Before any product edit, on main: generate the fixture (fixed preset, seed 7, form `a:6,b:8,c:4`) and record its SMF sha256 as a constant for tests/core_standalone/velocity_arc_section_check.cpp
+- [X] T001 (2026-12-30: done in another place than planned. The hash of the file made before the feature stands in spec.md, Clarifications, session 2026-12-24, and cli.g16_generate_export_e2e compares with it, not velocity_arc_section_check.cpp; Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log) Before any product edit, on main: generate the fixture (fixed preset, seed 7, form `a:6,b:8,c:4`) and record its SMF sha256 as a constant for tests/core_standalone/velocity_arc_section_check.cpp
 
 ## Phase 2: Foundational
 
@@ -31,7 +31,7 @@ must fail) and `off-changes-output` (recorded default hash altered by one byte; 
 
 ## Phase 4: Polish
 
-- [ ] T010 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: backlog.cap_0500a.ac01, ac02 and ac03 and the 15 tests of the touched areas that the gate runs Passed; the log is the run of the product guards; no golden change was named for this feature) Run the feature regex, the touched-area regex and `agent-ninja-product` through the test token; report that no golden changes
+- [X] T010 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: backlog.cap_0500a.ac01, ac02 and ac03 and the 15 tests of the touched areas that the gate runs Passed; the log is the run of the product guards; no golden change was named for this feature) Run the feature regex, the touched-area regex and `agent-ninja-product` through the test token; report that no golden changes
 
 ## Dependencies
 
