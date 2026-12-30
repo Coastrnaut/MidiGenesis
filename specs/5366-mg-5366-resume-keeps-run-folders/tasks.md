@@ -30,7 +30,7 @@
 
 **Independent test**: RRK-003, RRK-004, RRK-023
 
-- [ ] T008 [US2] Tests: older folder whose unfinished entry holds only a log, and one whose summary can't be read: refused, named, unchanged (RRK-003, RRK-004); older folder with no entry's files and no summary: resumed (RRK-023)
+- [ ] T008 [US2] Tests: older folder whose unfinished entry holds only a log, the same with a kind in a journal record whose checksum is wrong, and one whose summary can't be read: refused, named, unchanged (RRK-003, RRK-004); older folder with no entry's files and no summary: resumed (RRK-023)
 - [ ] T009 [US2] In tools/evidence/runall.cpp, the unknown kind in `refuseOtherKind` (FR-003)
 
 ## Phase 6: Polish

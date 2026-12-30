@@ -15,4 +15,4 @@ A journal record counts only when its checksum is right. When the records differ
 2. the journal says `dev`: development
 3. every entry folder with files, and the summary if there is one, says development: development. This holds for a folder
    with neither, too
-4. otherwise: unknown
+4. otherwise, or when the folder can't be listed: unknown
