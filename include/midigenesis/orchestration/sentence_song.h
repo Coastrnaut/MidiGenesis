@@ -60,7 +60,7 @@ struct Run {
     std::string lockInTheWay;      // MG-4740: why the last repair request was not sent (code proof_e.locked), else empty
     bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
     bool briefStored = false;      // MG-4260: the draft branch holds the brief's text, not only its hash
-    // MG-3450: the sentence sha256 values the person kept after seeing their personal details (this run only).
+    // MG-3450: the sha256 values (Review::sentenceSha256) the person kept after seeing their personal details (this run only).
     std::vector<std::string> personalKept;
 };
 
@@ -71,7 +71,8 @@ struct PreparedSend {
     std::size_t bytes = 0;
     std::string briefHash;  // write: the approved brief's hash (a later edit makes the preview stale)
     std::string cost;       // shown before the send: calls, bytes, backend
-    // MG-3450: the personal-detail scan of the sentence this send carries; a flagged one is sent only after a Keep.
+    // MG-3450: the personal details of what this send carries (brief: the sentence; write: every free text of the approved
+    // brief, MG-5360); a flagged one is sent only after a Keep.
     ai::personal::Review personal;
     // MG-1365 FR-003, brief sends: how much of the brief the local reading found itself (explicit fields out of all brief
     // fields) and the sentence length. Set by prepareBrief; a brief send without it is refused (proof_e.no_local_read).

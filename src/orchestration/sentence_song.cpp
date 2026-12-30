@@ -292,7 +292,7 @@ Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run,
     p.sha256 = sha256Hex(p.text);
     p.bytes = p.text.size();
     p.briefHash = br::briefHash(approved);
-    p.personal = ai::personal::scan(approved.sentence);  // MG-3450
+    p.personal = ai::personal::reviewBrief(approved);  // MG-3450; MG-5360: the whole brief leaves, not only the sentence
     p.cost = costText(run, p.bytes, kMaxSends);
     return p;
 }

@@ -242,6 +242,89 @@ void caseSend() {
     EXPECT(t3.requests.size() == 1 && !run2.value().steps.asArray().empty() && !run2.value().steps.asArray().back().contains("personal"));
 }
 
+// MG-5360: the review and the cleaning of a whole brief.
+void caseBrief() {
+    const std::string clean = "a funk song at 104 BPM with a slap bass and a long horn break";
+    // No detail: the review is the sentence's and the brief stays as it is.
+    const br::Brief plain = br::localBrief(clean).take();
+    EXPECT(!pd::reviewBrief(plain).flagged() && pd::reviewBrief(plain).sentenceSha256 == pd::scan(clean).sentenceSha256);
+    EXPECT(br::briefJson(pd::cleanBrief(plain)) == br::briefJson(plain));
+    // The copied intent is no second finding, and it is made again from the cleaned sentence.
+    const br::Brief local = br::localBrief(kSentence).take();
+    const auto lr = pd::reviewBrief(local);
+    EXPECT(local.intent.find("Holloway") != std::string::npos);
+    EXPECT(lr.findings.size() == 2 && lr.sentenceSha256 == pd::scan(kSentence).sentenceSha256);
+    const br::Brief lc = pd::cleanBrief(local);
+    EXPECT(lc.sentence == pd::sanitise(kSentence, pd::scan(kSentence)));
+    EXPECT(lc.intent == br::localBrief(lc.sentence).value().intent);
+    EXPECT(!holdsAnyWord(br::writerBriefBlock(lc), lr) && !pd::reviewBrief(lc).flagged());
+    // A detail across the place where the intent is cut (300 bytes): no part of it stays.
+    std::string far = clean;
+    while (far.size() < 288) far += " na";
+    far.resize(287);
+    far += " maren.h@example.com";
+    const br::Brief cut = br::localBrief(far).take();
+    EXPECT(cut.intent.find("maren.h@exam") != std::string::npos && cut.intent.find("example.com") == std::string::npos);
+    EXPECT(br::briefJson(pd::cleanBrief(cut)).find("maren") == std::string::npos);
+    // Another text's own detail: named once, the Keep of the sentence does not cover it, and it is replaced everywhere.
+    br::Brief ai = plain;
+    ai.sentence = clean + ", Tavi asked for it";
+    ai.intent = "Song for my friend Tavi";
+    ai.sections.front().name = "Tavi's intro";
+    ai.lanes.front().role = "bass, Tavita";
+    const auto ar = pd::reviewBrief(ai);
+    EXPECT(ar.findings.size() == 1 && ar.findings.front().words == "Tavi" && ar.findings.front().field == "intent");
+    EXPECT(pd::checkSend(ar, {pd::scan(ai.sentence).sentenceSha256}).error().code == pd::kUnreviewedCode);
+    EXPECT(pd::checkSend(ar, {ar.sentenceSha256}).ok());
+    EXPECT(pd::sanitise(ai.sentence, ar) == ai.sentence);  // a finding of another text has no place in the sentence
+    const br::Brief ac = pd::cleanBrief(ai);
+    EXPECT(ac.sentence == clean + ", [a name] asked for it" && ac.intent == "Song for my friend [a name]");
+    EXPECT(ac.sections.front().name == "[a name]'s intro" && ac.lanes.front().role == "bass, Tavita");  // whole words only
+    br::Brief later = ai;
+    later.feel = "for my son Orrin";
+    EXPECT(pd::checkSend(pd::reviewBrief(later), {ar.sentenceSha256}).error().code == pd::kUnreviewedCode);
+    // The cleaned intent keeps to its 400 characters; a checksum is no phone number, any other parent text is looked at.
+    br::Brief full = plain;
+    full.intent = "hiv " + std::string(390, 'x') + " hiv";
+    const br::Brief fc = pd::cleanBrief(full);
+    EXPECT(fc.intent.size() == br::kMaxIntentChars && fc.intent.rfind("[a health detail] x", 0) == 0);
+    full = plain;
+    full.parent = "12345678" + std::string(56, 'a');
+    EXPECT(!pd::reviewBrief(full).flagged());
+    full.parent = "my friend Tavi";
+    EXPECT(pd::reviewBrief(full).flagged() && pd::cleanBrief(full).parent == "my friend [a name]");
+}
+
+// MG-5360 FR-007: a detail outside the sentence reaches the transport only after a Keep of this brief.
+void caseBriefGuard() {
+    for (const bool inIntent : {false, true}) {
+        Project p;
+        if (!open(p)) {
+            EXPECT(false);
+            return;
+        }
+        auto run = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
+        EXPECT(run.ok());
+        se::Run& r = run.value();
+        br::Brief b = br::localBrief(inIntent ? kSentence : std::string("a funk song at 104 BPM with a slap bass")).take();
+        (inIntent ? b.intent : b.sections.back().name) = "for my friend Tavi";
+        r.personalKept.push_back(pd::scan(b.sentence).sentenceSha256);
+        auto w = se::prepareWrite(*p.svc, r, b);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch);
+        EXPECT(w.ok() && w.value().personal.flagged() && flow.ok());
+        if (!w.ok() || !flow.ok()) return;
+        const auto no = [](const std::string&) { return false; };
+        Counting t;
+        auto refused = se::sendWrite(*p.svc, flow.value(), r, w.value(), b, kBackend, t.transport(), t.transport(), no);
+        EXPECT(!refused.ok() && refused.error().code == pd::kUnreviewedCode && t.requests.empty() && r.sends == 0);
+        r.personalKept.push_back(w.value().personal.sentenceSha256);
+        (void)se::sendWrite(*p.svc, flow.value(), r, w.value(), b, kBackend, t.transport(), t.transport(), no);
+        EXPECT(t.requests.size() == 1 && t.requests[0] == w.value().text);
+        EXPECT(r.steps.asArray().size() == 1 && r.steps.asArray().back()["personal"]["count"].asInt() == (inIntent ? 3 : 1));
+        EXPECT(!holdsAnyWord(se::runRecord(r).dump(), w.value().personal));
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(brief_personal_check, int argc, char** argv) {
@@ -251,6 +334,8 @@ MG_TEST_MAIN_ARGS(brief_personal_check, int argc, char** argv) {
     }
     caseScan(argv[1]);
     caseSend();
+    caseBrief();
+    caseBriefGuard();
     if (g_fail) {
         std::printf("brief_personal_check: %d failure(s)\n", g_fail);
         return 1;

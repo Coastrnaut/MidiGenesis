@@ -129,6 +129,8 @@ void recheck(Brief& b);
 Result<Brief> localBrief(std::string_view sentence);
 // The person picks a profile for a brief without one: fills every field that is not explicit from its defaults.
 Status chooseProfile(Brief& b, std::string_view idAtVersion);
+// The intent both of them fill in when the person gave none: the profile's name and the start of the sentence.
+std::string localIntent(const Profile& p, std::string_view sentence);
 
 // The interpreter request: the sentence, the profiles (id@version, lanes, kit, modes, defaults) and the mg.brief/1 form.
 std::string interpreterText(std::string_view sentence);

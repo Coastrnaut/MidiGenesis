@@ -254,8 +254,148 @@ Review scan(std::string_view sentence) {
 std::string sanitise(std::string_view sentence, const Review& review) {
     std::string out(sentence);
     for (auto it = review.findings.rbegin(); it != review.findings.rend(); ++it)
-        if (it->offset + it->length <= out.size()) out.replace(it->offset, it->length, it->suggestion);
+        if (it->field.empty() && it->offset + it->length <= out.size()) out.replace(it->offset, it->length, it->suggestion);
     return out;
+}
+
+// ---------------- MG-5360: a whole brief ----------------
+
+namespace {
+
+struct FreeText {
+    const char* field;  // "" = the sentence
+    std::string* text;
+};
+
+bool isChecksum(const std::string& s) {
+    return s.size() == 64 && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+}
+
+// The one list of the brief's texts that a person or an AI words freely. Every other text must be one of the profile's own
+// words before Write goes on (brief::readyToWrite).
+std::vector<FreeText> freeTexts(brief::Brief& b) {
+    std::vector<FreeText> t{{"", &b.sentence}, {"intent", &b.intent}, {"tuning", &b.tuning}, {"feel", &b.feel}};
+    for (auto& s : b.sections) t.push_back({"sections", &s.name});
+    for (auto& l : b.lanes) t.push_back({"lanes", &l.role});
+    if (!isChecksum(b.parent)) t.push_back({"parent", &b.parent});
+    return t;
+}
+
+// The profile whose local intent this brief holds; null when the intent is not a copy of the sentence.
+const brief::Profile* copiedIntentOf(const brief::Brief& b) {
+    for (const auto& p : brief::profiles())
+        if (b.intent == brief::localIntent(p, b.sentence)) return &p;
+    return nullptr;
+}
+
+bool letterByte(unsigned char c) { return std::isalnum(c) || c >= 128; }
+
+// `words` stand at `at` as whole words: no letter or digit touches them.
+bool wholeAt(std::string_view text, std::size_t at, std::string_view words) {
+    if (words.empty() || text.substr(at, words.size()) != words) return false;
+    const std::size_t end = at + words.size();
+    return (at == 0 || !letterByte(static_cast<unsigned char>(text[at - 1]))) &&
+           (end == text.size() || !letterByte(static_cast<unsigned char>(text[end])));
+}
+
+bool holdsWhole(std::string_view text, std::string_view words) {
+    for (std::size_t at = 0; at < text.size(); ++at)
+        if (wholeAt(text, at, words)) return true;
+    return false;
+}
+
+struct Piece {
+    std::string words, suggestion;
+};
+
+void addPieces(const Review& review, std::vector<Piece>& out) {
+    for (const auto& f : review.findings) {
+        out.push_back(Piece{f.words, f.suggestion});
+        if (f.kind != Kind::Name || f.words.find(' ') == std::string::npos) continue;
+        for (const auto& w : splitWords(f.words))  // "Maren Holloway": each of the two words too
+            if (w.end - w.begin >= 3) out.push_back(Piece{f.words.substr(w.begin, w.end - w.begin), f.suggestion});
+    }
+}
+
+// Every piece that stands in `text` as whole words, replaced; the longest first (`pieces` is sorted). A suggestion that is
+// already there stays.
+std::string replacePieces(std::string_view text, const std::vector<Piece>& pieces) {
+    static const std::array<std::string, 4> placed{suggestion(Kind::Name), suggestion(Kind::Health), suggestion(Kind::Place),
+                                                   suggestion(Kind::Contact)};
+    std::string out;
+    std::size_t at = 0;
+    while (at < text.size()) {
+        std::size_t taken = 0;
+        for (const auto& p : placed)
+            if (text.substr(at, p.size()) == p) {
+                out += p;
+                taken = p.size();
+                break;
+            }
+        for (std::size_t i = 0; !taken && i < pieces.size(); ++i)
+            if (wholeAt(text, at, pieces[i].words)) {
+                out += pieces[i].suggestion;
+                taken = pieces[i].words.size();
+            }
+        if (!taken) {
+            out += text[at];
+            taken = 1;
+        }
+        at += taken;
+    }
+    return out;
+}
+
+// At most `max` characters, never a part of one.
+void cutToChars(std::string& s, std::size_t max) {
+    std::size_t chars = 0;
+    for (std::size_t i = 0; i < s.size(); ++i)
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80 && ++chars > max) {
+            s.resize(i);
+            return;
+        }
+}
+
+}  // namespace
+
+Review reviewBrief(const brief::Brief& b) {
+    brief::Brief copy = b;
+    const bool copied = copiedIntentOf(copy) != nullptr;
+    const auto texts = freeTexts(copy);
+    Review r = scan(b.sentence);
+    bool added = false;
+    for (const auto& t : texts) {
+        if (t.text == &copy.sentence || (copied && t.text == &copy.intent)) continue;  // a copied intent is the sentence's own text
+        for (auto& f : scan(*t.text).findings) {
+            if (std::any_of(r.findings.begin(), r.findings.end(), [&](const Finding& k) { return holdsWhole(k.words, f.words); })) continue;
+            f.field = t.field;
+            r.findings.push_back(std::move(f));
+            added = true;
+        }
+    }
+    if (!added) return r;
+    std::string all = "mg.brief-personal/1\n";
+    for (const auto& t : texts)
+        all += std::string(*t.field ? t.field : "sentence") + " " + std::to_string(t.text->size()) + "\n" + *t.text + "\n";
+    r.sentenceSha256 = sha256Hex(all);
+    return r;
+}
+
+brief::Brief cleanBrief(brief::Brief b) {
+    const brief::Profile* copied = copiedIntentOf(b);
+    const auto texts = freeTexts(b);
+    std::vector<Review> reviews;
+    std::vector<Piece> pieces;
+    for (const auto& t : texts) {
+        reviews.push_back(copied && t.text == &b.intent ? Review{} : scan(*t.text));
+        addPieces(reviews.back(), pieces);
+    }
+    if (pieces.empty()) return b;
+    std::stable_sort(pieces.begin(), pieces.end(), [](const Piece& x, const Piece& y) { return x.words.size() > y.words.size(); });
+    for (std::size_t i = 0; i < texts.size(); ++i) *texts[i].text = replacePieces(sanitise(*texts[i].text, reviews[i]), pieces);
+    if (copied) b.intent = brief::localIntent(*copied, b.sentence);
+    cutToChars(b.intent, brief::kMaxIntentChars);
+    return b;
 }
 
 Status checkSend(const Review& review, const std::vector<std::string>& kept) {
