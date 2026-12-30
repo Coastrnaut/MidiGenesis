@@ -218,7 +218,8 @@ struct BatchReport {
 struct ParallelOptions {
     int workers = kDefaultParallelWorkers;
     // Store every merged result as its own MG-363 candidate (default). A caller whose durable result is the merged draft
-    // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost).
+    // itself (MG-375 full-song stages) may turn this off; conflicting results are always stored (never lost), and so is
+    // every finished result when no merged draft was stored (MG-5362).
     bool storeJobCandidates = true;
     // MG-1237 harmonic-context rule; false = the MG-373 footprint-only rule.
     bool contextCheck = true;
@@ -232,6 +233,8 @@ bool changesHarmonicContext(const RoleJob& job);
 
 // Errors before any work: orch.parallel.workers, orch.parallel.duplicate, orch.parallel.unknown_key,
 // orch.parallel.dependent, orch.parallel.job (no work function). Storage errors of the single writer afterwards.
+// MG-5362 (contract specs/5362-mg-5362-keep-merged-results/contracts/kept-parts.md): a batch that ends without a stored merged
+// draft first stores every finished result that has no candidate yet. An error then says how many were kept.
 Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskGraph& plan, const ws::Snapshot& base,
                                      const std::vector<RoleJob>& jobs, SharedBudget& budget, const ParallelOptions& options = {});
 
