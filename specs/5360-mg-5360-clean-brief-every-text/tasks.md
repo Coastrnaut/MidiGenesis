@@ -11,9 +11,9 @@ No script ticks.
 
 ## Phase 1: Setup
 
-- [x] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
+- [ ] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
   (Source: `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, both readings, 27 of 27.)
-- [x] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the same file, second reading, CHK008. The owner's
+- [ ] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the same file, second reading, CHK008. The owner's
   yes is still open.)
 
 ## Phase 2: Foundational

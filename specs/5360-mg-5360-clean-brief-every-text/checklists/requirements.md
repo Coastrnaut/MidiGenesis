@@ -15,7 +15,7 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
+- [ ] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -34,3 +34,5 @@
 - Boxes are ticked only from an outside reader's written report, with the source named here.
 - Ticked 2026-12-29 from `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md` (reading of 1e05064b1d). Five boxes were not met there; the spec was
   repaired after it (L1 to L6), and they are ticked from the same file's "Second reading: ab3de840aa".
+- Opened again 2026-12-30 (`C:/GIT/MidiGenesis-tmp/closeout/tick-audit-g17-23.md`), for an outside reader: "Success criteria are measurable" (SC-001 changed
+  after the second reading) and "Feature meets measurable outcomes" (ticked before the green log existed).
