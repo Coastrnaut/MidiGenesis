@@ -29,8 +29,8 @@ approvals.
   their worst case. The command takes the policy's SHA-256 from the run registration (`--policy-sha256`) and refuses a
   policy file with another hash (`spend.policy_unregistered`).
 - Q: How is each planted failure tested when the product reconciler is correct? → A: The check program holds an
-  independent answer key and four planted faulty reconcilers (conflation, unresolved-as-billed, absent-as-zero,
-  omitted-lane) in test code only; each planted output must be caught by the answer-key comparison, and the product
+  independent answer key and five planted faulty reconcilers (conflation, unresolved-as-billed, absent-as-zero,
+  omitted-lane, difference-not-rounded) in test code only; each planted output must be caught by the answer-key comparison, and the product
   report must match the answer key exactly.
 - Q: Which ledger settlements map to which state? → A: `charged` with reported usage → `billed`; dispatched with no
   settlement, or last settled `uncertain` → `unanswered`; `rate_limited` or `spend_refused` → `refused` (booked 0);
@@ -174,6 +174,9 @@ subtotals.
 - Quarantined (damaged) ledger lines: the count is reported and the reconciliation exits as a mismatch.
 - An accounting policy whose hash differs from `--policy-sha256`: refused with `spend.policy_unregistered`.
 - Any path containing `holdout`, `bin-root`, `freeze` or `reserve-build`: refused before any file is opened.
+- `--out` is one of the inputs, or the hidden file `.<name>.tmp` that the report is written through is one: refused, and
+  every input keeps its bytes. A copy of an input under that name is refused as well. An older report under that name is no input and is replaced.
+- `--out` is a folder, or a file that another program has locked: exit 3, and it stays as it was.
 - Amount arithmetic overflow: refused, naming the request.
 - Block reservations (MG-1150): a block is not a request; requests dispatched inside a block are reconciled like own
   requests, and a block's unspent remainder counts in no billed, booked-for-request or held total (it is listed as the
@@ -186,7 +189,13 @@ subtotals.
 - **FR-001**: The command `mg_evidence spend-reconcile` MUST read, offline and read-only, a lane spend ledger
   (`mg.budget_journal/1`), a provider-reported usage file (the MG-1153 usage columns), a dated tariff, the run's
   registered accounting policy, the operator's provider-total file and an independent lane manifest, and write one
-  report; it MUST NOT write any other file, change any input, contact any provider or open a network connection.
+  report; it MUST NOT write any other file, change any input, contact any provider or open a network connection. An
+  `--out` that is one of the six inputs MUST be refused before anything is written (exit 7,
+  `spend_reconcile.out_is_input`), also when another spelling or a link names the file, and when the system can't tell
+  whether the two are the same file. A file under `--out` that holds the same bytes as an input MUST be refused too. This
+  is on purpose, although a mere copy could be replaced without harm: through a network share the system can call one file
+  two, and then only its bytes show it. A report never has the bytes of an input. An `--out` that can't be written, such
+  as a folder or a file that another program has locked, MUST end with exit 3 (`evidence.io.write`) and stay as it was.
 - **FR-002**: For every dispatched request with reported usage, the billed amount MUST be computed in integer micro-USD
   from the tariff's separate rates for input, cache read, cache write (5-minute and 1-hour) and output, the batch
   discount when the request's batch tier is priced as discounted, and priced fees: each class is rounded up to the next
@@ -210,7 +219,10 @@ subtotals.
   requests MUST count in the billed total; held amounts MUST count only in the held total.
 - **FR-007**: Per lane the report MUST give the provider total as typed by the operator, the billed total, their signed
   difference, the booked total and the held total; the billed total MUST be rounded half up to the provider-total
-  file's `unit_micros` before comparing, and any remaining difference MUST make the lane a mismatch.
+  file's `unit_micros` before comparing, and any remaining difference MUST make the lane a mismatch. The lane's booked
+  total counts the requests that the report lists and those it only counts as `unnamed`. Opening amounts and corrections that belong to no listed request are
+  not in it, and the report doesn't show them: such a lane's booked total is lower than the ledger's own read-out.
+  Showing them is planned under an id of its own (see Assumptions).
 - **FR-008**: Per lane the dispatched and refused request sets of the ledger MUST be compared with the manifest's sets;
   any request in one and not the other, and any lane present in one source and not another, MUST make the run a
   mismatch, whatever the grand total.
@@ -249,8 +261,9 @@ subtotals.
 ### Measurable Outcomes
 
 - **SC-001**: On every planted fixture, 100% of report cells (billed, booked, uncached-equivalent, held, states,
-  subtotals) equal the answer key computed independently by the test.
-- **SC-002**: Each of the four planted faulty reconcilers is caught by its check (4 of 4) and the failing request or lane
+  subtotals) equal the answer key computed independently by the test, and the report holds the SHA-256 of each input,
+  the tariff date and the policy hash (FR-012), and no prompt, answer, key, credential, e-mail address or path (FR-013).
+- **SC-002**: Each of the five planted faulty reconcilers is caught by its check (5 of 5) and the failing request or lane
   is named.
 - **SC-003**: Reconciling the same inputs twice, and after a planted replay, gives identical totals in 100% of runs.
 - **SC-004**: The checks contact no provider, make no network connection and cost 0 USD.
@@ -272,3 +285,6 @@ subtotals.
 - "Replay" means serving recorded answers by request hash (MG-1127), which sends and books nothing.
 - The MG-1153 usage file and the `mg.budget_journal/1` format are reused unchanged.
 - The studio window has no part in this feature.
+- Planned under ids of their own, not part of this feature: opening amounts and corrections shown per lane; a request
+  sent inside a block listed by its record id; the lane's bill summed exactly and rounded once, with the rule named in the
+  report; and no lane called reconciled while the ledger has a damaged line.

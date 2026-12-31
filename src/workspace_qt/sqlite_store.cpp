@@ -1771,7 +1771,7 @@ std::atomic<unsigned> g_connectionCounter{0};
 
 // MG-4167: the songs this process has open through the engine (every connection except an unchangeable read-only
 // fallback, which holds no locks), counted by canonical path. On Linux closing any handle of a file drops every
-// record lock the process holds on that file (Apple's SQLite on macOS keeps its own), so nothing may open such a song
+// record lock the process holds on that file (on macOS it depends on the SQLite Qt uses), so nothing may open such a song
 // with plain file functions: the writer's shared lock would be gone, and another program closing the song would take
 // itself for the last user and delete the journal helper files (the next save is then lost). walWithoutSidecars asks
 // here before reading a header.

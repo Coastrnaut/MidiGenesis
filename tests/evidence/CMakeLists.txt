@@ -938,7 +938,7 @@ add_test(NAME backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg
                  -P "${CMAKE_CURRENT_LIST_DIR}/spend_stream/spend_stream.cmake")
 set_tests_properties(backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg PROPERTIES LABELS evidence TIMEOUT 900)
 
-# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; four planted reconcilers caught.
+# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; five planted reconcilers caught.
 add_executable(mg_evidence_spend_reconcile_test "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/test_spend_reconcile.cpp")
 target_link_libraries(mg_evidence_spend_reconcile_test PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence_spend_reconcile_test)

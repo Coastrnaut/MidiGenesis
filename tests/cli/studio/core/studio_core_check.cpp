@@ -244,6 +244,7 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         CHECK(st::inExitTable(row.exit));
     }
     CHECK(st::exitCodeFor("studio.song.attempts_failed") == st::exitCodeFor("studio.song.plan"));  // MG-5330
+    CHECK(st::exitCodeFor("send.rights_record_failed") == 8);  // MG-4616: as the other consent refusals; nothing was sent
     // Workspace codes keep the numbers midigenesis_ws always gave them (golden list).
     const std::map<std::string, int> golden = {
         {"ws.service.stale", 7}, {"ws.cli.in_use", 7}, {"ws.store.busy", 7},     {"ws.import.not_empty", 7}, {"ws.cli.usage", 2},
@@ -553,7 +554,7 @@ int modeExitTable(const fs::path& doc) {
         if (section == "Exit codes" && c.size() == 6 && !c[0].empty() && std::isdigit(static_cast<unsigned char>(c[0][0]))) {
             rows[std::stoi(c[0])] = DocRow{c[1], c[2] == "yes", c[3] == "yes", c[4] == "yes"};
         }
-        if (section == "Error codes" && c.size() == 2 && (c[0].rfind("studio.", 0) == 0 || c[0].rfind("orch.", 0) == 0 || c[0].rfind("listen.", 0) == 0 || c[0].rfind("capability.", 0) == 0 || c[0].rfind("range.", 0) == 0)) errorRows[c[0]] = std::stoi(c[1]);
+        if (section == "Error codes" && c.size() == 2 && (c[0].rfind("studio.", 0) == 0 || c[0].rfind("orch.", 0) == 0 || c[0].rfind("send.", 0) == 0 || c[0].rfind("listen.", 0) == 0 || c[0].rfind("capability.", 0) == 0 || c[0].rfind("range.", 0) == 0)) errorRows[c[0]] = std::stoi(c[1]);
     }
     CHECK_MSG(!rows.empty(), "no exit-code table in " + doc.string());
     // Each code table equals the doc's column, key for key.
