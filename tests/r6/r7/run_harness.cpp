@@ -541,7 +541,7 @@ void caseIndexFailure() {
         const std::string att = readOr(pl.dryDir("E93") / "attempts.jsonl");
         const auto holds = [&](const char* key, const char* value) { return contains(att, std::string("\"") + key + "\": \"" + value + "\""); };
         expect(holds("source", f.source) && holds("song", f.song) && holds("reason", f.code), "IF-004",
-               label + "attempts.jsonl has no technical_failure line with the song");
+               label + "attempts.jsonl has no technical_failure line with the song: " + tail(att, 900));
         expect(!contains(reason, pl.root.generic_string()) && !contains(reason, ps(pl.root)), "IF-005", label + "the reason holds a full path: " + reason);
         if (std::string(f.source) == "songs_index")
             expect(startsWith(readOr(pl.root / "out/experiments/E-93/20261201T000000Z/songs" / f.song), "MThd"), "IF-006", label + "the song file isn't there");

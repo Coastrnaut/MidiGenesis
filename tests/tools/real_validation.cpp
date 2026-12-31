@@ -2135,7 +2135,14 @@ struct SongKeeper {
     // Empty when no folder can be made there.
     static QString runFolder(const QString& root, const QString& experiment, const QString& runUtc) {
         const QString base = QDir(root).filePath(experiment + "/" + runUtc);
-        if (!QDir().mkpath(QFileInfo(base).path())) return {};
+        // Another run may be making the same folders right now: mkpath can then fail although the folder is there a moment later.
+        const QString above = QFileInfo(base).path();
+        bool there = false;
+        for (int i = 0; i < 20 && !there; ++i) {
+            there = QDir().mkpath(above) || QFileInfo(above).isDir();
+            if (!there) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        if (!there) return {};
         QString run = base;
         for (int n = 2; !QDir().mkdir(run); ++n) {
             if (!QFileInfo::exists(run)) return {};
