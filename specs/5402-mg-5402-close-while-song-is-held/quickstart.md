@@ -24,7 +24,6 @@ Planted faults (written, not run):
 | `document.cpp`: `heldWhileClosing` always answers false | automaticSavesTryBriefly, automaticSaveComesLater, automaticSaveComesLaterOnTheWindowsThread |
 | `document.cpp`: due edits go to the writer thread without the look at the song (`planted/background-save-not-put-off.patch`) | automaticSaveComesLater; the case on the window's thread stays green |
 | `mainwindow.cpp`: no `keepWaitingEdits()` when a question opens | waitingEditIsKeptAtOnce |
-| `document.cpp`: `followUnsavedEdits` without the MG-5402 lines | automaticSaveComesLater only when something tells a new save state meanwhile; not relied on |
 | `document.cpp`: `heldWhileClosing` answers false after its own busy answer, so the save runs and fails | automaticSaveComesLater, automaticSaveComesLaterOnTheWindowsThread |
 | `write_wait.h`: nothing is charged in `withWriteWait` | core.mg5402_close_wait, firstQuestionComesSoon |
 | `store.h`: `~SharedWriteWait` doesn't put the wait back | core.mg5402_close_wait |
