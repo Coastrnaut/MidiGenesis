@@ -18,6 +18,13 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Does "no later part was accepted" count parts of later stages? → A: Yes: the chain runs across stages in run order to the end of the run (FR-003).
 - Q: Which text line is shown? → A: One line "timeline: R rejected, S stopped; cascade from <stage> <track> bars A-B (<kind>, <code>), N parts after it" or "...; no cascading failure" (FR-004).
 
+### Session 2026-12-31 (checked against today's code before the take-over)
+
+- Q: Which order is the run order? → A: The workflow's own: its stages, and inside a stage its batches (the harmony of a batch is
+  written before its lead, MG-1237). The timeline asks the workflow for it and keeps no order of its own (FR-002).
+- Q: Is a part listed that the offline engine had nothing to write for? → A: No. It is no part of the run (FR-001).
+- Q: Is a part listed whose turn never came, after a stop or a failed stage? → A: Yes, as stopped, kind not_sent (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which parts were rejected or stopped, in the order they ran (Priority: P1)
@@ -70,7 +77,7 @@ not, because part 4 was accepted. A planted timeline naming part 3, or part 8, i
 ### Functional Requirements
 
 - **FR-001** (AC-1): The timeline MUST list every part of the run that was not accepted, in run order, each marked by its kind as rejected (an answer arrived and was not accepted: conflict, rejected answer, truncated, refused, loop limit) or stopped (no usable answer: not sent, which includes budget and cancel stops, paused, uncertain, empty timeout, provider error), with stage, section, track, first and last bar, kind and error code.
-- **FR-002** (AC-1): Run order MUST be: stage order (foundation, rhythm, orchestration), then the even batch before the odd batch, then plan order.
+- **FR-002** (AC-1): Run order MUST be: the order in which the workflow starts the parts: its stages, its batches in a stage, then plan order. The timeline MUST take it from the workflow.
 - **FR-003** (AC-1): The timeline MUST name the earliest cascading failure: the first part in run order such that no later part was accepted and the chain from it holds at least two parts, with its kind, error code and the number of parts after it; or say that there is none.
 - **FR-004**: The compose output MUST carry the timeline (data and one text line) only when at least one part was not accepted; otherwise it MUST stay byte-identical.
 - **FR-005**: The timeline MUST be computed from the run's report only, send nothing and change nothing.
@@ -86,6 +93,7 @@ not, because part 4 was accepted. A planted timeline naming part 3, or part 8, i
 
 - **SC-001**: For the planted 12-part run, the timeline holds exactly the 7 not-accepted parts in run order with the right marks (test `backlog.mg_3034.ac01_rejected_and_stopped_listed`).
 - **SC-002**: For the planted run, part 7 is named as the earliest cascading failure with 5 parts after it; for a run ending in an accepted part, none is named (test `backlog.mg_3034.ac01_earliest_cascading_failure`).
+- **SC-004**: In a compose with one worker whose every answer is rejected, the timeline has the order in which the parts were really checked, which isn't plan order (test `backlog.mg_3034.ac01_real_run_order`); a compose stopped by its time limit lists the parts left (test `cli.compose_progress`).
 - **SC-003**: Planted false timelines (a missing entry, a wrong mark, part 3 or part 8 named as the cascade start) are rejected in 4 of 4 (test `backlog.mg_3034.ac01_planted_timeline_rejected`), and an all-accepted compose output carries no timeline while the existing compose tests pass unchanged (test `backlog.mg_3034.ac01_all_accepted_output_unchanged`).
 
 ## Assumptions

@@ -1,7 +1,7 @@
 # Research: MG-3034
 
 ## R1 Run order
-- Decision: stage (foundation, rhythm, orchestration from TaskKind, as the time-stop code), then `index % 2` (even batch first), then the window's position in `report.windows` (plan order).
+- Decision: `windowRunOrder` of the workflow itself (its stages and batches), so the two can't differ. A copy of the rule did differ: it mixed harmony and lead parts of a batch (MG-1237).
 - Rationale: the workflow runs each stage as an even then an odd batch; with several workers the wall-clock order within a batch is not fixed, so the planned order is used (spec edge case).
 
 ## R2 Marks
