@@ -1,7 +1,7 @@
 // MG-3918 (part c of MG-2118, CAP-0501 AC-3 and AC-4): controller curves survive the MIDI file. Qt-free; links only mg_core.
 // Case `swell`: a song with a controller 11 swell, sustain presses (a release and a press at one tick), a pitch bend and a
 // chord at a controller's tick is written as a V3 file and read back; every control (tick, type, number, value, in stored
-// order) and every note (start, pitch, length, velocity, in stored order, unsorted) is equal. Planted fault `order-swapped`: the same read-back with the
+// order) and every note (start, pitch, length, velocity, in stored order, unsorted) is equal; a V1 and a V2 file keep them too. Planted fault `order-swapped`: the same read-back with the
 // same-tick release and press swapped must be refused.
 // Case `curve`: a MIDI file with a dense controller 1 curve (one point every 10 ticks over four bars, two at one tick) is
 // imported, exported and read back: the curve is equal. After the piano roll redraws bars 2-3, every point outside the span
@@ -24,9 +24,9 @@ using namespace mg;
 
 ControlEvent cc(Tick tick, int number, int value) { return {tick, ControlType::ControlChange, number, value}; }
 
-// Written as V3 and read back.
-Composition roundTrip(const Composition& song) {
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(song, midi::SmfExportVersion::V3));
+// Written (as V3 unless another version is named) and read back.
+Composition roundTrip(const Composition& song, midi::SmfExportVersion version = midi::SmfExportVersion::V3) {
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(song, version));
     const auto file = midi::readSmf(bytes);
     if (!file.ok()) return {};
     midi::ImportReport report;
@@ -103,6 +103,16 @@ int swell() {
     if (got->program != t.program) return fail("the track program came back as " + std::to_string(got->program));
     if (const auto d = sameControls(t.controls, got->controls); !d.empty()) return fail("swell controls: " + d);
     if (const auto d = sameNotes(t.notes, got->notes); !d.empty()) return fail("swell notes: " + d);
+
+    // The version of the file changes nothing here.
+    for (const auto version : {midi::SmfExportVersion::V1, midi::SmfExportVersion::V2}) {
+        const std::string name = "V" + std::to_string(static_cast<int>(version));
+        const Composition other = roundTrip(c, version);
+        const Track* same = named(other, "Pad");
+        if (!same) return fail(name + ": the track did not come back");
+        if (const auto d = sameControls(t.controls, same->controls); !d.empty()) return fail(name + " controls: " + d);
+        if (const auto d = sameNotes(t.notes, same->notes); !d.empty()) return fail(name + " notes: " + d);
+    }
 
     // Planted fault order-swapped.
     std::vector<ControlEvent> swapped = got->controls;
