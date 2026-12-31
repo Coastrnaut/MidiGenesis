@@ -216,7 +216,9 @@ Json playingReportToJson(const PlayingReport& report) {
     j["about"] = Json("For each pitched track: sounding, pedal_held, shortened and rest are shares of the time and add up to 1. shortened is the "
                       "silence after a short note, up to the next start. gate is the length of a note divided by the distance to the next "
                       "start. overlaps counts notes that still sound when a later one starts. note_beats (the time a note sounds by its written length), "
-                      "pedal_sustained_beats (the pedal_held time) and arrangement_beats (the scope's length) are reported apart and never summed.");
+                      "pedal_sustained_beats (how long the pedal, already down when the last note ended, still holds it) and "
+                      "arrangement_beats (the scope's length) are reported apart and never summed. Beats are counted in the written beat of each bar; "
+                      "the shares count ticks, so with a change of metre the two need not agree.");
     j["arrangement_beats"] = Json(report.arrangementBeats);  // MG-3378
     j["arrangement_seconds"] = Json(report.arrangementSeconds);
     Json tracks = Json::array();

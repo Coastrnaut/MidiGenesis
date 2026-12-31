@@ -236,6 +236,7 @@ int separateDurations() {
     PR_CHECK(near(jt["pedal_sustained_beats"].asDouble(), 2) && near(jt["pedal_sustained_seconds"].asDouble(), 1));
     PR_CHECK(near(j["arrangement_beats"].asDouble(), 32) && near(j["arrangement_seconds"].asDouble(), 16));
     PR_CHECK(j["about"].asString().find("apart") != std::string::npos);
+    PR_CHECK(j["about"].asString().find("how long the pedal, already down when the last note ended, still holds it") != std::string::npos);
     PR_CHECK(durationDefects(j, 4, 2, 32) == 0);
     const std::string text = analysis::playingReportText(report);
     PR_CHECK(text.find("PIANO: sounds ") == 0);  // the existing sentence keeps its start
