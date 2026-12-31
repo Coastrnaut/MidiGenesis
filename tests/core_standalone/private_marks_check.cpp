@@ -145,6 +145,7 @@ int life() {
         after.tracks.pop_back();
         keepPrivateMarks(before, after);
         CHECK(find(privateMarksOf(after), "pm1"));  // only the person ends it: earlier versions still have the music
+        CHECK(describePrivateMark(*find(privateMarksOf(after), "pm1"), after).find("(not in this version)") != std::string::npos);
         auto later = after;  // and it stays through the steps after that
         later.tracks[0].notes[0].pitch += 1;
         later.metadata.erase(kPrivateMarksKey);

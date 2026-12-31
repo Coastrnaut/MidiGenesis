@@ -51,10 +51,14 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/restore.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "pianoroll_raster.h"
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -323,6 +327,7 @@ private slots:
     void new_song_window();
     void pasted_text();
     void files_window();
+    void older_copies_window();
     void rescued_window();
     void copied_window();
     void speed();
@@ -773,6 +778,61 @@ void TestPrivateRoutes::files_window() {
 
 // After a crash: the export of the recovery question, and the copy of edits that could not be saved. Both are made from music
 // without marks, while another branch of the song has them.
+// FR-012: a backup and an archive from before the mark take the marks of their song, open or beside the backup. FR-010: a mark on a
+// song without a song folder is in the recovery copy at once.
+void TestPrivateRoutes::older_copies_window() {
+    QTemporaryDir d;
+    const QString folder = d.filePath("song.mgworkspace"), archive = d.filePath("early.mgarchive");
+    const auto marksIn = [&](const QString& name) {
+        StudioDocument copy;
+        return copy.attachWorkspace(d.filePath(name)).ok() ? copy.presentPrivateMarks() : PrivateMarks{};
+    };
+    const auto databaseOf = [&](const QString& name) { return QDir(d.filePath(name)).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(); };
+    MainWindow::Options options;
+    options.autosaveMs = 3600000;  // the timer writes nothing in this test
+    options.journalPath = d.filePath("recovery.mgj");
+    options.settingsFile = d.filePath("settings.ini");
+    options.libraryPath = d.filePath("library.sqlite");
+    options.extensionDir = d.filePath("extensions");
+    options.audioDevice = false;
+    options.shell = QStringLiteral("studio2");
+    options.credentialStore = std::make_shared<MemoryStore>();
+    ws::PrivateMarksChange change;
+    change.add = pc::trackMark(pc::song(), 2, "");
+    const StableId marked = pc::song().tracks[2].id;
+    QString backup, why;
+    {
+        MainWindow w(options);
+        QVERIFY(w.document()->attachWorkspace(folder).ok());
+        w.document()->setComposition(pc::song(), "work");
+        ws::BackupRequest early;
+        early.root = QDir(folder).filePath("backups").toStdString();
+        const auto made = ws::createBackup(w.document()->workspaceService()->store(), early, ws::sqliteStoreOpener());
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().message.c_str());
+        backup = QString::fromStdString(made->directory);
+        QVERIFY(w.exportArchive(archive).startsWith("Exported"));
+        QVERIFY(w.restoreBackup(backup, d.filePath("unmarked")).startsWith("Restored "));
+        QVERIFY(!marksIn("unmarked").any());
+        QVERIFY2(w.document()->changePrivateMarks(change, &why), qPrintable(why));
+        QVERIFY(w.restoreBackup(backup, d.filePath("restored")).startsWith("Restored "));
+        QVERIFY(trackHasPrivatePart(marksIn("restored"), marked));
+        QVERIFY(w.importArchive(archive, d.filePath("imported")).startsWith("Imported"));
+        QVERIFY(trackHasPrivatePart(marksIn("imported"), marked));
+    }
+    // Nobody has the song open: it is found beside its backup.
+    QVERIFY(ws::restoreCopyAsNewWorkspace(backup.toStdString(), d.filePath("alone").toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener()).ok());
+    QVERIFY(!marksIn("alone").any());
+    QVERIFY(ws::takeMarksOfOriginal(databaseOf("alone"), backup.toStdString(), nullptr, ws::sqliteStoreOpener()).ok());
+    QVERIFY(trackHasPrivatePart(marksIn("alone"), marked));
+    // A song without a song folder.
+    MainWindow w(options);
+    w.document()->setComposition(pc::song(), "work");
+    QVERIFY2(w.document()->changePrivateMarks(change, &why), qPrintable(why));
+    const auto look = StudioDocument::lookAtRecovery(w.document()->journalPath());
+    QVERIFY(look.kind == StudioDocument::RecoveryLook::Kind::Song);
+    QVERIFY(trackHasPrivatePart(privateMarksOf(*look.song), marked));
+}
+
 void TestPrivateRoutes::rescued_window() {
     QTemporaryDir d;
     const QString folder = d.filePath("song.mgworkspace"), exported = d.filePath("export.mgproj");
