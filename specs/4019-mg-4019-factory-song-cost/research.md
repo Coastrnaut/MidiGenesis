@@ -11,9 +11,9 @@
 - Finding: `bench.reached_model` false doesn't prove that nothing was sent. The runner sets it from the reply (model name or usage)
   when the route doesn't say it, so an API timeout has false as well (src/ai/factory/factory_run.cpp, `reachedModel`).
 - Decision, in this order: `sent` in the record; state sending or uncertain, or a record that can't be read → possibly charged;
-  `reached_model` true → sent; else sent when the failure kind is one that may have been processed. One exception: the runner's
-  refusal of a cancelled song (state `refused`, kind `cancelled`) was before the start. A record without `reached_model` (older):
-  sent unless the failure kind is always before sending.
+  `reached_model` true → sent; else sent unless the failure kind is always before sending. With `reached_model` false two more were
+  not sent: the runner's refusal of a cancelled song (state `refused`, kind `cancelled`), which was before the start, and a failure of
+  login, right or name without an HTTP status, which no provider answered. A failure without a readable kind is possibly charged.
 - Rationale: a doubt counts as possibly charged. The group "refused before sending" stands only for what is certain.
 
 ## R3 Uncertain attempts whose failure kind says "before sending"

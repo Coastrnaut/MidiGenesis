@@ -273,6 +273,14 @@ void outcomes(const fs::path& root) {
               songCostJson(r, "again")["outcomes"]["replies_to_read"].asInt() == 1,
           "a held reply waits for a person: " + text);
 
+    const fs::path answered = root / "answered";  // reached_model is false, yet something came back
+    plan(answered, 3);
+    attempt(answered, 1, 1, "failed", "0", 1, "api", ",\"failure\":{\"kind\":\"authentication\",\"code\":\"http.401\",\"http_status\":401,\"message\":\"m\"}" + kNotReached);
+    attempt(answered, 2, 1, "failed", "0", 1, "api", failure("malformed_response", "provider.malformed", kNotReached));
+    attempt(answered, 3, 1, "failed", "0", 1, "cli", failure("authentication", "cli.not_logged_in", kNotReached));
+    r = read(answered);
+    check(r.outcomes.units.at(G::AnsweredNoMusic) == Songs{"1", "2"} && r.outcomes.units.at(G::RefusedBeforeSend) == Songs{"3"}, "an answer of the provider is no refusal before sending: " + songCostText(r));
+
     const fs::path mocked = root / "outcomes_mock";
     plan(mocked, 4);
     for (int i = 1; i <= 3; ++i) attempt(mocked, i, 1, "replied", "0", 1, "mock");

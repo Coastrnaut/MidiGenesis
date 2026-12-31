@@ -8,7 +8,6 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
-#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/platform.h"
 
 namespace mg::factory {
@@ -45,10 +44,14 @@ void readFailure(const Json& rec, const std::string& state, ai::UnitOutcome& u) 
         u.sent = true;
     } else if (kind == ai::FailureKind::None) {
         u.uncertain = true;  // nothing says what went wrong
-    } else if (reached.isBool()) {  // false doesn't prove that nothing was sent; a song cancelled before its start is refused
-        u.sent = ai::possiblyProcessed(u.response.failure) && !(state == "refused" && kind == ai::FailureKind::Cancelled);
     } else {
         u.sent = !ai::failedBeforeSending(u.response.failure);
+        if (reached.isBool()) {  // false alone doesn't prove that nothing was sent, but together with these it does
+            using K = ai::FailureKind;
+            const bool noAnswer = u.response.failure.httpStatus == 0 && (kind == K::Authentication || kind == K::Permission || kind == K::NotFound);
+            const bool neverStarted = state == "refused" && kind == K::Cancelled;
+            if (noAnswer || neverStarted) u.sent = false;
+        }
     }
 }
 
