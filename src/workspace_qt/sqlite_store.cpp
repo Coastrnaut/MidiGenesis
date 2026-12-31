@@ -157,7 +157,7 @@ Status runPlain(const Impl& impl, const QString& sql) {
 }
 // MG-5402: how long a statement waits for the lock. SQLite takes no bound value in a PRAGMA; `ms` is a number, so no text gets into the SQL.
 Status setLockWait(const Impl& impl, int ms) {
-    const QString sql = QStringLiteral("PRAGMA busy_timeout=%1").arg(ms);
+    const QString sql = QStringLiteral("PRAGMA busy_timeout=") + QString::number(static_cast<qlonglong>(ms));
     return runPlain(impl, sql);
 }
 

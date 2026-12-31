@@ -174,6 +174,7 @@ inline constexpr const char* kOpeningSeedSource = "worst-case seed: Round 5 cap,
 // every provider call, holding counts, identities, timings and costs, never prompt or answer text. A dispatch line has
 // exactly kWireDispatchFields; a result line has every kWireResultFields entry plus, when they apply, entries of
 // kWireResultOptionalFields (tool names, the window task label, and the failure code/kind/redacted message/status).
+// MG-4907: also counts of the answer (letters, notes, candidates, tools offered) and what it delivered (diagnosis). No text.
 // Listed in docs/guides/privacy-security.md ("Recorded fields"), checked by docs.audit_fields and by
 // test_real_validation_connect against real lines of a mock run.
 inline constexpr const char* kWireDispatchFields[] = {"event", "id",    "target",     "provider",     "model",      "max_tokens",
@@ -185,7 +186,10 @@ inline constexpr const char* kWireResultFields[] = {"event",          "id",     
                                                     "max_tokens",     "utc"};
 inline constexpr const char* kWireResultOptionalFields[] = {"tool_names",   "window",      "failure_code", "failure_kind",
                                                             "failure_message", "http_status", "failed_before_sending", "role",
-                                                            "request_key",  "attempt"};
+                                                            "request_key",  "attempt",
+                                                            "visible_chars", "tools_offered", "reasoning_reported",
+                                                            "notes_parsed", "candidates", "diagnosis",
+                                                            "price_unknown", "key_missing_usd", "failure_message_withheld"};
 // MG-1079b FR-007: optional dispatch-line fields, written only when they apply (the budget profile's SHA-256, only with
 // --budget-profile). Listed in docs/guides/privacy-security.md ("Recorded fields").
 // MG-1128/MG-1141: `role` (dispatch and result), the role label of the request (`plan` for aisong plan calls), only
