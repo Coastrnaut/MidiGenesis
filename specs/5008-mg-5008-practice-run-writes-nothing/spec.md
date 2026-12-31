@@ -117,7 +117,7 @@ A person adds `--dry-run` to `factory stop`, `pause`, `usage` or `consent`. The 
 
 - **SC-001**: One check runs a practice run of every command that offers one and compares the whole folder before and after: no difference, apart from the named plan of the factory.
   A command that is missing in the check's list makes it fail.
-- **SC-002**: All eleven lines of the research run are refused, and the older file has its bytes.
+- **SC-002**: All lines of the research run (R302, section 5) are refused, and the older file has its bytes.
 - **SC-003**: The existing tests of these commands pass without a change to an expected output.
 - **SC-004**: A plant that brings back the shared option list of `mgl`, and one that brings back a writing practice run, each make a named test fail.
 

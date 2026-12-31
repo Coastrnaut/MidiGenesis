@@ -18,7 +18,7 @@ None.
 
 **Goal**: each `mgl` command takes its own options only. **Independent Test**: `cli.practice_run`, parts 1 and 2
 
-- [ ] T002 [US1] Write parts 1 and 2 of `tests/cli/practice_run.cmake`: the options of each command read from the usage, the eleven lines of the research run, `patch` and `fill`; register `cli.practice_run` in `tests/cli/CMakeLists.txt`
+- [ ] T002 [US1] Write parts 1 and 2 of `tests/cli/practice_run.cmake`: the options of each command read from the usage, the lines of the research run, `patch` and `fill`; register `cli.practice_run` in `tests/cli/CMakeLists.txt`
 - [ ] T003 [US1] Give each `mgl` command its own options in the table `verbs()` in `src/cli/mgl_cli.cpp` ("an option is in `valued` or `flags` exactly when the usage of the command names it")
 
 ## Phase 4: User Story 2 - "Nothing was written" is true (Priority: P1)
