@@ -203,6 +203,7 @@ int checkClasses() {
         a.failureKind = kind;
         a.failureCode = code;
         a.beforeSending = before;
+        if (before) a.requestsSent = 0;
         w.attempts = {a};
         w.errorCode = code;
         w.outcome = outcome;

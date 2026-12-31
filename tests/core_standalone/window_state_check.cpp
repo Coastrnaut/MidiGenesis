@@ -144,10 +144,26 @@ int states() {
     CHECK(bass["source_response"]["recorded"].asBool(false) && bass["source_response"]["request_id"].asString() == "req_3");
     CHECK(bass["source_response"]["text_sha256"].asString() == sha256Hex("{\"add\":[]}") && bass["source_response"]["stop_reason"].asString() == "end_turn");
     CHECK((*entry(out, "Keys@1-4"))["source_response"]["request_id"].asString() == "req_4");
+    CHECK((*entry(out, "Choir@1-4"))["class"].asString() == "stopped_after_sending");  // a sent request never reads as not sent
     CHECK((*entry(out, "Choir@1-4"))["source_response"]["request_id"].asString() == "req_5" && !entry(out, "Choir@1-4")->contains("not_sent_reason"));
-    {  // Without the request log a sent request still shows: by its answer, by a tool call, by a draft a check accepted.
+    {  // Without the request log a sent request still shows: by its answer, by a tool call, by the count of the attempt. When
+       // nothing tells whether an earlier request of the attempt went out, the state is unknown, never "never attempted".
         auto w = p.windows.back();
+        CHECK(windowAttemptState(w).state == WindowAttemptState::Unknown && windowClass(w) == "unknown");
+        w.attempts.back().requestsSent = 0;
         CHECK(windowAttemptState(w).state == WindowAttemptState::NeverAttempted && windowAttemptState(w).notSentReason == "budget");
+        CHECK(windowClass(w) == "not_sent");
+        w.attempts.back().requestsSent = 1;
+        CHECK(windowAttemptState(w).state == WindowAttemptState::Attempted && windowClass(w) == "stopped_after_sending");
+        w.attempts.back().requestsSent.reset();
+        FullSongReport rep;
+        rep.windows = {w};
+        const auto lines = windowStateLines(rep);
+        CHECK(lines.size() == 2 && lines[0] == "parts: 0 accepted, 0 attempted, 0 never attempted, 1 unknown");
+        CHECK(lines[1] == "unknown: Choir, bars 1-1: it isn't recorded whether a request was sent (" + std::string(kSharedBudgetExhausted) + ")");
+        Json shown = Json::object();
+        addComposeStop(shown, rep);
+        CHECK(shown["windows"].asArray()[0]["attempt_state"].asString() == "unknown" && shown["windows"].asArray()[0]["class"].asString() == "unknown");
         w.attempts.back().toolCalls = 1;
         CHECK(windowAttemptState(w).state == WindowAttemptState::Attempted);
         w.attempts.back().toolCalls = 0;
@@ -166,7 +182,9 @@ int states() {
     // Called with the windows only: no response is made up, and the offline engine is still named.
     const Json bare = windowOutcomesJson(p.windows);
     for (const auto& e : bare.asArray()) {
-        CHECK(e.contains("source_response") == (e["attempt_state"].asString() != "never_attempted"));
+        const std::string state = e["attempt_state"].asString();
+        CHECK(e.contains("source_response") == (state != "never_attempted" && state != "unknown"));
+        CHECK((state == "unknown") == (e["window"].asString() == "Choir@1-4"));
         if (e.contains("source_response"))
             CHECK(e["source_response"]["source"].asString() == "offline_engine" || !e["source_response"]["recorded"].asBool(true));
     }
@@ -187,6 +205,7 @@ int states() {
     auto stopped = window("Keys@9-12", true, JobOutcome::Cancelled);  // the AI service declined another window: no cancel
     stopped.errorCode = kSongStoppedCode;
     stopped.attempts = {attempt("", false, ai::FailureKind::Cancelled, kSongStoppedCode)};
+    stopped.attempts.back().requestsSent = 0;
     CHECK(windowAttemptState(stopped).state == WindowAttemptState::NeverAttempted && windowAttemptState(stopped).notSentReason == "halt");
     auto late = window("Keys@9-12", true, JobOutcome::BudgetExhausted);
     late.errorCode = "orch.parallel.budget_time";
@@ -194,6 +213,7 @@ int states() {
     auto local = window("Keys@13-16", true, JobOutcome::Failed);
     local.attempts = {attempt("", false, ai::FailureKind::CredentialMissing, "provider.credential")};
     local.attempts.back().beforeSending = true;
+    local.attempts.back().requestsSent = 0;
     CHECK(windowAttemptState(local).state == WindowAttemptState::NeverAttempted && windowAttemptState(local).notSentReason == "before_sending");
     CHECK(windowAttemptStateName(WindowAttemptState::NeverAttempted) == "never_attempted");
     std::printf("window_state_check: OK states\n");
@@ -228,6 +248,49 @@ public:
         return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Refusal, "provider.refusal", "declined"));
     }
 };
+
+// Answers the first request with a draft that no check accepts; the shared budget refuses the next one.
+class Unusable final : public Declining {
+public:
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        ai::StructuredResponse r;
+        r.ok = r.isMock = true;
+        r.text = "not a draft";
+        return r;
+    }
+};
+
+// The workflow itself counts what left, so its report needs no request log: a part whose second request the budget refused was
+// attempted, and the parts after it, whose first request was refused, never were.
+int counted() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "counted").take();
+    FullSongOptions o;
+    o.variant = WorkflowVariant::PlanFeedback;
+    o.workers = 1;
+    o.critiqueRounds = 0;
+    o.maxRepairs = 0;
+    o.budget.maxCalls = 1;
+    o.providers = [] { return std::make_unique<Unusable>(); };
+    const auto r = runFullSongWorkflow(svc, o);
+    CHECK(r.ok());
+    Json shown = Json::object();
+    addComposeStop(shown, r.value());
+    std::size_t after = 0, never = 0;
+    for (const auto& e : shown["windows"].asArray()) {
+        const std::string state = e["attempt_state"].asString(), cls = e["class"].asString();
+        if (state == "attempted") {
+            CHECK(cls != "not_sent" && cls != "unknown");
+            ++after;
+        } else {
+            CHECK(state == "never_attempted" && cls == "not_sent" && e["not_sent_reason"].asString() == "budget");
+            ++never;
+        }
+    }
+    CHECK(after == 1 && never + 1 == r.value().windows.size());
+    std::printf("window_state_check: OK counted\n");
+    return 0;
+}
 
 int workflow() {
     ws::MemoryWorkspaceStore store;
@@ -351,6 +414,7 @@ MG_TEST_MAIN_ARGS(window_state_check, int argc, char** argv) {
     if (mode == "planted") return plantedMode();
     if (mode == "summary") return summary();
     if (mode == "workflow") return workflow();
+    if (mode == "counted") return counted();
     if (mode == "shown") return shown();
     std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow|shown\n");
     return 2;
