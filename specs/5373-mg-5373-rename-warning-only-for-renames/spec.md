@@ -10,6 +10,16 @@
 parts that nobody renamed. The warning is to be made from the names: which names are gone and which are new. The help and the warning are to say what the stable mode (`--seed-keys position`) keeps and what it doesn't.
 Taken out of MG-4160 (research, 2026-12-30, and an outside reader of the gate).
 
+## Clarifications
+
+### Session 2026-12-30
+
+Answered by the building agent with the default that is easiest to change back; no person was asked.
+
+- Q: One part is taken out and another one is added in the same edit. Is that a rename? → A: The names can't tell, so the warning is given and says "renamed or replaced". The new part has new notes either way.
+- Q: Is a part named that has no engine notes? → A: Yes. Every new and every missing name is listed; a list that leaves names out would have to say why.
+- Q: Is there a warning in the stable mode when parts moved? → A: No, that is outside this feature. The help and the warning say it before a person chooses the mode.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No false alarm when parts are added, removed or moved (Priority: P1)
