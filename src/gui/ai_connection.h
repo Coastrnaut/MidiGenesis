@@ -161,7 +161,7 @@ public:
     std::shared_ptr<mg::ai::ModelProvider> oneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain) const;
     // MG-3538: the answer limit and the cost estimate of a plan with this many layers, for the person to read before anything
     // is sent. Reads the settings only.
-    QString planLimitsText(int layers) const;
+    QString planLimitsText(int layers, mg::ai::StructuredRequest request) const;  // `request`: the plan request that would be sent now
     // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route(). MG-4443: called on
     // the window's thread, where the questions are asked and the answers are stored; each request runs on a worker thread, and
     // the window goes on handling keys and clicks until it has ended.

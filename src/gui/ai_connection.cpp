@@ -43,6 +43,7 @@
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/workspace/consent_store.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
@@ -727,16 +728,34 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
     return c;
 }
 
-QString StudioAiConnection::planLimitsText(int layers) const {
+QString StudioAiConnection::planLimitsText(int layers, mg::ai::StructuredRequest request) const {
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline)
         return QString::fromStdString(orch::songLayersLimitText(layers, 0)) + QLatin1Char(' ') +
                tr("No AI model is connected; the built-in planner makes its own smaller number of layers.");
     const int limit = std::max(1, ps.limits.maxOutputTokens);
-    const QString model = ps.provider == qt::ProviderChoice::LocalCompatible ? ps.localModel : ps.claudeModel;
+    const bool local = ps.provider == qt::ProviderChoice::LocalCompatible;
+    const std::string model = (local ? ps.localModel : ps.claudeModel).trimmed().toStdString();
     auto s = openSettings(settingsFile_);
+    const mg::ai::PriceTable prices = qt::priceTableFor(qt::loadStudioProviderPrefs(*s));
+    request.model = model;
+    request.maxTokens = limit;
+    request.cachePrefix = !local && ps.cachePrompts;
+    // MG-4842: worked out and rounded as the song's cost record does it when the request is set aside.
+    const mg::ai::CostEstimate cost = mg::ai::preflightEstimate(request, prices, model).cost;
+    const auto micros = mg::ws::costToMicros(cost, true);
+    const auto price = prices.find(model);
+    QString words;
+    if (micros)
+        words = tr("Set aside for one request: %1 %2 (estimated input and the longest possible answer).")
+                    .arg(QString::number(static_cast<double>(*micros) / 1e6, 'f', 6), QString::fromStdString(cost.currency));
+    else if (model.empty() || (price && price->inputPerMTok && price->outputPerMTok))
+        words = tr("The cost of one request is unknown: %1.").arg(QString::fromStdString(cost.reason));
+    else if (!local || !qt::endpointIsLoopback(ps.localEndpoint))
+        words = tr("There is no price for %1 yet, so the cost is unknown.").arg(QString::fromStdString(model));
+    if (!words.isEmpty()) words += QLatin1Char(' ');
     return QString::fromStdString(orch::songLayersLimitText(layers, limit)) + QLatin1Char(' ') +
-           tr("Cost of one request at most: %1. One repair request may follow.").arg(qt::worstCaseCostText(qt::loadStudioProviderPrefs(*s), model, limit));
+           words + tr("One repair request may follow.");
 }
 
 namespace {

@@ -88,7 +88,8 @@ public:
     QString rolesGoTo();
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
-    void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
+    // `limits` gets the plan request that would be sent now, so that its cost is the one that is set aside (MG-4842).
+    void setLayersControl(std::function<void(int)> write, std::function<QString(int, const ai::StructuredRequest&)> limits) {
         writeLayers_ = std::move(write);
         layerLimits_ = std::move(limits);
     }
@@ -96,7 +97,7 @@ public:
     void chooseLayers(int layers) {
         if (writeLayers_) writeLayers_(layers);
     }
-    QString layerLimits() const { return layerLimits_ && layers() != 0 ? layerLimits_(layers()) : QString(); }
+    QString layerLimits() const;
     // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
     void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
@@ -270,7 +271,7 @@ private:
     BriefSource brief_;
     QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;
-    std::function<QString(int)> layerLimits_;
+    std::function<QString(int, const ai::StructuredRequest&)> layerLimits_;
     SessionsSource sessions_;
     // MG-3988: the value that each differing field of the proposal gets with the choices as they are, put into `draft`.
     Result<std::vector<orch::PlanValueDecision>> decideValues(orch::PlanDraft& draft) const;

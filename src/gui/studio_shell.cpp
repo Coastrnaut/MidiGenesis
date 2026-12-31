@@ -1309,9 +1309,9 @@ void StudioShell::consolidateDocks() {
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
         flow->setLayersControl([brief](int layers) { brief->setLayers(layers); },
-                               [w = w_](int layers) {
+                               [w = w_](int layers, const ai::StructuredRequest& request) {
                                    const StudioAiConnection* c = findStudioAiConnection(w);
-                                   return c ? c->planLimitsText(layers) : QString();
+                                   return c ? c->planLimitsText(layers, request) : QString();
                                });
         flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
             // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482

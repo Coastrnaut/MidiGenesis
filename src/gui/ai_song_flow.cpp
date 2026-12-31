@@ -351,6 +351,13 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     return c;
 }
 
+QString AiSongFlow::layerLimits() const {
+    if (!layerLimits_ || layers() == 0) return {};
+    const orch::PlanPromptOptions options = planner_ ? planner_->promptOptions() : orch::PlanPromptOptions{};
+    const composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
+    return layerLimits_(layers(), orch::llmPlanRequest(composer::planDraftFromBrief(b), {}, orch::kDefaultLlmPlanMaxTokens, {}, options));
+}
+
 bool AiSongFlow::askForPlan() {
     QString namesNote;
     const auto c = clearedToSend(
