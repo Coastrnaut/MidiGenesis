@@ -19,11 +19,26 @@ using namespace mg;
 using namespace mg::orch;
 using Names = std::vector<std::string>;
 
-// The verdicts of the full design, "control/preset" -> verdict. Empty until the first run: the case then prints what it found and
-// fails. An entry is written only with one sentence beside it that says why the control moves the number of notes in this preset, or
-// why not, read from its engines and songs and not from the printed verdict (tasks.md T005). A verdict other than responsive goes to research with the report; the design, the presets and
-// the 0.8 are not changed to improve it.
-const std::map<std::string, std::string> kFound{};
+// The verdicts of the full design, "control/preset" -> verdict, each with the reason read from the preset's engines and the notes per
+// part and section of its songs (seed 20261203), not from the printed verdict (tasks.md T005). A new or changed entry needs such a
+// reason too. A verdict other than responsive goes to research with the report; the design, the presets and the 0.8 are not changed to
+// improve it. Complexity moves every section's energy by (setting - 0.5) * 0.6, so it works through the same steps as energy.
+const std::map<std::string, std::string> kFound{
+    // Drums and bass rest below energy 0.3, the arpeggio below 0.5, the lead below 0.6, so more sections fill up; the drums add
+    // sixteenth hats above 0.8. Only from 0 to 0.25 it falls: the drops (0.65, 0.80) get the theme, which has fewer notes than the lead.
+    {"complexity/techno", "responsive"},
+    // Bass rests below energy 0.3, drums below 0.4, the arpeggio below 0.45, lead and chords below 0.5: verses, then bridge, intro and
+    // outro fill up from setting to setting.
+    {"complexity/synthwave", "responsive"},
+    // No part of the preset rests at any energy (all minimum energies are 0), and bass, piano and lead engines don't read it. Only two
+    // steps are left: a crash per section above 0.5 (+1 note), and section b takes the theme from 0.75 (64 lead notes become 44).
+    {"complexity/jazz", "weak"},
+    // Only the pad plays at 0 and 0.25; at 0.5 drums, bass and arpeggio enter, at 0.75 the lead and at 1 the sixteenth hats.
+    {"energy/techno", "responsive"},
+    // Only the pad plays at 0 and 0.25; at 0.5 all six parts play, at 0.75 the kicks above 0.6 and the theme add some, at 1 nothing more.
+    {"energy/synthwave", "responsive"},
+    // As for complexity: the crashes add 4 notes and the theme in section b takes 20 away, both between 0.5 and 0.75.
+    {"energy/jazz", "reversed"}};
 
 // One cell with these notes per bar; NAN = no song at that setting.
 SweepCell cell(const std::string& preset, std::uint64_t seed, const std::vector<double>& notesPerBar) {
@@ -210,7 +225,6 @@ int full_design() {  // AC-1 (P-E-0158) and AC-2 (RR19-0025): both controls, 5 s
     CHECK(j["not_swept"].asArray()[0]["reason"].asString() == "not swept: it acts as steps");
     const std::string text = j["text"].asString();
     CHECK(text.find("complex ") == std::string::npos && text.find("better") == std::string::npos);
-    if (kFound.empty()) std::fprintf(stderr, "no verdicts are pinned yet: read why each preset behaves so before writing it into kFound (tasks.md T005)\n");
     CHECK(found == kFound);
     return 0;
 }
