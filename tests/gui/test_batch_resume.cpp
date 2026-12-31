@@ -408,6 +408,121 @@ private slots:
         QVERIFY(sender.openBatches().empty());
     }
 
+    // MG-4948, with real files: a folder in the place of the record's file makes every write fail.
+    void recordFileOfAStoppedBatch() {
+        const QByteArray canceled = R"({"custom_id":"status-check","result":{"type":"canceled"}})";
+        const auto scriptStop = [&](MockHttpServer& server) {
+            endBatch(server);
+            server.script.back().body = canceled + "\n";
+            server.script.prepend({200, "OK", R"({"id":"msgbatch_R1","type":"message_batch","processing_status":"canceling","results_url":null})", {}});
+        };
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        MockHttpServer server;
+        QByteArray submitted;
+        QString file;
+        {
+            Session s(server, song);
+            s.ready();
+            QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+            submitted = onlyRecord(song);
+            const QString name = batchFolder(song).entryList({"*.json"}, QDir::Files).front();
+            file = batchFolder(song).filePath(name);
+            QVERIFY(QFile::remove(file) && QDir().mkpath(file + "/x"));
+            scriptStop(server);
+            const QString said = s.press("studioBatchStop");
+            QVERIFY2(said.contains("was stopped") && said.contains("could not be saved: batches/" + name), qPrintable(said));
+            s.studio->setSongFolder(song, false);  // still failing: still named, the folder untouched
+            QVERIFY(QDir(file + "/x").exists());
+        }
+        // Closed before the record could be saved; the file as it was: open again, nothing is sent.
+        QVERIFY(QDir(file).removeRecursively());
+        {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(submitted) == submitted.size());
+        }
+        server.requests.clear();
+        {
+            Session s(server, song);
+            QVERIFY2(s.canCollect() && s.note().contains("A batch is with the provider"), qPrintable(s.note()));
+            QCOMPARE(posts(server), 0);
+            s.ready();
+            // The write fails once, then works: the next change of the song writes the record.
+            QVERIFY(QFile::remove(file) && QDir().mkpath(file + "/x"));
+            scriptStop(server);
+            QVERIFY2(s.press("studioBatchStop").contains("could not be saved"), qPrintable(s.note()));
+            QVERIFY(QDir(file).removeRecursively());
+            s.studio->setSongFolder(song, false);
+            QVERIFY2(onlyRecord(song).contains(stateText("cancelled")), onlyRecord(song).constData());
+            const auto kept = storeOf(song).load();
+            QVERIFY(kept.damaged.empty() && kept.records.size() == 1);
+            QCOMPARE(onlyRecord(song), QByteArray::fromStdString(kept.records[0].toJson().dump()) + "\n");
+
+            // A deleted file is written as a new one.
+            server.body = kAccepted;
+            QVERIFY(QFile::remove(file));
+            QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+            const QString next = batchFolder(song).filePath(batchFolder(song).entryList({"*.json"}, QDir::Files).front());
+            QVERIFY(QFile::remove(next));
+            scriptStop(server);
+            QVERIFY2(!s.press("studioBatchStop").contains("could not be saved"), qPrintable(s.note()));
+            QVERIFY(onlyRecord(song).contains(stateText("cancelled")));
+
+            // A song folder that is gone is not made again.
+            const QString gone = dir.filePath("gone.mgworkspace");
+            QVERIFY(QDir().mkpath(gone));
+            s.studio->setSongFolder(gone, false);
+            QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+            QVERIFY(QDir(gone).removeRecursively());
+            scriptStop(server);
+            QVERIFY2(s.press("studioBatchStop").contains("could not be saved"), qPrintable(s.note()));
+            QVERIFY(!QDir(gone).exists());
+        }
+        QVERIFY(!QDir(dir.filePath("gone.mgworkspace")).exists());
+
+        // Closing the window is the last try.
+        const QString late = dir.filePath("late.mgworkspace");
+        QVERIFY(QDir().mkpath(late));
+        {
+            Session s(server, QString());
+            s.ready();
+            s.studio->setSongFolder(late, false);
+            QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+            const QString record = batchFolder(late).filePath(batchFolder(late).entryList({"*.json"}, QDir::Files).front());
+            QVERIFY(QFile::remove(record) && QDir().mkpath(record + "/x"));
+            scriptStop(server);
+            QVERIFY2(s.press("studioBatchStop").contains("could not be saved"), qPrintable(s.note()));
+            QVERIFY(QDir(record).removeRecursively() && onlyRecord(late).isEmpty());
+        }
+        QVERIFY(onlyRecord(late).contains(stateText("cancelled")));
+    }
+
+    // MG-4948 FR-010: a "submitted" that was written late does not replace the "finished" of another window.
+    void aLateStateDoesNotReopenAClosedBatch() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        QVERIFY(QDir().mkpath(song));
+        const auto store = storeOf(song);
+        const auto record = [](ai::BatchState state, char digit) {
+            auto r = plantedRecord(state, digit);
+            if (state != ai::BatchState::Saved) r.batchId = "msgbatch_R1";
+            return r;
+        };
+        for (const auto closed : {ai::BatchState::Finished, ai::BatchState::Cancelled, ai::BatchState::Refused}) {
+            const char digit = closed == ai::BatchState::Finished ? 'a' : closed == ai::BatchState::Cancelled ? 'b' : 'c';
+            QVERIFY(store.add(record(closed, digit)).ok());
+            for (const auto open : {ai::BatchState::Saved, ai::BatchState::Submitted, ai::BatchState::Uncertain})
+                QVERIFY(store.update(record(open, digit)).ok());
+            const auto kept = store.load();
+            QVERIFY(kept.damaged.empty() && kept.records.size() == 1);
+            QVERIFY(kept.records[0].state == closed);
+            QVERIFY(QDir(batchFolder(song)).removeRecursively());
+        }
+        QVERIFY(store.add(record(ai::BatchState::Submitted, 'd')).ok());  // the usual way stays
+        QVERIFY(store.update(record(ai::BatchState::Finished, 'd')).ok());
+        QVERIFY(store.load().records.front().state == ai::BatchState::Finished);
+    }
+
     // US3, and the store's own refusals (FR-009).
     void damagedRecordIsNamed() {
         QTemporaryDir dir;

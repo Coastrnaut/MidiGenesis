@@ -247,6 +247,64 @@ void collects() {
         check(ledger.attempts().size() == 3 && ledger.attempts()[1].usageReported, "a denied reply is still booked");
     }
 }
+
+// MG-4948: a record that could not be written is named, kept and written later; until then nothing new is sent.
+void unsavedRecords() {
+    for (const bool stop : {true, false}) {
+        const std::string what = stop ? "stopped: " : "collected: ";
+        Bench b;
+        check(b.sender.send(b.accepted(), b.items).ok && b.sender.unsavedRecords().empty(), what + "sent and recorded");
+        const std::string key = b.sender.recordKey("batch-1");
+        b.route.answer = {true, true, {{"a", batch::answer("one")}, {"b", batch::answer("two")}, {"c", batch::answer("three")}}, ""};
+        const int waiting = b.accepted();  // accepted before the failure
+        b.saveWorks = false;
+        const auto c = stop ? b.sender.cancel("batch-1") : b.sender.collect("batch-1");
+        check(c.ok && c.items.size() == 3 && c.unsavedRecord == key, what + "the results are there and the record is named");
+        check(b.route.cancels == (stop ? 1 : 0), what + "the provider is asked to stop although the write fails");
+        check(b.sender.unsavedRecords() == std::vector<std::string>{key} && !b.sender.saveAgain(), what + "kept while writing fails");
+        const auto booked = b.ledger.attempts().size();
+        const auto o = b.sender.offer(b.items);
+        check(!o.allowed && o.code == kBatchRecordUnsavedCode && o.text().find("nothing was sent") != std::string::npos, what + "no offer");
+        check(b.sender.send(waiting, b.items).code == kBatchRecordUnsavedCode && b.route.submissions == 1, what + "no new batch");
+        // A restart now: the file still says "submitted". The batch is open again and never sent again.
+        check(b.saved.back().state == BatchState::Submitted, what + "the file holds the older state");
+        Bench later;
+        check(later.sender.resume(b.saved.back()) == BatchState::Submitted && later.sender.openBatches().size() == 1 && later.route.submissions == 0,
+              what + "open after a restart, not sent");
+        b.saveWorks = true;
+        const std::size_t before = b.saved.size();
+        check(b.sender.saveAgain() && b.saved.size() == before + 1, what + "written once");
+        check(b.saved.back().key == key && b.saved.back().state == (stop ? BatchState::Cancelled : BatchState::Finished), what + "with its newest state");
+        check(b.sender.saveAgain() && b.saved.size() == before + 1, what + "nothing left to write");
+        check(b.ledger.attempts().size() == booked && booked == 3 && b.route.submissions == 1, what + "booked once, sent once");
+        b.route.reply.batchId = "batch-2";
+        check(b.sender.send(waiting, b.items).ok, what + "the accepted offer was not used up");
+    }
+    {  // The record can't be updated just after sending: it holds the provider's name, so it is kept too.
+        batch::MockRoute route;
+        BudgetLedger ledger;
+        std::vector<BatchRecord> saved;
+        int writes = 0;
+        bool works = true;
+        BatchSender sender(route, [](const std::string&) { return batch::ready(); }, batch::prices(), PrivacyPolicy{},
+                           [&](const BatchRecord& r) -> mg::Status {
+                               if (++writes > 1 && !works) return mg::Status::fail("disk", "full");
+                               saved.push_back(r);
+                               return mg::okStatus();
+                           },
+                           ledger);
+        const std::vector<BatchItem> items{batch::item("a", "One.")};
+        const auto o = sender.offer(items);
+        sender.accept(o.id);
+        works = false;
+        check(sender.send(o.id, items).ok && sender.unsavedRecords().size() == 1 && saved.size() == 1, "after sending: kept");
+        (void)sender.cancel("batch-1");  // the newer state replaces the older
+        check(sender.unsavedRecords().size() == 1, "after sending: one record, one state");
+        works = true;
+        check(sender.saveAgain() && saved.size() == 2 && saved.back().state == BatchState::Cancelled && saved.back().batchId == "batch-1",
+              "after sending: only the newest state is written");
+    }
+}
 }  // namespace
 
 MG_TEST_MAIN(batch_route_check) {
@@ -299,6 +357,7 @@ MG_TEST_MAIN(batch_route_check) {
     offers();
     sends();
     collects();
+    unsavedRecords();
     // The cache-prefix option is hashed only when set.
     StructuredRequest r;
     r.model = "m";
