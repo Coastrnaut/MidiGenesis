@@ -16,7 +16,7 @@ Each proposal object of `studio proposals list` and `studio proposals show` gain
 
 ```json
 "change": {"kind": "sound", "base": "rev_...", "notes": 0,
-           "sound_tracks": [{"track": 3, "fields": ["program"]}], "other": []}
+           "sound_tracks": [{"track": 3, "fields": ["program"]}], "other": [], "song_fields": []}
 ```
 
 `reason` is present only for `unknown`. All existing fields (`id`, `role`, `task`, `base_revision`, `candidate_branch`,

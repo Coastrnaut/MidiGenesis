@@ -10,7 +10,7 @@ A Qt-free core function `ws::proposalChange(service, base, candidate)` resolves 
 `resolveVersionRef`, compares them with `diffEnvelopes` and classifies the `VersionDiff` into one change kind (notes,
 sound, both, other, nothing, unknown) with the counts behind it. `studio proposals list` and `show` keep every existing
 field (`state` stays the decision) and add one `change` object per proposal from that one function. The studio window's
-proposal list showing the two labels is split off for the studio window slot (MG-3014-gui, see Splits). Nothing is
+proposal list showing the two labels is split off for the studio window slot (no MG id yet, see Splits). Nothing is
 stored: no schema of a stored record changes, so old records replay unchanged.
 
 ## Technical Context
@@ -79,7 +79,7 @@ index lists output fields of `studio proposals`; check with `-DMODE=check`).
 
 ## Splits
 
-- **MG-3014-gui** (studio window slot): the studio window's proposal list (src/gui/candidate_browser_panel.cpp and the
+- Without an MG id yet: the studio window's proposal list (src/gui/candidate_browser_panel.cpp and the
   composer session view) shows the decision and the change kind as two separate labels from `ws::proposalChange`.
   Proposed as its own id; not part of this feature's tasks.
 

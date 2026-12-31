@@ -20,6 +20,12 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Must the list compute the change kind for every proposal? → A: Yes, for every proposal the list returns after the `--state` filter; reading stays within the existing proposal limits (FR-006).
 - Q: Does the musical tool server get a proposal read? → A: No. It has none today (the studio role runs stage proposals; the person decides in the studio or by command); the shared report serves `list`, `show` and the studio window (FR-005).
 
+### Session 2026-12-30 (research's sentences, RAA; the finding was read again against ede17c2281)
+
+- Q: Is the generator that wrote a part a sound change? â†’ A: No. `engine` only says which generator wrote the part, and no renderer uses it; it is "written_by" among the other changes. The group label is "track_groups" (FR-002).
+- Q: May "other" come without a name? â†’ A: No. The source route and notes with only a new number are named; two versions that are not identical never read "nothing" (FR-002, FR-003).
+- Q: Is a tempo change just "song"? â†’ A: No. Changed song settings are listed by name (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tell a waiting proposal from an accepted one, and a note change from a sound change (Priority: P1)
@@ -40,7 +46,7 @@ or calls the instrument swap a note change, is rejected by the test.
 **Acceptance Scenarios**:
 
 1. **Given** a waiting proposal whose candidate changes notes only, **When** the musician lists proposals, **Then** it shows decision "staged" and change "notes".
-2. **Given** a waiting proposal whose candidate changes only a track's instrument, channel, controllers, engine or mute, **When** it is listed, **Then** it shows decision "staged" and change "sound", with the changed sound fields named.
+2. **Given** a waiting proposal whose candidate changes only a track's instrument, channel, controllers, mute or solo, **When** it is listed, **Then** it shows decision "staged" and change "sound", with the changed sound fields named.
 3. **Given** a proposal that was accepted, **When** it is shown, **Then** its decision is "accepted" with the version it was accepted into, and its change kind is still the one of the candidate against its base, not of anything committed later.
 4. **Given** a rejected proposal, **When** it is shown, **Then** its decision is "rejected" and its change kind is still reported, so the musician can see what was turned down.
 5. **Given** a proposal whose candidate cannot be read (missing or damaged stored version), **When** it is shown, **Then** its decision is shown as recorded and its change kind is "unknown" with the reason; it is never guessed as "notes" or "nothing".
@@ -77,8 +83,8 @@ are byte-identical, and they equal the shared report computed directly from the 
 ### Functional Requirements
 
 - **FR-001** (AC-1..AC-7): Every proposal report MUST carry its decision (staged, accepted or rejected, from the latest decision record, as today) as one field and its change kind as a separate field; neither is derived from the other.
-- **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the base revision its staged record names (its first parent when the record names none), by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed (instrument, channel, controllers, engine, mute, solo, group); "both" when both changed; "other" when only chords, sections, song settings, rules, locks, the plan or track names changed; "nothing" when the two are identical; "unknown" with a reason when either side cannot be read.
-- **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named (tracks by id, fields by name, both ascending), and the other categories changed (by name, ascending).
+- **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the base revision its staged record names (its first parent when the record names none), by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed. Sound fields are channel, controls, program, muted and solo. A changed engine is the other category "written_by", a changed group "track_groups"; neither makes a proposal sound or both; "both" when both changed; "other" when only chords, sections, song settings, rules, locks, the plan or track names changed; "nothing" is given only when both content hashes are equal; when no difference is named but the hashes differ, the kind is other with the name "unnamed"; "unknown" with a reason when either side cannot be read.
+- **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named (tracks by id, fields by name, both ascending), and the other categories changed (by name, ascending). Other also names source_route and renumbered_notes. Changed song settings are listed by name (tempos, meters, key, key_changes, ppq, title, setting names) in song_fields, ascending.
 - **FR-004**: For an accepted proposal the report MUST also name the version it was accepted into; the change kind still describes the candidate against its base.
 - **FR-005**: `studio proposals list` and `studio proposals show` MUST give identical decision and change fields, from one shared report. The musical tool server has no proposal read today and this feature adds none. The studio window's proposal list shows the same two fields as separate labels (a split for the studio window slot).
 - **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. The new fields hold revision ids, counts and field names only: no task text beyond what the report already shows, no transcript, no credential. A filter by decision (`--state`) keeps working as before, and the change kind is computed for every proposal the filtered list returns.
@@ -92,7 +98,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 
 ### Measurable Outcomes
 
-- **SC-001**: In a planted song with one proposal of each decision and each change kind, 100% of the reported pairs match what was planted (test `backlog.mg_3014.ac01_decision_and_change_apart`).
+- **SC-001**: In a planted song with one proposal of each decision and each change kind, 100% of the reported pairs match what was planted (test `backlog.mg_3014.ac01_decision_and_change_apart`). The planted song also holds a proposal with an unreadable candidate and one with no base version; each reads unknown with its own reason.
 - **SC-002**: A planted report that collapses the two fields, or that classes a sound-only proposal as a note change, is rejected by the oracle (test `backlog.mg_3014.ac02_planted_collapse_rejected`).
 - **SC-003**: `list`, `show` and the shared report give the same decision and change fields for every proposal of the planted song (test `backlog.mg_3014.ac03_surfaces_agree`).
 - **SC-004**: The number of versions and events of the workspace is the same before and after reading the report, and a proposal record written before the feature reads with every old field unchanged.
@@ -101,6 +107,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 
 - Out of scope: whether a waiting proposal still fits the current song (MG-3050 `studio proposals check`).
 
-- "Sound" means the track fields that change how existing notes sound and not which notes play: instrument (program), channel, controller events, engine, mute, solo and group. Track name changes alone are "other" (cosmetic). The drum track follows the same rule: changed drum notes are "notes".
+- "Sound" means the track fields that change how existing notes sound and not which notes play: instrument (program), channel, controller events, mute and solo. Track name changes alone are "other" (cosmetic). The drum track follows the same rule: changed drum notes are "notes".
+- The studio window's two labels (last sentence of FR-005) need an MG id of their own; none exists yet. Until one is allocated that sentence stays open.
 - The base of a proposal is the version its record names (base revision); the candidate is the stored candidate version.
 - No new stored field: the change kind is computed on every read, so old projects and records replay unchanged.
