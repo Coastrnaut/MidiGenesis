@@ -2659,6 +2659,12 @@ target_link_libraries(shared_log_check PRIVATE mg_core)
 mg_apply_flags(shared_log_check)
 add_test(NAME core.shared_log COMMAND mg_core_tests shared_log_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/shared_log")
 set_tests_properties(core.shared_log PROPERTIES PASS_REGULAR_EXPRESSION "shared_log_check: OK" TIMEOUT 600)
+# MG-4916: event log, progress list and selection with a second writer (copies of the test program are the other programs).
+mg_test_program(mg_core_tests second_writers_check core_standalone/second_writers_check.cpp)
+target_link_libraries(second_writers_check PRIVATE mg_core)
+mg_apply_flags(second_writers_check)
+add_test(NAME core.second_writers COMMAND mg_core_tests second_writers_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/second_writers")
+set_tests_properties(core.second_writers PROPERTIES PASS_REGULAR_EXPRESSION "second_writers_check: OK" TIMEOUT 600)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 # MG-5240: what is booked for a request without a complete usage, in the window limit, the verb limit, the key limit and the
