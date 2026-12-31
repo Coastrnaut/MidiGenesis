@@ -899,7 +899,12 @@ void AiVerbPanel::offerNextKept() {
     if (!t) return;  // offerKeptAnswer comes with the next connection
     releaseClaim();
     auto rest = resolveKeptAnswers(*song_, t->keptAnswers(song_->info().id.str()), createDialect_);
-    std::erase_if(rest, [](const auto& a) { return keptAnswerClaims().contains(q(a.file)); });  // shown elsewhere, or laid aside here
+    std::erase_if(rest, [this](const auto& a) {
+        const QString file = q(a.file);
+        if (keptAnswerClaims().contains(file)) return true;  // shown elsewhere
+        return std::any_of(aside_.begin(), aside_.end(),     // waits in this tab, also one that came in this session and was never claimed
+                           [&file](const auto& held) { return QDir::fromNativeSeparators(held->box->routeFile()) == file; });
+    });
     const QString before = statusText();
     if (offerAnswers(rest)) setStatus(before + QLatin1Char(' ') + statusText());
     updateHeader();
