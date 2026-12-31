@@ -571,7 +571,7 @@ std::string wayOnText(const SongGroups& songs, bool study) {
                                 : "Plan the unsent songs (" + songRanges(songs.unsent) + ") in a new run folder with `factory plan --unsent-from` and approve that plan. "
                                       "From then on this folder doesn't send them any more.";
     out += " Only this run folder was looked at; songs that were sent from another one can't be seen here.";
-    if (!songs.unsent.empty()) out += " If there are such songs, don't approve the new plan, because it would send them again.";
+    if (!songs.unsent.empty()) out += " If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.";
     if (!songs.takenText.empty()) out += " S" + songs.takenText.substr(1) + songs.takenStarted + ".";
     if (songs.noteUnreadable) out += " " + std::string(kTakenOverFile) + " can't be read, so it isn't known which songs are in another plan. Put back its copy, " + kTakenOverCopy + ", under the name " + kTakenOverFile + ".";
     if (!songs.uncertain.empty())

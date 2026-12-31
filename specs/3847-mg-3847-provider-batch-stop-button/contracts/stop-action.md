@@ -6,6 +6,8 @@
 - Action `ProviderStudio::stopBatches()` returns the note text:
   - no open batch: "There is no open batch." (contacts nothing)
   - per stopped batch: "Batch <id> was stopped. Answered: <names or none>. Cancelled: <names or none>. Nothing was sent again."
+    - after "Cancelled: <names>.", when the highest cost of each of them is known: "The highest possible cost of the cancelled requests stays booked." (MG-2354)
+    - after a request that expired, "Batch <id> is finished. The request failed: <reason>." and, when its highest cost is known, "Its highest possible cost stays booked." (MG-2354)
   - batch sent to another address: the existing sender message; the batch stays open.
 - Provider traffic per open batch: one `POST .../batches/<id>/cancel`, then the status read and, when ended, one results read. Never `POST .../batches`.
 - Shortcut Alt+W scoped to the provider window clicks the button when enabled.

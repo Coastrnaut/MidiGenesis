@@ -17,8 +17,8 @@ cell 1 attempts 3 retries 2 song 0.600000 USD-eq accepted attempt 0.300000 USD-e
 [1 song was joined from several replies and not accepted by a person: cell 3]
 delivered songs 2 of 3, attempts 6          ("picked songs" with --picks)
 total 1.400000 USD-eq
-of it discards 0.550000 USD-eq in 1 cell
-of it fallbacks 0.250000 USD-eq in 1 attempt
+of that, for songs thrown away 0.550000 USD-eq in 1 cell
+of that, on another route 0.250000 USD-eq in 1 attempt
 per delivered song 0.700000 USD-eq          ("none" without an accepted song)
 ```
 

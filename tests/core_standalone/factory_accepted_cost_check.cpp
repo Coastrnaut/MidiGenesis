@@ -152,7 +152,7 @@ void unknownAndMock(const fs::path& root) {
     check(sameAmount(r.total.usdEq, ai::factory::spendSoFar(capped, 1).usdEq), "the total is the run's own spend");
     std::string text = acceptedCostText(r);
     check(has(text, "song at most 1.250000 USD-eq (1 attempt at the worst case) accepted attempt 0.250000 USD-eq") && has(text, "total at most 4.250000 USD-eq (4 attempts at the worst case)") &&
-              has(text, "of it discards at most 3.000000 USD-eq (3 attempts at the worst case)") && has(text, "per delivered song at most 4.250000") && !has(text, "at least"),
+              has(text, "of that, for songs thrown away at most 3.000000 USD-eq (3 attempts at the worst case)") && has(text, "per delivered song at most 4.250000") && !has(text, "at least"),
           "at most, wherever an attempt at the worst case is in it: " + text);
     const Json j = acceptedCostJson(r, "capped");
     check(j["total"]["at_most"].asBool(false) && j["total"]["attempts_at_worst"].asInt() == 4 && j["songs"].asArray()[0]["song"]["attempts_at_worst"].asInt() == 1, "JSON: at_most and attempts_at_worst");

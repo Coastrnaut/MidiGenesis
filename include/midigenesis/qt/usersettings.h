@@ -43,6 +43,7 @@ bool settingsTextDamaged(const QSettings& s);
 
 // What was ever stored, by name. A record that cannot be read names everything. Call these outside a settings group.
 QStringList storedRecord(const QSettings& s);
+QString storedRecordPlace(const QSettings& s);  // the file it lies in, or the settings themselves
 void recordStored(QSettings& s, const QStringList& names);      // adds names; does nothing in a smoke test
 void setStoredRecord(QSettings& s, const QStringList& names);   // exactly these names; the undo of a connection
 // MG-4379: nobody knows how many song backups the person wants to keep (after damage, or the settings are gone).
