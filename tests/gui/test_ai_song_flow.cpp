@@ -334,6 +334,7 @@ private slots:
     void cancelNamesTheCharge();
     void lockWhileARequestWaits();
     void rolesAskOnlyTheNamedAi();
+    void planRequestNamesItsAi();
     void startGenerationNamesItsAi();
     void olderApprovalNamesThePlansModel();
     void editedKeyAndNameAreUsedOrRefused();
@@ -396,6 +397,61 @@ void TestAiSongFlow::rolesAskOnlyTheNamedAi() {
 
     QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since: the plan is approved
     QCOMPARE(p.flow->step(), composer::AiFlowStep::Generate);
+}
+
+// MG-4844 amendment 002: the page names the AI beside "Ask AI for a plan". Another one, chosen since or while the connection asks its own
+// question, gets nothing: no request is recorded or sent, the page names it, and the next press goes on. The same for a new plan.
+void TestAiSongFlow::planRequestNamesItsAi() {
+    Page p(ownSong());
+    AiSongFlow::NamedAi now{{}, {}, "networking is off", {}};
+    p.flow->setNamedAiSource([&now] { return now; });
+    composerTabs(*p.w)->setCurrentWidget(p.panel);
+    settle();
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Brief);
+    auto* line = p.panel->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"));
+    QVERIFY(line && line->isVisibleTo(p.panel));
+    QCOMPARE(line->text(), QStringLiteral("No AI can be used (networking is off)."));
+    now = {"a", "Goes to: LM Studio on this computer, model-a", {}, {}};
+    p.panel->showConnection();  // an AI was connected
+    const QString first = "Goes to: LM Studio on this computer, model-a. One request for the plan; one repair request may follow.";
+    QCOMPARE(line->text(), first);
+
+    now = {"b", "Goes to: Claude API, model-b (paid)", {}, {}};
+    p.panel->showConnection();
+    QCOMPARE(line->text(), first);  // a name that the person has seen changes only at the press
+    const auto requests = [&p] { return events(p.svc(), orch::kLlmPlanRequestEvent); };
+    QVERIFY(!p.panel->triggerPrimary());
+    const QString said = p.flow->statusText();
+    QVERIFY2(said.startsWith("Nothing was asked or sent: ") && said.contains("model-a") && said.contains("model-b (paid)") &&
+                 said.contains("Press Ask AI for a plan again"), qPrintable(said));
+    QCOMPARE(p.connections, 0);  // no question about the recipient either
+    QVERIFY(line->text().startsWith("Goes to: Claude API, model-b (paid)."));
+
+    bool change = true;
+    p.flow->setProviderSource([&] {  // while the connection asks its own question
+        ++p.connections;
+        if (std::exchange(change, false)) now = {"c", "Goes to: Claude API, model-c (paid)", {}, {}};
+        return AiSongFlow::Connection{p.mock, {}, {}};
+    });
+    QVERIFY(!p.panel->triggerPrimary());
+    QCOMPARE(p.connections, 1);
+    QVERIFY(line->text().startsWith("Goes to: Claude API, model-c (paid)."));
+    QVERIFY(!p.flow->isBusy());
+    QCOMPARE(int(p.mock->calls()), 0);
+    QCOMPARE(requests(), std::size_t(0));
+
+    QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since
+    p.flow->waitForIdle();
+    settle();
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    const int sent = int(p.mock->calls());
+    QVERIFY(sent >= 1 && requests() == std::size_t(1));
+
+    now = {"d", "Goes to: Claude API, model-d (paid)", {}, {}};  // "Ask for a new plan"; the plan in review stays
+    QVERIFY(!p.flow->askForPlan());
+    QVERIFY2(p.flow->statusText().contains("Press Ask for a new plan again"), qPrintable(p.flow->statusText()));
+    QVERIFY(p.flow->proposal() && p.flow->step() == composer::AiFlowStep::Review);
+    QVERIFY(int(p.mock->calls()) == sent && requests() == std::size_t(1));
 }
 
 // MG-4844 amendment 001: the page names the AI beside Start generation, also after a restart, and says when the plan was approved with

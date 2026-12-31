@@ -2813,7 +2813,8 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4844.ac10_start_generation;test_ai_song_flow;startGenerationNamesItsAi"
                 "backlog.mg4844.ac11_start_after_restart;test_mg4443_actions_reach_the_model;startGenerationAfterARestart"
                 "backlog.mg4844.ac12_older_approval;test_ai_song_flow;olderApprovalNamesThePlansModel"
-                "backlog.mg4844.ac13_session_tab;test_composer_session;sessionNamesItsAi")
+                "backlog.mg4844.ac13_session_tab;test_composer_session;sessionNamesItsAi"
+                "backlog.mg4844.ac14_plan_request;test_ai_song_flow;planRequestNamesItsAi")
         list(GET _nm 0 _nm_name)
         list(GET _nm 1 _nm_test)
         list(GET _nm 2 _nm_slot)

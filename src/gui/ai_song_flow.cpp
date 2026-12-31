@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <utility>
 
 #include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/grammar_decoding.h"
@@ -15,6 +16,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScopeGuard>
+#include <QShowEvent>
 #include <QSpinBox>
 #include <QThread>
 #include <QTimer>
@@ -272,7 +274,7 @@ void AiSongFlow::sayNotAsked(const LockInTheWay& lock) {
 }
 
 std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
-    const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question, QString* namesNote) {
+    const QString& button, const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question, QString* namesNote) {
     if (isBusy()) {
         setStatus(tr("The flow is busy; wait for the current step or cancel it."));
         return std::nullopt;
@@ -306,6 +308,7 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
         setStatus(qs(no->message));
         return std::nullopt;
     }
+    if (anotherPlanAi(button)) return std::nullopt;  // MG-4844: before anything is saved, recorded or sent
     if (unstoredAnswer_ && answerDropCheck_ && !answerDropCheck_()) {  // MG-5292: after the refusals, before anything is saved, recorded or sent
         setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return std::nullopt;
@@ -319,6 +322,7 @@ std::optional<AiSongFlow::Connection> AiSongFlow::clearedToSend(
     base_ = std::move(q->base);
     briefHash_ = std::move(q->briefHash);
     Connection c = provider_ ? provider_() : Connection{nullptr, tr("no AI connection is set up"), {}};
+    if (c.provider && anotherPlanAi(button)) return std::nullopt;  // MG-4844: the questions took time
     if (c.provider && composer_ && ai::mayCharge(*c.provider))
         if (const QString no = composer_->unreadableRecords(); !no.isEmpty()) {
             setStatus(no);
@@ -361,6 +365,7 @@ QString AiSongFlow::layerLimits() const {
 bool AiSongFlow::askForPlan() {
     QString namesNote;
     const auto c = clearedToSend(
+        step() == composer::AiFlowStep::Review ? tr("Ask for a new plan") : tr("Ask AI for a plan"),
         [this](ws::WorkspaceService& svc) -> std::optional<PlanQuestion> {
             composer::SongBrief b = brief_ ? brief_() : composer::SongBrief{};
             // MG-1982 T017: "Ask for a new plan" is offered for a plan in review also when the song was opened again, where the
@@ -736,7 +741,7 @@ bool AiSongFlow::retryAvailable() const {
 
 bool AiSongFlow::retryPlanStep() {
     std::string failed;  // the rate-limited attempt
-    const auto c = clearedToSend([this, &failed](ws::WorkspaceService&) -> std::optional<PlanQuestion> {
+    const auto c = clearedToSend(tr("Retry this step"), [this, &failed](ws::WorkspaceService&) -> std::optional<PlanQuestion> {
         auto h = planner_->history();
         if (!retryAvailable() || !h.ok() || h.value().empty()) {
             setStatus(tr("Nothing was sent: only a rate-limited plan request can be retried."));
@@ -880,6 +885,34 @@ QString AiSongFlow::rolesGoTo() {
     if (!(review || start) || !namedNow_) return {};
     if (!named_) named_ = namedNow_();
     return namedText(*named_) + (start ? approvedWith() : QString());
+}
+
+namespace {
+QString planText(const AiSongFlow::NamedAi& ai) {
+    return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1).").arg(ai.unavailable)
+                            : AiSongFlow::tr("%1. One request for the plan; one repair request may follow.").arg(ai.goesTo);
+}
+bool beforeThePlan(composer::AiFlowStep s) { return s == composer::AiFlowStep::Brief || s == composer::AiFlowStep::Plan; }
+}  // namespace
+
+QString AiSongFlow::planGoesTo() {
+    if (!beforeThePlan(step()) || !namedNow_) return {};
+    if (!named_) named_ = namedNow_();
+    return planText(*named_);
+}
+
+void AiSongFlow::nameThePlansAi(bool anew) {
+    if (beforeThePlan(step()) && !isBusy() && named_ && (anew || named_->key.isEmpty())) named_.reset();
+}
+
+bool AiSongFlow::anotherPlanAi(const QString& button) {
+    if (!namedNow_) return false;
+    const NamedAi now = namedNow_();
+    const NamedAi before = std::exchange(named_, now).value_or(now);
+    if (now.key.isEmpty() || now.key == before.key) return false;  // none can be used now: the reason is told as always, and nothing is sent
+    setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
+                  .arg(planText(before), planText(now), button));
+    return true;
 }
 
 QString AiSongFlow::approvedWith() const {
@@ -1604,8 +1637,16 @@ void AiSongFlowPanel::refreshSections() {
     sections_->setVisible(sections_->count() > 0);
 }
 
+void AiSongFlowPanel::showConnection() {
+    flow_->nameThePlansAi(false);
+    refresh();
+}
+
 void AiSongFlowPanel::refreshGoesTo() {
-    goesTo_->setText(flow_->rolesGoTo());
+    // A page out of sight names nothing yet: the AI may change before the person comes to it.
+    const QString plan = isVisible() ? flow_->planGoesTo() : QString();
+    goesTo_->setText(plan.isEmpty() ? flow_->rolesGoTo() : plan);
+    goesTo_->setAccessibleName(plan.isEmpty() ? tr("The AI that the roles ask") : tr("The AI that is asked for the plan"));
     goesTo_->setVisible(!goesTo_->text().isEmpty());
 }
 
@@ -1681,6 +1722,7 @@ void AiSongFlowPanel::refreshLayers() {
 
 void AiSongFlowPanel::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
+    if (!e->spontaneous()) flow_->nameThePlansAi(true);  // MG-4844: not when the window comes back from the taskbar
     refresh();  // a fallback announced while the tab was hidden counts as shown only now
 }
 

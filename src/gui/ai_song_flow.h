@@ -83,11 +83,16 @@ public:
     // MG-5313: is a model connected? Asked at each refresh, so it asks the person nothing and counts nothing. Without it: yes, when there is a
     // provider source.
     void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
-    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); }
+    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); named_.reset(); }
     // The line beside Approve and beside Start generation: which AI the roles ask, and at Start generation also when the plan was
     // approved with another one. It is named when the plan is shown and changes only at a refused press, so that the person sees the
     // change. Empty elsewhere and for an offline plan.
     QString rolesGoTo();
+    // MG-4844 amendment 002: the line beside "Ask AI for a plan": which AI is asked. Empty at the other steps.
+    QString planGoesTo();
+    // The page is shown (`anew`), or another AI was chosen: the line of the plan request names the AI of now. While the page stays in
+    // sight a name in it changes only at a refused press; "no AI" gives way at once.
+    void nameThePlansAi(bool anew);
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
     // `limits` gets the plan request that would be sent now, so that its cost is the one that is set aside (MG-4842).
@@ -233,7 +238,7 @@ private:
     // (MG-1316) alike: busy, song, private marks and words, the saved brief, locks (MG-4043), the connection with its consent,
     // the name list (MG-4149) and the grammar (MG-1254). A new check belongs here. The answer is the connection to send with;
     // nullopt = nothing is sent or recorded, and the status line says why. Budget and limits are the connection's own.
-    std::optional<Connection> clearedToSend(const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
+    std::optional<Connection> clearedToSend(const QString& button, const std::function<std::optional<PlanQuestion>(ws::WorkspaceService&)>& question,
                                             QString* namesNote = nullptr);
     void announceFallback(const QString& reason);
     void sayNotAsked(const LockInTheWay& lock);  // MG-4740, MG-4043
@@ -259,6 +264,7 @@ private:
     orch::PlanDraft repairBase() const;
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
     bool anotherAi(const QString& button);   // MG-4844: the AI of now isn't the named one; says so and names it
+    bool anotherPlanAi(const QString& button);  // the same for the plan request
     QString approvedWith() const;            // MG-4844: "" when the plan was approved with the named AI
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
@@ -360,7 +366,7 @@ public:
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
     bool triggerPrimary();
-    void showConnection() { refresh(); }  // MG-4844: the cost line and the AI of the roles, after another AI was chosen
+    void showConnection();  // MG-4844: the cost line and the named AI, after another AI was chosen
 
 protected:
     void showEvent(QShowEvent* e) override;
