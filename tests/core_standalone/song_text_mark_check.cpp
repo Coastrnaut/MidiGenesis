@@ -54,6 +54,8 @@ TRACK PLANTLEAD { ROLE LEAD; THEME PLANTHOOK }
 )MGL";
 
 bool has(const std::string& s, const std::string& what) { return s.find(what) != std::string::npos; }
+// A planted text; the label of a section list can only have small letters.
+bool hasPlanted(const std::string& s) { return has(s, "PLANT") || has(s, "plantpart"); }
 
 struct Row {
     bool yes = false;
@@ -203,8 +205,8 @@ bool judge(const std::string& tool, const Json& got, bool mustHold, bool yes, co
     const Json& data = got["structuredContent"];
     const std::string text = got["content"].asArray().at(0)["text"].asString();
     const bool mark = data[kField].asBool(false);
-    check(!mustHold || has(data.dump(), "PLANT"), tool + ": no planted name in the answer");
-    check(!has(data.dump(), "PLANT") || yes, tool + ": gives a planted name, but the kept list says no");
+    check(!mustHold || hasPlanted(data.dump()), tool + ": no planted name in the answer");
+    check(!hasPlanted(data.dump()) || yes, tool + ": gives a planted name, but the kept list says no");
     check(mark == yes && data.contains(kField) == yes, tool + (yes ? ": the answer isn't marked" : ": the answer is marked"));
     check(mcp::validate(listed["outputSchema"], data).empty(), tool + ": the answer isn't as the listing describes it");
     if (!text.empty() && text[0] == '{') check(text == data.dump(), tool + ": the text of the answer is other data than its fields");
@@ -273,11 +275,18 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"score.sections", true, true, {}},
         {"score.motifs", true, true, {}},
         {"score.form", true, true, {}},
-        {"arrangement.sections", false, false, {{"spec", Json("verse:8:0.5:DB")}}},  // a label is a-z, 0-9 and _ only
+        {"arrangement.sections", false, true, {{"spec", Json("plantpart:8:0.5:DB")}}},  // a label is a-z, 0-9 and _ only
         {"arrangement.roles", true, true, {}},
         {"arrangement.density", true, true, {}},
         {"evaluate.metrics", true, false, {}},
         {"score.harmony", true, false, {}},
+        {"score.screen", true, false, {{"references", Json(JsonArray{Json(JsonObject{{"label", Json("reference 1")}, {"provenance", Json("original")},
+            {"notes", Json(JsonArray{Json(JsonObject{{"pitch", Json(60)}, {"start", Json(0)}, {"duration", Json(480)}})})}})})}}},
+        {"evaluate.adherence", true, false, {{"mgl", plan}}},
+        {"evaluate.uncertainty", true, false, {{"perturbation", Json("transpose")}}},
+        {"evolve.rank", true, false, {{"objectives", Json(JsonArray{Json(JsonObject{{"metric", Json("pitch.range_semitones")}, {"sense", Json("more")}})})}}},
+        {"export.audio_preview", true, false, {{"seconds", Json(1)}}},
+        {"candidate.list", false, false, {{"session_id", Json(s.session)}}},
         {"mgl.format", false, true, {{"source", plan}}},
         {"mgl.validate", false, false, {{"source", plan}}},
         {"mgl.lint", false, false, {{"source", plan}}},

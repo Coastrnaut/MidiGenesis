@@ -3,7 +3,7 @@ arrangement.apply	yes	scope/changed/*	track names
 arrangement.density	yes	items/*/label	section and track names
 arrangement.orchestrate	yes	parts/*/name	track names
 arrangement.roles	yes	parts/*/name	track names
-arrangement.sections	yes	sections/*/label	section names
+arrangement.sections	yes	sections/*/label	names of the sections, from the list that the caller sent
 arrangement.templates	no	-	the program's own templates
 arrangement.transition	no	-	numbers and notes
 candidate.create	yes	tracks_changed/*	section and track names
