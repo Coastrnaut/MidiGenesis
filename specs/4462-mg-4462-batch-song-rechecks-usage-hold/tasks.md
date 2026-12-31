@@ -10,6 +10,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Make the body of `CliStudioRoute::storedUsageHold` (src/qt/cli_studio_route.cpp:1060-1092) a shared free function over a usage folder and login key, declared in include/midigenesis/qt/cli_studio_route.h; the member calls it; existing studio-route tests unchanged
+  Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): Done without a free function: `CliStudioRoute::storedUsageHold` stays the one reader, and every route asks it.
 
 ## Phase 3: User Story 1 - A hold set during a batch stops the next song (P1)
 
