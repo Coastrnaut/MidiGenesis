@@ -38,7 +38,7 @@ Read from these sentences by the builder on 2026-12-31 (reversible):
 - `not_applicable_reason` is the reason of the mode without a finding, the realised one first; where the entry holds for the whole
   mode (no key, no chord map), that one.
 - Counting note starts only gives `off_grid_notes_after_pre1` another number for the same song where notes end off the grid (gate 2's copy:
-  79 before, 0 now). What does that do to stored reports? → Nothing holds the old number. The count belongs to the version 2 entry point
+  79 before; 0 expected now, not built yet). What does that do to stored reports? → Nothing holds the old number. The count belongs to the version 2 entry point
   of MG-877, and before this feature no command, tool or experiment called it, only the test core.r6_theory_v2_checkers, which doesn't read the
   number. Searched on 2026-12-31: docs, scripts, src, include, and tests folder by folder; no fixture, golden or research result has
   the field. Not searched: run folders outside the repository, where no program on main could have written it. So the old way of counting
