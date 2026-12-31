@@ -391,7 +391,14 @@ SessionControlsBar* TestSaveAndCloseCloses::openWithRun() {
     openSong();
     if (QTest::currentTestFailed()) return nullptr;
     SessionControlsBar* bar = runControls();
-    return bar && bar->lastState() ? bar : nullptr;
+    if (!bar || !bar->lastState()) return nullptr;
+    // After an opening the run waits for Resume, and only a run that goes on can be paused.
+    ws::WorkspaceService& song = *w_->document()->workspaceService();
+    orch::SessionService sessions(song.store());
+    ws::RequestJournal journal(song.store());
+    if (!orch::SessionControls(song, sessions, journal).resume(session_, orch::TaskActor::user(), false).ok()) return nullptr;
+    bar->refresh();
+    return bar->lastState() && bar->findChild<QPushButton*>(QStringLiteral("sessionPause"))->isEnabled() ? bar : nullptr;
 }
 
 void TestSaveAndCloseCloses::typeBrief(const QString& text) {
