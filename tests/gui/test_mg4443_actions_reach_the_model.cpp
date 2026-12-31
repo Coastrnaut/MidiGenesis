@@ -16,6 +16,7 @@
 //   - closingTheWindowAsks, closingTheStudioAsks: Escape keeps the window; Stop ends the request, an answer that came while the question
 //     was open is stored, and the window closes by itself.
 //   - aSecondCloseAsksNothing: Close again while the request is being stopped: no second question.
+//   - aCloseAfterCancelAsksNothing: Close after "Cancel request", before the request has ended: no question, the window closes by itself.
 //   - standInClosesWithoutQuestion: a stand-in model isn't a paid one.
 //   - unstoredAnswerKeepsItOpen: the song can't be written when the answer arrives: the window stays open and says so.
 //   - noSendWithoutConsentOrNetwork: No at the consent question sends nothing; after the switch to Offline nothing more is sent.
@@ -376,6 +377,7 @@ private slots:
     void closingTheWindowAsks();
     void closingTheStudioAsks();
     void aSecondCloseAsksNothing();
+    void aCloseAfterCancelAsksNothing();
     void standInClosesWithoutQuestion_data();
     void standInClosesWithoutQuestion();
     void unstoredAnswerKeepsItOpen_data();
@@ -912,6 +914,31 @@ void TestMg4443ActionsReachTheModel::aSecondCloseAsksNothing() {
                              again.armed = true;
                              press(question(), QStringLiteral("Stop the request and close"));
                          }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QCOMPARE(again.closes, 1);
+    QVERIFY(again.ranThen);
+    QCOMPARE(again.questions, 0);
+    QTRY_VERIFY(!dlg || !dlg->isVisible());
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+    QVERIFY(s.w->isVisible());
+}
+
+// Here nobody has asked to close before, so only "the request was already stopped" keeps the question away.
+void TestMg4443ActionsReachTheModel::aCloseAfterCancelAsksNothing() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.holdFrom = 1;
+    QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
+    QVERIFY(dlg);
+    ClosesWhenCancelGoesOff again(dlg);
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] {
+        again.armed = true;
+        QTest::mouseClick(dlg->findChild<QPushButton*>("contextActionCancel"), Qt::LeftButton);
+    }}});
     QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
     QVERIFY2(person.done(), qPrintable(person.text()));
     QCOMPARE(again.closes, 1);
