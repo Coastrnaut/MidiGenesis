@@ -24,6 +24,12 @@ Unattended run: each question was answered with the careful default; all are rev
 - Q: Does the question name the places, or only the answer? → A: Both. The person decides at the question (FR-001).
 - Q: Are the copies deleted too when the person asks? → A: Not in this feature; it needs a design of its own (Assumptions).
 
+### Session 2026-12-31
+
+- Q: Which words? → A: Research's question and answer of 2026-12-25, word for word; the guide says the same. "Request" becomes "entry", since the list also holds briefs that were sent with "Ask AI for a plan" (MG-4806).
+- Q: Is the default button changed here? → A: No. MG-4864 made No the default on main; FR-005 is tested here.
+- Q: Erasing the copies? → A: A new id (research).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - I know what is still in the song before I share it (Priority: P1)
@@ -53,19 +59,19 @@ plans and in composer sessions, and that a later archive contains them. The answ
 ### Functional Requirements
 
 - **FR-001**: The question before the deletion MUST name the places in the song where the same words can stay, and MUST say that later archives contain them.
-- **FR-002**: The answer after the deletion MUST name the same places, and MUST NOT limit the remaining copies to those made before the deletion.
+- **FR-002**: The answer after the deletion MUST name the same places, and MUST NOT limit the remaining copies to those made before the deletion. The answer MUST say why the copies stay.
 - **FR-003**: What is deleted MUST NOT change: the words of the chosen entry, nothing else.
+- **FR-005**: No MUST be the default button and the answer for Enter, Escape and the close button.
 - **FR-004**: The privacy guide MUST say the same as the question and the answer.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: The question, the answer and the guide each name all three places in the song (brief, saved song plans, composer sessions) and the later archives: 0 omissions.
+- **SC-001**: The question, the answer and the guide each name all five places in the song (other history entries, brief, saved song plans, composer sessions, title or folder name) and the later archives: 0 omissions.
 - **SC-002**: 0 other records of the song differ after the deletion from what they were with the version before.
 
 ## Assumptions
 
 - Saved plans and sessions are history that is only ever added to. Erasing words inside them would break the check that each record is unchanged, so deleting there needs a design of its own and its own id.
   The ledger's "better" part is therefore not built here.
-- The words can also stand in names that the person gave themselves, for example a song title; the message speaks only of copies that the program made.
