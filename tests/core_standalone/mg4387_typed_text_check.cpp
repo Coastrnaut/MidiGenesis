@@ -117,6 +117,16 @@ int damagedText() {
     const auto typed = song.checkpoint("main", ws::CheckpointReason::Timer, std::string("typed text"), ws::Actor::user());
     CHECK(typed.ok() && store.corruptBlobForTest(*typed.value().draftHash, "something else"));
     CHECK(!song.latestCheckpoint("main").ok());  // the text can't be read
+    const auto damagedRecord = [&]() -> std::string {  // the record of the damaged text as it is stored, with what its bytes say
+        const auto list = song.draftCheckpoints("main", 100);
+        for (const auto& r : list.value())
+            if (r.id == typed.value().id)
+                return r.id.str() + " " + r.branch.str() + " " + r.revision.str() + " " + *r.draftHash + " " + std::to_string(r.createdAt.ms) + " " +
+                       song.draftOf(r).error().code + " " + store.storedBlobBytesForTest(*r.draftHash).value_or("no bytes");
+        return {};
+    };
+    const std::string before = damagedRecord();
+    CHECK(before.find("something else") != std::string::npos);
     const auto newest = [&] { return store.read().take()->latestCheckpoint(song.snapshot("main").value().branch.id).value(); };
 
     const auto paused = controls.pause(sid, TaskActor::user());
@@ -131,6 +141,10 @@ int damagedText() {
     CHECK(ws::scanRecovery(song).ok());
     const auto closed = controls.saveAndClose(sid, TaskActor::user());
     CHECK(closed.ok() && closed.value().checkpoint == newest()->id && newest()->draftHash == typed.value().draftHash);
+    // Nobody makes a new text out of an older one while the newest can't be read: the new one would look like the whole of it.
+    const auto last = newest()->id;
+    CHECK(!ws::draftsToExtend(song, "main").ok() && !ws::saveDraft(song, "main", "brief", "new").ok() && newest()->id == last);
+    CHECK(damagedRecord() == before);  // the record and its bytes, byte for byte
     return 0;
 }
 
