@@ -145,6 +145,24 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
         return 1;
     }
 
+    // A tempo that falls and then rises: "rit." at the first slower change (bar 1), "accel." at the first faster one (bar 3).
+    Composition both = c;
+    both.timeMap = TimeMap{480};
+    both.timeMap.setMeter(0, 4, 4);
+    both.timeMap.setTempo(0, 120);
+    both.timeMap.setTempo(960, 110);
+    both.timeMap.setTempo(1920, 100);
+    both.timeMap.setTempo(3840, 110);
+    both.timeMap.setTempo(5760, 120);
+    const std::string bothXml = scoreOf(both);
+    const auto in = [&bothXml](const char* what) { return bothXml.find(what); };
+    if (count(bothXml, "<words>rit.</words>") != 1 || count(bothXml, "<words>accel.</words>") != 1 ||
+        !(in("<measure number=\"1\"") < in("<words>rit.</words>") && in("<words>rit.</words>") < in("<measure number=\"2\"") &&
+          in("<measure number=\"3\"") < in("<words>accel.</words>") && in("<words>accel.</words>") < in("<measure number=\"4\""))) {
+        std::fprintf(stderr, "a tempo that falls and then rises has no rit. in bar 1 and accel. in bar 3\n");
+        return 1;
+    }
+
     // The edge cases of the spec, on the lead alone.
     const auto leadScore = [&c](std::vector<ControlEvent> controls) {
         Composition one = c;
