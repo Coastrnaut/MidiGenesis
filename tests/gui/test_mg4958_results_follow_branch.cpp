@@ -11,9 +11,11 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <memory>
-
+#include <thread>
 #include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -112,6 +114,13 @@ class Paid : public ai::ScriptedModelProvider {
 public:
     using ai::ScriptedModelProvider::ScriptedModelProvider;
     bool isMock() const override { return false; }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        ++arrived;
+        for (int i = 0; i < 2000 && held; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        return ScriptedModelProvider::send(r);
+    }
+    std::atomic<bool> held{false};  // the answer waits, at most 20 seconds
+    std::atomic<int> arrived{0};
 };
 std::shared_ptr<Paid> paid(std::vector<std::string> texts) {
     std::vector<ai::StructuredResponse> script;
@@ -446,6 +455,59 @@ private slots:
         QCOMPARE(questions, 0);
         QCOMPARE(head(s.svc(), "main"), main);
         QVERIFY(head(s.svc(), "idea") != idea);
+    }
+
+    // An answer with nothing to apply counts as seen once the tab shows it, not when it is put away for the branch in front.
+    void anAnswerNobodySawIsOfferedAgain_data() {
+        QTest::addColumn<bool>("declined");
+        QTest::addColumn<bool>("backOnMain");
+        QTest::newRow("a question, the program ends") << false << false;
+        QTest::newRow("a decline, the program ends") << true << false;
+        QTest::newRow("a question, seen on main") << false << true;
+        QTest::newRow("a decline, seen on main") << true << true;
+    }
+    void anAnswerNobodySawIsOfferedAgain() {
+        QFETCH(bool, declined);
+        QFETCH(bool, backOnMain);
+        Studio s;
+        QVERIFY(s.open(true));
+        const QString folder = s.d.filePath("stand-in-answers");
+        const std::string ofIdea = halfTimeReply(s.svc(), "idea");
+        const std::string ofMain = declined ? fixture("replies/decline.txt") : std::string("It has 5 sections.");
+        auto ai = paid({ofIdea, ofMain});
+        {
+            auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+            QVERIFY(panel);
+            askForHalfTime(*panel, s.svc(), apiTransport(ai, folder));
+            QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+            QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
+            QVERIFY(s.doc().switchBranch("main"));
+            panel->setVerb(declined ? v::Verb::SectionEdit : v::Verb::Ask);
+            if (declined) panel->setSelection(drums(s.svc(), "main"));
+            panel->setSentence(declined ? QString::fromLatin1(kHalfTime) : QStringLiteral("how many sections has the song"));
+            ai->held = true;
+            QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+            QTRY_COMPARE_WITH_TIMEOUT(ai->arrived.load(), 2, 10000);
+            QVERIFY(s.doc().switchBranch("idea"));
+            ai->held = false;
+            QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+            QCOMPARE(panel->answerBox()->bytes(), ofIdea);  // the other answer was put away before anybody saw it
+            QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+            if (backOnMain) {
+                QVERIFY(s.doc().switchBranch("main"));
+                QCOMPARE(panel->answerBox()->bytes(), ofMain);
+            }
+        }
+        QVERIFY(s.reopen());
+        QVERIFY(s.doc().switchBranch("main"));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        auto never = paid({});
+        panel->setTransport(apiTransport(never, folder));
+        QCOMPARE(panel->answerBox()->bytes(), backOnMain ? std::string() : ofMain);
+        if (!declined && !backOnMain)
+            QVERIFY2(panel->statusText().startsWith("An earlier answer from the Claude API to your question ("), qPrintable(panel->statusText()));
+        QCOMPARE(never->calls(), 0);
     }
 
     void thePlanEditorStartsOnTheBranchInFront() {
