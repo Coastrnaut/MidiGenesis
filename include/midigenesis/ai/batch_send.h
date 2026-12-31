@@ -99,7 +99,7 @@ struct BatchRequestRecord {
     CostEstimate cost, uncached;
     bool structured = false;  // a structured answer was asked for
     // MG-3847: on a stopped batch only (state cancelled): "answered" (the provider returned a result other than its
-    // cancelled one) or "cancelled". Absent everywhere else, so other records keep their bytes.
+    // cancelled one) or "cancelled" (also one that expired before it was processed, MG-2354). Absent everywhere else, so other records keep their bytes.
     std::optional<std::string> outcome;
     // MG-1329 FR-012: the model that answered, only when it is not the batch's model; "" = the answer named none. The
     // paid answer is kept and used all the same. Absent everywhere else, so other records keep their bytes.

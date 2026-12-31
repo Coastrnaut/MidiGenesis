@@ -10,6 +10,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/model_names.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -510,7 +511,7 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         o.name = r.name;
         const StructuredResponse* got = byName[r.name];
         // MG-3847: what a stopped batch did with each request, kept in its record.
-        if (cancelled) r.outcome = got == nullptr || (!got->ok && got->failure.kind == FailureKind::Cancelled) ? "cancelled" : "answered";
+        if (cancelled) r.outcome = got == nullptr || (!got->ok && (got->failure.kind == FailureKind::Cancelled || sentButNotProcessed(got->failure.code))) ? "cancelled" : "answered";
         if (got != nullptr && got->ok && got->model != open.record.model) r.servedModel = clipModelName(got->model);
         o.servedModel = r.servedModel;
         book(open.record.model, r, got);

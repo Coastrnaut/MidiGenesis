@@ -853,14 +853,18 @@ QString ProviderStudio::stopBatches() {
             said << tr("Batch %1 was not stopped: %2.").arg(name, QString::fromStdString(c.message));
             continue;
         }
-        QStringList answered, cancelled;
+        QStringList answered, cancelled, expired;
         for (const auto& i : c.items) {
-            const bool wasCancelled = i.missing || (!i.response.ok && i.response.failure.kind == mg::ai::FailureKind::Cancelled);
+            const auto& f = i.response.failure;
+            const bool unprocessed = !i.missing && !i.response.ok && mg::ai::sentButNotProcessed(f.code);  // MG-2354: no answer came
+            if (unprocessed && f.kind != mg::ai::FailureKind::Cancelled) expired << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(f.message));
+            const bool wasCancelled = i.missing || unprocessed || (!i.response.ok && f.kind == mg::ai::FailureKind::Cancelled);
             (wasCancelled ? cancelled : answered) << QString::fromStdString(i.name);
         }
         const QString none = tr("none");
         said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
                     .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
+        said << expired;
         for (const auto& i : c.items)
             if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
     }
