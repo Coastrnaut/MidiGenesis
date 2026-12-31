@@ -454,10 +454,12 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
         const Track* a = counterpart(before, i, after);
         if (!a || !(*a == t)) out.push_back(key);
     }
-    std::map<StableId, const Note*> afterNotes;
-    for (const auto& t : after.tracks)
-        for (const auto& n : t.notes) afterNotes.emplace(n.id, &n);
-    for (const auto& t : before.tracks)
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+        const Track& t = before.tracks[i];
+        if (std::none_of(t.notes.begin(), t.notes.end(), [](const Note& n) { return n.locked; })) continue;
+        std::map<StableId, const Note*> afterNotes;  // MG-4820: of the same track only; in another track the note plays another sound
+        if (const Track* now = counterpart(before, i, after))
+            for (const auto& n : now->notes) afterNotes.emplace(n.id, &n);
         for (const auto& n : t.notes) {
             if (!n.locked) continue;
             const std::string k = "note:" + std::to_string(n.id);
@@ -465,6 +467,7 @@ std::vector<std::string> lockViolations(const Composition& before, const Composi
             auto it = afterNotes.find(n.id);
             if (it == afterNotes.end() || !(*it->second == n)) out.push_back(k);
         }
+    }
     for (std::size_t i = 0; i < before.chords.size(); ++i) {
         const auto& ch = before.chords[i];
         const std::string k = "chord:" + std::to_string(i);

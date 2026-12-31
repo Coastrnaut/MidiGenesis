@@ -203,6 +203,17 @@ std::string materialText(const Composition& before, const std::vector<std::strin
     return out;
 }
 
+// "; " and the words for each broken lock whose key alone says too little: a note in another track (MG-4820).
+std::string inWords(const Composition& before, const Composition& after, const std::vector<std::string>& violations) {
+    constexpr std::size_t kMostNamed = 8;
+    std::vector<std::string> named;
+    for (const auto& key : violations)
+        if (auto words = orch::lockKeyInWords(before, after, key); words != key) named.push_back(std::move(words));
+    std::string out;
+    for (std::size_t i = 0; i < named.size() && i < kMostNamed; ++i) out += "; " + named[i];
+    return named.size() > kMostNamed ? out + "; and " + std::to_string(named.size() - kMostNamed) + " more" : out;
+}
+
 Status refuse(const char* code, std::string message) { return Status::fail(code, std::move(message)); }
 
 }  // namespace
@@ -270,7 +281,7 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
     if (step == LockStep::GoingBack) {
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             // Owner wording (MG-4688, draft).
-            return refuse("ws.service.locked", "going back would change locked material: " + materialText(before, v) +
+            return refuse("ws.service.locked", "going back would change locked material: " + materialText(before, v) + inWords(before, after, v) +
                                                    "; unlock it first, then go back; nothing was stored");
         return okStatus();  // not asked how locked bars are heard when going back (MG-3561)
     }
@@ -282,14 +293,14 @@ Status checkLockRule(const Composition& before, const Composition& changed, cons
         for (const auto& [label, ids] : lockedSectionNoteChanges(before, after))
             if (std::find(v.begin(), v.end(), "section:" + label) != v.end())
                 msg += "; section:" + label + " notes " + describeNoteIds(ids);
-        return refuse("ws.service.locked", msg);
+        return refuse("ws.service.locked", msg + inWords(before, after, v));
     }
     // RP-179 C07 #6: a lock change changes lock metadata only. The material it unlocks (and any other material locked
     // before it) keeps its content; an unlock and an edit of the unlocked material are two versions.
     if (step == LockStep::LockChange) {
         if (auto v = orch::lockViolations(before, withLockMarksOf(after, before)); !v.empty())
             return refuse("ws.service.lock_change_content",
-                          "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(before, v) +
+                          "a lock_change may change only locks, but it also changes the content of " + describeLockViolations(before, v) + inWords(before, after, v) +
                               "; unlock first, then edit in a separate change; nothing was stored");
     }
     // MG-3561: locked bars are also heard as before. Not asked when going back (undo, redo, restore). A lock change may not
