@@ -55,11 +55,12 @@ specs/4818-mg-4818-locked-tuning/
 include/midigenesis/midi/tuning_table.h, src/midi/tuning_table.cpp   sameTuning, tuningName
 src/orchestration/state.cpp                                          key "tuning" in lockViolations
 src/orchestration/lock_check.cpp                                     its words, in every refusal
-src/core/region_locks.cpp, src/orchestration/full_song_workflow.cpp  its words in the two other lists of locks
+src/workspace/lock_rule.cpp, envelope.cpp, workbench_bridge.cpp, request_journal.cpp, selective_merge.cpp, merge_conflicts.cpp,
+src/orchestration/full_song_workflow.cpp                             the same words in the refusals of a song folder
 src/mgl/compiler.cpp, src/mgl/diagnostic_registry.cpp                the kept tuning and its note
 src/gui/mgl_editor.cpp, src/gui/composer_workbench.cpp, src/gui/document.cpp
 src/cli/studio/studio_plan.cpp, src/mcp/tools/tool_support.h         the note in each answer (CLI prints every note)
-tests/core_standalone/locked_tuning_check.cpp, tests/gui/test_mgl_editor*.cpp
+tests/core_standalone/mg4818_locked_tuning_check.cpp, tests/gui/test_mgl_editor.cpp
 ```
 
 **Structure Decision**: the rule stays in `lockViolations`; no route gets a check of its own.

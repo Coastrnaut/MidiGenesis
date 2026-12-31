@@ -1,6 +1,6 @@
 # Quickstart: MG-4818
 
-1. `ctest -R "locked_tuning|mg4818"` runs the rule, the routes and the plants.
+1. `ctest -R "mg4818|test_mgl_editor"` runs the rule, the routes and the plants.
 2. By hand: compile a plan with `TUNING EDO19 ...` to a project, lock a track in it, then
    `midigenesis mgl compile other.mgl --base song.mgproj --out x.mid` with another `TUNING` (refused, both named), with another
    `KEY` (refused, key and tuning named), without `TUNING` (accepted, note `mgl.compile.tuning_kept`).

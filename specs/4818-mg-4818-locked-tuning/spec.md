@@ -48,7 +48,7 @@ its exported MIDI before and after.
    in the composer workbench, applied by `studio plan apply`, compiled by `mgl compile --base`, compiled through MCP over the
    song, stored as a whole song by `studio do change.commit` or approved as a change of an AI, **Then** it is refused, the message names the lock and both tunings, nothing is written, and the song stays as it was.
 2. **Given** the same song, **When** the same plan with tuning A is applied, **Then** it is accepted, and the locked track's
-   of the exported MIDI is byte for byte the same, pitch bends included.
+   notes sound at the same pitch in the exported MIDI, read from note numbers, pitch bends and key-tuning messages.
 3. **Given** a song in which only drums are locked, **When** a plan with tuning B is applied, **Then** it is accepted.
 4. **Given** a song without a tuning and a locked lead, **When** a plan with tuning B is applied, **Then** it is refused, and the
    message names the present tuning as "12 equal semitones".
