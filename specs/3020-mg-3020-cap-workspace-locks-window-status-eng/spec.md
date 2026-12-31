@@ -47,6 +47,12 @@ Decided with documented defaults under the standing rule for autonomous work (no
   counts for each attempt how many requests left. When even that isn't known, the state is unknown, and the text says so (FR-001, FR-002).
 - Q: The class of a window that was sent and then stopped was `not_sent`. → A: It is now `stopped_after_sending`: the state and the
   class of one window may not contradict each other (FR-006).
+- Q: Who reads the class, and does the new value change what is booked or sent again? → A: Checked by reading on 2026-12-31. Three places
+  read it: the timeline of a run (MG-3034), which shows both values as "stopped"; the run tool, for the count of windows that ended (only
+  the class "paused" matters there) and as the error of a window without a code; and the records themselves. The batch summary reads the
+  status and the attempt state. Resume, cost and the song factory don't read it: resume goes by the run's request log, where a request
+  without a stored answer is never sent again by itself, and the shared budget keeps the whole reservation of a request whose usage wasn't
+  reported. The `not_sent` of the cost journal, of the factory, of the chart repair and of `studio provider` are values of their own.
 
 ## User Scenarios & Testing *(mandatory)*
 
