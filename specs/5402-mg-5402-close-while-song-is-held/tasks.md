@@ -41,7 +41,7 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 
 ## Phase 6: Polish
 
-- [ ] T015 Build and tests of quickstart.md, with `backlog.mg4399.*`, `backlog.mg2900.*` and `core.workspace_shutdown_standalone` for unchanged words and results
+- [ ] T015 Build and tests of quickstart.md, with `backlog.mg4399.*`, `backlog.mg2900.*` and `core.workspace_shutdown_standalone` for unchanged words and results (FR-008); the reader checks in the diff that nothing new is sent or written (FR-009)
 - [ ] T016 Red run on the older code as in quickstart.md, after the gate, by name
 
 ## Dependencies
