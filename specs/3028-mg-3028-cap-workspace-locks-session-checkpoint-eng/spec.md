@@ -15,6 +15,13 @@
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
 - Q: How does the caller request a cancel? → A: Through a cancel check the caller supplies (asked before every part starts, like the time limit); none supplied = never cancelled, so existing callers are unchanged (FR-001, FR-005).
+- Q: What is the cancel of the compose tool? → A: The protocol's own one: the client's `notifications/cancelled` for the
+  running request. The host answers one message at a time, so between two parts it reads what has already arrived, without
+  waiting; every other message keeps its turn. The protocol says that a cancelled request should get no answer and that a
+  client should ignore one that comes. The answer is sent all the same: it is the only place where the drafts and the missing
+  parts are named (FR-006).
+- Q: What if the cancel comes after the last part, before the review? → A: Every part is there, but the review was cancelled:
+  the answer says so, and the exit code isn't 0 (FR-006).
 - Q: Is the cancel record a new kind of report entry or the time-stop entry? → A: A separate cancel entry with the same shape as the time stop, so time-stop reports keep their bytes and readers can tell the two apart (FR-003, FR-005).
 - Q: Which parts are "missing"? → A: The parts that were not written because of the cancel (recorded as cancelled); parts refused for other reasons (conflict, failed) are not part of the cancel's missing list and keep their own outcome (FR-003).
 - Q: Does "complete section" count parts refused for other reasons? → A: No: a section with any part not merged is not complete, whatever the reason, as in the time stop (FR-003).
@@ -81,8 +88,8 @@ a planted report that leaves one out or lists a written part is rejected.
 - **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel, and none that wasn't asked for because the AI service declined a request: section, track, first and last bar, stage, key) in plan order.
 - **FR-004**: After a cancel that stopped parts the review stage MUST NOT run (a cancel asked before the review starts skips it) and the report MUST say it was skipped because of the cancel; no request is resent.
 - **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
-- **FR-006**: Ctrl+C in `midigenesis_ws compose` and the cancel of the compose tool MUST set the cancel check. The answer MUST say that the compose was cancelled, name the draft with the finished parts, the last complete section and every missing part, and MUST NOT read as a complete song; the exit code MUST NOT be 0.
-- **FR-007**: The command and the tool MUST also keep and name the drafts when a stage fails (MG-1457), and MUST answer as before when a compose runs to its end.
+- **FR-006**: Ctrl+C in `midigenesis_ws compose` and the cancel of the compose tool MUST set the cancel check. The answer MUST say that the compose was cancelled, name the draft with the finished parts, the last complete section and every missing part, and MUST NOT read as a complete song when a part is missing; the exit code MUST NOT be 0. A cancel for another request MUST change nothing, and no message of the client may be lost or answered out of its order.
+- **FR-007**: The command and the tool MUST also keep and name the drafts when a stage fails (MG-1457), and MUST answer as before when a compose runs to its end, apart from the parts' states of MG-3020.
 - **FR-008**: After a cancel, a kill and a reopen, the finished parts MUST be in the draft and nothing MUST be sent twice.
 
 ### Key Entities

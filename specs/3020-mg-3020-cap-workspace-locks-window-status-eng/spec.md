@@ -103,8 +103,8 @@ number of windows.
 - **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`, the first that fits in that order) and no response.
 - **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states, or of a run that ended with an error and lists no window, it MUST keep the old counts and show the new ones as not recorded.
 - **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
-- **FR-007** (AC-1..AC-5): `midigenesis_ws compose --json` and the song tool MUST return the state, the source and, when not sent, the reason of every window, made by the function that writes the record.
-- **FR-008** (AC-1..AC-5): The plain text of the command MUST give the three counts and one line with the reason for each window that is not accepted; accepted windows only as a count.
+- **FR-007** (AC-1..AC-5): `midigenesis_ws compose --json` and the song tool MUST return the state, the source and, when not sent, the reason of every window, made by the function that writes the record. The song tool MUST take the command's time limit (`time_limit_seconds`, 1 to 604800), so that both can be stopped by it.
+- **FR-008** (AC-1..AC-5): The plain text of the command MUST give the three counts and one line with the reason for each window that is not accepted; accepted windows only as a count. The parts that a stop left out are listed once, under the stop.
 
 ### Key Entities
 
