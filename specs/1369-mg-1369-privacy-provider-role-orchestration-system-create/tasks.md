@@ -5,7 +5,7 @@
 
 **CTest regex**: `^backlog\.cap_0083\.|^core\.r6_cap_hits$|^core\.budget_deadline$`
 
-**Planted faults** (test-only switches in the check, each must make the named case fail):
+**Planted faults** (as patches, not run before they are approved; each must make the named case fail):
 - PF-1 fixed sleep: the pace wait replaced by a fixed 1000 ms that ignores the reading; the 1500 ms case fails.
 - PF-2 token limit ignored: only requestsRemaining is read; the tokens case (10 000 left, worst case 12 000) fails.
 - PF-3 429 resent: the RateLimited early return skipped with `maxRateLimitRetries = 2`; the 1-send case fails.
@@ -36,7 +36,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T012 Build through the build token; run the regex through the test token; enable each planted fault once and see the named case fail.
+- [ ] T012 Build through the build token; run the regex through the test token.
 - [ ] T013 Confirm a stored budget limit set without the field reads off and that `core.r6_cap_hits` and `core.budget_deadline` are unchanged; mg_core links no Qt; no metric rows.
 
 ## Phase 6: Research's sentences and the way in (2026-12-31)
