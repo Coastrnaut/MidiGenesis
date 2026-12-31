@@ -46,7 +46,7 @@ struct Walk {
 // one of the two times is unreadable nobody can tell, so the process is left out, its children too, and named in skipped.
 // Pure, so the self-test can plant any table.
 inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<std::pair<unsigned long, unsigned long>>& parents,
-                     const std::function<StartTime(unsigned long)>& startOf) {
+                     const std::function<StartTime(unsigned long)>& startOf, const Walk& /*earlier*/ = {}) {
     Walk w;
     w.pids.insert(root);
     for (bool grew = true; grew;) {
@@ -73,8 +73,9 @@ public:
     Observer(const Observer&) = delete;
     Observer& operator=(const Observer&) = delete;
     std::vector<Row> rows();                            // every TCP/UDP row on the machine; throws Unavailable
-    // root and its live descendants by walkTree; rootTime is Child::startTime of the watched program
-    Walk descendants(unsigned long root, StartTime rootTime);
+    // root and its live descendants by walkTree; rootTime is Child::startTime of the watched program, earlier is what the
+    // walks before this one found
+    Walk descendants(unsigned long root, StartTime rootTime, const Walk& earlier);
 
 private:
     struct Impl;

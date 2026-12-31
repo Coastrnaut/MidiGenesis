@@ -346,14 +346,14 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/) {
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
     std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     for (pid_t pid : allPids()) {
         proc_bsdinfo bi{};
         if (pid <= 0 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bi, sizeof bi) != static_cast<int>(sizeof bi)) continue;
         parent.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
     }
-    return walkTree(root, sameMoment(root), parent, sameMoment);
+    return walkTree(root, sameMoment(root), parent, sameMoment, earlier);
 }
 #else
 Observer::Observer() : impl_(std::make_unique<Impl>()) {
@@ -371,7 +371,7 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/) {
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
     std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     std::error_code ec;
     for (fs::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
@@ -388,7 +388,7 @@ Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/) {
         if (!(ss >> state >> ppid)) continue;
         parent.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
     }
-    return walkTree(root, sameMoment(root), parent, sameMoment);
+    return walkTree(root, sameMoment(root), parent, sameMoment, earlier);
 }
 #endif
 

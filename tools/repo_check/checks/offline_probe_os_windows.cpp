@@ -228,7 +228,7 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-Walk Observer::descendants(unsigned long root, StartTime rootTime) {
+Walk Observer::descendants(unsigned long root, StartTime rootTime, const Walk& earlier) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE || !snap) return {{root}, {}};
     std::vector<std::pair<unsigned long, unsigned long>> parent;  // snapshot order (pid, parent pid)
@@ -244,7 +244,7 @@ Walk Observer::descendants(unsigned long root, StartTime rootTime) {
         auto it = created.find(p);
         if (it == created.end()) it = created.emplace(p, creationTime(p)).first;
         return it->second;
-    });
+    }, earlier);
 }
 
 // ---- Child ---------------------------------------------------------------------------------------------------------
