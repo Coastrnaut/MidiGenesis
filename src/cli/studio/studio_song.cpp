@@ -364,13 +364,14 @@ Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
 // ---------------- MG-4416: a plan that was paid for and stored, but not taken up ----------------
 struct WaitingPlan {
     std::optional<orch::PlanAttemptView> plan;   // the newest stored plan of the flow that can be read
-    std::string damaged;                         // no `plan`: the request whose stored plan can't be read
+    std::string damaged;                         // no `plan`: the request whose stored plan can't be used
+    std::string damagedWhy;                      // which check it failed
     std::optional<orch::PlanAttemptView> newer;  // a later request of the flow that brought no readable plan
 };
 
 // For a flow that has not reached the step "plan". The planner gives a stored plan without its text or its parts when they are
-// missing here or don't match their fingerprint.
-Result<WaitingPlan> waitingPlan(ws::WorkspaceService& svc, const Json& rec) {
+// missing here or don't match their fingerprint. A plan that was made for another brief than the flow's is not used either.
+Result<WaitingPlan> waitingPlan(ws::WorkspaceService& svc, const std::string& draft, const Json& rec) {
     orch::SongSessionPlanner planner(svc);
     WaitingPlan out;
     for (const char* field : {"attempt", "set_aside"}) {
@@ -379,12 +380,20 @@ Result<WaitingPlan> waitingPlan(ws::WorkspaceService& svc, const Json& rec) {
         if (!v.ok()) return v.error();
         if (!v.value()) continue;
         const bool stored = v.value()->status == orch::LlmPlanStatus::Proposed;
-        if (stored && v.value()->draft && !v.value()->mgl.empty()) {
+        const std::string why = v.value()->mgl.empty() ? "its text is missing in this copy of the song or doesn't match its fingerprint"
+                                : !v.value()->draft    ? "its parts are missing in this copy of the song or don't match their fingerprint"
+                                : draftName(v.value()->provenance.briefHash) != draft ? "it was made for another brief"
+                                                                                      : "";
+        if (stored && why.empty()) {
             out.plan = std::move(v).take();
             out.damaged.clear();
+            out.damagedWhy.clear();
             return out;
         }
-        if (stored && out.damaged.empty()) out.damaged = v.value()->attempt;
+        if (stored && out.damaged.empty()) {
+            out.damaged = v.value()->attempt;
+            out.damagedWhy = why;
+        }
         if (!out.newer) out.newer = std::move(v).take();
     }
     out.newer.reset();
@@ -555,7 +564,7 @@ R cmdSongCreate(Invocation& inv) {
     // (--abandon-stored-plan) lets a new request, which costs again, pass it by.
     WaitingPlan waiting;
     if (record && reachedBefore < stepIndex("plan")) {
-        auto w = waitingPlan(svc, *record);
+        auto w = waitingPlan(svc, draft, *record);
         if (!w.ok()) return R(w.error());
         waiting = std::move(w).take();
     }
@@ -673,7 +682,7 @@ R cmdSongCreate(Invocation& inv) {
     std::optional<orch::PlanAttemptView> view;
     std::string genreUsed;
     if (takesUp) {  // MG-4416 FR-001: nothing is asked, sent or booked
-        std::string said = "the stored plan of request " + waiting.plan->attempt + " was taken up; nothing was sent";
+        std::string said = "the stored plan of request " + waiting.plan->attempt + (inv.dryRun ? " would be taken up; nothing is sent" : " was taken up; nothing was sent");
         if (waiting.newer) {
             said += "; the newer request " + waiting.newer->attempt + " brought no plan (" + withoutPlanText(*waiting.newer) + ") and was not resent";
             abandon(rec, waiting.newer->attempt);
@@ -684,7 +693,9 @@ R cmdSongCreate(Invocation& inv) {
         rec["fallback"] = out["fallback"];
         dropField(rec, "set_aside");
         takeOffAbandoned(rec, waiting.plan->attempt);
-        if (auto s = saveRec("plan"); !s.ok()) return R(s.error());
+        if (auto s = saveRec("plan"); !s.ok())
+            return fail(s.error().code, s.error().message + "; the song could not note that the stored plan of request " + waiting.plan->attempt +
+                                            " is used. Nothing was sent and the plan stays in the song: give the same command with --resume again");
         inv.warnings.push_back(said);
     } else if (reachedBefore < 1) {
         if (waiting.plan) {  // MG-4416: --abandon-stored-plan names it (checked above); it goes on waiting until a newer plan is there
@@ -711,7 +722,7 @@ R cmdSongCreate(Invocation& inv) {
                       "--abandon-uncertain to record it as abandoned and ask again (a new request, booked and paid again)";
             } else if (!waiting.damaged.empty()) {  // MG-4416 FR-003
                 id = waiting.damaged;
-                why = "the stored plan of request " + id + " can't be read (its text or its parts are missing or changed in this copy of the song); nothing was sent. "
+                why = "the stored plan of request " + id + " can't be used: " + waiting.damagedWhy + "; nothing was sent. "
                       "Use a copy of the song that still holds it, or add --abandon-uncertain to ask again (a new request, booked and paid again)";
             }
             if (!id.empty() && !abandonUncertain) return refuse("studio.song.uncertain", id, why);
@@ -744,6 +755,13 @@ R cmdSongCreate(Invocation& inv) {
             const std::string model = prm["model"].isString() ? prm["model"].asString() : std::string(kDefaultRequestModel);
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
+            // MG-4416: a second payment is said before anything is booked, also with --json.
+            if (const std::string passed = waiting.plan ? waiting.plan->attempt : waiting.damaged; !passed.empty() && !inv.dryRun) {
+                const std::string line = "the stored paid plan of request " + passed + " is not used: a new request follows, which is booked and paid again. "
+                                         "The stored plan stays in the song";
+                if (inv.err) *inv.err << line << std::endl;
+                else inv.warnings.push_back(line);
+            }
             auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
             if (!ask.ok())
                 return ask.error().code == ws::kPartReadCode ? fail(ask.error().code, ask.error().message + "; nothing was sent") : R(ask.error());  // MG-5313
@@ -909,7 +927,10 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
-    if (takesUp) out["plan"]["taken_up"] = true;
+    if (takesUp) {
+        out["plan"]["taken_up"] = true;
+        out["plan"]["reply_count"] = rec["replies"].isArray() ? Json(static_cast<std::int64_t>(rec["replies"].size())) : Json("unknown");
+    }
     if (rec["replies"].isArray()) out["plan"]["replies"] = rec["replies"];  // MG-4205
     if (mgl::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + mgl::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
@@ -1268,7 +1289,7 @@ R cmdSongStatus(Invocation& inv) {
     out["revision"]["content_hash"] = head->revision.envelopeHash;
     std::string waits;  // MG-4416 FR-009
     if (stepIndex(out["step"].asString()) < stepIndex("plan")) {
-        auto w = waitingPlan(svc, r);
+        auto w = waitingPlan(svc, draft, r);
         if (!w.ok()) return R(w.error());
         if (const std::string id = w->plan ? w->plan->attempt : w->damaged; !id.empty()) {
             out["waiting_plan"] = Json::object();
@@ -1318,7 +1339,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "draft": {"type": "string"}, "brief_sha256": {"type": "string"}, "brief_file": {"type": "object"}, "seed": {"type": "integer"},
     "layers": {"type": "object", "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost"},
     "resumed": {"type": "boolean"}, "calls": {"type": "integer"},
-    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any; taken_up true: a stored plan that waited was used and nothing was sent"},
+    "plan": {"type": "object", "description": "attempt, source (model | offline_fallback), status, text_sha256, divergences, decisions (from review on: field, brief, plan, decision, source), translation (what became of each part of the brief); from_plan (the tempo or metre that nobody chose and that the plan decided), flags (no notes, silent section, ...; no flag is no proof of a good song) repair (failed checks, changed and dropped statements) length_fit (the plan's length against the brief's, only when it is outside the allowed range) and rejected_turns (each model reply the checks rejected: turn, codes, text_sha256 = the local draft content hash, text = present | not_in_copy | no_plan; never the text) when there are any; taken_up true: a stored plan that waited was used and nothing was sent, with reply_count (a number, or unknown when it was not stored)"},
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},

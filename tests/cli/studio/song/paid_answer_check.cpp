@@ -991,10 +991,15 @@ Waiting waitingSong(const std::string& name) {
 }
 
 // The plan of the stored request is used, and nothing is sent or booked for it.
-void expectTakenUp(const RunOut& r, const std::string& name, const std::string& id, std::size_t booked) {
+void expectTakenUp(const RunOut& r, const std::string& name, const std::string& id, std::size_t booked, bool dryRun = false) {
     const Json& plan = r.result()["plan"];
     EXPECT(r.code == 0 && r.result()["calls"].asInt() == 0 && attempts(name).size() == booked, name + ": taken up without a send: " + describe(r));
     EXPECT(plan["taken_up"].asBool() && plan["attempt"].asString() == id && plan["source"].asString() == "model", name + ": the plan of the stored request: " + plan.dump());
+    EXPECT(plan["reply_count"].isInt() ? plan["reply_count"].asInt() > 0 : plan["reply_count"].asString() == "unknown", name + ": the number of replies is known or said to be unknown: " + plan.dump());
+    if (dryRun) {
+        EXPECT(warned(r, "the stored plan of request " + id + " would be taken up; nothing is sent"), name + ": the person is told: " + r.env["warnings"].dump());
+        return;
+    }
     EXPECT(warned(r, "the stored plan of request " + id + " was taken up; nothing was sent"), name + ": the person is told: " + r.env["warnings"].dump());
     EXPECT(!status(name).result().contains("waiting_plan"), name + ": no plan waits any more");
 }
@@ -1022,7 +1027,7 @@ bool approveInTheStudio(const std::string& name, const Waiting& w) {
     mg::orch::DurableSessionConfig cfg;
     cfg.branch = w.draft;
     cfg.brief = "MG-4416";
-    return planner.adoptAndStart(w.id, *v.value()->draft, cfg, sessions, mg::orch::TaskActor::user()).ok();
+    return planner.adoptAndStart(w.id, *v.value()->draft, cfg, sessions, mg::orch::TaskActor::user(), false).ok();
 }
 
 // core.mg4416.taken_up: FR-001, FR-002, FR-008, FR-009.
@@ -1067,6 +1072,7 @@ void takenUpMode() {
         const auto r = run(again(name, "plan"));
         store.fault = Fault::None;
         EXPECT(r.code != 0 && waits(name) == w.id && attempts(name).size() == 1, name + ": the plan goes on waiting: " + describe(r));
+        EXPECT(says(r, "Nothing was sent and the plan stays in the song: give the same command with --resume again"), name + ": and says so: " + describe(r));
 
         const auto prompt = run(again(name, "plan", {"--provider", mockScript(name, {otherPlan()}), "--plan-prompt", "4"}));
         EXPECT(prompt.code == 2 && prompt.errCode() == "studio.usage.plan_prompt" && waits(name) == w.id, name + ": --plan-prompt can't change it: " + describe(prompt));
@@ -1081,7 +1087,8 @@ void takenUpMode() {
         const auto w = waitingSong(name);
         const auto dry = run(again(name, "plan", {"--dry-run"}));
         EXPECT(dry.env["dry_run"].asBool(), name + ": a dry run: " + dry.out);
-        expectTakenUp(dry, name, w.id, 1);
+        expectTakenUp(dry, name, w.id, 1, true);
+        EXPECT(waits(name) == w.id, name + ": the song itself is unchanged");
     }
     {  // A refused plan that the person repaired in the studio is a stored plan now.
         const std::string name = "taken-repaired";
@@ -1142,6 +1149,8 @@ void secondPaymentMode() {
 
         const auto paid = with({"--abandon-stored-plan", w.id});
         EXPECT(paid.code == 0 && paid.result()["calls"].asInt() == 1 && attempts(name).size() == 2, name + ": one new request: " + describe(paid));
+        const std::string line = "the stored paid plan of request " + w.id + " is not used: a new request follows, which is booked and paid again. The stored plan stays in the song\n";
+        EXPECT(paid.err.find(line) != std::string::npos && blind.err.find(line) == std::string::npos, name + ": said on standard error, also with --json: " + paid.err);
         EXPECT(lists(paid.result()["abandoned"], w.id) && paid.result()["plan"]["attempt"].asString() != w.id && waits(name).empty(),
                name + ": the first plan is listed as given up: " + paid.out);
         const auto late = with({"--abandon-stored-plan", w.id});
@@ -1207,12 +1216,14 @@ void damagedPlanMode() {
                    s.result()["note"].asString().find("The stored plan of request " + w.id + " can't be read.") != std::string::npos,
                name + ": song status: " + s.out);
         const auto r = run(again(name, "generate"));
-        EXPECT(r.code == 7 && r.errCode() == "studio.song.uncertain" && says(r, "the stored plan of request " + w.id + " can't be read") && says(r, "nothing was sent") &&
+        EXPECT(r.code == 7 && r.errCode() == "studio.song.uncertain" && says(r, "the stored plan of request " + w.id + " can't be used: " + (parts ? "its parts are" : "its text is")) && says(r, "nothing was sent") &&
                    says(r, "Use a copy of the song that still holds it") && says(r, "--abandon-uncertain"),
                name + ": refused with the ways on: " + describe(r));
         EXPECT(attempts(name).size() == 1, name + ": nothing was sent");
         const auto paid = run(again(name, "plan", {"--abandon-uncertain", "--provider", mockScript(name + "-ask", {otherPlan()})}));
-        EXPECT(paid.code == 0 && attempts(name).size() == 2 && lists(paid.result()["abandoned"], w.id), name + ": asked again on the person's word: " + describe(paid));
+        EXPECT(paid.code == 0 && attempts(name).size() == 2 && lists(paid.result()["abandoned"], w.id) &&
+                   paid.err.find("the stored paid plan of request " + w.id + " is not used") != std::string::npos,
+               name + ": asked again on the person's word: " + describe(paid));
     }
     {  // Two stored plans; the newer one is damaged: the first one is used and the damaged one named.
         const std::string name = "damaged-newer";

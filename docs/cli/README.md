@@ -3925,11 +3925,14 @@ rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-
 When the plan itself was stored but the flow record was not, the plan waits in the song (MG-4416). The error says so, and
 `song status` shows it as `waiting_plan` (`attempt`, the ID of its request, and `readable`). The same command with `--resume`
 takes it up: it sends and books nothing, needs no `--provider`, and names the plan as made by the model (`plan.taken_up`, with a
-warning line that nothing was sent). `--until review --plan-out FILE` writes it to a file.
+warning line that nothing was sent; `plan.reply_count` is `unknown` when the number of replies was not stored). With `--dry-run` it
+says that the plan would be taken up and changes nothing. `--until review --plan-out FILE` writes it to a file.
 While a plan waits, `--abandon-uncertain` is refused before anything is sent (`studio.song.plan_stored`, 7), because a new
 request costs again. To ask for another plan all the same, add `--abandon-stored-plan ID` with the ID of the waiting plan; any
 other ID is refused, too. The first plan stays in the song and goes on waiting until a newer plan is there. A stored plan whose
-text or parts are missing or changed is never used: `--resume` refuses it (`studio.song.uncertain`, 7) and names the ways on. An exception after a send ends with exit 1 (`studio.internal`), and its
+text or parts are missing or changed, or that was made for another brief, is never used: `--resume` refuses it
+(`studio.song.uncertain`, 7), says what is wrong and names the ways on. Before a second payment one line on standard error says that a
+stored paid plan is passed by, also with `--json`. An exception after a send ends with exit 1 (`studio.internal`), and its
 message says that the reply is returned (or kept on the named draft) and was not resent.
 In a song whose notes an AI wrote (an MG Chart with a named writer), the command refuses before it asks, books or saves
 anything (`ws.service.ai_notes_protected`, 7; `result.calls` is 0) when it would ask a provider for a plan or generate the
