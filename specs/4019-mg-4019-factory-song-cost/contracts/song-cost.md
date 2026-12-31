@@ -32,7 +32,8 @@ No usable music: the provider refused, or its answer had none: cell 2
 - Only groups that have songs are shown. The other group lines: `may have been charged, no answer: cell 4`,
   `refused before sending: cell 5`, `cancelled: cell 6`, `never tried: cell 7`. When replies of the group without usable music wait
   for a person: `2 of these have a reply that waits for you to read it`.
-- One line per request that may have been charged: `cell 4: timeout (api.timeout)`; the kind is `unknown` when nothing says it.
+- Under the line `requests that may have been charged:`, one line per request: `cell 4: timeout (api.timeout)`; the kind is `unknown` when nothing says it.
+- Routes: `cli (Claude Code on this computer)`, `api (the Claude API)`, `mock (no model)`, `unknown (no record names it)`.
 - Mock: `2 of 3 kept, 3 of them mock`.
 
 ## JSON `mg.factory.song_cost/1`

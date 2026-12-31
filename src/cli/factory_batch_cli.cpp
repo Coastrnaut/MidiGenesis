@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_song_cost.h"
 #include "midigenesis/orchestration/factory_songs.h"
 #include "midigenesis/workspace/consent_store.h"
 
@@ -70,6 +71,8 @@ const char* kUsage =
     "       factory song-usage --run DIR [--json]   (MG-1378: reported tokens per song and each value's origin; missing is never 0)\n"
     "       factory accepted-cost --run DIR [--picks] [--json]   (MG-1376: the cost per accepted song, with its retries, the songs thrown\n"
     "       away and the attempts on another route; an unknown cost is never 0; writes nothing in DIR)\n"
+    "       factory song-cost --run DIR [--picks] [--json]   (MG-4019: the cost per attempted and per accepted song, how long the\n"
+    "       attempts took, the figures per route, and what became of every planned song; writes nothing in DIR)\n"
     "       factory endcheck --run DIR [--out FILE]   (MG-1333: the end check of a finished block; hashes only, writes nothing in DIR)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
@@ -385,7 +388,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         out << c.value().dump() << "\n";
         return 0;
     }
-    if (sub == "song-usage" || sub == "endcheck" || sub == "accepted-cost") {  // MG-1378, MG-1333, MG-1376: read only; their own options only
+    if (sub == "song-usage" || sub == "endcheck" || sub == "accepted-cost" || sub == "song-cost") {  // MG-1378, MG-1333, MG-1376, MG-4019: read only; their own options only
         const std::set<std::string> allowed = sub == "song-usage"  ? std::set<std::string>{"--run", "--json"}
                                               : sub == "endcheck" ? std::set<std::string>{"--run", "--out"}
                                                                   : std::set<std::string>{"--run", "--picks", "--json"};
@@ -416,6 +419,16 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             out << mg::factory::acceptedCostJson(costs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
         } else {
             out << mg::factory::acceptedCostText(costs.value());
+        }
+        return out.good() ? 0 : 3;
+    }
+    if (sub == "song-cost") {  // MG-4019: money, time and outcome per song; reads the run folder only
+        auto costs = mg::factory::songCosts(run, has("--picks"), now);
+        if (!costs.ok()) return refuse(err, costs.error().code, costs.error().message);
+        if (has("--json")) {
+            out << mg::factory::songCostJson(costs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
+        } else {
+            out << mg::factory::songCostText(costs.value());
         }
         return out.good() ? 0 : 3;
     }
@@ -782,7 +795,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join", "accept-retry",
                                                  "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models",
-                                                 "song-usage", "accepted-cost", "endcheck"};
+                                                 "song-usage", "accepted-cost", "song-cost", "endcheck"};
     return kBatch.count(sub) > 0;
 }
 
