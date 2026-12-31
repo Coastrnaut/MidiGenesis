@@ -3830,6 +3830,10 @@ track) and/or `--expect-sha256 H` (`result.outcome` reproduced, not_reproduced o
 replays the song's attached plan with its stored seed against the stored music and labels the recording build. Its report gives
 three separate answers under `identities`: `output` (are the notes the same), `replay` (was it a fair replay: plan, seed,
 settings, build and lineage, each met, failed or unknown) and `invocation` (does this program give the same bytes twice).
+The build is called the same only when the source commit of both is known and equal too: `source_commit` says same, different or
+unknown and names both commits; two equal commits of which one has changes that are not committed are unknown. When notes differ,
+`first_difference` names the part, bar and beat where the replay first parts from the recording, and the note on each side. A song
+in an older format is not upgraded by a reading command: copy its folder, run `midigenesis_ws backup` on the copy, and use the copy.
 `build_differences` names every value in which another build differs; `transform_trace` lists for each part and section where
 the notes come from and what was done to them; `seed_scope` says what the seed covers and what it does not. `model_request` (the request to the
 model that wrote the plan, or not recorded) and `plan_record` are two records. `--other-plan FILE` (up to 16 times) compares other recorded
