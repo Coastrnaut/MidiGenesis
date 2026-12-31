@@ -121,6 +121,7 @@ private slots:
     void missingTracksAreDropped();
     void anotherSongShowsAllTracks();
     void undoAcrossSongsInAWorkspace();
+    void eachBranchKeepsItsView();
 };
 
 void TestSessionViewRestore::workspaceReopenRestoresWithoutNewRevision() {
@@ -359,6 +360,59 @@ void TestSessionViewRestore::undoAcrossSongsInAWorkspace() {
     QVERIFY(doc->restoreVersion(first));
     QCOMPARE(doc->comp().tracks.size(), std::size_t(4));
     QCOMPARE(hidden(), std::size_t(0));
+}
+
+// Each branch has its own stored view: a switch stores the one shown and brings back the other's hidden tracks, active track, zoom
+// and scroll, so that the view stored next never goes over another branch's. The page shown stays.
+void TestSessionViewRestore::eachBranchKeepsItsView() {
+    QTemporaryDir d;
+    const QString path = d.filePath("song.mgworkspace");
+    shell::ViewSession onMain, onAlt;
+    const auto same = [](const shell::ViewSession& a, const shell::ViewSession& b) {
+        return a.hiddenTracks == b.hiddenTracks && a.activeTrack == b.activeTrack && a.zoomDen == b.zoomDen && a.scrollX == b.scrollX;
+    };
+    {
+        MainWindow w(opts(d.path(), path));
+        w.resize(1600, 1000);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        w.document()->setComposition(song(), "seed");
+        (void)w.document()->revisionToken();
+        QVERIFY(w.document()->workspaceService()->createBranch("alt", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        settle();
+        StudioShell* shell = w.studioShell();
+        onMain = distinctView(w);
+        onAlt = onMain;
+        onAlt.hiddenTracks = {w.document()->comp().tracks[2].id};
+        onAlt.activeTrack = w.document()->comp().tracks[0].id;
+        onAlt.zoomDen = 4;
+        onAlt.scrollX = 480;
+        shell->applyViewSession(onMain);
+        settle();
+        QVERIFY(w.switchBranchInteractive("alt"));
+        settle();
+        shell->applyViewSession(onAlt);
+        settle();
+        shell->switchTo(Workspace::Arrange);
+        QVERIFY(w.switchBranchInteractive("main"));
+        settle();
+        const shell::ViewSession got = shell->captureViewSession();
+        QVERIFY2(same(got, onMain), qPrintable(describe(got) + " vs " + describe(onMain)));
+        QVERIFY(got.workspace == Workspace::Arrange);
+        w.close();
+    }
+    auto store = ws::SqliteWorkspaceStore::open((path + "/" + ws::kDatabaseFileName).toStdString());
+    QVERIFY(store.ok());
+    auto svc = ws::WorkspaceService::open(*store.value());
+    QVERIFY(svc.ok());
+    const auto stored = [&](const char* branch) {
+        auto snap = svc->snapshot(branch);
+        auto text = svc->viewPreference(shell::viewScopeForBranch(snap->branch.id.str()), std::string(shell::kViewSessionKey));
+        auto view = shell::decodeViewSession(text.value().value_or(""));
+        return view.ok() ? view.value() : shell::ViewSession{};
+    };
+    QVERIFY2(same(stored("main"), onMain), qPrintable(describe(stored("main"))));
+    QVERIFY2(same(stored("alt"), onAlt), qPrintable(describe(stored("alt"))));
 }
 
 MG_QTEST_MAIN(test_session_view_restore, TestSessionViewRestore)
