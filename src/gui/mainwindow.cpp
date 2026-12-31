@@ -4270,6 +4270,7 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     }
     if (shell_) (void)shell_->restoreViewSession(true);
     if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    if (mgl_) mgl_->forgetTextUndo();  // also when both branches hold the same text
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;
