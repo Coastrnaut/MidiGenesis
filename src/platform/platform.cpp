@@ -270,7 +270,12 @@ std::string nativeUtf8(const std::filesystem::path& p) {
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
     const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
     std::error_code ec;
-    if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
+    (void)tryWhileHeld({from}, [&] {
+        std::filesystem::rename(from, to, ec);
+        std::error_code none;
+        return ec != std::errc::permission_denied || std::filesystem::exists(to, none);  // a taken name is no hold
+    });
+    if (!ec) return mg::okStatus();
     const std::string held = nativeUtf8(heldFile(from).filename());
     return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + held + " open");
 }

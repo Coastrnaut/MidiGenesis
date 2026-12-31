@@ -148,6 +148,29 @@ MG_TEST_MAIN(held_file_check) {
             if (hold == 500) check(s.ok() && get(named / inner / "copy.db") == "copy", name);
             else check(!s.ok() && has(s.error().message, "another program has copy.db open") && !fs::exists(named), name);
         }
+    // Holds that no look at the files shows: on a folder, or on a file by a program that reads only its attributes. "after a file": another
+    // file is let go first, as when a second program comes while the first one is still reading.
+    for (const char* which : {"itself", "inside", "by an unseen file", "by an unseen file, after a file"})
+        for (const int hold : {500, 2000}) {
+            const std::string name = std::string("a folder held ") + which + ", " + std::to_string(hold) + " ms";
+            const fs::path made = root / (std::string(".dir-") + std::to_string(hold)), named = root / ("dir-" + std::to_string(hold));
+            fs::remove_all(named);
+            fs::create_directories(made / "copies");
+            put(made / "copy.db", "copy");
+            std::unique_ptr<HeldFile> before;
+            if (has(which, "after")) before = std::make_unique<HeldFile>(made / "copy.db", Shares::Everything, std::chrono::milliseconds(hold / 2));
+            const bool unseen = has(which, "unseen");
+            put(made / "manifest.json", "manifest");
+            HeldFile held(made / (unseen ? "manifest.json" : has(which, "inside") ? "copies" : ""), unseen ? Shares::Unseen : Shares::ReadWrite,
+                          std::chrono::milliseconds(hold));
+            check(held.held(), name + ": the test could not hold it");
+            const mg::Status s = mg::platform::renameFolder(made, named);
+            check(s.ok() && get(named / "copy.db") == "copy" && !fs::exists(made), name + ": it has its name after the hold" + (s.ok() ? "" : ": " + s.error().message));
+            if constexpr (kHoldsBlock) check(Clock::now() >= held.until(), name + ": the hold really was in the way");
+            held.wait();
+            if (before) before->wait();
+            fs::remove_all(made);
+        }
     {
         put(file, "text");
         const auto free = mg::sha256File(mg::pathToUtf8(file));
@@ -165,6 +188,15 @@ MG_TEST_MAIN(held_file_check) {
         t = Clock::now();
         const auto missing = mg::platform::readLimited(root / "none.json", 100);
         check(!missing.ok() && missing.error().code == "io.not_found" && msSince(t) <= 500, "a missing file");
+        for (const char* name : {"taken", "from"}) {
+            fs::create_directories(root / name);
+            put(root / name / "inside", name);
+        }
+        t = Clock::now();
+        quick(mg::platform::renameFolder(root / "from", root / "taken"), t, "a folder's new name is taken");
+        check(get(root / "taken" / "inside") == "taken" && get(root / "from" / "inside") == "from", "both folders are as they were");
+        t = Clock::now();
+        quick(mg::platform::renameFolder(root / "nowhere", root / "new"), t, "a missing folder");
         if constexpr (kHoldsBlock) {
             put(file, "old");
             fs::permissions(file, fs::perms::owner_write | fs::perms::group_write | fs::perms::others_write, fs::perm_options::remove);
