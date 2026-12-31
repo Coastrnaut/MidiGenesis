@@ -10920,3 +10920,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 05:20 EST, PM: **next target `9106d3ae71`** (main, gate 37 green on `68740bde79`; same program code as `6a347a258f`). Known red on the Mac: 13 tests, repairs come with candidate 38.
 
 - 2026-12-31 06:52 EST, PM: **next target `61ca852466`** (candidate 38 on `integ/rolling`, gate 38 running on Windows). It holds the repairs for all 13 tests that were red in macos-ci 52925483357; none has been built on a Mac yet, so please run those 13 first.
+
+- 2026-12-31 07:22 EST, PM: **next target `b7f1f5ef58`** (main; gate 38 green on `61ca852466`, same program code). Please run the 13 repaired tests first.
