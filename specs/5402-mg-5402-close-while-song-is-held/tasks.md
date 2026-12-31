@@ -18,7 +18,7 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 
 **Independent test**: `firstQuestionComesSoon`, `editOnItsWayCounts`
 
-- [ ] T005 [P] [US1] Core check in `tests/core_standalone/mg5402_close_wait_check.cpp`: a held store, an edit and three sessions with running steps: four tries, 5000 ms together
+- [ ] T005 [P] [US1] Core check in `tests/core_standalone/mg5402_close_wait_check.cpp`: a held store, an edit and three sessions with running steps: four tries, 5000 ms and then 250 ms for each later write
 - [ ] T006 [P] [US1] Window check in `tests/gui/test_mg5402_close_held_song.cpp`: an unsaved answer and three sessions; sums per question
 - [ ] T007 [US1] `src/gui/document.cpp`: `shutdown` with a shared wait; the wait for a save on its way counts
 - [ ] T008 [US1] `src/gui/mainwindow.cpp`: one `WriteWait` per close, given to each writing step, renewed after each question and before Retry save
@@ -44,6 +44,8 @@ Boxes are ticked only from an independent reader's report or a build and test lo
 - [ ] T019 [US3] `src/gui/document.cpp` and `src/gui/mainwindow.cpp`: `keepWaitingEdits` when a question opens and when a save is put off; the file goes with the save (FR-010)
 - [ ] T020 [US3] Window cases: `automaticSaveComesLater` with the background thread as in the product, `automaticSaveComesLaterOnTheWindowsThread`, `waitingEditIsKeptAtOnce`, `normalCloseLeavesNoFile`; `planted/background-save-not-put-off.patch` is written
 - [ ] T021 [US3] Window cases: `keptEditIsOfferedAfterAnEnd` (a second studio is killed while the question is open), `putOffSaveRunsAtOnce` (SC-007), `discardedEditIsGone`, and `editIsTriedOnceMore` for FR-002; `planted/save-not-started-when-staying.patch` is written
+- [ ] T022 [US3] `src/gui/mainwindow.cpp`: with the song held, edits that wait go into the file of the kept edits before the first write of a close waits (FR-010); window case `endInTheFirstWait` (a second studio is killed before any question)
+- [ ] T023 [US2] `include/midigenesis/workspace/write_wait.h`: each later write has a short wait, all of them 1 s together at most (FR-002); core cases `shortWaitsEnd` and `shortForeignWrite`
 
 ## Phase 6: Polish
 

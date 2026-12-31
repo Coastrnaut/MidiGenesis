@@ -4704,6 +4704,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     installEventFilter(&answered);
     if (QWindow* native = windowHandle()) native->installEventFilter(&answered);  // it is told first; a second renew changes nothing
     const auto openAgain = qScopeGuard([this, before = doc_->setClosing(true)] { (void)doc_->setClosing(before); });
+    if (!sessionEnds_ && doc_->hasPendingEdits()) {  // also in that file while the window stands still and waits for the song
+        const auto from = closeWait_.now();
+        if (doc_->heldWhileClosing()) doc_->keepWaitingEdits();
+        closeWait_.waited(closeWait_.now() - from);
+    }
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())

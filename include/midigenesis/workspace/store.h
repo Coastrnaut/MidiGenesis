@@ -641,7 +641,7 @@ protected:
 class SharedWriteWait {
 public:
     SharedWriteWait(WorkspaceStore* store, WriteWait* wait) : store_(store), before_(store ? store->shareWriteWait(wait) : nullptr) {}
-    SharedWriteWait(WorkspaceStore* store, int totalMs) : own_(totalMs), store_(store), before_(store ? store->shareWriteWait(&own_) : nullptr) {}
+    SharedWriteWait(WorkspaceStore* store, int totalMs) : own_(totalMs, {}, 0, 0), store_(store), before_(store ? store->shareWriteWait(&own_) : nullptr) {}
     ~SharedWriteWait() {
         if (store_) (void)store_->shareWriteWait(before_);
     }

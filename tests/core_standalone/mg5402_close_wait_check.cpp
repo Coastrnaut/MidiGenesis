@@ -1,7 +1,10 @@
 // MG-5402 (Qt-free): the writes of a close share one waiting time while another program holds the song.
 // The song is held by a stand-in store with a clock that the test sets: a write that is allowed to wait N ms moves the clock by
 // N, or to the moment the song is let go. No case depends on the speed of the machine.
-//   sharedWait          a waiting edit and three sessions with running steps, held: 5000 ms together, and every write is tried
+//   sharedWait          a waiting edit and three sessions with running steps, held: 5000 ms, then 250 ms for each later write,
+//                       and every write is tried
+//   shortWaitsEnd       six sessions: the short waits end after 1000 ms together, so the close waits 6000 ms at most
+//   shortForeignWrite   let go after 4900 ms, then held for 200 ms by a short write: the next write still gets the song
 //   usualWaitOutside    without a shared wait each write has its own 5000 ms, also after the block that shared it
 //   shortHold           let go after 2 s: everything is stored and the close is normal
 //   freeBetweenWrites   let go after the first write gave up: the later ones are stored; after renew() the edit too
@@ -128,10 +131,34 @@ int checkSharedWait() {
     f.autosave->completed(song(72), "waiting edit", 0);
     f.store.freeAt = kNeverFree;
     const auto r = f.close();
-    CHECK(f.store.allowed == (std::vector<int>{5000, 0, 0, 0}));  // the edit and the three sessions, each tried
-    CHECK(f.store.clock == 5000);
+    CHECK(f.store.allowed == (std::vector<int>{5000, 250, 250, 250}));  // the edit and the three sessions, each tried
+    CHECK(f.store.clock == 5750);
     CHECK(!r.clean && !r.closeCheckpoint && r.failures.size() == 4);  // each of them is told
     CHECK(f.autosave->hasPending() && f.storedPitch() == 60 && f.interrupted() == 0);
+    return 0;
+}
+
+int checkShortWaitsEnd() {
+    Fixture f;
+    CHECK(f.init(6, true));
+    f.autosave->completed(song(72), "waiting edit", 0);
+    f.store.freeAt = kNeverFree;
+    const auto r = f.close();
+    CHECK(f.store.allowed == (std::vector<int>{5000, 250, 250, 250, 250, 0, 0}));  // every write is tried
+    CHECK(f.store.clock == 6000);
+    CHECK(!r.clean && r.failures.size() == 7);
+    return 0;
+}
+
+int checkShortForeignWrite() {
+    Fixture f;
+    CHECK(f.init(0, false));
+    const SharedWriteWait shared(&f.store, &f.wait);
+    f.store.freeAt = 4900;
+    CHECK(f.store.write().ok());
+    f.store.freeAt = f.store.clock + 200;
+    CHECK(f.store.write().ok());
+    CHECK(f.store.allowed == (std::vector<int>{5000, 250}));
     return 0;
 }
 
@@ -145,7 +172,7 @@ int checkUsualWaitOutside() {
     f.store.allowed.clear();
     (void)f.close();
     CHECK(!f.store.write().ok());  // after the block
-    CHECK(f.store.allowed == (std::vector<int>{5000, 0, 0, 0, 5000}));
+    CHECK(f.store.allowed == (std::vector<int>{5000, 250, 250, 250, 5000}));
     return 0;
 }
 
@@ -178,8 +205,8 @@ int checkFreeBetweenWrites() {
         };
         return gracefulShutdown(in, 1000);
     }();
-    CHECK(f.store.allowed == (std::vector<int>{5000, 0, 0, 0}));
-    CHECK(f.store.failed == 1 && f.interrupted() == 3);  // tried without waiting, and stored
+    CHECK(f.store.allowed == (std::vector<int>{5000, 250, 250, 250}));
+    CHECK(f.store.failed == 1 && f.interrupted() == 3);  // free by now, so stored without waiting
     CHECK(!r.clean && r.failures.size() == 1 && f.autosave->hasPending());
     f.wait.renew();  // Retry save
     f.store.allowed.clear();
@@ -207,7 +234,7 @@ int checkMemoryStore() {
     MemoryWorkspaceStore store(false, std::chrono::milliseconds(60000));
     auto held = store.write();
     CHECK(held.ok());
-    WriteWait none(0);
+    WriteWait none(0, {}, 0, 0);
     bool busy = false;
     std::thread([&] {
         const SharedWriteWait shared(&store, &none);
@@ -215,7 +242,7 @@ int checkMemoryStore() {
         busy = !w.ok() && w.error().code == "ws.store.busy";
     }).join();
     CHECK(busy);
-    WriteWait w(100, [] { return 0; });
+    WriteWait w(100, [] { return 0; }, 0, 0);
     w.waited(-5);
     CHECK(w.left() == 100);
     w.waited(130);
@@ -227,7 +254,7 @@ int checkMemoryStore() {
 }  // namespace
 
 MG_TEST_MAIN(mg5402_close_wait_core_check) {
-    if (checkSharedWait() || checkUsualWaitOutside() || checkShortHold() || checkFreeBetweenWrites() || checkNothingToRecord() || checkMemoryStore()) return 1;
+    if (checkSharedWait() || checkShortWaitsEnd() || checkShortForeignWrite() || checkUsualWaitOutside() || checkShortHold() || checkFreeBetweenWrites() || checkNothingToRecord() || checkMemoryStore()) return 1;
     std::printf("mg5402_close_wait_check: OK\n");
     return 0;
 }

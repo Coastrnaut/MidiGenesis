@@ -1,7 +1,8 @@
 #pragma once
 // MG-5402: one waiting time that several writes of a song share. When another program holds the song, each write waits for it.
-// The writes of a close wait together for as long as one write waits alone; after that each is still tried once, without
-// waiting. Contract: specs/5402-mg-5402-close-while-song-is-held/contracts/close-wait.md. Part of mg_core: no Qt.
+// The writes of a close wait together for as long as one write waits alone. After that each later write still has a short wait
+// of its own, so that another short write can't make it fail, and all of these short waits together have an end too; from then
+// on each write is tried once, without waiting. Contract: specs/5402-mg-5402-close-while-song-is-held/contracts/close-wait.md. Part of mg_core: no Qt.
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -13,9 +14,10 @@ namespace mg::ws {
 class WriteWait {
 public:
     using Clock = std::function<std::int64_t()>;  // milliseconds that only go forward
-    explicit WriteWait(int totalMs = 5000, Clock clock = {}) : total_(std::max(0, totalMs)), clock_(std::move(clock)) {}
+    explicit WriteWait(int totalMs = 5000, Clock clock = {}, int laterMs = 250, int laterTogetherMs = 1000)
+        : total_(std::max(0, totalMs)), later_(std::max(0, laterMs)), end_(total_ + std::max(0, laterTogetherMs)), clock_(std::move(clock)) {}
 
-    int left() const { return static_cast<int>(std::max<std::int64_t>(0, total_ - spent_)); }
+    int left() const { return static_cast<int>(std::max({std::int64_t{0}, total_ - spent_, std::min(later_, end_ - spent_)})); }
     void waited(std::int64_t ms) { spent_ += std::max<std::int64_t>(0, ms); }
     void renew() { spent_ = 0; }
     std::int64_t now() const {
@@ -24,7 +26,7 @@ public:
     }
 
 private:
-    std::int64_t total_;
+    std::int64_t total_, later_, end_;
     std::int64_t spent_ = 0;
     Clock clock_;
 };
