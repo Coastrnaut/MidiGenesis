@@ -4,6 +4,7 @@
 //   ac02: studio adherence chord_fit.groups keeps melody (lead) and voicing (pad, ...) apart.
 //   ac03: played transitions in first-appearance order, no self-transition.
 //   ac04: declared against played agreement; bars without a declared chord are not comparable.
+//   song <file.mgproj>: writes the planted song that cli.studio_harmony_report gives to `studio harmony`; checks nothing.
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -15,6 +16,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/harmony_report.h"
+#include "midigenesis/core/project.h"
 
 using namespace mg;
 
@@ -191,16 +193,33 @@ void ac04() {
     expect(j["bars"].asArray()[4]["declared"].isNull(), "bar 5 has no declared chord");
 }
 
+// The chord track says C F G, the notes play C C G.
+bool writeSong(const std::string& file) {
+    Composition c = song(3);
+    c.chords = {chord(0, C), chord(1, F), chord(2, G)};
+    play(c, 0, C);
+    play(c, 1, C);
+    play(c, 2, G);
+    for (auto& t : c.tracks) {
+        t.id = c.allocateId();
+        for (auto& n : t.notes) n.id = c.allocateId();
+    }
+    const auto saved = saveProject(file, c);
+    if (!saved.ok()) std::fprintf(stderr, "%s\n", saved.error().message.c_str());
+    return saved.ok();
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg2303_harmony_report_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
+    if (mode == "song" && argc > 2) return writeSong(argv[2]) ? 0 : 1;
     if (mode == "ac01") ac01();
     else if (mode == "ac02") ac02();
     else if (mode == "ac03") ac03();
     else if (mode == "ac04") ac04();
     else {
-        std::fprintf(stderr, "usage: mg2303_harmony_report_check ac01|ac02|ac03|ac04\n");
+        std::fprintf(stderr, "usage: mg2303_harmony_report_check ac01|ac02|ac03|ac04|song <file.mgproj>\n");
         return 2;
     }
     if (g_failures) {
