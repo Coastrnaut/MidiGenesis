@@ -138,6 +138,7 @@ Json approvedRunJson(const ApprovedRun& run) {
     p["roles"] = std::move(roles);
     if (run.leadGenre) p["lead_genre"] = Json(*run.leadGenre);
     if (run.leadSeconds) p["lead_seconds"] = Json(*run.leadSeconds);
+    if (run.asks) p["asks"] = Json(JsonObject{{"key", run.asks->key}, {"name", run.asks->name}});  // MG-4844
     return p;
 }
 
@@ -151,6 +152,7 @@ std::optional<ApprovedRun> approvedRunFrom(const Json& p) {
     }
     if (p["lead_genre"].isString()) run.leadGenre = p["lead_genre"].asString();
     if (p["lead_seconds"].isNumber()) run.leadSeconds = p["lead_seconds"].asDouble();
+    if (p["asks"].isObject() && p["asks"]["key"].isString()) run.asks = ApprovedRun::NamedAi{p["asks"]["key"].asString(), p["asks"]["name"].asString()};
     return run;
 }
 

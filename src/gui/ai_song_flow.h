@@ -70,6 +70,7 @@ public:
     // MG-4844: the AI that the roles would ask now, named without asking anybody. key: "" = none can be used.
     struct NamedAi {
         QString key, goesTo, unavailable;
+        QString who;  // goesTo without "Goes to: "; kept with an approval
     };
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
@@ -83,8 +84,9 @@ public:
     // provider source.
     void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
     void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); }
-    // The line beside Approve: which AI the roles ask. It is named when the plan is shown and changes only at a refused press, so that
-    // the person sees the change. Empty outside the plan review and for an offline plan.
+    // The line beside Approve and beside Start generation: which AI the roles ask, and at Start generation also when the plan was
+    // approved with another one. It is named when the plan is shown and changes only at a refused press, so that the person sees the
+    // change. Empty elsewhere and for an offline plan.
     QString rolesGoTo();
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
@@ -256,6 +258,8 @@ private:
     std::string branch() const;
     orch::PlanDraft repairBase() const;
     void refreshAdoptedPlan(bool showPlan);  // MG-3775
+    bool anotherAi(const QString& button);   // MG-4844: the AI of now isn't the named one; says so and names it
+    QString approvedWith() const;            // MG-4844: "" when the plan was approved with the named AI
     std::optional<orch::CompositionBrief> leadBriefFor(const std::vector<std::string>& roles) const;
     // MG-4871: the generation from an adoption, shared by the approval and by Start generation.
     Connection connectionFor(const std::string& planSource);  // may ask for consent; empty for a plan that was made offline
@@ -298,7 +302,9 @@ private:
     LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::function<NamedAi()> namedNow_;  // MG-4844
-    std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve
+    std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve or Start generation
+    std::string startSource_, startAuthor_;  // MG-4844: of the approved plan: its source and the model that wrote it
+    std::optional<orch::ApprovedRun::NamedAi> approvedAi_;
     std::optional<orch::PlanAsk> ask_;
     bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
     bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
@@ -365,6 +371,7 @@ private:
     void refreshLayers();
     void refreshReviewLine();  // MG-3985
     void refreshRoles();
+    void refreshGoesTo();  // MG-4844
     void refreshSections();  // MG-3775
     QListWidget* sections_ = nullptr;
     AiSongFlow* flow_;

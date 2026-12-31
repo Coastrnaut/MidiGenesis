@@ -865,6 +865,17 @@ void MainWindow::build() {
         a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take());
         return a;
     });
+    // MG-4844: the same settings as above, read without building a connection.
+    session_->setNamedAiSource([this] {
+        const auto ps = models_->providerSettings();
+        const bool claude = ps.provider == qt::ProviderChoice::Claude;
+        const auto local = claude ? std::nullopt : models_->approvedLlm();
+        const QString why = models_->providerGateReason();
+        if (!why.isEmpty() || (!claude && !local)) return ComposerSessionService::NamedAi{{}, {}, why.isEmpty() ? models_->llmGateReason() : why};
+        const QString address = claude ? ps.claudeEndpoint : local->baseUrl, model = claude ? ps.claudeModel : local->model;
+        return ComposerSessionService::NamedAi{QStringLiteral("%1|%2|%3").arg(int(ps.provider)).arg(address, model),
+                                               recipientWords(claude, address, model, !claude && !qt::endpointIsLoopback(address)), {}};
+    });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
     session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
     // MG-4227, MG-4436: only a chosen Offline.

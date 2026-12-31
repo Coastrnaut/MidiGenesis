@@ -907,18 +907,23 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain);
 }
 
-QString StudioAiConnection::goesTo(const Route& r) const {
-    if (r.kind == mg::ai::ProviderKind::Claude) return tr("Goes to: Claude API, %1 (paid)").arg(r.model);
-    const QString address = providerSettings().localEndpoint;
-    const QString words = qt::endpointIsLoopback(address) ? tr("Goes to: LM Studio on this computer, %1").arg(r.model)
-                                                          : tr("Goes to: %1, %2").arg(QUrl(address).host(), r.model);
-    return r.provider && mg::ai::mayCharge(*r.provider) ? tr("%1 (may be charged)").arg(words) : words;
+QString recipientWords(bool claude, const QString& address, const QString& model, bool mayCharge) {
+    if (claude) return StudioAiConnection::tr("Claude API, %1 (paid)").arg(model);
+    const QString words = qt::endpointIsLoopback(address) ? StudioAiConnection::tr("LM Studio on this computer, %1").arg(model)
+                                                          : StudioAiConnection::tr("%1, %2").arg(QUrl(address).host(), model);
+    return mayCharge ? StudioAiConnection::tr("%1 (may be charged)").arg(words) : words;
 }
+
+QString StudioAiConnection::whoGets(const Route& r) const {
+    return recipientWords(r.kind == mg::ai::ProviderKind::Claude, providerSettings().localEndpoint, r.model, r.provider && mg::ai::mayCharge(*r.provider));
+}
+
+QString StudioAiConnection::goesTo(const Route& r) const { return tr("Goes to: %1").arg(whoGets(r)); }
 
 AiSongFlow::NamedAi StudioAiConnection::namedNow() {
     const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
-    if (!r.provider) return {QString(), QString(), r.unavailable};
-    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}};
+    if (!r.provider) return {QString(), QString(), r.unavailable, {}};
+    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}, whoGets(r)};
 }
 
 QString StudioAiConnection::storedChoiceKey() const {

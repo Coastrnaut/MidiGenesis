@@ -50,6 +50,9 @@ class QPushButton;
 
 namespace mg::gui {
 
+// MG-4844: the one way to name who gets a request: "Claude API, MODEL (paid)", "LM Studio on this computer, MODEL", "HOST, MODEL (may be charged)".
+QString recipientWords(bool claude, const QString& address, const QString& model, bool mayCharge);
+
 class MainWindow;
 class ConnectClaudeDialog;
 class ContextAiActions;
@@ -225,6 +228,7 @@ private:
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
     QString goesTo(const Route& r) const;  // MG-4844: "Goes to: Claude API, MODEL (paid)"
+    QString whoGets(const Route& r) const;  // the same without "Goes to: "
     QString storedChoiceKey() const;       // MG-4844: the stored provider, model and address
     void refreshNames();                   // MG-4844: the song page and the Write panels show the AI of now
     QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)

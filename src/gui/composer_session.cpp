@@ -1100,6 +1100,14 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             emit updated();
             return false;
         }
+    if (params_.useProvider && !resuming_ && !overrideProvider_ && shownAi_)  // MG-4844: a question may have been open since the press
+        if (const auto now = namedAi(); now && now->key != shownAi_->key) {
+            nextAccess_.reset();
+            setRefusal(tr("Nothing was started or sent: the AI has changed since this page named it. Before: %1 Now: %2 Start again to go on with it.")
+                           .arg(shownAi_->text(), now->text()));
+            emit updated();
+            return false;
+        }
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
@@ -3139,6 +3147,13 @@ void ComposerSessionPanel::build() {
     bform->addRow(tr("Role steps"), steps_);
     bform->addRow(tr("Provider calls"), calls_);
     bform->addRow(useProvider_);
+    goesTo_ = new QLabel(budgetBox);
+    goesTo_->setObjectName("sessionGoesTo");
+    goesTo_->setAccessibleName(tr("The AI that the roles ask"));
+    goesTo_->setTextFormat(Qt::PlainText);
+    goesTo_->setWordWrap(true);
+    bform->addRow(goesTo_);
+    connect(useProvider_, &QCheckBox::toggled, this, [this] { nameAi(true); });
     // MG-611: tools on by default; only used with a provider that reports tool use.
     useTools_ = new QCheckBox(tr("Let the AI use musical tools (%1)").arg(ComposerSessionService::toolCostNote()), budgetBox);
     useTools_->setObjectName("sessionUseTools");
@@ -3329,9 +3344,33 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
     return p;
 }
 
-bool ComposerSessionPanel::startFromBrief() { return svc_->startFromBrief(params()); }
-bool ComposerSessionPanel::startOfferedPlan() { return svc_->startOfferedPlan(params()); }
-bool ComposerSessionPanel::startFromPlan() { return svc_->startFromPlan(params()); }
+bool ComposerSessionPanel::startFromBrief() { return startNamed([this] { return svc_->startFromBrief(params()); }); }
+bool ComposerSessionPanel::startOfferedPlan() { return startNamed([this] { return svc_->startOfferedPlan(params()); }); }
+bool ComposerSessionPanel::startFromPlan() { return startNamed([this] { return svc_->startFromPlan(params()); }); }
+
+// MG-4765 compares the model with the run's and asks; the line names the AI before the press.
+bool ComposerSessionPanel::resumeRun() {
+    const bool resumed = svc_->resumeRun();
+    nameAi(true);
+    return resumed;
+}
+
+// MG-4844: the AI is named when its use is chosen and after each press, so that the person sees a change at a refused press.
+void ComposerSessionPanel::nameAi(bool again) {
+    const bool chosen = useProvider_->isChecked(), resume = !chosen && svc_->resumableAsksAi();
+    if (!chosen && !resume) named_.reset();
+    else if (again || resume || !named_) named_ = svc_->namedAi();
+    goesTo_->setText(!named_ ? QString() : resume ? tr("Resume interrupted run: %1").arg(named_->text()) : named_->text());
+    goesTo_->setVisible(named_.has_value());
+}
+
+bool ComposerSessionPanel::startNamed(const std::function<bool()>& start) {
+    svc_->setShownAi(useProvider_->isChecked() ? named_ : std::nullopt);
+    const bool started = start();
+    svc_->setShownAi(std::nullopt);
+    nameAi(true);
+    return started;
+}
 
 void ComposerSessionPanel::refreshViews() {
     const bool running = svc_->isRunning();
@@ -3355,6 +3394,7 @@ void ComposerSessionPanel::refreshViews() {
         startOffered_->setAccessibleName(text);
     }
     startOffered_->setVisible(!offered.isEmpty());
+    if (!running) nameAi(false);
     proposals_->setRowCount(static_cast<int>(rows.size()));
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const auto& r = rows[static_cast<std::size_t>(i)];

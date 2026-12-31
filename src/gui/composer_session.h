@@ -79,6 +79,11 @@ public:
     };
     using ProviderSupplier = std::function<ProviderAccess()>;
     using ConsentPrompter = std::function<qt::ConsentScope(const qt::ConsentRequest&)>;
+    // MG-4844: the AI that a session would ask now, read from the settings without asking anybody. key: "" = none can be used.
+    struct NamedAi {
+        QString key, who, unavailable;
+        QString text() const { return key.isEmpty() ? tr("No AI can be used (%1), so the roles run offline.").arg(unavailable) : tr("Goes to: %1.").arg(who); }
+    };
 
     struct StartParams {
         QString genre;  // empty = the lead composer chooses
@@ -114,6 +119,11 @@ public:
 
     void setPlanSupplier(std::function<QString()> f) { planSupplier_ = std::move(f); }
     void setProviderSupplier(ProviderSupplier f) { providerSupplier_ = std::move(f); }
+    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); }
+    std::optional<NamedAi> namedAi() const { return namedNow_ ? std::optional<NamedAi>(namedNow_()) : std::nullopt; }
+    // What the person saw named before the press. A start whose AI is another one by then sends nothing and says so.
+    void setShownAi(std::optional<NamedAi> shown) { shownAi_ = std::move(shown); }
+    bool resumableAsksAi() const { return resume_ && resume_->params.useProvider && resumeInfo().available; }
     // MG-4105: the current network settings as a key (the window's Models panel); read when a run takes its provider.
     void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }
     // MG-4227: whether the stored network mode is Offline (the status then says Offline stopped the run).
@@ -505,6 +515,8 @@ private:
     Status storeDecisions();  // also lifts the stored pause of the run
     QString placeForAnswers(const std::vector<std::string>& runRoles);
     std::optional<ProviderAccess> nextAccess_;
+    std::function<NamedAi()> namedNow_;  // MG-4844
+    std::optional<NamedAi> shownAi_;
     QString lockChangeText() const;
     bool recordUnreadable_ = false;  // MG-4783: the song holds a run record that this program can't read
     bool runSentNothing() const;
@@ -603,10 +615,14 @@ public:
 
     ComposerSessionService* service() const { return svc_; }
     void setPlanSupplier(std::function<QString()> f) { svc_->setPlanSupplier(std::move(f)); }
+    void setNamedAiSource(std::function<ComposerSessionService::NamedAi()> f) { svc_->setNamedAiSource(std::move(f)); }
     void setProviderSupplier(ProviderSupplier f) { svc_->setProviderSupplier(std::move(f)); }
     void setOfflineSource(std::function<bool()> f) { svc_->setOfflineSource(std::move(f)); }                       // MG-4227
     void setNetworkKeySource(std::function<QString()> f) { svc_->setNetworkKeySource(std::move(f)); }  // MG-4105
-    void networkSettingsChanged() { svc_->networkSettingsChanged(); }                                 // MG-4105
+    void networkSettingsChanged() {
+        svc_->networkSettingsChanged();  // MG-4105
+        nameAi(false);                   // MG-4844: beside Resume the line follows the settings; beside Start it changes at the press
+    }
     void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) { svc_->setConsent(store, std::move(prompter)); }
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).
@@ -617,7 +633,7 @@ public:
     void cancel() { svc_->cancel(); }
     AiAnswerBox* answerBox() const { return answer_; }  // MG-5292
     bool mayLoseAnswer() { return answer_->mayDrop(AiAnswerBox::Leave::Close); }
-    bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
+    bool resumeRun();  // MG-611 follow-up
     bool approveRow(int row) { return svc_->approveRow(row); }
     bool rejectRow(int row) { return svc_->rejectRow(row); }
     bool isRunning() const { return svc_->isRunning(); }
@@ -668,7 +684,12 @@ private:
     AiAnswerBox* answer_ = nullptr;  // MG-5292
     QLabel *budget_, *plan_, *statusLabel_;
 
+    QLabel* goesTo_ = nullptr;  // MG-4844: which AI the roles would ask
+    std::optional<ComposerSessionService::NamedAi> named_;
+
     void build();
+    void nameAi(bool again);
+    bool startNamed(const std::function<bool()>& start);
     ComposerSessionService::StartParams params() const;
     void refreshViews();
 };

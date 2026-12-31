@@ -875,9 +875,34 @@ QString namedText(const AiSongFlow::NamedAi& ai) {
 }  // namespace
 
 QString AiSongFlow::rolesGoTo() {
-    if (step() != composer::AiFlowStep::Review || !proposal_ || proposal_->provenance.source != orch::kPlanSourceModel || !namedNow_) return {};
+    const bool review = step() == composer::AiFlowStep::Review && proposal_ && proposal_->provenance.source == orch::kPlanSourceModel;
+    const bool start = step() == composer::AiFlowStep::Generate && startable_ && startSource_ == orch::kPlanSourceModel;
+    if (!(review || start) || !namedNow_) return {};
     if (!named_) named_ = namedNow_();
-    return namedText(*named_);
+    return namedText(*named_) + (start ? approvedWith() : QString());
+}
+
+QString AiSongFlow::approvedWith() const {
+    if (approvedAi_) {
+        if (qs(approvedAi_->key) == named_->key) return {};
+        if (approvedAi_->key.empty()) return tr(" The plan was approved when no AI could be used.");
+        if (qs(approvedAi_->name) == named_->who) return tr(" The plan was approved with the same model at another address.");
+        return tr(" The plan was approved with %1.").arg(qs(approvedAi_->name));
+    }
+    // An approval of an earlier version names no AI; the plan names the model that wrote it.
+    if (startAuthor_.empty() || qs(startAuthor_) == named_->key.section(QLatin1Char('|'), 1)) return {};
+    return tr(" The plan was made by %1; its approval doesn't say which AI was named then.").arg(qs(startAuthor_));
+}
+
+bool AiSongFlow::anotherAi(const QString& button) {
+    if (rolesGoTo().isEmpty()) return false;
+    const NamedAi now = namedNow_();
+    if (now.key == named_->key) return false;
+    const QString before = namedText(*named_);
+    named_ = now;
+    setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
+                  .arg(before, namedText(now), button));
+    return true;
 }
 
 bool AiSongFlow::approvePlan() {
@@ -889,17 +914,7 @@ bool AiSongFlow::approvePlan() {
         return false;
     }
     // MG-4844: the roles ask the AI that is named beside the button, and no other.
-    const auto anotherAi = [this] {
-        if (rolesGoTo().isEmpty()) return false;
-        const NamedAi now = namedNow_();
-        if (now.key == named_->key) return false;
-        const QString before = namedText(*named_);
-        named_ = now;
-        setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press Approve plan and generate "
-                     "again to go on with it.").arg(before, namedText(now)));
-        return true;
-    };
-    if (anotherAi()) return false;
+    if (anotherAi(tr("Approve plan and generate"))) return false;
     // MG-1589: the chosen roles are checked first, so an invalid choice approves and starts nothing.
     auto roles = orch::aiSongRolesFor(chosenRoles());
     if (!roles.ok()) {
@@ -967,10 +982,11 @@ bool AiSongFlow::approvePlan() {
     const Connection connection =
         !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
     if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
-    if (anotherAi()) return false;                                   // MG-4844: the question took time
+    if (anotherAi(tr("Approve plan and generate"))) return false;    // MG-4844: the question took time
     const bool asksModel = connection.provider != nullptr;
     // MG-3985: kept with the approval, so that Start generation uses the same roles later.
-    orch::ApprovedRun run{chosenRoles(), {}, {}};
+    orch::ApprovedRun run{chosenRoles(), {}, {}, {}};
+    if (named_ && !rolesGoTo().isEmpty()) run.asks = orch::ApprovedRun::NamedAi{named_->key.toStdString(), named_->who.toStdString()};  // MG-4844
     if (leadBrief) {
         run.leadGenre = leadBrief->genre;
         run.leadSeconds = leadBrief->durationSeconds;
@@ -1201,7 +1217,9 @@ bool AiSongFlow::startGeneration() {
         setStatus(tr("Not started: %1. Nothing was sent.").arg(qs(mgl.error().message)));
         return false;
     }
+    if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);
+    if (anotherAi(tr("Start generation"))) return false;  // the recipient question took time
     if (connection.provider) {
         adopted = planner_->resumeApproved(v.attempt, *sessions, true);
         if (!adopted.ok()) return refused();
@@ -1263,6 +1281,9 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
     startable_ = ran_ = unclear_ = false;
     approvedRoles_.reset();
     unreadCode_.clear();
+    startSource_.clear();
+    startAuthor_.clear();
+    approvedAi_.reset();
     planSections_.clear();
     planSectionsNote_.clear();
     if (showPlan) planTextNote_.clear();
@@ -1272,6 +1293,9 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
         if (snap.ok() && snap.value().latest && snap.value().latest->adoptedPlan) {
             const orch::PlanAttemptView& v = *snap.value().latest;
             if (v.approvedRun) approvedRoles_ = v.approvedRun->roles;  // MG-3985
+            if (v.approvedRun) approvedAi_ = v.approvedRun->asks;      // MG-4844
+            startSource_ = v.provenance.source;
+            startAuthor_ = v.provenance.model;
             orch::PlanEditor editor(*svc);
             auto loaded = editor.load(*v.adoptedPlan);
             if (!loaded.ok()) {
@@ -1507,7 +1531,10 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     connect(flow_, &AiSongFlow::stepChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::planValueChoicesChanged, this, [this] { refreshRoles(); });
     connect(flow_, &AiSongFlow::rolesChanged, this, [this] { refreshRoles(); });
-    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshRoles(); });  // MG-3985: Start generation is offered or not
+    connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] {  // MG-3985, MG-4844: Start generation is offered or not
+        refreshRoles();
+        refreshGoesTo();
+    });
     connect(flow_, &AiSongFlow::statusChanged, this, [this] { refreshRoles(); });
     // MG-3775: the adopted plan's sections and where each stands (generate and approve only).
     sections_ = new QListWidget(this);
@@ -1575,6 +1602,11 @@ void AiSongFlowPanel::refreshSections() {
         sections_->addItem(tr("%1: bars %2-%3 - %4").arg(qs(r.label)).arg(r.fromBar).arg(r.toBar).arg(qs(r.state)));
     if (!flow_->planSectionsNote().isEmpty()) sections_->addItem(flow_->planSectionsNote());
     sections_->setVisible(sections_->count() > 0);
+}
+
+void AiSongFlowPanel::refreshGoesTo() {
+    goesTo_->setText(flow_->rolesGoTo());
+    goesTo_->setVisible(!goesTo_->text().isEmpty());
 }
 
 void AiSongFlowPanel::refreshRoles() {
@@ -1686,8 +1718,7 @@ void AiSongFlowPanel::refresh() {
     }
     steps_->setText(lines.join(QLatin1Char('\n')));
     status_->setText(flow_->statusText());
-    goesTo_->setText(flow_->rolesGoTo());
-    goesTo_->setVisible(!goesTo_->text().isEmpty());
+    refreshGoesTo();
     openNetworkMode_->follow(status_->text());
     switch (flow_->step()) {
         case composer::AiFlowStep::Brief:

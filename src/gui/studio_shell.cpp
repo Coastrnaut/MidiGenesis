@@ -1327,7 +1327,7 @@ void StudioShell::consolidateDocks() {
         });
         flow->setNamedAiSource([w = w_] {  // MG-4844
             StudioAiConnection* c = findStudioAiConnection(w);
-            return c ? c->namedNow() : AiSongFlow::NamedAi{{}, {}, QObject::tr("no AI connection is set up")};
+            return c ? c->namedNow() : AiSongFlow::NamedAi{{}, {}, QObject::tr("no AI connection is set up"), {}};
         });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
