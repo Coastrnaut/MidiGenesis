@@ -22,14 +22,24 @@ amendment (the autosave stores several pending gestures in one store transaction
 Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
 323). No owner blocker.
 
-- Q: Is this a test addition or a behaviour change? → A: A test addition first (both ACs are tagged as residual test
-  gaps); if a test exposes a real defect in the undo or autosave path, the fix belongs to this feature; a defect
-  elsewhere gets a new id.
+- Q: Is this a test addition or a behaviour change? → A: A test addition only (both ACs are tagged as residual test
+  gaps); see Session 2026-12-30.
 - Q: What does "restart" mean in the test? → A: Every service, bridge and autosave object is destroyed and the same store
   is reopened, as the MG-379 check does; no process kill (MG-356 covers that).
 - Q: Which export defines the playable identity? → A: The product's MIDI export used by the studio's Export (the
-  production MIDI writer), plus a field list read from the decoded song: tempo map, meter, track instruments and
-  channels, note list.
+  production MIDI writer), plus the fields of the song: tempo and metre map, key changes, and per track
+  instrument, channel, mute, solo, controls and notes.
+
+### Session 2026-12-30
+
+Research's sentences of 2026-12-25 and 2026-12-26 (ledger note, group QTM).
+
+- Q: What is the undone song compared with? → A: With (a) the target version and (b) the song the test held in memory before that version was
+  stored: exported bytes, tempo and metre map, key changes, and per track instrument, channel, mute, solo, controls and notes.
+- Q: May a later gesture of the same flush touch the note that was locked before it? → A: Not in the flushes that are counted. One extra case does:
+  the flush is refused, and after a restart none of its gestures is a step.
+- Q: Does a gesture that changes nothing count? → A: No. It makes no version and is no step.
+- Q: Does this feature change the product? → A: No, it is a test only. A defect that the test finds gets its own id.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,6 +93,8 @@ the later tempo (or instrument) fails even though the score part matches.
 - A flush interrupted by a stop before its transaction committed: none of its gestures exist after restart (the
   transaction is all or nothing); undo continues from the previous gesture.
 - An assistant's draft branch is never changed by undo on main.
+- A flush in which a later gesture touches the note that an earlier one locked: refused as a whole; none of its gestures is a step after a restart.
+- A gesture that changes nothing, inside a flush: no version, no step.
 - A flush refused because another window committed first (stale version): no gesture of that flush becomes an undo
   step; the autosave shows the head as MG-342/MG-547 define, and undo continues from the stored history.
 - Workspaces stored before this feature replay unchanged; nothing new is stored.
@@ -95,8 +107,9 @@ the later tempo (or instrument) fails even though the score part matches.
   exactly one undo step and one redo step, in gesture order, whether the autosave stores at once (flush) or in the
   background (the asynchronous store).
 - **FR-002**: After each undo the song MUST equal the state before the matching gesture (notes, locks, plan state).
-- **FR-003**: The undone head's playable identity MUST equal the target version's: the exported MIDI file bytes, and
-  tempo map, meter, instruments, channels and note list.
+- **FR-003**: The undone head's playable identity MUST equal the target version's: the exported MIDI file bytes, tempo and
+  metre map, key changes, and per track instrument, channel, mute, solo, controls and notes. The same MUST hold against the song that
+  the test held in memory before that version was stored.
 - **FR-004**: The playable comparison MUST be made by code separate from the undo path (export of both versions, not
   a reuse of the restored content id).
 - **FR-005**: The checks MUST cover changes from at least three actors (the person, an assistant's draft, another

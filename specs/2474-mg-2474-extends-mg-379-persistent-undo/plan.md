@@ -11,7 +11,7 @@ reopening the same store (pattern of tests/core_standalone/workspace_persistent_
 through `DocumentBridge::undo/redo` and compares each step with an independent oracle. A second mode builds a history
 across three actors and compares the playable identity (`midi::writeSmf(midi::compositionToSmf(c))` bytes, the
 full-song export of include/midigenesis/export/production_midi.h, plus a field list) of the undone head with the target.
-No product code changes unless a test exposes a defect in the undo or autosave path (clarification).
+No product code changes (research, 2026-12-26: test only); a defect that the test finds gets its own id.
 
 ## Technical Context
 
@@ -22,7 +22,7 @@ unchanged · **Testing**: `tests/core_standalone/undo_boundaries_check.cpp` (mg_
 
 ## Constitution Check
 
-- II deterministic core, IV MIDI correctness (byte comparison of export), V proportionate tests with planted cases,
+- II deterministic core, IV MIDI correctness (byte comparison of the export), V proportionate tests with planted cases,
   Studio 2.0 one workspace service and atomic commits (the flush is one transaction, all or nothing). PASS. Post-design:
   PASS.
 

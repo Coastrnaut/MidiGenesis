@@ -11,16 +11,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `undo_boundaries_check` (mg_test_program mg_core_tests, mg_core, mg_apply_flags) and tests `backlog.r8_201.ac01`/`backlog.r8_201.ac02` (args `ac01`/`ac02`, PASS_REGULAR_EXPRESSION `undo_boundaries_check: OK`, TIMEOUT 300) in tests/workspace_versions.cmake after the MG-379 block; honesty-reasons entry in tests/r6/end_user_paths/honesty-reasons.json; core-step-dropped rows only if the gate core filter drops them
-- [ ] T002 Create tests/core_standalone/undo_boundaries_check.cpp with mode dispatch, the in-memory store setup, a restart helper (destroy autosave, bridge, service; `WorkspaceService::open(store)`; `DocumentBridge::attach`) and the `Playable` helper: bytes of `midi::writeSmf(midi::compositionToSmf(c))` plus a canonical dump of tempo map, meter, per-track program and channel, notes sorted by (track, start, pitch)
+- [ ] T001 Register `undo_boundaries_check` (mg_test_program mg_core_tests, mg_core, mg_apply_flags) and tests `backlog.r8_201.ac01`/`backlog.r8_201.ac02` (args `ac01`/`ac02`, PASS_REGULAR_EXPRESSION `undo_boundaries_check: OK (<mode>)`, TIMEOUT 300) in tests/workspace_versions.cmake after the MG-379 block (the program is part of mg_core_tests, which has its honesty entry)
+- [ ] T002 Create tests/core_standalone/undo_boundaries_check.cpp with mode dispatch, the in-memory store setup, a restart helper (destroy autosave, bridge, service; `WorkspaceService::open(store)`; `DocumentBridge::attach`) and the `Playable` helper: bytes of `midi::writeSmf(midi::compositionToSmf(c))` and the fields of FR-003, compared by `difference(a, b)`, which names the first field that differs
 
 ## Phase 3: User Story 1 - one undo step per gesture after restart (P1)
 
 **Goal**: FR-001, FR-002. **Independent test**: `backlog.r8_201.ac01`.
 
-- [ ] T003 [US1] Mode `ac01`, sync path: `EditAutosave` with a debounce > 0; `completed()` N gestures (N = 1, 3, 10; in the 3 and 10 flushes one gesture is a lock change), `flush()`; restart; `undoState().undoDepth` grows by N; undo N times, after each the song equals the oracle's state before that gesture (notes, locks, plan state) and the kind of the lock step is lock_change; redo N times back to the last state; then undo once and make a new gesture: redo depth is 0 (MG-379 rule kept)
+- [ ] T003 [US1] Mode `ac01`, sync path: `EditAutosave` with a debounce > 0; `completed()` N gestures (N = 1, 3, 10; in the 3 and 10 flushes one gesture is a lock change), `flush()`; restart; `undoState().undoDepth` grows by N; undo N times, after each the song equals the oracle's state before that gesture (notes, locks, plan state) and the kind of the lock step is lock_change; redo N times back to the last state; then undo once and make a new gesture: redo depth is 0 (MG-379 rule kept); every flush also holds gestures that change nothing: they make no version and no step; each undone song equals the target version and the copy held in memory
 - [ ] T004 [US1] Mode `ac01`, async path: `setAsyncStore(true)`, `takeDue(now, true)`, answer the job with the bridge's commit, then the same restart and undo/redo assertions as T003
-- [ ] T005 [US1] Mode `ac01`, stale refusal: a second service commits to main between `completed()` and `flush()`; the flush is refused; after restart no gesture of that flush is an undo step; also a flush whose store transaction fails (the failing-store wrapper pattern of tests/core_standalone/workspace_autosave_check.cpp) leaves no step of that flush after restart
+- [ ] T005 [US1] Mode `ac01`, stale refusal: a second service commits to main between `completed()` and `flush()`; the flush is refused; after restart no gesture of that flush is an undo step; also a flush whose store transaction fails (the failing-store wrapper pattern of tests/core_standalone/workspace_autosave_check.cpp) leaves no step of that flush after restart; also a flush in which a later gesture touches the note that was locked before it: refused as a whole, no step after restart
 - [ ] T006 [US1] Mode `ac01` planted `merged-boundaries`: the same three gestures through one `edit()`; the step-count assertion must fail on it; print OK only when T003-T005 pass and this is rejected
 
 ## Phase 4: User Story 2 - playable identity across turns (P1)
@@ -32,7 +32,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Run feature and regression regexes through the test token (quickstart.md) and `^governance\.(interface_index|r6_test_honesty)$`; if a test exposes a defect in src/workspace/autosave.cpp or src/workspace/document_bridge.cpp, fix it there and note it in the hand-back; other defects get a new id
+- [ ] T009 Run feature and regression regexes through the test token (quickstart.md) and `^governance\.(interface_index|r6_test_honesty)$`; a defect that the test finds gets its own id (test only)
 - [ ] T010 [P] Record the studio window split (piano-roll input to one `completed()` per gesture, src/gui) in the hand-back
 
 ## Dependencies
