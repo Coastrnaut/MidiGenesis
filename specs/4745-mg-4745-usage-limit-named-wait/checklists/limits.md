@@ -8,7 +8,7 @@
 
 ## Requirement Completeness
 
-- [x] CHK001 Is each shape of a limit listed for pinned and alias arms, with the proof or its absence? [Completeness, Spec §Facts]
+- [ ] CHK001 Is each shape of a limit listed for pinned and alias arms, with the proof or its absence? [Completeness, Spec §Facts] (reopened 2026-12-31: FR-003 has a new sentence on a line that can't be read)
 - [ ] CHK002 Are all places that show an advice named? [Completeness, Spec §FR-006]
 - [x] CHK003 Is it defined what is kept and named when several answers came? [Completeness, Spec §FR-005]
 
