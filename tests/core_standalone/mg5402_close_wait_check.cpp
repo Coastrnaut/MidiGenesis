@@ -32,9 +32,9 @@ public:
     std::vector<int> allowed;  // of every write
     int failed = 0;
     MemoryWorkspaceStore inner;
-    Result<std::unique_ptr<StoreReader>> read() override { return inner.read(); }
+    mg::Result<std::unique_ptr<StoreReader>> read() override { return inner.read(); }
     bool readOnly() const override { return false; }
-    Result<std::unique_ptr<StoreTransaction>> write() override {
+    mg::Result<std::unique_ptr<StoreTransaction>> write() override {
         const bool begins = withWriteWait(writeWait_, 5000, [&](int ms) {
             allowed.push_back(ms);
             if (clock >= freeAt) return true;
@@ -44,7 +44,7 @@ public:
         });
         if (begins) return inner.write();
         ++failed;
-        return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.busy", "another program holds the song");
+        return mg::Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.busy", "another program holds the song");
     }
 };
 

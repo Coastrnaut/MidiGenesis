@@ -145,6 +145,7 @@
 #include <QActionGroup>
 #include <QGuiApplication>
 #include <QStyleHints>
+#include <QWindow>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -4698,6 +4699,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         ws::WriteWait& wait;
     } answered(closeWait_);
     installEventFilter(&answered);
+    if (QWindow* native = windowHandle()) native->installEventFilter(&answered);  // it is told first; a second renew changes nothing
     const auto openAgain = qScopeGuard([this, before = doc_->setClosing(true)] { (void)doc_->setClosing(before); });
     // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
     // everything open.

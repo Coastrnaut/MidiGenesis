@@ -201,7 +201,7 @@ struct Answers {
     }
 };
 
-QString text(const std::vector<int>& waits) {
+QString waitsText(const std::vector<int>& waits) {
     QStringList out;
     for (const int w : waits) out << QString::number(w);
     return QStringLiteral("allowed waits in ms: ") + (out.isEmpty() ? QStringLiteral("none") : out.join(QStringLiteral(", ")));
@@ -291,7 +291,7 @@ int interrupted(Studio& st) {
     return static_cast<int>(std::count_if(all->begin(), all->end(), [](const auto& s) { return s.status == ws::SessionStatus::Interrupted; }));
 }
 
-bool edit(Studio& st) {
+bool personEdits(Studio& st) {
     return st.doc().apply(QStringLiteral("the person's edit"), [](Composition& c) {
         c.title = "Edited by the person";
         return okStatus();
@@ -326,15 +326,15 @@ void TestMg5402CloseHeldSong::firstQuestionComesSoon() {
     QVERIFY(!st.window->close());
     QCOMPARE(answers.questions.size(), std::size_t(2));
     const auto first = answers.waitsBefore(0), second = answers.waitsBefore(1);
-    qInfo().noquote() << "before the first question," << text(first);
-    qInfo().noquote() << "before the second question," << text(second);
+    qInfo().noquote() << "before the first question," << waitsText(first);
+    qInfo().noquote() << "before the second question," << waitsText(second);
     QCOMPARE(first.size(), std::size_t(2));  // the change and the session's record: both tried
     QCOMPARE(first.front(), 5000);
-    QVERIFY2(together(first), qPrintable(text(first)));
+    QVERIFY2(together(first), qPrintable(waitsText(first)));
     QVERIFY2(answers.questions[1].text.startsWith(kNotSaved), qPrintable(answers.questions[1].text));
     QCOMPARE(second.size(), std::size_t(3));  // the three sessions
     QCOMPARE(second.front(), 5000);           // after the question the whole time again
-    QVERIFY2(together(second), qPrintable(text(second)));
+    QVERIFY2(together(second), qPrintable(waitsText(second)));
     QCOMPARE(waiting(st.session()), open);
     hold->release();
 }
@@ -347,7 +347,7 @@ void TestMg5402CloseHeldSong::editOnItsWayCounts() {
     std::shared_ptr<StandIn> model;
     answerNotSaved(st, song, hold, model);
     if (QTest::currentTestFailed()) return;
-    QVERIFY(edit(st));
+    QVERIFY(personEdits(st));
     st.writes.clear();
     Answers answers(st, {QStringLiteral("Discard the answer"), QStringLiteral("Cancel")});
     bool onItsWay = false;
@@ -358,9 +358,9 @@ void TestMg5402CloseHeldSong::editOnItsWayCounts() {
     QVERIFY2(onItsWay, "the edit was not handed to the writer while the question was open");
     QCOMPARE(answers.questions.size(), std::size_t(2));
     const auto second = answers.waitsBefore(1);
-    qInfo().noquote() << "after a save on its way," << text(second);
+    qInfo().noquote() << "after a save on its way," << waitsText(second);
     QCOMPARE(second.size(), std::size_t(1));  // the edit once more
-    QVERIFY2(second.front() < 3000, qPrintable(text(second)));
+    QVERIFY2(second.front() < 3000, qPrintable(waitsText(second)));
     QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
     hold->release();
 }
@@ -376,7 +376,7 @@ void TestMg5402CloseHeldSong::shortHoldSavesAll() {
         answerNotSaved(st, song, hold, model);
         if (QTest::currentTestFailed()) return;
         open = waiting(st.session());
-        QVERIFY(edit(st));
+        QVERIFY(personEdits(st));
         Answers none(st, {});
         hold->releaseIn(2000);
         QVERIFY(st.window->close());
@@ -396,7 +396,7 @@ void TestMg5402CloseHeldSong::freeBetweenWrites() {
         QVERIFY(openSessions(st, 2));
         Hold hold(song);
         QVERIFY(hold.held());
-        QVERIFY(edit(st));
+        QVERIFY(personEdits(st));
         st.writes.clear();
         st.onBusy = [&] { hold.release(); };
         Answers answers(st, {QStringLiteral("Retry save")});
@@ -405,9 +405,9 @@ void TestMg5402CloseHeldSong::freeBetweenWrites() {
         QVERIFY(st.window->close());
         QCOMPARE(answers.questions.size(), std::size_t(1));
         const auto first = answers.waitsBefore(0);
-        qInfo().noquote() << "let go after the first write," << text(first);
+        qInfo().noquote() << "let go after the first write," << waitsText(first);
         QCOMPARE(first.size(), std::size_t(3));  // the edit gives up; both sessions are stored without waiting
-        QVERIFY2(together(first), qPrintable(text(first)));
+        QVERIFY2(together(first), qPrintable(waitsText(first)));
         QCOMPARE(marked, 2);
         QVERIFY(st.writes.size() > answers.questions[0].pressedAt);
         QCOMPARE(st.writes[answers.questions[0].pressedAt].allowedMs, 5000);  // Retry save
@@ -437,9 +437,9 @@ void TestMg5402CloseHeldSong::automaticSavesTryBriefly() {
         QCOMPARE(answers.questions.size(), std::size_t(1));
         std::vector<int> beside;
         for (std::size_t i = answers.questions[0].shownAt; i < answers.questions[0].pressedAt; ++i) beside.push_back(st.writes[i].allowedMs);
-        qInfo().noquote() << "beside the question," << text(beside);
+        qInfo().noquote() << "beside the question," << waitsText(beside);
         QVERIFY2(beside.size() >= 2, "no automatic save was tried while the question was open");
-        QVERIFY2(std::all_of(beside.begin(), beside.end(), [](int w) { return w <= 250; }), qPrintable(text(beside)));
+        QVERIFY2(std::all_of(beside.begin(), beside.end(), [](int w) { return w <= 250; }), qPrintable(waitsText(beside)));
     }
     st.writes.clear();
     QVERIFY(QTest::qWaitFor([&] { return !st.writes.empty(); }, 20000));
