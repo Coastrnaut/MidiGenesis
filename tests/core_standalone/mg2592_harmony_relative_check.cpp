@@ -16,6 +16,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/theme_follow.h"
@@ -261,7 +262,30 @@ std::string readFile(const std::string& path) {
     return ss.str();
 }
 
+// T016: the guide and the warning of a FOLLOW HARMONY without effect name all three modes. The reference of revision 10 keeps its words.
+void ac04Words() {
+    for (const auto& guide : {mgl::modelReference(), mgl::modelReferenceLintClean()}) {
+        expect(guide.find("`FOLLOW HARMONY [name [SNAP|TRANSPOSE|RELATIVE]]`") != std::string::npos, "the guide shows the three modes");
+        expect(guide.find("RELATIVE keeps each chord role") != std::string::npos, "the guide says what RELATIVE does");
+    }
+    expect(mgl::modelReferenceRevision10().find("RELATIVE") == std::string::npos, "the reference of revision 10 is not changed");
+    std::string plan = followPlan("RELATIVE");
+    const std::string theme = "THEME M; FOLLOW";
+    plan.replace(plan.find(theme), theme.size(), "ENGINE contour_arch; FOLLOW");  // on an ENGINE track the mode changes nothing
+    const auto p = mgl::parseText(plan);
+    if (!p.ok()) return expect(false, "the plan with an ENGINE parses");
+    bool warned = false;
+    for (const auto& d : mgl::compile(*p.document).diagnostics) {
+        if (d.code != "mgl.compile.no_effect" || d.message.find("FOLLOW HARMONY has no effect") == std::string::npos) continue;
+        warned = true;
+        expect(d.message.find("SNAP, TRANSPOSE and RELATIVE apply to THEME tracks only") != std::string::npos, "the warning names RELATIVE: " + d.message);
+        expect(d.hint.find("follows with SNAP, TRANSPOSE or RELATIVE") != std::string::npos, "the hint names RELATIVE: " + d.hint);
+    }
+    expect(warned, "FOLLOW HARMONY main RELATIVE on an ENGINE track warns");
+}
+
 void ac04(const std::string& fixtures) {
+    ac04Words();
     auto p = mgl::parseText(followPlan("RELATIVE"));
     expect(p.ok() && p.document->tracks.size() == 1 && p.document->tracks[0].follow && p.document->tracks[0].follow->mode &&
                *p.document->tracks[0].follow->mode == mgl::FollowMode::Relative,
