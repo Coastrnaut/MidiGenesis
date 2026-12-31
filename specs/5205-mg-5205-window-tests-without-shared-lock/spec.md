@@ -29,6 +29,7 @@ No one was asked; these are recorded defaults (CLAUDE.md, work autonomously). Ea
 ### Session 2026-12-30 (main at cbf88a195b, after the outside reading of the same day)
 
 - Q: What about the window tests written since gate 7? → A: They follow the same rule. 625 more lose the lock. studio.mg4856_opening_is_safe and studio.startup_own_profile start the real studio program and keep it, so 20 tests keep it now.
+- Q: And the tests main gained up to d42fac0dee (2026-12-31)? → A: One more held the lock, backlog.rr05_0014.ac01_view_back_bar12. Its program has its own folders, so it loses the lock: 1066 without it, 20 with it.
 - Q: Why do the real-program tests keep the lock when each has a profile of its own (MG-5234)? → A: As the careful choice, not because of a known clash. studio.startup, studio.startup_classic, studio.startup_unknown_shell and release.offline_smoke start the program too and have never held the lock. Freeing the five is a later decision.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -83,7 +84,7 @@ A builder who copies an old registration with the lock is told so.
 
 ### Functional Requirements
 
-- **FR-001**: A list MUST name every test that held the lock in gate 7 or on main at cbf88a195b, its program, its time in gate 7 if it ran there, the decision and the reason.
+- **FR-001**: A list MUST name every test that held the lock in gate 7 or on main at d42fac0dee, its program, its time in gate 7 if it ran there, the decision and the reason.
 - **FR-002**: The lock MUST be removed from every test whose program has its own settings and data folders.
 - **FR-003**: The lock MUST stay, with the reason beside the registration, on release.offline_pre_acceptance, studio.startup_workspace, gui.studio_missing_runtime, ux.usability_baseline, ux.studio2_first_song, test_dpi_scaling_ext, studio.mg4856_opening_is_safe, studio.startup_own_profile and the backlog.r8_285 tests.
 - **FR-004**: No test, assertion, test size, time limit or run-alone setting may change.
@@ -94,7 +95,7 @@ A builder who copies an old registration with the lock is told so.
 
 ### Measurable Outcomes
 
-- **SC-001**: Every test that held the lock in gate 7 or on main at cbf88a195b is listed with a decision and a reason.
+- **SC-001**: Every test that held the lock in gate 7 or on main at d42fac0dee is listed with a decision and a reason.
 - **SC-002**: A comparison of all registrations before and after shows the lock as the only difference.
 - **SC-003**: Every test that lost the lock passed five of five proof runs.
 - **SC-004**: In the first gate with the change, window tests that wait only for each other add less than 120 s to the one-at-a-time part (gate 7: 1,175 s). The whole test time is reported beside it, without a claim, since it depends on what else runs.
@@ -103,7 +104,7 @@ A builder who copies an old registration with the lock is told so.
 ## Assumptions
 
 - The estimate of 12 to 17 minutes less per gate is from gate 7's times, not from a run.
-- A window test added after cbf88a195b follows FR-002; one that starts the real program or has no folders of its own joins the list of FR-003. The guard names each that is missed.
+- A window test added after d42fac0dee follows FR-002; one that starts the real program or has no folders of its own joins the list of FR-003. The guard names each that is missed.
 - The guard reads the usual form of a registration. The lock in a quoted name or set by set_property(TEST ...) passes it.
 - The lead has the proof runs and gates run in a slot; this branch runs no build and no ctest suite.
 - Out of scope: the 75 tests that run alone (MG-4181), and giving test_dpi_scaling_ext and ux_baseline folders of their own.

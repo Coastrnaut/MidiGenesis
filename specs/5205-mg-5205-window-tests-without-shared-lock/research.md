@@ -29,6 +29,7 @@
 
 - **Decision**: 625 more lose the lock, two keep it (section 3). Their names come from the generated test files of the tree of candidate g35
   (ede17c2281, which contains cbf88a195b), read by a script; each program's source has the QtTest entry with QtTestIsolation.
+- **Main at d42fac0dee (2026-12-31)**: one more test held the lock, backlog.rr05_0014.ac01_view_back_bar12 (test_view_history, QtTest entry); it loses it, so 1066 in all.
 - **Evidence**: evidence/tests.tsv, the rows without a gate 7 time. 264 of them run without the lock for the first time.
 
 ## 4. Tests that judge a time

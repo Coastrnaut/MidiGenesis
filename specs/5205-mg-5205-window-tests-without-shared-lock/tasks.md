@@ -6,7 +6,7 @@ The boxes are ticked only from a reviewer's written report or a test log, with t
 
 ## Phase 1: Setup
 
-- [ ] T001 List every test that held the lock in gate 7 or on main at cbf88a195b with program, time, decision and reason in evidence/tests.tsv, and the changed names in evidence/changed-tests.txt (FR-001, SC-001)
+- [ ] T001 List every test that held the lock in gate 7 or on main at d42fac0dee with program, time, decision and reason in evidence/tests.tsv, and the changed names in evidence/changed-tests.txt (FR-001, SC-001)
 
 ## Phase 2: User Story 1 - The gate ends sooner (P1)
 

@@ -1085,3 +1085,4 @@ test_mg5313_reader	test_mg5313_reader	-	removed	own settings and data folders; f
 test_mg5313_records_whole	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
 test_mg5313_rules	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
 test_status_bar_settles	test_status_bar_settles	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.rr05_0014.ac01_view_back_bar12	test_view_history	-	removed	own settings and data folders; the whole program already runs without the lock in the gate

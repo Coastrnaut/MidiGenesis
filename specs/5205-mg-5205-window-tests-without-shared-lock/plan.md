@@ -4,7 +4,7 @@
 
 ## Summary
 
-Remove `RESOURCE_LOCK qt-offscreen` from the 1065 tests whose program has its own settings and data folders; keep it on 20
+Remove `RESOURCE_LOCK qt-offscreen` from the 1066 tests whose program has its own settings and data folders; keep it on 20
 with the reason beside the registration. Extend the guard governance.r8_serial_locks_b so that a copied lock is refused.
 
 ## Technical Context

@@ -1063,3 +1063,4 @@ test_mg5313_records_whole
 test_mg5313_rules
 test_roll_region_lock
 test_status_bar_settles
+backlog.rr05_0014.ac01_view_back_bar12
