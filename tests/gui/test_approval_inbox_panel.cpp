@@ -423,6 +423,64 @@ private slots:
         QCOMPARE(panel.itemCount(), 0);
     }
 
+    // MG-4967: a waiting candidate for bar 5 was made for the verse. When the chorus stands there now, no replacement is made and the panel says
+    // why; when the verse only got another name, the replacement is made.
+    void noReplacementUnderAnotherSection() {
+        for (const bool swapped : {true, false}) {
+            ws::MemoryWorkspaceStore store;
+            ws::IdGenerator ids;
+            auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+            auto person = ws::DocumentBridge::attach(song).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            SessionService sessions(store, ids, mgtest::StepClock{});
+            GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+            const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+            ApprovalInboxPanel panel(song, sessions);
+            QVERIFY(panel.selectRow(0) && panel.approveSelected());  // the plan
+            const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+                auto r = guided.transition(t, from, n, to, a, "check");
+                if (!r.ok()) return r.error();
+                return okStatus();
+            };
+            auto move = [&](const std::string& key, TaskState to) { return mgtest::moveTask(sessions, sid, key, to, TaskActor::systemActor(), gated); };
+            for (const char* k : {"form@song", "harmony@song", "motif@song"})
+                for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded}) QVERIFY(move(k, to).ok());
+            QVERIFY(move("bass@s02", TaskState::Ready).ok());
+            QVERIFY(move("bass@s02", TaskState::Running).ok());
+            const auto made = mgtest::produceCandidate(song, sessions, sid, "bass@s02", "main");
+            QVERIFY(made.ok());
+            QVERIFY(move("bass@s02", TaskState::WaitingApproval).ok());
+
+            Composition c = song.snapshot("main").value().envelope.score;
+            if (swapped) {
+                std::swap(c.sections[1], c.sections[2]);
+                c.sections[1].startBar = 4;
+                c.sections[2].startBar = 12;
+            } else {
+                c.sections[1].label = "Strophe";
+            }
+            auto head = song.snapshot("main").take();
+            ws::ChangeRequest q{"main", head.token.str(), head.envelope, ws::ChangeKind::ManualEdit, "sections", "song", {}};
+            q.proposed.score = c;
+            QVERIFY(song.commit(q, ws::Actor::user()).ok());
+            panel.refresh();
+            QCOMPARE(panel.itemCount(), 1);
+            QVERIFY(panel.items().front().stale && panel.selectRow(0));
+            QCOMPARE(panel.previewReplacementSelected(), !swapped);
+            QVERIFY(panel.lastReplacement());
+            if (!swapped) {
+                QVERIFY(panel.lastReplacement()->kind == ReplacementKind::Offered);
+                continue;
+            }
+            QVERIFY(panel.lastReplacement()->kind == ReplacementKind::Refused);
+            QVERIFY2(panel.statusText().startsWith("Not done: no replacement") && panel.statusText().contains("sections bar 5: was verse, is chorus"),
+                     qPrintable(panel.statusText()));
+            QCOMPARE(panel.itemCount(), 1);  // the candidate still waits
+            QCOMPARE(panel.items().front().candidate, made.value().recordHash);
+            QVERIFY(panel.items().front().replacedBy.empty());
+        }
+    }
+
     void refusalReasonStaysUntilThePersonActs() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;

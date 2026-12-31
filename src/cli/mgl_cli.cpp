@@ -30,6 +30,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
@@ -775,6 +776,12 @@ int cmdCompile(const Args& a) {
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
+    if (base) {  // MG-4820: a plan has no place for fitted words; the base file keeps them unless --project writes over it
+        std::error_code ec2;
+        const bool over = a.has("project") && std::filesystem::equivalent(pathFromUtf8(a.get("project")), pathFromUtf8(a.get("base")), ec2);
+        const std::string lost = midi::droppedWordsText(midi::fittedWordsText(*base), over ? "" : "the base song");
+        if (!lost.empty()) std::cerr << "note: " << lost << "\n";
+    }
     if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160, MG-5373: a renamed part draws its engine notes again; say so first
         if (const auto parts = mgl::renamedParts(*base, *doc); !parts.empty()) {
             const std::string added = mgl::joinedNames(parts.added);

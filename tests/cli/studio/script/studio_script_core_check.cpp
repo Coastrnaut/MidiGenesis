@@ -344,11 +344,11 @@ void atomicChecks() {
         EXPECT(versions(p) == n0 + 2, "A5 lines 2 and 3 stayed on main (partial state)");
         EXPECT(r.env["result"]["draft"].isNull(), "A5 no draft in per-line mode");
     }
-    // A6 the target moved before the commit: stale, nothing committed by the script.
-    {
-        const std::string p = newProject("a6");
+    // A6 the target moved before the commit, or (MG-4929) after the script looked at it: stale, nothing committed by the script.
+    for (const std::string moment : {"commit", "store"}) {
+        const std::string p = newProject("a6" + moment);
         st::setScriptProbeForTest([&](std::string_view point, int) {
-            if (point != "commit") return;
+            if (point != moment) return;
             const Json h = head(p);
             studio({"lock", "add", "--kind", "region", "--start-bar", "10", "--end-bar", "11", "--reason", "other writer", "--base-revision",
                     h["revision"].asString()},

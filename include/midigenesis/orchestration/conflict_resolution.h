@@ -28,7 +28,7 @@ inline constexpr const char* kCandidateConflictEvent = "candidate.conflict";
 inline constexpr const char* kCandidateRebasedEvent = "candidate.rebased";
 
 struct ConflictReason {
-    std::string kind;    // write | id | read | lock | constraint | plan | track | recheck
+    std::string kind;    // write | id | read | lock | constraint | plan | section (MG-4967) | track | recheck
     std::string detail;  // e.g. "Bass@10", "note:12", "harmony bars 10", "tempo", "plan", "Tuba", "ingest.lock"
     bool operator==(const ConflictReason&) const = default;
 };

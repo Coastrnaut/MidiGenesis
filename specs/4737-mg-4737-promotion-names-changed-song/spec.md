@@ -163,6 +163,7 @@ A person whose song did not change under the draft sees no new text.
   the same words, apart from the shortening in the window.
 - **FR-007**: When nothing changed underneath and the draft takes out no newer notes in the sense of FR-009, no answer, field or text MUST differ from before.
 - **FR-008**: Reports of merges (not promotions) MUST stay as they are, also for tracks on the percussion channel.
+  (Newer notes are added to them by MG-4929.)
 - **FR-009**: A promotion MUST report the newer notes it takes out when the draft has none of the changes made to the song's notes since
   an older version: the parts, their bars, the number of notes, and that version. All of the last 50 versions before the common one MUST
   be looked at, and the oldest that fits MUST be named. A draft that keeps even one of the newer note changes MUST NOT be named. Every

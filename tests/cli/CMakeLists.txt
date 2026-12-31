@@ -1092,6 +1092,18 @@ add_test(NAME cli.mg4818.locked_tuning_commands COMMAND mg_core_tests mg4818_loc
     $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/mg4818_commands")
 set_tests_properties(core.mg4818.locked_tuning_rule core.mg4818.locked_tuning_songs core.mg4818.locked_tuning_mcp cli.mg4818.locked_tuning_commands
     PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4818_locked_tuning_check [a-z]+: OK")
+# MG-4820: a locked note stays in its track; fitted words that a compile drops are named.
+mg_test_program(mg_core_tests mg4820_locked_note_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mg4820_locked_note_check.cpp")
+target_link_libraries(mg4820_locked_note_check PRIVATE mg_mcp mg_core mg_test_harness)
+target_include_directories(mg4820_locked_note_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mg4820_locked_note_check)
+add_test(NAME core.mg4820.locked_note_rule COMMAND mg_core_tests mg4820_locked_note_check rule)
+add_test(NAME core.mg4820.locked_note_songs COMMAND mg_core_tests mg4820_locked_note_check songs)
+add_test(NAME core.mg4820.dropped_words_mcp COMMAND mg_core_tests mg4820_locked_note_check mcp "${CMAKE_CURRENT_BINARY_DIR}/mg4820_mcp")
+add_test(NAME cli.mg4820.dropped_words_commands COMMAND mg_core_tests mg4820_locked_note_check commands
+    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/mg4820_commands")
+set_tests_properties(core.mg4820.locked_note_rule core.mg4820.locked_note_songs core.mg4820.dropped_words_mcp cli.mg4820.dropped_words_commands
+    PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4820_locked_note_check [a-z]+: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
     "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/musicxml/tempo_key_changes.mgproj"
@@ -2261,6 +2273,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4772: `midigenesis_ws album set --made-from` (in process, folders in a temporary directory).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests test_mg4772_ws_album workspace_qt/test_mg4772_ws_album.cpp)
+    target_link_libraries(test_mg4772_ws_album PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(test_mg4772_ws_album PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_mg4772_ws_album)
+    add_test(NAME cli.mg4772.ws_album COMMAND mg_qt_tests test_mg4772_ws_album)
+    set_tests_properties(cli.mg4772.ws_album PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4737: `midigenesis_ws promote` names what changed in the song since the draft (in process, folders in a temporary directory).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests test_mg4737_ws_promote workspace_qt/test_mg4737_ws_promote.cpp)
@@ -2948,6 +2970,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         set_tests_properties(backlog.mg4159.${_mg4159_mode} PROPERTIES PASS_REGULAR_EXPRESSION "merge_drops_${_mg4159_mode}: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+endif()
+# MG-4841: the song's own plan again over every kind of lock, and refusals that name the lock.
+mg_test_program(mg_core_tests mg4841_same_plan_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mg4841_same_plan_check.cpp")
+target_link_libraries(mg4841_same_plan_check PRIVATE mg_core mg_test_harness)
+target_include_directories(mg4841_same_plan_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mg4841_same_plan_check)
+add_test(NAME core.mg4841.same_plan_rule COMMAND mg_core_tests mg4841_same_plan_check rule)
+set_tests_properties(core.mg4841.same_plan_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4841_same_plan_check rule: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4841.same_plan_commands COMMAND mg_core_tests mg4841_same_plan_check commands
+        $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/mg4841_commands")
+    set_tests_properties(cli.mg4841.same_plan_commands PROPERTIES PASS_REGULAR_EXPRESSION "mg4841_same_plan_check commands: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-4263 backlog.mg4263.ac01, ac02, ac04 to ac07: a merge limited to a track or bars keeps the rest of the draft mergeable and
 # names it; a missing track or bars and a merge that takes nothing give the real reason; planted faults inside.

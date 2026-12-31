@@ -720,6 +720,8 @@ public:
     void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
     std::optional<std::string> storedBlobBytesForTest(std::string_view hash) const;  // as they are stored, unchecked (MG-4387)
+    // MG-4930: the record of a version is lost, so the versions before it are unknown (returns false if absent).
+    bool loseRevisionForTest(const RevisionId& id);
 
     struct State;
 

@@ -20,4 +20,11 @@ QString changedSinceDraftText(const ws::ChangedSinceDraft& changed);
 // The same, set apart below other text ("\n\n" first); empty when there is nothing to say.
 QString changedSinceDraftBelow(const ws::ChangedSinceDraft& changed);
 
+// MG-4931: waiting edits are saved before a promote question, because it is about exact versions. The question says so (set apart as above),
+// and after No (or a refusal) the second sentence stands instead of "nothing was changed".
+QString editsSavedForQuestion();
+QString savedEditsStay();
+// The same for a refusal because the song itself has changed: it says nothing about the rest of the song.
+QString savedEditsKept();
+
 }  // namespace mg::gui

@@ -15,24 +15,34 @@ namespace changed_song {
 
 using namespace mg;
 
-enum class Case { Changed, NewerNotes, ChangedBack, Undone, Unchanged };
+// Moved (MG-4967): bars 3-4 were the Chorus when the draft was written and are the Verse now.
+enum class Case { Changed, NewerNotes, ChangedBack, Undone, Moved, Unchanged };
 // The draft was made from the score before the newest notes.
 inline bool oldScore(Case which) { return which == Case::NewerNotes || which == Case::ChangedBack || which == Case::Undone; }
 
 inline const std::string kChords = "The song's chords have changed since this draft was written; its notes may not fit in: Bass (bars 3-4).";
 inline const std::string kPlan = "The song's plan has changed since this draft was written: section Chorus, tempo.";
+inline const std::string kMoved = "Other sections stand where this draft writes: sections bars 3-4: was Chorus, is Verse.";
 inline std::string newerNotes(std::uint64_t version) {
     return "This draft takes out newer notes of the song: Lead, bars 3-4 (2 notes). It has none of the changes made to the song's notes since version " +
            std::to_string(version) + ".";
 }
+inline std::string newerNotesOfMerge(std::uint64_t version, const std::string& parts = "Lead, bars 3-4 (2 notes)") {
+    return "This merge takes out newer notes of the song: " + parts +
+           ". What it brings has none of the changes made to the song's notes since version " + std::to_string(version) + ".";
+}
+// MG-4930
+inline std::string unreadVersion(std::uint64_t version) {
+    return "Version " + std::to_string(version) + " of the song cannot be read, so this comparison is incomplete: newer notes that would go may not be named here.";
+}
 // No sentence of this feature.
 inline bool silent(const std::string& text) {
-    for (const char* part : {"since this draft was written", "takes out newer notes", "Look at these parts again"})
+    for (const char* part : {"since this draft was written", "takes out newer notes", "comparison is incomplete", "Other sections stand", "Look at these parts again"})
         if (text.find(part) != std::string::npos) return false;
     return true;
 }
 inline bool silent(const Json& report) {
-    for (const char* field : {"interference", "stale_parts", "plan_changes", "newer_notes", "changed_since_draft"})
+    for (const char* field : {"interference", "stale_parts", "moved_sections", "plan_changes", "newer_notes", "unread_versions", "changed_since_draft"})
         if (report.contains(field)) return false;
     return true;
 }
@@ -69,6 +79,12 @@ inline Composition song() {
     }
     return c;
 }
+inline Composition song(Case which, bool swapped = false) {
+    Composition c = song();
+    if (which == Case::Moved)
+        for (int i = 0; i < 2; ++i) c.sections.push_back(Section{(i == 0) != swapped ? "Verse" : "Chorus", "verse", i * 2, 2, 0.5, 0.5, false});
+    return c;
+}
 inline mgl::Document plan(int tempo, int chorusBars) {
     const auto read = mgl::parseText("MGL 1\nCOMPOSITION \"Changed song\"\nKEY C_MAJOR\nTEMPO " + std::to_string(tempo) +
                                      "\nSECTION Verse 4 BARS\nSECTION Chorus " + std::to_string(chorusBars) + " BARS\n");
@@ -92,7 +108,7 @@ inline ws::RevisionEnvelope head(ws::WorkspaceService& s, const std::string& bra
 
 // The song before the draft is stored. Returns the number of the version that the draft was made from.
 inline std::uint64_t before(ws::WorkspaceService& s, Case which) {
-    const std::uint64_t version = save(s, "main", envelope(song(), plan(110, 4)), "the song");
+    const std::uint64_t version = save(s, "main", envelope(song(which), plan(110, 4)), "the song");
     if (!oldScore(which)) return version;
     ws::RevisionEnvelope e = head(s);
     int& bass = e.score.tracks[1].notes[0].pitch;
@@ -110,14 +126,41 @@ inline std::uint64_t before(ws::WorkspaceService& s, Case which) {
     }
     return version;
 }
-inline ws::RevisionEnvelope draft() {
-    ws::RevisionEnvelope e = envelope(song(), plan(110, 4));
+inline ws::RevisionEnvelope draft(Case which = Case::Changed) {
+    ws::RevisionEnvelope e = envelope(song(which), plan(110, 4));
     for (Note& n : e.score.tracks[1].notes)
         if (const int bar = e.score.timeMap.tickToBar(n.start).bar; bar == 2 || bar == 3) n.pitch += 5;
     return e;
 }
+// MG-4929: the song with two newest lead notes and the branch "idea" that moves the bass of bars 3-4. `old`: the idea was made from the score
+// before those notes. The bass is on drums, so that the merge has no musical finding to accept. Returns the number of the version before them.
+inline std::uint64_t beforeMerge(ws::WorkspaceService& s, bool old) {
+    const auto drums = [](ws::RevisionEnvelope e) {
+        e.score.tracks[1].role = TrackRole::Drums;
+        e.score.tracks[1].channel = kPercussionChannel;
+        return e;
+    };
+    const std::uint64_t version = save(s, "main", drums(envelope(song(), plan(110, 4))), "the song");
+    ws::RevisionEnvelope now = head(s);
+    addNote(now.score, 0, 2, 2, 79);
+    addNote(now.score, 0, 3, 2, 81);
+    save(s, "main", now, "two lead notes");
+    if (!s.createBranch("idea", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok()) throw std::runtime_error("no branch");
+    ws::RevisionEnvelope idea = drums(draft());
+    if (!old) {
+        idea = now;
+        idea.score.tracks[1].notes = draft().score.tracks[1].notes;
+    }
+    save(s, "idea", idea, "the idea");
+    return version;
+}
 // What happens to the song while the draft waits.
 inline void after(ws::WorkspaceService& s, Case which) {
+    if (which == Case::Moved) {
+        ws::RevisionEnvelope moved = head(s);
+        moved.score.sections = song(which, true).sections;
+        save(s, "main", moved, "Verse and Chorus change places");
+    }
     if (which != Case::Changed) return;
     ws::RevisionEnvelope e = head(s);
     for (const int bar : {2, 3}) e.score.chords[static_cast<std::size_t>(bar)] = chord(e.score, bar, 9, true);

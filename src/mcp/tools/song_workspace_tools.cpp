@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -163,6 +164,9 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     if (!parsed.ok()) return errorOutcome("mcp.song.score: the score is not JSON");
     auto score = compositionFromJson(parsed.value());  // validated again by the envelope
     if (!score.ok()) return fail(score.error());
+    if (a.contains("made_from"))  // MG-4772
+        if (const auto current = ws::checkMadeFrom(svc, head.value(), a["made_from"].asString(), &score.value()); !current.ok())
+            return fail(current.error());
     return storeProposal(a, ctx, svc, head.value(), std::move(score).take());
 }
 
@@ -174,6 +178,8 @@ ToolOutcome proposeScoreOrCandidate(const Json& a, ToolContext& ctx) {
     const bool score = a.contains("score"), session = a.contains("session_id"), candidate = a.contains("candidate_id");
     if (session != candidate || score == candidate)
         return fail("mcp.song.propose_input", "give the changed song in one way: score, or session_id together with candidate_id; nothing was stored");
+    if (candidate && a.contains("made_from"))
+        return fail("mcp.song.propose_input", "made_from is only used with score: the server knows which version a candidate was made from; nothing was stored");
     if (score) return propose(a, ctx);
 
     if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
@@ -451,11 +457,15 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
     if (byCandidate) {  // MG-3953
         Json candidateId = parse(kCandidateIdSchema);
         candidateId["description"] = Json("a candidate of this session, made from the project with root_id song");
+        Json madeFrom = parse(kRevisionTokenSchema);  // MG-4772
+        madeFrom["description"] = Json("with score: the revision token that came with the score you changed. If the song has changed since, the "
+                                       "proposal is refused and the newer notes that it lacks are named");
         proposeIn = objectSchema({{"base_revision", parse(kRevisionTokenSchema)},
                                   {"score", stringSchema(2, kMaxScoreText, "the complete changed score as canonical JSON text (from song.read with include_score); "
                                                                            "leave it out when you give a candidate")},
                                   {"session_id", parse(kSessionIdSchema)},
                                   {"candidate_id", candidateId},
+                                  {"made_from", madeFrom},
                                   {"reason", stringSchema(1, 500, "one line describing the change")}},
                                  {"base_revision"});
     }
@@ -527,11 +537,14 @@ void registerSongMergeTools(ToolRegistry& r) {
       "operation":{"type":"string","enum":["merge","promote"]},"applied":{"type":"boolean"},"target":{"type":"object"},
       "incoming_revision":{"type":"string"},"ancestor_revision":{"type":"string"},"taken":{"type":"array","items":{"type":"string"}},
       "conflicts":{"type":"array","items":{"type":"object"}},"renumbered":{"type":"array","items":{"type":"object"}},"stale_parts":{"type":"array","items":{"type":"object","required":["track","track_name","from","kinds","bars"],"properties":{"track":{"type":"integer"},"track_name":{"type":"string"},"from":{"type":"string","enum":["song","draft"]},"kinds":{"type":"array","items":{"type":"string"}},"bars":{"type":"array","items":{"type":"integer"}}}}},"left_out":{"type":"array","items":{"type":"object","required":["part","reason"],"properties":{"part":{"type":"string"},"reason":{"type":"string"}}}},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
-    Json promoteOut = out;  // MG-4737: only a promotion says what changed in the song since the draft, and only when something did
+    // MG-4929: a merge names the newer notes that it takes out, only when there are any.
+    out["properties"]["newer_notes"] = parse(R"J({"type":"object","required":["since_version","since_revision","parts"],"properties":{"since_version":{"type":"integer"},"since_revision":{"type":"string"},"parts":{"type":"array","items":{"type":"object"}}}})J");
+    out["properties"]["unread_versions"] = parse(R"J({"type":"array","items":{"type":"integer"}})J");  // MG-4930
+    out["properties"]["changed_since_draft"] = parse(R"J({"type":"string"})J");
+    Json promoteOut = out;  // MG-4737: only a promotion also says what else changed in the song since the draft, and only when something did
     promoteOut["properties"]["interference"] = parse(R"J({"type":"array","items":{"type":"object"}})J");
+    promoteOut["properties"]["moved_sections"] = parse(R"J({"type":"array","items":{"type":"string"}})J");  // MG-4967
     promoteOut["properties"]["plan_changes"] = parse(R"J({"type":"array","items":{"type":"string"}})J");
-    promoteOut["properties"]["newer_notes"] = parse(R"J({"type":"object","required":["since_version","since_revision","parts"],"properties":{"since_version":{"type":"integer"},"since_revision":{"type":"string"},"parts":{"type":"array","items":{"type":"object"}}}})J");
-    promoteOut["properties"]["changed_since_draft"] = parse(R"J({"type":"string"})J");
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
             "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "

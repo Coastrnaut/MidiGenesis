@@ -1661,16 +1661,23 @@ void StudioShell::consolidateDocks() {
                                        .arg(static_cast<qulonglong>(merged.taken)) +
                                    changed;
                         });
-                        b->setPromotionNotes([this, &s, shown](const ws::SessionId& sid) -> Result<QString> {
+                        b->setPromotionNotes([this, &s, shown](const ws::SessionId& sid) -> Result<SessionControlsBar::Notes> {
+                            const auto* openSong = w_->document();
+                            const QString storedBefore = openSong ? openSong->committedRevisionToken() : QString();
                             // The person's own waiting edits are part of the song they are asked about.
                             if (const QString why = storePendingEdits(); !why.isEmpty())
                                 return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
+                            const bool waiting = openSong && openSong->committedRevisionToken() != storedBefore;  // a version was stored for the question
+                            // MG-4931: after the save, a refusal says what stays; the bar adds "Main is unchanged" only to the others.
+                            const auto refused = [waiting](const Error& e) {
+                                return waiting ? Error{"ws.edits.saved", e.message + ". " + savedEditsStay().toStdString()} : e;
+                            };
                             auto view = s.sessions.load(sid);
-                            if (!view.ok()) return view.error();
+                            if (!view.ok()) return refused(view.error());
                             auto found = orch::draftChanges(s.song, view.value());
-                            if (!found.ok()) return found.error();
+                            if (!found.ok()) return refused(found.error());
                             *shown = found.value().shown;
-                            return changedSinceDraftBelow(found.value().changed);
+                            return SessionControlsBar::Notes{changedSinceDraftBelow(found.value().changed) + (waiting ? editsSavedForQuestion() : QString()), waiting};
                         });
                         return b;
                     }),

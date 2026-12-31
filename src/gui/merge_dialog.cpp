@@ -1,7 +1,9 @@
 #include "merge_dialog.h"
 #include <algorithm>
 #include <map>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <QComboBox>
@@ -9,6 +11,7 @@
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
@@ -17,7 +20,9 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "midigenesis/workspace/changed_since_draft.h"
 #include "midigenesis/workspace/stale_parts.h"
+#include "promotion_notice.h"
 
 namespace mg::gui {
 
@@ -75,6 +80,19 @@ MergeDialog::MergeDialog(StudioDocument* doc, StableId activeTrack, QWidget* par
     table_->horizontalHeader()->setStretchLastSection(true);
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     lay->addWidget(table_);
+    findingsText_ = new QLabel(tr("The merged song would have these problems. Tick each one that you accept; Merge stores the song when all are ticked."), this);
+    findingsText_->setObjectName("mergeFindingsText");
+    findingsText_->setWordWrap(true);
+    lay->addWidget(findingsText_);
+    findings_ = new QListWidget(this);
+    findings_->setObjectName("mergeFindings");
+    findings_->setAccessibleName(tr("Problems of the merged song to accept"));
+    lay->addWidget(findings_);
+    newerNotes_ = new QLabel(this);
+    newerNotes_->setObjectName("mergeNewerNotes");
+    newerNotes_->setWordWrap(true);
+    newerNotes_->setFocusPolicy(Qt::TabFocus);
+    lay->addWidget(newerNotes_);
     status_ = new QLabel(this);
     status_->setObjectName("mergeStatus");
     status_->setWordWrap(true);
@@ -91,6 +109,18 @@ MergeDialog::MergeDialog(StudioDocument* doc, StableId activeTrack, QWidget* par
         if (mergeNow()) accept();
     });
     connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    for (auto* choice : {source_, scope_}) connect(choice, &QComboBox::currentIndexChanged, this, [this] { dropPrepared(); });
+    for (auto* bar : {fromBar_, toBar_}) connect(bar, &QSpinBox::valueChanged, this, [this] { dropPrepared(); });
+    dropPrepared();
+}
+
+void MergeDialog::dropPrepared() {
+    staged_.reset();
+    rows_.clear();
+    table_->setRowCount(0);
+    findings_->clear();
+    showFindings({});
+    merge_->setEnabled(false);
     status_->setText(tr("Choose what to merge, then Prepare. Nothing is written until you press Merge."));
 }
 
@@ -117,10 +147,7 @@ bool MergeDialog::prepare() {
 
 bool MergeDialog::prepareFrom(const QString& source, const ws::MergeScope& scope) {
     QString why;
-    staged_.reset();
-    rows_.clear();
-    table_->setRowCount(0);
-    merge_->setEnabled(false);
+    dropPrepared();
     auto staged = doc_->stageMerge(source, scope, &why);
     if (!staged) {
         status_->setText(tr("Not prepared (%1): %2").arg(doc_->lastErrorCode(), why));
@@ -148,7 +175,9 @@ bool MergeDialog::prepareFrom(const QString& source, const ws::MergeScope& scope
             if (c != ws::ConflictChoice::Manual) choice->addItem(choiceText(c), static_cast<int>(c));
         if (isLeftBehind(row)) choice->setCurrentIndex(std::max(0, choice->findData(static_cast<int>(ws::ConflictChoice::TakeIncoming))));
         table_->setCellWidget(r, 5, choice);
+        connect(choice, &QComboBox::currentIndexChanged, this, [this] { showFindings(tickedFindings()); });
     }
+    showFindings({});
     // MG-4159: a merge that would take nothing and asks nothing says so, and there is nothing to merge. As on the command line, a merge is nothing taken when it takes nothing and no row offers a choice (the plan
     // question and a locked item have keep current as their only answer); answering real conflicts "keep current" is a decision.
     const bool nothingTaken = staged_->applied.empty() &&
@@ -207,7 +236,47 @@ ws::ConflictChoice MergeDialog::choiceIn(int row) const {
     return static_cast<ws::ConflictChoice>(box ? box->currentData().toInt() : 0);
 }
 
-// MG-5350: the choices are answers to rows, so they stand for every row that is still the same.
+std::vector<ws::ConflictResolution> MergeDialog::choices() const {
+    std::vector<ws::ConflictResolution> res;
+    for (int r = 0; r < static_cast<int>(rows_.size()); ++r) res.push_back({rows_[static_cast<std::size_t>(r)].key, choiceIn(r), std::nullopt});
+    return res;
+}
+
+MergeDialog::Ticks MergeDialog::tickedFindings() const {
+    Ticks ticks;
+    for (int i = 0; i < findings_->count(); ++i)
+        if (const auto* line = findings_->item(i); line->checkState() == Qt::Checked) ticks.emplace(line->data(Qt::UserRole).toString(), line->text());
+    return ticks;
+}
+
+void MergeDialog::showFindings(const Ticks& ticks) {
+    findings_->clear();
+    std::vector<ws::SemanticFinding> found;
+    QString newer;
+    const auto look = [&](const ws::StagedMerge& ready) {
+        found = ws::semanticFindings(ready);
+        if (auto* service = doc_->workspaceService()) newer = changedSinceDraftText(ws::newerNotesOfMerge(*service, ready));
+    };
+    if (staged_ && staged_->clean()) {
+        look(*staged_);
+    } else if (staged_) {  // choices that cannot be combined are refused by Merge, with the reason
+        if (const auto ready = ws::resolveConflicts(*staged_, choices()); ready.ok()) look(ready.value());
+    }
+    newerNotes_->setText(newer);
+    newerNotes_->setVisible(!newer.isEmpty());
+    for (const auto& f : found) {
+        auto* line = new QListWidgetItem(q(ws::semanticFindingText(f)), findings_);
+        line->setData(Qt::UserRole, q(f.key));
+        line->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
+        line->setCheckState(ticks.count({q(f.key), line->text()}) ? Qt::Checked : Qt::Unchecked);
+    }
+    findingsText_->setVisible(!found.empty());
+    findings_->setVisible(!found.empty());
+}
+
+int MergeDialog::openFindings() const { return findings_->count() - static_cast<int>(tickedFindings().size()); }
+
+// MG-5350: the choices are answers to rows, so they stand for every row that is still the same. MG-4773: so do the ticks.
 bool MergeDialog::prepareAgain() {
     const auto applied = staged_->applied;  // names only, so a newer version of the source counts as different too
     const ws::RevisionId incoming = staged_->incomingRevision;
@@ -216,6 +285,7 @@ bool MergeDialog::prepareAgain() {
     for (int r = 0; r < static_cast<int>(rows.size()); ++r) choices.push_back(choiceIn(r));
     const QString source = preparedFrom_;
     const ws::MergeScope scope = preparedScope_;
+    const Ticks ticks = tickedFindings();
     if (!prepareFrom(source, scope)) return false;
     bool same = incoming == staged_->incomingRevision && applied == staged_->applied && rows.size() == rows_.size();
     for (std::size_t now = 0; now < rows_.size(); ++now) {
@@ -225,6 +295,8 @@ bool MergeDialog::prepareAgain() {
         });
         if (was == rows.end() || !setChoice(static_cast<int>(now), choices[static_cast<std::size_t>(was - rows.begin())])) same = false;
     }
+    showFindings(ticks);
+    if (openFindings() > 0) same = false;  // a finding that the person hasn't seen
     if (!same)  // owner wording, draft
         status_->setText(tr("Branch %1 has a new version, so the merge was prepared again. Nothing was merged: look at it, then press Merge.").arg(doc_->activeBranch()) +
                          QLatin1Char(' ') + status_->text());
@@ -255,6 +327,11 @@ bool MergeDialog::askChangedBranch() {
 
 bool MergeDialog::mergeNow() {
     if (!staged_) return false;
+    if (const int open = openFindings(); open > 0) {
+        status_->setText(tr("Not merged: %1 problem(s) are not ticked. Nothing was written.").arg(open));
+        findings_->setFocus();
+        return false;
+    }
     QString why, numbers;
     const auto refused = [&] {
         status_->setText(tr("Not merged (%1): %2").arg(doc_->lastErrorCode(), why));
@@ -264,14 +341,15 @@ bool MergeDialog::mergeNow() {
     for (;;) {
         if (!doc_->activeBranchIsAt(staged_->currentRevision) && !prepareAgain()) return false;
         if (!askChangedBranch()) return false;
-        std::vector<ws::ConflictResolution> res;
-        for (int r = 0; r < static_cast<int>(rows_.size()); ++r) res.push_back({rows_[static_cast<std::size_t>(r)].key, choiceIn(r), std::nullopt});
-        if (doc_->commitMerge(*staged_, res, tr("Merge from %1").arg(preparedFrom_), &why, &numbers)) break;
+        std::vector<StudioDocument::ApprovedFinding> approved;
+        for (const auto& [key, sentence] : tickedFindings()) approved.push_back({key.toStdString(), sentence.toStdString()});
+        if (doc_->commitMerge(*staged_, choices(), tr("Merge from %1").arg(preparedFrom_), &why, &numbers, approved)) break;
         // Another writer stored after the yes, so nothing was merged: the newer change is asked in its turn.
         if (doc_->lastErrorCode() != QLatin1String("ws.service.stale") || doc_->activeBranchIsAt(staged_->currentRevision)) return refused();
     }
     status_->setText(tr("Merged into %1.").arg(doc_->activeBranch()));
     if (!numbers.isEmpty()) status_->setText(status_->text() + tr(" New numbers: %1.").arg(numbers));  // MG-5351
+    if (!newerNotes_->text().isEmpty()) status_->setText(status_->text() + QLatin1Char(' ') + newerNotes_->text());  // MG-4929
     return true;
 }
 

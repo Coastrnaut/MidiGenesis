@@ -57,7 +57,11 @@ public:
     void setTypedTextKeeper(TypedTextKeeper k) { keepTyped_ = std::move(k); }
     // MG-4737: called before the question. The text is what the person should know, added to the question (empty: nothing to say). An
     // error is shown and nothing is asked. The host promotes exactly the versions that this text was made for, or refuses.
-    using PromotionNotes = std::function<mg::Result<QString>(const mg::ws::SessionId& session)>;
+    struct Notes {
+        QString below;            // text under the question
+        bool editsSaved = false;  // MG-4931: waiting edits were saved for the question
+    };
+    using PromotionNotes = std::function<mg::Result<Notes>(const mg::ws::SessionId& session)>;
     void setPromotionNotes(PromotionNotes n) { promotionNotes_ = std::move(n); }
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:

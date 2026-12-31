@@ -4,6 +4,7 @@
 
 #include <map>
 
+#include "../../../core_standalone/moved_section_song.h"
 #include "midigenesis/workspace/stale_parts.h"
 #include "reports_common.h"
 #include "studio_proposal_records.h"
@@ -126,6 +127,31 @@ void proposals(bool accept) {
         if (p["state"].asString() == "stale") EXPECT(p["detail"].asString().find("chords bars 5") != std::string::npos, "it names what changed and where: " + p.dump());
 }
 
+// MG-4967: the bass was made for C in bars 9-12. After B and C have changed places it is refused; after another name for C it is accepted.
+void movedSection() {
+    for (const bool swapped : {true, false}) {
+        Song song(moved_song::song());
+        const std::string reviewed = song.head().revision.id.str();
+        const std::string id = propose(song, "bass", moved_song::addBass);
+        song.edit(swapped ? "B and C change places" : "another name", [&](Composition& c) {
+            if (swapped) moved_song::swapSections(c, 1, 2);
+            else c.sections[2].label = "Refrain";
+        });
+        const std::string head = song.head().revision.id.str();
+        const std::size_t versions = song.versions(), events = song.events();
+        const Json row = song.studio({"proposals", "check"}).result()["proposals"].asArray().at(0);
+        EXPECT(row["state"].asString() == (swapped ? "stale" : "fits"), "the list knows it before: " + row.dump());
+        if (swapped) EXPECT(row["detail"].asString().find(moved_song::kSwapped) != std::string::npos, "and says where: " + row.dump());
+        const Answer a = song.studio({"proposals", "accept", id, "--base", reviewed, "--merge-stale"});
+        if (swapped) {
+            EXPECT(a.code == 7 && a.error() == "ws.proposal.context_stale" && a.out.find(moved_song::kSwapped) != std::string::npos, "it is refused: " + a.text());
+            EXPECT(song.head().revision.id.str() == head && song.versions() == versions && song.events() == events, "nothing is stored");
+        } else {
+            EXPECT(a.code == 0 && a.result()["applied"].asBool() && song.notes().tracks.size() == 2, "a name is no reason: " + a.text());
+        }
+    }
+}
+
 // A merge of the whole song takes notes and tracks; chords come with a bar range.
 Json mergeReport(Song& song, const std::string& from, const std::string& bars = {}) {
     std::vector<std::string> args{"branch", "merge", "--branch", "main", "--from", from, "--dry-run"};
@@ -186,8 +212,9 @@ MG_TEST_MAIN_ARGS(stale_parts_check, int argc, char** argv) {
         if (mode == "proposals") proposals(false);
         else if (mode == "accept") proposals(true);
         else if (mode == "merge_flags") mergeFlags();
+        else if (mode == "moved_section") movedSection();
         else {
-            std::printf("usage: stale_parts_check proposals|accept|merge_flags\n");
+            std::printf("usage: stale_parts_check proposals|accept|merge_flags|moved_section\n");
             return 2;
         }
     } catch (const std::exception& e) {

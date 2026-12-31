@@ -295,11 +295,25 @@ std::string trackPart(const Composition& before, const Composition& after, const
     return key + " is locked";
 }
 
-std::string notePart(const Composition& before, const std::string& key) {
+// MG-4820: " (it would move to track 'Bass')" when `after` holds the locked note `n` of track `from` in another track only.
+std::string movedNote(const Composition& before, std::size_t from, const Note& n, const Composition& after) {
+    const Track* own = sameTrack(before, from, after);
+    std::size_t to = after.tracks.size();
+    for (std::size_t i = 0; i < after.tracks.size(); ++i)
+        for (const auto& x : after.tracks[i].notes) {
+            if (x.id != n.id) continue;
+            if (&after.tracks[i] == own) return {};
+            if (to == after.tracks.size()) to = i;
+        }
+    return to == after.tracks.size() ? std::string() : " (it would move to track " + laneLabel(after, to) + ")";
+}
+
+std::string notePart(const Composition& before, const Composition& after, const std::string& key) {
     for (std::size_t i = 0; i < before.tracks.size(); ++i)
         for (const auto& n : before.tracks[i].notes)
             if (n.locked && "note:" + std::to_string(n.id) == key)
-                return "note " + std::to_string(n.id) + " of track " + laneLabel(before, i) + " in " + barsOf(before.timeMap, n.start, soundEnd(n)) + " is locked";
+                return "note " + std::to_string(n.id) + " of track " + laneLabel(before, i) + " in " + barsOf(before.timeMap, n.start, soundEnd(n)) + " is locked" +
+                       movedNote(before, i, n, after);
     return key + " is locked";
 }
 
@@ -405,7 +419,7 @@ std::string pitchLocksText(const Composition& song) {
 std::string partOf(const Composition& before, const Composition& after, const std::string& key) {
     if (key == kTuningLockKey) return tuningChangeText(before, after);
     if (key.rfind("track:", 0) == 0) return trackPart(before, after, key);
-    if (key.rfind("note:", 0) == 0) return notePart(before, key);
+    if (key.rfind("note:", 0) == 0) return notePart(before, after, key);
     if (key.rfind("chord:", 0) == 0) return chordPart(before, key);
     if (key.rfind("section:", 0) == 0) return sectionPart(before, after, key.substr(8));
     if (key == "region:malformed") return "the region locks stored in the song cannot be read, so nothing in it may change";
@@ -498,7 +512,12 @@ std::string tuningChangeText(const Composition& before, const Composition& after
 }
 
 std::string lockKeyInWords(const Composition& before, const Composition& after, const std::string& key) {
-    return key == kTuningLockKey ? tuningChangeText(before, after) : key;
+    if (key == kTuningLockKey) return tuningChangeText(before, after);
+    if (key.rfind("note:", 0) == 0)
+        for (std::size_t i = 0; i < before.tracks.size(); ++i)
+            for (const auto& n : before.tracks[i].notes)
+                if (n.locked && "note:" + std::to_string(n.id) == key && !movedNote(before, i, n, after).empty()) return notePart(before, after, key);
+    return key;
 }
 
 std::string lockedMusicText(const Composition& song, std::size_t maxChars) {

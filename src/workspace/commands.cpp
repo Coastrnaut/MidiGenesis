@@ -10,6 +10,7 @@
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
+#include "midigenesis/workspace/made_from.h"        // MG-4772
 #include "midigenesis/workspace/revision_provenance.h"
 
 namespace mg::ws {
@@ -84,10 +85,14 @@ ChangeRequest changeFrom(WorkspaceService& svc, const Json& p) {
     // The base version's content; a stale base is reported by the service with the current token.
     const Snapshot s = unwrap(svc.snapshot(r.branch));
     RevisionEnvelope proposed = s.envelope;
-    if (p.contains("score") && !p["score"].isNull()) {
+    const bool hasScore = p.contains("score") && !p["score"].isNull(), hasMadeFrom = p.contains("madeFrom") && !p["madeFrom"].isNull();
+    if (hasMadeFrom && !hasScore) bad("parameter 'madeFrom' says which version the score was made from; give it with 'score'");
+    if (hasScore) {
         auto score = compositionFromJson(p["score"]);
         if (!score.ok()) bad("parameter 'score' is not a valid composition: " + score.error().message);
         Composition sent = std::move(score).take();
+        // MG-4772: a base that is no longer the newest is refused by the service, as without 'madeFrom'.
+        if (hasMadeFrom && r.baseToken == s.token.str()) unwrap(checkMadeFrom(svc, s, str(p, "madeFrom"), &sent));
         keepImportOrigin(sent, s.envelope.score);  // MG-4036: a sent score cannot make an imported song own
         // MG-4053: the studio edit's plan rule (envelopeWithScore), so the plan text never outlives an attached plan.
         proposed = unwrap(envelopeWithScore(s.envelope, std::move(sent), r.reason));

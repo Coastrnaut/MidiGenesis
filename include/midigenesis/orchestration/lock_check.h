@@ -25,7 +25,8 @@ std::vector<std::string> brokenLocks(const Composition& before, const Compositio
 // MG-4818: "the song's tuning would change from A to B, and track 'Lead' is locked"; with another key both keys are named, because
 // the tuning stands on the first note of the key. Empty when both songs sound in one tuning.
 std::string tuningChangeText(const Composition& before, const Composition& after);
-// One key of lockViolations for a short refusal: the key itself, and words where the key alone would say too little.
+// One key of lockViolations for a short refusal: the key itself, and words where the key alone would say too little (MG-4818: another
+// tuning; MG-4820: a locked note that would move to another track).
 std::string lockKeyInWords(const Composition& before, const Composition& after, const std::string& key);
 
 // MG-3947: what is locked in a song, as one list: "track 'Lead'; section 'B' (bars 5-8); region rl1, bars 5-8 of 'Bass' (notes);

@@ -492,6 +492,14 @@ set_tests_properties(backlog.cap_0534.ac02_stale_candidate_check PROPERTIES PASS
 # MG-5031: a parallel that only shows part by part is reported by the theory check and refuses no proposal.
 add_test(NAME backlog.mg_5031.proposal_still_accepted COMMAND mg_core_tests stale_candidate_check by_part)
 set_tests_properties(backlog.mg_5031.proposal_still_accepted PROPERTIES PASS_REGULAR_EXPRESSION "stale_candidate_check: OK by_part")
+# MG-4967: another section stands in the bars that a part was made for.
+mg_test_program(mg_core_tests moved_section_check workspace/stale_edit/moved_section_check.cpp)
+target_link_libraries(moved_section_check PRIVATE mg_core)
+mg_apply_flags(moved_section_check)
+foreach(_moved IN ITEMS rule refused carry)
+    add_test(NAME core.mg4967.${_moved} COMMAND mg_core_tests moved_section_check ${_moved})
+    set_tests_properties(core.mg4967.${_moved} PROPERTIES PASS_REGULAR_EXPRESSION "moved_section_check: OK")
+endforeach()
 
 # MG-1237: harmonic-context conflicts in parallel role batches (ac1 bars 5-8 named, planted footprint-only merge, ac2
 # no false positives). Qt-free, mock work functions only.

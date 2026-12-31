@@ -16,6 +16,9 @@ mg_reports_program(stale_parts_check)
 mg_reports_program(proposal_change_check)  # MG-3014
 mg_reports_program(changed_since_draft_check)
 target_link_libraries(changed_since_draft_check PRIVATE mg_mcp)
+mg_reports_program(answer_source_check)
+mg_reports_program(made_from_check)
+target_link_libraries(made_from_check PRIVATE mg_mcp)
 mg_reports_program(album_record_check)
 mg_reports_program(album_stage_command_check)
 mg_reports_program(album_slot_fields_check)
@@ -47,10 +50,25 @@ mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfac
 mg_reports_test(backlog.mg_3050.ac01_proposal_states stale_parts_check proposals)
 mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check accept)
 mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_check merge_flags)
+mg_reports_test(cli.mg4967.accept stale_parts_check moved_section)
+foreach(_answer IN ITEMS refused elsewhere older promoted)  # MG-4968
+    mg_reports_test(cli.mg4968.${_answer} answer_source_check ${_answer})
+endforeach()
 # MG-4737: a promotion names what changed in the song since the draft.
 foreach(_changed IN ITEMS mcp_promote branch_promote proposals_accept quiet)
     mg_reports_test(cli.mg4737.${_changed} changed_since_draft_check ${_changed})
 endforeach()
+# MG-4929: a merge names the newer notes that it takes out; a new song is stored only on the version that was checked.
+foreach(_merged IN ITEMS mcp_merge branch_merge stale_writers)
+    mg_reports_test(cli.mg4929.${_merged} changed_since_draft_check ${_merged})
+endforeach()
+# MG-4930: an older version that cannot be read does not end the search, and is named.
+mg_reports_test(cli.mg4930.unread_version changed_since_draft_check unread_version)
+# MG-4772: content that says which version it was made from.
+foreach(_route IN ITEMS command named propose compile)
+    mg_reports_test(cli.mg4772.${_route} made_from_check ${_route})
+endforeach()
+mg_reports_test(cli.mg4772.plan made_from_check plan "${CMAKE_CURRENT_BINARY_DIR}/made_from_plan")
 mg_reports_test(backlog.mg_3038.ac01_same_album_id album_record_check record "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/album_record")
 mg_reports_test(backlog.mg_3038.ac01_other_album_id_refused album_record_check other_id)
 mg_reports_test(backlog.mg_3823.ac01_album_stage_command album_stage_command_check command "${CMAKE_CURRENT_BINARY_DIR}/album_stage_command")

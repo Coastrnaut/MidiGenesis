@@ -5,6 +5,7 @@
 #include <tuple>
 
 #include "midigenesis/core/text.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/stale_edit.h"
 
@@ -74,6 +75,12 @@ ProposalCheck checkProposal(WorkspaceService& service, std::string_view candidat
     const StagedMerge& m = staged->merge;
     out.proposalBase = m.baseRevision.str();
     out.head = m.currentRevision.str();
+    if (std::string changed = changedAnswerSource(service, candidate, m.current.score); !changed.empty()) {  // MG-4968
+        out.state = "stale";
+        out.code = "ws.proposal.context_stale";
+        out.detail = std::move(changed);
+        return out;
+    }
     if (!m.clean()) {
         const auto locked = std::count_if(m.conflicts.begin(), m.conflicts.end(), [](const MergeConflict& c) { return c.reason == "locked"; });
         out.state = locked > 0 ? "locked" : "conflict";

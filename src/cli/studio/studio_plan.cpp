@@ -30,6 +30,7 @@
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/mgl_compile_guard.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/version_diff.h"
@@ -401,6 +402,8 @@ Result<Json> cmdPlanApply(Invocation& inv) {
     auto bridge = ws::DocumentBridge::attach(inv.service, inv.branch());
     if (!bridge.ok()) return Result<Json>(bridge.error());
     const ws::Snapshot head = bridge->head();
+    if (inv.params["made_from"].isString())  // MG-4772
+        if (const auto current = ws::checkMadeFrom(inv.service, head, inv.params["made_from"].asString(), nullptr); !current.ok()) return Result<Json>(current.error());
     // The studio's compile guard (MG-464): this command checks and previews in the same call, so the dry run is
     // current; replacing music that did not come from the current plan, or dropping words fitted to the melody (MG-4123),
     // needs the person's --replace.
@@ -567,7 +570,7 @@ void addPlanCommands(Registry& r) {
         "check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not "
         "from the current plan)",
         true, cmdPlanApply,
-        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan, and drop words fitted to the melody (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)"})js",
+        info(closed(branch + ", " + mgl + R"js(, "replace": {"type": "boolean", "description": "replace music that did not come from the current plan, and drop words fitted to the melody (--replace)"}, "plan_audit_id": {"type": "string", "pattern": "^[1-9][0-9]{0,17}$", "description": "MG-1236: the provider audit row of the exchange that wrote this plan; its model label and id are recorded with the version (--plan-audit-id)"}, "made_from": {"type": "string", "minLength": 1, "maxLength": 160, "description": "MG-4772: the version (id or token) the plan was made from; when the song has changed since, nothing is written and the changes are named (--made-from)"}, "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)"})js",
                     "\"mgl\""),
              applyOutput, "write",
              {{{"studio", "plan", "apply", "--mgl", "{song}", "--input", "{song}", "--replace", "--dry-run", "--json"}, 5,
