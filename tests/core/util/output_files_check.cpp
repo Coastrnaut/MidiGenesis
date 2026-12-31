@@ -109,7 +109,7 @@ void namesCase(const fs::path& dir) {
         put(third, "input");
         const auto ask = [&](const fs::path& out) { return mg::outputClash({{"--out", text(out)}}, {{"the input file", text(in)}}, noAnswer); };
         expect(ask(other) == "cannot tell whether --out and the input file are one file: " + text(other) + "; choose another name for --out; nothing was written", "not known, an input: " + ask(other));
-        expect(ask(in) == "--out names the input file: " + text(in) + "; nothing was written", "the same name needs no answer: " + ask(in));
+        expect(ask(in) == "--out is the input file: " + text(in) + "; nothing was written", "the same name needs no answer: " + ask(in));
         expect(ask(dir / "new name.mid").empty(), "a file that does not exist is no other file");
         const auto two = mg::outputClash({{"--out", text(other)}, {"--project", text(third)}}, {}, noAnswer);
         expect(two == "cannot tell whether --project and --out are one file: " + text(third) + "; choose another name for --project; nothing was written", "not known, two outputs: " + two);

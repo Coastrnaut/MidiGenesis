@@ -60,11 +60,14 @@ inline bool throughDanglingLink(const std::filesystem::path& target) {
 }
 }  // namespace detail
 
+// Asks the file system whether two existing names are one file; `ec` is set when it cannot say. Only a test gives another one.
+using FileIdentityQuestion = bool (*)(const std::filesystem::path&, const std::filesystem::path&, std::error_code&);
+
 // Whether a folder at or above `target` is the folder `dir`, by the file system's identity: a network path or a mapped drive
 // is another spelling of the same place. Existing links in `target` are resolved first, so a link inside `dir` that points
 // outside is outside. A `target` that does not exist yet is judged by the folders above it. Unknown when `dir` or the
 // nearest existing folder cannot be examined; folders further up that cannot (a server's name) are passed. Never throws.
-inline SameFile compareFolders(const std::filesystem::path& target, const std::filesystem::path& dir) {
+inline SameFile compareFolders(const std::filesystem::path& target, const std::filesystem::path& dir, FileIdentityQuestion ask = nullptr) {
     namespace fs = std::filesystem;
     std::error_code ec;
     if (!fs::exists(dir, ec)) return ec ? SameFile::Unknown : SameFile::No;
@@ -74,7 +77,7 @@ inline SameFile compareFolders(const std::filesystem::path& target, const std::f
     if (ec || at.empty()) at = full.lexically_normal();
     for (bool nearest = true; !at.empty();) {
         const bool there = fs::exists(at, ec);
-        const bool same = there && !ec && fs::equivalent(at, dir, ec);
+        const bool same = there && !ec && (ask ? ask(at, dir, ec) : fs::equivalent(at, dir, ec));
         if (same && !ec) return SameFile::Yes;
         if (nearest && ec) return SameFile::Unknown;
         nearest = nearest && !there;
@@ -242,9 +245,6 @@ inline bool identityInside(const std::filesystem::path& t, const std::filesystem
 inline bool holdsByIdentity(const std::filesystem::path& t, const std::filesystem::path& dir) {
     return detail::identityHolds(t, dir) || detail::identityInside(t, dir);
 }
-
-// Asks the file system whether two existing names are one file; `ec` is set when it cannot say. Only a test gives another one.
-using FileIdentityQuestion = bool (*)(const std::filesystem::path&, const std::filesystem::path&, std::error_code&);
 
 // MG-1387, MG-4870: whether both names mean one file. Two existing files: the file system's identity decides (hard and
 // symbolic links, network paths and short names are followed). Exactly one exists: only the same full name counts, because

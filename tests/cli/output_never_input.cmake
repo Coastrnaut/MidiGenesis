@@ -145,7 +145,7 @@ if(_network)
     refused(5 "error registers.same_path" mgl registers small.mgl --out "${_network}")
     # two new names of one new file
     string(REPLACE "small.mgl" "fresh.mid" _fresh "${_network}")
-    refused(2 "name the same file" mgl compile small.mgl --out fresh.mid --project "${_fresh}")
+    refused(2 "are the same file" mgl compile small.mgl --out fresh.mid --project "${_fresh}")
 endif()
 
 # MG-4870: --replace never writes over the layout that is read
@@ -209,7 +209,7 @@ if(CORE)
     file(WRITE "${WORK}/list.txt" "small.mid\n")
     refused(2 "studio.usage.output_is_input" studio metrics batch --list list.txt --all --out list.txt --overwrite)
     refused(2 "studio.usage.output_is_input" studio metrics batch --list list.txt --all --out small.mid --overwrite)
-    refused(2 "name the same file" studio metrics batch --list list.txt --all --out table.tsv --coverage ./table.tsv)
+    refused(2 "are the same file" studio metrics batch --list list.txt --all --out table.tsv --coverage ./table.tsv)
     run(studio plan set --input small.mgl --param energy --value 0.5 --out older.mgl --overwrite)
     if(NOT rc EQUAL 0)
         fail("studio plan set over an unrelated older file: exit ${rc}: ${err}")
