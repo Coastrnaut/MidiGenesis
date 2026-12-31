@@ -16,7 +16,7 @@ red run of their own, only the plants, which wait for the owner's yes.
 
 ## Phase 1: Setup
 
-- [ ] T001 The owner's yes to U1 to U14 and P2 to P5 (FR-012) in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5293-mg-5293-cut-answer-kept/contracts/cut-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
+- [x] T001 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the owner's yes of 12-29 18:33, words-gate-16.md:57 and :107) The owner's yes to U1 to U14 and P2 to P5 (FR-012) in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5293-mg-5293-cut-answer-kept/contracts/cut-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
 - [x] T002 (the answers: closeout/converge-5293-g15.md; independent reader of today: yes, its points are in the files, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Outside reader answers `specs/5293-mg-5293-cut-answer-kept/checklists/requirements.md` and `specs/5293-mg-5293-cut-answer-kept/checklists/kept-words.md` item by item; open points go into spec.md or plan.md before T004 begins.
 - [x] T003 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: the 27 names backlog.mg5293.<case> no. 3091 to 3117 Passed) Register `tests/gui/test_cut_answer_kept.cpp` in `tests/qt/CMakeLists.txt` beside `test_unstored_paid_answer` (links Qt6::Sql, offscreen, `RESOURCE_LOCK qt-offscreen`, TIMEOUT 300), one CTest name `backlog.mg5293.<case>` per case below.
 
@@ -83,12 +83,12 @@ red run of their own, only the plants, which wait for the owner's yes.
 ## Phase 6: Polish
 
 - [x] T025 [P] (the log of gate 30: ux.capability_map no. 3615 Passed; the row aiSongRefused names the failed request) Rows for "Show refused plan" on a failed attempt in `tools/repo_check/data/ux/capability-map.md`, if the map's row names refused plans only.
-- [ ] T026 [P] Guide texts P2 to P5 in `docs/guides/privacy-security.md` and `docs/guides/ai-composer.md`, after T001 (FR-012).
+- [x] T026 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: privacy-security.md:171, :235, :241; ai-composer.md:226, :253) Guide texts P2 to P5 in `docs/guides/privacy-security.md` and `docs/guides/ai-composer.md`, after T001 (FR-012).
 - [x] T027 (the log of gate 30: core.r6_studio_song_flow no. 434, core.mg4205.cut_reply no. 436 Passed; later changes to the file are other features') The command line stays as it is: `tests/cli/studio/song/song_flow_check.cpp` is green unchanged ("not kept in the song") (FR-004).
 - [ ] T028 Plants P1 to P11 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5293/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
 - [ ] T029 Red run: the window cases of T008, T016 and T022 before this feature's sources; log kept. A case that is green at once is named with its plant.
 - [x] T030 (the log of gate 30, on the joined tree: every test that the patterns of steps 2 to 4 name Passed) Green run of quickstart.md steps 2 to 4 on the finished branch; log kept.
-- [ ] T031 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `setKeepUnusedText`, `planTextCanBeRepaired`, `partMayBeKept`, `refusedRaw`, the two `lastAnswer` and `unusedAnswer`; proof: their rows at the gated commit.
+- [x] T031 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the rows are in tests/test-audit.tsv; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.interface_index no. 877 Passed) The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `setKeepUnusedText`, `planTextCanBeRepaired`, `partMayBeKept`, `refusedRaw`, the two `lastAnswer` and `unusedAnswer`; proof: their rows at the gated commit.
 
 ## Dependencies & Execution Order
 
