@@ -29,7 +29,7 @@ description: "Task list for MG-5341: a repeated pinned run gets new ids however 
 
 ## Phase 4: Polish
 
-- [ ] T005 Build and run the tests of quickstart.md: red on the test commit (`b4e46ca178` plus the missing `};` in `tests/core_standalone/pass_through_reader.h`; alone it does not compile), green at the tip (SC-004). Whoever builds the branch does this
+- [x] T005 (red at b4e46ca178 with the reader header of 5dec929a13: C:/GIT/MidiGenesis-tmp/closeout/red-MG-5341-b4e46ca178.log, sha256 a75db98a47: core.ws_event_ids_per_run Failed at both long-history checks; green in gate 37, run 20261231T091106Z at 68740bde79, C:/GIT/MidiGenesis-tmp/evidence-backup-g37/test-product.log, sha256 78a706ac24: core.ws_event_ids_per_run no. 542, core.damage_context no. 701 and the other tests of the quickstart's pattern Passed; independent reader: met, C:/GIT/MidiGenesis-tmp/closeout/reads-low-1-fixed-1231.md, section MG-5341, sha256 7a7634b9c5, read at 8bac560fe5) Build and run the tests of quickstart.md: red on the test commit (`b4e46ca178` plus the missing `};` in `tests/core_standalone/pass_through_reader.h`; alone it does not compile), green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
 
