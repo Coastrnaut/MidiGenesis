@@ -6,6 +6,7 @@
 // fingerprints recorded before each step. Plans are original (tests/fixtures/mgl/workbench/plan.mgl).
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QAccessible>
 #include <QApplication>
 #include <QAction>
 #include <QComboBox>
@@ -13,6 +14,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QLineEdit>
+#include <QLabel>
 #include <QListWidget>
 #include <QNetworkAccessManager>
 #include <QPlainTextEdit>
@@ -111,7 +113,53 @@ private slots:
     void outlineTellsSectionsOfOneNameApart();  // MG-3561
     void loadPlanKeepsRegionLock();             // MG-3933
     void comparisonNamesTheRegionLock();        // MG-3933
+    void renamedPartBeforeLoad();               // MG-5374
 };
+
+// MG-5374: Load plan replaces the song at once, so the line about renamed or replaced parts stands under the text before the button is pressed.
+void TestComposerWorkbench::renamedPartBeforeLoad() {
+    const auto plan = [](const QStringList& names) {
+        QString text = QStringLiteral("MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\n");
+        for (const auto& name : names) text += QStringLiteral("TRACK %1 { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\n").arg(name);
+        return text;
+    };
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    auto* bench = w.composerWorkbench();
+    QVERIFY(bench->loadPlanText(plan({"DRUMS", "BASS"}), 1));
+    auto* input = bench->findChild<QPlainTextEdit*>("wbPlanInput");
+    auto* line = bench->findChild<QLabel*>("wbRenamedParts");
+    QVERIFY(input != nullptr);
+    QVERIFY2(line != nullptr, "the workbench has no place for the line");
+    QVERIFY(line->isHidden());
+    const State before = stateOf(*w.document());
+    const QString version = w.document()->revisionToken();
+    const QString said = "Renamed or replaced: the song has DRUMS, this plan has BEATS instead. The engine notes of BEATS are drawn again.";
+
+    input->setPlainText(plan({"BEATS", "BASS"}));
+    QTRY_VERIFY_WITH_TIMEOUT(!line->isHidden(), 3000);
+    QCOMPARE(line->text(), said);
+    QCOMPARE(line->textFormat(), Qt::PlainText);
+    auto* spoken = QAccessible::queryAccessibleInterface(line);
+    QVERIFY(spoken != nullptr);
+    QCOMPARE(spoken->text(QAccessible::Name), said);
+    QVERIFY(bench->findChild<QPushButton*>("wbLoadPlan")->isEnabled());
+    QCOMPARE(stateOf(*w.document()).json, before.json);
+    QCOMPARE(w.document()->revisionToken(), version);
+
+    // It goes away with its reason, and there is none for parts that are added, removed or moved, or for a text that isn't a plan.
+    for (const auto& text : {plan({"DRUMS", "BASS"}), plan({"PAD", "DRUMS", "BASS"}), plan({"BASS"}), plan({"BASS", "DRUMS"}), QString("not a plan"), QString()}) {
+        input->setPlainText(plan({"BEATS", "BASS"}));
+        QTRY_VERIFY_WITH_TIMEOUT(!line->isHidden(), 3000);
+        input->setPlainText(text);
+        QTRY_VERIFY_WITH_TIMEOUT(line->isHidden(), 3000);
+        QVERIFY(line->text().isEmpty());
+    }
+    input->setPlainText(plan({"BEATS", "BASS"}));
+    QTRY_VERIFY_WITH_TIMEOUT(!line->isHidden(), 3000);
+    bench->findChild<QPushButton*>("wbLoadPlan")->click();
+    QTRY_VERIFY_WITH_TIMEOUT(line->isHidden(), 3000);
+}
 
 void TestComposerWorkbench::dockAndAccessibility() {
     QTemporaryDir d;

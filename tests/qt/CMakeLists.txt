@@ -946,6 +946,11 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.mgl_fix_preview COMMAND mg_studio_tests test_mgl_editor previewFixChangesNothing)
     set_tests_properties(gui.mgl_fix_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-5374: the MGL window and the workbench name renamed or replaced parts before a plan changes the song (offscreen).
+    add_test(NAME backlog.mg_5374.mgl_window COMMAND mg_studio_tests test_mgl_editor renamedPartInPreview)
+    add_test(NAME backlog.mg_5374.workbench COMMAND mg_studio_tests test_composer_workbench renamedPartBeforeLoad)
+    set_tests_properties(backlog.mg_5374.mgl_window backlog.mg_5374.workbench PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2791 (R8-518 AC-1): the wizard's Complexity and Creativity sliders change the song; 50/50 is byte-identical (offscreen).
     add_test(NAME backlog.r8_518.ac01 COMMAND mg_studio_tests test_wizard_dials)
     set_tests_properties(backlog.r8_518.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT

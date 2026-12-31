@@ -6,6 +6,7 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSpinBox>
+#include <QAccessible>
 #include <QCompleter>
 #include <QDockWidget>
 #include <QLineEdit>
@@ -107,7 +108,60 @@ private slots:
     void applyFixAndUndo();  // MG-1397
     void previewFixChangesNothing();  // MG-2708
     void contextCompletion();  // MG-1412
+    void renamedPartInPreview();  // MG-5374
 };
+
+// MG-5374: the dry run names renamed or replaced parts before anything changes, and stays silent when parts are added, removed or moved.
+void TestMglEditor::renamedPartInPreview() {
+    const auto part = [](const QString& name) { return QStringLiteral("TRACK %1 { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\n").arg(name); };
+    const auto plan = [&part](const QStringList& names) {
+        QString text = QStringLiteral("MGL 1\nKEY C_MAJOR\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\n");
+        for (const auto& name : names) text += part(name);
+        return text;
+    };
+    StudioDocument doc;
+    MglEditorPanel p(&doc);
+    p.setPlanText(plan({"DRUMS", "BASS", "LEAD"}));
+    QVERIFY(p.previewPlan());
+    auto* preview = p.findChild<QPlainTextEdit*>("mglPreview");
+    QVERIFY(preview != nullptr);
+    QVERIFY2(!preview->toPlainText().contains("Renamed or replaced"), "an empty song has no part to rename");
+    QVERIFY(p.applyPlan());
+    const std::string song = dump(doc.comp());
+    const QString version = doc.revisionToken();
+
+    struct Case {
+        QStringList names;
+        QString line;  // empty: no line
+    };
+    const QList<Case> cases{
+        {{"BEATS", "BASS", "LEAD"}, "Renamed or replaced: the song has DRUMS, this plan has BEATS instead. The engine notes of BEATS are drawn again."},
+        {{"LOW", "LEAD", "BEATS"}, "Renamed or replaced: the song has DRUMS, BASS, this plan has LOW, BEATS instead. The engine notes of LOW, BEATS are drawn again."},
+        {{"PAD", "DRUMS", "BASS", "LEAD"}, {}},
+        {{"BASS", "LEAD"}, {}},
+        {{"LEAD", "DRUMS", "BASS"}, {}},
+    };
+    for (const auto& c : cases) {
+        const QString text = plan(c.names);
+        p.setPlanText(text);
+        QVERIFY(p.previewPlan());
+        const QString shown = preview->toPlainText();
+        QCOMPARE(shown.count("Renamed or replaced"), c.line.isEmpty() ? 0 : 1);
+        if (!c.line.isEmpty()) {
+            QCOMPARE(shown.section('\n', 0, 0), c.line);
+            auto* spoken = QAccessible::queryAccessibleInterface(preview);
+            QVERIFY(spoken != nullptr);
+            QVERIFY(spoken->text(QAccessible::Value).contains(c.line));
+        }
+        QVERIFY(p.applyButton()->isEnabled());
+        QCOMPARE(p.planText(), text);
+        QCOMPARE(dump(doc.comp()), song);
+        QCOMPARE(doc.revisionToken(), version);
+    }
+    p.setPlanText("not a plan");
+    QVERIFY(!p.previewPlan());
+    QVERIFY(!preview->toPlainText().contains("Renamed or replaced"));
+}
 
 void TestMglEditor::jsonAndCommentOnlyPlans() {
     StudioDocument doc;
