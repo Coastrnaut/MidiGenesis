@@ -45,8 +45,17 @@ One slot, about 2-3 hours; no split.
 
 - [ ] T010 [US1] D5, D6 and D7 of FR-008 in case `planted` of tests/analysis/playing_report_check.cpp, each with the value that the
   `pedal_held` rule or a rule inside the scope would give; the pedal before the first note counts 0 in case `durations`.
+  Wrong programs they catch: `pedal_held` taken over (D5, D6); only the scope looked at (D7 and a scope that starts in the held
+  part); a pedal pressed on the end tick left out; the lift between two notes ignored.
 - [ ] T011 [US1] The pedal rule of FR-001 in `measure` (src/analysis/playing_report.cpp).
 - [ ] T012 [US1] [US2] The texts: `about` (FR-003), the sentence of the located finding and its golden line, D4 (taken over from
   18c493d78f). They wait for the owner.
-- [ ] T013 New legacy analyze pins (version 7) in tests/cli/studio/album_export/r6_studio_analyze_composite.cmake from a build: only
-  the `about` text and the pedal-sustained values may differ from version 6.
+- [ ] T013 Golden changes of this phase, named before the gate:
+  - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake:112 `_pin_legacy` and :113 `_pin_legacy_jazz`, song fixture a
+    (`generate --preset techno --seed 7`), test cli.r6_studio_analyze_composite: a version 7 beside the kept version 6. Reason: the
+    `about` text of the playing report changes (T012), and `pedal_sustained_beats`/`pedal_sustained_seconds` change where a pedal holds
+    nothing (T011). Check from a build: the version 6 `about` text and the version 6 pedal values put back give version 6 exactly,
+    with and without `--weights jazz`.
+  - tests/fixtures/inspector_findings/hanging_note.findings.json:16-19, song fixture hanging_note, test core.inspector_findings: one
+    added line `text` in `durations` (T012). Reason: User Story 2 asks for the sentence.
+  Generated lists to renew: none (no command, option or schema name changes).
