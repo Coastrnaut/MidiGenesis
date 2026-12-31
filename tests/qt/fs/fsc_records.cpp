@@ -1099,6 +1099,23 @@ void TestFscRecords::sameSecondFolders() {
         QVERIFY2(own.size() == static_cast<std::size_t>(kStarts), qPrintable(QString("round %1: %2 folders for %3 starts").arg(round).arg(own.size()).arg(kStarts)));
         QVERIFY(own.count(utc) && own.count(utc + "-2"));
     }
+    // Two runs start together, and none of the folders above theirs is there yet: each makes them, and each has its own.
+    for (int round = 0; round < 200; ++round) {
+        const QString root = fresh("two-starts") + "/a/b/c";
+        std::atomic<int> ready{0};
+        QString folders[2];
+        std::thread other([&] {
+            ++ready;
+            while (ready < 2) std::this_thread::yield();
+            folders[1] = mgrv::testing::songsRunFolder(root, "fullsong", utc);
+        });
+        ++ready;
+        while (ready < 2) std::this_thread::yield();
+        folders[0] = mgrv::testing::songsRunFolder(root, "fullsong", utc);
+        other.join();
+        QVERIFY2(QFileInfo(folders[0]).isDir() && QFileInfo(folders[1]).isDir() && folders[0] != folders[1],
+                 qPrintable(QString("round %1: '%2' and '%3'").arg(round).arg(folders[0], folders[1])));
+    }
     // A folder that is there stays as it is, and the run gets the next number.
     const QString root = fresh("taken");
     QVERIFY(QDir().mkpath(root + "/fullsong/" + utc) && writeBytes(root + "/fullsong/" + utc + "/index.csv", "earlier"));
