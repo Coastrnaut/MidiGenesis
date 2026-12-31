@@ -18,7 +18,7 @@
 ## Phase 3: Registration and evidence
 
 - [X] T004 Register `governance.research_records_selftest` and `governance.research_ledger_schema` in `tests/repo_check/batches/research-records.cmake`, add `tests/repo_check/parity/research-records.json`, and the rows in `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
-- [ ] T005 Run quickstart.md steps 1-4 and `^(governance|docs)\.` in the slot; read the time of step 3 (SC-003). (run deferred to the final test run.)
+- [ ] T005 Run quickstart.md steps 1-4 in the slot; read the time of step 3 (SC-003). (2026-12-31: `^(governance|docs)\.` is left out: the check's test is backlog.cap_0517.ac01_add_checker_research_ledger since cf1b87619f.) (run deferred to the final test run.)
 
 ## Dependencies
 

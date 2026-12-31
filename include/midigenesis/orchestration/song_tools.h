@@ -57,7 +57,28 @@ struct SongToolTarget {
     // MG-1227: StatisticsOnly refuses the note tools and checks drafts and proposals on songWithoutNotes(), so no answer
     // depends on a note of the song.
     ContentScope scope = ContentScope::LiteralNotes;
+    // MG-4315: true when the provider withholds track names. A track whose name a text would change (line break, tab, letters that
+    // are not UTF-8, over 64 bytes) or that has one or two letters is then named by its alias ("lead 1") in every answer.
+    bool namesWithheld = false;
 };
+
+// MG-4315: the names under which the song tools speak of the tracks, as SentTrackNames gives them, or the alias (see namesWithheld).
+class ToolTrackNames {
+public:
+    ToolTrackNames(const Composition& song, bool withheld);
+    const std::string& at(std::size_t track) const { return shown_.at(track); }
+    bool sameAsSong() const { return own_ == shown_; }
+    // The shown names of the tracks with this name in the song, each once; `songName` itself when there is none.
+    std::vector<std::string> shownFor(const std::string& songName) const;
+    void show(std::string& songName) const { songName = shownFor(songName).front(); }
+    // The song's own name when `name` is a shown name or an alias of exactly one track whose name is its own; else unchanged.
+    void restore(std::string& name) const;
+
+private:
+    std::vector<std::string> own_, shown_, sent_, alias_;
+};
+// MG-4315: a change's footprint as an answer to the model says it: at most 40 entries, one line each, tracks by their shown names.
+Json footprintForModel(const Footprint& f, const ToolTrackNames& names);
 
 // MG-1227: the song with every note removed, for checks whose answer must not depend on the notes: tracks keep their
 // name, instrument and lock but have no notes or controller events; themes become one neutral placeholder each; phrase

@@ -6,32 +6,32 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
+- [x] No implementation details (languages, frameworks, APIs)
 - [x] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
+- [x] Written for non-technical stakeholders
 - [x] All mandatory sections completed
 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] Requirements are testable and unambiguous
+- [x] Success criteria are measurable
+- [x] Success criteria are technology-agnostic (no implementation details)
+- [x] All acceptance scenarios are defined
+- [x] Edge cases are identified
+- [x] Scope is clearly bounded
+- [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
+- [x] All functional requirements have clear acceptance criteria
+- [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] No implementation details leak into specification
 
 ## Notes
 
 - The boxes are ticked only from an independent reader's written report (TICK-RULE).
-- Source of the ticks: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2, second read at bec18147dc, lines 23 and 27 fifth read at 7945c8378b;
-  no other box was touched by later changes. Open: "measurable outcomes" (no build has run it). The other
-  open boxes were opened on 2026-12-31, because ruling 451 changed the text they judge; they wait for a new read.
+- Source of the ticks: closeout/reads-4317.md, sha256 76c8a6be936f156471ef46528d5e9c8b8914332e35eb04ed997de3d235498d14: lines 10, 12 and 16 second read at bec18147dc,
+  lines 22 and 27 seventh read at a6480077de, the others sixth read at d2e15554de; the eighth read at 7e3ddf7c02 says that every yes still holds.
+  Open: "measurable outcomes" (no build has run it).

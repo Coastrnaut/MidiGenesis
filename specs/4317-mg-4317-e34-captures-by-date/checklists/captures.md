@@ -15,13 +15,13 @@
 - [x] CHK007 Are a missing folder, a wrong folder name and an unreadable file covered? [Coverage, Spec §Edge Cases]
 - [x] CHK008 Is it stated what must not be changed? [Completeness, Spec §FR-001, §FR-010]
 - [x] CHK009 Is it stated how a capture is renewed later, and what its commit must say? [Completeness, Spec §Edge Cases, contract]
-- [ ] CHK010 Is it stated why no capture with track names shared is made, and what is tried instead, apart from E34? [Scope, Spec §Clarifications, §US4, research R5, R6]
+- [x] CHK010 Is it stated why no capture with track names shared is made, and what is tried instead, apart from E34? [Scope, Spec §Clarifications, §US4, research R5, R6]
 - [x] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
-- [ ] CHK012 Are the short names given in numbers (length, goals, wordings, twins), with what makes the check red and the planted faults? [Measurability, Spec §FR-011, §FR-013, §SC-005, contract]
-- [ ] CHK013 Is it stated what the note on the E34 page must say and what stays unchanged there? [Clarity, Spec §FR-010, §FR-014]
+- [x] CHK012 Are the short names given in numbers (length, goals, wordings, twins), with what makes the check red and the planted faults? [Measurability, Spec §FR-011, §FR-013, §SC-005, contract]
+- [x] CHK013 Is it stated what the note on the E34 page must say and what stays unchanged there? [Clarity, Spec §FR-010, §FR-014]
 
 ## Notes
 
 - Ticked only from a reader's written report, named with its sha256 (TICK-RULE).
-- Source of the ticks: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2: CHK010 third read at e5a35ae78f, CHK011 fifth read at 7945c8378b, the others
-  second read at bec18147dc. CHK010 was rewritten, and CHK012 and CHK013 added, on 2026-12-31 (ruling 451): they wait for a new read.
+- Source of the ticks: closeout/reads-4317.md, sha256 76c8a6be936f156471ef46528d5e9c8b8914332e35eb04ed997de3d235498d14: CHK010 eighth read at 7e3ddf7c02, CHK011 fifth read at 7945c8378b,
+  CHK012 and CHK013 seventh read at a6480077de, the others second read at bec18147dc; the eighth read says that every yes still holds.

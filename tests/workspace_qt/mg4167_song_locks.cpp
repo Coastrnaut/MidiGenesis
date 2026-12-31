@@ -132,6 +132,9 @@ int caseAc01(const QString& root) {
     return 0;
 #else
     // Today's order: the writer's shared lock survives a read-only open in its own program.
+#ifdef __APPLE__
+    bool plantedKept = false;
+#endif
     {
         const std::string db = (root + "/kept.sqlite").toStdString();
         auto w = seed(db);
@@ -160,14 +163,17 @@ int caseAc01(const QString& root) {
             CHECK_OK(r);
         }
 #ifdef __APPLE__
-        CHECK(probe("lock", db) == heldByMe());  // Apple's SQLite keeps its lock in this order too
+        // Whether the planted order drops the lock depends on the SQLite the Mac has: the Mac probe of 7 December kept it, the
+        // macos-ci runner of 31 December (macOS 26.7) dropped it. Either is fine here; the product's order above is what is checked.
+        plantedKept = probe("lock", db) == heldByMe();
+        CHECK(plantedKept || probe("lock", db) == QStringLiteral("free"));
 #else
         CHECK(probe("lock", db) == QStringLiteral("free"));  // planted fault caught
 #endif
     }
 #ifdef __APPLE__
     std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
-                "program (1 of 1 each), in the planted order too (Apple's SQLite keeps its lock)\n");
+                "program (1 of 1 each); in the planted order this Mac's SQLite %s it\n", plantedKept ? "kept" : "dropped");
 #else
     std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
                 "program (1 of 1 each); the planted order dropped it (caught)\n");

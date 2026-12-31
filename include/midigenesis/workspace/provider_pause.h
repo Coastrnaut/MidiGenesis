@@ -107,6 +107,7 @@ public:
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     const std::optional<mg::ai::FailoverDecision>& lastDecision() const { return last_; }
     std::optional<Error> lastRecordError() const { return recordError_; }
 

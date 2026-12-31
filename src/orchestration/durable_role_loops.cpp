@@ -345,6 +345,7 @@ ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_vi
         std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& r) const override { return p_.refusalBeforeSend(r); }
         void cancel() override { p_.cancel(); }
         void resetCancel() override { p_.resetCancel(); }
+        bool sharesTrackNames() const override { return p_.sharesTrackNames(); }
         ai::StructuredResponse send(const ai::StructuredRequest& r) override {
             answer = p_.send(r);
             return *answer;
