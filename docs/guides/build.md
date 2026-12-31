@@ -431,7 +431,8 @@ cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the tree
 
 A build tree goes when the branch of its work folder is merged into main and nobody used it for 2 hours, or when nobody
 used it for 3 days (`-DMERGED_HOURS=2`, `-DIDLE_HOURS=72`, `-DBASE=main`). These stay: a tree whose work folder has
-changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; the main
+changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; a tree with
+songs that someone put there by hand, outside the folders the tests write (its line says "holds songs:" and names them); the main
 checkout, the folder the command runs in, folders locked in Git, and folders with a protected name (listed at the top of
 `cmake/idle_builds.cmake`; `-DPROTECT=name1,name2` adds more). An entry inside a tree with a protected name is neither
 opened nor removed; the line then says how many such entries keep the folder. Only build trees are removed, never a work
