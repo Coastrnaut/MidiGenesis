@@ -37,6 +37,13 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-1638 (CAP-0229 AC-3): a broken draft reopens as a labelled draft; the song heard is the accepted version (Qt-free, every preset).
+mg_test_program(mg_core_tests broken_draft_reopen_check core_standalone/broken_draft_reopen_check.cpp)
+target_link_libraries(broken_draft_reopen_check PRIVATE mg_core)
+mg_apply_flags(broken_draft_reopen_check)
+add_test(NAME backlog.cap_0229.ac03_broken_draft_reopens_as_draft COMMAND mg_core_tests broken_draft_reopen_check)
+set_tests_properties(backlog.cap_0229.ac03_broken_draft_reopens_as_draft PROPERTIES PASS_REGULAR_EXPRESSION "broken_draft_reopen_check: OK" TIMEOUT 300)
+
 # MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
 mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
 target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)
