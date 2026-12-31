@@ -31,6 +31,7 @@ inline constexpr const char* kStoredMode = "mode";
 inline constexpr const char* kStoredLimits = "limits";
 inline constexpr const char* kStoredPayload = "payload";
 inline constexpr const char* kStoredBackup = "backup";
+inline constexpr const char* kStoredSessionKey = "sessionkey";  // MG-1302: the last Claude key was kept for one session only
 
 // `file` empty: the per-user settings (registry, property list or text file). Any thread.
 std::unique_ptr<QSettings> openUserSettings(const QString& file = {});

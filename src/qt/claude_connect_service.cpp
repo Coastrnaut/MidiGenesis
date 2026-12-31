@@ -104,7 +104,9 @@ ProviderSettings withModel(ProviderSettings p, const mg::ai::ListedClaudeModel& 
     return p;
 }
 
-constexpr const char* kPermissionNotSaved = "saving the permission to contact Claude failed; try to connect again";
+std::string permissionNotSaved(const ConsentStore& consent) {  // MG-1302: with the file, so that nobody takes it for the key store
+    return "saving the permission to contact Claude failed; try to connect again; file: " + consent.storePath().toStdString();
+}
 
 }  // namespace
 
@@ -134,13 +136,13 @@ Status StudioConnectCommitPort::yesStands(const mg::ai::ListedClaudeModel& model
     const auto standing = yes_->ok() ? consent_->standingSince(req, yes_->value()) : mg::ws::ConsentStanding::InDoubt;
     if (standing == mg::ws::ConsentStanding::Counts) return okStatus();
     if (standing == mg::ws::ConsentStanding::TakenBack) return Status::fail(mg::ai::kConnectConsentWithdrawn, "the consent was withdrawn");
-    return Status::fail(mg::ws::kWithdrawalsUnreadable, kPermissionNotSaved);
+    return Status::fail(mg::ws::kWithdrawalsUnreadable, permissionNotSaved(*consent_));
 }
 
-Status StudioConnectCommitPort::storeKey(const std::string& key) {
+Status StudioConnectCommitPort::beginAttempt() {
     // A new attempt: forget the previous attempt's snapshot and take a fresh one.
     snapshotTaken_ = true;
-    keyWritten_ = keyTaken_ = false;
+    keyStoreRefused_ = keyWritten_ = keyTaken_ = false;
     keyMark_.clear();
     settingsWritten_ = false;
     grantedConsent_.reset();
@@ -148,6 +150,37 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
     previousKey_.reset();
     if (!store_) return Status::fail("connect.store_missing", "no credential store is available");
     if (!consent_) return Status::fail("connect.consent_store_missing", "no consent store is available");
+    return okStatus();
+}
+
+void StudioConnectCommitPort::keepSettings() {
+    auto s = open();
+    for (const auto& k : s->allKeys())
+        if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
+    previousRecord_ = storedRecord(*s);
+}
+
+Status StudioConnectCommitPort::beginSessionOnly() {
+    if (auto s = beginAttempt(); !s.ok()) return s;
+    keepSettings();
+    return okStatus();
+}
+
+Status StudioConnectCommitPort::keepForSession(const std::string& key) {
+    if (!store_ || !store_->sessionKey()) return ClaudeConnectCommitPort::keepForSession(key);
+    const auto r = store_->sessionKey()->keep(QString::fromStdString(key));
+    return r.ok() ? okStatus() : Status::fail(r.error().code, r.error().message);
+}
+
+Status StudioConnectCommitPort::storedKeyEntered() {
+    if (!store_ || !store_->sessionKey()) return okStatus();
+    const auto r = store_->sessionKey()->confirmStoredKey();
+    return r.ok() ? okStatus() : Status::fail(r.error().code, r.error().message);
+}
+
+Status StudioConnectCommitPort::storeKey(const std::string& key) {
+    if (auto s = beginAttempt(); !s.ok()) return s;
+    keyStoreRefused_ = true;  // until the store has taken the key
     previousKey_ = store_->read(target_);
     if (!previousKey_) {  // MG-4855: "can't be read" is not "nothing stored": this attempt would replace, and a later failure delete, a key
         const auto there = store_->holds(target_);
@@ -156,17 +189,13 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
         if (there.ok() && there.value())
             return Status::fail("cred.unreadable", "something that can't be read is stored in the place of the Claude key. A failed connect couldn't put it back, so nothing was changed. Remove the stored key first.");
     }
-    {
-        auto s = open();
-        for (const auto& k : s->allKeys())
-            if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
-        previousRecord_ = storedRecord(*s);
-    }
+    keepSettings();
     if (const auto usable = validateClaudeApiKey(QString::fromStdString(key)); usable.ok()) keyMark_ = mg::ai::makeKeyMark(usable.value().toStdString());
     keyWritten_ = true;  // MG-4855: before the write, because a store can take the key and still report a failure
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
     keyTaken_ = true;
+    keyStoreRefused_ = false;
     return okStatus();
 }
 
@@ -179,10 +208,11 @@ Status StudioConnectCommitPort::recordConsent(const mg::ai::ListedClaudeModel& m
         if (yes_ && !yes_->ok()) return yesStands(model);  // MG-5303: the moment of the press isn't known: no new permission from it
         grantedConsent_ = req;  // MG-4855: also a grant whose saving is reported as failed can be stored; rollback takes it back
         consent_->grant(req, ConsentScope::Persistent, yes_ ? std::optional(yes_->value()) : std::nullopt);
-        if (const QString e = consent_->lastError(); !e.isEmpty()) return Status::fail(e.toStdString(), kPermissionNotSaved);
+        if (const QString e = consent_->lastError(); !e.isEmpty())
+            return Status::fail(e.toStdString(), permissionNotSaved(*consent_));
         if (yes_ && !consent_->savedGrantCounts(req)) {  // MG-5303: a withdrawal came since the look before the key
             const Status why = yesStands(model);
-            return why.ok() ? Status::fail("ws.consent.store_io", kPermissionNotSaved) : why;
+            return why.ok() ? Status::fail("ws.consent.store_io", permissionNotSaved(*consent_)) : why;
         }
     }
     return okStatus();
@@ -226,7 +256,7 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     saveNetworkSettings(*s, n);
     saveProviderProfiles(*s, reg);
     s->sync();
-    if (s->status() != QSettings::NoError) return Status::fail("connect.settings_write", "the provider settings could not be written");
+    if (s->status() != QSettings::NoError) return Status::fail("connect.settings_write", "the provider settings could not be written; file: " + s->fileName().toStdString());
     return okStatus();
 }
 

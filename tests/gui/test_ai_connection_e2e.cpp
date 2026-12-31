@@ -28,6 +28,8 @@
 #include <QToolButton>
 #include <QtTest>
 #include <atomic>
+#include <QDirIterator>
+#include <QFile>
 #include <deque>
 #include <map>
 #include <memory>
@@ -70,11 +72,13 @@ const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-integration-key-00000
 class MemoryStore : public qt::CredentialStore {
 public:
     std::map<QString, QString> items;
+    bool refuses = false;  // MG-1302: takes no key
     std::optional<QString> read(const QString& t) const override {
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override {
+        if (refuses) return Result<bool>::fail("cred.write_failed", "the test store takes nothing");
         items[t] = s;
         return true;
     }
@@ -259,6 +263,7 @@ private slots:
     void claudeJourney();
     void claudeFailureFallsBackOffline();
     void keyWithoutModelsKeepsTheWindow();  // MG-1303 AC-1
+    void sessionOnlyKeyUntilTheWindowCloses();  // MG-1302
     void localJourney();
     void freeTextLocalFirst();  // MG-1359
     void anotherRecipientIsShownFirst();
@@ -583,6 +588,78 @@ void TestAiConnectionE2e::keyWithoutModelsKeepsTheWindow() {
     QTRY_COMPARE_WITH_TIMEOUT(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected, 10000);
     QVERIFY(w.studioShell()->onlineOffer().announcements().empty());
     QCOMPARE(models->calls.load(), 3);
+}
+
+// MG-1302: the key store refuses; the person keeps the key for this session. The studio uses it in this window, it is in no file,
+// and after a restart a stored key is used only after the person's yes.
+void TestAiConnectionE2e::sessionOnlyKeyUntilTheWindowCloses() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    store->refuses = true;
+    const QString target = QString::fromLatin1(qt::kClaudeCredentialTarget);
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    models->script = {okPage(claudeList())};
+    const auto said = [](MainWindow& w) {
+        auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+        AiSettingsPage* page = wiring ? wiring->openAiSettings() : nullptr;
+        return page ? page->findChild<QLabel*>("aiKeyState")->text() : QString();
+    };
+    {
+        MainWindow w(opts(d, "session.mgworkspace", store));
+        StudioAiConnection* conn = findStudioAiConnection(&w);
+        QVERIFY(conn);
+        conn->setLocalLookAsk([] { return true; });
+        conn->setDetectPorts({port(noLocal)});
+        conn->setModelsPortFactory([models] { return models; });
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        w.studioShell()->openStartScreen()->composeAiButton()->click();
+        QPointer<ConnectClaudeDialog> dlg = waitForChild<ConnectClaudeDialog>(&w);
+        QVERIFY(dlg);
+        dlg->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+        dlg->startConnect();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg && dlg->lastResult().offersSession, 10000);
+        QVERIFY(dlg->isVisible());
+        QCOMPARE(qt::readClaudeKey(*store, target).error().code, std::string("cred.none"));
+        dlg->findChild<QPushButton*>("connectClaudeSessionOnly")->click();
+        QTRY_COMPARE_WITH_TIMEOUT(w.studioShell()->onlineOffer().mode(), ai::OfferMode::Connected, 10000);
+        QCOMPARE(models->calls.load(), 1);
+        QVERIFY(store->items.empty());
+        const auto key = qt::readClaudeKey(*store, target);  // what every Claude request of this window asks
+        QVERIFY(key.ok());
+        QCOMPARE(key.value(), kFakeKey);
+        QCOMPARE(said(w), QString("This Claude key is kept until the studio closes. Other windows and the command line can't use it."));
+        QVERIFY(w.models()->usesSessionKey());
+    }
+    QDirIterator it(d.path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    int files = 0;
+    while (it.hasNext()) {
+        QFile f(it.next());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray all = f.readAll();
+        QVERIFY2(!all.contains(kFakeKey.toUtf8()) && !all.contains(QByteArray(reinterpret_cast<const char*>(kFakeKey.utf16()), kFakeKey.size() * 2)),
+                 qPrintable(f.fileName()));
+        ++files;
+    }
+    QVERIFY(files > 0);
+    // Restart. The key store has a key now (put there by an earlier version or another program).
+    store->refuses = false;
+    store->items[target] = QStringLiteral("sk-ant-api03-fake-older-stored-key-0000000000");
+    MainWindow w(opts(d, "session.mgworkspace", store));
+    QCOMPARE(qt::readClaudeKey(*store, target).error().code, std::string(qt::kKeyNotConfirmedCode));
+    QVERIFY2(said(w).contains("Nothing is sent with it until you confirm it"), qPrintable(said(w)));
+    auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    AiSettingsPage* settings = wiring->openAiSettings();
+    auto* use = settings->findChild<QPushButton*>("aiKeyUseStored");
+    QVERIFY(use && !use->isHidden());
+    use->click();
+    QVERIFY(use->isHidden());
+    QVERIFY(qt::readClaudeKey(*store, target).ok());
+    QCOMPARE(models->calls.load(), 1);
 }
 
 void TestAiConnectionE2e::localJourney() {

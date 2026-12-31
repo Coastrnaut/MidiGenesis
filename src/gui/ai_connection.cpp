@@ -192,6 +192,7 @@ StudioAiConnection::StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPo
 StudioAiConnection::~StudioAiConnection() {
     // While the window is being destroyed `window_` is empty; its consent store lives until its last child is gone and tells
     // nobody any more.
+    if (auto* session = store_->sessionKey()) (void)session->forget();  // MG-1302: closing the window forgets the session's key
     if (MainWindow* w = window_.data(); w && withdrawalListener_) w->consentStore().removeRevocationListener(withdrawalListener_);
     if (verbApiOwner() == this) {
         clearVerbRoute("api");
@@ -434,7 +435,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             !k.ok() && (!accounts || accounts->credentialManagerChosen())) {
             r.unavailable = k.error().code == "cred.none"
                                 ? tr("no Claude key is stored; connect Claude with your API key")
-                            : k.error().code == qt::kKeyStoreUnreadableCode  // MG-4855: a key may well be stored
+                            : qt::keyErrorIsItsOwnSentence(k.error().code)  // MG-4855: a key may well be stored; MG-1302: not confirmed
                                 ? QString::fromStdString(k.error().message)
                                 : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
@@ -879,7 +880,7 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
         const Result<QString> key =
             account ? Result<QString>(*account) : qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
         if (!key.ok()) {
-            const bool none = key.error().code == "cred.none", unread = key.error().code == qt::kKeyStoreUnreadableCode;  // MG-4855
+            const bool none = key.error().code == "cred.none", unread = qt::keyErrorIsItsOwnSentence(key.error().code);  // MG-4855, MG-1302
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, mg::ai::kAccountUnusableCode,
                                             (none ? "no Claude key is stored" : unread ? key.error().message : "the stored value is not a usable Claude key: " + key.error().message) +
                                                 "; nothing was sent and no other key was used");
@@ -1007,6 +1008,10 @@ void StudioAiConnection::verbApiLimitsChanged() {
 }
 
 void StudioAiConnection::consentWithdrawn() {
+    // MG-1302: Claude without the permission to contact it is disconnected; a key of this session is forgotten then.
+    if (const auto ps = providerSettings(); window_ && ps.provider == qt::ProviderChoice::Claude && store_->sessionKey() &&
+                                            window_->consentStore().grantFor(qt::consentRequestFor(ps)) == qt::ConsentScope::None)
+        (void)store_->sessionKey()->forget();
     chain_.reset();
     chainKey_.clear();
     chainRoute_ = {};
@@ -1256,11 +1261,9 @@ private:
         (void)policy_->accept(t);  // the person chose Claude: its consent is the Connect press in the dialog
         c_->noteClaudeAccepted();
         dialog_ = c_->createConnectDialog(parent_);
-        if (!localNote.isEmpty()) {
-            dialog_->showLocalDetection(localNote);
-            connect(dialog_, &ConnectClaudeDialog::openAiSettingsRequested, this, [this] { leaveDialog(Leave::AiSettings); });
-            connect(dialog_, &ConnectClaudeDialog::composeOfflineRequested, this, [this] { leaveDialog(Leave::Offline); });
-        }
+        if (!localNote.isEmpty()) dialog_->showLocalDetection(localNote);
+        connect(dialog_, &ConnectClaudeDialog::openAiSettingsRequested, this, [this] { leaveDialog(Leave::AiSettings); });
+        connect(dialog_, &ConnectClaudeDialog::composeOfflineRequested, this, [this] { leaveDialog(Leave::Offline); });
         connect(dialog_, &ConnectClaudeDialog::connected, this, [this](const QString& modelId, const QString&) { onClaudeConnected(modelId); });
         connect(dialog_, &ConnectClaudeDialog::attemptFinished, this, [this](bool ok) {
             if (ok || !dialog_) return;

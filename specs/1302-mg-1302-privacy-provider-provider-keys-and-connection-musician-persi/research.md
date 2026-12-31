@@ -22,3 +22,10 @@
 - Decision: raw-byte canary search of every file in the run's settings and consent folder (MG-1300 method), a mock
   keyring that counts store calls (0 expected after the choice), and fresh objects over the same folder finding no key.
 - Rationale: the same, already reviewed method; the holder has no persistent part.
+
+## R5. What was built instead of R1 and R2 (2026-12-31)
+- Decision: no second store class and no `keyCustodyChoices`. The store object of a window has a place for the session's key,
+  and the one function that reads a Claude key asks it first.
+- Rationale: rollback, "Remove key" and the check for an earlier key read the store itself. With a memory store in its place
+  they would have treated the session's key as a stored one and could have written it to the key store.
+- The library of the earlier branch (4dfbaf16cb) had no caller and is not taken over.

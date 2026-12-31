@@ -4,27 +4,14 @@
 
 ## Summary
 
-MG-1300 made a connect whose key cannot be stored fail with `ConnectErrorKind::StoreFailed` and offer
-`connectRecoveryOffers` = {WorkOffline, LocalModel} (src/ai/provider/claude_connect.cpp:139). The commit order is
-`storeKey` → `recordConsent` → `applyProfile` with rollback (`StudioConnectCommitPort`, src/qt/claude_connect_service.cpp:111),
-and `storeKey` writes to whatever `CredentialStore` the port was given. So a session-only connect needs no new commit
-logic, only a store that never persists:
+Built 2026-12-31 on top of MG-1300, MG-4855, MG-5303 and MG-4379:
 
-1. Qt-free (claude_connect.h): `enum class KeyCustodyChoice { SessionOnly, WorkOffline, LocalModel }`,
-   `keyCustodyChoiceName` (`session_only | work_offline | local_model`) and `keyCustodyChoices(const ConnectError&)`:
-   the three choices in that order for `StoreFailed`, empty otherwise. `connectRecoveryOffers` is unchanged, so
-   MG-1300's contract and test stay as they are.
-2. mg_qtsupport (credentials.h): `class SessionCredentialStore : public CredentialStore` holding secrets in a map in
-   memory only (`backendName()` "this session only"), validating with `validateApiKey`, wiping a value (overwrite then
-   erase) on `remove`, on replacement and in the destructor; `sessionHolds(target)`. No file, no environment variable,
-   no QSettings.
-3. mg_qtsupport (claude_connect_service.h): `ConnectResult commitSessionOnly(std::string_view key, const ValidationOutcome& v,
-   std::shared_ptr<SessionCredentialStore>, std::shared_ptr<ConsentStore>, QString settingsFile, QString target = kClaudeCredentialTarget)`:
-   builds a `StudioConnectCommitPort` over the session store and commits the existing outcome through
-   `ClaudeConnector::commit` (no `fetchPage` call; the models port passed is a refusing stub), and appends the notice
-   "Claude key kept for this session only" to `ConnectResult::notices`/`statusText`.
-The studio window (three buttons in src/gui/connect_claude_dialog.cpp, the session holder owned by the window and read
-by the route) is a GUI split.
+1. `ClaudeConnector::commit` takes the custody. Its result says when only the key store failed (`offersSession`).
+2. `CredentialStore` has a place for a `SessionOnlyKey`, set by `MainWindow` for the one store object of the window.
+   `readClaudeKey` gives that key first and holds back a stored key that the person has not confirmed.
+3. The record is one more name in the record of MG-4379, which already reads as "everything" when it is damaged.
+4. The connect window shows the three choices; the AI settings and the Models panel say the state; "Use the stored key"
+   confirms. The register of consent windows names the new buttons.
 
 ## Technical Context
 
@@ -71,11 +58,13 @@ specs/1302-mg-1302-privacy-provider-provider-keys-and-connection-musician-persi/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/ai/claude_connect.h, src/ai/provider/claude_connect.cpp   # KeyCustodyChoice, keyCustodyChoices
-include/midigenesis/qt/credentials.h, src/qt/credentials.cpp                  # SessionCredentialStore
-include/midigenesis/qt/claude_connect_service.h, src/qt/claude_connect_service.cpp   # commitSessionOnly
-tests/qt/session_key_check.cpp, tests/qt/CMakeLists.txt
-tests/governance/gate_core_step/core-step-dropped-tests.tsv                   # row if the core filter drops the test
+include/midigenesis/ai/claude_connect.h, src/ai/provider/claude_connect.cpp   # custody, offersSession
+include/midigenesis/qt/credentials.h, src/qt/credentials.cpp                  # SessionOnlyKey, readClaudeKey, enterClaudeKey
+include/midigenesis/qt/usersettings.h, src/qt/usersettings.cpp                # the name in the record
+src/qt/claude_connect_service.cpp, src/qt/ai_account.cpp                      # commit steps, key states
+src/gui/connect_claude_dialog.*, ai_connection.cpp, ai_settings_page.*, panels.*, mainwindow.cpp
+tests/qt/session_key_check.cpp, tests/gui/test_connect_claude_dialog.cpp, tests/gui/test_ai_connection_e2e.cpp
+tests/resources/privacy/consent-entry-points.json, tests/gui/test_mg1320_consent_windows.cpp
 ```
 
 Shared with: MG-1300 (same files; its functions and test unchanged), MG-1301 (`resolveClaudeKeySource` in
@@ -83,13 +72,7 @@ key_ring_vault takes a `CredentialStore`; the GUI split passes the window's sess
 first, so a session-only key counts as the saved key for that session), MG-1303 (connect dialog presentation; its
 `connectDialogPresentation` treats `StoreFailed` as a key-custody problem that keeps the dialog open).
 
-**Structure Decision**: a store implementation plus one commit helper; no new connect logic.
-
-## Splits (GUI, studio window slot, new id needed)
-
-- Connect dialog: show the three choices for `StoreFailed`, call `commitSessionOnly` on "this session only", keep the
-  holder for the window's life, wipe it on disconnect/forget, and pass it to the Claude route (src/gui/connect_claude_dialog.cpp,
-  src/gui/ai_connection.cpp).
+**Structure Decision**: one place for the key in the existing store object; no new store class (research R5).
 
 ## Complexity Tracking
 

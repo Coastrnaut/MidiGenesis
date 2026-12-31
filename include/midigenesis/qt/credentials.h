@@ -8,6 +8,7 @@
 #include <QStringList>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <optional>
 
 #include "midigenesis/core/result.h"
@@ -28,15 +29,44 @@ Result<QString> validateApiKey(const QString& key);
 // cred.web_address. The message never contains the value.
 Result<QString> validateClaudeApiKey(const QString& key);
 
+// MG-1302: a Claude key that is kept in the memory of one studio window only, never in a file or a key store, and the record that
+// the last key was such a key. The record (usersettings.h, kStoredSessionKey) holds no part of the key; one that can't be read
+// counts as set. While it is set, readClaudeKey hands out no stored key until the person confirms it. Any thread. Forgetting
+// overwrites the value held here; it can't promise that no copy stays in the computer's memory.
+class SessionOnlyKey {
+public:
+    explicit SessionOnlyKey(QString settingsFile = {}) : settingsFile_(std::move(settingsFile)) {}
+    ~SessionOnlyKey() { (void)forget(); }
+    SessionOnlyKey(const SessionOnlyKey&) = delete;
+    SessionOnlyKey& operator=(const SessionOnlyKey&) = delete;
+    std::optional<QString> held() const;
+    Result<bool> keep(const QString& key);  // writes the record first; without it the key is not kept
+    bool forget();                          // true: a key was held
+    bool storedKeyMayBeUsed() const;
+    Result<bool> confirmStoredKey();        // clears the record and forgets a held key
+
+private:
+    Result<bool> setRecord(bool on) const;
+    QString settingsFile_;
+    mutable std::mutex m_;
+    QString key_;
+};
+
 class CredentialStore {
 public:
     virtual ~CredentialStore() = default;
+    // MG-1302: set once by the window that uses this store, before anything reads a key. Null elsewhere (command line, tests).
+    void useSessionKey(std::shared_ptr<SessionOnlyKey> k) { session_ = std::move(k); }
+    SessionOnlyKey* sessionKey() const { return session_.get(); }
     virtual std::optional<QString> read(const QString& target) const = 0;
     // MG-4683: whether anything is stored, a damaged value included. A fault when the store cannot say.
     virtual Result<bool> holds(const QString& target) const { return read(target).has_value(); }
     virtual Result<bool> write(const QString& target, const QString& secret) = 0;  // validates first
     virtual Result<bool> remove(const QString& target) = 0;                       // true if something was deleted
     virtual QString backendName() const = 0;
+
+private:
+    std::shared_ptr<SessionOnlyKey> session_;
 };
 
 // MG-4060: the one way to write a Claude key to a store. The full shape check comes first; on a refusal the store is not
@@ -48,7 +78,18 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
 // could not say whether a key is stored, so nobody is asked to enter one.
 inline constexpr const char* kKeyStoreUnreadableCode = "cred.read_failed";
 std::string keyStoreUnreadableText(const std::string& reason);  // the sentence of that code, also after a removal (MG-4855)
+// MG-1302: for kClaudeCredentialTarget the window's session-only key comes first. kKeyNotConfirmedCode: a key is stored, but the
+// last one was kept for one session only and the person has not confirmed the stored one; nothing is sent with it.
+inline constexpr const char* kKeyNotConfirmedCode = "cred.not_confirmed";
+inline constexpr const char* kKeyNotConfirmedText =
+    "your last Claude key was kept for one session only, and a Claude key is stored on this computer now. Nothing is sent with it until "
+    "you confirm it: press \"Use the stored key\" in the AI settings, or enter a key again";
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
+// MG-1302: whether the message of this code is a sentence for the person by itself (no key is missing or malformed).
+bool keyErrorIsItsOwnSentence(const std::string& code);
+// MG-1302: writeClaudeKey for a key that the person just entered: it is confirmed by that. kKeyNotConfirmedCode: it is stored, but
+// the record could not be cleared.
+Result<bool> enterClaudeKey(CredentialStore& store, const QString& target, const QString& key);
 
 // MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1
 // only targets below "MidiGenesis/test/" reach it: any other read answers "nothing stored", and a write or delete fails

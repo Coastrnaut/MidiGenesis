@@ -79,6 +79,11 @@ public:
     void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;
     void noteYes() override;                                              // MG-5303
     Status yesStands(const mg::ai::ListedClaudeModel& model) override;
+    // MG-1302: keepForSession puts the key into the store's SessionOnlyKey; without one (command line) it refuses.
+    bool keyStoreRefused() const override { return keyStoreRefused_ && store_ && store_->sessionKey(); }
+    Status beginSessionOnly() override;
+    Status keepForSession(const std::string& key) override;
+    Status storedKeyEntered() override;
     std::string pinnedModel() const override;  // providers/claude/pinnedModel of the settings file (empty = newest Opus)
     QString settingsFile() const { return settingsFile_; }
     // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
@@ -86,6 +91,8 @@ public:
 
 private:
     std::unique_ptr<QSettings> open() const;
+    Status beginAttempt();        // forgets the snapshot of the previous attempt; the settings are kept by keepSettings
+    void keepSettings();
     ConsentRequest requestFor(const mg::ai::ListedClaudeModel& model) const;
     std::shared_ptr<CredentialStore> store_;
     std::shared_ptr<ConsentStore> consent_;
@@ -95,6 +102,7 @@ private:
     // Snapshot of the current attempt (taken by storeKey).
     bool snapshotTaken_ = false;
     std::optional<QString> previousKey_;
+    bool keyStoreRefused_ = false;  // MG-1302: the last storeKey failed at the key store
     bool keyWritten_ = false;  // this attempt asked the store to take its key
     bool keyTaken_ = false;    // and the store said that it did
     std::string keyMark_;      // MG-4855: ai::makeKeyMark of that key: undoing changes the entry only while it holds this key

@@ -6,6 +6,7 @@
 #include <QUrl>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/auditstore.h"
@@ -23,6 +24,11 @@ QString keyStateText(KeyState s) {
         case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
         case KeyState::Unreadable:
             return QStringLiteral("This computer's key store can't be read right now, so MidiGenesis can't tell whether a Claude key is stored. No stored key is used until the key store can be read. Unlock the key store if it is locked, and try again.");
+        case KeyState::SessionOnly: return QString::fromLatin1(mg::ai::kSessionOnlyKeyText);
+        case KeyState::NotConfirmed: {
+            const QString text = QString::fromLatin1(kKeyNotConfirmedText);
+            return text.left(1).toUpper() + text.mid(1) + QLatin1Char('.');
+        }
     }
     return {};
 }
@@ -31,7 +37,9 @@ AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QStri
     : store_(store ? std::move(store) : makePlatformCredentialStore()), target_(std::move(target)) {}
 
 KeyState AiAccountService::keyState() const {
+    if (target_ == QLatin1String(kClaudeCredentialTarget) && store_->sessionKey() && store_->sessionKey()->held()) return KeyState::SessionOnly;
     const auto v = readClaudeKey(*store_, target_);
+    if (!v.ok() && v.error().code == kKeyNotConfirmedCode) return KeyState::NotConfirmed;
     if (v.ok()) return KeyState::Stored;
     if (v.error().code == kKeyStoreUnreadableCode) return KeyState::Unreadable;
     return v.error().code == "cred.none" ? KeyState::None : KeyState::Invalid;
@@ -40,8 +48,12 @@ KeyState AiAccountService::keyState() const {
 QString AiAccountService::backendName() const { return store_->backendName(); }
 
 Result<bool> AiAccountService::replaceKey(const QString& key) {
-    return writeClaudeKey(*store_, target_, key);
+    return enterClaudeKey(*store_, target_, key);
 }
+
+bool AiAccountService::forgetSessionKey() { return store_->sessionKey() && store_->sessionKey()->forget(); }
+
+Result<bool> AiAccountService::confirmStoredKey() { return store_->sessionKey() ? store_->sessionKey()->confirmStoredKey() : Result<bool>(true); }
 
 KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
     KeyTestResult r = checkStoredKey(tester);
@@ -88,6 +100,8 @@ KeyTestResult AiAccountService::checkStoredKey(const KeyTester& tester) const {
         return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
     if (!v.ok() && v.error().code == kKeyStoreUnreadableCode)
         return {false, QStringLiteral("key.unreadable"), keyStateText(KeyState::Unreadable)};
+    if (!v.ok() && v.error().code == kKeyNotConfirmedCode)
+        return {false, QStringLiteral("key.not_confirmed"), keyStateText(KeyState::NotConfirmed)};
     if (!v.ok())
         return {false, QStringLiteral("key.invalid_format"),
                 QStringLiteral("The stored key is not usable (%1); nothing was sent. Replace or remove it.").arg(QString::fromStdString(v.error().message))};

@@ -1,22 +1,17 @@
 # Contract: MG-1302 session-only key
 
-## mg::ai (claude_connect.h)
-- `enum class KeyCustodyChoice { SessionOnly, WorkOffline, LocalModel };`
-- `std::string keyCustodyChoiceName(KeyCustodyChoice)` → `session_only | work_offline | local_model`.
-- `std::vector<KeyCustodyChoice> keyCustodyChoices(const ConnectError&)`: StoreFailed → the three in that order; else empty.
-- `connectRecoveryOffers` unchanged (MG-1300).
+| Case | What holds |
+|---|---|
+| The key store does not take a checked key | `ConnectResult::offersSession`; the window shows "Keep it for this session only", "Work offline", "Use a local model", in this order, with the focus on Cancel |
+| Any other failure, or no window (command line) | `offersSession` is false and `commit(..., SessionOnly)` refuses or is not offered |
+| "Keep it for this session only" | `commit` of the same checked outcome with `KeyCustody::SessionOnly`: the earlier yes must still stand; settings, consent and record are written, the key last; a failure puts everything back; no request |
+| `readClaudeKey` in that window | the session's key first; else the stored one, unless the record is set: `cred.not_confirmed` |
+| `testKey` then | `key.not_confirmed`, the tester is not called |
+| "Use the stored key", or a key that the person enters | clears the record; when it can't be cleared, the key stays unused and the message names the file |
+| Closing the window, "Remove key", the permission revoked, another key | the session's key is forgotten |
 
-## mg::qt (credentials.h)
-- `class SessionCredentialStore final : public CredentialStore` with `read`, `write`, `remove`, `backendName`, and
-  `bool holds(const QString& target) const`. Memory only; wipes on replace, remove and destruction.
-
-## mg::qt (claude_connect_service.h)
-- `mg::ai::ConnectResult commitSessionOnly(std::string_view key, const mg::ai::ValidationOutcome& v,
-  std::shared_ptr<SessionCredentialStore> session, std::shared_ptr<ConsentStore> consent, QString settingsFile = {},
-  QString target = kClaudeCredentialTarget)`: refuses (`connect.provider_error` via `ClaudeConnector::commit`) when `v` is
-  not usable; sends nothing; on success the key is only in `session`.
-
-## Test
-| Test | Program | Checks |
-|------|---------|--------|
-| backlog.cap_0016.ac01_keep_key_session_only_without_keyrin | mg_qt_tests session_key_check | unavailable and locked keyring → 3 choices in order; session-only commit connects, 0 model requests after the failed connect, 0 keyring stores after the choice, status notice; settings and consent saved without key text; 0 files with the canary; fresh objects → no key, route reports no key; working keyring → stored as before, no session choice; plants: two-choice dialog and a store that writes a file both fail |
+| Test | Checks |
+|---|---|
+| backlog.cap_0016.ac01_keep_key_session_only_without_keyrin | missing and locked keyring, restart, search of every file, record cut short, replaced and forgotten, working store, consent file that can't be written, command line |
+| backlog.cap_0016.ac01_session_key_in_the_window | the same through the studio window, up to the key a request reads |
+| test_connect_claude_dialog (four functions) | order, Enter, Esc, Space, other key, accepted model, revoked permission |

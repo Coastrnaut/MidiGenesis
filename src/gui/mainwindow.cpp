@@ -174,6 +174,9 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     // old form "studio <second>Z" stay as they are: every reader takes the whole text or the prefix "studio ".
     spendPeriod_ = QStringLiteral("studio ") + opt_.startedAt.value_or(QDateTime::currentDateTimeUtc()).toUTC().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
                    QStringLiteral("Z ") + QUuid::createUuid().toString(QUuid::Id128).right(12);
+    // MG-1302: one key store object for the whole window, with the place of a Claude key that is kept until the window closes.
+    if (!opt_.credentialStore) opt_.credentialStore = qt::makePlatformCredentialStore();
+    opt_.credentialStore->useSessionKey(std::make_shared<qt::SessionOnlyKey>(opt_.settingsFile));
     QString dataDir = qt::studioAppLocalDataFolder();
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";

@@ -43,7 +43,9 @@ if(TEST test_ai_connection_e2e)
     add_test(NAME backlog.cap_0017.ac01_show_key_without_model_access_key_pr COMMAND mg_studio_tests test_ai_connection_e2e keyWithoutModelsKeepsTheWindow)
     add_test(NAME backlog.cap_0017.ac02_show_remedy_provider_error_type COMMAND mg_studio_tests test_verb_reply_kept billingAndOverloadSayWhatToDo)
     add_test(NAME backlog.cap_0017.ac03_show_target_workspace_command_before COMMAND mg_studio_tests test_cli_send_preview turnedOnAfterItsSummary)
-    set_tests_properties(backlog.cap_0073.ac01_route_free_text_request_local_model_ backlog.cap_0017.ac01_show_key_without_model_access_key_pr
+    # MG-1302 (CAP-0016): a key that is kept until the window closes: the window, a restart, and the person's yes for a stored key.
+    add_test(NAME backlog.cap_0016.ac01_session_key_in_the_window COMMAND mg_studio_tests test_ai_connection_e2e sessionOnlyKeyUntilTheWindowCloses)
+    set_tests_properties(backlog.cap_0016.ac01_session_key_in_the_window backlog.cap_0073.ac01_route_free_text_request_local_model_ backlog.cap_0017.ac01_show_key_without_model_access_key_pr
         backlog.cap_0017.ac02_show_remedy_provider_error_type backlog.cap_0017.ac03_show_target_workspace_command_before PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

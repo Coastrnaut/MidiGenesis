@@ -168,6 +168,9 @@ if(MIDIGENESIS_BUILD_QT)
     # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
     mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
     target_link_libraries(key_custody_recovery_check PRIVATE mg_qtsupport Qt6::Network)
+    # MG-1302: the same mocks; a key kept for this session only, gone after a restart and in no file; a stored key waits for a yes.
+    mg_add_backlog_qtest(backlog.cap_0016.ac01_keep_key_session_only_without_keyrin session_key_check qt/session_key_check.cpp)
+    target_link_libraries(session_key_check PRIVATE mg_qtsupport Qt6::Network)
     # MG-1329 (CAP-0043 AC-1): with a key-ring label the connect never opens the key file, and an answer that does not name
     # the pinned model is refused and stops the later sends of the window (memory store and scripted adapter only).
     mg_add_backlog_qtest(backlog.cap_0043.ac01_apply_key_ring_connect cap_0043_key_ring_connect_check qt/cap_0043_key_ring_connect_check.cpp)

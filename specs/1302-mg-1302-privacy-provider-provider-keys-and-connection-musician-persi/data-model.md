@@ -1,10 +1,10 @@
 # Data model: MG-1302
 
-- **KeyCustodyChoice**: `session_only` | `work_offline` | `local_model`. `keyCustodyChoices(e)`: exactly
-  [session_only, work_offline, local_model] when `e.kind == StoreFailed`; [] otherwise.
-- **SessionCredentialStore** (memory only): map target → secret. `write` validates with `validateApiKey` (cred.* codes,
-  messages without key text); replacing a value wipes the old one first; `remove` wipes; destructor wipes all.
-  `backendName()` = "this session only". Never writes a file, a setting or an environment variable.
-- **Session-only connect result**: the `ConnectResult` of the commit plus the notice "Claude key kept for this session
-  only" (first in `notices`, and in `statusText`).
-- No stored format changes (settings keys and consent records as for a stored-key connect, without key text).
+- **Session-only key**: one Claude key in the memory of one studio window. It belongs to the window's key store object; every
+  read of the Claude key in that window gives it first. Nothing of it is written.
+- **Record** `sessionkey`: a name in the record that MG-4379 keeps beside the settings (`<settings>.stored`, or
+  `protectionStored` in the registry). Set before the key is kept; cleared when the person enters or confirms a key. A record
+  that can't be read names everything, so it counts as set.
+- **Key state** (new values): session only; not confirmed (a key is stored, the record is set, nothing is sent with it).
+- **Connect result** (new fields): `offersSession` (only the key store failed and everything is as before) and `sessionOnly`.
+- Settings keys and consent records are as for a stored key, without key text.

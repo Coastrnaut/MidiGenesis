@@ -2,6 +2,7 @@
 #include "midigenesis/qt/credentials.h"
 
 #include <QByteArray>
+#include <QSettings>
 #include <QtGlobal>
 #include <string>
 #include <string_view>
@@ -15,6 +16,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/qt/studio_profile.h"
+#include "midigenesis/qt/usersettings.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -60,7 +62,65 @@ std::string keyStoreUnreadableText(const std::string& reason) {
            "unlock the key store if it is locked, and try again (" + reason + ")";
 }
 
+std::optional<QString> SessionOnlyKey::held() const {
+    const std::lock_guard lock(m_);
+    return key_.isEmpty() ? std::nullopt : std::optional<QString>(QString(key_.constData(), key_.size()));  // a copy of its own: forget() overwrites
+}
+
+bool SessionOnlyKey::forget() {
+    const std::lock_guard lock(m_);
+    const bool had = !key_.isEmpty();
+    key_.fill(QChar(0));
+    key_.clear();
+    return had;
+}
+
+Result<bool> SessionOnlyKey::setRecord(bool on) const {
+    const auto s = openUserSettings(settingsFile_);
+    QStringList names = storedRecord(*s);
+    if (names.contains(kStoredSessionKey) != on) {
+        names.removeAll(kStoredSessionKey);
+        if (on) names << kStoredSessionKey;
+        if (!settingsLeftAlone()) setStoredRecord(*s, names);
+        s->sync();
+    }
+    if (storedRecord(*s).contains(kStoredSessionKey) == on) return true;
+    return Result<bool>::fail("cred.record_failed", "the note about the session's key can't be written beside the settings " + s->fileName().toStdString());
+}
+
+Result<bool> SessionOnlyKey::keep(const QString& key) {
+    auto v = validateClaudeApiKey(key);
+    if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
+    if (auto r = setRecord(true); !r.ok()) return r;
+    mg::ai::registerSessionSecret(v.value().toStdString());
+    (void)forget();
+    const std::lock_guard lock(m_);
+    key_ = QString(v.value().constData(), v.value().size());
+    return true;
+}
+
+bool SessionOnlyKey::storedKeyMayBeUsed() const { return !storedRecord(*openUserSettings(settingsFile_)).contains(kStoredSessionKey); }
+
+Result<bool> SessionOnlyKey::confirmStoredKey() {
+    auto r = setRecord(false);
+    if (r.ok()) (void)forget();
+    return r;
+}
+
+bool keyErrorIsItsOwnSentence(const std::string& code) { return code == kKeyStoreUnreadableCode || code == kKeyNotConfirmedCode; }
+
+Result<bool> enterClaudeKey(CredentialStore& store, const QString& target, const QString& key) {
+    auto w = writeClaudeKey(store, target, key);
+    if (!w.ok() || !store.sessionKey()) return w;
+    if (const auto c = store.sessionKey()->confirmStoredKey(); !c.ok())
+        return Result<bool>::fail(kKeyNotConfirmedCode, "the key is stored, but it is not used yet: " + c.error().message);
+    return w;
+}
+
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target) {
+    const SessionOnlyKey* session = target == QLatin1String(kClaudeCredentialTarget) ? store.sessionKey() : nullptr;  // MG-1302
+    if (session)
+        if (const auto own = session->held()) return validateClaudeApiKey(*own);
     const auto stored = store.read(target);
     if (!stored) {  // MG-4855: only "not found" means that there is no key
         const auto there = store.holds(target);
@@ -71,6 +131,7 @@ Result<QString> readClaudeKey(const CredentialStore& store, const QString& targe
     if (!stored || stored->isEmpty()) return Result<QString>::fail("cred.none", "no Claude key is stored");
     auto v = validateClaudeApiKey(*stored);
     if (v) mg::ai::registerSessionSecret(v.value().toStdString());
+    if (v && session && !session->storedKeyMayBeUsed()) return Result<QString>::fail(kKeyNotConfirmedCode, kKeyNotConfirmedText);
     return v;
 }
 

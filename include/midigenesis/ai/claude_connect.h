@@ -149,6 +149,9 @@ ConnectErrorKind classifyModelsFailure(const ProviderFailure& f);
 enum class RecoveryOffer { WorkOffline, LocalModel };
 std::string recoveryOfferName(RecoveryOffer o);  // work_offline | local_model
 std::vector<RecoveryOffer> connectRecoveryOffers(const ConnectError& e);
+// MG-1302: what is said wherever the state of a key is shown that is kept for this session only.
+inline constexpr const char* kSessionOnlyKeyText = "This Claude key is kept until the studio closes. Other windows and the command line can't use it.";
+enum class KeyCustody { Stored, SessionOnly };  // the key store of the computer, or the memory of the running studio
 
 // --- Ports ---------------------------------------------------------------------------------------------------------
 
@@ -189,6 +192,14 @@ public:
     // Whether that yes still holds for `model`; asked before storeKey. kConnectConsentWithdrawn: it was withdrawn; any other
     // fault: it can't be known.
     virtual Status yesStands(const ListedClaudeModel& model) { return (void)model, okStatus(); }
+    // MG-1302. Whether the last storeKey failed because the key store did not take the key (no other reason counts).
+    virtual bool keyStoreRefused() const { return false; }
+    // In place of storeKey when the person keeps the key for this session only: the state for rollback(), nothing is written.
+    virtual Status beginSessionOnly() { return Status::fail("connect.session_unsupported", "a key can't be kept for one session here"); }
+    // The last step then: the key goes into the memory of the running studio.
+    virtual Status keepForSession(const std::string& key) { return (void)key, Status::fail("connect.session_unsupported", "a key can't be kept for one session here"); }
+    // The last step of a stored key: the person entered it, so it may be used, also after an earlier session-only key.
+    virtual Status storedKeyEntered() { return okStatus(); }
 };
 
 struct ValidationOutcome {
@@ -212,6 +223,8 @@ struct ConnectResult {
                                        // not-pinned announcement first, when there is one)
     ModelSelectionRecord selection;    // MG-657: why this model; selection None when not connected
     std::string announcement;          // MG-657: "model not pinned; using <id>" for an unpinned connect, else empty
+    bool sessionOnly = false;          // MG-1302: connected with a key that is kept for this session only
+    bool offersSession = false;        // MG-1302: only the key store failed and all is as before: commit() again with SessionOnly
 };
 
 class ClaudeConnector {
@@ -221,7 +234,9 @@ public:
     // key shape is invalid, consent was not accepted or cancel is already set.
     ValidationOutcome validate(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel) const;
     // Commit phase. acceptAlternative: commit the offered model of a NoOpus outcome (the person confirmed the offer).
-    ConnectResult commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative = false);
+    // custody SessionOnly (MG-1302): the person chose it after a result with offersSession; the key store is not touched and
+    // nothing is sent.
+    ConnectResult commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative = false, KeyCustody custody = KeyCustody::Stored);
     ConnectResult connect(std::string_view key, bool consentAccepted, const std::atomic<bool>& cancel, bool acceptAlternative = false);
 
     // Fix 2026-12-03 (pinned versions): a non-empty pin replaces the newest-Opus default. validate() then selects

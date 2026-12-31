@@ -42,8 +42,9 @@ inline constexpr std::size_t kMaxKeyCheckEntries = 100;  // the newest are kept
 
 class AuditStore;
 
-enum class KeyState { None, Stored, Invalid, Unreadable };  // Invalid: something is stored but fails the shape check
+enum class KeyState { None, Stored, Invalid, Unreadable, SessionOnly, NotConfirmed };  // Invalid: something is stored but fails the shape check
 // Unreadable (MG-4855): the store could not say whether a key is stored.
+// MG-1302: SessionOnly: a key is kept until the studio closes. NotConfirmed: after such a key a stored one waits for the person's yes.
 QString keyStateText(KeyState s);  // never the key
 
 // MG-4824: StillStored also when the store could not say whether a token is left (a locked store, a failed delete).
@@ -58,6 +59,8 @@ public:
     // writeClaudeKey (MG-4060): the full shape check first, then the credential store; the old key stays on a refusal.
     // The key is registered as a session secret so every later redaction removes it. Errors: cred.*.
     Result<bool> replaceKey(const QString& key);
+    bool forgetSessionKey();          // MG-1302: true when a session-only key was held; a stored key stays as it is
+    Result<bool> confirmStoredKey();  // MG-1302: the person says that the stored key may be used
     // Reads the stored key and hands it to `tester`; key.missing without a key, key.no_tester without a tester.
     // Every call leaves one KeyCheckEntry, also when nothing was sent (MG-1367).
     KeyTestResult testKey(const KeyTester& tester) const;
