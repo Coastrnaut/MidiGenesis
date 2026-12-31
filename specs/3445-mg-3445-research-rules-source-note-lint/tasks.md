@@ -27,8 +27,8 @@ T001 -> T002 -> T003 -> T005 -> T004. T006 waits for the rules files. MVP: T001 
 
 ## Phase 4: Convergence
 
-- [ ] T007 Register the real-folder run of `research-records --part rules` again (or record an amendment that only the self-test is kept) per A-001 and SC-001 (missing)
-- [ ] T008 Remove or refresh the stale governance.research_rules_sources row in tests/test-audit.tsv:2531 per plan: test registration (partial)
+- [x] T007 (done by amendments/002.md, only the self-test is kept; the run on the real folder isn't counted as met and stays with the owner; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Register the real-folder run of `research-records --part rules` again (or record an amendment that only the self-test is kept) per A-001 and SC-001 (missing)
+- [x] T008 (the row is gone; independent reader: yes, the same report, read at fa8b25def2; the same answer of the owner) Remove or refresh the stale governance.research_rules_sources row in tests/test-audit.tsv:2531 per plan: test registration (partial)
 
 ## Gate 4c review (2026-12-25)
 
