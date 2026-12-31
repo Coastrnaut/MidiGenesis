@@ -172,6 +172,29 @@ bool isViolation(const std::string& cls, bool listener, bool allowLoopback, bool
     return cls != "loopback" || !allowLoopback || (denyListeners && listener);
 }
 
+// What the seen endpoints say about the watched program. Pure, so the self-test can plant any list.
+struct Findings {
+    Value endpoints = Value::array();   // of the program and its descendants
+    Value violations = Value::array();  // those of them that break the case's rule
+    Value skippedEndpoints = Value::array();  // of processes that were left out for an unreadable start time
+    std::string undecided;              // set when a skipped process holds an endpoint that breaks the case's rule
+};
+
+Findings findingsOf(const std::vector<Value>& seen, const std::set<unsigned long>& pids, bool allowLoopback, bool denyListeners) {
+    Findings f;
+    for (const auto& e : seen) {
+        const bool own = std::any_of(pids.begin(), pids.end(),
+                                     [&](unsigned long p) { return py::eq(e["pid"], Value::integer(static_cast<long long>(p))); });
+        if (!own) continue;
+        f.endpoints.push(e);
+        if (isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners)) f.violations.push(e);
+    }
+    return f;
+}
+
+// Whether a sample shows a process that no earlier sample showed (known takes them in), so that the tree must be walked now.
+bool showsNewProcess(const std::vector<off::Row>& /*rows*/, std::set<unsigned long>& /*known*/) { return false; }
+
 // ---- environment ---------------------------------------------------------------------------------------------------
 std::string upper(std::string s) {
     for (char& c : s)
@@ -337,13 +360,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     sampler.join();
     const long long exitCode = proc.exitCode();
     for (const auto p : pids) skipped.erase(p);  // taken in by another sample
-    Value endpoints = Value::array(), violations = Value::array();
-    for (const auto& e : seen) {
-        endpoints.push(e);
-        if (isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners))
-            violations.push(e);
-    }
-    const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && violations.items().empty();
+    const Findings found = findingsOf(seen, pids, allowLoopback, denyListeners);
+    const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && found.violations.items().empty();
     Value argvOut = Value::array();
     for (std::size_t i = 0; i < argv.size(); ++i) argvOut.push(Value::string(i == 0 ? baseName(argv[0]) : argv[i]));
     const double dur = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -357,8 +375,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     rec.set("root_pid", Value::integer(static_cast<long long>(proc.pid())));
     rec.set("pids_seen", Value::integer(static_cast<long long>(pids.size())));
     rec.set("pids_skipped", Value::integer(static_cast<long long>(skipped.size())));
-    rec.set("endpoints", endpoints);
-    rec.set("violations", violations);
+    rec.set("endpoints", found.endpoints);
+    rec.set("violations", found.violations);
     rec.set("allow_loopback", Value::boolean(allowLoopback));
     if (denyListeners) rec.set("deny_listeners", Value::boolean(true));  // MG-3079: absent when off (reports unchanged)
     rec.set("duration_s", Value::real(py::round(dur, 3)));
@@ -951,6 +969,40 @@ void selfTest(Cases& c, const Context&) {
         passes("violation-fails", client(own, own, true), 1, false);
         passes("not-ok-fails", client(own, "", false), 1, false);
     }
+    // Endpoints of a skipped process (201; the program is 100): shown apart, and a fault only when they break the case's rule.
+    {
+        const auto row = [](int pid, const char* state, const char* cls) {
+            return *py::loads("{\"proto\": \"tcp4\", \"pid\": " + std::to_string(pid) + ", \"state\": \"" + state +
+                              "\", \"local\": \"127.0.0.1:5000\", \"remote\": \"127.0.0.1:4321\", \"class\": \"" + cls + "\"}");
+        };
+        const auto found = [&](const char* name, const std::vector<Value>& seen, bool denyListeners, std::array<std::size_t, 3> want,
+                               bool undecided) {
+            const Findings f = findingsOf(seen, {100}, true, denyListeners);
+            const std::array<std::size_t, 3> got = {f.endpoints.items().size(), f.violations.items().size(), f.skippedEndpoints.items().size()};
+            const bool told = f.undecided.find("could not tell whether process 201 belongs to the program") != std::string::npos;
+            c.expect(std::string("skipped/") + name, got == want && told == undecided && f.undecided.empty() != undecided,
+                     "endpoints " + std::to_string(got[0]) + ", violations " + std::to_string(got[1]) + ", skipped " + std::to_string(got[2]) +
+                         ", said: " + f.undecided);
+        };
+        found("client-is-no-fault", {row(201, "ESTABLISHED", "loopback")}, true, {0, 0, 1}, false);
+        found("listener-without-the-rule-is-no-fault", {row(201, "LISTEN", "loopback")}, false, {0, 0, 1}, false);
+        found("listener-under-the-rule-is-undecided", {row(201, "LISTEN", "loopback")}, true, {0, 0, 1}, true);
+        found("external-is-undecided", {row(201, "ESTABLISHED", "external")}, false, {0, 0, 1}, true);
+        found("own-violation-stays-its-own", {row(100, "LISTEN", "loopback"), row(201, "ESTABLISHED", "loopback")}, true, {1, 1, 1}, false);
+    }
+    // The tree is walked again at once when a sample shows an unknown process, and not again for the same one.
+    {
+        const auto row = [](unsigned long pid) {
+            off::Row r;
+            r.pid = pid;
+            return r;
+        };
+        std::set<unsigned long> known;
+        c.expect("refresh/first-sight", showsNewProcess({row(7), row(100)}, known), "no walk for the first processes seen");
+        c.expect("refresh/nothing-new", !showsNewProcess({row(100), row(7), row(7)}, known), "a walk for known processes");
+        c.expect("refresh/new-process", showsNewProcess({row(100), row(101)}, known), "no walk for a new process");
+        c.expect("refresh/new-process-once", !showsNewProcess({row(101)}, known), "a second walk for the same process");
+    }
     c.expect("classify/mapped-text-of-python-3.12", classify("tcp6", "ESTABLISHED", "::ffff:7f00:1", "::ffff:7f00:1") == "loopback",
              "::ffff:7f00:1 not loopback");
     // 7. Environment scrub: names stripped and recorded, values never in the record; proxies point at the sink.
@@ -997,6 +1049,13 @@ void selfTest(Cases& c, const Context&) {
     c.expect("verdict/clean-reason-empty", preAcceptanceVerdict(rec(), 0).second.empty(), "reason not empty");
     check("loopback-endpoint-allowed", preAcceptanceVerdict(rec(0, one(loopEp)), 0), true, nullptr);
     check("external-endpoint-fails", preAcceptanceVerdict(rec(0, one(extEp), one(extEp)), 0), false, "outbound");
+    {
+        Value r = rec();
+        r.set("undecided", Value::string("could not tell whether process 201 belongs to the program"));
+        check("undecided-fails", preAcceptanceVerdict(r, 0), false, "could not tell");
+        r.set("undecided", Value());
+        check("nothing-undecided-passes", preAcceptanceVerdict(r, 0), true, nullptr);
+    }
     check("proxy-attempt-fails", preAcceptanceVerdict(rec(), 2), false, "proxy");
     check("missing-state-line-fails", preAcceptanceVerdict(rec(0, Value::array(), Value::array(), 40, Value(), false, "no state here\n"), 0),
           false, "state line");
