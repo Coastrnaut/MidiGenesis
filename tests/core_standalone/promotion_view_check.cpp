@@ -49,7 +49,8 @@ mg::Composition song() {
     return c;
 }
 
-mg::Result<CommitResult> edit(WorkspaceService& s, const std::string& branch, const std::function<void(mg::Composition&)>& f) {
+mg::Result<CommitResult> edit(WorkspaceService& s, const std::string& branch, const std::function<void(mg::Composition&)>& f,
+                              ChangeKind kind = ChangeKind::ManualEdit) {
     auto snap = s.snapshot(branch);
     if (!snap.ok()) return snap.error();
     mg::Composition c = snap.value().envelope.score;
@@ -58,7 +59,7 @@ mg::Result<CommitResult> edit(WorkspaceService& s, const std::string& branch, co
     r.branch = branch;
     r.baseToken = snap.value().token.str();
     r.proposed = envelopeFromScore(c, snap.value().envelope.constraints).value();
-    r.kind = ChangeKind::ManualEdit;
+    r.kind = kind;
     r.reason = "edit";
     return s.commit(r, Actor::user());
 }
@@ -229,7 +230,7 @@ struct Pair {
     SavedCandidate cand;
     std::vector<mg::StableId> ids;  // notes 0..7 at tick i * 480, then the one at 9600
 };
-int buildPair(Pair& p, const Edit& mine, const Edit& theirs) {
+int buildPair(Pair& p, const Edit& mine, const Edit& theirs, ChangeKind kind = ChangeKind::ManualEdit) {
     p.svc.emplace(WorkspaceService::create(p.store, "Promote view").take());
     CHECK(edit(*p.svc, "main", [](mg::Composition& c) {
         c = song();
@@ -250,7 +251,7 @@ int buildPair(Pair& p, const Edit& mine, const Edit& theirs) {
     auto saved = saveCandidate(*p.svc, base, "candidate/bass", envelopeFromScore(c).take(), "bass", "darker bass", "notes 5-8");
     CHECK(saved.ok());
     p.cand = saved.value();
-    if (mine) CHECK(edit(*p.svc, "main", mine).ok());
+    if (mine) CHECK(edit(*p.svc, "main", mine, kind).ok());
     return 0;
 }
 mg::Result<PromotionPreview> previewOf(Pair& p, const std::optional<std::string>& target) {
@@ -323,7 +324,8 @@ int checkConflicts() {
     };
     for (const Case& k : cases) {
         Pair p;
-        if (buildPair(p, k.mine, k.theirs) != 0) return 1;
+        const bool locks = std::string(k.what) == "a lock on the target only";  // stored as the lock change it is
+        if (buildPair(p, k.mine, k.theirs, locks ? ChangeKind::LockChange : ChangeKind::ManualEdit) != 0) return 1;
         const std::size_t before = events(p.store);
         const auto preview = previewOf(p, std::string("main"));
         CHECK(preview.ok() && preview.value().targetCompared && preview.value().conflictsUnknown.empty());
