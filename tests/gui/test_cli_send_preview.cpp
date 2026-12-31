@@ -832,6 +832,31 @@ private slots:
         QCOMPARE(dlg.outcome()->callRecord["usage"]["source"].asString(), std::string("entered"));
         QCOMPARE(startsIn(tmp).size(), 2);
     }
+    // MG-4439 US3: figures entered before the consent count for the send that follows it, and no usage is read for them.
+    void figuresEnteredBeforeTheConsentCount() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, false);
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        int asked = 0;
+        CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&asked](const QString&) { return ++asked == 1; });
+        dlg.show();
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(12);
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(34);
+        dlg.findChild<QPushButton*>("cliPreviewUseReadings")->click();
+        QVERIFY2(dlg.readingText().startsWith("Five-hour usage 12%, weekly usage 34% (source: entered"), qPrintable(dlg.readingText()));
+        QTest::qWait(300);
+        QCOMPARE(asked, 0);  // entering figures asks nothing and starts nothing
+        QCOMPARE(startsIn(tmp), QStringList{});
+        dlg.sendButton()->click();
+        QTRY_VERIFY2_WITH_TIMEOUT(dlg.outcome().has_value(), qPrintable(dlg.statusText()), 20000);
+        QCOMPARE(asked, 1);
+        QCOMPARE(dlg.outcome()->callRecord["usage"]["source"].asString(), std::string("entered"));
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(startsIn(tmp).size(), 1);  // the send alone
+        QVERIFY2(!startsIn(tmp)[0].contains("/usage"), qPrintable(startsIn(tmp)[0]));
+    }
     void proofRunCallsLeftAndPersonalCap() {
         QTemporaryDir tmp;
         CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
