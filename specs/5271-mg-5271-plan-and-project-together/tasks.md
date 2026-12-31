@@ -49,7 +49,7 @@ The smallest useful part is US1 (T001, T004, T005).
 - [x] T021 (the same log, on Windows with held_note: core.mg5271_pair no. 5310 Passed) N1, N2, N5, N6: the note is deleted like a held file, one song is kept once and never written over another file, the words, in src/core/plan_project_pair.cpp; cases note_again, held_note (Windows), changedSince, damagedNotes. Done; held_note waits for Windows
 - [x] T022 (the same log: core.mg5271_pair no. 5310 Passed) N4: the note's name in capitals; case capitals_note. Done
 - [ ] T023 F2 shown red: waitsWithReading takes only the lock that the old program has, too, and waits for the start of the fill, in tests/core_standalone/mg5271_killed_check.cpp; run on dbbe452e71. Done: red there, green now; [red-lock-dbbe452e71.txt](red-lock-dbbe452e71.txt)
-- [ ] T024 N3, N7, N8: docs/mgl/README.md, data-model.md, spec.md. Done
+- [x] T024 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g31.md, sha256 236ff62cc7, read at 786db0593f; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) N3, N7, N8: docs/mgl/README.md, data-model.md, spec.md. Done
 - [x] T025 (the same log, built and run on Windows: core.mg5271_pair no. 5310 Passed) For Windows compilers: `if constexpr` and the check of the holder in heldFiles. Done
 
 ## Phase 7: At the join with MG-4759 (2026-12-29)
