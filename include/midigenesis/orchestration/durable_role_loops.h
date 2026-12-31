@@ -120,7 +120,13 @@ Result<std::vector<RoleAskedAgain>> rolesAskedAgain(mgl::Project song, SessionCo
 // answered before in this run is not sent: its recorded answer is returned. `mayGoOn` as SessionConfig::mayGoOn.
 ai::StructuredResponse sendRecorded(const ToolLoopRunner& runner, std::string_view role, ai::ModelProvider& provider,
                                     const ai::StructuredRequest& req, std::function<bool()> mayGoOn, std::optional<int> runCallLimit = std::nullopt,
-                                    std::optional<int> newCallLimit = std::nullopt);
+                                    std::optional<int> newCallLimit = std::nullopt, bool storedOnly = false);
+
+// MG-1313: stands for the model of a role that is offline by its settings but was answered before the stop. It sends nothing, whatever it is
+// asked. `mock`: the run's model is a test one.
+std::shared_ptr<ai::ModelProvider> storedAnswersOnly(bool mock);
+// Is `loop` a record of `role` in this run?
+bool loopOfRole(std::string_view runId, std::string_view role, const std::string& loop);
 
 // The roles of `roles` for which the song holds no record of this run: a program before MG-4749 kept the answers of some roles only
 // in memory, so asking them again may be paid again. Read-only.

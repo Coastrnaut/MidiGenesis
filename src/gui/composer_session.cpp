@@ -955,6 +955,67 @@ QString roleTitle(const std::string& role) {
 }
 }  // namespace
 
+// MG-1313: which roles of a resumed run are offline by their settings now and were answered before the stop.
+void ComposerSessionService::noteStoredRoles(const orch::SessionConfig& cfg) {
+    if (!resuming_ || !cfg.storedRequest) return;
+    storedPaid_ = resume_ && resume_->requests == "recorded";
+    QStringList names;
+    for (const auto& off : setOffline_) {
+        const auto* profile = orch::findRoleProfile(off.role);
+        const auto first = profile && profile->mayUseProvider ? cfg.storedRequest(off.role, 1, 1) : std::nullopt;
+        if (!first || first->answered == 0) continue;
+        storedRoles_.push_back({off.role, off.reason, first->complete});
+        names << roleTitle(off.role);
+    }
+    if (names.isEmpty()) return;
+    std::erase_if(setOffline_, [this](const auto& off) {  // named as done offline only when it was (tellStoredRoles)
+        return std::any_of(storedRoles_.begin(), storedRoles_.end(), [&](const StoredRole& s) { return s.role == off.role && s.complete; });
+    });
+    storedNotice_ = QLatin1Char(' ') + (names.size() == 1 ? tr("The answer that %1 gave before the stop is used; nothing new is sent for it.")
+                                                          : tr("The answers that %1 gave before the stop are used; nothing new is sent for them."))
+                                           .arg(names.join(QStringLiteral(", ")));
+    roleNotice_ += storedNotice_;
+}
+
+ComposerSessionService::StoredUse ComposerSessionService::storedUse(const std::string& role) const {
+    if (!coordinator_) return StoredUse::NotReached;
+    const auto& changes = coordinator_->proposals();
+    StoredUse use = std::any_of(changes.begin(), changes.end(), [&](const auto& p) { return p.role == role && p.author.kind == orch::ProposalAuthorKind::Provider; })
+                        ? StoredUse::Used : StoredUse::NotReached;
+    for (const auto& o : coordinator_->roleOutcomes()) {
+        if (o.role != role || use == StoredUse::Used) continue;
+        const std::string& why = o.fallbackReasonCode;
+        const bool judged = why == orch::kFallbackInvalidAnswer || why == orch::kFallbackRefusal || why == orch::kFallbackTruncated;
+        if (o.source != "offline") use = StoredUse::Used;
+        else if (o.fallback && judged) use = StoredUse::NotUsable;
+        else if (use == StoredUse::NotReached) use = StoredUse::Failed;
+    }
+    return use;
+}
+
+// After the run: what became of these answers. The person has paid for them.
+void ComposerSessionService::tellStoredRoles() {
+    if (storedRoles_.empty() || !coordinator_ || coordinator_->status() == orch::SessionStatus::Idle) return;
+    roleNotice_.remove(storedNotice_);
+    QStringList used, kept;
+    for (const auto& s : storedRoles_) {
+        const StoredUse use = storedUse(s.role);
+        if (use == StoredUse::Used) used << roleTitle(s.role);
+        else if (use != StoredUse::NotReached && s.complete && std::none_of(setOffline_.begin(), setOffline_.end(), [&](const auto& x) { return x.role == s.role; }))
+            setOffline_.push_back({s.role, s.reason});  // so the program's own algorithms did its work
+        if (use == StoredUse::Failed && s.complete) kept << roleTitle(s.role);
+    }
+    const QString one = storedPaid_ ? tr("paid answer") : tr("answer"), more = storedPaid_ ? tr("paid answers") : tr("answers");
+    if (!used.isEmpty())
+        setStatus(status_ + QLatin1Char(' ') +
+                  (used.size() == 1 ? tr("The %1 of %2 from before the stop was used; nothing new was sent for it.").arg(one, used.front())
+                                    : tr("The %1 of %2 from before the stop were used; nothing new was sent for them.").arg(more, used.join(QStringLiteral(", ")))));
+    if (!kept.isEmpty())
+        setStatus(status_ + QLatin1Char(' ') +
+                  (kept.size() == 1 ? tr("The %1 of %2 from before the stop could not be used now. It stays in the song, and the run is kept.").arg(one, kept.front())
+                                    : tr("The %1 of %2 from before the stop could not be used now. They stay in the song, and the run is kept.").arg(more, kept.join(QStringLiteral(", ")))));
+}
+
 // MG-4765 (ruling 366): a role that the look before the run could not see, because it comes after a decision about the plan.
 bool ComposerSessionService::mayAskAgain(const orch::RoleAskedAgain& role) {
     const QString title = roleTitle(role.role);
@@ -1171,8 +1232,15 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.mayStartRole = [gate = sendGate_] { return gate->admitRole().ok(); };
     setOffline_.clear();
     roleNotice_.clear();
+    storedNotice_.clear();
+    storedRoles_.clear();
     if (someoneAsks) chooseProvider(cfg);
     else offlineRun(tr("Offline: every role of this run is offline by its saved settings; nothing is sent."));
+    if (!someoneAsks && resuming_ && loopRecords()) {  // MG-1313: what the song holds is used all the same; this one sends nothing
+        const std::string kind = resume_ ? resume_->model.provider : std::string();
+        provider_ = orch::storedAnswersOnly(!kind.empty() && kind != ai::providerKindName(ai::ProviderKind::Claude) && kind != ai::providerKindName(ai::ProviderKind::LocalCompatible));
+        cfg.provider = provider_.get();
+    }
     if (cfg.provider || !someoneAsks) {  // MG-1313
         const std::vector<std::string> order = orch::sessionRoleOrder(cfg);
         const auto limits = someoneAsks ? limitsFor(roleSettings, runProfile_, providerModel_) : std::move(allOffline);
@@ -1190,7 +1258,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     // MG-4765: the connection was built again since the comparison; its model is the one the person agreed to, or nothing starts.
     if (const ResumeRecord::Model built{providerModel_.toStdString(), providerProfile_.toStdString()};
-        resuming_ && cfg.provider && built != resumeModel_) {
+        resuming_ && cfg.provider && someoneAsks && built != resumeModel_) {
         setRefusal(tr("Not resumed: the chosen model changed from %1 to %2 while Resume was starting. Nothing was sent by this Resume; resume again "
                      "to go on with %2.").arg(modelText(resumeModel_), modelText(built)));
         releaseRunProvider();
@@ -1206,6 +1274,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     cfg.resumed = resuming_;
     if (resuming_ && cfg.provider)
         if (const auto records = loopRecords()) cfg.storedRequest = orch::storedRequests(*records);
+    noteStoredRoles(cfg);  // MG-1313
     cfg.mustStop = [again = askAgain_, what = notRecorded_] { return !again->stoppedAt.isEmpty() || what->unreadNow(); };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
@@ -1218,7 +1287,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     if (resuming_) earlier = restored_ ? restored_->proposals : buildRecord().proposals;
     std::erase_if(earlier, [](const auto& p) { return !p.candidateRevision; });
     if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
-    if (resuming_ && cfg.provider)
+    if (resuming_ && cfg.provider && someoneAsks)
         if (const QString no = askAgainRefusal(cfg, created.state->current()->project); !no.isEmpty()) {
             releaseRunProvider();
             setStatus(no);
@@ -1262,7 +1331,11 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.model = {providerModel_.toStdString(), providerProfile_.toStdString()};
         if (resume_ && resume_->run == runId_) {  // MG-4765: the record names every model that worked on the run
             r.earlierModels = resume_->earlierModels;
-            if (resume_->model != r.model) r.earlierModels.push_back(resume_->model);
+            if (someoneAsks && resume_->model != r.model) r.earlierModels.push_back(resume_->model);
+            if (!someoneAsks) {  // MG-1313: no model is asked in this part, so the record keeps the one of before
+                r.model = resume_->model;
+                r.requests = resume_->requests;
+            }
         }
         recordBranch_ = docBranch_;
         r.run = runId_;
@@ -1339,6 +1412,8 @@ std::vector<std::string> ComposerSessionService::roleModelChanges() const {
     for (const auto& role : coordinator_->roleOrder()) {
         const auto* profile = orch::findRoleProfile(role);
         if (!profile || !profile->mayUseProvider) continue;  // runs offline: nothing is sent for it
+        if (std::any_of(setOffline_.begin(), setOffline_.end(), [&](const auto& x) { return x.role == role; }) ||
+            std::any_of(storedRoles_.begin(), storedRoles_.end(), [&](const auto& x) { return x.role == role; })) continue;  // MG-1313: nor for it
         roles.push_back(role);
         orch::RoleConfiguration c;
         c.role = role;
@@ -2091,6 +2166,7 @@ void ComposerSessionService::finishRefresh() {
     } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
     }
+    tellStoredRoles();  // MG-1313
     if (const QString said = offlineRolesText(offlineRoles()); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
@@ -2853,7 +2929,15 @@ void ComposerSessionService::settleResumeRecord() {
     // A run without a saved session has nothing to resume, so its end is told by the session alone.
     // MG-5022: also a run that failed, for example because the song could not store an answer; else its other roles are only to be had by a new run
     const bool stopped = coordinator_ && (coordinator_->status() == orch::SessionStatus::Cancelled || coordinator_->status() == orch::SessionStatus::Failed);
-    resume_->state = !resume_->session.empty() && (stopped || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
+    // MG-1313: an unfinished request of a role that is offline by now is no open work; a complete answer that could not be used now is.
+    if (open.ok() && !stopped)
+        std::erase_if(open.value(), [this](const ws::LoopInfo& l) {
+            return l.status == ws::LoopStatus::InProgress && std::any_of(resume_->roleLimits.begin(), resume_->roleLimits.end(), [&](const auto& x) {
+                return x.second.offline && orch::loopOfRole(runId_, x.first, l.loop);
+            });
+        });
+    const bool unread = std::any_of(storedRoles_.begin(), storedRoles_.end(), [this](const StoredRole& s) { return s.complete && storedUse(s.role) == StoredUse::Failed; });
+    resume_->state = !resume_->session.empty() && (stopped || unread || !open.ok() || !open.value().empty()) ? "interrupted" : "done";
     (void)saveResumeRecord();
     if (resume_->state == "interrupted" && resumeInfo().available)
         setStatus(status_ + QLatin1Char(' ') +

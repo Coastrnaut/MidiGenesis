@@ -91,6 +91,8 @@ struct DurableLoopOptions {
     // MG-4765: a resumed run. A model that gives no answer (ai::noAnswerFromModel) doesn't end the loop: a request that the
     // provider refused may be sent again later, and one whose fate is unknown waits for the person's decision.
     bool openWithoutAnswer = false;
+    // MG-1313: the stored answers are used although the request would be another one now. The loop isn't recorded as ended.
+    bool anyRequest = false;
 };
 
 struct DurableLoopRun {

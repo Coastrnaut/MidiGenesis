@@ -182,6 +182,54 @@ MG_TEST_MAIN(role_run_limits_check) {
         check(offlineRolesText(l, {"lead_composer", kBass, "form_specialist"}).find("another AI") != std::string::npos, "the text names the reason");
         check(offlineRolesText({}, {kBass}).empty(), "no text without settings");
     }
+    {  // Reading 25, finding 1: a resumed run uses the stored answer of a role that is offline by now, and an answer it can't take up stops nothing.
+        for (const bool readable : {true, false}) {
+            auto parsed = mgl::parseText(kPlan);
+            mgl::Project p;
+            p.plan = *parsed.document;
+            p.score = *mgl::compile(p.plan).composition;
+            auto st = CompositionState::create(std::move(p));
+            StandIn ai(false);
+            int asked = 0;
+            SessionConfig cfg;
+            cfg.roles = aiSongSessionRoles();
+            cfg.budget.providerCallsPerSession = 32;
+            cfg.budget.outputTokensPerSession = 65536;
+            cfg.provider = &ai;
+            cfg.roleLimits = only({true, kRoleOfflineSet, 0, 0});
+            cfg.resumed = true;
+            cfg.storedRequest = [](const std::string& role, int, int review) -> std::optional<StoredRequest> {
+                if (role != kBass || review != 1) return std::nullopt;
+                return StoredRequest{false, 512, 1, 1, true};
+            };
+            cfg.recorder = [&](std::string_view role, ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
+                               const ai::ToolLoopOptions& opts) {
+                if (role != kBass) return ai::runToolLoop(provider, req, tools, opts);
+                ++asked;
+                check(opts.storedOnly, "the runner is told to send nothing");
+                check(!provider.send(req).ok, "and its model sends nothing whatever happens");
+                ai::ToolLoopResult r;
+                r.ok = readable;
+                if (!readable) {
+                    r.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "ws.store.busy", "busy");
+                    return r;
+                }
+                r.text = R"({"commentary":"Checked the song."})";
+                r.stopReason = ai::StopReason::EndTurn;
+                r.replayedTurns = 1;
+                r.answeredBy = ai::AnsweredBy{"model-a", "claude"};
+                return r;
+            };
+            Coordinator c(*st.state, cfg);
+            c.run();
+            check(asked == 1 && ai.of(kBass) == 0, "the stored answer is asked for once, the model never");
+            check(c.status() == SessionStatus::Completed, "the run goes on to its end");
+            const auto& all = c.roleOutcomes();
+            const auto bass = std::find_if(all.begin(), all.end(), [](const RoleOutcome& o) { return o.role == kBass; });
+            check(bass != all.end() && (bass->source != "offline") == readable, "the answer counts as the model's, or its absence is named");
+            check(bass != all.end() && bass->fallback == !readable, "and only then as a fallback");
+        }
+    }
     if (failures) return 1;
     std::printf("role_run_limits_check: OK\n");
     return 0;

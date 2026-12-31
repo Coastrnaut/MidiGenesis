@@ -42,16 +42,17 @@ constexpr const char* kReason = "resume-check bass colour";
 // cancelled before the request (the person cancelled while it was in flight; nothing was sent).
 class Responder final : public ai::ModelProvider {
 public:
-    Responder(bool allowPropose, int blockAfter) : allowPropose_(allowPropose), blockAfter_(blockAfter) {}
+    // `charges`: as a model that costs money; nothing leaves this computer.
+    Responder(bool allowPropose, int blockAfter, bool charges = false) : allowPropose_(allowPropose), blockAfter_(blockAfter), charges_(charges) {}
     std::string name() const override { return "scripted-resume-mock"; }
-    bool isMock() const override { return true; }
-    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    bool isMock() const override { return !charges_; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(charges_); }
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         std::unique_lock<std::mutex> lock(mutex_);
         ++calls_;
         ai::StructuredResponse r;
-        r.isMock = true;
+        r.isMock = !charges_;
         r.providerName = name();
         ++byRole_[req.role];
         if (req.tools.empty()) return answer(r);
@@ -116,6 +117,7 @@ private:
     mutable std::mutex mutex_;
     bool allowPropose_;
     int blockAfter_;
+    bool charges_;
     int calls_ = 0, toolSends_ = 0, serial_ = 0;
     bool proposed_ = false;
     std::map<std::string, int> byRole_;
@@ -181,14 +183,14 @@ int stagedWithReason(const ComposerSessionService& svc) {
     return n;
 }
 
-// The person saves this for every role of the run: `requests` with the AI of the run, or offline (0).
-bool saveForRoles(ws::WorkspaceService& song, const ai::ProviderProfile& ai, int requests) {
+// The person saves this for every role of the run (or one): `requests` with the AI of the run, or offline (0).
+bool saveForRoles(ws::WorkspaceService& song, const ai::ProviderProfile& ai, int requests, const std::string& only = {}) {
     ai::ProviderProfileRegistry registry;
     if (!registry.add(ai).ok()) return false;
     orch::RoleConfigService saved(song.store());
     for (const auto& role : orch::aiSongSessionRoles()) {
         const auto* profile = orch::findRoleProfile(role);
-        if (!profile || !profile->mayUseProvider) continue;
+        if (!profile || !profile->mayUseProvider || (!only.empty() && role != only)) continue;
         const auto before = saved.current(role);
         if (!before.ok()) return false;
         orch::RoleConfiguration c = orch::defaultRoleConfiguration(role);
@@ -217,6 +219,8 @@ private slots:
     void interruptedRunResumesAtTheNextTurn();
     void savedRoleSettingsHoldAfterAStop_data();
     void savedRoleSettingsHoldAfterAStop();
+    void answersOfOfflineRolesAreUsed_data();
+    void answersOfOfflineRolesAreUsed();
 };
 
 // MG-3947: a run over a song with a locked track is resumed over that lock too.
@@ -430,6 +434,113 @@ void TestComposerResumeRun::savedRoleSettingsHoldAfterAStop() {
     QVERIFY(second->calls() > 0);
     for (const auto& [role, n] : second->byRole()) sent[role] += n;
     for (const auto& [role, n] : sent) QVERIFY2(n <= 2, qPrintable(QStringLiteral("%1: %2 requests").arg(QString::fromStdString(role)).arg(n)));
+}
+
+// MG-1313 (reading 25, finding 1): roles that gave a paid answer before the stop and are offline by their settings at Resume. The answer is
+// used, nothing is sent for them, the window says so, and only then the run is done.
+void TestComposerResumeRun::answersOfOfflineRolesAreUsed_data() {
+    QTest::addColumn<QString>("change");
+    QTest::addColumn<bool>("charges");
+    QTest::newRow("all set to offline") << "all" << true;
+    QTest::newRow("all set to offline, a model that does not charge") << "all" << false;
+    QTest::newRow("one set to offline") << "one" << true;
+    QTest::newRow("resumed with another model") << "model" << true;
+}
+
+void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
+    QFETCH(QString, change);
+    QFETCH(bool, charges);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ai::ProfileCapabilities caps;
+    caps.toolUse = true;
+    const auto chosen = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "resume-fixture", caps);
+    const auto other = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "another-fixture", caps);
+    QVERIFY(chosen.ok() && other.ok() && chosen.value().id != other.value().id);
+    DurableTask dt;
+    QString run;
+    int staged = 0;
+    std::vector<std::string> answered;  // roles whose review came to its end
+    const auto finished = [&](ws::WorkspaceService& song) {
+        std::vector<std::string> out;
+        const auto loops = ws::recordedLoops(song.store(), run.toStdString());
+        if (!loops.ok()) return out;
+        for (const auto& role : orch::aiSongSessionRoles())
+            if (std::any_of(loops.value().begin(), loops.value().end(), [&](const ws::LoopInfo& l) {
+                    return l.status == ws::LoopStatus::FinishedOk && orch::loopOfRole(run.toStdString(), role, l.loop);
+                })) out.push_back(role);
+        return out;
+    };
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        if (change == "model") QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 8));
+        const auto made = makeDurableTask(*doc.workspaceService());
+        QVERIFY(made.has_value());
+        dt = *made;
+        ComposerSessionService svc(&doc);
+        svc.setDurableLoopTaskResolver(resolverFor(dt.task));
+        svc.setDurableLoopSession(dt.session);
+        auto first = std::make_shared<Responder>(true, 8, charges);
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.useTools = true;
+        p.providerCalls = 32;
+        p.roles = orch::aiSongSessionRoles();
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first, QStringLiteral("resume-fixture"), QString::fromStdString(chosen.value().id)),
+                 qPrintable(svc.statusText()));
+        run = svc.runId();
+        QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
+        svc.cancel();
+        first->release = true;
+        waitIdle(svc);
+        QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
+        answered = finished(*doc.workspaceService());
+        QVERIFY(!answered.empty());
+        for (const auto& r : svc.proposalRows()) staged += r.summary.contains(QString::fromUtf8(kReason)) ? 1 : 0;
+        if (change == "all") QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 0));
+        if (change == "one") QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 0, answered.front()));
+    }
+    if (change == "one") answered.resize(1);
+
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
+    svc2.setModelChangePrompter([](const QString&, const QString&) { return true; });
+    svc2.restoreFromWorkspace();
+    const auto sentBefore = orch::runSends(doc2.workspaceService()->store(), run.toStdString());
+    QVERIFY(sentBefore.ok());
+    auto second = std::make_shared<Responder>(false, -1, charges);
+    const auto& now = change == "model" ? other.value() : chosen.value();
+    QVERIFY2(svc2.resumeRun(second, QString::fromStdString(now.model), QString::fromStdString(now.id)), qPrintable(svc2.statusText()));
+    QVERIFY2(svc2.roleNotice().contains(QStringLiteral("gave before the stop")) && svc2.roleNotice().contains(QStringLiteral("nothing new is sent for")), qPrintable(svc2.roleNotice()));
+    waitIdle(svc2);
+    // Nothing is sent for them.
+    const auto asked = second->byRole();
+    for (const auto& role : answered) QVERIFY2(!asked.contains(role) || asked.at(role) == 0, role.c_str());
+    if (change != "one") {
+        QCOMPARE(second->calls(), 0);
+        QCOMPARE(orch::runSends(doc2.workspaceService()->store(), run.toStdString()).value().counted, sentBefore.value().counted);
+    } else {
+        QVERIFY(second->calls() > 0);
+    }
+    // Each answer is the one that the role goes on with, by the model that gave it.
+    for (const auto& role : answered) {
+        const auto& all = svc2.coordinator()->roleOutcomes();
+        QVERIFY2(std::any_of(all.begin(), all.end(), [&](const auto& o) { return o.role == role && o.source != "offline" && o.calls > 0; }), role.c_str());
+        const QString offline = svc2.statusText().section(QStringLiteral("done offline ("), 1).section(QLatin1Char(')'), 0, 0);
+        QVERIFY2(!offline.contains(QString::fromStdString(role)), qPrintable(offline));  // it was not done offline
+    }
+    if (change != "one") {
+        int again = 0;
+        for (const auto& r : svc2.proposalRows()) again += r.summary.contains(QString::fromUtf8(kReason)) ? 1 : 0;
+        QVERIFY2(again <= 1 && again >= staged, qPrintable(QStringLiteral("%1, before %2").arg(again).arg(staged)));  // the change that the model proposed is there once
+    }
+    const QString said = svc2.statusText();
+    QVERIFY2(said.contains(QStringLiteral("nothing new was sent for")), qPrintable(said));
+    QCOMPARE(said.contains(QStringLiteral("The paid answer")), charges);
+    QCOMPARE(svc2.resumeInfo().state, QStringLiteral("done"));
 }
 
 MG_QTEST_MAIN(test_composer_resume_run, TestComposerResumeRun)

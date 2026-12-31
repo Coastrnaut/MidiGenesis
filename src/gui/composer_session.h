@@ -355,7 +355,18 @@ private:
     Result<RoleSettings> readRoleSettings() const;
     static orch::RoleRunLimits limitsFor(const RoleSettings& s, const QString& profile, const QString& model);
     QString overrideProfile_, runProfile_;  // provider profile ids: of overrideProvider_, and of the run's provider
-    QString roleNotice_;
+    QString roleNotice_, storedNotice_;
+    // MG-1313: an offline role of a resumed run that was answered before the stop.
+    struct StoredRole {
+        std::string role, reason;
+        bool complete = false;  // it came to its end; the run isn't done before this answer is used
+    };
+    std::vector<StoredRole> storedRoles_;
+    bool storedPaid_ = false;
+    void noteStoredRoles(const orch::SessionConfig& cfg);
+    enum class StoredUse { NotReached, Used, NotUsable, Failed };  // NotUsable: its words were judged (MG-5293); Failed: they could not be taken up now
+    StoredUse storedUse(const std::string& role) const;
+    void tellStoredRoles();
     // MG-832 (R6-256, RP-178 F5-02): per run, Cancel and close stop the provider request in flight through the run's
     // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
     // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared

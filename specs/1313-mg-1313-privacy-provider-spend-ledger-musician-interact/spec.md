@@ -92,7 +92,7 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - The person saves other settings while a run goes on: the run keeps those of its start; the next run takes the new ones.
 - The person saves stricter settings between a stop and the resume: the stricter of both hold.
 - All chosen roles are offline by setting: no consent question is asked, nothing is sent, and the run is announced as offline. A resumed run in which that is so by now ends
-  offline as well; answers that its roles gave before the stop are not used for it and stay in the song's records. If the AI of the run can't be used at all, the resume is refused and the run is kept, as MG-4765 says.
+  offline as well; what its roles answered before the stop is used (FR-010). If the AI of the run can't be used at all, the resume is refused and the run is kept, as MG-4765 says.
 - A record of an older version holds no settings of roles: the settings of now hold for the rest of the run.
 - **Limit: a run resumed in an older program.** An older program ignores the settings in a newer record. It resumes only when the person presses Resume there. It then follows the
   connection of the run for every role, so it can send a paid request for a role that is saved as offline. It asks for consent only where none is stored. A program that is
@@ -113,6 +113,9 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - **FR-007**: Without saved settings every request MUST stay byte for byte as before. No text sent to an AI and no consent text changes.
 - **FR-008**: Role settings MUST say when nothing is saved for the role, and that a new run takes the saved settings. The guide MUST say what the settings do in a run. When a person chooses an AI for a role whose number of requests is 0, the form MUST offer 4.
 - **FR-009**: When both models have a name and the names differ, the reason MUST be: "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it." (research, 2026-12-25). In every other case of another AI it is "saved with another AI".
+- **FR-010**: On Resume, the answer that a role gave before the stop MUST be used, also when the role is offline by its settings by now or saved for another model than the one chosen now, whatever the request would be now. Nothing new is sent for it.
+  The window MUST say before the first request that these answers are used, and at the end that they were used, with "paid" when the run's model charges. A run MUST NOT end as done while a complete answer of such a role could not be taken up; the window then says so and Resume stays.
+  An answer that was read and judged unusable is named as in every run. Of an unfinished tool conversation the changes that the AI had already proposed are used, and the program's own algorithms finish the role; that is no open work.
 
 ### Key Entities
 

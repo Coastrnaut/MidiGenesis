@@ -25,6 +25,8 @@ struct StoredRequest {  // MG-4765, see storedRequests
     bool withTools = false;
     int maxTokens = 0;
     int sends = 0;  // MG-1313: requests of this review that left, whatever they were sent with
+    int answered = 0;       // MG-1313: of them, those with a stored answer that the person did not give up
+    bool complete = false;  // MG-1313: the review came to its end
 };
 
 struct RoleProfile {
@@ -70,6 +72,7 @@ struct ProviderBudget {
     // MG-4765: the limit of the whole run in a resumed run (ToolLoopOptions::runCallLimit).
     std::optional<int> runCallLimit;
     std::optional<int> newCallLimit;  // MG-4765: what the role's call limit leaves for its second review (ToolLoopOptions::newCallLimit)
+    bool storedOnly = false;          // MG-1313: only stored answers; nothing is sent (ToolLoopOptions::storedOnly)
     // MG-4749: sends a single request and records its answer, or returns the recorded one (sendRecorded). Null: send it directly.
     std::function<ai::StructuredResponse(ai::ModelProvider&, const ai::StructuredRequest&, const ProviderBudget&)> sendSingle;
 };

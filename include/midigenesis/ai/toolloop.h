@@ -80,6 +80,8 @@ struct ToolLoopOptions {
     std::optional<int> runCallLimit;
     // MG-4765: how many new requests this loop may still send, because its role sent others before it. Stored answers are used all the same. Empty: no limit.
     std::optional<int> newCallLimit;
+    // MG-1313: a recording runner uses what the song holds for this role, whatever it was asked with, and sends nothing.
+    bool storedOnly = false;
     int maxToolCallsPerTurn = 8;     // more calls in one assistant turn are refused
     int maxInvalidInputs = 2;        // schema-invalid inputs answered with is_error before the loop gives up
     std::size_t maxResultChars = 16000;

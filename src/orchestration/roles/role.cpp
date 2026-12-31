@@ -542,6 +542,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.maxIterations = turns;
             opts.runCallLimit = budget.runCallLimit;  // MG-4765
             opts.newCallLimit = budget.newCallLimit;
+            opts.storedOnly = budget.storedOnly;  // MG-1313
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
             // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
             // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.

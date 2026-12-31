@@ -321,6 +321,9 @@ private:
     void logProviderSpent(const std::string& role, SessionStage stage);  // once per session
     int fairCallShare() const;
     const RoleRunLimit* roleLimit(std::string_view role) const;  // MG-1313: null = nothing saved
+    // MG-1313: what a resumed run holds of an offline role's review; null = no answer.
+    std::optional<StoredRequest> answeredBefore(const std::string& role, int review) const;
+    void recordSingles(const std::string& role, RoleContext& ctx) const;
     void attachTools(const std::string& role, SessionStage stage, const SnapshotPtr& snap, RoleContext& ctx);  // MG-611
     void account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs);
     void collect(const std::string& role, SessionStage stage, StepOutput&& out);
@@ -343,6 +346,7 @@ private:
     std::size_t next_ = 0;  // next role index in order_
     bool budgetHit_ = false;
     bool providerSpentLogged_ = false;
+    std::shared_ptr<ai::ModelProvider> storedOnly_;  // MG-1313
     std::string planPending_;
     std::atomic<bool> cancelRequested_{false};
     SessionStatus status_ = SessionStatus::Idle;

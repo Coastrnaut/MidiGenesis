@@ -45,6 +45,11 @@
 - [ ] T013 [US2] `role_limits` in the resume record, `stricterLimits`, `offlineRoles` in src/gui/composer_session.cpp and src/orchestration/roles/role_configuration.cpp
 - [ ] T014 [US2] Test in tests/gui/test_composer_resume_run.cpp: a resume after every role was set to offline ends offline, asks nothing and sends nothing [planted: MG-4765's refusal not asked for the case] (Edge Cases)
 
+- [ ] T020 [US1] Tests: `answersOfOfflineRolesAreUsed` in tests/gui/test_composer_resume_run.cpp (all offline, with and without a charge; one offline; another model) and the last block of tests/orchestration/role_run_limits_check.cpp
+  [planted: an offline role gets no provider in a resumed run; the run done although the answer wasn't read] (FR-010)
+- [ ] T021 [US1] Stored answers of offline roles: `contextFor`, `attachTools`, `secondReview` in src/orchestration/coordinator.cpp, `storedOnly` in src/orchestration/durable_role_loops.cpp, `noteStoredRoles`, `tellStoredRoles` and
+  `settleResumeRecord` in src/gui/composer_session.cpp (FR-010)
+
 ## Phase 5: Pages and proof
 
 - [ ] T015 docs/guides/ai-composer.md: what the settings do in a run, and what an older program does with the record (FR-008)
