@@ -47,6 +47,24 @@ Apply. This feature lets the run's own draft line take the AI's song, and keeps 
   read-only song, declared scope, an agent never on the main line). Only the AI-notes rule gives way, and only for the run's
   first song on its own line.
 
+### Session 2026-12-31 (brought onto main; research's sentences of 2026-12-25)
+
+- Q: MG-4740 asks for the locks on its own now. Which question comes first? → A: MG-4740's lock question (`proof_e.locked`, on the
+  main line and on the run's line), then whether the song could be stored. Both are asked before the preview and again right
+  before the send.
+- Q: Does a read-only song stop the AI brief step too? → A: yes, as a lock does: no run, no preview and no send, with
+  `ws.service.read_only`. It is asked once more at the last moment before the request leaves, after the questions about cost and
+  consent.
+- Q: What becomes of a preview when Send is refused? → A: it stays, as MG-4740 has it. Nothing goes out by itself; when the
+  reason is gone the person may press Send again, and the same checks run again. This replaces "asks for a new preview" in User
+  Story 2, scenario 3, and in FR-005, for a lock and a read-only song.
+- Q: A lock that is put on the main line after the run started? → A: it refuses Write before the send (MG-4740). The older note
+  that it doesn't reach the run's line no longer holds.
+- Q: What about a song with private marks (MG-4303)? → A: an AI's whole new song would drop the marks, so the store refuses it.
+  The stand-in is refused for the same reason, so nothing is sent.
+- Q: Can something still fail after the send? → A: yes, a failure of the disk or an answer that is too large. Then the answer stays
+  shown as MG-4260 says, and nothing is sent again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Write makes a song in a song made from an AI chart (Priority: P1)
