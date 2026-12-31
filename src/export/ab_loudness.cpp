@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/export/loudness_bs1770.h"
 #include "midigenesis/midi/smf.h"
@@ -81,7 +82,8 @@ Status checkTarget(const Staged& s) {
 // an empty working file is written for A and looked up under B's name; both are gone again before anything is rendered.
 Status checkPair(const Staged& a, const Staged& b) {
     const auto oneFile = [&] { return Status::fail("audio.ab_same_file", a.name + " and " + b.name + " name the same file"); };
-    if (mayBeSameFile(a.target, b.target)) return oneFile();
+    if (const auto why = fileClash(pathToUtf8(b.target), {pathToUtf8(a.target)}, a.name + " and " + b.name + " name the same file"); !why.empty())
+        return Status::fail("audio.ab_same_file", why);
     if (auto st = checkTarget(a); !st) return st;
     if (auto st = checkTarget(b); !st) return st;
     // Both names were free above, so whatever lies there now is this check's own file, also after a failed write (the
@@ -189,8 +191,9 @@ Result<AbLoudness> renderAbPair(const Composition& a, const Composition& b, cons
     if (done) done = midi::writeFileAtomic(pathToUtf8(second.fresh), audio::encodeWav16(bufferB.value()));
     if (done) done = place(first);
     if (done && beforeSecond) beforeSecond();
-    if (done && mayBeSameFile(first.target, second.target))
-        done = Status::fail("audio.ab_same_file", pathA + " and " + pathB + " name the same file");
+    if (done)
+        if (const auto why = fileClash(pathToUtf8(second.target), {pathToUtf8(first.target)}, pathA + " and " + pathB + " name the same file"); !why.empty())
+            done = Status::fail("audio.ab_same_file", why);
     if (done) done = place(second);
     if (!done) {
         std::string left = undo(second);

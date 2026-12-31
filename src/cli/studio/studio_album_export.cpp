@@ -24,6 +24,7 @@
 
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/groove_baseline.h"
 #include "midigenesis/analysis/lead_repetition.h"
@@ -108,9 +109,6 @@ Json revisionJson(const ws::Snapshot& s) {
 }
 
 // ---------------- output helpers ----------------
-// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
-
 // The --out folder: must exist; never inside the project.
 Result<fs::path> outFolder(Invocation& inv) {
     const std::string out = str(inv.params, "out");
@@ -118,9 +116,10 @@ Result<fs::path> outFolder(Invocation& inv) {
     const fs::path dir = pathFromUtf8(out);
     std::error_code ec;
     if (!fs::is_directory(dir, ec)) return Result<fs::path>::fail("studio.io.output", "the output folder does not exist; create it first");
-    if (!inv.projectDir.empty() && insideDir(dir, pathFromUtf8(inv.projectDir)))
-        return Result<fs::path>::fail("studio.output.inside_project",
-                                      "outputs are copies and are never written inside the project directory; choose a folder outside it");
+    if (!inv.projectDir.empty())
+        if (const auto place = mg::compareInside(dir, pathFromUtf8(inv.projectDir), mg::CaseRule::Exact); place != mg::SameFile::No)
+            return Result<fs::path>::fail("studio.output.inside_project",
+                                          mg::placeText(place, dir, "outputs are copies and are never written inside the project directory; choose a folder outside it"));
     return dir;
 }
 

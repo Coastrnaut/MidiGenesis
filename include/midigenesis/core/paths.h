@@ -89,18 +89,24 @@ inline SameFile compareFolders(const std::filesystem::path& target, const std::f
 // weakly canonical (existing links resolved, so a link inside `dir` that points outside is outside), then compared
 // component by component; empty components of `dir` (a trailing separator) are skipped. Never throws. MG-1093b: a
 // path through a dangling link (or a chain over 40 links) is outside. MG-4870: names that differ are asked by identity too.
-inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
+// Unknown when a place cannot be examined.
+inline SameFile compareInside(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    if (detail::throughDanglingLink(fs::absolute(target, ec).lexically_normal())) return false;
+    if (detail::throughDanglingLink(fs::absolute(target, ec).lexically_normal())) return SameFile::No;
     const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
     const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
     auto ti = t.begin();
     for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
         if (di->empty()) continue;
-        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return compareFolders(target, dir) == SameFile::Yes;
+        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return compareFolders(target, dir);
     }
-    return true;
+    return SameFile::Yes;
+}
+
+// Every caller refuses on true, so a place that cannot be examined counts as inside.
+inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
+    return compareInside(target, dir, rule) != SameFile::No;
 }
 
 // The full name of `p` with links followed where the drive can do that; some drives (memory drives, for example) cannot,
@@ -242,8 +248,10 @@ using FileIdentityQuestion = bool (*)(const std::filesystem::path&, const std::f
 
 // MG-1387, MG-4870: whether both names mean one file. Two existing files: the file system's identity decides (hard and
 // symbolic links, network paths and short names are followed). Exactly one exists: only the same full name counts, because
-// another spelling of it would exist too. Neither exists: the full names are compared by caseRuleAt (ASCII letters). When a
-// name cannot be examined or the identity is not known, an equal full name is Yes and any other one Unknown. Never throws.
+// another spelling of it would exist too. Neither exists: the full names are compared by caseRuleAt (ASCII letters); names
+// that differ are still one new file when the names below their nearest existing folders are equal and those folders are one
+// (a network path). When a name cannot be examined or the identity is not known, an equal full name is Yes and any other one
+// Unknown. Never throws.
 inline SameFile compareFiles(const std::filesystem::path& x, const std::filesystem::path& y, FileIdentityQuestion ask = nullptr) {
     namespace fs = std::filesystem;
     std::error_code ex, ey, ec;
@@ -254,9 +262,22 @@ inline SameFile compareFiles(const std::filesystem::path& x, const std::filesyst
         if (!ec) return same ? SameFile::Yes : SameFile::No;
         known = false;
     }
-    const fs::path fx = fullPathName(x);
-    if (detail::samePathComponent(fx, fullPathName(y), haveX != haveY ? CaseRule::Exact : caseRuleAt(fx))) return SameFile::Yes;
-    return known ? SameFile::No : SameFile::Unknown;
+    fs::path fx = fullPathName(x), fy = fullPathName(y);
+    const CaseRule rule = haveX != haveY ? CaseRule::Exact : caseRuleAt(fx);
+    if (detail::samePathComponent(fx, fy, rule)) return SameFile::Yes;
+    if (!known) return SameFile::Unknown;
+    if (haveX || haveY) return SameFile::No;
+    while (detail::samePathComponent(fx.filename(), fy.filename(), rule) && fx.has_relative_path() && fy.has_relative_path()) {
+        fx = fx.parent_path();
+        fy = fy.parent_path();
+        const bool upX = fs::exists(fx, ex), upY = fs::exists(fy, ey);
+        if (ex || ey) return SameFile::Unknown;
+        if (upX != upY) return SameFile::No;
+        if (!upX) continue;
+        const bool same = ask ? ask(fx, fy, ec) : fs::equivalent(fx, fy, ec);
+        return ec ? SameFile::Unknown : same ? SameFile::Yes : SameFile::No;
+    }
+    return SameFile::No;
 }
 
 // Known to be one file.

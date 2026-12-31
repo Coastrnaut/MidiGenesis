@@ -15,6 +15,7 @@
 #include "midigenesis/composer/song_text.h"
 #include "midigenesis/core/daw_layout.h"
 #include "midigenesis/core/exit_codes.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/lane_export.h"
@@ -169,6 +170,8 @@ int cmdCopy(const cli::ParsedOptions& p) {
     if (auto st = exporter::checkLayout(l.value()); !st.ok()) return lanesFail(st.error());
     const std::string out = p.values.at("out");
     std::error_code ec;
+    if (fs::is_regular_file(pathFromUtf8(p.positional[0]), ec))  // MG-4870: --replace never writes over the layout that is read
+        if (const auto why = fileClash(out, {p.positional[0]}, out + " is the layout itself; choose another file"); !why.empty()) return lanesFail(exitcode::kIo, why);
     if (fs::exists(pathFromUtf8(out), ec) && !p.flags.count("replace")) return lanesFail(exitcode::kIo, out + " exists; --replace writes over it");
     if (auto st = writeText(out, exporter::layoutText(l.value())); !st.ok()) return lanesFail(exitcode::kIo, st.error().message);
     std::cout << "wrote " << out << " name=" << l.value().name << " lanes=" << l.value().lanes.size() << "\n";
@@ -305,7 +308,7 @@ Result<Composition> loadSong(const std::string& path) {
 std::string pathProblem(const std::string& path, const std::vector<std::string>& read, bool replace, bool mayReplace) {
     const fs::path file = pathFromUtf8(path);
     for (const auto& r : read)
-        if (mayBeSameFile(file, pathFromUtf8(r))) return path + " is the song itself or the layout; choose another file";
+        if (const auto why = fileClash(path, {r}, path + " is the song itself or the layout; choose another file"); !why.empty()) return why;
     std::error_code ec;
     if (fs::is_directory(file, ec)) return path + " is a folder";
     if (fs::exists(file, ec) && !replace) return path + (mayReplace ? " exists; --replace writes over it" : " exists and is not written over; choose another name");
@@ -381,8 +384,8 @@ int cmdExport(const cli::ParsedOptions& p) {
     if (value("layout").find_first_of("./\\") != std::string::npos) read.push_back(value("layout"));
     for (const auto& path : {out, report})
         if (const std::string problem = path.empty() ? path : pathProblem(path, read, replace, dir.empty()); !problem.empty()) return lanesFail(exitcode::kIo, problem);
-    if (!out.empty() && !report.empty() && mayBeSameFile(pathFromUtf8(out), pathFromUtf8(report)))
-        return lanesFail(exitcode::kIo, "--out and --report name the same file");
+    if (!out.empty() && !report.empty())
+        if (const auto why = fileClash(report, {out}, "--out and --report name the same file"); !why.empty()) return lanesFail(exitcode::kIo, why);
 
     // The music comes last: then a file that --replace writes over never has to be put back.
     WrittenLanes done;
@@ -445,7 +448,7 @@ int cmdAlbum(const cli::ParsedOptions& p) {
     for (const auto& f : files.value()) paths.push_back(pathToUtf8(folder / pathFromUtf8(f.name)));
     if (!report.empty())
         for (const auto& path : paths)
-            if (mayBeSameFile(pathFromUtf8(path), pathFromUtf8(report))) return undo("--report names a song of the album");
+            if (const auto why = fileClash(report, {path}, "--report names a song of the album"); !why.empty()) return undo(why);
     if (!report.empty()) paths.push_back(report);
     for (const auto& path : paths)
         if (const std::string problem = pathProblem(path, read, false, false); !problem.empty()) return undo(problem);

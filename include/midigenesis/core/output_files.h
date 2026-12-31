@@ -33,9 +33,16 @@ std::string outputClash(const std::vector<NamedFile>& outputs, const std::vector
 // .mid" and then `projectWay`, the command's own way to save a project ("; --project FILE.mgproj also saves a project"). Writes nothing.
 std::string midiOverSong(const NamedFile& out, const std::string& projectWay = {});
 
+// Empty when `output` is none of `others` (an empty name among them is skipped). `same` when it is one of them or has no name;
+// when the system cannot say, a sentence that says so and what to do (MG-4870). Only a test gives `ask`.
+std::string fileClash(const std::string& output, const std::vector<std::string>& others, const std::string& same, FileIdentityQuestion ask = nullptr);
+
+// The sentence of a refused place in a folder: `inside` when `answer` is Yes, else that it cannot be told, and what to do.
+std::string placeText(SameFile answer, const std::filesystem::path& target, const std::string& inside);
+
 // True when `file` lies in `folder` or below it, by its own name or by the file that its links lead to. False when there is no
-// such folder.
-bool insideFolder(const std::string& file, const std::string& folder);
+// such folder. True also when the system cannot say where the folder or the file is (MG-4870); only a test gives `ask`.
+bool insideFolder(const std::string& file, const std::string& folder, FileIdentityQuestion ask = nullptr);
 
 // Those of `paths` that exist, in the given order.
 std::vector<std::string> existingFiles(const std::vector<std::string>& paths);

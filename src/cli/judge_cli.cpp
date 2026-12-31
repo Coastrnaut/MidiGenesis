@@ -90,7 +90,7 @@ int runJudgeCommand(int argc, char** argv) {
         const auto t = readNumber("--threshold", opts["threshold"]);
         if (!t.ok()) return judgeFail(2, t.error().message);
         threshold = t.value();
-        if (!(threshold >= 0.0 && threshold <= 1.0)) return judgeFail(2, "--threshold must be in [0, 1]");
+        if (!(threshold >= 0.0 && threshold <= 1.0)) return judgeFail(2, "--threshold must be in [0, 1] (got '" + opts["threshold"] + "')");
     }
 
     std::string text;

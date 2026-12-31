@@ -641,10 +641,11 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
-    if (a.has("out") && mayBeSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
-        std::cerr << "error: --out is the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
-        return code(CliExit::Usage);
-    }
+    if (a.has("out"))  // MG-1716, MG-4870
+        if (const auto why = fileClash(a.get("out"), {a.positional[0]}, "--out is the input file '" + a.positional[0] + "'; format never overwrites the plan it reads"); !why.empty()) {
+            std::cerr << "error: " << why << "\n";
+            return code(CliExit::Usage);
+        }
     int ec = 0;
     if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);
@@ -1145,10 +1146,9 @@ int cmdTransitions(const Args& a) {
         }
     }
     if (a.has("out")) {
-        const fs::path out = pathFromUtf8(a.get("out"));
         for (const auto& f : files)
-            if (mayBeSameFile(out, f)) {
-                std::cerr << "error: --out is the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+            if (const auto why = fileClash(a.get("out"), {pathToUtf8(f)}, "--out is the input file '" + pathToUtf8(f) + "'; transitions never writes over a plan it reads"); !why.empty()) {
+                std::cerr << "error: " << why << "\n";
                 return code(CliExit::Usage);
             }
     }
@@ -1527,7 +1527,7 @@ int cmdRegisters(const Args& a) {
         // MG-4755, MG-4870: links and network paths count too, and "not known" is never taken for another file
         std::cerr << "error registers.same_path: "
                   << (same == SameFile::Yes ? "--out must name a new file; the planner never overwrites the plan '" + plan + "'"
-                                            : "cannot tell whether --out and the plan are one file: " + a.get("out") + "; nothing was written")
+                                            : "cannot tell whether --out and the plan are one file: " + a.get("out") + "; choose another name for --out; nothing was written")
                   << "\n";
         return code(CliExit::Validation);
     }

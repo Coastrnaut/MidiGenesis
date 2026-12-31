@@ -1264,8 +1264,6 @@ int cmdAnalyze(const Args& a) {
 }
 
 // MG-1387: the shared rule for two names as typed (UTF-8).
-bool sameFile(const std::string& x, const std::string& y) { return mayBeSameFile(pathFromUtf8(x), pathFromUtf8(y)); }  // MG-4870
-
 // MG-1387: "-18.21", "none" without a value; a value that rounds to zero has no sign.
 std::string twoDecimals(const std::optional<double>& v) {
     if (!v) return "none";
@@ -1280,7 +1278,7 @@ int cmdRenderAb(const Args& a) {
     const std::string inA = a.positional[0], inB = a.get("ab"), outA = a.get("out"), outB = a.get("out-b");
     for (const auto& out : {outA, outB})
         for (const auto& in : {inA, inB})
-            if (sameFile(out, in)) return fail(2, "an output names an input file: " + out);
+            if (const auto why = fileClash(out, {in}, "an output names an input file: " + out); !why.empty()) return fail(2, why);  // MG-4870
     auto first = loadAny(inA);
     if (!first) return fail(4, "side A: " + first.error().message);
     auto second = loadAny(inB);
@@ -1463,7 +1461,7 @@ int cmdExportPlanned(const Args& a) {
     if (a.has("routing")) {
         const std::string rp = a.get("routing");
         if (rp.empty()) return fail(2, "--routing needs a file name");
-        if (sameFile(rp, a.positional[0]) || sameFile(rp, a.get("out"))) return fail(2, "--routing is the input or output file: " + rp);
+        if (const auto why = fileClash(rp, {a.positional[0], a.get("out")}, "--routing is the input or output file: " + rp); !why.empty()) return fail(2, why);
         exporter::RoutingDictionary dict;
         std::error_code ec;
         if (std::filesystem::exists(pathFromUtf8(rp), ec)) {
@@ -1647,8 +1645,9 @@ int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
     if (a.has("max-jobs")) {  // MG-4870: a number is read whole
         const auto n = readWhole("--max-jobs", a.get("max-jobs"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));
-        if (!n) return fail(2, n.error().message);
-        opt.maxJobs = static_cast<int>(n.value());
+        const bool all = a.get("max-jobs") == "-1";  // every job that remains (campaign.h)
+        if (!n && !all) return fail(2, n.error().message + "; -1 runs all that remain");
+        opt.maxJobs = all ? -1 : static_cast<int>(n.value());
     }
     const auto joined = [](const std::vector<std::string>& codes) {
         std::string t;
@@ -2634,7 +2633,7 @@ int cmdChartExtract(const Args& a) {
     if (!result) return chartRefusal(result.error(), a.get("dialect"));
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path)) return fail(2, "choose a separate request path");
+        if (const auto why = fileClash(path, {input}, "choose a separate request path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2738,7 +2737,7 @@ int cmdChartReplace(const Args& a) {
     }
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path) || sameFile(a.get("base"), path)) return fail(2, "choose a separate output path");
+        if (const auto why = fileClash(path, {input, a.get("base")}, "choose a separate output path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2867,9 +2866,7 @@ int cmdChartWrite(const Args& a, bool morph = false) {
     }
     if (a.has("out")) {
         const auto path = a.get("out");
-        if (path.empty() || sameFile(input, path) || (a.has("base") && sameFile(a.get("base"), path)) ||
-            (a.has("notes-from-midi") && sameFile(a.get("notes-from-midi"), path)))
-            return fail(2, "choose a separate proposal path");
+        if (const auto why = fileClash(path, {input, a.get("base"), a.get("notes-from-midi")}, "choose a separate proposal path"); !why.empty()) return fail(2, why);
         const auto text = result.value()["source"].asString();
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
@@ -2887,9 +2884,9 @@ int cmdChartImport(const Args& a) {
         if (!d) return fail(2, "--dialect is funk or industrial");
         options.dialect = *d;
     }
-    if (sameFile(path, a.get("out")) || (a.has("report") && (a.get("report").empty() || sameFile(path, a.get("report")) ||
-                                                              sameFile(a.get("out"), a.get("report")))))
-        return fail(2, "--out and --report need their own files");
+    std::string clash = fileClash(a.get("out"), {path}, "--out and --report need their own files");
+    if (clash.empty() && a.has("report")) clash = fileClash(a.get("report"), {path, a.get("out")}, "--out and --report need their own files");
+    if (!clash.empty()) return fail(2, clash);
     const auto bytes = midi::readMidiFile(path);
     if (!bytes) return fail(3, bytes.error().message);
     const auto result = chart::importMidi(bytes.value(), options);
@@ -3014,8 +3011,7 @@ int cmdChartMidiExport(const Args& a) {
     // MG-3677: the occurrence sidecar is built before anything is written, so a refused lineage writes nothing.
     std::string sidecar;
     if (a.has("occurrences")) {
-        if (a.get("occurrences").empty() || sameFile(a.get("occurrences"), a.get("out")) || sameFile(a.get("occurrences"), path))
-            return fail(2, "--occurrences needs its own file");
+        if (const auto why = fileClash(a.get("occurrences"), {a.get("out"), path}, "--occurrences needs its own file"); !why.empty()) return fail(2, why);
         std::optional<chart::Lineage> lineage;
         if (a.has("lineage-sidecar")) {
             chart::Lineage l;

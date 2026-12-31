@@ -48,11 +48,16 @@ Checked again after the design: no change.
 2. `compareFolders(target, dir)`: the folders above `target` that exist are compared with `dir` by identity. `isInsideDir` asks it when the
    names differ; `insideDir` in `src/cli_ws/ws_cli.cpp` refuses on `Yes` and on `Unknown`.
 3. `outputClash`: on `Unknown` its own sentence. The other refusing places (`mgl registers`, `mgl format`, `mgl transitions`, `sameFile` in
-   main.cpp, `suggest`, `lanes`, `writeFilesTogether`, the A/B render, the arrangement alternative) call `mayBeSameFile`.
+   main.cpp, `suggest`, `lanes`, `writeFilesTogether`, the A/B render, the arrangement alternative) call `fileClash`: empty, their own sentence,
+   or "cannot tell" with a way out. `placeText` does the same for a place in a song's folder.
+   `studio`: `Invocation::keepInputs` (taken over from MG-4917, e2abb403e7), asked by `checkOutputPlace` and so by every `writeOutput`, compares
+   the output with the files that the options name and with `alsoReads`; code `studio.usage.output_is_input`.
+   Two new names: `compareFiles` compares the names below the nearest existing folders and asks whether those folders are one.
 4. `include/midigenesis/core/option_number.h`, `src/core/option_number.cpp`: `readNumber(option, text)` and
    `readWhole(option, text, lowest, highest)`. `parseNumber` moves there; `param_parse` keeps its name for its callers.
-5. Every option of the spec's table calls one of the two and refuses with its command's own usage code. In `compose`, the numbers are read
-   before the brief, the song or any file is opened.
+5. Every option of the spec's table calls one of the two (blanks around, a plus sign and, for a number with decimals, `0x78` are read as before) and refuses with its command's own usage code. In `compose`, the numbers are read
+   before the brief, the song or any file is opened. `--min-free-mb` is read once, before a command is started, so no command opens the song
+   for writing first.
 6. `studio lock`: `idList` answers with a refusal for a bad item.
 
 ## New wording for the owner
@@ -61,7 +66,12 @@ Checked again after the design: no change.
 |---|---|
 | a number | `--tempo must be a number, with a point before decimals (got '120,5')` |
 | a whole number | `--seed must be a whole number from 0 to 18446744073709551615 (got '1,500')` |
-| cannot tell | `cannot tell whether --out and the plan are one file: NAME; nothing was written` |
+| cannot tell | `cannot tell whether --out and the plan are one file: NAME; choose another name for --out; nothing was written` |
+| cannot tell, a place | `cannot tell whether 'NAME' lies in the song's folder; choose another place; nothing was written` |
+| studio output | `the output names --input: P.mgl; nothing was written; choose another name` |
+| lanes copy | `own.json is the layout itself; choose another file` |
+| max-jobs | `--max-jobs must be a whole number from 0 to 2147483647 (got '-2'); -1 runs all that remain` |
+| a range | `--tempo must lie in 40..200 BPM (got '300')`, `--threshold must be in [0, 1] (got '-1')` |
 | lock | `--notes must be ids: ID,ID,... (got '12x'); nothing was written` |
 
 ## Project Structure

@@ -34,6 +34,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/option_number.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -754,8 +755,10 @@ int cmdValidate(Ctx& c, const Args& a) {
 // check). MG-4721: the shared mg::isInsideDir with the case rule of mg::overlapsDir (links resolved, case ignored on
 // Windows and wherever the drive ignores it or cannot tell).
 // MG-4870: names that differ are asked by the folders themselves (a network path, a mapped drive); a place that cannot be examined counts as inside.
-bool insideDir(const fs::path& target, const fs::path& dir) {
-    return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)) || mg::compareFolders(target, dir) != SameFile::No;
+SameFile placeIn(const fs::path& target, const fs::path& dir) { return mg::compareInside(target, dir, mg::overlapCaseRule(target, dir)); }
+bool insideDir(const fs::path& target, const fs::path& dir) { return placeIn(target, dir) != SameFile::No; }
+Error insideError(const std::string& target, const std::string& dir, const std::string& inside) {
+    return {"ws.cli.inside_workspace", placeText(placeIn(pathFromUtf8(target), pathFromUtf8(dir)), pathFromUtf8(target), inside)};
 }
 
 // MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
@@ -949,8 +952,7 @@ int cmdExport(Ctx& c, const Args& a) {
     }
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace",
-                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+        return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
     if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
@@ -1158,7 +1160,7 @@ int cmdRestore(Ctx& c, const Args& a) {
                                           "folders inside its backups folder. Nothing was created"},
                       kExitUsage);
     if (folder && insideDir(pathFromUtf8(into), from))
-        return refuse(c, {"ws.cli.inside_workspace", "a song is never restored into its backup folder; choose a path outside it"}, kExitRefused);
+        return refuse(c, insideError(into, source, "a song is never restored into its backup folder; choose a path outside it"), kExitRefused);
 
     if (!fs::exists(pathFromUtf8(into), ec) && insideAnySong(pathFromUtf8(into)))
         return refuse(c, {"ws.cli.inside_workspace", "a song is never restored inside the folder of a song; choose a path outside it"}, kExitRefused);
@@ -1478,7 +1480,7 @@ int cmdImport(Ctx& c, const Args& a) {
     if (a.has("journal")) sources.push_back(a.get("journal"));
     for (const auto& s : sources)
         if (sameOrInside(pathFromUtf8(s), target))
-            return refuse(c, {"ws.cli.inside_workspace", "a source lies inside the target directory; import into a new directory elsewhere"});
+            return refuse(c, insideError(s, pathToUtf8(target), "a source lies inside the target directory; import into a new directory elsewhere"));
     std::error_code ec;
     const bool existed = fs::exists(target, ec);
     if (existed && (!fs::is_directory(target, ec) || !fs::is_empty(target, ec)))
@@ -1626,7 +1628,7 @@ int cmdCandidateExport(Ctx& c, const Args& a) {
     const fs::path target = pathFromUtf8(a.get("out"));
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+        return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
     if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
@@ -1723,7 +1725,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     if (a.positional.size() != 2 || (a.has("branch") && a.get("branch").empty())) return usage(c.err);
     const std::string dir = a.positional[0], file = a.positional[1];
     if (sameOrInside(pathFromUtf8(file), pathFromUtf8(dir)))
-        return refuse(c, {"ws.cli.inside_workspace", "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"});
+        return refuse(c, insideError(file, dir, "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"));
     auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
@@ -2248,6 +2250,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (a.positional.size() != 1) return albumUsage(c.err);
+    if (auto minFree = minFreeFrom(a); !minFree.ok()) return refuse(c, minFree.error(), kExitUsage);  // MG-4870
     const std::string dir = a.positional[0];
     c.dir = dir;  // MG-4114: a damage refusal names the version
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
@@ -2270,7 +2273,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (target.empty())  // MG-4721 FR-002 (owner wording)
             return refuse(c, {"ws.cli.usage", "the target must name a folder, not the root of a drive; nothing was changed"}, kExitUsage);
         if (insideDir(target, pathFromUtf8(dir)) || insideById(target, pathFromUtf8(dir)))
-            return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
+            return refuse(c, insideError(pathToUtf8(target), dir, "exports are copies and are never written inside the workspace directory; choose a folder outside it"));
         if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
             return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
                                                          "exports, so choose a folder outside it. Nothing was changed"});
@@ -2768,7 +2771,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     if (a.has("tempo")) {
         const auto t = readNumber("--tempo", a.get("tempo"));
         if (!t.ok()) return refuse(c, {"ws.cli.usage", t.error().message}, kExitUsage);
-        if (!(t.value() >= 40 && t.value() <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM"}, kExitUsage);  // the composer's limits
+        if (!(t.value() >= 40 && t.value() <= 200)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 40..200 BPM (got '" + a.get("tempo") + "')"}, kExitUsage);  // the composer's limits
         tempo = t.value();
     }
     if (a.has("rounds")) {
@@ -3177,6 +3180,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (!a.positional.empty()) c.dir = a.positional[0];  // MG-4114
+    if (auto minFree = minFreeFrom(a); !minFree.ok()) return refuse(c, minFree.error(), kExitUsage);  // MG-4870: before a song is opened for writing
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);

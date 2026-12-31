@@ -23,6 +23,8 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/theory/fixtures.h"
 
@@ -58,16 +60,6 @@ Result<std::string> definitionsSha(const Invocation& inv) {
     return sha256Hex(data.value());
 }
 
-bool inside(const fs::path& target, const fs::path& dir) {
-    std::error_code ec;
-    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
-    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
-    auto ti = t.begin();
-    for (auto di = d.begin(); di != d.end(); ++di, ++ti)
-        if (ti == t.end() || *ti != *di) return false;
-    return true;
-}
-
 // Writes `files` under DIR/<sub>/ and then `beside` under DIR: DIR must exist; a non-empty DIR/<sub> or an existing file of
 // `beside` needs --overwrite (same-named files are replaced, others left alone); never inside the project directory; nothing
 // is written in a dry run. MG-5064: a file with the same content is left alone, a file that the command reads is never
@@ -75,8 +67,9 @@ bool inside(const fs::path& target, const fs::path& dir) {
 Result<Json> writeFiles(Invocation& inv, const std::string& outDir, const std::string& sub, const fx::FileMap& files, const fx::FileMap& beside = {}) {
     std::error_code ec;
     const fs::path out = pathFromUtf8(outDir);
-    if (!inv.projectDir.empty() && inside(out, pathFromUtf8(inv.projectDir)))
-        return Result<Json>::fail("studio.output.inside_project", "fixtures are never written inside the project directory; choose a folder outside it");
+    if (!inv.projectDir.empty())  // MG-1025, MG-4870
+        if (const auto place = compareInside(out, pathFromUtf8(inv.projectDir), CaseRule::Exact); place != SameFile::No)
+            return Result<Json>::fail("studio.output.inside_project", placeText(place, out, "fixtures are never written inside the project directory; choose a folder outside it"));
     if (!fs::is_directory(out, ec)) return Result<Json>::fail("studio.io.output", "the --out folder does not exist; create it first");
     const fs::path target = out / sub;
     struct Pending {

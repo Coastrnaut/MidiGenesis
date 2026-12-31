@@ -20,6 +20,7 @@
 #include "midigenesis/analysis/metrics_batch.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 
 namespace mg::studio {
 
@@ -90,6 +91,8 @@ Result<Json> cmdMetricsBatch(Invocation& inv) {
     for (const auto& e : entries.value()) inv.alsoReads.push_back(pathToUtf8(e.path));
     inv.outputOptions.insert("coverage");  // written here; `range gate` reads a file under this name
     if (auto kept = inv.keepInputs({p["out"].asString(), p["coverage"].asString()}); !kept.ok()) return kept.error();  // MG-4917
+    if (const auto why = outputClash({{"--out", p["out"].asString()}, {"--coverage", p["coverage"].asString()}}, {}); !why.empty())  // MG-4870: also two new names
+        return Result<Json>::fail("studio.usage.output_is_input", why);
     // Refuse an existing table before the (long) scoring; writeOutput checks again when it writes.
     if (fs::exists(pathFromUtf8(p["out"].asString()), ec) && !p["overwrite"].asBool())
         return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");

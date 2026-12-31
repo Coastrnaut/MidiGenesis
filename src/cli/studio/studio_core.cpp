@@ -389,9 +389,6 @@ std::string Invocation::branch() const {
 
 namespace {
 
-// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
-bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
-
 }  // namespace
 
 void Invocation::warnFolderNotFlushed(const std::string& reason) {
@@ -437,7 +434,7 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
         }
         for (const auto& file : alsoReads) add("a file that this command reads", file);
         if (const std::string why = outputClash({{"the output", output}}, inputs); !why.empty())
-            return Status::fail("studio.usage.output_is_input", why + "; choose another name");
+            return Status::fail("studio.usage.output_is_input", why.find("choose another") == std::string::npos ? why + "; choose another name" : why);
     }
     return okStatus();
 }
@@ -445,9 +442,10 @@ Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
 Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
-    if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
+    if (const fs::path project = pathFromUtf8(projectDir); !projectDir.empty() && isInsideDir(target, project, CaseRule::Exact))  // MG-1025, MG-4870
         return Status::fail("studio.output.inside_project",
-                            "outputs are copies and are never written inside the project directory; choose a path outside it");
+                            placeText(compareInside(target, project, CaseRule::Exact), target,
+                                      "outputs are copies and are never written inside the project directory; choose a path outside it"));
     if (auto kept = keepInputs({path}); !kept.ok()) return kept;
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");

@@ -108,14 +108,33 @@ void namesCase(const fs::path& dir) {
         put(other, "input");  // the same size, so only the system's answer could tell them apart
         put(third, "input");
         const auto ask = [&](const fs::path& out) { return mg::outputClash({{"--out", text(out)}}, {{"the input file", text(in)}}, noAnswer); };
-        expect(ask(other) == "cannot tell whether --out and the input file are one file: " + text(other) + "; nothing was written", "not known, an input: " + ask(other));
+        expect(ask(other) == "cannot tell whether --out and the input file are one file: " + text(other) + "; choose another name for --out; nothing was written", "not known, an input: " + ask(other));
         expect(ask(in) == "--out names the input file: " + text(in) + "; nothing was written", "the same name needs no answer: " + ask(in));
         expect(ask(dir / "new name.mid").empty(), "a file that does not exist is no other file");
         const auto two = mg::outputClash({{"--out", text(other)}, {"--project", text(third)}}, {}, noAnswer);
-        expect(two == "cannot tell whether --project and --out are one file: " + text(third) + "; nothing was written", "not known, two outputs: " + two);
+        expect(two == "cannot tell whether --project and --out are one file: " + text(third) + "; choose another name for --project; nothing was written", "not known, two outputs: " + two);
         expect(mg::compareFiles(other, in, noAnswer) == mg::SameFile::Unknown && mg::compareFiles(other, in) == mg::SameFile::No, "the three answers");
         expect(mg::compareFolders(dir / "x" / "y.mid", dir, noAnswer) == mg::SameFile::Unknown && mg::compareFolders(dir / "x" / "y.mid", dir) == mg::SameFile::Yes &&
                    mg::compareFolders(dir.parent_path() / "y.mid", dir) == mg::SameFile::No, "the three answers about a folder");
+        const std::string cannot = mg::fileClash(text(other), {"", text(in)}, "the usual sentence", noAnswer);
+        expect(cannot == "cannot tell whether " + text(other) + " and " + text(in) + " are one file; choose another name for " + text(other) + "; nothing was written",
+               "not known is said, with a way out: " + cannot);
+        expect(mg::fileClash(text(other), {text(third), text(in)}, "x").empty() && mg::fileClash(text(in), {text(other), text(in)}, "the usual sentence", noAnswer) == "the usual sentence" &&
+                   mg::fileClash("", {text(in)}, "the usual sentence") == "the usual sentence", "one file and no name keep the usual sentence");
+        expect(mg::placeText(mg::SameFile::Yes, in, "inside") == "inside" && mg::placeText(mg::SameFile::Unknown, in, "inside").rfind("cannot tell whether '", 0) == 0, "the sentence about a place");
+        // two new names: the folders above decide, here by an answer that takes them for one (as a network path would be)
+        const mg::FileIdentityQuestion oneFolder = [](const fs::path&, const fs::path&, std::error_code&) { return true; };
+        fs::create_directories(dir / "left");
+        fs::create_directories(dir / "right");
+        expect(mg::compareFiles(dir / "left" / "new.mid", dir / "right" / "new.mid", oneFolder) == mg::SameFile::Yes &&
+                   mg::compareFiles(dir / "left" / "sub" / "new.mid", dir / "right" / "sub" / "new.mid", oneFolder) == mg::SameFile::Yes, "two new names in one folder");
+        expect(mg::compareFiles(dir / "left" / "new.mid", dir / "right" / "new.mid") == mg::SameFile::No && mg::compareFiles(dir / "left" / "a.mid", dir / "right" / "b.mid", oneFolder) == mg::SameFile::No,
+               "two new names in two folders, and two names in one folder");
+        expect(mg::compareFiles(dir / "left" / "new.mid", dir / "right" / "new.mid", noAnswer) == mg::SameFile::Unknown, "two new names, folders not known");
+        expect(!mg::outputClash({{"--out", text(dir / "left" / "new.mid")}, {"--project", text(dir / "right" / "new.mid")}}, {}, oneFolder).empty(), "two new outputs that are one file");
+        // a folder that is not there holds nothing: `import --into NEWDIR` is never refused for it
+        expect(mg::compareInside(in, dir / "newdir", mg::CaseRule::Exact) == mg::SameFile::No && mg::compareInside(dir / "newdir" / "a.mid", dir / "newdir", mg::CaseRule::Exact) == mg::SameFile::Yes,
+               "a folder that does not exist yet");
         const fs::path beside = dir / "beside";
         fs::create_directories(beside);
         expect(mg::insideFolder(text(in), text(beside), noAnswer) && !mg::insideFolder(text(in), text(beside)), "not known counts as inside a folder that would be removed");

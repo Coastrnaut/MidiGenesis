@@ -20,14 +20,19 @@ void expect(bool ok, const std::string& what) {
 }  // namespace
 
 int main() {
-    for (const char* text : {"", " ", "1,5", " 1", "1 ", "1x", "0x10", "inf", "nan", "1e999", "1.2.3", "-", "120 bpm"}) {
+    for (const char* text : {"", " ", "1,5", "1 2", "1x", "0x", "inf", "nan", "1e999", "1.2.3", "-", "120 bpm"}) {
         expect(!mg::readNumber("--tempo", text).ok(), std::string("a number read from '") + text + "'");
         expect(!mg::readWhole("--seed", text).ok(), std::string("a whole number read from '") + text + "'");
     }
-    for (const char* text : {"-1", "+1", "1.0", "1e3", "18446744073709551616"})
+    for (const char* text : {"-1", "+-1", "1.0", "1e3", "0x10", "18446744073709551616"})
         expect(!mg::readWhole("--seed", text).ok(), std::string("a whole number read from '") + text + "'");
 
     const auto tempo = mg::readNumber("--tempo", "120.5"), low = mg::readNumber("--x", "-2.5"), power = mg::readNumber("--x", "1e3");
+    // what was read before with a clear meaning stays: blanks around, a plus sign, and 0x78 where an exponent is fine too
+    for (const char* text : {" 7", "7 ", "+7", " +7 "})
+        expect(mg::readNumber("--x", text).ok() && mg::readNumber("--x", text).value() == 7 && mg::readWhole("--x", text).ok() && mg::readWhole("--x", text).value() == 7,
+               std::string("7 read from '") + text + "'");
+    expect(mg::readNumber("--x", "0x78").ok() && mg::readNumber("--x", "0x78").value() == 120, "0x78 as a number");
     expect(tempo.ok() && tempo.value() == 120.5 && low.ok() && low.value() == -2.5 && power.ok() && power.value() == 1000, "good numbers");
     expect(mg::readNumberFromZero("--hours", "0").ok() && !mg::readNumberFromZero("--hours", "-0.5").ok(), "a number from 0");
     const auto top = mg::readWhole("--seed", "18446744073709551615"), zeros = mg::readWhole("--seed", "007");

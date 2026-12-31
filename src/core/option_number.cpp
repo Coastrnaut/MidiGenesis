@@ -19,21 +19,44 @@ std::optional<double> parseNumber(const std::string& text) {
     return v;
 }
 
+namespace {
+
+// The text without blanks around it.
+std::string bare(const std::string& text) {
+    const auto from = text.find_first_not_of(" \t"), to = text.find_last_not_of(" \t");
+    return from == std::string::npos ? std::string() : text.substr(from, to - from + 1);
+}
+
+// Everything the programs read before with a clear meaning ("+7", " 7", "0x78", "9e1"); refused when a part is left over.
+std::optional<double> wholeText(const std::string& given) {
+    const std::string text = bare(given);
+    if (text.empty()) return std::nullopt;
+    errno = 0;
+    char* end = nullptr;
+    const double v = std::strtod(text.c_str(), &end);
+    if (end != text.c_str() + text.size() || errno == ERANGE || !std::isfinite(v)) return std::nullopt;
+    return v;
+}
+
+}  // namespace
+
 Result<double> readNumber(const std::string& option, const std::string& text) {
-    if (const auto v = parseNumber(text)) return *v;
+    if (const auto v = wholeText(text)) return *v;
     return Result<double>::fail("cli.usage", option + " must be a number, with a point before decimals (got '" + text + "')");
 }
 
 Result<double> readNumberFromZero(const std::string& option, const std::string& text) {
-    if (const auto v = parseNumber(text); v && *v >= 0) return *v;
+    if (const auto v = wholeText(text); v && *v >= 0) return *v;
     return Result<double>::fail("cli.usage", option + " must be a number from 0, with a point before decimals (got '" + text + "')");
 }
 
 Result<std::uint64_t> readWhole(const std::string& option, const std::string& text, std::uint64_t lowest, std::uint64_t highest) {
     std::uint64_t v = 0;
-    // from_chars takes no blank and no sign for an unsigned number, and reports one that is too large.
-    const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), v);
-    if (ec == std::errc() && end == text.data() + text.size() && v >= lowest && v <= highest) return v;
+    std::string digits = bare(text);
+    if (!digits.empty() && digits.front() == '+') digits.erase(0, 1);
+    // from_chars takes no sign for an unsigned number, and reports one that is too large.
+    const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), v);
+    if (ec == std::errc() && end == digits.data() + digits.size() && v >= lowest && v <= highest) return v;
     return Result<std::uint64_t>::fail("cli.usage", option + " must be a whole number from " + std::to_string(lowest) + " to " +
                                                         std::to_string(highest) + " (got '" + text + "')");
 }
