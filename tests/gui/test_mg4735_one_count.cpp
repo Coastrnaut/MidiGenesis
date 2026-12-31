@@ -792,7 +792,14 @@ void TestMg4735OneCount::offlineRolesTold() {
     QCOMPARE(int(roles.size()), m.captured(1).toInt());
     QVERIFY2(status.contains("your request limit of") && status.contains("nothing was sent") && status.contains(kStudioPage) && status.contains("not asked again"),
              qPrintable(status));
+    // MG-1375: a role may be named with its reviews ("a with its reviews b and c"); then the log has the reason under each review.
+    QStringList logged;
     for (const QString& role : roles) {
+        const qsizetype behind = role.indexOf(" with its review");
+        if (behind < 0) logged << role;
+        else logged += role.mid(role.indexOf(' ', behind + int(qstrlen(" with its "))) + 1).split(" and ");
+    }
+    for (const QString& role : logged) {
         bool named = false;
         for (const QString& line : log.split('\n')) named |= line.contains("[" + role + "/") && line.contains("your request limit of");
         QVERIFY2(named, qPrintable(role + "\n" + log));
@@ -822,10 +829,14 @@ void TestMg4735OneCount::offlineRolesAfterRestart() {
     if (QTest::currentTestFailed()) return;
     const int marked = markedRows(s), all = int(service(s)->proposalRows().size());
     QVERIFY2(marked > 0, qPrintable(QString("%1 of %2 changes are marked").arg(marked).arg(all)));
+    static const QRegularExpression roles("\\d+ role\\(s\\) were done offline \\([^)]*\\)");
+    const QString before = roles.match(s.w->composerSession()->statusText()).captured();
+    QVERIFY(!before.isEmpty());
     s.w.reset();
     open(s);
     if (QTest::currentTestFailed()) return;
     const QString said = s.w->composerSession()->statusText();
+    QCOMPARE(roles.match(said).captured(), before);  // MG-1375: the same roles with the same reviews behind them
     QVERIFY2(said.contains("Restored the saved composer session") && said.contains("were done offline") && said.contains("your request limit of 1") &&
                  said.contains("nothing was sent") && said.contains("not asked again"),
              qPrintable(said));

@@ -51,6 +51,7 @@
 - [x] T020 (outside reader, closeout/reads-night-2.md section 26) [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp)
 - [ ] T021 [US1] Mends of the outside read (2026-12-31): unreadable role settings are said (src/gui/composer_session.cpp, FR-011; `unreadableRoleSettingsAreSaid`); the sentence about the roles done offline is read in `savedInputLimitHoldsAfterResume`; the copies of wrong guards are out of spend_guards_check.cpp; written while builds were paused, not run yet
 - [ ] T022 [US1] A failure of only one of the two reads of the role settings is said too. The run's record keeps it (`tools_off_why`), so a resumed run, also after a restart, stays without tools and says it again (src/gui/composer_session.cpp, FR-011; `oneFailedReadIsSaid`)
+- [ ] T023 [US1] Mends of the outside read, section 35 (2026-12-31): the offline sentence names the role that the person set with its reviews behind it (`RoleOutcome::step`, `SessionOfflineRole::reviews`, FR-010; `savedInputLimitHoldsAfterResume`, `offlineRolesTold`); a read that fails only at the resume has a sentence of its own, kept as `tools_off_since_resume` (FR-011; `readFailsAtTheResumeOnly`); not compiled, not run
 
 ## Dependencies
 

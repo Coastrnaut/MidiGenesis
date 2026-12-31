@@ -489,6 +489,7 @@ private:
     std::function<Result<std::set<std::string>>()> toolsDisabled_;
     std::function<Result<std::map<std::string, int>>()> inputMultiples_;
     std::string toolsOffWhy_;  // MG-1375: why the role settings of this run could not be read; said with its outcome; empty = they were read
+    bool toolsOffSinceResume_ = false;  // MG-1375: they could be read at the start, and not when the run was resumed
     QString offlineAndToolsText() const;  // what a limit or unreadable role settings changed in this run
     // MG-327, MG-4044: other music than the run was made from; locks don't count. `token`: the version shown when it is known to
     // the caller. Without it an edit that waits counts as a change and is not stored for this question.
@@ -534,7 +535,8 @@ private:
         bool asksModel = true;             // MG-5313: false only when the record says that the run uses no model
         bool neverRan = false;             // MG-4871: the start was refused after this record was made; no run of the plan
         std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
-        std::string toolsOffWhy;           // MG-1375: the role settings could not be read at the start; empty: they were
+        std::string toolsOffWhy;           // MG-1375: the role settings could not be read; empty: they were
+        bool toolsOffSinceResume = false;  // MG-1375: that was at a resume; the part before it had them
     };
     bool planGuard_ = false;
     QString engineNotice_;  // MG-4278

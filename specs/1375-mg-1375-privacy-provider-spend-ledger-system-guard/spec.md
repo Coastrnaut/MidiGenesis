@@ -171,10 +171,12 @@ frequencies and size statistics match values computed by hand.
   1..64; absent or 0 = off, old route); other values are refused when the configuration is saved. The saved multiple MUST reach
   every tool loop of the role: `studio role run`, the window's run and its resume. Saving another setting of the role keeps it.
 - **FR-010**: When the limit stops a role in a run, its record MUST carry the fallback code `budget` and name role, sum and limit,
-  and the window MUST announce the offline part with that reason (MG-4735). Paid answers MUST stay in the record.
+  and the window MUST announce the offline part with that reason (MG-4735).
+  It names the role that the person set and, behind it, which of its reviews went on offline, and counts the roles, not the reviews. Paid answers MUST stay in the record.
 - **FR-011**: When the saved role settings can't be read, no role MUST get a tool loop in the window's run, and the outcome of the run MUST
   say so with the reason.
   One failed read is enough, also when a later one works. The run's record keeps it: a resumed run, also after a restart, stays without tools and says it again.
+  When only the read at a resume failed, the window says that of the part after the resume: the part before it used the tools as set.
 - **FR-005**: The AC-2 guarantee MUST be checked under the ledger's test name on the existing declared-scope rule, with a
   planted count-only comparison proven to miss a content change.
 - **FR-006**: The overrun report MUST give, for input and output tokens separately: comparable attempts, overrun count,

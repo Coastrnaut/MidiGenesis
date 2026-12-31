@@ -879,6 +879,7 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     // MG-1375: whichever of the two reads fails, no role gets a tool loop in this run, also after a resume, and the run says so.
+    const bool wereRead = toolsOffWhy_.empty();
     if (toolsDisabled_ && toolsOffWhy_.empty()) {
         if (auto off = toolsDisabled_(); off.ok()) policy->disabledRoles = std::move(off).take();
         else toolsOffWhy_ = off.error().message.empty() ? off.error().code : off.error().message;
@@ -887,6 +888,7 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
         if (auto limits = inputMultiples_(); limits.ok()) policy->inputMultiples = std::move(limits).take();
         else toolsOffWhy_ = limits.error().message.empty() ? limits.error().code : limits.error().message;
     }
+    if (wereRead && !toolsOffWhy_.empty()) toolsOffSinceResume_ = resuming_;
     if (!toolsOffWhy_.empty())
         for (const auto& r : orch::builtinRoleProfiles()) policy->disabledRoles.insert(r.id);
     policy->runner = recordingRunner();  // start() gives the same one to the requests without tools, so attempts are counted once
@@ -1125,6 +1127,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     toolPolicy_.reset();
     toolsOffWhy_ = resuming_ && resume_ ? resume_->toolsOffWhy : std::string();  // MG-1375: a resumed run goes on as it began
+    toolsOffSinceResume_ = resuming_ && resume_ && resume_->toolsOffSinceResume;
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     askAgain_ = std::make_shared<AskAgain>();
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
@@ -1204,6 +1207,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         r.params = params_;
         r.padBassGuard = planGuard_;
         r.toolsOffWhy = toolsOffWhy_;
+        r.toolsOffSinceResume = toolsOffSinceResume_;
         resume_ = r;
         const auto notStarted = [&](const QString& why) {
             putBackRecord(before);
@@ -1845,11 +1849,14 @@ bool ComposerSessionService::keepGoingRecord() {
 }
 
 namespace {
-void addOfflineRole(std::vector<ws::SessionOfflineRole>& to, const std::string& role, const std::string& reason) {
+// `role`: the one that the person set. MG-1375: `review` is the part of its work that went on offline, when that has a name of its own.
+void addOfflineRole(std::vector<ws::SessionOfflineRole>& to, const std::string& role, const std::string& reason, const std::string& review = {}) {
     if (reason.empty()) return;
-    const auto at = std::find_if(to.begin(), to.end(), [&role](const ws::SessionOfflineRole& x) { return x.role == role; });
-    if (at != to.end()) at->reason = reason;
-    else to.push_back({role, reason});
+    auto at = std::find_if(to.begin(), to.end(), [&role](const ws::SessionOfflineRole& x) { return x.role == role; });
+    if (at == to.end()) at = to.insert(to.end(), ws::SessionOfflineRole{role, reason, {}, false});
+    if (at->reason != reason) at->otherReasons = true;
+    at->reason = reason;
+    if (!review.empty() && review != role && std::find(at->reviews.begin(), at->reviews.end(), review) == at->reviews.end()) at->reviews.push_back(review);
 }
 }  // namespace
 
@@ -1858,7 +1865,7 @@ std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const
     if (isRunning()) return runOffline_;  // its thread owns the outcomes; keepAnswerNow() hands them over
     std::vector<ws::SessionOfflineRole> out;
     if (coordinator_)
-        for (const auto& o : coordinator_->roleOutcomes()) addOfflineRole(out, o.role, o.limitText);
+        for (const auto& o : coordinator_->roleOutcomes()) addOfflineRole(out, o.step.empty() ? o.role : o.step, o.limitText, o.role);
     return out;
 }
 
@@ -1866,8 +1873,14 @@ std::vector<ws::SessionOfflineRole> ComposerSessionService::offlineRoles() const
 QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOfflineRole>& roles) {
     if (roles.empty()) return {};
     QStringList names;
-    for (const auto& r : roles) names << q(r.role);
-    const bool same = std::all_of(roles.begin(), roles.end(), [&roles](const ws::SessionOfflineRole& r) { return r.reason == roles.front().reason; });
+    for (const auto& r : roles) {  // MG-1375: the role that the person set, and which of its reviews it was
+        QStringList reviews;
+        for (const auto& review : r.reviews) reviews << q(review);
+        names << (reviews.isEmpty() ? q(r.role)
+                                    : (reviews.size() == 1 ? tr("%1 with its review %2") : tr("%1 with its reviews %2")).arg(q(r.role), reviews.join(tr(" and "))));
+    }
+    const bool same = std::all_of(roles.begin(), roles.end(),
+                                  [&roles](const ws::SessionOfflineRole& r) { return !r.otherReasons && r.reason == roles.front().reason; });
     return tr("%n role(s) were done offline (%1), because a request was not sent: %2.", nullptr, int(roles.size())).arg(names.join(QStringLiteral(", ")), q(roles.front().reason)) +
            (same ? QString() : tr(" The log has the reason of each role.")) + tr(" It is not asked again.");
 }
@@ -1876,7 +1889,10 @@ QString ComposerSessionService::offlineAndToolsText() const {
     QString said = offlineRolesText(offlineRoles());
     if (!toolsOffWhy_.empty())
         said += (said.isEmpty() ? QString() : QStringLiteral(" ")) +
-                tr("The saved settings of the roles could not be read: %1. So no role used musical tools in this run.").arg(q(toolsOffWhy_));
+                (toolsOffSinceResume_ ? tr("When the run was resumed, the saved settings of the roles could not be read: %1. So no role used musical tools after the "
+                                           "resume; the part before it used them as set.")
+                                      : tr("The saved settings of the roles could not be read: %1. So no role used musical tools in this run."))
+                    .arg(q(toolsOffWhy_));
     return said;
 }
 
@@ -2680,6 +2696,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
     }
     if (record.padBassGuard) j["pad_bass_guard"] = *record.padBassGuard;  // MG-1544: absent in older records
     if (!record.toolsOffWhy.empty()) j["tools_off_why"] = record.toolsOffWhy;  // MG-1375: absent when the settings were read
+    if (record.toolsOffSinceResume) j["tools_off_since_resume"] = true;
     const auto& p = record.params;
     Json pj = Json::object();
     pj["genre"] = p.genre.toStdString();
@@ -2735,6 +2752,7 @@ void ComposerSessionService::loadResumeRecord() {
         for (const auto& m : v["earlier_models"].asArray()) r.earlierModels.push_back({m["model"].asString(), m["provider"].asString()});
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     r.toolsOffWhy = v["tools_off_why"].asString();
+    r.toolsOffSinceResume = v["tools_off_since_resume"].asBool(false);
     const Json& p = v["params"];
     r.params.genre = q(p["genre"].asString());
     r.params.durationSeconds = static_cast<int>(p["duration_seconds"].asInt(60));
