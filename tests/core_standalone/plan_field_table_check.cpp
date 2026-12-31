@@ -99,7 +99,8 @@ Json with(const std::string& key, const Json& value) {
         return j;
     }
     Json rows = Json::array();
-    for (const auto& row : orch::planDraftToJson(full())["sections"].asArray()) {
+    const Json stored = j["sections"];  // named, so that it lives as long as the loop
+    for (const auto& row : stored.asArray()) {
         Json r = row;
         if (rows.asArray().empty()) r[field] = value;
         rows.push(r);

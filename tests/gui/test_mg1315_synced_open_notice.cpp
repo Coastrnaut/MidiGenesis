@@ -147,6 +147,7 @@ void TestMg1315SyncedOpenNotice::classicFileNotWarned() {
     settle();
     QCOMPARE(opened.count(), 1);  // the signal that the warning listens to was sent
     QVERIFY(!w.document()->attached());
+    QVERIFY(w.document()->path().contains(QStringLiteral("OneDrive")));  // the place the notice would name is a synchronised one
     QCOMPARE(int(locationNotices(w).size()), 0);
     w.close();
 
