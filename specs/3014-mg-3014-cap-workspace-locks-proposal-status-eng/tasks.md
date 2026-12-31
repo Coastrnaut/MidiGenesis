@@ -30,7 +30,7 @@
 
 **Goal**: `list`, `show` and the core report agree. **Independent test**: `backlog.mg_3014.ac03_surfaces_agree`.
 
-- [ ] T010 [US2] Mode `surfaces` in tests/cli/studio/reports/proposal_change_check.cpp: run `studio proposals list` and `show <id>` in process on the planted song; the `state` and `change` fields of each proposal are byte-identical between the two and equal `proposalChangeJson(proposalChange(...))`; version and event counts before and after are equal (SC-004); a record written before the feature (no `change`) keeps every old field byte-identical; print `proposal_change_check: OK surfaces`
+- [ ] T010 [US2] Mode `surfaces` in tests/cli/studio/reports/proposal_change_check.cpp: run `studio proposals list` and `show <id>` in process on the planted song; the `state` and `change` fields of each proposal are byte-identical between the two and equal the values worked out by hand in the test, with the whole reason text; version and event counts before and after are equal (SC-004); a record written before the feature (no `change`) keeps every old field byte-identical; print `proposal_change_check: OK surfaces`
 - [ ] T011 [US2] Register `mg_reports_test(backlog.mg_3014.ac03_surfaces_agree proposal_change_check surfaces)` in tests/cli/studio/reports/reports.cmake
 
 ## Phase 5: Polish

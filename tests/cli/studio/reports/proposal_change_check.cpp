@@ -2,10 +2,11 @@
 // as separate fields. pairs: planted proposals with every decision and change kind (notes, sound, both, other, nothing,
 // unknown), a generator, group, route or note number that changed is named and is no sound; apart: one program swap that waits, was accepted and was rejected has one and the same
 // change, also after a later version of main; surfaces: `proposals list` and `proposals show` give byte-identical decision and change
-// fields equal to the core report, and reading stores nothing.
+// fields, and both give for every proposal the change that is worked out by hand here; reading stores nothing.
 #include "mg_test_main.h"
 
 #include <array>
+#include <iterator>
 #include <map>
 
 #include "midigenesis/workspace/proposal_change.h"
@@ -186,26 +187,68 @@ void apart() {
     EXPECT(changes() == first, "a later version of main changes no proposal's change");
 }
 
+// The whole change of every planted proposal, worked out by hand from what plant() edits. The bass is the first track, the lead the second.
+struct Worked {
+    const char* task;
+    const char* kind;
+    int notes;
+    const char* sound;  // "bass", "lead" or "": the one track with another program
+    const char* other;
+    const char* songFields;
+    const char* reason;  // the whole text, unknown only
+};
+const Worked kWorked[] = {
+    {"notes", "notes", 1, "", "[]", "[]", ""},
+    {"sound", "sound", 0, "bass", "[]", "[]", ""},
+    {"both", "both", 1, "lead", "[]", "[]", ""},
+    {"nothing", "nothing", 0, "", "[]", "[]", ""},
+    {"chords", "other", 0, "", "[\"chords\"]", "[]", ""},
+    {"rename", "other", 0, "", "[\"track_names\"]", "[]", ""},
+    {"gone-base", "unknown", 0, "", "[]", "[]", "base unreadable: ws.id.nil"},
+    {"other generator", "notes", 1, "", "[\"written_by\"]", "[]", ""},
+    {"generator name", "other", 0, "", "[\"written_by\"]", "[]", ""},
+    {"group", "other", 0, "", "[\"track_groups\"]", "[]", ""},
+    {"route", "other", 0, "", "[\"source_route\"]", "[]", ""},
+    {"number", "other", 0, "", "[\"renumbered_notes\"]", "[]", ""},
+    {"tempo", "other", 0, "", "[\"song\"]", "[\"tempos\"]", ""},
+    {"detail", "other", 0, "", "[\"unnamed\"]", "[]", ""},
+    {"damaged", "unknown", 0, "", "[]", "[]", "candidate unreadable: ws.blob.corrupt"},
+    {"first version", "unknown", 0, "", "[]", "[]", "no base version"},
+};
+
 void surfaces() {
     Song song(bandSong());
     const auto planted = plant(song);
     const std::size_t versions = song.versions(), events = song.events();
     const Answer list = song.studio({"proposals", "list"});
-    auto svc = song.service();
-    auto records = st::loadProposals(svc);
-    EXPECT(records.ok(), "records load");
-    for (const Planted& p : planted) {
+    EXPECT(planted.size() == std::size(kWorked), "every planted proposal is worked out");
+    if (planted.size() != std::size(kWorked)) return;
+    const Composition band = bandSong();
+    const std::string mainHead = song.head().revision.id.str();  // nothing was accepted into main: the base of every proposal
+    for (std::size_t i = 0; i < planted.size(); ++i) {
+        const Planted& p = planted[i];
+        const Worked& w = kWorked[i];
         const Answer show = song.studio({"proposals", "show", p.id});
         const Json* row = find(list.result()["proposals"], p.id);
         EXPECT(show.code == 0 && row, "show " + p.id + ": " + show.text());
         if (!row) continue;
         EXPECT(show.result()["state"].dump() == (*row)["state"].dump() && show.result()["change"].dump() == (*row)["change"].dump(),
                "list and show agree for " + p.id);
-        if (records.ok())
-            for (const auto& rec : records.value())
-                if (rec.id == p.id)
-                    EXPECT(ws::proposalChangeJson(ws::proposalChange(svc, rec.baseRevision, rec.id)).dump() == (*row)["change"].dump(),
-                           "the core report agrees for " + p.id);
+        const Json& ch = (*row)["change"];
+        const std::string task = w.task;
+        const std::string base = task == "gone-base" ? "rev_00000000-0000-0000-0000-000000000000" : task == "first version" ? "" : mainHead;
+        EXPECT((*row)["state"].asString() == p.state && ch["kind"].asString() == w.kind, task + " has its decision and kind: " + row->dump());
+        EXPECT(ch["base"].asString() == base, task + " names its base: " + ch.dump());
+        EXPECT(ch["notes"].asInt(-1) == w.notes, task + " counts its notes: " + ch.dump());
+        const std::string sound = w.sound;
+        EXPECT(ch["sound_tracks"].size() == (sound.empty() ? 0u : 1u), task + " names the tracks that sound different: " + ch.dump());
+        if (!sound.empty() && ch["sound_tracks"].size() == 1) {
+            const Json& s = ch["sound_tracks"].asArray()[0];
+            EXPECT(s["track"].asInt() == static_cast<std::int64_t>(band.tracks[sound == "bass" ? 0 : 1].id) && s["fields"].dump() == "[\"program\"]",
+                   task + " names the track and its program: " + ch.dump());
+        }
+        EXPECT(ch["other"].dump() == w.other && ch["song_fields"].dump() == w.songFields, task + " names every other change: " + ch.dump());
+        EXPECT(ch["reason"].asString() == w.reason && ch.contains("reason") == (std::string(w.reason) != ""), task + " says why it is unknown: " + ch.dump());
     }
     EXPECT(song.versions() == versions && song.events() == events, "reading stores nothing");
 }
