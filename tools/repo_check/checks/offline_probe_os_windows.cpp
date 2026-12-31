@@ -366,10 +366,11 @@ struct ProxySink::Impl {
     int port = 0;
     std::atomic<int> attempts{0};
     std::atomic<bool> stop{false};
+    std::vector<SOCKET> held;  // used by the thread, and by the destructor after it has ended
     std::thread th;
 };
 
-ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
+ProxySink::ProxySink(bool hold) : impl_(std::make_unique<Impl>()) {
     impl_->sock = loopbackSocket();
     sockaddr_in a = loopbackAddr(0);
     if (bind(impl_->sock, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 || listen(impl_->sock, 16) != 0) {
@@ -380,7 +381,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
     getsockname(impl_->sock, reinterpret_cast<sockaddr*>(&a), &len);
     impl_->port = ntohs(a.sin_port);
     Impl* p = impl_.get();
-    impl_->th = std::thread([p] {
+    impl_->th = std::thread([p, hold] {
         while (!p->stop) {
             fd_set rd;
             FD_ZERO(&rd);
@@ -390,7 +391,8 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
             SOCKET c = accept(p->sock, nullptr, nullptr);
             if (c == INVALID_SOCKET) continue;
             ++p->attempts;
-            closesocket(c);
+            if (hold) p->held.push_back(c);
+            else closesocket(c);
         }
     });
 }
@@ -398,6 +400,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
 ProxySink::~ProxySink() {
     impl_->stop = true;
     if (impl_->th.joinable()) impl_->th.join();
+    for (const SOCKET c : impl_->held) closesocket(c);
     closesocket(impl_->sock);
 }
 
@@ -467,6 +470,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     closesocket(c);
     return true;
+}
+
+bool connectHold(int p, double seconds) {
+    SOCKET c = loopbackSocket();
+    sockaddr_in a = loopbackAddr(p);
+    const bool connected = connect(c, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0;
+    if (connected) std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    closesocket(c);
+    return connected;
 }
 
 int childBound(double seconds) {

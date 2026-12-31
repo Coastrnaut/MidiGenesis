@@ -13,7 +13,9 @@
 //   mg_repo_check offline-probe --self-test           (classification, scrub and verdict planted cases)
 //   mg_repo_check offline-probe child seeded|quiet|exit N|connect PORT   /   sink-check N   (helper programs for the tests)
 // Observer: while the command runs, the connection tables (TCP IPv4/IPv6 with owner pid, UDP IPv4/IPv6) are sampled
-// every 5 ms and every row owned by the process or one of its descendants is recorded. A non-loopback remote endpoint, a
+// every 5 ms and every row owned by the process or one of its descendants is recorded. A process that names a watched one
+// as its parent but whose start time cannot be read is not taken in; the record (pids_skipped) and the case lines (skipped=)
+// count those, so a real grandchild that went unwatched is seen. A non-loopback remote endpoint, a
 // listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
 // one with --deny-loopback). MG-3079 listener rule (--deny-listeners; on for the smoke's MCP step): every listening TCP
 // socket and every bound UDP socket is a violation on any address, loopback included, because MG-184 promises the MCP
@@ -52,6 +54,7 @@ namespace off = offline;
 
 constexpr double kSamplePeriodS = 0.005;
 constexpr int kPidRefreshEvery = 10;
+constexpr double kClientHoldS = 0.4;  // the client child holds its connection this long, as the seeded child does
 const char* const kLimits =
     "polling observer: a connection opened and closed between two samples outside the proxy path can be missed";
 const std::vector<std::string> kScrubFragments = {"API_KEY", "ANTHROPIC", "OPENAI", "LMSTUDIO", "TOKEN", "SECRET", "PROXY", "CLAUDE"};
@@ -276,7 +279,7 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     std::mutex mu;
     std::vector<std::tuple<std::string, unsigned long, std::string, int, std::string, int>> keys;
     std::vector<Value> seen;
-    std::set<unsigned long> pids = {proc.pid()};
+    std::set<unsigned long> pids = {proc.pid()}, skipped;
     std::atomic<long long> samples{0};
     std::optional<std::string> error;
     std::condition_variable cv;
@@ -292,6 +295,7 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
                     const off::Walk d = tables.descendants(proc.pid(), proc.startTime());
                     std::lock_guard<std::mutex> lk(mu);
                     pids.insert(d.pids.begin(), d.pids.end());
+                    skipped.insert(d.skipped.begin(), d.skipped.end());
                 }
                 const auto rows = tables.rows();
                 std::lock_guard<std::mutex> lk(mu);
@@ -332,6 +336,7 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     cv.notify_all();
     sampler.join();
     const long long exitCode = proc.exitCode();
+    for (const auto p : pids) skipped.erase(p);  // taken in by another sample
     Value endpoints = Value::array(), violations = Value::array();
     for (const auto& e : seen) {
         endpoints.push(e);
@@ -349,7 +354,9 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     rec.set("timed_out", Value::boolean(timedOut));
     rec.set("samples", Value::integer(samples));
     rec.set("observer_error", error ? Value::string(*error) : Value());
+    rec.set("root_pid", Value::integer(static_cast<long long>(proc.pid())));
     rec.set("pids_seen", Value::integer(static_cast<long long>(pids.size())));
+    rec.set("pids_skipped", Value::integer(static_cast<long long>(skipped.size())));
     rec.set("endpoints", endpoints);
     rec.set("violations", violations);
     rec.set("allow_loopback", Value::boolean(allowLoopback));
@@ -531,7 +538,7 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
             const bool ok = full["ok"].boolean();
             std::cout << "[" << (ok ? "ok" : "FAIL") << "] " << s.label << " exit=" << py::str(full["exit_code"])
                       << " samples=" << py::str(full["samples"]) << " endpoints=" << full["endpoints"].items().size()
-                      << " violations=" << full["violations"].items().size() << "\n";
+                      << " violations=" << full["violations"].items().size() << " skipped=" << py::str(full["pids_skipped"]) << "\n";
             if (!ok) {
                 std::cout << "  stdout: " << tail200(full, "stdout_tail") << "\n";
                 std::cout << "  stderr: " << tail200(full, "stderr_tail") << "\n";
@@ -660,7 +667,7 @@ int preAcceptance(const Opts& o) {
         if (ln.rfind(kStatePrefix, 0) == 0) state.push_back(ln);
     std::cout << "studio " << kPreAcceptanceFlag << ": exit=" << py::str(rec["exit_code"]) << " samples=" << py::str(rec["samples"])
               << " endpoints=" << rec["endpoints"].items().size() << " violations=" << rec["violations"].items().size()
-              << " proxy_attempts=" << attempts << "\n";
+              << " proxy_attempts=" << attempts << " skipped=" << py::str(rec["pids_skipped"]) << "\n";
     if (!state.empty()) std::cout << state.back() << "\n";
     if (passed) {
         std::cout << "pre-acceptance: NO OUTBOUND CONNECTION (offer pending; 0 violations, 0 proxy attempts)\n";
@@ -673,8 +680,8 @@ int preAcceptance(const Opts& o) {
 // ---- MG-3079 mcp-listeners ---------------------------------------------------------------------------------------
 // The MCP end-to-end exchange runs under the listener rule (loopback client use allowed, any listener a violation);
 // the planted child (`child seeded`, a loopback listener plus a loopback connection) must be flagged under the rule and
-// clean without it; a client-only child connecting to a sink the probe opens (outside the watched tree) must be clean
-// under the rule. Loopback test sockets only.
+// clean without it; a client-only child holding one connection to a sink the probe opens (outside the watched tree) must be
+// clean under the rule, and its connection must have been seen. Loopback test sockets only.
 bool hasListenerViolation(const Value& rec) {
     for (const auto& v : rec["violations"].items())
         if (isListener(v["proto"].str(), v["state"].str())) return true;
@@ -682,9 +689,14 @@ bool hasListenerViolation(const Value& rec) {
 }
 
 // The client case, as a pure function over the watch record, the sink's count and the sink's port: "" when it passes.
-std::string clientVerdict(const Value& rec, int /*attempts*/, int /*sinkPort*/) {
-    if (!rec["ok"].boolean()) return "a loopback client connection under the listener rule was flagged";
-    return "";
+std::string clientVerdict(const Value& rec, int attempts, int sinkPort) {
+    if (!rec["violations"].items().empty()) return "a loopback client connection under the listener rule was flagged";
+    if (!rec["ok"].boolean()) return "the client child did not run clean";
+    if (attempts != 1) return "the sink counted " + std::to_string(attempts) + " connection(s), want 1";
+    const std::string sink = "127.0.0.1:" + std::to_string(sinkPort);
+    for (const auto& e : rec["endpoints"].items())
+        if (py::eq(e["pid"], rec["root_pid"]) && e["remote"].str() == sink) return "";
+    return "the child's own connection to the sink was not seen";
 }
 
 int mcpListeners(const Context& ctx, const Opts& o) {
@@ -723,7 +735,7 @@ int mcpListeners(const Context& ctx, const Opts& o) {
         results.push_back({"contrast", r["ok"].boolean(), "the planted child without the rule was not clean", r});
     }
     {
-        off::ProxySink sink;
+        off::ProxySink sink(true);
         const Value r = watch(childArgs(ctx, {"child", "connect", std::to_string(sink.port())}), true, 0, 30, std::nullopt, {}, true);
         const std::string why = clientVerdict(r, sink.attempts(), sink.port());
         results.push_back({"client", why.empty(), why, r});
@@ -732,7 +744,7 @@ int mcpListeners(const Context& ctx, const Opts& o) {
     for (const auto& r : results) {
         std::cout << "[" << (r.ok ? "ok" : "FAIL") << "] " << r.name << " exit=" << py::str(r.rec["exit_code"])
                   << " samples=" << py::str(r.rec["samples"]) << " endpoints=" << r.rec["endpoints"].items().size()
-                  << " violations=" << r.rec["violations"].items().size() << "\n";
+                  << " violations=" << r.rec["violations"].items().size() << " skipped=" << py::str(r.rec["pids_skipped"]) << "\n";
         if (!r.ok && failed.empty()) failed = r.name + ": " + r.why;
         if (r.rec["observer_error"].isStr()) throw off::Unavailable(r.rec["observer_error"].str());
     }
@@ -791,7 +803,7 @@ int run(const Context& ctx) {
                 return 0;
             }
             if (kind == "exit" && a.size() > 2) return static_cast<int>(toInt("exit", a[2]));
-            if (kind == "connect" && a.size() > 2) return off::connectOnce(static_cast<int>(toInt("connect", a[2])), 5) ? 0 : 1;
+            if (kind == "connect" && a.size() > 2) return off::connectHold(static_cast<int>(toInt("connect", a[2])), kClientHoldS) ? 0 : 1;
             throw UsageError("child needs seeded, quiet, exit N or connect PORT");
         }
         if (cmd == "sink-check") {

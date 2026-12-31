@@ -41,7 +41,10 @@ struct Walk {
     std::set<unsigned long> skipped;  // named a watched process as its parent, but a start time that decides it is unreadable
 };
 
-// The process tree below root, from (pid, parent pid) pairs. Pure, so the self-test can plant any table.
+// The process tree below root, from (pid, parent pid) pairs. A process is taken in only when it is known to have started no
+// earlier than the parent it names: a parent id is reused, so an orphan of an older process can name a watched one. Where
+// one of the two times is unreadable nobody can tell, so the process is left out, its children too, and named in skipped.
+// Pure, so the self-test can plant any table.
 inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<std::pair<unsigned long, unsigned long>>& parents,
                      const std::function<StartTime(unsigned long)>& startOf) {
     Walk w;
@@ -51,7 +54,11 @@ inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<s
         for (const auto& [pid, ppid] : parents) {
             if (pid == ppid || !w.pids.count(ppid) || w.pids.count(pid)) continue;
             const StartTime own = startOf(pid), parent = ppid == root ? rootTime : startOf(ppid);
-            if (own && parent && *own < *parent) continue;
+            if (!own || !parent) {
+                w.skipped.insert(pid);
+                continue;
+            }
+            if (*own < *parent) continue;
             w.pids.insert(pid);
             grew = true;
         }
@@ -100,10 +107,10 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-// Loopback TCP listener that counts and immediately closes every connection.
+// Loopback TCP listener that counts every connection and closes it at once, or, with hold, when the sink is destroyed.
 class ProxySink {
 public:
-    ProxySink();  // binds 127.0.0.1:0 and starts accepting; throws Unavailable
+    explicit ProxySink(bool hold = false);  // binds 127.0.0.1:0 and starts accepting; throws Unavailable
     ~ProxySink();
     ProxySink(const ProxySink&) = delete;
     ProxySink& operator=(const ProxySink&) = delete;
@@ -121,6 +128,7 @@ char pathSeparator();      // os.pathsep
 // Helper programs for the self-test and the CTest driver (replace the Python one-liners of the old tests).
 int childSeeded();                    // listens on loopback, connects to itself, holds both sockets 0.4 s
 bool connectOnce(int port, double timeoutSeconds);  // one loopback connection to port (then reads until closed)
+bool connectHold(int port, double seconds);         // one loopback connection to port, held open for this long
 // MG-915 (mg_evidence_poll self-test): binds a TCP socket to a loopback port without listening and holds it
 int childBound(double seconds);
 

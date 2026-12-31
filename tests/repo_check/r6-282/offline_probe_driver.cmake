@@ -132,6 +132,12 @@ if(rc EQUAL 0 AND samples GREATER 0 AND eps STREQUAL "[]" AND okv STREQUAL "ON")
     set(ok TRUE)
 endif()
 check(ok "quiet: exit 0, samples, zero endpoints, ok (exit ${rc}, samples ${samples}, endpoints ${eps}): ${err}")
+json_get(skipped "${out}" pids_skipped)
+set(ok FALSE)
+if(skipped MATCHES "^[0-9]+$")
+    set(ok TRUE)
+endif()
+check(ok "quiet: the record counts the processes it left out for an unreadable start time (pids_skipped ${skipped})")
 
 # ---- 5. expected-exit mismatch is not ok even without endpoints; an expected non-zero exit is ok
 probe(watch --timeout 30 -- ${child} exit 3)

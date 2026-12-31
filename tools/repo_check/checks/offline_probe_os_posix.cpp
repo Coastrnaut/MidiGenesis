@@ -560,10 +560,11 @@ struct ProxySink::Impl {
     int port = 0;
     std::atomic<int> attempts{0};
     std::atomic<bool> stop{false};
+    std::vector<int> held;  // used by the thread, and by the destructor after it has ended
     std::thread th;
 };
 
-ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
+ProxySink::ProxySink(bool hold) : impl_(std::make_unique<Impl>()) {
     impl_->sock = loopbackSocket();
     sockaddr_in a = loopbackAddr(0);
     if (bind(impl_->sock, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 || listen(impl_->sock, 16) != 0) {
@@ -574,14 +575,15 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
     getsockname(impl_->sock, reinterpret_cast<sockaddr*>(&a), &len);
     impl_->port = ntohs(a.sin_port);
     Impl* p = impl_.get();
-    impl_->th = std::thread([p] {
+    impl_->th = std::thread([p, hold] {
         while (!p->stop) {
             pollfd pf{p->sock, POLLIN, 0};
             if (poll(&pf, 1, 100) <= 0) continue;
             const int c = cloexecAccept(p->sock);
             if (c < 0) continue;
             ++p->attempts;
-            close(c);
+            if (hold) p->held.push_back(c);
+            else close(c);
         }
     });
 }
@@ -589,6 +591,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
 ProxySink::~ProxySink() {
     impl_->stop = true;
     if (impl_->th.joinable()) impl_->th.join();
+    for (const int c : impl_->held) close(c);
     close(impl_->sock);
 }
 
@@ -655,6 +658,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     (void)recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     close(c);
     return true;
+}
+
+bool connectHold(int p, double seconds) {
+    const int c = loopbackSocket();
+    sockaddr_in a = loopbackAddr(p);
+    const bool connected = connect(c, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0;
+    if (connected) std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    close(c);
+    return connected;
 }
 
 int childBound(double seconds) {

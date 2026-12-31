@@ -35,7 +35,8 @@ package, package-check and offline-smoke steps run with TEMP and TMP set to the 
 `mg_repo_check offline-probe` runs each smoke command and samples the Windows IP Helper connection tables (TCP IPv4/IPv6
 and UDP IPv4/IPv6, rows with the owning process id) every 5 ms, keeping rows owned by the command or any of its
 descendants. Violations: a non-loopback remote endpoint, a listener on a non-loopback address, or a UDP socket
-bound to a non-loopback address. No administrator rights, firewall rules, drivers or packet capture are used.
+bound to a non-loopback address. A process that names a watched one as its parent but whose start time cannot be read is not
+taken in; `pids_skipped` in the report and `skipped=` in the command's line count those. No administrator rights, firewall rules, drivers or packet capture are used.
 
 Smoke commands (package origin unless noted): `midigenesis --version`, `catalog`, `generate` → `validate` →
 `export` in a temporary directory; a full MCP stdio session through `tests/scripts/mcp_end_to_end.cpp`
