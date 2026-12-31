@@ -126,6 +126,7 @@ public:
     std::optional<NamedAi> namedAi() const { return namedNow_ ? std::optional<NamedAi>(namedNow_()) : std::nullopt; }
     // What the person saw named before the press. A start whose AI is another one by then sends nothing and says so.
     void setShownAi(std::optional<NamedAi> shown) { shownAi_ = std::move(shown); }
+    const std::optional<NamedAi>& shownAi() const { return shownAi_; }  // MG-5429: after a Yes with the account that got it
     bool resumableAsksAi() const { return resume_ && resume_->params.useProvider && resumeInfo().available; }
     // MG-4105: the current network settings as a key (the window's Models panel); read when a run takes its provider.
     void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }

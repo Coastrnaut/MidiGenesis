@@ -1138,6 +1138,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    if (shownAi_) shownAi_->account = params_.account;
     otherAccount_ = std::make_shared<std::atomic<bool>>(false);
     setStatus(tr("Starting offline."));
     openSendGate();
@@ -3401,10 +3402,10 @@ void ComposerSessionPanel::nameAi(bool again) {
 bool ComposerSessionPanel::startNamed(const std::function<bool()>& start) {
     svc_->setShownAi(useProvider_->isChecked() ? named_ : std::nullopt);
     const bool started = start();
+    const auto before = svc_->shownAi();
     svc_->setShownAi(std::nullopt);
-    const auto before = named_;
     nameAi(true);
-    if (!started && before && named_ && named_->key == before->key) {  // MG-5429: the next press asks about the account again
+    if (!started && before && named_ && named_->key == before->key) {  // MG-5429: the next press asks about another account, unless it got a Yes
         named_->account = before->account;
         goesTo_->setText(named_->text());
     }

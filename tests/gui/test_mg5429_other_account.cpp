@@ -109,6 +109,8 @@ bool only(const QStringList& owners, const QString& who) { return !owners.isEmpt
 class TestMg5429OtherAccount : public QObject {
     Q_OBJECT
 private slots:
+    void yesOutlivesAFailedStart();
+    void repairIsNotPaidByAnotherAccount();
     void approvalOfAnUnknownAccount();
     void comingBackIsNoYes();
     void onlyTheComparedKeyIsSent();
@@ -407,6 +409,46 @@ void TestMg5429OtherAccount::approvalOfAnUnknownAccount() {
     QVERIFY(!s.flow()->startGeneration());
     s.asked(1, "the account that this plan was approved with", ModelManager::storedKeyName());
     QCOMPARE(s.requests.count(), 0);
+}
+
+// The start fails after the Yes: the next press doesn't ask about the same account again.
+void TestMg5429OtherAccount::yesOutlivesAFailedStart() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+    s.start(kBob);
+    if (QTest::currentTestFailed()) return;
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    s.answer = [&s] {
+        s.w->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        return true;
+    };
+    QVERIFY(!s.flow()->startGeneration());
+    s.w->document()->saveTracker()->clearFailure();
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY2(s.flow()->startGeneration(), qPrintable(s.flow()->statusText()));
+    s.waitForRun();
+    QCOMPARE(s.questions.size(), 1);
+    QVERIFY2(only(s.requests.list(), kBob), qPrintable(s.requests.list().join(", ")));
+}
+
+// The plan's last check: the first answer is no plan and the account changes before the repair. The page says so in words.
+void TestMg5429OtherAccount::repairIsNotPaidByAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.requests.answer = "no plan";
+    s.switchDuringTheFirstRequest(kBob);
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.flow()->waitForIdle();
+    QTRY_VERIFY(!s.flow()->isBusy());
+    QCOMPARE(s.requests.list(), QStringList{kAna});
+    QVERIFY(s.questions.isEmpty());
+    QVERIFY2(s.flow()->statusText().contains("another Claude account would pay than the one you agreed to"), qPrintable(s.flow()->statusText()));
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

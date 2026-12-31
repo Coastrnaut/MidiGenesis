@@ -315,6 +315,9 @@ private:
     // the next press asks about another one.
     std::optional<AccountInUse> knownAccount_;
     std::string knownAccountSong_;
+    // The plan and the account of a Yes at Start generation; a start that fails after it doesn't ask again.
+    std::string agreedPlan_;
+    AccountInUse agreedAccount_;
     NamedAi nameAnew();  // the AI of now with that account
     std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve or Start generation
     std::string startSource_, startAuthor_;  // MG-4844: of the approved plan: its source and the model that wrote it

@@ -581,7 +581,7 @@ void AiSongFlow::onReply() {
     // MG-4379: and so is a lost limit, with the way to confirm it.
     // MG-4735: and so is a spending limit, with its value, what is used and where it is set; and a wait that the provider asked for (MG-4822).
     const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
-    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+    const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == AccountInUse::kChangedCode || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
     showOutcome(*step->outcome, told ? qs(reply.failure.message) : QString());
     // MG-4784: after a Cancel; net.uncertain_delivery has said it in its own words.
@@ -1290,9 +1290,14 @@ bool AiSongFlow::startGeneration() {
     if (anotherAi(tr("Start generation"))) return false;  // MG-4844: up to 32 requests go to the AI that the page names, or none
     const Connection connection = connectionFor(v.provenance.source);
     if (anotherAi(tr("Start generation"))) return false;  // the recipient question took time
-    if (connection.provider && named_ && named_->account.mark() == shownAccount) {  // MG-5429: else this press has asked already
+    const bool askedBefore = agreedPlan_ == v.attempt && !agreedAccount_.mark().empty() && agreedAccount_.same();
+    if (connection.provider && named_ && !askedBefore && named_->account.mark() == shownAccount) {  // MG-5429: else this press has asked already
         const AccountInUse approved = named_->account.agreedWith(v.approvedRun && v.approvedRun->asks ? v.approvedRun->asks->account : std::string());
         if (!approved.same() && accountRefused(approved, tr("the account that this plan was approved with"))) return false;
+    }
+    if (connection.provider && named_) {
+        agreedPlan_ = v.attempt;
+        agreedAccount_ = named_->account;
     }
     if (connection.provider) {
         adopted = planner_->resumeApproved(v.attempt, *sessions, true);
