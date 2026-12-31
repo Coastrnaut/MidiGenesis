@@ -16,12 +16,19 @@ mentions. The person pays again to see the same answer.
 
 ## Clarifications
 
+### Session 2026-12-31
+
+Amendment 001 is written into this text, with what MG-5231 changed since (owner decision 474 of 2026-12-28: a paid answer may be kept as a plain-text file).
+
+- Q: Is the answer of the Claude API written to a file? → A: Yes, by MG-5231, as it came and before anything checks it. Amendment 001 had said no; that part is out of
+  date. When the file can't be written, the answer is only in the window, and the person can save it as a file.
+
 ### Session 2026-12-22
 
 Answered with documented defaults in an autonomous run; each answer is reversible.
 
-- Q: Is the saved text of a Claude API reply the raw text or the redacted one? → A: Redacted, as transcripts are. When that changes the text,
-  the file does not count as the full text: the message says so, and closing asks.
+- Q: Is the saved text of a Claude API reply the raw text or the redacted one? → A (changed 2026-12-31): the text as it came. The program adds no key and no request to
+  it. Before the person saves a reply as a file of their own, the panel says which private parts were found in it.
 - Q: Does the reply of a deliberate discard stay in the panel? → A: No. Only a reply that the program could not use is kept there. The saved
   file stays in both cases.
 - Q: What happens to a kept reply when the next one arrives? → A: It is replaced. If no file holds its full text, the person is asked before
@@ -82,8 +89,8 @@ wanted can be deleted from the panel.
 
 **Acceptance Scenarios**:
 
-1. **Given** a reply saved from the Claude API, **When** it holds a key, an e-mail address or a file path, **Then** the file has a marker in that
-   place, and the panel says that the file is not the full text.
+1. **Given** a kept reply that holds a key, an e-mail address or a file path, **When** the panel shows it, **Then** the panel says so and that a file
+   the person saves will hold them too.
 2. **Given** saved replies, **When** the song is exported as a portable archive, **Then** the archive holds none of them.
 3. **Given** a kept reply, **When** the person deletes it and confirms, **Then** the file and the text in the panel are gone and the song is
    unchanged.
@@ -91,11 +98,12 @@ wanted can be deleted from the panel.
 ### Edge Cases
 
 - The call ended with a failure but text arrived (cut off at the length limit): the text was paid for and is kept in the same way.
-- The person cancelled the call: nothing is kept in the panel, as today.
+- The person cancelled the call, or a setting stopped it (Offline, Local only, a host taken off the list): what came before is shown, is never applied, and is
+  treated like any reply that was not used. With no text, nothing is shown.
 - The person discards a result, or prepares the next request over it: their own decision, no message. A file that was saved stays.
 - The reply cannot be read as a chart: it is a refused reply, also when the panel still shows a preview without Apply.
 - The next reply arrives: it replaces the shown one. An earlier unsaved one was asked about before the send.
-- A very long reply, or one with characters outside English: shown, copied and saved without change, apart from the markers of story 3.
+- A very long reply, or one with characters outside English: shown, copied and saved without change.
 - The program ends by itself: a reply that was saved is on the disk; one that only the window held is lost.
 
 ## Requirements *(mandatory)*
@@ -103,18 +111,18 @@ wanted can be deleted from the panel.
 ### Functional Requirements
 
 - **FR-001**: The text of every reply that arrives MUST be saved to a file before anything checks it, on the Claude API connection as on the
-  Claude Code connection.
-- **FR-002**: When a reply is refused by the check, cannot be stored, or cannot be applied, the panel MUST keep its full text and offer to show
-  and to copy it.
+  Claude Code connection. When the file can't be written, the panel MUST say that the reply is only in this window, and the person can save it as a file.
+- **FR-002**: When a reply is refused by the check, cannot be stored, or cannot be applied, the panel MUST keep its full text, show it at once, and offer
+  to hide, show and copy it.
 - **FR-003**: The message MUST name the reason and the place of the text: the file, or "only in this window" when no file holds the full text.
   A file holds the full text only when it equals the reply byte for byte.
-- **FR-004**: While a kept reply has no file with its full text, closing the window that holds it, and sending the next request, MUST ask first.
+- **FR-004**: While a kept reply has no file with its full text, closing the window that holds it, closing the studio, and sending the next request MUST ask first.
   The default answer keeps the text.
 - **FR-005**: None of this may send a request, change the song or its locks, or apply a result that was refused.
-- **FR-006**: Replies saved from the Claude API MUST be redacted as transcripts are and lie beside the call records of the song, outside the
-  song folder. Files of Claude Code replies stay as MG-3588 defines them. A portable archive MUST hold neither.
+- **FR-006**: The file of a Claude API reply MUST hold the reply as it came and lie beside the call records of the song, outside the song folder (MG-5231). Files of
+  Claude Code replies stay as MG-3588 defines them. A portable archive MUST hold neither. The panel MUST say whether private parts were found in a kept reply.
 - **FR-007**: The person MUST be able to delete the kept reply and its file from the panel, after a question. The call record stays. If the
-  file cannot be deleted, the panel says so and keeps both.
+  file cannot be deleted, the panel says so and keeps both. Without a file, the question says that the answer was paid for and is only in this window.
 - **FR-008**: All new controls MUST work by keyboard and have spoken names.
 
 ### Key Entities
@@ -134,8 +142,8 @@ wanted can be deleted from the panel.
 
 ## Assumptions
 
-- Only the verbs of the panel (create, ask, edit bars, change the song) are meant. The brief part in the same panel handles its replies
-  itself; with the Claude API its text is saved by FR-001, but the panel does not show it.
+- The verbs of the panel (create, ask, edit bars, change the song) are meant here. The brief part in the same panel keeps, shows and asks about its replies in the same
+  way; MG-4260 says how.
 - The rule against sending again by itself is unchanged.
 - One window holds one song, so the panel lives as long as its window.
 - Saved replies have no automatic end date, as the Claude Code files have none today.
