@@ -137,6 +137,7 @@ void namesCase(const fs::path& dir) {
                "a folder that does not exist yet");
         const fs::path beside = dir / "beside";
         fs::create_directories(beside);
+        expect(mg::isInsideDir(in, beside, mg::CaseRule::Exact, noAnswer) && !mg::isInsideDir(in, beside, mg::CaseRule::Exact), "not known counts as inside a project's folder");
         expect(mg::insideFolder(text(in), text(beside), noAnswer) && !mg::insideFolder(text(in), text(beside)), "not known counts as inside a folder that would be removed");
     }
     {   // MG-4755: the song inside the folder that an export would replace

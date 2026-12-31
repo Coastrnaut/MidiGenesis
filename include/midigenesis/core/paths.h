@@ -93,7 +93,7 @@ inline SameFile compareFolders(const std::filesystem::path& target, const std::f
 // component by component; empty components of `dir` (a trailing separator) are skipped. Never throws. MG-1093b: a
 // path through a dangling link (or a chain over 40 links) is outside. MG-4870: names that differ are asked by identity too.
 // Unknown when a place cannot be examined.
-inline SameFile compareInside(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
+inline SameFile compareInside(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule, FileIdentityQuestion ask = nullptr) {
     namespace fs = std::filesystem;
     std::error_code ec;
     if (detail::throughDanglingLink(fs::absolute(target, ec).lexically_normal())) return SameFile::No;
@@ -102,14 +102,14 @@ inline SameFile compareInside(const std::filesystem::path& target, const std::fi
     auto ti = t.begin();
     for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
         if (di->empty()) continue;
-        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return compareFolders(target, dir);
+        if (ti == t.end() || !detail::samePathComponent(*ti, *di, rule)) return compareFolders(target, dir, ask);
     }
     return SameFile::Yes;
 }
 
 // Every caller refuses on true, so a place that cannot be examined counts as inside.
-inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule) {
-    return compareInside(target, dir, rule) != SameFile::No;
+inline bool isInsideDir(const std::filesystem::path& target, const std::filesystem::path& dir, CaseRule rule, FileIdentityQuestion ask = nullptr) {
+    return compareInside(target, dir, rule, ask) != SameFile::No;
 }
 
 // The full name of `p` with links followed where the drive can do that; some drives (memory drives, for example) cannot,

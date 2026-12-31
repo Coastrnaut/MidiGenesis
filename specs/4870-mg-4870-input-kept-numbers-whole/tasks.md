@@ -34,6 +34,7 @@ description: "Task list for MG-4870: the input is kept, and a number is read who
 **Goal**: FR-004. **Independent test**: `ctest -R "^cli.song_folder_spellings$"`
 
 - [ ] T008 [US2] Write `tests/cli/song_folder_spellings.cmake` and register it in `tests/cli/CMakeLists.txt`: export over `workspace.lock`, a new file, an archive and a returning MIDI file by a network path and by a linked folder; a folder beside the song works
+- [ ] T020 [US2] Test that a place that cannot be examined counts as inside (`isInsideDir`) in `tests/core/util/output_files_check.cpp`, and `studio snapshot`, `studio export` and `studio album export` by a linked folder and a network path in `tests/cli/song_folder_spellings.cmake`
 - [ ] T009 [US2] Ask `compareFolders` in `isInsideDir` (`include/midigenesis/core/paths.h`) and in `insideDir` of `src/cli_ws/ws_cli.cpp`
 
 ## Phase 5: User Story 3 - a number is what the person typed, or it is refused (P1)
@@ -53,7 +54,7 @@ description: "Task list for MG-4870: the input is kept, and a number is read who
 - [ ] T014 [P] Say both rules in `docs/cli/README.md`
 - [ ] T015 Run the plants in `C:/GIT/MidiGenesis-tmp/w-4868/plants/`, each turns its test red, then the existing tests of the changed commands (SC-004):
   P4870-1-not-known-is-no and P4870-11-two-new-names → `core.output_files`; P4870-2-registers-by-text, P4870-8-studio-overwrites-input and
-  P4870-10-layout-over-itself → `cli.output_never_input`; P4870-3-song-folder-by-text → `cli.song_folder_spellings`; P4870-4-first-digits and
+  P4870-10-layout-over-itself → `cli.output_never_input`; P4870-3-song-folder-by-text and P4870-14-studio-folder-by-text → `cli.song_folder_spellings`; P4870-13-studio-place-unknown → `core.output_files`; P4870-4-first-digits and
   P4870-12-clear-numbers-refused → `core.option_number`; P4870-5-ws-tempo-by-stod, P4870-7-id-list-drops and P4870-9-min-free-after-open →
   `cli.option_numbers_ws`; P4870-6-judge-seed-by-stoull → `cli.option_numbers_mg`
 
