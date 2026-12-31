@@ -23,6 +23,7 @@
 #include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 using namespace mg;
@@ -296,6 +297,51 @@ private slots:
                 QCOMPARE(s.stored(2), 50);
                 QCOMPARE(s.stored(7), 47);
             }
+        }
+    }
+
+    // An older program recorded a merge limited to one bar as if it had taken the whole draft. The promotion brings the rest of that draft
+    // version too, which the list can't name: it says that it may be incomplete, and nothing is taken before the person's choice.
+    void incompleteListIsSaid() {
+        for (const bool stage : {false, true}) {
+            Studio s;
+            QVERIFY(s.start());
+            QVERIFY(s.save([](Composition& c) {
+                c.tracks[0].notes[2].pitch = 50;
+                c.tracks[0].notes[4].pitch = 51;
+            }));
+            ws::MergeScope bar3;
+            bar3.begin = 3840;
+            bar3.end = 5760;
+            {
+                const auto limited = ws::stageMerge(*s.song, "main", s.candidate.branch, bar3);
+                QVERIFY(limited.ok());
+                auto old = ws::DocumentBridge::attach(*s.song, "main").take();
+                QVERIFY(old.merge(limited->proposed, limited->currentToken, {limited->incomingRevision}, "old program: bar 3 only", limited->target.id).ok());
+            }
+            QVERIFY(s.w->document()->followCommittedHead());
+            QCOMPARE(s.stored(4) == 51, false);
+            const auto draft = s.song->snapshot(s.candidate.branch);
+            Composition c = draft->envelope.score;
+            c.tracks[0].notes[6].pitch = 52;
+            ws::ChangeRequest r;
+            r.branch = s.candidate.branch;
+            r.baseToken = draft->token.str();
+            r.proposed = ws::envelopeFromScore(c).value();
+            r.kind = ws::ChangeKind::AgentPatch;
+            r.reason = "one more note";
+            QVERIFY(s.song->commit(r, ws::Actor::agent("bass")).ok());
+            const std::string before = s.head();
+            s.onList = [&](QDialog& dialog) { press(dialog, stage ? "promoteIntoBranch" : "promoteAsAlternative"); };
+            if (!stage) s.onList = nullptr;  // closed without a choice
+            QCOMPARE(s.promote(), stage);
+            QCOMPARE(s.lists.size(), 1);
+            QCOMPARE(s.lists[0], QStringLiteral("Notes that the candidate changes: 1\nBass: bar 7, beat 1, length 2 quarter notes -> bar 7, beat 1, length 2 quarter "
+                                                "notes (changed: pitch)\n\nThis list may be incomplete: an older program version took only a part of this draft and "
+                                                "didn't record what it left out. The promotion can take that too.") + kNone);
+            if (!stage) QCOMPARE(s.head(), before);
+            QCOMPARE(s.stored(4) == 51, stage);
+            QCOMPARE(s.stored(6) == 52, stage);
         }
     }
 

@@ -2852,7 +2852,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-5379: Promote candidate shows the changed notes and the conflicts before the choice (offscreen; no model).
     foreach(_pw "list_before_the_choice;listBeforeTheChoice" "whole_draft_is_listed;wholeDraftIsListed" "conflicts_are_those_of_staging;conflictsAreThoseOfStaging"
                 "unchecked_conflicts_are_said;uncheckedConflictsAreSaid" "enter_and_esc_choose_nothing;enterAndEscChooseNothing"
-                "branch_moves_on;branchMovesOn" "long_list_by_keyboard;longListByKeyboard")
+                "branch_moves_on;branchMovesOn" "long_list_by_keyboard;longListByKeyboard"
+                "incomplete_list_is_said;incompleteListIsSaid")
         list(GET _pw 0 _pw_name)
         list(GET _pw 1 _pw_slot)
         add_test(NAME backlog.mg_5379.${_pw_name} COMMAND mg_studio_tests test_mg5379_promote_window ${_pw_slot})
