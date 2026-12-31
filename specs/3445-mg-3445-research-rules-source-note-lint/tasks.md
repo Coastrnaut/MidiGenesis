@@ -18,6 +18,8 @@
   Since cf1b87619f the two tests that this task meant no longer exist. Today it means `backlog.cap_0517.ac01_add_checker_research_ledger` (the planted cases, in the gate) and `mg_repo_check research-records --part rules --root <checkout>` (the real folder, by hand; amendment 002).
   Seen so far: the planted cases passed in gate 37 (test 3607); the hand run on the files of 61ca852466 gave "research rules: OK, 1 rules files, 113 source notes", exit 0
   (C:/GIT/MidiGenesis-tmp/closeout/mg3445-rules-main-20261231.log).
+  Its step `^(governance|docs)\.`, with quickstart's `governance.r6_repo_check_*`, is no longer an agent's step: owner decision 96 took it away
+  from agents, and `r6_repo_check_helpers` is on the `full` list of tests/gate_scope.cmake, so no gate runs it. No CI run is named here.
 
 ## Phase 3: Fixes of the second reading (2026-12-12)
 
