@@ -9,7 +9,7 @@
 **Input**: MG-4885 (money, lost work; Music's item 1 on MG-1373). When the runner ends after it has saved a reply but before it
 wrote the reply receipt, the song is uncertain and the only advice is to rerun it. The person is not told that text came and was
 kept, nor that a rerun is a new paid send. The answer must name each kept reply file and say that it may be incomplete before it
-mentions a rerun, and must say that a rerun can cost again. A kept file that a refused receipt does not match must not be offered as
+mentions a rerun, and must say that a rerun is a new paid send. A kept file that a refused receipt does not match must not be offered as
 this song's reply.
 
 ## Words
@@ -64,7 +64,7 @@ Writer's defaults, reversible.
 
 A factory run is killed after song 1's reply is saved but before its receipt. When the folder is opened again, the person reads
 that the request may have been sent and charged, which reply files were kept and that the answer may be incomplete, and only then that
-a rerun can cost again.
+a rerun is a new paid send.
 
 **Why this priority**: "check the account, then rerun" invites paying twice and hides text that already came.
 
@@ -76,7 +76,7 @@ incomplete." and the next step with its cost, in that order; the route counted o
 
 1. **Given** song 1's record says "sending", no receipt and `reply-1.txt` and `reply-2.txt` on disk, **When** the folder is opened,
    **Then** the note's next action is the common sentence, then "Kept: reply-1.txt, reply-2.txt. This answer may be incomplete.", then
-   "Check your account first, then: factory rerun --cell 1 (this can cost again)."; the note lists both files; song 1 is uncertain
+   "Check your account first, then: factory rerun --cell 1. Sending this song again is a new request and uses allowance again."; the note lists both files; song 1 is uncertain
    with `factory.runner_gone` and `unknown_at_bound`, and is not sent again.
 2. **Given** only `reply.txt`, **When** opened, **Then** the kept sentence names `reply.txt` only.
 3. **Given** a receipt that could not be saved (`receipt_unsaved` event) after `reply.txt` was saved, **When** opened, **Then** the same
@@ -145,7 +145,7 @@ next step with its cost; no "Kept:" and no file name.
 | Common sentence | The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again. |
 | Kept sentence | Kept: reply-1.txt, reply-2.txt. This answer may be incomplete. |
 | Kept, unmatched (refused receipt) | Kept: reply.txt. It could not be matched to this request, so it is not used. (new; not in MG-4725) |
-| Next step | Check your account first, then: factory rerun --cell N (this can cost again). |
+| Next step | Check your account first, then: factory rerun --cell N. Sending this song again is a new request and uses allowance again. |
 
 ## Success Criteria *(mandatory)*
 
@@ -154,7 +154,7 @@ next step with its cost; no "Kept:" and no file name.
 - **SC-001**: In the crash-before-receipt drill with kept replies, 100% of runs name every kept reply file and call the answer
   possibly incomplete before the rerun advice, with 0 extra sends.
 - **SC-002**: In every planted folder without kept text, 0 file names are given.
-- **SC-003**: Every rerun advice of a recovered-uncertain song says that it can cost again.
+- **SC-003**: Every rerun advice of a recovered-uncertain song says that it is a new paid send.
 - **SC-004**: State, code and spend of every such song are the same as before this feature (0 changed outcomes).
 
 ## Traceability

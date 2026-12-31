@@ -444,10 +444,10 @@ void part3(const fs::path& root, const Arm& arm) {
     check(cellStates(good.run).value()[0].state == "replied", "an unedited receipt is adopted (0 correct receipts refused)");
 }
 
-// Part 4 (MG-4885): a reply that was not adopted names each kept reply file before the rerun, and the rerun says it can cost again.
+// Part 4 (MG-4885): a reply that was not adopted names each kept reply file before the rerun, and says that the rerun is a new paid send.
 const std::string kCommon =
     "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again.";
-std::string rerunStep(int cell) { return "Check your account first, then: factory rerun --cell " + std::to_string(cell) + " (this can cost again)."; }
+std::string rerunStep(int cell) { return "Check your account first, then: factory rerun --cell " + std::to_string(cell) + ". Sending this song again is a new request and uses allowance again."; }
 std::string expectedNext(int cell, const std::string& kept, bool unmatched = false) {
     return kCommon +
            (kept.empty() ? std::string()

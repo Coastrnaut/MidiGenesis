@@ -14,7 +14,7 @@ C:/GIT/MidiGenesis-tmp/spec-handover/mg-4885/ and each must turn its check red.
 ## Phase 2: Foundational
 
 - [ ] T002 Declare in include/midigenesis/ai/factory.h, beside the MG-1373 receipt declarations: `std::vector<std::string> keptReplyFiles(const std::filesystem::path& attemptDir);` and `std::string uncertainNextAction(int cell, const std::vector<std::string>& kept);` with one comment line each (contracts/uncertain-next-action.md)
-- [ ] T003 Implement both in src/ai/factory/factory_cells.cpp: three constants holding the MG-4725 defaults (common sentence; "Kept: <files joined by \", \">. This answer is incomplete."; "Check your account first, then: factory rerun --cell N (this can cost again)."); `keptReplyFiles` lists "reply.txt" first, then "reply-N.txt" for N >= 1 in number order, "only files that exist and can be read" (data-model.md), gaps in N allowed; `uncertainNextAction` joins the sentences with one space, the kept sentence only when `kept` is not empty
+- [ ] T003 Implement both in src/ai/factory/factory_cells.cpp: three constants holding the MG-4725 defaults (common sentence; "Kept: <files joined by \", \">. This answer is incomplete."; "Check your account first, then: factory rerun --cell N. Sending this song again is a new request and uses allowance again."); `keptReplyFiles` lists "reply.txt" first, then "reply-N.txt" for N >= 1 in number order, "only files that exist and can be read" (data-model.md), gaps in N allowed; `uncertainNextAction` joins the sentences with one space, the kept sentence only when `kept` is not empty
 
 ## Phase 3: User Story 1 - Kept replies are named before a rerun (P1)
 

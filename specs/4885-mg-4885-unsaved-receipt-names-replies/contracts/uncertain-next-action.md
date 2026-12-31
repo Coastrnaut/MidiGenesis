@@ -16,16 +16,16 @@ std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, 
 uncertainNextAction(2, {"reply-1.txt","reply-2.txt"}) ==
   "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again. "
   "Kept: reply-1.txt, reply-2.txt. This answer may be incomplete. "
-  "Check your account first, then: factory rerun --cell 2 (this can cost again)."
+  "Check your account first, then: factory rerun --cell 2. Sending this song again is a new request and uses allowance again."
 uncertainNextAction(2, {}) ==
   "The request may have been sent, but how it ended is not known. It may have been charged or counted against your plan. It was not sent again. "
-  "Check your account first, then: factory rerun --cell 2 (this can cost again)."
+  "Check your account first, then: factory rerun --cell 2. Sending this song again is a new request and uses allowance again."
 ```
 
 ```text
 uncertainNextAction(1, {"reply.txt"}, true) ==
   "<common sentence> Kept: reply.txt. It could not be matched to this request, so it is not used. "
-  "Check your account first, then: factory rerun --cell 1 (this can cost again)."
+  "Check your account first, then: factory rerun --cell 1. Sending this song again is a new request and uses allowance again."
 ```
 
 ## Callers

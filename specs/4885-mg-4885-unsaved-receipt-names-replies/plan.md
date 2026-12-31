@@ -36,7 +36,7 @@ next step with its cost. Recovery writes it and the list `kept_files` into the r
 
 - II Local-first, offline, deterministic core: the change is in mg_core, reads files only, sends nothing. PASS.
 - V Proportionate, honest verification: one test part with a plant per acceptance point. PASS.
-- VI Honest quality, no unsupported claims: the words say "may have been sent" and "can cost again"; they name only files that
+- VI Honest quality, no unsupported claims: the words say "may have been sent" and "is a new request and uses allowance again"; they name only files that
   exist. PASS.
 - VII Provenance and privacy: the note names file names only, never reply text; no credential is read. PASS.
 - Studio 2.0 rules (no automatic resend, no silent switch): unchanged; the words point to a person's `factory rerun`. PASS.

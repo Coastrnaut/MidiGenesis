@@ -467,7 +467,7 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                             {"code", Json("factory.runner_gone")}, {"recovered_at", Json(now)}, {"recovered_at_utc", Json(iso(now))},
                             {"runner_pid", Json(static_cast<std::int64_t>(platform::currentProcessId()))},
                             {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)}});
-        // MG-4885: name each kept reply file before the rerun, and say that a rerun can cost again (outcome as MG-1373 FR-007).
+        // MG-4885: name each kept reply file before the rerun, and say that a rerun is a new paid send (outcome as MG-1373 FR-007).
         const std::vector<std::string> kept = keptReplyFiles(dir);
         // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
         rec["spend"] = Json("unknown_at_bound");

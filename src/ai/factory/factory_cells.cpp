@@ -346,7 +346,7 @@ constexpr const char* kUncertainCommon =
 constexpr const char* kKeptIncomplete = "This answer may be incomplete.";
 // MG-4885 FR-007: a receipt on disk that MG-1373 refuses; not in MG-4725 (new words, owner-pending).
 constexpr const char* kKeptUnmatched = "It could not be matched to this request, so it is not used.";
-constexpr const char* kRerunCost = " (this can cost again).";
+constexpr const char* kRerunCost = ". Sending this song again is a new request and uses allowance again.";  // MG-4745's sentence
 bool readable(const fs::path& file) {
     std::error_code none;
     if (!fs::is_regular_file(file, none)) return false;
