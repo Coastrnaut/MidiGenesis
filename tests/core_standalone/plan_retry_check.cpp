@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -65,6 +66,62 @@ PlanDraft baseDraft() {
 }
 // Sends ask once through the provider and records the reply (the person's single press).
 Result<PlanStep> sendOnce(SongSessionPlanner& planner, ai::ModelProvider& p, PlanAsk& ask) { return planner.receive(ask, p.send(ask.request)); }
+
+// The person's retry as the product does it, and three planted flows that must not pass (part 10).
+enum class Flow { Right, EditedBrief, SendWithoutPress, TwoSendsPerPress };
+// Plays a rate-limited request and one press in a song of its own. Returns the first assertion that fails, or "" when all hold.
+std::string firstFailed(Flow flow, const std::string& mglText) {
+#define HOLDS(x) do { if (!(x)) return #x; } while (0)
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store, "plan-retry-flow", ids).take();
+    composer::SongBrief brief;
+    brief.prompt = "A bright pop song with a clean guitar.";
+    const auto ticket = composer::saveForDispatch(song, "main", brief);
+    HOLDS(ticket.ok());
+    const auto storedBrief = [&]() -> std::string {
+        auto drafts = ws::latestDrafts(song, "main");
+        return drafts.ok() ? drafts.value().get(composer::kBriefDraftKey).value_or("") : "unreadable";
+    };
+    const std::string briefBefore = storedBrief();
+    ai::ScriptedModelProvider p("scripted-planner", ai::claudeCapabilities(),
+                                {failure(ai::FailureKind::RateLimited, "provider.rate_limited", 429), reply(mglText), reply(mglText)});
+    const PlanProviderLabel who = labelOf(p, "scripted-model");
+    SongSessionPlanner planner(song, ids, StepClock{});
+    auto ask = planner.begin(composer::planDraftFromBrief(brief), ticket.value().hash, who);
+    HOLDS(ask.ok());
+    HOLDS(sendOnce(planner, p, ask.value()).ok());
+
+    const auto retryAndSend = [&]() -> Result<PlanAsk> {
+        std::string hash = ticket.value().hash;
+        if (flow == Flow::EditedBrief) {  // planted: the edited brief is saved again and a new request is begun from it
+            brief.prompt = "A dark song with a heavy bass.";
+            auto again = composer::saveForDispatch(song, "main", brief);
+            if (!again.ok()) return again.error();
+            hash = again.value().hash;
+        }
+        auto retry = flow == Flow::EditedBrief ? planner.begin(composer::planDraftFromBrief(brief), hash, who)
+                                               : planner.retryRateLimited(ask.value().attempt, composer::planDraftFromBrief(brief), who);
+        if (!retry.ok()) return retry;
+        if (flow == Flow::TwoSendsPerPress) (void)p.send(retry.value().request);  // planted: one press sends twice
+        if (auto step = sendOnce(planner, p, retry.value()); !step.ok()) return step.error();
+        return retry;
+    };
+    std::optional<Result<PlanAsk>> retry;
+    if (flow == Flow::SendWithoutPress) retry = retryAndSend();  // planted: sent when the request fails, before any press
+    HOLDS(p.calls() == 1);
+    if (!retry) retry = retryAndSend();  // the one press
+    HOLDS(retry->ok());
+    HOLDS(p.calls() == 2);
+    HOLDS(retry->value().digest == ask.value().digest);
+    HOLDS(retry->value().briefHash == ticket.value().hash);
+    HOLDS(!briefBefore.empty() && storedBrief() == briefBefore);
+    const auto h = planner.history();
+    HOLDS(h.ok() && h.value().size() == 2);
+    HOLDS(h.value()[1].retryOf == ask.value().attempt);
+    return {};
+#undef HOLDS
+}
 }  // namespace
 
 MG_TEST_MAIN(plan_retry_check) {
@@ -208,6 +265,18 @@ MG_TEST_MAIN(plan_retry_check) {
         store2.setReadOnly(false);
         auto askE = reopened.retryRateLimited(askB.value().attempt, rebuilt(), who);
         CHECK(askE.ok() && askE.value().digest == askA.value().digest && s.calls() + busy.calls() == 2);
+    }
+
+    // 10. The same assertions on the right flow and on three planted flows; each planted one is rejected by the assertion it breaks.
+    CHECK(firstFailed(Flow::Right, mglText).empty());
+    const struct { Flow flow; const char* name; const char* breaks; } planted[] = {
+        {Flow::EditedBrief, "a retry begun from an edited brief", "retry->value().digest == ask.value().digest"},
+        {Flow::SendWithoutPress, "a send without a press", "p.calls() == 1"},
+        {Flow::TwoSendsPerPress, "two sends for one press", "p.calls() == 2"}};
+    for (const auto& f : planted) {
+        const std::string broken = firstFailed(f.flow, mglText);
+        std::printf("planted flow, %s: %s\n", f.name, broken.empty() ? "NOT rejected" : ("rejected by " + broken).c_str());
+        CHECK(broken == f.breaks);
     }
 
     std::printf("plan_retry_check: OK (rate limited -> one retry, same digest %s..., 2 calls in all; every refusal records nothing)\n",

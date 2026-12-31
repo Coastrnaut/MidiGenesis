@@ -164,6 +164,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 #include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/stop_finish.h"  // MG-2519
@@ -375,9 +376,11 @@ std::string nowUtc() { return QDateTime::currentDateTimeUtc().toString(Qt::ISODa
 
 // ---------------- records on disk (MG-1134 FR-019, FR-020) ----------------
 // A failed write is never silent: the file is named at once, no further request is sent and the command exits 3.
-void noteRecordFailure(const QString& path, const std::string& what) {
-    const std::string name = QFileInfo(path).fileName().toStdString();
+// `lost` names what the file misses ("song A/u1_s7.mid", MG-5372); it stands behind the file in the last line of the run.
+void noteRecordFailure(const QString& path, const std::string& what, const std::string& lost = {}) {
+    std::string name = QFileInfo(path).fileName().toStdString();
     std::fprintf(stderr, "real.record_write: %s: %s\n", name.c_str(), what.c_str());
+    if (!lost.empty()) name += " (" + lost + ")";
     std::lock_guard<std::mutex> lk(g_recordFailures.m);
     if (std::find(g_recordFailures.files.begin(), g_recordFailures.files.end(), name) == g_recordFailures.files.end()) g_recordFailures.files.push_back(name);
 }
@@ -571,6 +574,144 @@ double spendPending(const QString& path) {
     for (const auto& [id, w] : worst)
         if (!resulted.count(id)) t += w;
     return t;
+}
+
+// MG-1338 (CAP-0052 AC-4): the same requests one by one, in the order of the file. Reads the spend file and the budget journal beside it;
+// takes no lock and writes nothing.
+struct HeldReservation {
+    std::string id, utc, role, provider;
+    std::int64_t heldMicros = 0;
+    std::string key;  // the key that the dispatch line names (MG-5239); "" on a line from before
+    std::int64_t keyHeldMicros = 0;
+    std::string resolution, nextStep;
+};
+struct HeldReservations {
+    std::vector<HeldReservation> held;
+    std::vector<int> unreadableLines;  // 1-based
+};
+HeldReservations heldShareReservations(const QString& spendFile) {
+    HeldReservations out;
+    QFile f(spendFile);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return out;
+    std::map<std::string, HeldReservation> dispatched;
+    std::vector<std::string> order;
+    std::set<std::string> resulted;
+    for (int number = 1; !f.atEnd(); ++number) {
+        const QByteArray line = f.readLine().trimmed();
+        if (line.isEmpty()) continue;
+        const auto j = Json::parse(line.toStdString());
+        if (!j.ok() || !j.value().isObject()) {
+            out.unreadableLines.push_back(number);
+            continue;
+        }
+        const Json& o = j.value();
+        HeldReservation h;
+        h.id = o["id"].asString();
+        if (o["event"].asString() == "result") resulted.insert(h.id);
+        if (o["event"].asString() != "dispatch") continue;
+        h.utc = o["utc"].asString().empty() ? "missing" : o["utc"].asString();
+        h.role = o["role"].asString();
+        if (!h.role.empty() && !ai::validateKeyTerms(h.role, "role").ok()) h.role = "(not shown)";  // it looks like a key
+        h.provider = o["provider"].asString();
+        h.heldMicros = worstMicrosOf(o["worst_usd"].asDouble());
+        if (ai::validateKeyLabel(o["key"].asString()).ok()) {
+            h.key = o["key"].asString();
+            h.keyHeldMicros = worstMicrosOf(o["key_worst_usd"].asDouble());
+        }
+        if (!dispatched.count(h.id)) order.push_back(h.id);
+        dispatched[h.id] = h;
+    }
+    for (const auto& id : order)
+        if (!resulted.count(id)) out.held.push_back(dispatched[id]);
+    if (out.held.empty()) return out;
+
+    // Per request name what the journal booked; a name with an entry that is still open has no result yet.
+    struct Entry {
+        bool open = false, refused = true;
+        std::int64_t micros = 0;
+    };
+    std::map<std::string, Entry> journal;
+    QFile jf(spendFile + ".journal");
+    if (jf.open(QIODevice::ReadOnly)) {
+        const auto details = ai::journalRequestDetails(jf.readAll().toStdString());
+        if (details.ok()) {
+            using S = ai::JournalRequestState;
+            for (const auto& d : details.value().requests) {
+                if (d.request.empty()) continue;
+                Entry& e = journal[d.request];
+                e.open = e.open || d.state == S::Reserved || d.state == S::Dispatched || d.state == S::Uncertain;
+                e.refused = e.refused && (d.state == S::RateLimited || d.state == S::SpendRefused);
+                e.micros += d.costMicros;
+            }
+            for (auto& [name, e] : journal)
+                if (const auto more = details.value().bookedMore.find(name); more != details.value().bookedMore.end()) e.micros += more->second;
+        }
+    }
+    for (auto& h : out.held) {
+        const auto it = journal.find(h.id);
+        if (it == journal.end()) {
+            h.resolution = "journal_missing";
+            h.nextStep = "the budget journal can't be read or doesn't name this request; look for it in the provider's usage";
+        } else if (it->second.open) {
+            h.resolution = "awaiting_result";
+            h.nextStep = "no result was recorded; look for this request in the provider's usage. It is never sent again";
+        } else {
+            h.resolution = "journal_settled";
+            // The same rule as compareSpendRecords: only such a difference can be booked by --reconcile-spend.
+            const bool differs = !(it->second.refused && it->second.micros == 0) && std::abs(h.heldMicros - it->second.micros) > 1;
+            h.nextStep = differs ? "the budget journal has its result; to book the higher of the two amounts: spend-total --spend-file <the spend file of this share> "
+                                   "--reconcile-spend \"" + h.id + "\""
+                                 : std::string("the budget journal has its result and needs no correction; the amount stays booked here");
+        }
+    }
+    return out;
+}
+Json heldJson(const std::vector<HeldReservation>& held) {
+    Json out = Json::array();
+    for (const auto& h : held) {
+        Json j = Json::object();
+        j["id"] = h.id;
+        j["utc"] = h.utc;
+        j["held_micros"] = h.heldMicros;
+        j["role"] = h.role;
+        j["provider"] = h.provider;
+        j["key"] = h.key;
+        j["key_held_micros"] = h.keyHeldMicros;
+        j["resolution"] = h.resolution;
+        j["next_step"] = h.nextStep;
+        out.push(j);
+    }
+    return out;
+}
+
+// MG-1338: which part of what the key ring holds the listed requests explain. Compared per key, so that a surplus on one key never hides
+// a gap on another. A Claude request without a key on its line (from before MG-5239) takes from what the keys have left.
+struct RingHeld {
+    std::map<std::string, std::int64_t> byKey;  // the listed requests' amounts per key
+    std::int64_t attributed = 0, unattributed = 0, overattributed = 0;
+};
+RingHeld ringHeld(const ai::KeyRingLedger& ring, const std::vector<HeldReservation>& held) {
+    RingHeld r;
+    std::int64_t withoutKey = 0;
+    for (const auto& h : held) {
+        if (h.provider != "claude") continue;
+        if (h.key.empty()) withoutKey += h.heldMicros;
+        else r.byKey[h.key] += h.keyHeldMicros;
+    }
+    r.attributed = withoutKey;
+    std::int64_t left = 0;
+    for (const auto& [label, micros] : r.byKey) {
+        r.attributed += micros;
+        if (!ring.find(label)) r.overattributed += micros;  // the ring has no such key
+    }
+    for (const auto& k : ring.keys) {
+        const auto it = r.byKey.find(k.label);
+        const std::int64_t rest = k.reservedMicros - (it == r.byKey.end() ? 0 : it->second);
+        (rest > 0 ? left : r.overattributed) += std::abs(rest);
+    }
+    r.unattributed = std::max<std::int64_t>(0, left - withoutKey);
+    r.overattributed += std::max<std::int64_t>(0, withoutKey - left);
+    return r;
 }
 
 // Tests only (testing::setLockThatFails): a folder that doesn't exist is part of the name, so no system can make this lock.
@@ -1574,11 +1715,13 @@ public:
         }
         o["utc"] = nowUtc();
         stampRequest(o, t_requestKey);  // MG-2775
-        recordLine(s_->wireLog, o);
+        Json logged = o;  // MG-4907: the diagnosis goes into the run's own log only; the spend file keeps its line
+        orch::addReplyFacts(logged, r, static_cast<int>(req.tools.size()));
+        recordLine(s_->wireLog, logged);
         if (s_->provider == "claude") t_answerLine.kept = recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
         if (recorded && !s_->usageFile.empty()) appendUsageRows(s_->usageFile, orch::usageRow(id, s_->usageLane, worstMicros, r.usage));
-        s_->results.push_back(o);
+        s_->results.push_back(logged);
         // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
         // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
         const bool truncated = !r.ok && r.failure.code == "response.truncated";
@@ -1623,6 +1766,18 @@ Json wireSummary(const WireState& s) {
     for (const auto& r : s.results) rs.push(r);
     j["results"] = rs;
     return j;
+}
+
+// MG-4907: MG-2871's diagnosis of the whole request log, the same as `midigenesis replies` gives for this folder. `result`: the finished
+// result file, which knows whether the plan or a role's answer could be used. null: the log can't be read.
+Json replyDiagnosis(const QString& wireLog, const Json& result) {
+    std::string log;
+    if (QFile::exists(wireLog)) {
+        QFile f(wireLog);
+        if (!f.open(QIODevice::ReadOnly)) return Json();
+        log = f.readAll().toStdString();
+    }
+    return orch::repliesJson({orch::repliesOfLog(log, result, QFileInfo(wireLog).absoluteDir().dirName().toStdString())});
 }
 
 // Totals over every line of a wire log (all processes of a resumed run; replayed answers are not sends).
@@ -2116,6 +2271,7 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
 // (a taken one gets -2, -3); nothing is overwritten.
 struct SongKeeper {
     QString root, experiment, command, runUtc, dir;
+    bool noFolder = false;  // MG-5372: the run folder could not be made; it isn't tried again
 
     void begin(const Args& a, const QString& cmd) {
         experiment = a.get("experiment", cmd);
@@ -2126,16 +2282,50 @@ struct SongKeeper {
         if (a.get("backend") == "cli") command += " --backend cli";  // MG-1219: the API text is unchanged
         runUtc = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
         dir.clear();
+        noFolder = false;
     }
+    // MG-5372: the run takes its folder by making it, so two runs that start in the same second never share one.
+    // Empty when no folder can be made there.
+    static QString runFolder(const QString& root, const QString& experiment, const QString& runUtc) {
+        const QString base = QDir(root).filePath(experiment + "/" + runUtc);
+        // Another run may be making the same folders right now: mkpath can then fail although the folder is there a moment later.
+        const QString above = QFileInfo(base).path();
+        bool there = false;
+        for (int i = 0; i < 20 && !there; ++i) {
+            there = QDir().mkpath(above) || QFileInfo(above).isDir();
+            if (!there) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        if (!there) return {};
+        QString run = base;
+        for (int n = 2; !QDir().mkdir(run); ++n) {
+            if (!QFileInfo::exists(run)) return {};
+            run = base + "-" + QString::number(n);
+        }
+        return run;
+    }
+    // Empty when the folder can't be made.
     QString songsDir() {
-        if (dir.isEmpty()) {
-            const QString base = QDir(root).filePath(experiment + "/" + runUtc);
-            QString run = base;
-            for (int n = 2; QFileInfo::exists(run); ++n) run = base + "-" + QString::number(n);
-            dir = QDir(run).filePath("songs");
-            QDir().mkpath(dir);
+        if (dir.isEmpty() && !noFolder) {
+            const QString run = runFolder(root, experiment, runUtc);
+            const QString songs = run.isEmpty() ? QString() : QDir(run).filePath("songs");
+            if (!songs.isEmpty() && QDir().mkpath(songs)) dir = songs;
+            noFolder = dir.isEmpty();
         }
         return dir;
+    }
+    // The songs folder relative to the songs root (no home path), "" when there is none.
+    std::string songsFolder() {
+        const QString d = songsDir();
+        return d.isEmpty() ? std::string() : QDir(root).relativeFilePath(d).toStdString();
+    }
+    // Rows of the index in one piece. A failure names the file that is there but not listed: `lost` is "song A/u1_s7.mid"
+    // or "file A/u1_s7.mgl".
+    bool addRows(const std::string& rows, const std::string& lost, const char* event) {
+        const QString index = QDir(songsDir()).filePath("index.csv");
+        const std::string header = QFileInfo(index).size() == 0 ? "file,kind,experiment,arm,unit,seed,model,sha256,command\n" : "";
+        const Status s = appendRecord(index, header + rows, event);
+        if (!s.ok()) noteRecordFailure(index, "could not be written (" + s.error().code + "); the " + lost + " is kept but not listed", lost);
+        return s.ok();
     }
     static QString clean(const std::string& x) {
         QString q = QString::fromStdString(x);
@@ -2154,21 +2344,19 @@ struct SongKeeper {
     bool keep(const std::string& arm, const std::string& unit, std::uint64_t seed, const std::string& model, const Composition& score,
               const std::string& mgl = {}, Kept* kept = nullptr) {
         const QString d = songsDir(), armDir = QDir(d).filePath(clean(arm));
+        if (d.isEmpty()) {
+            const std::string song = (clean(arm) + "/" + clean(unit) + "_s" + QString::number(seed) + ".mid").toStdString();
+            noteRecordFailure(QDir(root).filePath(experiment + "/" + runUtc), "the songs folder could not be made; the song " + song + " is not kept", "song " + song);
+            return false;
+        }
         QDir().mkpath(armDir);
         QString stem = clean(unit) + "_s" + QString::number(seed);
         for (int n = 2; QFileInfo::exists(QDir(armDir).filePath(stem + ".mid")); ++n) stem = clean(unit) + "_s" + QString::number(seed) + "_" + QString::number(n);
         const auto smf = midi::writeSmf(midi::compositionToSmf(score));
         std::vector<std::pair<QString, std::string>> files = {{".mid", std::string(smf.begin(), smf.end())}, {".mgproj", projectText(score)}};
         if (!mgl.empty()) files.push_back({".mgl", mgl});
-        const QString index = QDir(d).filePath("index.csv");
-        const bool fresh = !QFileInfo::exists(index);
-        QFile f(index);
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
-            noteRecordFailure(index, "the songs index could not be opened");
-            return false;
-        }
-        const QByteArray header = fresh ? QByteArray("file,kind,experiment,arm,unit,seed,model,sha256,command\n") : QByteArray();
-        bool indexOk = f.write(header) == header.size(), ok = true;
+        bool ok = true;
+        std::string rows, lost;  // MG-5372: the files first, then their rows in one piece
         for (const auto& [ext, bytes] : files) {
             if (!writeFile(QDir(armDir).filePath(stem + ext), bytes)) {
                 ok = false;
@@ -2177,14 +2365,10 @@ struct SongKeeper {
             const QString row = clean(arm) + "/" + stem + ext + "," + (ext == ".mid" ? "midi" : "source") + "," + experiment + "," + clean(arm) + "," +
                                 clean(unit) + "," + QString::number(seed) + "," + clean(model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                                 command + "\n";
-            const QByteArray text = row.toUtf8();
-            indexOk = f.write(text) == text.size() && indexOk;
+            rows += row.toStdString();
+            if (lost.empty()) lost = (ext == ".mid" ? "song " : "file ") + (clean(arm) + "/" + stem + ext).toStdString();
         }
-        f.close();  // writes the rest; f.error() also holds a failure of the close
-        if (f.error() != QFileDevice::NoError || !indexOk) {
-            noteRecordFailure(index, "the songs index could not be written");
-            ok = false;
-        }
+        if (!rows.empty() && !addRows(rows, lost, "song")) ok = false;
         if (kept) {
             *kept = Kept{};
             kept->midAbs = QDir(armDir).filePath(stem + ".mid");
@@ -2205,22 +2389,12 @@ struct SongKeeper {
     bool addSource(const Kept& kept, const QString& ext, const std::string& bytes) {
         const QFileInfo mid(kept.midAbs);
         const QString name = mid.completeBaseName() + ext;
-        QFile f(QDir(songsDir()).filePath("index.csv"));
         if (!writeFile(mid.dir().filePath(name), bytes)) return false;
-        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) {
-            noteRecordFailure(f.fileName(), "the songs index could not be opened");
-            return false;
-        }
         const QString arm = QString::fromStdString(kept.arm);
         const QString row = arm + "/" + name + ",source," + experiment + "," + arm + "," + QString::fromStdString(kept.unit) + "," +
                             QString::number(kept.seed) + "," + QString::fromStdString(kept.model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
                             command + "\n";
-        const QByteArray text = row.toUtf8();
-        const bool written = f.write(text) == text.size();
-        f.close();
-        if (written && f.error() == QFileDevice::NoError) return true;
-        noteRecordFailure(f.fileName(), "the songs index could not be written");
-        return false;
+        return addRows(row.toStdString(), "file " + (arm + "/" + name).toStdString(), "source");
     }
 };
 SongKeeper g_songs;
@@ -3557,6 +3731,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         }
         o["utc"] = nowUtc();
         stampRequest(o, cpKey);  // MG-2775
+        // MG-4907: of the tool calls only the number is known here, so their notes stay unknown
+        orch::addReplyFacts(o, r.ok || r.lastAnswer.raw ? r.text : r.lastAnswer.text, nullptr, r.usage.reasoningReported, static_cast<int>(tools.size()));
         recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
@@ -4102,6 +4278,7 @@ int cmdResume(const Args& a) {
     }
     if (const auto u = chain.value()->unsettledAttempt()) out["unsettled_attempt"] = u->id.str() + ": " + u->code;  // FR-030
     out["wire"] = wireSummary(*cb.wire);
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -6187,7 +6364,7 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
         if (!songKept && error.empty()) error = "real.record_write";
     }
     fin["song_kept"] = songKept;
-    fin["songs_folder"] = committed ? QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString() : std::string();
+    fin["songs_folder"] = committed ? g_songs.songsFolder() : std::string();
     if (songKept) {
         fin["song_file"] = kept.rel.toStdString();
         fin["song_sha256"] = kept.midSha;
@@ -6961,6 +7138,7 @@ int cmdFullSong(const Args& a) {
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
     if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -7587,6 +7765,7 @@ int cmdBench(const Args& a) {
         out["note"] = kMockNote;
         out["mock_adapter_calls"] = mockState->calls.load();
     }
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     writeFile(QDir(outDir).filePath("result.json"), out.dump());
     std::printf("done: ran %d, skipped %d, stopped '%s'\n", ran, skipped, stopReason.c_str());
     int code = stopReason.empty() ? 0 : 3;
@@ -8198,6 +8377,7 @@ int cmdAiSong(const Args& a) {
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
+        out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
         out["utc"] = nowUtc();
         const std::string text = out.dump();
         writeFile(QDir(outDir).filePath("result.json"), text);
@@ -8621,7 +8801,7 @@ int cmdAiSong(const Args& a) {
         fj["song_sha256"] = kept.midSha;
         if (!kept.mglSha.empty()) fj["plan_sha256"] = kept.mglSha;
     }
-    fj["songs_folder"] = QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString();  // relative: no home path
+    fj["songs_folder"] = g_songs.songsFolder();
     fj["all_roles_model_written"] = allModel;  // MG-1141
     out["final"] = fj;
     const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;
@@ -10554,7 +10734,8 @@ private:
 
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
-// and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
+// and amounts only; never key material, never a path. MG-1338: each request that a share still holds is listed with its date and next
+// step, and what the key ring holds stands apart from them. --key-ring-ledger FILE reads another ledger (tests).
 // With --spend-file FILE --reconcile-spend REQUEST it only settles one difference between that file and its journal.
 int cmdSpendTotal(const Args& a) {
     if (a.v.count("reconcile-spend")) {
@@ -10600,6 +10781,7 @@ int cmdSpendTotal(const Args& a) {
          (b.error.empty() ? "" : "; ERROR: " + b.error) + "; outside the combined cap)");
     Json shares = Json::object();
     double sharesSpent = 0;
+    std::vector<HeldReservation> allHeld;  // MG-1338
     for (const std::string share : {"research", "engineering"}) {
         const double spent = spendTotal(shareFileFor(ledger, share));
         const std::string fault = readSpendSum(shareFileFor(ledger, share)).fault;  // MG-5239 FR-028
@@ -10611,9 +10793,24 @@ int cmdSpendTotal(const Args& a) {
         sj["reserved_usd"] = spendPending(shareFileFor(ledger, share));  // dispatched without a result; included in spent_usd
         sj["remaining_usd"] = std::max(0.0, cap - spent);
         if (!fault.empty()) sj["error"] = "the spend file " + fault;
+        const HeldReservations hr = heldShareReservations(shareFileFor(ledger, share));  // MG-1338
+        sj["held"] = heldJson(hr.held);
+        Json unreadable = Json::array();
+        std::string numbers;
+        for (const int n : hr.unreadableLines) {
+            unreadable.push(Json(n));
+            numbers += (numbers.empty() ? "" : ", ") + std::to_string(n);
+        }
+        sj["unreadable_lines"] = unreadable;
         shares[share] = sj;
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
              ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))) + (fault.empty() ? "" : "; ERROR: the spend file " + fault + ", so more may be spent"));
+        for (const auto& h : hr.held)
+            line("share " + share + " held: " + h.id + ", " + h.utc + ", " + ai::formatMicrosUsd(h.heldMicros) + (h.role.empty() ? "" : ", role " + h.role) + ", " +
+                 h.resolution + ": " + h.nextStep);
+        if (!numbers.empty())
+            line("share " + share + ": line" + (hr.unreadableLines.size() == 1 ? " " : "s ") + numbers + " of the spend file can't be read");
+        allHeld.insert(allHeld.end(), hr.held.begin(), hr.held.end());
     }
     Json rj = Json::object();
     rj["cap_usd"] = kShareReserveUsd;
@@ -10634,9 +10831,37 @@ int cmdSpendTotal(const Args& a) {
         kj["spent_usd"] = spent;
         kj["reserved_usd"] = reserved;
         kj["rollovers"] = static_cast<std::int64_t>(l.value().rollovers.size());
+        const RingHeld rh = ringHeld(l.value(), allHeld);  // MG-1338
+        Json byKey = Json::array();
+        for (const auto& k : l.value().keys) {
+            Json one = Json::object();
+            one["label"] = k.label;
+            one["reserved_micros"] = k.reservedMicros;
+            const auto it = rh.byKey.find(k.label);
+            one["attributed_micros"] = it == rh.byKey.end() ? std::int64_t{0} : it->second;
+            byKey.push(one);
+        }
+        kj["reserved_by_key"] = byKey;
+        kj["held_attributed_micros"] = rh.attributed;
+        kj["unattributed_micros"] = rh.unattributed;
+        kj["overattributed_micros"] = rh.overattributed;
+        Json carry = Json::array();
+        for (const auto& c : l.value().carryovers) {
+            if (c.state != "open") continue;
+            Json one = Json::object();
+            one["id"] = c.id;
+            one["from"] = c.from;
+            one["to"] = c.to;
+            one["refused_at"] = c.refusedAt;
+            carry.push(one);
+        }
+        kj["open_carryovers"] = carry;
         out["key_ring"] = kj;
         line("key ring: " + std::to_string(l.value().liveKeys()) + " live key(s), active '" + l.value().active + "', spent " +
              ai::formatMicrosUsd(usdMicros(spent)) + ", reserved " + ai::formatMicrosUsd(usdMicros(reserved)));
+        if (rh.attributed != 0 || rh.unattributed != 0)
+            line("key ring held: " + ai::formatMicrosUsd(rh.attributed) + " belongs to the requests listed above, " + ai::formatMicrosUsd(rh.unattributed) + " to none of them" +
+                 (rh.overattributed != 0 ? ", " + ai::formatMicrosUsd(rh.overattributed) + " more is listed above than the key ring holds" : ""));
         const double total = spent + reserved;
         cj["ring_spent_usd"] = spent;
         cj["ring_reserved_usd"] = reserved;
@@ -11270,6 +11495,7 @@ std::int64_t runSpentMicrosOf() {
     std::lock_guard<std::mutex> rl(g_runSpend.m);
     return g_runSpend.spentMicros;
 }
+QString songsRunFolder(const QString& root, const QString& experiment, const QString& runUtc) { return SongKeeper::runFolder(root, experiment, runUtc); }
 void plantRecordFault(const QString& file, const std::string& event, mg::platform::AppendFault fault) {
     std::lock_guard<std::mutex> lk(g_plantedRecordFault.m);
     g_plantedRecordFault.file = file;

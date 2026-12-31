@@ -8,10 +8,11 @@
 //   answerNotSaved - a Yes that cannot be written is said, with the model that is still saved.
 //   retryRefreshes - a check of the key replaces the kept list, never the saved model.
 //   oldRoute       - settings without a kept list: no question, the next step is not held.
-//   entries        - File > Connect AI plans its steps with connectFlowSteps; a found model is offered only on a loopback
-//                    host (T012); the settings AI section has no "Connect AI..." button until T014 is settled.
-//   asksBeforeTheLook - File > Connect AI and the start screen's Compose with AI ask before they look for a model server on
-//                    this computer: a listener counts 0 connections before the answer and after No, at least 1 after Yes (T014).
+//   entries        - File > Connect AI and the settings AI section's "Connect AI..." give the same steps from
+//                    connectFlowSteps; a found model is offered only on a loopback host (T012, T015).
+//   asksBeforeTheLook - File > Connect AI, the settings AI section's button and the start screen's Compose with AI ask before
+//                    they look for a model server on this computer: a listener counts 0 connections before the answer and after
+//                    No, at least 1 after Yes (T014, T015).
 // Offscreen; synthetic model lists, an in-memory key store and a scripted detection; asksBeforeTheLook uses a listener on 127.0.0.1.
 #include "mg_test_main.h"
 #include <QAction>
@@ -384,7 +385,8 @@ void TestMg2576RetiredModelStudio::oldRoute() {
 // T014: nothing goes out, not even to 127.0.0.1, before the person allows the look in this flow.
 void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
     enum class Answer { No, Escape, Yes };
-    for (const bool startScreen : {false, true})
+    enum class From { FileMenu, SettingsAi, StartScreen };
+    for (const From from : {From::FileMenu, From::SettingsAi, From::StartScreen})
         for (const bool requireSetting : {false, true})
             for (const Answer answer : {Answer::No, Answer::Escape, Answer::Yes}) {
                 Folder f;
@@ -403,10 +405,18 @@ void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
                 c->setDetectPorts({static_cast<int>(listener.server.serverPort())});
                 auto models = std::make_shared<ScriptedModels>();
                 c->setModelsPortFactory([models] { return models; });
-                if (startScreen) {
+                std::unique_ptr<AiSettingsPage> page;  // never shown: opening it looks for a local model by itself
+                if (from == From::StartScreen) {
                     StartScreenDialog* s = w->studioShell()->openStartScreen();
                     QVERIFY(s);
                     s->composeAiButton()->click();
+                } else if (from == From::SettingsAi) {
+                    auto* wiring = w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"));
+                    QVERIFY(wiring);
+                    page.reset(wiring->createAiSettingsPage(nullptr));
+                    auto* button = page->findChild<QPushButton*>(QStringLiteral("aiConnectAi"));
+                    QVERIFY2(button, "the settings AI section has no Connect AI button");
+                    button->click();
                 } else {
                     auto* action = w->findChild<QAction*>(QStringLiteral("actionConnectAi"));
                     QVERIFY(action);
@@ -438,7 +448,7 @@ void TestMg2576RetiredModelStudio::asksBeforeTheLook() {
                 }
                 QCOMPARE(models->calls.load(), 0);
                 QVERIFY(f.load().loopbackConsent == (requireSetting ? ai::LoopbackConsent::Require : ai::LoopbackConsent::Exempt));  // nothing stored
-                std::printf("asksBeforeTheLook %s%s answer %d: %d connections\n", startScreen ? "start screen" : "Connect AI",
+                std::printf("asksBeforeTheLook %s%s answer %d: %d connections\n", from == From::StartScreen ? "start screen" : from == From::SettingsAi ? "settings" : "Connect AI",
                             requireSetting ? " (ask setting on)" : "", static_cast<int>(answer), listener.connections);
                 closeDialogs();
             }
@@ -514,7 +524,7 @@ void TestMg2576RetiredModelStudio::allowCoversOneLook() {
     }
 }
 
-// T012: File > Connect AI runs the connect flow built from connectFlowSteps.
+// T012, T015: both entry points run the same connect flow built from connectFlowSteps.
 void TestMg2576RetiredModelStudio::entries() {
     for (const bool loopback : {true, false}) {
         Folder f;
@@ -561,12 +571,36 @@ void TestMg2576RetiredModelStudio::entries() {
         }
         closeDialogs();
         QTest::qWait(100);
-        // The settings AI section offers no connect button while the local search runs before the person agrees (T014).
+        // The settings AI section's button: the same words and the same steps.
         std::unique_ptr<AiSettingsPage> page(wiring->createAiSettingsPage(nullptr));
-        QVERIFY2(!page->findChild<QPushButton*>(QStringLiteral("aiConnectAi")), "the settings AI section has a Connect AI button before T014");
+        auto* button = page->findChild<QPushButton*>(QStringLiteral("aiConnectAi"));
+        QVERIFY2(button, "the settings AI section has no Connect AI button");
+        QCOMPARE(button->text(), action->text());
+        QCOMPARE(button->accessibleName(), action->statusTip());
+        QVERIFY(!button->autoDefault());  // MG-5007: Enter never connects
+        button->click();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::SettingsAiSection);
+        const ai::ConnectFlow fromSettings = c->lastConnectFlow();
+        QVERIFY2(fromSettings.steps == expected, ai::connectFlowToJson(fromSettings).dump().c_str());
+        closeDialogs();
+        QTest::qWait(100);
+        // File > Connect AI after it names its own entry again.
+        action->trigger();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::FileConnectAi);
+        closeDialogs();
+        QTest::qWait(100);
+        // While one flow runs, the other button is refused, and the running flow keeps its own entry.
+        button->click();
+        action->trigger();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::SettingsAiSection);
+        closeDialogs();
+        QTest::qWait(100);
+        action->trigger();
+        button->click();
+        QTRY_VERIFY(c->lastConnectFlow().entry == ai::ConnectEntry::FileConnectAi);
         QCOMPARE(models->calls.load(), 0);
         closeDialogs();
-        std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromFile).dump().c_str());
+        std::printf("entries %s: %s\n", loopback ? "loopback" : "remote", ai::connectFlowToJson(fromSettings).dump().c_str());
     }
 }
 

@@ -5,6 +5,7 @@
 // Usage: mg_core_tests bundle_neighbour_check <scratch dir>
 #include "mg_test_main.h"
 #include <algorithm>
+#include <cstdlib>
 
 #include <filesystem>
 #include <fstream>
@@ -126,9 +127,23 @@ Neighbours makeNeighbours(const fs::path& parent) {
     return n;
 }
 
+// A link to a folder: symbolic, or a junction where Windows doesn't allow that.
+bool linkFolder(const fs::path& link, const fs::path& to) {
+    std::error_code ec;
+    fs::create_directory_symlink(to, link, ec);
+#ifdef _WIN32
+    if (ec) (void)std::system(("mklink /J \"" + pathToUtf8(fs::path(link).make_preferred()) + "\" \"" + pathToUtf8(fs::path(to).make_preferred()) + "\" >nul").c_str());
+#endif
+    return fs::equivalent(link, to, ec) && !ec;
+}
+
 void checkNeighbours(const fs::path& scratch) {
     const fs::path parent = scratch / "parent";
     std::error_code ec;
+    // Neighbours that are links to a folder elsewhere: not followed, not changed. They are taken away before the folder is emptied.
+    const fs::path elsewhere = scratch / "elsewhere";
+    const std::vector<fs::path> links = {parent / "song 3", parent / "song.partial-y", parent / "song.previous-y"};
+    for (const auto& link : links) fs::remove(link, ec);
     fs::remove_all(parent, ec);
     fs::create_directories(parent);
     const Composition a = song(3924), b = song(3925);
@@ -141,6 +156,15 @@ void checkNeighbours(const fs::path& scratch) {
     expect(!files.empty(), "the bundle lists its files");
 
     const Neighbours n = makeNeighbours(parent);
+    writeAll(elsewhere / "note.txt", "elsewhere\n");
+    writeAll(elsewhere / "inner" / "song.mid", "MThd elsewhere");
+    const Snapshot behind = snapshot(elsewhere);
+    for (const auto& link : links) expect(linkFolder(link, elsewhere), "a link to a folder can be made: " + pathToUtf8(link));
+    const auto linksKept = [&](const std::string& when) {
+        for (const auto& link : links) expect(fs::equivalent(link, elsewhere, ec) && !ec, "the link " + pathToUtf8(link.filename()) + " is still there " + when);
+        const auto d = firstDifference(behind, snapshot(elsewhere));
+        expect(d.empty(), "the folder behind the links is unchanged " + when + ": " + d);
+    };
 
     int points = 0;
     // MG-3924 (FR-001): every written file is a fault point, manifest.json (written last, before the swap) included.
@@ -155,6 +179,7 @@ void checkNeighbours(const fs::path& scratch) {
         expect(fs::is_directory(parent / "song"), "song still exists after a failure after " + file);
         const auto d = n.changed(parent);
         expect(d.empty(), "neighbours unchanged after a failure after " + file + ": " + d);
+        linksKept("after a failure after " + file);
     }
     {
         auto opt = quick();
@@ -166,6 +191,7 @@ void checkNeighbours(const fs::path& scratch) {
         expect(fs::is_directory(parent / "song"), "song still exists after a failure at the swap");
         const auto d = n.changed(parent);
         expect(d.empty(), "neighbours unchanged after a failure at the swap: " + d);
+        linksKept("after a failure at the swap");
     }
     expect(firstDifference(songBefore, snapshot(parent / "song")).empty(), "song keeps its old bytes after the failed replaces");
     std::cout << "fault points: " << points << "\n";
@@ -177,7 +203,10 @@ void checkNeighbours(const fs::path& scratch) {
         expect(r.ok(), "a successful replace: " + (r.ok() ? std::string() : r.error().message));
         const auto d = n.changed(parent);
         expect(d.empty(), "neighbours unchanged after a successful replace: " + d);
+        linksKept("after a successful replace");
     }
+    for (const auto& link : links) fs::remove(link, ec);  // the links only
+    expect(firstDifference(behind, snapshot(elsewhere)).empty(), "taking the links away leaves the folder behind them");
 
     // Planted fault touch-neighbour: the comparison must see a changed byte.
     {

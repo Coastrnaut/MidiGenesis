@@ -10,8 +10,8 @@ cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test --
 
 | Test | Planted input | Expected |
 |------|---------------|----------|
-| ac01 (alias) | MG-677 mock audit through the shipped host | cost block present, known total 0 USD |
-| ac05 (alias) | MG-3080 planted audits | every cell equals the key; unknown costs only as upper bound or unbounded |
+| ac01 (alias) | MG-3080 planted audits (`ac1`) | every cell equals the key; a mock run costs 0 USD |
+| ac05 (alias) | MG-3080 audit through the shipped host (`host`) | the export has the cost block; unknown costs only as upper bound or unbounded |
 | ac03 | song with role budgets `lead_composer` and `Lead_Composer`, and one without a pair | one `studio.budget.duplicate_role` on the first session, none on the second; planted skip caught |
 | ac04 | share spend file with 2 held and 1 settled request, journal with one settle, ring ledger with extra reserve | two held rows with resolutions `journal_settled` and `awaiting_result`; ring unattributed amount; aggregate-only plant caught |
-| ac02 (split) | run folder: 4 attempts, 3 songs, 2 accepted, 1 on the cli route | per attempted = total/3, per accepted = total/2, cli attempt kept; latency as the key |
+| ac02 (split, MG-4019) | run folder: 4 attempts, 3 songs, 2 accepted, 1 on the cli route | per attempted = total/3, per accepted = total/2, cli attempt kept; latency as the key |

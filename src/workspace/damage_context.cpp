@@ -13,13 +13,6 @@ namespace {
 
 bool isHexDigit(char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }
 
-// "YYYY-MM-DD HH:MM:SS" from the exact UTC form "YYYY-MM-DDTHH:MM:SS(.mmm)Z".
-std::string dateText(UtcTime t) {
-    const std::string s = formatUtc(t);
-    if (s.size() < 19) return s;
-    return s.substr(0, 10) + " " + s.substr(11, 8);
-}
-
 // The part of one version that is the object, in the fixed order; empty when the version does not use it.
 std::string partOf(const RevisionRecord& r, std::string_view hash) {
     if (r.envelopeHash == hash) return "whole version record";
@@ -30,7 +23,31 @@ std::string partOf(const RevisionRecord& r, std::string_view hash) {
     return {};
 }
 
+// The first record of each draft; a song whose records can't be read keeps the words "no version uses it".
+std::map<std::string, std::pair<CheckpointRecord, std::string>> firstDraftRecords(StoreReader& r, const std::vector<BranchRecord>& branches) {
+    std::map<std::string, std::pair<CheckpointRecord, std::string>> first;
+    for (const auto& b : branches)
+        for (std::size_t limit = 64;; limit *= 8) {
+            auto records = r.draftCheckpoints(b.id, limit);
+            if (records.ok() && records.value().size() >= limit) continue;
+            if (records.ok())
+                for (const auto& c : records.value()) {  // newest first
+                    const auto known = first.find(*c.draftHash);
+                    if (known == first.end() || c.createdAt.ms <= known->second.first.createdAt.ms) first.insert_or_assign(*c.draftHash, std::make_pair(c, b.name));
+                }
+            break;
+        }
+    return first;
+}
+
 }  // namespace
+
+// From the exact UTC form "YYYY-MM-DDTHH:MM:SS(.mmm)Z".
+std::string utcWords(UtcTime t) {
+    const std::string s = formatUtc(t);
+    if (s.size() < 19) return s + " UTC";
+    return s.substr(0, 10) + " " + s.substr(11, 8) + " UTC";
+}
 
 bool isDamageCode(std::string_view code) { return code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0; }
 
@@ -87,6 +104,7 @@ DamageIndex DamageIndex::build(WorkspaceStore& store) {
         for (const auto& p : e.record.parents) todo.push_back(p);
         ix.entries_.push_back(std::move(e));
     }
+    ix.drafts_ = firstDraftRecords(r, branches.value());
     ix.listed_ = true;
     return ix;
 }
@@ -106,6 +124,9 @@ DamageContext DamageIndex::context(std::string_view hash) const {
         c.newest = newest->record;
         c.names = newest->names;
         c.part = partOf(newest->record, hash);
+    } else if (const auto d = drafts_.find(std::string(hash)); d != drafts_.end()) {
+        c.draft = d->second.first;
+        c.draftBranch = d->second.second;
     }
     return c;
 }
@@ -114,9 +135,11 @@ DamageContext damageContext(WorkspaceStore& store, std::string_view hash) { retu
 
 std::string damageWords(const DamageContext& c) {
     if (!c.listed) return "the versions using it could not be listed";
+    if (c.draft)
+        return "a saved draft of branch '" + c.draftBranch + "' of " + utcWords(c.draft->createdAt) + " (" + c.draft->id.str() +
+               "), in no version; it can hold the song text, the brief and the composer session";
     if (!c.newest) return "no version uses it";
-    std::string w = "version #" + std::to_string(c.newest->sequence) + " (" + c.newest->id.str() + ") of " + dateText(c.newest->createdAt) +
-                    " UTC";
+    std::string w = "version #" + std::to_string(c.newest->sequence) + " (" + c.newest->id.str() + ") of " + utcWords(c.newest->createdAt);
     for (std::size_t i = 0; i < c.names.size(); ++i) w += (i == 0 ? ", named '" : ", '") + c.names[i] + "'";
     w += ", its " + c.part;
     if (c.versions > 1) w += "; " + std::to_string(c.versions) + " versions use it (newest named)";

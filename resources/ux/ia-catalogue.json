@@ -1473,6 +1473,7 @@
    "moved_by": "MG-601",
    "covers": [
     "dock:dockProviderStudio",
+    "dialog:QMessageBox:Is this the same Claude account?",
     "action:actionShowProviderStudio"
    ],
    "reachable_today": true

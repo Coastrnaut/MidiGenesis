@@ -4,6 +4,7 @@
 // US1: a 4-note hook in bar 1; bars 2-3 regenerated with the context arm and motif: the first 4 in-region notes carry the
 // hook's onset offsets, lengths and pitch steps, at least one in-region pitch differs from the base; a planted altered
 // result with the same report is not a match; no hook -> motif unavailable (no_hook), nothing invented.
+// The other reasons are named too: song_start, empty_window, no_fresh_notes; with fewer fresh notes than the hook has, only they are placed.
 // US2: a 3-semitone register refuses the 12-semitone motif (regen.context_conflict, event hash and song unchanged);
 // the chord conflict and the octave shift on hand-made fresh notes through the same step; context-only options without
 // the context arm (regen.context_required) and a bad register (regen.bad_register).
@@ -22,6 +23,7 @@
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/region_context.h"
+#include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/variant_jobs.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -153,6 +155,40 @@ MG_TEST_MAIN(motif_continuity_check) {
         auto rep2 = regenerateRegion(base, plain);
         CHECK(rep2.ok() && rep2.value().eventHash == rep.value().eventHash);  // without a hook motif changes nothing
         std::printf("us1: no hook -> %s\n", rep.value().motifUnavailable.c_str());
+
+        // The region starts with the song: there is no bar before it.
+        Composition s1 = fixture(), s2 = fixture();
+        RegenSpec first = contextSpec(s1, true);
+        first.startBar = 0;
+        first.endBar = 2;
+        auto atStart = regenerateRegion(s1, first);
+        first.motif = false;
+        auto atStartPlain = regenerateRegion(s2, first);
+        CHECK(atStart.ok() && atStartPlain.ok());
+        CHECK(atStart.value().motifPlaced == 0 && atStart.value().motifUnavailable == "song_start");
+        CHECK(atStart.value().eventHash == atStartPlain.value().eventHash);
+        // Neither notes nor a chord in the bar before.
+        Composition e1 = fixture(false), e2 = fixture(false);
+        e1.chords.erase(e1.chords.begin());
+        e2.chords.erase(e2.chords.begin());
+        auto empty = regenerateRegion(e1, contextSpec(e1, true));
+        auto emptyPlain = regenerateRegion(e2, contextSpec(e2, false));
+        CHECK(empty.ok() && emptyPlain.ok());
+        CHECK(empty.value().motifPlaced == 0 && empty.value().motifUnavailable == "empty_window");
+        CHECK(empty.value().eventHash == emptyPlain.value().eventHash);
+        // The step itself without a fresh note, and with fewer fresh notes than the hook has.
+        Composition h = fixture();
+        const RegionContext around = buildRegionContext(h, RegenScope{{h.tracks.front().id}, a, b}, h.tracks.front().id);
+        MotifRequest ask;
+        ask.motif = true;
+        std::vector<Note> none;
+        auto nothing = applyMotifAndRegister(none, motifHook(h, around), around, ask, h.timeMap);
+        CHECK(nothing.ok() && none.empty() && nothing.value().placed == 0 && nothing.value().unavailable == "no_fresh_notes");
+        std::vector<Note> two = {mk(h, a, 240, 60), mk(h, a + 960, 240, 62)};
+        auto short2 = applyMotifAndRegister(two, motifHook(h, around), around, ask, h.timeMap);
+        CHECK(short2.ok() && short2.value().placed == 2 && short2.value().unavailable.empty() && two.size() == 2);
+        for (std::size_t i = 0; i < two.size(); ++i) CHECK(two[i].start - a == kHook[i].start && two[i].pitch - two[0].pitch == kHook[i].pitch - kHook[0].pitch);
+        std::printf("us1: %s, %s, %s\n", atStart.value().motifUnavailable.c_str(), empty.value().motifUnavailable.c_str(), nothing.value().unavailable.c_str());
     }
     // ---- US2 ----
     {
@@ -349,6 +385,21 @@ MG_TEST_MAIN(motif_continuity_check) {
         CHECK(p2.ok());
         CHECK(p2.value().roleResult.dump().find("context arm") != std::string::npos);
         CHECK(p2.value().roleResult.dump() != p0.value().roleResult.dump());
+        // The variant's change, applied to the base song, repeats the hook in the region.
+        const auto patch = orch::notePatchFromJson(p2.value().roleResult["patch"]);
+        CHECK(patch.ok());
+        Composition varied = w.base.envelope.score;
+        auto& notes = varied.tracks.front().notes;
+        std::erase_if(notes, [&](const Note& n) { return std::count(patch.value().remove.begin(), patch.value().remove.end(), n.id) > 0; });
+        for (const auto& m : patch.value().modify)
+            for (auto& n : notes)
+                if (n.id == m.id) {
+                    n.pitch = m.pitch.value_or(n.pitch);
+                    n.start = m.start.value_or(n.start);
+                    n.duration = m.duration.value_or(n.duration);
+                }
+        for (const auto& n : patch.value().add) notes.push_back(mk(varied, n.start, n.duration, n.pitch));
+        CHECK(motifMatches(inRegion(varied, a, b), a, b));
         orch::NativeVariantOptions bad;
         bad.motif = true;  // without the context arm
         auto p3 = orch::nativeVariantGenerator(bad)(w);

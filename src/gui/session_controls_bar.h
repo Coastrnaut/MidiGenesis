@@ -51,6 +51,10 @@ public:
     // can't be named. A promoter that ends because of a No returns kMainChanged; its text is then the whole reason.
     bool askMainChanged(const QStringList& places);
     static constexpr const char* kMainChanged = "studio.promote.main_changed";
+    // MG-4387: asked first by Pause and by Save & close: the host stores what was typed. Returns the sentence that says why
+    // it isn't stored yet, or nothing. It is added to the message of the action and never stops the action.
+    using TypedTextKeeper = std::function<QString()>;
+    void setTypedTextKeeper(TypedTextKeeper k) { keepTyped_ = std::move(k); }
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).
@@ -99,6 +103,8 @@ private:
     bool resumeRun();
     bool cancelRun();
     bool closeWithRun();
+    QString keepTyped() const { return keepTyped_ ? keepTyped_() : QString(); }  // MG-4387
+    void addToStatus(const QString& sentence);
 
     mg::orch::SessionControls& controls_;
     std::optional<mg::ws::SessionId> session_;
@@ -110,6 +116,7 @@ private:
     Confirmer confirm_;
     Promoter promoter_;
     Confirmer promoteConfirm_;
+    TypedTextKeeper keepTyped_;    // MG-4387
     ResumeItemsSource items_;      // MG-3940
     AvailableScreenSource screen_;
     ResumeChooser chooser_;

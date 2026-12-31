@@ -111,6 +111,13 @@ foreach(_mg2303_ac ac01 ac02 ac03 ac04)
     add_test(NAME backlog.r8_030.${_mg2303_ac} COMMAND mg_core_tests mg2303_harmony_report_check ${_mg2303_ac})
     set_tests_properties(backlog.r8_030.${_mg2303_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2303_harmony_report_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2303: the same report from the command line, on a planted song file.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_harmony_report COMMAND ${CMAKE_COMMAND} "-DTESTS=$<TARGET_FILE:mg_core_tests>"
+             "-DSTUDIO=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_harmony_report"
+             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio_harmony_report.cmake")
+    set_tests_properties(cli.studio_harmony_report PROPERTIES PASS_REGULAR_EXPRESSION "studio_harmony_report: OK" TIMEOUT 120)
+endif()
 # MG-1878: brief adherence by constraint load (rows per number of given fields, descriptive rate). Qt-free.
 mg_test_program(mg_core_tests adherence_load_check core_standalone/adherence_load_check.cpp)
 target_link_libraries(adherence_load_check PRIVATE mg_core)

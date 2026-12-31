@@ -129,7 +129,9 @@ You choose a mode for each song session. The run policy panel shows exactly what
 
 In every mode locks apply, agents never write main, and nothing is sent without consent where consent is required.
 Run policy changes apply to future tasks only. The session controls are **Start**, **Pause**, **Resume**, **Cancel
-run** and **Save & close**, each reachable by keyboard. Reopening never starts or resumes anything by itself.
+run** and **Save & close**, each reachable by keyboard. Pause and Save & close
+keep what you typed (the brief, the provider and the plan text), also when the program stops afterwards. Reopening never
+starts or resumes anything by itself.
 
 ## Routing roles to providers
 
@@ -409,7 +411,8 @@ keep the policy they started under. Applying a policy never sends a request, sta
 The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
 not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
-still open. Reopening never starts or resumes anything by itself: you resume explicitly.
+still open. Pause and Save & close keep what you typed (the brief, the provider and the plan text), also when the program stops
+afterwards. Reopening never starts or resumes anything by itself: you resume explicitly.
 
 While the composer's run is going, Run controls name it, whichever session the tab showed before, and the buttons act on that run.
 **Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
@@ -490,6 +493,11 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
   tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
   song" to switch tools off for that role in every session of the song.
+- **Input limit of a role.** With tools, each further request sends the whole conversation again. "Input limit" in Role settings
+  sets how much input one task of the role may use in all, as a multiple of its first request (1 to 64; 0 is no limit). The role
+  stops before a request that would pass the limit; answers that were already paid for stay, and the rest of its work is done offline.
+- **Used more than estimated.** "Cost and tokens" shows for each call whether it used more tokens than were set aside for it, and
+  by how much. "not known" means that the call is still open, was never sent, or came back without a token count.
 - **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
   check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
   asked, compares a metric family with and without the change); it stores and changes nothing.
@@ -1078,8 +1086,9 @@ wrapped around any provider:
   - HTTP 400 from Claude's own address;
   - HTTP 400 from another address, when it names a spend limit or the context length.
 
-  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
-  other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. A request that
+  expired or was canceled before Claude processed it is the exception: its highest possible cost stays booked. After
+  every other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
   nobody knows the cost. When an error names tokens, the estimate is counted, or the tokens when they cost more.
   The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.

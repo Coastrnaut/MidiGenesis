@@ -184,7 +184,7 @@ take_away()
 # --- 3. and 4. the two places in Python ------------------------------------------------------------------------------
 file(WRITE "${WORK}/places.py" [=[
 """freeze_build and E26's arm B on the made-up repository; prints one line of JSON."""
-import json, subprocess, sys, types
+import json, subprocess, sys, time, types
 from pathlib import Path
 source, repo, work, name = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
 sys.path[:0] = [str(source / "scripts/experiments"), str(source / "scripts/experiments/e26")]
@@ -192,8 +192,15 @@ import evidence
 import analysis
 head = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 naps = []
-evidence.time.sleep = naps.append
+own_time = types.ModuleType("time")   # only evidence.py's own sleep is counted, not the one Python waits with
+own_time.__dict__.update(vars(time))
+own_time.sleep = naps.append
+evidence.time = own_time
 out = {"freeze": evidence.freeze_build(repo, head, work / f"freeze-{name}", []), "naps": len(naps)}
+# A program that closes its output and ends a little later: on Linux and macOS Python itself sleeps while it waits for the end.
+# Those naps are not freeze_build's.
+subprocess.run([sys.executable, "-c", "import os, time; os.close(1); os.close(2); time.sleep(0.2)"], capture_output=True, timeout=60)
+out["late"] = len(naps) - out["naps"]
 ctx = types.SimpleNamespace(root=repo.resolve(), check=lambda *a, **k: None)
 k = {"ARM_TIMEOUT": 600}
 evidence.cleanroom_build = lambda src, root, work, steps: None   # nothing is built here
@@ -229,12 +236,13 @@ foreach(kind clean song unchecked)
     execute_process(COMMAND "${PYTHON}" -I "${WORK}/places.py" "${ROOT}" "${R}" "${WORK}" ${kind}
         RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err WORKING_DIRECTORY "${WORK}")
     expect("rc EQUAL 0" "python places, ${kind}: ran (${err})")
-    foreach(key "outcome;freeze;outcome" "fkept;freeze;worktree_kept" "naps;naps" "akept;arm;worktree_kept"
+    foreach(key "outcome;freeze;outcome" "fkept;freeze;worktree_kept" "naps;naps" "late;late" "akept;arm;worktree_kept"
                 "afailed;arm;failed_step" "asame;arm;main_checkout_unchanged" "asteps;arm;steps" "again;again" "againkept;again_kept")
         list(POP_FRONT key var)
         string(JSON ${var} ERROR_VARIABLE e GET "${out}" ${key})
     endforeach()
     expect("outcome STREQUAL \"built\" AND naps EQUAL 0" "freeze_build, ${kind}: still built, no second try (${outcome}, ${naps})")
+    expect("late EQUAL 0" "places.py, ${kind}: Python's own waiting for a program isn't counted as a second try (${late})")
     expect("asame STREQUAL \"ON\"" "E26 arm B, ${kind}: the main checkout is unchanged")
     if(kind STREQUAL "clean")
         expect("fkept MATCHES NOTFOUND AND NOT EXISTS \"${WORK}/freeze-clean/src\"" "freeze_build without a song: removed (${fkept})")

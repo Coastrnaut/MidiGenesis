@@ -12,6 +12,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/math.h"
 #include "specialist_util.h"
@@ -37,7 +38,7 @@ std::string keyList(const std::vector<int>& keys) {
     return s;
 }
 
-// Playability findings for the hits of `t` starting in [r0, r1).
+// Playability findings for the hits of `t` in [r0, r1) (MG-5404: an early first hit counts in the bar it opens).
 std::vector<PercFinding> playability(const Composition& c, const Track& t, Tick r0, Tick r1) {
     std::vector<PercFinding> out;
     auto add = [&](std::string code, Tick tick, std::vector<int> keys, std::string text) {
@@ -51,9 +52,10 @@ std::vector<PercFinding> playability(const Composition& c, const Track& t, Tick 
         f.explanation = "Bar " + std::to_string(f.bar) + (s ? " (" + s->label + ")" : "") + ", " + t.name + ": " + text;
         out.push_back(std::move(f));
     };
+    const OwnedBars range = ownedBars(c, r0, r1);
     std::vector<const Note*> hits;
     for (const auto& n : t.notes)
-        if (n.start >= r0 && n.start < r1) hits.push_back(&n);
+        if (range.contains(n)) hits.push_back(&n);
     if (hits.empty()) return out;
     if (t.channel != kPercussionChannel)
         add("perc.channel", hits.front()->start, {},
@@ -340,11 +342,12 @@ PercResult proposeGrooves(const Snapshot& snapshot, const PercRequest& request, 
     }
 
     const Tick s0 = c.timeMap.barToTick(sec->startBar), s1 = c.timeMap.barToTick(sec->startBar + sec->bars);
+    const OwnedBars own = ownedBars(c, s0, s1);  // MG-5404
     auto sectionHits = [&](const Composition& comp) {
         std::vector<Note> v;
         if (const Track* t = detail::trackByName(comp, drum->name))
             for (const auto& n : t->notes)
-                if (n.start >= s0 && n.start < s1) v.push_back(n);
+                if (own.contains(n)) v.push_back(n);
         return v;
     };
     auto distance = [](const std::vector<Note>& a, const std::vector<Note>& b) {

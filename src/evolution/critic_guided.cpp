@@ -263,13 +263,13 @@ Json critiqueJsonSchema() {
 }
 
 // ---------------- conversion ----------------
-OperatorPlan critiqueToOperators(const Critique& critique, const Composition& c) {
+OperatorPlan critiqueToOperators(const Critique& critique, const Composition& c, int earlyNotes) {
     OperatorPlan plan;
     for (const auto& f : critique.findings) {
         auto reject = [&](const char* reason, std::string detail) { plan.rejections.push_back({f.id, reason, std::move(detail)}); };
         if (!(f.severity > 0.0)) { reject("zero_severity", "severity 0 gives the finding no weight"); continue; }
         if (f.track >= static_cast<int>(c.tracks.size())) { reject("bad_region", "track " + std::to_string(f.track) + " does not exist"); continue; }
-        MutationTarget t{f.track, f.startBar, f.bars};
+        MutationTarget t{f.track, f.startBar, f.bars, earlyNotes};
         if (auto r = resolveMutationRegion(c, t); !r) { reject("bad_region", r.error().message); continue; }
         if (f.track >= 0 && c.tracks[static_cast<std::size_t>(f.track)].locked) { reject("locked", "track '" + c.tracks[static_cast<std::size_t>(f.track)].name + "' is locked"); continue; }
         LocalizedOperator op;
@@ -361,7 +361,7 @@ Result<SearchRun> randomMutationSearch(const Composition& start, int budget, std
     DrawFn draw = [&](RandomStream& rng, std::string& label, std::string& op, MutationTarget& target) {
         label = "*";
         op = cat[static_cast<std::size_t>(rng.below(cat.size()))].id;
-        target = MutationTarget{-1, 0, 0};
+        target = MutationTarget{};  // the whole song
         return true;
     };
     return runLoop("random", start, budget, seed, fitness, draw, cancel);

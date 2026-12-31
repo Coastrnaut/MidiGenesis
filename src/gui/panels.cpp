@@ -1169,6 +1169,7 @@ void ModelManager::refreshProvider() {
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
     const QString bad = storedKeyProblem(), unread = keyStoreProblem();
     apiKeyStatus_->setText(!unread.isEmpty() ? unread.left(1).toUpper() + unread.mid(1)
+                           : usesSessionKey() ? tr(mg::ai::kSessionOnlyKeyText)  // MG-1302
                            : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
@@ -1275,25 +1276,35 @@ bool ModelManager::hasApiKey() const {
 }
 QString ModelManager::storedKeyProblem() const {
     const auto k = qt::readClaudeKey(*store_, credentialTarget_);
-    if (k.ok() || k.error().code == "cred.none" || k.error().code == qt::kKeyStoreUnreadableCode) return {};
+    if (k.ok() || k.error().code == "cred.none" || qt::keyErrorIsItsOwnSentence(k.error().code)) return {};
     return QString::fromStdString(k.error().message);
 }
 QString ModelManager::keyStoreProblem() const {
     const auto k = qt::readClaudeKey(*store_, credentialTarget_);
-    return !k.ok() && k.error().code == qt::kKeyStoreUnreadableCode ? QString::fromStdString(k.error().message) : QString();
+    return !k.ok() && qt::keyErrorIsItsOwnSentence(k.error().code) ? QString::fromStdString(k.error().message) : QString();
 }
 bool ModelManager::saveApiKey(const QString& key) {
-    auto r = qt::writeClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
+    auto r = qt::enterClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
     if (apiKey_) apiKey_->clear();
     applyKeySelection();
     refreshProvider();
     if (!r) {
-        apiKeyStatus_->setText(tr("Key not saved: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
+        const bool stored = r.error().code == qt::kKeyNotConfirmedCode;  // MG-1302: stored, but not to be used yet
+        apiKeyStatus_->setText((stored ? QStringLiteral("%1") : tr("Key not saved: %1")).arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key})));
         return false;
     }
     return true;
 }
+bool ModelManager::usesSessionKey() const {
+    return credentialTarget_ == QLatin1String(qt::kClaudeCredentialTarget) && store_->sessionKey() && store_->sessionKey()->held();
+}
 void ModelManager::removeApiKey() {
+    if (usesSessionKey()) {  // MG-1302: only the key of this session; the line then says what is stored
+        (void)store_->sessionKey()->forget();
+        applyKeySelection();
+        refreshProvider();
+        return;
+    }
     const auto removed = store_->remove(credentialTarget_);
     const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
@@ -1400,6 +1411,22 @@ QString ModelManager::chosenAccountProblem() const {
     return tr("the Claude account chosen in the Models panel cannot be used: %1, key file %2 (%3); nothing was sent and no other key was "
               "used. Load the key file again or choose another account there")
         .arg(who, file, why);
+}
+
+std::uint64_t ModelManager::sessionKeyNumber() const { return credentialManagerChosen() && usesSessionKey() ? store_->sessionKey()->number() : 0; }
+
+qt::CredentialSource ModelManager::onlyWithKey(std::uint64_t number, qt::CredentialSource key) const {
+    const bool claudeTarget = credentialTarget_ == QLatin1String(qt::kClaudeCredentialTarget);
+    return [number, key = std::move(key), choice = claudeKeyChoice_, store = store_, claudeTarget]() -> std::optional<QString> {
+        auto k = key ? key() : std::nullopt;  // read first: a number that is still the same then belongs to this key
+        const bool session = claudeTarget && *choice == ClaudeKeyChoice::CredentialManager && store->sessionKey();
+        return (session ? store->sessionKey()->number() : 0) == number ? k : std::nullopt;
+    };
+}
+
+QString ModelManager::keyInUseText() const {
+    if (!credentialManagerChosen()) return tr("the key of %1").arg(activeAccountEmail());
+    return sessionKeyNumber() != 0 ? tr("the key kept for this session") : tr("the stored key");
 }
 
 qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
@@ -1548,6 +1575,8 @@ void ModelManager::refreshAccounts() {
         active = tr("Active key: none - every key-file account was rejected.");
     } else if (!hasUsableKey() && !(prov_.keyFilePath.isEmpty() && prov_.selectedAccount.isEmpty())) {
         active = tr("Active key: none - the chosen account cannot be used, and no other key is used instead.");  // MG-4286
+    } else if (usesSessionKey()) {
+        active = tr("Active key: the key of this session.");
     } else if (hasApiKey()) {
         active = tr("Active key: the %1 key.").arg(store_->backendName());
     } else {

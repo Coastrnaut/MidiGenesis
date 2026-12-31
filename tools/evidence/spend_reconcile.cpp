@@ -539,6 +539,20 @@ std::string lower(std::string s) {
     return s;
 }
 
+// FR-001: true when writing to `out` could change the existing file `input`, whatever name, letter case or link leads to it, and
+// also when the system can't tell. Through a network share the system can call one file two; so a file with the same bytes counts as
+// the input too, and a copy of an input is refused on purpose. A file that isn't there or can't be read is left to the reading and
+// the writing below, which end with 3: a folder or a locked file under --out is no input.
+bool mayBeSameFile(const fs::path& out, const fs::path& input) {
+    std::error_code ec;
+    const auto there = [&ec](const fs::path& p) { return fs::status(p, ec).type() != fs::file_type::not_found; };
+    if (!there(out) || !there(input)) return false;
+    const bool same = fs::equivalent(out, input, ec);
+    if (ec || same) return true;
+    const auto old = readBytes(out), given = readBytes(input);
+    return old && given && *old == *given;
+}
+
 Outcome runReconcile(const Args& a) {
     const std::vector<std::string> fileOptions = {"journal", "usage", "tariff", "policy", "provider-total", "manifest", "out"};
     std::map<std::string, std::string> paths;
@@ -558,6 +572,13 @@ Outcome runReconcile(const Args& a) {
             if (low.find(bad) != std::string::npos)
                 refuse("spend_reconcile.forbidden_path", "--" + k + " path contains '" + bad + "'; nothing was opened");
     }
+    // --out is never one of the inputs: refused before anything is written. atomicWrite goes through a hidden file beside it.
+    const fs::path out = pathFromUtf8(paths["out"]);
+    const fs::path hidden = atomicTemp(out);
+    for (const auto& k : fileOptions)
+        if (const fs::path input = pathFromUtf8(paths[k]); k != "out" && (mayBeSameFile(out, input) || mayBeSameFile(hidden, input)))
+            refuse("spend_reconcile.out_is_input",
+                   "--out would write over the --" + k + " file or a copy of it, or the system can't tell the two apart; nothing was written. Give --out another name");
     std::map<std::string, std::string> bytes;
     for (const auto& k : fileOptions) {
         if (k == "out") continue;
@@ -588,7 +609,7 @@ Outcome runReconcile(const Args& a) {
 
     const SpendReport rep = reconcileSpend(in);
     const std::string text = dumps(rep.report, Form::Pretty);
-    if (!atomicWrite(pathFromUtf8(paths["out"]), text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the --out report");
+    if (!atomicWrite(out, text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write the --out report");
     const mg::Json& t = rep.report["totals"];
     const std::string sums = "billed " + std::to_string(t["billed_micros"].asInt()) + ", booked " +
                              std::to_string(t["booked_micros"].asInt()) + ", held " + std::to_string(t["held_micros"].asInt()) +

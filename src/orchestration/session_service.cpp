@@ -561,6 +561,13 @@ Result<RecoveryReport> SessionService::recoverAfterRestart(const ws::SessionId& 
         report.sessionInterrupted = !report.moved.empty() && (st == SessionStatus::Active || st == SessionStatus::Paused);
         return report;
     }
+    {   // MG-5402: with nothing to record it takes no write lock, so another program that holds the song can't make it fail
+        auto view = load(id);
+        if (!view.ok()) return view.error();
+        const auto& tasks = view.value().tasks;
+        if (std::none_of(tasks.begin(), tasks.end(), [](const auto& tv) { return restartTarget(tv.state, tv.dispatchIntent).has_value(); }))
+            return RecoveryReport{};
+    }
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     auto& t = *tx.value();

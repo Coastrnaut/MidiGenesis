@@ -1,5 +1,5 @@
 // MG-4303: private marks stay with their music (Qt-free). One case for each argument; see specs/4303-mg-4303-private-marks.
-//   life     save, copy, move, insert, delete, undo, merge (also by the merge command), take over a draft: no step loses a mark
+//   life     save, copy, move, insert, delete, undo, merge (also by the merge command), promote a candidate: no step loses a mark
 //   damage   marks that can't be read count as "the whole song is private"
 //   old      songs without marks keep every byte; a song with marks can't be opened by an older program
 //   history  a mark holds on every branch, also where a version from before it is the newest one
@@ -217,6 +217,19 @@ int life() {
         if (!applied.ok()) std::fprintf(stderr, "merge refused: %s %s\n", applied.error->code.c_str(), applied.error->message.c_str());
         CHECK(applied.ok() && applied.committed);
         CHECK(find(marksAt(s, "main"), "pm9") && find(marksAt(s, "main"), "pm8"));
+    }
+    // 9. A role's candidate that the person promotes to an alternative of its own: every mark of its base is there.
+    {
+        CHECK(s.createBranch("Idea", BranchKind::Draft, "main", Actor::user()).ok());
+        auto idea = songAt(s, "Idea");
+        idea.tracks[1].notes[0].pitch += 1;
+        CHECK(s.commit(request(s, "Idea", idea, ChangeKind::AgentPatch), Actor::agent("bassist")).ok());
+        const auto candidate = s.snapshot("Idea")->revision;
+        const PromotionRequest promote{candidate.id.str(), candidate.envelopeHash, "Kept idea", "", "", std::nullopt};
+        auto kept = s.promoteCandidate(promote, Actor::user());
+        if (!kept.ok()) std::fprintf(stderr, "promotion refused: %s %s\n", kept.error().code.c_str(), kept.error().message.c_str());
+        CHECK(kept.ok());
+        CHECK(marksAt(s, "main").marks.size() == 3 && marksAt(s, "Kept idea").marks == marksAt(s, "main").marks);
     }
     std::puts("private_marks_check life: OK");
     return 0;

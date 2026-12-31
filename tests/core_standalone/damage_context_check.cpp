@@ -129,6 +129,9 @@ int run() {
     const ws::Snapshot head = svc.snapshot("main").value();
     CHECK(svc.nameVersion(head.revision.id.str(), "Chorus", ws::Actor::user()).ok());
     CHECK(svc.nameVersion(head.revision.id.str(), "Final", ws::Actor::user()).ok());
+    CHECK(svc.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    const auto draft = svc.checkpoint("idea", ws::CheckpointReason::Timer, "a draft", ws::Actor::user());
+    CHECK(draft.ok() && svc.checkpointKeepingDraft("idea", ws::CheckpointReason::Stage, ws::Actor::user()).ok());
     const std::string music = head.revision.scoreHash;
     const std::uint64_t maxBefore = store.read().value()->maxSequence().value();
     const std::size_t eventsBefore = store.read().value()->events(100000).value().size();
@@ -154,6 +157,10 @@ int run() {
     // an object no version uses
     const std::string unused(64, 'a');
     CHECK(ws::withDamageContext(store, "ws.blob.corrupt", "ws.blob.corrupt " + unused) == "ws.blob.corrupt " + unused + "; no version uses it");
+    // MG-4743: a part that is in no version but is a draft: its branch, time and first record, also when a pause named it again
+    CHECK(ws::damageWords(ws::damageContext(store, *draft.value().draftHash)) ==
+          "a saved draft of branch 'idea' of " + dateOf(draft.value().createdAt) + " UTC (" + draft.value().id.str() +
+              "), in no version; it can hold the song text, the brief and the composer session");
     // U2: the versions could not be listed
     ws::DamageContext unlisted;
     unlisted.listed = false;

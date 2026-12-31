@@ -26,6 +26,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/verbs.h"
@@ -566,7 +567,8 @@ void AiSongFlow::onReply() {
     const bool limit = reply.failure.kind == ai::FailureKind::LimitExceeded && (code.rfind("budget.", 0) == 0 || code == "consent.max_requests");
     const bool told = !reply.ok && (limit || code == "net.uncertain_delivery" || code == kNotAskedAgain || code == mg::qt::kPersistencePausedCode || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
                                     ai::factory::networkHolds(code));
-    showOutcome(*step->outcome, told ? qs(reply.failure.message) : QString());
+    const std::string shown = ai::messageWithRemedy(reply.failure);  // MG-1303: a billing refusal and an overload say what to do
+    showOutcome(*step->outcome, told || (!reply.ok && shown != reply.failure.message) ? qs(shown) : QString());
     // MG-4784: after a Cancel; net.uncertain_delivery has said it in its own words.
     if (cancelled_ && requestLeft_ && step->status == orch::LlmPlanStatus::ProviderFailed && code != "net.uncertain_delivery")
         setStatus(qs(ai::verbs::cancelledAfterSend()) + QLatin1Char(' ') + status_);

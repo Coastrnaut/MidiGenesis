@@ -40,6 +40,7 @@ public:
 
     void startConnect();       // = the Connect button
     void acceptOffered();      // = "Use <model>" after a no-Opus result
+    void keepForSession();     // MG-1302 = "Keep it for this session only" after the key store did not take the key; sends nothing
     bool isBusy() const { return busy_; }
     QString statusText() const;
     bool isConnected() const { return connected_; }
@@ -70,12 +71,17 @@ private:
     void onChecked();
     void setBusy(bool busy);
     void showResult(const mg::ai::ConnectResult& r);
+    void commitChecked(const mg::ai::ValidationOutcome& v, bool acceptAlternative, mg::ai::KeyCustody custody);
+    void showCustody(bool shown);
+    void leaveFor(void (ConnectClaudeDialog::*asked)());
 
     std::shared_ptr<mg::ai::ClaudeModelsPort> models_;
     std::shared_ptr<mg::ai::ClaudeConnectCommitPort> commit_;
     std::shared_ptr<std::atomic<bool>> cancel_;
     QFutureWatcher<mg::ai::ValidationOutcome> watcher_;
     mg::ai::ValidationOutcome pending_;  // a no-Opus outcome waiting for the second confirm
+    mg::ai::ValidationOutcome refused_;  // MG-1302: the checked outcome whose key the key store did not take
+    bool refusedAlternative_ = false;    // and whether the person had accepted another model than Opus for it
     mg::ai::ConnectResult last_;
     bool busy_ = false;
     bool connected_ = false;
@@ -87,6 +93,10 @@ private:
     QPushButton* close_ = nullptr;
     QPushButton* openSettings_ = nullptr;
     QPushButton* composeOffline_ = nullptr;
+    QWidget* custody_ = nullptr;  // MG-1302: the three choices
+    QPushButton* sessionOnly_ = nullptr;
+    QPushButton* workOffline_ = nullptr;
+    QPushButton* useLocal_ = nullptr;
     QToolButton* advanced_ = nullptr;
     ProviderParametersPanel* panel_ = nullptr;
     std::shared_ptr<qt::ProviderParameterStore> params_;

@@ -25,7 +25,7 @@ of the scope guard, report statistics, test isolation and planted faults
 
 ## Requirement Consistency
 
-- [x] CHK009 Does the worked example of US1 agree with FR-002/FR-003 arithmetic and SC-001's count? [Consistency, Spec §US1, §SC-001] — met: 3,300 + 1,300 = 4,600 > 4,000 after 3 sends; SC-001 says 3
+- [x] CHK009 Does the worked example of US1 agree with FR-002/FR-003 arithmetic and SC-001's count? [Consistency, Spec §US1, §SC-001] — 3,300 + 1,200 = 4,500 > 4,000 after 3 sends; SC-001 says 3
 - [x] CHK010 Do the edge case "multiple 1" and the range 1..64 agree? [Consistency, Spec §Edge Cases, §FR-004] — met: 1 is in range; first + any next > 1 x first stops after the first turn
 - [x] CHK011 Does the AC-2 "no product change" decision agree with FR-005 and the Measured-today description? [Consistency, Spec §FR-005] — met: FR-005 checks the existing rule; Clarifications Q5
 
@@ -37,7 +37,7 @@ of the scope guard, report statistics, test isolation and planted faults
 ## Scenario and Edge Case Coverage
 
 - [x] CHK014 Is the old route (no multiple set) specified for the tool loop and the role configuration? [Coverage, Spec §US1 sc.2, §FR-001, §FR-004] — met: FR-001 byte-identical; FR-004 absent or 0 = off
-- [x] CHK015 Are replayed turns and the final turn without tools covered by the growth rule? [Coverage, Spec §Edge Cases] — met: Edge Cases bullets 3-4
+- [x] CHK015 Are replayed turns and the final turn without tools covered by the growth rule? [Coverage, Spec §Edge Cases] — Edge Cases bullets 4 (a replayed turn) and 5 (the final turn without tools)
 - [x] CHK016 Is an empty report (no comparable attempts) specified, never shown as 0 %? [Edge Case, Spec §Edge Cases] — met: Edge Cases "frequency none"
 - [x] CHK017 Does the scope guard say which song kinds it covers and which it does not (classic .mgproj hand edits until MG-3928; changes without a declared scope)? [Coverage, Spec §Edge Cases] — met: Edge Cases "Song kinds for AC-2"
 
@@ -56,3 +56,5 @@ of the scope guard, report statistics, test isolation and planted faults
 ## Notes
 
 - Review each item against spec.md and plan.md one at a time; add a short note naming the section that meets it.
+
+Reopened 2026-12-31: the specification changed. To be judged again by a reader.

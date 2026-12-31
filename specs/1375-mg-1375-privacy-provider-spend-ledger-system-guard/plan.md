@@ -25,6 +25,11 @@ include/midigenesis/workspace/estimate_overrun.h (+ src/workspace/estimate_overr
 `overrun` flag set in `settle`, provider_budget.cpp:283), with sizes sorted, max, median and p95 by nearest rank. A new
 studio read row `budget overruns` (src/cli/studio/studio_provider.cpp, beside `budget show` at :905) prints it.
 
+Built 2026-12-31 on top of main: AC-2, AC-3 and the CLI row are the commits of the first build (5d4517a81e, 671bea8142,
+6d0ce8b5dd, 684aa66c30, 8b83686471). The loop's check and the role's way to it are written new: the estimate of FR-002, the saved
+configuration through `RoleToolPolicy::inputMultiples` to the coordinator (window and resume) and through `RoleConfigService` to
+`studio role run`, and the words of FR-010. The window that shows and sets the multiple, and shows the report, is MG-4017.
+
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC primary; GCC/Clang dev builds)
@@ -96,7 +101,8 @@ the same function). No sibling plans a toolloop option, an overrun report or a `
 ## Splits
 
 - GUI split: the overrun report and the multiple's setting in the studio budget and role panels (src/gui/cost_token_panel.cpp,
-  src/gui/role_config_panel.cpp); needs a new id in the studio window slot.
+  src/gui/role_config_panel.cpp): MG-4017. The panel keeps a saved multiple until then.
+- The ledger's own overrun mark counts the retained context as reserved: a new id, not allocated yet (NEW-E in ledger-group-1.tsv).
 - Operator-run (never done by an agent): reading overruns of real paid sessions.
 
 ## Complexity Tracking

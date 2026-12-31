@@ -163,6 +163,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         CampaignGuard guard(cfg.guard, ceiling, job.recurrenceCeiling ? "job" : "campaign");
         ScoreFn score = guard.wrap([w](const std::vector<analysis::MetricResult>& m) { return analysis::compositeScore(m, w).score; });
         EvolutionConfig ec = cfg.evolution;
+        ec.earlyNotes = cfg.earlyNotes.value_or(0);  // MG-5404
         ec.seed = job.evolutionSeed;
         ec.timeBudgetSeconds = 0;  // a per-job time budget would make results depend on machine speed
         EvolutionReport er = evolve(job.request, ec, score, opt.cancel);
@@ -275,6 +276,7 @@ Json campaignToJson(const CampaignConfig& cfg) {
     e["survivors"] = cfg.evolution.selection.survivors; e["elites"] = cfg.evolution.selection.elites;
     e["diversityWeight"] = cfg.evolution.selection.diversityWeight; e["mutationRate"] = cfg.evolution.mutationRate;
     e["crossoverRate"] = cfg.evolution.crossoverRate; e["stagnationLimit"] = cfg.evolution.stagnationLimit;
+    if (cfg.earlyNotes) e["earlyNotes"] = *cfg.earlyNotes;  // MG-5404: only when named, so older campaigns keep their hash
     j["evolution"] = e;
     Json jobs = Json::array();
     for (const auto& job : cfg.jobs) {
@@ -301,7 +303,9 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
     cfg.name = j["name"].asString("campaign");
     cfg.timeBudgetSeconds = j["timeBudgetSeconds"].asDouble(0.0);
     const Json& e = j["evolution"];
+    cfg.earlyNotes.reset();  // MG-5404
     if (e.isObject()) {
+        if (e.contains("earlyNotes")) cfg.earlyNotes = static_cast<int>(e["earlyNotes"].asInt(-1));
         cfg.evolution.population = static_cast<int>(e["population"].asInt(cfg.evolution.population));
         cfg.evolution.generations = static_cast<int>(e["generations"].asInt(cfg.evolution.generations));
         cfg.evolution.selection.survivors = static_cast<int>(e["survivors"].asInt(cfg.evolution.selection.survivors));
@@ -374,7 +378,8 @@ Status validateCampaign(const CampaignConfig& cfg) {
     const auto& e = cfg.evolution;
     if (e.population < 1 || e.population > 10000 || e.generations < 0 || e.generations > 100000 || e.selection.survivors < 1 ||
         e.selection.elites < 0 || e.selection.elites > e.selection.survivors || e.stagnationLimit < 1 ||
-        e.mutationRate < 0 || e.mutationRate > 1 || e.crossoverRate < 0 || e.crossoverRate > 1)
+        e.mutationRate < 0 || e.mutationRate > 1 || e.crossoverRate < 0 || e.crossoverRate > 1 ||
+        cfg.earlyNotes.value_or(0) < 0 || cfg.earlyNotes.value_or(0) > kEarlyNotesRule)
         return Status::fail("campaign.bad_evolution", "evolution settings out of range");
     if (cfg.timeBudgetSeconds < 0) return Status::fail("campaign.bad_budget", "timeBudgetSeconds must be >= 0");
     if (cfg.recurrenceCeiling && !(*cfg.recurrenceCeiling >= 0.0 && *cfg.recurrenceCeiling <= 1.0))
@@ -466,9 +471,40 @@ Json reportToJson(const CampaignReport& r) {
 }
 
 // ---------------- run / resume ----------------
-Result<CampaignReport> runCampaign(const CampaignConfig& cfg, const std::string& dir, const CampaignOptions& opt) {
+namespace {
+// The campaign that the folder holds; nothing when it holds none. MG-5404: one that can't be read names no rule, so nothing may run.
+Result<std::optional<CampaignConfig>> storedCampaign(const std::string& dir) {
+    std::error_code ec;
+    const std::string path = join(dir, "campaign.json");
+    if (!fs::exists(pathFromUtf8(path), ec) && !ec) return std::optional<CampaignConfig>{};
+    const auto text = readText(path, 16u * 1024u * 1024u);
+    const auto json = text ? Json::parse(text.value()) : Result<Json>(text.error());
+    auto cfg = json ? campaignFromJson(json.value()) : Result<CampaignConfig>(json.error());
+    if (!cfg) return unreadCampaign(dir, cfg.error());
+    return std::optional<CampaignConfig>(std::move(cfg).take());
+}
+}  // namespace
+
+Error unreadCampaign(const std::string& dir, const Error& why) {
+    return Error{"campaign.config_invalid", "campaign.json in '" + dir + "' can't be read (" + why.message +
+                                                "), so it isn't known by which rules this campaign was started; nothing was run or changed. "
+                                                "Put the file back or use a new directory"};
+}
+
+Result<CampaignReport> runCampaign(const CampaignConfig& given, const std::string& dir, const CampaignOptions& opt) {
     using R = Result<CampaignReport>;
-    if (auto st = validateCampaign(cfg); !st) return st.error();
+    if (auto st = validateCampaign(given); !st) return st.error();
+    CampaignConfig cfg = given;
+    const auto stored = storedCampaign(dir);
+    if (!stored) return stored.error();
+    // MG-5404: the folder's campaign names the rule. Without that file its checkpoint tells whether it was started without a number,
+    // so by the old rule. A new campaign gets today's.
+    if (!cfg.earlyNotes && stored.value()) {
+        cfg.earlyNotes = stored.value()->earlyNotes;
+    } else if (!cfg.earlyNotes) {
+        const auto cp = loadCheckpoint(dir);
+        if (!cp || cp.value().configSha256 != campaignConfigSha256(cfg)) cfg.earlyNotes = kEarlyNotesRule;
+    }
     std::error_code ec;
     fs::create_directories(pathFromUtf8(dir), ec);
     if (ec) return R::fail("io.mkdir", "cannot create campaign directory '" + dir + "': " + ec.message());
@@ -484,12 +520,8 @@ Result<CampaignReport> runCampaign(const CampaignConfig& cfg, const std::string&
         resumed = true;
     } else if (existing.error().code != "campaign.no_checkpoint") {
         return existing.error();
-    } else if (fs::exists(pathFromUtf8(join(dir, "campaign.json")), ec)) {
-        auto t = readText(join(dir, "campaign.json"));
-        auto pj = t ? Json::parse(t.value()) : Result<Json>(t.error());
-        auto other = pj ? campaignFromJson(pj.value()) : Result<CampaignConfig>(pj.error());
-        if (!other || campaignConfigSha256(other.value()) != sha)
-            return R::fail("campaign.config_mismatch", "directory already holds a different campaign.json; use a new directory");
+    } else if (stored.value() && campaignConfigSha256(*stored.value()) != sha) {
+        return R::fail("campaign.config_mismatch", "directory already holds a different campaign.json; use a new directory");
     }
     if (!resumed) {
         if (auto st = writeTextAtomic(join(dir, "campaign.json"), campaignToJson(cfg).dump(1), false); !st) return st.error();

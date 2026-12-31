@@ -36,6 +36,19 @@ approvals.
 - Q: How is the date of a held reservation written? → A: The UTC time the dispatch line recorded, as written; a line
   without one shows `missing` (old route).
 
+### Session 2026-12-31 (before the build; agent's defaults, reversible)
+
+- Q: Which of the two MG-3080 checks belongs to which name? → A: AC-1 runs the check with the five planted audits, because it holds the mock
+  run at 0 USD. AC-5 runs the check through the shipped program, because its audit holds the unknown costs with their upper bounds. (The
+  first version had them the other way round; the shipped-program check holds no mock run.)
+- Q: How is a held request attributed to a key? → A: By the key that its dispatch line names, with the amount that this line gives for
+  the key (MG-5239 writes both). A line from before, without a key, counts with its held amount and without a key. The comparison is
+  made per key, so that a surplus on one key never hides a gap on another.
+- Q: What if the journal has settled a request but the reconcile step can't book it? → A: The next step says that there is nothing to do,
+  instead of naming a step that would refuse.
+- Q: What if a role looks like a key? → A: The view shows "(not shown)" in its place.
+- AC-2 is built as MG-4019, with the test that the ledger names. The journal reader of MG-1336 is on main, so AC-4 is built here.
+
 ## Already built
 
 - AC-1 and AC-5 are met on main by MG-3080 (specs/3080-mg-3080-bundled-rr19-0014): the cost block of `studio audit
@@ -66,10 +79,10 @@ costs 0 USD.
 
 **Acceptance Scenarios**:
 
-1. **Given** the MG-677 mock audit, **When** exported by the shipped host, **Then** the cost block exists and the known
-   total is 0 USD (AC-1).
-2. **Given** planted audits with known, ceiling-bounded and unpriced calls, **When** reviewed, **Then** every cell
-   equals the answer key and an unknown cost appears only as an upper bound or as unbounded, never as a number (AC-5).
+1. **Given** five planted audits, one of them a mock run, **When** reviewed, **Then** every cell equals the answer key and the
+   mock run costs 0 USD (AC-1).
+2. **Given** a planted audit with known and unknown costs, **When** exported by the shipped host, **Then** every cell equals the
+   answer key and an unknown cost appears only as an upper bound or as unbounded, never as a number (AC-5).
 
 ---
 
@@ -155,8 +168,8 @@ every count.
 ### Functional Requirements
 
 - **FR-001**: The ledger names `backlog.cap_0052.ac01_show_cost_accepted_output` and
-  `backlog.cap_0052.ac05_show_cost_accepted_output` MUST run the existing MG-3080 checks (the shipped-host export of the
-  mock audit, and the per-cell answer key) without changing them.
+  `backlog.cap_0052.ac05_show_cost_accepted_output` MUST run the existing MG-3080 checks (the five planted
+  audits with the mock run, and the export through the shipped host) without changing them.
 - **FR-002**: The budget view MUST report, per session, a diagnostic `studio.budget.duplicate_role` for every group of
   two or more role budgets whose roles are equal after folding ASCII letter case and trimming leading and trailing
   spaces, naming the session and every role of the group.

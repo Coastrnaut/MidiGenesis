@@ -45,6 +45,7 @@ struct Ctx {
     std::string desc;
     std::vector<Note> added;                // ids assigned at commit
     std::set<std::size_t> removed;          // indices into t->notes
+    std::map<StableId, Tick> lead;          // MG-5404: early first notes of the region, put on its first line while the operator runs
     Tick ppq() const { return c.timeMap.ppq(); }
     Note& n(std::size_t k) { return t->notes[e[k]]; }
     std::size_t size() const { return e.size(); }
@@ -427,7 +428,8 @@ Status rhythmLegato(Ctx& x) {
 }
 Status rhythmQuantize(Ctx& x) {
     Tick g = x.ppq() / 4;
-    bool any = false;
+    bool any = !x.lead.empty();  // MG-5404: an early first note stays on the line
+    x.lead.clear();
     for (std::size_t i = 0; i < x.size(); ++i) {
         Note& m = x.n(i);
         Tick r = m.start % g;
@@ -1052,6 +1054,13 @@ bool inLockedSection(const Composition& c, Tick onset) {
     return false;
 }
 
+bool noteInLockedSection(const Composition& c, const Note& n, int earlyNotes) {
+    if (inLockedSection(c, n.start)) return true;
+    if (earlyNotes < kEarlyNotesRule) return false;
+    const Tick line = c.timeMap.barToTick(c.timeMap.tickToBar(n.start).bar + 1);
+    return startsEarlyFor(n.start, n.end(), line) && inLockedSection(c, line);
+}
+
 Result<std::pair<Tick, Tick>> resolveMutationRegion(const Composition& c, const MutationTarget& t) {
     using R = Result<std::pair<Tick, Tick>>;
     if (t.startBar < 0 || t.bars < 0) return R::fail("mutation.bad_target", "start bar and bar count must be >= 0");
@@ -1077,8 +1086,9 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
     const Tick a = region.value().first, b = region.value().second;
 
     Composition work = c;
-    Ctx x{work, -1, nullptr, a, b, work.timeMap.tickToBar(a).bar, work.timeMap.tickToBar(b).bar, {}, {}, localKeys(work), 0, 127, rng, 0, {}, {}, {}};
-    auto editableIn = [&](const Track& t, const Note& n) { return !t.locked && !n.locked && n.start >= a && n.start < b && !inLockedSection(work, n.start); };
+    Ctx x{work, -1, nullptr, a, b, work.timeMap.tickToBar(a).bar, work.timeMap.tickToBar(b).bar, {}, {}, localKeys(work), 0, 127, rng, 0, {}, {}, {}, {}};
+    const OwnedBars bars = ownedBars(c, a, b, target.earlyNotes);  // MG-5404
+    auto editableIn = [&](const Track& t, const Note& n) { return !t.locked && !n.locked && bars.contains(n) && !noteInLockedSection(work, n, target.earlyNotes); };
 
     if (op.family == MutationFamily::Harmony) {
         bool any = false;
@@ -1091,7 +1101,7 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
         if (!any) return R::fail("mutation.no_material", "no chord starts in the region");
         if (x.ch.empty()) return R::fail("mutation.locked", "every chord in the region is locked");
     } else {
-        auto hasNotes = [&](const Track& t) { return std::any_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= a && n.start < b; }); };
+        auto hasNotes = [&](const Track& t) { return std::any_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return bars.contains(n); }); };
         auto candidate = [&](const Track& t) { return (!op.pitched || isPitchedRole(t.role)) && hasNotes(t); };
         auto eligible = [&](const Track& t) {
             if (t.locked) return false;
@@ -1122,6 +1132,13 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
         }
         x.t = &work.tracks[static_cast<std::size_t>(x.ti)];
         for (std::size_t i = 0; i < x.t->notes.size(); ++i) if (editableIn(*x.t, x.t->notes[i])) x.e.push_back(i);
+        for (std::size_t i : x.e) {  // MG-5404: the operators count from the first line of the region
+            Note& n = x.t->notes[i];
+            if (!bars.earlyForFirst(n)) continue;
+            x.lead[n.id] = a - n.start;
+            n.duration = n.end() - a;
+            n.start = a;
+        }
         std::stable_sort(x.e.begin(), x.e.end(), [&](std::size_t p, std::size_t q) {
             const Note& np = x.t->notes[p]; const Note& nq = x.t->notes[q];
             return np.start != nq.start ? np.start < nq.start : np.pitch < nq.pitch;
@@ -1145,9 +1162,29 @@ Result<MutationReport> applyMutation(Composition& c, const std::string& opId, co
         for (std::size_t i = 0; i < x.t->notes.size(); ++i) if (!x.removed.count(i)) kept.push_back(x.t->notes[i]);
         for (auto n : x.added) { n.id = work.allocateId(); kept.push_back(n); }
         x.t->notes = std::move(kept);
+        const Track& orig = c.tracks[static_cast<std::size_t>(x.ti)];
+        if (!x.lead.empty() || bars.endIsLine) {  // MG-5404: the leads come back; a note written new or moved makes room for a kept note of its pitch
+            std::vector<Note> outside;
+            std::map<StableId, const Note*> was;
+            for (const auto& n : orig.notes) {
+                was[n.id] = &n;
+                if (!bars.contains(n)) outside.push_back(n);
+            }
+            for (auto& n : x.t->notes) {
+                const auto lead = x.lead.find(n.id);
+                if (lead != x.lead.end() && n.start == a) {
+                    n.start -= lead->second;
+                    n.duration += lead->second;
+                }
+                const auto o = was.find(n.id);
+                if (o != was.end() && o->second->pitch == n.pitch && o->second->start == n.start && o->second->duration == n.duration) continue;
+                std::vector<Note> one{n};
+                fitBesideKept(one, outside, bars);
+                n = one.front();
+            }
+        }
         x.t->sortEvents();
         // audit against the input: locked material identical, new or moved onsets inside the region and outside locked sections
-        const Track& orig = c.tracks[static_cast<std::size_t>(x.ti)];
         std::unordered_map<StableId, const Note*> now;
         for (const auto& n : x.t->notes) now[n.id] = &n;
         std::set<StableId> origIds;

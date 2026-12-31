@@ -28,7 +28,18 @@ approvals.
 - Q: How does the tally know which units were planned? → A: The caller passes the list of planned unit names; the
   denominator is its length, and "not attempted" lists the names without an outcome.
 - Q: Which unit outcome counts when a unit had several attempts? → A: The last attempt; earlier attempts stay in the
-  audit and budget records only.
+  audit and budget records. Since 2026-12-31 an earlier attempt that is held also stays in the held list (FR-003).
+
+### Session 2026-12-31 (research's sentences)
+
+- Q: Where is the tally shown? → A: Where songs are planned: the song-cost report of a factory run (MG-4019) gives the six groups
+  over the planned songs. The one-request batch of the Provider studio gets no tally.
+- Q: How is "answered without music" shown? → A: "No usable music: the provider refused, or its answer had none." The stored name
+  stays `answered_no_music`.
+- Q (agent's default, reversible): Is a canceled or expired batch item an exception to FR-007? → A: Yes, by its code only
+  (`batch.canceled`, `batch.expired`): the provider says that it was not processed. The money booked for it is not touched here.
+- Q (agent's default, reversible): Can the caller know better than the failure kind that a request may have been processed? → A:
+  Yes. It then says so, and the unit is held whatever the kind is.
 
 ## Background
 
@@ -125,9 +136,11 @@ text; the durable policy for the same failure asks the person or pauses; the con
 - A rate limit that is still refused after the last allowed retry is "answered without music", not held (the provider
   refused it before processing).
 - A spend-limit answer is not retried and not held (it was refused; the person must raise the limit).
-- A cancellation before sending is "cancelled"; a cancellation after the request left is "uncertain (held)".
-- A unit with several attempts is counted once, by its last attempt; earlier attempts stay in the audit and budget
-  records.
+- A cancellation before sending is "cancelled"; a cancellation after the request left is "uncertain (held)". The one exception is a
+  batch item that the provider itself reports as canceled before it was processed (FR-006, FR-008).
+- The last attempt was never sent, but an earlier one was a batch item that expired: the unit counts by its last attempt, and the
+  earlier attempt is still named as sent and not processed.
+- A unit with several attempts is counted once, by its last attempt; its earlier attempts that are held stay in the held list.
 - Planned units of 0, or more than 10,000: refused with `outcome.tally_invalid`.
 - The local-only fallback (MG-177 User Story 3) answering after a held primary: the unit is counted by the fallback's
   answer, and the summary still lists the primary attempt as held with its notice.
@@ -143,18 +156,27 @@ text; the durable policy for the same failure asks the person or pauses; the con
   alone is "answered without music".
 - **FR-003**: An outcome tally MUST take the list of planned unit names as its denominator, count every planned unit once,
   count units without an outcome as "not attempted", and refuse unknown or duplicate units and denominators outside
-  1..10,000 with `outcome.tally_invalid`.
+  1..10,000 with `outcome.tally_invalid`. The group of a unit follows its last attempt, but every earlier attempt of the unit that is
+  held stays in the held list with the unit name, failure kind and code, whatever the last attempt gave. The summary says: N songs
+  planned, K kept, H earlier or last requests may have been charged.
 - **FR-004**: Every rate or share reported from a tally MUST use the planned denominator; group counts and the
-  denominator MUST always add up.
+  denominator MUST always add up. When a tally holds a mock unit, the share is shown only with the number of mock units beside it (8
+  of 12 kept, 3 of them mock), never alone.
 - **FR-005**: This feature MUST state the resend rule that replaces MG-177 FR-006: only a rate limit, and a request that
   certainly never left this computer, may be repeated automatically; overload, server errors, timeouts, network
   failures after sending and uncertain delivery MUST never be resent by themselves under any policy.
 - **FR-006**: A possibly processed failure (overload, server error, timeout or network after sending, uncertain
   delivery, a response cut off mid-stream, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
-  may have been processed and is repeated only if the person chooses to retry.
+  may have been processed and is repeated only if the person chooses to retry. A batch item that the provider reports as canceled or
+  expired before it was processed (batch.canceled, batch.expired) is not held: a canceled one counts as cancelled, an expired one stands in
+  the group "refused before sending", and neither is listed as possibly charged; what a text says of it is FR-008.
 - **FR-007**: The held rule MUST contain the durable retry policy's "ask the person" class and its pauses after
-  sending, and MUST NOT hold any kind the durable policy repeats automatically.
-- **FR-008**: Refusals before sending MUST NOT be held and MUST NOT count as sent or charged.
+  sending, and MUST NOT hold any kind the durable policy repeats automatically. The rule is about failure kinds; the two batch codes of
+  FR-006 are excepted by their code.
+- **FR-008**: Refusals before sending MUST NOT be held and MUST NOT count as sent or charged. A canceled or expired batch item is no
+  such refusal: it was sent. The tally lists every such attempt (unit name, kind, code), earlier ones too, and a text for the person
+  names both facts: the provider says that it did not process the request, and its highest possible cost stays booked. It never reads
+  "refused before sending" or "cancelled" alone. The tally changes no booked amount.
 - **FR-009**: Tallies and held marks MUST contain only unit names, groups, failure kinds and codes; never prompts,
   answers, credentials or file paths.
 - **FR-010**: Results without the held mark and callers without a tally MUST behave exactly as in MG-177, and its tests
@@ -196,6 +218,6 @@ text; the durable policy for the same failure asks the person or pauses; the con
 ## Assumptions
 
 - Callers that plan musical units (batch, full-song runner, factory runs) name their units; wiring each caller to build
-  a tally and show it in the studio window or reports is follow-up work; this feature delivers the rule, the held mark
-  and the batch collection's tally.
+  a tally and show it in the studio window or reports is follow-up work (the first is MG-4019, a factory run's song cost); this feature delivers the rule and the held
+  mark. The one-request batch of the Provider studio gets no tally.
 - "Validated and stored" is supplied by the caller (it knows whether its music passed validation and was saved).

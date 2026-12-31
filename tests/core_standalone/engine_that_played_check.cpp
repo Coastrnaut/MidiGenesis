@@ -436,11 +436,12 @@ bool isFugueSwap(const Json& s) {
            s["asked"].asString() == "cnf_fugal_exposition" && s["played"].asString() == "comp_block" && s["code"].asString() == "canon.infeasible";
 }
 int composeDraft() {
-    // The hashes are those of the tool before this change (build of 9ad061f557): the songs are the same.
+    // The first hashes were those of the tool before this change (build of 9ad061f557). Renewed for MG-5403 and MG-5404: the first note of
+    // section B starts 2 ticks early and is no longer cut off.
     const Draft swapped("A:8,B:2", 0), plain("A:8,B:8", 0), reviewed("A:8,B:2", 3);
-    CHECK(swapped.answer["proposal_hash"].asString() == "055e52ead85f0376379763c2a4bf3dfd0daaff43db3130467fcf3d24a2bb8a9f");
-    CHECK(plain.answer["proposal_hash"].asString() == "5cfd3d4dee651ace0e98fbc65243199e199ea033629faa7478c61e7ccf215561");
-    CHECK(reviewed.answer["proposal_hash"].asString() == "839487193ebcf38f680df7663af3e02dee9837723eacefcce3a773559c6b8fbe");
+    CHECK(swapped.answer["proposal_hash"].asString() == "1e604b872d3ef826cca794c0e6f122d3c06910271a3ffcd7fea1c5614ee7328e");
+    CHECK(plain.answer["proposal_hash"].asString() == "d1251575ff986051ee2a9c342c771308015174dda565a188363250f0b14cd56f");
+    CHECK(reviewed.answer["proposal_hash"].asString() == "fe677950cb65988451b99ab30d6d0205776c3c06b64a33c455ec715533dffae2");
     const Json* e = only(swapped.answer);
     CHECK(e && isFugueSwap(*e));
     CHECK(saysNone(plain.answer));

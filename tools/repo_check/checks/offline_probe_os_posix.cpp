@@ -325,57 +325,21 @@ std::string resolveProgram(const std::string& prog) {
 // ---- Observer ------------------------------------------------------------------------------------------------------
 struct Observer::Impl {};
 
+namespace {
+// An orphan gets a new parent here, so a parent id always names the living parent and no start time has to decide: every
+// process counts as started at the same moment, which walkTree takes in. Only a child read just before its parent ended names
+// an ended one; walkTree puts it into skipped.
+StartTime sameMoment(unsigned long /*pid*/) { return 0ULL; }
+
+std::optional<Parents> readParentsOnce() {
+    Parents parents;
 #if defined(__APPLE__)
-Observer::Observer() : impl_(std::make_unique<Impl>()) {
-    if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
-}
-Observer::~Observer() = default;
-
-std::vector<Row> Observer::rows() {
-    const auto pids = allPids();
-    if (pids.empty()) throw Unavailable("libproc lists no processes");
-    std::vector<Row> out;
-    for (pid_t pid : pids)
-        if (pid > 0) socketsOf(pid, out);
-    return out;
-}
-
-std::set<unsigned long> Observer::descendants(unsigned long root) {
-    std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     for (pid_t pid : allPids()) {
         proc_bsdinfo bi{};
         if (pid <= 0 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bi, sizeof bi) != static_cast<int>(sizeof bi)) continue;
-        parent.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
+        parents.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
     }
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent)
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                found.insert(pid);
-                grew = true;
-            }
-    }
-    return found;
-}
 #else
-Observer::Observer() : impl_(std::make_unique<Impl>()) {
-    if (access("/proc/net/tcp", R_OK) != 0) throw Unavailable("cannot read /proc/net/tcp");
-}
-Observer::~Observer() = default;
-
-std::vector<Row> Observer::rows() {
-    const auto owners = socketOwners();
-    std::vector<Row> out;
-    readTable("/proc/net/tcp", "tcp4", true, false, owners, out);
-    readTable("/proc/net/tcp6", "tcp6", true, true, owners, out);
-    readTable("/proc/net/udp", "udp4", false, false, owners, out);
-    readTable("/proc/net/udp6", "udp6", false, true, owners, out);
-    return out;
-}
-
-std::set<unsigned long> Observer::descendants(unsigned long root) {
-    std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     std::error_code ec;
     for (fs::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
         const std::string name = it->path().filename().string();
@@ -389,18 +353,53 @@ std::set<unsigned long> Observer::descendants(unsigned long root) {
         std::string state;
         unsigned long ppid = 0;
         if (!(ss >> state >> ppid)) continue;
-        parent.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
+        parents.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
     }
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent)
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                found.insert(pid);
-                grew = true;
-            }
-    }
-    return found;
+    if (ec) return std::nullopt;
+#endif
+    return parents;
+}
+}  // namespace
+
+Parents Observer::parents() const {
+    return parentsOf(planted_ ? planted_ : ReadParents(readParentsOnce), [] { std::this_thread::sleep_for(kTablePause); });
+}
+
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
+    return walkTree(root, sameMoment(root), parents(), sameMoment, earlier);
+}
+
+// So a number that comes back is not noticed here.
+StartTime Observer::startOf(unsigned long pid) const { return sameMoment(pid); }
+
+#if defined(__APPLE__)
+Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {
+    if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
+}
+Observer::~Observer() = default;
+
+std::vector<Row> Observer::rows() {
+    const auto pids = allPids();
+    if (pids.empty()) throw Unavailable("libproc lists no processes");
+    std::vector<Row> out;
+    for (pid_t pid : pids)
+        if (pid > 0) socketsOf(pid, out);
+    return out;
+}
+#else
+Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {
+    if (access("/proc/net/tcp", R_OK) != 0) throw Unavailable("cannot read /proc/net/tcp");
+}
+Observer::~Observer() = default;
+
+std::vector<Row> Observer::rows() {
+    const auto owners = socketOwners();
+    std::vector<Row> out;
+    readTable("/proc/net/tcp", "tcp4", true, false, owners, out);
+    readTable("/proc/net/tcp6", "tcp6", true, true, owners, out);
+    readTable("/proc/net/udp", "udp4", false, false, owners, out);
+    readTable("/proc/net/udp6", "udp6", false, true, owners, out);
+    return out;
 }
 #endif
 
@@ -532,6 +531,8 @@ Child::~Child() = default;
 
 unsigned long Child::pid() const { return impl_->pid > 0 ? static_cast<unsigned long>(impl_->pid) : 0; }
 
+StartTime Child::startTime() const { return sameMoment(pid()); }
+
 bool Child::wait(double seconds) {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds <= 0 ? 0 : seconds);
     for (;;) {
@@ -570,10 +571,11 @@ struct ProxySink::Impl {
     int port = 0;
     std::atomic<int> attempts{0};
     std::atomic<bool> stop{false};
+    std::vector<int> held;  // used by the thread, and by the destructor after it has ended
     std::thread th;
 };
 
-ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
+ProxySink::ProxySink(bool hold) : impl_(std::make_unique<Impl>()) {
     impl_->sock = loopbackSocket();
     sockaddr_in a = loopbackAddr(0);
     if (bind(impl_->sock, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 || listen(impl_->sock, 16) != 0) {
@@ -584,14 +586,15 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
     getsockname(impl_->sock, reinterpret_cast<sockaddr*>(&a), &len);
     impl_->port = ntohs(a.sin_port);
     Impl* p = impl_.get();
-    impl_->th = std::thread([p] {
+    impl_->th = std::thread([p, hold] {
         while (!p->stop) {
             pollfd pf{p->sock, POLLIN, 0};
             if (poll(&pf, 1, 100) <= 0) continue;
             const int c = cloexecAccept(p->sock);
             if (c < 0) continue;
             ++p->attempts;
-            close(c);
+            if (hold) p->held.push_back(c);
+            else close(c);
         }
     });
 }
@@ -599,6 +602,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
 ProxySink::~ProxySink() {
     impl_->stop = true;
     if (impl_->th.joinable()) impl_->th.join();
+    for (const int c : impl_->held) close(c);
     close(impl_->sock);
 }
 
@@ -665,6 +669,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     (void)recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     close(c);
     return true;
+}
+
+bool connectHold(int p, double seconds) {
+    const int c = loopbackSocket();
+    sockaddr_in a = loopbackAddr(p);
+    const bool connected = connect(c, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0;
+    if (connected) std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    close(c);
+    return connected;
 }
 
 int childBound(double seconds) {

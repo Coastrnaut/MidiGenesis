@@ -192,6 +192,10 @@ void SessionControlsBar::setStatus(const QString& text) {
     status_->setAccessibleDescription(text);
 }
 
+void SessionControlsBar::addToStatus(const QString& sentence) {
+    if (!sentence.isEmpty()) setStatus(status_->text() + QLatin1Char(' ') + sentence);
+}
+
 bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread) {
     if (!r.ok()) {
         refresh();  // first: it writes the state's own sentence
@@ -224,9 +228,11 @@ bool SessionControlsBar::pauseRun() {
         refresh();
         return false;
     }
+    const QString notKept = keepTyped();  // MG-4387: after the hold, which comes first, and before the record of the pause
     if (runSession_)
         if (const QString why = storeRunPause(*runSession_); !why.isEmpty())
             storeNote_ = QLatin1Char(' ') + tr("The pause could not be saved: %1.").arg(why);
+    if (!notKept.isEmpty()) storeNote_ += QLatin1Char(' ') + notKept;
     (void)run_->pause();  // shown only now: the pause is stored, or the text says that it is not
     refresh();
     return true;
@@ -286,12 +292,14 @@ bool SessionControlsBar::cancelRun() {
 bool SessionControlsBar::closeWithRun() {
     storeNote_.clear();
     (void)run_->holdSends();  // false: it is being stopped already
+    const QString notKept = keepTyped();  // MG-4387
     if (runSession_) {
         const auto r = controls_.saveAndClose(*runSession_, mg::orch::TaskActor::user());
         (void)run_->pause();
         refresh();
         if (!r.ok()) {
             setStatus(tr("Not closed: %1").arg(QString::fromStdString(r.error().message)) + QLatin1Char(' ') + tr("The run is paused; Resume goes on."));
+            addToStatus(notKept);
             return false;
         }
         setStatus(tr("Saved. The studio closes now."));
@@ -300,6 +308,7 @@ bool SessionControlsBar::closeWithRun() {
         refresh();
         setStatus(tr("The studio saves the song and closes now."));
     }
+    addToStatus(notKept);
     emit closeRequested();
     return true;
 }
@@ -366,7 +375,10 @@ bool SessionControlsBar::pause() {
     if (leftSong()) return false;
     if (runGoing()) return pauseRun();
     if (!session_) return false;
-    return finish(controls_.pause(*session_, mg::orch::TaskActor::user()), tr("Pause requested."));
+    const QString notKept = keepTyped();  // first: the record of the pause takes over what is stored
+    const bool done = finish(controls_.pause(*session_, mg::orch::TaskActor::user()), tr("Pause requested."));
+    addToStatus(notKept);
+    return done;
 }
 
 bool SessionControlsBar::resume() {
@@ -414,10 +426,12 @@ bool SessionControlsBar::saveAndClose() {
     if (leftSong()) return false;
     if (runGoing()) return closeWithRun();
     if (!session_) return false;
+    const QString notKept = keepTyped();  // MG-4387: first, as at Pause
     auto r = controls_.saveAndClose(*session_, mg::orch::TaskActor::user());
     if (!r.ok()) {
         refresh();  // first: it writes the state's own sentence, which hid the reason (MG-4405)
         setStatus(tr("Not closed: %1").arg(QString::fromStdString(r.error().message)));
+        addToStatus(notKept);
         return false;
     }
     refresh();
@@ -427,6 +441,7 @@ bool SessionControlsBar::saveAndClose() {
                                        .arg(r.value().running.size());
     if (r.value().pendingDecisions > 0) text += QLatin1Char(' ') + tr("%1 request(s) still wait for your decision.").arg(r.value().pendingDecisions);
     setStatus(text);
+    addToStatus(notKept);
     emit closeRequested();
     return true;
 }
@@ -436,6 +451,7 @@ void SessionControlsBar::closeRefused() {
     QString text = tr("Saved, but the studio stayed open.");
     if ((runGoing() && run_->isPaused()) || (state_ && state_->status == mg::ws::SessionStatus::Paused)) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
     setStatus(text);
+    addToStatus(keepTyped());  // MG-4387: true now, not at the press
 }
 
 void SessionControlsBar::openedAgain() {

@@ -255,6 +255,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 
 The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
 is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
+The settings then show the program, its version, the folder and the command that each send will start; it is on after you press
+**Turn on Claude Code**.
 **Find Claude Code** only asks the program for its version and its list of options. You enter the full model name yourself.
 
 **Which actions use it.** The tab **AI verbs**, creating a song with AI on the Create page, and song batches. **AI Regenerate**,
@@ -465,6 +467,11 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 - **Credential Manager.** A Claude API key is stored in the Windows Credential Manager entry
   `MidiGenesis/claude-api-key`, for this Windows user on this computer. Invalid keys are refused and not echoed.
+- **This session only.** When the key can't be stored there, the connect window lets you keep it until the studio closes. It is
+  then in the studio's memory only; the settings note that this happened, without any part of the key. A key that is stored
+  later is not used until you confirm it. A batch that was sent with such a key is noted there too, by the name of its record.
+  After a restart, "Stop the batch" and "Get the batch results" use no other key for it by themselves: they ask you for the key of
+  the account that sent it.
 - **Key file (opt-in).** A plain-text key file with one account per block. Keep it out of git; only its path and the
   chosen account's e-mail are saved in settings.
 - **Which key is used:** every page uses the account chosen in the Models panel: your explicit choice, then the first key-file
@@ -505,7 +512,7 @@ JSON fields written, checked against the code. Other files of the song do hold t
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
 | `kWireDispatchOptionalFields` | `budget_profile_sha256`, `role`, `request_key`, `attempt` | Wire log dispatch line, only when they apply: with a budget profile (`--budget-profile`) the SHA-256 of the profile file, so a reader can tell which limits the request ran under (the owner quote of a share opening never appears); `role` is the role label of the request (`plan` for an AI song's plan calls), a local label that is never sent; with a checkpoint (`--checkpoint`), `request_key` (the request's checkpoint key, the same in every process of a resumed run) and `attempt` (the run's `--attempt`). |
 | `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `max_tokens`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call; `max_tokens` is the output limit granted to the call. |
-| `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending`, `role`, `request_key`, `attempt` | Wire log result line, only when they apply: tool names (no arguments), the window task label, for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status, the request's role label, and with a checkpoint its `request_key` and `attempt` (as on the dispatch line). |
+| `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending`, `role`, `request_key`, `attempt`, `visible_chars`, `tools_offered`, `reasoning_reported`, `notes_parsed`, `candidates`, `diagnosis`, `price_unknown`, `key_missing_usd`, `failure_message_withheld` | Wire log result line, only when they apply: tool names (no arguments), the window task label, for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status, the request's role label, and with a checkpoint its `request_key` and `attempt` (as on the dispatch line). |
 | `kWireNoticeFields` | `event`, `kind`, `text`, `utc` | Wire log, one `key_ring` line when the Round 6 key ring rolls over to the next key or stops, written before the first call on the next key. `text` holds key labels, the reason and amounts only, never key text. |
 
 ## Files of the full-song developer command

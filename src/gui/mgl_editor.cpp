@@ -27,6 +27,7 @@
 #include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/renamed_parts.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/fix_preview.h"
@@ -267,7 +268,8 @@ void MglEditorPanel::refreshPlanState() {
     else if (s.state == "legacy") text = tr("Plan stored with the piece (no song workspace).");
     else text = tr("No accepted plan.");
     const QString draft = planText().trimmed();
-    if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed())) text += tr(" Editor text: draft (not compiled).");
+    if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed()))
+        text += doc_->attached() && draft == appliedText_ ? tr(" Editor text: already compiled into a version of this song.") : tr(" Editor text: draft (not compiled).");
     planState_->setText(text);
     saveDraftBtn_->setEnabled(doc_->attached() && !doc_->workspaceReadOnly());
 }
@@ -283,6 +285,10 @@ bool MglEditorPanel::saveDraft() {
 }
 
 void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+void MglEditorPanel::setAppliedText(const QString& text) {
+    appliedText_ = text.trimmed();
+    refreshPlanState();
+}
 void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
@@ -505,6 +511,12 @@ mgl::CompileResult MglEditorPanel::compileChecked(const mgl::Document& plan) con
     return made;
 }
 
+// MG-5374: a plan that renames or replaces a part of the song says so in the first line of its preview.
+static QString previewText(const mgl::PlanCheck& c, const Composition& song) {
+    const QString notice = QString::fromStdString(mgl::renamedPartsNotice(mgl::renamedParts(song, *c.document)));
+    return (notice.isEmpty() ? notice : notice + QLatin1Char('\n')) + describe(*c.preview);
+}
+
 bool MglEditorPanel::previewPlan() {
     debounce_->stop();
     const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
@@ -517,7 +529,7 @@ bool MglEditorPanel::previewPlan() {
         setStatus(tr("Preview unavailable."));
         return false;
     }
-    preview_->setPlainText(describe(*c.preview));
+    preview_->setPlainText(previewText(c, doc_->comp()));
     previewRevision_ = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
     previewToken_ = doc_->revisionToken();  // MG-328: the compile is prepared against exactly this version
     if (c.ok() && lockBase()) {  // MG-3933: say now what Apply would refuse
@@ -546,7 +558,7 @@ bool MglEditorPanel::applyPlan() {
     const std::string rev = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
     if (rev != previewRevision_) {
         previewRevision_ = rev;
-        preview_->setPlainText(describe(*c.preview));
+        preview_->setPlainText(previewText(c, doc_->comp()));
         refuse("mgl.editor.stale_preview", "apply refused: no current preview for this plan and composition; a fresh preview is shown",
                "review the preview, then apply again");
         return false;

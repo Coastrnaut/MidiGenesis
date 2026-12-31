@@ -1497,6 +1497,8 @@ cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_validate_brief_duration	same test, same sources, runs in test-release	yes
+cli.mgl_validate_brief_metre	same test, same sources, runs in test-release	yes
+cli.mgl_validate_brief_tempo	same test, same sources, runs in test-release	yes
 cli.mgl_validate_brief_values	same test, same sources, runs in test-release	yes
 cli.mgl_validate_decompiled	same test, same sources, runs in test-release	yes
 cli.mgl_validate_json_ok	same test, same sources, runs in test-release	yes

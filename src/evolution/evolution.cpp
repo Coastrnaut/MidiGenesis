@@ -105,7 +105,7 @@ std::string mutationName(Mutation m) {
     }
 }
 
-MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
+MutationResult mutate(Composition& c, Mutation m, RandomStream& rng, int earlyNotes) {
     std::vector<std::size_t> eligible;
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         const auto& t = c.tracks[i];
@@ -144,6 +144,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
     int sec = c.sections.empty() ? -1 : static_cast<int>(rng.below(c.sections.size()));
     Tick a = sec < 0 ? 0 : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar);
     Tick b = sec < 0 ? c.endTick() : c.timeMap.barToTick(c.sections[static_cast<std::size_t>(sec)].startBar + c.sections[static_cast<std::size_t>(sec)].bars);
+    const OwnedBars bars = ownedBars(c, a, b, earlyNotes);  // MG-5404
     const auto& inst = theory::roleRangeInSong(c, t.role, t.program);  // MG-3547
     switch (m) {
         case Mutation::Phrase: {
@@ -158,8 +159,10 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             auto notes = gen::GeneratorRegistry::builtin().run(strat, in, rng.substream("phrase"));
             if (!notes || notes.value().empty()) return {false, "phrase regeneration produced nothing"};
             std::vector<Note> kept;
-            for (auto& n : t.notes) if (n.locked || n.start < a || n.start >= b) kept.push_back(n);
-            for (auto n : notes.value()) { n.id = c.allocateId(); kept.push_back(n); }
+            for (auto& n : t.notes) if (n.locked || !bars.contains(n)) kept.push_back(n);
+            std::vector<Note> fresh = std::move(notes).take();
+            fitBesideKept(fresh, kept, bars);  // only at an early first note
+            for (auto n : fresh) { n.id = c.allocateId(); kept.push_back(n); }
             t.notes = std::move(kept);
             t.sortEvents();
             return {true, "regenerated " + t.name + " in section " + std::to_string(sec) + " with " + strat, t.name, in.startBar + 1, in.startBar + in.bars};
@@ -169,7 +172,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             int changed = 0;
             Tick songEnd = c.timeMap.barToTick(std::max(1, c.totalBars()));
             for (auto& n : t.notes) {
-                if (n.locked || n.start < a || n.start >= b || !rng.chance(0.3)) continue;
+                if (n.locked || !bars.contains(n) || !rng.chance(0.3)) continue;
                 Tick s = n.start + (rng.chance(0.5) ? step : -step);
                 if (s < a || s + n.duration > songEnd || s >= b) continue;
                 n.start = s; ++changed;
@@ -182,13 +185,13 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             int dir = rng.chance(0.5) ? 12 : -12, changed = 0;
             for (int pass = 0; pass < 2 && !changed; ++pass, dir = -dir)
                 for (auto& n : t.notes)
-                    if (!n.locked && n.start >= a && n.start < b && n.pitch + dir >= inst.low && n.pitch + dir <= inst.high) { n.pitch += dir; ++changed; }
+                    if (!n.locked && bars.contains(n) && n.pitch + dir >= inst.low && n.pitch + dir <= inst.high) { n.pitch += dir; ++changed; }
             if (!changed) return {false, "octave shift would leave the instrument range"};
             return {true, "octave shift of " + std::to_string(changed) + " notes in " + t.name};
         }
         case Mutation::Arrangement: {
             std::size_t before = t.notes.size();
-            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return !n.locked && n.start >= a && n.start < b && rng.chance(0.5); }), t.notes.end());
+            t.notes.erase(std::remove_if(t.notes.begin(), t.notes.end(), [&](const Note& n) { return !n.locked && bars.contains(n) && rng.chance(0.5); }), t.notes.end());
             if (t.notes.size() == before) return {false, "nothing to thin"};
             return {true, "thinned " + t.name + " by " + std::to_string(before - t.notes.size()) + " notes in section " + std::to_string(sec)};
         }
@@ -205,7 +208,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
 }
 
 // ---------------- MG-090 ----------------
-Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng) {
+Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng, int earlyNotes) {
     using R = Result<CrossoverResult>;
     if (a.sections.size() != b.sections.size() || a.tracks.size() != b.tracks.size()) return R::fail("crossover.incompatible", "parents differ in form or track count");
     for (std::size_t i = 0; i < a.sections.size(); ++i)
@@ -223,12 +226,17 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
         const Composition& p = fromB ? b : a;
         keepImportOrigin(out.child, p);  // MG-4036
         Tick s0 = a.timeMap.barToTick(a.sections[s].startBar), s1 = a.timeMap.barToTick(a.sections[s].startBar + a.sections[s].bars);
+        const OwnedBars bars = ownedBars(p, s0, s1, earlyNotes);  // MG-5404: a section brings its early first notes along
         out.log.push_back("section " + a.sections[s].label + " from parent " + (fromB ? "B" : "A"));
         for (std::size_t ti = 0; ti < p.tracks.size(); ++ti)
             for (auto n : p.tracks[ti].notes) {
-                if (n.start < s0 || n.start >= s1) continue;
+                if (!bars.contains(n)) continue;
                 n.duration = std::min(n.duration, s1 - n.start);  // repair: clip at the section boundary
-                out.child.tracks[ti].notes.push_back(n);
+                auto& written = out.child.tracks[ti].notes;
+                if (bars.earlyForFirst(n))  // the same pitch of the section before ends where this one starts
+                    for (auto& w : written)
+                        if (w.pitch == n.pitch && w.start < n.start && w.end() > n.start) w.duration = n.start - w.start;
+                written.push_back(n);
             }
         for (auto ch : p.chords) {
             if (ch.start < s0 || ch.start >= s1) continue;
@@ -365,7 +373,7 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
             c.lineage = {"parent " + p1.id};
             if (keep.size() > 1 && rng.chance(cfg.crossoverRate)) {
                 const Candidate& p2 = next[static_cast<std::size_t>(rng.below(keep.size()))];
-                auto x = crossover(p1.comp, p2.comp, rng);
+                auto x = crossover(p1.comp, p2.comp, rng, cfg.earlyNotes);
                 if (x) {
                     c.engineSwaps = crossedEngineSwaps(p1, p2, x.value());
                     c.comp = std::move(x.value().child);
@@ -374,7 +382,7 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
             }
             if (rng.chance(cfg.mutationRate)) {
                 Mutation m = ops[rng.below(6)];
-                auto r = mutate(c.comp, m, rng);
+                auto r = mutate(c.comp, m, rng, cfg.earlyNotes);
                 if (!r.rewrittenTrack.empty()) gen::writeOverEngineSwaps(c.engineSwaps, r.rewrittenTrack, r.fromBar, r.toBar, {});
                 c.lineage.push_back(r.applied ? "mutation " + mutationName(m) + ": " + r.description : "mutation " + mutationName(m) + " rejected");
             }

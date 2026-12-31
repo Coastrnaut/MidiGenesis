@@ -18,8 +18,9 @@
 #               params/reference_policy) and a policy without references (studio.usage.reference_policy) exit 2;
 #               refs_qd_bad.json (refused provenance) exits 5.
 #   default_report - MG-2634 (FR-006): without any option the report equals tests/fixtures/screen_modes/default_report.json,
-#               the answer of the program of fc642405e1, which had none of MG-2634's options yet. Only the file name and
-#               hash of the references file are left out, because the hash depends on its line ends.
+#               the answer of the program of fc642405e1, which had none of MG-2634's options yet. The file name and
+#               hash of the references file are left out, and the hashes of the sources are compared with the files,
+#               because they depend on line ends.
 #   reference_set - MG-2417 (FR-002): --record-reference-set adds reference_set with the three sources sorted by label, a
 #               digest and the threshold, and changes nothing else.
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<the screen fixture folder> -DWORK=<dir> -DCASE=<case>
@@ -239,9 +240,33 @@ elseif(CASE STREQUAL "default_report")
         string(JSON ${_v} ERROR_VARIABLE _e GET "${${_v}}" result)
         string(JSON ${_v} ERROR_VARIABLE _e REMOVE "${${_v}}" inputs)
     endforeach()
+    # The hashes of the source files depend on their line ends (CRLF on Windows, LF elsewhere): each is compared with the file here.
+    foreach(_f song transposed unrelated)
+        file(SHA256 "${FIXTURES}/${_f}.mgl" _sha)
+        if(NOT _now MATCHES "\"sha256\" : \"${_sha}\"")
+            fail("the report doesn't name the hash of ${_f}.mgl: ${_sha}")
+        endif()
+    endforeach()
+    foreach(_v _now _then)
+        string(REGEX REPLACE "\"sha256\" : \"[0-9a-f]+\"" "\"sha256\" : \"\"" ${_v} "${${_v}}")
+        string(REGEX REPLACE "\"version\" : \"sha256:[0-9a-f]+\"" "\"version\" : \"\"" ${_v} "${${_v}}")
+    endforeach()
     if(NOT _rc EQUAL 0 OR NOT _now MATCHES "near_literal_ngram" OR NOT _now STREQUAL _then)
         file(WRITE "${WORK}/now.json" "${_now}")
         file(WRITE "${WORK}/then.json" "${_then}")
+        # The lines that differ go into the log: on a CI machine nobody can open the two files.
+        file(STRINGS "${WORK}/now.json" _now_lines)
+        file(STRINGS "${WORK}/then.json" _then_lines)
+        list(LENGTH _now_lines _n)
+        list(LENGTH _then_lines _t)
+        message("lines now ${_n}, stored ${_t}")
+        set(_shown 0)
+        foreach(_a _b IN ZIP_LISTS _now_lines _then_lines)
+            if(NOT "${_a}" STREQUAL "${_b}" AND _shown LESS 10)
+                message("  now    ${_a}\n  stored ${_b}")
+                math(EXPR _shown "${_shown} + 1")
+            endif()
+        endforeach()
         fail("the default report is not the stored one: exit ${_rc}; both are in ${WORK}")
     endif()
 elseif(CASE STREQUAL "reference_set")

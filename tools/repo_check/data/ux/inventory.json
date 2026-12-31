@@ -1661,6 +1661,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioWaitAsAsked",
         "control:dockProviderStudio/studioNewCount",
         "control:dockProviderStudio/studioConfirmLimits",
         "control:dockProviderStudio/studioAllowUnpriced",
@@ -2840,6 +2841,20 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Is this the same Claude account?",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Is this the same Claude account?",
+      "modal": true,
+      "entries": [
+        "dock:dockProviderStudio"
+      ],
+      "files": [
+        "src/gui/provider_studio.cpp"
       ],
       "controls": []
     },
@@ -5212,6 +5227,21 @@
       "tool_tip": "",
       "accessible_name": "Cost limit, this window and the open song (0 = unlimited)",
       "spoken_name": "Cost limit, this window and the open song (0 = unlimited)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioWaitAsAsked",
+      "owner": "dock:dockProviderStudio",
+      "type": "QCheckBox",
+      "kind": "button",
+      "text": "Wait as long as the provider asks",
+      "tool_tip": "",
+      "accessible_name": "Wait as long as the provider asks, when its answers say that no request or too few tokens are left",
+      "spoken_name": "Wait as long as the provider asks, when its answers say that no request or too few tokens are left",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -7962,6 +7992,7 @@
       "dialog:QMessageBox:Delete this request?",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
+      "dialog:QMessageBox:Is this the same Claude account?",
       "dialog:QMessageBox:Merge from branch",
       "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Promote draft",
@@ -7986,7 +8017,7 @@
     "menus": 10,
     "actions": 94,
     "docks": 16,
-    "controls": 292,
-    "dialogs": 78
+    "controls": 293,
+    "dialogs": 79
   }
 }

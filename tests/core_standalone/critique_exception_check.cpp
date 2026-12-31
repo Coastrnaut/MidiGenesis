@@ -37,14 +37,26 @@ struct World {
     std::optional<ws::WorkspaceService> svc;
     mgl::Document plan;
     ws::Snapshot base;
+    StableId early = 0;
 };
 
-bool setup(World& w) {
+// `earlyBar` > 0: the first note of `track` in that 1-based bar starts 2 ticks early; its id is left in w.early.
+bool setup(World& w, int earlyBar = 0, const std::string& track = {}) {
     auto parsed = mgl::parseText(kFixture);
     if (!parsed.ok()) return false;
     w.plan = *parsed.document;
     auto compiled = mgl::compile(w.plan);
     if (!compiled.ok()) return false;
+    if (earlyBar > 1) {
+        const Tick line = compiled.composition->timeMap.barToTick(earlyBar - 1);
+        for (auto& t : compiled.composition->tracks)
+            for (auto& n : t.notes)
+                if (t.name == track && n.start == line && !w.early) {
+                    n.start -= 2;
+                    n.duration += 2;
+                    w.early = n.id;
+                }
+    }
     w.svc.emplace(ws::WorkspaceService::create(w.store, "critique").take());
     auto person = ws::DocumentBridge::attach(*w.svc).take();
     if (!person.edit(*compiled.composition, "seed").ok()) return false;
@@ -191,6 +203,54 @@ int checkRefusals() {
     return 0;
 }
 
+// MG-5404: a round writes bar B again and takes B's early first note with it. That changes nothing in bar B - 1, although the note started
+// there: an exception on bar B - 1 keeps the round. The critic picks the bars, so loops of several
+// seeds are searched until one writes such a bar.
+int checkEarly() {
+    int rounds = 0;
+    const std::string track = "LEAD";
+    for (std::uint64_t seed = 1; seed <= 20 && rounds == 0; ++seed)
+        for (int bar = 2; bar <= 8 && rounds == 0; ++bar) {
+            const auto longer = [seed](CritiqueLoopConfig c) {
+                c.options.maxRounds = 8;
+                c.options.patience = 3;
+                c.options.seed = seed;
+                return c;
+            };
+            World plain;
+            CHECK(setup(plain, bar, track));
+            if (!plain.early) continue;
+            const auto free = DurableCritiqueLoop(*plain.svc).run(longer(config(plain, "free")));
+            CHECK(free.ok());
+            // The bar before without the early note: no round up to the one looked for may change it.
+            auto rest = barNotes(plain.base.envelope.score, bar - 1, 1);
+            for (auto& [id, notes] : rest) std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; });
+            int found = 0;
+            for (const auto& r : free->rounds) {
+                if (!r.kept || !r.candidateRevision) continue;
+                auto now = barNotes(plain.svc->snapshotAt(*r.candidateRevision).value().envelope.score, bar - 1, 1);
+                bool there = false;
+                for (auto& [id, notes] : now) there = std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; }) > 0 || there;
+                if (now != rest) break;
+                if (!there) {
+                    found = r.round;
+                    break;
+                }
+            }
+            if (!found) continue;
+            World w;
+            CHECK(setup(w, bar, track));
+            const auto kept = DurableCritiqueLoop(*w.svc).run(longer(config(w, "early", {{bar - 1, 1, "wanted as it is"}})), found);
+            CHECK(kept.ok() && kept->rounds.size() == static_cast<std::size_t>(found));
+            std::printf("  seed %d, %s bar %d, round %d: %s\n", static_cast<int>(seed), track.c_str(), bar, found, kept->rounds.back().reason.c_str());
+            CHECK(kept->rounds.back().kept);
+            ++rounds;
+        }
+    CHECK(rounds > 0);
+    std::printf("critique_exception_check: OK early (%d rounds)\n", rounds);
+    return 0;
+}
+
 int checkPlanted() {
     World w;
     CHECK(setup(w));
@@ -209,6 +269,7 @@ MG_TEST_MAIN_ARGS(critique_exception_check, int argc, char** argv) {
     if (mode == "keep") return checkKeep();
     if (mode == "refusals") return checkRefusals();
     if (mode == "planted") return checkPlanted();
-    std::fprintf(stderr, "usage: critique_exception_check keep|refusals|planted\n");
+    if (mode == "early") return checkEarly();
+    std::fprintf(stderr, "usage: critique_exception_check keep|refusals|planted|early\n");
     return 2;
 }

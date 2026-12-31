@@ -15,6 +15,7 @@
 #include <tuple>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/harmony.h"
@@ -708,7 +709,9 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
             return fail("orch.form.infeasible", "the revised harmony still ends section '" + target->label + "' on the tonic");
         for (std::size_t i = 0; i < c.tracks.size() && i < rc.tracks.size(); ++i) {
             auto outside = [&](const Composition& comp, const Note& nn) {
-                const Section* s = detail::sectionAtBar(comp, comp.timeMap.tickToBar(nn.start).bar);
+                int bar = comp.timeMap.tickToBar(nn.start).bar;
+                if (bar + 1 < comp.totalBars() && startsEarlyFor(nn.start, nn.end(), comp.timeMap.barToTick(bar + 1))) ++bar;  // MG-5404: the bar it opens
+                const Section* s = detail::sectionAtBar(comp, bar);
                 return !s || s->label != target->label;
             };
             std::vector<std::tuple<Tick, int, Tick, int>> a, b;
@@ -747,15 +750,30 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
             return fail("orch.form.bad_request", "a section override sets the engine of '" + tr->name + "' in '" + o.section + "'; remove it first");
     const Span refSpan = spanOf(c, *ref, ref->bars), tgtSpan = spanOf(c, *target, target->bars);
 
+    const OwnedBars refBars = ownedBars(c, refSpan.s0, refSpan.s1), tgtBars = ownedBars(c, tgtSpan.s0, tgtSpan.s1);  // MG-5404
+    // The line of the reference section: its own notes in order. An early first note starts with the section, as a theme starts on the line.
+    const auto lineOfReference = [&] {
+        std::vector<Note> line;
+        for (Note n : tr->notes) {
+            if (!refBars.contains(n)) continue;
+            if (n.start < refSpan.s0) {
+                n.duration = n.end() - refSpan.s0;
+                n.start = refSpan.s0;
+            }
+            line.push_back(n);
+        }
+        std::sort(line.begin(), line.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        return line;
+    };
+
     if (*device == FormDevice::Return) {
         if (!detail::engineIn(*ts, ref->label)) return fail("orch.form.bad_request", "track '" + tr->name + "' does not play in section '" + ref->label + "'");
         if (ts->theme) return fail("orch.form.bad_request", "track '" + tr->name + "' already plays a theme");
         if (planned->empty()) return fail("orch.form.bad_request", "track '" + tr->name + "' has no engine to keep in the other sections");
-        auto refNotes = notesIn(*tr, refSpan);
-        std::sort(refNotes.begin(), refNotes.end(), [](const Note* a, const Note* b) { return a->start < b->start; });
+        const auto refNotes = lineOfReference();
         if (refNotes.empty()) return fail("orch.form.bad_request", "track '" + tr->name + "' has no notes in section '" + ref->label + "'");
         for (std::size_t i = 1; i < refNotes.size(); ++i)
-            if (refNotes[i]->start < refNotes[i - 1]->end())
+            if (refNotes[i].start < refNotes[i - 1].end())
                 return fail("orch.form.bad_request", "the material of '" + tr->name + "' in '" + ref->label + "' is polyphonic; a theme return needs a single line");
         if (!request.strategies.empty()) return fail("orch.form.bad_request", "a return uses the plan theme mechanism, not strategies");
     }
@@ -763,10 +781,10 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
     if (target->locked) return fail("orch.form.locked", "section '" + target->label + "' is locked; only the user may unlock it");
     if (*device == FormDevice::Return && ref->locked) return fail("orch.form.locked", "section '" + ref->label + "' is locked; a theme return re-tiles it");
 
-    auto outsideUnchanged = [&](const Composition& rc, const std::vector<Span>& allowed) {
+    auto outsideUnchanged = [&](const Composition& rc, const std::vector<OwnedBars>& allowed) {
         if (rc.tracks.size() != c.tracks.size()) return false;
         auto in = [&](const std::string& name, const Note& n) {
-            return name == tr->name && std::any_of(allowed.begin(), allowed.end(), [&](const Span& sp) { return n.start >= sp.s0 && n.start < sp.s1; });
+            return name == tr->name && std::any_of(allowed.begin(), allowed.end(), [&](const OwnedBars& bars) { return bars.contains(n); });
         };
         for (std::size_t i = 0; i < c.tracks.size(); ++i) {
             std::vector<std::tuple<Tick, int, Tick, int, int>> a, b;
@@ -782,8 +800,7 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
     };
 
     if (*device == FormDevice::Return) {
-        auto refNotes = notesIn(*tr, refSpan);
-        std::sort(refNotes.begin(), refNotes.end(), [](const Note* a, const Note* b) { return a->start < b->start; });
+        const auto refNotes = lineOfReference();
         mgl::ThemeStmt theme;
         std::string name = "form_" + detail::lower(tr->name) + "_" + detail::lower(ref->label);
         for (char& ch : name)
@@ -797,17 +814,17 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
         theme.name = unique;
         const int ppq = c.timeMap.ppq();
         Tick cursor = refSpan.s0;
-        for (const Note* n : refNotes) {
-            if (n->start > cursor) {
+        for (const Note& n : refNotes) {
+            if (n.start > cursor) {
                 theme.motif.push_back("r");
-                theme.rhythm.push_back(durationOf(n->start - cursor, ppq));
+                theme.rhythm.push_back(durationOf(n.start - cursor, ppq));
             }
-            const std::string pn = pitchName(n->pitch);
-            if (pn.empty()) return fail("orch.form.infeasible", "pitch " + std::to_string(n->pitch) + " has no MGL pitch name");
-            const Tick d = std::min(n->duration, refSpan.s1 - n->start);
+            const std::string pn = pitchName(n.pitch);
+            if (pn.empty()) return fail("orch.form.infeasible", "pitch " + std::to_string(n.pitch) + " has no MGL pitch name");
+            const Tick d = std::min(n.duration, refSpan.s1 - n.start);
             theme.motif.push_back(pn);
             theme.rhythm.push_back(durationOf(d, ppq));
-            cursor = n->start + d;
+            cursor = n.start + d;
         }
         if (cursor < refSpan.s1) {
             theme.motif.push_back("r");
@@ -848,7 +865,7 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
         const Section* rref = detail::sectionByLabel(rc, ref->label);
         const Section* rtgt = detail::sectionByLabel(rc, target->label);
         if (!rt || !rref || !rtgt) return fail("orch.form.infeasible", "the revised plan lost the track or a section");
-        if (!outsideUnchanged(rc, {refSpan, tgtSpan})) {
+        if (!outsideUnchanged(rc, {refBars, tgtBars})) {
             out.dropped.push_back("theme " + unique + ": notes outside the allowed region changed");
             return fail("orch.form.infeasible", "the theme return would change notes outside the track's reference and target sections");
         }
@@ -935,18 +952,18 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
         const Track* rt = detail::trackByName(rc, tr->name);
         const Section* rref = detail::sectionByLabel(rc, ref->label);
         const Section* rtgt = detail::sectionByLabel(rc, target->label);
-        if (!rt || !rref || !rtgt || notesIn(*rt, tgtSpan).empty()) {
+        if (!rt || !rref || !rtgt || std::none_of(rt->notes.begin(), rt->notes.end(), [&](const Note& n) { return tgtBars.contains(n); })) {
             out.dropped.push_back(tag + ": no notes in the target section");
             continue;
         }
         if (plannedReg) {
-            const auto v = notesIn(*rt, tgtSpan);
-            if (std::any_of(v.begin(), v.end(), [&](const Note* n) { return n->pitch < plannedReg->first || n->pitch > plannedReg->second; })) {
+            if (std::any_of(rt->notes.begin(), rt->notes.end(),
+                            [&](const Note& n) { return tgtBars.contains(n) && (n.pitch < plannedReg->first || n.pitch > plannedReg->second); })) {
                 out.dropped.push_back(tag + ": notes outside the track register");
                 continue;
             }
         }
-        if (!outsideUnchanged(rc, {tgtSpan})) {
+        if (!outsideUnchanged(rc, {tgtBars})) {
             out.dropped.push_back(tag + ": notes outside the target section changed");
             continue;
         }

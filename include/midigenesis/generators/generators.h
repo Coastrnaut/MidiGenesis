@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/early_note.h"
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -258,7 +259,7 @@ double motifSimilarity(const std::vector<int>& intervals, const std::vector<Note
 // MG-2116: one section for the velocity arc: its start, the end of its first bar and its end (start < firstBarEnd <= end).
 struct ArcSpan { Tick start = 0, firstBarEnd = 0, end = 0; };
 struct HumanizeOptions {
-    double timing = 0.5; double velocity = 0.5; double gate = 0.3; int maxOffsetTicks = 20; double phraseArc = 0.5;
+    double timing = 0.5; double velocity = 0.5; double gate = 0.3; int maxOffsetTicks = kMaxEarlyTicks; double phraseArc = 0.5;
     // MG-2116: sorted by start; empty = the arc of every four bars (today). A note inside a span takes the arc of that section,
     // softest in its first bar; a note outside every span keeps the four-bar arc.
     std::vector<ArcSpan> sectionSpans;

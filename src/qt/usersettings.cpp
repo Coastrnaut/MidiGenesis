@@ -46,7 +46,7 @@ bool keptAsText(const QSettings& s) {
 }
 
 const QStringList& recordNames() {
-    static const QStringList names{kStoredMode, kStoredLimits, kStoredPayload, kStoredBackup};
+    static const QStringList names{kStoredMode, kStoredLimits, kStoredPayload, kStoredBackup, kStoredSessionKey};
     return names;
 }
 QString recordFile(const QSettings& s) { return s.fileName() + QStringLiteral(".stored"); }
@@ -201,6 +201,8 @@ QStringList storedRecord(const QSettings& s) {
     for (const QString& n : names) reads = reads && recordNames().contains(n);
     return reads ? names : recordNames();
 }
+
+QString storedRecordPlace(const QSettings& s) { return keptAsText(s) ? recordFile(s) : s.fileName(); }
 
 void setStoredRecord(QSettings& s, const QStringList& names) {
     if (lastResort(s)) return;

@@ -5,6 +5,8 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
+
 namespace mg::ws {
 
 namespace {
@@ -26,10 +28,11 @@ bool hasTrack(const Composition& c, StableId id) {
     return std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == id; });
 }
 
-bool inScope(const DeclaredScope& s, const Located& v) {
+// `bars`: the range of `s` in the version that holds the note.
+bool inScope(const DeclaredScope& s, const OwnedBars& bars, const Located& v) {
     if (!v.note) return false;
     if (!s.tracks.empty() && std::find(s.tracks.begin(), s.tracks.end(), v.track) == s.tracks.end()) return false;
-    return !s.begin || (v.note->start >= *s.begin && v.note->start < *s.end);
+    return !s.begin || bars.contains(*v.note);
 }
 
 // Each changed note with its before and after versions (either may be absent).
@@ -75,8 +78,10 @@ std::vector<StableId> changedNoteIds(const Composition& before, const Compositio
 
 std::vector<StableId> outOfScopeNoteIds(const Composition& before, const Composition& after, const DeclaredScope& s) {
     std::vector<StableId> out;
+    const auto barsIn = [&](const Composition& c) { return s.begin ? ownedBars(c, *s.begin, *s.end, s.earlyNotes) : OwnedBars{}; };
+    const OwnedBars was = barsIn(before), now = barsIn(after);
     forEachChange(notesOf(before), notesOf(after), [&](StableId id, const Located& b, const Located& a) {
-        if (!inScope(s, b) && !inScope(s, a)) out.push_back(id);
+        if (!inScope(s, was, b) && !inScope(s, now, a)) out.push_back(id);
     });
     return out;
 }

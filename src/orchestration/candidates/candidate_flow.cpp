@@ -156,6 +156,7 @@ Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const 
     scope["begin"] = Json(static_cast<std::int64_t>(r.scope.begin));
     scope["end"] = Json(static_cast<std::int64_t>(r.scope.end));
     j["scope"] = scope;
+    if (r.earlyNotes) j["earlyNotes"] = Json(static_cast<std::int64_t>(r.earlyNotes));  // MG-5404: absent in older records
     j["added"] = idsJson(r.added);
     j["removed"] = idsJson(r.removed);
     j["source"] = Json(candidateSourceName(c.source));
@@ -209,6 +210,10 @@ Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j) {
     r.scope.tracks = tracks.value();
     r.scope.begin = static_cast<Tick>(scope["begin"].asInt());
     r.scope.end = static_cast<Tick>(scope["end"].asInt());
+    if (j.contains("earlyNotes")) {  // MG-5404: optional; records without it go by the start tick
+        if (!j["earlyNotes"].isInt() || j["earlyNotes"].asInt() < 0 || j["earlyNotes"].asInt() > kEarlyNotesRule) return bad("earlyNotes");
+        r.earlyNotes = static_cast<int>(j["earlyNotes"].asInt());
+    }
     auto added = idsFrom(j["added"]);
     auto removed = idsFrom(j["removed"]);
     auto prot = idsFrom(j["extraProtected"]);

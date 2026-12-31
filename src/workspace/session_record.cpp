@@ -135,6 +135,12 @@ Json sessionRecordToJson(const SessionRecord& r) {
             Json o = Json::object();
             o["role"] = Json(x.role);
             o["reason"] = Json(x.reason);
+            if (!x.reviews.empty()) {  // MG-1375
+                JsonArray reviews;
+                for (const auto& r2 : x.reviews) reviews.push_back(Json(r2));
+                o["reviews"] = Json(std::move(reviews));
+            }
+            if (x.otherReasons) o["other_reasons"] = Json(true);
             roles.push_back(std::move(o));
         }
         j["offline_roles"] = Json(std::move(roles));
@@ -193,6 +199,16 @@ Result<SessionRecord> sessionRecordFromJson(const Json& j) {
             SessionOfflineRole o;
             if (!x.isObject() || !text(x, "role", o.role, 64) || !text(x, "reason", o.reason) || r.offlineRoles.size() >= kMaxSessionTasks)
                 return R::fail("ws.session.field", "an offline role is malformed");
+            if (x.contains("reviews")) {  // MG-1375
+                if (!x["reviews"].isArray() || x["reviews"].asArray().size() > kMaxSessionTasks)
+                    return R::fail("ws.session.field", "the reviews of an offline role are malformed");
+                for (const auto& review : x["reviews"].asArray()) {
+                    if (!review.isString() || review.asString().empty() || review.asString().size() > 64)
+                        return R::fail("ws.session.field", "a review of an offline role is malformed");
+                    o.reviews.push_back(review.asString());
+                }
+            }
+            o.otherReasons = x["other_reasons"].asBool(false);
             r.offlineRoles.push_back(std::move(o));
         }
     }

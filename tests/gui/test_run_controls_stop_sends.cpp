@@ -39,6 +39,7 @@
 #include "counting_key_store.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "mgl_editor.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
@@ -55,6 +56,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
@@ -394,6 +396,8 @@ private slots:
     void resumeAfterAnEdit_data();
     void resumeAfterAnEdit();
     void saveAndClose();
+    void typedDuringARun_data();
+    void typedDuringARun();
     void saveAndCloseDuringAPaidRequest();
     void noAnswerIsPaidTwice_data();
     void noAnswerIsPaidTwice();
@@ -714,6 +718,41 @@ void TestRunControlsStopSends::saveAndClose() {
     QVERIFY(button(bar, "sessionResume")->isEnabled());
     QTest::qWait(300);
     QVERIFY(!s.run()->isRunning());  // nothing goes on by itself
+}
+
+// MG-4387 FR-005: also while the composer works, the plan text typed right before the press is stored by the press. The window
+// then goes away without its close.
+void TestRunControlsStopSends::typedDuringARun_data() {
+    QTest::addColumn<QByteArray>("press");
+    QTest::newRow("pause") << QByteArray("sessionPause");
+    QTest::newRow("save and close") << QByteArray("sessionSaveClose");
+}
+
+void TestRunControlsStopSends::typedDuringARun() {
+    QFETCH(QByteArray, press);
+    QTemporaryDir d;
+    Studio s(d);
+    const auto sid = s.newSession();
+    auto model = std::make_shared<CountingMock>(1);
+    model->paid = true;
+    QVERIFY(sid && s.start(model, sid) && s.holding());
+    SessionControlsBar* bar = s.controls();
+    QVERIFY(bar);
+    const QString typed = QStringLiteral("MGL 1 typed while it worked");
+    s.w->mglEditor()->setPlanText(typed);
+    const auto kept = [&] {
+        const auto drafts = ws::latestDrafts(s.store(), "main");
+        return drafts.ok() ? QString::fromStdString(drafts->get("mgl.source").value_or(std::string())) : QStringLiteral("unreadable");
+    };
+    QVERIFY(kept() != typed);
+    {
+        Presser keep(QStringLiteral("Keep the window open"));
+        button(bar, press.constData())->click();
+        QCOMPARE(kept(), typed);
+        if (press == "sessionSaveClose") QTRY_COMPARE_WITH_TIMEOUT(keep.asked.size(), 1, 20000);
+    }
+    SAYS_NOT(bar, "not kept yet");
+    QCOMPARE(model->requests.load(), 1);  // storing it asked nobody
 }
 
 // A model that costs money: the studio asks before it stops the request. The person keeps the window open.

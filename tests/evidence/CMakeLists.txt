@@ -126,7 +126,7 @@ endforeach()
 add_test(NAME evidence.run_preflight_selftest
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
                  "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
-                 "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DPYTHON=${Python3_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/run_preflight_selftest"
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code: the script ends with FATAL_ERROR (exit 1) when any case fails
 set_tests_properties(evidence.run_preflight_selftest PROPERTIES LABELS evidence TIMEOUT 900)
@@ -139,6 +139,14 @@ add_test(NAME backlog.cap_0272.ac03_run_from_freeze_record
                  -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
 # passes on its exit code (FATAL_ERROR when any case fails), like evidence.run_preflight_selftest
 set_tests_properties(backlog.cap_0272.ac03_run_from_freeze_record PROPERTIES LABELS evidence TIMEOUT 900)
+# MG-1335 (CAP-0049 AC-1): the run command refuses a paid run on a wrong or dirty build before an entry starts; the same script's
+# paid_run_build cases only (stand-in CLI, planted profile, journal and runner; nothing is sent).
+add_test(NAME backlog.cap_0049.ac01_refuse_paid_run_wrong_dirty_build
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/run_preflight" "-DPLANT=${CMAKE_CURRENT_LIST_DIR}/runner/plant"
+                 "-DGIT=${GIT_EXECUTABLE}" "-DPYTHON=${Python3_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap0049_paid_run_build"
+                 -DCASES=paid_run_build -P "${CMAKE_CURRENT_LIST_DIR}/run_preflight/run_preflight.cmake")
+set_tests_properties(backlog.cap_0049.ac01_refuse_paid_run_wrong_dirty_build PROPERTIES LABELS evidence TIMEOUT 900)
 # MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
 # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
 # mg_evidence and is only the new side's analysis-step host.
@@ -281,6 +289,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_kept_songs: OK"
                          FAIL_REGULAR_EXPRESSION "r7_kept_songs: FAILED")
+    # MG-5372: a song that can't be entered in the index, or can't be copied, ends the run and is named.
+    add_test(NAME backlog.mg_5372.ac01_evidence_names_song
+             COMMAND mg_core_tests r7_run_harness --case index_failure
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    set_tests_properties(backlog.mg_5372.ac01_evidence_names_song PROPERTIES LABELS evidence TIMEOUT 600
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                         FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_index_failure: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_index_failure: FAILED")
     add_test(NAME evidence.r7_run_rendering
              COMMAND mg_core_tests r7_run_harness --case run_rendering
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
@@ -921,7 +938,7 @@ add_test(NAME backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg
                  -P "${CMAKE_CURRENT_LIST_DIR}/spend_stream/spend_stream.cmake")
 set_tests_properties(backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg PROPERTIES LABELS evidence TIMEOUT 900)
 
-# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; four planted reconcilers caught.
+# MG-1336 (CAP-0050): spend-reconcile on planted lanes against the test's own answer key; five planted reconcilers caught.
 add_executable(mg_evidence_spend_reconcile_test "${CMAKE_CURRENT_LIST_DIR}/spend_reconcile/test_spend_reconcile.cpp")
 target_link_libraries(mg_evidence_spend_reconcile_test PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence_spend_reconcile_test)

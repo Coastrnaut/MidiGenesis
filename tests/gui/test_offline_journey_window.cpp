@@ -23,6 +23,7 @@
 #include <QRegularExpression>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QWindow>
 #include <QtTest>
 #include <functional>
 #include <mutex>
@@ -83,10 +84,21 @@ QString where() { return focus() ? focus()->objectName() + QLatin1Char('/') + QS
 
 // One key or one typed text of the table, sent to the open menu or to the focused control.
 void press(const QString& part) {
+    // A menu that opens and closes at once can leave no window of the program in front on the offscreen platform (CI on Linux); a real
+    // system goes back to the main window. A main window that is in front and has no focus stays a fault. Only on Linux: on Windows this walk
+    // finds the focus again without help, also offscreen, so a focus that is really lost after a menu has closed stays red there.
+#ifdef Q_OS_LINUX
+    if (!focus() && !QApplication::activePopupWidget()) {
+        const QWindow* front = QGuiApplication::focusWindow();
+        if (!front || !front->isVisible())
+            for (QWidget* top : QApplication::topLevelWidgets())
+                if (qobject_cast<QMainWindow*>(top) && top->isVisible()) top->activateWindow();
+    }
+#endif
     (void)QTest::qWaitFor([] { return focus() != nullptr; }, 5000);  // a window that has just closed gives the focus back a moment later
     QWidget* menu = QApplication::activePopupWidget();
     QWidget* to = menu && menu->focusWidget() ? menu->focusWidget() : menu ? menu : focus();  // the palette is a popup with a field
-    QVERIFY2(to, qPrintable(part + ": nothing has the focus"));
+    QVERIFY2(to, qPrintable(part + ": nothing has the focus; in front is " + (QGuiApplication::focusWindow() ? QGuiApplication::focusWindow()->objectName() + (QGuiApplication::focusWindow()->isVisible() ? "" : " (hidden)") : QStringLiteral("no window"))));
     if (part.size() == 1) {
         QTest::keyClick(to, part.at(0).toLatin1());
     } else if (part == QLatin1String("Enter")) {

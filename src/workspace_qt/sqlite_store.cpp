@@ -58,6 +58,8 @@ struct SqliteWorkspaceStore::Impl {
     std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
     std::function<void()> duringOlderCheckForTest;  // MG-4909, see SqliteOptions
     bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
+    int busyTimeoutMs = 5000;       // MG-5402: SqliteOptions, set again after a write that waited less
+    std::function<void(int, bool)> watchWrites;  // MG-5402 test only
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -150,6 +152,11 @@ Status runPlain(const Impl& impl, const QString& sql) {
     if (!q.exec(sql)) return mapError(q.lastError(), "statement failed");
     if (auto f = hookAfter(impl, sql.toStdString())) return *f;
     return okStatus();
+}
+// MG-5402: how long a statement waits for the lock. SQLite takes no bound value in a PRAGMA; `ms` is a number, so no text gets into the SQL.
+Status setLockWait(const Impl& impl, int ms) {
+    const QString sql = QStringLiteral("PRAGMA busy_timeout=") + QString::number(static_cast<qlonglong>(ms));
+    return runPlain(impl, sql);
 }
 
 // MG-5309: a step that fails after the first rows ends the loop of a read as the last row does. For budgets and requests its error is the
@@ -366,14 +373,8 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     return std::optional<RevisionRecord>(std::move(rec));
 }
 
-Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, const BranchId& branch) {
-    auto q = runSql(impl,
-                    "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, created_at FROM checkpoints "
-                    "WHERE branch_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
-                    {text(branch.str())});
-    if (!q.ok()) return q.error();
-    if (!q.value().next()) return std::optional<CheckpointRecord>{};
-    const QSqlQuery& r = q.value();
+// One row of: id, branch_id, revision_id, session_id, draft_hash, reason, created_at.
+Result<CheckpointRecord> checkpointOf(const QSqlQuery& r, const BranchId& branch) {
     auto id = idOf<IdKind::Checkpoint>(r.value(0));
     auto rev = idOf<IdKind::Revision>(r.value(2));
     auto ses = optIdOf<IdKind::Session>(r.value(3));
@@ -386,7 +387,35 @@ Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, c
     if (!reason) return corrupt("checkpoint reason");
     CheckpointRecord c{id.value(), branch, rev.value(), ses.value(), std::nullopt, *reason, t.value()};
     if (!r.value(4).isNull()) c.draftHash = str(r.value(4));
-    return std::optional<CheckpointRecord>(c);
+    return c;
+}
+
+Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, const BranchId& branch) {
+    auto q = runSql(impl,
+                    "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, created_at FROM checkpoints "
+                    "WHERE branch_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                    {text(branch.str())});
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return std::optional<CheckpointRecord>{};
+    auto c = checkpointOf(q.value(), branch);
+    if (!c.ok()) return c.error();
+    return std::optional<CheckpointRecord>(std::move(c).take());
+}
+
+// MG-4387
+Result<std::vector<CheckpointRecord>> readDraftCheckpoints(const Impl& impl, const BranchId& branch, std::size_t limit) {
+    auto q = runSql(impl,
+                    "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, created_at FROM checkpoints "
+                    "WHERE branch_id = ? AND draft_hash IS NOT NULL ORDER BY created_at DESC, rowid DESC LIMIT ?",
+                    {text(branch.str()), integer(static_cast<long long>(limit))});
+    if (!q.ok()) return q.error();
+    std::vector<CheckpointRecord> out;
+    while (q.value().next()) {
+        auto c = checkpointOf(q.value(), branch);
+        if (!c.ok()) return c.error();
+        out.push_back(std::move(c).take());
+    }
+    return out;
 }
 
 Result<std::uint64_t> readMaxSequence(const Impl& impl) {
@@ -1137,6 +1166,9 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& b) override {                             \
         return readLatestCheckpoint(impl_, b);                                                                         \
     }                                                                                                                  \
+    Result<std::vector<CheckpointRecord>> draftCheckpoints(const BranchId& b, std::size_t limit) override {             \
+        return readDraftCheckpoints(impl_, b, limit);                                                                  \
+    }                                                                                                                  \
     Result<std::uint64_t> maxSequence() override { return readMaxSequence(impl_); }                                    \
     Result<std::vector<EventRecord>> events(std::size_t limit) override { return readEvents(impl_, limit); }            \
     Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return readBudget(impl_, id); } \
@@ -1771,7 +1803,7 @@ std::atomic<unsigned> g_connectionCounter{0};
 
 // MG-4167: the songs this process has open through the engine (every connection except an unchangeable read-only
 // fallback, which holds no locks), counted by canonical path. On Linux closing any handle of a file drops every
-// record lock the process holds on that file (Apple's SQLite on macOS keeps its own), so nothing may open such a song
+// record lock the process holds on that file (on macOS it depends on the SQLite Qt uses), so nothing may open such a song
 // with plain file functions: the writer's shared lock would be gone, and another program closing the song would take
 // itself for the last user and delete the journal helper files (the next save is then lost). walWithoutSidecars asks
 // here before reading a header.
@@ -2164,6 +2196,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     impl->conn = QStringLiteral("mg_workspace_%1").arg(++g_connectionCounter);
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
+    impl->busyTimeoutMs = options.busyTimeoutMs;
     impl->readOnlyFallback = immutable;
     impl->duringOlderCheckForTest = options.duringOlderCheckForTest;
     impl->path = qpath;
@@ -2347,7 +2380,16 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     if (mg::core::guardWrite("ws.store.write")) return R::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (impl_->readOnly) return R::fail("ws.store.read_only", "workspace database is open read-only");
     if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
-    if (auto s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE")); !s.ok()) return s.error();
+    // MG-5402: only the wait for the lock is shared. Everything after it has the usual time again, so no commit is hurried.
+    const Status begun = withWriteWait(writeWait_, impl_->busyTimeoutMs, [&](int ms) {
+        const bool less = ms != impl_->busyTimeoutMs;
+        if (less) (void)setLockWait(*impl_, ms);
+        Status s = runPlain(*impl_, QStringLiteral("BEGIN IMMEDIATE"));
+        if (less) (void)setLockWait(*impl_, impl_->busyTimeoutMs);
+        if (impl_->watchWrites) impl_->watchWrites(ms, s.ok());
+        return s;
+    });
+    if (!begun.ok()) return begun.error();
     impl_->inTransaction = true;
     impl_->inWrite = true;
     impl_->statementIndex = 0;
@@ -2413,6 +2455,7 @@ Result<JournalCheckpointResult> SqliteWorkspaceStore::checkpointJournal(JournalC
     return r;
 }
 void SqliteWorkspaceStore::setStatementHookForTest(StatementHook hook) { impl_->hook = std::move(hook); }
+void SqliteWorkspaceStore::watchWritesForTest(std::function<void(int, bool)> watch) { impl_->watchWrites = std::move(watch); }
 
 Result<SqliteDiagnostics> SqliteWorkspaceStore::diagnostics() {
     SqliteDiagnostics d;

@@ -52,6 +52,7 @@
 #include "midigenesis/ai/api_verb_route.h"  // MG-5231: UnusedAnswer
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "midigenesis/workspace/write_wait.h"
 #include "shell_presentation.h"
 #include "midigenesis/shell/theme.h"
 
@@ -492,6 +493,10 @@ private:
     QString announcePlanFallback(const Composition& song);
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
+    void showRestoredTexts();  // MG-5220: applied text and older texts, after the editor holds the branch's draft
+    void showUnreadableDrafts(bool opening);  // MG-4743: at the opening of a song, and when another branch is shown
+    std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
+    std::set<std::string> warnedUnchecked_;   // the branches whose drafts a warning of this opening has called not checked
     void announceExportFailure();  // MG-4350
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
@@ -632,6 +637,7 @@ private:
     std::function<Status()> composeLockCheck() const;  // the same for the job's thread, right before each request
     std::shared_ptr<std::atomic<bool>> gone_ = std::make_shared<std::atomic<bool>>(false);  // MG-4883: set first in the destructor
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
+    ws::WriteWait closeWait_;                          // MG-5402: how long the writes of a close may still wait together
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();

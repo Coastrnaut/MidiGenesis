@@ -318,6 +318,7 @@ Result<TemplateAdaptation> adaptToTemplate(const Composition& song, const gen::A
     std::map<std::string, std::size_t> typeCursor;
 
     int tempoCarried = 0;
+    std::vector<std::string> tempoLeftOut;  // MG-2118: one notice for each section that was placed too short for them
     auto placeTempo = [&](Tick at, std::uint32_t micros) {
         if (r.timeMap.microsAt(at) == micros) return false;
         r.timeMap.setTempoMicros(at, micros);
@@ -381,6 +382,20 @@ Result<TemplateAdaptation> adaptToTemplate(const Composition& song, const gen::A
         const Tick end = S0 + static_cast<Tick>(ts.bars) * B;
         const Tick srcStart = static_cast<Tick>(src.startBar) * B;
         const Tick srcLen = static_cast<Tick>(src.bars) * B;
+        {
+            int count = 0, last = 0;
+            std::string inBars;
+            for (const auto& tc : song.timeMap.tempos()) {
+                if (tc.tick <= srcStart || tc.tick >= srcStart + srcLen || S0 + (tc.tick - srcStart) < end) continue;
+                ++count;
+                const int at = static_cast<int>(tc.tick / B) + 1;
+                if (at != last) inBars += (inBars.empty() ? "" : ", ") + std::to_string(at);
+                last = at;
+            }
+            if (count > 0)
+                tempoLeftOut.push_back(std::to_string(count) + " tempo change(s) left out of '" + ts.label + "', in bar(s) " + inBars + " of the song: only " +
+                                       std::to_string(ts.bars) + " of the " + std::to_string(src.bars) + " bars were placed");
+        }
         for (int rep = 0; rep < m.repeats; ++rep) {
             const Tick base = S0 + static_cast<Tick>(rep) * srcLen;
             // MG-1585: the tempo travels with the material: the source's starting tempo at each placement, then its
@@ -459,6 +474,7 @@ Result<TemplateAdaptation> adaptToTemplate(const Composition& song, const gen::A
                             "; the song's " + std::to_string(m0.numerator) + "/" + std::to_string(m0.denominator) +
                             " is kept and template bars count as song bars");
     if (tempoCarried > 0) a.notices.push_back(std::to_string(tempoCarried) + " tempo change(s) carried with their sections");
+    for (auto& notice : tempoLeftOut) a.notices.push_back(std::move(notice));
     if (outside > 0) a.notices.push_back(std::to_string(outside) + " item(s) outside every song section were not placed");
     if (wholeSong) a.notices.push_back("the song has no sections; the whole song is the source of every template section");
     if (a.notesPlaced == 0 && a.chordsPlaced == 0) a.notices.push_back("there is no material to place; the alternative holds only the template's sections");

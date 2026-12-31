@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/early_note.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -18,8 +19,8 @@ namespace mg::analysis {
 
 inline constexpr const char* kOnsetWindowSchema = "mg.seam_onset_window/1";
 inline constexpr int kOnsetWindowMax = 480;
-// The humaniser's maximum onset shift (HumanizeOptions{}.maxOffsetTicks); checked equal in the test.
-inline constexpr int kOnsetWindowDefault = 20;
+// The humaniser's maximum onset shift (HumanizeOptions{}.maxOffsetTicks), from the same constant.
+inline constexpr int kOnsetWindowDefault = kMaxEarlyTicks;
 
 struct OnsetWindowReading {
     int window = kOnsetWindowDefault;

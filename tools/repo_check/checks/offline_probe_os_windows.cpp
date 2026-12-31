@@ -150,14 +150,30 @@ std::string list2cmdline(const std::vector<std::string>& argv) {
     return result;
 }
 
-std::optional<unsigned long long> creationTime(DWORD pid) {
+StartTime creationTimeOf(HANDLE process) {
+    FILETIME t[4];
+    if (!GetProcessTimes(process, &t[0], &t[1], &t[2], &t[3])) return std::nullopt;
+    return (static_cast<unsigned long long>(t[0].dwHighDateTime) << 32) | t[0].dwLowDateTime;
+}
+
+StartTime creationTime(DWORD pid) {
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (!h) return std::nullopt;
-    FILETIME t[4];
-    const BOOL ok = GetProcessTimes(h, &t[0], &t[1], &t[2], &t[3]);
+    const StartTime t = creationTimeOf(h);
     CloseHandle(h);
-    if (!ok) return std::nullopt;
-    return (static_cast<unsigned long long>(t[0].dwHighDateTime) << 32) | t[0].dwLowDateTime;
+    return t;
+}
+
+std::optional<Parents> readParentsOnce() {  // in snapshot order
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE || !snap) return std::nullopt;
+    Parents parents;
+    PROCESSENTRY32W e{};
+    e.dwSize = sizeof e;
+    for (BOOL ok = Process32FirstW(snap, &e); ok; ok = Process32NextW(snap, &e)) parents.emplace_back(e.th32ProcessID, e.th32ParentProcessID);
+    const bool whole = GetLastError() == ERROR_NO_MORE_FILES;
+    CloseHandle(snap);
+    return whole ? std::optional<Parents>(std::move(parents)) : std::nullopt;
 }
 
 }  // namespace
@@ -184,7 +200,7 @@ struct Observer::Impl {
     }
 };
 
-Observer::Observer() : impl_(std::make_unique<Impl>()) {}
+Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {}
 Observer::~Observer() = default;
 
 std::vector<Row> Observer::rows() {
@@ -224,37 +240,23 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-std::set<unsigned long> Observer::descendants(unsigned long root) {
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE || !snap) return {root};
-    std::vector<std::pair<DWORD, DWORD>> parent;  // snapshot order (pid, parent pid)
-    PROCESSENTRY32W e{};
-    e.dwSize = sizeof e;
-    for (BOOL ok = Process32FirstW(snap, &e); ok; ok = Process32NextW(snap, &e))
-        parent.emplace_back(e.th32ProcessID, e.th32ParentProcessID);
-    CloseHandle(snap);
+Parents Observer::parents() const {
+    return parentsOf(planted_ ? planted_ : ReadParents(readParentsOnce), [] { std::this_thread::sleep_for(kTablePause); });
+}
+
+Walk Observer::descendants(unsigned long root, StartTime rootTime, const Walk& earlier) {
     // Windows does not reparent orphans: an unrelated older process can carry a parent id that has since been reused
-    // for the watched program. A child is only accepted if it was created after its claimed parent.
-    std::map<DWORD, std::optional<unsigned long long>> created;
-    auto ctime = [&](DWORD p) {
+    // for the watched program. walkTree compares the creation times. A process can end between the snapshot and the reading of
+    // its time; walkTree then keeps it, and what it started, as skipped.
+    std::map<unsigned long, StartTime> created;
+    return walkTree(root, rootTime, parents(), [&](unsigned long p) {
         auto it = created.find(p);
         if (it == created.end()) it = created.emplace(p, creationTime(p)).first;
         return it->second;
-    };
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent) {
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                const auto c = ctime(pid), pc = ctime(ppid);
-                if (c && pc && *c < *pc) continue;
-                found.insert(pid);
-                grew = true;
-            }
-        }
-    }
-    return found;
+    }, earlier);
 }
+
+StartTime Observer::startOf(unsigned long pid) const { return creationTime(pid); }
 
 // ---- Child ---------------------------------------------------------------------------------------------------------
 struct Child::Impl {
@@ -341,6 +343,8 @@ Child::~Child() = default;
 
 unsigned long Child::pid() const { return impl_->pi.dwProcessId; }
 
+StartTime Child::startTime() const { return creationTimeOf(impl_->pi.hProcess); }
+
 bool Child::wait(double seconds) {
     const DWORD ms = seconds <= 0 ? 0 : static_cast<DWORD>(seconds * 1000.0);
     return WaitForSingleObject(impl_->pi.hProcess, ms) == WAIT_OBJECT_0;
@@ -373,10 +377,11 @@ struct ProxySink::Impl {
     int port = 0;
     std::atomic<int> attempts{0};
     std::atomic<bool> stop{false};
+    std::vector<SOCKET> held;  // used by the thread, and by the destructor after it has ended
     std::thread th;
 };
 
-ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
+ProxySink::ProxySink(bool hold) : impl_(std::make_unique<Impl>()) {
     impl_->sock = loopbackSocket();
     sockaddr_in a = loopbackAddr(0);
     if (bind(impl_->sock, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0 || listen(impl_->sock, 16) != 0) {
@@ -387,7 +392,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
     getsockname(impl_->sock, reinterpret_cast<sockaddr*>(&a), &len);
     impl_->port = ntohs(a.sin_port);
     Impl* p = impl_.get();
-    impl_->th = std::thread([p] {
+    impl_->th = std::thread([p, hold] {
         while (!p->stop) {
             fd_set rd;
             FD_ZERO(&rd);
@@ -397,7 +402,8 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
             SOCKET c = accept(p->sock, nullptr, nullptr);
             if (c == INVALID_SOCKET) continue;
             ++p->attempts;
-            closesocket(c);
+            if (hold) p->held.push_back(c);
+            else closesocket(c);
         }
     });
 }
@@ -405,6 +411,7 @@ ProxySink::ProxySink() : impl_(std::make_unique<Impl>()) {
 ProxySink::~ProxySink() {
     impl_->stop = true;
     if (impl_->th.joinable()) impl_->th.join();
+    for (const SOCKET c : impl_->held) closesocket(c);
     closesocket(impl_->sock);
 }
 
@@ -474,6 +481,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     closesocket(c);
     return true;
+}
+
+bool connectHold(int p, double seconds) {
+    SOCKET c = loopbackSocket();
+    sockaddr_in a = loopbackAddr(p);
+    const bool connected = connect(c, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0;
+    if (connected) std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    closesocket(c);
+    return connected;
 }
 
 int childBound(double seconds) {

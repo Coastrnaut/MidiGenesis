@@ -29,10 +29,11 @@ namespace mg::mcp {
 const char* transactionOpsDoc() {
     return "MGL patch JSON {\"mgl_patch\":1,\"base_revision\":\"r1-...\",\"ops\":[...]} with 1..256 operations, each an "
            "object with \"op\" and only its own fields: replace_motif {theme, motif:[pitch names or \"r\"] or "
-           "intervals:{start, steps:[-127..127 or \"r\"]}, rhythm:[durations like \"1/4\"]}; revise_chord {harmony, bar "
+           "intervals:{start, steps:[-127..127 or \"r\"]}, rhythm:[durations like \"1/4\"], early_notes}; revise_chord {harmony, bar "
            "(1-based over the expanded progression), chords:[symbols]}; regenerate_phrase {track, seed, section or "
-           "from/to (MGL bars)}; adjust_track {track and at least one of program 0..127, channel 1..16, engine (strategy "
-           "id, \"\" clears), mute, transpose -127..127, velocity_offset -126..126}. There is no note-level velocity "
+           "from/to (MGL bars), early_notes}; adjust_track {track and at least one of program 0..127, channel 1..16, engine (strategy "
+           "id, \"\" clears), mute, transpose -127..127, velocity_offset -126..126}. early_notes is optional: 1 (default) keeps a "
+           "note that starts up to 20 ticks before a bar line with the bar it sounds in, 0 goes by the start tick. There is no note-level velocity "
            "operation: use adjust_track velocity_offset, or evolve.refine_keep for note-level changes.";
 }
 

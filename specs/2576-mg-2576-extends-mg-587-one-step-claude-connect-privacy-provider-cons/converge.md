@@ -72,3 +72,9 @@ reuses the menu item's words. T014 needs a new consent sentence, which is owner 
 The settings AI section button `aiConnectAi` was taken out: its text "nothing is sent until you agree" is not true while the
 connect flow looks for a local model server before any statement is shown. FR-004 and SC-003 are therefore met for File >
 Connect AI only; T014 (owner question) and T015 (the button) are open. MG-2576 is not converged until both are done.
+
+## 2026-12-31 (feat/low-hanging-4, written, not built)
+
+The button is back (T015): the flow asks before it looks (T014), so its text is true for what the button does. One thing stays as
+it was: when the AI settings page is first shown it looks for LM Studio on this computer by itself (MG-589, `detectOnOpen`), before
+the question of this flow. FR-007 names File > Connect AI, so it is not changed here.

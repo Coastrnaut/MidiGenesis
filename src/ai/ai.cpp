@@ -14,6 +14,7 @@
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/pipeline.h"
@@ -1523,9 +1524,11 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     const auto& inst = theory::roleRangeInSong(c, t->role, t->program);  // MG-3547
     int low = inst.low, high = inst.high;
     Tick a = c.timeMap.barToTick(req.startBar), b = c.timeMap.barToTick(req.startBar + req.bars);
-    auto replaceRegion = [&](const std::vector<Note>& fresh) {
+    const OwnedBars bars = ownedBars(c, a, b);  // MG-5404: the early first note of the next bar stays
+    auto replaceRegion = [&](std::vector<Note> fresh) {
         std::vector<Note> kept;
-        for (const auto& n : t->notes) if (n.locked || n.start < a || n.start >= b) kept.push_back(n);
+        for (const auto& n : t->notes) if (n.locked || !bars.contains(n)) kept.push_back(n);
+        fitBesideKept(fresh, kept, bars);
         for (auto n : fresh) { n.id = c.allocateId(); kept.push_back(n); }
         t->notes = std::move(kept);
         t->sortEvents();

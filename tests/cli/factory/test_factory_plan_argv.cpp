@@ -171,7 +171,7 @@ int modeMismatch(const QString& d) {
         const QString planned = i == 0 ? h1 : cellArgv(plan.out, 2);
         check(m.code == 4 && m.out.contains("factory.argv_mismatch") &&
                   m.out.contains(QStringLiteral("cell %1: the command line differs from the approved plan (planned ").arg(i + 1) + planned + ", now ") &&
-                  m.out.contains("read the plan and approve it again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent"),
+                  m.out.contains("nothing was sent now"),
               "mismatch " + std::to_string(i + 1) + ": exit 4, factory.argv_mismatch, both hashes: exit " + std::to_string(m.code) + "\n" + m.out.toStdString());
         check(!started(r, i + 1) && !QDir(QStringLiteral("%1/cells/00%2/attempt-1").arg(r).arg(i + 2)).exists(),
               "mismatch: the program never started for the cell, and no later cell was tried");

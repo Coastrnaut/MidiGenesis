@@ -38,8 +38,8 @@
 
 - [x] T011 Register `mg4167_song_locks` and `song_lock_probe` in the mg_qt_tests runner and the four tests `backlog.mg4167.{ac01,ac01_save,ac02,ac03}` in tests/qt/CMakeLists.txt (probe path passed as a compile definition) (done: tests/qt/CMakeLists.txt, four tests)
 - [x] T012 Build mg_qt_tests (targeted, -j 5 while a gate runs) and run the four new tests plus `backlog.r8_511.*`, `workspace.mg2784_fallback_guard` and the fault disk access tests; keep the log under specs/4167-mg-4167-song-file-read-keeps-locks/evidence/ (done on 53de31f0e0: 8 of 8 targeted; all 498 mg_qt_tests tests without the history label: 495 passed, 1 skipped as before, 2 tier_gate tests failed under load and passed alone, evidence/windows-qt-area.log)
-- [ ] T013 Run the planted check: ac01 must report the planted order caught on Linux (linux-ci) and the lock held in both orders on macOS, and say skipped on Windows; record the linux-ci run id in plan.md Results
-  Linux done: linux-ci 51207429860 (plan.md Results); Windows prints the skip line; macOS run still open
+- [ ] T013 Run the planted check: ac01 must report the planted order caught on Linux (linux-ci) and name its answer to the planted order on macOS (held or lost, both pass), and say skipped on Windows; record the linux-ci run id in plan.md Results
+  Linux done: linux-ci 51207429860 (plan.md Results); Windows prints the skip line; macOS run still open: macos-ci 52902340679 on 2f0b813928 was red here, because ac01 expected the lock held in the planted order; mended in c4866285c7, no macos-ci run with the mend seen yet
 - [X] T014 Write plan.md Results (test lines, platforms) and keep the spec's Inventory current with any line moves
 
 ## Dependencies

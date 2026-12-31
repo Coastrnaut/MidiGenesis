@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: every approval runs the take-over again (FR-014)
+Red: backlog.mg_5386.new_folder, "approving again writes the note again"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1256,7 +1256,7 @@
+         std::error_code ec;
+         if (!first.empty() && !isPlace(first, runDir) && (fs::exists(pathFromUtf8(first), ec) || ec))
+             return Status::fail("factory.unsent_from", "this plan was approved in " + first + " already, and that folder is still there, so this one is a copy; this plan is not approved here. Go on in that folder");
+-        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
++        if (!again) if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+         const bool gone = !fs::exists(pathFromUtf8((*pin)["taken_from"]["run"].asString()), ec) && !ec;
+         consent["taken_over"] = Json(JsonObject{{"run", Json(fullPlace(runDir))}, {"old_gone", Json(gone)}});
+         consent["taken_from"] = (*pin)["taken_from"];

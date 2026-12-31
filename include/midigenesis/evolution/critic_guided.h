@@ -78,7 +78,7 @@ struct OperatorPlan {
     std::vector<LocalizedOperator> operators;   // finding order
     std::vector<FindingRejection> rejections;   // finding order
 };
-OperatorPlan critiqueToOperators(const Critique& critique, const Composition& c);
+OperatorPlan critiqueToOperators(const Critique& critique, const Composition& c, int earlyNotes = kEarlyNotesRule);  // MG-5404: the rule of its targets
 
 struct OfflineCriticConfig {
     std::vector<std::string> metrics;  // registered metric ids; empty = default conformance set

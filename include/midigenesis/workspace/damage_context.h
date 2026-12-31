@@ -6,9 +6,11 @@
 
 #include "midigenesis/workspace/store.h"
 
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace mg::ws {
@@ -20,7 +22,12 @@ struct DamageContext {
     std::optional<RevisionRecord> newest;
     std::vector<std::string> names;  // the newest version's names, in the order given
     bool listed = true;         // false when the versions could not be listed
+    std::optional<CheckpointRecord> draft;  // MG-4743: in no version, but a saved draft: the first record that holds it
+    std::string draftBranch;                // the name of that record's branch
 };
+
+// "YYYY-MM-DD HH:MM:SS UTC"
+std::string utcWords(UtcTime t);
 
 // Codes of stored-object damage: starting "ws.blob." or "ws.envelope.".
 bool isDamageCode(std::string_view code);
@@ -33,7 +40,7 @@ std::string damagedSongAdvice(std::string_view written = "Nothing was written.")
 // The first 64-hex-digit word of the text, if any.
 std::optional<std::string> firstContentHash(std::string_view text);
 
-// Every version of the song (each branch head through all parents, once) and its names, read in one snapshot.
+// Every version of the song (each branch head through all parents, once) and its names, and the records of its drafts, read in one snapshot.
 class DamageIndex {
 public:
     static DamageIndex build(WorkspaceStore& store);
@@ -45,6 +52,7 @@ private:
         std::vector<std::string> names;
     };
     std::vector<Entry> entries_;
+    std::map<std::string, std::pair<CheckpointRecord, std::string>> drafts_;  // by content: the first record and its branch's name
     bool listed_ = false;
 };
 

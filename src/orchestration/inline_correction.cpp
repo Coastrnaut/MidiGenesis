@@ -6,6 +6,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/orchestration/revision_request.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -220,9 +221,11 @@ Result<NativeCorrectionResult> nativeCorrectionPatch(const Composition& music, c
     const std::vector<StableId>& targets = scope.chosen.empty() ? scope.inScope : scope.chosen;
     std::set<StableId> want(targets.begin(), targets.end());
     NativeCorrectionResult out;
+    const OwnedBars bars = ownedBars(music, scope.fromTick, scope.toTick);
     for (const auto& t : music.tracks)
         for (const auto& n : t.notes) {
             if (!want.count(n.id)) continue;
+            if (scope.chosen.empty() && bars.earlyForNext(n)) continue;  // MG-5404: the next bar's early first note; the check refuses it
             if (n.locked || t.locked) {
                 out.skipped.push_back(n.id);
                 continue;

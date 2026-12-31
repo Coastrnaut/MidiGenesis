@@ -1,0 +1,13 @@
+diff --git a/include/midigenesis/workspace/write_wait.h b/include/midigenesis/workspace/write_wait.h
+index 2c572770f5..9f4ebc1860 100644
+--- a/include/midigenesis/workspace/write_wait.h
++++ b/include/midigenesis/workspace/write_wait.h
+@@ -14,7 +14,7 @@ namespace mg::ws {
+ class WriteWait {
+ public:
+     using Clock = std::function<std::int64_t()>;  // milliseconds that only go forward
+-    explicit WriteWait(int totalMs = 5000, Clock clock = {}, int laterMs = 250, int laterTogetherMs = 1000)
++    explicit WriteWait(int totalMs = 5000, Clock clock = {}, int laterMs = 0, int laterTogetherMs = 1000)
+         : total_(std::max(0, totalMs)), later_(std::max(0, laterMs)), end_(total_ + std::max(0, laterTogetherMs)), clock_(std::move(clock)) {}
+ 
+     int left() const { return static_cast<int>(std::max({std::int64_t{0}, total_ - spent_, std::min(later_, end_ - spent_)})); }

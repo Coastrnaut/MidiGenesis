@@ -556,7 +556,7 @@ ValidationOutcome ClaudeConnector::validate(std::string_view key, bool consentAc
     return out;
 }
 
-ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative) {
+ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutcome& v, bool acceptAlternative, KeyCustody custody) {
     ConnectResult r;
     r.mockTransport = v.mockTransport;
     const bool usable = v.ok || (acceptAlternative && v.error.kind == ConnectErrorKind::NoOpus && v.selection.found);
@@ -581,6 +581,7 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
             if (const auto back = commit_.rollback(); !back.ok()) {  // MG-4855
                 r.error = makeConnectError(ConnectErrorKind::StoreFailed);
                 r.error.reason = "not_put_back";
+                r.offersSession = false;
                 r.error.message = "The connection could not be saved, and not everything could be put back: " + redacted(back.error().message, k) + ". " + why;
             }
         r.statusText = r.error.message;
@@ -588,10 +589,16 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     };
     if (auto s = commit_.yesStands(m); !s.ok()) return failStep(s.error(), false);  // MG-5303: nothing is stored yet
     commit_.keepModelList(v.models);  // MG-2576: kept with the settings by applyProfile
-    if (auto s = commit_.storeKey(k); !s.ok()) return failStep(s.error(), true);
+    const bool session = custody == KeyCustody::SessionOnly;
+    if (auto s = session ? commit_.beginSessionOnly() : commit_.storeKey(k); !s.ok()) {
+        r.offersSession = !session && commit_.keyStoreRefused();
+        return failStep(s.error(), true);
+    }
     if (auto s = commit_.recordConsent(m); !s.ok()) return failStep(s.error(), true);
     if (auto s = commit_.applyProfile(m); !s.ok()) return failStep(s.error(), true);
+    if (auto s = session ? commit_.keepForSession(k) : commit_.storedKeyEntered(); !s.ok()) return failStep(s.error(), true);
     r.connected = true;
+    r.sessionOnly = session;
     r.model = m;
     r.isOpus = v.selection.isOpus;
     r.pinned = v.selection.pinned;
@@ -600,6 +607,7 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     r.selection = selectionRecordOf(v.selection, !v.ok);
     r.announcement = r.selection.announcement;
     if (!r.announcement.empty()) r.notices.insert(r.notices.begin(), r.announcement);
+    if (session) r.notices.insert(r.notices.begin(), kSessionOnlyKeyText);
     r.statusText = "Connected: " + m.displayName;
     if (r.pinned) r.statusText += " (pinned model " + m.id + ")";
     else if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";

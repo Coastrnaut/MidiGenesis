@@ -832,6 +832,31 @@ private slots:
         QCOMPARE(dlg.outcome()->callRecord["usage"]["source"].asString(), std::string("entered"));
         QCOMPARE(startsIn(tmp).size(), 2);
     }
+    // MG-4439 US3: figures entered before the consent count for the send that follows it, and no usage is read for them.
+    void figuresEnteredBeforeTheConsentCount() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, false);
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(p.ok());
+        int asked = 0;
+        CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&asked](const QString&) { return ++asked == 1; });
+        dlg.show();
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(12);
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(34);
+        dlg.findChild<QPushButton*>("cliPreviewUseReadings")->click();
+        QVERIFY2(dlg.readingText().startsWith("Five-hour usage 12%, weekly usage 34% (source: entered"), qPrintable(dlg.readingText()));
+        QTest::qWait(300);
+        QCOMPARE(asked, 0);  // entering figures asks nothing and starts nothing
+        QCOMPARE(startsIn(tmp), QStringList{});
+        dlg.sendButton()->click();
+        QTRY_VERIFY2_WITH_TIMEOUT(dlg.outcome().has_value(), qPrintable(dlg.statusText()), 20000);
+        QCOMPARE(asked, 1);
+        QCOMPARE(dlg.outcome()->callRecord["usage"]["source"].asString(), std::string("entered"));
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(startsIn(tmp).size(), 1);  // the send alone
+        QVERIFY2(!startsIn(tmp)[0].contains("/usage"), qPrintable(startsIn(tmp)[0]));
+    }
     void proofRunCallsLeftAndPersonalCap() {
         QTemporaryDir tmp;
         CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
@@ -861,6 +886,53 @@ private slots:
         CliSendPreviewDialog damaged(route, p.value(), nullptr, [](const QString&) { return true; });
         QVERIFY2(damaged.callsLeftText().contains("Proof D sends left: not known (line 1 of proof-budget.jsonl is damaged"), qPrintable(damaged.callsLeftText()));
     }
+    // MG-1303 (CAP-0017 AC-3): the program, its version, the folder and the command are read before Claude Code is on. What was not shown is
+    // refused; nothing is started meanwhile. Planted fault: the box turns it on at once.
+    void turnedOnAfterItsSummary() {
+        QTemporaryDir tmp;
+        const QString record = tmp.filePath("rec.json"), work = tmp.filePath("work");
+        auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        CliProgram program = fakeProgramFor(record);
+        program.workRoot = work;
+        CliRouteSettingsPanel panel(route, [&](const QString&) -> std::optional<CliProgram> { return program; });
+        auto* setup = panel.findChild<QLabel*>("cliRouteSetup");
+        auto* turnOn = panel.findChild<QPushButton*>("cliRouteTurnOn");
+        QVERIFY(setup && setup->isHidden() && turnOn && turnOn->isHidden());
+        panel.chosenBox()->setChecked(true);
+        QVERIFY(!route->state().chosen && !panel.chosenBox()->isChecked());
+        QVERIFY(!setup->isHidden() && !turnOn->isHidden());
+        for (const QString& part : {QDir::toNativeSeparators(program.program), QString("0.0.0-fake"), QDir::toNativeSeparators(work), QString("claude -p "),
+                                    QString("--model <model>"), QString("--system-prompt <rules>"), QString("Input: <text>")})
+            QVERIFY2(setup->text().contains(part), qPrintable(part + "\n" + setup->text()));
+        // Another model since: the old text no longer counts, the new one is shown.
+        auto s = route->state().settings;
+        s.model = "claude-opus-5-5";
+        QVERIFY(route->setSettings(s).ok());
+        turnOn->click();
+        QVERIFY(!route->state().chosen && panel.statusText().startsWith("cli.route.setup_not_shown"));
+        QVERIFY2(setup->text().contains("--model claude-opus-5-5"), qPrintable(setup->text()));
+        QVERIFY(!route->turnOn("").ok() && !route->state().chosen);
+        turnOn->click();
+        QVERIFY2(route->state().chosen && panel.chosenBox()->isChecked(), qPrintable(panel.statusText()));
+        QVERIFY(setup->isHidden() && turnOn->isHidden());
+        const std::string sha = route->setupSummary().sha256;
+        QCOMPARE(route->state().setupSha256, sha);
+        QVERIFY(route->settingsLog().filter(QString::fromStdString("setup summary " + sha + " confirmed by the person")).size() == 1);
+        QVERIFY(!QFile::exists(record));  // the stand-in was never started
+        // It stays on after a restart; turning it on again asks to read again.
+        CliStudioRoute later(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+        QVERIFY(later.load().ok() && later.state().chosen && later.state().setupSha256 == sha);
+        panel.chosenBox()->setChecked(false);
+        QVERIFY(!route->state().chosen);
+        panel.chosenBox()->setChecked(true);
+        QVERIFY(!route->state().chosen && !setup->isHidden());
+        // No program: said, and it can't be turned on.
+        auto none = std::make_shared<CliStudioRoute>(tmp.filePath("other-route.json"), tmp.filePath("data2"));
+        CliRouteSettingsPanel missing(none, [](const QString&) -> std::optional<CliProgram> { return std::nullopt; });
+        missing.chosenBox()->setChecked(true);
+        QVERIFY(!none->state().chosen && missing.findChild<QPushButton*>("cliRouteTurnOn")->isHidden());
+        QVERIFY2(missing.statusText().contains("No AI connected"), qPrintable(missing.statusText()));
+    }
     void settingsSectionOptInAndAnnounced() {
         QTemporaryDir tmp;
         auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
@@ -880,8 +952,10 @@ private slots:
         }
         QCOMPARE(finds, 0);                        // nothing looked for until the person asks
         panel.chosenBox()->setChecked(true);
-        QVERIFY(route->state().chosen);
+        QVERIFY(!route->state().chosen);  // MG-1303: read first
         QCOMPARE(finds, 1);
+        panel.findChild<QPushButton*>("cliRouteTurnOn")->click();
+        QVERIFY(route->state().chosen);
         QVERIFY(panel.announcementText().contains("Claude Code (subscription) 0.0.0-fake"));
         // Missing program: the not-connected text.
         CliRouteSettingsPanel missing(route, [](const QString&) -> std::optional<CliProgram> { return std::nullopt; });

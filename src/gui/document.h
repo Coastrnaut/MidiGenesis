@@ -23,6 +23,7 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/private_marks.h"
@@ -39,6 +40,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/unreadable_drafts.h"
 #include "midigenesis/pianoroll/scoped_undo.h"
 
 class QTimer;
@@ -207,6 +209,7 @@ public:
         bool beforeUpgrade = false;
         int olderVersion = 0;  // MG-5235: the older version of a song file that needs the upgrade; 0: present version or no tables yet
         std::optional<Error> unreadable;  // MG-4909: busy or not readable now: not damaged, the open is refused
+        std::vector<ws::UnreadableDraftNote> drafts;  // MG-4743: every damaged draft of the song
         bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
@@ -384,11 +387,24 @@ public:
     Status saveDraft(const QString& key, const QString& text, bool stage = false);
     Status saveDraftOn(const QString& branchId, const QString& key, const QString& text);  // MG-4749: as a stage; also on a branch not shown
     std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
+    // MG-5220: what the song says about the drafts that were read when it was opened or the branch was changed.
+    bool restoredPlanApplied() const;      // a version of the branch was made from the restored song text
+    QString olderTextsBroughtBack() const;  // the sentence about texts that an earlier opening did not show; else empty
+    // MG-4743: the drafts that can't be read, newest first: at the opening every damaged one of the song and those of the branch
+    // shown; after a change of the branch those of that branch. The text for `drafts` names the version shown.
+    std::vector<ws::UnreadableDraftNote> unreadableDrafts() const;
+    QString unreadableDraftsText(const std::vector<ws::UnreadableDraftNote>& drafts) const;
+    // The saved text of the branch shown could not be checked: the sentence about it; else empty. draft() gives nothing of it then.
+    QString uncheckedDraftsText() const;
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
     Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)
+    qint64 checkpointInterval() const;                // MG-4387: ms between two attempts; 0 without a song folder
     Status checkpointStage();                         // writes a stage checkpoint now
     Status checkpointClose();                         // writes the close checkpoint now (MG-345 orders it after the flush)
+    // MG-4387: stores typed text that no checkpoint holds yet, before a run writes its own record. Nothing to store, a
+    // read-only song or no song folder: ok, nothing is written. After a failure the text stays marked and the timer tries again.
+    Status keepDraftsNow();
     const ws::CheckpointView* checkpointView() const;  // attached only, else null
 
     // ---- MG-344 journal maintenance (writable attached workspace only) ----
@@ -406,7 +422,18 @@ public:
     // file and offered when the song is opened again.
     // MG-3934: with `stayOpenWhenTakenBack` a close that finds the waiting edits refused stops with
     // "ws.shutdown.taken_back" after editsTakenBack; the next call finds nothing waiting and closes.
-    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false);
+    // MG-5402: with `wait` its writes share that waiting time; the wait for a store on its way counts too.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false,
+                    ws::WriteWait* wait = nullptr);
+    // MG-5402: true while the window closes. An automatic save runs then only beside an open question. Returns the value before.
+    // When the window stays, a save that was put off runs at once.
+    bool setClosing(bool closing);
+    // MG-5402: writes the edits that wait for their save into the file of the MG-4370 kept edits, before they have failed. The
+    // window calls it when a question of the close opens. The file goes when the edits are stored.
+    void keepWaitingEdits();
+    // Asked by an automatic save that is due. True: the window closes and another program holds the song, so the save comes later;
+    // it has not failed and nothing is told. Waits a quarter of a second at most, once in 5 s, so that the question answers.
+    bool heldWhileClosing();
 
     // ---- MG-4370 edits that could not be saved (contract: specs/4370-.../contracts/kept-edits.md) ----
     // While a refused or failed save leaves edits in the window, they also lie in a file of the song folder, or of the second
@@ -623,6 +650,7 @@ private:
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread
+    bool putOffDueSave();  // MG-5402: heldWhileClosing() for edits that are due; they are then in the file of the kept edits
     void startStore(ws::AsyncStoreJob job);
     void onStoreFinished(std::uint64_t ticket);    // queued from the writer thread
     ws::FlushResult settleStore(bool fromFlush);   // waits for the store in flight and applies its answer
@@ -700,9 +728,12 @@ private:
     std::optional<KeptFile> unsavedFile_;  // of this session, without the song
     std::uint64_t unsavedFileSeq_ = 0;     // displaySeq_ when it was written
     std::optional<std::uint64_t> givenUpSeq_;
+    std::optional<std::string> waitingOn_;  // MG-5402: the stored version that the edits of keepWaitingEdits() follow
     bool keptAtSessionEnd_ = false;
     QString keptSecondFolder_;
     QTimer* keepTimer_ = nullptr;
+    bool closing_ = false;  // MG-5402
+    qint64 askHeldAgainAt_ = 0;  // on clock_
     QTimer* saveTimer_ = nullptr;
     QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
     QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request

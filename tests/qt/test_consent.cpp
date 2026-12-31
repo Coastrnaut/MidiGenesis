@@ -315,11 +315,23 @@ void TestConsent::revokeCancelsInFlightAndQueuedWork() {
     std::vector<StructuredResponse> results;
     for (int i = 0; i < 3; ++i) queue.enqueue(req(), [&](const StructuredResponse& r) { results.push_back(r); });
     QCOMPARE(queue.pending(), 3);
-    QTimer::singleShot(300, [&] { store.revoke(gated.request()); });
-    QElapsedTimer t;
-    t.start();
+    // The revocation comes once the whole request is at the server, which never answers it. It writes to the disk on this same
+    // thread, so the 2 s of SC-002 start when it is done: `late` fires only if the request is still running then. A cancel that
+    // is noticed in time is due first, also on a machine that stands still for a while (Qt runs due timers in their order).
+    bool tooLate = false;
+    QTimer late, asked;
+    late.setSingleShot(true);
+    QObject::connect(&late, &QTimer::timeout, [&] { tooLate = true; });
+    QObject::connect(&asked, &QTimer::timeout, [&] {
+        if (srv.requests.isEmpty()) return;
+        asked.stop();
+        store.revoke(gated.request());
+        late.start(2000);
+    });
+    asked.start(10);
     queue.runAll();
-    QVERIFY2(t.elapsed() < 2300, qPrintable(QString::number(t.elapsed())));  // aborted within 2 s of the revocation at 300 ms (SC-002)
+    QVERIFY2(!asked.isActive(), "the request ended before the consent was revoked");
+    QVERIFY2(!tooLate, "2 s after the revocation the request was still running");
     QCOMPARE(results.size(), std::size_t(3));
     QCOMPARE(results[0].failure.kind, FailureKind::Cancelled);
     QCOMPARE(results[1].failure.kind, FailureKind::ConsentRequired);

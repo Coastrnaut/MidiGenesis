@@ -19,6 +19,7 @@ struct ProposalContext {
     std::vector<StableId> scopeTracks;  // ascending
     Tick begin = 0, end = 0;          // [begin, end)
     std::vector<StableId> readTracks;   // other tracks the proposal read; ascending
+    int earlyNotes = 0;                 // MG-5404: the proposal's rule for early first notes; 0 = start tick
     bool operator==(const ProposalContext&) const = default;
 };
 
@@ -66,7 +67,7 @@ struct DisjointAccept {
     bool placed = false;
 };
 
-// `head` with the scope tracks' notes starting in [begin, end) replaced by the proposal result's; ids kept unless the
+// `head` with the scope tracks' notes in [begin, end), by the proposal's own rule for early first notes (MG-5404), replaced by the proposal result's; ids kept unless the
 // head uses them (then allocated). A scope track missing on the head -> ws.proposal.context_stale.
 Result<Composition> placeOnHead(const Composition& head, const edit::ScopedProposal& proposal);
 

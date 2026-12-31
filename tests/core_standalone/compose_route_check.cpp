@@ -102,8 +102,8 @@ int checkWorkflowRequest() {
 // it is the song that the journeys had until then, note for note; the default leaves out six notes of the quiet breakdown.
 int checkJourneySong() {
     struct Want { bool earlier; std::size_t lead; const char* hash; };
-    for (const Want& w : {Want{true, 948, "58b4b84fb023b5a4a5c1d107883630efa80ff05a293913b376e16aed0e3d1ac3"},
-                          Want{false, 942, "621b47bea0c49d90181c835ab2e05764823417e3505885529076ca9ebfc32b92"}}) {
+    for (const Want& w : {Want{true, 948, "0a133b8e061e7beeb266447f026391e1376cf8620e367909606bb91fa1f75d7c"},
+                          Want{false, 942, "5251eb4e41a70dd52970c554fb9ccca3686973629c274595ee0eed2542c381f1"}}) {
         ws::MemoryWorkspaceStore store;
         auto svc = ws::WorkspaceService::create(store, "song").take();
         orch::FullSongOptions o;

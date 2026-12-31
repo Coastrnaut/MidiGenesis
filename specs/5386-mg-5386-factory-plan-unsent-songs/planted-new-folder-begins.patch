@@ -1,0 +1,14 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the new folder looks at the old one before its run begins (FR-014)
+Red: backlog.mg_5386.new_folder, "the run doesn't even begin"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1632,7 +1632,6 @@
+         if (!yes || !yes->contains("taken_from") || !((*yes)["taken_from"] == pin.value()["taken_from"]))
+             return R::fail("consent.required", "this plan took songs over from " + pin.value()["taken_from"]["run"].asString() +
+                                                    ", so it needs your approval first: `factory consent --run DIR --plan-sha256 SHA`; nothing was sent");
+-        if (auto s = checkTakeOverStands(run, firstSongs); !s.ok()) return R(s.error());
+     }
+     for (const Cell* c : first.value())  // MG-4833: only now, and only for these songs
+         if (auto s = frozen(c->number); !s.ok()) return R(s.error());

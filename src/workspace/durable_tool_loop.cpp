@@ -64,12 +64,7 @@ ai::StopReason stopReasonFromName(const std::string& name) {
     return S::Unknown;
 }
 ai::FailureKind failureKindFromName(const std::string& name) {
-    using K = ai::FailureKind;
-    for (K k : {K::None, K::Offline, K::PolicyRefused, K::ConsentRequired, K::CredentialMissing, K::InvalidRequest, K::Authentication,
-                K::Permission, K::NotFound, K::RateLimited, K::SpendLimit, K::Overloaded, K::ServerError, K::Timeout, K::Cancelled,
-                K::Network, K::MalformedResponse, K::Refusal, K::Unsupported, K::RemoteFallbackRefused, K::LimitExceeded, K::ContextExhausted})
-        if (ai::failureKindName(k) == name) return k;
-    return K::MalformedResponse;
+    return ai::failureKindFromName(name).value_or(ai::FailureKind::MalformedResponse);
 }
 
 std::string answerBytes(const ai::StructuredResponse& r) {

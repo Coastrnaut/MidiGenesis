@@ -10,6 +10,7 @@
 
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/owned_bars.h"
 #include "revision_checks.h"
 #include "specialist_util.h"
 
@@ -156,11 +157,12 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
         const int from = ps->startBar + (bar0 - sec->startBar);
         const int to = from + f.bars - 1;
         const Tick ws = c.timeMap.barToTick(bar0), we = c.timeMap.barToTick(bar0 + f.bars);
+        const OwnedBars window = ownedBars(c, ws, we);  // MG-5404
         auto windowNotes = [&](const Composition& comp) {
             std::vector<Note> v;
             if (const Track* t = detail::trackByName(comp, tr->name))
                 for (const auto& n : t->notes)
-                    if (n.start >= ws && n.start < we) v.push_back(n);
+                    if (window.contains(n)) v.push_back(n);
             return v;
         };
         const auto current = windowNotes(c);

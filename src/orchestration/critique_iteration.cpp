@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/theory/theory.h"
 #include "specialists/specialist_util.h"
 
@@ -327,6 +328,7 @@ RoundDecision decideIterationRound(const RoundDecisionInput& in) {
 
 int iterationCollateralNotes(const Composition& before, const Composition& after, const std::string& track, int bar, int bars) {
     const Tick a = before.timeMap.barToTick(std::max(0, bar - 1)), e = before.timeMap.barToTick(std::max(0, bar - 1) + std::max(1, bars));
+    const OwnedBars window = ownedBars(before, a, e);  // MG-5404
     struct Where {
         std::string track;
         Note note;
@@ -338,7 +340,7 @@ int iterationCollateralNotes(const Composition& before, const Composition& after
         return m;
     };
     const auto mb = index(before), ma = index(after);
-    auto outside = [&](const Where& w) { return w.note.start < a || w.note.start >= e || (!track.empty() && w.track != track); };
+    auto outside = [&](const Where& w) { return !window.contains(w.note) || (!track.empty() && w.track != track); };
     auto same = [](const Note& x, const Note& y) {
         return x.start == y.start && x.duration == y.duration && x.pitch == y.pitch && x.velocity == y.velocity && x.articulation == y.articulation;
     };
