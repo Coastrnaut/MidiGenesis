@@ -17,6 +17,12 @@
 
 namespace mg::tl {
 
+// MG-4079: which part of the selection the person chose last. What an AI action, the inspector and the roll go by.
+enum class SelectionPart : std::uint8_t { None, Notes, Range };
+// Why a part is set: by the person (click, drag, key, section marker, ...), or derived again after a song change, a
+// branch switch or a repaint. Derived never makes a part the newest one.
+enum class SelectionCause : std::uint8_t { Person, Derived };
+
 class SharedSelection {
 public:
     using Listener = std::function<void(const SharedSelection&)>;
@@ -34,32 +40,37 @@ public:
     bool clearTracks();
     bool reconcile(const Timeline& tl);  // drop tracks that are no longer lanes
 
-    // MG-435: at most one range scope. Setting an equal scope is a no-op (no notification).
+    // MG-4079: the part chosen last; never an empty one (the other part takes over). gesture() rises with every choice of
+    // the person that changed something, so a view can tell a choice from a part that was derived again.
+    SelectionPart newest() const { return newest_; }
+    std::uint64_t gesture() const { return gesture_; }
+
+    // MG-435: at most one range scope. Setting an equal scope is a no-op (no notification), unless the person makes it
+    // the newest part by that.
     const std::optional<RangeScope>& range() const { return range_; }
-    bool setRange(RangeScope r);  // leaves the shared notes alone; the views use chooseRange
-    // MG-2888: a person chose this range, also when it is the one that is set. The notes shared before it are dropped, so the range is what is
-    // selected; a piano roll then selects the range's notes that it can edit.
+    bool setRange(RangeScope r, SelectionCause cause = SelectionCause::Person);
+    // MG-2888: a person chose this range in a view. A choice also when it is set and newest already, so a piano roll selects its notes again.
     void chooseRange(RangeScope r);
-    // MG-2888: the same range worked out again after the song changed. It is no new choice, so selected notes stay.
-    bool renewRange(RangeScope r);
-    std::uint64_t rangeChoice() const { return rangeChoice_; }  // one more for every range set or chosen, not for a renewed one
     bool clearRange();
 
-    // MG-419: selected note IDs shared by every view (sorted unique; view state). Equal sets are no-ops.
+    // MG-419: selected note IDs shared by every view (sorted unique; view state). Equal sets are no-ops, as above.
     const std::vector<StableId>& notes() const { return notes_; }
-    bool setNotes(std::vector<StableId> ids);
+    bool setNotes(std::vector<StableId> ids, SelectionCause cause = SelectionCause::Person);
     bool clearNotes();
 
 protected:
     void changed();  // increments the serial and notifies
 
 private:
+    bool choose(SelectionPart part, SelectionCause cause, bool setChanged);  // the newest part after a set; notifies
+
     std::vector<StableId> tracks_;
     StableId active_ = 0;
     std::optional<RangeScope> range_;
     std::vector<StableId> notes_;
+    SelectionPart newest_ = SelectionPart::None;
+    std::uint64_t gesture_ = 0;
     std::uint64_t serial_ = 0;
-    std::uint64_t rangeChoice_ = 0;
     std::size_t nextToken_ = 1;
     std::map<std::size_t, Listener> listeners_;
 };

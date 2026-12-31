@@ -23,6 +23,7 @@ GestureResult refuse(const char* code, std::string message) {
 GestureResult changed(bool c) {
     GestureResult r;
     r.kind = c ? GestureResult::Kind::SelectionChanged : GestureResult::Kind::None;
+    r.chose = true;
     return r;
 }
 
@@ -143,7 +144,9 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
         marqueeBase_ = selection_;
         pressX_ = curX_ = x;
         pressY_ = curY_ = y;
-        return changed(cleared);
+        GestureResult result = changed(cleared);
+        result.chose = cleared;  // MG-4079: a lasso has only begun
+        return result;
     }
     // MG-415: never guess between overlapping editable notes. With two or more candidates the press uses a candidate
     // that is already selected; if none is (or the press is additive), the musician picks from a list first.
@@ -189,7 +192,9 @@ GestureResult RollGesture::press(const Scene& scene, const LayerOrder& order, co
     pressNote_ = target.noteId;
     pressX_ = x;
     pressY_ = y;
-    return changed(selection_ != before);
+    GestureResult result = changed(selection_ != before);
+    result.chose = !inSel;  // MG-4079: a note that is selected already may be dragged now, which is an edit; see release()
+    return result;
 }
 
 void RollGesture::move(const Scene& scene, const Viewport& vp, std::int64_t x, std::int64_t y) {
@@ -332,6 +337,7 @@ GestureResult RollGesture::release(const Scene& scene, const Viewport& vp, std::
         r.edit = makeEdit(pressKind_);
         rememberLength(scene, pressNote_, r.edit);
     }
+    r.chose = state_ == State::Pressed;  // MG-4079: a click without a drag chooses what is selected there
     reset();
     return r;
 }
@@ -459,7 +465,9 @@ GestureResult RollGesture::focusNote(const Scene& scene, StableId noteId) {
     if (!n || !scope_.contains(n->trackId) || !pitchShown(rows_, n->pitch)) return {};
     const bool moved = cursor_ != noteId;
     cursor_ = noteId;
-    return changed(moved);
+    GestureResult r = changed(moved);
+    r.chose = false;  // MG-4079: only the cursor moved
+    return r;
 }
 
 GestureResult RollGesture::extendCursorTo(const Scene& scene, bool first) {

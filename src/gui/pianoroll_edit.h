@@ -115,10 +115,9 @@ private:
     std::optional<mg::roll::QuantizePreview> preview_;
     mg::tl::SharedSelection* shared_ = nullptr;
     std::size_t sharedToken_ = 0;
+    QMetaObject::Connection onChosen_, onDropped_;  // MG-4079: the view's two selection signals
     bool publishing_ = false, adopting_ = false;
-    std::uint64_t lastRangeChoice_ = 0;  // MG-2888: what the shared selection said last
-    std::vector<StableId> lastNotes_;
-    bool hadRange_ = false;
+    std::uint64_t seenGesture_ = 0;  // MG-4079: the last choice in the shared selection that this roll took over or made
     std::vector<StableId> isolatedTracks_;  // MG-1562: sorted; empty = no track isolation
     std::vector<BarRange> isolatedBars_;    // MG-1562: sorted, not touching each other; empty = no bar isolation
     void keepIsolationValid(const Composition& song);
@@ -126,7 +125,7 @@ private:
     std::vector<mg::roll::TickRange> isolatedTicks(const Composition& song) const;
     QString isolationText(const Composition& song) const;
     Status checkStaysVisible(const mg::roll::NoteEdit& edit, const mg::roll::EditScope& scope) const;
-    void publishSelection();
+    void publishSelection(mg::tl::SelectionCause cause);
     void adoptShared(const mg::tl::SharedSelection& sel);
 };
 

@@ -189,7 +189,8 @@ void TestRangeKeepsSelection::wholeRangeStaysChosen() {
     r.clickNote(4);  // what was chosen before the range must not come back
     r.chooseBarsOneAndTwo();
     QCOMPARE(r.chosen(), r.all());
-    QVERIFY(r.shared.notes().empty());  // for the other views the bars are what is selected
+    QCOMPARE(r.shared.newest(), tl::SelectionPart::Range);  // for the other views the bars are what is selected
+    QCOMPARE(r.shared.notes(), std::vector<StableId>{r.lead[4]});  // MG-4079: the roll writes no notes of the bars there
     r.press(Qt::Key_Up);
     QCOMPARE(r.chosen(), r.all());
     r.press(Qt::Key_Up);
@@ -237,7 +238,8 @@ void TestRangeKeepsSelection::aSectionTwice() {
         QVERIFY(r.shared.range().has_value());
         QCOMPARE(r.shared.range()->tracks.size(), std::size_t(2));
         QCOMPARE(r.chosen(), r.all());
-        QVERIFY(r.shared.notes().empty());
+        QCOMPARE(r.shared.newest(), tl::SelectionPart::Range);
+        QCOMPARE(r.shared.notes(), std::vector<StableId>{r.lead[2]});  // of the click before; none of the bars
     }
     r.press(Qt::Key_Up);
     QCOMPARE(r.pitches(), (std::vector<int>{61, 62, 63, 64, 65, 66, 67, 68}));

@@ -62,40 +62,42 @@ bool SharedSelection::reconcile(const Timeline& tl) {
     return true;
 }
 
-bool SharedSelection::setRange(RangeScope r) {
-    if (range_ && *range_ == r) return false;
-    ++rangeChoice_;
-    return renewRange(std::move(r));
+bool SharedSelection::choose(SelectionPart part, SelectionCause cause, bool setChanged) {
+    const auto filled = [this](SelectionPart p) { return p == SelectionPart::Notes ? !notes_.empty() : p == SelectionPart::Range && range_.has_value(); };
+    const SelectionPart was = newest_;
+    if (cause == SelectionCause::Person && filled(part)) newest_ = part;
+    if (!filled(newest_))
+        newest_ = filled(SelectionPart::Notes) ? SelectionPart::Notes : filled(SelectionPart::Range) ? SelectionPart::Range : SelectionPart::None;
+    if (!setChanged && newest_ == was) return false;
+    if (cause == SelectionCause::Person && filled(part)) ++gesture_;
+    changed();
+    return true;
+}
+
+bool SharedSelection::setRange(RangeScope r, SelectionCause cause) {
+    const bool other = !range_ || !(*range_ == r);
+    if (other) range_ = std::move(r);
+    return choose(SelectionPart::Range, cause, other);
 }
 
 void SharedSelection::chooseRange(RangeScope r) {
-    ++rangeChoice_;
-    notes_.clear();
-    range_ = std::move(r);
+    if (setRange(std::move(r))) return;
+    ++gesture_;
     changed();
-}
-
-bool SharedSelection::renewRange(RangeScope r) {
-    if (range_ && *range_ == r) return false;
-    range_ = std::move(r);
-    changed();
-    return true;
 }
 
 bool SharedSelection::clearRange() {
     if (!range_) return false;
     range_.reset();
-    changed();
-    return true;
+    return choose(SelectionPart::Range, SelectionCause::Derived, true);
 }
 
-bool SharedSelection::setNotes(std::vector<StableId> ids) {
+bool SharedSelection::setNotes(std::vector<StableId> ids, SelectionCause cause) {
     std::sort(ids.begin(), ids.end());
     ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
-    if (ids == notes_) return false;
-    notes_ = std::move(ids);
-    changed();
-    return true;
+    const bool other = ids != notes_;
+    if (other) notes_ = std::move(ids);
+    return choose(SelectionPart::Notes, cause, other);
 }
 
 bool SharedSelection::clearNotes() { return setNotes({}); }

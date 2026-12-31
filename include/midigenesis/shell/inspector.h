@@ -32,6 +32,7 @@ struct InspectorSelection {
     StableId activeTrack = 0;      // 0 = none
     std::optional<tl::RangeScope> range;
     std::vector<StableId> notes;   // sorted unique
+    bool barsFirst = false;        // MG-4079: the range was chosen after the notes, so it is described instead of them
 };
 
 enum class InspectKind : std::uint8_t { Nothing, Track, Notes, Range };
@@ -97,7 +98,7 @@ std::string inspectorEditLabel(const InspectorEdit& edit);
 inline constexpr int kClashMinOverlap = 7;
 inline constexpr double kClashMinShare = 0.25;
 std::vector<analysis::Finding> inspectorFindings(const Composition& song, const midi::ImportReport* report);
-// The findings that overlap the selection (the inspect() precedence: notes by id, else the range by tick span, else
+// The findings that overlap the selection (the inspect() precedence: notes by id, else the range by tick span (the range first with barsFirst), else
 // the selected/active tracks plus song-wide findings; nothing selected = all), hard first, otherwise in input order.
 std::vector<analysis::Finding> findingsForSelection(const Composition& song, const std::vector<analysis::Finding>& findings,
                                                     const InspectorSelection& selection);

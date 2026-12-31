@@ -69,6 +69,9 @@ struct EditorContext {
     std::vector<StableId> tracks;  // selected tracks
     StableId activeTrack = 0;      // 0 = none
     int fromBar = 0, toBar = 0;    // 1-based inclusive section / range; 0 = none
+    // MG-4079: which part the person chose last, and the range's own tracks. Neither is written to the stored request.
+    tl::SelectionPart newest = tl::SelectionPart::None;
+    std::vector<StableId> rangeTracks;
     bool widened = false;          // MG-1584: the selected range did not start and end on bar lines (not serialized)
 };
 // MG-1584: the shared selection as an editor context, the same for every editor surface: notes, tracks, the active track
@@ -88,10 +91,14 @@ struct TargetAvailability {
     ContextTargetKind kind = ContextTargetKind::Selection;
     bool available = false;
     std::string code, reason;  // why not (ctx.empty, ctx.locked, ...)
+    std::string bars;          // MG-4079: "bar 20", "bars 4-6"; empty when not available
+    bool chosen = false;       // MG-4079: the target of the part that the person chose last
 };
 // Errors: ctx.empty (nothing to act on), ctx.locked (every target track locked), ctx.bars (outside 1..100000).
 Result<ContextTarget> resolveContextTarget(const Composition& song, const EditorContext& context, ContextTargetKind kind);
-std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);  // selection, section, track
+// Selection, section, track; with the bars chosen last (MG-4079) section, selection, track. The section target of bars
+// chosen last works on the range's tracks that have a note starting there, or on all of them when none has.
+std::vector<TargetAvailability> contextTargets(const Composition& song, const EditorContext& context);
 // MG-1584: the target's span [start of fromBar, end of toBar) through the song's meter-aware time map, and the line that
 // confirms it as a musical range, e.g. "bars 4-6 (bar 4 in 4/4, bars 5-6 in 3/4), from bar 4 beat 1 to the end of bar 6"
 // (plus "; the selection was widened to whole bars" when `widened`).
@@ -114,7 +121,8 @@ struct ContextActionRequest {
 };
 // MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
 // offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
-// (selection, section, track); nullopt when none is available.
+// (see contextTargets); nullopt when none is available, or when what the person chose last is refused (locked, MG-4079):
+// another target would be one that the person didn't ask for.
 ContextActionRequest contextActionRequest(const EditorContext& context, ContextActionKind action, ContextTargetKind target, std::uint64_t seed);
 std::optional<ContextTargetKind> toolbarTarget(const std::vector<TargetAvailability>& availability);
 // MG-3551 FR-006 (amendment 001): the words a right-click action starts with when the person has written none: the

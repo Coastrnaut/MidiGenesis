@@ -334,6 +334,9 @@ signals:
     void editRefused(const QString& code, const QString& message);
     void editApplied(const QString& label);
     void selectionChanged();
+    // MG-4079: the person selected notes here, also when they were selected already. Follows selectionChanged; that one also
+    // comes when notes drop out of the selection by themselves.
+    void selectionChosen();
     void placeReached(const mg::roll::Place& place);  // MG-2218: the listening position or the note cursor moved
     void sceneChanged();  // MG-423: emitted after setScene (song change)
     void isolateTracksRequested();  // MG-1562

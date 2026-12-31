@@ -31,7 +31,6 @@ using namespace mg::orch;
 namespace {
 
 constexpr ContextActionKind kActions[] = {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise};
-constexpr ContextTargetKind kTargets[] = {ContextTargetKind::Selection, ContextTargetKind::Section, ContextTargetKind::Track};
 
 // Literal object names (the UX inventory extracts them): one per action and target.
 void nameMenuItem(QAction* item, ContextActionKind a, ContextTargetKind t) {
@@ -167,14 +166,18 @@ QMenu* ContextAiActions::buildMenu(QWidget* editor) {
     const auto avail = contextTargets(snap.value().envelope.score, ctx);
     const bool readOnly = svc->readOnly();
     QPointer<QWidget> target = editor;
-    for (std::size_t ti = 0; ti < 3; ++ti) {
-        if (ti) menu->addSeparator();
+    const bool barsFirst = ctx.newest == tl::SelectionPart::Range;
+    for (const TargetAvailability& offer : avail) {  // MG-4079: what the person chose last comes first
+        if (!menu->isEmpty()) menu->addSeparator();
         for (ContextActionKind act : kActions) {
-            const ContextTargetKind tk = kTargets[ti];
-            const QString label = QString::fromStdString(contextActionLabel(act, tk));
+            const ContextTargetKind tk = offer.kind;
+            QString label = QString::fromStdString(contextActionLabel(act, tk));
+            // The notes chosen before the bars are not shown as selected any more, so the entry says where they are.
+            if (barsFirst && tk == ContextTargetKind::Selection && offer.available)
+                label = tr("%1 in %2").arg(label, QString::fromStdString(offer.bars));
             QString reason;
             if (readOnly) reason = tr("the project is open read-only");
-            else if (!avail[ti].available) reason = QString::fromStdString(avail[ti].reason);
+            else if (!offer.available) reason = QString::fromStdString(offer.reason);
             auto* item = menu->addAction(reason.isEmpty() ? label + QStringLiteral("...") : tr("%1 (%2)").arg(label, reason));
             nameMenuItem(item, act, tk);
             item->setEnabled(reason.isEmpty());

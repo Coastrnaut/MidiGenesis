@@ -1207,6 +1207,7 @@ void LayeredRollWidget::handle(const GestureResult& r) {
             break;
         }
     }
+    if (r.chose) emit selectionChosen();  // MG-4079
     if (!gesture_.pressed()) selectionHistory_.record(gesture_.selection());  // MG-1575
     syncPickList();
     updateAccessibleText();

@@ -2074,6 +2074,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4079: an AI action works on the bars or notes that were chosen last (tests/gui/test_mg4079_action_range.cpp,
+    # offscreen, stand-in model as a function; no network).
+    foreach(_ar "ac01_bars_after_a_note;barsAfterANote" "ac01_note_after_bars;noteAfterBars" "ac01_open_window_keeps_its_bars;openWindowKeepsItsBars"
+                "ac01_section_brings_its_tracks;sectionBringsItsTracks" "ac01_locked_choice_stops;lockedChoiceStops"
+                "ac01_clicks_in_the_roll;clicksInTheRoll")
+        list(GET _ar 0 _ar_name)
+        list(GET _ar 1 _ar_slot)
+        add_test(NAME backlog.mg4079.${_ar_name} COMMAND mg_studio_tests test_mg4079_action_range ${_ar_slot})
+        set_tests_properties(backlog.mg4079.${_ar_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4165: Vary, Regenerate and Revise use a connected local model (tests/gui/test_mg4165_local_context_actions.cpp,
     # offscreen, MOCK loopback model list and MOCK adapters behind the real chain; no network).
     foreach(_lc "backlog.mg4165.probe_local_binding;probeLocalBinding" "backlog.mg4165.ac01_local_route_offered;localRouteOffered"
