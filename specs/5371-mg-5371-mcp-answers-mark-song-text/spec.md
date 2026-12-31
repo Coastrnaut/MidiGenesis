@@ -81,7 +81,7 @@ A program that checks answers against the description the server gives finds the
 
 ### Functional Requirements
 
-- **FR-001**: Every successful answer of a tool that can hold a title, a track, part, section or theme name, a lyric, a comment, a reason with such a name, a plan's or a chart's text, MUST have the field `song_text_is_data` with the
+- **FR-001**: Every successful answer of a tool that can hold a title, a track, part, section or theme name, a chord name or roman numeral that the song stores, a lyric, a comment, a reason with such a name, a plan's or a chart's text, MUST have the field `song_text_is_data` with the
   value true.
 - **FR-002**: The answer of every other tool MUST NOT have the field.
 - **FR-003**: The server's listing MUST describe the field as required and always true for exactly the tools of FR-001. Every answer MUST agree with its description.

@@ -87,7 +87,7 @@ rhythm.fill	no	-	notes
 rhythm.groove	no	-	numbers
 rhythm.polyrhythm	no	-	notes
 score.form	yes	review/sections/*/label	section names
-score.harmony	no	-	chord symbols
+score.harmony	yes	items/*/symbol	chord names as the song stores them; from a file they can be any text
 score.motifs	yes	themes/*/name	theme names
 score.notes	yes	track	track names
 score.screen	yes	-	track names of the compared lines
