@@ -24,7 +24,7 @@
 
 ```text
 usage: midigenesis_studio [--workspace FOLDER] [--shell NAME] [--monitor FOLDER]
-  --workspace FOLDER   opens a song folder, or makes one
+  --workspace FOLDER   opens a song folder; it never makes one
   --shell NAME         classic starts the classic studio
   --monitor FOLDER     shows the runs in an experiment folder; opens no song
 ```
