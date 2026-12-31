@@ -94,9 +94,9 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - All chosen roles are offline by setting: no consent question is asked, nothing is sent, and the run is announced as offline. A resumed run in which that is so by now ends
   offline as well; what its roles answered before the stop is used (FR-010). If the AI of the run can't be used at all, the resume is refused and the run is kept, as MG-4765 says.
 - A record of an older version holds no settings of roles: the settings of now hold for the rest of the run.
-- **Limit: a run resumed in an older program.** An older program ignores the settings in a newer record. It resumes only when the person presses Resume there. It then follows the
-  connection of the run for every role, so it can send a paid request for a role that is saved as offline. It asks for consent only where none is stored. A program that is
-  already installed can't be changed from here; the guide names it. A resume in this version keeps the settings.
+- **A run with an offline role in an older program.** Such a program doesn't know the settings and would ask the AI for a role that is offline. So the record of a run
+  that holds an offline role has a name of its own (`mg.composer.resume/2`), which an older program doesn't know: it refuses to resume the run, and nothing is sent or paid. This program reads both names. The record of a run without an offline role keeps the
+  old name and can be resumed there. **Limit**: there the saved number of requests and the saved length of an answer don't hold; the run's own limit of requests does.
 - A record whose role settings can't be read isn't offered for resuming.
 - A song without a folder: no settings can be saved, so the run follows the rules of before.
 - The full disk: MG-4749 decides whether a run starts when its record can't be stored.
@@ -109,7 +109,7 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - **FR-002**: The saved number of requests and the saved output tokens per request MUST hold in every request of the role in a run, inside tool work and second reviews too. The lowest of all limits holds. After a stop and a resume, requests that the role had already sent MUST count against its number.
 - **FR-003**: Saved settings that can't be read MUST stop a run with the AI before anything is sent and before the consent question.
 - **FR-004**, **FR-005**: moved to MG-4589 (the total of a run and the sentence about its end).
-- **FR-006**: The record of a stopped run MUST hold the role settings of its start, and resuming uses them. The roles that were offline by setting and their reason MUST be in the session record's list of offline roles from MG-4735; there is no second list.
+- **FR-006**: The record of a stopped run MUST hold the role settings of its start, and resuming uses them. The roles that were offline by setting and their reason MUST be in the session record's list of offline roles from MG-4735; there is no second list. A role whose answer from before the stop was used (FR-010) isn't in it, because it was not done offline.
 - **FR-007**: Without saved settings every request MUST stay byte for byte as before. No text sent to an AI and no consent text changes.
 - **FR-008**: Role settings MUST say when nothing is saved for the role, and that a new run takes the saved settings. The guide MUST say what the settings do in a run. When a person chooses an AI for a role whose number of requests is 0, the form MUST offer 4.
 - **FR-009**: When both models have a name and the names differ, the reason MUST be: "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it." (research, 2026-12-25). In every other case of another AI it is "saved with another AI".

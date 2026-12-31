@@ -221,6 +221,8 @@ private slots:
     void savedRoleSettingsHoldAfterAStop();
     void answersOfOfflineRolesAreUsed_data();
     void answersOfOfflineRolesAreUsed();
+    void recordWithAnOfflineRoleHasItsOwnName_data();
+    void recordWithAnOfflineRoleHasItsOwnName();
 };
 
 // MG-3947: a run over a song with a locked track is resumed over that lock too.
@@ -541,6 +543,83 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
     QVERIFY2(said.contains(QStringLiteral("nothing new was sent for")), qPrintable(said));
     QCOMPARE(said.contains(QStringLiteral("The paid answer")), charges);
     QCOMPARE(svc2.resumeInfo().state, QStringLiteral("done"));
+}
+
+// MG-1313: a program of before reads only "mg.composer.resume/1" and would ask the AI for a role that is offline by its settings. So the
+// record of such a run has another name; the record of any other run keeps the old one, and this program reads both.
+void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName_data() {
+    QTest::addColumn<bool>("offline");
+    QTest::addColumn<QString>("name");     // what the run writes
+    QTest::addColumn<QString>("renamed");  // what the song holds at the next start ("" = the same)
+    QTest::addColumn<bool>("resumes");
+    const QString one = QStringLiteral("mg.composer.resume/1"), two = QStringLiteral("mg.composer.resume/2");
+    QTest::newRow("a role is offline") << true << two << QString() << true;
+    QTest::newRow("no role is offline") << false << one << QString() << true;
+    QTest::newRow("the old name with an offline role") << true << two << one << true;
+    QTest::newRow("a name that nobody knows") << true << two << QStringLiteral("mg.composer.resume/3") << false;
+}
+
+void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName() {
+    QFETCH(bool, offline);
+    QFETCH(QString, name);
+    QFETCH(QString, renamed);
+    QFETCH(bool, resumes);
+    const QString key = QStringLiteral("composer.resume");
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    ai::ProfileCapabilities caps;
+    caps.toolUse = true;
+    const auto chosen = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "resume-fixture", caps);
+    QVERIFY(chosen.ok());
+    const QString profile = QString::fromStdString(chosen.value().id);
+    DurableTask dt;
+    {
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 8));
+        if (offline) QVERIFY(saveForRoles(*doc.workspaceService(), chosen.value(), 0, "bass_specialist"));
+        const auto made = makeDurableTask(*doc.workspaceService());
+        QVERIFY(made.has_value());
+        dt = *made;
+        ComposerSessionService svc(&doc);
+        svc.setDurableLoopTaskResolver(resolverFor(dt.task));
+        svc.setDurableLoopSession(dt.session);
+        auto first = std::make_shared<Responder>(false, 1);
+        ComposerSessionService::StartParams p;
+        p.useProvider = true;
+        p.useTools = true;
+        p.providerCalls = 32;
+        p.roles = orch::aiSongSessionRoles();
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first, {}, profile), qPrintable(svc.statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
+        svc.cancel();
+        first->release = true;
+        waitIdle(svc);
+        const auto text = doc.draft(key);
+        QVERIFY(text.has_value());
+        const auto record = Json::parse(text->toStdString());
+        QVERIFY(record.ok());
+        QCOMPARE(QString::fromStdString(record.value()["schema"].asString()), name);
+        if (!renamed.isEmpty()) {
+            QVERIFY(doc.saveDraft(key, QString(*text).replace(name, renamed)).ok());
+            QVERIFY(doc.flushAutosave());
+        }
+    }
+    StudioDocument doc2;
+    QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc2(&doc2);
+    svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
+    svc2.restoreFromWorkspace();
+    auto second = std::make_shared<Responder>(false, -1);
+    QCOMPARE(svc2.resumeInfo().available, resumes);
+    QCOMPARE(svc2.resumeRun(second, {}, profile), resumes);
+    if (!resumes) {
+        QCOMPARE(second->calls(), 0);
+        return;
+    }
+    waitIdle(svc2);
+    QVERIFY(second->calls() > 0);
+    if (offline) QVERIFY(!second->byRole().contains("bass_specialist"));
 }
 
 MG_QTEST_MAIN(test_composer_resume_run, TestComposerResumeRun)

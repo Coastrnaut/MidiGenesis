@@ -49,6 +49,7 @@
   [planted: an offline role gets no provider in a resumed run; the run done although the answer wasn't read] (FR-010)
 - [ ] T021 [US1] Stored answers of offline roles: `contextFor`, `attachTools`, `secondReview` in src/orchestration/coordinator.cpp, `storedOnly` in src/orchestration/durable_role_loops.cpp, `noteStoredRoles`, `tellStoredRoles` and
   `settleResumeRecord` in src/gui/composer_session.cpp (FR-010)
+- [ ] T022 [US1] `mg.composer.resume/2` for a record with an offline role, both names read, in src/gui/composer_session.cpp; test `recordWithAnOfflineRoleHasItsOwnName` in tests/gui/test_composer_resume_run.cpp [planted: the old name written] (FR-006)
 
 ## Phase 5: Pages and proof
 

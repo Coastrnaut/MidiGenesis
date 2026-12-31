@@ -505,7 +505,8 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   - A role for which nothing is saved follows the run.
   - If the saved settings can't be read, a run with the AI doesn't start and nothing is sent.
   - A stopped run keeps the settings of its start when you resume it. A role that you have since set or handed to offline
-    stays offline too. An older version of the program doesn't know this record and would resume without the settings.
+    stays offline too. What it answered before the stop is still used, and nothing new is sent for it. An older version of
+    the program can't read the record of a run with an offline role, so it doesn't resume that run and sends nothing for it.
 - **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
   check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
   asked, compares a metric family with and without the change); it stores and changes nothing.

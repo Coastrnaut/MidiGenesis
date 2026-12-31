@@ -173,6 +173,9 @@ bool awaiting(orch::ProposalStatus s) { return s == orch::ProposalStatus::Staged
 // MG-611 follow-up: the resume record of a durable run (workspace draft; no provider, consent or credential data).
 constexpr const char* kResumeDraftKey = composer::kRunRecordDraftKey;
 constexpr const char* kResumeSchema = "mg.composer.resume/1";
+// MG-1313: a run with a role that is offline by its settings. A program that doesn't know these settings would ask the AI for the role, and
+// it could be paid for; it doesn't know this name either, so it refuses to resume the run.
+constexpr const char* kResumeSchemaOffline = "mg.composer.resume/2";
 constexpr std::size_t kMaxResumePlanBytes = 256 * 1024;
 
 // MG-4378: a proposal of the run is the person's own step. A run without a usable id (an older record) stores as before.
@@ -2795,7 +2798,8 @@ void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
 
 std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record) {
     Json j = Json::object();
-    j["schema"] = kResumeSchema;
+    const bool offlineRole = std::any_of(record.roleLimits.begin(), record.roleLimits.end(), [](const auto& l) { return l.second.offline; });
+    j["schema"] = offlineRole ? kResumeSchemaOffline : kResumeSchema;
     j["run"] = record.run;
     j["session"] = record.session;
     j["plan"] = record.plan.size() <= kMaxResumePlanBytes ? record.plan : std::string();
@@ -2875,7 +2879,8 @@ void ComposerSessionService::loadResumeRecord() {
     if (!text) return;
     recordUnreadable_ = true;  // MG-4783: until all of it is read; a run that can't be named is no "nothing was sent"
     auto j = Json::parse(text->toStdString());
-    if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kResumeSchema) return;  // never guessed
+    if (!j.ok() || !j.value().isObject()) return;
+    if (const std::string schema = j.value()["schema"].asString(); schema != kResumeSchema && schema != kResumeSchemaOffline) return;  // never guessed
     const Json& v = j.value();
     ResumeRecord r;
     r.run = v["run"].asString();
