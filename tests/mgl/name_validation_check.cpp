@@ -172,7 +172,7 @@ void nameCases() {
     check(commit("", readText("clean.mgl")).ok, "a clean plan commits");
 }
 
-// Every plan of the version corpus that loads (T011): no invisible code point in a title, and no reserved name but the section
+// Every plan of the version corpus that loads as it stands (T011): no invisible code point in a title, no reserved name but the section
 // THEME of one plan that the corpus holds in both forms. A new corpus plan with a finding is named here.
 void corpusCases(const std::string& corpus) {
     const auto manifest = Json::parse(readText("manifest.json", corpus));
@@ -181,11 +181,12 @@ void corpusCases(const std::string& corpus) {
     std::size_t loaded = 0;
     std::vector<std::string> found;
     for (const Json& e : manifest.value()["entries"].asArray()) {
-        if (e["expect"]["outcome"].asString() == "refused") continue;  // a later version's plan doesn't load
+        // Only a plan that loads as it stands: a round 1 plan is migrated first, a later version's plan is refused.
+        if (e["expect"]["outcome"].asString() != "accepted") continue;
         ++loaded;
         for (const auto& f : mgl::nameFindings(parse(readText(e["file"].asString(), corpus)))) found.push_back(e["id"].asString() + ": " + f.message);
     }
-    check(loaded >= 27, "plans of the corpus that load: " + std::to_string(loaded));
+    check(loaded >= 25, "plans of the corpus that load: " + std::to_string(loaded));
     for (const auto& f : found) {
         std::printf("corpus %s\n", f.c_str());
         check(f == "r1-reference-plan-loose: section name THEME is a reserved MGL word" ||
