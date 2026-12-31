@@ -35,7 +35,7 @@
 ## Phase 4: Polish
 
 - [X] T010 Build `mg_core_tests` through the build token (`--target mg_core_tests`, `-j 5`); run the feature regex, the regression regex, and `ctest --preset agent-ninja-product` because a CMake file changed (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: 4 of 4 feature tests and 4 of 4 regression tests Passed, and the whole product run with them, 5987 of 5987)
-- [ ] T011 Confirm `git diff` touches no stored fixture, record or golden file (FR-004) (2026-12-30: file lists of abf5523d81 and ec8af64b69 in C:/GIT/MidiGenesis-tmp/closeout/mg3111-t011-files.log: none among them)
+- [x] T011 (a reading; independent reader: yes, listed the files himself, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Confirm `git diff` touches no stored fixture, record or golden file (FR-004) (2026-12-30: file lists of abf5523d81 and ec8af64b69 in C:/GIT/MidiGenesis-tmp/closeout/mg3111-t011-files.log: none among them)
 
 ## Dependencies
 
