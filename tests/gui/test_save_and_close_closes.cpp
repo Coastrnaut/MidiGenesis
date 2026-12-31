@@ -167,6 +167,9 @@ private:
     void openSong();          // start screen > the song in the recent list > Open
     SessionControlsBar* runControls();  // the Run controls tab of the composer panel
     QString newestRecord();   // the reason of the newest checkpoint on main, read by a second connection
+    // What the record of the run holds under the key: the newest stage checkpoint with a draft on main that names the newest version. A record
+    // without the text hides nothing, so the text that comes back at the next opening doesn't show whether Pause or "Save & close" kept it.
+    QString keptByTheRun(const QString& key);
     void press(SessionControlsBar* bar) { bar->findChild<QPushButton*>(QStringLiteral("sessionSaveClose"))->click(); }
 
     std::unique_ptr<QTemporaryDir> dir_;
@@ -246,6 +249,23 @@ QString TestSaveAndCloseCloses::newestRecord() {
     const auto last = song.value().latestCheckpoint("main");
     if (!last.ok() || !last.value()) return QStringLiteral("none");
     return QString::fromStdString(std::string(ws::checkpointReasonName(last.value()->record.reason)));
+}
+
+QString TestSaveAndCloseCloses::keptByTheRun(const QString& key) {
+    auto store = ws::SqliteWorkspaceStore::open(QDir(song_).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+    if (!store.ok()) return QStringLiteral("unreadable");
+    auto song = ws::WorkspaceService::open(*store.value());
+    if (!song.ok()) return QStringLiteral("unreadable");
+    const auto head = song.value().snapshot("main");
+    const auto records = song.value().draftCheckpoints("main", 100);
+    if (!head.ok() || !records.ok()) return QStringLiteral("unreadable");
+    for (const auto& r : records.value()) {
+        if (r.reason != ws::CheckpointReason::Stage || !(r.revision == head->revision.id)) continue;
+        const auto text = song.value().draftOf(r);
+        const auto drafts = text.ok() ? ws::DraftBundle::parse(text.value()) : Result<ws::DraftBundle>(text.error());
+        return QString::fromStdString(drafts.ok() ? drafts->get(key.toStdString()).value_or("no text") : std::string("unreadable"));
+    }
+    return QStringLiteral("no record");
 }
 
 void TestSaveAndCloseCloses::closesTheStudio_data() {
@@ -399,6 +419,9 @@ void TestSaveAndCloseCloses::pausedThenStopped() {
     QVERIFY(!QTest::currentTestFailed() && stored());
     pause(bar);
     QVERIFY2(bar->lastState()->status == ws::SessionStatus::Paused, qPrintable(bar->statusText()));
+    QVERIFY(keptByTheRun(kBriefKey).contains(QStringLiteral("A slow waltz")));
+    QCOMPARE(keptByTheRun(kProviderKey), providerText());
+    QVERIFY(keptByTheRun(QStringLiteral("mgl.source")).contains(QStringLiteral("typed before the pause")));
     (void)stopAndOpenAgain();
     if (QTest::currentTestFailed()) return;
     QVERIFY(briefHas(QStringLiteral("A slow waltz")));
@@ -412,6 +435,7 @@ void TestSaveAndCloseCloses::pausedOtherBranchAndBack() {
     typeBrief(QStringLiteral("A slow waltz"));
     QVERIFY(!QTest::currentTestFailed() && stored());
     pause(bar);
+    QVERIFY(keptByTheRun(kBriefKey).contains(QStringLiteral("A slow waltz")));
     StudioDocument* doc = w_->document();
     QVERIFY(doc->workspaceService()->createBranch("other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
     QVERIFY(doc->switchBranch(QStringLiteral("other")));
@@ -444,6 +468,7 @@ void TestSaveAndCloseCloses::pausedLate() {
     QVERIFY(mgtest::moveTask(sessions, session_, "form@song", orch::TaskState::Succeeded, work, done).ok());
     QVERIFY(sessions.load(session_).value().record.status == ws::SessionStatus::Paused);
     QVERIFY(newestRecord() != QStringLiteral("timer"));  // the pause has written its record after the window's
+    QVERIFY(keptByTheRun(kBriefKey).contains(QStringLiteral("A slow waltz in three")));
     (void)stopAndOpenAgain();
     if (QTest::currentTestFailed()) return;
     QVERIFY(briefHas(QStringLiteral("A slow waltz in three")));
@@ -468,6 +493,7 @@ void TestSaveAndCloseCloses::pausedThenSaveClose() {
         QTRY_VERIFY2_WITH_TIMEOUT(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()), 10000);
         QVERIFY(fault.run(QStringLiteral("DROP TRIGGER full")));
     }
+    QVERIFY(keptByTheRun(kBriefKey).contains(QStringLiteral("A slow waltz")));  // the record of "Save & close", made for the new version
     (void)stopAndOpenAgain();
     if (QTest::currentTestFailed()) return;
     QCOMPARE(QString::fromStdString(w_->document()->comp().title), QStringLiteral("Changed while paused"));
@@ -492,15 +518,17 @@ void TestSaveAndCloseCloses::typedNotStored() {
     QVERIFY(bar);
     typeBrief(QStringLiteral("A slow waltz"));
     if (QTest::currentTestFailed()) return;
-    OtherProgram fault(song_);
-    QVERIFY(fault.run(refuse("manual")));
-    pause(bar);
-    QVERIFY(bar->lastState()->status == ws::SessionStatus::Paused);  // the pause comes all the same
-    QVERIFY2(bar->statusText().startsWith(QStringLiteral("Pause requested.")), qPrintable(bar->statusText()));
-    QVERIFY2(bar->statusText().contains(QStringLiteral("What you typed is not kept yet (")), qPrintable(bar->statusText()));
-    QVERIFY2(bar->statusText().endsWith(QStringLiteral("The studio tries again every 2 seconds.")), qPrintable(bar->statusText()));
-    QVERIFY(stored());  // the timer's next record has it
-    QVERIFY(fault.run(QStringLiteral("DROP TRIGGER full")));
+    {  // the second connection is closed before the song is opened again
+        OtherProgram fault(song_);
+        QVERIFY(fault.run(refuse("manual")));
+        pause(bar);
+        QVERIFY(bar->lastState()->status == ws::SessionStatus::Paused);  // the pause comes all the same
+        QVERIFY2(bar->statusText().startsWith(QStringLiteral("Pause requested.")), qPrintable(bar->statusText()));
+        QVERIFY2(bar->statusText().contains(QStringLiteral("What you typed is not kept yet (")), qPrintable(bar->statusText()));
+        QVERIFY2(bar->statusText().endsWith(QStringLiteral("The studio tries again every 2 seconds.")), qPrintable(bar->statusText()));
+        QVERIFY(stored());  // the timer's next record has it
+        QVERIFY(fault.run(QStringLiteral("DROP TRIGGER full")));
+    }
     (void)stopAndOpenAgain();
     if (QTest::currentTestFailed()) return;
     QVERIFY(briefHas(QStringLiteral("A slow waltz")));

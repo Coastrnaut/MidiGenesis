@@ -2843,7 +2843,8 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_damaged_draft_opens PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_dd "ac01_damaged_draft_opens;damagedNewestDraftOpens" "ac02_other_branch;damagedDraftOnAnotherBranch"
                 "many_under_newer_records;manyUnderNewerRecords" "no_draft_opens_writable;noDraftAtAllOpensWritable"
-                "whole_newest_draft;songWithoutDamageSaysNothing")
+                "whole_newest_draft;songWithoutDamageSaysNothing" "text_not_checked;opensWhenTextCannotBeChecked"
+                "text_not_checked_at_switch;switchesWhenTextCannotBeChecked" "nothing_on_an_older_text;nothingBuiltOnAnOlderText")
         list(GET _dd 0 _dd_name)
         list(GET _dd 1 _dd_slot)
         add_test(NAME backlog.mg_4743.${_dd_name} COMMAND mg_studio_tests test_damaged_draft_opens ${_dd_slot})
