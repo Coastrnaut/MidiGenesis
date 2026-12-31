@@ -3372,6 +3372,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
         set_tests_properties(${_mg4574_name} PROPERTIES PASS_REGULAR_EXPRESSION "factory_plan_argv: OK ${_mg4574}" TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5375: what is said and counted when the planned command line has changed (the fake claude only).
+    mg_test_program(mg_qt_tests factory_way_on cli/factory/test_factory_way_on.cpp)
+    target_link_libraries(factory_way_on PRIVATE Qt6::Core mg_core)
+    target_compile_definitions(factory_way_on PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_way_on)
+    add_dependencies(factory_way_on midigenesis_ws)
+    foreach(_mg5375 IN ITEMS pause:pause advice_followed:advice old_folder:old_folder count:count covers:covers)
+        string(REPLACE ":" ";" _mg5375 "${_mg5375}")
+        list(GET _mg5375 0 _mg5375_name)
+        list(GET _mg5375 1 _mg5375_mode)
+        add_test(NAME backlog.mg_5375.${_mg5375_name} COMMAND mg_qt_tests factory_way_on ${_mg5375_mode})
+        set_tests_properties(backlog.mg_5375.${_mg5375_name} PROPERTIES PASS_REGULAR_EXPRESSION "factory_way_on: OK ${_mg5375_mode}" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4698 part 1 cli.factory_job_object_<mode>: a factory call whose job object cannot be made is ended before the
     # request and refused (cli.job_object, not started, the run pauses); a program that ended by itself keeps its result.
     # The job object exists on Windows only. The fake claude only; never the real claude or the network.
