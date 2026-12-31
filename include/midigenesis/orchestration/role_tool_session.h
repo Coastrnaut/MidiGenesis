@@ -53,6 +53,8 @@ struct RoleToolPolicy {
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
     std::shared_ptr<std::atomic<bool>> cancelled;  // set by the session's cancel; refuses further turns
     ContentScope contentScope = ContentScope::LiteralNotes;  // MG-1227: statistics_only withholds note-event tools
+    // MG-4315: the program sends every song with track names withheld; true only where the provider chain shares them.
+    bool trackNamesShared = false;
     // True when `role` may use tools under this policy (enabled, not switched off, has a session set).
     bool allows(std::string_view role) const;
     int turns() const;

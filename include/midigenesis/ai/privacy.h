@@ -77,6 +77,8 @@ std::string minimalScoreContext(const Composition& c, const PrivacyPolicy& p, Re
 // MG-611/MG-179 privacy fix: the song's tracks with their "<role> <n>" alias, numbered per role in track order exactly
 // as minimalScoreContext and the scoped context name them.
 std::vector<TrackAlias> songTrackAliases(const Composition& c);
+// MG-4315: the alias of each track, in track order ("lead 1").
+std::vector<std::string> trackAliasNames(const Composition& c);
 // The aliases that are applied: a track is left out when its name is empty, already its alias, or a role name (any
 // case; it says nothing private and replacing it would rewrite role fields); later duplicates of a name are left out.
 std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tracks);

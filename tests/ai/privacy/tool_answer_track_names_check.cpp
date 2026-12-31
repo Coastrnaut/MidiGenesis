@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/ai/privacy.h"
@@ -155,6 +156,7 @@ Run run(const Song& song, Change change, bool planName, bool share) {
     ai::SongScopedProvider scoped(filter, snap->project.score, {});
     auto roles = std::make_shared<orch::RoleToolPolicy>();
     roles->maxTurnsPerRole = 8;
+    roles->trackNamesShared = share;
     orch::RoleToolSession session("harmony_specialist", snap, roles);
     ai::StructuredRequest req;
     req.model = "probe";
@@ -232,11 +234,58 @@ void withheld() {
                 }
 }
 
+const mg::mgl::TxOp* stagedOp(const Run& r) {
+    return r.staged.size() == 1 && r.staged[0].request.transaction.ops.size() == 1 ? &r.staged[0].request.transaction.ops[0] : nullptr;
+}
+
+// (a) Names shared: a long name stays one line of at most 64 bytes in both answers, accepted or refused.
+// (c) The name that the model was given means the same track in its next call, shared or not.
+void usable() {
+    for (const Named& n : kNamed)
+        for (const bool share : {false, true}) {
+            const std::string how = std::string(share ? "shared, " : "withheld, ") + n.what;
+            const Run taken = run({n.name, n.other, Lock::None}, Change::Settings, false, share);
+            const auto* op = stagedOp(taken);
+            check(op && op->track == n.name, how + ": the model's change reaches the track that it was told of: " + taken.proposal);
+            check(taken.draft.find("\"track:" + taken.given + "\"") != std::string::npos || taken.given.find_first_of("\"\\") != std::string::npos,
+                  how + ": the draft's answer has the name of the summary: " + taken.draft);
+            const Run refused = run({n.name, n.other, Lock::Track}, Change::Settings, false, share);
+            check(refused.staged.empty() && refused.proposal.rfind("refused, nothing staged", 0) == 0, how + ": a locked track refuses: " + refused.proposal);
+            check(refused.proposal.find(refused.given) != std::string::npos, how + ": the refusal has the name of the summary: " + refused.proposal);
+            if (n.name.size() <= 64) continue;
+            for (const Run* r : {&taken, &refused})
+                check(r->given.size() <= 64 && lower(r->sent).find(lower(n.name.substr(0, 65))) == std::string::npos, how + ": more than 64 bytes left: " + r->draft);
+        }
+}
+
+// (d) Ordinary names: the answers as they were before MG-4315's change.
+void ordinary() {
+    const char* staged = "\"id\":\"t1\",\"note\":\"handed to the session's review; the person approves or rejects it; nothing changed yet\",\"staged\":true}";
+    for (const auto& [name, share, shown] : {std::tuple{"MEL", false, "lead 1"}, std::tuple{"MEL", true, "MEL"}, std::tuple{"Qx", true, "Qx"}}) {
+        const std::string t = shown, how = std::string(name) + (share ? " shared" : " withheld");
+        const Run settings = run({name, "BASS", Lock::None}, Change::Settings, false, share);
+        const std::string whole = "\"footprint\":[\"track:" + t + "\",\"plan@/tracks/0/program\"],";
+        check(settings.draft == "{\"accepted\":true,\"engine_swap_count\":0," + whole + "\"issues\":[],\"kind\":\"transaction\"}", how + ": " + settings.draft);
+        check(settings.proposal == "{\"engine_swap_count\":0," + whole + staged, how + ": " + settings.proposal);
+        const Run notes = run({name, "BASS", Lock::None}, Change::Notes, false, share);
+        const std::string bars = "\"footprint\":[\"" + t + "@1\",\"" + t + "@2\"],";
+        check(notes.draft == "{\"accepted\":true,\"engine_swap_count\":0," + bars + "\"issues\":[],\"kind\":\"transaction\"}", how + ": " + notes.draft);
+        const Run locked = run({name, "BASS", Lock::Track}, Change::Settings, false, share);
+        const std::string why = "orch.songtool.change: MGL refused the transaction: [mgl.tx.locked_track] adjust_track: track '" + t + "' is locked (nothing was changed)";
+        check(locked.draft == "{\"accepted\":false,\"issues\":[\"" + why + "\"],\"kind\":\"transaction\"}", how + ": " + locked.draft);
+        check(locked.proposal == "refused, nothing staged: " + why, how + ": " + locked.proposal);
+        const Run bars2 = run({name, "BASS", Lock::Bars}, Change::Notes, false, share);
+        check(bars2.proposal == "refused, nothing staged: orch.songtool.locked: lock violation: region:rl1", how + ": " + bars2.proposal);
+    }
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(tool_answer_track_names_check, int argc, char** argv) {
     show = argc > 1 && std::string(argv[1]) == "--show";
     withheld();
+    usable();
+    ordinary();
     if (failures) return 1;
     std::printf("tool_answer_track_names_check: OK\n");
     return 0;
