@@ -10,7 +10,7 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vec
 ```
 
 Every accepted or attempted entry has `source_response`; without a request record of the window it says `recorded: false`, and
-an offline window always names `offline_engine`. Existing fields (window,
+an offline window names `offline_engine`. A never-attempted entry has `not_sent_reason` and no source. Existing fields (window,
 index, route, status, class, attempts, tool_calls, stopped_at_tool_limit, notes_added) keep their values.
 
 ## Shown to a person (FR-007, FR-008)
