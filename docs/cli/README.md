@@ -3557,12 +3557,16 @@ import):
   shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
   tracks the header names; when the file has more, it names those it left out (`import.tracks_left_out`, up to 256 names), and it says so
   when there are bytes after the end mark of a track (`import.bytes_left_out`).
-- **Instruments** (MG-4868): where you import a file or export it (`midigenesis_ws import` and `reimport`, `midigenesis export`, the
-  Studio's import), a part without its own program change at the start gets the one that another track sets for its channel and
+- **Instruments** (MG-4868): where you import a file (`midigenesis_ws import` and `reimport`, the Studio's import) or a command of
+  `midigenesis` writes or plays the song (`export`, `midi-export`, `export-guided`, `av`, `part-clip`, `render`, `harmonize`, `restyle`,
+  `shape`, `beat-feel`, `kick-lock`, `song-from-source`), a part without its own program change at the start gets the one that another track sets for its channel and
   port at the start, for example a set-up track without notes. A part whose first program change comes later gets no other sound
   before it. `import.program_unused` names the channels with an instrument on which no part plays. After the start of the song a
   bank select that stands before a program change stays before it. A song that was imported earlier keeps what it has: import the
-  file again to get its instruments. Commands that only analyse a file read it as before.
+  file again to get its instruments and the order of bank and program. Commands that only analyse a file read it as before, and so do
+  `lanes export`, `lanes album`, `seam-preview`, `mgl decompile` and `chart-import`: they don't see the instruments of a set-up track.
+  A song from two MIDI ports is exported as two files. `reimport` of one of them gives a version with the parts of that file only, names
+  the others as left out, and keeps the version before it.
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
