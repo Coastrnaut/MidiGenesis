@@ -185,11 +185,11 @@ composer::SongBrief BriefPanel::brief() const {
 }
 
 void BriefPanel::setBrief(const composer::SongBrief& b) {
-    show(b);
+    showBrief(b);
     edited();
 }
 
-void BriefPanel::show(const composer::SongBrief& b) {
+void BriefPanel::showBrief(const composer::SongBrief& b) {
     loading_ = true;
     prompt_->setPlainText(qs(b.prompt));
     loadedPrompt_ = prompt_->toPlainText().toStdString();  // as read back from the widget (Qt normalises line ends)
@@ -231,7 +231,7 @@ void BriefPanel::reload() {
         status_->setText(tr("The stored brief could not be read (%1); it was left unchanged.").arg(qs(b.error().code)));
         return;
     }
-    show(b.value());  // showing a brief stores nothing
+    showBrief(b.value());  // showing a brief stores nothing
     updateIssues();
 }
 
@@ -249,7 +249,7 @@ void BriefPanel::followDraft() {
     const auto stored = doc_->draft(QString::fromLatin1(composer::kBriefDraftKey));
     if (sameSong && !otherBranch && stored == seen_) return;
     if (otherBranch && unstored_) return noteStored();  // typed in a read-only song: kept only here
-    if (otherBranch || stored) show(composer::SongBrief{});  // no brief of the other branch stays behind an unreadable one
+    if (otherBranch || stored) showBrief(composer::SongBrief{});  // no brief of the other branch stays behind an unreadable one
     reload();
 }
 

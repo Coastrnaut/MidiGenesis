@@ -49,7 +49,7 @@ private:
     void edited();
     void followDraft();
     void noteStored();
-    void show(const composer::SongBrief& b);
+    void showBrief(const composer::SongBrief& b);
     void updateIssues();
 
     StudioDocument* doc_;
