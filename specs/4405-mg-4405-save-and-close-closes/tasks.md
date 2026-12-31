@@ -35,7 +35,7 @@
 - [X] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp (own-3.log)
 - [X] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do (own-3.log)
 - [X] T011 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt)
-- [ ] T012 Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
+- [x] T012 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: test_session_controls_bar no. 2094, test_pause_resume no. 1425, core.pause_resume no. 1219, test_studio_shutdown no. 2129, test_studio_recovery no. 2127, test_mg4350_recovery_every_door no. 1940, test_unsaved_answer_kept no. 2147, docs.guide_ai_composer no. 3668, governance.interface_index no. 877 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d) Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
 
 ## Dependencies
 
