@@ -53,6 +53,7 @@ public:
     bool reject(const QString& reason);
     bool createAlternative(const QString& name);
     bool start(ws::SessionMode mode, const QString& branch);
+    void setBranch(const QString& name);   // MG-4958: the branch in front, for the Branch field that the person has not edited
     bool openPlan(const QString& planId);  // load a stored plan into the form
     void newPlan();                        // default draft, not stored
     // MG-466 follow-up: a new unsaved plan filled with `d` (from the brief or the plan card); `source` names it in the

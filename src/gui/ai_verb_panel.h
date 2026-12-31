@@ -69,6 +69,9 @@ protected:
 
 public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // MG-4958: the branch in front (as the constructor's: name or id). A text that was prepared before is not sent any more; a
+    // result waits, with Apply off, until its own branch is in front again.
+    void setBranch(std::string branch);
     // The connection this panel sends through: its own when one was set, else the studio's.
     std::shared_ptr<VerbTransport> sendingTransport() const { return transport_ ? transport_ : currentVerbTransport(); }
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
@@ -205,6 +208,7 @@ private:
     struct KeptLook {
         int rank = 3;
         QString status;
+        bool otherBranch = false;  // MG-4958: refused for its branch
         std::optional<ai::verbs::VerbRequest> request;
         std::optional<Composition> base;
         std::optional<ai::verbs::VerbCheck> check;
@@ -216,7 +220,16 @@ private:
 
     ws::WorkspaceService* song_;
     bool songStored_ = true;  // ruling 450
-    std::string branch_;
+    std::string branch_;  // the one in front
+    // MG-4958: of the request from its Prepare on (or of the answer brought back), of flow_, and of the last applied result
+    std::string requestBranch_, flowBranch_, appliedBranch_;
+    QString resultNote_;                                 // shown with the result each time it is offered
+    std::optional<ai::apiroute::UnusedAnswer> waiting_;  // a stored answer refused only because another branch is in front
+    QString otherBranchText(const std::string& branch) const;
+    bool requestBranchGone() const;
+    void offerResultHere();
+    void offerWaitingAnswer();
+    Status openFlow();
     std::shared_ptr<VerbTransport> transport_;
     std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
     bool songInMemory_ = false;
@@ -244,7 +257,8 @@ private:
     QLabel* modelNote_ = nullptr;
     bool takenAsUnchanged_ = false;  // takeSongAsUnchangedForTest
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
-    std::string headToken() const;
+    std::string headToken() const;  // of requestBranch_
+    std::string headTokenOf(const std::string& branch) const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
     QString applied_;            // MG-3781: difference of the last applied, unverified edit
     std::string appliedToken_;   // the song version that edit made

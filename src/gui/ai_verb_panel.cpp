@@ -67,7 +67,7 @@ QString verbLabel(v::Verb verb) {
 }  // namespace
 
 AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent)
-    : QWidget(parent), song_(&song), branch_(std::move(branch)) {
+    : QWidget(parent), song_(&song), branch_(std::move(branch)), requestBranch_(branch_) {
     setObjectName("aiVerbPanel");
     setAccessibleName(tr("AI verbs"));
     auto* root = new QVBoxLayout(this);
@@ -262,6 +262,62 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     offerKeptAnswer();  // MG-5231 ruling 467: a panel built late brings it back too
 }
 
+void AiVerbPanel::setBranch(std::string branch) {
+    if (branch.empty() || branch == branch_) return;
+    branch_ = std::move(branch);
+    refreshSong();  // the sections and bars of the next request
+    selectionFromControls();
+    if (!busy() && !check_ && (request_ || question_)) {  // MG-4958 (FR-003): a text of the branch before is not sent
+        request_.reset();
+        question_.reset();
+        notSent(kSongChangedCode, {});
+    }
+    offerResultHere();
+    offerWaitingAnswer();
+    updateHeader();
+}
+
+// The sentences of MG-5284: a fresh answer waits for its branch in the same way as one that is brought back.
+QString AiVerbPanel::otherBranchText(const std::string& branch) const {
+    QString name;
+    if (auto all = song_->branches(); all.ok())
+        for (const auto& b : all.value())
+            if (b.id.str() == branch || b.name == branch) name = q(b.name);
+    return name.isEmpty() ? tr("This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.")
+                          : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(name);
+}
+
+bool AiVerbPanel::requestBranchGone() const {
+    const auto all = song_->branches();
+    if (!all.ok()) return false;  // reading the song then gives its own error
+    return std::none_of(all.value().begin(), all.value().end(),
+                        [this](const auto& b) { return b.id.str() == requestBranch_ || b.name == requestBranch_; });
+}
+
+// MG-4958 (FR-004, FR-005): Apply is on only while the branch of the result is in front. Nothing is kept, written or sent here.
+void AiVerbPanel::offerResultHere() {
+    const bool applicable = check_ && check_->canApply() && request_ && !notKept_ && (request_->verb == v::Verb::Create || candidate_ || brought_);
+    if (!applicable) return;
+    if (requestBranch_ != branch_) {
+        const QString why = otherBranchText(requestBranch_);
+        preview_->show(*check_, why, false);
+        setStatus(why);
+        return;
+    }
+    preview_->show(*check_, resultNote_);
+    setStatus(tr("Review the result, then Apply or Cancel. The song has not changed."));
+}
+
+// MG-4958 (FR-006): a stored answer that was refused only because another branch was in front.
+void AiVerbPanel::offerWaitingAnswer() {
+    if (busy() || !waiting_ || !answerBox_->hasAnswer() || answerBox_->routeFile() != q(waiting_->file)) return;
+    const auto head = song_->snapshot(branch_);
+    if (!head.ok() || head.value().branch.id.str() != waiting_->facts.branch) return;
+    const ai::apiroute::UnusedAnswer again = *waiting_;
+    releaseClaim();
+    (void)showKeptAnswer(again);
+}
+
 void AiVerbPanel::refreshSong() {
     occurrence_->blockSignals(true);
     const QString keep = occurrence_->currentData().toString().section('|', 0, 0);
@@ -284,7 +340,7 @@ void AiVerbPanel::refreshSong() {
 // MG-3781: kept until the next applied edit or song; a later version of the song is said, the difference is not redone.
 void AiVerbPanel::showDifference() {
     QString t = applied_;
-    if (!t.isEmpty() && headToken() != appliedToken_) t += "\n" + tr("The song has changed since this edit.");
+    if (!t.isEmpty() && headTokenOf(appliedBranch_) != appliedToken_) t += "\n" + tr("The song has changed since this edit.");
     difference_->setText(t);
     difference_->setVisible(!t.isEmpty());
 }
@@ -351,6 +407,7 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     claimed_ = file;
     const QString callId = QString::fromStdString(a.callId);
     brought_.reset();
+    waiting_.reset();
     showKeptAnswer(QString::fromStdString(a.text), file, callId);
     answerKey_ = a.key;  // MG-5284 (M5): what is recorded about it goes to its own record
     keptFolder_ = answerRouteFolder(file);
@@ -379,6 +436,7 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
         return true;
     }
     if (k.rank != 0) {
+        if (k.otherBranch) waiting_ = a;  // MG-4958: looked at again when its branch comes in front
         if (!k.status.isEmpty()) setStatus(k.status);
         return true;
     }
@@ -388,6 +446,8 @@ bool AiVerbPanel::showKeptAnswer(const ai::apiroute::UnusedAnswer& a) {
     base_ = std::move(k.base);
     check_ = std::move(k.check);
     candidate_.reset();
+    requestBranch_ = branch_;
+    resultNote_ = k.note;
     preparedToken_ = headToken();
     preview_->show(*check_, k.note);
     setStatus(tr("An earlier answer from the Claude API (%1) that you didn't use is back. You can review and apply it. Nothing was sent.").arg(callId));
@@ -436,12 +496,8 @@ AiVerbPanel::KeptLook AiVerbPanel::lookAtKept(const ai::apiroute::UnusedAnswer& 
     const bool newSongsCreate = *verb == v::Verb::Create && a.key != ai::apiroute::projectKey(song_->info().id.str());
     if (!newSongsCreate && a.facts.branch != head.value().branch.id.str()) {
         k.rank = 2;
-        std::string name;
-        if (auto all = song_->branches(); all.ok())
-            for (const auto& b : all.value())
-                if (b.id.str() == a.facts.branch) name = b.name;
-        k.status = name.empty() ? tr("This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.")
-                                : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(q(name));
+        k.otherBranch = true;
+        k.status = otherBranchText(a.facts.branch);
         return k;
     }
     v::VerbInput in;
@@ -575,19 +631,26 @@ std::vector<ai::apiroute::UnusedAnswer> resolveKeptAnswers(ws::WorkspaceService&
     return rest;
 }
 
+// The candidates of the branch of the request. A result of an earlier request was dealt with before the next one is kept.
+Status AiVerbPanel::openFlow() {
+    if (flow_ && flowBranch_ == requestBranch_) return okStatus();
+    flow_.reset();
+    auto f = orch::CandidateFlow::open(*song_, requestBranch_);
+    if (!f.ok()) return Status(f.error());
+    flow_.emplace(std::move(f).take());
+    flowBranch_ = requestBranch_;
+    return okStatus();
+}
+
 std::string AiVerbPanel::broughtBackLabel() const { return brought_ ? "Answer " + brought_->callId + " brought back" : std::string(); }
 
 bool AiVerbPanel::keepBroughtBack() {
     if (!brought_ || !check_ || !request_ || !base_) return false;
     const auto& req = *request_;
     const auto& c = *check_;
-    if (!flow_) {
-        auto f = orch::CandidateFlow::open(*song_, branch_);
-        if (!f.ok()) {
-            setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(f.error().code), q(f.error().message)));
-            return false;
-        }
-        flow_.emplace(std::move(f).take());
+    if (const Status st = openFlow(); !st.ok()) {
+        setStatus(tr("The result could not be kept (%1): %2. The song is unchanged.").arg(q(st.error().code), q(st.error().message)));
+        return false;
     }
     edit::CandidateDetails d;
     d.tool = std::string("ai.verb.") + v::verbName(req.verb);
@@ -729,6 +792,7 @@ void AiVerbPanel::resetRun() {
     check_.reset();
     candidate_.reset();
     notKept_ = false;
+    resultNote_.clear();
     callRecordId_.clear();
     // reader's finding 8b: answerKey_ stays with the answer in the box (cleared by a new answer), so Put aside, Save and Delete still
     // write their line to its record after a change of the kind or the selection
@@ -878,6 +942,7 @@ bool AiVerbPanel::prepare() {
     }
     const std::set<std::string> resolved = input_.resolved;
     resetRun();
+    requestBranch_ = branch_;  // MG-4958 (FR-002): fixed here, whatever branch is in front when the answer comes
     input_.resolved = resolved;
     input_.verb = verb();
     input_.privateMarks = song_ ? song_->privateMarksSource() : ai::PrivateMarksSource{};  // MG-4338
@@ -969,7 +1034,7 @@ bool AiVerbPanel::answerQuestion(int choice) {
 
 std::string AiVerbPanel::lockInTheWay(v::Verb verb, const v::VerbScope& scope) const {
     if (!song_ || verb == v::Verb::Ask) return {};
-    auto head = song_->snapshot(branch_);
+    auto head = song_->snapshot(requestBranch_);
     if (head.ok()) return v::lockInTheWay(verb, scope, head.value().envelope.score);
     return preparedToken_.empty() ? std::string() : std::string("the song could not be read");  // empty: there was no song yet
 }
@@ -982,7 +1047,7 @@ bool AiVerbPanel::stopBeforeSend() {
         return true;
     }
     const std::string lock = lockInTheWay(request_->verb, request_->scope);
-    if (lock.empty() && headToken() == preparedToken_) return false;
+    if (lock.empty() && requestBranch_ == branch_ && headToken() == preparedToken_) return false;
     request_.reset();
     notSent(lock.empty() ? kSongChangedCode : kLockedCode, lock);
     updateHeader();
@@ -1066,7 +1131,7 @@ bool AiVerbPanel::confirmSend() {
         };
     awaitingReply_ = true;
     copyNotice_->sending();
-    if (auto head = song_->snapshot(branch_); head.ok())
+    if (auto head = song_->snapshot(requestBranch_); head.ok())
         req.branch = head.value().branch.id.str();  // MG-5284 (FR-004): the branch id, recorded on the opening line
     if (song_) {
         t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
@@ -1084,7 +1149,8 @@ bool AiVerbPanel::confirmSend() {
         if (locks)
             if (const Status st = locks(); !st.ok()) return *stop ? stopped : st;
         const Status same = inWindowThread<Status>(closing, [this]() -> Status {
-            return takenAsUnchanged_ || headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
+            // MG-4958 (FR-003): nor does it leave when another branch came in front
+            return requestBranch_ == branch_ && (takenAsUnchanged_ || headToken() == preparedToken_) ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
         }, stopped);
         return *stop ? stopped : same;
     };
@@ -1239,12 +1305,17 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.").arg(q(e.code), q(e.message)), false);
         updateHeader();
     };
+    if (c.canApply() && requestBranchGone()) {  // MG-4958 (FR-004): the paid answer stays here; it goes to no other branch
+        const QString why = otherBranchText(requestBranch_);
+        record("refused", "ai.verb.branch_gone");
+        candidate_.reset();
+        request_.reset();
+        notKept_ = true;
+        preview_->show(c, why, false);
+        return notUsed(why, false);
+    }
     if (c.canApply() && req.verb != v::Verb::Create) {
-        if (!flow_) {
-            auto f = orch::CandidateFlow::open(*song_, branch_);
-            if (!f.ok()) return notStored(f.error());  // MG-3939: without the store Apply could never write the result
-            flow_.emplace(std::move(f).take());
-        }
+        if (const Status st = openFlow(); !st.ok()) return notStored(st.error());  // MG-3939: without the store Apply could never write the result
         edit::CandidateDetails d;
         d.tool = std::string("ai.verb.") + v::verbName(req.verb);
         d.parameters["provider"] = transport_ ? transport_->label().toStdString() : std::string();
@@ -1273,8 +1344,11 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         note = tr("Kept as candidate %1 (changes: %2).")
                    .arg(q(kept.value().substr(0, 12)), q(edit::songChangeText(edit::songChanges(proposal.base, proposal.result))));
     }
+    if (c.canApply()) {
+        resultNote_ = note;
+        return offerResultHere();
+    }
     preview_->show(c, note);
-    if (c.canApply()) return setStatus(tr("Review the result, then Apply or Cancel. The song has not changed."));
     record("refused", "ai.verb.unreadable");
     notUsed(tr("The reply could not be read; it cannot be applied."), false);  // the preview says why
 }
@@ -1334,8 +1408,10 @@ void AiVerbPanel::openBarLink(const QString& link) {
     if (ok) emit barRequested(bar);
 }
 
-std::string AiVerbPanel::headToken() const {
-    auto h = song_->snapshot(branch_);
+std::string AiVerbPanel::headToken() const { return headTokenOf(requestBranch_); }
+
+std::string AiVerbPanel::headTokenOf(const std::string& branch) const {
+    auto h = song_->snapshot(branch);
     return h.ok() ? h.value().token.str() : std::string();
 }
 
@@ -1345,7 +1421,7 @@ void AiVerbPanel::setBeforeWrite(std::function<QString()> store) {
 }
 
 bool AiVerbPanel::applyResult() {
-    if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
+    if (!check_ || !check_->canApply() || !preview_->applyEnabled() || requestBranch_ != branch_) return false;
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
         setStatus(tr("%1 Nothing was changed; the result stays for Apply.").arg(why));
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
@@ -1383,7 +1459,7 @@ bool AiVerbPanel::applyResult() {
             announce(this, AlertLevel::Assertive, statusText());
             return false;
         }
-        auto r = ws::chartproj::importChart(*song_, branch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
+        auto r = ws::chartproj::importChart(*song_, requestBranch_, check_->resultChart, check_->dialect, "claude-code", ws::Actor::user(), {}, model);
         if (!r.ok()) {
             answerBox_->giveBackUse();
             record("refused", r.error().code);
@@ -1433,6 +1509,7 @@ bool AiVerbPanel::applyResult() {
         emit resultApplied(q(input_.sentence), false);
     }
     applied_ = base_ && req.verb != v::Verb::Create ? appliedDifferenceText(*check_, *base_) : QString();
+    appliedBranch_ = requestBranch_;
     appliedToken_ = headToken();
     showDifference();
     setStatus(tr("Applied as version %1. Undo is in the candidate list.").arg(q(version)));

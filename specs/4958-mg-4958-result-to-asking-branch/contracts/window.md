@@ -10,3 +10,5 @@ No text is new. "X" is the name of the branch of the answer.
 | W4 | AI verbs, X in front again | `Review the result, then Apply or Cancel. The song has not changed.` (MG-3589) |
 
 The plan editor's field `planEditorBranch` holds the name of the branch in front until the person edits it.
+
+Not shown: an answer whose branch is gone (W3) is recorded as "refused" with the code `ai.verb.branch_gone`.

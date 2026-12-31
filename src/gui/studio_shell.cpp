@@ -1241,6 +1241,16 @@ void StudioShell::consolidateDocks() {
         auto host = [provider, composer](const QString& what, WorkspacePanelHost::Factory f) {
             return new WorkspacePanelHost(what, std::move(f), provider, composer);
         };
+        // MG-4958: a tab that works on the branch in front gets it when it is built and after every switch. A tab of the song
+        // before never gets a branch of the song that is open now.
+        auto followBranch = [this](ws::WorkspaceService& song, QObject* tab, std::function<void(const StudioDocument&)> setBranch) {
+            StudioDocument* doc = w_->document();
+            const auto tell = [doc, of = &song, set = std::move(setBranch)] {
+                if (doc->workspaceService() == of) set(*doc);
+            };
+            tell();
+            connect(doc, &StudioDocument::changed, tab, tell);
+        };
         // MG-592: the AI song creation flow's step tab comes first among the composer tabs; it guides through the
         // existing panels below (Brief, Plan card, Plan editor, Session, Approvals) and owns no musical state.
         ComposerSessionService* composerService = w_->composerSession() ? w_->composerSession()->service() : nullptr;
@@ -1262,8 +1272,9 @@ void StudioShell::consolidateDocks() {
         addTab(planCard, "plan_card", tr("Plan card"));
         // MG-466 follow-up: a new plan editor starts from the brief written in the Brief tab (MG-447 -> MG-452 field
         // mapping; the brief stays the saved source and the plan is not stored until the person saves it).
-        auto* planHost = host(tr("the plan editor"), [brief, flow](ComposerServices& s, QWidget* p) -> QWidget* {
+        auto* planHost = host(tr("the plan editor"), [brief, flow, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
             auto* editor = new PlanEditorPanel(s.song, &s.sessions, p);
+            followBranch(s.song, editor, [editor](const StudioDocument& d) { editor->setBranch(d.activeBranch()); });
             const composer::SongBrief b = brief->brief();
             if (!composer::briefIsEmpty(b)) editor->openDraft(composer::planDraftFromBrief(b), tr("the brief"));
             // MG-3985: an editor that is made while an AI plan is in review shows that plan, and the page's line follows it.
@@ -1376,13 +1387,14 @@ void StudioShell::consolidateDocks() {
         // MG-3589/MG-3590: the AI verbs over the song's chart and the kept candidates they and other tools leave; every
         // write is the person's Apply. The backend is the one chosen in the AI settings (none: nothing can be sent).
         auto* verbsHost = host(tr("the AI verbs"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
                         // A scroll area keeps the dock's minimum width small at large text sizes (the edit views keep
                         // their room, test_access_task_paths layoutCells).
                         auto* scroll = new QScrollArea(p);
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
-                        auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        auto* verbs = new AiVerbPanel(s.song, w_->document()->activeBranchId().toStdString(), scroll);
+                        followBranch(s.song, verbs, [verbs](const StudioDocument& d) { verbs->setBranch(d.activeBranchId().toStdString()); });
                         verbs->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
                         verbs->setRightsRecorder([w = w_](ws::WorkspaceService& song, const std::string& origin, bool yes) {
                             return w->consentStore().recordRightsAnswer(song, origin, yes);  // MG-1290
@@ -1470,11 +1482,12 @@ void StudioShell::consolidateDocks() {
             });
         }
         addTab(host(tr("the kept candidates"),
-                    [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                    [this, followBranch](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* scroll = new QScrollArea(p);
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
-                        auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        auto* kept = new CandidateFlowPanel(s.song, w_->document()->activeBranchId().toStdString(), scroll);
+                        followBranch(s.song, kept, [kept](const StudioDocument& d) { kept->setBranch(d.activeBranchId().toStdString()); });
                         // MG-4132: pending edits are stored before Apply or Undo writes the song (as the compare dock)
                         kept->setBeforeWrite([this] { return storePendingEdits(); });
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });

@@ -9,7 +9,8 @@
 #include <QWidget>
 
 #include <functional>
-#include <optional>
+#include <memory>
+#include <string>
 
 #include "candidate_edit_window.h"  // MG-4145
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -24,6 +25,9 @@ class CandidateFlowPanel : public QWidget {
     Q_OBJECT
 public:
     CandidateFlowPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
+    // MG-4958: the branch in front (name or id): its candidates are listed. An Apply that was not confirmed is closed; an open
+    // edit window goes on with the branch of its candidate.
+    void setBranch(std::string branch);
     bool refresh();  // re-reads the saved candidates (none is applied)
     int rowCount() const;
     int damagedCount() const;  // MG-4186: kept records that cannot be read (shown as rows after the others)
@@ -60,7 +64,9 @@ private:
     QString damageText(const orch::DamagedCandidate& d) const;
     ws::WorkspaceService* song_;
     std::string branch_;
-    std::optional<orch::CandidateFlow> flow_;
+    std::shared_ptr<orch::CandidateFlow> flow_;      // of branch_
+    std::shared_ptr<orch::CandidateFlow> editFlow_;  // MG-4958: of the open edit window, which writes through it
+    std::string editBranch_;
     QString pending_;  // the id the preview shows
     QTableWidget* table_ = nullptr;
     QLabel* preview_ = nullptr;

@@ -78,6 +78,18 @@ CandidateFlowPanel::CandidateFlowPanel(ws::WorkspaceService& song, std::string b
     (void)refresh();
 }
 
+void CandidateFlowPanel::setBranch(std::string branch) {
+    if (branch.empty() || branch == branch_) return;
+    branch_ = std::move(branch);
+    flow_.reset();  // editFlow_ holds on to it while its window is open
+    if (editWindow_ && editBranch_ == branch_) flow_ = editFlow_;  // back on that branch: one list again
+    table_->setRowCount(0);
+    pending_.clear();
+    preview_->clear();
+    confirm_->setEnabled(false);
+    (void)refresh();
+}
+
 bool CandidateFlowPanel::refresh() {
     if (!flow_) {
         auto f = orch::CandidateFlow::open(*song_, branch_);
@@ -85,7 +97,7 @@ bool CandidateFlowPanel::refresh() {
             status_->setText(tr("Candidates could not be read: %1").arg(q(f.error().message)));
             return false;
         }
-        flow_.emplace(std::move(f).take());
+        flow_ = std::make_shared<orch::CandidateFlow>(std::move(f).take());
     } else if (const auto st = flow_->reload(); !st.ok()) {
         status_->setText(tr("Candidates could not be read: %1").arg(q(st.error().message)));
         return false;
@@ -182,19 +194,21 @@ bool CandidateFlowPanel::editSelectedAsChild() {
     }
     const auto* c = selected();
     if (editWindow_) {
-        if (editWindow_->parentId() == c->record.id) {
+        if (editWindow_->parentId() == c->record.id && editBranch_ == branch_) {
             editWindow_->show();
             editWindow_->raise();
             editWindow_->activateWindow();
             return true;
         }
-        const int open = flow_->keptNumber(editWindow_->parentId());
+        const int open = editFlow_->keptNumber(editWindow_->parentId());
         status_->setText(tr("The edit window of kept candidate %1 is open; keep or close it first.").arg(open));
         return false;
     }
     auto* w = new CandidateEditWindow(*flow_, c->record.id, flow_->keptNumber(c->record.id), this);
     w->setAttribute(Qt::WA_DeleteOnClose);
     connect(w, &CandidateEditWindow::childKept, this, [this](const QString&) { (void)refresh(); });
+    editFlow_ = flow_;
+    editBranch_ = branch_;
     editWindow_ = w;
     w->show();
     return true;
