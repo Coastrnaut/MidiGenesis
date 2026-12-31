@@ -527,6 +527,119 @@ void costWithoutUsageCase() {
     }
 }
 
+
+// MG-4842: 10,000 input tokens in the estimate and at most 8,192 output tokens at 4 and 20 USD: 0.20384 USD are set aside.
+Options pricedAt(const fs::path& d, double in, double out) {
+    Options o = options(d);
+    o.maxOutputTokens = 8192;
+    ModelPrice p;
+    p.model = o.model;
+    p.inputPerMTok = in;
+    p.outputPerMTok = out;
+    (void)o.prices.set(p);
+    return o;
+}
+// A text whose estimated input is exactly 10,000 tokens.
+std::string tenThousandTokens(const Options& o) {
+    StructuredRequest r;
+    r.model = o.model;
+    r.turns.push_back(ChatTurn{"user", "", {}, {}, {}});
+    std::string text(1, 'a');
+    r.turns[0].text = text;
+    const auto one = estimateInputTokensUpperBound(r);
+    text.assign(static_cast<std::size_t>((10000 - one) * 2) + 1, 'a');
+    r.turns[0].text = text;
+    EXPECT(estimateInputTokensUpperBound(r) == 10000);
+    return text;
+}
+std::int64_t settledIn(const fs::path& d, bool held) {
+    auto j = BudgetJournal::readTotalsNoWrite(d / "projects" / projectKey(kProject) / "budget-journal.jsonl");
+    if (!j.ok()) return -1;
+    const auto& pot = j.value().pots.at(kPot);
+    return held ? pot.held : pot.settled + pot.held;
+}
+
+// MG-4842: a declined answer is booked at its cost; without a reported use it keeps the amount.
+void declinedAnswerCase() {
+    for (const bool reported : {true, false}) {
+        const fs::path d = freshDir(reported ? "declined" : "declined_unknown");
+        auto p = std::make_shared<ScriptProvider>();
+        StructuredResponse f = failReply(FailureKind::Refusal, "claude.refusal", 200);
+        f.usage.reported = reported;
+        f.usage.inputTokens = reported ? 10000 : 0;
+        f.usage.outputTokens = reported ? 50 : 0;
+        p->script = {f};
+        const Options o = pricedAt(d, 4, 20);
+        auto r = make(p, o);
+        EXPECT(r->grantConsent(kProject).ok());
+        const SendOutcome out = r->send(kProject, tenThousandTokens(o), mg::ai::SongContent::noSong());
+        EXPECT(!out.ok && out.outcome == "failed" && out.failureCode == "claude.refusal");
+        EXPECT(settledIn(d, false) == (reported ? 41000 : 203840));
+        if (reported) EXPECT(settledIn(d, true) == 0);
+    }
+}
+
+// MG-4842: Claude Haiku 5.5 has a higher price above 100,000 prompt tokens. At the limit the entered price is used; above it the
+// request is refused. The estimate of a request without a text is measured first.
+void longPromptCase() {
+    const std::string model = "claude-haiku-5-5";
+    for (const bool haiku : {true, false}) {
+        const fs::path d = freshDir(haiku ? "long_haiku" : "long_other");
+        auto p = std::make_shared<ScriptProvider>();
+        auto o = options(d);
+        if (haiku) o.model = model;
+        ModelPrice price;
+        price.model = o.model;
+        price.inputPerMTok = 1.0;  // one millionth of a USD per token, so the amount shows the estimate
+        price.outputPerMTok = 0.0;
+        o.prices = PriceTable{};
+        EXPECT(o.prices.set(price).ok());
+        auto r = make(p, o);
+        const auto worst = [&](std::size_t letters) { return r->preview(std::string(letters, 'a')); };
+        // Two letters count as one token.
+        const auto small = worst(1000);
+        EXPECT(small.ok());
+        if (!small.ok()) return;
+        const std::size_t atLimit = 1000 + 2 * static_cast<std::size_t>(100000 - small.value().worstMicros);
+        const auto at = worst(atLimit);
+        EXPECT(at.ok() && at.value().worstMicros == 100000);
+        const auto above = worst(atLimit + 2);
+        if (!haiku) {
+            EXPECT(above.ok() && above.value().worstMicros == 100001);
+            continue;
+        }
+        EXPECT(!above.ok() && above.error().code == "route.api.unpriced");
+        if (above.ok()) return;
+        EXPECT(above.error().message.find("nothing was sent") != std::string::npos);  // the words with the reason wait for the owner (wording 5)
+        const auto sent = p->seen.size();
+        EXPECT(r->send(kProject, std::string(atLimit + 2, 'a'), mg::ai::SongContent::noSong()).failureCode == "route.api.unpriced");
+        EXPECT(p->seen.size() == sent);
+    }
+}
+
+// MG-4842: the question names the currency of the price; the text for USD is the one that stored consents were given for.
+void currencyCase() {
+    const fs::path d = freshDir("currency");
+    auto p = std::make_shared<ScriptProvider>();
+    Options euro = options(d);
+    ModelPrice mp = *euro.prices.find(euro.model);
+    mp.currency = "EUR";
+    (void)euro.prices.set(mp);
+    auto dollars = make(p, options(d));
+    auto euros = make(p, euro);
+    const std::string inDollars = consentText(dollars->preview(kText).value(), "Night Train");
+    const std::string inEuros = consentText(euros->preview(kText).value(), "Night Train");
+    EXPECT(inDollars.find("Cost limit: 5.0000 USD\nWorst case of this request: ") != std::string::npos && inDollars.find("EUR") == std::string::npos);
+    EXPECT(inEuros.find("Cost limit: 5.0000 EUR\nWorst case of this request: ") != std::string::npos && inEuros.find("USD") == std::string::npos);
+    EXPECT(dollars->grantConsent(kProject).ok() && dollars->consentCovers(kProject));
+    // The text before MG-4842, written out: a consent given for it stays valid.
+    const std::string before = "Allow the Claude API for the song \"\"?\n\nModel: claude-test-model\nKey: studio\nCost limit: 5.0000 USD\nWorst case of this request: "
+                               "0.0000 USD\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
+    const auto stored = Json::parse(readAll(d / "projects" / projectKey(kProject) / "consent.json"));
+    EXPECT(stored.ok() && stored.value()["wording_sha256"].asString() == sha256Hex(before));
+    EXPECT(!euros->consentCovers(kProject));  // other amounts: asked again
+}
+
 void uncertainCases() {
     const fs::path d = freshDir("uncertain");
     auto p = std::make_shared<ScriptProvider>();
@@ -4002,6 +4115,9 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         refusalCases();
         spendCase();
         costWithoutUsageCase();
+        declinedAnswerCase();
+        currencyCase();
+        longPromptCase();
         uncertainCases();
         busyCase();
         replyIsNotStoredCase();

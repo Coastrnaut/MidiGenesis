@@ -2817,6 +2817,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_nm_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4842: the cost that is shown and booked is the true one (offscreen; stand-ins and a loopback mock server only).
+    foreach(_tc "backlog.mg4842.ac02_plan_step_amount;test_mg4280_compose_limits;planStepShowsWhatIsSetAside"
+                "backlog.mg4842.ac02_plan_step_unknown;test_mg4280_compose_limits;planStepWithoutAKnownCost")
+        list(GET _tc 0 _tc_name)
+        list(GET _tc 1 _tc_test)
+        list(GET _tc 2 _tc_slot)
+        add_test(NAME ${_tc_name} COMMAND mg_studio_tests ${_tc_test} ${_tc_slot})
+        set_tests_properties(${_tc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4740: a request whose every answer the locks refuse is not sent, in the four places of the studio that ask for a change
     # (offscreen; stand-ins answer, nothing leaves the computer).
     foreach(_lk "backlog.mg4740.ac01_write;test_proof_e_gui;lockedSongIsNotPaidFor"

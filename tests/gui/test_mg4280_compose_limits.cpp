@@ -5,8 +5,10 @@
 // prices). The key is invented; nothing is contacted. Protocol evidence only, never a real model run.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QLabel>
 #include <QPlainTextEdit>
 #include <QSettings>
+#include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -19,8 +21,11 @@
 #include <string>
 #include <vector>
 
+#include "ai_song_flow.h"
+#include "brief_panel.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
@@ -30,6 +35,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "notification_area.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -209,6 +215,26 @@ void stoppedByLimit(Way way, const Limits& limits, const char* limitWord, bool w
              notes[0].c_str());
     if (workspace) QCOMPARE(songRecord(databaseOf(o), w.spendPeriod().toStdString()).size(), std::size_t(0));
 }
+
+// MG-4842: Compose with AI with a brief and 24 layers; the line about limits and cost beside the number.
+AiSongFlowPanel* planStep(MainWindow& w) {
+    if (!w.composeWithAi()) return nullptr;
+    QCoreApplication::processEvents();
+    auto* panel = w.findChild<AiSongFlowPanel*>();
+    auto* brief = w.findChild<BriefPanel*>();
+    auto* layers = panel ? panel->findChild<QSpinBox*>("aiSongLayers") : nullptr;
+    if (!brief || !layers) return nullptr;
+    composer::SongBrief b;
+    b.prompt = "A wide night piece with slow chords and a long melody.";
+    brief->setBrief(b);
+    layers->setValue(24);
+    QCoreApplication::processEvents();
+    return panel;
+}
+QString costLine(AiSongFlowPanel* panel) {
+    auto* info = panel->findChild<QLabel*>("aiSongLayersInfo");
+    return info ? info->text() : QString();
+}
 }  // namespace
 
 class TestMg4280ComposeLimits : public QObject {
@@ -358,6 +384,68 @@ private slots:
             QCOMPARE(after[0].inputTokens.value_or(-1), std::int64_t(1000));
             QCOMPARE(after[0].outputTokens.value_or(-1), std::int64_t(200));
             QCOMPARE(after[0].costMicros.value_or(-1), std::int64_t(6000));
+        }
+    }
+
+    // MG-4842: the plan step shows the very amount that the song's record sets aside when the plan is asked for.
+    void planStepShowsWhatIsSetAside() {
+        for (const Way way : {Way::Claude, Way::Local}) {
+            QTemporaryDir d;
+            const auto o = opts(d);
+            enterLimits(o.settingsFile, {});
+            std::vector<ws::ProviderAttemptRecord> first;
+            Mock mock;
+            MainWindow w(o);
+            const std::string period = w.spendPeriod().toStdString();
+            mock.onSend = [&] {
+                if (mock.sends == 1) first = songRecord(databaseOf(o), period);
+            };
+            mock.install(w);
+            ready(w, way);
+            if (QTest::currentTestFailed()) return;
+            AiSongFlowPanel* panel = planStep(w);
+            QVERIFY(panel);
+            const QString shown = costLine(panel);
+            QCOMPARE(mock.sends.load(), 0);
+            QVERIFY(panel->triggerPrimary());
+            w.studioShell()->aiSongFlow()->waitForIdle();
+            QVERIFY(mock.sends.load() >= 1);
+            QCOMPARE(first.size(), std::size_t(1));
+            QVERIFY(first[0].reservedCostMicros.has_value());
+            const QString amount = QString::number(static_cast<double>(*first[0].reservedCostMicros) / 1e6, 'f', 6);
+            QVERIFY2(shown.contains("Set aside for one request: " + amount + " USD (estimated input and the longest possible answer). One repair request may follow."),
+                     qPrintable(QString("%1: set aside %2, shown: %3").arg(wayName(way), amount, shown)));
+            QVERIFY(!shown.contains("at most"));
+        }
+    }
+
+    // MG-4842: without a known cost the line gives the reason and no amount; a model on this computer without a price costs nothing.
+    void planStepWithoutAKnownCost() {
+        for (const int which : {0, 1, 2}) {  // no price; a price, but none for the cached part; a model on this computer
+            QTemporaryDir d;
+            const auto o = opts(d);
+            enterLimits(o.settingsFile, {0, 0, 0, which == 1});
+            if (which == 1) {
+                QSettings s(o.settingsFile, QSettings::IniFormat);
+                auto ps = qt::loadProviderSettings(s);
+                ps.cachePrompts = true;
+                qt::saveProviderSettings(s, ps);
+                s.sync();
+            }
+            Mock mock;
+            MainWindow w(o);
+            mock.install(w);
+            ready(w, which == 2 ? Way::Local : Way::Claude);
+            if (QTest::currentTestFailed()) return;
+            AiSongFlowPanel* panel = planStep(w);
+            QVERIFY(panel);
+            const QString shown = costLine(panel);
+            QVERIFY2(shown.contains("24 layers") && shown.endsWith("One repair request may follow.") && !shown.contains("Set aside") && !shown.contains("USD"),
+                     qPrintable(shown));
+            QCOMPARE(shown.contains("There is no price for test-model yet, so the cost is unknown."), which == 0);
+            QCOMPARE(shown.contains("The cost of one request is unknown: no cache-read price"), which == 1);
+            QCOMPARE(shown.contains("cost", Qt::CaseInsensitive), which != 2);
+            QCOMPARE(mock.sends.load(), 0);
         }
     }
 

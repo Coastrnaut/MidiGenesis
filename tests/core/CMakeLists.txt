@@ -3296,6 +3296,17 @@ target_link_libraries(mg3080_audit_cost_check PRIVATE mg_core)
 mg_apply_flags(mg3080_audit_cost_check)
 add_test(NAME backlog.rr19_0014.ac01 COMMAND mg_core_tests mg3080_audit_cost_check ac1)
 set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
+# MG-4842: a long Claude Haiku 5.5 request has no known cost, and an answer under the dated name of the chosen model costs the same in the
+# song's record, the session's counter, the audit export and the cost review (stand-in provider, no network).
+mg_test_program(mg_core_tests mg4842_true_costs_check core_standalone/mg4842_true_costs_check.cpp)
+target_link_libraries(mg4842_true_costs_check PRIVATE mg_core)
+mg_apply_flags(mg4842_true_costs_check)
+foreach(_tc "ac03_long_haiku;haiku" "ac04_one_cost;served")
+  list(GET _tc 0 _tc_name)
+  list(GET _tc 1 _tc_part)
+  add_test(NAME backlog.mg4842.${_tc_name} COMMAND mg_core_tests mg4842_true_costs_check ${_tc_part})
+  set_tests_properties(backlog.mg4842.${_tc_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4842_true_costs_check ${_tc_part}: OK")
+endforeach()
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")
