@@ -536,6 +536,9 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
     return e == ENOSYS || e == EINVAL || e == ENOTSUP ? 2 : 3;
 }
 
+// MG-4880: POSIX has no mandatory lock that keeps writers out; the set-aside name already keeps new opens by name away.
+std::shared_ptr<void> holdWithoutWriters(const std::filesystem::path&, std::string&) { return std::make_shared<int>(0); }
+
 }  // namespace detail
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
