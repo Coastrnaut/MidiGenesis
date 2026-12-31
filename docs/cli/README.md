@@ -750,8 +750,28 @@ run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled
 `effort` (the level passed, or empty).
 The plan shows the command-line hash of every call (MG-4574): each cell line of `factory plan` reads
 `cell N request_sha256 <hash> argv_sha256 <hash>  <title>` (`argv_sha256 -` for a mock arm), followed by cell 1's command
-line, one argument per line, and both are part of the plan that `factory consent` approves. A send with another command line
-is refused with `factory.argv_mismatch` (exit 4) before Claude Code starts; read the plan and approve it again. A `cli` run
+line, one argument per line. Both are pinned in `run.json`. For a pool that names `"plan_version": 2`, as `factory import`
+writes it, the plan hash that `factory consent` approves covers them too. For a pool without `plan_version` the plan hash
+leaves them out, so that earlier approvals stay valid; there the check before each send protects them. `factory plan` and
+`factory consent` say which of the two it is. A send with another command line is refused with `factory.argv_mismatch`
+(exit 4) before Claude Code starts. Approving again does not help. Plan the unsent songs in a new run folder:
+`factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR`, with the same `POOL.json` as before. The new
+plan holds only the songs that were surely never sent; the message lists them. Songs of which nobody knows whether they were sent
+are named and never taken. If some of the songs were sent from another folder, don't approve the new plan, because it would send
+them again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
+folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
+one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song.
+Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken. When you
+approve the new plan, the file `taken-over.json` is written into the old folder first, with a copy beside it
+(`taken-over.copy.json`), and the old folder's approval is kept under the name `consent.before-taken-over-1.json`. From then on
+the old folder refuses to send these songs (`factory.songs_taken_over`), also in `rerun`; an `interleave` with it is refused as a
+whole. For its other songs approve it again; that approval is stored as `consent-after-take-over.json`, which older programs don't
+read. If the program ends in between, neither folder sends the songs until you approve the new plan again. If `taken-over.json` is
+damaged or deleted, the old folder sends nothing until you put the copy back under that name. Before each song the new folder
+looks whether it lies where you approved it and whether the old one still names it, and stops if not (`factory.take_over_lost`).
+After you moved either folder, approve the new plan again.
+After an update of MidiGenesis
+that builds other command lines, `factory run`, `rerun` and `plan` refuse the old folder with the same code. A `cli` run
 folder planned before command lines were pinned is refused with `factory.plan_without_argv` (exit 4); plan it again in a new
 run folder.
 A `cli` run starts only
@@ -1040,7 +1060,9 @@ same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_re
 `--gate-ref TEXT` on `factory run`, `rerun` and `interleave` (MG-3771; 1-200 characters, one line) names the gate record
 of the running build. Every attempt record carries `build {version, commit, binary_sha256, gated, gate_ref}`: gated true
 only with `--gate-ref`. A new run folder also gets `run-id.json` (`mg.factory.run_id/1`) when it is planned; its
-`run_id` is copied into every attempt record. run.json and the plan hash are unchanged.
+`run_id` is copied into every attempt record. run.json and the plan hash are unchanged. The id is
+`run-<time>-<first 12 characters of the arm label>-<16 random hex digits>`; a folder planned before the random digits
+keeps its shorter id.
 
 #### Song factory: cell charge, estimate and settings (MG-3526)
 

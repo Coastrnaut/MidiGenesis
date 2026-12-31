@@ -271,6 +271,131 @@ std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const 
     return !l.ok() || holderAlive(l.value(), now, live);  // unreadable: treated as held, never silently freed
 }
 
+SongGroups songGroups(const fs::path& runDir, std::int64_t now, const Liveness& live, const std::string& owner) {
+    SongGroups busy;
+    busy.inUse = true;
+    std::lock_guard<std::mutex> lock(lockMutex());
+    if (!owner.empty()) {  // the run that is going; if it lost its lock, another one may send meanwhile
+        if (!lockIsOurs(readLock(runDir), owner).ok()) return busy;
+        const SongGroups own = songGroupsNow(runDir, true);
+        return lockIsOurs(readLock(runDir), owner).ok() ? own : busy;
+    }
+    // Every run needs this claim before it can write runner.lock. runner.lock itself isn't taken: that would leave runner.epoch in a folder
+    // that was never run.
+    const Claim claim(runDir, "list-" + std::to_string(platform::currentProcessId()) + "-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!claim.ours()) return busy;
+    const auto held = readLock(runDir);
+    if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return busy;
+    const SongGroups out = songGroupsNow(runDir, false);
+    return claim.ours() ? out : busy;
+}
+
+Status moveApprovalAside(const fs::path& runDir, bool oldDisk) {
+    const fs::path yes = runDir / "consent.json";
+    platform::SaveOptions disk;
+    disk.noHardLink = disk.noExclusiveRename = oldDisk;
+    for (int n = 1; n < 1000; ++n) {
+        const fs::path aside = runDir / ("consent.before-taken-over-" + std::to_string(n) + ".json");
+        Status s = platform::placeNewFile(yes, aside, disk);
+        if (!s.ok() && s.error().code == "io.no_exclusive_rename") {
+            const auto bytes = platform::readLimited(yes, std::size_t{1} << 20);
+            if (!bytes.ok()) return Status(bytes.error());
+            s = platform::writeFileIfNew(aside, bytes.value());
+            if (s.ok()) {
+                const auto copy = platform::readLimited(aside, std::size_t{1} << 20);
+                if (!copy.ok() || copy.value() != bytes.value()) return Status::fail("io.write", "its copy " + pathToUtf8(aside) + " is not whole");
+                if (!removeWhenFree(yes)) return Status::fail("io.open", "it can't be removed now");
+            }
+        }
+        if (s.ok() || s.error().code == "io.folder_flush") return okStatus();  // it has its new name
+        if (s.error().code != "io.exists") return s;
+    }
+    return Status::fail("io.exists", "too many are kept there already");
+}
+
+Status takeOver(const fs::path& newRun, const Json& pin, bool approvedBefore, std::int64_t now, const Liveness& live) {
+    const auto no = [](const std::string& why) { return Status::fail("factory.unsent_from", why); };
+    const Json from = pin["taken_from"];
+    const fs::path old = pathFromUtf8(from["run"].asString()), file = old / kTakenOverFile;
+    const std::string shown = from["run"].asString(), kNotApproved = "; this plan is not approved";
+    const std::string kNotThatFolder = shown + " isn't the run folder that these songs were taken from, or it is gone" + kNotApproved;
+    std::error_code gonec;
+    if (approvedBefore && !fs::exists(old, gonec) && !gonec) return okStatus();  // it was closed at that approval, and nothing can start there
+    const auto was = loadJson(old / "run.json");
+    if (!was) return no(kNotThatFolder);
+    const auto id = loadJson(newRun / kRunIdFile);
+    const std::string runId = id ? (*id)["run_id"].asString() : std::string();
+    const std::string here = fullPlace(newRun), sha = planSha256(pin);
+    if (here.empty()) return no("the full path of the new run folder can't be read" + kNotApproved);
+    // Known by the folder, not by the plan's check sum: that one changes with the cap (`factory plan --cap-usd-eq`).
+    const auto isMine = [&](const TakenOver::Plan& p) { return isPlanOf(p, newRun); };
+    // All in place already: nothing is written, not even the claim, so a folder that can only be read doesn't stop a renewal.
+    std::error_code there;
+    if (const TakenOver now_ = takenOver(old); !now_.unreadable && loadJson(old / kTakenOverCopy) == std::optional<Json>(now_.note) && !fs::exists(old / "consent.json", there) && !there) {
+        const auto p = std::find_if(now_.plans.begin(), now_.plans.end(), isMine);
+        const std::vector<int> taken = p == now_.plans.end() || p->run != here || p->planSha256 != sha ? std::vector<int>() : songGroupsNow(old, false).taken;
+        const auto wanted = from["songs"].asArray();
+        if (!taken.empty() && std::all_of(wanted.begin(), wanted.end(), [&](const Json& x) { return std::count(taken.begin(), taken.end(), static_cast<int>(x.asInt())) > 0; })) return okStatus();
+    }
+
+    std::lock_guard<std::mutex> lock(lockMutex());
+    const std::string busy = shown + " is in use now, or its lock can't be read. Try again when that run has ended; nothing was written" + kNotApproved;
+    const Claim claim(old, "take-" + std::to_string(platform::currentProcessId()) + "-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!claim.ours()) return no(busy);
+    const auto held = readLock(old);
+    if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return no(busy);
+    const TakenOver note = takenOver(old);
+    if (note.unreadable)
+        return no(pathToUtf8(fs::path(file).make_preferred()) + " can't be read" + kNotApproved + ". Put back its copy, " + pathToUtf8((old / kTakenOverCopy).make_preferred()));
+    const auto entry = std::find_if(note.plans.begin(), note.plans.end(), isMine);
+    const bool mine = entry != note.plans.end();
+    const auto oldId = loadJson(old / kRunIdFile);
+    const std::string fromId = from["run_id"].asString();
+    if (!mine && ((*was)["pool_sha256"].asString() != pin["pool_sha256"].asString() || planSha256(*was) != from["plan_sha256"].asString() ||
+                  (!fromId.empty() && (!oldId || (*oldId)["run_id"].asString() != fromId))))
+        return no(kNotThatFolder);
+    const SongGroups groups = songGroupsNow(old, false);
+    std::vector<int> gone, others;
+    std::string other, hint;
+    for (const auto& s : from["songs"].asArray()) {
+        const int song = static_cast<int>(s.asInt());
+        const auto p = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& x) { return std::count(x.songs.begin(), x.songs.end(), song) > 0 && !isMine(x); });
+        const std::vector<int>& free = mine ? groups.taken : groups.unsent;
+        if (p != note.plans.end()) others.push_back(song), other = p->run, hint = planHint(*p);
+        else if (!std::count(free.begin(), free.end(), song)) gone.push_back(song);
+    }
+    const auto named = [](const std::vector<int>& v) { return (v.size() == 1 ? "song " : "songs ") + songRanges(v); };
+    if (!others.empty()) return no(named(others) + " of " + shown + (others.size() == 1 ? " is" : " are") + " in the plan " + other + " already" + kNotApproved + hint);
+    if (!gone.empty())
+        return no(named(gone) + " of " + shown + (gone.size() == 1 ? " isn't" : " aren't") + " surely unsent any more" + kNotApproved + ". Make a new plan in a new run folder");
+    // Built from what was read above, never from a second look: a note that doesn't read now must not be replaced by a new one.
+    JsonArray plans = note.note["plans"].asArray();
+    if (mine) {  // it may have been moved, or its plan has another cap
+        Json& own = plans[static_cast<std::size_t>(entry - note.plans.begin())];
+        own["run"] = Json(here);
+        own["plan_sha256"] = Json(sha);
+    } else
+        plans.push_back(Json(JsonObject{{"run", Json(here)}, {"run_id", Json(runId)}, {"plan_sha256", Json(sha)}, {"songs", from["songs"]},
+                                        {"at", Json(now)}, {"at_utc", Json(iso(now))}}));
+    Json all = note.note.isObject() ? note.note : Json(JsonObject{{"schema", Json(kTakenOverSchema)}});
+    all["plans"] = Json(std::move(plans));
+    // A refusal after the first write: the old folder may be closed already.
+    const std::string kClosed = ". Perhaps neither folder sends these songs until this plan is approved";
+    const auto unwritten = [&](const fs::path& what, const Error& e) {
+        return no(pathToUtf8(fs::path(what).make_preferred()) + " could not be written (" + e.message + "), so the plan is not approved; nothing was sent" + kClosed);
+    };
+    // From the first of these steps on neither folder sends these songs until this plan is approved.
+    if (!claim.ours()) return no(busy);
+    if (!(all == note.note))  // written only when it changes
+        if (const auto s = saveJson(file, all); !s.ok()) return unwritten(file, s.error());
+    if (fs::exists(old / "consent.json", there) || there)
+        if (const auto s = moveApprovalAside(old); !s.ok())
+            return no("the approval of " + shown + " could not be withdrawn (" + s.error().message + "), so this plan is not approved; nothing was sent" + kClosed);
+    if (!(loadJson(old / kTakenOverCopy) == std::optional<Json>(all)))
+        if (const auto s = saveJson(old / kTakenOverCopy, all); !s.ok()) return unwritten(old / kTakenOverCopy, s.error());
+    return claim.ours() ? okStatus() : no(busy + kClosed);
+}
+
 std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
     const fs::path dir = attemptDir(runDir, cell, attempt);
     auto receipt = loadJson(dir / kReplyReceiptFile);
@@ -554,7 +679,7 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
     }
     const std::string route = (*pin)["arm"]["route"].asString();
     if (route != "mock" && waiting > 0) {
-        auto consent = loadJson(runDir / "consent.json");
+        auto consent = loadJson(approvalFile(runDir));
         const std::string planSha = planSha256(*pin);
         const Json last = loadJson(runDir / "status.json").value_or(Json::object());
         const std::string lastCode = last["code"].asString();

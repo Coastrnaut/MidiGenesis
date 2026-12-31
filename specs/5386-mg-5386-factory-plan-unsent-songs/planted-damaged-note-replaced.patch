@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: a note that can't be read is never replaced (FR-012)
+Red: backlog.mg_5386.approval, "a damaged note"
+
+--- a/src/ai/factory/factory_watch.cpp
++++ b/src/ai/factory/factory_watch.cpp
+@@ -344,7 +344,7 @@
+     const auto held = readLock(old);
+     if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return no(busy);
+     const TakenOver note = takenOver(old);
+-    if (note.unreadable)
++    if (false)
+         return no(pathToUtf8(fs::path(file).make_preferred()) + " can't be read" + kNotApproved + ". Put back its copy, " + pathToUtf8((old / kTakenOverCopy).make_preferred()));
+     const auto entry = std::find_if(note.plans.begin(), note.plans.end(), isMine);
+     const bool mine = entry != note.plans.end();

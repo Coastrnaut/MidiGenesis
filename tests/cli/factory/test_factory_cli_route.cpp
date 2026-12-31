@@ -1409,7 +1409,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(first.value("state").toString() == "refused" && first.value("code").toString() == "identity.write_failed",
                   "an unwritable call log: the first song is refused with identity.write_failed: " + noLogShown);
             check(!QFile::exists(noLogStarts) && !QFile::exists(runNoLog + "/cells/001/attempt-1/reply.txt") &&
-                      (!first.contains("cost_usd_eq") || first.value("cost_usd_eq").isNull()),
+                      first.value("cost_usd_eq").toDouble(-1) == 0 && first.value("sent") == QJsonValue(false),
                   "zero sends and nothing booked: no program start, no reply, no cost: " + noLogShown);
             check(stopped.ok() && stopped.value().state == "stopped" && stopped.value().code == "factory.call_log_unwritable" &&
                       !QDir(runNoLog + "/cells/002/attempt-1").exists() && !QDir(runNoLog + "/cells/003/attempt-1").exists(),
