@@ -523,7 +523,7 @@ void caseIndexFailure() {
               "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 0},
              {"kept from a studio call", folder, byStudio, "release/plan_s7.mid", "io.open", "songs_index",
               "songs/index.csv could not be written (io.open); the song release/plan_s7.mid is kept but not listed", 0},
-             {"the second song", "ctx.keep_song(src, 'A', 'u0', 7)\n    (songs / 'index.csv').rename(ctx.root / 'index-before.csv')\n    " + std::string(folder), byAnalysis, "A/u1_s7.mid",
+             {"the second song", "ctx.keep_song(src, 'A', 'u0', 7)\n    (songs / 'index.csv').chmod(0o444)", byAnalysis, "A/u1_s7.mid",
               "io.open", "songs_index", "songs/index.csv could not be written (io.open); the song A/u1_s7.mid is kept but not listed", 1},
              {"not copied", "(songs / 'B').write_bytes(b'in the way')", "ctx.keep_song(src, 'B', 'u1', 7)", "B/u1_s7.mid", "copy_failed",
               "song_copy", "the song B/u1_s7.mid could not be copied into the songs folder", 0},
@@ -552,6 +552,8 @@ void caseIndexFailure() {
         expect(!contains(reason, pl.root.generic_string()) && !contains(reason, ps(pl.root)), "IF-005", label + "the reason holds a full path: " + reason);
         if (std::string(f.source) == "songs_index")
             expect(startsWith(readOr(pl.root / "out/experiments/E-93/20261201T000000Z/songs" / f.song), "MThd"), "IF-006", label + "the song file isn't there");
+        std::error_code ec;  // the second song left the index write-protected, which would keep the planted folder from being removed
+        fs::permissions(pl.root / "out/experiments/E-93/20261201T000000Z/songs/index.csv", fs::perms::owner_write, fs::perm_options::add, ec);
         const auto man = parseOrEmpty(readOr(pl.dryDir("E93") / "manifest.json"));
         const JsonValue* block = man ? member(&*man, "songs") : nullptr;
         expect(canon(member(block, "count")) == std::to_string(f.listed), "IF-007", label + "the manifest counts a song that isn't listed: " + canon(block));
