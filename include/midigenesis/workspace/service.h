@@ -270,12 +270,13 @@ struct PromotionResult {
 struct CleanupPlan;  // MG-389, storage_budget.h
 
 // MG-4303: one step of a person on the private marks of the song: set one mark, remove marks, or settle marks that can't be
-// read or lost their place (they become one mark on the whole song). Exactly one of the three.
+// read or lost their place (they become one mark on the whole song), or open a restored copy to AI. Exactly one of the four.
 struct PrivateMarksChange {
     std::string branch;               // `add`: the branch whose newest version the mark's place belongs to
     std::optional<PrivateMark> add;   // number, author and time are set by the service
     std::vector<std::string> remove;  // numbers
     bool settle = false;
+    bool openCopy = false;  // the person opens a restored copy that is closed to AI; marks of its own stay. No new version
 };
 struct PrivateMarksChanged {
     std::string mark;                     // the number of the new mark (add, settle)

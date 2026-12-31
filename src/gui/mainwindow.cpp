@@ -3947,9 +3947,10 @@ QString MainWindow::takeMarksOfOriginal(const QString& target, const QString& so
     auto* song = doc_->workspaceService();
     const auto taken = ws::takeMarksOfOriginal(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), source.toStdString(),
                                             song ? &song->store() : nullptr, ws::sqliteStoreOpener());
-    if (!taken.ok())
-        return QLatin1Char(' ') + QString::fromUtf8(ws::kMarksNotTaken) + QStringLiteral(" (%1)").arg(QString::fromStdString(taken.error().code));
-    return taken.value() == ws::OriginalMarks::Taken ? QString() : QLatin1Char(' ') + QString::fromUtf8(ws::kOriginalNotFound);
+    if (taken.ok() && taken.value() == ws::OriginalMarks::Taken) return QString();
+    const QString why = taken.ok() ? QString::fromUtf8(ws::kOriginalNotFound)
+                                   : QString::fromUtf8(ws::kMarksNotTaken) + QStringLiteral(" (%1)").arg(QString::fromStdString(taken.error().code));
+    return QLatin1Char(' ') + why + QLatin1Char(' ') + QString::fromUtf8(ws::kOpenCopyInWindow);
 }
 
 // MG-3814: with a progress window and Cancel.

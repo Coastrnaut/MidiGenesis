@@ -1,6 +1,6 @@
 // MG-4341: `studio private list|add|remove|settle` (studio family mg.studio.cli/1): the private marks of a song on the command line.
 // The marks are the ones of the window's panel "Private parts" and are changed through the same step of the song service, which records
-// who did it. A session of an assistant may add a mark but neither remove nor settle one. Contract:
+// who did it. A session of an assistant may add a mark but neither remove nor settle one, nor open a copy to AI. Contract:
 // specs/4303-mg-4303-private-marks/contracts/private-marks.md. Qt-free, offline.
 #include <optional>
 #include <string>
@@ -153,6 +153,10 @@ Result<Json> cmdRemove(Invocation& inv) {
 
 Result<Json> cmdSettle(Invocation& inv) {
     ws::PrivateMarksChange step;
+    if (inv.params["open_to_ai"].asBool(false)) {
+        step.openCopy = true;
+        return change(inv, step, "");  // "ai" says whether an AI gets it now: marks of its own stay
+    }
     step.settle = true;
     return change(inv, step, "The whole song is private now, under one mark.");
 }
@@ -184,6 +188,7 @@ void add(Registry& r, std::string name, std::string summary, bool writes, Handle
         row.flags = {"confirm-visible-to-ai"};
         row.valueOptions = {"mark"};
     }
+    if (row.name == "private settle") row.flags = {"open-to-ai"};
     r.add(std::move(row));
 }
 
@@ -213,8 +218,10 @@ void addPrivateCommands(Registry& r) {
             "confirm_visible_to_ai": {"type": "boolean", "description": "AI features may get the part again"})js"),
         {{{"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai", "--input", "{song}", "--dry-run", "--json"}, 7,
           "a song without this mark refuses (private.no_mark) and writes nothing"}});
-    add(r, "private settle", "settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant", true,
-        cmdSettle, params("", ""),
+    add(r, "private settle", "settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy "
+        "that is closed to AI, and marks of its own stay; refused in a session of an assistant",
+        true, cmdSettle,
+        params("", R"js(, "open_to_ai": {"type": "boolean", "description": "open a restored copy that is closed to AI"})js"),
         {{{"studio", "private", "settle", "--input", "{song}", "--dry-run", "--json"}, 7, "a song without marks has nothing to settle (private.no_mark)"}});
 }
 

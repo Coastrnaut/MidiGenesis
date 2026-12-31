@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../../core_standalone/private_canary.h"
+#include "../../core_standalone/private_closed_copy.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -160,6 +161,17 @@ int person() {
     r = bad.run({"settle"});
     SAYS(r.code == 0 && r.result()["state"].asString() == "whole_song", r);
     CHECK(bad.marks().state == PrivateState::Whole);
+
+    // A restored copy that is closed to AI: one command opens it. Another song has nothing to open.
+    Yard restored(pc::song());
+    r = restored.run({"settle", "--open-to-ai"});
+    SAYS(r.code == 7 && r.error() == "private.no_mark", r);
+    CHECK(pc::closeAsRestoredCopy(*restored.store));
+    r = restored.run({"list"});
+    SAYS(r.code == 0 && r.result()["ai"].asString().find("settle --open-to-ai") != std::string::npos, r);
+    r = restored.run({"settle", "--open-to-ai"});
+    SAYS(r.code == 0 && r.result()["state"].asString() == "none", r);
+    CHECK(!restored.marks().any());
     return 0;
 }
 
@@ -177,6 +189,10 @@ int assistant() {
     r = bad.run({"settle"});
     SAYS(r.code == 7 && r.error() == "private.not_a_person", r);
     CHECK(bad.marks().state == PrivateState::Unreadable);
+    Yard restored(pc::song());
+    CHECK(pc::closeAsRestoredCopy(*restored.store));
+    r = restored.run({"settle", "--open-to-ai"});
+    SAYS(r.code == 7 && r.error() == "private.not_a_person" && restored.marks().uncheckedCopy, r);
     return 0;
 }
 

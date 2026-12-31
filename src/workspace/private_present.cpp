@@ -454,8 +454,9 @@ PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) 
 
 Result<Composition> changedPrivateMarks(const Composition& song, const PrivateMarksChange& change, int& highest, const std::string& at) {
     using R = Result<Composition>;
-    if (change.add.has_value() + !change.remove.empty() + change.settle != 1)
-        return R::fail("private.bad_mark", "one step sets, removes or settles");
+    if (change.add.has_value() + !change.remove.empty() + change.settle + change.openCopy != 1)
+        return R::fail("private.bad_mark", "one step sets, removes, settles or opens");
+    if (change.openCopy) return R::fail("private.no_mark", "a song without a song folder is no restored copy; there is nothing to open");
     const PrivateMarks now = privateMarksOf(song);
     if (!change.settle && now.state == PrivateState::Unreadable)
         return R::fail("private.unreadable", "the private marks of this song can't be read; settle them first (the whole song then is private)");
@@ -581,9 +582,10 @@ Result<OriginalMarks> takeMarksOfOriginal(const std::string& restoredDatabase, c
         found = found || taken.value();
         break;
     }
+    if (!found) return OriginalMarks::NotFound;  // nobody knows its marks: only the person opens it
     // The last step: a stop before it leaves the copy closed.
     if (auto s = song->openRestoredCopy(); !s.ok()) return s.error();
-    return found ? OriginalMarks::Taken : OriginalMarks::NotFound;
+    return OriginalMarks::Taken;
 }
 
 PresentPrivateMarks WorkspaceService::presentPrivateMarks() {
@@ -602,8 +604,8 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     if (caller.kind != ActorKind::User) return R::fail("private.not_a_person", "only the person sets or removes private marks");
     const bool adds = change.add.has_value();
     if (!adds && caller.nonInteractive && caller.driver == CliDriver::AgentSession)
-        return R::fail("private.not_a_person", "an assistant's session can't remove or settle a private mark; do it yourself");
-    if (adds + !change.remove.empty() + change.settle != 1) return R::fail("private.bad_mark", "one step sets, removes or settles");
+        return R::fail("private.not_a_person", "an assistant's session can't remove or settle a private mark, or open a copy to AI; do it yourself");
+    if (adds + !change.remove.empty() + change.settle + change.openCopy != 1) return R::fail("private.bad_mark", "one step sets, removes, settles or opens");
     auto evtId = ids_->next<IdKind::Event>();
     if (!evtId.ok()) return evtId.error();
     auto tx = store_->write();
@@ -614,6 +616,23 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
     auto& w = *tx.value();
     const PresentPrivateMarks present = ws::presentPrivateMarks(w, info_.id);
     if (present.fault) return *present.fault;
+    if (change.openCopy) {  // every restore of this copy, also one that was never opened before it was copied again
+        const Removals known = removalsOf(w, info_.id);
+        if (!known.readable) return known.fault.value_or(Error{"private.unreadable", "the events of this song can't be read"});
+        if (known.openCopies.empty()) return R::fail("private.no_mark", "this song isn't a restored copy that is closed to AI; there is nothing to open");
+        Json copies = Json::array();
+        for (const auto& c : known.openCopies) copies.push(Json(c));
+        Json j = Json::object();
+        j["restored"] = copies;
+        j["actor"] = Json(caller.label());
+        j["driver"] = Json(std::string(cliDriverName(caller.driver)));
+        j["interactive"] = Json(!caller.nonInteractive);
+        if (auto s = w.appendEvent(EventRecord{evtId.value(), kPrivateMarksFollowedEvent, info_.id.str(), j.dump(), now()}); !s.ok()) return s.error();
+        if (auto s = w.commit(); !s.ok()) return s.error();
+        PrivateMarksChanged opened;
+        opened.present = presentPrivateMarks().marks;
+        return opened;
+    }
     if (!change.settle && present.marks.state == PrivateState::Unreadable)
         return R::fail("private.unreadable", "the private marks of this song can't be read; settle them first (the whole song then is private)");
     if (!adds && !change.settle) {

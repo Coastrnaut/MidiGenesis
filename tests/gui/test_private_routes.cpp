@@ -61,6 +61,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "pianoroll_raster.h"
+#include "private_marks_panel.h"
 #include "start_screen.h"
 #include "studio_shell.h"
 
@@ -831,8 +832,24 @@ void TestPrivateRoutes::older_copies_window() {
     QVERIFY(marksIn("alone").uncheckedCopy);  // closed until the next step
     QVERIFY(ws::takeMarksOfOriginal(databaseOf("alone"), backup.toStdString(), nullptr, ws::sqliteStoreOpener()).ok());
     QVERIFY(trackHasPrivatePart(marksIn("alone"), marked));
-    // A song without a song folder.
+    // The original is nowhere: the copy stays closed, the message says why, and one press opens it, also for the next time.
     MainWindow w(options);
+    QVERIFY(QDir(d.path()).mkpath("away/a/b/c"));
+    const QString away = d.filePath("away/a/b/c/early.mgarchive");
+    QVERIFY(QFile::copy(archive, away));
+    const QString said = w.importArchive(away, d.filePath("lonely"));
+    QVERIFY2(said.startsWith("Imported") && said.contains(ws::kOriginalNotFound) && said.contains(ws::kOpenCopyInWindow), qPrintable(said));
+    QVERIFY(marksIn("lonely").uncheckedCopy);
+    {
+        StudioDocument lonely;
+        QVERIFY(lonely.attachWorkspace(d.filePath("lonely")).ok());
+        PrivateMarksDialog parts(&lonely, 0, 0, 0);
+        QVERIFY(parts.stateLabel()->text().contains(pc::kClosedCopyWords) && !parts.openCopyButton()->isHidden());
+        parts.openCopyButton()->click();
+        QVERIFY2(!lonely.presentPrivateMarks().any() && parts.openCopyButton()->isHidden(), qPrintable(parts.stateLabel()->text()));
+    }
+    QVERIFY(!marksIn("lonely").any());
+    // A song without a song folder.
     w.document()->setComposition(pc::song(), "work");
     QVERIFY2(w.document()->changePrivateMarks(change, &why), qPrintable(why));
     const auto look = StudioDocument::lookAtRecovery(w.document()->journalPath());

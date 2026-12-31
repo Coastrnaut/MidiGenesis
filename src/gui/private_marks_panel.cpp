@@ -76,6 +76,8 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     remove_->setAutoDefault(false);
     settle_ = named(new QPushButton(tr("&Settle as private song"), this), tr("Settle marks that can't be read or lost their place: the whole song becomes private"));
     settle_->setAutoDefault(false);
+    openCopy_ = named(new QPushButton(tr("&Open to AI"), this), tr("Open this restored copy to AI; its own private marks stay"));
+    openCopy_->setAutoDefault(false);
     close_ = named(new QPushButton(tr("&Close"), this), tr("Close"));
     close_->setAutoDefault(false);
     status_ = wrapped(this, tr("Result"));
@@ -89,6 +91,7 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     list_->setObjectName(QStringLiteral("privateList"));
     remove_->setObjectName(QStringLiteral("privateRemove"));
     settle_->setObjectName(QStringLiteral("privateSettle"));
+    openCopy_->setObjectName(QStringLiteral("privateOpenCopy"));
     close_->setObjectName(QStringLiteral("privateClose"));
     status_->setObjectName(QStringLiteral("privateStatus"));
 
@@ -101,6 +104,7 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     auto* buttons = new QHBoxLayout;
     buttons->addWidget(remove_);
     buttons->addWidget(settle_);
+    buttons->addWidget(openCopy_);
     buttons->addStretch();
     buttons->addWidget(close_);
     auto* layout = new QVBoxLayout(this);
@@ -111,7 +115,7 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     layout->addWidget(list_);
     layout->addLayout(buttons);
     layout->addWidget(status_);
-    QWidget* const order[] = {kind_, tracks_, section_, first_, last_, mark_, list_, remove_, settle_, close_};
+    QWidget* const order[] = {kind_, tracks_, section_, first_, last_, mark_, list_, remove_, settle_, openCopy_, close_};
     for (std::size_t i = 1; i < std::size(order); ++i) setTabOrder(order[i - 1], order[i]);
     exposeLabelTextTree(this);
 
@@ -119,6 +123,7 @@ PrivateMarksDialog::PrivateMarksDialog(StudioDocument* doc, StableId track, int 
     connect(mark_, &QPushButton::clicked, this, [this] { mark(); });
     connect(remove_, &QPushButton::clicked, this, [this] { removeChosen(); });
     connect(settle_, &QPushButton::clicked, this, [this] { settle(); });
+    connect(openCopy_, &QPushButton::clicked, this, [this] { openCopy(); });
     connect(close_, &QPushButton::clicked, this, &QDialog::reject);
     connect(doc_, &StudioDocument::changed, this, [this] { refresh(); });
     kindChanged();
@@ -151,6 +156,7 @@ void PrivateMarksDialog::refresh() {
     if (list_->count() > 0) list_->setCurrentRow(std::clamp(row, 0, list_->count() - 1));
     remove_->setEnabled(list_->count() > 0);
     settle_->setEnabled(present.state == PrivateState::Unreadable || present.state == PrivateState::Unsettled);
+    openCopy_->setVisible(present.uncheckedCopy);
     mark_->setEnabled(present.state != PrivateState::Unreadable);
     notice_->setText(QString::fromStdString(ws::privateMarkNotice(doc_->earlierSends())));
 }
@@ -226,6 +232,19 @@ void PrivateMarksDialog::settle() {
     const bool done = doc_->changePrivateMarks(std::move(change), &why);
     refresh();
     status_->setText(done ? tr("Settled: the whole song is private now, under one mark.") : tr("Not settled: %1.").arg(why));
+}
+
+void PrivateMarksDialog::openCopy() {
+    ws::PrivateMarksChange change;
+    change.openCopy = true;
+    QString why;
+    const bool done = doc_->changePrivateMarks(std::move(change), &why);
+    refresh();
+    // Owner wording (draft): words-private.md 905. The pressed button is hidden now, so Close takes the focus.
+    if (done) close_->setFocus();
+    status_->setText(!done                              ? tr("Not opened: %1.").arg(why)
+                     : doc_->presentPrivateMarks().any() ? tr("Opened, but this copy has private marks of its own, so no AI gets it.")
+                                                         : tr("This copy is open to AI now."));
 }
 
 }  // namespace mg::gui

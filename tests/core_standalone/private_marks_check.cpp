@@ -679,7 +679,12 @@ int copy() {
             const auto no = ai::privateRefusal(s().presentPrivateMarks().marks);
             return no ? no->code + ": " + no->message : std::string();
         }
-        bool settleAndRemove() {  // the way the sentence names
+        bool open() {  // the way the sentence names, one step
+            PrivateMarksChange step;
+            step.openCopy = true;
+            return s().changePrivateMarks(step, Actor::user()).ok();
+        }
+        bool settleAndRemove() {  // the way that keeps it private first
             PrivateMarksChange settle;
             settle.settle = true;
             if (!s().changePrivateMarks(settle, Actor::user()).ok()) return false;
@@ -692,7 +697,7 @@ int copy() {
         CHECK(y.make(plain) && y.said().empty());
         CHECK(pc::closeAsRestoredCopy(y.store));
         CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos && y.said().rfind("private.unreadable", 0) == 0);
-        CHECK(y.said().find("Settle as private song") != std::string::npos && y.said().find("remove that mark") != std::string::npos);
+        CHECK(y.said().find("Open to AI") != std::string::npos && y.said().find("settle --open-to-ai") != std::string::npos);
         CHECK(ai::privateRefusal(y.s().privateMarksSource()()).has_value());
         auto idea = plain;
         idea.tracks[1].notes[0].pitch += 1;
@@ -702,7 +707,19 @@ int copy() {
         CHECK(y.s().createBranch("Early", BranchKind::Alternative, "main", Actor::user()).ok());
         CHECK(!y.said().empty());
         CHECK(hasPrivateMarks(withPresentPrivateMarks(plain, y.s().presentPrivateMarks().marks)));  // a file made from it
-        CHECK(y.settleAndRemove() && y.said().empty());
+        PrivateMarksChange step;
+        step.openCopy = true;
+        CHECK(code(y.s().changePrivateMarks(step, Actor::agent("bassist"))) == "private.not_a_person" && !y.said().empty());
+        step.settle = true;
+        CHECK(code(y.s().changePrivateMarks(step, Actor::user())) == "private.bad_mark" && !y.said().empty());
+        const std::string head = y.s().snapshot("main")->revision.id.str();
+        CHECK(y.open() && y.said().empty() && y.s().snapshot("main")->revision.id.str() == head);
+        CHECK(!y.open());  // nothing left to open
+    }
+    {  // A song that is no copy has nothing to open, and the closed copy can be made private instead.
+        Song y;
+        CHECK(y.make(plain) && !y.open() && y.said().empty());
+        CHECK(pc::closeAsRestoredCopy(y.store) && y.settleAndRemove() && y.said().empty());
     }
     // 2. A field or a record that can't be read counts as closed; the person can open that copy too.
     for (const char* damaged : {R"({"privateMarksOpen":"no"})", R"({"privateMarksOpen":0})", R"({"privateMarksOpen":null})", R"({"privateMarksOpen":fal)", "[]", ""}) {
@@ -710,7 +727,7 @@ int copy() {
         CHECK(y.make(plain) && pc::closeAsRestoredCopy(y.store, damaged));
         if (y.said().find(pc::kClosedCopyWords) == std::string::npos) std::fprintf(stderr, "open with: %s\n", damaged);
         CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos);
-        CHECK(y.settleAndRemove() && y.said().empty());
+        CHECK(y.open() && y.said().empty());
     }
     // 3. The limit: a copy restored by a program from before the field stays as it was. And a copy that says it isn't closed.
     for (const char* open : {R"({"actor":"system"})", R"({"privateMarksOpen":false})"}) {
@@ -725,13 +742,14 @@ int copy() {
         CHECK(pc::closeAsRestoredCopy(y.store) && !y.said().empty() && y.s().openRestoredCopy().ok() && y.said().empty());
         CHECK(pc::closeAsRestoredCopy(y.store) && pc::closeAsRestoredCopy(y.store));
         CHECK(code(y.s().openRestoredCopy()) == "private.unreadable" && !y.said().empty());
-        CHECK(y.settleAndRemove() && y.said().empty());
+        CHECK(y.open() && y.said().empty());
     }
     {  // 5. A copy with marks of its own: they are kept, and opening it leaves the song private for them.
         Song y;
         CHECK(y.make(pc::withParts()) && pc::closeAsRestoredCopy(y.store));
         CHECK(y.said().find(pc::kClosedCopyWords) != std::string::npos);
         CHECK(y.s().openRestoredCopy().ok() && y.said().rfind("private.part", 0) == 0);
+        CHECK(pc::closeAsRestoredCopy(y.store) && y.open() && y.said().rfind("private.part", 0) == 0);
     }
     std::puts("private_marks_check copy: OK");
     return 0;

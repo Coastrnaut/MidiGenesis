@@ -275,7 +275,7 @@ public:
     // MG-5354: the folder that holds claude-cli and claude-api, set by the window; empty: not known.
     void setStudioDataFolder(const QString& folder) { studioDataFolder_ = folder; }
     QString studioDataFolder() const { return studioDataFolder_; }
-    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
+    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place, or opens a restored copy to AI. `present`: the marks
     // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
     bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
 

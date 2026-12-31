@@ -905,7 +905,7 @@ remove a private mark (--mark ID, see studio private list); --confirm-visible-to
 
 ### studio private settle
 
-settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant
+settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy that is closed to AI, and marks of its own stay; refused in a session of an assistant
 
 - Side effect: write
 - Needs: base revision none

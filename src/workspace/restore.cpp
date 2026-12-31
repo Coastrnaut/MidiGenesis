@@ -229,7 +229,7 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             payload["actor"] = Json("system");
             payload["backup"] = Json(check.manifest.backupId);
             payload["backupCreatedAt"] = Json(formatUtc(check.manifest.createdAt));
-            payload[kPrivateMarksOpenField] = Json(true);  // MG-4303: closed to AI until takeMarksOfOriginal has looked at the original
+            payload[kPrivateMarksOpenField] = Json(true);  // MG-4303: closed to AI until takeMarksOfOriginal has compared it with its original, or the person opens it
             if (upgradeCopy) payload["fromFileVersion"] = Json(check.manifest.snapshot.schemaVersion);
             {
                 auto tx = store.value()->write();

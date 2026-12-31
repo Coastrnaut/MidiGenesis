@@ -2,7 +2,7 @@
 // the moment it exists, and opens only after its original was looked at. Real SQLite files and the built midigenesis_ws. Cases:
 //   damaged, locked   the original is there but can't be read: the copy stays closed, and the person can open it
 //   stopped           a real second process ends between the steps: the copy it leaves is closed
-//   not_found         no original beside the source, or another song there: the copy opens without marks, and the caller is told
+//   not_found         no original beside the source, or another song there: the copy stays closed, the caller is told, and one step of the person opens it
 //   command           midigenesis_ws restore says each of these on standard error
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -94,18 +94,15 @@ bool closed(const mg::PrivateMarks& m) {
     const auto no = mg::ai::privateRefusal(m);
     return m.uncheckedCopy && no && no->message.find(pc::kClosedCopyWords) != std::string::npos;
 }
-// What the sentence tells the person to do: settle, then remove that mark.
+// What the sentence tells the person to do: one step. It holds when the song is opened again.
 bool openedByThePerson(const QString& folder) {
     {
         auto store = SqliteWorkspaceStore::open(databaseIn(folder));
         if (!store.ok()) return false;
         auto s = WorkspaceService::open(*store.value());
-        PrivateMarksChange settle;
-        settle.settle = true;
-        if (!s.ok() || !s->changePrivateMarks(settle, Actor::user()).ok()) return false;
-        PrivateMarksChange off;
-        for (const auto& m : s->presentPrivateMarks().marks.marks) off.remove.push_back(m.id);
-        if (off.remove.size() != 1 || !s->changePrivateMarks(off, Actor::user()).ok()) return false;
+        PrivateMarksChange step;
+        step.openCopy = true;
+        if (!s.ok() || !s->changePrivateMarks(step, Actor::user()).ok()) return false;
     }
     return !marksIn(folder).any();
 }
@@ -192,11 +189,13 @@ private slots:
             QVERIFY(closed(marksIn(y.d.filePath(name))));
             const auto taken = y.take(name, archive);
             QVERIFY(taken.ok() && taken.value() == OriginalMarks::NotFound);
-            QVERIFY(!marksIn(y.d.filePath(name)).any());
+            QVERIFY(closed(marksIn(y.d.filePath(name))));
+            QVERIFY(openedByThePerson(y.d.filePath(name)));
         }
     }
 
     void command() {
+        for (const char* session : {"MIDIGENESIS_AGENT_SESSION", "CLAUDECODE", "CODEX_SANDBOX"}) qputenv(session, "0");  // the person's own terminal
         Yard y;
         QVERIFY(y.make() && QDir().mkpath(y.d.filePath("downloads/a/b/c")));
         const auto restore = [&](const QString& source, const QString& name) {
@@ -214,11 +213,18 @@ private slots:
         const QString away = y.d.filePath("downloads/a/b/c/early.mgarchive");
         QVERIFY(QFile::copy(y.archive, away));
         const QByteArray alone = restore(away, "alone");
-        QVERIFY2(!alone.startsWith("failed") && alone.contains(kOriginalNotFound), alone.constData());
-        QVERIFY(!marksIn(y.d.filePath("alone")).any());
+        QVERIFY2(!alone.startsWith("failed") && alone.contains(kOriginalNotFound) && alone.contains(kOpenCopyCommand), alone.constData());
+        QVERIFY(closed(marksIn(y.d.filePath("alone"))));
+        {  // the command it names
+            QProcess p;
+            p.start(QStringLiteral(MG_WS_EXE), QString::fromUtf8(kOpenCopyCommand).split(' ').mid(1) << y.d.filePath("alone"));
+            QVERIFY(p.waitForFinished(120000));
+            QVERIFY2(p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0, (p.readAll() + p.readAllStandardError()).constData());
+            QVERIFY(!marksIn(y.d.filePath("alone")).any());
+        }
         QVERIFY(y.damage());
         const QByteArray unread = restore(y.backup, "unread");
-        QVERIFY2(!unread.startsWith("failed") && unread.contains(kMarksNotTaken), unread.constData());
+        QVERIFY2(!unread.startsWith("failed") && unread.contains(kMarksNotTaken) && unread.contains(kOpenCopyCommand), unread.constData());
         QVERIFY(closed(marksIn(y.d.filePath("unread"))));
     }
 };
