@@ -12,6 +12,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/role_configuration.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "mg_test_main.h"
 #include "studio_accounts.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
