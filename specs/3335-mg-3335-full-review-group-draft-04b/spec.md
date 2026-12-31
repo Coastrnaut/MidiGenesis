@@ -70,7 +70,7 @@ Research ruling 452 (2026-12-31):
 - Q: Does the order of a note-off within a tick matter? → A: against a note-on of the same key and against controllers 64 and 66, yes
   (FR-004b). Against another key, and among note-offs, it is not compared (FR-005).
 - Q: And SysEx? → A: a different order within a tick is noticed, not judged: the place goes into `order_unknown`, and the files
-  aren't identical (FR-004e). Judging it gets an id of its own.
+  aren't identical (FR-004e). Judging it is MG-5387.
 - Q: Several tracks use one channel on one tick; when is the order defined after all? → A: (ruling 453) when no two of them conflict
   (FR-004b). Trying the orders of the tracks isn't enough: bank 1, program 5 in one track and bank 2, bank 1 in the other give
   program 5 of bank 1 in both orders, and of bank 2 when they are mixed.
