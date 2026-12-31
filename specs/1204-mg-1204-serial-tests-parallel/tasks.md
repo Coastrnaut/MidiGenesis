@@ -36,7 +36,7 @@ EVD = specs/1204-mg-1204-serial-tests-parallel/evidence. Builds and ctest only t
 ## Phase 6: Polish
 
 - [x] T012 `ctest -R "^(governance|docs)\.|^build\.tier"` plus tests/r6 operator and the gui window tests through the test pool; EVD/targeted-tests.txt
-- [ ] T013 (open: no build or test log proves it, tick rule 1; waits for the owner. The text says it is replaced by SC-004a (amendment 001 part 3), not done: nobody made timing.md; reader's report C:/GIT/MidiGenesis-tmp/closeout/reads-g22-d.md part 3, ruling 559) After two gates: per-test times from the manifests into EVD/timing.md (SC-004; measured only)
+- [x] T013 (replaced, not done: SC-004a takes the place of SC-004 (amendment 001 part 3, ruling 559) and nobody made timing.md; independent reader: yes, as "replaced", C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d, and before C:/GIT/MidiGenesis-tmp/closeout/reads-g22-d.md part 3; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) After two gates: per-test times from the manifests into EVD/timing.md (SC-004; measured only)
 
 ## Dependencies
 
