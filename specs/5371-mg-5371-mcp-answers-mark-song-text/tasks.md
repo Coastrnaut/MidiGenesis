@@ -25,8 +25,8 @@ Independent test: backlog.mg_5371.song_text_marked, part "answers".
 Independent test: the same check, part "kept list".
 
 - [ ] T005 [US2] tests/core_standalone/song_text_mark_check.cpp: the kept list has every tool once; the marked tools are exactly its yes rows; each place stands in tests/ai/boundary/free-text-fields.tsv; metrics.catalog and
-  engines.search answer without the field; so do the tools that read the planted song or plan and give none of its text (score.harmony, score.screen, evaluate.adherence, evaluate.uncertainty, evolve.rank,
-  export.audio_preview, candidate.list)
+  engines.search answer without the field; so do the tools that read the planted song or plan and give none of its text (evaluate.uncertainty, evolve.rank, export.audio_preview, candidate.list). score.harmony (chord name and
+  numeral), score.screen and evaluate.adherence do give song text, so they are yes rows and answer with the field
 
 ## Phase 5: User Story 3, a program can rely on the field (P2)
 
