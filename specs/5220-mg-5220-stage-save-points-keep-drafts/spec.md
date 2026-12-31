@@ -146,7 +146,7 @@ FR-010 is covered by MG-4387's `backlog.mg_4387.ac01_nothing_sent`; this feature
 - **SC-001**: In every tested order of album loop steps, staged results, "Save and close", new versions and a change of the branch in front, 100% of the typed text and the resume record is there after a stop.
 - **SC-002**: No tested reopening calls an applied plan a draft, and no tested reopening hides a plan that was never applied.
 - **SC-003**: A text that comes back from under a start mark is named with its time in 100% of the tested openings, once.
-- **SC-004**: The tests of MG-4387, MG-343, MG-346, MG-4350 and MG-4405 pass. The one expectation of MG-4387 that changes is named in tasks.md.
+- **SC-004**: The tests of MG-4387, MG-343, MG-346, MG-2454, MG-4350 and MG-4405 pass. Two expectations change, one of MG-4387 and one of MG-2454: a set without any text no longer counts as an emptied one. tasks.md names both.
 
 ## Assumptions
 
