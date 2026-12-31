@@ -127,3 +127,12 @@ Tests first; each planted pair fails on the code before.
 - [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
   Generated list to renew: tests/resources/generated/reference/cli/command-catalog.md
   (the description of `layers` in `smf diff` names the outcome `order_unknown`).
+
+### Ruling 453 (built 2026-12-31): the conflict test instead of the orders of the tracks
+
+- [ ] T016 Cases `order_unknown` (the bank example against its format 0 copy in track order and against the mixed one) and
+  `order_no_conflict` (drums split over tracks, six tracks without a conflict, equal programs, against their format 0 copies) and
+  `sysex_order` (SysEx in one track and a program in another) in tests/core_standalone/smf_layers_check.cpp. Wrong programs they catch: the
+  permutations of the tracks (the bank example `identical`, six tracks `order_unknown`); every shared tick unknown (split drums).
+- [ ] T017 The conflict test in src/midi/smf_layers.cpp. Plant, as a patch outside the repository
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-3335-permutations.patch): the permutations of 662145894b; T016 must be red with it.

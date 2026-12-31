@@ -71,6 +71,9 @@ Research ruling 452 (2026-12-31):
   (FR-004b). Against another key, and among note-offs, it is not compared (FR-005).
 - Q: And SysEx? → A: a different order within a tick is noticed, not judged: the place goes into `order_unknown`, and the files
   aren't identical (FR-004e). Judging it gets an id of its own.
+- Q: Several tracks use one channel on one tick; when is the order defined after all? → A: (ruling 453) when no two of them conflict
+  (FR-004b). Trying the orders of the tracks isn't enough: bank 1, program 5 in one track and bank 2, bank 1 in the other give
+  program 5 of bank 1 in both orders, and of bank 2 when they are mixed.
 - Q: Does an entry in `order_unknown` prevent `identical`? → A: yes, with an outcome of its own (FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -172,17 +175,24 @@ whole-file scope for names and order).
   controllers layer, with the events of that tick in both orders. The order of a note-off against a note-on of the same
   channel and pitch, and against controllers 64 and 66 of the same channel, is compared too. A difference is one change in the notes
   layer or the controllers layer. The events that both files have at the tick are compared; a lost, added or changed event is listed as
-  itself. The same channel in two tracks on one tick has no defined order, unless every order of the two gives the same values; the
-  reply lists the place under `order_unknown` when the two files differ in it and may sound the same.
+  itself. Two tracks with the same channel on one tick conflict when
+  a. both set the same value, and not every setting of it on the tick is the same;
+  b. one sets a value that an event of the other reads before or without setting it itself: a note-on reads every value that sounds, a
+     program change the bank, data entry the parameter number, a note-off pedals 64 and 66;
+  c. both have a note-on or note-off of the same pitch, unless all of them are equal note-ons or all are note-offs;
+  d. one has controller 96, 97 or 120 to 127, and the other has any event of the channel.
+  Without a conflict in either file the order of the tracks is free, and the two results are compared. With a conflict in either file the
+  place goes into `order_unknown`, unless the tracks and their events stand in the same order in both files.
 - **FR-004c**: A note-on without a note-off MUST be listed in the notes layer with length null, and is heard.
 - **FR-004d**: Ticks of files with different resolutions MUST be compared as exact fractions, so swapping A and B gives the same
   outcome with lost and added exchanged.
 - **FR-004e**: If the order of SysEx messages within a tick of one track differs, among themselves or against channel events of that
-  track, the place goes into `order_unknown`, with channel -1.
+  track, the place goes into `order_unknown`, with channel -1. A SysEx message conflicts with every channel event and every SysEx of
+  another track on the tick; the last sentence of FR-004b then holds. So a format 0 copy of a file with a GM reset in one track and
+  the programs in others is `order_unknown`, and a file with the same tracks in the same order is `identical`.
 - **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time. It MUST list what it
   doesn't compare (`not_compared`): release velocity, end of track, the clock values of a time signature, a note-off that ends no
-  note, the order of note-offs within a tick among themselves and against a note-on of another pitch, and the order of SysEx between
-  two tracks. A note-off after a note-on of another pitch can be heard on a sound that plays one voice (mono).
+  note, and the order of note-offs within a tick among themselves and against a note-on of another pitch. A note-off after a note-on of another pitch can be heard on a sound that plays one voice (mono).
 - **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today. The one exception is
   the `studio.usage.what` error message, which names the new value.
 - **FR-007**: No provider call, no file written, Qt-free core.

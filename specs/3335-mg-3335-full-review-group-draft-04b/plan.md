@@ -80,11 +80,11 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
      and note-off events in file order, without the events that only one file has. They are replayed from an unknown start: the
      values in force at each note-on, controllers 64 and 66 at each note-off, the order of the note-ons and note-offs of one key,
      and the values after the tick (with the pending bank and the selected RPN/NRPN) are compared. Data entry is kept per selected
-     parameter; Reset All Controllers sets the controllers it resets. Several tracks on the channel are replayed in every order of
-     the tracks (up to five): no result in common is a change; more than one possible result, one in common and different
-     content goes to `order_unknown`.
-   - **SysEx within a tick** (FR-004e): two events of one track, one of them SysEx, that stand the other way round in one track of
-     the other file.
+     parameter; Reset All Controllers sets the controllers it resets. Several tracks on the channel: the conflict test of FR-004b on
+     what each track sets, reads and plays; no conflict in either file, and one order is replayed; else the texts of the tracks must be
+     equal in order, or the place goes to `order_unknown` (ruling 453).
+   - **SysEx within a tick** (FR-004e): two events of one track, one of them SysEx, that stand the other way round in the other
+     file; and, when SysEx and events of another track share the tick in either file, any difference in the order of tracks or events.
    - **Hanging notes**: the note-ons left after the pairing of `doc::notes` (first in, first out, per track, channel and pitch).
 
 3. **CLI** (cmdSmfDiff):
