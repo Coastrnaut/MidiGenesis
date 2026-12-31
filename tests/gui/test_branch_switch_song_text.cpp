@@ -122,6 +122,31 @@ private slots:
         QCOMPARE(draftOf(song, "alt"), kAlt + 'a');
     }
 
+    // The other branch's draft is exactly the text in the editor, so the text shown doesn't change. Ctrl+Z there must not bring
+    // back the text of the branch before.
+    void undoAfterASwitchToTheSameText() {
+        QTemporaryDir tmp;
+        const QString song = tmp.filePath("song.mgworkspace");
+        makeSong(song, kMain, kMain + 'm');
+        {
+            MainWindow w(options(tmp, song));
+            auto* edit = w.mglEditor()->findChild<QPlainTextEdit*>(QStringLiteral("mglText"));
+            QVERIFY(edit);
+            type(w, 'm');
+            QVERIFY(edit->document()->isUndoAvailable());
+            SWITCH(w, "alt");
+            QCOMPARE(w.mglEditor()->planText(), kMain + 'm');
+            QTest::keyClick(edit, Qt::Key_Z, Qt::ControlModifier);
+            QCOMPARE(w.mglEditor()->planText(), kMain + 'm');
+            type(w, 'a');
+            QTest::keyClick(edit, Qt::Key_Z, Qt::ControlModifier);  // Undo works for what is typed on this branch
+            QCOMPARE(w.mglEditor()->planText(), kMain + 'm');
+            close(w);
+        }
+        QCOMPARE(draftOf(song, "alt"), kMain + 'm');
+        QCOMPARE(draftOf(song, "main"), kMain + 'm');
+    }
+
     // A branch without a draft starts with an empty editor; the other branch's text isn't stored there.
     void branchWithoutADraft() {
         QTemporaryDir tmp;
