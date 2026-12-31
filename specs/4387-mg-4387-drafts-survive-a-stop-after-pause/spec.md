@@ -60,7 +60,7 @@ From research's review (JPEND/HH.md); reversible defaults.
 The lead's decision, reversible, made when this feature met MG-4743 (a song with a damaged draft opens).
 
 - Q: MG-4743 refused a Resume over damaged typed text. Which holds? → A: This feature: a record of the run takes the text over by name, unread, and the run goes on. The damaged record and its bytes are the same afterwards, byte for byte.
-- Q: What writes a new text made from the one it reads, for example a command that saves one more text? → A: It refuses while a newer text is damaged (MG-4743, FR-005), so that nobody takes the new text for the whole of what was there.
+- Q: What writes a new text made from the one it reads, for example a command that saves one more text? → A: It refuses while a newer text is damaged (MG-4743, FR-005), so that nobody takes the new text for the whole of what was there. The window's own records don't refuse: over a damaged text they hold no text until the person types something, and then only that (MG-4743, FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -143,14 +143,16 @@ An autonomous session works on its draft branch. The person looks at this branch
 
 ### Which test shows each requirement as broken
 
+After a record without text, an older text still comes back (FR-012). So the four window tests of Pause and "Save and close" don't only open the song again: before that they read the text in the record of the run itself, the newest stage record of the newest version.
+
 "Killed" means: the window is taken away without its close, as `tests/gui/test_save_and_close_closes.cpp` does it, and the song is opened again.
 
 | Requirement | Test on the person's way | Planted fault that turns exactly it red |
 |---|---|---|
-| FR-001, FR-002 | `backlog.mg_4387.ac01_pause_then_killed`: brief and provider, both recorded; Pause; killed; both are there | Pause writes a record without the text (today's code) |
-| FR-001, FR-002 | `backlog.mg_4387.ac01_pause_other_branch_and_back`: Pause, show another branch, come back; both are there | Pause writes a record without the text (the same plant as above; it turns both red) |
-| FR-002 | `backlog.mg_4387.ac01_late_pause`: a task runs at Pause and ends later; killed; both are there | The text is taken at the press and not when the pause comes into force |
-| FR-002, FR-003 | `backlog.mg_4387.ac02_paused_then_save_close`: Pause, a new version, "Save and close", back at the question, killed; the text is there | "Save and close" keeps the text of the same version only (today's code) |
+| FR-001, FR-002 | `backlog.mg_4387.ac01_pause_then_killed`: brief and provider, the plan text too, all recorded; Pause; the pause's record holds all three; killed; they are there | Pause writes a record without the text (today's code) |
+| FR-001, FR-002 | `backlog.mg_4387.ac01_pause_other_branch_and_back`: Pause; the pause's record holds the brief; show another branch, come back; both are there | Pause writes a record without the text (the same plant as above; it turns both red) |
+| FR-002 | `backlog.mg_4387.ac01_late_pause`: a task runs at Pause and ends later; the record made then holds the text typed after the press; killed; it is there | The text is taken at the press and not when the pause comes into force |
+| FR-002, FR-003 | `backlog.mg_4387.ac02_paused_then_save_close`: Pause, a new version, "Save and close", back at the question; the record made for the new version holds the text; killed; it is there | "Save and close" keeps the text of the same version only (today's code) |
 | FR-002, FR-007 | `backlog.mg_4387.ac01_autonomous_result`: text on both branches, one stored result, killed; each branch has its own text | The autonomous session writes a record without the text |
 | FR-004 | `backlog.mg_4387.ac01_one_step`: a record of the window comes between; the newer text wins | The text is read before the write begins |
 | FR-005 | `backlog.mg_4387.ac01_typed_just_before`: type, Pause at once, killed; the last word is there | Pause doesn't ask the window |

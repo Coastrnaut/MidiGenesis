@@ -27,6 +27,10 @@ Decided with documented, reversible defaults under the standing rule for autonom
 - Q: How long is a draft named that is whole but is no draft? → A: At every opening of its branch until a newer draft with a typed text is saved there; from then on that one is the newest draft.
 - Q: A status line always leaves a line in the list of notices. Does that count as a second notice? → A: No. The whole sentence stands in one warning; the status line says in a few words that there is an unreadable draft and on which branch.
 
+- Q: What happens when the look at the saved text itself fails, not only one draft? (Lead, 31 December) → A: The song opens with its music all the same. The window says that the saved text couldn't be checked, shows none of it as today's, and leaves the bytes alone. The same holds for a change of the branch.
+- Q: What do the window's own records hold while the newest text is damaged or couldn't be checked? → A: No text, so that they hide nothing. What the person types from then on is stored on its own and never joined to an older text. When the stored text can be read again, a record holds both.
+- Q: An answer arrives for a branch that isn't in front, and its newest text is damaged. Is it stored there? → A: No, it is refused with the reason, as for any other failed save. Nobody would see that an older text stands for the damaged one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song opens (Priority: P1)
@@ -98,6 +102,9 @@ The musician or a helper asks what is damaged. The report of the window and of t
 - The newest version is damaged too: the song opens at the newest whole version (MG-4049), and the sentence names the version that is heard.
 - The song was saved by an older program and is damaged: it is refused as today (MG-4049), because it can't be shown without being changed first.
 - The song file can't be read at all: the opening is refused as today.
+- The look at the saved text fails (one of its records is no record any more, or a read fails): the song opens, the sentence of FR-010 comes, and the editor is empty.
+- The newest text gets damaged while the song is open for writing: at a switch to its branch the older one is shown and named as older, and the window's records hold no text until the person types.
+- The person types something after that: only this is stored. The damaged draft and the older one stay in the file. At the next opening the check finds the damage and names the draft; the older one is hidden by the new text (first limit of MG-5220).
 - A song without unreadable drafts: nothing is said.
 
 ## Which damage stays read-only
@@ -109,6 +116,7 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 | Music, plan, locks or another part of an older version | for reading only, at the newest version | MG-4049: new work must not go into a file that is known to lose data |
 | A part of the newest version | for reading only, at the newest whole version | the same |
 | A draft, on any branch, newest or not | for reading only, at the newest version, with the draft named (**new**: refused until now when the draft was the newest of its branch) | One damaged part is a sign that the file or the disk is failing, whatever the part held. A window that may write would also put its own start record and later drafts over the damaged one. The ways on are the same: look at it, restore a backup, save a recovery copy |
+| The record of a draft (its time or name is destroyed) | for reading only, at the newest version, and FR-010's sentence instead of the draft's name | the check of the file finds the destroyed record, so the same rule holds |
 | Nothing; a draft is whole but is no draft | for writing, with the draft named | nothing was lost in storage; another program wrote it |
 | The song file as a whole, or a song of an older format | refused as today | there is nothing that can be shown without changing the file |
 
@@ -125,6 +133,8 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 - **FR-007**: In a song with damage every damaged draft MUST be named at opening, on every branch and also under newer records.
 - **FR-008**: The damage report of the window and of the commands MUST call a damaged draft a saved draft, with its branch, time and record.
 - **FR-009**: Songs without an unreadable draft MUST open, switch and save as before, with the same records, and with no additional read of the song file.
+- **FR-010**: When the look at the saved text of a branch fails, the opening and the change of the branch MUST succeed with the music. The window MUST say in one warning that the saved drafts couldn't be checked, with the reason, that what is stored is kept, and which version is heard, and in the status line in a few words. It MUST NOT show any of that text.
+- **FR-011**: While a newer text of a branch is damaged or couldn't be checked, no record that the window makes by itself (start, stage, timer, close) MUST hold an older text or anything built on it. What the person types then MUST be stored. An answer for a branch that isn't in front MUST be refused with the reason.
 
 ### Key Entities
 
@@ -137,7 +147,7 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 - **SC-001**: With a damaged newest draft on any branch, 10 of 10 openings and switches show the accepted version (today 0).
 - **SC-002**: The song file has the same bytes before the opening and after the closing.
 - **SC-003**: Per opening each of the three newest unreadable drafts stands in exactly one warning, with branch, time and record; the others are counted there.
-- **SC-004**: Each planted fault makes a test fail: the opening refuses; the switch refuses; the draft isn't named; the older draft comes without a word; the time is that of a later record; a draft on another branch or under a newer record isn't named; the song opens for writing; the report says "no version uses it".
+- **SC-004**: Each planted fault makes a test fail: a failed look at the text stops the opening or the switch; the start record holds the older text over the damaged one; the opening refuses; the switch refuses; the draft isn't named; the older draft comes without a word; the time is that of a later record; a draft on another branch or under a newer record isn't named; the song opens for writing; the report says "no version uses it".
 
 ## Assumptions
 

@@ -47,15 +47,27 @@
 - [ ] T012 [US4] tests/core_standalone/damage_context_check.cpp: a draft's words, and those of a part that is neither
 - [ ] T013 [US4] include/midigenesis/workspace/damage_context.h and src/workspace/damage_context.cpp: the drafts in the index and their words
 
+## Phase 6b: The text can't be checked, and records over a damaged text (FR-010, FR-011)
+
+**Goal**: the music never waits for the text, and nothing older passes for the newest in a later record.
+**Independent test**: `backlog.mg_4743.text_not_checked`, `text_not_checked_at_switch`, `nothing_on_an_older_text`, `core.workspace_checkpoint_standalone`
+
+- [ ] T017 tests/core_standalone/workspace_checkpoint_check.cpp: `checkDamagedText` (damaged, couldn't be checked, no draft at all)
+- [ ] T018 tests/gui/test_damaged_draft_opens.cpp: `opensWhenTextCannotBeChecked`, `switchesWhenTextCannotBeChecked`, `nothingBuiltOnAnOlderText`, on a real song file
+- [ ] T019 include/midigenesis/workspace/checkpoint_scheduler.h and src/workspace/checkpoint_scheduler.cpp: the table of the contract
+- [ ] T020 src/gui/document.cpp and src/gui/mainwindow.cpp: `lookAtTypedText` at the opening and the switch; the warning; `saveDraftOn` refuses
+- [ ] T021 src/workspace/startup_recovery.cpp: a text that can't be read doesn't stop the recovery check
+- [ ] T022 src/workspace/storage_budget.cpp, with tests/core_standalone/rejection_sources_check.cpp: rejections come from the newest typed text (MG-4387 FR-012), and the clean-up keeps a branch with a typed text
+
 ## Phase 7: Polish
 
-- [ ] T014 Build `mg_core_tests` and `mg_studio_tests` and run the four lines of quickstart.md
-- [ ] T015 Planted faults, each red and taken back: the opening refuses; the switch refuses; the draft isn't named; the older draft without a word; the time of a later record; other branches left out; the song opens for writing; the report's old words
+- [ ] T014 Build `mg_core_tests` and `mg_studio_tests` and run the five lines of quickstart.md
+- [ ] T015 Planted faults, each red and taken back: the opening refuses; the switch refuses; the draft isn't named; the older draft without a word; the time of a later record; other branches left out; the song opens for writing; the report's old words; a failed look at the text stops the opening; the start record holds the older text
 - [ ] T016 The new words with their places for the owner's list
 
 ## Dependencies
 
-T001 first. T002 before T003 before T004. T005 before T006 before T007. T008 before T009. T010 and T011 after T007. T012 before T013; both are independent of T005..T011. T014 after all code; T015 after T014.
+T001 first. T002 before T003 before T004. T005 before T006 before T007. T008 before T009. T010 and T011 after T007. T012 before T013; both are independent of T005..T011. T017 and T018 before T019 to T021. T014 after all code; T015 after T014.
 
 ## Parallel example
 

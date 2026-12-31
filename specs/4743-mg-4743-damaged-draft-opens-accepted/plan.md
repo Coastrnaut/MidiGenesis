@@ -26,7 +26,7 @@ The refusal itself ends with MG-4387: `storedDrafts` passes over a draft that ca
 
 **Constraints**: the song file allows one reader at a time per connection (`ws.store.busy`): no function holds one while it calls another that opens its own. Every draft of a damaged song is read only in the check that runs off the window's thread
 
-**Scale/Scope**: 1 new core file pair, 6 changed source files, 1 new window test file, 1 extended core check
+**Scale/Scope**: 1 new core file pair, 10 changed source files, 1 new window test file, 3 extended core checks
 
 ## Constitution Check
 

@@ -29,7 +29,7 @@
 
 - [ ] CHK011 Is said what happens with a text that can't be read, for the record, its bytes and for a new text? [Edge Case, Spec §FR-005, §Edge Cases]
 - [ ] CHK012 Is said what a read-only song does? [Edge Case, Spec §FR-009, §Edge Cases]
-- [ ] CHK013 Are both known limits named, with the reason why nothing is guessed there? [Assumption, Spec §Assumptions]
+- [ ] CHK013 Are all five known limits named, each with what the person sees and why nothing is guessed there? [Assumption, Spec §Assumptions]
 - [ ] CHK014 Is the bound of the search given in numbers, with what happens beyond it? [Clarity, Spec §FR-011]
 - [ ] CHK015 Is excluded that this feature sends anything or starts a run? [Coverage, Spec §FR-010]
 

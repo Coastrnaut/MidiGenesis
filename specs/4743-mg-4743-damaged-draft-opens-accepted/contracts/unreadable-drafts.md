@@ -21,11 +21,24 @@ Both read only, hold no reader, and pass on every error that is not about the co
 
 `unreadableDraftsStatus(drafts)`: for the status line: "A saved draft of branch 'NAME' could not be read; what is stored of it is kept." or "N saved drafts could not be read; what is stored of them is kept."
 
+`uncheckedDraftsText(reason, sequence)`: "The saved drafts of this branch could not be checked (REASON). What is stored of them is kept in the song folder. The song you hear is version #N." The same sentence as MG-1638's, so that one of the two remains at the join. `uncheckedDraftsStatus()`: "The saved drafts of this branch could not be checked."
+
+## The window's records (`CheckpointScheduler`)
+
+| Stored text | `draft()` | A record without newly typed text | A record after typing |
+|---|---|---|---|
+| whole | the stored text | the stored text | the stored text with what was typed |
+| a newer one is damaged | the older one, for showing it | no draft | only what was typed |
+| couldn't be checked | nothing | no draft; the stored text when it can be read again | only what was typed; joined to the stored text when it can be read again |
+
+`create` fails only for wrong options. `heldBack()` says why the stored text isn't the base. `StudioDocument::saveDraftOn` refuses with that reason.
+
 ## Window
 
 | When | Warning | Status line |
 |---|---|---|
 | a song is opened | the damaged drafts of the whole song and the unreadable ones of the branch in front | the words for the status line, after what stands there |
+| the look at the text fails, at an opening or a switch | the sentence of `uncheckedDraftsText` | its few words |
 | another branch is shown | only those that no warning has named since the opening | the words for the drafts of that branch |
 
 ## Damage report

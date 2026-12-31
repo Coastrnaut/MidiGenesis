@@ -26,14 +26,14 @@
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can each planted fault turn only its own check red? [Measurability, Spec test table]
+- [ ] CHK010 Is there for each requirement a check that its planted fault turns red, although an older text comes back after a record without text (FR-012), and does the spec say where one fault turns several checks red? [Measurability, Spec test table]
 - [ ] CHK011 Are all three acceptance criteria of the ledger found in the test table? [Traceability, Spec test table]
 
 ## Scenario and Edge Case Coverage
 
 - [ ] CHK012 Are an emptied brief and a song without any typed text covered? [Edge Case, Spec Edge Cases]
 - [ ] CHK013 Are damaged text and a full disk covered, each with what the person sees? [Exception Flow, Spec §FR-006, §FR-008]
-- [ ] CHK014 Is it said that a text lost before this feature can't be brought back, and why? [Recovery, Spec Edge Cases]
+- [ ] CHK014 Is it said which text that an older program hid comes back (FR-012), and which doesn't, and why? [Recovery, Spec Edge Cases]
 - [ ] CHK015 Is typed text on two branches covered? [Coverage, Spec §FR-007]
 
 ## Dependencies & Assumptions

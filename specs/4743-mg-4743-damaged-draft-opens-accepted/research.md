@@ -29,3 +29,20 @@
 ## When all drafts are read
 
 - Decision: only when the check has found damage, on the check's own thread. A song has one draft record about every ten seconds of typing, so reading them all belongs neither to a whole song's opening nor to the window's thread.
+
+## The text can't be checked at all
+
+- Finding: a destroyed record on the branch makes every look at its drafts fail. The opening, the switch and the recovery check gave that error back.
+- Decision: these three go on without the text (lead, 31 December). The reason stands in the warning.
+
+## What the window records over a damaged text
+
+- Finding: the periodic checkpoint started from the newest text that can be read. Over a damaged one its start record made the older text the newest, and nobody was told at the next look.
+- Decision: such a record holds no draft. A record without a draft hides nothing (MG-4387, FR-012) and needs no read of the damaged one. Typed text is stored alone: refusing it would lose it.
+- Alternatives: name the damaged draft again, as a pause does (needs a read of the records, which can be what fails); refuse to store typed text (loses it).
+- Where it matters: a damaged song opens read-only, so this is for damage that comes while the song is open, and for the lead or owner who may later open such songs for writing.
+
+## The clean-up of old versions
+
+- Finding: it only offers branches without any record, so it never takes away a text. It read rejections of older programs from the newest record only.
+- Decision: a check holds the first; the second reads the newest typed text.

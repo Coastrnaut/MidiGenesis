@@ -31,6 +31,9 @@
 - [ ] CHK012 Is a failure that is no damage (the song file can't be read) kept apart? [Coverage, Spec Edge Cases]
 - [ ] CHK013 Is the behaviour for songs without unreadable drafts stated as unchanged? [Coverage, Spec §FR-009]
 
+- [ ] CHK015 Is it said what the person sees, and what stays untouched, when the look at the saved text itself fails? [Exception Flow, Spec §FR-010]
+- [ ] CHK016 Is it said for each of the window's own records what it holds over a damaged text, and what happens with text typed after that? [Completeness, Spec §FR-011]
+
 ## Dependencies & Assumptions
 
 - [ ] CHK014 Is it said what this feature leaves out (repair, `checkpoint.latest`, the plan for resuming)? [Assumption, Spec Assumptions]
