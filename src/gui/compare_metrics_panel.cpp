@@ -200,6 +200,11 @@ CompareMetricsPanel::CompareMetricsPanel(ws::WorkspaceService& song, QWidget* pa
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_->verticalHeader()->setVisible(false);
     root->addWidget(table_, 3);
+    sampleNote_ = new QLabel(this);  // MG-2630 FR-005: what the comparison rests on
+    sampleNote_->setObjectName("compareMetricsSample");
+    sampleNote_->setAccessibleDescription(tr("How many versions each column rests on"));
+    sampleNote_->setWordWrap(true);
+    root->addWidget(sampleNote_);
     sectionNote_ = new QLabel(this);
     sectionNote_->setObjectName("compareMetricsSectionNote");
     sectionNote_->setAccessibleDescription(tr("Which metrics are shown by section"));
@@ -277,6 +282,7 @@ bool CompareMetricsPanel::compare() {
         table_->setColumnCount(0);
         findings_->clear();
         provenance_->clear();
+        sampleNote_->clear();
         fillSections();
         status_->setText(tr("Not compared: %1").arg(q(r.error().message)));
         return false;
@@ -305,6 +311,8 @@ bool CompareMetricsPanel::compare() {
                 .arg(comparison_.style.empty() ? tr("registry neutral ranges") : q("style " + comparison_.style + " (" + comparison_.styleSource + ")"),
                      q(comparison_.fingerprint));
     provenance_->setPlainText(prov);
+    const auto sample = orch::comparisonSample(comparison_);
+    sampleNote_->setText(sample.seedSpread || sample.interval ? QString() : tr("One version of each: no spread between seeds and no interval."));
     std::size_t unknown = 0;
     for (const auto& row : comparison_.rows)
         for (const auto& v : row.values) unknown += v.unknown ? 1 : 0;

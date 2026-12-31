@@ -5,6 +5,7 @@
 // sections without a change keep equal values; the selected rows choose the metrics; at most eight are shown.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QLabel>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QtTest>
@@ -46,6 +47,11 @@ private slots:
         button->setFocus();
         QTest::keyClick(button, Qt::Key_Space);
         QVERIFY2(panel.rowCount() >= 100, qPrintable(panel.statusText()));
+        // MG-2630 T023: the panel says what the values rest on, and the stored comparison stays as it is.
+        auto* sample = panel.findChild<QLabel*>("compareMetricsSample");
+        QVERIFY(sample);
+        QCOMPARE(sample->text(), QString("One version of each: no spread between seeds and no interval."));
+        QVERIFY(!comparisonSample(panel.comparison()).interval && !panel.provenanceText().contains("One version of each"));
         QCOMPARE(panel.columnCount(), 4);  // metric, base, candidate 1, candidate 2
         QVERIFY(panel.headerText(1).contains("base"));
         bool sawUnknown = false;
@@ -84,6 +90,7 @@ private slots:
         panel.setCandidates({});
         QVERIFY(!panel.compare());
         QVERIFY(panel.statusText().startsWith("Not compared"));
+        QVERIFY(sample->text().isEmpty());
     }
 
     void sectionTrajectoryUnmeasured() {
