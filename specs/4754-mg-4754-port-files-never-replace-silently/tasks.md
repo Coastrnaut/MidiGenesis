@@ -9,6 +9,8 @@ description: "Task list for MG-4754: port files never replace a file silently"
 **Tests**: required. Each story has a plant that puts today's behaviour back and must turn its test red. Plants are patches in
 `C:/GIT/MidiGenesis-tmp/w-4754/` and are never committed.
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: core.output_files no. 598, cli.export_ports_keep no. 4411 and test_planned_midi_export no. 2029 Passed. "g34d" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 2 (kept as reads-g34d-block2.md, sha256 577f85c8a9), read at cd0451833d. Ticked by hand on 2026-12-30.
+
 ## Phase 1: Setup
 
 - [ ] T001 Add `include/midigenesis/core/output_files.h` and `src/core/output_files.cpp` (Qt-free) with the three functions of contracts/output-files.md
