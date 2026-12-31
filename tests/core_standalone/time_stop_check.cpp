@@ -189,8 +189,8 @@ int composeByProvider(Run& run, std::vector<std::string>& calls, WorkflowVariant
     return 0;
 }
 
-// A run without a limit tells which part each call belongs to. With the limit at the last call of the `parts`-th part, the
-// same calls are made and not one more: the next part does not start, and no review asks anything.
+// A run without a limit tells which part each call belongs to. With the limit at the last call of the `parts`-th part (or
+// of the first part after it that has notes: some parts of the song are silent), the same calls are made and not one more: the next part does not start, and no review asks anything.
 int checkProviderStop(WorkflowVariant variant, const Composition& reference, const std::vector<StudyWindow>& windows, std::size_t parts, bool expectComplete) {
     Run whole, stopped;
     std::vector<std::string> all, made;
@@ -198,10 +198,13 @@ int checkProviderStop(WorkflowVariant variant, const Composition& reference, con
     CHECK(!whole.report->timeStop);
     std::set<std::string> asked;
     std::size_t calls = 0;
-    while (calls < all.size() && (asked.size() < parts || asked.count(all[calls]))) asked.insert(all[calls++]);
-    CHECK(asked.size() == parts && calls < all.size() && !asked.count("unknown"));
+    const auto sounds = [&] {
+        return std::any_of(windows.begin(), windows.end(), [&](const StudyWindow& w) { return asked.count(w.key) && !windowPatch(reference, w).add.empty(); });
+    };
+    while (calls < all.size() && (asked.size() < parts || !sounds() || asked.count(all[calls]))) asked.insert(all[calls++]);
+    CHECK(asked.size() >= parts && calls < all.size() && !asked.count("unknown"));
     if (composeByProvider(stopped, made, variant, reference, windows, static_cast<std::int64_t>(calls))) return 1;
-    std::printf("%s: time stop after %zu calls for %zu parts, %zu calls without a limit\n", std::string(workflowVariantName(variant)).c_str(), made.size(), parts, all.size());
+    std::printf("%s: time stop after %zu calls for %zu parts, %zu calls without a limit\n", std::string(workflowVariantName(variant)).c_str(), made.size(), asked.size(), all.size());
     CHECK(made == std::vector<std::string>(all.begin(), all.begin() + static_cast<std::ptrdiff_t>(calls)));
     std::set<std::string> remaining;
     for (const auto& w : windows)
@@ -235,9 +238,8 @@ MG_TEST_MAIN(time_stop_check) {
         const Composition small = gen::composeSong(shortStudy()).take();
         const auto parts = studyWindows(small);
         CHECK(parts.size() > 8);
-        // The piano is silent in the intro and the outro, the first two parts; the third is the first one with notes.
         for (const auto variant : {WorkflowVariant::PlanOnly, WorkflowVariant::ToolUse, WorkflowVariant::PlanFeedback})
-            if (checkProviderStop(variant, small, parts, parts.size() - 1, true) || checkProviderStop(variant, small, parts, 3, false)) return 1;
+            if (checkProviderStop(variant, small, parts, parts.size() - 1, true) || checkProviderStop(variant, small, parts, 2, false)) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
