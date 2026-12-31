@@ -33,6 +33,9 @@ No usable music: the provider refused, or its answer had none: cell 2
   `refused before sending: cell 5`, `cancelled: cell 6`, `never tried: cell 7`. When replies of the group without usable music wait
   for a person: `2 of these have a reply that waits for you to read it`.
 - Under the line `requests that may have been charged:`, one line per request: `cell 4: timeout (api.timeout)`; the kind is `unknown` when nothing says it.
+- A request of a batch that expired or was canceled before the provider processed it was sent. Its cell doesn't stand in the lines
+  `refused before sending` and `cancelled`; it stands under `sent, but the provider says that it did not process them; their highest
+  possible cost stays booked:`, one line per request: `cell 1: timeout (batch.expired)`. An earlier request of a cell stands there too.
 - Routes: `cli (Claude Code on this computer)`, `api (the Claude API)`, `mock (no model)`, `unknown (no record names it)`.
 - Mock: `2 of 3 kept, 3 of them mock`.
 
@@ -42,11 +45,12 @@ No usable music: the provider refused, or its answer had none: cell 2
 per_attempted_song: Sum|null, per_accepted_song: Sum|null, per_accepted_reason: ""|"no accepted songs",
 latency: {attempts: Dist, accepted_songs: Dist}, routes: [{route, cost: Sum, wall_seconds, wall_missing}],
 songs: [{cell, title, accepted, cost: Sum, wall_seconds, wall_missing}],
-outcomes: {planned, groups: {<group>: [cell]}, kept_share, mock_songs, replies_to_read, may_have_been_charged: [{cell, kind, code}]},
+outcomes: {planned, groups: {<group>: [cell]}, kept_share, mock_songs, replies_to_read, may_have_been_charged: [{cell, kind, code}], not_processed: [{cell, kind, code}]},
 errors: [{cell, code, message}]}`
 
 `Sum` is MG-1376's cost object (`usd_eq`, `attempts`, `at_most`, `attempts_at_worst`, `at_least`, `attempts_unknown`). `Dist` is
-`{count, min, p50, p90, max, missing}`, the four values null when `count` is 0. `<group>` are MG-2354's stored names.
+`{count, min, p50, p90, max, missing}`, the four values null when `count` is 0. `<group>` are MG-2354's stored names; there `refused_before_send` and `cancelled` also hold the
+cells whose last request is in `not_processed`.
 
 Differences from the sketch in MG-1338's contract: exit 2 instead of 3 for a run that can't be read (as the sister command), and
 "at least" stands in each cost object instead of once at the top.

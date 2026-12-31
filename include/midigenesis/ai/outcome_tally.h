@@ -33,6 +33,7 @@ struct HeldFailure {
     std::string name;
     FailureKind kind = FailureKind::None;
     std::string code;
+    bool last = false;  // the unit's last attempt, not an earlier one
 };
 
 struct OutcomeTally {
@@ -42,11 +43,12 @@ struct OutcomeTally {
     double keptShare = 0;                                    // counts[MusicKept] / denominator
     std::vector<std::string> mockUnits;
     std::vector<HeldFailure> heldFailures;  // every held attempt, the earlier ones of a unit first
+    std::vector<HeldFailure> notProcessed;  // attempts that were sent and not processed (sentButNotProcessed): their worst case stays booked
 };
 
 // In order: ok and music stored -> kept; ok -> answered without music; `uncertain` -> uncertain (held); not sent and cancelled, or
 // batch.canceled -> cancelled; not sent, batch.expired or failed before sending -> refused before sending; sent and possibly processed -> uncertain (held); any other sent
-// failure -> answered without music.
+// failure -> answered without music. A unit with a batch code was sent all the same: `notProcessed` names it, and a text must not call it unsent.
 OutcomeGroup classifyUnitOutcome(const UnitOutcome& u);
 // Errors: outcome.tally_invalid (empty or oversized plan, a bad or duplicate planned name, an outcome for an unplanned
 // or repeated name). Planned names without an outcome are not attempted.

@@ -281,6 +281,23 @@ void outcomes(const fs::path& root) {
     r = read(answered);
     check(r.outcomes.units.at(G::AnsweredNoMusic) == Songs{"1", "2"} && r.outcomes.units.at(G::RefusedBeforeSend) == Songs{"3"}, "an answer of the provider is no refusal before sending: " + songCostText(r));
 
+    // MG-2354 FR-008: two requests of a batch that were sent and not processed. Neither reads "refused before sending" or "cancelled".
+    const fs::path batch = root / "batch_items";
+    plan(batch, 4);
+    attempt(batch, 1, 1, "failed", "", 10, "api", failure("timeout", "batch.expired", kNotReached));
+    attempt(batch, 2, 1, "failed", "", 10, "api", failure("cancelled", "batch.canceled", kNotReached));
+    attempt(batch, 3, 1, "failed", "0", 1, "api", failure("consent_required", "consent.required", kNotReached));
+    attempt(batch, 4, 1, "failed", "", 10, "api", failure("timeout", "batch.expired", kNotReached));  // then an offline retry
+    attempt(batch, 4, 2, "failed", "0", 1, "api", failure("offline", "net.offline", kNotReached));
+    r = read(batch);
+    text = songCostText(r);
+    check(has(text, "\nsent, but the provider says that it did not process them; their highest possible cost stays booked:\ncell 1: timeout (batch.expired)\n"
+                    "cell 2: cancelled (batch.canceled)\ncell 4: timeout (batch.expired)\n") &&
+              has(text, "\nrefused before sending: cell 3, 4\n") && !has(text, "\ncancelled: ") && !has(text, "requests that may have been charged:"),
+          "sent and not processed: " + text);
+    check(r.costs.total.unknown + r.costs.total.atWorst == 3, "none of the three costs reads as settled at 0: " + text);
+    check(songCostJson(r, "batch_items")["outcomes"]["not_processed"].asArray().size() == 3, "JSON: " + songCostJson(r, "batch_items").dump());
+
     const fs::path mocked = root / "outcomes_mock";
     plan(mocked, 4);
     for (int i = 1; i <= 3; ++i) attempt(mocked, i, 1, "replied", "0", 1, "mock");

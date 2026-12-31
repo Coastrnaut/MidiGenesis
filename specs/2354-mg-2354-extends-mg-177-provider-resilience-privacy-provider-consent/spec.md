@@ -136,7 +136,10 @@ text; the durable policy for the same failure asks the person or pauses; the con
 - A rate limit that is still refused after the last allowed retry is "answered without music", not held (the provider
   refused it before processing).
 - A spend-limit answer is not retried and not held (it was refused; the person must raise the limit).
-- A cancellation before sending is "cancelled"; a cancellation after the request left is "uncertain (held)".
+- A cancellation before sending is "cancelled"; a cancellation after the request left is "uncertain (held)". The one exception is a
+  batch item that the provider itself reports as canceled before it was processed (FR-006, FR-008).
+- The last attempt was never sent, but an earlier one was a batch item that expired: the unit counts by its last attempt, and the
+  earlier attempt is still named as sent and not processed.
 - A unit with several attempts is counted once, by its last attempt; its earlier attempts that are held stay in the held list.
 - Planned units of 0, or more than 10,000: refused with `outcome.tally_invalid`.
 - The local-only fallback (MG-177 User Story 3) answering after a held primary: the unit is counted by the fallback's
@@ -166,10 +169,15 @@ text; the durable policy for the same failure asks the person or pauses; the con
   delivery, a response cut off mid-stream, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
   may have been processed and is repeated only if the person chooses to retry. A batch item that the provider reports as canceled or
   expired before it was processed (batch.canceled, batch.expired) is not held: a canceled one counts as cancelled, an expired one as
-  refused before processing, and neither is described as possibly charged. A batch item without any result (batch.missing) stays held.
+  refused before processing, and neither is listed as possibly charged; what a text says of it is FR-008. A batch item without any
+  result (batch.missing) stays held.
 - **FR-007**: The held rule MUST contain the durable retry policy's "ask the person" class and its pauses after
-  sending, and MUST NOT hold any kind the durable policy repeats automatically.
-- **FR-008**: Refusals before sending MUST NOT be held and MUST NOT count as sent or charged.
+  sending, and MUST NOT hold any kind the durable policy repeats automatically. The rule is about failure kinds; the two batch codes of
+  FR-006 are excepted by their code.
+- **FR-008**: Refusals before sending MUST NOT be held and MUST NOT count as sent or charged. A canceled or expired batch item is no
+  such refusal: it was sent. The tally lists every such attempt (unit name, kind, code), earlier ones too, and a text for the person
+  names both facts: the provider says that it did not process the request, and its highest possible cost stays booked. It never reads
+  "refused before sending" or "cancelled" alone. The tally changes no booked amount.
 - **FR-009**: Tallies and held marks MUST contain only unit names, groups, failure kinds and codes; never prompts,
   answers, credentials or file paths.
 - **FR-010**: Results without the held mark and callers without a tally MUST behave exactly as in MG-177, and its tests

@@ -201,6 +201,9 @@ int partTally() {
     const auto et = tallyBatch(ended, names(3, "b"), {});
     CHECK(et.ok() && et->units.at(OutcomeGroup::Cancelled) == std::vector<std::string>{"b-1"} && et->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"b-2"});
     CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "batch.missing");
+    // FR-008: both were sent, and the tally says so beside the group.
+    CHECK(et->notProcessed.size() == 2 && et->notProcessed[0].name == "b-1" && et->notProcessed[0].code == "batch.canceled" && et->notProcessed[0].last);
+    CHECK(et->notProcessed[1].name == "b-2" && et->notProcessed[1].code == "batch.expired");
     BatchCollected pending;
     pending.pending = true;
     CHECK(tallyBatch(pending, names(4, "b"), {}).error().code == "outcome.tally_invalid");

@@ -16,6 +16,9 @@ Additions of 2026-12-31: `UnitOutcome.uncertain` (the caller knows that the atte
 kind) and `UnitOutcome.earlier` (the unit's earlier attempts, oldest first; the held ones enter `heldFailures` before the last one).
 `outcomeSummary(t, "song", "songs")` gives "12 songs planned, 8 kept, 1 earlier or last request may have been charged." and
 `keptShareText(t)` gives "8 of 12 kept", with ", 3 of them mock" when the tally holds mock units.
+`OutcomeTally.notProcessed` lists the attempts with `batch.canceled` or `batch.expired` (`sentButNotProcessed(code)` in resilience.h, the
+one place that names the two codes). Their unit stands in `cancelled` or `refused_before_send`; a text must take it out of that line and
+say that it was sent, that the provider did not process it, and that its highest possible cost stays booked.
 
 ## Resend rule (replaces the wording of MG-177 FR-006)
 

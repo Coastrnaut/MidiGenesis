@@ -241,13 +241,14 @@ Result<SongCostReport> songCosts(const fs::path& runDir, bool usePicks, std::int
 Json songCostJson(const SongCostReport& r, const std::string& runName) {
     const auto number = [](const std::string& unit) { return Json(std::atoi(unit.c_str())); };
     const int accepted = static_cast<int>(r.costs.songs.size());
-    JsonArray routes, songs, held, errors;
+    JsonArray routes, songs, held, unprocessed, errors;
     for (const auto& x : r.routes)
         routes.push_back(Json(JsonObject{{"route", Json(x.route)}, {"cost", costSumJson(x.cost)}, {"wall_seconds", secondsJson(x.seconds, x.missing, x.cost.attempts)}, {"wall_missing", Json(x.missing)}}));
     for (const auto& s : r.songs)
         songs.push_back(Json(JsonObject{{"cell", Json(s.cell)}, {"title", Json(s.title)}, {"accepted", Json(s.accepted)}, {"cost", costSumJson(s.cost)},
                                         {"wall_seconds", secondsJson(s.seconds, s.missing, s.cost.attempts)}, {"wall_missing", Json(s.missing)}}));
     for (const auto& h : r.outcomes.heldFailures) held.push_back(Json(JsonObject{{"cell", number(h.name)}, {"kind", Json(kindText(h.kind))}, {"code", Json(h.code)}}));
+    for (const auto& h : r.outcomes.notProcessed) unprocessed.push_back(Json(JsonObject{{"cell", number(h.name)}, {"kind", Json(kindText(h.kind))}, {"code", Json(h.code)}}));
     for (const auto& e : r.costs.errors) errors.push_back(Json(JsonObject{{"cell", Json(e.cell)}, {"code", Json(e.code)}, {"message", Json(e.message)}}));
     Json groups = Json::object();
     for (const auto& [group, units] : r.outcomes.units) {
@@ -265,7 +266,7 @@ Json songCostJson(const SongCostReport& r, const std::string& runName) {
                            {"routes", Json(std::move(routes))}, {"songs", Json(std::move(songs))},
                            {"outcomes", Json(JsonObject{{"planned", Json(r.outcomes.denominator)}, {"groups", std::move(groups)}, {"kept_share", Json(r.outcomes.keptShare)},
                                                         {"mock_songs", Json(static_cast<std::int64_t>(r.outcomes.mockUnits.size()))}, {"replies_to_read", Json(r.toRead)},
-                                                        {"may_have_been_charged", Json(std::move(held))}})},
+                                                        {"may_have_been_charged", Json(std::move(held))}, {"not_processed", Json(std::move(unprocessed))}})},
                            {"errors", Json(std::move(errors))}});
 }
 
@@ -294,13 +295,19 @@ std::string songCostText(const SongCostReport& r) {
         const auto units = r.outcomes.units.find(g);
         if (units == r.outcomes.units.end() || units->second.empty()) continue;
         std::string list;
-        for (const auto& u : units->second) list += (list.empty() ? "" : ", ") + u;
+        for (const auto& u : units->second)  // MG-2354 FR-008: a request that was sent and not processed is named below, never as unsent
+            if (std::none_of(r.outcomes.notProcessed.begin(), r.outcomes.notProcessed.end(), [&](const auto& h) { return h.last && h.name == u; })) list += (list.empty() ? "" : ", ") + u;
+        if (list.empty()) continue;
         t += groupText(g) + ": cell " + list + (g == G::MusicKept ? " (the reply is stored whole; this report does not check its chart)" : "") + "\n";
         if (g == G::AnsweredNoMusic && r.toRead > 0)
             t += std::to_string(r.toRead) + (r.toRead == 1 ? " of these has a reply" : " of these have a reply") + " that waits for you to read it\n";
     }
-    if (!r.outcomes.heldFailures.empty()) t += "requests that may have been charged:\n";
-    for (const auto& h : r.outcomes.heldFailures) t += "cell " + h.name + ": " + kindText(h.kind) + (h.code.empty() ? "" : " (" + h.code + ")") + "\n";
+    const auto requests = [&](const char* title, const std::vector<ai::HeldFailure>& list) {
+        if (!list.empty()) t += std::string(title) + "\n";
+        for (const auto& h : list) t += "cell " + h.name + ": " + kindText(h.kind) + (h.code.empty() ? "" : " (" + h.code + ")") + "\n";
+    };
+    requests("requests that may have been charged:", r.outcomes.heldFailures);
+    requests("sent, but the provider says that it did not process them; their highest possible cost stays booked:", r.outcomes.notProcessed);
     return t;
 }
 

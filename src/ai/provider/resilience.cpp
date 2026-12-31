@@ -39,8 +39,10 @@ bool isAutoResendable(FailureKind k) { return k == FailureKind::RateLimited; }
 //   uncertain delivery, stream cut, cancel after   never                               held
 //   batch item canceled or expired (by its code)   no: it was not processed            not held
 //   authentication, permission, not found, invalid, refusal, malformed, context exhausted: no, not held
+bool sentButNotProcessed(std::string_view code) { return code == "batch.canceled" || code == "batch.expired"; }
+
 bool possiblyProcessed(const ProviderFailure& f) {
-    if (f.code == "batch.canceled" || f.code == "batch.expired") return false;  // the provider says that it was not processed
+    if (sentButNotProcessed(f.code)) return false;
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::SpendLimit) return false;
     if (f.code == "provider.stream_idle" || f.code.rfind("stream.", 0) == 0) return true;
     switch (f.kind) {

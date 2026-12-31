@@ -40,6 +40,9 @@ bool isAutoResendable(FailureKind k);
 // cancellation, and for the stream-cut codes provider.stream_idle and stream.*; false for rate and spend limits and
 // every other kind, and for a batch item that ended as batch.canceled or batch.expired. A sent request with such a failure is held for the person, never repeated by itself.
 bool possiblyProcessed(const ProviderFailure& f);
+// A batch item that was sent and that the provider reports as canceled or expired before it was processed: not held, yet its worst case
+// stays booked (nobody has confirmed that it was free), so a text for the person names both.
+bool sentButNotProcessed(std::string_view code);
 // The text appended to a held failure's message.
 inline constexpr const char* kHeldSuffix =
     " (held for you: it may have been processed and charged; it is sent again only if you choose to retry)";

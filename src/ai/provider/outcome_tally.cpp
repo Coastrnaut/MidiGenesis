@@ -59,9 +59,13 @@ Result<OutcomeTally> tallyOutcomes(const std::vector<std::string>& planned, cons
         t.units[g].push_back(n);
         if (it == byName.end()) continue;
         if (it->second->mock) t.mockUnits.push_back(n);
-        for (const auto& before : it->second->earlier)
-            if (classifyUnitOutcome(before) == OutcomeGroup::UncertainHeld) t.heldFailures.push_back({n, before.response.failure.kind, before.response.failure.code});
-        if (g == OutcomeGroup::UncertainHeld) t.heldFailures.push_back({n, it->second->response.failure.kind, it->second->response.failure.code});
+        const auto note = [&](const UnitOutcome& u, OutcomeGroup group, bool last) {
+            const auto& f = u.response.failure;
+            if (group == OutcomeGroup::UncertainHeld) t.heldFailures.push_back({n, f.kind, f.code, last});
+            else if (!u.response.ok && sentButNotProcessed(f.code)) t.notProcessed.push_back({n, f.kind, f.code, last});
+        };
+        for (const auto& before : it->second->earlier) note(before, classifyUnitOutcome(before), false);
+        note(*it->second, g, true);
     }
     t.keptShare = static_cast<double>(t.counts[OutcomeGroup::MusicKept]) / t.denominator;
     return t;
