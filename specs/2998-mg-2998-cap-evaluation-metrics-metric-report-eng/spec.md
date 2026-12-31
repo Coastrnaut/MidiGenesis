@@ -32,7 +32,9 @@ Research's sentences of 2026-12-26 (group QUY) are taken over into FR-002 and FR
   yet and no reader of the file exists.
 - Q: How does a person check that a report and a table belong together? → A: by the SHA-256 of the table file, with any program that
   computes one; the summary of the run names it too (`out.sha256`).
-- Q: And letter case, or `--coverage` against `--list` and the maps? → A: MG-4870's list, not here.
+- Q: And letter case, or `--coverage` against `--list` and the maps? → A: letter case, `--coverage` against `--out`, against the list and
+  against the songs is done here (FR-004). Letter case counts for ASCII letters only, as everywhere in the product. The maps
+  stay on MG-4870's list.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,7 +72,8 @@ unknown) and the most frequent reason seen with its count.
 
 - An empty list is refused as today (no report written).
 - A coverage report path that exists without overwrite is refused before scoring, as for the table.
-- Drum-part mode: one line per metric counted over windows; eligible + missing + not scored = rows.
+- Drum-part mode: one line per metric counted over the rows of the table, which are songs, or windows when `--window-bars` is given;
+  eligible + missing + not scored = rows, and the header names the unit.
 - A metric known in every song: missing 0, top reason empty.
 
 ## Requirements *(mandatory)*
@@ -98,6 +101,9 @@ unknown) and the most frequent reason seen with its count.
 
 - **SC-001**: On the five-song fixture the report's counts and condition match the expected values for every metric checked, and sums equal 5 for all metrics (backlog.mg_2998.ac01_eligible_missing_condition).
 - **SC-002**: Four planted reports (a sum off by one, a count disagreeing with the table, a blank failure condition, a dropped metric line) are each rejected (backlog.mg_2998.ac01_planted).
+- **SC-004**: Reasons that differ only in a number count as one (6 of 9 songs, the text with 0; backlog.mg_2998.ac01_eligible_missing_condition).
+  The report's `# table_sha256` equals the table of its own run and differs from that of another run (cli.metrics_batch). One file for
+  both outputs under each of the four spellings, or a report over an input, is refused with every file unchanged (backlog.mg_2998.fr004_one_file).
 - **SC-003**: The coverage report adds under 5% to the batch run time on 100 songs.
 
 ## Assumptions

@@ -63,4 +63,7 @@ One feature, about 2.5 h, no split. GUI coverage view: a separate studio window 
   the table replaced the report); every pair that differs in case refused, also on a disk that tells them apart; the check asked
   after "already exists". Letter case counts for ASCII letters only, as everywhere in isSameFile. Written, not built.
 
+T010 to T016 are in the code and were first run green in test-2.log; T017 and T018 are written and not built. No gate has run any of them
+yet, and they stay open until an outside reader has read them.
+
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log showed two red lines of B11: the test's own file names existed from an earlier step. Fixed in the test; test-2.log green.
