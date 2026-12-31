@@ -13,7 +13,7 @@ helper shards `governance.r6_repo_check_helpers` (tests/repo_check/CMakeLists.tx
 | FR-001, FR-002 negatives for MG-866 records | batch_parity.cpp | r6_repo_check_helpers shards (FR-003 planted) | no |
 | FR-003 planted records, SC-002 | batch_parity.cpp selfTest | helper shards | no |
 | FR-004 trace, FR-005 no record change | trace.md; no parity file touched | none | no |
-| SC-001 real tree: 7 of 7 MG-866 checks covered | the live `batch-parity` run (retired since cf1b87619f) | none | yes: live run retired; every retired harness's reason unresolved (ledger note) |
+| SC-001 real tree: 7 of 7 MG-866 checks covered | 2026-12-24: the live `batch-parity` run (retired since cf1b87619f). Since 6227c9f348: `batch-parity --negatives` on the committed records | `backlog.mg_2738.sc001_real_records_covered` (gate tier) | closed in the code on 2026-12-30; waits for its first gate run |
 
 ```
 PATH      command: mg_repo_check batch-parity --self-test   (in the gate through mg_repo_check self-test --shard i/3)

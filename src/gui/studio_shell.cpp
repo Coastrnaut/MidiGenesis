@@ -2809,8 +2809,10 @@ mg::shell::SyncedOpenNotices& syncedOpenThisSession() {
 
 void StudioShell::noticeSyncedLocation() {
     StudioDocument* doc = w_->document();
-    if (!notifications_ || !doc || !doc->attached()) return;  // a classic .mgproj file is never warned about
-    if (auto n = syncedOpenThisSession().onOpened(doc->workspaceFolder().toStdString(), true)) notifications_->center().post(std::move(*n));
+    if (!notifications_ || !doc) return;
+    const bool folder = doc->attached();  // a classic .mgproj file is never warned about
+    const QString place = folder ? doc->workspaceFolder() : doc->path();
+    if (auto n = syncedOpenThisSession().onOpened(place.toStdString(), folder)) notifications_->center().post(std::move(*n));
 }
 
 void StudioShell::showViewNotSaved(const shell::ViewSession& v, const std::string& code) {
