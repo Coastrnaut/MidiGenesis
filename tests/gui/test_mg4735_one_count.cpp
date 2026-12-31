@@ -355,6 +355,8 @@ void TestMg4735OneCount::localModelOwnCount() {
     QCOMPARE(s.requests.count(), 2);
     s.w->models()->setProvider(qt::ProviderChoice::Claude);
     setPage(s, Way::Claude, 1, 0);
+    s.sessionNoticesTheNewAi();
+    if (QTest::currentTestFailed()) return;
     s.runSession(6);
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 3);

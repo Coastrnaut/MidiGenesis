@@ -291,20 +291,30 @@ struct StudioWindow {
         }
         return note;
     }
-    // The Composer session dock: "use the provider" ticked, then "start from the plan". Waits for the end of the run.
+    // The Composer session dock: "use the provider" ticked, then "start from the plan". Waits for the end of the run. After another AI was
+    // chosen the page still names the old one, and this fails: the test says so first with sessionNoticesTheNewAi().
     void runSession(int providerCalls = 1) {
         auto* session = w->composerSession();
         w->mglEditor()->setPlanText(QStringLiteral(
             "MGL 1\nCOMPOSITION \"Session fixture\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
             "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
             "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n"));
-        session->providerCheck()->setChecked(false);  // MG-4844: ticked anew, the page names the AI of now
         session->providerCheck()->setChecked(true);
         session->callsBox()->setValue(providerCalls);
         session->answerBox()->setQuestionRunner([](const QString&) { return true; });  // MG-5293: the unused answer of the run before may go
         QVERIFY2(session->startFromPlan(), qPrintable(session->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!session->isRunning(), 60000);
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    }
+
+    // MG-4844: the first press after a change of the AI sends nothing and names the new one; the next runSession() goes on with it.
+    void sessionNoticesTheNewAi() {
+        auto* session = w->composerSession();
+        session->answerBox()->setQuestionRunner([](const QString&) { return true; });
+        const int before = requests.count();
+        QVERIFY(!session->startFromPlan());
+        QVERIFY2(session->statusText().startsWith(QStringLiteral("Nothing was started or sent: ")), qPrintable(session->statusText()));
+        QCOMPARE(requests.count(), before);
     }
 
     // The song's cost record of this window, read over a connection of its own (any thread).
