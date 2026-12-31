@@ -351,6 +351,8 @@ std::string wayOnText(const SongGroups& songs, bool study) {
     out += songs.unsent.empty() ? std::string("No song of this plan is surely unsent.")
                                 : "Make a song list with only the unsent songs (" + songRanges(songs.unsent) +
                                       "), plan it in a new run folder and approve that plan. After that, do not run this folder again, or you pay for these songs twice.";
+    out += " Only this run folder was looked at; songs that were sent from another one can't be seen here.";
+    if (!songs.unsent.empty()) out += " Leave those out.";
     if (!songs.uncertain.empty())
         out += " Not known whether these were sent: " + songRanges(songs.uncertain) + ". Look at your account before you make them again.";
     if (study) out += " A new plan of a study needs its own protocol record.";

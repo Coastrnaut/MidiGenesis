@@ -43,4 +43,5 @@
 - Decision: write cost 0, "settled" and `sent` false for an attempt that surely never started, as `heldBack` does today for a song that waited (`factory_run.cpp:2486`, `:2900-2903`). The rule of `spendSoFar` (`:895-925`) stays.
 - Rationale: only the record of a new refusal changes; a missing or unreadable record still counts at the worst case.
 - The sum goes over the attempts, so an earlier attempt of the same song keeps its amount or its worst case.
-- Surely never started means, when the record is written: the route says that the model wasn't reached and the failure is one before sending. A failure while the program was being started isn't sure.
+- Surely never started means, when the record is written: the route says that its program did not start, and the failure is one before sending. Unset (nobody knows) isn't sure. The kind of the failure alone proves nothing: Claude Code's turn limit has the same kind as a refusal before sending.
+- The factory's route says so for each of its refusals before the start; the two first ones (offline, the check of the program) didn't until now. The older rule for a song that waited (`heldBack`, MG-5245) follows the same reading.

@@ -26,12 +26,14 @@ public:
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
         if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
+            o.reachedModel = false;
             o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
             return o;
         }
         // MG-4116: a run lasts hours and Claude Code updates itself: the check belongs to the program file, so it is asked
         // again when the file changed since the last song. A refusal starts nothing; the runner stops the run on it.
         if (auto x = factoryProgramRefusal(f_.program, version_, f_.effort)) {
+            o.reachedModel = false;
             o.response.failure = makeFailure(FailureKind::PolicyRefused, x->code, x->message);
             return o;
         }

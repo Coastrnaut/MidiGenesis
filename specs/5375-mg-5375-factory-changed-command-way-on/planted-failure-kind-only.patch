@@ -1,0 +1,17 @@
+Planted fault of MG-5375 (SC-007): a failure "before sending" counts as a program that never started. Kept as a patch; not applied, not built, not run.
+It must turn backlog.mg_5375.groups red ("started, then the turn limit": counts 0; "nobody says whether it started": listed as unsent) and backlog.mg_5375.started_and_failed (max_turns: counts 0).
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index be6974f142..7820636162 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -2908,8 +2908,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
+                 rec["budget"] = b;
+             }
+             // MG-5375 FR-004: 0 only when the route says that its program never started. When it doesn't know, the worst case stays.
+-            const bool neverStarted = !resp.ok && !out.reachedModel.value_or(true) && failedBeforeSending(resp.failure) && out.rawStream.empty() &&
+-                                      !resp.usage.reported && !out.costUsdEq && resp.model.empty();
++            const bool neverStarted = !resp.ok && failedBeforeSending(resp.failure);
+             if (heldBack || neverStarted) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
+                 rec["sent"] = Json(false);
+                 rec["cost_usd_eq"] = Json(0);

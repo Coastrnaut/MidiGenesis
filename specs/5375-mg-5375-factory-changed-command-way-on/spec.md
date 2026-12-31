@@ -21,6 +21,8 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: What if the last attempt was refused before its start, but an earlier one was sent? → A: Then the song was sent. All attempts count, the older ones too, never only the last one.
 - Q: What does "no start was recorded" prove? → A: Something only when the records of the run are complete and readable. Otherwise every song that the gap could concern is uncertain.
 - Q: What if a run is still going in the folder? → A: Then no list is given, and the message says that the folder is in use. The list is made while no other run can start in the folder.
+- Q: Does the list know songs that were sent from another folder? → A: No. It reads one run folder, and it says so each time. The coordinator decided on 2026-12-31 that a sentence is not enough: this feature joins only together with the feature `factory-plan-unsent-songs`, which blocks the taken songs in the old folder.
+- Q: What if nobody can say whether the program started? → A: Then the attempt counts at the worst case and its song isn't in the list. 0 counts only an attempt of which it is known that its program never started (the coordinator, 2026-12-31).
 - Q: Are the counts of older run folders made again? → A: No. A record that is already written keeps its count. Only songs refused from now on count 0.
 - Q: What if the installed Claude Code lacks an option that the plan has? → A: That never comes to this refusal. The check of the program before each song refuses it earlier with its own code and text (MG-3915, MG-4116). An earlier draft had a requirement for it (FR-008); it was taken out when the code was read again.
 
@@ -58,6 +60,7 @@ A person does what the message says: a song list with only the unsent songs, a n
 1. **Given** the pause of User Story 1, **When** the advice is followed, **Then** each unsent song is sent once, and the sent song isn't sent again.
 2. **Given** the new folder, **When** nobody has approved its plan, **Then** nothing is sent, as for every new plan.
 3. **Given** the message, **When** a person reads it, **Then** it also says that the old folder must not be run again after that, because the same songs would be paid for twice.
+4. **Given** any message with a list, **When** a person reads it, **Then** it says that only this run folder was looked at and that songs sent from another one can't be seen.
 
 ---
 
@@ -90,7 +93,8 @@ A person has set a limit in USD-equivalent. A song that was refused before the p
 
 1. **Given** a limit and a song refused by the check of the command line, **When** the sum is counted, **Then** this attempt counts 0.
 2. **Given** a song whose first attempt was sent and paid and whose second attempt is refused by this check, **When** the sum is counted, **Then** the first attempt keeps its amount and only the second counts 0.
-3. **Given** a song whose start is uncertain, or whose record is missing or unreadable, **When** the sum is counted, **Then** it counts at the worst case, as today.
+3. **Given** a song that started and then failed (a turn limit, a broken connection), or whose start nobody can tell, **When** the sum is counted and the list is made, **Then** it counts the amount that was reported or else the worst case, and it isn't in the list.
+4. **Given** a song whose start is uncertain, or whose record is missing or unreadable, **When** the sum is counted, **Then** it counts at the worst case, as today.
 
 ---
 
@@ -130,9 +134,10 @@ Before approving, a person reads whether the check sum of the plan covers the co
 - **FR-002**: The message MUST name every song that is surely unsent, and MUST name apart those whose sending is uncertain.
   - A song is unsent only if none of its attempts was ever started or is uncertain. All attempts count, the older ones that a rerun left too. The last attempt alone MUST NOT decide.
   - "No start was recorded" proves something only when the records of the run are complete and readable. If the start log or the state of the run is missing, cut off or unreadable, every song that this could concern MUST be uncertain, never unsent.
+  - Each time that a list is given, or that no song is surely unsent, the message MUST say that it knows only this run folder and can't see songs that were sent from another one.
   - The list MUST be made under the lock that a run holds. If another run holds the folder, or that can't be told, the message MUST say that the folder is in use and MUST give no list.
 - **FR-003**: When a folder is planned, run or rerun and only its command lines differ from the plan, the refusal MUST say so and MUST name the same way on. Every other difference MUST keep today's text and code.
-- **FR-004**: The limit is counted per attempt. An attempt that was surely refused before the program started MUST count 0. Earlier attempts of the same song MUST keep their count. Every attempt whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
+- **FR-004**: The limit is counted per attempt. An attempt MUST count 0 only when it is known that its program never started. If that isn't known, it MUST count at the worst case, whatever the kind of the failure. Earlier attempts of the same song MUST keep their count. Every attempt whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
 - **FR-005**: The output of the plan, the output of the approval and the guide MUST say whether the check sum of this plan covers the command lines.
 - **FR-006**: No check sum of an existing plan or approval may change, and every approval given before MUST stay valid.
 - **FR-007**: Nothing may be sent, sent again or approved that isn't today. The comparison of the command line right before each start MUST stay, with its code and its exit code.
@@ -153,10 +158,12 @@ Before approving, a person reads whether the check sum of the plan covers the co
 - **SC-003**: With a limit, one refused and one uncertain song, the counted sum is one worst case, not two. With a paid first attempt and a refused second one of the same song, the sum is the amount of the first.
 - **SC-004**: The check sums and approvals of the plans kept in the tests are the same before and after.
 - **SC-006**: Judging a song by its last attempt only is a planted fault that turns a test red.
+- **SC-007**: Taking a failure "before sending" as proof that nothing started is a planted fault that turns a test red.
 - **SC-005**: For each path that starts the program, the number of starts in the existing tests is the same before and after.
 
 ## Assumptions
 
+- Joining: only together with `factory-plan-unsent-songs`. Without it, a folder still lists its songs as unsent after another folder has sent them.
 - The text W1 (guide, about what the approval covers) and every other new text on this path needs the owner's yes before the feature joins.
 - No real send is needed to prove any of this; the stand-in program and the mock are enough.
 - The studio's Run page shows the same messages and needs no text of its own.

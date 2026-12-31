@@ -2492,8 +2492,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     continue;
                 }
             }
-            // It waited, or a held file ends the run, and it didn't start: it counts as no send.
-            const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(!failedBeforeSending(out.response.failure));
+            // It waited, or a held file ends the run, and it is known that it didn't start: it counts as no send.
+            const bool heldBack = (booked.waited > 0 || booked.end) && !out.response.ok && !out.reachedModel.value_or(true);
             {   // MG-5223: from here to the end of the loop body the song is being closed. No return, continue or break may come between:
                 // the number is taken out as the last step, and other jobs wait for that.
                 std::lock_guard<std::mutex> lock(closingMutex);
@@ -2907,8 +2907,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
-            // MG-5375 FR-004: refused before the start, the route knows of no start, and nothing came. Only this attempt counts 0.
-            const bool neverStarted = !resp.ok && !out.reachedModel.value_or(false) && failedBeforeSending(resp.failure) && out.rawStream.empty() &&
+            // MG-5375 FR-004: 0 only when the route says that its program never started. When it doesn't know, the worst case stays.
+            const bool neverStarted = !resp.ok && !out.reachedModel.value_or(true) && failedBeforeSending(resp.failure) && out.rawStream.empty() &&
                                       !resp.usage.reported && !out.costUsdEq && resp.model.empty();
             if (heldBack || neverStarted) {  // MG-5245 FR-017: it never started, so nothing is kept back for it
                 rec["sent"] = Json(false);

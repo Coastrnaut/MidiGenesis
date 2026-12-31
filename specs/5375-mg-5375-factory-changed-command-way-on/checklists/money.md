@@ -32,6 +32,8 @@
 - [ ] CHK013 Is it required that the limit is counted per attempt, so that a paid attempt keeps its amount after a refused rerun? [Coverage, Spec FR-004, US4 scenario 2]
 - [ ] CHK014 Is it defined when the records of a run are complete, and that every song that a gap could concern is uncertain? [Clarity, Spec FR-002, data-model.md]
 - [ ] CHK015 Is it required that the list is made under the run's lock, and that a folder in use gets no list? [Coverage, Spec FR-002, US3 scenario 4]
+- [ ] CHK017 Is it required that each list says that it knows only one run folder, and that the feature joins only with `factory-plan-unsent-songs`? [Completeness, Spec FR-002, Assumptions]
+- [ ] CHK018 Is a song that started and then failed kept off the list and counted at its amount or the worst case, also when nobody can tell whether it started? [Coverage, Spec FR-004, US4 scenario 3]
 - [ ] CHK016 Does the way on say that the old folder must not be run again after the new plan? [Completeness, Spec FR-001, US2 scenario 3]
 
 ## Measurability

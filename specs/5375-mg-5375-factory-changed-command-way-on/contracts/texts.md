@@ -5,7 +5,7 @@ Numbers of songs are written as ranges: `2-4, 7`.
 ## The way on (one text, used at the pause and in the old folder)
 
 ```text
-Approving this plan again does not help, because it keeps the old command line. Make a song list with only the unsent songs ({numbers}), plan it in a new run folder and approve that plan. After that, do not run this folder again, or you pay for these songs twice.
+Approving this plan again does not help, because it keeps the old command line. Make a song list with only the unsent songs ({numbers}), plan it in a new run folder and approve that plan. After that, do not run this folder again, or you pay for these songs twice. Only this run folder was looked at; songs that were sent from another one can't be seen here. Leave those out.
 ```
 
 With uncertain songs, added at the end:
@@ -17,7 +17,7 @@ Not known whether these were sent: {numbers}. Look at your account before you ma
 Without unsent songs, instead of the second and third sentence:
 
 ```text
-No song of this plan is surely unsent.
+No song of this plan is surely unsent. Only this run folder was looked at; songs that were sent from another one can't be seen here.
 ```
 
 While another run holds the folder, instead of everything after the first sentence:
