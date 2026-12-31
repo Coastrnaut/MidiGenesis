@@ -67,7 +67,8 @@ Life live(const QTemporaryDir& dir, const QString& stage, Ending ending) {
     const auto isReady = [&] { return said.contains(ready) && said.indexOf('\n', said.indexOf(ready)) >= 0; };
     while (!isReady() && child.waitForReadyRead(60000)) said += child.readAllStandardOutput();
     if (ending == Ending::Killed) child.kill();  // TerminateProcess
-    const bool ended = child.waitForFinished(60000);
+    // A child that ended while its output was read is not waited for: Qt answers false then.
+    const bool ended = child.state() == QProcess::NotRunning || child.waitForFinished(60000);
     said += child.readAllStandardOutput();
     const bool asAsked = ending == Ending::Killed || (child.exitStatus() == QProcess::NormalExit && child.exitCode() == 0);
     if (!isReady() || !ended || !asAsked) {
