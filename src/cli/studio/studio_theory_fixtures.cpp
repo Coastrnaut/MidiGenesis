@@ -452,7 +452,7 @@ CatalogInfo writeManifestCatalog() {
         "root": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "repository root holding the existing manifest (default: the working directory)"},
         "definitions": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--definitions FILE): the frozen version 1 theory definitions"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing folder; dev files under <out>/dev/, the manifest as <out>/manifest.json"},
-        "overwrite": {"type": "boolean", "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone)"}}})json");
+        "overwrite": {"type": "boolean", "description": "write into a non-empty <out>/dev/ (same-named files are replaced, others left alone) and replace <out>/manifest.json"}}})json");
     c.output = schemaOf(kCheckOutputSchema);
     c.outcomes = {"written"};
     c.sideEffect = "read";  // writes outside any project; the song and workspace are never changed
