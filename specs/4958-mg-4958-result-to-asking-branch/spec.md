@@ -166,6 +166,8 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - After a restart two unused answers wait, one for each of two branches: one is shown, first one that can be applied to the branch in
   front. Once it was applied, put aside or deleted, the next one is shown without another restart. After Delete of an answer that can
   be applied, its result has to be closed with Cancel first. A mere switch of branch doesn't show the second one.
+- A read-only window and the New song window don't show the next stored answer after the first; it is offered at a later opening. In a
+  read-only window Cancel marks nothing as used, so the same answer would come back at once.
 - An answer that was asked on another branch is judged "older version" against its own branch, not the one in front.
 - Two branches with the same music: a switch still ends a prepared text.
 - A second window shows the same song, read-only, and another branch: each window names its own branch, and the text prepared in the
