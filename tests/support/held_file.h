@@ -16,7 +16,8 @@
 
 namespace mg::test {
 
-enum class Shares { Everything, ReadWrite, Read, Nothing };  // what the other program lets others do; Nothing: they can't even read
+enum class Shares { Everything, ReadWrite, Read, Nothing, Unseen };  // what the other program lets others do; Nothing: they can't even read;
+// Unseen: it reads only the attributes, which no other opening of the file notices, but the folder can't be renamed
 
 class HeldFile {
 public:
@@ -29,7 +30,7 @@ public:
                                                           : 0;
         // The program under test may be using the file in this instant; a scanner would come back, too.
         for (int i = 0; i < 400 && handle_ == INVALID_HANDLE_VALUE; ++i) {
-            handle_ = CreateFileW(file.c_str(), GENERIC_READ, share, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            handle_ = CreateFileW(file.c_str(), shares == Shares::Unseen ? FILE_READ_ATTRIBUTES : GENERIC_READ, share, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);  // the flag: a folder, too
             if (handle_ == INVALID_HANDLE_VALUE) Sleep(5);
         }
         held_ = handle_ != INVALID_HANDLE_VALUE;
