@@ -127,6 +127,36 @@ private slots:
         QVERIFY(w->close());
     }
 
+    // A save in the window gives up after a quarter of a second. It says so, the old file is whole, and the work is there for the next try.
+    void aSaveThatGivesUpLosesNothing() {
+        QTemporaryDir d;
+        const QString file = d.filePath("mine.mgproj");
+        const auto w = MainWindow::launch(opts(d), true);
+        QVERIFY(w->document()->loadSong(seed(64), "first").ok());
+        QVERIFY(w->saveProjectAs(file).ok());
+        const QByteArray old = bytesOf(file);
+        QVERIFY(w->document()->loadSong(seed(71), "second").ok());
+        QVERIFY(w->document()->dirty());
+        {
+            const HeldFile held(pathOf(file), Shares::Read, std::chrono::seconds(60));
+            QVERIFY(held.held());
+            const Status st = w->saveProjectAs(file);
+            const QString said = w->statusBar()->currentMessage();
+            if (st.ok()) QSKIP("this system lets a held file be replaced");
+            QVERIFY2(said.contains(QString::fromUtf8(platform::kHeldText.data(), qsizetype(platform::kHeldText.size()))), qPrintable(said));
+            QVERIFY(w->document()->dirty());
+            QCOMPARE(w->document()->comp().tracks[0].notes[0].pitch, 71);
+        }
+        QCOMPARE(bytesOf(file), old);
+        const Status later = w->saveProjectAs(file);  // the same window, a moment later
+        QVERIFY2(later.ok(), later.ok() ? "" : later.error().message.c_str());
+        const auto stored = loadProject(file.toStdString());
+        QVERIFY(stored.ok());
+        QCOMPARE(stored.value().tracks[0].notes[0].pitch, 71);
+        QVERIFY(!w->document()->dirty());
+        QVERIFY(w->close());
+    }
+
     void onlyOnline() {
         QTemporaryDir d;
         const QString song = d.filePath("song");

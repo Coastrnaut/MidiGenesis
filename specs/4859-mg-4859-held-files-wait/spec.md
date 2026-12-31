@@ -93,6 +93,8 @@ program has the file open.
 4. **Given** a project file that nobody else may read for 1.5 s, **When** it is saved with its `.bak` copy, **Then** the save succeeds.
 5. **Given** a project or MIDI file that stays held, **When** it is saved, **Then** the text says "another program has it open", and the old file has the
    same bytes.
+6. **Given** a project file that stays held, **When** the person saves in the window, **Then** the window says so after about a quarter of a second, the
+   changes are still in the song and still count as unsaved, and a later save stores them.
 
 ### Edge Cases
 
@@ -118,7 +120,7 @@ program has the file open.
 - **FR-004**: The folder renames of the production, album and audiovisual export and of the removal of an old backup MUST go through MG-5245's shared
   wait; the exports wait up to 5 s, on the window's thread up to 1 s. The `.bak` copy of a save MUST wait within the limits of its save.
 - **FR-005**: A refused save MUST leave the old file's bytes unchanged. When another program holds the file, the text of a project save, its `.bak` copy
-  and a MIDI save MUST say so.
+  and a MIDI save MUST say so. In the window the changes MUST stay in the song and count as unsaved, so that the person can save again.
 - **FR-006**: The window MUST go on painting while the studio waits for a song file that it checks.
 - **FR-007**: No other wait of MG-5245 MAY become longer; the bookings of paid work keep theirs.
 - **FR-008**: The command line guide MUST name the two refusals with their exit codes.

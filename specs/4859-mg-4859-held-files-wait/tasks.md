@@ -10,7 +10,7 @@ description: "Task list for MG-4859: a held file is waited for, not called damag
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.mg4859_held_exports` in `tests/core/CMakeLists.txt`, `backlog.mg_4859.ac01` to `ac05` in `tests/cli/CMakeLists.txt` and `ac06` to `ac08` in `tests/qt/CMakeLists.txt`
+- [ ] T001 Register `core.mg4859_held_exports` in `tests/core/CMakeLists.txt`, `backlog.mg_4859.ac01` to `ac05` in `tests/cli/CMakeLists.txt` and `ac06` to `ac08` (`ac09`: T013) in `tests/qt/CMakeLists.txt`
 
 ## Phase 2: Foundational
 
@@ -33,6 +33,8 @@ description: "Task list for MG-4859: a held file is waited for, not called damag
 - [ ] T008 [US2] Test `albumExportWaits` in `tests/cli/ws_provider/test_mg4859_held_song.cpp` (FR-004)
 - [ ] T009 [US2] Use the shared folder rename in `src/export/production_midi.cpp`, `src/export/visual.cpp`, `src/cli_ws/ws_cli.cpp` and `src/workspace/backup_schedule.cpp`, and the shared wait for the `.bak` copy in `src/platform/platform.cpp` (FR-004)
 - [ ] T010 [US2] Keep the reason in the texts of `src/core/project.cpp` and `src/midi/smf.cpp` (FR-005)
+
+- [ ] T013 [US2] Test `aSaveThatGivesUpLosesNothing` in `tests/gui/test_mg4859_held_files.cpp`, registered as `backlog.mg_4859.ac09` in `tests/qt/CMakeLists.txt` (FR-005, scenario 6)
 
 ## Phase 5: Polish
 
