@@ -96,7 +96,7 @@ The computer stops while the approval is being stored. Whatever was written by t
 - Limit, a song can be paid twice: a backup of the new folder is put back in its own place on the day of the approval. The place is right and the approval still holds, but the backup doesn't know the songs that were sent after it was made. The same goes for a copy in the same place on another computer that has the old folder there too. Every run folder has this limit today.
 - Limit, a song can be paid twice: the old folder is approved and run with an older program. It sends songs that the new folder has sent already.
 - Limit, nothing is paid twice, but the songs stay unsent: the new folder's approval is lost after the old folder is gone. A first approval needs the old folder, so these songs can't be sent from the new folder any more, until the old folder is back.
-- The new plan gets another cap (`factory plan --cap-usd-eq`): its check sum changes, so it needs another approval. The old folder's note knows the new folder by its run id and place; at that approval its entry gets the new check sum. Another folder in the same place has another run id and is refused.
+- The new plan gets another cap (`factory plan --cap-usd-eq`): its check sum changes, so it needs another approval. The old folder's note knows the new folder by its run id and place; at that approval its entry gets the new check sum. Another folder in the same place has another run id and is refused, also when both were planned in the same second.
 - The new folder was approved in a second place, and a copy is put back into the first one: the old folder's note names the second place, so the copy sends nothing, also when the second one is gone.
 - The new folder was moved after its approval: it sends nothing until its plan is approved again in the new place.
 - The note was deleted: its copy shows that there was one, so the old folder sends nothing. When both are gone, the old folder can't know; it has lost its approval too, and the new folder sends nothing until its plan is approved again.
@@ -105,7 +105,7 @@ The computer stops while the approval is being stored. Whatever was written by t
 - The old folder can only be read: an approval that has nothing to change there goes through.
 - The disk of the old folder can't rename without replacing: its approval is copied, the copy is compared, and then the old one is removed.
 - The old folder started a taken song all the same: the song is shown as sent with its answer, or as uncertain, and the new plan isn't approved again.
-- Another run folder lies in the place of the old one: the plan's check sum or the run id differs, so the approval is refused.
+- Another run folder lies in the place of the old one: the plan's check sum or the run id differs, so the approval is refused. Limit: two old folders that an older program planned in the same second from the same arm and song list have the same check sum and run id and can't be told apart.
 - A plan with mock answers takes nothing from a plan that really sends.
 - The old folder's runner is taken for dead but still lives: it looks for the note right before each start. A start in the moment between the last reading of its records and the writing of the note isn't covered.
 

@@ -13,6 +13,10 @@ In the new folder's `consent.json` also `taken_over`: `run` (the full place wher
 
 Absent in every plan made without the option. The plan's `cells` are exactly these songs.
 
+## `run_id` in `run-id.json` (MG-3771)
+
+New folders get `run-<time>-<first 12 characters of the arm label>-<16 random hex digits>`. The random digits make two folders planned in one second different runs. A folder planned before has no such digits; its id stays, is never rewritten and is compared as it is. The id isn't part of `run.json`; only a plan with `taken_from` holds one, the old folder's.
+
 ## `taken-over.json` in the old folder
 
 | Field | Meaning |

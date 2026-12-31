@@ -20,7 +20,7 @@
 
 ## Which new folder
 
-- Decision: the note names the new folder's full path and its run id (`run-id.json`). The run id alone can be the same for two folders planned in the same second with the same arm.
+- Decision: the note names the new folder's full path and its run id (`run-id.json`). Until now two folders planned in the same second with the same arm had the same run id; a new folder's id therefore ends with 16 random hex digits. No reader of the id looks at its form (attempt record, receipt, the header that `factory from-cell` writes, song notes); each copies or compares it as text.
 - An approval can be needed again (after 24 hours, a new login, a new cap). Every approval runs the take-over again. It finds its own entry by run id and plan check sum, and by the place unless nothing lies there any more. The earlier approval counts for one thing only: the old folder may be gone.
 
 ## Programs that don't know the note

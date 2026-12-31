@@ -73,6 +73,11 @@
 - [ ] T032 Know the new folder by its run id and place, not by the plan's check sum (FR-009), in src/ai/factory/factory_watch.cpp and src/ai/factory/factory_guards.cpp
 - [ ] T033 Name the ways to pay twice that stay, in the spec
 
+## Phase 11: Mend after the outside read of the mends (closeout/reads-low-12.md)
+
+- [ ] T034 Test two plans of the same second in one place, in tests/core_standalone/factory_take_over_check.cpp (`backlog.mg_5386.approval`), and the form of the run id, in tests/core_standalone/factory_run_check.cpp (`core.factory_run`)
+- [ ] T035 A run id that is never the same twice, in src/ai/factory/factory_run.cpp and docs/cli/README.md
+
 ## Dependencies
 
 T001 to T003 come first. US1 before US3 (a plan is needed to approve), US3 before US2 (a note is needed to refuse). T014 needs all three. T015 and T016 can go beside each other.

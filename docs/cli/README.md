@@ -1060,7 +1060,9 @@ same way (MG-3770), and the runner reads a typed `usage.json` with `five_hour_re
 `--gate-ref TEXT` on `factory run`, `rerun` and `interleave` (MG-3771; 1-200 characters, one line) names the gate record
 of the running build. Every attempt record carries `build {version, commit, binary_sha256, gated, gate_ref}`: gated true
 only with `--gate-ref`. A new run folder also gets `run-id.json` (`mg.factory.run_id/1`) when it is planned; its
-`run_id` is copied into every attempt record. run.json and the plan hash are unchanged.
+`run_id` is copied into every attempt record. run.json and the plan hash are unchanged. The id is
+`run-<time>-<first 12 characters of the arm label>-<16 random hex digits>`; a folder planned before the random digits
+keeps its shorter id.
 
 #### Song factory: cell charge, estimate and settings (MG-3526)
 

@@ -4,6 +4,7 @@
 // record is written before the send and rewritten before the line is printed; a failure is recorded, never retried.
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <atomic>
 #include <ctime>
@@ -11,6 +12,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <random>
 #include <set>
 #include <sstream>
 #include <mutex>
@@ -883,7 +885,14 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         std::string compact = iso(t);
         compact.erase(std::remove(compact.begin(), compact.end(), '-'), compact.end());
         compact.erase(std::remove(compact.begin(), compact.end(), ':'), compact.end());
-        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12))},
+        std::random_device rd;  // MG-5386: two folders planned in one second aren't the same run
+        std::string once;
+        for (int i = 0; i < 2; ++i) {
+            char b[9];
+            std::snprintf(b, sizeof b, "%08x", static_cast<unsigned>(rd()));
+            once += b;
+        }
+        const Json id(JsonObject{{"schema", Json(kRunIdSchema)}, {"run_id", Json("run-" + compact + "-" + arm.label.substr(0, 12) + "-" + once)},
                                  {"created_utc", Json(iso(t))}});
         if (auto s = saveJson(runDir / kRunIdFile, id); !s.ok()) return Result<Json>(s.error());
     }
