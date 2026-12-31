@@ -17,7 +17,8 @@
 // as its parent and started before the program is foreign (parent ids are reused). Where a start time cannot be read, or the
 // parent has ended, the process and everything below it are in doubt: the record (pids_skipped) and the case lines (skipped=)
 // count them, and their endpoints stand apart (skipped_endpoints) and fail the case only when one breaks the case's own rule.
-// The process tree is walked every 10 samples and at once when a sample shows a process that no earlier one showed.
+// The process tree is walked every 10 samples and at once when a sample shows a process that no earlier one showed. A process
+// table that stays unreadable for 10 tries, 5 ms apart, makes the observer unavailable (observer_error), never a clean record.
 // A non-loopback remote endpoint, a listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
 // one with --deny-loopback). MG-3079 listener rule (--deny-listeners; on for the smoke's MCP step): every listening TCP
 // socket and every bound UDP socket is a violation on any address, loopback included, because MG-184 promises the MCP
@@ -590,6 +591,7 @@ int smoke(const Context& /*ctx*/, const Opts& o) {
                       << " samples=" << py::str(full["samples"]) << " endpoints=" << full["endpoints"].items().size()
                       << " violations=" << full["violations"].items().size() << " skipped=" << py::str(full["pids_skipped"])
                       << " skipped_endpoints=" << full["skipped_endpoints"].items().size() << "\n";
+            if (full["observer_error"].isStr()) std::cout << "  observer unavailable: " << full["observer_error"].str() << "\n";
             if (full["undecided"].isStr()) std::cout << "  " << full["undecided"].str() << "\n";
             if (!ok) {
                 std::cout << "  stdout: " << tail200(full, "stdout_tail") << "\n";

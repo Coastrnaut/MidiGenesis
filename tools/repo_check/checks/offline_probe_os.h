@@ -43,8 +43,14 @@ using ReadParents = std::function<std::optional<Parents>()>;
 constexpr int kTableTries = 10;                        // together with the pause about one regular interval of the walks
 constexpr std::chrono::milliseconds kTablePause{5};
 
-inline Parents parentsOf(const ReadParents& readOnce, const std::function<void()>& /*pause*/) {
-    return readOnce().value_or(Parents{});
+// The process table, asked for again at once when a reading fails. Without it nobody knows what the program started, so when it
+// stays unreadable for kTableTries readings the observer is unavailable, as it is when the connection tables cannot be read.
+inline Parents parentsOf(const ReadParents& readOnce, const std::function<void()>& pause) {
+    for (int i = 0; i < kTableTries; ++i) {
+        if (i > 0) pause();
+        if (auto parents = readOnce(); parents && !parents->empty()) return std::move(*parents);
+    }
+    throw Unavailable("cannot read the process table (" + std::to_string(kTableTries) + " tries)");
 }
 
 struct Walk {

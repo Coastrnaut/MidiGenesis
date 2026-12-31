@@ -58,6 +58,8 @@ attempts.
 **Limit**: polling can miss a connection opened and closed entirely between two samples outside the proxy path. The process
 tree is walked every 10 samples (about 50 ms), and at once when a sample shows a process that no earlier sample showed. A
 process that ends, or whose parent ends, before that walk cannot be traced to the command, and its connection is missed.
+If the list of processes can't be read, the probe tries again at once, 10 times within about 50 ms. If it still fails, the
+report carries `observer_error` and the command fails.
 The 5 ms period and the proxy sink reduce this blind spot; they do not remove it. Commands that finish in a few
 milliseconds (`--version`, `catalog`, `validate`) are often observed in a single sample; each command's sample
 count is recorded in `offline-smoke.json` (`samples`) so the strength of the observation is visible, and longer
