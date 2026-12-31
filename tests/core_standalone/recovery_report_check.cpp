@@ -5,6 +5,7 @@
 //   planted    an older version as head, another content in memory, the stored music damaged after the scan.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <functional>
 #include <optional>
 #include <string>
 
@@ -95,9 +96,32 @@ int recovered() {
           has(text, "Changes made after this version and not saved are not in it.") && has(text, "1 draft (mgl.source)") &&
           has(text, "1 interrupted task") && has(text, "edits that were not saved (Move note)"));
     CHECK(text.find("secret") == std::string::npos && recoveryReportJson(r.value()).dump().find("secret") == std::string::npos);
-    CHECK(recoveryReportJson(recoveryReport(*s.svc, scan.value(), input).value()).dump() == recoveryReportJson(r.value()).dump());
-    CHECK(recoveryReportJson(r.value())["schema"].asString() == "mg.ws.recovery_report/1" && recoveryReportJson(r.value())["matches"].asBool());
-    CHECK(checkRecoveryReport(r.value(), *s.svc, scan.value()).ok());
+    // The record, worked out by hand: version 3 is the edit "second", and nothing but the draft, the task and the edit is kept.
+    const auto saved = s.svc->history("main", 10)->front().record;
+    const mg::Json j = recoveryReportJson(r.value());
+    CHECK(j["schema"].asString() == "mg.ws.recovery_report/1" && j["recovered"].asBool() && !j["read_only"].asBool(true) && j["matches"].asBool());
+    CHECK(j["branch"].asString() == "main" && j["branch_id"].asString() == saved.branch.str() && j["revision"].asString() == saved.id.str());
+    CHECK(j["sequence"].asInt() == 3 && j["saved_at"].asString() == formatUtc(saved.createdAt) && j["failed_checks"].dump() == "[]" && j["newer_version"].isNull());
+    const mg::Json& kept = j["kept_beside_the_song"];
+    CHECK(kept["drafts"].dump() == "[\"mgl.source\"]" && !kept["draft_unreadable"].asBool(true) && kept["unsaved_edits"].dump() == "[\"Move note\"]");
+    CHECK(kept["interrupted_tasks"].dump() == "[\"" + form.str() + "\"]" && kept["active_tasks"].dump() == "[]" && kept["unreadable_sessions"].dump() == "[]");
+    for (const char* queue : {"pending_decisions", "pending_proposals"}) CHECK(kept[queue]["count"].asInt(-1) == 0 && !kept[queue]["at_least"].asBool(true));
+    // The check takes a report written by hand, and refuses it as soon as one of its words is wrong.
+    SongRecoveryReport hand;
+    hand.branchId = saved.branch.str();
+    hand.revision = saved.id.str();
+    hand.sequence = 3;
+    CHECK(checkRecoveryReport(hand, *s.svc, scan.value()).ok());
+    const auto refused = [&](const std::function<void(SongRecoveryReport&)>& wrong) {
+        SongRecoveryReport claim = hand;
+        wrong(claim);
+        const auto st = checkRecoveryReport(claim, *s.svc, scan.value());
+        return !st.ok() && st.error().code == "ws.recovery_report.mismatch";
+    };
+    CHECK(refused([](SongRecoveryReport& c) { c.sequence = 2; }));
+    CHECK(refused([&](SongRecoveryReport& c) { c.revision = s.svc->history("main", 10)->at(1).record.id.str(); }));
+    CHECK(refused([](SongRecoveryReport& c) { c.failedChecks = {"content_differs"}; }));
+    CHECK(refused([](SongRecoveryReport& c) { c.newerVersion = 4; }));
     CHECK(s.store.read().value()->events(100000)->size() == events && s.svc->history("main", 100)->size() == 3);  // nothing written
     return 0;
 }
@@ -182,15 +206,20 @@ int planted() {
         const RecoveryScan* scan;
         const char* check;
         const char* words;
-    } cases[] = {{&older, "head_not_branch_head", "is not the last saved version of this branch"},
-                 {&other, "content_differs", "differs from what was saved under that number"}};
+        std::uint64_t sequence;
+    } cases[] = {{&older, "head_not_branch_head", "is not the last saved version of this branch", 2},
+                 {&other, "content_differs", "differs from what was saved under that number", 3}};
     for (const auto& c : cases) {
         auto r = recoveryReport(*s.svc, *c.scan);
         CHECK(r.ok() && !r->matches() && r->failedChecks == std::vector<std::string>{c.check});
         const std::string text = recoveryReportText(r.value());
         CHECK(has(text, c.words) && text.find("equals") == std::string::npos);
-        CHECK(checkRecoveryReport(r.value(), *s.svc, *c.scan).ok());
-        SongRecoveryReport claim = r.value();  // a report that claims a match
+        SongRecoveryReport claim;  // written by hand: the true one is taken, the one that claims a match is not
+        claim.branchId = c.scan->head.branch.id.str();
+        claim.revision = c.scan->head.revision.id.str();
+        claim.sequence = c.sequence;
+        claim.failedChecks = {c.check};
+        CHECK(checkRecoveryReport(claim, *s.svc, *c.scan).ok());
         claim.failedChecks.clear();
         const auto refused = checkRecoveryReport(claim, *s.svc, *c.scan);
         CHECK(!refused.ok() && refused.error().code == "ws.recovery_report.mismatch");

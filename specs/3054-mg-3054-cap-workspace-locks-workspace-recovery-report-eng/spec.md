@@ -16,7 +16,8 @@ Decided with documented defaults under the standing rule for autonomous work (no
 
 - Q: How is "the branch's current head version" read for the check? → A: From the stored branch record read fresh in the report, not from the scan, so a head reused from the open (knownHead) is still checked against the store (FR-001).
 - Q: Which fingerprint is compared? → A: The envelope fingerprint of the content read again from the store, never of the copy in the scan alone (FR-001; research, KK).
-- Q: Is the save time shown in local time? → A: The record and the text give UTC; local time is for the window (FR-002).
+- Q: Is the save time shown in local time? → A: The record and the text give UTC; local time is for the window (FR-002). MG-5377 AC-1 promises
+  local time, so its window can't show the text of this feature as it is: it converts `savedAt` itself.
 - Q: Where is the report reachable outside the studio? → A: Nowhere new in this feature; it is a library reader with text and JSON, tested directly. A CLI surface is out of scope (FR-006).
 
 ### Session 2026-12-30 (research's sentences, KK; the finding was read again against the code of ede17c2281)
