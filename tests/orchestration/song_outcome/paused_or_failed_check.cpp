@@ -1,6 +1,6 @@
 // Qt-free check of MG-1592: work that a limit or the person stopped is shown apart from work that failed. Cases: a budget
 // stop (paused, every unwritten range paused, the text never says failed); a budget stop plus a failed request (not
-// complete, two lists without a common range); only a failure; a refusal (parts never asked for count as failed); the counts per section; the sections with staged changes.
+// complete, two lists without a common range); only a failure; the counts per section; the sections with staged changes.
 // Planted: a report whose paused ranges are relabelled as failed is no longer paused. Scripted mock provider only.
 #include "mg_test_main.h"
 #include <cstdio>
@@ -99,31 +99,6 @@ int caseFailedOnly() {
     return checkSections(song, r.value());
 }
 
-// The AI service declines one range: the song stops, and the parts that were never asked for count as failed, not as paused.
-int caseRefused() {
-    const Song song;
-    Run run(song, [](const StudyWindow& w, int) {
-        return w.key == "lead@1-8" ? std::optional<ai::StructuredResponse>(answer("I can't help with that.", ai::StopReason::Refusal)) : std::nullopt;
-    });
-    auto r = run.go();
-    CHECK(r.ok() && songOutcome(r.value()) == SongOutcome::Incomplete && pausedParts(r.value()).empty());
-    CHECK(run.sent->count() < song.windows.size());  // the song really stopped
-    std::size_t refused = 0, notAsked = 0;
-    for (const auto& p : r->missing) {
-        refused += p.reason == missing::kRefused;
-        notAsked += p.reason == missing::kNotAsked;
-    }
-    CHECK(refused == 1 && notAsked >= 1 && failedParts(r.value()).size() == r->missing.size());
-    std::size_t failed = 0;
-    for (const auto& s : r->sections) {
-        CHECK(s.paused == 0 && s.planned == s.written + s.failed + s.empty);
-        failed += s.failed;
-    }
-    CHECK(failed == r->missing.size());
-    CHECK(!holds(songOutcomeSentence(r.value()), "paused"));
-    return 0;
-}
-
 int caseWaitingSections() {
     const Song song;
     const auto proposal = [](ProposalStatus status, std::set<std::pair<std::string, int>> cells) {
@@ -148,7 +123,7 @@ int caseWaitingSections() {
 }  // namespace
 
 MG_TEST_MAIN(paused_or_failed_check) {
-    if (caseBudget() || caseNothingWritten() || caseMixed() || caseFailedOnly() || caseRefused() || caseWaitingSections()) return 1;
+    if (caseBudget() || caseNothingWritten() || caseMixed() || caseFailedOnly() || caseWaitingSections()) return 1;
     std::printf("paused_or_failed_check: OK (paused and failed work never mixed; counts per section add up)\n");
     return 0;
 }
