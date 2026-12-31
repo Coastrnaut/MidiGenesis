@@ -10,7 +10,8 @@ Removing by the start tick: `edit.cpp:662`, `scoped_write.cpp:110`, `motif_devel
 with its own copy.
 
 Not ways in: reading for metrics, reports and displays; `part_proposals.cpp:135` (writes into empty bars, removes nothing);
-`selective_merge.cpp` (joins note by note, counts by bar).
+`selective_merge.cpp` (joins note by note, counts by bar). Corrected 2026-12-31: a merge limited to bars does choose its notes by the start
+tick (`:257`, `:771`, `:820`, `:1069`), so it has the fault of this feature. It's a named limit in spec.md, Assumptions.
 
 - Decision: one header `core/owned_bars.h` for all of them.
 - Alternative: change each comparison in place. Rejected: one forgotten place still loses notes.

@@ -215,4 +215,10 @@ A song made by the earlier program opens with the same bytes, and its review rou
   refused with `real.replay_diverged` and nothing is sent again, so that run can't go on past this point.
 - A chart (`chart_patch.cpp`) names no rule, so its proposals go by the start tick, as before.
 - The reports of `lab critic-ablation` and `lab critique-loop --mode a1` get the field `early_notes`.
+- A merge that is limited to bars (`selective_merge.cpp`) still goes by the start tick. When a draft wrote bar 2 again and only bar 2 of
+  it is merged, the old early first note starts in bar 1 and stays, the new one comes in, and both sound. This is a known limit; it
+  stands in the row for an id of its own ("an early first note belongs to the bar it opens").
+- The number in a stored candidate is not covered by the hash of its record, so that the ids of stored candidates stay. If only this
+  field is lost from the file, the candidate goes by the start tick without a word. Its song and its base are still checked; only the
+  check of its edited versions differs.
 - MG-5403 comes first; it brings the shared rule and the number 20.
