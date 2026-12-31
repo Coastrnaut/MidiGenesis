@@ -5203,6 +5203,9 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   `.json` reads a song of an older format through an upgraded temporary copy, also a damaged one as far as it can be read.
 - A song that is busy or cannot be read is not called damaged: `health` gives `integrity` `unknown`, `validate` says that it
   could not be checked (`couldNotCheck` with `--json`). Exit 5.
+- A song file that another program (often a virus scanner or OneDrive) holds is waited for up to 5 s by every command, and then refused with
+  `ws.open.held` (exit 7). A file that is only online and can't be fetched is refused at once with `ws.open.online_only` (exit 3). Neither is
+  called damaged, and nothing is changed (MG-4859).
 - Damage that stops one of the checks is named beside what was found before it (MG-5015): `could not be finished` or `could not read`,
   exit 5. `backup`, `restore` and every write refuse such a song.
 - Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
