@@ -71,6 +71,13 @@ mg_apply_flags(workspace_history_search_core_check)
 add_test(NAME core.workspace_history_search_standalone COMMAND mg_core_tests workspace_history_search_core_check)
 set_tests_properties(core.workspace_history_search_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_history_search_check: OK" TIMEOUT 600)
 
+# MG-1619 (CAP-0225 AC-1): the history's section filter finds sustained notes, tempo and key changes that sound in a section.
+mg_test_program(mg_core_tests take_filter_check core_standalone/take_filter_check.cpp)
+target_link_libraries(take_filter_check PRIVATE mg_core)
+mg_apply_flags(take_filter_check)
+add_test(NAME backlog.cap_0225.ac01_take_filter_finds_sustained_changes COMMAND mg_core_tests take_filter_check)
+set_tests_properties(backlog.cap_0225.ac01_take_filter_finds_sustained_changes PROPERTIES PASS_REGULAR_EXPRESSION "take_filter_check: OK" TIMEOUT 300)
+
 # MG-388: candidate promotion - named alternative in one save (world of every other branch, name and stored content
 # unchanged, candidate hash retained, promote decision and record), staged patch writes nothing and its acceptance adds
 # one version with the candidate as second parent; stale, locked, contained and nine refusal cases write nothing.

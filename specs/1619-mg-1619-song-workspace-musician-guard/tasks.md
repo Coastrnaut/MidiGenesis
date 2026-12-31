@@ -3,7 +3,7 @@
 **CTest regex**: `^backlog\.cap_0225\.ac01_take_filter_finds_sustained_changes$`
 **Area regex**: `^(backlog\.cap_0225|core\.workspace_history_search_standalone)` (the MG-387 check proves earlier results still hold, SC-002).
 
-**Planted faults** (local, uncommitted, reverted before any commit; each must make the test fail):
+**Planted faults** (patches in closeout/plants-g3, `MG-1619-a` to `-d`; not run without the owner's yes, decision 484):
 - `planted-start-only` (ledger fail text): use the start tick only for notes again (drop the overlap rule) -> the sustained version is missed.
 - `planted-no-tempo`: skip the "tempos" branch -> the tempo version is missed.
 - `planted-no-key`: skip the "key_changes" and "key" branches -> the key and opening-key versions are missed.
@@ -28,7 +28,7 @@ is left out of the comparison); `scanHistory` with the same queries equals the i
 
 ## Phase 3: Polish
 
-- [ ] T008 Run the CTest regex and the area regex through the test token; if `core.workspace_history_search_standalone` now differs, check each difference only adds sounding versions (SC-002) and update its expectation with a comment naming MG-1619; apply each planted fault, confirm the test fails, revert
+- [ ] T008 Run the CTest regex and the area regex through the test token; if `core.workspace_history_search_standalone` now differs, check each difference only adds sounding versions (SC-002) and update its expectation with a comment naming MG-1619
 - [ ] T009 Report
 
 ## Dependencies
