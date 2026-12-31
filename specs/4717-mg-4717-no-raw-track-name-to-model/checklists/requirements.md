@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
+- [ ] Requirements are testable and unambiguous [Reopened 2026-12-30: C:/GIT/MidiGenesis-tmp/closeout/reads-g34b.md, sha256 c6da4c15e4, read at db82fdb4f3: no (two expected results for "Song_for_Greta"; FR-012 (c) never applied); spec mended, open until the reader reads it again] [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-c.md]
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined [Reopened 2026-12-25: outside judge J4717 did not pass it (C:/GIT/MidiGenesis-tmp/research-r/J4717/report.md); spec revised, left open for research's re-check] [Ticked 2026-12-25 per research re-check C:/GIT/MidiGenesis-tmp/research-r/J4717/report-b.md]
