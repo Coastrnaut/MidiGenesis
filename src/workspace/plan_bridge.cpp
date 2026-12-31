@@ -289,6 +289,10 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
     std::optional<StoredDrafts> mark;      // the newest bundle without typed text: the answer when no older record has any
     std::optional<std::string> passed;     // the drafts of the last one passed over
     std::size_t looked = 0, different = 0;
+    const auto markOnly = [&]() -> StoredDrafts {  // what can't be read under the mark is told with it (MG-4743)
+        mark->unreadable = std::move(out.unreadable);
+        return std::move(*mark);
+    };
     for (std::size_t limit = 64;; limit *= 8) {
         auto list = service.draftCheckpoints(branch, limit);
         if (!list.ok()) return list.error();
@@ -296,7 +300,7 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
         for (; looked < records.size(); ++looked) {
             const CheckpointRecord& r = records[looked];
             if (mark && r.draftHash == passed) continue;
-            if (mark && ++different > kTextRowLimit) return std::move(*mark);
+            if (mark && ++different > kTextRowLimit) return markOnly();
             auto text = service.draftOf(r);
             // Only the content of this one checkpoint is passed over; any other read error is an error.
             if (!text.ok() && !isDamageCode(text.error().code)) return text.error();
@@ -316,7 +320,7 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
             if (!mark) mark = out;
             passed = r.draftHash;
         }
-        if (records.size() < limit) return mark ? std::move(*mark) : out;
+        if (records.size() < limit) return mark ? markOnly() : out;
     }
 }
 
@@ -411,6 +415,8 @@ Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view 
     auto stored = storedDrafts(service, branch);
     if (!stored.ok()) return stored.error();
     RestoredTexts out;
+    out.unreadable = stored->unreadable;
+    if (typedText(stored->bundle)) out.older = stored->first;
     const auto plan = stored->bundle.get(kPlanText);
     if (!stored->record || (!stored->underStartMark && (!plan || plan->empty()))) return out;
     StoredDrafts asked = stored.value();

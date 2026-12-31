@@ -115,7 +115,8 @@ struct StoredDrafts {
     DraftBundle bundle;
     std::optional<CheckpointRecord> record;    // where `bundle` stands; empty when the branch has none
     std::optional<CheckpointRecord> first;     // the first of the unbroken row of checkpoints with the same drafts up to `record`
-    std::vector<UnreadableDraft> unreadable;   // newer than `record`; newest first
+    // Newest first: those newer than `record`, and those under it when `bundle` has no typed text (MG-4743).
+    std::vector<UnreadableDraft> unreadable;
     bool underStartMark = false;               // MG-5220: a newer record has a bundle without typed text
 };
 // Errors: service/store errors, except those about the content of one checkpoint.
@@ -132,6 +133,8 @@ struct RestoredTexts {
     bool planApplied = false;              // a version of the branch was made from the song text ("mgl.source") since it was first stored
     std::vector<std::string> broughtBack;  // keys of texts found under a start mark; not the empty ones, nor an applied song text
     UtcTime savedAt{};                     // of `broughtBack`: when the last of them was first stored
+    std::vector<UnreadableDraft> unreadable;  // MG-4743: as in StoredDrafts
+    std::optional<CheckpointRecord> older;    // MG-4743: the first record of the draft that is offered, when it has typed text
 };
 Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view branch, std::size_t maxVersions = kVersionRowLimit);
 // The bundle of storedDrafts (empty when there is none).

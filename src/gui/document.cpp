@@ -97,6 +97,7 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
     ws::RestoredTexts restored;                          // MG-5220: about the drafts that `checkpoints` was opened with
+    std::vector<ws::UnreadableDraftNote> unreadable;     // MG-4743
     std::unique_ptr<ws::JournalMaintainer> journal;      // MG-344: own thread and connection; never the studio's
     std::optional<ws::BackupScheduler> backups;          // MG-348: refers to store
     QString dir;                                         // absolute workspace folder
@@ -1438,6 +1439,14 @@ QString StudioDocument::olderTextsBroughtBack() const {
         .arg(activeBranch(), when, names.join(QStringLiteral(", ")));
 }
 
+std::vector<ws::UnreadableDraftNote> StudioDocument::unreadableDrafts() const { return ws_ ? ws_->unreadable : std::vector<ws::UnreadableDraftNote>{}; }
+
+QString StudioDocument::unreadableDraftsText(const std::vector<ws::UnreadableDraftNote>& drafts) const {
+    if (!ws_) return {};
+    const ws::Snapshot& shown = ws_->bridge->head();
+    return qs(ws::unreadableDraftsText(drafts, shown.branch.name, shown.revision.sequence));
+}
+
 std::optional<QString> StudioDocument::draft(const QString& key) const {
     if (!ws_) return std::nullopt;
     auto d = ws_->checkpoints->draft(key.toStdString());
@@ -1893,6 +1902,8 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
     auto restored = ws::restoredTexts(*ws_->service, target->branch.id.str());  // MG-5220: before this window's start mark
     if (!restored.ok()) return fail(qs(restored.error().code), qs(restored.error().message), error);
+    auto unreadable = ws::unreadableDrafts(*ws_->service, target->branch.id.str(), restored.value());  // MG-4743
+    if (!unreadable.ok()) return fail(qs(unreadable.error().code), qs(unreadable.error().message), error);
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
     const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
@@ -1905,6 +1916,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
     ws_->restored = std::move(restored).take();
+    ws_->unreadable = std::move(unreadable).take();
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -2007,6 +2019,14 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto restored = ws::restoredTexts(*link->service, link->bridge->branch());  // MG-5220: before this window's start mark
     if (!restored.ok()) return restored.error();
     link->restored = std::move(restored).take();
+    auto unreadable = ws::unreadableDrafts(*link->service, link->bridge->branch(), link->restored);  // MG-4743
+    if (!unreadable.ok()) return unreadable.error();
+    link->unreadable = std::move(unreadable).take();
+    for (const auto& bad : damage_.drafts)  // of the whole song, from the check
+        if (std::none_of(link->unreadable.begin(), link->unreadable.end(), [&](const auto& known) { return known.record.id == bad.record.id; }))
+            link->unreadable.push_back(bad);
+    std::stable_sort(link->unreadable.begin(), link->unreadable.end(),
+                     [](const auto& a, const auto& b) { return a.record.createdAt.ms > b.record.createdAt.ms; });
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();
@@ -2193,6 +2213,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     }
     struct Report {
         std::vector<std::string> problems;
+        std::vector<ws::UnreadableDraftNote> drafts;
         std::string error, code;
         bool ran = false;
         bool offThread = false;
@@ -2241,9 +2262,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         // MG-4050: the history check (version graph, each version's content and commit record) in the same off-thread
         // check, once at the opening; an old file not yet upgraded gets the file check only.
         if (!r.beforeUpgrade) {
-            if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
+            if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok()) {
                 for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
-            else if (svc.error().code != "ws.service.no_workspace") r.problems.push_back(ws::unreadableHistory(svc.error()));
+                if (!r.problems.empty())  // MG-4743: which drafts are damaged; when that can't be told the lines above still stand
+                    if (auto drafts = ws::damagedDrafts(svc.value()); drafts.ok()) r.drafts = std::move(drafts).take();
+            } else if (svc.error().code != "ws.service.no_workspace") r.problems.push_back(ws::unreadableHistory(svc.error()));
         }
         if (!r.beforeUpgrade) ws::nameDamageLines(*store.value(), r.problems);  // MG-4114: the window names the version too
         r.ran = true;
@@ -2273,6 +2296,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
     }
     for (const auto& p : r.problems) out.problems << qs(p);
+    out.drafts = std::move(r.drafts);
     return out;
 }
 
