@@ -15,9 +15,17 @@
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
 - Q: How is "the branch's current head version" read for the check? → A: From the stored branch record read fresh in the report, not from the scan, so a head reused from the open (knownHead) is still checked against the store (FR-001).
-- Q: Which fingerprint is compared? → A: The envelope fingerprint: the head content is encoded again and its fingerprint must equal the version's stored envelope fingerprint (FR-001).
-- Q: Is the save time shown in local time? → A: The record keeps UTC milliseconds; the text shows UTC in ISO form; local time is for the GUI split (FR-002).
+- Q: Which fingerprint is compared? → A: The envelope fingerprint of the content read again from the store, never of the copy in the scan alone (FR-001; research, KK).
+- Q: Is the save time shown in local time? → A: The record and the text give UTC; local time is for the window (FR-002).
 - Q: Where is the report reachable outside the studio? → A: Nowhere new in this feature; it is a library reader with text and JSON, tested directly. A CLI surface is out of scope (FR-006).
+
+### Session 2026-12-30 (research's sentences, KK; the finding was read again against the code of ede17c2281)
+
+- Q: May the report trust the scan's copy? → A: No. The open hands the scan a head it has in memory; the report reads the branch record and the version again (FR-001).
+- Q: Does an empty draft bundle count? → A: No. Every checkpoint stores a bundle, mostly an empty one; drafts are counted by their keys (FR-003).
+- Q: Is a version of another program damage? → A: Not in a read-only open: "a newer version was stored since" (FR-005).
+- Q: Does "equals the last saved version" say that nothing was lost? → A: No, and the text always adds that later unsaved changes are not in it (FR-006).
+- Q: Which name does the record get? → A: `SongRecoveryReport`; `RecoveryReport` is the request journal's (MG-341).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -52,30 +60,30 @@ A clean reopen also yields a report, so the statement is always available: the w
 
 **Why this priority**: The same statement on every reopen keeps the person's view consistent.
 
-**Independent Test**: A clean planted workspace: the report names the head and states the match, with no drafts or tasks.
+**Independent Test**: A clean planted workspace: the report names the head and states the match, with no drafts or tasks; the same song closed with a draft lists that draft.
 
 **Acceptance Scenarios**:
 
-1. **Given** a clean session, **When** the report is built, **Then** it states the match and lists nothing outside the recovered workspace.
+1. **Given** a session closed normally, **When** the report is built, **Then** it states the match. Drafts that were kept on purpose are listed as kept; with none, nothing is listed.
 
 ### Edge Cases
 
 - A workspace with no checkpoint (clean, with a note): the report states the match and repeats the scan's note.
-- A read-only reopen (the person chose open read-only or export): the report is built from the scan without Recover and says nothing was changed.
+- A read-only reopen, or an open without Recover: the text says "Opened", not "Recovered".
 - Versions committed after the close checkpoint (dirty for that reason): the head is still the branch's last committed version; the report says so.
-- A head that cannot be read back (a damaged blob): the report is not built; the existing read error is returned, as the scan does today.
+- A head that cannot be read back, also one damaged after the scan: no report is built; the read error is returned.
 - Stored projects replay unchanged: the report is computed from the scan and the stored records only and stores nothing.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): The report MUST state whether the recovered workspace equals the last committed version: the scan's head names the branch's current head version, and the fingerprint of the head content read back equals that version's stored fingerprint.
+- **FR-001** (AC-1): The report reads the branch record and then that version's content again from the store (never the copy in the scan). It matches when the scan's head id is the branch's head id and the content read again has the version's stored fingerprint and equals the scan's content. If the read fails, no report is built and that read's error is returned.
 - **FR-002** (AC-1): The report MUST name the branch, the head version id and number, and its save time.
-- **FR-003**: The report MUST list what is not part of the recovered workspace: the latest checkpoint's draft (0 or 1), the interrupted or uncertain tasks and the still-running tasks (the latter remain only on a read-only open, since Recover marks them interrupted), each with count and task ids, and the pending decisions count.
+- **FR-003**: Outside the recovered song are listed: the drafts by their keys (an empty draft bundle counts 0; something that is no bundle is said as such), interrupted, uncertain and running tasks, requests that need a decision, proposals waiting for review, kept unsaved edits, and sessions that can't be read. A list cut at 200 says "at least 200". The text of a draft is never in the report.
 - **FR-004**: The report MUST be read-only: it sends, resumes and deletes nothing, takes no provider or network object, and stores nothing; building it twice gives the same report.
-- **FR-005** (AC-1): When the recovered workspace does not match, the report MUST say which checks failed, named `head_not_branch_head` and `content_differs`, listed in that order and only when failed.
-- **FR-006**: The report MUST be available as plain text for the person and as a versioned JSON record for tests and tools; the studio's display of it is a separate GUI feature.
+- **FR-005** (AC-1): When the recovered workspace does not match, the report MUST say which checks failed, named `head_not_branch_head` and `content_differs`, listed in that order and only when failed. In a read-only open, a head moved by another program is reported as "a newer version was stored since", not as damage.
+- **FR-006**: The report MUST be available as plain text for the person and as a versioned JSON record. The text says "Opened" when Recover wasn't used and "Recovered" when it was, and always adds: "Changes made after this version and not saved are not in it." The studio shows this text after opening, in the place of the present summary's first sentence; the summary's other sentences stay. That window part is not built here (see Assumptions).
 
 ### Key Entities
 
@@ -87,9 +95,9 @@ A clean reopen also yields a report, so the statement is always available: the w
 
 - **SC-001**: After recovering a dirty planted session, the report states the match and names the third of 3 versions; drafts (1) and interrupted tasks (1) are listed outside it; a second build is identical (test `backlog.mg_3054.ac01_recovered_equals_last_committed`).
 - **SC-002**: A clean reopen states the match with nothing outside (test `backlog.mg_3054.ac01_clean_reopen_report`).
-- **SC-003**: 2 of 2 planted mismatches (an older head; altered content) are reported as not matching with the right failed check, and a planted report claiming a match for them is rejected (test `backlog.mg_3054.ac01_planted_mismatch_rejected`).
+- **SC-003**: 2 of 2 planted mismatches (an older head; altered content) are reported as not matching with the right failed check, a planted report claiming a match for them is rejected, and music damaged in the store after the scan gives the read error (test `backlog.mg_3054.ac01_planted_mismatch_rejected`). `checkRecoveryReport` repeats the same calculation, so it is no independent proof; the planted cases are.
 
 ## Assumptions
 
 - The scan and Recover (MG-346, MG-357, MG-359) are unchanged; the report is a reader over their result and the stored records.
-- The studio's recovery dialog showing the report is the studio window's slot: proposed split MG-3054-gui.
+- The studio's display (last part of FR-006) needs its own MG id, allocated before MG-3054 is recorded; none exists yet. It touches the lines of document.cpp that MG-4667 AC-2 changes, so MG-4667 comes first. Until then a musician does not see this report.

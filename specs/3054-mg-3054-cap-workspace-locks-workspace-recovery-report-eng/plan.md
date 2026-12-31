@@ -4,14 +4,14 @@
 
 ## Summary
 
-A Qt-free reader `ws::recoveryReport(WorkspaceService&, const RecoveryScan&, bool recovered)` in a new
-include/midigenesis/workspace/recovery_report.h and src/workspace/recovery_report.cpp. It reads the branch record fresh
-(`service.branches()`, matched by the scan head's branch id) and checks (1) `branch.head == scan.head.revision.id`, and (2)
-`envelopeHash(scan.head.envelope)` (envelope.h) equals `scan.head.revision.envelopeHash`. It fills the branch name, head id,
-sequence and `createdAt`, the outside-the-workspace items (checkpoint draft present 0 or 1, interrupted and active task counts and
-ids, pending decisions count), and the scan's condition and reasons. `recoveryReportText` and `recoveryReportJson`
+A Qt-free reader `ws::recoveryReport(WorkspaceService&, const RecoveryScan&, const RecoveryReportInput&)` in a new
+include/midigenesis/workspace/recovery_report.h and src/workspace/recovery_report.cpp. It reads the newest version of the branch again
+(`service.history(branch id, 1)`) and compares its id with the scan's head, then reads that version again
+(`service.snapshotAt`) and compares its `envelopeHash` with the stored one and with the scan's content. It fills the branch name, head id,
+sequence and `createdAt`, what is kept beside the song (draft keys, task ids, decisions, proposals, unsaved edits given by the caller, unreadable
+sessions), and the scan's condition and reasons. `RecoveryScan` gets the field `unreadableSessions`. `recoveryReportText` and `recoveryReportJson`
 ("mg.ws.recovery_report/1") render it. A `checkRecoveryReport(report, service, scan)` oracle recomputes both checks and fails
-on a report whose claimed match differs. The scan, Recover and the GUI are unchanged; the GUI display is the split MG-3054-gui.
+on a report whose claimed match differs. Recover and the GUI are unchanged; the window part needs its own MG id.
 
 ## Technical Context
 
@@ -27,9 +27,9 @@ on a report whose claimed match differs. The scan, Recover and the GUI are uncha
 
 **Project Type**: mg_core library
 
-**Performance Goals**: one branch list read and one envelope encode per report
+**Performance Goals**: one history row, one version read and two envelope encodes per report
 
-**Constraints**: Qt-free, no provider, no network, no writes; scan and recover unchanged
+**Constraints**: Qt-free, no provider, no network, no writes; what scan and recover answer today is unchanged
 
 **Scale/Scope**: one header and source, one test program
 
@@ -53,7 +53,7 @@ tests/workspace_saving.cmake                      # backlog.mg_3054.* registrati
 
 ## Splits
 
-- **MG-3054-gui**: the studio recovery dialog (src/gui/document.cpp after `recoverSession`, ~1104) shows `recoveryReportText`; studio window slot.
+- The window part (FR-006, last sentences) needs an MG id of its own, after MG-4667; src/gui/document.cpp `recoverySummary` and `attachImpl`. The kept edits come from `keptEdits_` there (`keptEditNames`).
 
 ## Complexity Tracking
 
