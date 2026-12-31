@@ -9,10 +9,12 @@
 
 #include "../core_standalone/pianoroll_multitrack_fixture.h"
 #include "document.h"
+#include "midigenesis/timeline/lanes.h"
 #include "midigenesis/timeline/range.h"
 #include "midigenesis/timeline/selection.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "pianoroll_edit.h"
+#include "pianoroll_raster.h"
 #include "timeline_view.h"
 
 using namespace mg;
@@ -156,7 +158,7 @@ void TestRangeKeepsSelection::deleteTakesOneNote() {
 void TestRangeKeepsSelection::wholeRangeStaysChosen() {
     QFETCH(bool, timelineFirst);
     Rig r(timelineFirst);
-    r.clickNote(5);  // what was chosen before the range must not come back
+    r.clickNote(4);  // what was chosen before the range must not come back
     r.chooseBarsOneAndTwo();
     QCOMPARE(r.chosen(), r.all());
     r.press(Qt::Key_Up);
