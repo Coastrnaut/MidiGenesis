@@ -98,4 +98,5 @@ After the salvage the window lists each lost version, and the person can read th
 ### Session 2026-12-31
 
 - Q: Which refusals count as damage? → A: Those about the copy's content: its files, hash, integrity or a version that can't be read. A place that is taken, a version of the program or a disk error is none.
+- Q: Can the person stop a salvage under way? → A: No, as with a restore today. The window waits; the damaged file is only read, and a new folder appears only when it is complete.
 - Q: Does the notice of a damaged song ask by itself? → A: No. The song opens read-only as before; the notice names File > Salvage Damaged Song.

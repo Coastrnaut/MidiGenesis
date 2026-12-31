@@ -19,4 +19,6 @@ std::string detailText() const;
 - `conflict chord 1920 (both_changed)` for anything that is no note
 - in place of conflict lines: `no conflicting edits`, `no target compared` or `conflicts could not be checked (<code>)`
 
+`previewWholeDraft` (MG-5379) is the same with the last version that candidate and target share as `base`; `previewPromotion` keeps the first parent.
+
 `previewPromotion`'s signature, states, errors and `text()` are unchanged. Nothing is stored or promoted.

@@ -155,7 +155,9 @@ std::string PromotionPreview::detailText() const {
     return t;
 }
 
-Result<PromotionPreview> previewPromotion(WorkspaceService& service, const PromotionRequest& request, const std::optional<std::string>& targetBranch) {
+namespace {
+Result<PromotionPreview> preview(WorkspaceService& service, const PromotionRequest& request, const std::optional<std::string>& targetBranch,
+                                 bool sinceSplit) {
     auto cand = service.snapshotAt(request.candidate);
     if (!cand.ok()) return cand.error();
     const RevisionRecord& c = cand.value().revision;
@@ -175,6 +177,17 @@ Result<PromotionPreview> previewPromotion(WorkspaceService& service, const Promo
         out.targetBranch = *targetBranch;
         out.targetHead = th.value().revision.id;
         out.targetHash = th.value().revision.envelopeHash;
+        if (sinceSplit) {  // MG-5379
+            auto graph = service.graph();
+            if (!graph.ok()) return graph.error();
+            const auto shared = graph.value().nearestCommonAncestor(*out.targetHead, c.id);
+            if (shared && *shared != c.id && *shared != out.base) {
+                base = service.snapshotAt(shared->str());
+                if (!base.ok()) return base.error();
+                out.base = *shared;
+                out.baseHash = base.value().revision.envelopeHash;
+            }
+        }
     }
     const VersionDiff d = diffEnvelopes(base.value().envelope, cand.value().envelope);
     out.notes = d.notes;
@@ -202,6 +215,16 @@ Result<PromotionPreview> previewPromotion(WorkspaceService& service, const Promo
     out.deltaCurrent = out.state != PromotionState::Stale;
     if (out.state == PromotionState::AlreadyPromoted) out.promotedTo = promoted.value();
     return out;
+}
+
+}  // namespace
+
+Result<PromotionPreview> previewPromotion(WorkspaceService& service, const PromotionRequest& request, const std::optional<std::string>& targetBranch) {
+    return preview(service, request, targetBranch, false);
+}
+
+Result<PromotionPreview> previewWholeDraft(WorkspaceService& service, const PromotionRequest& request, const std::string& targetBranch) {
+    return preview(service, request, targetBranch, true);
 }
 
 Result<PromotionLineage> promotionLineage(WorkspaceService& service, std::string_view alternativeBranch) {

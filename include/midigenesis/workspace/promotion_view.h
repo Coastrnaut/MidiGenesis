@@ -48,7 +48,7 @@ struct PromotionPreview {
     std::string candidateHash;  // stored content hash
     std::string chosenHash;     // the hash the person chose
     std::string author, role;   // "agent:<role>" and <role> (empty role for a person's version)
-    RevisionId base;            // first parent (the candidate itself when it has none)
+    RevisionId base;            // first parent (the candidate itself when it has none); or where the draft split off (previewWholeDraft)
     std::string baseHash;
     std::optional<std::string> targetBranch;
     std::optional<RevisionId> targetHead;
@@ -70,6 +70,9 @@ struct PromotionPreview {
 // Reads only, never promotes. Errors: ws.service.revision, ws.service.branch (target), ws.blob.*, ws.envelope.*, ws.store.*.
 Result<PromotionPreview> previewPromotion(WorkspaceService& service, const PromotionRequest& request,
                                           const std::optional<std::string>& targetBranch = std::nullopt);
+// MG-5379: the same, compared with the last version that the candidate and the target share, because a promotion takes everything
+// since then, also when a draft has several versions. A candidate that the target already holds is compared with its first parent.
+Result<PromotionPreview> previewWholeDraft(WorkspaceService& service, const PromotionRequest& request, const std::string& targetBranch);
 
 enum class NoteOrigin { Base, Candidate, Later };
 std::string_view noteOriginName(NoteOrigin o);  // base | candidate | later

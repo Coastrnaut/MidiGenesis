@@ -14,6 +14,7 @@ ITEM: REASON                                                     one line for ea
 The conflicts with branch B could not be checked (CODE).
 ```
 
+- The changes are those between the last version that candidate and branch share and the candidate (`previewWholeDraft`).
 - PLACE: `bar 3, beat 1.25`, by the metre of that side's version, at most two decimals. L: `0.5 quarter notes`, `1 quarter note`.
 - ITEM: `Note in PART, PLACE`, `Chord at PLACE`, `Section at bar N`, `Part NAME`, `Rule of the song ID`, `Plan`. A note's place is the
   branch's; when it is gone there, the candidate's.

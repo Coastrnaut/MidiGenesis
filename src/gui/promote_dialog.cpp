@@ -20,7 +20,7 @@ PromotionList promotionList(ws::WorkspaceService& song, const QString& revision,
         return list;
     };
     const ws::PromotionRequest request{revision.toStdString(), hash.toStdString(), {}, {}, {}, std::nullopt};
-    const auto preview = ws::previewPromotion(song, request, branch.toStdString());
+    const auto preview = ws::previewWholeDraft(song, request, branch.toStdString());
     if (!preview.ok()) return unread(preview.error());
     if (preview->targetHead) list.branchVersion = *preview->targetHead;
     const auto words = ws::promotionWords(song, preview.value(), branchName.toStdString());

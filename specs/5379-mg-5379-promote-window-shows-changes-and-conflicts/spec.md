@@ -63,6 +63,7 @@ Another program changes the active branch while the person reads.
 ### Edge Cases
 
 - The person's own edits aren't stored yet: they are stored after the choice, as today; the branch then has a newer version, so the list is made again.
+- The candidate is the last of several versions of a draft: the list has the changes of all of them, because the promotion takes them all.
 - The versions can't be read: the window says why there is no list; the promotion's own checks stay.
 - A note that goes to another part: both parts are named. A bar with another metre: the beat is that metre's beat.
 - Changes that are no notes (chords, sections, parts, locks, settings) are counted.
@@ -72,7 +73,7 @@ Another program changes the active branch while the person reads.
 
 ### Functional Requirements
 
-- **FR-001**: Before the choice how to promote, the window MUST show every changed note with its part and with bar, beat and length before and after, or as new or removed (AC-1).
+- **FR-001**: Before the choice how to promote, the window MUST show every changed note with its part and with bar, beat and length before and after, or as new or removed (AC-1). The changes are those since the last version that the candidate and the branch share, not only those of the draft's last version.
 - **FR-002**: It MUST show every conflict with the active branch by item, place and reason. These MUST be the conflicts of the promotion's own preparation, not of a second rule (AC-1, AC-2).
 - **FR-003**: Conflicts that could not be checked MUST be said with their code, never as none (AC-3).
 - **FR-004**: Enter and Esc MUST promote and store nothing, whatever has the focus (AC-4).
@@ -91,11 +92,14 @@ Another program changes the active branch while the person reads.
 
 - Lengths are given in quarter notes: they don't depend on the metre, and the person needs no ticks.
 - The two ways to promote keep their words. They are buttons now, not a list with OK, because OK would be pressed by Enter.
+- A note that lies in a locked section of the branch is left out by the promotion, as today, and doesn't stop it. The list names it as a change of the
+  candidate, not as a conflict. Saying that it is left out isn't part of this id.
 - `midigenesis_ws promote` isn't changed; its text belongs to MG-3025.
 
 ## Clarifications
 
 ### Session 2026-12-31
 
+- Q: A draft can have several versions: which changes are listed? → A: All since the last version it shares with the branch; the promotion takes just these (FR-001). Found while clarifying; the first code listed only the last version's.
 - Q: Does choosing "named alternative" need a new list when the branch moved? → A: No. The alternative starts from the candidate and doesn't touch the branch.
 - Q: Can the person still press the stage button when conflicts are listed? → A: Yes; the promotion then stops with today's sentence, which names Merge from branch.
