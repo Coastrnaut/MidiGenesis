@@ -245,6 +245,7 @@ private:
     void exchange(Aside& other);
     void layAside();
     bool takeBack(const QString& said);  // true: the answer of the branch in front is shown, after `said` on the status line
+    void markShown();                    // the answer on the screen counts as seen when there is nothing to apply
     void sayWhoWaits();
     void refuseForGoneBranch();
     std::shared_ptr<VerbTransport> transport_;
@@ -321,6 +322,7 @@ private:
     std::shared_ptr<std::atomic<bool>> stopAsked_;  // MG-4805: the person cancelled the running send
     std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
+    bool nothingToApply_ = false;  // MG-4958: a decline or a plain answer that nobody has seen yet
 };
 
 }  // namespace mg::gui

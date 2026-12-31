@@ -92,7 +92,7 @@ struct AiVerbPanel::Aside {
     std::shared_ptr<VerbTransport> transport, answeredBy;
     QString resultNote, claimed, repeatsNote;
     QStringList links;
-    bool notKept = false, keptLinesOff = false, gotText = false;
+    bool notKept = false, keptLinesOff = false, gotText = false, nothingToApply = false;
 };
 
 AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent)
@@ -270,6 +270,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
         // MG-4958: the person switched while it ran, and the branch in front has an answer waiting. Without an answer now, what
         // became of the request stays on the status line.
         (void)takeBack(gotText_ ? QString() : statusText());
+        markShown();
         updateHeader();
         requestEnded();
     });
@@ -357,6 +358,7 @@ void AiVerbPanel::exchange(Aside& o) {
     std::swap(notKept_, o.notKept);
     std::swap(keptLinesOff_, o.keptLinesOff);
     std::swap(gotText_, o.gotText);
+    std::swap(nothingToApply_, o.nothingToApply);
     const auto swapText = [](QString now, QString& kept, const auto& show) {
         std::swap(now, kept);
         show(now);
@@ -422,8 +424,15 @@ bool AiVerbPanel::takeBack(const QString& said) {
         offerWaitingAnswer();
     }
     if (!said.isEmpty()) setStatus(said + QLatin1Char(' ') + statusText());
+    markShown();
     sayWhoWaits();
     return true;
+}
+
+// MG-5231, ruling 487: an answer with nothing to apply isn't offered again once it was shown. MG-4958 (FR-011): one that was laid
+// aside at once wasn't shown yet.
+void AiVerbPanel::markShown() {
+    if (std::exchange(nothingToApply_, false)) answerBox_->markSeen();
 }
 
 void AiVerbPanel::sayWhoWaits() {
@@ -1415,7 +1424,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         gotText_ || file.isEmpty() ? QString() : QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(file));
     // MG-4865: a request that went out is named with its call before "nothing will be resent".
     const QString ended = (r.callNote.empty() ? QString() : QLatin1Char(' ') + q(r.callNote)) + QLatin1Char(' ') + tr("Nothing was written and nothing will be resent.");
-    if (r.cancelled && gotText_ && request_ && request_->verb == v::Verb::Ask) answerBox_->markSeen();  // MG-5231, ruling 487: shown here, nothing to apply
+    nothingToApply_ = r.cancelled && gotText_ && request_ && request_->verb == v::Verb::Ask;  // MG-5231, ruling 487: see markShown
     if (r.cancelled && (r.failureCode == "route.api.stopped_by_settings" || r.failureCode == "route.cli.stopped_by_settings")) {
         // MG-4260 (reader AA 8): a setting stopped it, not the person's Cancel
         record("cancelled", r.failureCode);
@@ -1473,7 +1482,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     if (c.kind == v::ReplyKind::Decline) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
         record("declined", {});
-        answerBox_->markSeen();  // MG-5231, ruling 487: it has been shown and there is nothing to apply, so it isn't offered again
+        nothingToApply_ = true;
         setStatus(tr("The AI declined. Nothing was changed."));
         return;
     }
@@ -1500,7 +1509,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         if (older) html = tr("Based on an older version of the song (it changed after the preview).") + QStringLiteral("<br>") + html;
         answerLabel_->setText(html.replace('\n', "<br>"));
         record("answered", older ? std::string("ai.verb.older_version") : std::string());
-        answerBox_->markSeen();  // MG-5231, ruling 487
+        nothingToApply_ = true;
         setStatus(older ? tr("Answered, based on an older version of the song. Nothing was changed.") : tr("Answered. Ask never changes the song."));
         return;
     }
