@@ -61,8 +61,8 @@ specs/1314-mg-1314-privacy-provider-spend-ledger-musician-present/
 ### Source Code (repository root)
 
 ```text
-include/midigenesis/workspace/provider_budget.h   # ChargeBasis, chargeBasis(), SpendGroup, SpendSplit, spendSplit()
-src/workspace/provider_budget.cpp                 # chargeBasis() beside attemptCharge(); spendSplit()
+include/midigenesis/workspace/spend_split.h       # ChargeBasis, chargeBasis(), SpendGroup, SpendSplit, spendSplit()
+src/workspace/spend_split.cpp                     # chargeBasis() by the rule of attemptCharge(); spendSplit()
 include/midigenesis/workspace/cost_token_view.h   # CostTokenView.split
 src/workspace/cost_token_view.cpp                 # costTokenView fills split; totalsText states billed, booked, total counted
 src/cli/studio/studio_provider.cpp                # sessionJson: usage.billed / usage.booked objects; budget show schema text

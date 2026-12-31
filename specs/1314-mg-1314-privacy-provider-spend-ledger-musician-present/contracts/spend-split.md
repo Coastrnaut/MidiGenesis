@@ -2,7 +2,7 @@
 
 ## Core (mg_core, Qt-free)
 - `ChargeBasis chargeBasis(const ProviderAttemptRecord&)` and `SpendSplit spendSplit(const std::vector<ProviderAttemptRecord>&)`
-  in include/midigenesis/workspace/provider_budget.h. Pure, read-only, never throw.
+  in include/midigenesis/workspace/spend_split.h. Pure, read-only, never throw.
 - `CostTokenView.split` (include/midigenesis/workspace/cost_token_view.h).
 
 ## Totals text (cost tab and AI activity line)
