@@ -1,6 +1,6 @@
 # Tasks: MG-1624 rescuing a song into one file says what is left behind
 
-**CTest regex**: `^(backlog\.cap_0225\.ac06_rescue_warns_what_is_lost|gui\.mg1624_window_note|workspace\.rescue_procedure)$`
+**CTest regex**: `^(backlog\.cap_0225\.ac06_rescue_warns_what_is_lost|test_mg1624_window_note|workspace\.rescue_procedure)$`
 **Area regex**: `^(backlog\.cap_0225|workspace\.rescue_procedure|core\.workspace_|cli\.)`
 
 **Planted faults** (patches; run only with the owner's yes; each must make the named test fail):
@@ -10,6 +10,7 @@
 - `planted-archive-note`: the archive export also carries the note -> workspace.rescue_procedure fails.
 - `planted-sure`: a damaged draft leaves `complete` true -> scenario 7 fails.
 - `planted-window`: `saveProjectAs` drops the note -> the window test fails.
+- `planted-recovery-copy`: `saveRecoveryCopyInteractive` drops the note -> the window test fails.
 
 ## Phase 1: Tests first
 
@@ -20,8 +21,8 @@
 - [ ] T002 [US1] Register it in tests/workspace/CMakeLists.txt as `backlog.cap_0225.ac06_rescue_warns_what_is_lost`
 - [ ] T003 [US1] tests/workspace_qt/mg3070_rescue_procedure.cpp: `not_kept` in `export` (mid, mgproj, json) and in `studio snapshot
   --project`, with the song's real counts; none in the archive export; the json export's bytes equal the stored version
-- [ ] T004 [US1] Create tests/gui/test_mg1624_window_note.cpp (offscreen, real song folder): Save As and the recovery question's Export show
-  one notice with the note; a copy that was not written and a song without a workspace show none
+- [ ] T004 [US1] Create tests/gui/test_mg1624_window_note.cpp (offscreen, real song folder): Save As, the recovery question's Export and
+  Edit > Save Recovery Copy show one notice with the note; a copy that was not written and a song without a workspace show none
 
 ## Phase 2: User Story 1 - The person knows what a one-file rescue leaves behind (P1)
 

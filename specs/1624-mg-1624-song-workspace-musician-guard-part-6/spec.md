@@ -85,8 +85,8 @@ note names each count; a song with one version and no drafts gets a note that no
 - **FR-005**: The exported bytes MUST be unchanged; only the report changes. Stored workspaces are untouched (the export opens read-only).
 - **FR-006**: When a count may be too low (a draft or a version that can't be read, a counting limit reached) the note MUST say that there
   may be more than was counted and to keep the workspace.
-- **FR-007**: The studio window MUST show the same note after a project copy of a workspace song was written, from Save As and from the
-  recovery question's Export; a copy that was not written shows none, and a song without a workspace shows none.
+- **FR-007**: The studio window MUST show the same note after a project copy of a workspace song was written, from Save As, from the
+  recovery question's Export and from Edit > Save Recovery Copy; a copy that was not written shows none, and a song without a workspace shows none.
 
 ### Key Entities
 
@@ -98,7 +98,7 @@ note names each count; a song with one version and no drafts gets a note that no
 - **SC-001**: In the planted song, the note's three counts equal the song's real counts (3, 1, 1) in 3 of 3 one-version formats.
 - **SC-002**: The exported file is byte-identical to today's export of the same version.
 - **SC-003**: Planted faults (note missing; counts off by one; note on the archive) make the test fail.
-- **SC-004**: In the window, each of the two ways to write a one-version copy gives exactly one notice with the note.
+- **SC-004**: In the window, each of the three ways to write a one-version copy gives exactly one notice with the note.
 
 ## Assumptions
 
