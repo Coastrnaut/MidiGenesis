@@ -24,7 +24,7 @@ struct CadenceV2Options {
 struct CadenceV2Result {
     CadenceResult result;
     std::string preprocessing;   // "pre/1" when applied
-    std::size_t offGridNotes = 0;  // notes still off the grid after pre/1 (they stay diagnostic through the guard)
+    std::size_t offGridNotes = 0;  // different onset ticks per track at which a note still starts off the grid (diagnostic through the guard)
 };
 
 // Errors: theory.preprocessing_missing, theory.notes_invalid (unknown step), and the errors of checkCadences.

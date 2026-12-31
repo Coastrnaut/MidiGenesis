@@ -40,3 +40,6 @@
 ## Notes
 
 - Reviewed 2026-12-22; FR-001's option dependencies were made explicit and the plan's design note aligned during review.
+- **2026-12-31**: research's sentences of 2026-12-25 and 2026-12-26 changed the count after `pre/1`, `agree`, the source order for one
+  missing mode and `closure_rule` after this review. CHK003, CHK005, CHK007, CHK012 and CHK013 need another read; their ticks are of
+  the older text.

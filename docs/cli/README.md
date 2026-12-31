@@ -4070,6 +4070,17 @@ lines, one row per pair of parts (shared moments, crossings, mean distance in se
 `--style power_chords` lists the parallel fifths and octaves between one part's power chords as intended, apart from the findings.
 Wrong combinations are refused with `studio.usage.details` (exit 2); an unknown style is refused with `studio.usage.params` (exit 2).
 
+### Cadences of a recorded song, and two readings side by side
+
+These options go with the rule `cad.type`. A recorded song is rarely on the grid, so `studio theory check` marks its cadences as diagnostic. With
+`--cadence-definitions 2 --preprocessing pre/1` the notes are first moved to the nearest grid point, if one is close enough, and the report counts the note
+starts that stay off the grid. A recorded song without `--preprocessing` is refused with `theory.preprocessing_missing`; a plan is read as it is written.
+`--voice-separation sep/1` reads a part that plays several notes at once as single lines.
+
+`--audition` adds one row per phrase end: the cadence that the notes give, the cadence that the chord map gives, whether they agree and, if not, why. Each
+cadence is `closed` when the harmony ends on the tonic (PAC, IAC, PC) and `open` when it does not (HC, DC). Without these options the output is unchanged.
+Wrong combinations are refused with `studio.usage.cadence_options` (exit 2); an unknown value is refused with `studio.usage.params` (exit 2).
+
 ### The key of a few bars
 
 `studio theory key --input SONG --bars 5-8` adds the key of those bars, read from their notes alone: the best five keys with their scores, the weight of the

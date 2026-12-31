@@ -15,15 +15,39 @@ of three individual metrics). AC-2..AC-5 of the ledger row are already covered e
 
 ## Clarifications
 
+### Session 2026-12-25 and 2026-12-26 (research's sentences; they replace every older reading in this folder)
+
+- Under version 2 with `pre/1` every onset of the performed copy is on the grid, so the realised scope is not
+  `diagnostic_unquantised`. On 2026-12-25 `off_grid_notes_after_pre1` also counted notes whose end stays off the grid; on
+  2026-12-26 research decided: count note starts only. So the field is the number of different onset ticks per track whose note
+  starts off the grid, and it is 0 for the performed copy.
+- The planted shifts are +10, -15 and +15 ticks at 480 PPQ (always nearer to the original grid point than to any other). A second
+  fixture with an onset 35 ticks after a beat (nothing within 30 ticks) stays `diagnostic_unquantised`.
+- `closure` says whether the harmony ends on the tonic: closed for PAC, IAC and PC, open for HC and DC. The section-end panel uses
+  closing for something else (a cadence is there); its wording is changed by a new id, and until then the audition row carries
+  `closure_rule: tonic/1`.
+- A phrase end found by only one mode gives the other mode's subtype and closure null and `agree` null. `ambiguity_source` follows
+  the order of US2 scenario 2 and is `not_applicable` only when none of the earlier causes holds. If both modes have no finding,
+  `agree` is null, not true.
+- Acceptance is US1 to US3 of the spec. AC-3 is covered by MG-1985; AC-2, AC-4 and AC-5 are review remarks, not acceptance. The two
+  readings of an ambiguous chord belong to MG-2042 AC-3.
+
+Read from these sentences by the builder on 2026-12-31 (reversible):
+
+- `key_differs` needs a chord map: without one no chord-map key is used, so the source is `no_chord_map`.
+- `not_applicable_reason` is the reason of the mode without a finding, the realised one first; where the entry holds for the whole
+  mode (no key, no chord map), that one.
+
 ### Session 2026-12-22
 
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: Which labeller result maps to which ambiguity source? → A: Read the realised finding's span evidence, penultimate
-  span first, then final: status Unknown gives `realised_unknown`; status Unlabelled with reason `low_coverage` gives
-  `realised_low_coverage`; Unlabelled with any other reason (`empty`, `no_template`, `tie`) gives `realised_unlabelled`.
-  `key_differs` means the realised mode's key differs from the chord-map key in effect at that phrase end.
+- Q: Which labeller result maps to which ambiguity source? → A: The realised mode's not-applicable entry at that phrase end, which
+  names the first span it could not read (penultimate, then final): `unlabelled_span` with `low_coverage` gives
+  `realised_low_coverage`; `unlabelled_span` with any other reason (`empty`, `no_template`, `tie`) gives `realised_unlabelled`;
+  `unknown_chord` gives `realised_unknown`. `key_differs` means the realised mode's key differs from the chord-map key in effect
+  at that phrase end.
 - Q: Which key does the chord-map mode use at a phrase end? → A: The declared key in effect at that phrase end
   (`key_scope` `phrase_end`, MG-753 FR-004); the realised mode uses one song key (`key_scope` `song`). US3's test checks
   the first, and nothing in either mode changes.
@@ -55,9 +79,10 @@ notes and names every version it used.
 
 **Why this priority**: residual item (1); without it a performed song is never more than a diagnostic.
 
-**Independent Test**: one recorded song with onsets 10-20 ticks off the sixteenth grid: version 1 gives scope
-`diagnostic_unquantised`; version 2 with `pre/1` gives `preprocessing: "pre/1"`, `off_grid_notes_after_pre1: 0`, a non-
-diagnostic scope and the same subtypes as the quantised original.
+**Independent Test**: one recorded song with notes moved by +10, -15 and +15 ticks: version 1 gives scope
+`diagnostic_unquantised`; version 2 with `pre/1` gives `preprocessing: "pre/1"`, `off_grid_notes_after_pre1: 0`, a scope other than
+`diagnostic_unquantised` and the same subtypes as the quantised original. The same song with one note 35 ticks after a beat stays
+`diagnostic_unquantised` and counts 1.
 
 **Acceptance Scenarios**:
 
@@ -89,7 +114,7 @@ realised final span is an open fifth (labeller `unlabelled`, reason `no_template
    `mg.theory.cadence_audition/1`) with one row per phrase end of either mode, sorted by tick.
 2. **Given** a disagreement, **Then** `ambiguity_source` is exactly one of `realised_unlabelled`, `realised_low_coverage`,
    `realised_unknown`, `key_differs`, `no_chord_map`, `not_applicable` or `classification` (both spans labelled, same key,
-   different subtype), checked in that order; agreement gives `none`.
+   different subtype), checked in that order; agreement gives `none`. A row without two findings has `agree` null.
 3. **Given** any row, **Then** `coverage` holds the penultimate and final realised span coverage (6 decimals, null when
    the realised mode has no finding there) and `coverage_floor` the floor used.
 4. **Given** no `--audition`, **Then** no `cadence_audition` field is present.
@@ -107,15 +132,15 @@ change to G major before its second phrase end gives that phrase end PAC in G (D
 
 **Acceptance Scenarios**:
 
-1. **Given** an HC phrase end, **Then** its audition row has `closure` `open`; the `seam.cadence_at_boundary` value of
-   the same song is unchanged.
+1. **Given** an HC phrase end, **Then** its audition row has `closure` `open` and `closure_rule` `tonic/1`; the values of
+   `seam.cadence_at_boundary` are unchanged (the seam goldens).
 2. **Given** the modulating passage, **Then** the chord-map report's finding at the second phrase end has subtype PAC
    and its evidence key G major; the realised mode, which uses one song key (MG-753), is reported as it is today.
 
 ### Edge Cases
 
-- A phrase end found by only one mode gives a row with the other mode's subtype null and source `not_applicable` (the
-  other mode's not-applicable reason is copied).
+- A phrase end found by only one mode: the other mode's subtype and closure are null, `agree` is null, and the source follows the
+  order of US2 scenario 2; the other mode's not-applicable reason is copied. The same holds when neither mode has a finding.
 - `--audition` on `--notes` input: the cadence family stays not applicable (`notes_input`), so there is no audition.
 - Percussion tracks are never snapped or separated (MG-877, MG-890).
 - Options that are not used by the selected rules (no `cad.type`) are refused with `studio.usage.cadence_options`.
@@ -130,13 +155,14 @@ change to G major before its second phrase end gives that phrase end PAC in G (D
   (else `studio.usage.cadence_options`); `--voice-separation sep/1` works with either version (it is an MG-890 option of
   the version 1 checker).
 - **FR-002**: Version 2 cadence families MUST name `definitions_version`, `definitions_sha256`, `quantisation_guard`,
-  `preprocessing` (when applied) and `voice_separation` (when not none); version 1 output without new options MUST stay
+  `preprocessing` with `off_grid_notes_after_pre1` (when applied) and `voice_separation` (when not none); version 1 output without new options MUST stay
   byte-identical.
 - **FR-003**: `--audition` MUST add `cadence_audition` (`mg.theory.cadence_audition/1`) as in US2 and US3, computed from
-  the two mode reports only (no new reading of the notes).
+  the two mode reports, the declared key and the bars (no new reading of the notes).
 - **FR-004**: Each audition row MUST carry `tick`, `bar`, `beat`, `realised`, `chord_map`, `agree`, `ambiguity_source`,
   `coverage` {penultimate, final}, `closure` {realised, chord_map} with `closed` for PAC, IAC and PC, `open` for HC and DC,
-  `none` for none and null when the mode has no finding.
+  `none` for none and null when the mode has no finding, and `closure_rule` `tonic/1`. `agree` is null unless both modes have a
+  finding.
 - **FR-005**: A test MUST assert the chord-map mode's per-phrase-end key lookup on a modulating passage (NA-0922).
 - **FR-006**: No metric value, registry row, seam rule, frozen checker code path or CHART input changes; the seam metrics'
   calls to the checker are untouched. Changing MG-756's count of HC at a boundary, or what `seam.cadence_at_boundary`
@@ -151,9 +177,10 @@ change to G major before its second phrase end gives that phrase end PAC in G (D
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: The performed-song fixture moves from `diagnostic_unquantised` to a non-diagnostic scope under version 2
-  with `pre/1`, with the same subtypes as its quantised original.
-- **SC-002**: The three planted audition cases give the three expected ambiguity sources; HC gives `open`.
+- **SC-001**: The performed-song fixture moves from `diagnostic_unquantised` to another scope under version 2 with `pre/1`, with
+  no note start left off the grid and with the same subtypes as its quantised original.
+- **SC-002**: The three planted audition cases give the three expected ambiguity sources, and reports written by hand give every
+  source and the order between them; HC gives `open`.
 - **SC-003**: Every existing cadence, seam and theory CLI golden is unchanged.
 
 ## Assumptions
