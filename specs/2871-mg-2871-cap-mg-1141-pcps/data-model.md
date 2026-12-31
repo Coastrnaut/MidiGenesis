@@ -9,6 +9,7 @@ musicValid (for a complete reply), lineageId.
 ## RoleDiagnosis
 status (`delivered` | `delivered_partial` | `no_answer` | `no_viable_candidate`), material (`none` unless cut off), cause
 (`none` | `output_limit` | `reasoning_exhausted` | `context_exhausted` | `invalid_music` | `refusal` | `provider_error`), recoverable (bool), recoveredNotes (int).
+A stored log line can also hold status `unknown` and cause `uncertain`: written by MG-4907 for a request whose arrival nobody knows, never a result of these rules.
 
 Rules, in this order: not HTTP 200 → no_answer, provider_error, material none. Refusal → no_answer, cause refusal. visibleChars == 0 and no tool call →
 no_answer, 0 notes, whatever the stop reason. candidateCount == 0 → no_viable_candidate. Cut off (max_tokens or model_context_window_exceeded):

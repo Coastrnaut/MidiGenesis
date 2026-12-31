@@ -126,6 +126,8 @@ share; a planted merged line ("completed") is rejected.
 - **FR-001**: One diagnosis per role reply MUST give: status (`delivered` | `delivered_partial` | `no_answer` |
   `no_viable_candidate`), interrupted material (`plan` | `role_tool_call` | `role_answer` | `unknown` | `none`), cause (`none` |
   `output_limit` | `reasoning_exhausted` | `context_exhausted` | `invalid_music` | `refusal` | `provider_error`), recoverable notes (yes/no) and recovered note count.
+  The list has one more name that this diagnosis never gives: `uncertain`. MG-4907 writes it on the log line of a request that was on
+  its way when nobody knows whether it arrived (ruling 589); the status there is `unknown`. Such a request is no reply and stands in no batch report.
 - **FR-002**: An HTTP 200 output-limit reply with usage and parseable notes MUST be `delivered_partial` with recoverable yes;
   without parseable notes, `delivered_partial` with recoverable no when it has visible text, and `no_answer` with 0 notes when
   the answer is empty. An HTTP 200 reply with an empty visible answer and no tool call is `no_answer` with 0 notes, whatever its stop reason. A refusal is `no_answer` with cause `refusal`. A reply cut by the context
@@ -162,7 +164,7 @@ share; a planted merged line ("completed") is rejected.
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 status kinds and 7 of 7 causes (with `none`) are told apart on the synthetic replies.
+- **SC-001**: 4 of 4 status kinds and 7 of 7 causes that the diagnosis gives (with `none`, without `uncertain`) are told apart on the synthetic replies.
 - **SC-002**: In the planted batch, exactly 7 of 30 briefs are `no_candidate` and 0 role reasons appear for them.
 - **SC-003**: A resumed project with 5 replies over 3 lineages counts 3.
 - **SC-004**: Every planted wrong diagnosis is rejected (100%); the wrong counter goes through the same check as the right one.
