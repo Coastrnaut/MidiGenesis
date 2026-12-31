@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/spend_split.h"
 #include "midigenesis/workspace/store.h"
 
 namespace mg::ws {
@@ -60,6 +61,7 @@ struct CostTokenView {
     BudgetLimitValues limits;
     std::vector<CostAttemptRow> attempts;  // creation order
     BudgetUsage totals;
+    SpendSplit split;  // MG-1314: billed and booked apart, from the same snapshot as totals
     std::vector<CapRow> caps;              // session dimensions first, then each role budget in creation order
     std::vector<ProviderShare> shares;     // sorted by profile id
 };
@@ -80,8 +82,11 @@ std::string formatCostMicros(std::optional<std::int64_t> micros, std::string_vie
 // One line per cap, e.g. "session requests: 3 used (1 held) of 10, 7 left" or "session cost: no limit (2.50 USD estimate
 // used, 1 attempt with unknown cost)".
 std::string capText(const CapRow& c, std::string_view currency, int unknownCostAttempts = 0);
-// Totals line; says "lower bound" and how many attempts have an unknown cost when any.
-std::string totalsText(const CostTokenView& v);
+// Totals line; says "lower bound" and how many attempts have an unknown cost when any. MG-1314: the billed amount ("answered:
+// about X by your prices") and the booked worst case ("set aside for requests without a known cost: up to Y") each with its number
+// of requests and its own lower-bound note; the sum only as "together Z" beside them. `thisWindow`: the period is that of the window
+// that asks (one budget period per window, MG-833).
+std::string totalsText(const CostTokenView& v, bool thisWindow = false);
 
 // MG-2520: three-way attribution of a period's counted cost by each attempt row's cost source: reported usage
 // (`estimate`), the reservation's worst case (`reserved_estimate`), and attempts with an unknown cost (counted, never

@@ -472,3 +472,11 @@ foreach(_mg1320 ac01_enumerate_consent_flows ac02_plant_preselected_consent ac03
     add_test(NAME backlog.cap_0034.${_mg1320} COMMAND mg_core_tests consent_entry_points_check ${_mg1320_mode} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(backlog.cap_0034.${_mg1320} PROPERTIES PASS_REGULAR_EXPRESSION "consent_entry_points_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1314 (CAP-0028, AC-1): billed spend shown apart from booked worst-case reservations in every spend display.
+mg_test_program(mg_core_tests spend_split_check core_standalone/spend_split_check.cpp)
+target_link_libraries(spend_split_check PRIVATE mg_core)
+mg_apply_flags(spend_split_check)
+add_test(NAME backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser COMMAND mg_core_tests spend_split_check)
+set_tests_properties(backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser PROPERTIES
+                     PASS_REGULAR_EXPRESSION "spend_split_check: OK" TIMEOUT 300)

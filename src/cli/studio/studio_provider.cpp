@@ -31,6 +31,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/spend_split.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::studio {
@@ -1006,6 +1007,18 @@ R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& 
     usage["output_tokens"] = Json(u->outputTokens);
     usage["known_cost_usd"] = Json(usd(u->knownCostMicros));
     usage["unknown_cost_attempts"] = u->unknownCostAttempts;
+    // MG-1314: what was billed from reported usage and what is only booked at its worst-case reservation, apart.
+    const ws::SpendSplit split = ws::spendSplit(atts.value());
+    Json billed = Json::object();
+    billed["attempts"] = split.billed.attempts;
+    billed["cost_usd"] = Json(usd(split.billed.knownCostMicros));
+    billed["unknown_cost_attempts"] = split.billed.unknownCostAttempts;
+    usage["billed"] = billed;
+    Json booked = Json::object();
+    booked["attempts"] = split.booked.attempts;
+    booked["worst_case_usd"] = Json(usd(split.booked.knownCostMicros));
+    booked["unknown_cost_attempts"] = split.booked.unknownCostAttempts;
+    usage["booked"] = booked;
     j["usage"] = usage;
     Json states = Json::object();
     for (const auto& a : atts.value()) {
@@ -1449,7 +1462,10 @@ void addProviderCommands(Registry& r) {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "one budget session label"}}})",
                    R"({"type": "object", "required": ["sessions"], "properties": {"sessions": {"type": "array", "items": {"type": "object",
                        "required": ["label", "limits", "usage", "attempts", "open_attempts"], "properties": {"label": {"type": "string"},
-                       "limits": {"type": "object"}, "usage": {"type": "object"}, "attempts": {"type": "object"},
+                       "limits": {"type": "object"}, "usage": {"type": "object", "properties": {
+                         "billed": {"type": "object", "description": "MG-1314: attempts, cost_usd (reported tokens times your prices, not the provider's bill), unknown_cost_attempts"},
+                         "booked": {"type": "object", "description": "MG-1314: attempts held at their worst-case reservation: attempts, worst_case_usd, unknown_cost_attempts"}}},
+                       "attempts": {"type": "object"},
                        "open_attempts": {"type": "integer", "minimum": 0},
                        "refused_proposals": {"type": "array", "items": {"type": "object", "required": ["proposal", "role", "refusal", "refusals",
                          "requests", "input_tokens", "output_tokens", "cost_usd", "unknown_cost_attempts"], "properties": {

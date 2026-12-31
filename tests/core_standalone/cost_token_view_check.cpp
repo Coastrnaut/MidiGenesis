@@ -193,8 +193,9 @@ MG_TEST_MAIN(cost_token_view_check) {
 
     // Unknown is never zero (SC-001).
     const std::string totals = totalsText(v);
-    CT_CHECK(totals.find("lower bound") != std::string::npos && totals.find("2 attempt") != std::string::npos);
-    CT_CHECK(totals.find("estimate") != std::string::npos && totals.find("USD") != std::string::npos);
+    CT_CHECK(totals.find("(a lower bound: 1 attempt has an unknown cost); set aside") != std::string::npos &&
+             totals.rfind("(a lower bound: 1 attempt has an unknown cost)") > totals.find("set aside"));  // MG-1314: a2 and a7, each in its group
+    CT_CHECK(totals.find("by your prices") != std::string::npos && totals.find("USD") != std::string::npos);
     CT_CHECK(formatCostMicros(row(a2->id)->charge.costMicros, v.currency) == "unknown");
 
     // ---- US2: caps ----

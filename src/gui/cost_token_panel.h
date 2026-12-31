@@ -28,6 +28,7 @@ public:
     // Re-reads the periods and the selected period. Returns the number of attempt rows shown.
     int refresh();
     bool selectPeriod(const QString& label);
+    void setWindowPeriod(const QString& label) { windowPeriod_ = label; }  // MG-1314: the period of the window that shows the panel
 
     QComboBox* periodBox() const { return periods_; }
     QTableWidget* capTable() const { return caps_; }
@@ -49,6 +50,7 @@ private:
 
     StoreSource store_;
     LabelSource labels_;
+    QString windowPeriod_;
     QComboBox* periods_;
     QTableWidget* caps_;
     QTableWidget* attempts_;

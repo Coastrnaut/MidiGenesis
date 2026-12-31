@@ -36,6 +36,17 @@ budget read-out of the studio command line, and the cost line of the AI activity
 "cost" figure. A musician who sees "2.40 USD" cannot tell whether 2.40 USD was really used or whether most of it is a
 worst-case hold that may never be billed.
 
+### Session 2026-12-30
+
+The sentences of research's outside read of 2026-12-25 (ledger notes, group POO), checked against main.
+
+- Q: What does the totals text say? → A: "answered: about X USD by your prices (n requests); set aside for requests without a known cost: up to Y USD (m requests); together Z USD for this song since this window opened". (FR-004)
+- Q: Is "since this window opened" true for every period that is shown? → A: No. The cost tab can show an older period, and the AI activity shows the newest recorded one. Every window has its own budget period (MG-833), so the words are
+  used only for the period of the window that shows them; for any other period the text ends with "for this song in this budget period".
+- Q: How are requests without a price to a local server shown? → A: Research: "Requests to a server on this computer or network are named apart, without a price unless the person set one." The stored row says only that the server is local or
+  compatible, and a compatible server may be on the internet, so the words are "n requests to a local or compatible model server with no price set". They are no gap in the two amounts and don't make them a lower bound.
+- Q: What does the field `billed` promise? → A: "The field billed keeps its name; its description says 'reported tokens times your prices, not the provider's bill'." (FR-005)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what was billed and what is only booked (Priority: P1)
@@ -107,11 +118,14 @@ reservation cost; each group reports its own unknown count and is marked a lower
   micro-units of the budget's currency, and the count of attempts with unknown cost.
 - **FR-003**: Billed known cost plus booked known cost MUST equal the existing combined known cost, and billed plus
   booked unknown counts MUST equal the existing unknown count, for every session (no attempt lost or counted twice).
-- **FR-004**: The cost and token view totals text MUST state the billed amount ("billed (from reported usage)") and
-  the booked worst-case amount ("booked worst case (held at reservation)") separately, each with its attempt count,
-  mark a group with unknown costs as a lower bound, and show the combined figure only as "total counted" beside them.
+- **FR-004**: The cost and token view totals text MUST state the billed amount ("answered: about X USD by your prices (n requests)") and
+  the booked worst-case amount ("set aside for requests without a known cost: up to Y USD (m requests)") separately,
+  mark a group with unknown costs as a lower bound, name requests to a local or compatible model server without a price
+  apart, and show the sum only beside them ("together Z USD for this song since this window opened", or "in this budget
+  period" for a period of another window).
 - **FR-005**: The studio command line budget read-out MUST add the billed and booked amounts and counts to each
-  session's usage, keeping every existing field and value unchanged for older readers.
+  session's usage, keeping every existing field and value unchanged for older readers. The description of `billed` says
+  "reported tokens times your prices, not the provider's bill".
 - **FR-006**: The AI activity cost summary MUST carry the billed and booked amounts and counts beside its existing
   combined figure.
 - **FR-007**: Reading any of these displays MUST be read-only: no reservation, send, retry, resend, provider switch or

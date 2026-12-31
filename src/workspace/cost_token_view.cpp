@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::ws {
@@ -132,15 +133,37 @@ std::string capText(const CapRow& c, std::string_view currency, int unknownCostA
     return t;
 }
 
-std::string totalsText(const CostTokenView& v) {
+std::string totalsText(const CostTokenView& v, bool thisWindow) {
     if (!v.budgetExists) return "No AI budget is recorded for " + v.label + ".";
     const auto& u = v.totals;
+    // MG-1314: a request to a local or compatible model server without a price is named apart: it is no gap in the amounts.
+    SpendGroup answered = v.split.billed, setAside = v.split.booked;
+    int unpriced = 0;
+    const std::string local = mg::ai::providerKindName(mg::ai::ProviderKind::LocalCompatible);
+    for (const auto& r : v.attempts) {
+        const ChargeBasis b = chargeBasis(r.record);
+        const std::string& profile = r.record.providerProfile;
+        if (b == ChargeBasis::Released || r.charge.costMicros || profile.substr(0, profile.find(':')) != local) continue;
+        SpendGroup& g = b == ChargeBasis::Billed ? answered : setAside;
+        --g.attempts;
+        --g.unknownCostAttempts;
+        ++unpriced;
+    }
+    const auto requests = [](int k) { return std::to_string(k) + (k == 1 ? " request" : " requests"); };
+    const auto group = [&requests](const SpendGroup& g) {
+        std::string s = " (" + requests(g.attempts) + ")";
+        if (g.unknownCostAttempts > 0)
+            s += " (a lower bound: " + std::to_string(g.unknownCostAttempts) + (g.unknownCostAttempts == 1 ? " attempt has" : " attempts have") + " an unknown cost)";
+        return s;
+    };
+    // The amounts that a provider reported and those that are only set aside stand apart; their sum never stands alone.
     std::string t = std::to_string(u.attempts) + " recorded attempts, " + std::to_string(u.requests) + " counted requests, " +
-                    std::to_string(u.inputTokens) + " input and " + std::to_string(u.outputTokens) + " output tokens counted; cost " +
-                    formatCostMicros(u.knownCostMicros, v.currency) + " estimate from your prices";
-    if (u.unknownCostAttempts > 0)
-        t += " (a lower bound: " + std::to_string(u.unknownCostAttempts) + (u.unknownCostAttempts == 1 ? " attempt has" : " attempts have") +
-             " an unknown cost)";
+                    std::to_string(u.inputTokens) + " input and " + std::to_string(u.outputTokens) + " output tokens counted; answered: about " +
+                    formatCostMicros(answered.knownCostMicros, v.currency) + " by your prices" + group(answered) +
+                    "; set aside for requests without a known cost: up to " + formatCostMicros(setAside.knownCostMicros, v.currency) + group(setAside);
+    if (unpriced > 0) t += "; " + requests(unpriced) + " to a local or compatible model server with no price set";
+    t += "; together " + formatCostMicros(u.knownCostMicros, v.currency) + " for this song " +
+         (thisWindow ? "since this window opened" : "in this budget period");
     if (u.openAttempts > 0) t += "; " + std::to_string(u.openAttempts) + " open (held at their reservation)";
     if (u.uncertainAttempts > 0) t += "; " + std::to_string(u.uncertainAttempts) + " uncertain (charged at their reservation)";
     if (u.overruns > 0) t += "; " + std::to_string(u.overruns) + " used more than reserved";
@@ -183,6 +206,7 @@ Result<CostTokenView> costTokenView(WorkspaceStore& store, std::string_view labe
     }
     v.totals = sumUsage(attempts.value());
     v.totals.currency = v.currency;
+    v.split = spendSplit(attempts.value());  // MG-1314
     addCaps(v.caps, "session", session.limits, v.attempts);
     for (const auto& rb : roles.value()) {
         std::vector<CostAttemptRow> mine;
