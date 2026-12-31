@@ -2173,6 +2173,16 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_metric_card PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_metric_card: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2997: `studio metrics details <metric-id> [--track NAME] --input SONG` through the real midigenesis_ws: the four ids
+# with raw/value equal to `studio metrics`, the text lines, --track, the exit-2 refusals and a read-only song (cmake -P).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.studio_metrics_details
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DSONG=${MG_FIXTURE_DIR}/album/01_ignition.mgl"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_metrics_details"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/metric_details/metrics_details_cli.cmake")
+    set_tests_properties(cli.studio_metrics_details PROPERTIES PASS_REGULAR_EXPRESSION "metrics_details_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3703: `studio metrics batch` through the Qt-free studio host: every cell equals `midigenesis analyze --all`, byte-identical
 # reruns (also --jobs 4 and another working folder), refusals and exit codes (cmake -P, offline, repository fixtures).
 if(TARGET midigenesis AND TARGET midigenesis_studio_core)
