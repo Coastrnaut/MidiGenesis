@@ -94,17 +94,18 @@ A person pastes a key into the title or the description of the New song window b
   draft and writes the new one over it at the first Next, Back, Cancel or closing. MG-5021 keeps the unreadable draft aside.
 - A key in an unreadable draft that is written with escapes for its letters: not found. The program never writes one like that.
 - A copy that the program made of a damaged settings file (`.damaged-1` and so on) isn't changed; it can still hold a key of an earlier version.
+- A key broken over two lines: a line break ends a key, as in the cleaning of requests, because joining the lines could take the person's next word. If fewer than 8 characters stand between "sk-ant-" and the break, the key is not
+  recognised: it is stored, and the person isn't told. Otherwise a typed text is refused, and in an old draft the second line stays.
 - A key as the genre: the genre is left open, because it is a name of the program's list.
-- Ordinary words that have the shape of a key, for example "task-ant-hillside12": they are refused in the same way; the person writes them differently.
+- Ordinary words that have the shape of a key, for example "task-ant-hillside12" or "SK-drum-groove-120bpm": they are refused in the same way, and in an old draft the mark takes their place; the person writes them differently.
 - The settings can't be written: the old key is still in them. The window says that it could not be removed, and names the settings (FR-011).
 - Key-like text as the genre of a brief that didn't come from the window's list: refused, and the message doesn't repeat it.
 - Key-like text in the location of the song: covered like the title. The field can be typed into, and it is part of the New song draft. A folder that really has such a name can't be used; the person chooses another one.
 
 - A description over the size limit that also holds key-like text: not kept either, although the panel's first message is about the size.
 - Someone types a key letter by letter: up to 7 characters after "sk-ant-", or up to 15 after another "sk-", can be kept; that is not yet a usable key.
-- A draft with a key from before this feature: it is not changed when the song is opened. The panel shows the text and the message; the next draft without the key replaces it as the current one, but older
-  checkpoints of that song keep it.
-- The person closes the song while the key-like text is in the brief: their changes since the last draft are lost, as the message says.
+- A draft with a key from before this feature: when the song is opened for editing, only the key gives way to the mark, and the next checkpoint stores that (MG-5023). Older checkpoints of that song keep the key.
+- The person closes the song while key-like text is in the brief: the window asks, with "Go back" preset (MG-4942). At the end of a Windows session there is no question; everything but the key is kept in a file, if one can be written.
 - A key of another shape (without "sk-") isn't recognised.
 
 ## Requirements *(mandatory)*
