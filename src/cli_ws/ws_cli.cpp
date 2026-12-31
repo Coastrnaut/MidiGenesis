@@ -3138,7 +3138,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     const std::string& sub = args[0];
     if (sub == "--version") {  // MG-645: --version --json prints the shared build provenance object
         if (args.size() == 1) {
-            out << "midigenesis_ws " MIDIGENESIS_VERSION "\n";
+            out << "midigenesis_ws " MIDIGENESIS_VERSION " " << mg::thisBuild().commitText() << "\n";  // MG-4111
             return kExitOk;
         }
         if (args.size() == 2 && args[1] == "--json") {

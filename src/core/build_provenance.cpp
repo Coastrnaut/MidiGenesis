@@ -8,6 +8,7 @@
 #include <iterator>
 #include <string_view>
 
+#include "midigenesis/build_commit.h"  // MG-4111: MG_BUILD_SOURCE_COMMIT, rewritten at every build when it changes
 #include "midigenesis/build_provenance_config.h"
 
 #ifndef MG_BUILD_TYPE
@@ -67,6 +68,16 @@ Json BuildProvenance::toJson() const {
 }
 
 std::string BuildProvenance::versionJsonLine() const { return toJson().dump(); }
+
+std::string BuildProvenance::commitText() const {
+    const std::string_view s = sourceCommit;
+    const bool dirty = s.size() == 46 && s.substr(40) == "-dirty";
+    const std::string_view hex = s.substr(0, 40);
+    const bool ok = (s.size() == 40 || dirty) &&
+                    std::all_of(hex.begin(), hex.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+    if (!ok) return "commit unknown";
+    return "commit " + std::string(s.substr(0, 10)) + (dirty ? " with changes" : "");
+}
 
 const BuildProvenance& thisBuild() {
     static const BuildProvenance b = [] {

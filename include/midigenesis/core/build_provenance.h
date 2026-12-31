@@ -17,7 +17,7 @@ struct BuildProvenance {
     std::string fpMode;         // precise | fast | strict | unknown (the mode mg_core was compiled with)
     std::string buildType;      // Debug | Release | RelWithDebInfo | MinSizeRel | unknown
     std::string engineVersion;  // "midigenesis <version>" (the workspace's kEngineVersion)
-    std::string sourceCommit;   // 40 hex characters, optional "-dirty", or "unknown" (captured at configure time)
+    std::string sourceCommit;   // 40 hex characters, optional "-dirty", or "unknown" (taken at every build, MG-4111)
     bool qt = false;            // the tree was configured with MIDIGENESIS_BUILD_QT
     bool operator==(const BuildProvenance&) const = default;
 
@@ -25,6 +25,9 @@ struct BuildProvenance {
     Json toJson() const;
     // Canonical one-line JSON object printed by `--version --json` (sorted keys, no whitespace).
     std::string versionJsonLine() const;
+    // MG-4111: the commit for the text form of --version: "commit <first 10 characters>", followed by " with changes"
+    // for a "-dirty" commit, or "commit unknown" (anything that is not 40 hex characters with an optional "-dirty").
+    std::string commitText() const;
 };
 
 // The provenance of the running build (computed once).

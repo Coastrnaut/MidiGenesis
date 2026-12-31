@@ -106,12 +106,30 @@ else()
         COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off")
 endif()
 
-# MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
-# is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the
-# configuration being built ($<CONFIG>; multi-config generators decide it at build time).
+# MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag) is generated at
+# configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the configuration
+# being built ($<CONFIG>; multi-config generators decide it at build time).
+# MG-4111: the source commit is taken at every build by mg_build_commit into build_commit.h, which is rewritten only when
+# its bytes change; only build_provenance.cpp includes it, so a new commit compiles that one file.
 include(MidiGenesisBuildProvenance)
 mg_build_provenance_header("${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(mg_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+set(_mg_commit_git "")
+if(GIT_EXECUTABLE)
+    set(_mg_commit_git "-DGIT_EXECUTABLE=${GIT_EXECUTABLE}")
+endif()
+add_custom_target(mg_build_commit
+    COMMAND "${CMAKE_COMMAND}" ${_mg_commit_git} "-DMG_PROVENANCE_DIR=${PROJECT_SOURCE_DIR}"
+            "-DMG_COMMIT_HEADER=${CMAKE_CURRENT_BINARY_DIR}/generated/midigenesis/build_commit.h"
+            -P "${PROJECT_SOURCE_DIR}/cmake/MidiGenesisBuildProvenance.cmake"
+    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/generated/midigenesis/build_commit.h"
+    COMMENT "MidiGenesis source commit (MG-4111)"
+    VERBATIM)
+# build_provenance.cpp is compiled in one of the OBJECT units, so each unit waits for the header (ordering only).
+add_dependencies(mg_core mg_build_commit)
+foreach(_unit IN LISTS MG_CORE_UNIT_TARGETS)
+    add_dependencies(${_unit} mg_build_commit)
+endforeach()
 set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/core/build_provenance.cpp" PROPERTIES
     COMPILE_DEFINITIONS "MG_BUILD_TYPE=\"$<CONFIG>\"")
 

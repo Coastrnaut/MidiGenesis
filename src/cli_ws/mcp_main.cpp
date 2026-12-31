@@ -122,7 +122,8 @@ int main(int argc, char** cargv) {
                 usage();
                 return 2;
             }
-            std::printf("midigenesis_ws_mcp %s (MCP %s, %s)\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision);
+            std::printf("midigenesis_ws_mcp %s (MCP %s, %s) %s\n", mcp::serverVersion().c_str(), mcp::kModernRevision, mcp::kLegacyRevision,
+                        mg::thisBuild().commitText().c_str());  // MG-4111
             return 0;
         } else if (a == "--help" || a == "-h") {
             usage();

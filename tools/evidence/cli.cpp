@@ -4,6 +4,7 @@
 #include "secret.h"
 
 #include "canonjson.h"
+#include "midigenesis/core/build_provenance.h"
 
 #include <algorithm>
 
@@ -146,7 +147,9 @@ int runCli(const std::vector<std::string>& argvIn, std::string& out, std::string
         mg::JsonObject r;
         r["tool"] = "mg_evidence";
         r["version"] = kToolVersion;
-        out = json ? envelope("version", true, mg::Json(std::move(r))) : std::string(kToolVersion) + "\n";
+        r["sourceCommit"] = mg::thisBuild().sourceCommit;  // MG-4111: the commit of this build, as midigenesis --version --json
+        out = json ? envelope("version", true, mg::Json(std::move(r)))
+                   : std::string(kToolVersion) + " " + mg::thisBuild().commitText() + "\n";
         return kExitOk;
     }
     const Command* cmd = nullptr;
