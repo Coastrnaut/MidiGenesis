@@ -15,6 +15,8 @@
 - **Story 2 waits for the owner** (its two sentences, and that the studio takes a stopped change back without a question). None of its code is
   brought: FR-003, FR-004, FR-005, the part of FR-006 about it, SC-003, SC-004 and tasks T008 to T012 are open. Its code stands on
   feat/mg-4856-opening-is-safe (0354a3a8bd, fafcd08967). Until then such a song is answered as before.
+  If the owner hasn't answered when this branch joins, Story 2 becomes a feature of its own (slug interrupted-change-taken-back), and the open
+  requirements, criteria and tasks named here go with it.
 - The ledger's acceptance (AC-1) is Story 1 alone.
 
 ## Background (facts before this feature)
