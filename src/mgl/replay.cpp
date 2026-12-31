@@ -175,6 +175,12 @@ std::string eventText(const midi::RawEvent& e) {
     }
 }
 
+EventDifference::Side sideOf(const midi::RawEvent& e) {
+    EventDifference::Side side{e.tick, eventText(e)};
+    if (!e.isMeta() && !e.isSysEx() && (e.kind() == 0x80 || e.kind() == 0x90) && !e.data.empty()) side.pitch = e.data[0];  // MG-4748
+    return side;
+}
+
 bool sameEvent(const midi::RawEvent& a, const midi::RawEvent& b) {
     return a.tick == b.tick && a.status == b.status && a.metaType == b.metaType && a.data == b.data;
 }
@@ -201,8 +207,8 @@ std::optional<EventDifference> firstEventDifference(const std::vector<std::uint8
         d.track = static_cast<int>(t);
         d.trackName = t < namesA.size() && !namesA[t].name.empty() ? namesA[t].name : t < namesB.size() ? namesB[t].name : std::string();
         d.event = i;
-        if (i < x.size()) d.recorded = EventDifference::Side{x[i].tick, eventText(x[i])};
-        if (i < y.size()) d.replayed = EventDifference::Side{y[i].tick, eventText(y[i])};
+        if (i < x.size()) d.recorded = sideOf(x[i]);
+        if (i < y.size()) d.replayed = sideOf(y[i]);
         return d;
     }
     return std::nullopt;

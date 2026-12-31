@@ -167,4 +167,18 @@ bool toolchainFromJson(const Json& j, Toolchain& out) {
     return true;
 }
 
+SourceCommitMatch compareSourceCommit(std::string_view recorded, std::string_view running) {
+    const auto missing = [](std::string_view commit) { return commit.empty() || commit == "unknown"; };
+    if (missing(recorded)) return {"unknown", "the version does not name the source commit of its build"};
+    if (missing(running)) return {"unknown", "this program does not know its own source commit"};
+    constexpr std::string_view kDirty = "-dirty";
+    const auto clean = [&](std::string_view commit) { return commit.ends_with(kDirty) ? commit.substr(0, commit.size() - kDirty.size()) : commit; };
+    if (clean(recorded) != clean(running))
+        return {"different", "the version names the source commit " + std::string(recorded) + ", this program " + std::string(running)};
+    const std::string both = "both name the source commit " + std::string(clean(recorded));
+    if (recorded.ends_with(kDirty) || running.ends_with(kDirty))
+        return {"unknown", both + ", but a build had changes that the commit does not hold"};
+    return {"same", both};
+}
+
 }  // namespace mg

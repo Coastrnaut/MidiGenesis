@@ -51,4 +51,12 @@ Json toolchainReport(const Toolchain& t);
 // Reads exactly the nine keys; false (and `out` unchanged) for another key, a missing one or a value out of bounds.
 bool toolchainFromJson(const Json& j, Toolchain& out);
 
+// MG-4748: whether a recorded version and the running program come from the same source. `state`: "same" (equal and clean),
+// "different" (two other commits, dirty or not) or "unknown" (a side names none, or the commit is equal and a build had changes
+// that the commit does not hold). `reason`: one sentence for a report.
+struct SourceCommitMatch {
+    std::string state, reason;
+};
+SourceCommitMatch compareSourceCommit(std::string_view recorded, std::string_view running);
+
 }  // namespace mg
