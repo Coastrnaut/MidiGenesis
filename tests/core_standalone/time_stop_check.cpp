@@ -235,8 +235,9 @@ MG_TEST_MAIN(time_stop_check) {
         const Composition small = gen::composeSong(shortStudy()).take();
         const auto parts = studyWindows(small);
         CHECK(parts.size() > 8);
+        // The piano is silent in the intro and the outro, the first two parts; the third is the first one with notes.
         for (const auto variant : {WorkflowVariant::PlanOnly, WorkflowVariant::ToolUse, WorkflowVariant::PlanFeedback})
-            if (checkProviderStop(variant, small, parts, parts.size() - 1, true) || checkProviderStop(variant, small, parts, 2, false)) return 1;
+            if (checkProviderStop(variant, small, parts, parts.size() - 1, true) || checkProviderStop(variant, small, parts, 3, false)) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
