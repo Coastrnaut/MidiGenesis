@@ -49,7 +49,7 @@
 
 - [ ] T018 Test each mend first, and one case for each look of the old folder, in tests/core_standalone/factory_take_over_check.cpp and tests/core_standalone/factory_unsent_check.cpp
 - [ ] T019 Build the note from one reading, compare the plan and the run id, withdraw the old approval, keep the copy (FR-012, FR-013, FR-015) in src/ai/factory/factory_watch.cpp
-- [ ] T020 Take over again at every approval, and look from the new folder before each start (FR-014) in src/ai/factory/factory_run.cpp, src/ai/factory/factory_guards.cpp and src/ai/factory/factory_interleave.cpp
+- [ ] T020 Take over again at every approval, and look from the new folder before each start (FR-014) in src/ai/factory/factory_run.cpp and src/ai/factory/factory_guards.cpp; an interleave refuses the new folder anyway
 - [ ] T021 Refuse a mock plan that takes from a real one (FR-016), and count a song as sent when the route doesn't know (factory_run.cpp)
 - [ ] T022 The limits in the same words in the output, the guide and the spec (FR-017); the refusals in contracts/command.md
 

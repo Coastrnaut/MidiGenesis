@@ -34,7 +34,7 @@
 
 ## What the old folder refuses
 
-- Decision: a start is refused as a whole when a song that it would send is taken. A rerun is refused when its song is taken. `factory interleave` looks at every run before its first start, so that no song of another run is sent first.
+- Decision: a start is refused as a whole when a song that it would send is taken. A rerun is refused when its song is taken. `factory interleave` looks at every run before its first start, so that no song of another run is sent first. The new folder can't be in an interleave at all: it is planned alone, and an interleave refuses a folder that wasn't planned for it.
 - When the command lines have changed too, the earlier refusal of MG-5375 comes first; its text names the taken songs.
 
 ## Stopping between the steps, in the test

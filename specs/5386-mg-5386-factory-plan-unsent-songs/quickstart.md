@@ -26,7 +26,6 @@ Planted faults. Each takes out one rule alone. Kept as patches in this folder an
 | `planted-old-folder-last-look.patch` | old folder: the look right before the start | `backlog.mg_5386.old_folder`, "after song 3 was booked" |
 | `planted-new-folder-begins.patch` | the new folder looks before its run | `backlog.mg_5386.new_folder`, "the run doesn't even begin" |
 | `planted-new-folder-goes-on.patch` | the new folder looks before each further song | `backlog.mg_5386.new_folder`, "while song 3 runs" |
-| `planted-interleave-begins.patch` | an interleave asks the new folder's look first | `backlog.mg_5386.new_folder`, "no song of any run is sent" |
 | `planted-approval-old-name.patch` | the old folder's new approval has a name of its own | `backlog.mg_5386.approval`, "older programs don't read" |
 | `planted-place-not-asked.patch` | the approval holds only in its place | `backlog.mg_5386.new_folder`, "moved after its approval" |
 | `planted-old-gone-ignored.patch` | the old folder is where the approval says | `backlog.mg_5386.new_folder`, "isn't where the approval says" |

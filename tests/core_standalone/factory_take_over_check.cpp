@@ -511,7 +511,7 @@ void interleaved(const fs::path& root) {
           "the interleave sends no song of any run: " + (after.ok() ? after.value().message : after.error().code + " " + after.error().message));
 }
 
-// An interleave asks the new folder's look for every run before its first start.
+// A folder that took songs over is planned alone, so an interleave with it is refused before anything is written or sent.
 void interleavedNew(const fs::path& root) {
     const Place p = place(root);
     const auto plan = parseInterleave(Json(JsonObject{{"schema", Json(kInterleaveSchema)}, {"order_seed", Json(5)},
@@ -519,11 +519,10 @@ void interleavedNew(const fs::path& root) {
                                                                               Json(JsonObject{{"name", Json("B")}, {"arm", Json("a.json")}, {"pool", Json("b.pool")}, {"run", Json("other")}})})}}),
                                       root, "sha");
     if (!plan.ok() || !p.plan(p.fresh())) return check(false, "the plans of the interleave");
-    const RunLoader load = [&](const InterleaveRun& r) -> Result<LoadedRun> {
+    const RunLoader load = [&](const InterleaveRun&) -> Result<LoadedRun> {
         LoadedRun l;
         l.arm = p.arm();
         l.cells = Place::songs();
-        if (r.name == "A") l.cells.erase(l.cells.begin(), l.cells.begin() + 2);
         l.poolSha256 = "pool-sha";
         return l;
     };
@@ -535,14 +534,13 @@ void interleavedNew(const fs::path& root) {
     o.order = Json(JsonObject{{"schema", Json("mg.factory.order/1")}, {"positions", Json(std::move(positions))}});
     o.orderFileSha256 = std::string(64, 'd');
     p.fill(o.base);
-    o.dryRun = true;
-    const auto first = runInterleave(plan.value(), load, p.resolver(), o);
-    check(first.ok() && p.approve(p.fresh()).ok() && p.approve(root / "other").ok(), "it is planned and approved" + (first.ok() ? std::string() : ": " + first.error().message));
-    std::error_code ec;
-    fs::remove(p.old() / kTakenOverFile, ec);
-    o.dryRun = false;
-    const auto r = runInterleave(plan.value(), load, p.resolver(), o);
-    check(!r.ok() && r.error().code == "factory.take_over_lost" && p.starts().size() == 2, "no song of any run is sent: " + (r.ok() ? r.value().message : r.error().code + " " + r.error().message));
+    const std::string before = readFile(p.fresh() / "run.json");
+    for (const bool dry : {true, false}) {
+        o.dryRun = dry;
+        const auto r = runInterleave(plan.value(), load, p.resolver(), o);
+        check(!r.ok() && r.error().code == "factory.mixed" && p.starts().size() == 2, "no song of any run is sent: " + (r.ok() ? r.value().message : r.error().code + " " + r.error().message));
+    }
+    check(readFile(p.fresh() / "run.json") == before && !fs::exists(root / "other"), "the refused interleave writes nothing");
 }
 
 int endedProgram(const fs::path& root, const std::string& point) {
