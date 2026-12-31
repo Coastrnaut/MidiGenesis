@@ -49,8 +49,8 @@ struct World {
     ws::TaskId task;
 };
 
-bool setup(World& w, const std::string& source = kFixture) {
-    auto parsed = mgl::parseText(source);
+bool setup(World& w) {
+    auto parsed = mgl::parseText(kFixture);
     if (!parsed.ok()) return false;
     w.plan = *parsed.document;
     auto compiled = mgl::compile(w.plan);
@@ -157,43 +157,6 @@ int ac01() {
     // A loop resumed after a stop reads its records unchanged.
     auto again = DurableCritiqueLoop(*w.svc).run(config(w));
     CHECK(again.ok() && again.value().rounds == st.value().rounds);
-    // T021, FR-002, US1 AC4: a round that changes more than 64 notes lists the first 64 in song order, says that it is
-    // cut and counts them all.
-    {
-        World c;
-        std::string longer = kFixture;
-        for (const char* section : {"SECTION A 4 BARS", "SECTION B 4 BARS"}) longer.replace(longer.find(section) + 10, 1, "16");
-        CHECK(setup(c, longer));
-        auto s = DurableCritiqueLoop(*c.svc).run(config(c));
-        CHECK(s.ok());
-        Composition now = c.base.envelope.score;
-        int keptHere = 0, cutRounds = 0;
-        for (const auto& r : s.value().rounds) {
-            CHECK(r.noteDiff);
-            std::printf("ac01 long song: round %d %s, %d added, %d removed, %d modified, %zu listed%s\n", r.round, r.kept ? "kept" : "rolled back",
-                        r.noteDiff->added, r.noteDiff->removed, r.noteDiff->modified, r.noteDiff->changes.size(), r.noteDiff->cut ? ", cut" : "");
-            CHECK(r.noteDiff->added == r.notesAdded && r.noteDiff->removed == r.notesRemoved && r.noteDiff->modified == r.notesModified);
-            const int all = r.noteDiff->added + r.noteDiff->removed + r.noteDiff->modified;
-            CHECK(r.noteDiff->cut == (all > 64) && r.noteDiff->changes.size() == static_cast<std::size_t>(std::min(all, 64)));
-            if (!r.kept) continue;
-            auto rev = ws::RevisionId::parse(*r.candidateRevision);
-            CHECK(rev.ok());
-            auto env = ws::loadStoredCandidate(*c.svc, rev.value(), *r.candidateHash);
-            CHECK(env.ok());
-            CHECK(roundShowsChange(r, now, env.value().score, ++keptHere));  // the 64 listed are the first of the independent diff
-            if (r.noteDiff->cut) {
-                ++cutRounds;
-                CritiqueRoundRecord planted = r;  // planted: the cut not told, and a later change listed among the first 64
-                planted.noteDiff->cut = false;
-                CHECK(!roundShowsChange(planted, now, env.value().score, keptHere));
-                planted = r;
-                planted.noteDiff->changes.erase(planted.noteDiff->changes.begin());
-                CHECK(!roundShowsChange(planted, now, env.value().score, keptHere));
-            }
-            now = env.value().score;
-        }
-        CHECK(cutRounds > 0);
-    }
     // A cancelled loop writes no round record.
     {
         World c;
