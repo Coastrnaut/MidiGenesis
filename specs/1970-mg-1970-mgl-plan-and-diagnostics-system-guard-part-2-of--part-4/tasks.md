@@ -59,4 +59,4 @@ US1 and US2 share the module and the commit check; deliver both together (one sm
 
 ## Phase 6: Convergence
 
-- [ ] T014 Resolve the "patch" entry kind of FR-002: patches have no own name (PatchStmt), so either record in an amendment that the kind does not apply, or walk and test the name a patch introduces per FR-002 / SC-002 (partial)
+- [x] T014 (done by amendments/001.md, the kind doesn't apply; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Resolve the "patch" entry kind of FR-002: patches have no own name (PatchStmt), so either record in an amendment that the kind does not apply, or walk and test the name a patch introduces per FR-002 / SC-002 (partial)
