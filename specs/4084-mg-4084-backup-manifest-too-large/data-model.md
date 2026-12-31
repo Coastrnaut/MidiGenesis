@@ -14,7 +14,8 @@
 
 - `manifestLimit` (size, default `kMaxManifestBytes`): the write decision and the read-back limit.
 - `faultForTest` (function of a step name returning an optional error): called at "copied" (the database copy is in the
-  staging folder) and "manifest" (before the manifest is written). A returned error fails the backup at that step.
+  staging folder), "manifest" (before the manifest is written) and "written" (after the manifest is written, before
+  its read-back; a test may change the file there). A returned error fails the backup at that step.
 
 ## BackupInfo
 

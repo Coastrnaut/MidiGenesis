@@ -9,7 +9,7 @@
   it, the staging folder is removed.
 - The manifest is read back from the staging folder with `readBackupManifest(staging, manifestLimit)`; a refused read or
   a different manifest fails the backup (`ws.backup.manifest`, or the reader's own code) and removes the staging folder.
-- Any failure, also an injected `faultForTest` error at "copied" or "manifest", removes the staging folder; nothing is
+- Any failure, also an injected `faultForTest` error at "copied", "manifest" or "written", removes the staging folder; nothing is
   published. A process ended during the copy leaves only `.staging-<name>`, which `listBackups` never lists.
 
 ## Reading a backup folder
@@ -40,7 +40,7 @@
 | Case | Checks | Plant (red) |
 |------|--------|-------------|
 | ac01 | 20 kB limit, 100 versions: written without history, says so, listed, verified, restored; 2 kB limit: refused `ws.backup.manifest`, 0 folders | no size check |
-| ac01b | read-back runs: a manifest corrupted at the "manifest"-written point is refused | no read-back |
+| ac01b | read-back runs: a manifest changed at the "written" step (one byte of its label made a control character) is refused, 0 folders | no read-back |
 | ac01c_clock | failing opener + unreadable folder: 10 ticks 1 min apart, at most 1 attempt | today's due time |
 | ac01c_space | 2 readable + 1 large unreadable over the limit: both readable stay; status names the size | today's sum |
 | ac02 | 70 MiB padded manifest: listed, verified, restore-checked | only the file limit raised |

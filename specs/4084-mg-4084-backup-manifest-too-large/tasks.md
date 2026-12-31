@@ -21,10 +21,10 @@ A box is ticked only after its build and test really ran green.
 Independent test: `backlog.mg4084.ac01`, `backlog.mg4084.ac01b`.
 
 - [ ] T005 [US1] Pre-copy estimate in `createBackup` (live summary without history, full-width hash and size; over `manifestLimit` → `ws.backup.manifest` "the backup manifest is too large even without the history description", no folder) in src/workspace/backup.cpp
-- [ ] T006 [US1] After the copy: manifest with history; over the limit → without history and `historyLeftOut = true`; still over → refused, staging removed; `faultForTest("copied")` after the copy and `faultForTest("manifest")` before the write, in src/workspace/backup.cpp
+- [ ] T006 [US1] After the copy: manifest with history; over the limit → without history and `historyLeftOut = true`; still over → refused, staging removed; `faultForTest("copied")` after the copy, `faultForTest("manifest")` before the write and `faultForTest("written")` after the write (before the read-back), in src/workspace/backup.cpp
 - [ ] T007 [US1] Read-back: `readBackupManifest(staging, manifestLimit)` must equal the written manifest before the rename, else refused and staging removed, in src/workspace/backup.cpp
 - [ ] T008 [P] [US1] CLI `ws backup`: line `history description left out: too large` and JSON `historyLeftOut` in src/cli_ws/ws_cli.cpp
-- [ ] T009 [US1] Test cases ac01 (20 kB limit, 100 versions: no history, note, listed, verified, restored; 2 kB limit: refused, 0 folders) and ac01b (a "manifest" fault that corrupts the written manifest through the test seam is refused by the read-back) in tests/workspace_qt/mg4084_backup_manifest.cpp
+- [ ] T009 [US1] Test cases ac01 (20 kB limit, 100 versions: no history, note, listed, verified, restored; 2 kB limit: refused, 0 folders) and ac01b (the "written" step changes the written manifest so it no longer reads; the read-back refuses it, 0 folders) in tests/workspace_qt/mg4084_backup_manifest.cpp
 
 ## Phase 4: User Story 2 - an unreadable or failed backup never costs a good copy (P1)
 
@@ -50,6 +50,7 @@ Independent test: `backlog.mg4084.staging_kill`, `backlog.mg4084.disk_full`.
 
 - [ ] T015 Build mg_qt_tests and ws CLI targets; run `-R "^backlog\.mg4084\."` and the area tests (`backup|restore|archive|r8_185|r8_186|ws_cli|history_portability`) and `ctest --preset agent-ninja-product`
 - [ ] T016 Plants, each with its red log in MidiGenesis-tmp/spec-handover/mg-4084/, then reverted: no size check (ac01), no read-back (ac01b), today's due time (ac01c_clock), today's sum (ac01c_space), only the file limit raised (ac02), dot folders listed (staging_kill), staging kept on failure (disk_full)
+- [ ] T016b Check FR-012: every new message text has no path (review of the diff; tests print the messages)
 - [ ] T017 Renew the generated lists (cmake/regen_generated.cmake, mg_repo_check test-census and test-audit --write) in the last commit
 
 ## Dependencies
