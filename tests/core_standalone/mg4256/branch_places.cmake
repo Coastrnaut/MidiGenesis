@@ -5,7 +5,7 @@
 #   (place: one unlisted place; order: a song command that asks its planner first; both must be found)
 cmake_minimum_required(VERSION 3.25)
 set(places
-    "src/workspace/service.cpp|2"           # the functions themselves
+    "src/workspace/service.cpp|3"           # the functions themselves
     "src/workspace/writer_queue.cpp|2"      # hands the call on
     "src/workspace/commands.cpp|1"          # the person asked for a branch
     "src/cli/studio/studio_branch.cpp|2"    # the person asked for a branch
@@ -34,7 +34,7 @@ foreach(source IN LISTS sources)
         string(REGEX REPLACE "//[^\n]*" "" text "${text}")
     endif()
     string(REGEX REPLACE "[][;]" "," text "${text}")
-    string(REGEX MATCHALL "createBranch(FromVersion)?\\(" found "${text}")
+    string(REGEX MATCHALL "create(Run)?Branch(FromVersion)?\\(" found "${text}")
     list(LENGTH found count)
     set(want 0)
     foreach(place IN LISTS places)
