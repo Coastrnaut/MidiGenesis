@@ -124,9 +124,9 @@ A person adds `--help` to a line that is already typed, to look up an option. Th
 - **FR-002**: When one of them is found and the command is known, the program MUST print that command's usage on standard output, nothing on the error channel, end with exit 0, and do nothing else.
 - **FR-003**: `-h` directly after an option that the command table lists as taking a value MUST stay that value.
 - **FR-004**: `lifecycle` MUST refuse, with exit 2 and before anything is read or written, an option that the verb doesn't have, a missing value and a repeated option.
-- **FR-005**: The dispatcher of `midigenesis` and its general help MUST use one table of commands, so that no accepted command is missing from the list.
+- **FR-005**: Every command that `midigenesis` accepts MUST be in its general help.
 - **FR-006**: The four JSON commands MUST print no line above 4096 bytes, except where one single text of the result is longer; the JSON value and files written with `--out` MUST stay as they are.
-- **FR-007**: A call without arguments and a wrong call MUST keep their exit codes and output, except for FR-004.
+- **FR-007**: A call without arguments and a wrong call MUST keep their exit codes and output, except for FR-004 and for the commands that FR-005 adds to the list.
 - **FR-008**: The guide MUST state the rule and name the commands whose exit code for `--help` changes.
 
 ### Key Entities
