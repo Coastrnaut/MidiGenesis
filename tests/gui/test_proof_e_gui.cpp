@@ -413,6 +413,14 @@ private slots:
         QCOMPARE(askedA->calls() + askedB->calls(), 0);
         const auto open = orch::sentence::openSongSends(st.song());
         QVERIFY(open.ok() && open.value().empty());
+        // No AI can be used at this moment: B is not asked either.
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        chosen = nullptr;
+        QVERIFY(!panel->confirmSend());
+        QVERIFY2(panel->statusText().contains("prepared for Stand-in B") && panel->statusText().contains("no AI can be used now"),
+                 qPrintable(panel->statusText()));
+        QCOMPARE(askedA->calls() + askedB->calls(), 0);
+        chosen = b;
         QVERIFY2(panel->write(), qPrintable(panel->statusText()));
         QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
         QCOMPARE(askedA->calls(), 0);

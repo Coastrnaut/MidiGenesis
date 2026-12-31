@@ -828,16 +828,23 @@ static QString stoppedWords(const Error& why) {
     return why.message == se::kSendCancelled ? q(why.message) : QString();
 }
 
+// MG-4844: the panel names the AI that is chosen now, and the request goes only to the one it names. While the program looks for a
+// Claude Code that was just chosen, no AI can be used, and the one of before is not asked in its place.
+bool ProofEPanel::sameAiAsPrepared() {
+    const auto now = backend();
+    if (now && (now == runTransport_ || now->label().toStdString() == run_->backend)) return true;
+    const QString text = now ? tr("Nothing was sent: this request was prepared for %1, and now %2 is chosen. Prepare it again.").arg(q(run_->backend), now->label())
+                             : tr("Nothing was sent: this request was prepared for %1, and no AI can be used now. Prepare it again when one is connected.")
+                                   .arg(q(run_->backend));
+    clearPreview();
+    updateButtons();
+    setStatus(text);
+    return false;
+}
+
 bool ProofEPanel::confirmSend() {
     if (!pending_ || !run_ || sending_) return false;
-    // MG-4844: the panel names the AI that is chosen now, and the request goes only to the one it names.
-    if (const auto now = backend(); now && now != runTransport_ && now->label().toStdString() != run_->backend) {
-        const QString text = tr("Nothing was sent: this request was prepared for %1, and now %2 is chosen. Prepare it again.").arg(q(run_->backend), now->label());
-        clearPreview();
-        updateButtons();
-        setStatus(text);
-        return false;
-    }
+    if (!sameAiAsPrepared()) return false;
     if (!copyNotice_->stillTrue(runTransport_.get())) {  // MG-4260
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
         announce(this, AlertLevel::Assertive, statusText());  // MG-4866
@@ -857,6 +864,7 @@ bool ProofEPanel::confirmSend() {
             announce(this, AlertLevel::Assertive, statusText());  // MG-4866
             return false;
         }
+    if (!sameAiAsPrepared()) return false;  // the question took time
     if (refused()) return false;
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
     QPointer<ProofEPanel> self(this);

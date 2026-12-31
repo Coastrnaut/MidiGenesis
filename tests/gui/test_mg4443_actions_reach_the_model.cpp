@@ -53,6 +53,7 @@
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
 #include "brief_panel.h"
+#include "ai_verb_transport.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
@@ -369,8 +370,9 @@ private slots:
     void oneRequestPerPress();
     void lockedBarsAreNotPaidFor();
     void lockElsewhereSameBytesOfVary();
-    void lockWhileItWaitsForItsTurn();
     void namedModelIsAsked();
+    void modelsPanelRenamesTheRoute();
+    void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
     void composeWithAiKeepsItsRequest();
@@ -572,7 +574,11 @@ void TestMg4443ActionsReachTheModel::namedModelIsAsked() {
             const QString why = QString::fromStdString(r.stateText());
             QVERIFY2(why.contains(QString::fromLatin1(kModel)) && why.contains(other), qPrintable(why));
         }
-        // The second press asks the model that the window names now, and the record names it.
+        // The second press asks the model that the window names now, and the record names it. A double click doesn't reach it.
+        QVERIFY(!dlg->createButton()->isEnabled());
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QCOMPARE(s.asked(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(dlg->createButton()->isEnabled(), 5000);
         QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
         QTRY_COMPARE_WITH_TIMEOUT(s.asked(), 1, 20000);
         QVERIFY(s.model.lastBody().contains(other.toUtf8()));
@@ -584,6 +590,65 @@ void TestMg4443ActionsReachTheModel::namedModelIsAsked() {
         QCOMPARE(named, 1);
         dlg->close();
     }
+}
+
+// MG-4844: the Models panel tells the windows of every change. The window that is open refuses without a stored action, one that is
+// opened afterwards names the new model at once, and after AI was switched off and on again the window goes on.
+void TestMg4443ActionsReachTheModel::modelsPanelRenamesTheRoute() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    const QString first = QString::fromLatin1(kModel), other = QStringLiteral("test/other-27b");
+    const auto stored = [&s] {
+        SessionService sessions(s.song().store());
+        ContextActionService actions(s.song(), sessions);
+        const auto all = actions.list();
+        return all.ok() ? int(all.value().size()) : -1;
+    };
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + first);
+    auto* note = dlg->findChild<QLabel*>(QStringLiteral("contextActionRouteNote"));
+    QVERIFY(note && note->text().isEmpty());
+
+    QVERIFY(s.w->models()->setProviderModel(other));
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    qInfo("%s", qPrintable(dlg->statusText()));
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(stored(), 0);
+    QVERIFY2(dlg->statusText().contains("It was " + first + "; now it is " + other), qPrintable(dlg->statusText()));
+
+    s.w->models()->setProvider(qt::ProviderChoice::Offline);
+    QTRY_VERIFY_WITH_TIMEOUT(dlg->createButton()->isEnabled(), 5000);
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    qInfo("%s", qPrintable(dlg->statusText()));
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(stored(), 0);
+    QVERIFY2(dlg->statusText().contains("Nothing was sent.") && dlg->statusText().contains("press Preview again"), qPrintable(dlg->statusText()));
+    QVERIFY(!dlg->createButton()->isEnabled());
+
+    s.w->models()->setProvider(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(s.w->models()->setProviderModel(first));
+    auto* again = dlg->findChild<QPushButton*>(QStringLiteral("contextActionRefresh"));
+    QVERIFY(again);
+    QTest::mouseClick(again, Qt::LeftButton);
+    QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + first);
+    dlg->close();
+
+    // Claude Code is chosen for the AI verbs: this window says that it isn't used here.
+    setVerbRoute("cli", VerbRoute{[] { return true; }, {}, {}});
+    const auto clear = qScopeGuard([] { clearVerbRoute("cli"); });
+    QVERIFY(s.w->models()->setProviderModel(other));
+    dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg);
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: LM Studio on this computer, " + other);
+    note = dlg->findChild<QLabel*>(QStringLiteral("contextActionRouteNote"));
+    QVERIFY(note && note->isVisibleTo(dlg));
+    QCOMPARE(note->text(), QStringLiteral("Claude Code isn't used for this action."));
+    QCOMPARE(s.asked(), 0);
+    dlg->close();
 }
 
 // MG-4740: bars 5 and 6 lie in the verse. A locked verse refuses every answer, so nothing is sent, whenever the person locks it; a locked

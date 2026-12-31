@@ -52,7 +52,18 @@ public:
 
     // MG-4165: `unavailable` is shown in the action window when there is no seam.
     void setProviderSeam(orch::ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable = {});
-    const ContextProviderInfo& provider() const { return provider_; }
+    // MG-4844: what the window says about the route, and how to bind to the settings as they are stored now. The next setProviderSeam
+    // drops both.
+    void setRouteWords(QString goesTo, QString note, std::function<void()> bindAgain) {
+        provider_.goesTo = std::move(goesTo);
+        provider_.note = std::move(note);
+        bindAgain_ = std::move(bindAgain);
+    }
+    // The model of now: read from the stored settings when the studio's connection is bound.
+    const ContextProviderInfo& provider() {
+        if (const auto bind = bindAgain_) bind();
+        return provider_;
+    }
     bool providerAvailable() const { return static_cast<bool>(provider_.seam); }
     QString statusText() const { return status_; }
 
@@ -86,6 +97,7 @@ private:
     QAction* vary_ = nullptr;
     QAction* revise_ = nullptr;
     ContextProviderInfo provider_;
+    std::function<void()> bindAgain_;  // MG-4844
     QString status_;
 };
 

@@ -1323,6 +1323,10 @@ void StudioShell::consolidateDocks() {
             StudioAiConnection* c = findStudioAiConnection(w);
             return c && c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider != nullptr;
         });
+        flow->setNamedAiSource([w = w_] {  // MG-4844
+            StudioAiConnection* c = findStudioAiConnection(w);
+            return c ? c->namedNow() : AiSongFlow::NamedAi{{}, {}, QObject::tr("no AI connection is set up")};
+        });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();
             return s ? &s->sessions : nullptr;

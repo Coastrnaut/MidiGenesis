@@ -168,6 +168,8 @@ public:
     Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call);
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);
+    // MG-4844: the AI that the stored settings lead to now, for a window that names it before a send. Asks nobody.
+    AiSongFlow::NamedAi namedNow();
 
     // ---- MG-587 key check ----
     AiConnectionWiring::Checker claudeChecker() const;  // MG-590 Retry (configured model must be listed)
@@ -222,6 +224,9 @@ private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    QString goesTo(const Route& r) const;  // MG-4844: "Goes to: Claude API, MODEL (paid)"
+    QString storedChoiceKey() const;       // MG-4844: the stored provider, model and address
+    void refreshNames();                   // MG-4844: the song page and the Write panels show the AI of now
     QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
@@ -269,6 +274,7 @@ private:
     QPointer<ContextAiActions> actions_;
     mg::ai::ConnectFlow lastConnectFlow_;
     std::function<bool()> localLookAsk_;  // MG-2576 (T014)
+    QString boundTo_;  // MG-4844: storedChoiceKey() when the actions were bound
 };
 
 // "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says

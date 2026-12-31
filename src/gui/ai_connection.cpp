@@ -23,6 +23,7 @@
 #include "accessible_alerts.h"
 #include "accessible_naming.h"
 #include "ai_verb_panel.h"
+#include "brief_editor.h"
 #include "connect_claude_dialog.h"
 #include "connection_status_indicator.h"
 #include "consentdialog.h"
@@ -788,10 +789,10 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     // MG-4844: the music goes only to the model the person was shown. The settings can have changed since, also from another window.
     // An accepted cloud offer (MG-1291) changes the route of one request, not the settings, and its own question names the model.
     if (const Route now = peek(qt::ProviderEntryPoint::StudioComposeClaude);
-        now.provider && (now.profileId.toStdString() != call.providerProfile || now.model.toStdString() != call.model)) {
+        now.kind != mg::ai::ProviderKind::Offline && (now.profileId.toStdString() != call.providerProfile || now.model.toStdString() != call.model)) {
         if (actions_) bindContextActions(actions_);  // the window shows the new model next
         return Error{orch::kContextModelChanged, "the AI has changed: this action was made for " + (call.model.empty() ? std::string("another model") : call.model) +
-                                                     ", and now " + now.model.toStdString() + " is connected; nothing was sent"};
+                                                     ", and now " + (now.model.isEmpty() ? std::string("another model") : now.model.toStdString()) + " is connected; nothing was sent"};
     }
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
@@ -802,6 +803,13 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     std::int64_t tokens = 0;
     bool tokensKnown = true;
     const int n = r.oneRequest ? 1 : std::clamp(call.count, 1, 8);  // MG-1291: an accepted offer is one request
+    // MG-4740: a lock set since the preview or since the last answer. MG-4844: and AI switched off since then.
+    const std::function<Status()> stillAllowed = [self = QPointer<StudioAiConnection>(this), &call]() -> Status {
+        if (!self) return Status::fail(orch::kContextCancelled, "the window was closed");
+        if (self->providerSettings().provider == qt::ProviderChoice::Offline)
+            return Status::fail("ctx.provider_unavailable", "AI was switched off; the rest was not asked for");
+        return call.stillAllowed ? call.stillAllowed() : okStatus();
+    };
     for (int i = 0; i < n; ++i) {
         mg::ai::StructuredRequest req;
         req.model = r.model.toStdString();
@@ -816,21 +824,20 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
         req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
-        if (call.stillAllowed)  // MG-4740: a lock set since the preview or since the last answer
-            if (auto st = call.stillAllowed(); !st.ok()) {
-                reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
-                break;
-            }
+        if (auto st = stillAllowed(); !st.ok()) {
+            reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+            break;
+        }
         if (call.waitSource) call.waitSource(waitOf(model));  // MG-4822
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
             break;
         }
-        if (call.stillAllowed)  // MG-4740: again when its turn has come. This function waits for the answer with a live window.
-            req.lastCheck = [&call, closing = std::make_shared<std::atomic<bool>>(false)] {
-                return inWindowThread<Status>(closing, call.stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
-            };
+        // MG-4740: again when its turn has come. This function waits for the answer with a live window.
+        req.lastCheck = [stillAllowed, closing = std::make_shared<std::atomic<bool>>(false)] {
+            return inWindowThread<Status>(closing, stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
+        };
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).
@@ -857,21 +864,47 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
 
 void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     actions_ = actions;
+    boundTo_ = storedChoiceKey();
     if (!actions_) return;
     const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    QPointer<StudioAiConnection> self(this);
+    const auto bindAgain = [self] {  // MG-4844
+        if (self && self->actions_) self->bindContextActions(self->actions_);
+    };
     // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
     // once the key file is loaded).
     if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
         actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
+        actions_->setRouteWords({}, {}, bindAgain);
         return;
     }
-    QPointer<StudioAiConnection> self(this);
     actions_->setProviderSeam(
         [self](const orch::ContextProviderCall& c) -> Result<orch::ContextProviderReply> {
             if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
             return self->contextReply(c);
         },
         r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
+    // Ruling 317: these actions use the stored connection also when Claude Code is chosen for the AI verbs (MG-4926).
+    actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain);
+}
+
+QString StudioAiConnection::goesTo(const Route& r) const {
+    if (r.kind == mg::ai::ProviderKind::Claude) return tr("Goes to: Claude API, %1 (paid)").arg(r.model);
+    const QString address = providerSettings().localEndpoint;
+    return qt::endpointIsLoopback(address) ? tr("Goes to: LM Studio on this computer, %1").arg(r.model)
+                                           : tr("Goes to: %1, %2").arg(QUrl(address).host(), r.model);
+}
+
+AiSongFlow::NamedAi StudioAiConnection::namedNow() {
+    const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    if (!r.provider) return {QString(), QString(), r.unavailable};
+    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}};
+}
+
+QString StudioAiConnection::storedChoiceKey() const {
+    const qt::ProviderSettings ps = providerSettings();
+    const bool claude = ps.provider == qt::ProviderChoice::Claude;
+    return QStringLiteral("%1|%2|%3").arg(int(ps.provider)).arg(claude ? ps.claudeModel : ps.localModel, claude ? ps.claudeEndpoint : ps.localEndpoint);
 }
 
 AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
@@ -972,8 +1005,21 @@ void StudioAiConnection::networkSettingsChanged() {
     // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
     // Proof E run still holding the session can never send through it again.
     if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) stale = true;
-    if (stale) configurationChanged();
-    else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+    if (stale) {
+        configurationChanged();
+        return;
+    }
+    stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+    if (boundTo_ != storedChoiceKey()) {  // MG-4844: another AI, model or address, or none
+        bindContextActions(actions_);
+        refreshNames();
+    }
+}
+
+void StudioAiConnection::refreshNames() {
+    if (!window_) return;
+    for (AiSongFlowPanel* page : window_->findChildren<AiSongFlowPanel*>()) page->showConnection();
+    for (AiVerbPanel* panel : window_->findChildren<AiVerbPanel*>()) panel->proofE()->showConnection();
 }
 
 void StudioAiConnection::showPanelLimit(bool reached) {
@@ -1058,6 +1104,7 @@ void StudioAiConnection::configurationChanged() {
     if (MainWindow* w = window_.data())
         if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
     if (actions_) bindContextActions(actions_);
+    refreshNames();
     emit connectionChanged();
 }
 

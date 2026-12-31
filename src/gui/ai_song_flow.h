@@ -67,6 +67,10 @@ public:
     void setStartAgainPrompter(StartAgainPrompter f) { startAgainPrompter_ = std::move(f); }
     bool hasStartAgainPrompter() const { return static_cast<bool>(startAgainPrompter_); }
     using ProviderSource = std::function<Connection()>;
+    // MG-4844: the AI that the roles would ask now, named without asking anybody. key: "" = none can be used.
+    struct NamedAi {
+        QString key, goesTo, unavailable;
+    };
     using BriefSource = std::function<composer::SongBrief()>;
     using SessionsSource = std::function<orch::SessionService*()>;
     using ReviewSource = std::function<std::optional<ReviewedPlan>()>;
@@ -78,6 +82,10 @@ public:
     // MG-5313: is a model connected? Asked at each refresh, so it asks the person nothing and counts nothing. Without it: yes, when there is a
     // provider source.
     void setConnectedSource(std::function<bool()> f) { connected_ = std::move(f); }
+    void setNamedAiSource(std::function<NamedAi()> f) { namedNow_ = std::move(f); }
+    // The line beside Approve: which AI the roles ask. It is named when the plan is shown and changes only at a refused press, so that
+    // the person sees the change. Empty outside the plan review and for an offline plan.
+    QString rolesGoTo();
     void setBriefSource(BriefSource f) { brief_ = std::move(f); }
     // MG-3538: writes the chosen number of layers into the brief (0 = none), and tells the limits and cost of such a plan.
     void setLayersControl(std::function<void(int)> write, std::function<QString(int)> limits) {
@@ -288,6 +296,8 @@ private:
     LockInTheWay repairLock_;  // MG-4740: why the repair request of the last answer was not sent
     LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
+    std::function<NamedAi()> namedNow_;  // MG-4844
+    std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve
     std::optional<orch::PlanAsk> ask_;
     bool requestLeft_ = false;  // MG-4784: a request of this question has gone out
     bool cancelled_ = false;  // MG-4749: the person cancelled the plan request; no repair is asked for
@@ -343,6 +353,7 @@ public:
     RefusedPlanDialog* openRefusedPlan();
     // Runs the action the primary button offers for the current step.
     bool triggerPrimary();
+    void showConnection() { refresh(); }  // MG-4844: the cost line and the AI of the roles, after another AI was chosen
 
 protected:
     void showEvent(QShowEvent* e) override;
@@ -371,6 +382,7 @@ private:
     QLabel* reviewLine_ = nullptr;  // MG-3985
     QLabel* unusedLine_ = nullptr;  // MG-3987
     NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
+    QLabel* goesTo_;  // MG-4844
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;

@@ -188,6 +188,7 @@ bool AiSongFlow::begin() {
     }
     const auto& s = snap.value();
     proposal_.reset();
+    named_.reset();
     const QString before = std::exchange(attempt_, {});
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
@@ -581,6 +582,7 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& det
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback: {
             proposal_ = out;
+            named_.reset();  // MG-4844
             attempt_ = qs(out.attempt);
             acceptPlanValue_.clear();  // MG-1280: a new proposal starts with every choice off
             chosenRoles_.reset();      // MG-1589: and with the default role choice
@@ -856,6 +858,21 @@ QString AiSongFlow::unusedLine() const {
     return reviewed && reviewed->refusal.isEmpty() ? reviewed->unused : QString();
 }
 
+namespace {
+constexpr int kRoleCalls = 32;  // of one generation, shared by its roles
+
+QString namedText(const AiSongFlow::NamedAi& ai) {
+    return ai.key.isEmpty() ? AiSongFlow::tr("No AI can be used (%1), so the roles run offline.").arg(ai.unavailable)
+                            : AiSongFlow::tr("%1. The roles send up to %2 requests.").arg(ai.goesTo).arg(kRoleCalls);
+}
+}  // namespace
+
+QString AiSongFlow::rolesGoTo() {
+    if (step() != composer::AiFlowStep::Review || !proposal_ || proposal_->provenance.source != orch::kPlanSourceModel || !namedNow_) return {};
+    if (!named_) named_ = namedNow_();
+    return namedText(*named_);
+}
+
 bool AiSongFlow::approvePlan() {
     if (isBusy()) return false;
     ws::WorkspaceService* svc = song();
@@ -864,6 +881,18 @@ bool AiSongFlow::approvePlan() {
         setStatus(tr("There is no stored plan to approve yet."));
         return false;
     }
+    // MG-4844: the roles ask the AI that is named beside the button, and no other.
+    const auto anotherAi = [this] {
+        if (rolesGoTo().isEmpty()) return false;
+        const NamedAi now = namedNow_();
+        if (now.key == named_->key) return false;
+        const QString before = namedText(*named_);
+        named_ = now;
+        setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press Approve plan and generate "
+                     "again to go on with it.").arg(before, namedText(now)));
+        return true;
+    };
+    if (anotherAi()) return false;
     // MG-1589: the chosen roles are checked first, so an invalid choice approves and starts nothing.
     auto roles = orch::aiSongRolesFor(chosenRoles());
     if (!roles.ok()) {
@@ -931,6 +960,7 @@ bool AiSongFlow::approvePlan() {
     const Connection connection =
         !had.ok() && had.error().code != "orch.llmplan.has_run" ? connectionFor(proposal_->provenance.source) : Connection{};
     if (!proposal_ || proposal_->attempt != attempt) return false;  // the song was changed while the question stood there
+    if (anotherAi()) return false;                                   // MG-4844: the question took time
     const bool asksModel = connection.provider != nullptr;
     // MG-3985: kept with the approval, so that Start generation uses the same roles later.
     orch::ApprovedRun run{chosenRoles(), {}, {}};
@@ -1024,7 +1054,7 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
     // generation role gets a short tool loop instead of the first few roles spending the budget (the connection's spend
     // limit still applies); without tool use the single requests stay within the same cap.
     p.useTools = true;
-    p.providerCalls = 32;
+    p.providerCalls = kRoleCalls;
     // MG-614 (research EP-1): the generation specialists (form, melody, bass, rhythm, orchestrator) run too, each on its own
     // track with its tool set and the guard facts of that track, inside the same 32 calls shared fairly.
     p.roles = roles;  // MG-1589: the person's choice (default: orch::aiSongSessionRoles())
@@ -1481,6 +1511,12 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     sections_->setMaximumHeight(140);
     lay->addWidget(sections_);
     connect(flow_, &AiSongFlow::planSectionsChanged, this, [this] { refreshSections(); });
+    goesTo_ = new QLabel(this);
+    goesTo_->setObjectName(QStringLiteral("aiSongRolesGoTo"));
+    goesTo_->setAccessibleName(tr("The AI that the roles ask"));
+    goesTo_->setTextFormat(Qt::PlainText);
+    goesTo_->setWordWrap(true);
+    lay->addWidget(goesTo_);
     auto* row = new QHBoxLayout;
     primary_ = new QPushButton(this);
     primary_->setObjectName(QStringLiteral("aiSongPrimary"));
@@ -1643,6 +1679,8 @@ void AiSongFlowPanel::refresh() {
     }
     steps_->setText(lines.join(QLatin1Char('\n')));
     status_->setText(flow_->statusText());
+    goesTo_->setText(flow_->rolesGoTo());
+    goesTo_->setVisible(!goesTo_->text().isEmpty());
     openNetworkMode_->follow(status_->text());
     switch (flow_->step()) {
         case composer::AiFlowStep::Brief:

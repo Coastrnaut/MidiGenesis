@@ -333,6 +333,7 @@ private slots:
     void cancelStopsTheRepair();
     void cancelNamesTheCharge();
     void lockWhileARequestWaits();
+    void rolesAskOnlyTheNamedAi();
     void editedKeyAndNameAreUsedOrRefused();
     void refusedSectionNameStoresNothing();
     void retryRateLimitedPlanStep();
@@ -356,6 +357,44 @@ private slots:
     void onlyApprovedRolesAskTheAi();         // MG-3985 FR-013
     void approvalWithoutRolesIsAskedAbout();  // MG-3985 FR-014
 };
+
+// MG-4844: the page names the AI that the roles will ask. Another one, chosen since or while the recipient question is open, is not
+// asked: nothing is approved, the page names it, and the next press goes on.
+void TestAiSongFlow::rolesAskOnlyTheNamedAi() {
+    Page p(ownSong());
+    AiSongFlow::NamedAi now{"a", "Goes to: LM Studio on this computer, model-a", {}};
+    p.flow->setNamedAiSource([&now] { return now; });
+    QVERIFY(p.ask());
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+    auto* line = p.panel->findChild<QLabel*>(QStringLiteral("aiSongRolesGoTo"));
+    QVERIFY(line && line->isVisibleTo(p.panel));
+    QCOMPARE(line->text(), QStringLiteral("Goes to: LM Studio on this computer, model-a. The roles send up to 32 requests."));
+    const int asked = p.connections, sent = int(p.mock->calls());
+    const std::string before = p.song();
+
+    now = {"b", "Goes to: Claude API, model-b (paid)", {}};
+    QVERIFY(!p.panel->triggerPrimary());
+    qInfo("%s", qPrintable(p.flow->statusText()));
+    QCOMPARE(p.connections, asked);
+    QVERIFY2(p.flow->statusText().contains("Nothing was started or sent") && p.flow->statusText().contains("model-a") &&
+                 p.flow->statusText().contains("model-b (paid)"), qPrintable(p.flow->statusText()));
+    QVERIFY(line->text().contains("model-b (paid)"));
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+
+    // The change comes while the connection asks its own question.
+    p.flow->setProviderSource([&p, &now] {
+        now = {"c", "Goes to: Claude API, model-c (paid)", {}};
+        return AiSongFlow::Connection{p.mock, {}, {}};
+    });
+    QVERIFY(!p.panel->triggerPrimary());
+    QVERIFY(line->text().contains("model-c (paid)"));
+    QCOMPARE(int(p.mock->calls()), sent);
+    QCOMPARE(p.song(), before);
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+
+    QVERIFY2(p.panel->triggerPrimary(), qPrintable(p.flow->statusText()));  // unchanged since: the plan is approved
+    QCOMPARE(p.flow->step(), composer::AiFlowStep::Generate);
+}
 
 void TestAiSongFlow::journey() {
     QTemporaryDir d;

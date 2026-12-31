@@ -138,6 +138,7 @@ public:
     void setReplyQuestionRunner(std::function<bool(const QString&)> runner);
     void setSongInMemory(bool on) { songInMemory_ = on; }  // the new-song window: only a stored folder makes a reply safe
     bool sending() const { return sending_; }
+    void showConnection() { updateButtons(); }  // MG-4844: the line that names the AI, after another one was chosen
     void settingsChanged(const QString& note);  // MG-4260 FR-032: a send that still runs on the old AI settings says so
     bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
     void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
@@ -206,6 +207,7 @@ private:
     std::function<bool()> padBassGuard_;  // MG-1544
     std::function<QString()> beforeWrite_;
     Status lockBeforeSend(const orch::sentence::Run& run) const;  // MG-4740: with the newest edits stored
+    bool sameAiAsPrepared();  // MG-4844: false: another AI is chosen, or none can be used; the preview is dropped and the status says so
     bool lockedNow();  // MG-4740: true: a lock is in the way of the run, and the status says so
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
     bool storedForSend();  // MG-4740: false: the edits could not be stored, and the status says so
