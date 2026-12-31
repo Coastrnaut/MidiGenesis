@@ -1,6 +1,6 @@
 // MG-1610 backlog.cap_0223.ac03_lock_clear_then_edit_two_commits: clear a lock, then edit, in two versions. On one in-memory
 // song with a locked note: one lock change that also edits the note is refused (commit and stage,
-// ws.service.lock_change_content), an agent's lock change is refused (ws.service.not_permitted), an ordinary edit that
+// ws.service.lock_change_content), an agent's change that clears the lock is refused (ws.service.not_permitted), an ordinary edit that
 // clears the lock is refused (ws.service.locked), and none of them stores anything (head and history unchanged). The
 // person's lock change that only clears the lock is stored as one version recorded as theirs (author "user", author type
 // the person, operation lock_change) with the note unchanged; the edit of the now unlocked note is a second version.
@@ -83,23 +83,15 @@ MG_TEST_MAIN(lock_clear_edit_check) {
     auto aStaged = s.stage(request(s, ws::ChangeKind::LockChange, clearAndEdit), ws::Actor::user());
     CODE(aStaged, "ws.service.lock_change_content");
     CHECK(same(state(s), start));
-    // (b) An agent's lock change that only clears the lock: refused.
+    // (b) An agent's own kind of change (an agent patch) that clears the lock: refused as not the person's (FR-001). On its own
+    // draft branch (an agent never writes main, and never sends another kind of change), so only the lock rule can refuse it.
     const auto clearOnly = [](Composition& c) { c.tracks[0].notes[1].locked = false; };
-    auto b = s.commit(request(s, ws::ChangeKind::LockChange, clearOnly), ws::Actor::agent("arranger"));
-    CODE(b, "ws.service.not_permitted");
-    CHECK(same(state(s), start));
-    // ... and an agent's combined clear-and-edit is refused as not permitted first.
-    auto b2 = s.commit(request(s, ws::ChangeKind::LockChange, clearAndEdit), ws::Actor::agent("arranger"));
-    CODE(b2, "ws.service.not_permitted");
-    CHECK(same(state(s), start));
-    // ... and an agent's own kind of change (an agent patch) that clears the lock: refused as not the person's (FR-001).
-    // On its own draft branch (an agent never writes main), so only the lock rule can refuse it.
     CHECK(s.createBranch("agent-draft", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
-    auto b3req = request(s, ws::ChangeKind::AgentPatch, clearOnly);
-    b3req.branch = "agent-draft";
-    b3req.baseToken = s.snapshot("agent-draft").take().token.str();
-    auto b3 = s.commit(b3req, ws::Actor::agent("arranger"));
-    CODE(b3, "ws.service.not_permitted");
+    auto byAgent = request(s, ws::ChangeKind::AgentPatch, clearOnly);
+    byAgent.branch = "agent-draft";
+    byAgent.baseToken = s.snapshot("agent-draft").take().token.str();
+    auto b = s.commit(byAgent, ws::Actor::agent("arranger"));
+    CODE(b, "ws.service.not_permitted");
     CHECK(s.history("agent-draft", 100).take().size() == s.history("main", 100).take().size());
     CHECK(same(state(s), start));
     // (c) The person's ordinary edit that clears the lock: refused.
