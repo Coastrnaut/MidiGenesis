@@ -352,7 +352,7 @@ constexpr const char* kProposalItem =
         "state": {"type": "string", "enum": ["staged", "accepted", "rejected"]}, "at": {"type": "string"}, "reason": {"type": "string"},
         "accepted_revision": {"type": "string"}, "budget_session": {"type": "string"},
         "provider_attempts": {"type": "array", "items": {"type": "string"}},
-        "change": {"type": "object", "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, reason (unknown only)"}}})J";
+        "change": {"type": "object", "description": "MG-3014 (list and show only): what the candidate changes against its base, apart from the decision: kind (notes, sound, both, other, nothing, unknown), base, notes, sound_tracks (track, fields), other, song_fields, reason (unknown only)"}}})J";
 
 std::string closed(const std::string& props, const char* required = nullptr) {
     std::string s = R"J({"type": "object", "additionalProperties": false, )J";

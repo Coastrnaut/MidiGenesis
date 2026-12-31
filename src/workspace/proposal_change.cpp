@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/proposal_change.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 namespace mg::ws {
@@ -19,7 +20,9 @@ std::string_view proposalChangeKindName(ProposalChangeKind k) {
 }
 
 ProposalChange classifyChange(const VersionDiff& diff) {
-    static const std::set<std::string> kSound = {"channel", "controls", "engine", "group", "muted", "program", "solo"};
+    static const std::set<std::string> kSound = {"channel", "controls", "muted", "program", "solo"};
+    static const std::map<std::string, std::string> kOther = {{"engine", "written_by"}, {"group", "track_groups"}, {"name", "track_names"},
+                                                              {"role", "track_names"}, {"source", "source_route"}};
     ProposalChange c;
     c.notes = diff.notes.size();
     std::set<std::string> other;
@@ -28,10 +31,9 @@ ProposalChange classifyChange(const VersionDiff& diff) {
         s.track = t.track;
         for (const std::string& f : t.fields) {
             if (kSound.count(f)) s.fields.push_back(f);
-            else if (f == "name" || f == "role") other.insert("track_names");
+            else other.insert(kOther.count(f) ? kOther.at(f) : "unnamed");
         }
-        // A track added or removed without a listed field is named among the other changes, never hidden as nothing.
-        if (s.fields.empty() && (t.kind == DiffKind::Added || t.kind == DiffKind::Removed)) other.insert("tracks");
+        if (t.kind == DiffKind::Added || t.kind == DiffKind::Removed) other.insert("tracks");
         if (!s.fields.empty()) {
             std::sort(s.fields.begin(), s.fields.end());
             c.soundTracks.push_back(std::move(s));
@@ -44,11 +46,17 @@ ProposalChange classifyChange(const VersionDiff& diff) {
     if (diff.plan) other.insert("plan");
     if (!diff.sections.empty()) other.insert("sections");
     if (!diff.song.empty()) other.insert("song");
+    if (!diff.renumbered.empty()) other.insert("renumbered_notes");
+    c.songFields = diff.song;
+    std::sort(c.songFields.begin(), c.songFields.end());
+    // Nothing is said only of identical versions.
+    const bool identical = !diff.fromHash.empty() && diff.fromHash == diff.toHash;
+    if (c.notes == 0 && c.soundTracks.empty() && other.empty() && !identical) other.insert("unnamed");
     c.other.assign(other.begin(), other.end());
     if (c.notes > 0 && c.soundTracks.empty()) c.kind = ProposalChangeKind::Notes;
     else if (c.notes == 0 && !c.soundTracks.empty()) c.kind = ProposalChangeKind::Sound;
     else if (c.notes > 0) c.kind = ProposalChangeKind::Both;
-    else if (!c.other.empty() || !diff.empty()) c.kind = ProposalChangeKind::Other;
+    else if (!c.other.empty()) c.kind = ProposalChangeKind::Other;
     else c.kind = ProposalChangeKind::Nothing;
     return c;
 }
@@ -99,6 +107,9 @@ Json proposalChangeJson(const ProposalChange& c) {
     Json other = Json::array();
     for (const std::string& x : c.other) other.push(Json(x));
     j["other"] = other;
+    Json song = Json::array();
+    for (const std::string& x : c.songFields) song.push(Json(x));
+    j["song_fields"] = song;
     if (c.kind == ProposalChangeKind::Unknown) j["reason"] = Json(c.reason);
     return j;
 }
