@@ -4,6 +4,7 @@
 
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/evolution/evolution.h"
 #include "midigenesis/midi/smf.h"
 
@@ -101,13 +102,13 @@ private slots:
         QVERIFY(!hasErrors(validateComposition(child)));
         QCOMPARE(child.totalBars(), a.totalBars());
         QVERIFY(!x.value().log.empty());
-        // every child note lies wholly inside one section (no boundary corruption)
+        // every child note belongs to one section and ends in it (no boundary corruption); an early first note starts just before its section (MG-5404)
         for (auto& t : child.tracks)
             for (auto& n : t.notes) {
                 bool inside = false;
                 for (auto& s : child.sections) {
                     Tick s0 = child.timeMap.barToTick(s.startBar), s1 = child.timeMap.barToTick(s.startBar + s.bars);
-                    if (n.start >= s0 && n.end() <= s1) inside = true;
+                    if (ownedBars(child, s0, s1).contains(n) && n.end() <= s1) inside = true;
                 }
                 QVERIFY(inside);
             }
