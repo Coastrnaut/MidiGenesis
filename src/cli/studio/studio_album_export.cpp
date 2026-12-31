@@ -49,6 +49,7 @@
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_estimate.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/history_replay.h"
@@ -356,6 +357,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
+    Json archiveEstimate;  // MG-1629: archive only
     Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
     const auto noteMuted = [&bundleNotes](const exporter::ExportDropReport& report) {  // MG-1529: also without --export-report
         for (const auto& d : report.items)
@@ -525,10 +527,15 @@ Result<Json> cmdExport(Invocation& inv) {
         const std::string name = std::string(kSongStem) + ws::kArchiveExtension;
         if (auto s = checkTargets(inv, dir.value(), {name, manifestName}); !s.ok()) return Result<Json>(s.error());
         const fs::path target = dir.value() / pathFromUtf8(name);
+        ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
+        {  // MG-1629: the size with the same choices, before anything is written (dry run and real export)
+            auto rd = inv.store->read();
+            if (!rd.ok()) return Result<Json>(rd.error());
+            archiveEstimate = ws::archiveEstimateJson(ws::estimateArchive(*rd.value(), request));  // a failure never stops the export
+        }
         if (inv.dryRun) {
             files.push_back(fileEntry(name, std::nullopt, std::nullopt));
         } else {
-            ws::ArchiveRequest request;  // transcripts and local-only drafts excluded (the studio's only policy)
             request.target = pathToUtf8(target);
             // MG-1282: --overwrite replaces the old archive only after the new one is written and read back.
             request.replace = inv.params["overwrite"].asBool();
@@ -588,6 +595,7 @@ Result<Json> cmdExport(Invocation& inv) {
         j["notices"] = n;
     }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
+    if (format == "archive") j["archive_estimate"] = archiveEstimate;  // MG-1629: not in the written manifest
     if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
         Json muted = Json::array();
         for (const auto& line : exporter::mutedPartLines(whole, excludeMuted, true, format == "musicxml" ? "the score" : "the MIDI files")) muted.push(line);
@@ -1520,6 +1528,12 @@ CatalogInfo exportCatalog() {
         "manifest": {"type": "object", "required": ["name", "bytes", "sha256"], "properties": {"name": {"type": "string"},
             "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"}}},
         "engine_version": {"type": "string"}, "written": {"type": "boolean"},
+        "archive_estimate": {"type": "object", "required": ["text"], "description": "archive only (dry run too): the size worked out before anything is written; parts largest first add up to bytes; dominant names the parts with at least a fifth (at most three), else the largest; when the size could not be worked out, error and text say so instead and the export goes on", "properties": {
+            "error": {"type": "string"},
+            "bytes": {"type": "integer", "minimum": 0}, "text": {"type": "string"}, "compact_may_be_smaller": {"type": "boolean"},
+            "parts": {"type": "array", "items": {"type": "object", "required": ["kind", "text", "bytes"], "properties": {
+                "kind": {"type": "string"}, "text": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}}}},
+            "dominant": {"type": "array", "items": {"type": "string"}}}},
         "ai_provenance": {"type": "object", "required": ["requested", "marked"], "properties": {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},

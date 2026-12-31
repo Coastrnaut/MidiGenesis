@@ -26,6 +26,7 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
+#include "midigenesis/workspace/archive_estimate.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/health.h"
@@ -2325,6 +2326,15 @@ Result<ws::ArchiveReport> StudioDocument::exportArchive(const QString& target) {
     ws::ArchiveRequest request;
     request.target = target.toUtf8().toStdString();
     return ws::exportArchive(*ws_->store, request, ws::sqliteStoreOpener());
+}
+
+Result<QString> StudioDocument::archiveSizeText() const {
+    if (!ws_ || !ws_->store) return Error{"doc.ws.no_workspace", "portable archives are made from a song workspace"};
+    auto reader = ws_->store->read();
+    if (!reader.ok()) return reader.error();
+    const auto size = ws::estimateArchive(*reader.value(), ws::ArchiveRequest{});  // the choices of exportArchive
+    if (!size.ok()) return size.error();
+    return qs(ws::archiveEstimateText(size.value()));
 }
 
 QString StudioDocument::workspaceFolder() const { return ws_ ? ws_->dir : QString(); }

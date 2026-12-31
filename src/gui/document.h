@@ -528,6 +528,8 @@ public:
     // MG-353: stores pending edits, then writes one verified portable archive of the song to the new file `target`
     // (never over an existing file; transcripts excluded). Errors: doc.ws.no_workspace, ws.archive.*, ws.backup.*.
     Result<ws::ArchiveReport> exportArchive(const QString& target);
+    // MG-1629: how large that archive would be and what takes the most room, for people; nothing is written.
+    Result<QString> archiveSizeText() const;
 
     // ---- MG-350 disk failures ----
     // The unresolved save failure of the attached workspace, classified (kind, plain message, action); nullopt otherwise.

@@ -117,6 +117,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/archive_estimate.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/composer/quickstart.h"
@@ -1248,7 +1249,11 @@ void MainWindow::buildMenus() {
             QMessageBox::information(this, tr("Export portable archive"), tr("Portable archives are made from a song workspace."));
             return;
         }
-        const QString target = QFileDialog::getSaveFileName(this, tr("Export portable archive"), QString(),
+        // MG-1629: the size and what takes the most room, before anything is written. Without a size the export goes on.
+        QString title = tr("Export portable archive");
+        if (const auto size = doc_->archiveSizeText(); size.ok()) title += QStringLiteral(" - ") + size.value();
+        else statusBar()->showMessage(QString::fromStdString(ws::archiveEstimateFailedText(size.error())));
+        const QString target = QFileDialog::getSaveFileName(this, title, QString(),
                                                             tr("MidiGenesis archive (*.mgarchive)"), nullptr, QFileDialog::DontConfirmOverwrite);
         if (target.isEmpty()) return;
         QMessageBox::information(this, tr("Export portable archive"), exportArchive(target));
