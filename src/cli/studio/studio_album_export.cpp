@@ -356,6 +356,7 @@ Result<Json> cmdExport(Invocation& inv) {
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
     std::vector<Json> files;
+    std::vector<ws::HeadWithoutCopy> withoutCopy;  // MG-4921: branches of an archive without readable copies
     Json bundleNotes = Json::array();  // MG-1041 amendment 001: BundleResult::notes of a package; MG-2246: chords left out, rewritten notes
     const auto noteMuted = [&bundleNotes](const exporter::ExportDropReport& report) {  // MG-1529: also without --export-report
         for (const auto& d : report.items)
@@ -540,6 +541,7 @@ Result<Json> cmdExport(Invocation& inv) {
             if (!a.ok()) return Result<Json>(a.error());
             if (!a->folderNotFlushed.empty()) inv.warnFolderNotFlushed(a->folderNotFlushed);
             files.push_back(fileEntry(name, a->bytes, a->sha256));
+            withoutCopy = std::move(a->withoutCopy);
         }
     }
 
@@ -586,6 +588,11 @@ Result<Json> cmdExport(Invocation& inv) {
             n.push(o);
         }
         j["notices"] = n;
+    }
+    if (format == "archive") {  // MG-4921: what the archive does not hold
+        j["left_out"] = std::string(ws::kArchiveLeftOut);
+        if (!withoutCopy.empty()) j["without_readable_copy"] = ws::headsWithoutCopyJson(withoutCopy);
+        for (const auto& line : ws::headsWithoutCopyLines(withoutCopy)) inv.warnings.push_back("studio.export.left_out: " + line);
     }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
     if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part

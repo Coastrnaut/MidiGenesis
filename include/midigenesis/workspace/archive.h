@@ -26,6 +26,8 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/archive_limits.h"
+#include "midigenesis/workspace/archive_renders.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/import_progress.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -60,6 +62,9 @@ struct ArchiveAsset {
     std::string sourcePath;  // regular file (not a link)
     bool operator==(const ArchiveAsset&) const = default;
 };
+
+// What an archive with the default request never holds; every route that exports says it (MG-4921).
+inline constexpr const char* kArchiveLeftOut = "stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted";
 
 // Asset rules shared by export and import (MG-354).
 bool validArchiveAssetName(const std::string& name);  // [A-Za-z0-9._-]{1,100}, no leading dot
@@ -107,6 +112,7 @@ struct ArchiveRequest {
     // MG-3851: the compact form: entries compressed with the in-house DEFLATE writer where that makes them smaller
     // (ContainerWriteOptions::deflate). Off by default: the stored form keeps its bytes.
     bool compact = false;
+    ImportLimits limits;  // MG-4921: what an import accepts; tests set smaller ones, no product caller does
 };
 struct ArchiveReport {
     std::string path;
@@ -116,6 +122,7 @@ struct ArchiveReport {
     std::string sha256;             // of the whole archive file, taken before it gets its name (MG-1282)
     std::uint64_t renderBytes = 0;  // MG-676: total bytes of the renders/ entries (the measured size cost)
     std::size_t renderedHeads = 0;  // MG-676: distinct head revisions rendered
+    std::vector<HeadWithoutCopy> withoutCopy;  // MG-4921: branches without readable copies; callers tell the person
     // MG-1282: not empty when the archive is complete and in place, but its folder could not be flushed to the device:
     // the reason. The archive may then be missing after a power loss; callers tell the person.
     std::string folderNotFlushed;
@@ -129,6 +136,8 @@ inline constexpr const char* kArchiveNoSafeName = "ws.archive.no_safe_name";
 // Errors: ws.archive.target, ws.archive.exists, ws.archive.asset, ws.archive.io, ws.archive.path_too_long,
 // ws.archive.no_safe_name, ws.archive.too_large, the MG-347
 // backup errors, the inspectArchive errors. Messages carry no absolute paths.
+// MG-4921: a part above a limit of the import gives ws.archive.too_large; the import's own checks (archive_import.h) run on
+// the written file before it gets its name, so an archive that is reported as made can be imported.
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open);
 
 struct ArchiveInspection {

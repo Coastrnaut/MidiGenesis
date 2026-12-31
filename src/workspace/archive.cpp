@@ -11,6 +11,7 @@
 #include <memory>
 #include <random>
 #include <set>
+#include <string_view>
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
@@ -19,6 +20,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/archive_container.h"
+#include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/archive_renders.h"
 #include "midigenesis/workspace/schema.h"
 
@@ -316,6 +318,30 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     return out;
 }
 
+namespace {
+// MG-4921: refuses, before anything is packed, a part that an import would not accept, and names it.
+Status fitsImport(const ArchiveManifest& m, std::uint64_t contentsBytes, const ImportLimits& limits) {
+    const auto fits = [](const std::string& part, std::uint64_t bytes, std::uint64_t limit) {
+        if (bytes <= limit) return okStatus();
+        return Status::fail("ws.archive.too_large", part + " has " + std::to_string(bytes) + " bytes and an import accepts at most " + std::to_string(limit) +
+                                                        "; the archive was not made");
+    };
+    for (const auto& e : m.entries) {
+        const bool render = validArchiveRenderName(e.name);
+        std::string part = "the file " + e.name;
+        if (e.name == kArchiveDatabaseEntry) part = "the song's database";
+        else if (e.name == kArchiveBackupManifestEntry) part = "the list of the song's versions";
+        else if (e.name == kArchiveRenderIndexEntry) part = "the list of the readable copies";
+        else if (!render) part = "the asset '" + e.name.substr(std::string_view(kArchiveAssetPrefix).size()) + "'";
+        if (auto s = fits(part, e.bytes, render ? limits.maxRenderBytes : archiveEntryLimit(e.name, limits)); !s.ok()) return s;
+    }
+    if (m.entries.size() + 1 > limits.maxEntries)
+        return Status::fail("ws.archive.too_large", "the archive would hold " + std::to_string(m.entries.size() + 1) + " files and an import accepts at most " +
+                                                        std::to_string(limits.maxEntries) + "; the archive was not made");
+    return fits("the archive's list of contents", contentsBytes, limits.maxManifestBytes);
+}
+}  // namespace
+
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open) {
     using R = Result<ArchiveReport>;
     std::error_code ec;
@@ -413,6 +439,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     // MG-676: data-only renders of every branch head, read from the staged snapshot (the data this archive holds).
     std::uint64_t renderBytes = 0;
     std::size_t renderedHeads = 0;
+    std::vector<HeadWithoutCopy> withoutCopy;
     if (request.renders) {
         auto opened = open(pathToUtf8(backupDir / kBackupDatabaseFile), true);
         if (!opened.ok()) return opened.error();
@@ -420,7 +447,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
         Result<ArchiveRenderSet> set = [&]() -> Result<ArchiveRenderSet> {
             auto reader = snapshotStore->read();
             if (!reader.ok()) return reader.error();
-            return renderHeads(*reader.value());
+            return renderHeads(*reader.value(), kMaxRenderedHeads, request.limits.maxRenderBytes);
         }();
         snapshotStore.reset();  // closed before the archive is packed and verified
         if (!set.ok()) return set.error();
@@ -431,14 +458,21 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
             sources.push_back({f.name, {}, std::move(f.bytes)});
         }
         renderedHeads = renders.renderedHeads;
+        withoutCopy = std::move(renders.withoutCopy);
         m.takes = renders.takes;  // MG-2645
     }
     m.writtenBy = archiveOrigin();  // MG-2645
     std::sort(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
     sources.insert(sources.begin(), ContainerSource{kArchiveManifestEntry, {}, archiveManifestToJson(m)});
+    if (auto s = fitsImport(m, sources.front().bytes.size(), request.limits); !s.ok()) return s.error();  // MG-4921
     ContainerWriteOptions writeOptions;
     writeOptions.deflate = request.compact;  // MG-3851
     if (auto s = writeContainer(pathToUtf8(partial), sources, writeOptions); !s.ok()) return s.error();
+    // MG-4921: the import's own checks, so that an archive that gets its name can be imported.
+    const auto refused = [](const Error& e) { return R::fail(e.code, "the archive was not made, because an import would refuse it: " + e.message); };
+    auto listed = validateArchiveEntries(pathToUtf8(partial), request.limits);
+    if (!listed.ok()) return refused(listed.error());
+    if (auto read = readArchiveManifest(pathToUtf8(partial), listed.value(), request.limits); !read.ok()) return refused(read.error());
     // Independent re-read of what was written before it gets its name.
     auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
     if (!check.ok()) return check.error();
@@ -472,6 +506,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     report.sha256 = whole.value().first;
     report.renderBytes = renderBytes;
     report.renderedHeads = renderedHeads;
+    report.withoutCopy = std::move(withoutCopy);
     report.folderNotFlushed = std::move(folderNotFlushed);
     return report;
 }

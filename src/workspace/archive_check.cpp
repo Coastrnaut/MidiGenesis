@@ -406,6 +406,7 @@ Result<Json> checkArchive(const std::string& archive, const std::string& scratch
 
     Json problems = Json::array(), takes = Json::array(), replays = Json::array();
     std::vector<BranchRecord> branches;
+    std::vector<std::string> withoutCopy;  // MG-4921
     std::map<std::string, std::string> music;  // version -> checksum of its music
     {
         // The archive's own database, through a private copy when it is of an earlier version.
@@ -422,6 +423,7 @@ Result<Json> checkArchive(const std::string& archive, const std::string& scratch
             if (!song.ok()) return song.error();
             auto take = checkTake(b, song->song, renders.value(), index, manifest, problems);
             if (!take.ok()) return take.error();
+            if (!renders->empty() && !take.value()["readable_without_program"].asBool()) withoutCopy.push_back(b.name);
             takes.push(take.value());
         }
         auto stock = reader.value()->inventory();
@@ -478,6 +480,7 @@ Result<Json> checkArchive(const std::string& archive, const std::string& scratch
     unknown.push("how the song sounds: the files hold notes, not audio");
     if (!originKnown) unknown.push("where the archive was written: it records no origin");
     if (renders->empty()) unknown.push("that the song can be read without this program: the archive has no plain files");
+    if (!withoutCopy.empty()) unknown.push("that these branches can be read without this program: " + branchNamesText(withoutCopy));
     Json out = Json::object();
     out["schema"] = kArchiveCheckSchema;
     out["ok"] = problems.size() == 0;
@@ -487,6 +490,11 @@ Result<Json> checkArchive(const std::string& archive, const std::string& scratch
     out["checked_by"] = archiveOrigin();
     out["other_system"] = originKnown ? Json(origin["system"].asString() != systemName()) : Json();
     out["takes"] = takes;
+    if (!withoutCopy.empty()) {  // MG-4921: not in the archive as plain files; the song itself is whole
+        Json names = Json::array();
+        for (const auto& name : withoutCopy) names.push(Json(name));
+        out["without_readable_copy"] = names;
+    }
     out["versions"] = versions;
     out["restored"] = true;
     out["replay"] = replays;

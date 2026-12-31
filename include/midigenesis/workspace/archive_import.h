@@ -18,6 +18,7 @@
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/archive_limits.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/restore.h"
 
@@ -27,23 +28,15 @@ inline constexpr const char* kArchiveImportedEventKind = "archive.imported";
 inline constexpr const char* kImportedAssetsFolder = "assets";
 inline constexpr const char* kImportedLicencesFile = "LICENCES.json";
 
-struct ImportLimits {
-    std::uint64_t maxArchiveBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 4 GiB - 1)
-    std::size_t maxEntries = 256;
-    std::size_t maxNameBytes = 240;
-    std::uint64_t maxManifestBytes = 1024u * 1024u;
-    std::uint64_t maxSnapshotBytes = 0xFFFFFFFFull;
-    std::uint64_t maxAssetBytes = 1024ull * 1024u * 1024u;
-    std::uint64_t maxTotalBytes = kPortableArchiveMaxBytes;  // MG-3850: 64 GiB (was 8 GiB)
-    std::uint64_t maxRatio = 100;  // declared uncompressed / stored bytes (stored entries must be exactly 1)
-};
-
 // Name rules (ws.archive.path): UTF-8 without control characters, at most `maxNameBytes`, no backslash or colon or
 // other Windows-reserved character, no leading slash, no empty, "." or ".." component, no component ending with a dot
 // or space, no Windows device name, no trailing slash. Device names follow the rule shared with the export name rule
 // (mg::isReservedDeviceName, MG-1093b): CON, PRN, AUX, NUL, COM0-9, LPT0-9, COM/LPT with a superscript 1-3, CONIN$ and
 // CONOUT$, in any ASCII letter case, also with an extension and with spaces before the extension.
 Status validateArchiveEntryName(std::string_view name, std::size_t maxNameBytes = 240);
+
+// MG-4921: the largest size of an entry that an import accepts; 0 for a name that is not part of an archive.
+std::uint64_t archiveEntryLimit(const std::string& name, const ImportLimits& limits = {});
 
 // Gate 1 (directory only). Errors: ws.archive.format, ws.archive.limit, ws.archive.path, ws.archive.link,
 // ws.archive.duplicate, ws.archive.method, ws.archive.ratio, ws.archive.entries.

@@ -134,4 +134,5 @@ A person exports from the studio window, with `midigenesis_ws export` or with `s
 - A missing readable copy is no damage. The database holds every version, so the export succeeds.
 - MG-4922 (an archive of a very large song) keeps its own id for what FR-007 does not solve, such as a song whose stored version is itself too large to read. MG-4923 (a silent cut in other
   commands) is separate.
+- An archive that an earlier version wrote with a readable copy above 16 MiB is still refused by the check, and still imported. The check does not call it complete.
 - Local backups have no readable copies; their message is not changed.

@@ -5,7 +5,7 @@ Texts: see "New wording for the owner" in [plan.md](../plan.md). At most 10 name
 | Route | Text | JSON |
 |---|---|---|
 | `midigenesis_ws export` | lines `left out: ...` on standard output | `leftOut` (as before), `withoutReadableCopy` |
-| `studio export --format archive` | the result | `left_out`, `without_readable_copy` |
+| `studio export --format archive` | the result, and a warning `studio.export.left_out: ...` when copies are missing | `left_out`, `without_readable_copy` |
 | studio | status line | - |
 | `check-archive` | first line and the list "not shown by this check" | `without_readable_copy` (names), `not_established` |
 
