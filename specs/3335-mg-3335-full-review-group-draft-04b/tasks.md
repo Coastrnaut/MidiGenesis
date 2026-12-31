@@ -127,6 +127,7 @@ Tests first; each planted pair fails on the code before.
 - [ ] T015 Run the feature regex and `cli.r7_smf` in a build; record only after both are green in a gate.
   Generated list to renew: tests/resources/generated/reference/cli/command-catalog.md
   (the description of `layers` in `smf diff` names the outcome `order_unknown`).
+  The hand edit of that line is taken back; cmake/regen_generated.cmake writes it from the build, in the last commit of the branch.
 
 ### Ruling 453 (built 2026-12-31): the conflict test instead of the orders of the tracks
 
