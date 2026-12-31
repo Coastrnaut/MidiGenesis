@@ -677,8 +677,8 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         for (const auto& [track, bar] : r.footprint.cells)
             if (bar == scope.fromBar - 1) tracks.insert(track);
         for (const auto& track : tracks) {
-            r.footprint.cells.erase({track, scope.fromBar - 1});
-            r.footprint.cells.insert({track, scope.fromBar});
+            r.footprint.cells.erase(std::pair<std::string, int>(track, scope.fromBar - 1));
+            r.footprint.cells.emplace(track, scope.fromBar);
         }
     }
     sc.footprint(is, r.footprint);
