@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -667,6 +668,17 @@ int campaign() {
         CHECK(want.ok());
         for (const char* dir : {"old", "stored"}) CHECK(text(root / dir / "jobs" / job / "best.mid").value() == want.value());
     }
+    // A folder whose campaign.json is gone goes on from its checkpoint by the rule it was started with: the old one, or today's.
+    for (const bool old : {true, false}) {
+        const fs::path gone = root / (old ? "gone-old" : "gone-new");
+        CHECK(!old || store("gone-old"));
+        CHECK(evo::runCampaign(file.value(), pathToUtf8(gone), one).ok() && fs::remove(gone / "campaign.json", ec));
+        const auto on = evo::runCampaign(file.value(), pathToUtf8(gone));
+        if (!on.ok()) std::fprintf(stderr, "campaign.json is gone (%s rule): %s\n", old ? "old" : "new", on.error().message.c_str());
+        CHECK(on.ok() && on.value().status == "complete" && on.value().resumed);
+        for (const char* job : {"one", "two"})
+            CHECK(text(gone / "jobs" / job / "best.mid").value() == text(root / (old ? "zero" : "new") / "jobs" / job / "best.mid").value());
+    }
     // Another number than the stored one is refused, and so is a number that does not exist.
     zero.earlyNotes = 1;
     const auto mismatch = evo::runCampaign(zero, pathToUtf8(root / "old"));
@@ -675,12 +687,21 @@ int campaign() {
     bad["evolution"]["earlyNotes"] = 2;
     const auto unknown = evo::campaignFromJson(bad);
     CHECK(!unknown.ok() && unknown.error().code == "campaign.bad_evolution");
-    // A stored campaign that can't be read names no rule: nothing runs and nothing is written over it.
-    const auto refusesUnread = [&](const Status& r, const fs::path& at, const std::string& was) {
+    // A stored campaign that can't be read names no rule: nothing runs, and no file of its folder is new, gone or changed.
+    const auto filesOf = [&](const fs::path& dir) {
+        std::map<std::string, std::string> all;
+        for (auto it = fs::recursive_directory_iterator(dir, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
+            if (ec) break;
+            all[pathToUtf8(it->path())] = it->is_regular_file() ? text(it->path()).value() : "folder";
+        }
+        return all;
+    };
+    const auto refusesUnread = [&](const auto& run, const fs::path& at) {
+        const auto was = filesOf(at);
+        const Status r = run();
         const bool named = !r.ok() && r.error().code == "campaign.config_invalid" && r.error().message.find("campaign.json") != std::string::npos;
         if (!named) std::fprintf(stderr, "unread campaign.json: %s\n", r.ok() ? "it ran" : (r.error().code + ": " + r.error().message).c_str());
-        const auto now = text(at);
-        return named && now.ok() && now.value() == was;
+        return named && !was.empty() && filesOf(at) == was;
     };
     const auto statusOf = [](const auto& r) { return r.ok() ? okStatus() : Status(r.error()); };
     for (const std::string damaged : {"{\"schema\":", "{\"schema\":\"something else\"}"})
@@ -691,7 +712,7 @@ int campaign() {
                 CHECK(store(dir) && evo::runCampaign(file.value(), pathToUtf8(root / dir), one).ok());
             }
             CHECK(writeTextAtomic(pathToUtf8(root / dir / "campaign.json"), damaged, false).ok());
-            CHECK(refusesUnread(statusOf(evo::runCampaign(file.value(), pathToUtf8(root / dir))), root / dir / "campaign.json", damaged));
+            CHECK(refusesUnread([&] { return statusOf(evo::runCampaign(file.value(), pathToUtf8(root / dir))); }, root / dir));
         }
     // The staged campaign stores and reads the number in the same way.
     evo::StagedCampaignConfig staged;
@@ -709,12 +730,17 @@ int campaign() {
     CHECK(writeTextAtomic(pathToUtf8(at / "campaign.json"), "{", false).ok());
     evo::StagedOptions firstStage;
     firstStage.maxStages = 1;
-    CHECK(refusesUnread(statusOf(evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage)), at / "campaign.json", "{"));
+    CHECK(refusesUnread([&] { return statusOf(evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage)); }, at));
     const std::string unnumbered = evo::stagedCampaignToJson(unnamed.value()).dump(1);
     CHECK(writeTextAtomic(pathToUtf8(at / "campaign.json"), unnumbered, false).ok());
     const auto other = evo::runStagedCampaign(staged, pathToUtf8(at), firstStage);
     CHECK(!other.ok() && other.error().code == "campaign.config_mismatch" && text(at / "campaign.json").value() == unnumbered);
     CHECK(evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage).ok() && text(at / "campaign.json").value() == unnumbered);
+    // Its campaign.json is gone: it goes on by the old rule from its checkpoint.
+    CHECK(fs::remove(at / "campaign.json", ec));
+    const auto stagedOn = evo::runStagedCampaign(unnamed.value(), pathToUtf8(at), firstStage);
+    if (!stagedOn.ok()) std::fprintf(stderr, "staged, campaign.json is gone: %s\n", stagedOn.error().message.c_str());
+    CHECK(stagedOn.ok() && stagedOn.value().resumed);
     s["evolution"]["earlyNotes"] = 2;
     CHECK(!evo::stagedCampaignFromJson(s).ok());
     fs::remove_all(root, ec);
