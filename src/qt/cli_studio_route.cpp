@@ -882,6 +882,7 @@ std::int64_t CliStudioRoute::highestNote(const CliRouteState& state) {
 
 bool CliStudioRoute::stillStands(const CliRouteState& state, const std::string& projectId, const CliConsentEntry& c) const {
     if (c.withdrawn) return false;
+    if (const std::lock_guard lock(endedMutex_); ended_.count(projectId) != 0) return false;
     const auto view = withdrawals().read();
     return view.ok() && view.value().standing(subjectOf(projectId), c.after, highestNote(state)) == ws::ConsentStanding::Counts;
 }
@@ -908,6 +909,8 @@ Status CliStudioRoute::recordConsent(const std::string& projectId) {
         const std::lock_guard lock(stateMutex_);
         state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
                                                      consentFingerprint(program_->cliVersion, state_.settings.model), false, note.value()};
+        const std::lock_guard ended(endedMutex_);
+        ended_.erase(projectId);
     }
     auto s = save();
     withdrawals().rememberYes(subjectOf(projectId));  // the yes counts in this window also when the file could not be saved, as before
@@ -916,16 +919,27 @@ Status CliStudioRoute::recordConsent(const std::string& projectId) {
 
 Status CliStudioRoute::moveConsent(const std::string& from, const std::string& to) {
     if (from.empty() || to.empty() || from == to) return okStatus();
-    if (auto r = load(); !r) return r;
+    const auto loaded = load();
     const CliRouteState state = stateNow();
     const auto old = state.consents.find(from);
-    if (old == state.consents.end() || !stillStands(state, from, old->second) || state.consents.count(to) != 0) return okStatus();
+    const bool moves = loaded.ok() && old != state.consents.end() && stillStands(state, from, old->second) && state.consents.count(to) == 0;
+    {
+        const std::lock_guard lock(endedMutex_);
+        ended_.insert(from);  // before the file: whether it can be written or not, `from` asks
+    }
+    if (!loaded.ok()) return loaded;
+    if (old == state.consents.end()) return okStatus();
     {
         const std::lock_guard lock(stateMutex_);
-        state_.consents[to] = old->second;
+        if (moves) state_.consents[to] = old->second;
         state_.consents.erase(from);
     }
-    return save();
+    const auto saved = save();
+    if (!saved.ok() && moves) {
+        const std::lock_guard lock(stateMutex_);
+        state_.consents.erase(to);  // not stored, so not given
+    }
+    return saved;
 }
 
 int CliStudioRoute::countConsents() const {

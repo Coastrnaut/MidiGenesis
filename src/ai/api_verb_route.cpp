@@ -1269,9 +1269,37 @@ bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
     return now.ok() && consentCovers(projectId, now.value());
 }
 
+namespace {
+// MG-4440: consents that were moved away while their file could not be removed. They don't count in this program any more, for no route,
+// until the person says yes anew. The song of a window has its number in that window only, so no later start meets such a file.
+class EndedConsents {
+public:
+    void add(const fs::path& file) { change(file, true); }
+    void remove(const fs::path& file) { change(file, false); }
+    bool has(const fs::path& file) {
+        const std::lock_guard<std::mutex> l(m_);
+        return files_.count(file.lexically_normal()) != 0;
+    }
+
+private:
+    void change(const fs::path& file, bool in) {
+        const std::lock_guard<std::mutex> l(m_);
+        if (in) files_.insert(file.lexically_normal());
+        else files_.erase(file.lexically_normal());
+    }
+    std::mutex m_;
+    std::set<fs::path> files_;
+};
+EndedConsents& endedConsents() {
+    static EndedConsents all;
+    return all;
+}
+}  // namespace
+
 bool ApiVerbRoute::consentCovers(const std::string& projectId, const Payer& payer) const {
-    const auto stored = readConsent(projectDir(projectId) / "consent.json");
-    if (!stored) return false;
+    const fs::path file = projectDir(projectId) / "consent.json";
+    const auto stored = readConsent(file);
+    if (!stored || endedConsents().has(file)) return false;
     const Json& c = *stored;
     return c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros && c["key_label"].asString() == o_.keyLabel &&
            c["wording_sha256"].asString() == wordingOf(o_) && accountFits(c, payer) && stillStands(o_.consentStore, c, projectKey(projectId));
@@ -1282,7 +1310,7 @@ std::optional<int> countConsents(const fs::path& folder, const fs::path& consent
     if (!consentFiles(folder, files)) return std::nullopt;
     int n = 0;
     for (const auto& f : files)
-        if (const auto c = readConsent(f); c && (model.empty() || (*c)["model"].asString() == model) &&
+        if (const auto c = readConsent(f); c && !endedConsents().has(f) && (model.empty() || (*c)["model"].asString() == model) &&
                                            stillStands(consentPlaceOf(folder, consentStore), *c, f.parent_path().filename().string()))
             ++n;
     return n;
@@ -1305,7 +1333,11 @@ Status moveConsent(const fs::path& folder, const fs::path& consentStore, const s
     if (from.empty() || to.empty() || from == to) return okStatus();
     const fs::path old = folder / "projects" / projectKey(from) / "consent.json", next = folder / "projects" / projectKey(to) / "consent.json";
     std::error_code ec, gone;
-    if (!fs::exists(old, ec)) return ec ? bad("io.read", "the consent of the new song can't be read") : okStatus();
+    if (!fs::exists(old, ec)) {
+        if (!ec) return okStatus();
+        endedConsents().add(old);
+        return bad("io.read", "the consent of the new song can't be read");
+    }
     const auto c = readConsent(old);
     if (c && stillStands(consentPlaceOf(folder, consentStore), *c, projectKey(from)) && !fs::exists(next, ec) && !ec) {
         fs::create_directories(next.parent_path(), ec);
@@ -1313,6 +1345,7 @@ Status moveConsent(const fs::path& folder, const fs::path& consentStore, const s
         if (!ec) return okStatus();
     }
     fs::remove(old, gone);
+    if (gone) endedConsents().add(old);
     return ec || gone ? bad("io.write", "the consent of the new song could not be moved") : okStatus();
 }
 
@@ -1343,6 +1376,7 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId, const Payer& pay
     c["at"] = Json(nowMs());
     if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before
     auto s = writeTextAtomic(pathToUtf8(file), c.dump() + "\n", false);  // UTF-8 (MG-5231 second look a)
+    if (s.ok()) endedConsents().remove(file);
     if (s.ok()) record->rememberYes(ws::ConsentSubject::claudeApi(o_.model, projectKey(projectId)));
     return s;
 }

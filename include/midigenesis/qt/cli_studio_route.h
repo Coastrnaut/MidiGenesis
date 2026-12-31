@@ -21,6 +21,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -229,7 +230,7 @@ public:
     bool hasConsent(const std::string& projectId) const;
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
     // MG-4440: the song `from` of the New song window was stored as the song `to`: its consent becomes that of `to`, unchanged, and `from`
-    // has none any more. A consent that was taken back isn't moved. When it can't be saved, the stored song asks again after a restart.
+    // has none any more. A consent that was taken back isn't moved. When it can't be read or saved, neither song has one: both ask.
     Status moveConsent(const std::string& from, const std::string& to);
     // MG-4365: `stored` is the entry in the record of withdrawals (for every song and batch over Claude Code), `cleared` the old
     // entries of the settings file. withdrawAllConsent() gives the first error of the two.
@@ -389,6 +390,8 @@ private:
     std::optional<Error> problem_;  // MG-4793; set on the window's thread only
     mutable std::atomic<bool> seen_{false};  // MG-4833: this route has seen or written the settings file
     mutable std::mutex stateMutex_;  // MG-4793: a send reads state_ and problem_, and counts, beside the window's thread
+    mutable std::mutex endedMutex_;
+    std::set<std::string> ended_;    // MG-4440: songs whose consent was moved away, whatever the file still says; a new yes ends it
     bool problemSaysOff_ = false;
     bool shownIsOld_ = false;        // MG-4793: the settings page may still show values from while the file could not be read
     bool sessionStopped_ = false;
