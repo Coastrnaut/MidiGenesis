@@ -31,14 +31,18 @@ No other commit of the earlier branch belongs to MG-4958.
   quite true. A better one is proposed to the owner and isn't built.
 - No test has two studio windows on one song.
 
-These parts stay with the earlier branch. The feature is not finished by this branch alone.
+These parts aren't built here. Each belongs to another entry; the ones without a number are rows for the lead to allocate
+(`closeout/ledger-4958-rest.tsv`).
 
-- Region instruction still works on the main line (story 4 of the earlier spec). It sends nothing: no caller sends a saved
-  instruction.
-- The overlay of AI work and the timeline comparison still show the main line.
-- The edit window of a kept candidate whose branch is gone has no message of its own.
-- A permanent row "Branch:" in the list of kept candidates needs the owner's yes.
-- Promote and "Brief and Write" write the main line on purpose; naming the main line before they act needs new texts.
+| Part | Where it belongs |
+|---|---|
+| Region instruction still works on the main line (story 4 of the earlier spec). It sends nothing: no caller sends a saved instruction. | MG-4686: "The panel uses the branch the person has open and names it" |
+| The overlay of AI work and the timeline comparison still show the main line. | row overlay-and-timeline-follow-the-branch |
+| The edit window of a kept candidate whose branch is gone has no message of its own. | row edit-window-of-a-removed-candidate-branch |
+| The list of kept candidates doesn't name its branch; that needs the owner's yes. | row kept-candidates-name-their-branch |
+| Promote writes the main line on purpose, and its question says "into main" before anything is done. | nothing left; MG-5308 and MG-5350 hold the case of a main that changed |
+| "Brief and Write" writes the main line on purpose, but says so only after the answer. | row brief-and-write-names-main-before-write |
+| Long and unusual branch names in the scope and status lines; the screen reader's description. | row ai-verbs-scope-line-display |
 
 ## Clarifications
 
@@ -81,7 +85,9 @@ the text that was sent and compare both branches before and after.
    sent and the tab says that a new Prepare is needed. The same holds when the switch comes after Send but before the request leaves.
 5. **Given** the main line is in front from the start, **When** the person asks and applies, **Then** all is as before.
 6. **Given** a song with more than one branch, **When** the person looks at the tab before Send, **Then** the scope line names
-   the branch the request is for; while a request runs or its answer waits, it names the branch of that request.
+   the branch the request is for; while a request of this window runs or its answer waits, it names the branch of that request.
+   While a stored answer waits for another branch, the scope line names the branch in front, because the next request is for
+   that one; the status line names the branch of the stored answer.
 
 ---
 
@@ -188,6 +194,8 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **SC-004**: With a switch before the request leaves, 0 requests are sent.
 - **SC-005**: After a restart the stored answer is applied to its own branch with 0 new requests.
 - **SC-006**: A session started from the plan editor belongs to the branch in front in 1 of 1 cases.
+- **SC-007**: In a song with two branches the scope line names the branch of the request in 3 of 3 checks (before Send, while it
+  runs, while its answer waits); in a song with one branch it names a branch 0 times.
 
 ## Assumptions
 
