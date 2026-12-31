@@ -1,0 +1,83 @@
+# Tasks: Writing a bar again keeps the early first note of the next bar
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/bar-range.md, quickstart.md
+
+**Tests**: first, each with a planted fault that must turn it red. No planted fault is run before the owner's yes.
+
+**Boxes**: ticked only from a reviewer's written report or a test log.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the program `bar_range_check` with the cases `rule`, `fit`, `patch`, `region`, `check`, `selection`, `ways`, `locks`, `stored` as `core.bar_range.<case>` in `tests/workspace/CMakeLists.txt`, and `cli.patch_keeps_next_bar` in `tests/cli/CMakeLists.txt`
+
+## Phase 2: The shared question (blocks every story)
+
+- [ ] T002 Case `rule` in `tests/core_standalone/bar_range_check.cpp`: the table of `contracts/bar-range.md`; the last bar; an edge between lines; a change of metre (FR-001, FR-004) [planted: every note before a line counts as next bar]
+- [ ] T003 Case `fit` in the same file: a new note ends where the kept early note starts; a new early note starts on the line beside a kept note; other pitches and kept notes stay (FR-005) [planted: the new note left out]
+- [ ] T004 Add `include/midigenesis/core/bar_range.h` on `startsEarlyFor` of MG-5403 (FR-002)
+
+## Phase 3: User Story 1 - The bar next door keeps its first note (P1)
+
+**Independent test**: `core.bar_range.patch`, `cli.patch_keeps_next_bar`
+
+- [ ] T005 [US1] Case `patch`: chorale A:3,B:5 seed 3: bar 1 of the bass by `regenerate_phrase` keeps the A at 1918; bar 2 removes it; each single bar of each track is written once and no note of another bar changes (AC-1, SC-002) [planted: today's comparison by ticks]
+- [ ] T006 [P] [US1] User path in `tests/cli/patch_keeps_next_bar.cmake`: compile, patch bar 1, read bar 2 with the real program; the same with `"early_notes": 0` (AC-1, AC-5)
+- [ ] T007 [US1] Rule 1 in `replaceRegion` and `regeneratePhrase` in `src/mgl/transaction.cpp`
+
+## Phase 4: User Story 2 - Every way in gives the same answer (P1)
+
+**Independent test**: `core.bar_range.region`, `.check`, `.ways`
+
+- [ ] T008 [US2] Case `region`: `regenerateRegion` of bar 1 keeps the note, of bar 2 removes it (AC-2)
+- [ ] T009 [US2] Case `check`: `checkScopedResult` refuses a result that loses the early note of the next bar (`regen.outside_scope`) and accepts a new first note 2 ticks early; refuses 21 ticks (AC-2) [planted: the check on the old rule]
+- [ ] T010 [US2] Case `ways`: a developed motif, pipeline output, a take, a paste (replace and insert), a proposal placed on a newer version, a model's phrase (scripted): each on bar 1, bar 2 stays (AC-2) [planted: one way in left on the old rule]
+- [ ] T011 [US2] Region edits and their check in `src/generators/edit.cpp`
+- [ ] T012 [US2] `src/generators/motif_develop.cpp`, `src/generators/pipeline.cpp`, `src/workspace/take_comp.cpp`, `src/pianoroll/clipboard.cpp`, `src/workspace/stale_proposal.cpp`, `src/ai/ai.cpp`
+- [ ] T013 [US2] Verb answers in `src/ai/verb_reply.cpp` and `wholeScoreEventDiff` in `src/ai/verbs.cpp`; controllers and bends keep the tick. Add a case to the verb reply test: the reply for bar 1 without the early note of bar 2 is refused
+
+## Phase 5: User Story 3 - Only early first notes are treated this way (P2)
+
+**Independent test**: `core.bar_range.selection`, `core.bar_range.rule`
+
+- [ ] T014 [US3] Case `selection`: a selection that ends between lines goes by the start tick at that edge; one that ends on a line keeps the early note (AC-3) [planted: the rule at every edge]
+- [ ] T015 [US3] `src/generators/scoped_write.cpp`
+
+## Phase 6: User Story 4 - Locks win (P1)
+
+**Independent test**: `core.bar_range.locks`
+
+- [ ] T016 [US4] Case `locks`: bar 1 locked, bar 2 written: the early note stays and `crossingKept` names it; a locked early note stays; by patch the same, and a new early note starts on the line (AC-4, FR-006) [planted: the early note of a locked bar 1 removed when bar 2 is written]
+- [ ] T017 [US4] `crossingKept` in `src/generators/edit.cpp` leaves out what is removed; locks before the first line in `replaceRegion`
+
+## Phase 7: User Story 5 - Stored songs and stored changes stay as they are (P1)
+
+**Independent test**: `core.bar_range.stored`
+
+- [ ] T018 [US5] Case `stored`: a patch text without the field read as a stored change gives the old result and the same bytes when written; as a request the new result; 1 and 0 are kept; 2 is refused with `mgl.tx.schema.type` (AC-5, FR-007, FR-008) [planted: new rule used for an old record]
+- [ ] T019 [US5] Field `early_notes` ("0 = start tick, 1 = early-note rule; another value is refused") and `loadRecordedTransactionJson` in `include/midigenesis/mgl/transaction.h` and `src/mgl/transaction.cpp`; used in `src/orchestration/durable_critique.cpp` and `src/orchestration/critique_loop_review.cpp`
+- [ ] T020 [US5] Case in `tests/core_standalone/durable_critique_check.cpp`: a loop stopped after a round of the old rule goes on; the old round leads to its version, the next one names rule 1 (US5 scenario 3) [planted: the request reader used for the replay]
+
+## Phase 8: The evolution (second step, own rule number)
+
+- [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in `tests/core_standalone/bar_range_check.cpp` and the campaign tests [planted: new rule for an old campaign]
+- [ ] T022 [US2] The rule number in the settings of a run; `src/evolution/evolution.cpp`, `mutation_catalog.cpp`, `crossover_catalog.cpp`, `local_refinement.cpp`, `campaign.cpp`, `staged_campaign.cpp`, `lab_commands.cpp`
+
+## Phase 9: Golden values and end
+
+- [ ] T023 First run: compare each changed value with research.md R6; anything else is a fault. New values in `tests/core_standalone/engine_that_played_check.cpp`, with the reason
+- [ ] T024 Read the diff: no request text, no tool description and no reader of songs changed (FR-009, FR-010); the prompt and tool hash tests stay green
+- [ ] T025 Targeted tests: quickstart.md, the region, motif, take, clipboard, verb, critique and patch tests, the CLI, MCP and studio suites (FR-012)
+- [ ] T026 The owner's yes to the changed results and to running the planted faults; join together with MG-5403
+
+## Dependencies
+
+MG-5403 → T001 → T002..T004 → all stories. T007 and T019 change one file and are written together. Phase 8 comes after a green build of phases 1 to 7.
+T023 needs a build. T026 is last.
+
+## Parallel work
+
+T006 has a file of its own. The cases share one file, so one person writes them. T012, T013 and T015 are separate files.
+
+## Strategy
+
+US1 with US5 is the smallest step that can be used. US2 follows at once, because a check on the old rule would refuse correct results.
