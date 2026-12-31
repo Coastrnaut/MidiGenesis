@@ -289,6 +289,20 @@ Result<Json> cmdExport(Invocation& inv) {
     const bool originalityScreen = inv.params["originality_screen"].isBool() && inv.params["originality_screen"].asBool();
     if (originalityScreen && format != "package")
         return Result<Json>::fail("studio.usage.originality_screen", "--originality-screen is valid only with --format package");
+    // MG-2304 FR-003, MG-2417 FR-002: what the bundle's screen compares and records, chosen as with studio screen.
+    analysis::ScreenOptions screenChoice;
+    std::vector<analysis::ScreenSource> screenSources;
+    for (const char* k : {"references", "tracks", "features", "record_reference_set"})
+        if (!originalityScreen && inv.params.contains(k))
+            return Result<Json>::fail("studio.usage.originality_screen", "--references, --tracks, --features and --record-reference-set belong to --originality-screen");
+    if (originalityScreen) {
+        if (auto s = readScreenChoice(inv.params, screenChoice); !s.ok()) return Result<Json>(s.error());
+        if (const std::string refs = str(inv.params, "references"); !refs.empty()) {
+            auto loaded = loadScreenReferences(refs);
+            if (!loaded.ok()) return Result<Json>(loaded.error());
+            screenSources = std::move(loaded).take();
+        }
+    }
     // MG-1225 (owner decision PG-01: opt-in, off by default): the AI provenance mark for MIDI, MusicXML and the package.
     const bool aiRequested = inv.params["ai_provenance"].isBool() && inv.params["ai_provenance"].asBool();
     if (aiRequested && format != "mid" && format != "musicxml" && format != "package")
@@ -449,10 +463,14 @@ Result<Json> cmdExport(Invocation& inv) {
             files.push_back(fileEntry(folder + "/", std::nullopt, std::nullopt));
         } else {
             // The studio's production bundle (MainWindow::exportBundleTo). A workspace revision stores no compose request, so
-            // none is recorded (MG-732 research R2). --originality-screen sets the window's screen option (MG-893; no
-            // reference sources: outcome not_screened, as in the window).
+            // none is recorded (MG-732 research R2). --originality-screen sets the window's screen option (MG-893;
+            // without --references: outcome not_screened, as in the window).
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
+            opt.screenSources = std::move(screenSources);
+            opt.screenTracks = screenChoice.tracks;
+            opt.screenFeatures = screenChoice.features;
+            opt.screenRecordReferenceSet = screenChoice.recordReferenceSet;
             opt.aiProvenance = aiMark;
             opt.recordedPlan = ws::recordedPlanOf(inv.service, snap.value());  // MG-3832
             opt.chordSymbols = chordSymbols;
@@ -1508,7 +1526,11 @@ CatalogInfo exportCatalog() {
         "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
         "overwrite": {"type": "boolean", "description": "replace existing outputs"},
-        "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (no reference sources: not_screened)"},
+        "originality_screen": {"type": "boolean", "description": "package only: add originality_screen.json as the studio window's bundle does (without references: not_screened)"},
+        "references": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "with --originality-screen: the references file that studio screen reads"},
+        "tracks": {"type": "string", "maxLength": 4224, "description": "with --originality-screen: screen only these song tracks, comma-separated"},
+        "features": {"type": "string", "maxLength": 64, "description": "with --originality-screen: compare every voice line by these, comma-separated: interval, contour, onset"},
+        "record_reference_set": {"type": "boolean", "description": "with --originality-screen: add reference_set, the references with their versions and one digest"},
         "ai_provenance": {"type": "boolean", "description": "mid, musicxml and package: add the opt-in AI provenance mark when a version of the song was model-written (off by default)"},
         "licence": {"type": "string", "description": "mid, musicxml and package: your licence text (1 to 256 bytes, else studio.usage.licence), written as the copyright of every MIDI file and the rights of the score; the AI mark names it too"},
         "phrase": {"type": "string", "description": "mid, musicxml and package: TRACK:FROM-TO, the track's number and its bars (else studio.usage.phrase); also writes song.phrase_lineage.json, where that phrase came from"}}})js",

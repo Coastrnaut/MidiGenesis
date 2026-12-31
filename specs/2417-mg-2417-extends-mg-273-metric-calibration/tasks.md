@@ -52,5 +52,5 @@ MVP is US1. Proposed split: MG-2417a = US1 + US3 (about 2 h), MG-2417b = US2 (ab
 
 ## Phase 6: Convergence
 
-- [ ] T010 [US2] Give the bundle export a way to set screenRecordReferenceSet (include/midigenesis/export/package.h:215; copied at src/export/package.cpp:1773) from a product entry point, and test that the bundle's originality_screen.json then carries reference_set; today nothing outside the struct default sets it per FR-002, US2/AC1 (missing)
+- [ ] T010 [US2] Give the bundle export a way to set screenRecordReferenceSet (include/midigenesis/export/package.h:215; copied at src/export/package.cpp:1773) from a product entry point, and test that the bundle's originality_screen.json then carries reference_set; today nothing outside the struct default sets it per FR-002, US2/AC1 (missing) (built 2026-12-31: `studio export --format package --originality-screen` takes `--references` and `--record-reference-set`; test cli.screen_bundle)
 - [ ] T011 [US2] Add a CLI test that `studio screen --record-reference-set` (src/cli/studio/studio_screen.cpp:145) returns reference_set and that the output without it is unchanged; backlog.r8_144.ac02 calls the engine directly per FR-002, SC-002 (partial)

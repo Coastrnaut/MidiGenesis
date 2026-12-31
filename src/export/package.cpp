@@ -1824,6 +1824,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         screenOptions.baseline = true;  // MG-3806
         screenOptions.tracks = opt.screenTracks;      // MG-2304
         screenOptions.features = opt.screenFeatures;  // MG-2304
+        if (!opt.screenFeatures.empty()) screenOptions.mode = analysis::ScreenMode::AllVoice;  // only that mode compares features
         screenOptions.recordReferenceSet = opt.screenRecordReferenceSet;  // MG-2417
         auto screen = analysis::originalityScreenJson(c, opt.screenSources, analysis::kScreenDefaultThreshold, false, screenOptions);
         if (!screen) { cleanup(); return failed(screen.error()); }
