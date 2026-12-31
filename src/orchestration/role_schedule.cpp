@@ -85,7 +85,7 @@ Result<BatchReport> runScheduledBatch(ws::WorkspaceService& service, ws::IdGener
     });
     for (auto& j : jobs) {
         const auto& e = *byKey.at(j.key);
-        j.scope = IngestScope::bars(e.role, e.firstBar, e.lastBar, e.tracks);
+        j.scope = IngestScope::ownedBars(e.role, e.firstBar, e.lastBar, e.tracks);
     }
     return runParallelBatch(service, ids, plan, base, jobs, budget, options);
 }

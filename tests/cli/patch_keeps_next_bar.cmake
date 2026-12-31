@@ -1,0 +1,67 @@
+# MG-5404 cli.patch_keeps_next_bar: bar 1 of the bass is written again by a patch, and the first note of bar 2 stays although it
+# starts 2 ticks before the bar line. A patch that names the old rule ("early_notes": 0) still removes it, as before the change.
+#   cmake -DEXE=<midigenesis> -DPLAN=<tests/fixtures/mgl/transaction/project.mgl> -DWORK=<dir> -P patch_keeps_next_bar.cmake
+cmake_minimum_required(VERSION 3.25)
+foreach(v EXE PLAN WORK)
+    if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
+        message(FATAL_ERROR "patch_keeps_next_bar: -D${v}=... is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+function(mgl out)
+    execute_process(COMMAND "${EXE}" mgl ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE text ERROR_VARIABLE err TIMEOUT 300)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "midigenesis mgl ${ARGN}: exit ${rc}\n${text}${err}")
+    endif()
+    string(STRIP "${text}" text)
+    set(${out} "${text}" PARENT_SCOPE)
+endfunction()
+
+# Reads the note [id, 382, 35, 45, 95, ...] of the project: 1 when it is there.
+function(early_note_there out project)
+    file(READ "${project}" text)
+    string(REGEX REPLACE "[ \t\r\n]" "" text "${text}")
+    string(FIND "${text}" ",382,35,45,95," at)
+    if(at EQUAL -1)
+        set(${out} 0 PARENT_SCOPE)
+    else()
+        set(${out} 1 PARENT_SCOPE)
+    endif()
+endfunction()
+
+# The song, with the first bass note of bar 2 played 2 ticks early. A bar has 384 ticks here.
+mgl(ignored compile "${PLAN}" --seed 3 --out "${WORK}/p.mid" --project "${WORK}/p.mgproj")
+file(READ "${WORK}/p.mgproj" text)
+string(FIND "${text}" "\n" line_end)
+string(SUBSTRING "${text}" 0 ${line_end} header)
+math(EXPR body_start "${line_end} + 1")
+string(SUBSTRING "${text}" ${body_start} -1 body)
+string(REGEX REPLACE "\n$" "" body "${body}")  # the checksum leaves out the last line end
+string(SHA256 old_sum "${body}")
+string(REGEX REPLACE "(\n +)384,(\n +)33,(\n +)45," "\\1382,\\235,\\345," body "${body}")
+string(SHA256 new_sum "${body}")
+string(REPLACE "${old_sum}" "${new_sum}" header "${header}")
+# file(WRITE) would write Windows line ends, which the checksum does not know.
+file(CONFIGURE OUTPUT "${WORK}/early.mgproj" CONTENT "${header}\n${body}\n" @ONLY NEWLINE_STYLE UNIX)
+early_note_there(there "${WORK}/early.mgproj")
+if(old_sum STREQUAL new_sum OR NOT there)
+    message(FATAL_ERROR "patch_keeps_next_bar: the test song has no early first note; the fixture changed")
+endif()
+mgl(revision revision "${PLAN}" "${WORK}/early.mgproj")
+
+# bar 1 again: the note stays. Bar 2 again: it goes. Bar 1 by the old rule: it is lost.
+foreach(case "bar1;1;;1" "bar2;2;;0" "old_rule;1;,\"early_notes\":0;0")
+    list(GET case 0 name)
+    list(GET case 1 bar)
+    list(GET case 2 rule)
+    list(GET case 3 want)
+    file(WRITE "${WORK}/${name}.json" "{\"mgl_patch\":1,\"base_revision\":\"${revision}\",\"ops\":[{\"op\":\"regenerate_phrase\",\"track\":\"BASS\",\"from\":${bar},\"to\":${bar},\"seed\":7${rule}}]}")
+    mgl(ignored patch "${PLAN}" "${WORK}/early.mgproj" "${WORK}/${name}.json" --out-plan "${WORK}/${name}.mgl" --out-project "${WORK}/${name}.mgproj")
+    early_note_there(there "${WORK}/${name}.mgproj")
+    if(NOT there EQUAL want)
+        message(FATAL_ERROR "${name}: the early first note of bar 2 is there: ${there}, expected ${want}")
+    endif()
+endforeach()
+message(STATUS "patch_keeps_next_bar: OK")

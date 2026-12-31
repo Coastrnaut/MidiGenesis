@@ -66,10 +66,12 @@ struct StudyWindow {
 };
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
-// Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted).
+// Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted). MG-5403: a note that
+// starts a little early for the next section (startsEarlyFor) belongs to the first window of that section, not to the one before.
 // Reference notes sharing start and pitch become one note, the longer (MG-2166 refuses a patch that writes two).
 NotePatch windowPatch(const Composition& reference, const StudyWindow& w, int* clipped = nullptr);
-// From the window start to the last bar the window's (clipped) notes touch, never beyond the section.
+// From the window start to the last bar the window's (clipped) notes touch, never beyond the section. The first window of a section
+// after the first one also takes notes that start a little early (IngestScope::earlyTicks).
 IngestScope windowScope(const Composition& reference, const StudyWindow& w);
 // MG-4717: the `task` a window request sends: "track<i>@<from>-<to>", i the position of the window's track (by id) in `base`,
 // or "track@<from>-<to>" when it is not there. Never built from a name.

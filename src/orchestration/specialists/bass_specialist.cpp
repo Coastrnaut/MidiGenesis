@@ -9,6 +9,7 @@
 #include <cmath>
 #include <set>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/theory/theory.h"
 #include "specialist_util.h"
@@ -92,13 +93,14 @@ std::string checkRubs(const Composition& c, const Track& bass, const Kick& kick,
     return {};
 }
 
-// Measures the bass notes starting in [r0, r1) against chords, kick, register and other tracks of `c`.
+// Measures the bass notes of [r0, r1) (MG-5404: an early first note counts in the bar it opens) against chords, kick, register and other tracks of `c`.
 Measured measure(const Composition& c, const Track& bass, const Kick& kick, std::pair<int, int> reg, Tick r0, Tick r1, const Extras& extras = {}) {
     Measured out;
     BassMeasures& m = out.m;
+    const OwnedBars range = ownedBars(c, r0, r1);
     std::vector<const Note*> notes;
     for (const auto& n : bass.notes)
-        if (n.start >= r0 && n.start < r1) notes.push_back(&n);
+        if (range.contains(n)) notes.push_back(&n);
     auto finding = [&](std::string code, FindingSeverity sev, Tick t, std::string other, std::string chord, std::vector<int> pitches, std::string text) {
         BassFinding f;
         f.code = std::move(code);
@@ -400,11 +402,12 @@ BassResult proposeBassLines(const Snapshot& snapshot, const BassRequest& request
 
     const auto reg = registerOf(base.plan, bass->name);
     const Tick s0 = c.timeMap.barToTick(sec->startBar), s1 = c.timeMap.barToTick(sec->startBar + sec->bars);
+    const OwnedBars own = ownedBars(c, s0, s1);  // MG-5404
     auto sectionNotes = [&](const Composition& comp) {
         std::vector<Note> v;
         if (const Track* t = detail::trackByName(comp, bass->name))
             for (const auto& n : t->notes)
-                if (n.start >= s0 && n.start < s1) v.push_back(n);
+                if (own.contains(n)) v.push_back(n);
         return v;
     };
     auto events = [](const std::vector<Note>& v) {

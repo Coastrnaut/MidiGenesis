@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -23,6 +24,9 @@ namespace mg::mgl {
 
 inline constexpr int kPatchFormatVersion = 1;
 inline constexpr std::size_t kMaxTxOps = 256;
+// MG-5404: the rule by which regenerate_phrase and replace_motif choose the notes of their bars. 0 = by the start tick (every patch before MG-5404);
+// 1 = an early first note belongs to the bar after the line (core/owned_bars.h).
+using mg::kEarlyNotesRule;
 
 struct Project {
     Document plan;
@@ -51,6 +55,7 @@ struct TxOp {
     std::optional<std::string> section;
     std::optional<int> from, to;  // MGL bars (regenerate_phrase)
     std::optional<std::uint64_t> seed;
+    std::optional<int> earlyNotes = kEarlyNotesRule;  // "early_notes" of regenerate_phrase and replace_motif; unset (only in a stored patch) = 0
     std::optional<int> program;         // 0..127; MG-1981: the plan's INSTRUMENT follows it (catalogue name or removed)
     std::optional<int> channel;         // 1..16
     std::optional<std::string> engine;  // registered strategy id ("" clears)
@@ -78,7 +83,11 @@ struct TxLoadResult {
     bool ok() const { return transaction.has_value(); }
 };
 
+// A new request: an operation that names no rule gets kEarlyNotesRule.
 TxLoadResult loadTransactionJson(std::string_view text);
+// A patch that the program stored and makes again (MG-5404): one that names no rule keeps it unset, so it gives the result and,
+// through transactionToJson, the bytes it had.
+TxLoadResult loadRecordedTransactionJson(std::string_view text);
 Json transactionToJson(const Transaction& tx);
 
 struct ScoreDiff {

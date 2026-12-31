@@ -492,6 +492,38 @@ int sectionEdits(const std::string& chartText) {
         CHECK(!pad.value().atBegin.sounding.empty());  // the boundary state names the crossing note
         CHECK(v::wholeScoreEventDiff(base, *pad.value().result, pad.value().scope) == 0);
     }
+    // MG-5404: the bass of the second chorus (bars 13-16) is written again; the first bass note of bar 17 starts 1 tick early and stays
+    {
+        v::VerbInput in = editInput(base, token);
+        in.sentence = "make the bass half as busy here";
+        in.scope.occurrenceId = "s4";
+        in.scope.lanes = {"BASS"};
+        in.scope.begin = barTick(base, 13);
+        in.scope.end = barTick(base, 17);
+        const auto breq = requestOf(in);
+        const std::string half = "BEGIN EDIT " + breq.placements.front().substr(0, breq.placements.front().find(' ')) +
+                                 "\nPAT bassHalf BASS\nG X... .... X... .... : E1\nEND EDIT\n" + contextBlock(breq) + "\nREMOVED none\n";
+        const auto lane = std::find_if(base.tracks.begin(), base.tracks.end(), [](const Track& t) { return t.name == "09 Picked bass"; });
+        CHECK(lane != base.tracks.end());
+        const auto isEarly = [&](const Note& n) { return n.start < in.scope.end && n.start + 20 >= in.scope.end && n.end() > in.scope.end; };
+        const auto early = std::find_if(lane->notes.begin(), lane->notes.end(), isEarly);
+        CHECK(early != lane->notes.end());
+        const auto got = v::checkVerbReply(breq, &base, half);
+        if (!got.ok()) std::printf("refused: %s: %s\n", got.error().code.c_str(), got.error().message.c_str());
+        CHECK(got.ok() && got.value().result);
+        Composition after = *got.value().result;
+        auto& notes = after.tracks[static_cast<std::size_t>(lane - base.tracks.begin())].notes;
+        CHECK(notes.size() < lane->notes.size());
+        const auto kept = std::find(notes.begin(), notes.end(), *early);
+        CHECK(kept != notes.end() && v::wholeScoreEventDiff(base, after, got.value().scope) == 0);
+        notes.erase(kept);
+        CHECK(v::wholeScoreEventDiff(base, after, got.value().scope) == 1);
+        // An answer whose chart does not play that note changes bar 17: refused.
+        Composition other = base;
+        for (Note& n : other.tracks[static_cast<std::size_t>(lane - base.tracks.begin())].notes)
+            if (isEarly(n)) n.pitch += 5;
+        CHECK(CODE(v::checkVerbReply(breq, &other, half), "regen.outside_scope"));
+    }
     return 0;
 }
 

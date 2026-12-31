@@ -7,6 +7,7 @@
 // refused and seam errors recorded as failed, records replay as interrupted / uncertain without resending, and locked
 // notes never change. Nothing is sent to any provider.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <string>
 
@@ -362,6 +363,53 @@ std::string reviseSelection() {
     return {};
 }
 
+// MG-5404: the first bass note of bar 5 starts 2 ticks early. Bars 5-6 made again take it with them and the person can keep the result;
+// a correction of bar 4 leaves it alone and works.
+std::string earlyFirstNote() {
+    World w;
+    CA_CHECK(w.error.empty());
+    Composition c = w.base;
+    StableId early = 0;
+    for (auto& t : c.tracks)
+        for (auto& n : t.notes)
+            if (t.name == "Bass" && n.start == 4 * kBar) {
+                n.start -= 2;
+                n.duration += 2;
+                early = n.id;
+            }
+    CA_CHECK(early);
+    auto person = DocumentBridge::attach(*w.song);
+    CA_CHECK(person.ok() && person.value().edit(c, "a little early").ok());
+    ContextActionRequest r;
+    r.action = ContextActionKind::Regenerate;
+    r.target = ContextTargetKind::Section;
+    r.context.surface = ContextSurface::Timeline;
+    r.context.fromBar = 5;
+    r.context.toBar = 6;
+    for (const auto& t : c.tracks)
+        if (t.name == "Bass") r.context.tracks = {t.id};
+    r.seed = 7;
+    auto p = w.actions->preview("main", r, false);
+    CA_CHECK(p.ok() && p.value().alternatives.size() == 1);
+    std::printf("early first note: %s %s\n", p.value().alternatives[0].outcome.c_str(), p.value().alternatives[0].reason.c_str());
+    CA_CHECK(p.value().alternatives[0].outcome == "change");
+    auto v = w.actions->create("main", r, p.value().digest, TaskActor::user());
+    CA_CHECK(v.ok() && v.value().state == ContextActionState::Stored && v.value().candidates.size() == 1);
+    auto l = loadCandidate(*w.song, v.value().candidates[0]);
+    CA_CHECK(l.ok());
+    const auto& gone = l.value().patch.remove;
+    CA_CHECK(std::find(gone.begin(), gone.end(), early) != gone.end());
+
+    ContextActionRequest softer = r;
+    softer.action = ContextActionKind::Revise;
+    softer.context.fromBar = softer.context.toBar = 4;
+    softer.edit = NativeCorrection{NativeCorrectionKind::Velocity, -10};
+    auto s = w.actions->preview("main", softer, false);
+    CA_CHECK(s.ok() && s.value().alternatives.size() == 1);
+    CA_CHECK(s.value().alternatives[0].outcome == "change" && s.value().alternatives[0].modified == 1);
+    return {};
+}
+
 ContextActionRequest providerRequest(const World& w) {
     auto r = selectionRequest(w, ContextActionKind::Regenerate);
     r.route = ContextRoute::Provider;
@@ -491,6 +539,7 @@ MG_TEST_MAIN(contextual_actions_check) {
         {"regenerate selection", regenerateSelection},
         {"vary section", varySection},
         {"revise selection", reviseSelection},
+        {"early first note", earlyFirstNote},
         {"provider route (mock seam)", providerRoute},
         {"replay", replay},
     };

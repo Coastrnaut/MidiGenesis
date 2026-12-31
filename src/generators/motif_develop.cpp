@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/theory/theory.h"
 
@@ -413,7 +414,9 @@ Result<edit::ScopedProposal> placeDevelopment(const Composition& base, std::stri
     };
     Composition result = base;
     Track& t = result.tracks[static_cast<std::size_t>(ti)];
-    std::erase_if(t.notes, [&](const Note& n) { return n.start >= scope.begin && n.start < scope.end && !protectedNote(n); });
+    const OwnedBars bars = ownedBars(base, scope.begin, scope.end);  // MG-5404: the early first note of the next bar stays
+    std::erase_if(t.notes, [&](const Note& n) { return bars.contains(n) && !protectedNote(n); });
+    fitBesideKept(notes, t.notes, bars);
     for (auto& n : notes) {
         n.id = result.allocateId();
         t.notes.push_back(n);

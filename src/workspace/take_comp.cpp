@@ -4,6 +4,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/content_hash.h"
@@ -43,12 +44,14 @@ Status TakeComp::pick(std::size_t take, StableId track, int startBar, int bars) 
     if (!from || !to)
         return Status::fail("ws.comp.track", "track " + std::to_string(track) + " is not in " + (from ? "the comp" : "take '" + takes_[take].branch + "'"));
     const Tick s = comp_.timeMap.barToTick(startBar), e = comp_.timeMap.barToTick(startBar + bars);
-    std::vector<Note> kept;
+    const OwnedBars owned = ownedBars(comp_, s, e);  // MG-5404: an early first note goes with its own bar
+    std::vector<Note> kept, taken;
     for (const auto& n : to->notes)
-        if (n.locked || n.start < s || n.start >= e) kept.push_back(n);
-    for (const auto& n : from->notes) {
-        if (n.start < s || n.start >= e) continue;
-        Note m = n;
+        if (n.locked || !owned.contains(n)) kept.push_back(n);
+    for (const auto& n : from->notes)
+        if (owned.contains(n)) taken.push_back(n);
+    fitBesideKept(taken, kept, owned);
+    for (Note m : taken) {
         m.locked = false;
         m.id = comp_.allocateId();
         kept.push_back(m);

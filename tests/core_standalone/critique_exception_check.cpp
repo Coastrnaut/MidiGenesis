@@ -37,14 +37,26 @@ struct World {
     std::optional<ws::WorkspaceService> svc;
     mgl::Document plan;
     ws::Snapshot base;
+    StableId early = 0;
 };
 
-bool setup(World& w) {
+// `earlyBar` > 0: the first note of `track` in that 1-based bar starts 2 ticks early; its id is left in w.early.
+bool setup(World& w, int earlyBar = 0, const std::string& track = {}) {
     auto parsed = mgl::parseText(kFixture);
     if (!parsed.ok()) return false;
     w.plan = *parsed.document;
     auto compiled = mgl::compile(w.plan);
     if (!compiled.ok()) return false;
+    if (earlyBar > 1) {
+        const Tick line = compiled.composition->timeMap.barToTick(earlyBar - 1);
+        for (auto& t : compiled.composition->tracks)
+            for (auto& n : t.notes)
+                if (t.name == track && n.start == line && !w.early) {
+                    n.start -= 2;
+                    n.duration += 2;
+                    w.early = n.id;
+                }
+    }
     w.svc.emplace(ws::WorkspaceService::create(w.store, "critique").take());
     auto person = ws::DocumentBridge::attach(*w.svc).take();
     if (!person.edit(*compiled.composition, "seed").ok()) return false;
@@ -191,6 +203,37 @@ int checkRefusals() {
     return 0;
 }
 
+// MG-5404: a round writes bar B again and takes B's early first note with it. That changes nothing in bar B - 1, although the note started
+// there: an exception on bar B - 1 keeps the round.
+int checkEarly() {
+    int rounds = 0;
+    for (const std::string track : {"LEAD", "BASS"})
+        for (int bar = 2; bar <= 8; ++bar) {
+            World plain;
+            CHECK(setup(plain, bar, track));
+            if (!plain.early) continue;
+            const auto free = DurableCritiqueLoop(*plain.svc).run(config(plain, "free"), 1);
+            CHECK(free.ok());
+            if (free->rounds.empty() || !free->rounds[0].kept || !free->rounds[0].candidateRevision) continue;
+            const Composition after = plain.svc->snapshotAt(*free->rounds[0].candidateRevision).value().envelope.score;
+            // The round took the early note away and changed no other note that starts in the bar before.
+            auto was = barNotes(plain.base.envelope.score, bar - 1, 1);
+            bool had = false;
+            for (auto& [id, notes] : was) had = std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; }) > 0 || had;
+            if (!had || barNotes(after, bar - 1, 1) != was) continue;
+            World w;
+            CHECK(setup(w, bar, track));
+            const auto kept = DurableCritiqueLoop(*w.svc).run(config(w, "early", {{bar - 1, 1, "wanted as it is"}}), 1);
+            CHECK(kept.ok() && kept->rounds.size() == 1);
+            std::printf("  %s bar %d: %s\n", track.c_str(), bar, kept->rounds[0].reason.c_str());
+            CHECK(kept->rounds[0].kept);
+            ++rounds;
+        }
+    CHECK(rounds > 0);
+    std::printf("critique_exception_check: OK early (%d rounds)\n", rounds);
+    return 0;
+}
+
 int checkPlanted() {
     World w;
     CHECK(setup(w));
@@ -209,6 +252,7 @@ MG_TEST_MAIN_ARGS(critique_exception_check, int argc, char** argv) {
     if (mode == "keep") return checkKeep();
     if (mode == "refusals") return checkRefusals();
     if (mode == "planted") return checkPlanted();
-    std::fprintf(stderr, "usage: critique_exception_check keep|refusals|planted\n");
+    if (mode == "early") return checkEarly();
+    std::fprintf(stderr, "usage: critique_exception_check keep|refusals|planted|early\n");
     return 2;
 }

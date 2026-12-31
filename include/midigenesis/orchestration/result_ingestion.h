@@ -25,6 +25,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/core/early_note.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -107,9 +108,16 @@ struct IngestScope {
     bool wholeSong = true;
     int fromBar = 0, toBar = 0;       // section scope: 1-based inclusive
     std::vector<std::string> tracks;  // empty = every track
-    static IngestScope song(std::string role) { return IngestScope{std::move(role), true, 0, 0, {}}; }
+    // MG-5403: how many ticks before `fromBar` a note may start and still belong to it (startsEarlyFor); 0 = none. Set for the
+    // first part of a section in the whole-song composer and, with MG-5404, for the bars that a role or a person has made again.
+    Tick earlyTicks = 0;
+    static IngestScope song(std::string role) { return IngestScope{std::move(role), true, 0, 0, {}, 0}; }
     static IngestScope bars(std::string role, int from, int to, std::vector<std::string> tracks = {}) {
-        return IngestScope{std::move(role), false, from, to, std::move(tracks)};
+        return IngestScope{std::move(role), false, from, to, std::move(tracks), 0};
+    }
+    // MG-5404: the same bars with the early first note of the first one: bars made again take it with them (core/owned_bars.h).
+    static IngestScope ownedBars(std::string role, int from, int to, std::vector<std::string> tracks = {}) {
+        return IngestScope{std::move(role), false, from, to, std::move(tracks), kMaxEarlyTicks};
     }
 };
 

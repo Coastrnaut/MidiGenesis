@@ -473,7 +473,7 @@ Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, w
     std::vector<std::string> tracks = st.spec.tracks;
     if (tracks.empty())
         for (const auto& t : music.tracks) tracks.push_back(t.name);
-    auto ingested = ingestRoleResultJson(music, IngestScope::bars(dispatch.role, st.spec.fromBar, st.spec.toBar, tracks), reply.value().roleResult);
+    auto ingested = ingestRoleResultJson(music, IngestScope::ownedBars(dispatch.role, st.spec.fromBar, st.spec.toBar, tracks), reply.value().roleResult);
     if (ingested.outcome != IngestOutcome::Accepted) {
         const std::string code = ingested.issues.empty() ? std::string("ingest.rejected") : ingested.issues.front().code;
         return recordRefusedAnswer(song, ids, st, describeRefusedAnswer(music, reply.value().roleResult, ingested.issues), code,

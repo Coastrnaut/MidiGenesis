@@ -49,6 +49,7 @@ struct StagedCampaignConfig {
     std::string name = "staged campaign";
     std::vector<StagedJob> jobs;     // 1..256
     EvolutionConfig evolution;       // defaults for jobs; seed replaced per job
+    std::optional<int> earlyNotes = kEarlyNotesRule;  // MG-5404: as in CampaignConfig; for the evolve and refine stages
     int finalists = 3;               // exported finalists (1..64)
     // MG-671: campaign guard on the evolve and refine stages (default on; "guard": false = off) and the plan's
     // recurrence ceiling ("theme": {"recurrenceCeiling": 0..1}); printed only when set. A job whose final result is

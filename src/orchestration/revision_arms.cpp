@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <tuple>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
@@ -103,9 +104,10 @@ Result<int> constraintDistance(const LocatedConstraint& c, const mgl::Document& 
     if (!span.ok()) return span.error();
     const Track* t = trackOf(song, c.track);
     if (!t) return Result<int>::fail("revision.bad_constraint", "the song has no track '" + c.track + "'");
+    const OwnedBars bars = ownedBars(song, span.value().s0, span.value().s1);  // MG-5404: a repair writes these notes
     int offending = 0, onsets = 0;
     for (const Note& n : t->notes) {
-        if (n.start < span.value().s0 || n.start >= span.value().s1) continue;
+        if (!bars.contains(n)) continue;
         ++onsets;
         if ((c.kind == "max_pitch" && n.pitch > c.bound) || (c.kind == "min_pitch" && n.pitch < c.bound)) ++offending;
     }
@@ -116,10 +118,11 @@ Result<int> constraintDistance(const LocatedConstraint& c, const mgl::Document& 
 Result<std::string> spanHash(const LocatedConstraint& c, const mgl::Document& plan, const Composition& song) {
     auto span = spanOf(c, plan);
     if (!span.ok()) return span.error();
+    const OwnedBars bars = ownedBars(song, span.value().s0, span.value().s1);  // MG-5404
     std::vector<std::string> rows;
     for (const auto& t : song.tracks)
         for (const Note& n : t.notes) {
-            if (t.name == c.track && n.start >= span.value().s0 && n.start < span.value().s1) continue;
+            if (t.name == c.track && bars.contains(n)) continue;
             rows.push_back(t.name + "|" + std::to_string(n.start) + "|" + std::to_string(n.duration) + "|" + std::to_string(n.pitch) + "|" +
                            std::to_string(n.velocity) + "|" + std::to_string(static_cast<int>(n.articulation)) + "|" + (n.locked ? "1" : "0") +
                            "|" + n.motifId);

@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 
@@ -43,13 +44,14 @@ struct MutationResult {
     int fromBar = 0, toBar = 0;
 };
 // Applies a mutation to unlocked material only; returns applied=false (candidate unchanged) when only locked material is eligible.
-MutationResult mutate(Composition& c, Mutation m, RandomStream& rng);
+// earlyNotes (MG-5404, owned_bars.h): 1 = an early first note goes with its own bar, 0 = by its start tick, as in work stored before.
+MutationResult mutate(Composition& c, Mutation m, RandomStream& rng, int earlyNotes = kEarlyNotesRule);
 
 // ---------------- MG-090 crossover ----------------
 struct CrossoverResult { Composition child; std::vector<std::string> log; std::vector<bool> fromB; };  // fromB: per section (MG-4274)
 // Section-aligned crossover: takes whole sections (all tracks) from either parent at section boundaries; tracks
 // must align by role. Repair re-sorts events, re-assigns IDs and clips notes crossing boundaries.
-Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng);
+Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng, int earlyNotes = kEarlyNotesRule);
 // MG-4274: the engine swaps of the child: each section has what the parent that gave it says about it.
 std::vector<gen::EngineSwap> crossedEngineSwaps(const Candidate& a, const Candidate& b, const CrossoverResult& crossed);
 
@@ -89,6 +91,7 @@ struct EvolutionConfig {
     // failing rule has a repair, checked again; a song that still fails gets the lowest score (never best while a
     // passing song exists) and its first counterexample is logged.
     std::vector<RuleContract> rules;
+    int earlyNotes = kEarlyNotesRule;  // MG-5404: the rule of mutate and crossover; a stored campaign gives its own number
 };
 struct EvolutionReport {
     Candidate best;
