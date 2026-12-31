@@ -96,7 +96,8 @@ The window of the region actions (Vary, Regenerate, Revise with AI) names the ac
 - **FR-001**: The plan request, Start generation (with Approve plan and generate), the Session tab (start and resume) and the region actions MUST
   name the Claude account beside the AI.
 - **FR-002**: When the account or key in use differs from the one shown, approved or stored with the run, the way MUST name both and ask, with No
-  preset. It MUST NOT record or send a request before a Yes.
+  preset. The account of an approval or of a run is named as such, because the song doesn't hold its name. It MUST NOT record or send a request
+  before a Yes.
 - **FR-003**: An account that can't be determined, now or then, MUST count as different.
 - **FR-004**: Directly before each request the account MUST be compared again with the one agreed to. On a difference the request MUST NOT be sent.
   A run then stops, keeps what arrived, and MUST NOT continue offline in place of the AI.
