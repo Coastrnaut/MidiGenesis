@@ -5,6 +5,7 @@
 // inputs (an extra statement, a list entry the page does not describe, a stale list entry) are each rejected.
 #include "mg_test_main.h"
 
+#include <cctype>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -33,7 +34,8 @@ std::vector<Statement> statementKeywords(const std::vector<GrammarProduction>& p
             for (const auto& q : productions)
                 if (q.name == term.text)
                     for (const auto& t : grammarRhsTerms(q.rhs))
-                        if (t.quote == '"' && s.keyword.empty()) s.keyword = t.text;
+                        if (t.quote != 0 && s.keyword.empty() && !t.text.empty() && std::isalpha(static_cast<unsigned char>(t.text[0])))
+                            s.keyword = t.text;  // the leading word, quoted either way ('SCALE' is read as a word)
             out.push_back(s);
         }
     }

@@ -281,7 +281,8 @@ std::string modelReferenceLintClean() { return referenceText("Every example pass
 // MG-2689: the statements the model reference leaves to docs/mgl/grammar.md (data for the completeness check only).
 const std::vector<GrammarPageOnlyStatement>& referenceGrammarPageOnly() {
     static const std::string why = "kept out of the plan prompt for its byte budget; described in docs/mgl/grammar.md";
-    static const std::vector<GrammarPageOnlyStatement> list = {{"CHANNELS", why}, {"ARRANGE", why}, {"SCALE", why}, {"TUNING", why}};
+    static const std::vector<GrammarPageOnlyStatement> list = {{"CHANNELS", why}, {"ARRANGE", why}, {"SCALE", why}, {"TUNING", why},
+                                                                       {"CUE", why}};  // CUE: grammar revision 9 (MG-2339), after the spec
     return list;
 }
 
