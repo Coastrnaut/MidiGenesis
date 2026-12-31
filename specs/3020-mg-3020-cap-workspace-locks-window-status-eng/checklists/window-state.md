@@ -9,10 +9,10 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 ## State rule
 
 - [x] CHK001 - Are the three states defined so that every window gets exactly one? [Completeness, Spec §FR-001, §FR-002]
-- [x] CHK002 - Is "never attempted" defined from recorded facts only (no request reached the transport)? [Clarity, Spec §FR-002, Clarifications]
-- [x] CHK003 - Are offline-engine windows covered, both merged and not merged? [Coverage, Spec US1 scenario 4, §FR-003]
+- [ ] CHK002 - Is "never attempted" defined from recorded facts only (no request reached the transport)? [Clarity, Spec §FR-002, Clarifications] (opened on 2026-12-31: FR-002 was changed, and what is not known now reads as unknown)
+- [ ] CHK003 - Are offline-engine windows covered, both merged and not merged? [Coverage, Spec US1 scenario 4, §FR-003] (opened on 2026-12-31: an engine window whose turn never came is now never attempted (FR-003))
 - [x] CHK004 - Are uncertain, conflicting and time-stopped-after-sending windows assigned a state? [Edge Case, Spec §Edge Cases]
-- [x] CHK005 - Are the not-sent reasons enumerated and is their precedence stated? [Clarity, Spec §FR-004, Clarifications]
+- [ ] CHK005 - Are the not-sent reasons enumerated and is their precedence stated? [Clarity, Spec §FR-004, Clarifications] (opened on 2026-12-31: the order and the meaning of halt and budget were changed (FR-004))
 
 ## Response linkage
 
@@ -22,7 +22,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Compatibility and workspace rules
 
-- [x] CHK009 - Is it required that existing fields keep their values and that old records keep reading with the old counts? [Consistency, Spec §FR-005, §FR-006]
+- [ ] CHK009 - Is it required that existing fields keep their values and that old records keep reading with the old counts? [Consistency, Spec §FR-005, §FR-006] (opened on 2026-12-31: FR-006 now names one corrected class, and FR-005 the run without windows)
 - [x] CHK010 - Is it stated that no provider is contacted and nothing is resent to decide a state? [Completeness, Spec §FR-006, Assumptions]
 
 ## Privacy

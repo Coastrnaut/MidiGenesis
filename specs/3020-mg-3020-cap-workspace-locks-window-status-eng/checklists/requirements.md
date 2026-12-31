@@ -15,18 +15,18 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
+- [ ] Success criteria are measurable (opened on 2026-12-31: SC-004 to SC-007 are newer than the tick)
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
+- [ ] Edge cases are identified (opened on 2026-12-31: the declined request, the window with nothing to play and the unknown state are newer than the tick)
+- [ ] Scope is clearly bounded (opened on 2026-12-31: the command and the song tool came in with ruling 454)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] All functional requirements have clear acceptance criteria (opened on 2026-12-31: FR-007 and FR-008 are newer than the tick)
+- [ ] User scenarios cover primary flows (opened on 2026-12-31: the answers of the command and the tool are newer than the tick)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened on 2026-12-31: SC-006 and SC-007 have no build and no run yet)
 - [x] No implementation details leak into specification
 
 ## Notes

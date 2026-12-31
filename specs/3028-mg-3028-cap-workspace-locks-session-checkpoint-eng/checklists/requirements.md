@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
+- [ ] Requirements are testable and unambiguous (opened on 2026-12-31: FR-006 and an edge case contradicted each other on a cancel during the review; the new texts need a reader)
+- [ ] Success criteria are measurable (opened on 2026-12-31: SC-001, SC-002 and SC-005 were changed and SC-006 is new)
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
-- [x] Edge cases are identified
-- [x] Scope is clearly bounded
+- [ ] Edge cases are identified (opened on 2026-12-31: the cancel during the review and the last playable section with an earlier gap are new)
+- [ ] Scope is clearly bounded (opened on 2026-12-31: the command and the tool came into this feature with ruling 580)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
-- [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] All functional requirements have clear acceptance criteria (opened on 2026-12-31: FR-006 to FR-008 are newer than the tick)
+- [ ] User scenarios cover primary flows (opened on 2026-12-31: the command and the tool are newer than the tick)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened on 2026-12-31: SC-005 and SC-006 have no build and no run yet)
 - [x] No implementation details leak into specification
 
 ## Notes

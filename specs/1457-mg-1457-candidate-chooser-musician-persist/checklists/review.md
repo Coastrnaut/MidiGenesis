@@ -10,25 +10,25 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 - [x] CHK001 Are both modes (salvage on, salvage off) specified with their outcomes? [Completeness, Spec §FR-001, §FR-003]
 - [x] CHK002 Is the plan-stage failure case specified? [Completeness, Spec §FR-004]
-- [x] CHK003 Are the contents of the failure report (stage, code, message, kept drafts) listed? [Completeness, Spec §FR-001]
+- [ ] CHK003 Are the contents of the failure report (stage, code, message, kept drafts) listed? [Completeness, Spec §FR-001] (opened on 2026-12-31: FR-001 now also names the unfinished draft of the failed stage)
 
 ## Requirement Clarity
 
 - [x] CHK004 Is "the arrangement step" defined in terms of the compose's stages? [Clarity, Spec §Clarifications]
-- [x] CHK005 Is "stage failure" distinguished from window-level outcomes? [Clarity, Spec §Clarifications]
+- [ ] CHK005 Is "stage failure" distinguished from window-level outcomes? [Clarity, Spec §Clarifications] (opened on 2026-12-31: the parts written before the failure in the same stage are newer than the tick)
 
 ## Requirement Consistency
 
-- [x] CHK006 Are the budget-refusal edge case and the stage-failure definition consistent? [Consistency, Spec §Edge Cases, §Clarifications]
+- [ ] CHK006 Are the budget-refusal edge case and the stage-failure definition consistent? [Consistency, Spec §Edge Cases, §Clarifications] (opened on 2026-12-31: FR-006 and the clarifications of 2026-12-31 are newer than the tick)
 - [x] CHK007 Is the JSON-unchanged rule consistent with FR-003? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [x] CHK008 Are the outcomes countable (all kept drafts named, SMF exported, same error when off)? [Measurability, Spec §SC-001..003]
+- [ ] CHK008 Are the outcomes countable (all kept drafts named, SMF exported, same error when off)? [Measurability, Spec §SC-001..003] (opened on 2026-12-31: SC-004 is newer than the tick)
 
 ## Scope and Splits
 
-- [x] CHK009 Are the three studio-window acceptance tests assigned to named splits with their core dependencies? [Scope, Spec §Scope of this feature]
+- [ ] CHK009 Are the three studio-window acceptance tests assigned to named splits with their core dependencies? [Scope, Spec §Scope of this feature] (opened on 2026-12-31: the three tests are no longer splits but open parts of this feature; AC-1, AC-2 and AC-4 are not built)
 
 ## Non-Functional and Safety
 
