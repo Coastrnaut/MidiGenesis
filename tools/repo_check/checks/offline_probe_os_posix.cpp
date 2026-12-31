@@ -325,6 +325,12 @@ std::string resolveProgram(const std::string& prog) {
 // ---- Observer ------------------------------------------------------------------------------------------------------
 struct Observer::Impl {};
 
+namespace {
+// An orphan gets a new parent here, so a parent id always names the living parent and no start time has to decide: every
+// process counts as started at the same moment, which walkTree takes in.
+StartTime sameMoment(unsigned long /*pid*/) { return 0ULL; }
+}  // namespace
+
 #if defined(__APPLE__)
 Observer::Observer() : impl_(std::make_unique<Impl>()) {
     if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
@@ -340,23 +346,14 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-std::set<unsigned long> Observer::descendants(unsigned long root) {
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/) {
     std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     for (pid_t pid : allPids()) {
         proc_bsdinfo bi{};
         if (pid <= 0 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bi, sizeof bi) != static_cast<int>(sizeof bi)) continue;
         parent.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
     }
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent)
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                found.insert(pid);
-                grew = true;
-            }
-    }
-    return found;
+    return walkTree(root, sameMoment(root), parent, sameMoment);
 }
 #else
 Observer::Observer() : impl_(std::make_unique<Impl>()) {
@@ -374,7 +371,7 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-std::set<unsigned long> Observer::descendants(unsigned long root) {
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/) {
     std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     std::error_code ec;
     for (fs::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
@@ -391,16 +388,7 @@ std::set<unsigned long> Observer::descendants(unsigned long root) {
         if (!(ss >> state >> ppid)) continue;
         parent.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
     }
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent)
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                found.insert(pid);
-                grew = true;
-            }
-    }
-    return found;
+    return walkTree(root, sameMoment(root), parent, sameMoment);
 }
 #endif
 
@@ -531,6 +519,8 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
 Child::~Child() = default;
 
 unsigned long Child::pid() const { return impl_->pid > 0 ? static_cast<unsigned long>(impl_->pid) : 0; }
+
+StartTime Child::startTime() const { return sameMoment(pid()); }
 
 bool Child::wait(double seconds) {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds <= 0 ? 0 : seconds);

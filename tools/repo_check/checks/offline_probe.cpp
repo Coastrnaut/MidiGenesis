@@ -289,9 +289,9 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
             }
             try {
                 if (i % kPidRefreshEvery == 0) {
-                    auto d = tables.descendants(proc.pid());
+                    const off::Walk d = tables.descendants(proc.pid(), proc.startTime());
                     std::lock_guard<std::mutex> lk(mu);
-                    pids.insert(d.begin(), d.end());
+                    pids.insert(d.pids.begin(), d.pids.end());
                 }
                 const auto rows = tables.rows();
                 std::lock_guard<std::mutex> lk(mu);
@@ -681,6 +681,12 @@ bool hasListenerViolation(const Value& rec) {
     return false;
 }
 
+// The client case, as a pure function over the watch record, the sink's count and the sink's port: "" when it passes.
+std::string clientVerdict(const Value& rec, int /*attempts*/, int /*sinkPort*/) {
+    if (!rec["ok"].boolean()) return "a loopback client connection under the listener rule was flagged";
+    return "";
+}
+
 int mcpListeners(const Context& ctx, const Opts& o) {
     const auto opt = [&](const char* k) {
         auto it = o.values.find(k);
@@ -719,7 +725,8 @@ int mcpListeners(const Context& ctx, const Opts& o) {
     {
         off::ProxySink sink;
         const Value r = watch(childArgs(ctx, {"child", "connect", std::to_string(sink.port())}), true, 0, 30, std::nullopt, {}, true);
-        results.push_back({"client", r["ok"].boolean(), "a loopback client connection under the listener rule was flagged", r});
+        const std::string why = clientVerdict(r, sink.attempts(), sink.port());
+        results.push_back({"client", why.empty(), why, r});
     }
     std::string failed;
     for (const auto& r : results) {
@@ -876,6 +883,61 @@ void selfTest(Cases& c, const Context&) {
         c.expect(std::string("listener-rule/") + k.name + "/with-rule", isViolation(cls, l, true, true) == k.withRule, "wrong verdict with the rule");
         c.expect(std::string("listener-rule/") + k.name + "/without-rule", isViolation(cls, l, true, false) == k.withoutRule,
                  "wrong verdict without the rule");
+    }
+    // The process tree: only a process known to have started after its parent is taken in. A parent id is reused, so the
+    // orphans of an older process can name the watched program; one whose start time cannot be read is counted, not taken in.
+    {
+        using Pairs = std::vector<std::pair<unsigned long, unsigned long>>;
+        using Times = std::map<unsigned long, unsigned long long>;
+        using Pids = std::set<unsigned long>;
+        const auto walk = [](off::StartTime rootTime, const Pairs& parents, const Times& times) {
+            return off::walkTree(100, rootTime, parents, [&](unsigned long p) {
+                const auto it = times.find(p);
+                return it == times.end() ? off::StartTime() : off::StartTime(it->second);
+            });
+        };
+        const auto tree = [&](const char* name, const off::Walk& got, const Pids& pids, const Pids& skipped) {
+            const auto text = [](const Pids& s) {
+                std::string t;
+                for (const auto p : s) t += std::to_string(p) + " ";
+                return t;
+            };
+            c.expect(std::string("tree/") + name, got.pids == pids && got.skipped == skipped,
+                     "taken in: " + text(got.pids) + "; skipped: " + text(got.skipped));
+        };
+        // the grandchild stands before its parent in the table: the order of the table must not matter
+        tree("child-and-grandchild", walk(50, {{102, 101}, {101, 100}, {7, 1}}, {{101, 60}, {102, 70}, {7, 80}}), {100, 101, 102}, {});
+        tree("child-of-the-same-moment", walk(50, {{101, 100}}, {{101, 50}}), {100, 101}, {});
+        tree("older-orphan-with-child", walk(50, {{201, 100}, {202, 201}}, {{201, 40}, {202, 60}}), {100}, {});
+        tree("orphan-without-a-time", walk(50, {{201, 100}, {202, 201}}, {{202, 60}}), {100}, {201});
+        tree("grandchild-without-a-time", walk(50, {{101, 100}, {102, 101}}, {{101, 60}}), {100, 101}, {102});
+        tree("older-grandchild", walk(50, {{101, 100}, {102, 101}}, {{101, 60}, {102, 55}}), {100, 101}, {});
+        tree("root-without-a-time", walk(std::nullopt, {{101, 100}}, {{101, 60}, {100, 50}}), {100}, {101});
+        tree("held-time-of-the-root-counts", walk(50, {{101, 100}}, {{101, 60}, {100, 90}}), {100, 101}, {});
+    }
+    // The client case of mcp-listeners: it passes only when the child's own connection to the sink was seen, once.
+    {
+        const auto client = [](const std::string& endpoints, const std::string& violations, bool ok) {
+            return *py::loads("{\"root_pid\": 100, \"ok\": " + std::string(ok ? "true" : "false") + ", \"endpoints\": [" + endpoints +
+                              "], \"violations\": [" + violations + "]}");
+        };
+        const auto end = [](int pid, const std::string& remote) {
+            return "{\"proto\": \"tcp4\", \"pid\": " + std::to_string(pid) +
+                   ", \"state\": \"ESTABLISHED\", \"local\": \"127.0.0.1:5000\", \"remote\": \"" + remote + "\", \"class\": \"loopback\"}";
+        };
+        const std::string own = end(100, "127.0.0.1:4321");
+        const auto passes = [&](const char* name, const Value& rec, int attempts, bool want) {
+            const std::string why = clientVerdict(rec, attempts, 4321);
+            c.expect(std::string("client/") + name, why.empty() == want, why.empty() ? "passed" : why);
+        };
+        passes("own-connection-passes", client(own, "", true), 1, true);
+        passes("nothing-seen-fails", client("", "", true), 1, false);
+        passes("no-attempt-fails", client(own, "", true), 0, false);
+        passes("second-attempt-fails", client(own, "", true), 2, false);
+        passes("only-another-process-fails", client(end(101, "127.0.0.1:4321"), "", true), 1, false);
+        passes("only-another-port-fails", client(end(100, "127.0.0.1:4322"), "", true), 1, false);
+        passes("violation-fails", client(own, own, true), 1, false);
+        passes("not-ok-fails", client(own, "", false), 1, false);
     }
     c.expect("classify/mapped-text-of-python-3.12", classify("tcp6", "ESTABLISHED", "::ffff:7f00:1", "::ffff:7f00:1") == "loopback",
              "::ffff:7f00:1 not loopback");

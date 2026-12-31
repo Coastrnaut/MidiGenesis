@@ -7,6 +7,7 @@
 // through ctypes; the POSIX implementation in offline_probe_os_posix.cpp (MG-988) reads /proc on Linux, and reports the
 // observer unavailable (exit 2) when the /proc tables cannot be read.
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <set>
@@ -32,6 +33,32 @@ struct Row {
     int rport = 0;
 };
 
+// A process start time in the host's own unit; empty when it cannot be read (the process has ended or is protected).
+using StartTime = std::optional<unsigned long long>;
+
+struct Walk {
+    std::set<unsigned long> pids;     // the root and every descendant taken in
+    std::set<unsigned long> skipped;  // named a watched process as its parent, but a start time that decides it is unreadable
+};
+
+// The process tree below root, from (pid, parent pid) pairs. Pure, so the self-test can plant any table.
+inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<std::pair<unsigned long, unsigned long>>& parents,
+                     const std::function<StartTime(unsigned long)>& startOf) {
+    Walk w;
+    w.pids.insert(root);
+    for (bool grew = true; grew;) {
+        grew = false;
+        for (const auto& [pid, ppid] : parents) {
+            if (pid == ppid || !w.pids.count(ppid) || w.pids.count(pid)) continue;
+            const StartTime own = startOf(pid), parent = ppid == root ? rootTime : startOf(ppid);
+            if (own && parent && *own < *parent) continue;
+            w.pids.insert(pid);
+            grew = true;
+        }
+    }
+    return w;
+}
+
 class Observer {
 public:
     Observer();  // throws Unavailable
@@ -39,7 +66,8 @@ public:
     Observer(const Observer&) = delete;
     Observer& operator=(const Observer&) = delete;
     std::vector<Row> rows();                            // every TCP/UDP row on the machine; throws Unavailable
-    std::set<unsigned long> descendants(unsigned long root);  // root plus every live descendant (creation-time rule)
+    // root and its live descendants by walkTree; rootTime is Child::startTime of the watched program
+    Walk descendants(unsigned long root, StartTime rootTime);
 
 private:
     struct Impl;
@@ -60,6 +88,7 @@ public:
     Child(const Child&) = delete;
     Child& operator=(const Child&) = delete;
     unsigned long pid() const;
+    StartTime startTime() const;  // read through the handle this object holds, so also after the program has ended
     bool wait(double seconds);  // false on timeout
     void kill();                // terminate with exit code 1 (Python Popen.kill) and wait
     long long exitCode() const;

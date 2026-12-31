@@ -150,14 +150,18 @@ std::string list2cmdline(const std::vector<std::string>& argv) {
     return result;
 }
 
-std::optional<unsigned long long> creationTime(DWORD pid) {
+StartTime creationTimeOf(HANDLE process) {
+    FILETIME t[4];
+    if (!GetProcessTimes(process, &t[0], &t[1], &t[2], &t[3])) return std::nullopt;
+    return (static_cast<unsigned long long>(t[0].dwHighDateTime) << 32) | t[0].dwLowDateTime;
+}
+
+StartTime creationTime(DWORD pid) {
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
     if (!h) return std::nullopt;
-    FILETIME t[4];
-    const BOOL ok = GetProcessTimes(h, &t[0], &t[1], &t[2], &t[3]);
+    const StartTime t = creationTimeOf(h);
     CloseHandle(h);
-    if (!ok) return std::nullopt;
-    return (static_cast<unsigned long long>(t[0].dwHighDateTime) << 32) | t[0].dwLowDateTime;
+    return t;
 }
 
 }  // namespace
@@ -224,36 +228,23 @@ std::vector<Row> Observer::rows() {
     return out;
 }
 
-std::set<unsigned long> Observer::descendants(unsigned long root) {
+Walk Observer::descendants(unsigned long root, StartTime rootTime) {
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE || !snap) return {root};
-    std::vector<std::pair<DWORD, DWORD>> parent;  // snapshot order (pid, parent pid)
+    if (snap == INVALID_HANDLE_VALUE || !snap) return {{root}, {}};
+    std::vector<std::pair<unsigned long, unsigned long>> parent;  // snapshot order (pid, parent pid)
     PROCESSENTRY32W e{};
     e.dwSize = sizeof e;
     for (BOOL ok = Process32FirstW(snap, &e); ok; ok = Process32NextW(snap, &e))
         parent.emplace_back(e.th32ProcessID, e.th32ParentProcessID);
     CloseHandle(snap);
     // Windows does not reparent orphans: an unrelated older process can carry a parent id that has since been reused
-    // for the watched program. A child is only accepted if it was created after its claimed parent.
-    std::map<DWORD, std::optional<unsigned long long>> created;
-    auto ctime = [&](DWORD p) {
+    // for the watched program. walkTree compares the creation times.
+    std::map<unsigned long, StartTime> created;
+    return walkTree(root, rootTime, parent, [&](unsigned long p) {
         auto it = created.find(p);
         if (it == created.end()) it = created.emplace(p, creationTime(p)).first;
         return it->second;
-    };
-    std::set<unsigned long> found = {root};
-    for (bool grew = true; grew;) {
-        grew = false;
-        for (const auto& [pid, ppid] : parent) {
-            if (found.count(ppid) && !found.count(pid) && pid != ppid) {
-                const auto c = ctime(pid), pc = ctime(ppid);
-                if (c && pc && *c < *pc) continue;
-                found.insert(pid);
-                grew = true;
-            }
-        }
-    }
-    return found;
+    });
 }
 
 // ---- Child ---------------------------------------------------------------------------------------------------------
@@ -340,6 +331,8 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
 Child::~Child() = default;
 
 unsigned long Child::pid() const { return impl_->pi.dwProcessId; }
+
+StartTime Child::startTime() const { return creationTimeOf(impl_->pi.hProcess); }
 
 bool Child::wait(double seconds) {
     const DWORD ms = seconds <= 0 ? 0 : static_cast<DWORD>(seconds * 1000.0);
