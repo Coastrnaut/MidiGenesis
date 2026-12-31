@@ -17,6 +17,17 @@ mg_apply_flags(r6_seed_variance_check)
 add_test(NAME core.r6_seed_variance COMMAND mg_core_tests r6_seed_variance_check)
 set_tests_properties(core.r6_seed_variance PROPERTIES PASS_REGULAR_EXPRESSION "r6_seed_variance_check: OK")
 
+# MG-2309 (extends MG-085, source R8-036) backlog.r8_036.ac01: between-seed and between-plan fingerprint distances on planted
+# songs; backlog.r8_036.ac01_planted: five planted faults rejected by the same validator. Qt-free, no provider.
+# backlog.r8_036.ac01_cli (tests/cli/CMakeLists.txt) runs the validator on the real answer (mode file).
+mg_test_program(mg_core_tests seed_plan_distance_check core_standalone/seed_plan_distance_check.cpp)
+target_link_libraries(seed_plan_distance_check PRIVATE mg_core)
+mg_apply_flags(seed_plan_distance_check)
+add_test(NAME backlog.r8_036.ac01 COMMAND mg_core_tests seed_plan_distance_check ac01)
+set_tests_properties(backlog.r8_036.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "seed_plan_distance_check ac01: OK")
+add_test(NAME backlog.r8_036.ac01_planted COMMAND mg_core_tests seed_plan_distance_check planted)
+set_tests_properties(backlog.r8_036.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "seed_plan_distance_check planted: OK [(]5 rejected[)]")
+
 # MG-2630 (extends MG-667) backlog.r8_357.ac01: the seed-aware comparison and the sample statement of the single-sample
 # comparison reports (MCP evaluate.compare through the tool registry, the evaluate_compare role tool, MG-502);
 # backlog.r8_357.ac02: the per-leap response report. Qt-free, no provider.

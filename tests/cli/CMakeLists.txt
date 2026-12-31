@@ -1554,6 +1554,16 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2309: `studio analyze seeds --compare` through midigenesis_ws (cmake -P, offline): pair counts, means checked by
+# seed_plan_distance_check (mode file), the rest of the answer unchanged, refusals before any song is made.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.r8_036.ac01_cli
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_036_ac01_cli"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_seeds/seed_plan_distance.cmake")
+    set_tests_properties(backlog.r8_036.ac01_cli PROPERTIES PASS_REGULAR_EXPRESSION "seed_plan_distance ac01_cli: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-2630 (extends MG-667): studio analyze seeds-compare and studio analyze leaps through both hosts (cmake -P, offline).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     foreach(_mg2630 IN ITEMS seeds_compare leaps)
