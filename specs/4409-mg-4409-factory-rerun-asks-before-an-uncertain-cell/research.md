@@ -42,3 +42,11 @@ All findings are read in the code of 02ccc5a8ff, not reproduced.
 
 - **Decision**: `rerunSelected` believes its table for the question, the runner believes the folder. A refusal `factory.rerun_uncertain` makes the page read the folder again.
 - **Rationale**: the page's table can be older than the folder when the command line works on the same run.
+
+## R7 What changed on main since (2026-12-31)
+
+- **Decision**: `--pay-again` of MG-1373 gives both yeses on the command line; `RunOptions` keeps two (`payAgain`, `acceptUncertain`).
+- **Rationale**: the studio asks two different questions. A yes to "nobody knows how it ended" isn't a yes to "the answer is stored"; so the runner still says when it finds an answer.
+- **Alternatives considered**: one yes in `RunOptions`: the studio would then pay for a song whose answer has been found after the question.
+- Tests that rerun an uncertain song and now give the yes: factory_run_check (interrupted cell; MG-5006 "ended before the stop"), factory_ended_now_check ("only"),
+  factory_reply_recovery_check (changed reply, no receipt), test_factory_held_files (E), test_factory_stop_key (the ended rerun), factory_ask.cmake (song 4). Their other claims stay.

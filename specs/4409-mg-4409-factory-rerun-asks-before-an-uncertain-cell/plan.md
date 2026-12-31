@@ -7,7 +7,7 @@
 ## Summary
 
 One check in the shared runner `runFactory` refuses a rerun whose song reads uncertain, unless the run options say that a person accepted it. The command sets that from
-`--accept-uncertain`, the studio from the yes to its own question. The check runs before a route is resolved (so before any program starts) and again after the runner lock
+`--pay-again`, the studio from the yes to its own question. The check runs before a route is resolved (so before any program starts) and again after the runner lock
 was taken and dead sends were marked. `--detach` asks the same function before it starts the runner.
 
 ## Technical Context
@@ -62,7 +62,7 @@ specs/4409-mg-4409-factory-rerun-asks-before-an-uncertain-cell/
 ```text
 include/midigenesis/ai/factory.h      RunOptions.acceptUncertain; the function that says whether a rerun needs the acceptance
 src/ai/factory/factory_run.cpp        that function; the two checks in runFactory (beside safetyStopOf, and after recoverSending); the event line
-src/cli/factory_batch_cli.cpp         --accept-uncertain (flag, only for rerun); the option named in the refusal; --detach asks first; the dry-run line; the help
+src/cli/factory_batch_cli.cpp         --pay-again (flag, only for rerun); the option named in the refusal; --detach asks first; the dry-run line; the help
 src/gui/factory_run_page.cpp          rerunSelected hands the yes to launch; a refusal refreshes the table
 docs/cli/README.md                    rerun, uncertain and cli.network sections
 docs/guides/troubleshooting.md        "After a crash"

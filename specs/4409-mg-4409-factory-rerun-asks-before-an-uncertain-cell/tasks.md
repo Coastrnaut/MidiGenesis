@@ -13,7 +13,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Read every rerun in tests/core_standalone/factory_run_check.cpp (the lines in research.md R5) and note in the commit message which of them rerun an uncertain song
-- [ ] T002 Tell the lead before the merge that `factory rerun` needs `--accept-uncertain` for uncertain songs from this version on (docs/cli/README.md names it), so that Music hears it before a new program is used
+- [ ] T002 Tell the lead before the merge that `factory rerun` needs `--pay-again` for uncertain songs from this version on (docs/cli/README.md names it), so that Music hears it before a new program is used
 
 ## Phase 2: Foundational
 
@@ -25,11 +25,11 @@
 
 **Independent Test**: cli.factory_rerun_uncertain and the new cases of core.factory_run.
 
-- [ ] T004 [US1] tests/cli/factory/test_factory_rerun_uncertain.cpp (new) and its CTest cli.factory_rerun_uncertain in tests/cli/CMakeLists.txt: a planted uncertain song; the command typed in `midigenesis` (mock route) and in `midigenesis_ws` (stand-in for Claude Code that counts all starts, version and help questions too): exit 2, `factory.rerun_uncertain`, the words "may already have been paid for" and `--accept-uncertain`, count 0, no attempt-2; with `--detach` the same and no runner.log; with `--accept-uncertain` one send, attempt-2 with the planned text, attempt-1 byte for byte as before (FR-001 to FR-004)
+- [ ] T004 [US1] tests/cli/factory/test_factory_rerun_uncertain.cpp (new) and its CTest cli.factory_rerun_uncertain in tests/cli/CMakeLists.txt: a planted uncertain song; the command typed in `midigenesis` (mock route) and in `midigenesis_ws` (stand-in for Claude Code that counts all starts, version and help questions too): exit 2, `factory.rerun_uncertain`, the words "may already have been paid for" and `--pay-again`, count 0, no attempt-2; with `--detach` the same and no runner.log; with `--pay-again` one send, attempt-2 with the planned text, attempt-1 byte for byte as before (FR-001 to FR-004)
 - [ ] T005 [US1] tests/core_standalone/factory_run_check.cpp: the same on `runFactory` with a counting route and a resolver that notes every call (0 calls on refusal); a send of another runner that dies between the two looks (its lock is removed inside the resolver) is refused after the lock with 0 sends (FR-004); one `uncertain_accepted` line with cell, try and new try after an accepted send, none after a start that fails before the send (FR-008)
 - [ ] T006 [US1] src/ai/factory/factory_run.cpp: the function over `cellStates(run, runnerAlive(...))`, the first check beside `safetyStopOf` and the second after `recoverSending`, code and message of contracts/rerun-refusal.md
 - [ ] T007 [US1] src/ai/factory/factory_run.cpp: the event line `uncertain_accepted` beside the `start` line of the new try
-- [ ] T008 [US1] src/cli/factory_batch_cli.cpp: the flag `--accept-uncertain`; the sentence that names it added to the refusal; `--detach` asks the function before it starts the runner and hands the option on
+- [ ] T008 [US1] src/cli/factory_batch_cli.cpp: the flag `--pay-again`; the sentence that names it added to the refusal; `--detach` asks the function before it starts the runner and hands the option on
 - [ ] T009 [US1] src/cli/factory_batch_cli.cpp: the line of the dry run (FR-010) and the help text of `rerun`; the dry-run case in tests/cli/factory/test_factory_rerun_uncertain.cpp
 
 ## Phase 4: User Story 2 - Everything else starts as before (P1)
@@ -38,7 +38,7 @@
 
 **Independent Test**: the cases below in the two test files.
 
-- [ ] T010 [US2] tests/cli/factory/test_factory_rerun_uncertain.cpp: a held, a failed and a refused song each rerun without the option with one send (FR-005); `factory run --accept-uncertain`, and the same with plan, interleave and status: exit 2, `cli.usage`, 0 sends (FR-006)
+- [ ] T010 [US2] tests/cli/factory/test_factory_rerun_uncertain.cpp: a held, a failed and a refused song each rerun without the option with one send (FR-005); `factory run --pay-again`, and the same with plan, interleave and status: exit 2, `cli.usage`, 0 sends (FR-006)
 - [ ] T011 [US2] tests/core_standalone/factory_run_check.cpp: a batch of three songs with one uncertain, attended and unattended: two sends, exit code 3, the uncertain song's files unchanged (FR-007); safety stop and live runner answer as before with the option set
 - [ ] T012 [US2] src/cli/factory_batch_cli.cpp: refuse the option for every command except `rerun`, before anything is read
 - [ ] T013 [US2] tests/core_standalone/factory_run_check.cpp: give the acceptance to the existing reruns of uncertain songs found in T001; no other claim of these tests changes

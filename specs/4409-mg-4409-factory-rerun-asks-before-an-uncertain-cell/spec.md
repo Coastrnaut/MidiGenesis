@@ -28,7 +28,7 @@ No person was asked by this session. Each answer is the careful and reversible d
 
 - Q: Does the command ask a question in the terminal, or refuse? → A: It refuses and names the option that accepts the risk. A question would hang a
   script or a detached start; a refusal ends at once and is the same for a person and a script.
-- Q: What is the option called? → A: `--accept-uncertain`, beside `accept-join` and `accept-retry`.
+- Q: What is the option called? → A: `--accept-uncertain`, beside `accept-join` and `accept-retry`. (Replaced on 2026-12-31: `--pay-again`, see below.)
 - Q: Where is the check? → A: In the shared runner, so `midigenesis`, `midigenesis_ws` and the studio cannot differ. The studio hands over the
   person's yes to its own question; it asks no second one.
 - Q: Which try decides when a song has several? → A: The last one, as in the studio's table. A person who accepted the risk for try 1 and whose
@@ -41,6 +41,19 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Must the person name the try whose risk they accept? → A: No. One command is one send, and the message before it named the song. The event log names the try.
 - Q: Which exit code? → A: 2, as for every refusal of `factory`; 3 stays "a song is uncertain or failed" after a run.
 - Q: Do the "next" lines in the status change? → A: No. They name `factory rerun --cell N`; the refusal then is the question. Records keep their bytes.
+
+### Session 2026-12-31
+
+MG-1373 is on main since this specification was written. It has the option `--pay-again` for a song whose answer is stored, and MG-4833 refuses every rerun of a song whose record is
+lost. Each answer is the careful and reversible default.
+
+- Q: One option or two? → A: One, `--pay-again`. For the person both questions are the same: pay for this song a second time? Two options would make them guess which one is meant,
+  and a script would soon give both. It isn't in any file, so the name can change until the feature joins.
+- Q: A song without a known end whose answer is stored? → A: `factory.reply_stored` of MG-1373 answers, not this refusal: the song needs no second send at all.
+- Q: A song whose record can't be read? → A: `factory.safety_stop_unknown` of MG-4833, before this check, and `--pay-again` doesn't lift it: nobody knows whether Claude's safety check
+  stopped the song.
+- Q: A song that a usage limit stopped after a first answer (MG-4745)? → A: It has a known end, so the command sends it without the option. The studio asks its own question. This is a
+  difference between the two; it is written down here and not changed by this feature.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -56,11 +69,11 @@ may already have been paid for, that the account should be checked, and which op
 **Acceptance Scenarios**:
 
 1. **Given** song 1 is uncertain, **When** the person types `factory rerun --cell 1`, **Then** the command ends with exit code 2 and the code
-   `factory.rerun_uncertain`, the message says that the song may already have been paid for and names `--accept-uncertain`, nothing was sent, no program was started
+   `factory.rerun_uncertain`, the message says that the song may already have been paid for and names `--pay-again`, nothing was sent, no program was started
    and no new try exists.
 2. **Given** the same folder, **When** the command is typed in `midigenesis_ws` instead of `midigenesis`, **Then** the answer is the same.
 3. **Given** the same, **When** `--detach` is added, **Then** the person gets the refusal at once in the terminal and no runner starts.
-4. **Given** song 1 is uncertain, **When** the person types the command with `--accept-uncertain`, **Then** exactly one send goes out, as the next try with
+4. **Given** song 1 is uncertain, **When** the person types the command with `--pay-again`, **Then** exactly one send goes out, as the next try with
    the same text, and the first try's files stay as they were.
 5. **Given** scenario 4, **When** the run folder's event log is read, **Then** it names the song, the uncertain try and that its possible second charge was accepted.
 
@@ -82,7 +95,7 @@ Songs with a known end are rerun without the option, and running batches notice 
    that were not tried and leaves the uncertain one, with no question and no new exit code.
 4. **Given** a live runner that is sending song 1, **When** song 1 is rerun with or without the option, **Then** the answer is
    `factory.runner_busy`, as today.
-5. **Given** `factory run ... --accept-uncertain`, **When** it is typed, **Then** it is refused as wrong use and nothing is sent.
+5. **Given** `factory run ... --pay-again`, **When** it is typed, **Then** it is refused as wrong use and nothing is sent.
 
 ---
 
@@ -102,7 +115,8 @@ Songs with a known end are rerun without the option, and running batches notice 
 
 - The runner dies between the first look and the start: the check is made again after the folder is taken over, so a send that lost its runner is uncertain
   by then and is refused.
-- The record of the try cannot be read: the state is unknown, and unknown counts as uncertain here.
+- The record of the try can't be read: refused with `factory.safety_stop_unknown` (MG-4833), with and without the option.
+- The answer of the try is stored although its record never ended: `factory.reply_stored` (MG-1373). A stored file that doesn't fit its receipt is no answer; then the song is uncertain.
 - A number that is not in the plan, or a song without a try: refused with `factory.rerun`, as today.
 - The option is given and the start then fails before the send (no approval, usage limit, QUIET): nothing was sent; the acceptance is recorded only with the try it
   belongs to, so the next start needs the option again.
@@ -114,12 +128,12 @@ Songs with a known end are rerun without the option, and running batches notice 
 - **FR-001**: A rerun of a song whose last try is uncertain MUST be refused with the code `factory.rerun_uncertain` unless the person accepted this in the same command.
   Nothing is sent, no program is started, no try is added.
 - **FR-002**: The message MUST say, in this order: that the song's last send has no known end and may already have been paid for; that nothing was sent now; to check
-  the account; and, on the command line, that `--accept-uncertain` sends it once more and can cost it a second time (the studio asks its own question instead).
-- **FR-003**: With `--accept-uncertain` the song MUST be sent exactly once, as its next try with the planned text. All other checks (approval, usage, login, QUIET, safety stop) hold as before.
+  the account; and, on the command line, that `--pay-again` sends it once more and can cost it a second time (the studio asks its own question instead).
+- **FR-003**: With `--pay-again` the song MUST be sent exactly once, as its next try with the planned text. All other checks (approval, usage, login, QUIET, safety stop) hold as before.
 - **FR-004**: The rule MUST hold in every program that can rerun a song: `midigenesis`, `midigenesis_ws` (also with `--detach` and `--unattended`) and the studio. It is one check, made before
   any program is started and again after the folder was taken over.
 - **FR-005**: Held, failed and refused songs MUST be rerun as before, without the option.
-- **FR-006**: `--accept-uncertain` MUST be refused as wrong use with every other `factory` command.
+- **FR-006**: `--pay-again` MUST be refused as wrong use with every other `factory` command.
 - **FR-007**: `factory run` and `factory interleave` MUST behave as before in every way: no question, no new refusal, no new exit code, never a second send.
 - **FR-008**: The accepted risk MUST be written into the run folder's event log with song, uncertain try and new try.
 - **FR-009**: The studio MUST ask once (the words of MG-3914 stay) and pass the yes on; if the folder says uncertain although the page did not, it MUST send nothing and say so.
@@ -147,7 +161,7 @@ Songs with a known end are rerun without the option, and running batches notice 
 | FR-003 | with the option: the stand-in's count of starts is 1 | the option read but not passed on (0 sends) |
 | FR-004 | a runner that disappears after the first look | the second check left out |
 | FR-005 | held, failed, refused without the option | the check on every tried song instead of the uncertain one |
-| FR-006 | `factory run --accept-uncertain` | the option taken by every command |
+| FR-006 | `factory run --pay-again` | the option taken by every command |
 | FR-007 | a batch with an uncertain song in it | the check asked in `run` too |
 | FR-008 | the event log after an accepted rerun | the entry left out |
 | FR-009 | the studio page's yes; the outdated table | the yes not passed on; the page's own state believed |
