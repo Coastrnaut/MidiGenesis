@@ -238,7 +238,8 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
     mcp::registerSongWorkspaceTools(all, mcp::ProposeInput::ScoreOrCandidate);
     mcp::registerSongMergeTools(all);
     std::map<std::string, Json> listed;
-    for (const auto& tool : all.toolList().asArray()) {
+    const Json listing = all.toolList();  // kept: asArray gives a reference into it
+    for (const auto& tool : listing.asArray()) {
         const std::string name = tool["name"].asString();
         listed[name] = tool;
         const auto row = kept.find(name);
@@ -249,7 +250,8 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         check(listsField(tool) == row->second.yes, name + (row->second.yes ? ": the listing doesn't have the field" : ": the listing has the field, but the tool gives no song text"));
     }
     for (const auto& [tool, row] : kept) check(listed.count(tool) == 1, tool + " is in the kept list, but there is no such tool");
-    for (const auto& tool : all.exportDocument()["tools"].asArray())
+    const Json document = all.exportDocument();  // kept: asArray gives a reference into it
+    for (const auto& tool : document["tools"].asArray())
         check(tool["outputSchema"] == listed[tool["name"].asString()]["outputSchema"], tool["name"].asString() + ": the exported list describes another answer");
 
     // Real answers.
