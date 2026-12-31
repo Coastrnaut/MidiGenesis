@@ -31,6 +31,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/song_location.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/schema.h"
@@ -2317,7 +2318,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (!sync.ok()) return sync.error();
     if (!fk.ok()) return fk.error();
     EffectiveModes modes{version.value(), jm.value(), sync.value(), fk.value() == 1, options.readOnly};
-    DurabilityRequest request{options.readOnly, options.allowRollbackFallback, isNetworkPath(path)};
+    const auto place = locationRisk(str(QFileInfo(QString::fromStdString(path)).absoluteFilePath()));
+    DurabilityRequest request{options.readOnly, options.allowRollbackFallback, isNetworkPath(path),
+                              place && place->kind == LocationRiskKind::SyncFolder};
     DurabilityReport report = assessDurability(modes, request);
     if (report.refusal) return *report.refusal;
     im.durability = report;

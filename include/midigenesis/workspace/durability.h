@@ -27,6 +27,7 @@ namespace mg::ws {
 
 inline constexpr std::string_view kDurabilityEventKind = "durability.verified";
 inline constexpr std::string_view kNetworkLocationWarning = "network_location";
+inline constexpr std::string_view kSyncFolderWarning = "sync_folder";  // MG-1309: in a synced cloud folder; listed after network_location
 
 enum class DurabilityClass { Durable, Fallback, ReadOnly, Refused };
 std::string_view durabilityClassName(DurabilityClass c);  // durable | fallback | read_only | refused
@@ -43,6 +44,7 @@ struct DurabilityRequest {
     bool readOnly = false;
     bool allowRollbackFallback = false;  // explicit opt-in; default off
     bool networkPath = false;
+    bool syncFolder = false;  // MG-1309: mg::locationRisk of the full path names a synced folder
 };
 
 struct DurabilityReport {

@@ -40,6 +40,7 @@ DurabilityReport assessDurability(const EffectiveModes& modes, const DurabilityR
     DurabilityReport r;
     r.modes = modes;
     if (request.networkPath) r.warnings.emplace_back(kNetworkLocationWarning);
+    if (request.syncFolder) r.warnings.emplace_back(kSyncFolderWarning);
     if (request.readOnly || modes.readOnly) {
         r.cls = DurabilityClass::ReadOnly;  // never writes: report only
         return r;
