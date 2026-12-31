@@ -1018,12 +1018,13 @@ target_link_libraries(model_reference_statements_check PRIVATE mg_core)
 mg_apply_flags(model_reference_statements_check)
 add_test(NAME mgl.model_reference_statements COMMAND mg_core_tests model_reference_statements_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mgl.model_reference_statements PROPERTIES PASS_REGULAR_EXPRESSION "mgl_model_reference_statements: OK" TIMEOUT 300)
-# MG-3001: `mgl validate --lint` prints one error line per duplicate name; MODE=planted rejects the two planted outputs.
-foreach(_mg3001 run planted)
+# MG-3001: `mgl validate --lint` prints one error line per duplicate name (run); rules skipped for one
+# reason share one line and a duplicate HARMONY reads "duplicate harmony name" (words); MODE=planted rejects the two planted outputs.
+foreach(_mg3001 run words planted)
     if(_mg3001 STREQUAL "run")
         set(_mg3001_name cli.mgl_validate_duplicates_once)
     else()
-        set(_mg3001_name cli.mgl_validate_duplicates_planted)
+        set(_mg3001_name cli.mgl_validate_duplicates_${_mg3001})
     endif()
     add_test(NAME ${_mg3001_name} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFX=${MG_MGL_FX}/mg3001"
              "-DDIR=${MG_MGL_OUT}/mg3001_${_mg3001}" -DMODE=${_mg3001} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_validate_duplicates_mg3001.cmake")

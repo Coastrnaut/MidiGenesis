@@ -250,23 +250,23 @@ private:
 
     // ---------------- symbol tables ----------------
     template <class Vec>
-    void table(const Vec& items, const char* kind, std::map<std::string, std::size_t>& out) {
+    void table(const Vec& items, const char* kind, const char* one, std::map<std::string, std::size_t>& out) {  // MG-3001: `one` is the singular word
         for (std::size_t i = 0; i < items.size(); ++i) {
             auto [it, inserted] = out.emplace(items[i].name, i);
             if (!inserted) {
                 const auto& first = items[it->second];
                 std::string where = first.loc.known() ? "line " + std::to_string(first.loc.line) : idx(kind, it->second);
-                err("mgl.sem.duplicate_name", "duplicate " + std::string(kind).substr(0, std::string(kind).size() - 1) + " name '" + items[i].name + "'",
+                err("mgl.sem.duplicate_name", "duplicate " + std::string(one) + " name '" + items[i].name + "'",
                     idx(kind, i) + "/name", items[i].loc, "first declared at " + where + "; rename one of them");
             }
         }
     }
     void symbols() {
-        table(d_.sections, "sections", sym_.sections);
-        table(d_.harmonies, "harmonies", sym_.harmonies);
-        table(d_.themes, "themes", sym_.themes);
-        table(d_.tracks, "tracks", sym_.tracks);
-        table(d_.phrases, "phrases", sym_.phrases);  // MG-153
+        table(d_.sections, "sections", "section", sym_.sections);
+        table(d_.harmonies, "harmonies", "harmony", sym_.harmonies);
+        table(d_.themes, "themes", "theme", sym_.themes);
+        table(d_.tracks, "tracks", "track", sym_.tracks);
+        table(d_.phrases, "phrases", "phrase", sym_.phrases);  // MG-153
     }
 
     void unknownRef(const std::string& what, const std::string& name, const std::map<std::string, std::size_t>& names, const std::string& path,

@@ -545,7 +545,19 @@ int cmdValidate(const Args& a) {
                 std::cout << a.positional[0] << ": " << withPlace(quotedLintFinding(f, *text), f.severity, f.place) << "\n";
                 tally(f.severity);
             }
-            for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
+            // MG-3001: rules skipped for one reason share one line, reasons in the order they first appear.
+            std::vector<std::pair<std::string, std::vector<std::string>>> skipped;
+            for (const auto& [rule, why] : lint.rulesSkipped) {
+                auto at = std::find_if(skipped.begin(), skipped.end(), [&](const auto& g) { return g.first == why; });
+                if (at == skipped.end()) skipped.push_back({why, {rule}});
+                else at->second.push_back(rule);
+            }
+            for (const auto& [why, rules] : skipped) {
+                std::cout << a.positional[0] << ": skipped ";
+                if (rules.size() > 1) std::cout << rules.size() << " rules: ";
+                for (std::size_t k = 0; k < rules.size(); ++k) std::cout << (k ? ", " : "") << rules[k];
+                std::cout << ": " << why << "\n";
+            }
             printFlags(check.flags);
             std::cout << "lint " << a.positional[0] << " errors=" << counts[0] << " warnings=" << counts[1] << " notes=" << counts[2] << "\n";
         }
