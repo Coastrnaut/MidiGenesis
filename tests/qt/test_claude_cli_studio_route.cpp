@@ -337,6 +337,30 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4440: the consent goes with the stored song, once, under the same conditions; a withdrawn one doesn't go. Planted fault: it is copied.
+    void consentGoesWithTheStoredSong() {
+        Rig r;
+        r.open();
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        QVERIFY(r.route->recordConsent("window").ok());
+        const Json yes = readJson(file)["consents"]["window"];
+        QVERIFY(r.route->moveConsent("window", "stored").ok());
+        QVERIFY(r.route->hasConsent("stored") && !r.route->hasConsent("window"));
+        QCOMPARE(QString::fromStdString(readJson(file)["consents"]["stored"].dump()), QString::fromStdString(yes.dump()));
+        QVERIFY(!readJson(file)["consents"].contains("window"));
+        QVERIFY(r.route->moveConsent("window", "second").ok());
+        QVERIFY(!r.route->hasConsent("second"));
+        auto s = r.route->state().settings;
+        const std::string model = std::exchange(s.model, "claude-sonnet-5");
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(!r.route->hasConsent("stored"));
+        s.model = model;
+        QVERIFY(r.route->setSettings(s).ok());
+        QVERIFY(r.route->hasConsent("stored"));
+        QVERIFY(r.route->withdrawAllConsent().ok());
+        QVERIFY(r.route->moveConsent("stored", "third").ok());
+        QVERIFY(!r.route->hasConsent("third"));
+    }
     // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
     // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
     void openWindowObeysAWithdrawalMadeElsewhere() {

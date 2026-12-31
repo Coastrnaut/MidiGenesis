@@ -1565,6 +1565,16 @@ void accountCase() {
     now = ana;
     EXPECT(r->consentCovers(kProject) && make(p, o)->consentCovers(kProject));
 
+    // MG-4440: the song was stored under another id: the yes goes with it, with its account, and the first id has none.
+    // Planted faults: the consent is copied; the account fields are left out.
+    EXPECT(moveConsent(d, {}, kProject, "stored-song").ok());
+    EXPECT(r->consentCovers("stored-song") && !r->consentCovers(kProject));
+    now = bob;
+    EXPECT(!r->consentCovers("stored-song"));
+    now = ana;
+    EXPECT(moveConsent(d, {}, kProject, "second-song").ok() && !r->consentCovers("second-song"));  // nothing is left to move
+    EXPECT(moveConsent(d, {}, "stored-song", kProject).ok() && r->consentCovers(kProject));
+
     // One field alone, or none: no consent for a real key. A stand-in without a key counts only a consent without an account.
     for (const char* missing : {"account_salt", "account_sha256"}) {
         Json c = Json::object();
