@@ -302,6 +302,7 @@ private slots:
     void approveStopsWhenAnEditIsRefused();
     void roleWithLittleBudgetAnswersWithoutTools();  // MG-4554
     void modelChangeShownBeforeSend();               // MG-4558
+    void melodyScoreSaysWhatItIs();  // MG-2370
     void otherModelAnswerListed();                   // MG-4969
     void otherModelAnswerOnlyInItsSong();            // MG-4969
     void pauseAfterRateLimitShown();                 // MG-4822
@@ -1632,6 +1633,27 @@ void TestComposerSession::roleWithLittleBudgetAnswersWithoutTools() {
     QCOMPARE(prepared, 0);
     QVERIFY(!r.service()->resumeInfo().available);  // the run has ended: there is nothing to send again
     QCOMPARE(storedSends(*again.workspaceService(), task->task), stored);
+}
+
+// MG-2370 T012: the log of the Session tab names the score of the melody specialist's candidate and what it rests on; the
+// proposal's own text is unchanged. Offline, no provider.
+void TestComposerSession::melodyScoreSaysWhatItIs() {
+    StudioDocument doc;
+    ComposerSessionPanel p(&doc);
+    ComposerSessionService::StartParams params;
+    params.roles = {"melody_specialist"};
+    const QString plan = QStringLiteral(
+        "MGL 1\nCOMPOSITION \"Score basis\"\nPPQ 96\nTEMPO 110\nKEY A_MINOR\nMETER 4/4\n"
+        "SECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.4 }\nSECTION CHORUS 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
+        "HARMONY main { Am | F | C | G }\n"
+        "THEME HOOK { MOTIF A4 C5 E5 D5 C5 B4 A4 R; RHYTHM 1/4 1/8 1/8 1/4 1/8 1/8 1/4 1/4 }\n"
+        "TRACK LEAD { ROLE LEAD; THEME HOOK }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2 }\n");
+    QVERIFY2(p.service()->startFromPlanText(plan, params), qPrintable(p.service()->statusText()));
+    WAIT_IDLE(p);
+    const QString log = p.logView()->toPlainText();
+    QVERIFY2(QRegularExpression(QStringLiteral("note: score of the new theme HOOK: [01]\\.\\d\\d \\(model estimate, not listening\\)")).match(log).hasMatch(),
+             qPrintable(log));
+    for (const auto& row : p.service()->proposalRows()) QVERIFY2(!row.summary.contains(QStringLiteral("model estimate")), qPrintable(row.summary));
 }
 
 // MG-4969: the one answer that was paid for is listed in the song as refused.

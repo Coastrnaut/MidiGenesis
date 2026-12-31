@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cmath>
 #include <map>
 #include <set>
@@ -96,7 +97,8 @@ std::optional<std::string> themeOf(const Snapshot& s, const std::string& track) 
     return *t->theme;
 }
 
-// The role's native candidate for its window, offline. Empty when the specialist API has none (reason in `why`).
+// The role's native candidate for its window, offline. Empty when the specialist API has none (reason in `why`); with a
+// candidate `why` is empty or a note about it for the run log.
 std::optional<std::pair<ChangeRequest, std::string>> nativeCandidate(const std::string& role, const Snapshot& s, const SpecialistAssignment& a,
                                                                       const RoleContext& offline, std::uint64_t seed, std::string& why) {
     if (role == kBass) {
@@ -166,8 +168,13 @@ std::optional<std::pair<ChangeRequest, std::string>> nativeCandidate(const std::
                 RoleContext mctx = offline;
                 mctx.seed = seed;  // deterministic per session seed and role
                 const auto res = reviseTheme(*notes, rc, r, mctx);
-                if (res.ok() && !res.candidates.empty())
+                if (res.ok() && !res.candidates.empty()) {
+                    // MG-2370 FR-003: the run log says what the score of the kept candidate is; the proposal's text is unchanged.
+                    char score[32];
+                    std::snprintf(score, sizeof score, "%.2f", res.candidates.front().score);
+                    why = "score of the new theme " + *theme + ": " + score + " (" + res.candidates.front().scoreBasis + ")";
                     return std::make_pair(melodyProposal(s, *theme, res.candidates.front()), "revise theme " + *theme + " of " + a.track + " (head kept)");
+                }
                 why = res.ok() ? "no theme candidate kept" : res.error.code;
             } else {
                 why = "theme has fewer than 2 notes";
@@ -491,6 +498,7 @@ SpecialistOutput runSpecialist(const std::string& role, const Snapshot& s, const
     std::string why;
     auto cand = nativeCandidate(role, s, a, offline, seed, why);
     if (cand) {
+        if (!why.empty()) out.notes.push_back(std::move(why));
         cand->first.author = role;
         out.proposals.push_back(std::move(*cand));
         return out;
