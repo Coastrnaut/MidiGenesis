@@ -1234,7 +1234,9 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4554: a role with less than one turn left answers without tools (offscreen, mock remote). MG-4558: the requests with
     # no known outcome in the status (ac01) and a role's model change shown and recorded before the first send (ac02).
+    # MG-4950 (ac01): with one turn left the role's request asks for the answer.
     foreach(_mgpm IN ITEMS "mg_4554.ac01|test_composer_session|roleWithLittleBudgetAnswersWithoutTools"
+                           "mg_4950.ac01|test_composer_session|roleWithOneTurnLeftAnswersWithoutTools"
                            "mg_4558.ac01|test_connection_status_indicator|uncertainCountShown"
                            "mg_4558.ac02|test_composer_session|modelChangeShownBeforeSend")
         string(REPLACE "|" ";" _mgpm "${_mgpm}")
