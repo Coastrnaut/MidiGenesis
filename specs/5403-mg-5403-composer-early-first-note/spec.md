@@ -109,8 +109,8 @@ Opening, exporting or replaying a song that was composed before the change gives
   section and is shortened, as today.
 - **An early first note and a short note with the same start and pitch**: one note is left, the longer one (MG-2166). It is written
   with section B. Section A does not write the short one, because two notes on one start and pitch make the program refuse a part.
-- **A long note of section A that lasts to the end of A, written by a part two before B's**: it shares only the last bar with the
-  early first note. The two parts are not in conflict; both are written.
+- **Another part that has notes in the last bar of section A**: the early first note counts in the first bar of B, where it belongs. The
+  two parts are not in conflict; both are written.
 - **An early first note that sounds over the end of its own section B**: it is shortened at the end of B and counted.
 - **A part boundary inside a section** (every eight bars): the early first note there is already written whole today, with the part
   before. This stays, note for note.
@@ -130,7 +130,8 @@ Opening, exporting or replaying a song that was composed before the change gives
 - **FR-004**: Whether an early first note is written MUST NOT depend on who writes the section before, or whether it is written.
 - **FR-005**: The check of a part MUST accept an early first note at the start of a section and MUST still refuse every other note
   that starts before the part. Checks of edits outside the composer MUST stay as they are.
-- **FR-006**: An early first note MUST NOT put its part in conflict with another part that only sounds in the bar before.
+- **FR-006**: An early first note MUST count in the bar it belongs to, so its part is not in conflict with a part that has notes in the bar
+  before.
 - **FR-007**: One shared rule MUST decide "early first note", with the reach as an input. MG-5404 (rewritten bars) and MG-4346 (paid
   section edits) use this same rule; MG-4346 gives the reach of its lane.
 - **FR-008**: The number 20 MUST stand in one named place. Humanizing, the shared rule and the album check that reads onsets near a

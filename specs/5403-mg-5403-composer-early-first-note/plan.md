@@ -8,7 +8,7 @@
 
 One small header in the core holds the rule "early first note" and the number 20. The composer's `windowPatch` uses it where two
 sections meet: the note goes to the first part of the next section and keeps its length. The check of a part gets the same reach at the
-start of a section only, and the part's footprint does not count the bar before. Nothing else that decides by the start tick changes.
+start of a section only, and the part's footprint counts the note in the bar it belongs to. Nothing else that decides by the start tick changes.
 
 ## Technical Context
 
@@ -53,7 +53,7 @@ Checked again after the design: unchanged.
 | FR-008 | `include/midigenesis/analysis/seam_onset_window.h` | `kOnsetWindowDefault` takes its value from `kMaxEarlyTicks` |
 | FR-001..FR-004 | `src/orchestration/full_song_workflow.cpp`, `windowPatch` | the last part of a section leaves the early first notes of the next section; the first part of a section takes its own |
 | FR-005 | `include/midigenesis/orchestration/result_ingestion.h` | `IngestScope::earlyTicks = 0`: how early the first note may start |
-| FR-005, FR-006 | `src/orchestration/result_ingestion.cpp` | the span check accepts such a note; its footprint leaves out the bar before the scope |
+| FR-005, FR-006 | `src/orchestration/result_ingestion.cpp` | the span check accepts such a note; its footprint counts it in the first bar of the scope |
 | FR-005 | `full_song_workflow.cpp`, `windowScope` | `earlyTicks = kMaxEarlyTicks` for the first part of a section after the first |
 | FR-011 | `full_song_workflow.cpp`, report | an early first note is counted with the section it belongs to |
 

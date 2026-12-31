@@ -19,7 +19,7 @@
 
 - [ ] CHK007 Are the grace note, the 21-tick note and the end of the song described? [Edge Cases, US2]
 - [ ] CHK008 Is the case of two notes on one start and pitch described, with the reason? [Edge Cases]
-- [ ] CHK009 Is the held note of section A that touches the same bar described? [Edge Cases, FR-006]
+- [ ] CHK009 Is it said in which bar an early first note counts when two parts are compared? [Edge Cases, FR-006]
 - [ ] CHK010 Are a missing part and a part by a provider described, each with a scenario? [Coverage, US3, FR-004]
 
 ## Stored songs and the seam

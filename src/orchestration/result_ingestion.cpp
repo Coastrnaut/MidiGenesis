@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/ai/sent_names.h"
+#include "midigenesis/core/early_note.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/transaction.h"
@@ -127,12 +128,17 @@ public:
         if (scope_.wholeSong) return bar >= 1 && bar <= songLimit_;
         return bar >= scope_.fromBar && bar <= scope_.toBar;
     }
+    // MG-5403: a note that was played a little early for the scope's first bar belongs to that bar.
+    bool startsEarly(Tick start, Tick duration) const {
+        return !scope_.wholeSong && scope_.earlyTicks > 0 && scope_.fromBar > 1 &&
+               startsEarlyFor(start, start + duration, base_.timeMap.barToTick(scope_.fromBar - 1), scope_.earlyTicks);
+    }
     // Span [start, start+duration) on `track`.
     void span(Issues& is, const std::string& path, const std::string& track, Tick start, Tick duration) const {
         if (!trackInScope(track)) is.add("ingest.scope", path, "the change touches a track outside the task scope");
         const int first = barOf(base_, start);
         const int last = barOf(base_, std::max<Tick>(start, start + duration - 1));
-        if (!barInScope(first) || !barInScope(last)) is.add("ingest.scope", path, "the change touches bars outside the task scope");
+        if (!(barInScope(first) || startsEarly(start, duration)) || !barInScope(last)) is.add("ingest.scope", path, "the change touches bars outside the task scope");
         for (const Section* s : lockedSections_) {
             const int from = s->startBar + 1, to = s->startBar + s->bars;
             if (first <= to && last >= from) is.add("ingest.lock", path, "the change touches a locked section");
@@ -664,6 +670,17 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 
     IngestResult r;
     r.footprint = footprintOfScores(base, cand);
+    // MG-5403: a footprint names the bar a note starts in. Every operation was checked above, so in the bar before the scope only notes
+    // start that belong to its first bar; they are counted there.
+    if (!scope.wholeSong && scope.earlyTicks > 0) {
+        std::set<std::string> tracks;
+        for (const auto& [track, bar] : r.footprint.cells)
+            if (bar == scope.fromBar - 1) tracks.insert(track);
+        for (const auto& track : tracks) {
+            r.footprint.cells.erase({track, scope.fromBar - 1});
+            r.footprint.cells.insert({track, scope.fromBar});
+        }
+    }
     sc.footprint(is, r.footprint);
     for (const auto& v : lockViolations(base, cand)) is.add("ingest.lock", "lock:" + v, "the change alters locked material");
     if (!is.empty()) {

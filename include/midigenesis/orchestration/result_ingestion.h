@@ -107,9 +107,12 @@ struct IngestScope {
     bool wholeSong = true;
     int fromBar = 0, toBar = 0;       // section scope: 1-based inclusive
     std::vector<std::string> tracks;  // empty = every track
-    static IngestScope song(std::string role) { return IngestScope{std::move(role), true, 0, 0, {}}; }
+    // MG-5403: how many ticks before `fromBar` a note may start and still belong to it (startsEarlyFor); 0 = none. Set only for the
+    // first part of a section in the whole-song composer.
+    Tick earlyTicks = 0;
+    static IngestScope song(std::string role) { return IngestScope{std::move(role), true, 0, 0, {}, 0}; }
     static IngestScope bars(std::string role, int from, int to, std::vector<std::string> tracks = {}) {
-        return IngestScope{std::move(role), false, from, to, std::move(tracks)};
+        return IngestScope{std::move(role), false, from, to, std::move(tracks), 0};
     }
 };
 

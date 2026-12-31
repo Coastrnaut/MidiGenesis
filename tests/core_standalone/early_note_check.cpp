@@ -123,7 +123,7 @@ int check() {
     scope.earlyTicks = kMaxEarlyTicks;
     const IngestResult ok = checkNotePatch(song, scope, add(kB - 20, 700));
     CHECK(ok.outcome == IngestOutcome::Accepted);
-    // The note belongs to bar 17, so a held note of another part that ends in bar 16 is no conflict.
+    // Two parts are in conflict when notes of both start in one bar. This note counts in bar 17, where it belongs, not in bar 16.
     CHECK((ok.footprint.cells == std::set<std::pair<std::string, int>>{std::pair<std::string, int>{"pad", 17}}));
     for (const NotePatch& wrong : {add(kB - 21, 700), add(kB - 20, 20), add(kB - 480, 700)}) {
         const IngestResult r = checkNotePatch(song, scope, wrong);

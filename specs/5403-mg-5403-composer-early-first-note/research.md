@@ -89,10 +89,9 @@ What MG-4346 needs on top (a note the base already has there counts as unchanged
 
 ## R7 Two parts that touch
 
-A part's footprint is the set of bars its notes touch. An early first note touches the bar before. A held note of section A, written two
-parts earlier in the same round, can touch that bar too (it is shortened at the end of A). Today that is no conflict; with the longer
-note counted by touched bars it would be one, and the part of B would be left out. So the bar before is not counted: by the rule the
-note belongs to the bar after.
+A part's footprint is the set of bars in which its notes start (`footprintBetween`). Two parts that share a bar are in conflict, and
+notes outside the scope's bars are refused. An early first note starts in the bar before. By the rule it belongs to the bar after, so it
+is counted there. Otherwise the check would refuse the part, and a harmony part would be compared with the wrong bar of the other parts.
 
 ## R8 Together with MG-5404
 
