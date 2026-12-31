@@ -39,7 +39,7 @@ archive` returns it in its result, in the dry run and in the real export (beside
   - `struct ArchiveEstimate { std::uint64_t bytes = 0; std::vector<ArchivePart> parts; std::vector<ArchivePart> dominant;
     bool compact = false; }` (parts largest first, ties by kind; sum == bytes).
   - `Result<ArchiveEstimate> estimateArchive(StoreReader& reader, const ArchiveRequest& request)`: `measureStorage` kinds
-    via `storageConsumers` (kind "draft" dropped unless `localDrafts == Included`); `renderHeads(reader).bytes()` when
+    via `storageConsumers` (every stored draft counts; those only on this computer are left out unless `localDrafts == Included`); `renderHeads(reader).bytes()` when
     `request.renders` (text "Listening copies of each branch"); each asset: name checked with `validArchiveAssetName`,
     size by `fs::file_size` of a regular file, else `ws.archive.asset` (the export's code); records part =
     `kArchiveRecordsBaseBytes + content / 16` (base calibrated once at implementation from the archive of an empty

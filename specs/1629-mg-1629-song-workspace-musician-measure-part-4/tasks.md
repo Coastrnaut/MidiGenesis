@@ -5,7 +5,7 @@
 
 **Planted faults** (patches in closeout/plants-g3, not run without the owner's yes, decision 484):
 - `planted-no-breakdown`: `parts` left empty -> "breakdown sums to the estimate" fails.
-- `planted-drafts-counted`: kind "draft" kept with local drafts excluded -> fixture (c) shows a "draft" part.
+- `planted-refused-drafts-counted`: drafts that are only on this computer aren't left out -> fixture (c) counts the refused AI draft.
 - `planted-asset-ignored`: attached files not counted -> the 2 MiB fixture misses the 25% bound and names no asset.
 - `planted-dominant-any`: every part named dominant -> "at most three, each at least a fifth" fails.
 - `planted-dry-run-writes`: the dry run calls `exportArchive` -> "0 files written" fails.
@@ -25,8 +25,9 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
   archive of an empty song), `estimateArchive(StoreReader&, const ArchiveRequest&)` (errors ws.archive.asset,
   ws.store.*), `archiveEstimateJson`, `archiveEstimateText`; rules in the comment: parts largest first, ties by kind,
   sum == bytes; dominant = bytes*5 >= total, at most 3, else the largest
-- [ ] T003 [US1] src/workspace/archive_estimate.cpp (new): `measureStorage` + `storageConsumers` (drop "draft" unless
-  `request.localDrafts == ArchiveLocalDrafts::Included`); `renderHeads(reader).bytes()` when `request.renders` (kind
+- [ ] T003 [US1] src/workspace/archive_estimate.cpp (new): `measureStorage` + `storageConsumers`; every stored draft counts (kind "draft"),
+  except those that are only on this computer (`localOnlyDrafts`), which are left out unless
+  `request.localDrafts == ArchiveLocalDrafts::Included`; `renderHeads(reader).bytes()` when `request.renders` (kind
   "renders", text "Listening copies of each branch"); per asset `validArchiveAssetName`, regular file, `fs::file_size`
   (kind "asset:<name>", text the name), else `ws.archive.asset` "an attached file cannot be read"; part "records"
   ("Archive records") = base + content/16; `compact = request.compact`; JSON and text as in contracts/archive-estimate.md
@@ -38,8 +39,9 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
   backlog.cap_0227.ac04_archive_size_estimate"): with `sqliteStoreOpener()` in a QTemporaryDir: (a) empty song:
   estimate within 25% of the written archive; (b) 6 versions plus a 2 MiB asset file: within 25%, `sum(parts) ==
   bytes`, `dominant[0] == "asset:cover-art.png"`, dominant size 1..3 and each `bytes*5 >= total` (or one part when
-  none); (c) the same song with a checkpoint draft (`WorkspaceService::checkpoint(branch, reason, draft, ...)`, service.h:316,
-  stored as kind "draft") and the default request: no "draft" part; (d) renders off: no
+  none); (c) the same song with a checkpoint draft (`WorkspaceService::checkpoint(branch, reason, draft, ...)`,
+  stored as kind "draft") and the default request: the draft is counted, and a refused AI draft, which is only on this computer, is
+  counted only with `ArchiveLocalDrafts::Included`; a song of many saved drafts: the "draft" part is named first; (d) renders off: no
   "renders" part; (e) a missing asset file: `ws.archive.asset`; (g) `request.compact = true`: `compact_may_be_smaller == true`, and the
   compact archive written right after is at most 1.25 times the estimate; (f) through `mg::ws::run({"studio", "export",
   "--project", dir, "--format", "archive", "--out", out, "--dry-run", "--json"})`: `archive_estimate.bytes > 0`, parts
