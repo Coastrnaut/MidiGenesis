@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/decided_drafts.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/stale_edit.h"
@@ -209,6 +210,14 @@ R cmdProposalsAccept(Invocation& inv) {
     req.apply = !inv.dryRun;  // a dry run stages and reports only
     req.baseToken = head->token.str();
     req.label = "accept proposal " + p.id + " (" + p.role + ", studio cli)";
+    // MG-4968: a motif answer to bars that were rewritten meanwhile answers a motif that is gone, so the merge option does not matter.
+    const auto refuseChangedSource = [&](const Composition& song) -> std::optional<Error> {
+        const std::string changed = ws::changedAnswerSource(inv.service, p.id, song);
+        if (changed.empty()) return std::nullopt;
+        recordRefusal("ws.proposal.context_stale");
+        return Error{"ws.proposal.context_stale", changed + "; make the answer again; nothing was changed"};
+    };
+    if (const auto refused = refuseChangedSource(head->envelope.score)) return *refused;
     Json staleCheck;
     if (mergeStale) {
         // Conflicts, locks and staging errors are left to runMergeAction below, which reports them.
@@ -227,6 +236,8 @@ R cmdProposalsAccept(Invocation& inv) {
                     recordRefusal(s.error().code);
                     return R::fail(s.error().code, s.error().message + "; review the current song; nothing was changed");
                 }
+                if (m.currentRevision != head->revision.id)  // another program saved in between
+                    if (const auto refused = refuseChangedSource(m.current.score)) return *refused;
                 req.label += ", merged onto a newer version";
             }
             staleCheck = Json::object();

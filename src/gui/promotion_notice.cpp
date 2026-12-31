@@ -75,6 +75,8 @@ QString changedSinceDraftText(const ws::ChangedSinceDraft& changed) {
         for (const auto& place : changed.sections) places << QString::fromStdString(place);
         lines << PromotionNotice::tr("Other sections stand where this draft writes: %1.").arg(shortened(places, QStringLiteral("; ")));
     }
+    if (!changed.answer.empty())  // MG-4968: "The answer was made from bar 1 of ..."
+        lines << QStringLiteral("T") + QString::fromStdString(changed.answer.substr(1)) + QLatin1Char('.');
     if (!changed.parts.empty()) {
         QStringList parts;
         for (const auto& p : changed.parts) parts << QString::fromStdString(ws::describeStaleParts({p}));

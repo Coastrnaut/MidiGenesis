@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::ws {
@@ -215,8 +216,11 @@ std::string harmonyWarning(const Composition& base, const Composition& head, con
 
 Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, const std::vector<StableId>& newTracks,
                                            const std::vector<StableId>& readTracks, const Composition& head,
-                                           const std::string& headToken) {
+                                           const std::string& headToken, const std::optional<edit::RegenScope>& source) {
     using R = Result<Reapplication>;
+    if (source)
+        if (const std::string changed = changedAnswerSource(stale.base, head, *source); !changed.empty())
+            return R::fail("ws.proposal.context_stale", changed);
     ProposalContext read;
     read.begin = stale.scope.begin;
     read.end = stale.scope.end;

@@ -7,6 +7,7 @@
 
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/answer_source.h"
 #include "midigenesis/workspace/moved_section.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -151,6 +152,7 @@ ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge
     const Composition taken = mergedPartOf(merge);
     out.chords = harmonicInterference(merge.base.score, merge.current.score, taken);
     out.sections = movedUnderTheDraft(merge, taken);
+    out.answer = changedAnswerSource(service, merge.incomingRevision.str(), merge.current.score);
     for (StalePart& part : stalePartsSinceDraft(merge)) {
         const bool named = std::any_of(out.chords.begin(), out.chords.end(), [&](const HarmonicInterference& f) { return f.track == part.track; });
         if (named && part.kinds == std::vector<std::string>{"chords"}) continue;
@@ -188,6 +190,7 @@ std::vector<std::string> changedSinceDraftSentences(const ChangedSinceDraft& cha
         for (const std::string& place : changed.sections) places += (places.empty() ? "" : "; ") + place;
         out.push_back("Other sections stand where this draft writes: " + places + ".");
     }
+    if (!changed.answer.empty()) out.push_back("T" + changed.answer.substr(1) + ".");  // "The answer was made from ..."
     if (!changed.parts.empty()) out.push_back("Look at these parts again: " + describeStaleParts(changed.parts) + ".");
     if (!changed.plan.empty()) {
         std::string names;

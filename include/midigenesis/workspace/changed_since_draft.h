@@ -28,13 +28,14 @@ struct ChangedSinceDraft {
     std::vector<HarmonicInterference> chords;  // MG-1240: parts written over chords that changed
     std::vector<StalePart> parts;              // MG-3050: the draft's parts over another key or metre, or over chords and not in `chords`
     std::vector<std::string> sections;         // MG-4967: "sections bars 9-12: was C, is B", where the draft writes
+    std::string answer;                        // MG-4968: the draft is a motif answer whose source bars changed: the words of answer_source.h
     std::vector<std::string> plan;             // "tempo", "section Chorus", "track Bass (removed)", "plan added"
     std::optional<NewerNotesGone> newer;
     bool incomplete = false;                   // MG-4930: an older version could not be read, so newer notes may not be named
     std::vector<std::uint64_t> unread;         // the numbers of those versions, ascending
     bool unnumbered = false;                   // and one whose number is unknown, because its record is lost too
     bool merge = false;                        // MG-4929: found for a merge; the sentence speaks of what the merge brings, not of a draft
-    bool empty() const { return chords.empty() && parts.empty() && sections.empty() && plan.empty() && !newer && !incomplete; }
+    bool empty() const { return chords.empty() && parts.empty() && sections.empty() && answer.empty() && plan.empty() && !newer && !incomplete; }
 };
 
 // What differs between the plans of two versions: "tempo", "section Chorus", "track Bass (removed)", "plan added". Also used by MG-4772.

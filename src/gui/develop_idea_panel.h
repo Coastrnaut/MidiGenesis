@@ -86,6 +86,7 @@ private:
     std::uint64_t seed_ = 1;
     // MG-1633: what the proposal adds and was made around, and the versions the history text names.
     std::vector<StableId> newTracks_, readTracks_;
+    std::optional<edit::RegenScope> source_;  // MG-4968: the bars an answer was made from
     QString madeOn_, placedOn_;  // placedOn_ is empty until the proposal was prepared again
     bool offered_ = false;       // the reapply button is shown
     QString versionName() const;  // "version 12", the number the history list shows (the change counter without a workspace)
