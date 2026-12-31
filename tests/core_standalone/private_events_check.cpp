@@ -250,7 +250,7 @@ int written(const std::string& root) {
             const std::string kind = a[1].rfind("std::string(", 0) == 0 ? a[1].substr(12, a[1].size() - 13) : a[1];
             if (const auto h = handedOn.find(file); kind == "kind" && h != handedOn.end()) {
                 for (const auto& [name, value] : constants)
-                    if (name.rfind(h->second, 0) == 0 && name.ends_with("Event")) look(file, name);
+                    if (name.rfind(h->second, 0) == 0 && name.ends_with("Event") && value.rfind("studio.", 0) != 0) look(file, name);  // studio.*: about a proposal, not the song
                 continue;
             }
             look(file, kind);
