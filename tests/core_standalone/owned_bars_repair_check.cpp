@@ -1,6 +1,6 @@
 // MG-5404: the program's own repairs of bars whose first note starts a little early. Such a note belongs to the bars that are written
 // again: when it goes, that is no change outside them. The early first note of the bar after them is not theirs: changing it is refused.
-// Cases: revision, transition, form, return, loop, arms, side, bass, variant (first argument); the second argument is the fixture
+// Cases: revision, transition, form, return, loop, arms, side, bass, voices, drums, strings, variant (first argument); the second argument is the fixture
 // folder. Offline, no Qt, nothing sent, no model.
 #include "mg_test_main.h"
 
@@ -22,10 +22,13 @@
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/autonomy_loop.h"
 #include "midigenesis/orchestration/bass_specialist.h"
+#include "midigenesis/orchestration/counterpoint_specialist.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/orchestration/form_specialist.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/inline_correction.h"
+#include "midigenesis/orchestration/orchestrator.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/region_instructions.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/revision_arms.h"
@@ -191,6 +194,78 @@ int bass() {
     CHECK(res.ok() && !res.candidates.empty());
     for (const auto& c : res.candidates)
         for (const auto& n : c.notes) CHECK(n.id != next.id);
+    return 0;
+}
+
+const char* kEnsemble =
+    "MGL 1\nPPQ 96\nTEMPO 90\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY main { C | Am | F | G }\n"
+    "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6; SECTIONS B }\nTRACK STRINGS { ENGINE cpx_second_species; ROLE strings; REGISTER C3..C6 }\n"
+    "TRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n";
+template <class Candidates>
+bool lacks(const Candidates& candidates, const std::vector<Note>& planted) {
+    for (const auto& c : candidates)
+        for (const auto& n : c.notes)
+            for (const auto& p : planted)
+                if (n.id == p.id) return false;
+    return true;
+}
+
+// Two voices for section A. Section B opens with a chord of three early notes: that is no third voice of A.
+int voices() {
+    auto base = compiled(kEnsemble);
+    CHECK(base);
+    orch::CpRequest q;
+    q.track = "STRINGS";
+    q.section = "A";
+    CHECK(orch::proposeCounterpoint(orch::buildSnapshot(*base, {}, 1, 0), q).ok());
+    std::vector<Note> next;
+    for (const int pitch : {49, 54, 85}) next.push_back(plant(base->score, "STRINGS", 5, pitch));
+    const auto res = orch::proposeCounterpoint(orch::buildSnapshot(*base, {}, 1, 0), q);
+    CHECK(!says(res.dropped, "not a two-voice texture"));
+    CHECK(res.ok() && !res.candidates.empty() && lacks(res.candidates, next));
+    return 0;
+}
+
+// A groove for section A. The early first hit of section B is on no drum key: A's groove can still be played.
+int drums() {
+    auto base = compiled(kEnsemble);
+    CHECK(base);
+    orch::PercRequest q;
+    q.section = "A";
+    CHECK(orch::proposeGrooves(orch::buildSnapshot(*base, {}, 1, 0), q).ok());
+    const Note next = plant(base->score, "DRUMS", 5, 90);
+    const auto res = orch::proposeGrooves(orch::buildSnapshot(*base, {}, 1, 0), q);
+    CHECK(!says(res.dropped, "perc.unmapped_key"));
+    CHECK(res.ok() && !res.candidates.empty());
+    for (const auto& c : res.candidates)
+        for (const auto& n : c.hits) CHECK(n.id != next.id);
+    return 0;
+}
+
+// Strings for section A. The first note of B is out of their range; and the lead, which is silent in A, opens B a little early at the
+// height of the strings: neither says anything about A.
+int strings() {
+    const auto plain = compiled(kEnsemble);
+    CHECK(plain);
+    orch::OrcRequest q;
+    q.track = "STRINGS";
+    q.section = "A";
+    const auto was = orch::proposeOrchestration(orch::buildSnapshot(*plain, {}, 1, 0), q);
+    CHECK(was.ok() && !was.candidates.empty());
+    mgl::Project high = *plain;
+    const Note next = plant(high.score, "STRINGS", 5, 120);
+    const auto res = orch::proposeOrchestration(orch::buildSnapshot(high, {}, 1, 0), q);
+    CHECK(!says(res.dropped, "orc.range"));
+    CHECK(res.ok() && !res.candidates.empty() && lacks(res.candidates, {next}));
+
+    std::vector<int> pitches;
+    for (const auto& n : was.candidates.front().notes) pitches.push_back(n.pitch);
+    std::sort(pitches.begin(), pitches.end());
+    mgl::Project lead = *plain;
+    plant(lead.score, "LEAD", 5, pitches[pitches.size() / 2]);
+    const auto beside = orch::proposeOrchestration(orch::buildSnapshot(lead, {}, 1, 0), q);
+    CHECK(!says(beside.dropped, "orc.masking"));
+    CHECK(beside.ok() && beside.candidates.size() == was.candidates.size());
     return 0;
 }
 
@@ -383,7 +458,8 @@ MG_TEST_MAIN_ARGS(owned_bars_repair_check, int argc, char** argv) {
     fixtures = argc > 2 ? argv[2] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases{{"revision", revision}, {"transition", transition}, {"form", form},
                                                                {"return", formReturn}, {"loop", loop},             {"arms", arms},
-                                                               {"side", side},         {"bass", bass},             {"variant", variant}};
+                                                               {"side", side},         {"bass", bass},             {"voices", voices},
+                                                               {"drums", drums},       {"strings", strings},       {"variant", variant}};
     for (const auto& [id, run] : cases) {
         if (id != name) continue;
         if (run()) return 1;
