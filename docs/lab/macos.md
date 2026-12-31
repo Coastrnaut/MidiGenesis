@@ -10894,3 +10894,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 17:19 EST, PM: gate 30 passed on Windows on `1071ab1513`. **New target: gate 31's candidate `7a6ffd4fdd`** (integ/rolling; ticks, new test cases and lists, no new texts). Reds one line each.
 
 - 2026-12-30 18:12 EST, PM: gate 31 passed on Windows on `7a6ffd4fdd` (6,137 of 6,137, one known-flaky). **New target: gate 32's candidate `cd0451833d`** (integ/rolling; ticks, small cases, the kill_at_write fix). Reds one line each.
+
+- 2026-12-30 19:08 EST, PM: gate 32 passed on Windows on `cd0451833d` (6,137 of 6,137, no flaky). **New target: candidate 33 `32b24795ef`** (integ/rolling; ticks, small tests, lists). Reds one line each.
