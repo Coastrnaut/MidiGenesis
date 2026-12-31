@@ -80,8 +80,8 @@ Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector
 }
 
 int themeFragmentMinimumV2(int n, int m) {
-    const int want = std::max({3, (3 * n + 3) / 4, m});
-    return std::max(2, std::min(n - 1, want));
+    if (n <= 3) return n;  // two notes are a single interval, which any line has
+    return std::min(n - 1, std::max({3, (3 * n + 3) / 4, m}));
 }
 
 Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector<Note>& theme, const DevelopmentOptions& options,
@@ -97,6 +97,7 @@ Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector
     ThemeSearchReport out = r.value();
     out.version = 2;
     out.minFragmentNotes = v2.minFragmentNotes;
+    out.callerMinFragmentNotes = options.minFragmentNotes;
     return out;
 }
 
@@ -140,8 +141,9 @@ Json themeSearchReportJson(const ThemeSearchReport& r, const DevelopmentOptions&
         j["report_version"] = 2;
         j["min_fragment_notes"] = r.minFragmentNotes;
         Json ch = Json::array();
-        ch.push(Json("MG-3845: fragments need at least " + std::to_string(r.minFragmentNotes) + " of " + std::to_string(r.themeNotes) +
-                     " theme notes (version 1: 2)"));
+        const std::string notes = std::to_string(r.themeNotes), before = std::to_string(r.callerMinFragmentNotes);
+        if (r.minFragmentNotes >= r.themeNotes) ch.push(Json("MG-3845: a theme of " + notes + " notes has no fragments (version 1: from " + before + " notes)"));
+        else ch.push(Json("MG-3845: fragments need at least " + std::to_string(r.minFragmentNotes) + " of " + notes + " theme notes (version 1: " + before + ")"));
         j["changes"] = ch;
     }
     return j;
