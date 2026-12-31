@@ -33,6 +33,7 @@ No usable music: the provider refused, or its answer had none: cell 2
   `refused before sending: cell 5`, `cancelled: cell 6`, `never tried: cell 7`. When replies of the group without usable music wait
   for a person: `2 of these have a reply that waits for you to read it`.
 - Under the line `requests that may have been charged:`, one line per request: `cell 4: timeout (api.timeout)`; the kind is `unknown` when nothing says it.
+  A song whose Claude Code ended without a result, or with an error class that nobody knows (`cli.uncertain`, `cli.unknown_error`), stands there too, although its record says failed.
 - A request of a batch that expired or was canceled before the provider processed it was sent. Its cell doesn't stand in the lines
   `refused before sending` and `cancelled`; it stands under `sent, but the provider says that it did not process them; their highest
   possible cost stays booked:`, one line per request: `cell 1: timeout (batch.expired)`. An earlier request of a cell stands there too.

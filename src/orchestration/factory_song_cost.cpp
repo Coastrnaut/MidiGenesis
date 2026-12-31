@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/platform.h"
 
 namespace mg::factory {
@@ -38,12 +39,12 @@ void readFailure(const Json& rec, const std::string& state, ai::UnitOutcome& u) 
     const std::string code = f["code"].asString();
     u.response.failure = ai::makeFailure(kind, code.empty() ? rec["code"].asString() : code, "", static_cast<int>(f["http_status"].asInt(0)));
     const Json &sent = rec["sent"], &reached = rec["bench"]["reached_model"];
-    if (sent.isBool()) {
+    if (sent.isBool() && !ai::cliEndUnknown(u.response.failure.code)) {
         u.sent = sent.asBool(false);
-    } else if (reached.isBool() && reached.asBool(false)) {
+    } else if (reached.isBool() && reached.asBool(false) && !ai::cliEndUnknown(u.response.failure.code)) {
         u.sent = true;
-    } else if (kind == ai::FailureKind::None) {
-        u.uncertain = true;  // nothing says what went wrong
+    } else if (kind == ai::FailureKind::None || ai::cliEndUnknown(u.response.failure.code)) {
+        u.uncertain = true;  // nothing says what went wrong, or whether the request was processed
     } else {
         u.sent = !ai::failedBeforeSending(u.response.failure);
         if (reached.isBool()) {  // false alone doesn't prove that nothing was sent, but together with these it does

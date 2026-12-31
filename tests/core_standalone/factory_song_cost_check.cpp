@@ -56,6 +56,8 @@ void plan(const fs::path& run, int cells, const std::string& caps = "") {
 // One attempt that starts at second 1000. cost "": no settled cost. seconds below 0: no end is recorded. more: further fields.
 void attempt(const fs::path& run, int cell, int k, const std::string& state, const std::string& cost, int seconds, const std::string& route = "cli",
              const std::string& more = "") {
+    fs::create_directories(run);
+    check(ai::factory::appendEvent(run, 1000, "start", cell, k, "sending"), "the runner's own line before each send");
     writeFile(attemptFolder(run, cell, k) / "record.json",
               std::string("{\"schema\":\"") + ai::factory::kAttemptSchema + "\",\"cell\":" + std::to_string(cell) + ",\"attempt\":" + std::to_string(k) + ",\"state\":\"" +
                   state + "\"" + (cost.empty() ? ",\"budget\":{\"settled\":false}" : ",\"cost_usd_eq\":" + cost + ",\"budget\":{\"settled\":true}") +
@@ -207,7 +209,7 @@ void times(const fs::path& root) {
     attempt(gaps, 1, 2, "replied", "0.1", 20);
     attempt(gaps, 2, 1, "replied", "0.1", 30);
     attempt(gaps, 3, 2, "replied", "0.1", 40);
-    writeFile(gaps / "events.log", "2026-12-31T00:00:00Z\tstart\t3\t1\t\t\n");  // its folder is gone
+    check(ai::factory::appendEvent(gaps, 1000, "start", 3, 1, "sending"), "a start is logged");  // its folder is gone
     r = read(gaps);
     check(isTimes(r.attemptTimes, 3, 20, 30, 40, 40, 2), "no end and a lost folder are missing, never 0");
     check(isTimes(r.songTimes, 1, 30, 30, 30, 30, 2) && r.songs.size() == 3 && r.songs[0].missing == 1 && r.songs[0].seconds == 20 && has(songCostText(r), "time at least 20 s"), "a song with a missing time is missing itself: " + songCostText(r));
@@ -274,12 +276,14 @@ void outcomes(const fs::path& root) {
           "a held reply waits for a person: " + text);
 
     const fs::path answered = root / "answered";  // reached_model is false, yet something came back
-    plan(answered, 3);
+    plan(answered, 4);
     attempt(answered, 1, 1, "failed", "0", 1, "api", ",\"failure\":{\"kind\":\"authentication\",\"code\":\"http.401\",\"http_status\":401,\"message\":\"m\"}" + kNotReached);
     attempt(answered, 2, 1, "failed", "0", 1, "api", failure("malformed_response", "provider.malformed", kNotReached));
     attempt(answered, 3, 1, "failed", "0", 1, "cli", failure("authentication", "cli.not_logged_in", kNotReached));
+    // Claude Code ended without a result: the factory calls the song failed (class malformed), yet nobody knows whether it was charged.
+    attempt(answered, 4, 1, "failed", "", 9, "cli", failure("malformed_response", "cli.uncertain", kReached));
     r = read(answered);
-    check(r.outcomes.units.at(G::AnsweredNoMusic) == Songs{"1", "2"} && r.outcomes.units.at(G::RefusedBeforeSend) == Songs{"3"}, "an answer of the provider is no refusal before sending: " + songCostText(r));
+    check(r.outcomes.units.at(G::AnsweredNoMusic) == Songs{"1", "2"} && r.outcomes.units.at(G::RefusedBeforeSend) == Songs{"3"} && r.outcomes.units.at(G::UncertainHeld) == Songs{"4"}, "an answer of the provider is no refusal before sending: " + songCostText(r));
 
     // MG-2354 FR-008: two requests of a batch that were sent and not processed. Neither reads "refused before sending" or "cancelled".
     const fs::path batch = root / "batch_items";
@@ -297,6 +301,16 @@ void outcomes(const fs::path& root) {
           "sent and not processed: " + text);
     check(r.costs.total.unknown + r.costs.total.atWorst == 3, "none of the three costs reads as settled at 0: " + text);
     check(songCostJson(r, "batch_items")["outcomes"]["not_processed"].asArray().size() == 3, "JSON: " + songCostJson(r, "batch_items").dump());
+
+    // Without the log of the starts nobody knows whether the songs without a trace were sent (MG-4833): possibly charged, never "never tried".
+    const fs::path nolog = root / "no_log";
+    plan(nolog, 3);
+    attempt(nolog, 1, 1, "replied", "0.1", 10);
+    r = read(nolog);
+    check(r.outcomes.units.at(G::NotAttempted) == Songs{"2", "3"} && r.outcomes.units.at(G::UncertainHeld).empty(), "with the log the other songs were never tried: " + songCostText(r));
+    fs::remove(nolog / "events.log");
+    r = read(nolog);
+    check(r.outcomes.units.at(G::UncertainHeld) == Songs{"2", "3"} && r.outcomes.units.at(G::NotAttempted).empty(), "without the log they may have been sent: " + songCostText(r));
 
     const fs::path mocked = root / "outcomes_mock";
     plan(mocked, 4);
