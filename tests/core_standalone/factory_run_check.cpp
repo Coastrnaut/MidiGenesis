@@ -1218,6 +1218,11 @@ MG_TEST_MAIN(factory_run_check) {
                 const Json rec = readJson(c.run / "cells" / "001" / "attempt-1" / "record.json");
                 if (!ended) {
                     check(rec["code"].asString() == "cli.timeout" && !rec.contains("limit") && !rec.contains("limit_answers"), "a time limit stays what it is, without a limit in the record");
+                    const fs::path at = c.run / "cells" / "001" / "attempt-1";
+                    check(readFile(at / "reply-1.txt") == "SONG 1\n" && readFile(at / "reply-3.txt") == "SONG 3\n" && !fs::exists(at / "reply-2.txt"), "a time limit keeps the texts that came");
+                    check(rec["kept_files"].size() == 2 && !rec.contains("limit_text") &&
+                              rec["next_action"].asString().find("Kept: reply-1.txt, reply-3.txt. This answer may be incomplete.") != std::string::npos,
+                          "the texts before a time limit are named, and no usage limit is: " + rec["next_action"].asString());
                     continue;
                 }
                 check(res.ok() && res.value().code == "factory.weekly_limit" && c.planted.sends == 1 && rec["code"].asString() == "cli.weekly_limit" &&

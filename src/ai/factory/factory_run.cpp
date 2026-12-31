@@ -2671,7 +2671,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             // refused it: the limit is the outcome. Any other ending keeps its name and has no limit in the record.
             if (resp.failure.code == "cli.continued" && out.limit["kind"].isString() && !out.limit["kind"].asString().empty())
                 resp.failure = cliLimitFailure(cliLimitFromJson(out.limit));
-            if (!usageLimitCode(resp.failure.code)) out.limit = Json();
+            const bool limitSeen = !out.limit.isNull() && !usageLimitCode(resp.failure.code);  // the texts are kept all the same, below
+            if (limitSeen) out.limit = Json();
             // MG-4119: Claude's safety check comes before every continuation and output-limit rule. Claude Code's own second
             // try is let finish; its answer is held for a person (factory.safety_retried).
             // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
@@ -2802,7 +2803,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 if (resp.failure.httpStatus > 0) rec["failure"]["http_status"] = Json(static_cast<std::int64_t>(resp.failure.httpStatus));
                 const bool batchFault = oc.cls == "other" && oc.runEffect == "stop";  // MG-5006: the paid answer is kept to read, never as a song
                 const bool endUnknown = code == "cli.malformed" || code == "cli.uncertain";  // MG-4409 amendment 001
-                if (!out.limit.isNull() || batchFault || endUnknown) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
+                if (!out.limit.isNull() || limitSeen || batchFault || endUnknown) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
                     JsonArray files;
                     for (std::size_t i = 0; i < facts.replies.size(); ++i)
                         if (!facts.replies[i].text.empty()) {
@@ -2814,6 +2815,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         oc.nextAction = uncertainNextAction(cell->number, keptReplyFiles(dir), false);
                         if (!files.empty()) rec["kept_files"] = Json(files);
                     } else if (!files.empty() && batchFault) rec["stopped_text"] = Json(JsonObject{{"files", Json(files)}});
+                    else if (!files.empty() && limitSeen) {  // MG-4745: a time limit, say, after a usage limit was in the output
+                        oc.nextAction += "." + keptFilesSentence(keptReplyFiles(dir));
+                        rec["kept_files"] = Json(files);
+                    }
                     else if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
                 }
             } else {

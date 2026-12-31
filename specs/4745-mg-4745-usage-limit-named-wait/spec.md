@@ -179,6 +179,8 @@ Someone lets a batch run over night. The weekly limit stops it. Whatever came be
   its words or a sign after the last model output name the limit. An answer with a good result line is an answer, whatever event came before it.
 - **FR-004**: `cli.model_swap` MUST stay for every model other than the expected one. `<synthetic>` MUST NOT count as a model.
 - **FR-005**: Every text that came MUST be kept as today (`reply-N.txt`, `limit_text`), and all files MUST be named, each once.
+  When a sign of a limit was in the output but the song ended otherwise (a time limit, say), the texts are kept all the same: `kept_files` lists them and the next step
+  names them; the record names no limit.
 - **FR-006**: The advice for a usage limit MUST say wait and give the reset time when known. For a credit limit it MUST instead say to add credit or change the limit,
   and that waiting alone may not help. It MUST say what a second send costs, and for a model limit that runs of other models can go on. It MUST NOT name a rerun
   command. This holds in the record, the run's stop or pause message, the run's closing message for open cells, the closing message of an interleave, status, watch

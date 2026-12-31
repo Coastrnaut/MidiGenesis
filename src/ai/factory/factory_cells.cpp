@@ -373,14 +373,16 @@ std::vector<std::string> keptReplyFiles(const fs::path& dir) {
     return kept;
 }
 
+std::string keptFilesSentence(const std::vector<std::string>& kept, bool unmatched) {
+    if (kept.empty()) return "";
+    std::string out = " Kept: ";
+    for (std::size_t i = 0; i < kept.size(); ++i) out += (i ? ", " : "") + kept[i];
+    out += ". ";
+    return out + (unmatched ? kKeptUnmatched : kKeptIncomplete);
+}
+
 std::string uncertainNextAction(int cell, const std::vector<std::string>& kept, bool unmatched) {
-    std::string out = kUncertainCommon;
-    if (!kept.empty()) {
-        out += " Kept: ";
-        for (std::size_t i = 0; i < kept.size(); ++i) out += (i ? ", " : "") + kept[i];
-        out += ". ";
-        out += unmatched ? kKeptUnmatched : kKeptIncomplete;
-    }
+    std::string out = kUncertainCommon + keptFilesSentence(kept, unmatched);
     out += " Check your account first, then: factory rerun --cell " + std::to_string(cell) + kRerunCost;
     return out;
 }

@@ -58,6 +58,8 @@ inline constexpr const char* kReceiptParts[] = {"send_identity", "bench",       
 // MG-4885: the reply texts the runner kept in an attempt folder: reply.txt, then reply-N.txt by N (gaps allowed); only files that
 // exist and can be read.
 std::vector<std::string> keptReplyFiles(const std::filesystem::path& attemptDir);
+// " Kept: reply-1.txt, reply-3.txt. This answer may be incomplete." (unmatched: that it is not used); "" without a file.
+std::string keptFilesSentence(const std::vector<std::string>& kept, bool unmatched = false);
 // MG-4885: the next action of a song whose send may have left and whose outcome is not known (MG-4725's owner-pending words):
 // the common sentence, "Kept: ... This answer may be incomplete." when kept is not empty (or, when unmatched, the sentence that
 // a refused receipt's files are not used), then the rerun step and its cost.
