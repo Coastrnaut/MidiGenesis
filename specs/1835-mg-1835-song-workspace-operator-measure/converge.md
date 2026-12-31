@@ -15,7 +15,7 @@
 | FR-007 | autosave.cpp takes the time before newer edits are marked | core (pending edit, edit during a save) | written, not run |
 | FR-008 | `updateSaveBadge` in src/gui/mainwindow.cpp; `lastSavedAtMs`, `savedSinceOpening` in document.cpp | window (nothingSavedYet, eachBranchHasItsOwnTime, aSwitchAloneIsNoSave, aClassicSongHasNeitherSentence) | written, not run |
 | FR-009 | `lastSavedAtMs` | window (failedSaveKeepsTheTimeOfTheGoodOne, failedFirstSaveIsNoSave) | written, not run |
-| FR-010 | `noteStored` in src/workspace/service.cpp and private_present.cpp, after every commit that succeeded | window (undoIsASave); Redo, an accepted result, a restore and a merge have no case of their own | written, not run |
+| FR-010 | `noteStored` in src/workspace/service.cpp and private_present.cpp, after every commit that succeeded; an album run shares the notes of the window's service (`storedHereNotes`) | window (undoIsASave, theAlbumLoopSaves); Redo, an accepted result, a restore and a merge have no case of their own | written, not run |
 | FR-011 | only versions that this window's service stored are noted | window (anotherProgramsVersionIsNoSave) | written, not run |
 
 When only another branch was saved since the opening, the branch shown has neither sentence. FR-008 leaves that case open; the tooltip then says what it
@@ -24,5 +24,7 @@ said before.
 Expected on the test commits: core and clock do not compile on 4de3f073c0; the window test finds no sentence on 04b71967d8, and its later cases fail on
 3c85c2904e. The code is 96401fc29d, ec06a1bd53 and af4138daf6.
 
-Open: every box, for a reader or a log, the owner's yes to the two sentences and the guide paragraph, and an outside converge. Gaps found: none, so no
-task was added.
+After the outside converge (closeout/converge-group-3-outside.md, findings 5 and 8): the versions of an album run count (T012), and the clarification
+about a switch of branch says what FR-008 says.
+
+Open: every box, for a reader or a log, and the owner's yes to the two sentences and the guide paragraph.

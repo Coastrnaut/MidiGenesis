@@ -68,9 +68,13 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 - [ ] T011 [US3] `MainWindow::updateSaveBadge` in `src/gui/mainwindow.cpp`: the sentence in the tooltip and the accessible
   description; a paragraph in `docs/guides/professional.md`.
 
+- [ ] T012 [US3] After the outside converge of 2026-12-31, test first (`theAlbumLoopSaves` in `tests/gui/test_mg1835_time_shown.cpp`): the
+  versions of an album run count (FR-010). `WorkspaceService::storedHereNotes`, `runAlbumOnStore`, `src/gui/album_loop_panel.cpp`,
+  `src/gui/role_views_host.cpp`.
+
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011.
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012.
 
 ## Implementation strategy
 

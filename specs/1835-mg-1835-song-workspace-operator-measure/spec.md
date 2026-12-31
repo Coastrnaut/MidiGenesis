@@ -45,7 +45,10 @@ Decided with documented defaults under the standing rule for autonomous work (no
   isn't shown: a musician can't use it.
 - Q: What do Undo, Redo, an accepted result, a restored version or a merge count as? → A: As saves: each stores a new
   version of the song. Their time is the time that the stored version carries.
-- Q: What happens after a switch of branch? → A: The time is that of the song, so it stays.
+- Q: What happens after a switch of branch? → A: The time is that of the branch now in front (ruling 584). When this window stored nothing
+  on it, but did on another branch, neither sentence is shown. An earlier answer here said that the time stays; it gave way to the ruling.
+- Q: Do the versions of an album run count? → A: Yes. The album loop stores them on a thread and a connection of its own, but it is this
+  window that stores them. They count for the branches of the run, not for the branch in front.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,7 +118,9 @@ opening, after a save by itself while the song plays, after a failed save and af
 6. **Given** two branches that this window saved at two times, **When** the person switches, **Then** the tooltip names the
    time of the branch now in front. A branch on which this window stored nothing, while it did on another one, gets neither
    sentence, because neither would be true.
-7. **Given** an edit that waits, **When** another program stores a version and the edit is refused, **Then** that version's
+7. **Given** a song in which nothing was saved since the opening, **When** an album run from the Roles views has ended, **Then** the
+   tooltip no longer says that nothing was saved, and each branch of the run on which it stored a version has the time of its newest one.
+8. **Given** an edit that waits, **When** another program stores a version and the edit is refused, **Then** that version's
    time isn't shown as a save, and the window still says what became of the edit.
 
 ### Edge Cases
@@ -148,7 +153,8 @@ opening, after a save by itself while the song plays, after a failed save and af
   song (ruling 584), or "Nothing has been saved since this song was opened." when it stored none on any branch.
 - **FR-009**: The time shown MUST NOT move with a save that failed, was refused or is still running.
 - **FR-010**: Each version that this window stores in the song MUST count as a save, also those that do not pass the
-  automatic save (Undo, Redo, an accepted result, a restore, a merge). It counts for the branch it is stored on.
+  automatic save (Undo, Redo, an accepted result, a restore, a merge, the versions of an album run). It counts for the branch it is
+  stored on.
 - **FR-011**: A version that another program stored MUST NOT count as a save of this window.
 
 ### Key Entities
@@ -165,7 +171,7 @@ opening, after a save by itself while the song plays, after a failed save and af
 - **SC-003**: 3 of 3 unconfirmed cases report no new confirmed time; the read-back case reports its time and source.
 - **SC-004**: The existing save-status and autosave checks pass unchanged.
 
-- **SC-005**: 7 of 7 scenarios of User Story 3 hold in the real window, checked on the words that the person sees.
+- **SC-005**: 8 of 8 scenarios of User Story 3 hold in the real window, checked on the words that the person sees.
 
 ## Assumptions
 
