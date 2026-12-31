@@ -137,7 +137,32 @@ def stdio(tools, requests):
     return p.returncode, replies
 
 
-def tool_reply(reply):
+# MG-5371: answers of these tools through the protocol server carry the mark "song_text_is_data": true, because they give
+# text from the song. The other two legs don't have it. The mark must be there and exactly true; the rest is compared as before.
+SONG_TEXT_TOOLS = ("chart.check",)
+MARK = "song_text_is_data"
+
+
+def without_mark(tool, answer):
+    """The answer without the mark, or None when a marked tool's mark is missing or not exactly true."""
+    if tool not in SONG_TEXT_TOOLS:
+        return answer
+    if not isinstance(answer, dict) or answer.get(MARK) is not True:
+        return None
+    return {k: v for k, v in answer.items() if k != MARK}
+
+
+def mark_case():
+    plain = {"ok": True, "findings": []}
+    check(without_mark("chart.check", dict(plain, **{MARK: True})) == plain, "mark: a true mark is taken off, the rest kept")
+    for wrong in ("missing", False, 1, "true"):
+        answer = dict(plain) if wrong == "missing" else dict(plain, **{MARK: wrong})
+        check(without_mark("chart.check", answer) is None, f"mark: {wrong!r} is refused")
+    check(without_mark("chart.check", dict(plain, extra=1, **{MARK: True})) != plain, "mark: another extra field still differs")
+    check(without_mark("other.tool", dict(plain, **{MARK: True})) == dict(plain, **{MARK: True}), "mark: an unlisted tool keeps it")
+
+
+def tool_reply(reply, tool="chart.check"):
     if reply is None:
         return "NO REPLY"
     if "error" in reply:
@@ -145,7 +170,8 @@ def tool_reply(reply):
     result = reply["result"]
     if result.get("isError"):
         return "TOOL ERROR"
-    return canonical(result["structuredContent"])
+    answer = without_mark(tool, result["structuredContent"])
+    return "MARK MISSING OR NOT TRUE" if answer is None else canonical(answer)
 
 
 def stdio_leg(tools, batch, legacy=False):
@@ -547,6 +573,7 @@ def main():
     parser.add_argument("--replay", type=Path)
     a = parser.parse_args()
     tools = SimpleNamespace(native=a.native, cli=a.cli, export=a.export, mcp=a.mcp)
+    mark_case()
     a.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="mg-differential-", dir=a.out) as t:
         tmp = Path(t)
