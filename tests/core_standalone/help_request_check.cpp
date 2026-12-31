@@ -26,7 +26,7 @@ void check(Words words, bool asked, const Words& left, const std::string& what) 
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(help_request_check) {
     check({}, false, {}, "an empty line");
     check({"run", "a", "--out", "b"}, false, {"run", "a", "--out", "b"}, "a line without help");
     check({"--help", "run", "a"}, true, {"run", "a"}, "first");
