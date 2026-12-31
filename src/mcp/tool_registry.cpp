@@ -18,6 +18,7 @@
 #include "midigenesis/mcp/quotas.h"
 #include "midigenesis/mcp/resources.h"
 #include "midigenesis/mcp/schema_validator.h"
+#include "midigenesis/mcp/song_text.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mcp/write_class.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -328,7 +329,7 @@ Json ToolRegistry::toolListEntry(const ToolSpec& spec) {
     t["title"] = Json(spec.title);
     t["description"] = Json(spec.description);
     t["inputSchema"] = spec.inputSchema;
-    t["outputSchema"] = spec.outputSchema;
+    t["outputSchema"] = listedOutputSchema(spec.name, spec.outputSchema);  // MG-5371
     t["annotations"] = annotationsFor(spec.sideEffect);
     Json meta = Json::object();
     meta["io.midigenesis/sideEffect"] = Json(sideEffectName(spec.sideEffect));
@@ -358,7 +359,7 @@ Json ToolRegistry::exportDocument() const {
         e["sideEffect"] = Json(sideEffectName(t->sideEffect));
         e["capabilities"] = capsJson(t->capabilities);
         e["inputSchema"] = t->inputSchema;
-        e["outputSchema"] = t->outputSchema;
+        e["outputSchema"] = listedOutputSchema(t->name, t->outputSchema);
         e["annotations"] = annotationsFor(t->sideEffect);
         a.push_back(std::move(e));
     }

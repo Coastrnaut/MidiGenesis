@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "midigenesis/mcp/resources.h"
+#include "midigenesis/mcp/song_text.h"
 #include "midigenesis/ai/private_gate.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mcp/workspace.h"
@@ -475,15 +476,18 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     audit_.record(std::move(audit));
     log(outcome->isError ? LogLevel::Info : LogLevel::Debug,
         "tool " + clip(name, 64) + (outcome->isError ? " returned an error" : " ok") + " in " + std::to_string(ms) + " ms");
+    // MG-5371: the answer says that text of the song in it is data; a text that is only the same data once more says it too.
+    const bool sameText = outcome->text.empty() || outcome->text == outcome->structured.dump();
+    const Json data = !outcome->isError && answersWithSongText(spec->name) ? markedAnswer(outcome->structured) : outcome->structured;
     Json result = Json::object();
     JsonArray content;
     Json text = Json::object();
     text["type"] = Json("text");
-    text["text"] = Json(outcome->text.empty() ? outcome->structured.dump() : outcome->text);
+    text["text"] = Json(sameText ? data.dump() : outcome->text);
     content.push_back(std::move(text));
     result["content"] = Json(std::move(content));
     // Error results carry their issues as text only: structuredContent must conform to the tool's outputSchema.
-    if (!outcome->isError) result["structuredContent"] = outcome->structured;
+    if (!outcome->isError) result["structuredContent"] = data;
     result["isError"] = Json(outcome->isError);
     return result;
 }
