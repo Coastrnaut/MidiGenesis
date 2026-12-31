@@ -16,7 +16,7 @@ the old code; they have no red run of their own, only the plants, which wait for
 
 ## Phase 1: Setup
 
-- [ ] T001 The owner's yes to the sentences W1 to W10 and P1 in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5292-mg-5292-paid-answer-shown/contracts/lost-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
+- [x] T001 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the owner's yes of 12-29 18:33 covers words-gate-16.md:107 and after, and the sentences are in the contract) The owner's yes to the sentences W1 to W10 and P1 in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5292-mg-5292-paid-answer-shown/contracts/lost-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
 - [x] T002 Outside reader answers `specs/5292-mg-5292-paid-answer-shown/checklists/requirements.md` and `specs/5292-mg-5292-paid-answer-shown/checklists/lost-work.md` item by item; open points go into spec.md or plan.md before T004 begins. (`closeout/converge-5292-g15.md`, first reading sections 3 and 4, "Second reading"; its open point D1 is in spec.md, T013 and T014.)
 - [x] T003 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: the 33 names backlog.mg5292.<case> no. 3054 to 3086 Passed) Register the new window test `tests/gui/test_unstored_paid_answer.cpp` in `tests/qt/CMakeLists.txt` beside `test_unstored_action_answer` (links Qt6::Sql, offscreen, `RESOURCE_LOCK qt-offscreen`, TIMEOUT 300), one CTest name `backlog.mg5292.<case>` per case below. Both boxes have the same object names, so every case looks inside its own tab.
 
@@ -81,11 +81,11 @@ the old code; they have no red run of their own, only the plants, which wait for
 ## Phase 6: Polish
 
 - [x] T025 [P] (the log of gate 30: ux.capability_map no. 3615 Passed; the rows aiAnswer* and aiVerbReply* name both tabs) Rows for the box's controls in the Session tab and the Compose with AI tab in `tools/repo_check/data/ux/capability-map.md`.
-- [ ] T026 [P] User guide paragraph P1 in `docs/guides/ai-composer.md`, after T001. It isn't in this branch: it goes in a docs commit of its own, because it waits for the owner's yes.
+- [x] T026 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: docs/guides/ai-composer.md:248) User guide paragraph P1 in `docs/guides/ai-composer.md`, after T001. It isn't in this branch: it goes in a docs commit of its own, because it waits for the owner's yes.
 - [ ] T027 Plants P1 to P15 of plan.md as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/mg-5292/`; `git apply --check` passes. They run only after the owner's own yes; the log then goes beside them.
 - [ ] T028 Red run: the window cases of T006, T014, T019 and T020 on the sources of 87a1b92643 (the program commit 2a90791b90 taken back); log kept. The two cases of reading C1 have their red run on the commit of their tests (e625f1b4cc). A case that is green at once is named with its plant.
 - [x] T029 (the log of gate 30, on the joined tree: all 14 tests that the two patterns name Passed) Green run of quickstart.md steps 2 and 3 on the finished branch; log kept.
-- [ ] T030 The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `answerForThePerson`, `UnrecordedAnswer` and `PlanAsk::unstoredText`; proof: their rows at the gated commit.
+- [x] T030 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d: the rows are in tests/test-audit.tsv; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.interface_index no. 877 Passed) The lead renews the generated lists (test audit, interface list, UX inventory) for the names of T003, `answerForThePerson`, `UnrecordedAnswer` and `PlanAsk::unstoredText`; proof: their rows at the gated commit.
 
 ## Dependencies & Execution Order
 
