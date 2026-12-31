@@ -4,7 +4,9 @@
 //
 // Read only: compares two versions of a song. Every item locked in the older version (tracks, notes, chords, sections)
 // is reported identical, changed or removed; with a request (tracks, a bar range or both, as an MG-655 declared scope)
-// the changes inside and outside it are counted. Part of mg_core: no Qt, no network, no filesystem.
+// the changes inside and outside it are counted. A note that was made again with a new id and equal content on its track is
+// no change (as MG-4161 in version_diff.h); a lock mark that was set or taken off isn't one either. Region locks are only
+// counted. Part of mg_core: no Qt, no network, no filesystem.
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -22,9 +24,10 @@ inline constexpr std::size_t kMaxNamedOutside = 20;
 struct LockCheck {
     std::string subject;   // track | note | chord | section
     std::int64_t identity = 0;  // track id, note id, chord start tick, section start bar (from 1)
-    std::string state;     // identical | changed | removed
+    std::string state;     // identical | changed | removed; notes and controller events only (chords, sections: also their own fields)
     std::size_t notesChanged = 0;
     std::size_t controlsChanged = 0;
+    std::vector<std::string> settingsChanged;  // tracks: locked, muted, solo, group, name, program, channel, other
     bool operator==(const LockCheck&) const = default;
 };
 
@@ -42,10 +45,12 @@ struct RequestCheck {
     std::size_t changedOutside = 0;
     std::vector<OutsidePlace> outside;  // at most kMaxNamedOutside, track then bar ascending
     std::size_t more = 0;
+    std::vector<std::string> otherChanges;  // tempo, metre, key, chords, sections, tracks; empty when nothing else changed
 };
 
 struct DiffLocks {
     std::vector<LockCheck> locks;  // subject (track, note, chord, section), then identity ascending
+    std::optional<std::size_t> regionLocks;  // of the older version, not checked; missing when they can't be read
     std::optional<RequestCheck> request;
 };
 

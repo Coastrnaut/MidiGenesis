@@ -255,6 +255,7 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
         }
         const DiffLocks locks = checkLocksAndRequest(a->envelope.score, b->envelope.score, request.value());
         out["locks"] = diffLocksJson(locks);
+        out["region_locks_not_checked"] = locks.regionLocks ? Json(static_cast<std::uint64_t>(*locks.regionLocks)) : Json(nullptr);
         if (locks.request) out["request"] = diffRequestJson(*locks.request);
     }
     // MG-1789: --notes adds the changed notes of the same comparison and a per-bar note F1; without it the output is
@@ -704,7 +705,7 @@ void addBranchCommands(Registry& r) {
                         strProp("request_tracks", 4096, "MG-3017: the requested tracks, track numbers separated by commas (as branch merge --track)") + ", " +
                         strProp("request_bars", 32, "MG-3017: the requested bars FROM-TO (from 1, both included)"),
                     "\"from\""),
-             R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary", "locks"], "properties": {
+             R"({"type": "object", "required": ["from", "to", "from_hash", "to_hash", "empty", "counts", "summary", "locks", "region_locks_not_checked"], "properties": {
                 "from": {"type": "string"}, "to": {"type": "string"}, "from_hash": {"type": "string"}, "to_hash": {"type": "string"},
                 "empty": {"type": "boolean"}, "counts": {"type": "object"}, "summary": {"type": "string"},
                 "notes": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "track", "bar", "beat", "fields"],
@@ -715,15 +716,19 @@ void addBranchCommands(Registry& r) {
                     "bar": {"type": "integer"}, "from_notes": {"type": "integer"}, "to_notes": {"type": "integer"}, "matched": {"type": "integer"},
                     "f1": {"type": "number"}}}},
                 "f1_rule": {"type": "string"},
-                "locks": {"type": "array", "description": "MG-3017: every item locked in the older version, subject then identity ascending",
+                "locks": {"type": "array", "description": "MG-3017: every track, note, chord and section locked in the older version; region locks are only counted. state speaks of notes and controller events, and of a chord's or section's own fields; subject then identity ascending",
                     "items": {"type": "object", "required": ["subject", "identity", "state", "notes_changed", "controls_changed"], "properties": {
                         "subject": {"type": "string", "enum": ["track", "note", "chord", "section"]}, "identity": {"type": "string"},
                         "state": {"type": "string", "enum": ["identical", "changed", "removed"]},
-                        "notes_changed": {"type": "integer"}, "controls_changed": {"type": "integer"}}}},
+                        "notes_changed": {"type": "integer"}, "controls_changed": {"type": "integer"},
+                        "settings_changed": {"type": "array", "items": {"type": "string", "enum": ["locked", "muted", "solo", "group", "name", "program", "channel", "other"]},
+                            "description": "tracks only: the changed track settings"}}}},
+                "region_locks_not_checked": {"description": "MG-3017: the number of region locks of the older version, or null when they can't be read"},
                 "request": {"type": "object", "description": "MG-3017, only with --request-tracks or --request-bars; bars null when only tracks were named",
-                    "required": ["tracks", "bars", "changed_inside", "took_effect", "changed_outside", "outside", "more"], "properties": {
+                    "required": ["tracks", "bars", "changed_inside", "took_effect", "changed_outside", "outside", "more", "other_changes"], "properties": {
                         "tracks": {"type": "array", "items": {"type": "integer"}}, "bars": {"description": "[FROM, TO], or null when only tracks were named"}, "changed_inside": {"type": "integer"}, "took_effect": {"type": "boolean"},
-                        "changed_outside": {"type": "integer"}, "more": {"type": "integer"},
+                        "changed_outside": {"type": "integer", "description": "notes and controller events only; other_changes names what else changed"},
+                        "other_changes": {"type": "array", "items": {"type": "string", "enum": ["tempo", "metre", "key", "chords", "sections", "tracks"]}}, "more": {"type": "integer"},
                         "outside": {"type": "array", "items": {"type": "object", "required": ["track", "bar"], "properties": {
                             "track": {"type": "integer"}, "bar": {"type": "integer"}}}}}}}})",
              "read", {{{"studio", "branch", "diff", "--from", "main", "--to", "main", "--input", "{song}", "--json"}, 0, "identical versions give an empty diff"},
