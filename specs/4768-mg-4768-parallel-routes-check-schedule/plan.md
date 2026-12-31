@@ -4,8 +4,9 @@
 
 ## Summary
 
-`validateRoleSchedule` (MG-1259) is called only by `runScheduledBatch`, which has no caller in the product. Every route ends in
-`runParallelBatch`, so the check moves there. The whole-song workflow runs several batches one after the other; it also checks all its windows
+`validateRoleSchedule` (MG-1259) is called only by `runScheduledBatch`, which has no caller in the product. Every route
+whose tasks may write ends in `runParallelBatch`, so the check moves there. (The composer session's analysis roles run side by side without it,
+src/orchestration/coordinator.cpp; they only read, offline.) The whole-song workflow runs several batches one after the other; it also checks all its windows
 together before it stores the first draft.
 
 ## Technical Context

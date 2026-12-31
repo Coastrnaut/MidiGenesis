@@ -446,8 +446,8 @@ Error withKeptParts(Error e, const KeptParts& parts) {
 }  // namespace
 
 // MG-4768: the MG-1259 check on the scopes of the writing jobs; every route that runs role tasks side by side passes here.
-static Status refuseDeclaredOverlap(const std::vector<RoleJob>& jobs) {
-    int lastBar = 1;
+static Status refuseDeclaredOverlap(const std::vector<RoleJob>& jobs, const Composition& song) {
+    int lastBar = std::max(1, song.totalBars());
     for (const auto& j : jobs)
         if (!j.scope.wholeSong) lastBar = std::max(lastBar, j.scope.toBar);
     RoleSchedule s;
@@ -476,7 +476,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
                 return R::fail("orch.parallel.dependent", "plan tasks " + jobs[a].key + " and " + jobs[b].key +
                                                               " depend on each other and cannot run in one parallel batch");
     if (!options.allowDeclaredOverlap)
-        if (auto apart = refuseDeclaredOverlap(jobs); !apart.ok()) return apart.error();
+        if (auto apart = refuseDeclaredOverlap(jobs, base.envelope.score); !apart.ok()) return apart.error();
 
     if (options.roleShares) {  // MG-3523
         std::vector<std::string> order;

@@ -17,6 +17,9 @@ When several roles write a song side by side, each task says which part and whic
 the same part, one of the two answers is thrown away or held back as a conflict, after both were paid for. MG-1259 (passed) promises that such
 a pair is refused before any call. Its check runs only on a route that nothing in the product uses; composing a whole song goes round it.
 
+One route is outside this feature: the composer session lets its analysis roles read the song side by side. They work offline and write
+nothing, and its writing roles run one after the other, so no pair can arise there.
+
 No plan of the product is known to have such a pair, so this is a missing guard and not a proven double charge.
 
 ## Clarifications
@@ -46,7 +49,9 @@ before the first request, and the answer names both tasks, the part and the bars
 1. **Given** a plan whose last stage has two tasks for bars 5-8 of the same part, **When** the composition starts with a counting stand-in for
    the service, **Then** it is refused with `orch.schedule.overlap`, the message names both tasks, the part and the bars, 0 requests were made
    and no draft was stored.
-2. **Given** an ordinary song, **When** the composition runs, **Then** its result is the same as before this feature.
+2. **Given** a plan with two tasks of different stages for the same bars of the same part, **When** the composition starts, **Then** it is refused
+   the same way before the first stage.
+3. **Given** an ordinary song, **When** the composition runs, **Then** its result is the same as before this feature.
 
 ### User Story 2 - No route goes round the check (Priority: P1)
 
@@ -84,15 +89,18 @@ Every way of running role tasks side by side checks them first, also one that is
 
 ### Functional Requirements
 
-- **FR-001**: Every run of role tasks side by side MUST refuse, before any task starts, two writing tasks whose parts and bars intersect, with
-  `orch.schedule.overlap` and a message that names both roles and tasks, the shared parts and the bars. The check MUST sit in the one place that
+- **FR-001**: Every run of role tasks side by side that may write MUST refuse, before any task starts, two writing tasks whose parts and bars intersect, with
+  `orch.schedule.overlap` and a message that names both roles and tasks, the shared parts and the bars (for two
+  tasks of the whole song: bar 1 to the song's last bar). The check MUST sit in the one place that
   every such run passes.
 - **FR-002**: The whole-song composition MUST check the bars of all its tasks, over all stages together, before it stores a draft or makes a
   request. Bars that a note only rings into are not a window's own bars.
 - **FR-003**: Tasks that only read MUST NOT count.
 - **FR-004**: Two windows of one part whose own bars differ and whose declared bars meet only because a note rings on MUST run one after the
-  other and MUST NOT be refused. A song without such windows MUST be composed exactly as before.
-- **FR-005**: The refusals that exist today MUST keep their codes and their order before the new one.
+  other and MUST NOT be refused. A song without such windows MUST be composed exactly as before. Only the whole-song composition
+  separates such windows; any other run refuses declared bars that meet.
+- **FR-005**: The refusals that exist today MUST keep their codes and their order before the new one. A task whose bars start
+  below 1 or end before they start is refused with `orch.schedule.scope`, also when it is the only one.
 - **FR-006**: No option of the command line, the window or an assistant tool MAY switch the check off. A switch inside the program, used only by
   tests of the later conflict rule, MUST be off by default.
 
@@ -107,8 +115,10 @@ Every way of running role tasks side by side checks them first, also one that is
 
 - **SC-001**: On each of the 3 routes (tasks side by side, whole song, realisation of a plan) a planted overlapping pair gives the refusal and 0
   calls.
-- **SC-002**: 0 of the shipped styles and example plans is refused for an overlap.
-- **SC-003**: The recorded results of the existing whole-song checks stay the same.
+- **SC-002**: 0 of these is refused for an overlap: every style in the program's list of styles, the example plan `examples/morning_canon.mgl`,
+  and the test plan `tests/workspace/fixtures/concurrent_realisation_plan.mgl`.
+- **SC-003**: The existing checks `core.full_song_standalone` and `core.concurrent_realisation` stay green, and no value that they expect is
+  changed for this feature.
 - **SC-004**: With the check removed, the test of each route fails.
 
 ## Assumptions

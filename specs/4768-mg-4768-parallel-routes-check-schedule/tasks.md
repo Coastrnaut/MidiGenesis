@@ -23,7 +23,7 @@
 
 - [ ] T006 [US1] Add `FullSongOptions::planWindows` (empty = `studyWindows`, test seam) in include/midigenesis/orchestration/full_song_workflow.h
 - [ ] T007 [US1] Check all windows with their own bars before the skeleton draft in src/orchestration/full_song_workflow.cpp
-- [ ] T008 [US1] Plant a pair in the orchestration stage and count requests and drafts in tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp
+- [ ] T008 [US1] Plant a pair in the orchestration stage, and a pair of a bass task and an orchestration task (two stages), and count requests and drafts in tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp
 
 ## Phase 4: User Story 3 - Songs that work today keep working (P1)
 
@@ -35,7 +35,7 @@
 ## Phase 5: Polish
 
 - [ ] T011 Register the checks in tests/workspace/CMakeLists.txt
-- [ ] T012 Plant the missing check once per route (batch; whole song; ringing window kept in its batch) and record the red results
+- [ ] T012 Plant the missing check once per route (batch; whole song; whole song checked per stage; ringing window kept in its batch) and record the red results
 - [ ] T013 Run the feature's tests, the orchestration, compose and MCP song tests, and `ctest --preset agent-ninja-product`
 
 ## Dependencies & Execution Order

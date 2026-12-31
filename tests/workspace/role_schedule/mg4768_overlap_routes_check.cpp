@@ -66,6 +66,11 @@ RoleJob job(const std::string& key, const IngestScope& scope, JobKind kind = Job
 int sideBySide() {
     ws::MemoryWorkspaceStore store;
     auto svc = ws::WorkspaceService::create(store, "side by side").take();
+    {
+        Composition eight;
+        eight.sections = {{"a", "verse", 0, 8, 0.5, 0.5, false}};
+        CHECK(ws::DocumentBridge::attach(svc)->edit(eight, "eight bars").ok());
+    }
     const auto base = svc.snapshot("main").take();
     TaskGraph plan;
     for (const char* key : {"one", "two"}) {
@@ -87,7 +92,7 @@ int sideBySide() {
     CHECK(gCalls == 0);
     CHECK(refused(run(lead, job("two", bars("orchestrator", 1, 16, {}))), {"Lead", "bars 5-8"}) && gCalls == 0);  // every part
     CHECK(refused(run(lead, job("two", IngestScope::song("orchestrator"))), {"Lead", "bars 5-8"}) && gCalls == 0);  // the whole song
-    CHECK(refused(run(job("one", IngestScope::song("orchestrator")), job("two", IngestScope::song("orchestrator"))), {"all tracks"}) && gCalls == 0);
+    CHECK(refused(run(job("one", IngestScope::song("orchestrator")), job("two", IngestScope::song("orchestrator"))), {"all tracks", "bars 1-8"}) && gCalls == 0);
     // Not an overlap: other bars, another part, a task that only reads.
     CHECK(run(lead, job("two", bars("lead_composer", 9, 12, {"Lead"}))).ok() && gCalls == 2);
     CHECK(run(lead, job("two", bars("bass_specialist", 5, 8, {"Bass"}))).ok() && gCalls == 2);
@@ -110,7 +115,7 @@ int realisation(const std::vector<std::string>& plans) {
         RealisationOptions planted;
         planted.declaredScope = [](const Track&, IngestScope scope) { scope.tracks.clear(); return scope; };
         gCalls = 0;
-        CHECK(refused(runConcurrentRealisation(text.str(), mock, planted), {"all tracks"}));
+        CHECK(refused(runConcurrentRealisation(text.str(), mock, planted), {"all tracks", "bars 1-"}));
         CHECK(gCalls == 0);
         const auto r = runConcurrentRealisation(text.str(), mock);
         if (!r.ok()) std::fprintf(stderr, "%s: %s: %s\n", path.c_str(), r.error().code.c_str(), r.error().message.c_str());
@@ -125,17 +130,20 @@ struct Song {
     ws::WorkspaceService svc = ws::WorkspaceService::create(store, "song").take();
 };
 
-int wholeSong() {
+// The planted window writes the last four bars of a window of the last stage: as another task of that stage, or as a bass task of an
+// earlier stage, which a check of each stage by itself would miss.
+int wholeSong(TaskKind plantedKind) {
     Song s;
     FullSongOptions o;
     o.variant = WorkflowVariant::PlanOnly;
     o.providers = [] { return std::make_unique<Counting>(); };
-    o.planWindows = [](const Composition& reference) {
+    o.planWindows = [plantedKind](const Composition& reference) {
         auto windows = studyWindows(reference);
         for (std::size_t i = windows.size(); i-- > 0;)
             if (windows[i].kind == TaskKind::Orchestration) {  // the last stage
                 StudyWindow again = windows[i];
                 again.key = "planted@1";
+                again.kind = plantedKind;
                 again.fromBar = again.toBar - 3;
                 windows.push_back(again);
                 break;
@@ -147,7 +155,7 @@ int wholeSong() {
     CHECK(refused(r, {"planted@1"}));
     CHECK(gCalls == 0);
     CHECK(s.svc.branches()->size() == 1);  // no draft
-    std::printf("whole song: a pair in the last stage refused with 0 requests and no draft\n");
+    std::printf("whole song: a pair %s refused with 0 requests and no draft\n", plantedKind == TaskKind::Bass ? "in two stages" : "in the last stage");
     return 0;
 }
 
@@ -203,7 +211,7 @@ int shippedStyles() {
 MG_TEST_MAIN_ARGS(mg4768_overlap_routes_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
     int bad = 1;
-    if (which == "routes") bad = sideBySide() + wholeSong() + realisation({argv + 2, argv + argc});
+    if (which == "routes") bad = sideBySide() + wholeSong(TaskKind::Orchestration) + wholeSong(TaskKind::Bass) + realisation({argv + 2, argv + argc});
     if (which == "songs") bad = ringing() + shippedStyles();
     if (bad == 0) std::printf("mg4768_overlap_routes_check: OK\n");
     return bad == 0 ? 0 : 1;
