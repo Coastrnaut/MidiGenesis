@@ -6,7 +6,7 @@
 //   old_folder  run, rerun and plan in a folder whose command lines alone have changed: the true reason; every other difference as before
 //   count       a refused attempt counts 0, the song's earlier attempts keep their amount, and a lost record counts at the worst case
 //   failed      a song that started and then failed stays off the unsent list and never counts 0
-//   covers      plan and consent say whether the plan sha256 covers the command lines
+//   covers      plan and consent say whether the approval covers the command lines
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDateTime>
@@ -305,8 +305,8 @@ void modeFailed(const QString& d) {
 void modeCovers(const QString& d) {
     plantUsage(d);
     write(d + "/arm.json", arm("cli", "high").toUtf8());
-    const QString yes = "the plan sha256 covers the command lines\n",
-                  no = "the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent\n";
+    const QString yes = "your approval of this plan covers the command lines too\n",
+                  no = "your approval doesn't cover the command lines; each one is compared with the plan right before its song is sent\n";
     const auto both = [&](const char* name, const QByteArray& version, const QString& said, const QString& other) {
         const Batch b{d, d + "/" + name + ".json", d + "/" + name};
         write(b.pool, pool({1}, version));

@@ -61,13 +61,13 @@ this MidiGenesis builds other command lines than the plan in this folder has; no
 Plan version 2:
 
 ```text
-the plan sha256 covers the command lines
+your approval of this plan covers the command lines too
 ```
 
 Without a plan version:
 
 ```text
-the plan sha256 does not cover the command lines; each one is compared with the plan right before its song is sent
+your approval doesn't cover the command lines; each one is compared with the plan right before its song is sent
 ```
 
 ## Guide (docs/cli/README.md)
