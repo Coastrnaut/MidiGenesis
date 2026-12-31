@@ -71,6 +71,18 @@ mg_apply_flags(workspace_recovery_core_check)
 add_test(NAME core.workspace_recovery_standalone COMMAND mg_core_tests workspace_recovery_core_check)
 set_tests_properties(core.workspace_recovery_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_recovery_check: OK")
 
+# MG-3054: the recovery report - which version the song resumes from, read again from the store and compared, and what is kept
+# beside it; an older head, another content and damage after the scan never read as a match.
+mg_test_program(mg_core_tests recovery_report_check core_standalone/recovery_report_check.cpp)
+target_link_libraries(recovery_report_check PRIVATE mg_core)
+mg_apply_flags(recovery_report_check)
+foreach(_mg3054 IN ITEMS "recovered_equals_last_committed;recovered" "clean_reopen_report;clean" "planted_mismatch_rejected;planted")
+    list(GET _mg3054 0 _name)
+    list(GET _mg3054 1 _mode)
+    add_test(NAME backlog.mg_3054.ac01_${_name} COMMAND mg_core_tests recovery_report_check ${_mode})
+    set_tests_properties(backlog.mg_3054.ac01_${_name} PROPERTIES PASS_REGULAR_EXPRESSION "recovery_report_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-351: process termination at every statement boundary of a save (helper terminates itself from the statement
 # hook), repeated kills between saves, and simulated write failures at every statement; acknowledged saves are never
 # lost. Process-level evidence only: no hardware power cut is performed or claimed.
