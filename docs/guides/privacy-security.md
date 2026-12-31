@@ -321,6 +321,9 @@ They stay when you delete the song, with **Delete** in the library or by deletin
 they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
 (`.mgarchive`), a backup and a copy of the song folder do not hold these files.
 
+**Tools > Claude Code replies...** lists the kept answers for all songs, also after a restart, and shows and copies their text. It changes, deletes and
+sends nothing.
+
 **What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
 
 - When you apply a new song, the song keeps the chart of the answer word for word. When the answer is only a chart, without the
