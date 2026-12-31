@@ -169,7 +169,7 @@ MG_TEST_MAIN(theme_fragment_minimum_check) {
     struct Row {
         int n, m, want;
     };
-    for (const Row& row : {Row{5, 2, 4}, Row{4, 2, 3}, Row{3, 2, 2}, Row{8, 2, 6}, Row{12, 2, 9}, Row{20, 2, 15}, Row{5, 4, 4}, Row{8, 7, 7}, Row{2, 2, 2}})
+    for (const Row& row : {Row{5, 2, 4}, Row{4, 2, 3}, Row{3, 2, 3}, Row{8, 2, 6}, Row{12, 2, 9}, Row{20, 2, 15}, Row{5, 4, 4}, Row{8, 7, 7}, Row{2, 2, 2}})
         check(analysis::themeFragmentMinimumV2(row.n, row.m) == row.want,
               "minimum for " + std::to_string(row.n) + " notes, caller " + std::to_string(row.m) + " is " + std::to_string(row.want));
 
@@ -220,6 +220,38 @@ MG_TEST_MAIN(theme_fragment_minimum_check) {
     check(change == "MG-3845: fragments need at least 4 of 5 theme notes (version 1: 2)", "the change entry names MG-3845, 4 of 5 and the version 1 minimum");
     auto again = analysis::searchTheme(p.song, theme(), {}, 2);
     check(again.ok() && analysis::themeSearchReportJson(again.value()).dump(1) == j2.dump(1), "the version 2 report is identical on a second run");
+
+    // A theme of three notes: two of its notes are a single interval, which any line has, so version 2 has no fragments of it.
+    {
+        const std::vector<Note> shortTheme = line(0, {60, 64, 67}, {kQ, kQ, kQ});  // C E G
+        Composition song;
+        Track lead = track(1, "Lead", TrackRole::Lead), other = track(2, "Other", TrackRole::Guitar);
+        add(lead, shortTheme);
+        add(other, line(4 * kBar, {62, 65, 69, 67, 71, 69, 72, 71}, std::vector<Tick>(8, kQ)));  // D F A G B A C B
+        song.tracks = {lead, other};
+        auto one = analysis::searchTheme(song, shortTheme), two = analysis::searchTheme(song, shortTheme, {}, 2);
+        check(one.ok() && fragmentHits(one.value()) >= 1, "version 1 finds two-note fragments of C E G in an unrelated line (control)");
+        check(two.ok() && fragmentHits(two.value()) == 0, "version 2 finds no fragment of a three-note theme");
+        if (two.ok()) {
+            const Json j = analysis::themeSearchReportJson(two.value());
+            check(j["min_fragment_notes"].asInt() == 3 && j["changes"].asArray().at(0).asString() == "MG-3845: a theme of 3 notes has no fragments (version 1: from 2 notes)",
+                  "the report says that a three-note theme has no fragments: " + j["changes"].dump());
+        }
+    }
+    // The change names what version 1 uses for the same caller, here 7 of 8 notes.
+    {
+        const std::vector<Note> longTheme = line(0, {60, 62, 64, 65, 67, 69, 71, 72}, std::vector<Tick>(8, kQ));
+        Composition song;
+        Track lead = track(1, "Lead", TrackRole::Lead);
+        add(lead, longTheme);
+        song.tracks = {lead};
+        analysis::DevelopmentOptions caller;
+        caller.minFragmentNotes = 7;
+        auto r = analysis::searchTheme(song, longTheme, caller, 2);
+        check(r.ok() && analysis::themeSearchReportJson(r.value(), caller)["changes"].asArray().at(0).asString() ==
+                            "MG-3845: fragments need at least 7 of 8 theme notes (version 1: 7)",
+              "the change entry names the caller's version 1 minimum");
+    }
 
     // Unknown version: refused, nothing searched.
     for (const int bad : {0, 3, -1}) {
