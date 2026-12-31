@@ -273486,9 +273486,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5405",
+      "name": "The production MIDI export can carry the AI mark",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2722"
+      ],
+      "slug": "mg-5405-production-export-ai-mark",
+      "spec_path": "specs/5405-mg-5405-production-export-ai-mark",
+      "scope": "What a person does: they export an AI-made song with File > Export production MIDI or with studio export --format production and want the file to say that AI helped. What they see today: the command refuses --ai-provenance with this format (studio_album_export.cpp:294-295), the window has no such choice, and production_midi.cpp never writes the mark. --format mid, musicxml and package have it (MG-1225)",
+      "acceptance": "AC-1: studio export --format production --ai-provenance writes the same mark text as --format mid for the same stored version, once at the start of the first track; with several files each has it [planted: the option accepted and nothing written] | AC-2: File > Export production MIDI has the same choice, off by default, and writes the same bytes as the command [planted: the choice isn't passed on] | AC-3: without the option every exported file keeps its bytes [planted: the mark written always] | AC-4: when no version was written by a model, no mark is written and the answer says so [planted: silence]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T12:41:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-2722 (old AC4), 12-31. Near MG-4372 (the same choice for File > Export MIDI in the window) and MG-4000 AC-3 (every export route takes the option): build with MG-4372, and use its sentences for pending edits and for a song without a mark. New words in the window: the owner"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5406",
+      "name": "A compact archive of a long history, also from the window, and honest about what stayed large",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3851"
+      ],
+      "slug": "mg-5406-compact-archive-of-a-long-history",
+      "spec_path": "specs/5406-mg-5406-compact-archive-of-a-long-history",
+      "scope": "What a person does: they keep a song with hundreds of versions and want a small file to store or send. What they have today: midigenesis_ws export DIR --out FILE.mgarchive --compact (MG-3851, passed). What is missing: File > Export Portable Archive in the window has no such choice (document.cpp:2296-2302), and an entry over 256 MiB stays uncompressed without a word (archive_container.cpp:102, :152)",
+      "acceptance": "AC-1: the window's archive export offers the compact form, off by default; for a song of 200 versions the file is smaller than its snapshot and imports with identical version hashes [planted: the choice isn't passed on] | AC-2: when a file of the song is too large to be compressed, the export says so with its size and does not call the archive compact, in the command and in the window [planted: a 257 MiB entry is stored and the text still says compact] | AC-3: without the choice the archive keeps its bytes [planted: compact by default]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T12:41:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "kept from MG-1616 AC-2 so that nothing gets lost if MG-1616 is closed in favour of MG-2186, 12-31. The other parts of MG-1616: compact by command = MG-3851 (passed), over 4 GiB = MG-3850 (passed), encryption = MG-2186 AC-1 and AC-3. AC-2 is research's sentence of 12-25. New words in the window: the owner. MG-1616 itself stays open"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T12:37:19+00:00",
+  "updated_utc": "2026-12-31T12:41:45+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273902,7 +273958,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4118,
+    "count": 4120,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
