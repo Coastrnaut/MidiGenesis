@@ -325,6 +325,10 @@ if(MODE STREQUAL "report")
         if(NOT _o STREQUAL "not_applicable" OR NOT _r STREQUAL _reason)
             fail("${_id}: outcome '${_o}' reason '${_r}', expected not_applicable ${_reason}")
         endif()
+        string(JSON _r ERROR_VARIABLE _e GET "${_line}" not_applicable 0 reading)
+        if(NOT _e)
+            fail("${_id}: a reason for the whole rule names a reading: '${_r}'")
+        endif()
     endforeach()
 
     # a chord with an unknown numeral from tick 2400 (bar 2, beat 2): not applicable there, with its place

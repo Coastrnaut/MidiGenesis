@@ -27,7 +27,8 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 
 - Q: The song is read for cadences twice (from its notes and from its chord map), and a cadence entry shows neither its reading nor its
   kind. What does it say? → A: both: `kind` (the check's own subtype) and `reading` (`realised_notes` or `chord_map`). A not-applicable
-  reason of the cadence rule names its reading too, because one reading can lack what the other has. No new text.
+  reason of the cadence rule that comes from one reading names it too, because one reading can lack what the other has. A reason for the
+  whole rule (a note list, which is never read for cadences) comes from no reading and names none. No new text.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -72,6 +73,9 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 1. **Given** a rule-level not-applicable entry, **Then** the rule appears once as not applicable with its reason and cause.
 2. **Given** a tick-level not-applicable entry, **Then** it is listed under the rule with its bar and beat, and the rule keeps its own outcome.
 3. **Given** a planted report that drops a not-applicable rule, or a finding without located notes or version, **Then** the test rejects it.
+4. **Given** a song on which one cadence reading or both give a not-applicable reason, **When** the report is made, **Then** each such reason
+   names its reading, and there are as many per reading as in the check's own report. **Given** a note list, **Then** the one reason of the
+   cadence rule (`notes_input`) names no reading.
 
 ### Edge Cases
 
@@ -87,7 +91,8 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 
 - **FR-001**: The report is opt-in on the theory check (`--report`); without it the check's output is byte-identical to today.
 - **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash (metric findings: formula version, no hash), and the located notes. A cadence entry MUST also
-  name its kind and its reading, as the check gives them; so MUST a not-applicable reason of the cadence rule name its reading.
+  name its kind and its reading, as the check gives them. Each entry carries the severity that the checker gave. A not-applicable reason of
+  the cadence rule MUST name its reading when it comes from one reading; a reason for the whole rule names none.
 - **FR-003**: A located note MUST give part (voice name and track), pitch (number and name), tick, bar and beat, taken from the finding's own evidence; nothing is re-measured.
 - **FR-004**: Each selected rule MUST appear once in a rule list with the check's own rule outcome (findings, classified, clean, not applicable or refused); not applicable carries the checker's reason and cause, and tick-level entries also their bar and beat.
 - **FR-005**: The report changes no checker result, finding, metric value or stored song, and contacts no provider.
@@ -102,10 +107,12 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 
 ### Measurable Outcomes
 
-- **SC-001**: On the fixture songs every finding entry has all fields of FR-002 and at least one located note, and every selected rule has exactly one rule line (backlog.mg_2994.ac01_report_named_located).
+- **SC-001**: On the fixture songs every finding entry has all fields of FR-002 and at least one located note, and every selected rule has exactly one rule line (backlog.mg_2994.ac01_report_named_located). On main-01 the not-applicable reasons of the cadence rule are as many per reading as in the check's report, and each names its reading.
 - **SC-002**: Planted reports (one finding without its version, one without located notes, one located note without its track, one rule missing from the rule list, one cadence entry without its kind, one without its reading) are all rejected, 6 of 6 (backlog.mg_2994.ac01_planted).
 - **SC-003**: The check without the report equals today's goldens (cli.r6_theory_check, cli.studio_theory_details).
 - **SC-004**: The report adds under 50 ms to the check of a fixture song.
+- FR-006 has no measure of its own: the report only reads the check's result, so no registry row, metric value or CHART input can change;
+  SC-003 holds the check's own output.
 
 ## Assumptions
 

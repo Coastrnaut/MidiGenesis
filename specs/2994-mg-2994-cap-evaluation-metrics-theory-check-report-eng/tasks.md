@@ -8,7 +8,7 @@ description: "Task list for MG-2994 theory check report"
 
 **Tests**: requested. **Feature CTest regex**: `^backlog\.mg_2994\.ac01_(report_named_located|planted)$` (covers AC-1..AC-6: CX015-0035, CX015-0151, CX015-0197, CX015-0201, CX015-0203, CX015-0221) | **Regression regex**: `^(cli\.r6_theory_|cli\.studio_theory_|core\.r6_studio_catalog_|governance\.interface_index)`
 
-**Planted faults**: three mutated copies of a good report: one entry without `definitions_version`; one entry with `located_notes: []`; the rule list without `vl.unresolved_seventh` while the check marked it not applicable. Each must fail the validator.
+**Planted faults**: six mutated copies of a good report: one entry without `definitions_version`; one entry with `located_notes: []`; one located note without its track; the rule list without `vl.unresolved_seventh` while the check marked it not applicable; one cadence entry without its kind; one without its reading. Each must fail the validator.
 
 ## Phase 1: Setup
 
@@ -23,8 +23,8 @@ description: "Task list for MG-2994 theory check report"
 ## Phase 3: User Story 2 - rules that cannot apply are marked (P1)
 
 - [x] T005 [US2] Rule lines in `src/theory/check_report.cpp`: one per selected rule from `rule_outcomes` ("findings | classified | clean | not_applicable | refused"); not-applicable reasons and causes from each family's `not_applicable` list, tick-level entries with bar and beat; refusals[] with family, code and message
-- [x] T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
-- [x] T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(3 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
+- [ ] **text changed 12-31, to be read again** T006 [US2] Write `tests/r6/theory/cli/theory_report_cli.cmake` (include `theory_cli_common.cmake`): mode `report` (main-01 song, the dev fixture with a parallel fifth, a note list without a chord map; FR-002 fields on every entry; one rule line per selected rule; `--rules vl.parallel_fifths` lists one rule; result without `--report` equals the result with it minus `report`); mode `planted` per the planted faults; report under 50 ms per song (timestamps around the call)
+- [ ] **text changed 12-31, to be read again** T007 [US2] Register `backlog.mg_2994.ac01_report_named_located` and `backlog.mg_2994.ac01_planted` in `tests/cli/CMakeLists.txt` after line 1213 (PASS "theory_report: OK report", "theory_report: OK planted \\(6 rejected\\)"), TIMEOUT 300, Qt PATH environment as the MG-2700 tests
 
 ## Phase 4: Polish
 
@@ -53,6 +53,9 @@ d020c10710 is on main as abb5ab6e3d; nothing of it is repeated here.
 - [ ] T011 [US1] `checkReport` in src/theory/check_report.cpp.
 - [ ] T012 Run the feature and regression regexes in a build. Way in: `studio theory check --report`. No golden changes (no golden holds a
   report); generated lists to renew: none (the catalogue describes `report` without its fields).
+
+T010 and T011 are in the code; no gate has run them yet, and they stay open until an outside reader has read them. After the first run a line was
+added to mode report: `notes_input` names no reading (not built).
 
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log green. The user path now asks for exactly seven parallel fifths and one cadence (PAC, chord_map); before, its song
 had no cadence, so its cadence check could not fail (test-3.log).

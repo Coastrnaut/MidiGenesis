@@ -20,7 +20,7 @@
 - [x] CHK005 Is the source of located notes defined, including findings whose evidence holds no pitch? [Clarity, Spec §FR-003, §Edge Cases]
 - [x] CHK006 Is pitch spelling defined? [Clarity, Spec §Clarifications]
 - [x] CHK007 Is the refusal case consistent between the edge cases and the rule-line requirement? [Consistency, Spec §Edge Cases, §FR-004]
-- [x] CHK008 Are tick-level and rule-level not-applicable entries told apart? [Clarity, Spec §US2]
+- [ ] **text changed 12-31, to be read again** CHK008 Are tick-level and rule-level not-applicable entries told apart? [Clarity, Spec §US2]
 
 ## Acceptance Criteria Quality
 
