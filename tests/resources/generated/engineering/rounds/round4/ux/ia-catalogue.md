@@ -35,8 +35,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Create:  | 27 |
 | In Edit:  | 13 |
 | In Header:  | 81 |
-| In Review:  | 42 |
-| In Start:  | 23 |
+| In Review:  | 43 |
+| In Start:  | 24 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -185,7 +185,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (84)
+## Menu commands (86)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -201,6 +201,8 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Back up now (`action:actionBackupNow`) | Write a verified copy of the song history. | composer | rare | song | no | File > Back Up Now | In Review: history | - | Alt+F, U | MG-600 | Write a checked copy of the whole song history to its backup folder. |
 | Create named backup (`action:actionBackupNamed`) | Keep a named backup that is never removed automatically. | composer | rare | song | no | File > Create Named Backup... | In Review: history | - | Alt+F, C | MG-600 | Keep a named backup that is never removed automatically. |
 | Restore backup as new workspace (`action:actionRestoreBackup`) | Check a backup and restore it into a new song workspace. | composer | rare | song | no | File > Restore Backup as New Workspace... | In Start: open | - | Alt+F, R | MG-586 | Check a backup completely and restore it as a new song. The original stays untouched. |
+| Salvage damaged song (`action:actionSalvageSong`) | Make a new song from the versions of a damaged song that can still be read. | composer | rare | song | no | File > Salvage Damaged Song... | In Start: open | - | Alt+F, V | MG-586 | Make a new song from the versions of a damaged song that can still be read. |
+| Salvage report (`action:actionSalvageReport`) | Show again what a salvage restore saved and what was lost. | composer | rare | song | no | File > Salvage Report... | In Review: history | - | Alt+F, L | MG-600 | Show again what was saved and what was lost when this song was made by a salvage restore. |
 | Export portable archive (`action:actionExportArchive`) | Save the whole song with history as one verified file. | composer, producer | rare | song | no | File > Export Portable Archive... | In Header: song menu | - | Alt+F, A | MG-596 | Save the whole song with its history as one checked file to move or share. |
 | Import MIDI (`action:actionImportMidi`) | Read a standard MIDI file into the song as one undoable change. | composer, producer, new_user | sometimes | song | no | File > Import MIDI... | In Start: open | - | Alt+F, P | MG-586 | Bring a MIDI idea in; Undo brings the current song back. |
 | Import portable archive (`action:actionImportArchive`) | Check an archive and import it as a new song workspace. | composer, producer | rare | song | no | File > Import Portable Archive as New Workspace... | In Start: open | - | Alt+F, I | MG-586 | Check a portable archive and open it as a new song. |

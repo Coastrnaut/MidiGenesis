@@ -49,17 +49,17 @@ PromoteDialog::PromoteDialog(const QString& candidate, const QString& changes, c
     list->setTabChangesFocus(true);
     lay->addWidget(list, 1);
     auto* box = new QDialogButtonBox(this);
-    const auto add = [&](const QString& text, const char* name, const QString& choice) {
+    const auto add = [&](const QString& text, const QString& choice) {
         auto* b = box->addButton(text, QDialogButtonBox::ActionRole);
-        b->setObjectName(name);
         b->setAutoDefault(false);  // Enter stays with Cancel
         connect(b, &QPushButton::clicked, this, [this, choice] {
             choice_ = choice;
             accept();
         });
+        return b;
     };
-    add(tr("Keep as a named alternative"), "promoteAsAlternative", QStringLiteral("alternative"));
-    add(tr("Stage into the active branch"), "promoteIntoBranch", QStringLiteral("stage"));
+    add(tr("Keep as a named alternative"), QStringLiteral("alternative"))->setObjectName("promoteAsAlternative");
+    add(tr("Stage into the active branch"), QStringLiteral("stage"))->setObjectName("promoteIntoBranch");
     auto* cancel = box->addButton(QDialogButtonBox::Cancel);
     cancel->setDefault(true);
     connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);

@@ -77,6 +77,8 @@
 #   d53f54e80c73f7a6c1f42a36a7888c0017c5973e764ad7391fd03a0b8a513ff3
 # Re-pinned: the Provider studio covers its question "Is this the same Claude account?" (MG-1302, found by the short check of gate 39). Earlier value of resources/ux/ia-catalogue.json:
 #   928bda8b9c7c23f2f450d0fbcaeb94895ac1a11c965e0dba7ce35ac43d94b906
+# Re-pinned: the File menu actions Salvage Damaged Song and Salvage Report (MG-5385). Earlier value of resources/ux/ia-catalogue.json:
+#   d0703c386c4a37db369f4f7e28d1d208df9447988b8c683106eb82d7a3f6fa82
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -103,7 +105,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=d0703c386c4a37db369f4f7e28d1d208df9447988b8c683106eb82d7a3f6fa82")
+    "resources/ux/ia-catalogue.json=8f827cdb6a3e7c83040e82f7e9a7d6f54b94c7f169e9cd046a113fafb681ca2c")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

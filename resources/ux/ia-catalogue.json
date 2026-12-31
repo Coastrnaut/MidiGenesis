@@ -3620,6 +3620,66 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionSalvageSong",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Salvage damaged song",
+   "purpose": "Make a new song from the versions of a damaged song that can still be read.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Salvage Damaged Song...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Salvage Damaged Song..."
+   ],
+   "keys": "Alt+F, V",
+   "help": "Make a new song from the versions of a damaged song that can still be read.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSalvageReport",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Salvage report",
+   "purpose": "Show again what a salvage restore saved and what was lost.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Salvage Report...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Salvage Report..."
+   ],
+   "keys": "Alt+F, L",
+   "help": "Show again what was saved and what was lost when this song was made by a salvage restore.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionExportArchive",
    "kind": "action",
    "shells": [
