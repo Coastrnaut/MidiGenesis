@@ -166,7 +166,8 @@ whole-file scope for names and order).
   outcome with lost and added exchanged.
 - **FR-005**: The report MUST give `bytes_identical` separately from the outcome, and record no file time. It MUST list what it
   doesn't compare (`not_compared`): release velocity, end of track, the clock values of a time signature, a note-off that ends no
-  note, the order of note-offs within a tick and the order of SysEx within a tick.
+  note, the order of note-offs within a tick and the order of SysEx within a tick. The last two can be heard, so every answer that
+  says `identical` MUST name them.
 - **FR-006**: Every other `--what` value, and the output without `layers`, MUST stay byte-identical to today. The one exception is
   the `studio.usage.what` error message, which names the new value.
 - **FR-007**: No provider call, no file written, Qt-free core.

@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/midi/smf_doc.h"
@@ -363,6 +364,25 @@ int run(const std::string& c) {
             return smf(1, {t});
         };
         CHECK(compare(two(true), two(false)).layerOutcome == "identical");
+        // Two orders that can be heard and are not compared: such a pair is called identical, and the same answer names the limit.
+        const auto repeated = [](bool offFirst) {  // the same key ends and starts again on one tick
+            Trk t;
+            const Ev off{kBar, {0x80, 60, 0}}, again{kBar, {0x90, 60, 90}};
+            t.events = {{0, {0x90, 60, 90}}, offFirst ? off : again, offFirst ? again : off, {2 * kBar, {0x80, 60, 0}}};
+            return smf(1, {t});
+        };
+        const auto sysex = [](bool sysexFirst) {
+            Trk t;
+            const Ev reset{0, {0xF0, 5, 0x7E, 0x7F, 0x09, 0x01, 0xF7}}, sound{0, {0xC0, 5}};
+            t.events = {sysexFirst ? reset : sound, sysexFirst ? sound : reset};
+            note(t, 0, 60, 0, 960);
+            return smf(1, {t});
+        };
+        for (const auto& [x, y, code] : {std::tuple{repeated(true), repeated(false), "\"note_off_order\""}, std::tuple{sysex(true), sysex(false), "\"sysex_order\""}}) {
+            CHECK(x != y);
+            const auto r = compare(x, y);
+            CHECK(r.layerOutcome == "identical" && doc::layersJson(r)["not_compared"].dump().find(code) != std::string::npos);
+        }
     } else if (c == "order_unknown") {  // FR-004b: one channel in two tracks on one tick has no defined order
         const auto song = [](bool programsFirst, int format) {
             Trk notes, programs;

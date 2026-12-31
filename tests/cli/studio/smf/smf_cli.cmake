@@ -188,6 +188,13 @@ if(MODE STREQUAL "smf")
         if(NOT _rc EQUAL 0 OR NOT _lo STREQUAL "identical" OR NOT _bi STREQUAL "ON" OR _o MATCHES "\"(mtime|modified|file_time)\"")
             fail("L1 ac06_file_time: exit ${_rc}, layer_outcome ${_lo}, bytes_identical ${_bi}")
         endif()
+        # The answer that calls two files identical names in itself what it did not compare (MG-3335 FR-005).
+        get(_nc "${_o}" layers not_compared)
+        foreach(_code note_off_order sysex_order release_velocity end_of_track time_signature_clocks unmatched_note_off)
+            if(NOT _nc MATCHES "\"${_code}\"")
+                fail("L1 ${_hn} identical without naming ${_code} as not compared: ${_nc}")
+            endif()
+        endforeach()
         run(_rc _o "${_h}" studio smf diff --a "${FIX}/reference.mid" --b "${FIX}/reference.mid" --what bogus)
         # The parameter check refuses the value before the command runs (exit 2) and points to --help, whose choice
         # list for what names layers.
