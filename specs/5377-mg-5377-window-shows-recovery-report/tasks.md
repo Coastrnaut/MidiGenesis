@@ -14,7 +14,7 @@ A box is ticked from a build or test log, by its path.
 
 **Independent test**: the tests of T002 and T004
 
-- [ ] T002 [US1] Test in tests/gui/test_mg5377_recovery_summary.cpp: Recover, plain opening and read-only after a killed session; each text by hand; drafts, also one that can't be read [red: today's first sentence]
+- [ ] T002 [US1] Test in tests/gui/test_mg5377_recovery_summary.cpp: Recover, plain opening and read-only after a killed session; each text by hand; drafts, also one that can't be read; a song opened on another branch; edits kept beside the song [red: today's first sentence]
 - [ ] T004 [US1] Test in the same file: a clean opening shows no summary; the records are the same before and after; the text has a name for a screen reader
 - [ ] T006 [US1] The report in `attachImpl` ("made once at attaching; dropped when the song is closed"), its text in `recoverySummary`, both in src/gui/document.cpp
 

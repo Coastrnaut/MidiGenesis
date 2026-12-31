@@ -83,7 +83,7 @@ Another program changes the active branch while the person reads.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For four hand-made pairs of changes (a lock on the branch only, one change on both sides, a chord and a note changed on both sides) the shown text is the written one, and it lists as many conflicts as the promotion has.
+- **SC-001**: For five hand-made pairs of changes (the same change on both sides, a lock on the branch only, a note removed on the branch, a chord and a note changed on both sides) the shown text is the written one, and it lists as many conflicts as the promotion has. For a draft of two versions the list names the changed notes of both.
 - **SC-002**: Twelve ways to press Enter or Esc leave the song with the same versions and branches.
 - **SC-003**: With a change of the branch between list and choice, no promotion is stored on the first list.
 - **SC-004**: Planted faults: the list left out; notes changed on both sides as the rule for conflicts; the first list kept. Each turns a named test red.

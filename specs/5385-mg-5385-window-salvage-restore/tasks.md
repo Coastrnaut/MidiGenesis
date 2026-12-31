@@ -16,6 +16,7 @@ Depends on the salvage of MG-1641 (`salvageAsNewWorkspace`, `storedSalvageReport
 **Independent test**: `backlog.mg_5385.refused_restore_offers_salvage`
 
 - [ ] T001 [US1] Test `backlog.mg_5385.refused_restore_offers_salvage` in tests/gui/test_mg5385_salvage_window.cpp [red: today's restore message]
+- [ ] T011 [US1] The notice of a damaged song names File > Salvage Damaged Song (FR-008): `damagedNewestReadOnly` in tests/gui/test_mg4049_damaged_song_guard.cpp [red: today's notice]
 - [ ] T006 [US1] `restoreInteractive`, `salvageInteractive` and File > Salvage Damaged Song in src/gui/mainwindow.cpp; the notice of a damaged song
 
 ## Phase 3: User Story 2 - know what was lost (P1)
@@ -40,4 +41,4 @@ Depends on the salvage of MG-1641 (`salvageAsNewWorkspace`, `storedSalvageReport
 
 ## Dependencies
 
-Tests T001 to T004 first (red), then T005 -> T006 -> T007 -> T008 -> T009. MVP: US1 with the report of US2 right after the salvage.
+Tests T001 to T004 and T011 first (red), then T005 -> T006 -> T007 -> T008 -> T009. MVP: US1 with the report of US2 right after the salvage.
