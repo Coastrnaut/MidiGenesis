@@ -113,3 +113,19 @@ PB = src/workspace/provider_budget.cpp; BG = tests/core_standalone/budget_guards
 Prepared T017 (final run, after the next build): build mg_core_tests, then run
 `^(backlog\.r8_256\.ac0[1-3]|cli\.r8_256_budget_uncertainty|core\.provider_budget_(standalone|concurrency|crash)|test_provider_budget_sqlite|core\.workspace_schema_standalone|governance\.(interface_index|r6_test_honesty))$`,
 fill the counts here, tick T017-T020 against the run, then converge again.
+
+## Results (T017, 2026-12-31)
+
+Gate 37, run 20261231T091106Z at 68740bde79, every test of the regex above Passed:
+
+| Test | No. |
+|---|---|
+| backlog.r8_256.ac01, ac02, ac03 | 6231, 6232, 6233 |
+| cli.r8_256_budget_uncertainty | 4503 |
+| core.provider_budget_standalone, _concurrency, _crash | 943, 1244, 1245 |
+| test_provider_budget_sqlite | 1640 |
+| core.workspace_schema_standalone | 916 |
+| governance.interface_index, governance.r6_test_honesty | 883, 4645 |
+
+So the rows above that say "pending run" have their run. The usage gap of FR-001 stays as it is described there: no product call gives a
+retained context (T021). There is no RESUME.md to delete. Still to do: converge again.

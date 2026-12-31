@@ -34,7 +34,7 @@ description: "Task list for MG-2011 A rejected candidate cannot be promoted"
 ## Phase 4: Polish
 
 - [X] T008 (feature test passed, g7-final-2.log; core.candidate_rejection_standalone, core.candidate_branch_promotion_standalone and core.workspace_candidate_promotion_standalone passed, g7-regress.log; both guard plants turned it red, g7-plants.tsv) Run the feature regex through the test token; the three existing promotion and rejection tests pass unchanged
-- [ ] T009 Split MG-2011 part 2 (studio window slot): disable Promote/Keep for rejected candidates in the candidate browser (src/gui) with the same message; proposed in plan.md for the lead (2026-12-31: needs a new id, still to be allocated; the row "rejected-candidate-window" is written for the lead. Only Promote and Accept part: keeping a rejected candidate is allowed by scenario 1 of the spec)
+- [x] T009 (closed without a change: Keep stays allowed for a rejected candidate (spec, Clarifications of 2026-12-22, MG-509); promotion is refused at every door, with the way back in the message (test_mg4888_rejected_everywhere, no. 1989 Passed in gate 38, run 20261231T112840Z at 61ca852466). Independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-low-3-fixed-1231.md, section "MG-2011 against its acceptance", sha256 70e3f89516, read at ee3f57000f) Split MG-2011 part 2 (studio window slot): disable Promote/Keep for rejected candidates in the candidate browser (src/gui) with the same message; proposed in plan.md for the lead
 
 ## Dependencies
 
@@ -46,4 +46,4 @@ Single story, about 1.5 hours, offline.
 
 ## Gate 4c review (2026-12-25)
 
-- T009 open: the studio-window split (part 2) is proposed in plan.md only; no ledger id holds it and src/gui does not disable Promote/Keep. The lead must allocate the split id (then T009 can be ticked as done-by-split) or keep it open.
+- T009 open: the studio-window split (part 2) is proposed in plan.md only; no ledger id holds it and src/gui does not disable Promote/Keep. The lead must allocate the split id (then T009 can be ticked as done-by-split) or keep it open. (Closed 2026-12-31 without a change, see T009.)
