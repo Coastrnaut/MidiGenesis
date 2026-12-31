@@ -513,6 +513,15 @@ public:
     MG_MEMORY_SESSION_READ_METHODS
     Status whole() override { return okStatus(); }  // MG-5313
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
+    // MG-1624
+    Result<std::vector<CheckpointRecord>> checkpointDrafts() override {
+        std::map<std::string, CheckpointRecord> drafts;  // stored oldest first, so the last one stays
+        for (const auto& c : st().checkpoints)
+            if (c.draftHash) drafts.insert_or_assign(*c.draftHash, c);
+        std::vector<CheckpointRecord> out;
+        for (auto& [hash, c] : drafts) out.push_back(std::move(c));
+        return out;
+    }
     // MG-347
     Result<SnapshotInventory> inventory() override {
         SnapshotInventory inv;

@@ -17,4 +17,5 @@ Texts:
   workspace; anything else there (briefs, prompts, settings) is not in this file."
 - Not sure (after either of them, without the "No other versions" sentence): "1 saved draft there could not be read." when that is known, and
   "There may be more than was counted: keep the song workspace."
-- Window: "Saved <file>. <note>" and "The song was exported. <note>".
+- Window: "Saved <file>. <note>" and "The song was exported. <note>"; when the note can't be made, "What stays only in the song folder could
+  not be counted: <message>" in its place.

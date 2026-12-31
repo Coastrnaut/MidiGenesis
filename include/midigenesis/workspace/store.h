@@ -453,6 +453,11 @@ public:
         return Error{"ws.store.unsupported", "this store keeps no view preferences"};
     }
 
+    // MG-1624: every draft that a checkpoint names, once, by its hash: the newest checkpoint that names it. The draft itself is not read.
+    virtual Result<std::vector<CheckpointRecord>> checkpointDrafts() {
+        return Result<std::vector<CheckpointRecord>>::fail("ws.store.not_supported", "this store cannot list its contents");
+    }
+
     // MG-347: what a backup manifest describes (version ids, sorted blob hashes, record counts, schema version).
     // Stores without an inventory report ws.store.not_supported.
     virtual Result<SnapshotInventory> inventory() {

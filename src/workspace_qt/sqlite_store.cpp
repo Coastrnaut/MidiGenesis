@@ -366,6 +366,22 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     return std::optional<RevisionRecord>(std::move(rec));
 }
 
+Result<CheckpointRecord> checkpointOf(const QSqlQuery& r);
+
+Result<std::vector<CheckpointRecord>> readCheckpointDrafts(const Impl& impl) {  // MG-1624
+    // With one max() SQLite takes the other columns from the row that holds it: the newest checkpoint of each draft.
+    auto q = runSql(impl, "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, max(created_at) FROM checkpoints "
+                          "WHERE draft_hash IS NOT NULL GROUP BY draft_hash ORDER BY draft_hash");
+    if (!q.ok()) return q.error();
+    std::vector<CheckpointRecord> out;
+    while (q.value().next()) {
+        auto c = checkpointOf(q.value());
+        if (!c.ok()) return c.error();
+        out.push_back(std::move(c).take());
+    }
+    return out;
+}
+
 Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, const BranchId& branch) {
     auto q = runSql(impl,
                     "SELECT id, branch_id, revision_id, session_id, draft_hash, reason, created_at FROM checkpoints "
@@ -373,20 +389,27 @@ Result<std::optional<CheckpointRecord>> readLatestCheckpoint(const Impl& impl, c
                     {text(branch.str())});
     if (!q.ok()) return q.error();
     if (!q.value().next()) return std::optional<CheckpointRecord>{};
-    const QSqlQuery& r = q.value();
+    auto c = checkpointOf(q.value());
+    if (!c.ok()) return c.error();
+    return std::optional<CheckpointRecord>(std::move(c).take());
+}
+
+Result<CheckpointRecord> checkpointOf(const QSqlQuery& r) {
     auto id = idOf<IdKind::Checkpoint>(r.value(0));
+    auto branch = idOf<IdKind::Branch>(r.value(1));
     auto rev = idOf<IdKind::Revision>(r.value(2));
     auto ses = optIdOf<IdKind::Session>(r.value(3));
     auto reason = checkpointReasonFromName(str(r.value(5)));
     auto t = timeOf(r.value(6));
     if (!id.ok()) return id.error();
+    if (!branch.ok()) return branch.error();
     if (!rev.ok()) return rev.error();
     if (!ses.ok()) return ses.error();
     if (!t.ok()) return t.error();
     if (!reason) return corrupt("checkpoint reason");
-    CheckpointRecord c{id.value(), branch, rev.value(), ses.value(), std::nullopt, *reason, t.value()};
+    CheckpointRecord c{id.value(), branch.value(), rev.value(), ses.value(), std::nullopt, *reason, t.value()};
     if (!r.value(4).isNull()) c.draftHash = str(r.value(4));
-    return std::optional<CheckpointRecord>(c);
+    return c;
 }
 
 Result<std::uint64_t> readMaxSequence(const Impl& impl) {
@@ -1228,6 +1251,7 @@ class SqlReader final : public StoreReader {
 public:
     explicit SqlReader(Impl& impl) : impl_(impl), blobs_(impl, false) {}
     Result<SnapshotInventory> inventory() override { return readInventory(impl_); }
+    Result<std::vector<CheckpointRecord>> checkpointDrafts() override { return readCheckpointDrafts(impl_); }
     // MG-338
     Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return readCandidate(impl_, id); }
     Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return readProposal(impl_, id); }
