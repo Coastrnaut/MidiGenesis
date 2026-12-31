@@ -232,10 +232,14 @@ EditAutosave::Arrived EditAutosave::arrivedSteps(const std::vector<GestureStep>&
     return out;
 }
 
+void EditAutosave::confirmTime(std::int64_t oldestEditMs) {
+    if (clock_) tracker_->confirmedAt(clock_(), oldestEditMs);
+}
+
 // MG-4265: after a stale refusal: takes the steps that are stored already out of `steps`. True when the save counts as
 // done: they are the branch head, which the bridge then shows (what is left can be stored on top of it), or nothing is
 // left. False otherwise; the bridge then keeps its version, so nothing left is ever written over a newer one.
-bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting) {
+bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting, std::int64_t oldestEditMs) {
     Arrived a = arrivedSteps(steps);
     if (a.steps == 0) return false;
     if (a.atHead) {  // exactly the version that was compared; a later one is found by the next store
@@ -246,7 +250,11 @@ bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWai
     }
     steps.erase(steps.begin(), steps.begin() + static_cast<std::ptrdiff_t>(a.steps));
     if (!a.atHead && (!steps.empty() || newerWaiting)) return false;
-    tracker_->committed(bridge_->head().token);
+    // MG-1835 FR-004: a save reported failed (its answer lost) and found stored by this read-back: confirmed with its
+    // source marked (SaveView::confirmedByReadBack), as resolveLostSave does; otherwise an ordinary commit.
+    if (tracker_->view().state == SaveState::Failed) tracker_->confirmedFromReadBack(bridge_->head().token);
+    else tracker_->committed(bridge_->head().token);
+    confirmTime(oldestEditMs);
     const bool restKept = kept_ && (!steps.empty() || newerWaiting);
     markStored();
     kept_ = restKept;  // what is left had been kept before: no later save throws it away either
@@ -263,10 +271,12 @@ FlushResult EditAutosave::flush() {
     }
     ++writes_;
     tracker_->beginSave();
+    const std::int64_t batchFirstMs = firstMs_;
     auto r = bridge_->editSequence(pending_);  // one version per step, one transaction
     if (r.ok()) {
         out.commits = std::move(r).take();
         tracker_->committed(out.commits.back().token);  // strictly after the store committed: "saved" names this head
+        confirmTime(batchFirstMs);
         markStored();
         pending_.clear();
         armed_ = false;
@@ -285,7 +295,7 @@ FlushResult EditAutosave::flush() {
     }
     // MG-563, MG-4265: an earlier save may have been reported as failed although it was stored (uncertain outcome). Such
     // edits are saved: nothing is written for them again. Edits made after them are stored now, on top.
-    if (e.code == "ws.service.stale" && confirmArrived(pending_, false)) {
+    if (e.code == "ws.service.stale" && confirmArrived(pending_, false, batchFirstMs)) {
         if (!pending_.empty()) {
             tracker_->markPending();
             return flush();
@@ -326,6 +336,7 @@ std::optional<AsyncStoreJob> EditAutosave::takeDue(std::int64_t nowMs, bool forc
         if (!d || nowMs < *d) return std::nullopt;
     }
     inFlight_ = std::move(pending_);
+    inFlightFirstMs_ = firstMs_;
     pending_.clear();
     armed_ = false;
     ++writes_;
@@ -359,6 +370,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
             out.shownReplaced = pending_.empty();  // the stored head differs from what was shown (pending edits stay shown)
         }
         tracker_->committed(token);  // strictly after the writer committed
+        confirmTime(inFlightFirstMs_);  // MG-1835: before markPending, so newer edits keep this confirmed time
         markStored();
         if (!pending_.empty()) {
             tracker_->markPending();  // newer edits are not stored yet: never "saved" for them
@@ -370,7 +382,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
-    if (e.code == "ws.service.stale" && confirmArrived(steps, !pending_.empty())) {  // MG-4265: this save had arrived
+    if (e.code == "ws.service.stale" && confirmArrived(steps, !pending_.empty(), inFlightFirstMs_)) {  // MG-4265: this save had arrived
         steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
         pending_ = std::move(steps);
         armed_ = !pending_.empty();
@@ -490,6 +502,8 @@ SaveBadge saveBadge(const SaveView& v) {
             if (v.saving) b.text += " (retrying...)";
             break;
     }
+    b.confirmedAtMs = v.confirmedAtMs;  // MG-1835
+    b.confirmDelayMs = v.confirmDelayMs;
     return b;
 }
 

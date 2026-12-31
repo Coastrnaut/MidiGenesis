@@ -416,6 +416,7 @@ Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
     ws_->autosave.reset();
     ws_->autosave.emplace(std::move(a).take());
     ws_->autosave->setAsyncStore(offThreadAllowed_ && ws_->writer && options.debounceMs > 0);  // MG-547
+    ws_->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
     return okStatus();
 }
 
@@ -1880,6 +1881,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
+    ws_->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
     ws_->checkpoints.emplace(std::move(cps).take());
     ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::DraftReopenReport{};
     lastCarry_.reset();
@@ -1988,6 +1990,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());
+    link->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
     // MG-343: periodic checkpoint of drafts and session data; the stage checkpoint marks the start of this session.
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();

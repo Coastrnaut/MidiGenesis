@@ -134,6 +134,13 @@ void SaveTracker::confirmedFromReadBack(RevisionToken token) {
     ++view_.commits;
 }
 
+void SaveTracker::confirmedAt(std::int64_t atMs, std::int64_t oldestEditMs) {
+    std::lock_guard g(mutex_);
+    if (view_.state != SaveState::Saved) return;
+    view_.confirmedAtMs = atMs;
+    view_.confirmDelayMs = atMs > oldestEditMs ? atMs - oldestEditMs : 0;
+}
+
 void SaveTracker::failed(const Error& error) {
     std::lock_guard g(mutex_);
     view_.state = SaveState::Failed;

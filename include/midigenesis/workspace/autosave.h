@@ -28,6 +28,7 @@
 // flush() or the writer thread's storeEdit()) writes all due steps in order as separate versions in ONE transaction
 // (DocumentBridge::editSequence), never one merged version.
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -171,6 +172,10 @@ public:
     // MG-4370: for the file that keeps the unsaved edits.
     std::vector<std::string> pendingLabels() const;            // every edit not stored yet, oldest first
     std::optional<Error> keptReason() const { return kept_ ? reported_ : std::nullopt; }  // why the last save did not store them
+    // MG-1835: the caller's clock (ms, the same clock as completed()/tick()). When set, each confirmed save also records
+    // on the tracker when it was confirmed and its delay from the oldest edit it stored (SaveView::confirmedAtMs). Without a
+    // clock nothing changes.
+    void setClock(std::function<std::int64_t()> nowMs) { clock_ = std::move(nowMs); }
 
 private:
     EditAutosave(DocumentBridge& bridge, SaveTracker& tracker, AutosaveOptions options)
@@ -188,6 +193,9 @@ private:
     std::optional<Composition> preview_;
     std::uint64_t ticket_ = 0;
     std::int64_t firstMs_ = 0, lastMs_ = 0;
+    std::int64_t inFlightFirstMs_ = 0;           // MG-1835: oldest edit time of the batch handed to takeDue()
+    std::function<std::int64_t()> clock_;        // MG-1835: see setClock()
+    void confirmTime(std::int64_t oldestEditMs);  // MG-1835: after a committed(), when a clock is set
     bool armed_ = false;
     bool async_ = false;
     bool keepOnRefusal_ = false;     // MG-4132
@@ -207,7 +215,7 @@ private:
         std::optional<Snapshot> head;
     };
     Arrived arrivedSteps(const std::vector<GestureStep>& steps) const;
-    bool confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting);
+    bool confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting, std::int64_t oldestEditMs);
 };
 
 enum class BadgeState { Clean, Pending, Saving, Saved, Failed };
@@ -218,6 +226,7 @@ struct SaveBadge {
     std::string text;                      // "No changes" | "Unsaved changes" | "Saving..." | "Saved (version N)" | "Save failed: ..."
     std::optional<std::uint64_t> version;  // Saved only: sequence of the committed head token
     bool retryOffered = false;             // Failed only
+    std::optional<std::int64_t> confirmedAtMs, confirmDelayMs;  // MG-1835: copied from SaveView; the text is unchanged
 };
 SaveBadge saveBadge(const SaveView& view);
 

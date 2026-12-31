@@ -34,6 +34,7 @@ Result<LostSaveResolution> resolveLostSave(WorkspaceService& service, const Lost
     out.outcome = LostSaveOutcome::Persisted;
     out.statusChanged = true;
     tracker.confirmedFromReadBack(head->token);
+    if (query.nowMs) tracker.confirmedAt(*query.nowMs, *query.nowMs);  // MG-1835
     return out;
 }
 

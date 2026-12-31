@@ -23,6 +23,9 @@ struct LostSaveQuery {
     std::string branch;                // branch name or id the save targeted
     RevisionToken baseToken;           // the version the save started from
     std::string intendedEnvelopeHash;  // envelope hash of the change the save submitted (envelopeHash)
+    // MG-1835: the caller's clock (ms) at the read-back; when given, a persisted outcome also records it as the confirmed
+    // time (delay 0; SaveView::confirmedByReadBack names the source).
+    std::optional<std::int64_t> nowMs;
 };
 
 enum class LostSaveOutcome { NothingToResolve, Persisted, NotPersisted, Diverged };
