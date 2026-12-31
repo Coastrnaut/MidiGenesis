@@ -8,7 +8,7 @@
 
 ## Completeness
 
-- [ ] CHK001 Is it defined for every tool whether its answer is marked, and who decides for a new tool? [Completeness, Spec FR-001, FR-002, FR-004, Edge Cases]
+- [x] CHK001 Is it defined for every tool whether its answer is marked, and who decides for a new tool? [Completeness, Spec FR-001, FR-002, FR-004, Edge Cases]
 - [ ] CHK002 Is the field's name, type and only value written down, for the answer and for its description? [Completeness, contracts/field.md]
 - [ ] CHK003 Are both servers of the studio named with what happens to their answers? [Completeness, Assumptions]
 
