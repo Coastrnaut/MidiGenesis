@@ -26,6 +26,11 @@ No one was asked; these are recorded defaults (CLAUDE.md, work autonomously). Ea
 - Q: What if a changed test fails for a reason that has nothing to do with running side by side? → A: It gets the lock back first. The lock goes again only when the cause is named and the five runs pass.
 - Q: How are "window tests that wait only for each other" counted in SC-004? → A: Tests at the end of the test step that start when nothing else runs, are not set to run alone, and hold the lock.
 
+### Session 2026-12-30 (main at cbf88a195b, after the outside reading of the same day)
+
+- Q: What about the window tests written since gate 7? → A: They follow the same rule. 625 more lose the lock. studio.mg4856_opening_is_safe and studio.startup_own_profile start the real studio program and keep it, so 20 tests keep it now.
+- Q: Why do the real-program tests keep the lock when each has a profile of its own (MG-5234)? → A: As the careful choice, not because of a known clash. studio.startup, studio.startup_classic, studio.startup_unknown_shell and release.offline_smoke start the program too and have never held the lock. Freeing the five is a later decision.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The gate ends sooner (Priority: P1)
@@ -39,7 +44,7 @@ The lead starts a gate and gets the answer sooner, because window tests run besi
 **Acceptance Scenarios**:
 
 1. **Given** a window test whose program has its own settings and data folders, **When** the suite is scheduled, **Then** it doesn't wait for another window test.
-2. **Given** a test that starts the real studio program or whose program has no folders of its own, **When** the suite is scheduled, **Then** it still never runs beside another such test, and the reason is written at its registration.
+2. **Given** a test on the list of FR-003, **When** the suite is scheduled, **Then** it never runs beside another test on that list, and the reason is written at its registration.
 
 ### User Story 2 - The results stay trustworthy (Priority: P1)
 
@@ -70,7 +75,7 @@ A builder who copies an old registration with the lock is told so.
 ### Edge Cases
 
 - A test that must run alone and also held the lock keeps running alone; only the lock, which had no effect there, goes.
-- Shared places that remain: the Documents folder, the general data folder and the temporary folder. A changed test that turns out to use a fixed name there gets the lock back or a folder of its own.
+- Shared places that remain: the Documents folder, the general data folder and the lock of the key store, which has one name for the whole computer and is held for moments. Each run has a temporary folder of its own since MG-4426. A changed test that turns out to use a fixed name there gets the lock back or a folder of its own.
 - On Linux and macOS the same registrations apply; a failure there is judged as in User Story 2.
 - The guard finds no registration that names the lock at all: it fails, because it then read nothing.
 
@@ -78,9 +83,9 @@ A builder who copies an old registration with the lock is told so.
 
 ### Functional Requirements
 
-- **FR-001**: A list MUST name every test that held the lock in gate 7, its program, its time, the decision and the reason.
+- **FR-001**: A list MUST name every test that held the lock in gate 7 or on main at cbf88a195b, its program, its time in gate 7 if it ran there, the decision and the reason.
 - **FR-002**: The lock MUST be removed from every test whose program has its own settings and data folders.
-- **FR-003**: The lock MUST stay, with the reason beside the registration, on release.offline_pre_acceptance, studio.startup_workspace, gui.studio_missing_runtime, ux.usability_baseline, ux.studio2_first_song, test_dpi_scaling_ext and the backlog.r8_285 tests.
+- **FR-003**: The lock MUST stay, with the reason beside the registration, on release.offline_pre_acceptance, studio.startup_workspace, gui.studio_missing_runtime, ux.usability_baseline, ux.studio2_first_song, test_dpi_scaling_ext, studio.mg4856_opening_is_safe, studio.startup_own_profile and the backlog.r8_285 tests.
 - **FR-004**: No test, assertion, test size, time limit or run-alone setting may change.
 - **FR-005**: governance.r8_serial_locks_b MUST fail when a registration outside the list of FR-003 holds the lock, and MUST name the test and the file. It MUST show with a planted case that it can fail.
 - **FR-006**: Each changed test MUST pass five of five runs beside other tests on a busy machine with reruns off. One failure MUST put its lock back with the failure as its reason. That test then joins the list of FR-003, so the guard accepts it.
@@ -89,7 +94,7 @@ A builder who copies an old registration with the lock is told so.
 
 ### Measurable Outcomes
 
-- **SC-001**: Every test that held the lock in gate 7 is listed with a decision and a reason.
+- **SC-001**: Every test that held the lock in gate 7 or on main at cbf88a195b is listed with a decision and a reason.
 - **SC-002**: A comparison of all registrations before and after shows the lock as the only difference.
 - **SC-003**: Every test that lost the lock passed five of five proof runs.
 - **SC-004**: In the first gate with the change, window tests that wait only for each other add less than 120 s to the one-at-a-time part (gate 7: 1,175 s). The whole test time is reported beside it, without a claim, since it depends on what else runs.
@@ -98,6 +103,7 @@ A builder who copies an old registration with the lock is told so.
 ## Assumptions
 
 - The estimate of 12 to 17 minutes less per gate is from gate 7's times, not from a run.
-- Tests added after gate 7 (9afc6dc16a) follow the same rule; the guard covers them.
+- A window test added after cbf88a195b follows FR-002; one that starts the real program or has no folders of its own joins the list of FR-003. The guard names each that is missed.
+- The guard reads the usual form of a registration. The lock in a quoted name or set by set_property(TEST ...) passes it.
 - The lead has the proof runs and gates run in a slot; this branch runs no build and no ctest suite.
 - Out of scope: the 75 tests that run alone (MG-4181), and giving test_dpi_scaling_ext and ux_baseline folders of their own.

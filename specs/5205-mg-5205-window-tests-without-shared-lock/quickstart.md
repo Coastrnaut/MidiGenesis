@@ -5,7 +5,7 @@ Run in a slot the lead names, never beside a gate. `D` is this folder; commands 
 
 1. **Only the lock differs (SC-002).** Configure the parent of the branch, save `ctest --preset agent-ninja-release --show-only=json-v1`;
    configure the branch, save it again. Compare every test's properties. Expected: the same test names; RESOURCE_LOCK gone from
-   the tests of evidence/changed-tests.txt (and from tests added since gate 7 that had it); nothing else.
+   the tests of evidence/changed-tests.txt; nothing else. The parent is main at the commit merged last (cbf88a195b).
 2. **Guard (FR-005).** `ctest --preset agent-ninja-release -R "^governance\.r8_serial_locks_b$"`. Expected: passed. The script itself
    plants a copied lock and must refuse it.
 3. **Five runs (SC-003).** Two test tokens run other tests with `-j 8` until the third ends. The third runs

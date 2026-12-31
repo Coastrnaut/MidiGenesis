@@ -4,7 +4,7 @@
 
 ## Summary
 
-Remove `RESOURCE_LOCK qt-offscreen` from the 441 tests whose program has its own settings and data folders; keep it on 18
+Remove `RESOURCE_LOCK qt-offscreen` from the 1065 tests whose program has its own settings and data folders; keep it on 20
 with the reason beside the registration. Extend the guard governance.r8_serial_locks_b so that a copied lock is refused.
 
 ## Technical Context
@@ -17,7 +17,7 @@ with the reason beside the registration. Extend the guard governance.r8_serial_l
 **Project Type**: test tooling
 **Performance Goals**: SC-004 of the spec
 **Constraints**: no test, assertion, size, time limit or run-alone setting changes (FR-004); this branch runs no build and no ctest suite
-**Scale/Scope**: 459 tests in 117 programs; six files under tests/
+**Scale/Scope**: 1085 tests (459 held the lock in gate 7, 627 came later, one is gone); eight files under tests/
 
 ## Constitution Check
 
@@ -34,6 +34,7 @@ Checked again after the design: no change.
 tests/qt/CMakeLists.txt                                 lock removed; comments of the kept ones
 tests/private_marks.cmake, tests/shell.cmake            lock removed
 tests/fluidsynth/CMakeLists.txt                         lock removed
+tests/gui/studio_own_profile.cmake, tests/repo_check/batches/r6-282.cmake   comments of kept ones
 tests/performance.cmake                                 comment that recommended the lock
 tests/governance/repo_structure/serial_locks_b.cmake    guard
 tests/test-audit.tsv                                    generated; renewed by the joiner

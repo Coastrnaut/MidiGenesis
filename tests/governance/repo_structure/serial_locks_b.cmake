@@ -135,7 +135,8 @@ endif()
 
 # MG-5205: the only registrations that may hold qt-offscreen, as written in the CMake files.
 set(window_lock_allowed release.offline_pre_acceptance studio.startup_workspace gui.studio_missing_runtime
-    ux.usability_baseline ux.studio2_first_song test_dpi_scaling_ext "backlog.r8_285.\${_ds_name}")
+    ux.usability_baseline ux.studio2_first_song test_dpi_scaling_ext
+    studio.mg4856_opening_is_safe studio.startup_own_profile "backlog.r8_285.\${_ds_name}")
 # window_lock_misuse(<text of a CMake file> <out names>): the first name of each set_tests_properties call that sets the lock.
 function(window_lock_misuse text out)
     set(bad "")

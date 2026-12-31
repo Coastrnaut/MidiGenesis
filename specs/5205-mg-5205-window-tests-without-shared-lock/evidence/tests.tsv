@@ -48,7 +48,7 @@ backlog.mg4049.ac01_damaged_older_version	test_mg4049_damaged_song_guard	2.1	rem
 backlog.mg4049.ac02_damaged_newest_read_only	test_mg4049_damaged_song_guard	3.9	removed	own settings and data folders; first run without the lock: proof runs decide
 backlog.mg4049.ac03_intact_song_saves	test_mg4049_damaged_song_guard	1.8	removed	own settings and data folders; first run without the lock: proof runs decide
 backlog.mg4049.ac04_older_song_upgraded	test_mg4049_damaged_song_guard	2.0	removed	own settings and data folders; first run without the lock: proof runs decide
-backlog.mg4049.ac05_empty_file_opens	test_mg4049_damaged_song_guard	0.9	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg4049.ac05_empty_file_opens	test_mg4049_damaged_song_guard	0.9	gone	no longer registered on main (backlog.mg4049.ac05_empty_file_refused took its place)
 backlog.mg4049.ac06_old_and_damaged_refused	test_mg4049_damaged_song_guard	0.8	removed	own settings and data folders; first run without the lock: proof runs decide
 backlog.mg4049.ac07_recent_song_shows_notice	test_mg4049_damaged_song_guard	3.2	removed	own settings and data folders; first run without the lock: proof runs decide
 backlog.mg4049.ac08_check_shows_progress	test_mg4049_damaged_song_guard	2.1	removed	own settings and data folders; first run without the lock: proof runs decide; still runs alone (RUN_SERIAL)
@@ -405,7 +405,7 @@ gui.midi_input.reconnect_same_name	test_midi_input_reconnect	1.1	removed	own set
 gui.plan.tempo_reset_vs_override	test_plan_tempo_metre	0.5	removed	own settings and data folders; the whole program already runs without the lock in the gate
 gui.plan_preview.metre_conflict_before_generation	test_plan_tempo_metre	1.5	removed	own settings and data folders; the whole program already runs without the lock in the gate
 gui.roll_additions	test_roll_additions	9.8	removed	own settings and data folders; the whole program already runs without the lock in the gate
-gui.studio_missing_runtime	(real program)	31.9	kept	starts the real studio program, which reads the person's own settings
+gui.studio_missing_runtime	(real program)	31.9	kept	starts the real studio program with a profile of its own (MG-5234); kept apart from the other such starts as the careful choice
 private.export.rescued	test_private_routes	0.4	removed	own settings and data folders; the whole program already runs without the lock in the gate
 private.export.window	test_private_routes	3.5	removed	own settings and data folders; the whole program already runs without the lock in the gate
 private.gate.no_fallback	test_private_gate	0.3	removed	own settings and data folders; the whole program already runs without the lock in the gate
@@ -434,8 +434,8 @@ private.window.copied	test_private_routes	1.5	removed	own settings and data fold
 private.window.line	test_private_line	7.2	removed	own settings and data folders; the whole program already runs without the lock in the gate
 private.window.marks	test_private_marks_panel	2.9	removed	own settings and data folders; the whole program already runs without the lock in the gate
 private.window.sent_before	test_private_marks_panel	0.6	removed	own settings and data folders; the whole program already runs without the lock in the gate
-release.offline_pre_acceptance	(real program)	7.7	kept	starts the real studio program, which reads the person's own settings
-studio.startup_workspace	(real program)	6.0	kept	starts the real studio program, which reads the person's own settings
+release.offline_pre_acceptance	(real program)	7.7	kept	starts the real studio program with a profile of its own (MG-5234); kept apart from the other such starts as the careful choice
+studio.startup_workspace	(real program)	6.0	kept	starts the real studio program with a profile of its own (MG-5234); kept apart from the other such starts as the careful choice
 test_ai_song_flow_retry_rate_limited	test_ai_song_flow	5.0	removed	own settings and data folders; the whole program already runs without the lock in the gate
 test_composer_accessibility_ext	test_composer_accessibility_ext	3.3	removed	own settings and data folders; first run without the lock: proof runs decide
 test_composer_session_ext	test_composer_session_ext	2.9	removed	own settings and data folders; first run without the lock: proof runs decide
@@ -458,3 +458,630 @@ test_mg4396_typed_limits	test_mg4396_typed_limits	10.6	removed	own settings and 
 test_roll_region_lock	test_roll_region_lock	35.2	removed	own settings and data folders; first run without the lock: proof runs decide
 ux.studio2_first_song	ux_baseline	5.1	kept	ux_baseline has no QtTest main: shared data folders
 ux.usability_baseline	ux_baseline	41.0	kept	ux_baseline has no QtTest main: shared data folders; also runs alone, it judges time
+backlog.mg2900.start_with_a_rejection	test_unsaved_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg2900.unsaved_answer_refuses	test_unsaved_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg2900.unstored_rejection_asks	test_unsaved_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg2900.unstored_rejection_said	test_unsaved_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4049.ac05_empty_file_refused	test_mg4049_damaged_song_guard	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg4350.ac15_session_and_storage_warning	test_mg4350_recovery_every_door	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4400.only_refused_end_not_recorded	test_mg4400_earlier_answers_listed	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4400.refused_before_unstored	test_mg4400_earlier_answers_listed	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.closingDuringThePlanRequest	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.keptOpenThePlanComes	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.otherSongKeepsThePlanRequest	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.pauseEndsWhileClosingAsks	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.standInIsNotWaitedFor	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.stoppedPlanNotStored	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.stoppedPlanStaysBooked	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.waitingPlanRequestNotAsked	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4441.waitingRepairKeepsFirstPlan	test_close_asks_plan_request	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.another_branch	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.answer_not_recorded	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.cancel_between_roles	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.cancel_in_request	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.cancel_in_tool_loop	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.cancel_not_stored	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.change_under_way	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.ended_by_force_after_a_lock	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.every_paid_answer_has_a_place	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.last_check_after_the_turn	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.last_check_next_to_the_connection	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.late_answer_kept	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.lock_after_the_run_started	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.lock_during_a_run	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.lock_that_cannot_be_stored	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.no_answer_paid_twice	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.no_place_no_paid_request	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.no_plan_repair_after_cancel	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.older_run_asks	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.opened_again	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.other_song	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.pause_and_resume	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.pause_while_another_request_runs	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.paused_after_restart	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.plan_stays_approved	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.plan_waits_on_another_branch	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.reject_in_another_song	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.reject_the_plan_after_a_lock	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.resume_after_an_edit	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.resume_on_another_branch	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.run_without_session	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.save_and_close	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.save_and_close_paid	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.song_asked_alone	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.song_opened_over_an_older_version	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.stored_status_alone	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.switched_off_work_has_a_place	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.tab_built_before	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.unreadable_session	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.version_from_before_the_restart	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4749.window_busy	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac01_recent_song_refused	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac02_start_with_folder_refused	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac03_unfinished_file_refused	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac04_new_song_still_creates	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac05_song_opens_when_it_arrives	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac06_song_after_crash_opens	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4856.ac07_big_unfinished_file_not_filled	test_mg4856_opening_is_safe	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac01_locked_song	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac02_before_the_request	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac03_before_the_repair	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac04_another_song	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac05_closed_window	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac06_private_mark	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg4883.ac07_undo_keeps_the_question	test_mg4883_compose_asks_locks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.approved_stays_until_given_again	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.earlier_changes_stay	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.lead_composer_not_offered	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.no_model_no_change	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.offline_work_stays_apart	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.saved_before_resume	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.storing_fails	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5022.waiting_rejection_refuses_no_resume	test_run_controls_stop_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.ac01_all_three_ways	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.ac02_default_stays	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.ac03_change_elsewhere_seen	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.ac03_other_reason_no_save	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.kept_draft_follows	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.own_profile_names_nothing	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.synced_is_named	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5250.unusable_folder	test_new_song_folder	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_beats_of_another_song	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_kept_after_arming_another	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_kept_after_disarm	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_kept_in_another_song	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_same_number_is_no_track_of_it	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5279.ac01_waits_when_gone_or_locked	test_midi_recording	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.approvedPlanGoBack	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.closeAsksBothOnce	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.closeAsksPlan	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.closeAsksSession	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.closeBeforeTheEndIsToldAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.closeDuringTheRunAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.endOfWindowsSessionAsksNothing	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.freeModelQuestion	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.nextPlanAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.nextSessionAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.offlineStartLeavesTheBox	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.otherSongLeavesTheBox	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.partRead.planAnswerStays	test_answer_part_read	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.partRead.planOnItsWayIsStored	test_answer_part_read	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.partRead.roleAnswerOnItsWayIsShown	test_answer_part_read	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.partRead.sessionAnswerStays	test_answer_part_read	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planAnswerShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planCancelledAnswerShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planDeletedMessage	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planFailureWithoutText	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planPausedRepairShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planRepairNotRecorded	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.planWithoutMglShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.refusedConsentLeavesTheBox	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.resumeAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.retryAsks	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionAnswerShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionDecidedOnce	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionDeletedStaysDeleted	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionLeftSong	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionNoTextSaysSo	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionOfflineChangesDontCount	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionOtherModelAnswerShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionResumedAnswerShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionUsedAnswerAllRefused	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.sessionUsedAnswerNotShown	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5292.textIsInNoFile	test_unstored_paid_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.brokenPartRefusedByCheck	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.deniedPlanOnlyInBox	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.deniedRawReplyOnlyInBox	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.deniedReasoningNotShown	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.deniedRoleOnlyInBox	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planCompletedByHand	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planCutOpens	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planDeclinedOpens	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planFailedRepairOpensFirst	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planFailedWithoutTextAsToday	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planLockedKeepsText	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planReopened	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planRepairRateLimited	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planSecondWithoutMglKeepsFirst	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planStreamBrokeOpens	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planTooLongBox	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.planWithoutMglOpens	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleCloseAsks	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleContentRefusedShown	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleCutShown	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleHeldInSong	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleNextSessionAsks	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleResumedBrokeOffShown	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleTwoShown	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleUnrecordedOnce	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleUsedNoBox	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg5293.roleWordsNotWritten	test_cut_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4050.window_history_unreadable	test_damage_names_version	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4286.classic_window_reads_again	test_mg4286_every_page_account	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4353.counts_go_on	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.held_file_delays_nothing	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.many_old_entries	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.new_yes_works	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.not_stored_is_said	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.old_entry_stays_is_said	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.open_batch_stays_reachable	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.revoke_all_means_all	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.revoke_one_takes_what_builds_on_it	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4353.running_requests_stop	test_mg4353_revoke	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4362.claimed_delete_is_not_believed	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.deleted_key_as_before	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.enter_and_escape_delete_nothing	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.failed_delete_says_why	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.song_changed_refusal_shown	test_mg4362_song_changed_refusal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.unreadable_locks_no_unlock	test_mg4362_unreadable_locks	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4362.unreadable_store_says_why	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4428.fr007_redo_discard_keep_marks	test_mg4428_edited_candidate_marks	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4448.ac01	test_unstored_action_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4448.ac02	test_unstored_action_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4448.ac03	test_unstored_action_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4448.ac04	test_unstored_action_answer	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4461.ac01_no_take_goes_unasked	test_close_asks_about_a_take	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4461.ac02_kept_notes_in_the_reopened_song	test_close_asks_about_a_take	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4461.ac03_go_back_keeps_the_take	test_close_asks_about_a_take	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4461.ac04_no_take_no_question	test_close_asks_about_a_take	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4499.ac01_every_way_asks	test_recording_belongs_to_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4499.ac02_no_track_is_armed_by_itself	test_recording_belongs_to_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4499.ac03_keep_stays_in_its_song	test_recording_belongs_to_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4499.ac04_composed_song_waits	test_recording_belongs_to_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4499.ac05_without_a_recording_as_before	test_recording_belongs_to_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4649.window_first_run_offline_named	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_free_model_words	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_kill_and_restart	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_reopen_sends_nothing	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_resume_gives_new_time	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_resumed_stops_by_time	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4649.window_time_stop_no_calls_left	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_clock_behind_refused	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_damaged_count_refused	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_free_request_goes	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_kill_and_restart	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_local_own_count	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_lower_limit_no_room	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_new_count_button	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_new_count_no_song	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_new_count_this_song_only	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_old_song_first_request_goes	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_own_period_rows	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_params_new_count	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_raise_limit_room	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_read_only_after_no_song_verbs	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_read_only_free_goes	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_read_only_held_connection	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_read_only_new_count_words	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_read_only_nothing_paid	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_renewal_counts_after	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_restart_refused	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_rows_name_profile	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_rows_profile_fallback	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_same_limit_no_room	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_scope_date_of_selected_way	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_scope_words	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4650.window_unreadable_between_sends	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.button_refused_while_unfinished	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.comma_language	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.every_no_limit_field_refuses	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.half_typed_never_stored	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.only_plain_zero_is_no_limit	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.own_display_is_not_typed	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.panel_button_click	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.refusal_is_named	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4692.refused_text_leaves_no_trace	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.batch_counts	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.batch_exact_room	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.compose_follows_page	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.count_goes_on	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.failure_not_repeated	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.going_run_keeps_limits	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.local_model_own_count	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.lost_limit_refuses	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.models_panel_limit_told	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.no_limit_both_send	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.offline_roles_after_cancel	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.offline_roles_after_kill	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.offline_roles_after_restart	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.offline_roles_told	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.ordinary_run	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.other_pages_refused	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.other_pages_same_time	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.page_change_reaches_kept	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.page_lost_after_flow	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.pages_say_what_counts	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.parameters_page_unreadable	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.resume_cost_limit	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.resume_in_new_window	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.resume_page_request_limit	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.resume_page_token_limit	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.resume_request_limit	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.run_then_plan	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.same_time_cost	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.same_time_requests	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4735.smaller_limit_holds	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.another_model_is_asked	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.cancelled_plan_allows_resume	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.consent_refused	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.decision_stored_after_consent	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.decisions_stored_together	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.fewer_calls_than_roles_is_said	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.flow_names_its_model	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.going_back_to_the_settings_asks	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.limit_keeps_the_run	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.local_model_has_its_name	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.lost_answer_without_calls_has_no_retry	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.lost_request_asks_too	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.model_changed_while_asked	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.model_gone_keeps_the_run	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.model_without_a_name_is_asked	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.no_ai_is_not_resumed	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.no_calls_left_is_not_resumed	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.no_price_is_not_resumed	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.no_run_calls_left_is_not_resumed	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.older_record_is_asked	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.other_abilities_ask	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.plan_not_asked_over_a_damaged_record	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.refused_resume_keeps_the_ended_run	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.run_limit_stops_by_name	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.same_model_is_not_asked	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.same_name_other_kind	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.tools_off_keeps_answers_and_plan	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.tools_switched_off_asks	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.unusable_answer_asks	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.waiting_plan_keeps_its_connection	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4765.window_that_cannot_ask	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac01_before_the_first_request	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac02_request_on_its_way	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac03_after_an_answer	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac04_restored_session	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac05_song_changed_since	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac06_started_from_a_brief	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac07_records_unreadable	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac08_earlier_version	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac09_saved_session_unreadable	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac10_older_program_reads_the_record	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac11_after_the_plan_decision	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac12_another_kind_of_model	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac13_start_not_stored	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac14_going_on_not_stored	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac15_claude_answers_are_charged	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac16_run_record_unreadable	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac17_resume_without_connection	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac18_free_run_of_the_session_tab	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac19_brief_before_the_first_request	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac20_damaged_record_kept	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac21_free_resume_not_stored	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4783.ac22_send_records_unreadable_at_start	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4802.closing_asks_about_the_answer	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.compatible_elsewhere_sends_nothing	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.deleted_plan_is_gone	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.denied_answer_not_on_disk	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.earlier_answer_stays_named	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.failed_compose_keeps_the_plan	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.kept_before_the_check	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.killed_studio_names_the_plan	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.late_cancel_keeps_the_plan	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.lock_in_the_classic_window	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.success_is_quiet	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.unreadable_file_is_listed	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.unwritable_folder_sends_nothing	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4802.write_fails_later	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.briefAnswersCountToo	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.closedDuringTheRequest	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.discardedOnlyWhenTheStudioCloses	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.failedKeepIsNoLine	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.firstAnswerRecordedBeforeTheRepairQuestion	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.keptAnswersNotNamed	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.killedAfterTheAnswer	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.lostAnswerNamedOnce	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.lostNewSongNamedAtStart	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.lostNewSongNamedInItsWindow	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.neverSentAmountNamedOnce	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.newSongWindowStoresOrNot	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.storedAnswerNotNamed	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.transcriptsDoNotCountAsKept	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4803.unclosedNewSongNotNamedAtStart	test_mg4803_paid_answer_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.cancel_before_api_send	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.cancel_during_the_wait	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.cancel_in_the_sentence_window	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.edits_not_stored	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.lock_set_behind_consent	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.look_after_the_wait	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.settings_changed_during_look	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.song_changed_behind_consent	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.song_changed_behind_preview	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.stop_at_the_last_look	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.stop_during_program_check	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4805.window_closed_during_look	test_mg4805_last_look	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4806.full_history_sends_nothing	test_mg4806_ai_plan_in_history	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4806.listed_reused_deleted	test_mg4806_ai_plan_in_history	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4822.ac03_retry_waits	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac04_cancel_ends_the_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac05_long_wait_keeps_the_retry	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac06_no_named_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac07_wait_shown_in_session	test_composer_session	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4822.ac08_wait_shown_in_action	test_mg4443_actions_reach_the_model	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4822.ac09_program_ends_in_the_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac10_pause_after_the_record	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac11_other_song_ends_the_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4822.ac12_wait_shown_in_ai_verbs	test_api_verb_route	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4822.ac13_lock_ends_the_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.claude_code_stays_on	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.loaded_file_not_used	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.old_message_goes	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.removed_key_names_the_key_file	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.stopped_file_names_the_stored_key	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4823.without_a_file_as_before	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4843.an_edit	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.another_branch	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.another_folder	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.another_project	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.classic_layout	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.new_song	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.same_song_opened_again	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.unchanged_song	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4843.undo_to_before_the_restart	test_mg4843_song_for_its_song	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.ac01_older_record	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.ac01_rejected_by_command	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.ac02_rejected_in_window	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.ac03_withdrawn	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.ac04_damaged_record	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4888.mg2900_accepted_after_restore	test_mg4888_rejected_everywhere	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4909.ac10_studio_busy_not_damaged	test_mg4049_damaged_song_guard	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4947.ac02_studio_refuses_altered_steps	test_mg4049_damaged_song_guard	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.all_asks_first	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.all_clears_the_kept_count	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.change_while_open_asks_again	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.kept_asks_first	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.kept_question_reads_well	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4965.nothing_stored_no_question	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_4969.other_model_compose_kept	test_mg4802_paid_plan_kept	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4969.other_model_only_in_its_song	test_composer_session	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4969.other_model_plan_kept	test_mg4806_ai_plan_in_history	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4969.other_model_session_listed	test_composer_session	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4969.other_model_verb_panel_and_brief	test_mg4048_verb_reply_refused	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_4969.other_model_window_kept	test_mg4131_tuned_answers	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.apiLostRecordIsSaidAndHolds	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.closingSavesTheKeptLine	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.endedCallsAreNotNamed	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.failedCallsAreNotNamed	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.killedCallIsNamedOnce	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.newSongCallIsNamed	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.notStartedIsMarked	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.openingSavesTheKeptCliLine	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.openingSavesTheKeptLine	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.readOnlyWindowMakesNoPromise	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.runningCallIsNotNamed	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5228.startNotSavedStartsNothing	test_mg5228_send_records	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5240.overloaded_counts	test_mg5240_failed_request_counts	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5240.rate_limit_is_free	test_mg5240_failed_request_counts	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5284.real_stop	test_mg5284_real_stop	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_alreadyHeldRefused	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_cancelResultDiscards	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_closedPanelNotYetDeletedLetsGo	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_createBroughtBackApplied	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_createBroughtBackStaleNewSongWindow	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_createBroughtBackStaleNoPrepareAgain	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_discardedCandidateHolds	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_editAfterOpeningRefusedBeforeKeep	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_editBroughtBackApplied	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_editBroughtBackStale	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_factsUnknownNotApplicable	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_keptCandidateBothStops	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_labelNotTheBoxText	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_markFailedThenEdited	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_modelNamedFromRecord	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSendNotDiscard	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongAiChangedStillMarked	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongAnswerOffered	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongAppliedNotStored	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongCancelDiscards	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongOlderMarkStoredAgain	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongRecordMissingCounted	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongSeveralFirstFolderNamed	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongStoredNotOffered	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongStoredUnappliedOfferedInSong	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_newSongUnreadableAnswerNamed	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_noCrossOffer	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_olderCreateBeforeQuestion	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_openingWritesNothing	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_putAsideDiscards	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_questionToldOnce	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_readOnlyNoDelete	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_readOnlyShowsOnly	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_refusedByCheckBehindUsable	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_repeatedCallNumber	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_secondPanelDoesNotOffer	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_secondStudioLeavesTaken	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_shellCreateKeepsNewSongOffer	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_shellCreateKeepsSongOffer	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_stoodInSentenceNeverShownOrSent	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_stopAfterStoreHeldOnce	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_stopBeforeStoreOffered	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_stopBetweenFolderAndMark	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storeFailsGivesBack	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storingMarkAfterStudioClosed	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storingMarkDamagedSong	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storingMarkLeavesSongsAlone	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storingMarkRecentSongDriveMissing	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_storingMarkSongsFolderUnreadable	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_unmatchedFileGetsNoKeptLine	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_verbChangedThenPutAsideKeepsLine	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_wholeAfterCancelApplicable	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5284.window_wrongBranch	test_mg5284_answers_offered_again	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5287.settles	test_status_bar_settles	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5308.long_list_and_no_name	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.main_changes_during_the_places	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.main_changes_while_asked	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.names_the_change	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.no_keeps_main	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.places_in_words	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.same_content_asks_nothing	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5308.window_on_the_draft	test_mg5308_changed_main	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5309.activitynamestheunreadableperiod	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.answerafterawindowclosed	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.busyrecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.cutoffrequestcountsfully	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.damagedrecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.emptiedrecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.emptyfilewithoutthesignisthefirsttime	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.enteredbeforethesend	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.finishedisnotnamed	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.firstrequestevergoes	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.folderlatercopiesnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.gonewhileopensendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.killedstudionamestherequest	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.lastrequestgoesonce	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.localmodelgoeson	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.missingrecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.namedagainwhennotclosed	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.namedonce	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.neversentisnotnamed	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountfailuresaresaid	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountleavesabusyrecord	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountleavesanewerrecord	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountofasongfolderonly	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountrefusedchangesnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountreplacesadamagedrecord	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newcountwithoutafolder	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.newerrecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.notextintherecord	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.olderrecordgoeson	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.questionnamesthecutoffrequest	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.questionsayswhatitcannotread	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.repairisitsownrow	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.requestsreadinpartmakenoroom	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.runningstudioisleftalone	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.scopetextnamesthesharedcount	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.songfoldercountsalone	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.songopenswithadamagedlist	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.startnamestheunusablerecord	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.startssendnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.tenlinesthenanumber	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.twostudiosreplaceonce	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.unattendedstartkeepsthenotice	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.unreadableforamomentiskept	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.unwritablerecordsendsnothing	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.usedlimitholdsafterrestart	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.usenotenterednorepair	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5309.yeswaitsforanotherreplacement	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.approvedplanisnotapprovedagain	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.arrivedanswerisused	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.asendcanbeclosed	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.astopisneverrefused	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.campaignsendsnothing	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.cancelisnotmissed	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.clinamesthereason	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.freemodelsendsnothing	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.limitisnotmissed	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.looksbeforeitasks	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.newrunsendsnothing	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.nothingistriedbyitself	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.offlinerungoeson	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.offlineworkgoeson	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.ownconnectionisnotasked	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.pausedrunstayspaused	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.pauseisnotmissed	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.permissionholdsthechange	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.plansendsnothing	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.readableagaingoeson	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.readersayswhole	test_mg5313_reader	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.reasonholdsnotext	test_mg5313_reader	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.refusedrulesstay	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.repairlinenamesthereason	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.resumesendsnothing	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.retryisnotsenttwice	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.retryplansendsnothing	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.runcontrolsnamethereason	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.runningrunsendsnothing	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.sentencesongsendsnothing	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.songstaysusable	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.startbuttonnamesthereason	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.startedplanisnotstartedagain	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.variantisnotsentagain	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.viewsstayusable	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5313.wholerecordsasbefore	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5334.ac01_next_step	test_composer_accessibility_ext	-	removed	own settings and data folders; first run without the lock: proof runs decide
+backlog.mg_5350.candidate_asks_again	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.candidate_asks_nothing	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.candidate_names_the_change	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.candidate_no_keeps_the_branch	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_after_prepare	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_asks_again	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_asks_nothing	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_names_a_followed_change	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_names_the_change	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_no_keeps_the_branch	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_shows_new_rows	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.merge_shows_new_values	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5350.own_edit_is_stored_first	test_mg5350_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.linkThatCannotBeWritten	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.newSongSendsAreListed	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.panelSendsAreListed	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.songWithoutFolder	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.twoSongsFromOneWindow	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5354.unusedAnswerStaysWithItsSong	test_mg5354_earlier_sends	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.accept_asks_again	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.accept_asks_nothing_more	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.accept_names_the_change	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.accept_no_keeps_the_branch	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.own_edit_is_never_named	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_after_preview	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_asks_again	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_asks_nothing_more	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_names_the_change	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_no_keeps_the_branch	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_preview_made_again	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_question_interrupted	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.mg_5370.part_taken_during_the_question	test_mg5370_accepts_changed_branch	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.r8_303.ac03_studio_reopen_holds_retired_model	test_mg2576_retired_model_studio	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.r8_303.ac04_studio_connect_entries	test_mg2576_retired_model_studio	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+backlog.r8_303.ac05_every_send_asks_the_hold	test_verb_api_route_follows_limits	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+gui.ai_song_flow_saved_edit	test_ai_song_flow_saved_edit	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+gui.plan_edit_third_value	test_plan_edit_third_value	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+gui.plan_edit_unused_fields	test_plan_edit_unused_fields	-	removed	own settings and data folders; the whole program already runs without the lock in the gate
+studio.mg4856_opening_is_safe	midigenesis_studio	-	kept	starts the real studio program with a profile of its own (MG-5234); kept apart from the other such starts as the careful choice
+studio.startup_own_profile	midigenesis_studio	-	kept	starts the real studio program with a profile of its own (MG-5234); kept apart from the other such starts as the careful choice
+test_factory_first_song_alone	test_factory_first_song_alone	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4362_panel_key_removal	test_mg4362_panel_key_removal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4362_song_changed_refusal	test_mg4362_song_changed_refusal	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4362_unreadable_locks	test_mg4362_unreadable_locks	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4649_loop_time	test_mg4649_loop_time	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4650_song_limits	test_mg4650_song_limits	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4692_half_typed_limit	test_mg4692_half_typed_limit	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4735_one_count	test_mg4735_one_count	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4765_resume_model	test_mg4765_resume_model	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4783_crash_says_sent	test_mg4783_crash_says_sent	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4822_rate_limit_wait	test_mg4822_rate_limit_wait	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4823_key_removal_says_true	test_mg4823_key_removal_says_true	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg4965_transcripts_ask_first	test_mg4965_transcripts_ask_first	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5240_failed_request_counts	test_mg5240_failed_request_counts	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5266_waiting_edit_proposals	test_mg5266_waiting_edit_proposals	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5309_compose_record	test_mg5309_compose_record	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5313_plans	test_mg5313_plans	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5313_reader	test_mg5313_reader	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5313_records_whole	test_mg5313_records_whole	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_mg5313_rules	test_mg5313_rules	-	removed	own settings and data folders; first run without the lock: proof runs decide
+test_status_bar_settles	test_status_bar_settles	-	removed	own settings and data folders; first run without the lock: proof runs decide

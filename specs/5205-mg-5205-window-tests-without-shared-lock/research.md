@@ -13,15 +13,23 @@
 
 - Read in tests/gui, tests/qt, tests/support and src: the clipboard is per process on the offscreen platform (not checked by a
   run); none of the 25 programs looked at one by one uses a fixed port. The Documents folder is a default in src/gui (studio_shell.cpp, quick_start_wizard.cpp,
-  mainwindow.cpp, ai_answer_box.cpp); no test names it. The temporary folder is used through unique folders.
+  mainwindow.cpp, ai_answer_box.cpp); no test names it. Each run has a temporary folder of its own (MG-4426). The key store has one lock name for the
+  whole computer (`mgkeyring-store`); it is held for moments, and tests without the window lock share it already.
 - **Decision**: no further change; the proof runs would show a collision that reading missed.
 
 ## 3. Which tests keep the lock?
 
-- **Decision**: 18. Three start the real studio program, which reads the person's own settings store. Fifteen come from the two
+- **Decision**: 20. Five start the real studio program; each has a profile of its own since MG-5234, so keeping them apart is the
+  careful choice and no longer a need. Fifteen come from the two
   programs with a plain main(), which get no folders of their own (test_dpi_scaling_ext 13, ux_baseline 2).
 - **Alternatives considered**: give those two programs the isolation. That changes test programs, so it is out of scope; the
-  18 took 117 s together in gate 7.
+  18 of gate 7 took 117 s together there.
+
+## 3a. Tests written since gate 7
+
+- **Decision**: 625 more lose the lock, two keep it (section 3). Their names come from the generated test files of the tree of candidate g35
+  (ede17c2281, which contains cbf88a195b), read by a script; each program's source has the QtTest entry with QtTestIsolation.
+- **Evidence**: evidence/tests.tsv, the rows without a gate 7 time. 264 of them run without the lock for the first time.
 
 ## 4. Tests that judge a time
 

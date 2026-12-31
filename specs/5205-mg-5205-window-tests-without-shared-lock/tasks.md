@@ -6,14 +6,14 @@ The boxes are ticked only from a reviewer's written report or a test log, with t
 
 ## Phase 1: Setup
 
-- [ ] T001 List every test that held the lock in gate 7 with program, time, decision and reason in evidence/tests.tsv, and the changed names in evidence/changed-tests.txt (FR-001, SC-001)
+- [ ] T001 List every test that held the lock in gate 7 or on main at cbf88a195b with program, time, decision and reason in evidence/tests.tsv, and the changed names in evidence/changed-tests.txt (FR-001, SC-001)
 
 ## Phase 2: User Story 1 - The gate ends sooner (P1)
 
 **Independent test**: the listing before and after differs only in the lock.
 
 - [ ] T002 [US1] Remove RESOURCE_LOCK qt-offscreen in tests/qt/CMakeLists.txt, tests/private_marks.cmake, tests/shell.cmake and tests/fluidsynth/CMakeLists.txt from the tests of FR-002
-- [ ] T003 [US1] Keep the lock on the tests of FR-003 with the reason beside each registration in tests/qt/CMakeLists.txt, tests/gui/window_user_flows.cmake and tests/repo_check/batches/r6-282.cmake, and correct the comment in tests/performance.cmake
+- [ ] T003 [US1] Keep the lock on the tests of FR-003 with the reason beside each registration in tests/qt/CMakeLists.txt, tests/gui/window_user_flows.cmake, tests/gui/studio_own_profile.cmake and tests/repo_check/batches/r6-282.cmake, and correct the comment in tests/performance.cmake
 
 ## Phase 3: User Story 3 - The lock doesn't come back by copying (P2)
 
