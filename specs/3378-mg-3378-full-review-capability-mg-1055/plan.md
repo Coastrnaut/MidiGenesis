@@ -34,9 +34,10 @@ change explicit (hanging_note.findings.json, FR-005): PASS. No metric registry r
 - JSON (line 172) adds `note_beats`, `note_seconds`, `pedal_sustained_beats`, `pedal_sustained_seconds` per track and
   `arrangement_beats`, `arrangement_seconds` at the top; `about` names them apart. Text (line 220) adds one clause.
 - Inspector (src/shell/inspector.cpp:421 located case): `f.extra["durations"] = {imported_beats, repaired_beats,
-  pedal_sustained_beats, arrangement_beats}`; pedal after the proposed end until the pedal lifts (or the track end) via
+  pedal_sustained_beats, arrangement_beats}`; pedal after the proposed end until the pedal lifts (or the song end) via
   the track's CC64 events; not-located cases (358, 401) add `{arrangement_beats}` only.
-- Golden tests/fixtures/inspector_findings/hanging_note.findings.json regenerated once, noted in the commit.
+- Two goldens change, each named with its old and new value in spec FR-005: tests/fixtures/inspector_findings/hanging_note.findings.json and
+  the two pins of tests/cli/studio/album_export/r6_studio_analyze_composite.cmake.
 
 ## Project Structure
 

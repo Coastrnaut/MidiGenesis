@@ -20,7 +20,7 @@
 
 ## Compatibility and fixtures
 
-- [x] CHK007 - Is the golden-fixture change named and limited to added fields? [Completeness, Spec §FR-005]
+- [ ] **text changed 12-31, to be read again** CHK007 - Is the golden-fixture change named and limited to added fields? [Completeness, Spec §FR-005]
 - [x] CHK008 - Is the not-located hanging case specified (absent, not zero)? [Edge Case, Spec §US2]
 - [ ] **text changed 12-31, to be read again** CHK009 - Are seconds under tempo changes and beats under meter changes specified? [Edge Case, Spec §Edge Cases]
 

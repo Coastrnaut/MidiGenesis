@@ -50,7 +50,7 @@ One slot, about 2-3 hours; no split.
 - [ ] T011 [US1] The pedal rule of FR-001 in `measure` (src/analysis/playing_report.cpp).
 - [ ] T012 [US1] [US2] The texts: `about` (FR-003), the sentence of the located finding and its golden line, D4 (taken over from
   18c493d78f). They wait for the owner.
-- [ ] T013 Golden changes of this phase, named before the gate:
+- [ ] T013 Golden changes of this phase, named before the gate (old and new values in spec FR-005 and closeout/ledger-group-4.tsv):
   - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake:117 `_pin_legacy` and :118 `_pin_legacy_jazz`, song fixture a
     (`generate --preset techno --seed 7`), test cli.r6_studio_analyze_composite: a version 7 beside the kept version 6. Reason: the
     `about` text of the playing report changes (T012), and `pedal_sustained_beats`/`pedal_sustained_seconds` change where a pedal holds
@@ -59,6 +59,9 @@ One slot, about 2-3 hours; no split.
   - tests/fixtures/inspector_findings/hanging_note.findings.json:19-20, song fixture hanging_note, test core.inspector_findings: one
     added line `text` in `durations` (T012). Reason: User Story 2 asks for the sentence.
   Generated lists to renew: none (no command, option or schema name changes). List rows of part 1 as a whole: closeout/group-4-part-1.md.
+
+T010, T011 and T013 are in the code; no gate has run them yet, and they stay open until an outside reader has read them. The texts of T012
+are in the code too and wait for the owner.
 
 First run 2026-12-31 (logs C:/GIT/MidiGenesis-tmp/group-logs/g4p1/): test-1.log and test-2.log green. T013: the version 7 values are aebcf255c07e... and b788e1ece82a... (--weights jazz). Differing
 fields against version 6: only `about` of the playing report. Fixture a has no pedal, so its pedal values are 0 before and after; with the

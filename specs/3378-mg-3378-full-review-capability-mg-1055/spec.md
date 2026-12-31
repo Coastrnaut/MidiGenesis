@@ -112,15 +112,26 @@ separate values; the repair preview is unchanged.
   `arrangement_beats`.
 - **FR-002**: The playing report MUST give one `arrangement_beats`/`arrangement_seconds` for the scope: from its start to
   its end, where the song end is the later of the last note end and the last section end.
-- **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text appends, after
+- **FR-003**: A field MUST NOT sum note, pedal-sustained and arrangement time into one duration; the report's text appends, after
   its existing sentence, one clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
   `about` says: beats are counted in the written beat of each bar; the percentages are shares of ticks, so with a change of
   metre the two need not agree.
 - **FR-004**: The `note.hanging` finding that locates its note MUST add `imported_beats`, `repaired_beats`,
-  `pedal_sustained_beats` (from the proposed end until the pedal lifts, at most to the song end; 0 when the pedal is up) and `arrangement_beats`, with one sentence that the imported length is not the length of the
+  `pedal_sustained_beats` (from the proposed end until the pedal lifts or the song ends, whichever comes first; 0 when the pedal is up at
+  the proposed end. It is about this one note, so the start of a next note doesn't end it, unlike in FR-001) and `arrangement_beats`, with one sentence that the imported length is not the length of the
   song; the not-located case MUST add only `arrangement_beats`.
-- **FR-005**: The existing fields, shares and the repair preview MUST stay unchanged; the MG-1055 golden findings JSON is
-  updated once with the new fields, recorded as an explicit fixture change.
+- **FR-005**: The existing fields, shares and the repair preview MUST stay unchanged. Exactly two golden results change, both explicitly:
+  - tests/fixtures/inspector_findings/hanging_note.findings.json, line 20 (core.inspector_findings, the MG-1055 fixture). Old: `durations`
+    has the four numbers and no `text`. New: `"text": "the imported length runs to where the import closed the note; it is not the length of
+    the song"`. The four numbers stay. Why: the sentence of FR-004.
+  - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake, lines 117 and 118 (cli.r6_studio_analyze_composite): the SHA-256 of
+    the whole `midigenesis analyze` output of a song that the test makes (`generate --preset techno --seed 7`). `_pin_legacy`, old
+    `63468d6dcd15161d7b945c06094b1f57f017a22fd47d2e0cc8985d87f00f7c70`, new
+    `aebcf255c07ecd09405cc0881bfd5e11ed54a341800d177611e14d0ce6be10c3`. `_pin_legacy_jazz` (with `--weights jazz`), old
+    `865ec9eb0ce5a5587c394c93bca1bc7d3c6122bfd78d349f7d9083b5c6b9bacf`, new
+    `b788e1ece82aa87408ee23f93c3569abf4268d127355fb9276bd80e69f3bc7f2`. The old values stay in the file as version 6. Why: the `about` text
+    of FR-003; it is the only difference, because this song has no pedal. With the old text put back both outputs have the old values.
+  No song sounds different: both reports only read a song's notes, and this feature changes no composer, no player and no export.
 - **FR-006**: Everything is read-only, deterministic and offline; no provider call or spend; nothing is saved.
 - **FR-007**: No metric, CHART or metric-registry row is added (decision 325); these are report fields only.
 - **FR-008**: Tests `backlog.mg_3378.ac01_playing`, `backlog.mg_3378.ac01_hanging` and `backlog.mg_3378.ac01_planted` MUST
@@ -141,7 +152,7 @@ separate values; the repair preview is unchanged.
 - **SC-001**: In every fixture, note time + pedal-sustained time never exceeds the arrangement length, and each is a
   separate field (0 summed fields).
 - **SC-002**: The four planted wrong reports are each rejected (4 of 4), and D5 to D8 give 0, 0, 2 and 0 beats.
-- **SC-003**: Existing playing-report and inspector tests pass with only the named fixture update.
+- **SC-003**: Existing playing-report, inspector and analysis tests pass with only the two golden changes named in FR-005.
 
 ## Assumptions
 
