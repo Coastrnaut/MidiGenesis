@@ -34,6 +34,7 @@ the replay has note on, channel 1, pitch 72, velocity 90 (C5)`.
 
 ## Refusal of an older song
 
-Code `ws.store.read_only` and exit code as today. The message gains: "To use this older song, copy its folder and run
-midigenesis_ws backup on the copy: that upgrades the copy, and the original stays as it is. Then use the copy."
+Code `ws.store.read_only` and exit code as today. Since MG-4909 the message says how to upgrade the song itself (open it once in
+the studio, or a command that writes). It gains the way that leaves the original alone: "Or copy its folder, run midigenesis_ws backup
+on the copy and use the copy: the original stays as it is."
 Every reading studio command gives it, because they open a song in one place.

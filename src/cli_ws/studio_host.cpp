@@ -181,9 +181,8 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         if (!ro.ok()) {
             Error e = ro.error();
             e.message += " (opened read-only without the project lock; nothing was changed)";
-            if (e.code == "ws.store.read_only")  // MG-4748: the song has an older format, which only a writing open upgrades
-                e.message += ". To use this older song, copy its folder and run midigenesis_ws backup on the copy: that upgrades the copy, "
-                             "and the original stays as it is. Then use the copy.";
+            if (e.code == "ws.store.read_only")  // MG-4748: an older format; the message already says how to upgrade the song itself
+                e.message += ". Or copy its folder, run midigenesis_ws backup on the copy and use the copy: the original stays as it is.";
             return e;
         }
         access.store = std::shared_ptr<WorkspaceStore>(std::move(ro).take());
