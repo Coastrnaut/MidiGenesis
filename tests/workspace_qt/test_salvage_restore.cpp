@@ -458,6 +458,7 @@ private slots:
         QCOMPARE(r->lostVersions[0].sourceId, three);
         QCOMPARE(r->lostVersions[0].sequence, std::uint64_t(0));  // its number can't be known
         QCOMPARE(r->lostVersions[0].branch, std::string("main"));  // the branch names it as its newest one
+        QVERIFY(r->moreMayBeMissing && !r->partlyRead);            // how many came before it can't be known
         Salvaged made(s);
         QCOMPARE(made.hashes("main"), want);
     }

@@ -66,6 +66,9 @@ After the salvage the window lists each lost version, and the person can read th
 - A damaged song that is open read-only: its folder is where the choice begins; it stays open.
 - A damaged song of an older program: the salvage may refuse to open it; the reason is shown.
 - Many lost versions: the list scrolls.
+- The song tells only a part about a lost version: the line leaves out the rest, never a version 0, an empty branch or a date of 1970.
+- Records of the damaged song can't be read, or more versions may be missing than are known: the report says so.
+- Saved versions get the person as author and the time of the salvage: the report says so.
 
 ## Requirements *(mandatory)*
 
@@ -91,6 +94,8 @@ After the salvage the window lists each lost version, and the person can read th
 
 - The report names a branch and says that it starts from an earlier or an empty version. The numbers of the new versions would tell the person nothing.
 - The new song isn't opened by itself, as after a restore.
+- Known limit: there is no test that ends the studio in the middle of a salvage and starts it again. The library makes the new folder complete or not at all (MG-1641); the window adds no state of its own.
+- Only the studio window offers salvage; no command does.
 - MG-5174 (reserved earlier, "Salvage window") is the same work; this id carries it.
 
 ## Clarifications

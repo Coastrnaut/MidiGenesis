@@ -39,6 +39,7 @@ Depends on the salvage of MG-1641 (`salvageAsNewWorkspace`, `storedSalvageReport
 - [ ] T009 The tests of the restore, the backup and the damaged song run again (test_studio_backup, test_restore_upgrade_copy, `backlog.mg4049.*`)
 - [ ] T012 [US2] Test `missingVersionsAreNamedAsFarAsKnown`, then `salvageReportText` in src/gui/salvage_dialog.cpp: a version whose row is gone
   (MG-1641 T012) is listed with what is still known; a last line says when that is not everything (FR-004)
+- [ ] T013 [US2] Test `everyLineOfTheReport`, then `salvageReportText`: records that can't be read, more that may be missing, the author and the time of the saved versions, and a row that can't be read and tells no number
 - [ ] T010 The planted faults of SC-004 as patches, not run without the owner's approval
 
 ## Dependencies

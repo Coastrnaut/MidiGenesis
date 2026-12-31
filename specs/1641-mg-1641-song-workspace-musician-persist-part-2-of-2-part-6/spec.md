@@ -42,8 +42,21 @@ Decided with documented defaults under the standing rule for autonomous work (no
   names what the song still says about it: its number, branch and time from its record in the history, or only that a later version or a branch
   names it. A number that is free without a recorded cleanup shows that a version was there. What can't be known stays empty and is never
   guessed. The versions before it are kept, although no branch leads to them any more (FR-003, FR-005).
-- Q: What can't be found this way? → A: The newest versions, when their rows, their records and every mention of them are gone. Nothing in
-  the file shows then that they were there.
+- Q: Which mentions of a version count? → A: Its row, its record in the history, the version made from it, a merge, a branch, a name, a
+  checkpoint, a task, a candidate, a decision, a promotion and the start of a branch (FR-005).
+- Q: What can't be found this way? → A: The newest versions, when their rows, their records and every mention of them are gone. When a version
+  without a number is missing at the end, the report says that more may be missing than are listed. When nothing at all is left of them, nothing
+  in the file shows that they were there, and the report can't say so either.
+- Q: May one damaged row, record or list stop the salvage? → A: No. It costs only what it alone would tell; the versions that can be read are
+  saved, and the report says that some records can't be read and the list may be incomplete (FR-009). Only when the versions or the branches
+  can't be listed at all is there no salvage.
+- Q: What if a number is damaged? → A: When the row and the record in the history differ, the smaller one above the number of the version it was
+  made from counts. A gap in the numbers that is far larger than the song (its known versions and 16 more) is a damaged number and no proof of lost
+  versions; the report then says that more may be missing.
+- Q: What if the record of a cleanup can't be read? → A: Versions that only the history or a free number shows aren't called lost then,
+  because the person may have removed them; the report says that more may be missing (FR-009).
+- Q: Does the new song keep who made a version and when? → A: No. Every saved version is the person's, with the time of the salvage; the
+  window says so (MG-5385). Its reason names the source version, and the damaged song keeps the rest.
 - Q: Can the event be too long? → A: Yes, after somewhat more than a hundred lost versions. The report then stands in several events of the same
   kind, stored in one step, and is read back as one (FR-005).
 
@@ -94,6 +107,9 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - The target folder exists: refused, as for strict restore; the existing folder is never written.
 - A version whose row is gone: listed as lost with what the song still says about it; the versions before and after it are kept. Two
   neighbours gone with their records: both are counted, and a number that isn't certain is left out. A version that a recorded cleanup removed isn't lost.
+- A version whose row is there but can't be read: listed as lost with its number and code; loading the rest goes on.
+- One event, one version id, one list of the song or a parent's name is damaged: everything else is saved, and the report says that records can't be read.
+- A very large damaged number, or a damaged record of a cleanup: no version is called lost for that alone.
 - A damaged version that is a branch head: the branch is kept up to its last intact version; the report marks the head
   as lost.
 - A merge version: kept with its first parent only when intact; the report says its other parents were dropped.
@@ -126,6 +142,9 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
   the source's recorded backup fingerprint no longer matched. A version whose row is gone MUST be in this list, with every field that the
   song no longer tells left empty, and MUST count in the source total. The stored event holds every field of the report, so the list
   can be read again after a restart. Branch names are part of it (ids, numbers, codes and branch names; no music, no path).
+- **FR-009**: A row, a record or a list that can't be read MUST NOT stop the salvage while the versions and the branches can be listed. The report
+  MUST say when something about the versions couldn't be read, and when more versions may be missing than it lists. It MUST NOT call a
+  version lost that only a damaged number or an unreadable cleanup record points to.
 - **FR-006**: Salvage MUST refuse, creating nothing, when no version is intact, the source cannot be opened, or the
   target exists.
 - **FR-007**: The report MUST contain no file paths; neither action MAY make a network or provider call.
@@ -136,7 +155,7 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 ### Key Entities
 
 - **Salvage report**: source workspace id, saved count, lost count, list of versions that are the same as before, list of lost versions (sequence, branch, time,
-  code), list of re-forked branches, list of parts not carried, fingerprint-mismatch flag, the new song's id.
+  code), list of re-forked branches, list of parts not carried, fingerprint-mismatch flag, whether something couldn't be read, whether more may be missing, the new song's id.
 
 ## Success Criteria *(mandatory)*
 
@@ -146,6 +165,9 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - **SC-002**: Salvage on the planted song: 6 saved, 0 same as before, 2 lost, total 8.
 - **SC-003**: 6 of 6 saved versions have music equal to the source version (canonical hash equal).
 - **SC-004**: The source database's bytes are unchanged after both actions.
+- **SC-005**: Of a song in which one version's row is gone, with or without its record, every other version is saved, and the missing one is listed with exactly what the song still tells.
+- **SC-006**: With one damaged event, version id, parent, number or missing list, all versions that can be read are saved, 0 are called lost for that alone, and the report says that records can't be read. The report read back after a restart is the same.
+- **SC-007**: When the newest versions are gone with their records, each one that a name, a checkpoint or a branch still names is listed, and the report says that more may be missing.
 
 ## Assumptions
 

@@ -75,12 +75,15 @@ the event. These are patches of the product; they run only on the owner's approv
 - [ ] T012 [US2] Slots `versionWithoutItsRowIsNamed` (with and without its record in the history), `branchHeadWithoutItsRowIsNamed`,
   `unknownStaysUnknown` (two neighbours gone) and `removedVersionsAreNotLost`; `sourceVersions` in src/workspace/salvage_restore.cpp reads the
   versions from the stored rows, the history and the free numbers instead of the walk from the branches' newest versions
+- [ ] T013 [US2] Slots `damagedRecordsCostOnlyThemselves`, `unreadableRowIsNamed`, `everyMentionCounts` and `nothingIsClaimedThatIsNotKnown`
+  (FR-009, SC-005 to SC-007); `StoreReader::readableHistory` and `readableRevision` (src/workspace/store.cpp, src/workspace_qt/sqlite_store.cpp),
+  read by `sourceVersions` in src/workspace/salvage_restore.cpp only
 - [ ] T008 Re-configure, build `mg_qt_tests`, run `^backlog\.cap_0229\.ac06_` and the reruns; add the honesty-reasons entry
   (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005 → T006 → T007 → T009 → T010 → T012 → T008 (one test file; no [P] tasks). If the work exceeds about 3 h,
+T001 → T002 → T003 → T004 → T005 → T006 → T007 → T009 → T010 → T012 → T013 → T008 (one test file; no [P] tasks). If the work exceeds about 3 h,
 split per spec Assumptions: MG-1641 main branch only (T004 without re-forks), MG-1641b re-forks.
 
 ## Implementation strategy

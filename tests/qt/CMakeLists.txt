@@ -2467,7 +2467,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_mg5385_salvage_window PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_sv "refused_restore_offers_salvage;refusedRestoreOffersSalvage" "report_names_what_was_lost;reportNamesWhatWasLost"
                 "refused_salvage_leaves_nothing;refusedSalvageLeavesNothing" "report_by_keyboard;reportByKeyboard"
-                "missing_versions_are_named;missingVersionsAreNamedAsFarAsKnown")
+                "missing_versions_are_named;missingVersionsAreNamedAsFarAsKnown" "every_line_of_the_report;everyLineOfTheReport")
         list(GET _sv 0 _sv_name)
         list(GET _sv 1 _sv_slot)
         add_test(NAME backlog.mg_5385.${_sv_name} COMMAND mg_studio_tests test_mg5385_salvage_window ${_sv_slot})

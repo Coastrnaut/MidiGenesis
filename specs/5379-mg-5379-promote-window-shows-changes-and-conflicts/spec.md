@@ -96,7 +96,9 @@ Another program changes the active branch while the person reads.
 - Lengths are given in quarter notes: they don't depend on the metre, and the person needs no ticks.
 - The two ways to promote keep their words. They are buttons now, not a list with OK, because OK would be pressed by Enter.
 - A note that lies in a locked section of the branch is left out by the promotion, as today, and doesn't stop it. The list names it as a change of the
-  candidate, not as a conflict. Saying that it is left out isn't part of this id.
+  candidate, not as a conflict. Saying that it is left out isn't part of this id. The same holds for a changed metre and for region locks: the promotion's own rules decide, and the list doesn't say what stays out.
+- Known limit: there is no test that ends the studio between the list and the choice. Before the choice nothing is stored, so nothing can be half done.
+- Known limit: the sentence about an incomplete list names an older program also when the cause is a version that can't be read.
 - `midigenesis_ws promote` isn't changed; its text belongs to MG-3025.
 - Known limit: when another program made the branch newer while the list was open, the list is made again for that version. After Cancel on
   this second list nothing is promoted, but the window still shows the older version of the branch, as it did before the promotion.

@@ -82,6 +82,7 @@ proposal rejected. The lists equal a separate comparison of the proposal's own b
 
 ## Assumptions
 
+- Known limit: an undo on the first version of a branch and an undo that changed only locks have no test through the command; the comparison itself is MG-3494's.
 - The command line has no undo; a version made by undo comes from the studio.
 - A text beside Undo and Reject in the studio window is not part of this feature.
 - Which note fields count as a change is MG-3494's rule: track, start, pitch, length and velocity.
