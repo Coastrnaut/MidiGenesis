@@ -62,6 +62,20 @@ mg_apply_flags(workspace_revision_restore_core_check)
 add_test(NAME core.workspace_revision_restore_standalone COMMAND mg_core_tests workspace_revision_restore_core_check)
 set_tests_properties(core.workspace_revision_restore_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_revision_restore_check: OK")
 
+# MG-2479 (extends MG-386): looking back and listening to an earlier version leave the song, its history and the playback
+# position alone; the planted copies (a browse that restores or moves the position, an audition that changes the song) are rejected.
+mg_test_program(mg_core_tests revision_audition_check core_standalone/revision_audition_check.cpp)
+target_link_libraries(revision_audition_check PRIVATE mg_core)
+mg_apply_flags(revision_audition_check)
+add_test(NAME backlog.r8_206.ac01_browse_keeps_playback_and_song COMMAND mg_core_tests revision_audition_check browse)
+set_tests_properties(backlog.r8_206.ac01_browse_keeps_playback_and_song PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK browse" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac01_planted_browse_rejected COMMAND mg_core_tests revision_audition_check planted_browse)
+set_tests_properties(backlog.r8_206.ac01_planted_browse_rejected PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK planted_browse" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac02_audition_prior_version COMMAND mg_core_tests revision_audition_check audition)
+set_tests_properties(backlog.r8_206.ac02_audition_prior_version PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK audition" TIMEOUT 300)
+add_test(NAME backlog.r8_206.ac02_planted_audition_rejected COMMAND mg_core_tests revision_audition_check planted_audition)
+set_tests_properties(backlog.r8_206.ac02_planted_audition_rejected PROPERTIES PASS_REGULAR_EXPRESSION "revision_audition_check: OK planted_audition" TIMEOUT 300)
+
 # MG-387: history search - planted agent, provider, time-edge, instrument, section and decision filters; 200 seeded
 # histories x 20 queries equal to the reference scan (content and order), paging without repeats or gaps, examined
 # entries bounded by the most selective filter, incremental extension equal to a rebuild, nothing written; timing.
