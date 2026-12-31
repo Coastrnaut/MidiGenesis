@@ -1,0 +1,112 @@
+tool	song_text	place	reason
+arrangement.apply	yes	scope/changed/*	track names
+arrangement.density	yes	items/*/label	section and track names
+arrangement.orchestrate	yes	parts/*/name	track names
+arrangement.roles	yes	parts/*/name	track names
+arrangement.sections	yes	sections/*/label	section names
+arrangement.templates	no	-	the program's own templates
+arrangement.transition	no	-	numbers and notes
+candidate.create	yes	tracks_changed/*	section and track names
+candidate.discard	no	-	ids
+candidate.list	no	-	ids
+chart.analyze	yes	lead_map/title	title and section names of the chart
+chart.check	yes	findings/*/excerpt	lines of the chart
+chart.export_midi	yes	base64	the MIDI file holds the names of the chart
+chart.extract	yes	section_name	section and track names
+chart.format_preview	yes	changes/*/old	lines of the chart
+chart.from_score	yes	text	the chart
+chart.headroom	no	-	numbers, fixed lane names and the ids that the caller gave
+chart.identity_check	yes	text	the chart
+chart.import_midi	yes	chart	names from the MIDI file in the chart
+chart.morph	yes	source	the chart
+chart.patch	yes	candidate	the chart
+chart.write	yes	source	the chart
+edit.apply	yes	summary/tracks_changed/*	section and track names
+edit.compare	yes	summary/tracks_changed/*	section and track names
+edit.preview	yes	summary/tracks_changed/*	section and track names
+edit.undo	no	-	ids
+engines.search	no	-	the program's own engines
+evaluate.adherence	no	-	numbers and fixed sentences
+evaluate.compare	no	-	metric names and numbers
+evaluate.critique_support	yes	marked	the critique and facts about parts of the song
+evaluate.diagnose	yes	flagged/*/track_name	section and track names
+evaluate.gate	yes	diagnostics/*/track	track names
+evaluate.metrics	yes	playing/tracks/*/track	section and track names
+evaluate.uncertainty	no	-	metric names and numbers
+evolve.mutate	yes	report/description	track names
+evolve.operators	no	-	the program's own operators
+evolve.rank	no	-	ids and metric names
+evolve.recombine	yes	spans/*/unit	section names
+evolve.refine	no	-	ids and metric names
+evolve.refine_keep	no	-	ids, metric names and the caller's own request
+evolve.search	yes	individuals/*/genome/*/engine_swaps/*/track	section and track names
+export.audio_preview	no	-	sound only
+export.lanes	yes	base64	the MIDI file holds names of the song
+export.midi	yes	files/*/name	track names
+export.musicxml	yes	xml	names of the song
+generator.apply	yes	dropped_notes/*/track	section and track names
+generator.arpeggio	no	-	notes and engine names
+generator.bass	no	-	notes and engine names
+generator.chords	no	-	notes and engine names
+generator.describe	no	-	the program's own engines
+generator.drums	no	-	notes and engine names
+generator.melody	no	-	notes and engine names
+generator.run	no	-	notes and engine names
+guide.read	no	-	the program's own guide
+harmony.apply	yes	-	the name of the harmony, in provenance
+harmony.cadence	no	-	chord symbols
+harmony.modulation	no	-	chord symbols
+harmony.progression	no	-	chord symbols
+harmony.substitute	no	-	chord symbols
+harmony.voicing	no	-	chord symbols
+melody.apply_motif	yes	dropped_notes/*/track	theme and track names
+melody.constrained	no	-	notes
+melody.counterpoint	no	-	notes and rule names
+melody.harmonize	yes	track	track names
+melody.motif	no	-	notes
+melody.phrase	no	-	notes
+melody.vary	no	-	notes
+memory.check	yes	title	taken titles, earlier questions and reasons
+metrics.catalog	no	-	the program's own metrics
+metrics.styles	no	-	the program's own styles
+mgl.compile_candidate	yes	flags/*/track	names in the plan
+mgl.format	yes	text	the plan
+mgl.grammar	no	-	the program's own grammar
+mgl.lint	yes	findings/*/track	names in the plan
+mgl.registers	yes	proposedText	the plan
+mgl.validate	yes	diagnostics/*/message	words of the plan
+permissions.status	no	-	tool and grant names
+plan.replay	yes	tracks/*/name	track names
+recipe.describe	no	-	the program's own recipes
+recipe.list	no	-	the program's own recipes
+recipe.validate	no	-	findings about the caller's recipe, no song
+rhythm.accent	no	-	numbers
+rhythm.apply	yes	provenance/track	section and track names
+rhythm.drums	no	-	notes
+rhythm.fill	no	-	notes
+rhythm.groove	no	-	numbers
+rhythm.polyrhythm	no	-	notes
+score.form	yes	review/sections/*/label	section names
+score.harmony	no	-	chord symbols
+score.motifs	yes	themes/*/name	theme names
+score.notes	yes	track	track names
+score.screen	no	-	numbers and fixed sentences
+score.sections	yes	items/*/label	section and track names
+score.summary	yes	title	title, section and track names
+song.compose_draft	yes	-	the title
+song.export	yes	-	the plan and the MIDI file
+song.history	yes	-	reasons and version names
+song.info	yes	-	the title
+song.merge	yes	-	section and track names of changes and conflicts
+song.promote	yes	-	section and track names of changes and conflicts
+song.propose	no	-	ids and a fixed sentence
+song.read	yes	-	track names and the score
+workspace.close_session	no	-	ids
+workspace.commit_song	yes	summary/title	title and track names
+workspace.create_song	yes	summary/title	title and track names
+workspace.list_projects	yes	projects/*/name	file names of the songs
+workspace.open_project	yes	title	title, section and track names
+workspace.open_session	no	-	ids of the session and names of its folders
+workspace.open_song	yes	mgl	the plan
+workspace.quota	no	-	numbers
+workspace.revise_song	yes	diff/tracks_changed/*	section and track names

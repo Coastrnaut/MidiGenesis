@@ -203,6 +203,15 @@ add_test(NAME mcp.mg4283.approval_sentence COMMAND mg_core_tests mcp_late_answer
 add_test(NAME mcp.mg4283.full_storage COMMAND mg_core_tests mcp_late_answer_check storage)
 set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4285.kept_patch mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
 
+# MG-5371: answers with text from a song say that it is data, and no other answer does.
+mg_test_program(mg_core_tests song_text_mark_check core_standalone/song_text_mark_check.cpp)
+target_link_libraries(song_text_mark_check PRIVATE mg_mcp)
+target_include_directories(song_text_mark_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+mg_apply_flags(song_text_mark_check)
+add_test(NAME backlog.mg_5371.song_text_marked COMMAND mg_core_tests song_text_mark_check "${CMAKE_CURRENT_SOURCE_DIR}/ai/boundary/song-text-tools.tsv"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ai/boundary/free-text-fields.tsv")
+set_tests_properties(backlog.mg_5371.song_text_marked PROPERTIES PASS_REGULAR_EXPRESSION "song_text_mark: OK" TIMEOUT 300)
+
 # MG-4283: the introduction of both servers, the tool descriptions and the refusal of song.merge tell an AI client the truth.
 mg_test_program(mg_core_tests mcp_texts_check core_standalone/mcp_texts_check.cpp)
 target_link_libraries(mcp_texts_check PRIVATE mg_mcp)
