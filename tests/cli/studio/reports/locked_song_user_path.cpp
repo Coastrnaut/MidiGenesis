@@ -7,11 +7,13 @@
 // The real command, started again each time, must then print: `studio branch diff` says that the locked bass is identical and
 // that the request "lead, bars 5-8" took effect with nothing outside; `studio proposals show` says accepted, 16 notes, no other
 // change; a second accept of the same proposal and an accept of the one that changes the locked bass are refused by name, and
-// neither stores a version. Offline, no provider, an invented song.
+// neither stores a version. MG-5376: the refused proposal is turned down and `studio proposals reject` names the one note it
+// would have changed; in a second song, whose program was killed after an undo, `studio revision show` names the notes of the undo. Offline, no provider, an invented song.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 
 #include "midigenesis/core/platform.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "reports_common.h"
@@ -91,6 +93,33 @@ int child(const std::string& folder) {
     platform::terminateNow(kKilledExit);  // no destructor, no close, no release of the song's lock
 }
 
+// A second song: the person moves a note, adds one, takes both back, and the program is killed.
+int undoChild(const std::string& folder) {
+    auto opened = ws::openWorkspaceDirectory(folder, "locked_song_user_path");
+    if (!opened.ok() || opened->readOnly) return childFails("the song folder does not open");
+    auto svc = ws::WorkspaceService::create(*opened->store, "Undone song");
+    if (!svc.ok()) return childFails(svc.error().message);
+    auto person = ws::DocumentBridge::attach(svc.value());
+    if (!person.ok()) return childFails(person.error().message);
+    Composition c;
+    addTrack(c, "Bass", TrackRole::Bass);
+    play(c, 0, 1, 4, 4, 36);
+    if (auto r = person->edit(c, "first notes"); !r.ok()) return childFails(r.error().message);
+    c = person->score();
+    const StableId moved = c.tracks[0].notes[3].id;
+    c.tracks[0].notes[3].pitch += 2;
+    Note n = c.tracks[0].notes[0];
+    n.id = c.allocateId();
+    n.pitch += 12;
+    c.tracks[0].notes.push_back(n);
+    c.tracks[0].sortEvents();
+    if (auto r = person->edit(c, "a step"); !r.ok()) return childFails(r.error().message);
+    if (auto r = person->undo(); !r.ok()) return childFails(r.error().message);
+    std::printf("UNDONE %s\nMOVED %llu\nADDED %llu\n", person->head().revision.id.str().c_str(), static_cast<unsigned long long>(moved), static_cast<unsigned long long>(n.id));
+    std::fflush(stdout);
+    platform::terminateNow(kKilledExit);
+}
+
 struct Shown {
     int exit = -1;
     std::string out, err, first;  // first: the line above the details
@@ -155,6 +184,28 @@ void path(const std::string& program, const fs::path& work) {
     const Shown waiting = ask(program, {"proposals", "show", bass}, folder);
     EXPECT(waiting.exit == 0 && waiting.details["state"].asString() == "staged" && waiting.details["change"]["notes"].asInt(-1) == 1, "it still waits: " + waiting.out + waiting.err);
     EXPECT(ask(program, diffArgs, folder).out == diff.out, "the song is as it was after the kill");
+
+    // MG-5376: turned down, in a song whose main has moved on since the proposal was made.
+    const Shown rejected = ask(program, {"proposals", "reject", bass}, folder);
+    std::printf("%s%s\n", rejected.out.c_str(), rejected.err.c_str());
+    const Json& down = rejected.details["note_difference"];
+    EXPECT(rejected.exit == 0 && down["action"].asString() == "reject" && !down["applied"].asBool(true) && down["changed"].size() == 1 && down["added"].isArray() &&
+               down["added"].size() == 0 && down["removed"].isArray() && down["removed"].size() == 0 && down["after"].asString() == bass,
+           "the rejection names the one note that stays as it is: " + down.dump());
+    EXPECT(ask(program, diffArgs, folder).out == diff.out, "a rejection changes nothing in the song");
+
+    const std::string second = freshFolder(work / "undone").string();
+    const auto undone = platform::runBounded(QCoreApplication::applicationFilePath().toStdString(), {"locked_song_user_path", "undo_child", second});
+    EXPECT(undone.kind == platform::RunKind::Exited && undone.exitCode.value_or(-1) == kKilledExit, "the program was killed after the undo: " + undone.out + undone.err);
+    const Shown facts = ask(program, {"revision", "show", "--revision", word(undone.out, "UNDONE")}, second);
+    std::printf("%s%s\n", facts.out.c_str(), facts.err.c_str());
+    const Json& back = facts.details["note_difference"];
+    EXPECT(facts.exit == 0 && back["action"].asString() == "undo" && back["applied"].asBool(false) && back["added"].size() == 0 && back["changed"].size() == 1 &&
+               back["removed"].size() == 1,
+           "the undo is shown: " + back.dump());
+    if (failures) return;
+    EXPECT(std::to_string(back["changed"].asArray()[0].asInt()) == word(undone.out, "MOVED") && std::to_string(back["removed"].asArray()[0].asInt()) == word(undone.out, "ADDED"),
+           "it names the notes the person had touched: " + back.dump());
 }
 
 }  // namespace
@@ -164,6 +215,7 @@ MG_TEST_MAIN_ARGS(locked_song_user_path, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     try {
         if (mode == "child" && argc == 3) return child(argv[2]);
+        if (mode == "undo_child" && argc == 3) return undoChild(argv[2]);
         if (mode != "path" || argc != 4) {
             std::printf("usage: locked_song_user_path path <midigenesis_ws> <work folder>\n");
             return 2;
