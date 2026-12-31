@@ -10910,3 +10910,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 00:09 EST, PM: candidate 35 (`ede17c2281`) was stopped for a stale command list, not product code. Candidate 36 = `93ef12855a` replaces it and holds all of 35; build that once it is on `integ/rolling`. Until then main `2f0b813928` is a good target.
 
 - 2026-12-31 00:55 EST, PM: **next target `47b9068df9`** (`integ/rolling`, candidate 36, replaces `93ef12855a`; full compile clean on Windows, gate 36 running).
+
+- 2026-12-31 02:38 EST, PM: **next target `a477b6146f`** (candidate 37 on `integ/rolling`, gate 37 starting on Windows). Gate 36 (`47b9068df9`) is green and reaches main by about 03:00.
