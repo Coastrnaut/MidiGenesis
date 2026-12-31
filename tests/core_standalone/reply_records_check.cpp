@@ -217,6 +217,7 @@ void factory(const fs::path& root) {
           R"({"state":"replied","class":"ok","stop_reason":"end_turn","reply_sha256":"00","usage":{"reported":true,"output_tokens":700,"reasoning_tokens":50}})");
     write(dir / "cells" / "002" / "attempt-1" / "record.json",
           R"({"state":"failed","class":"truncated","stop_reason":"max_tokens","reply_sha256":"00","usage":{"reported":true,"output_tokens":9000}})");
+    write(dir / "events.log", "2026-12-31T05:00:00Z\tstart\t001\t1\t\n2026-12-31T05:01:00Z\tstart\t002\t1\t\n");
     const auto run = readRunReplies(dir);
     if (!run.ok()) return check(false, "the factory folder opens: " + run.error().message);
     const Json j = repliesJson({run.value()});
@@ -226,6 +227,11 @@ void factory(const fs::path& root) {
     check(j["totals"]["not_sent"].asInt() == 1 && j["totals"]["no_candidate"].asInt() == 0, "the third song was not sent: " + j["totals"].dump());
     const std::string text = repliesText({run.value()});
     check(has(text, "batch song 2 \"Two\": only part of the answer came") && has(text, "Not sent yet: 1 song\n"), text);
+
+    // Without the log of the starts nobody knows whether the third song was sent.
+    fs::remove(dir / "events.log");
+    const auto unsure = readRunReplies(dir);
+    check(unsure.ok() && unsure->withoutEnd == 1 && repliesJson({unsure.value()})["totals"]["not_sent"].asInt() == 0, "without the log the third song is not called unsent");
 }
 
 }  // namespace
