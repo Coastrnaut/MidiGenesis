@@ -61,6 +61,8 @@ song order with those statuses.
 6. **Given** a four-note theme and three later themes that hold its first note, its first two notes and its first three notes, **When** the
    motif check is requested, **Then** only the three-note one is derived, as "fragment (first 3 of 4 notes)". **Given** a two-note theme that
    moves an earlier two-note theme along the scale, **Then** it is derived from that one (backlog.r8_229.ac01).
+7. **Given** a song with stored themes and tagged notes, **When** the motif check is made, **Then** the song's stored themes and notes are
+   equal before and after, and nothing is stored (backlog.r8_229.ac01).
 
 ### Edge Cases
 
@@ -75,9 +77,9 @@ song order with those statuses.
 
 ### Functional Requirements
 
-- **FR-001**: The motif check MUST list every stored motif in song order and then every referenced but unstored id in sorted order, each exactly once.
+- **FR-001**: The motif check MUST list every stored motif in song order and then every referenced but unstored id in sorted order, one entry for each stored definition (so two for two definitions with one id) and one for each unstored id.
 - **FR-002**: Each entry MUST carry status "checked" (occurrence count, known-relation count, unknown counts by reason) or "skipped" with one reason: "no tagged notes", "motif not stored" or "an earlier theme has this id".
-- **FR-003**: Each entry MUST say whether the theme is derived, meaning its stored definition is an exact supported transformation (the MG-440 relations) of an earlier stored theme (as a fragment from three notes on), and for a derived theme name that source theme and the relation in words.
+- **FR-003**: Each entry MUST say whether the theme is derived, meaning its stored definition is an exact supported transformation (the MG-440 relations) of an earlier stored theme (a shorter theme, which is a fragment, needs three notes or more; a theme as long as its source needs two or more), and for a derived theme name that source theme and the relation in words.
 - **FR-004**: The motif check appears in the diagnose output only when requested; without the request the output and its schema are unchanged.
 - **FR-005**: The check is read-only: the song, its stored motifs, MG-440 lane text and every metric value and stored score are unchanged; no metric registry row is added; the CHART is not read or changed.
 - **FR-006**: Stored songs replay unchanged: derivation is computed from stored definitions only, nothing new is stored, and a song saved before this feature gives the same check as one saved after.
@@ -85,7 +87,7 @@ song order with those statuses.
 
 ### Key Entities
 
-- **Theme check entry**: id, derived flag, source id and source-stored flag (derived only), status, occurrence count, known count, unknown counts by reason, skip reason, lineage text as stored.
+- **Theme check entry**: id, stored flag (whether the theme has a stored definition), derived flag, source id, relation in words and the ids that it also matches (derived only), status, occurrence count, known count, unknown counts by reason, skip reason, lineage text as stored.
 
 ## Success Criteria *(mandatory)*
 
@@ -95,6 +97,7 @@ song order with those statuses.
 - **SC-002**: With the planted fault (MG-440 behaviour: only themes with occurrences are reported, skips are silent) the check fails.
 - **SC-003**: Diagnose output without the request is byte-identical to the current output on the existing fixtures.
 
+- **SC-005**: The check changes nothing: the song's stored themes and notes are equal before and after it (backlog.r8_229.ac01). It takes only the song, so a song saved before this feature gives the same check, and it writes nothing (FR-005 and FR-006, by construction).
 - **SC-004**: The theme check of a 200-bar song with 20 stored motifs finishes in under 50 ms on the Windows machine of record.
 
 ## Assumptions

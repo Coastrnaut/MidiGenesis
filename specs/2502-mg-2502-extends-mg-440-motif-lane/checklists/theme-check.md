@@ -18,7 +18,7 @@
 
 - [ ] **text changed 12-31, to be read again** CHK004 Is "derived" defined by a rule that uses only stored data? [Clarity, Spec §FR-003, §Clarifications]
 - [ ] **text changed 12-31, to be read again** CHK005 Is the scale used for comparing definitions stated? [Clarity, Spec §Clarifications]
-- [x] CHK006 Is the entry order (stored order, then unknown ids sorted) stated? [Clarity, Spec §FR-001]
+- [ ] **text changed 12-31, to be read again** CHK006 Is the entry order (stored order, then unknown ids sorted) stated? [Clarity, Spec §FR-001]
 
 ## Requirement Consistency
 
