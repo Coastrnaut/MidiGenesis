@@ -1,0 +1,14 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old folder looks for the note before its run begins (FR-005)
+Red: backlog.mg_5386.old_folder, "the run doesn't even begin"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1613,7 +1613,6 @@
+     if (!first.ok()) return lostOrBusy(first.error());
+     std::vector<int> firstSongs;  // MG-5386: none of them may be in another plan, now and right before each start
+     for (const Cell* c : first.value()) firstSongs.push_back(c->number);
+-    if (auto s = checkTakenOver(run, firstSongs); !s.ok()) return R(s.error());
+     if (pin.value().contains("taken_from")) {  // on every route: the approval proves that the old folder doesn't send these songs any more
+         std::optional<Error> inUse;
+         const auto yes = readApproval(run, inUse);

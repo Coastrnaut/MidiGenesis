@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the new folder looks at the old one, at its start and before each song (FR-014)
+Red: backlog.mg_5386.new_folder, "the note is gone"
+
+--- a/src/ai/factory/factory_guards.cpp
++++ b/src/ai/factory/factory_guards.cpp
+@@ -453,7 +453,7 @@
+ 
+ Status checkTakeOverStands(const fs::path& runDir, const std::vector<int>& songs, const std::string& ending) {
+     const auto pin = Json::parse(guard::look(runDir / "run.json", kMaxRecordBytes).text);
+-    if (songs.empty() || !pin.ok() || !pin.value().contains("taken_from")) return okStatus();
++    if (true) return okStatus();
+     const auto lost = [&](const std::string& why, const std::string& then) { return Status::fail("factory.take_over_lost", why + ending + then); };
+     const std::string shown = pin.value()["taken_from"]["run"].asString();
+     const fs::path old = pathFromUtf8(shown);

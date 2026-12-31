@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: every approval runs the take-over again (FR-014)
+Red: backlog.mg_5386.new_folder, "approving again writes the note again"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1252,7 +1252,7 @@
+     // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
+     if (pin->contains("taken_from")) {
+         const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+-        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
++        if (!again) if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+         consent["taken_from"] = (*pin)["taken_from"];
+     }
+     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.

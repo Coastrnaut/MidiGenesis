@@ -1,21 +1,21 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the note is stored before the approval (FR-006)
+Red: backlog.mg_5386.stops, "ended before: the note comes before the approval"
+
 --- a/src/ai/factory/factory_run.cpp
 +++ b/src/ai/factory/factory_run.cpp
-@@ -1249,14 +1249,14 @@
-                                                                      "another folder, and approve again; nothing was sent");
-         }
+@@ -1251,12 +1251,12 @@
      }
-+    if (pin->contains("taken_from")) consent["taken_from"] = (*pin)["taken_from"];
-+    // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
-+    if (auto saved = saveJson(runDir / "consent.json", consent); !saved.ok()) return saved;
-     // MG-5386: the old folder is closed for these songs before this approval exists. An earlier approval proves that the note was written.
+     // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
      if (pin->contains("taken_from")) {
-         if (!before || !before->contains("taken_from") || !((*before)["taken_from"] == (*pin)["taken_from"]))
-             if (auto s = takeOver(runDir, *pin, now); !s.ok()) return s;
--        consent["taken_from"] = (*pin)["taken_from"];
--    }
--    // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
--    if (auto saved = saveJson(runDir / "consent.json", consent); !saved.ok()) return saved;
-+    }
+-        const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+-        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+         consent["taken_from"] = (*pin)["taken_from"];
+     }
+     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
+     if (auto saved = saveJson(runDir / "consent.json", consent); !saved.ok()) return saved;
++    if (pin->contains("taken_from"))
++        if (auto s = takeOver(runDir, *pin, false, now); !s.ok()) return s;
      record->rememberYes(batchSubject(consent, runDir));
      const fs::path modelFile = runDir / kModelResolvedFile;
      if (!models.problem.empty()) {  // ruling 294: the person has decided; the file that does not read is kept under another name

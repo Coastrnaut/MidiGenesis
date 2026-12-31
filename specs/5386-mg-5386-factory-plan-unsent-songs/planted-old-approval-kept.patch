@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old folder's approval is withdrawn (FR-013)
+Red: backlog.mg_5386.approval, "the old approval is withdrawn"
+
+--- a/src/ai/factory/factory_watch.cpp
++++ b/src/ai/factory/factory_watch.cpp
+@@ -360,7 +360,7 @@
+     if (!claim.ours()) return no(busy);
+     if (const auto s = saveJson(file, all); !s.ok()) return unwritten(file, s.error());  // also when it is there already: the disk may not have confirmed it
+     const fs::path yes = old / "consent.json";
+-    if (std::error_code there; !withdrawn && (fs::exists(yes, there) || there)) {
++    if (std::error_code there; false && !withdrawn && (fs::exists(yes, there) || there)) {
+         Status moved = Status::fail("io.exists", "too many are kept there already");
+         for (int n = 1; n < 1000 && !moved.ok() && moved.error().code == "io.exists"; ++n) {
+             moved = platform::placeNewFile(yes, old / ("consent.before-taken-over-" + std::to_string(n) + ".json"));

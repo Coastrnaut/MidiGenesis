@@ -1,16 +1,14 @@
 Planted fault of MG-5375 (SC-006): a song is judged by its last attempt only. Kept as a patch; not applied, not built, not run.
 It must turn backlog.mg_5375.groups red: "attempt 1 was sent and attempt 2 refused" and "attempt 1 is uncertain and attempt 2 refused".
 
-diff --git a/src/ai/factory/factory_guards.cpp b/src/ai/factory/factory_guards.cpp
-index 8aa1d54a2d..58d848334f 100644
 --- a/src/ai/factory/factory_guards.cpp
 +++ b/src/ai/factory/factory_guards.cpp
-@@ -313,7 +313,7 @@ SongGroups songGroupsNow(const fs::path& runDir, bool ownRun) {
-         }
-         if (ec && !notThere(ec)) never = false;
-         // All attempts, not the last one only: a rerun that was refused says nothing about the attempt before it.
--        for (int k = 1, last = attemptsSeen(runDir, song).last; k <= last; ++k) {
-+        for (int last = attemptsSeen(runDir, song).last, k = std::max(1, last); k <= last; ++k) {
-             const fs::path dir = cellFolder(runDir, song) / ("attempt-" + std::to_string(k));
-             const auto rec = Json::parse(guard::look(dir / "record.json", kMaxRecordBytes).text);
-             if (!rec.ok() || !outcomeProblem(rec.value()).empty() || rec.value()["cell"].asInt() != song || rec.value()["attempt"].asInt() != k) {
+@@ -307,7 +307,7 @@
+ SongPast songPast(const fs::path& runDir, int song) {
+     SongPast out;
+     std::error_code ec;
+-    for (int k = 1, last = attemptsSeen(runDir, song).last; k <= last; ++k) {
++    for (int last = attemptsSeen(runDir, song).last, k = std::max(1, last); k <= last; ++k) {
+         const fs::path dir = cellFolder(runDir, song) / ("attempt-" + std::to_string(k));
+         const auto rec = Json::parse(guard::look(dir / "record.json", kMaxRecordBytes).text);
+         if (!rec.ok() || !outcomeProblem(rec.value()).empty() || rec.value()["cell"].asInt() != song || rec.value()["attempt"].asInt() != k) {

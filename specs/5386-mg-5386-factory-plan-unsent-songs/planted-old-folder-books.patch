@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old folder looks for the note before each booking (FR-005)
+Red: backlog.mg_5386.old_folder, "song 4 isn't even booked"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -2137,7 +2137,7 @@
+             quietWaiting = false;
+             appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
+         }
+-        if (stops(takenAway()) || stops(consentGone())) return kStop;
++        if (stops(consentGone())) return kStop;
+         return firstClosing() ? kClosing : kGo;  // MG-5223, last: the cost cap above reads every record
+     };
+     // under m, on a subscription route: FR-009: re-read before every send. `others`: songs under way beside this one; `before`, `seq`:

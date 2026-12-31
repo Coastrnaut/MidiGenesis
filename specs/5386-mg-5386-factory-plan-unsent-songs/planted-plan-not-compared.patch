@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old plan's check sum is compared (FR-015)
+Red: backlog.mg_5386.approval, "another plan in the old place"
+
+--- a/src/ai/factory/factory_watch.cpp
++++ b/src/ai/factory/factory_watch.cpp
+@@ -323,7 +323,7 @@
+     const bool mine = entry != note.plans.end();
+     const auto oldId = loadJson(old / kRunIdFile);
+     const std::string fromId = from["run_id"].asString();
+-    if (!mine && ((*was)["pool_sha256"].asString() != pin["pool_sha256"].asString() || planSha256(*was) != from["plan_sha256"].asString() ||
++    if (!mine && ((*was)["pool_sha256"].asString() != pin["pool_sha256"].asString() ||
+                   (!fromId.empty() && (!oldId || (*oldId)["run_id"].asString() != fromId))))
+         return no(kNotThatFolder);
+     const SongGroups groups = songGroupsNow(old, false);
