@@ -33,7 +33,7 @@
 
 - [ ] T008 [US2] Cases in tests/cli/studio/song/paid_answer_check.cpp as `core.mg4416.second_payment`: `--abandon-uncertain` (0 requests, song unchanged, both ways in the message); the right ID (1 request, `abandoned`); a wrong ID; no plan waiting; the new request refused by
   consent and by the budget, failed, and unknown, then `--resume` takes the first plan (FR-005, FR-006, FR-007)
-- [ ] T009 [US2] Option `--abandon-stored-plan ID`, code `studio.song.plan_stored` with exit 7, in src/cli/studio/studio_core.cpp and the schema in src/cli/studio/studio_song.cpp
+- [ ] T009 [US2] Option `--abandon-stored-plan ID` with the help text of contracts/waiting-plan.md, code `studio.song.plan_stored` with exit 7, in src/cli/studio/studio_core.cpp and the schema in src/cli/studio/studio_song.cpp
 - [ ] T010 [US2] The refusals and `set_aside`, saved with the new request's ID, in src/cli/studio/studio_song.cpp
 
 ## Phase 5: User Story 3 - A damaged or refused plan is never used (P1)

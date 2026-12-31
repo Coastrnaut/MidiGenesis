@@ -137,7 +137,7 @@ song and start the AI song flow.
 - **FR-004**: A refused plan and a request without a stored answer MUST be treated as today, with today's words. So MUST a request that failed, when no other plan waits.
 - **FR-005**: `--abandon-uncertain` MUST be refused while a plan waits: exit code 7, before any request, record or booking. The message MUST say that a paid plan is stored, give its ID, name `--resume`
   alone as the free way, and name `--abandon-stored-plan ID` as the way that asks and pays again.
-- **FR-006**: `--abandon-stored-plan ID` MUST ask for a new plan only when ID is the waiting plan of this flow; otherwise it is refused before any request. It MUST obey consent, budget and every other check of a first request.
+- **FR-006**: `--abandon-stored-plan ID` MUST ask for a new plan only when ID is the waiting plan of this flow; otherwise it is refused before any request. Its help text MUST say that a paid plan is given up and that a new one costs again. It MUST obey consent, budget and every other check of a first request.
 - **FR-007**: A plan set aside with FR-006 MUST stay in the song and go on waiting until the flow has a newer plan. When it is taken up after a newer request, the result MUST name that request and what is known of it; nothing is resent.
 - **FR-008**: When song create fails after the plan was stored, its error MUST say that the plan is stored in the song and that `--resume` takes it up without sending. It MUST NOT say that nothing is stored. The reply is still shown as MG-4363 says.
 - **FR-009**: `studio song status` MUST say that a plan waits, with its ID and the way on. A damaged one MUST be named as damaged.
@@ -182,4 +182,4 @@ Each planted fault is one change in the program that must turn exactly the named
   amendments folder.
 - Neighbours: MG-4378 (its check in song create comes first, in the same function), MG-4205 (cut replies: no plan is stored, as today), MG-4260/MG-3939 (one rule for AI answers; the planner's checks aren't changed here).
 - The command reaches stand-in and replay providers only today (MG-685). The rule is for the day when it reaches a paid one, and for the studio.
-- For the lead: `--abandon-stored-plan ID` is a new option of the command (a public contract).
+- `--abandon-stored-plan ID` is a new option of the command (a public contract). The lead agreed to it on 2026-12-23.

@@ -49,7 +49,7 @@ After the design: no change, no violation.
    2. it waits and `--abandon-stored-plan` names it: go on to the request, with `rec["set_aside"]` = its ID, saved in the same write as the new request's ID (`:637`);
    3. it waits and the ID is another one, or only `--abandon-uncertain` is given: refuse with `studio.song.plan_stored`;
    4. no readable plan, `--abandon-stored-plan` given: refuse with `studio.song.plan_stored`, "no stored plan waits";
-   5. no readable plan: today's three branches; the one for Proposed becomes the refusal of a damaged plan.
+   5. no readable plan: today's branches for an unknown outcome and an unrecorded refusal come first; then a damaged plan, also one that was set aside, is refused.
 3. **Take up**: `rec["attempt"]` = the plan's request, `source` and `fallback` as for a plan by a model, `set_aside` removed, a newer request without a plan added to `abandoned`; `saveRec("plan")`. Then the code goes on at `:783` as in every resumed flow.
    `out["plan"]["taken_up"]` = true and one warning line. `--plan-prompt` is refused before (`:480`) also when a plan waits.
 4. **The failed command's sentence** (`src/cli/studio/studio_core.h/.cpp`): `ArrivedReplies` gets `storedPlan` (the draft's name), set when the planner returned a stored plan (`:755`). The two sentences at `studio_core.cpp:719` and `:735` and `arrivedNote()` then say that the plan is

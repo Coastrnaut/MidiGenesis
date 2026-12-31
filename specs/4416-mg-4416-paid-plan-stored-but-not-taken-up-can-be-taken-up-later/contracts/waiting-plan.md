@@ -6,8 +6,11 @@ IDs stand for `ID`, the draft for `DRAFT`. All refusals: exit 7, 0 calls, nothin
 |---|---|
 | a readable plan waits | exit as the reached step gives; `plan.taken_up` true, `calls` 0; warning line: `the stored plan of request ID was taken up; nothing was sent` |
 | the same, after a newer request | the line goes on: `; the newer request ID2 brought no plan (failed / refused / its outcome is unknown / its plan can't be read) and was not resent` |
-| `--abandon-uncertain`, a readable plan waits | `studio.song.plan_stored`: `a paid plan is stored in this song (request ID) and not used yet; nothing was sent. Run the command with --resume alone to take it up free, or with --abandon-stored-plan ID to ask for another plan (a new request, booked and paid again)` |
-| `--abandon-stored-plan ID` of the waiting plan | the request runs as a first one; `abandoned` lists ID |
+| `--abandon-uncertain`, a readable plan waits | `studio.song.plan_stored`: `a paid plan is stored in this song (request ID) and not used yet; nothing was sent. Run the command with --resume alone to take it up free, or with --abandon-stored-plan ID to give this paid plan up and ask for another one, which costs again` |
+| `--abandon-stored-plan ID` of the waiting plan | the request runs as a first one; `abandoned` lists ID, and a newer request that brought no plan, which a warning line names; its outcome may be unknown, and it is not resent |
+| a readable plan waits, and `--provider` is named | taken up all the same; the provider isn't asked, so the check for notes that an AI wrote (MG-4378) refuses only when the song itself would be made |
+| `--plan-prompt N`, a readable plan waits | `studio.usage.plan_prompt`, exit 2, as for a plan that was used |
+| the option in the help and the command list | `--abandon-stored-plan ID: give up the paid plan ID that waits in this song and ask for a new one; the new one costs again` |
 | `--abandon-stored-plan` with another ID | `studio.song.plan_stored`: `no plan with this ID waits; the one that waits is ID` or `no stored plan waits in this song`; `nothing was sent` |
 | a damaged plan, no other one | `studio.song.uncertain`: `the stored plan of request ID can't be read (its text or its parts are missing or changed in this copy of the song); nothing was sent. Use a copy of the song that still holds it, or add --abandon-uncertain to ask again (a new request, booked and paid again)` |
 | refused plan, unknown outcome | the texts of today |
