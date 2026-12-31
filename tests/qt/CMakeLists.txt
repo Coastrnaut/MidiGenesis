@@ -2828,6 +2828,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_lk_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4351: a plan applied in the window keeps what the song says about rights, and none of it is sent (offscreen; the AI is scripted).
+    foreach(_kr "backlog.mg_4351.ac01_window;test_mgl_workspace;aPlanKeepsTheRights" "backlog.mg_4351.ac02_not_sent;test_ai_song_flow;rightsAreNotSent")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_program)
+        list(GET _kr 2 _kr_slot)
+        add_test(NAME ${_kr_name} COMMAND mg_studio_tests ${_kr_program} ${_kr_slot})
+        set_tests_properties(${_kr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song

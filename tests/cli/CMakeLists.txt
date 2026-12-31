@@ -2882,6 +2882,12 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/plan_apply_locked_bars.cmake")
     set_tests_properties(backlog.mg4112.plan_apply_locked_bars PROPERTIES PASS_REGULAR_EXPRESSION "plan_apply_locked_bars: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4351: two licence declarations written by the program are still listed after a changed plan was applied.
+    add_test(NAME backlog.mg_4351.ac01_studio_plan_apply
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4351_plan_apply"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/plan_apply_keeps_rights.cmake")
+    set_tests_properties(backlog.mg_4351.ac01_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "plan_apply_keeps_rights: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.

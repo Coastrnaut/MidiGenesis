@@ -21,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
@@ -1591,6 +1592,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (base) {  // MG-3558: the region locks stay with the song; MG-4036: so does its origin
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
         keepImportOrigin(c, *base);
+        keepSongRights(c, *base);  // MG-4351
         KeepPrivateMarks rebuilt;
         rebuilt.rebuilt = true;
         keepPrivateMarks(*base, c, rebuilt);

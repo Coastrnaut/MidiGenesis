@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/core/section_place.h"
@@ -647,6 +648,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             next.plan = *request.plan;
             next.score = std::move(*c.composition);
             keepImportOrigin(next.score, cur->project.score);  // MG-4036: also when compiled fresh
+            keepSongRights(next.score, cur->project.score);  // MG-4351
             break;
         }
         case ChangeKind::ConstraintUpdate:

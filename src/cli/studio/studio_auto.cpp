@@ -29,6 +29,7 @@
 #include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/composer/autonomous_album.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
@@ -442,6 +443,8 @@ R cmdAutoRun(Invocation& inv) {
         // through a single-arm run at its seed.
         const std::string text = script ? planTextOfScript(*script) : planText;
         auto parsed = mgl::parseText(text);
+        const auto head = inv.service.snapshot(branch);
+        if (!head.ok()) return R(head.error());
         std::optional<orch::LoopEvaluation> bestEval;
         if (parsed.ok()) {
             analysis::AdherenceTargets targets;
@@ -458,6 +461,7 @@ R cmdAutoRun(Invocation& inv) {
                     candidates.push_back(rec);
                     continue;
                 }
+                keepSongRights(*c.composition, head->envelope.score);  // MG-4351: as the kept song is made, so its revision is the same
                 auto e = orch::evaluateLoopSong(mgl::Project{*parsed.document, *c.composition}, targets, o.located, o.recurrenceCeiling);
                 if (!e.ok()) return R(e.error());
                 rec["satisfied"] = e.value().satisfiedHard;

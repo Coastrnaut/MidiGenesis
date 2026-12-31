@@ -21,6 +21,7 @@
 #include <sstream>
 #include <tuple>
 
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/compiler.h"
@@ -505,6 +506,7 @@ mgl::CompileResult MglEditorPanel::compileChecked(const mgl::Document& plan) con
     o.guardPadBass = guard.on;
     o.oneNoteRiff = guard.oneNoteRiff;
     auto made = mgl::compile(plan, o);
+    if (made.ok()) keepSongRights(*made.composition, doc_->comp());  // MG-4351: a song without a folder is replaced by this one
     if (!o.base || !made.ok()) return made;
     const auto kept = orch::checkLocksBeforeSaving(*o.base, *made.composition, orch::ControllerSource::PlanOnly);
     if (!kept.ok()) {

@@ -31,7 +31,11 @@ Offline, nothing is sent, no new dependency, no lock rule changed, no pinned has
    - `orch::compileOverSong` (`session_locks.cpp:36-60`) from `song`: the composer's session.
    - beside `keepImportOrigin` in `state.cpp:606` and `specialist_util.cpp:125`: accepted plan proposals, also when compiled fresh.
    - in the compiler beside `keepImportOrigin` (`compiler.cpp:1488`), for callers that hand the old song over.
-   - in the run of agents, where a candidate becomes a proposed version (`autonomy_loop.cpp:716`, `studio_auto.cpp:828`), from the version that the draft stands on.
+   - in the MGL editor's own compile (`mgl_editor.cpp`, `compileChecked`): Apply in a song without a folder, and with a lock, replaces the song by it. Found when the test of
+     the window was written; `attachPlan` and `loadPlan` don't see that way.
+   - in the run of agents, as soon as a song is made from the plan and before its revision is taken (`autonomy_loop.cpp`), from the version that the draft stands on: the check at the end of
+     a run compares the stored song with the chosen one. The candidates of `--arm best-of-n` get them too (`studio_auto.cpp`), so that the revision in their list is the one that is stored.
+     `studio auto revise` needs nothing: every arm starts from the song and changes only notes.
 3. Transactions of proposals change the song in place (`src/mgl/transaction.cpp:360-364`) and need nothing.
 
 ## Project Structure

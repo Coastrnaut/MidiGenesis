@@ -158,6 +158,9 @@ In a song workspace every change is a version. Only **Tools > Storage and cleanu
   that were added in both branches are all kept; a new track that shares its MIDI channel with one moves to a free channel.
 - **Edit > Restore version...** (<kbd>Ctrl+Alt+R</kbd>) shows what would change, then adds the chosen version again as a new version; undo
   returns to the state before the restore.
+- **Applying a plan** (Apply in the MGL editor, Load MGL plan, `midigenesis_ws studio plan apply`, or a plan that you accept from the
+  AI) adds a version with the plan's music. What the song says about rights stays in it: the licence declarations of its
+  references, and the copyright line and the AI mark of a file that you imported.
 - **Edit > Search history...** (<kbd>Ctrl+Alt+H</kbd>) filters versions by author, assistant role, provider, model,
   branch, instrument, section, decision and time. Searching never changes anything.
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and

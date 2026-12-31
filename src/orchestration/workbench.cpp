@@ -6,6 +6,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -251,6 +252,7 @@ LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition
         return r;
     }
     Composition out = *c.composition;
+    if (current) keepSongRights(out, *current);  // MG-4351: a song without a folder has no other step that does it
     out.metadata[kPlanMetadataKey] = *f.text;
     // The stored text must reload (it is what every later revision is computed from).
     if (!planState(out).project) {

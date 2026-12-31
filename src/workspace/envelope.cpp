@@ -6,6 +6,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "midigenesis/core/reference_licence.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/blob_store.h"
@@ -258,6 +259,7 @@ Result<RevisionEnvelope> applyManualEdit(const RevisionEnvelope& base, Compositi
 Result<RevisionEnvelope> attachPlan(const RevisionEnvelope& base, const mgl::Project& compiled) {
     RevisionEnvelope e = base;
     e.score = compiled.score;
+    keepSongRights(e.score, base.score);  // MG-4351: here, so that no way of applying a plan can forget it
     e.locks = orch::lockSummaryOf(e.score);
     e.plan = compiled.plan;
     e.planState = PlanState::Attached;
