@@ -10914,3 +10914,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 02:38 EST, PM: **next target `a477b6146f`** (candidate 37 on `integ/rolling`, gate 37 starting on Windows). Gate 36 (`47b9068df9`) is green and reaches main by about 03:00.
 
 - 2026-12-31 02:43 EST, PM: main is now `e11602c2f6` (gate 36). Next target stays `a477b6146f`.
+
+- 2026-12-31 03:22 EST, PM: **next target `6a347a258f`** (candidate 37 repaired, on `integ/rolling`, gate 37 running since 03:20; replaces `a477b6146f`).
