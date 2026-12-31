@@ -85,6 +85,9 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
 - **FR-005**: No parity record changes, and no registration, CTest name or pass pattern that existed on 2026-12-12 changes. Two
   registrations are added for this feature (tests/repo_check/batches/mg-2738.cmake): `backlog.mg_2738.ac01_negative_needs_a_reason`
   and `backlog.mg_2738.sc001_real_records_covered`. (Corrected 2026-12-30: the first text ruled out every new registration.)
+  The named exception lives in the check's own source (`noNegativeHarness()`, tools/repo_check/checks/batch_parity.cpp:57), so it
+  needs no change to a record or a registration. `governance.r6_repo_check_batch_parity` was retired on 2026-12-15 by Phase 2
+  (cf1b87619f), not by this feature.
 
 ## Success Criteria *(mandatory)*
 

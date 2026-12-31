@@ -43,3 +43,12 @@ VIBES E3 F3 F6 and GTR A5 A#5: no message from `chart lint` or `midi-export`. By
 - Output of the two commands: tests/cli/chart_louder_hit.cmake wants nothing on standard error for a clean export, and
   tests/cli/chart_early_note_bytes.cmake compares the standard error of every chart fixture with an older program. No fixture has a funk note out of
   range (95 exported and read by a script). **Decision**: a clean export stays silent; only `chart lint` prints "No kit was checked".
+- **Read again at main 8bac560fe5 (2026-12-31, by reading).** The two commands have `--keymap` and `--kit` now, by this feature; the lines above say how it was before.
+  - The prefix `chart.range.` stands in two places of src: src/analysis/lane_ranges.cpp gives the warnings `instrument`, `kit_silent` and `kit_untested`;
+    the table in src/mgl/chart_codes.cpp holds the errors `midi_note`, `tempo`, `swing`, `value`, `late`, `unit`, `bars` and `length`. Nothing in src or
+    scripts takes the prefix alone for an error.
+  - Tests that name such a code: tests/analysis/mg4576_range_check.cpp, tests/cli/range_before_render.cmake, tests/mgl/chart_format3_check.cpp.
+  - Programs that read the output of the two commands: scripts/experiments/review/chart_review.py, arm.py, coverage.py, experiment.py and morph.py, with
+    their tests; the chart and factory tests in tests/cli.
+  - The MCP tool chart.export_midi gives no range warnings: nothing in src/mcp uses src/analysis/lane_ranges.cpp. `chart.check` there compares only
+    with a list of lanes that its caller gives. FR-001 to FR-004 speak of the two commands only, so this is no gap of this feature.

@@ -107700,13 +107700,46 @@
       "spec_path": "specs/1154-mg-1154-untrusted-musical-text-and-tool-output-boundary",
       "scope": "Model text and tool output are typed allowed data only; no instruction execution or side effects; separate from MG-1080 redaction (IDEA-15, B2 band)",
       "acceptance": "`ai.untrusted_text_boundary`: planted instruction-bearing MGL comment, tool result and lyric field change no state and trigger no call; typed fields pass | Adjacent tool defenses exist; exact storage-plus-authority end-to-end test missing | instruction-bearing text in every data-only position (incl. tool results) is planted and counted; a hidden-reference-material case is not a separate planted class",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": "2026-12-11T01:26:43+00:00",
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:11:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -107716,7 +107749,8 @@
         "full review 2026-12-12: full review a RR18-0009 (codex-handoff-2-review:229): partial; residual to cover: Adjacent tool defenses exist; exact storage-plus-authority end-to-end test missing.; MG pending (not gated or recorded pass) || full review a RR22-0019 (codex-handoff-3-review:18): partial; residual to cover: MG pending (not gated or recorded pass) || full review research_a R-IDEA-10244 (research-a-review-12:51): partial; residual to cover: instruction-bearing text in every data-only position (incl. tool results) is planted and counted; a hidden-reference-material case is not a separate planted class",
         "Lead note 2026-12-23: The boundary test also runs the three requests Ask, Section edit and Global change (built with MG-4315): instruction-bearing track, section and MIDI names and chart comments change no state and trigger no call.",
         "Lead note 2026-12-23: Wider by research (what-each-mcp-tool-gives.md proposal 5): the server's introduction says that song text is data, and answers with song text have the field song_text_is_data. Planted: today's introduction.",
-        "The field song_text_is_data moved to MG-5371. Ask, Section edit and Global change in the boundary test moved to MG-4315 AC-10. The sentence in the introduction is on main (MG-4283). closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "The field song_text_is_data moved to MG-5371. Ask, Section edit and Global change in the boundary test moved to MG-4315 AC-10. The sentence in the introduction is on main (MG-4283). closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Two lead notes moved to MG-5371 and MG-4315 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -109997,75 +110031,45 @@
       "spec_path": "specs/1204-mg-1204-serial-tests-parallel",
       "scope": "Move the three remaining RUN_SERIAL default-tier tests off the serial chain so a warm Windows gate takes 20-25 minutes",
       "acceptance": "Per specs/1204-mg-1204-serial-tests-parallel (slot-3 branch feat/mg-1204-serial-parallel): the three tests run in parallel with summed shard counts equal to the unsharded run",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
+      "state": "pass",
+      "attempts": 2,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T04:25:39+00:00",
+      "updated_utc": "2026-12-31T12:27:19+00:00",
       "checks": [
         {
           "name": "configure",
-          "command": "cmake --preset windows-msvc",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/configure.log",
-          "log_sha256": "1adff678c7708f0c5107ee8bbea1af2c709dc139ca2b9e834d15374615ebe905",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
           "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
+          "run_id": "20261231T112840Z",
+          "tests": "^test_review_hub$"
         },
         {
           "name": "build-release",
-          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/build-release.log",
-          "log_sha256": "c9bb93294e5dac74e3a04be70ae0871a37a870fd803de029da2ec73cfcb664a3",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
           "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
+          "run_id": "20261231T112840Z",
+          "tests": "^test_review_hub$"
         },
         {
-          "name": "test-release",
-          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24 -E ^governance\\.r6_evidence_build_record$",
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/test-release.log",
-          "log_sha256": "0c69419184a38ee7c9d2835d2a9451da96936266ebcaaa084c2e9750223fac97",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
           "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
-        },
-        {
-          "name": "core-configure",
-          "command": "cmake --preset windows-msvc-core",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/core-configure.log",
-          "log_sha256": "14840a0dc3095e8125a8b0cd024b59e9164597f0304eb753455a905acd212211",
-          "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
-        },
-        {
-          "name": "core-build-release",
-          "command": "cmake --build --preset windows-msvc-core-release -j 24",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/core-build-release.log",
-          "log_sha256": "062b617cfc388714316400004efcbadddd45d8f7cc9f810178a159f18165d808",
-          "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
-        },
-        {
-          "name": "core-test-release",
-          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24 -R ^(core|unit|regression|policy|perf)\\.|^cli\\.(version|r6_version_json|reproduce)$",
-          "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1000/20261212T030308Z/core-test-release.log",
-          "log_sha256": "bd62025d3e84c44df62a289cb6dd06e8c56949aa5b5580769cf1c9482a4b3fed",
-          "kind": "native-windows",
-          "run_id": "20261212T030308Z",
-          "tests": "^cli\\.r6_(studio_client_cli_parity|operator_authored_replay)(_[234])?$"
+          "run_id": "20261231T112840Z",
+          "tests": "^test_review_hub$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1000/20261212T030308Z/manifest.json"
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -110074,7 +110078,8 @@
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 4 open boxes in checklists/tasks.md.",
         "Note 2026-12-25 (closeout branch c3 454729b148): auto mode blocked ticking T017 to T019. Nobody ticks them another way; an owner question. Its retirement of SC-004 needs research's reading first. Amendment 001 is a proposal that research reads.",
         "Research 2026-12-25: SC-004 is not retired; amendment 001 is accepted in part.",
-        "Note 2026-12-25: SC-004 is replaced by SC-004a (amendment 001, ae7abfc02f). Test pattern: ^cli\\.(r6_studio_client_cli_parity|r6_operator_authored_replay|(studio_client_cli_parity|operator_authored_replay)\\.shard[234])$ ; the 8 split checks wait for a full Windows run whose log shows their case counts."
+        "Note 2026-12-25: SC-004 is replaced by SC-004a (amendment 001, ae7abfc02f). Test pattern: ^cli\\.(r6_studio_client_cli_parity|r6_operator_authored_replay|(studio_client_cli_parity|operator_authored_replay)\\.shard[234])$ ; the 8 split checks wait for a full Windows run whose log shows their case counts.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). All 8 parity checks passed in windows-ci 52902340646; the one export example that differs is allowed by SC-005 of MG-752."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116306,13 +116311,46 @@
       "spec_path": "specs/1283-mg-1283-same-deep-path-archive-failure-code-from-client-and-cli",
       "scope": "The same deep-path archive failure gives the same code and message class from the client and the CLI. Source group PG-60 (product, workspace archive); source keys: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445). Nearest: MG-355 (pass); MG-662 envelope codes. Start: owner-start",
       "acceptance": "AC-1: The planted deep-path failure gives the same code from the client and the CLI. [pass: planted deep project run through both / fail: client ws.store.permission vs CLI ws.archive.io (today)] | AC-2: The message names the path-length cause in both. [pass: same run / fail: permission wording for a path-length failure]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": "2026-12-12T17:34:26+00:00",
-      "updated_utc": "2026-12-26T06:24:20+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:11:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -116320,7 +116358,8 @@
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
         "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
-        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate."
+        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate.",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. The four parity shards passed in windows-ci 52902340646 (2f0b813928)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -118117,19 +118156,53 @@
       "spec_path": "specs/1327-mg-1327-privacy-provider-performance-bench-operator-guard",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact performance bench; class privacy-provider-consent-spend; drafted by eng. Source CAP-0041; source units: codex-wave-009:382; codex-wave-009:383; codex-wave-009:442. Nearest: MG-551; MG-316. Start: owner-start",
       "acceptance": "AC-1: Whole-song view with 100k notes and proposal hatching; time present plus offscreen-onset overlap checks. Plant fast culling that drops sustained crossing notes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:27:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0041\\.ac01_.*|backlog\\.cap_0010\\.ac0[1-3]_.*|governance\\.(interface_index|r6_test_honesty))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0041\\.ac01_.*|backlog\\.cap_0010\\.ac0[1-3]_.*|governance\\.(interface_index|r6_test_honesty))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0041\\.ac01_.*|backlog\\.cap_0010\\.ac0[1-3]_.*|governance\\.(interface_index|r6_test_honesty))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0041 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-551; MG-316. Full review: fix_ac (codex-pcps-full-review:42)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G016 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-1 (5a67d3aee9), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -137507,19 +137580,53 @@
       "spec_path": "specs/1786-mg-1786-exported-midi-or-package-operator-create",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor operator; artifact exported MIDI or package; class product; drafted by joint. Source CAP-0299; source units: P-E-0123; R-IDEA-40600; R-IDEA-40601:res1; NA-0781. Nearest: MG-498. Start: owner-start",
       "acceptance": "AC-1: Merged into CAP-0172 AC4: no separate acceptance. Test backlog.cap_0172.ac04_midi_export_creates_missing_folder [fail: Export into a new folder fails.] | AC-2: The CLI production MIDI export equals the studio export for the same revision, file for file. Test backlog.cap_0299.ac02_cli_production_midi_equals_studio [fail: The CLI omits the tempo map track.] | AC-3: Merged into CAP-0173 AC7: no separate acceptance. Test backlog.cap_0173.ac07_cli_guided_export_matches_studio [fail: CLI assistant skips the format question.] | AC-4: divergent cli gui pairs are known gaps never counted as pari: Divergent CLI-GUI pairs are known gaps, never counted as parity",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:29+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:44:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio_export_production|backlog\\.cap_0172\\.ac01_studio_export_production_midi|backlog\\.cap_0299\\.ac02_.*|backlog\\.cap_0173\\.ac07_.*)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio_export_production|backlog\\.cap_0172\\.ac01_studio_export_production_midi|backlog\\.cap_0299\\.ac02_.*|backlog\\.cap_0173\\.ac07_.*)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio_export_production|backlog\\.cap_0172\\.ac01_studio_export_production_midi|backlog\\.cap_0299\\.ac02_.*|backlog\\.cap_0173\\.ac07_.*)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0299 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-498. Full review: fix_ac (full-review-cap1:300; research-rulings-R4b:39)",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G093 (export) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built."
+        "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-9 (8d1d90a6d3), merged with integ/specs-only. The feature stays open: nothing is built.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). AC-1's test exists as cli.midi_export.creates_folders, built by MG-1520."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -145452,13 +145559,46 @@
       "spec_path": "specs/2011-mg-2011-candidate-chooser-system-guard",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact candidate chooser; class product; drafted by eng. Source CAP-0436; source units: CX014-0136. Nearest: MG-339; MG-673. Start: owner-start",
       "acceptance": "AC-1: A rejected output cannot be promoted: promote on a rejected candidate returns a refusal and leaves main unchanged. Test backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o [fail: A rejected candidate is promoted.]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:45:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0436\\.ac01_.*|core\\.(candidate_rejection_standalone|candidate_branch_promotion_standalone|workspace_candidate_promotion_standalone)|test_mg4888_rejected_everywhere)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0436\\.ac01_.*|core\\.(candidate_rejection_standalone|candidate_branch_promotion_standalone|workspace_candidate_promotion_standalone)|test_mg4888_rejected_everywhere)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.cap_0436\\.ac01_.*|core\\.(candidate_rejection_standalone|candidate_branch_promotion_standalone|workspace_candidate_promotion_standalone)|test_mg4888_rejected_everywhere)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -145466,12 +145606,22 @@
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G138 (roles and MCP) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-7 (719d136aa2), merged with integ/specs-only. The feature stays open: nothing is built.",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). "
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Wording only: the proposed part 2 for the studio window is closed without a change, because promotion is refused at every door and Keep stays allowed. No FR, SC or acceptance text changed.",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "897a0565d74327f35697401b9b687751ccd28eba",
+          "plan.md": "29ae220f7dd537fb3ecc4838dfee42ee664ac477"
+        },
+        "utc": "2026-12-31T12:45:17+00:00"
+      }
     },
     {
       "id": "MG-2012",
@@ -162909,13 +163059,46 @@
       "spec_path": "specs/2470-mg-2470-extends-mg-372-retry-policy-privacy-provider-consent-or-spen",
       "scope": "Rule-8 addition to the passed MG-372 (a change to a passed feature gets a new id). Class rule-8. Source R8-197; source units: codex-wave-009:433; codex-wave-009:435. Start: owner-start",
       "acceptance": "AC-1: take-history display; one candidate record; nothing applied before acceptance (residual after MG-372)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:27:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.r8_197\\.ac01|core\\.take_history_standalone|cli\\.ws_take_history)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.r8_197\\.ac01|core\\.take_history_standalone|cli\\.ws_take_history)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.r8_197\\.ac01|core\\.take_history_standalone|cli\\.ws_take_history)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -162924,7 +163107,8 @@
         "Lead note 2026-12-23: its work is on the branch feat/r7-g012-privacy (a5f91c2ec0), not on main yet.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 1 gaps (report-03.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -164085,13 +164269,46 @@
       "spec_path": "specs/2500-mg-2500-extends-mg-430-large-score-indexing",
       "scope": "Rule-8 addition to the passed MG-430 (a change to a passed feature gets a new id). Class rule-8. Source R8-227; source units: CX013-0083. Start: owner-start",
       "acceptance": "AC-1: measure active track edit latency huge score @ latency-report [test-addition]. Test backlog.r8_227.ac01 [fail: planted: MG-430 behaviour reverted to its passed state, so this ask fails]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:28:13+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.(r8_227\\.ac01|cap_0315\\.ac01_edit_latency_three_numbers)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.(r8_227\\.ac01|cap_0315\\.ac01_edit_latency_three_numbers)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.(r8_227\\.ac01|cap_0315\\.ac01_edit_latency_three_numbers)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -164101,7 +164318,8 @@
         "Lead note 2026-12-23: its spec folder, without code, comes from the branch feat/spec-ahead-5 (561f1c2665), merged with integ/specs-only. The feature stays open: its code is not on main yet (see the note on its code branch).",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 4 gaps (report-01.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -173627,13 +173845,46 @@
       "spec_path": "specs/2722-mg-2722-extends-mg-830-midi-fidelity-markers-key-changes-and-one-exp",
       "scope": "Rule-8 addition to the passed MG-830 (a change to a passed feature gets a new id). Class rule-8. Source R8-449; source units: CX008-0114; CX015-0021; CX016-0083; R-IDEA-11516; R-IDEA-22002:child; R-IDEA-30762; R-IDEA-30910. Start: owner-start",
       "acceptance": "AC-1: the export report of song.mid names the mode fallback of a key signature (backlog.r8_449.ac03) | AC-2: the provenance mark is on the exported MIDI file and score of a bundle (ac04) | AC-3: an import warns of a C major signature at the start that fewer than 70% of the notes fit, and of notes that are struck again while they sound; notes and key stay as read (ac05) | AC-4: the plan fields are kept through export and import (ac06)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T07:32:26+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:45:32+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.r8_449\\.ac0[3-6]$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.r8_449\\.ac0[3-6]$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.r8_449\\.ac0[3-6]$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -173649,12 +173900,22 @@
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES (built; record after the split)): FR-001: \"A note-on at the tick at which the sounding note of that pitch ends is no duplicate, in whichever order the file writes the two events. Two notes that start at the same tick are always duplicates.\" [planted: on 0, on 480, off 480, off 960]",
         "Research 2026-12-25 (outside read, group QTC, READY AFTER THESE SENTENCES (built; record after the split)): Header and help: \"No warning does not mean the key is right: near keys such as G, F, D and B flat major share most notes with C major.\"",
         "Research 2026-12-26: record after the ledger split (T009; three new ids to come).",
-        "The built part (research 2026-12-25: tests backlog.r8_449.ac03 to ac06). The old AC1, AC2 and AC-2 are the rows reimport-locked-notes-by-identity, reimport-report-unmatched-notes and overlap-song-every-midi-route of ledger-group-g36.tsv; put this row in only after they have ids, and close T009 with those ids. AC3 'DAW display comparison' is what ac03 proves in the file; no DAW is run"
+        "The built part (research 2026-12-25: tests backlog.r8_449.ac03 to ac06). The old AC1, AC2 and AC-2 are the rows reimport-locked-notes-by-identity, reimport-report-unmatched-notes and overlap-song-every-midi-route of ledger-group-g36.tsv; put this row in only after they have ids, and close T009 with those ids. AC3 'DAW display comparison' is what ac03 proves in the file; no DAW is run",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). The parts split off have their own ids: MG-5380, 5381, 5382 and 5405."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Wording only: the ids of the split parts (MG-5380, 5381, 5382, 5405) are named. No FR, SC or acceptance text changed.",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "589670688874b4eac51aa0ab1f9fc304342c1554",
+          "plan.md": "daaa1cde35ba5058245cf81725520fa57c69033b"
+        },
+        "utc": "2026-12-31T12:45:31+00:00"
+      }
     },
     {
       "id": "MG-2723",
@@ -189728,13 +189989,46 @@
       "spec_path": "specs/3154-mg-3154-research-a-r-idea-41733",
       "scope": "partial residual; source research-current.tsv:1935; entry -; start -",
       "acceptance": "never-overwrite/never-delete of earlier runs and the arm/unit/seed/model index columns are not asserted",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:12:00+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -189744,7 +190038,8 @@
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): An evidence run makes its songs folder when it starts, in one step that fails if the folder is there, and takes the next number then; two runs started in the same second have two folders [planted: the folder is looked up but not made].",
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): An index row that can't be written ends the run with an error that names the song; the song file stays [planted: full disk at the index].",
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): See OO.md, MG-3154, Sentences (AC-1 to AC-3, SC-002, SC-003, edge case).",
-        "The two research sentences on the product moved: same-second folder to MG-2110 AC-3 (mg_evidence) and MG-5372 AC-3 (real_validation); index failure to MG-5372 AC-1 and AC-2. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "The two research sentences on the product moved: same-second folder to MG-2110 AC-3 (mg_evidence) and MG-5372 AC-3 (real_validation); index failure to MG-5372 AC-1 and AC-2. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Two research sentences moved to MG-2110 and MG-5372 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234613,13 +234908,46 @@
       "spec_path": "specs/4156-mg-4156-stale-merge-after-tempo-change",
       "scope": "--merge-stale refuses after any earlier tempo change (stale_proposal.cpp:137), 24 of 24, although notes are stored in ticks and a tempo change moves none of them",
       "acceptance": "AC-1: after a tempo change of the target the proposal is merged and the new tempo stays [planted: today's refusal] | AC-2: a proposal that changes the tempo itself asks which one counts | AC-3: a change of metre is still judged by its own rule | AC-4: accepting a proposal with the new version id says when the clash check was skipped, or does the check (merge_action.cpp, near MG-1240)",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-25T05:17:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:45:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(ws\\.mg4156_stale_tempo|backlog\\.cap_0534\\.ac02_.*)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(ws\\.mg4156_stale_tempo|backlog\\.cap_0534\\.ac02_.*)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(ws\\.mg4156_stale_tempo|backlog\\.cap_0534\\.ac02_.*)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -234628,7 +234956,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 00, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md."
+        "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). The planted faults of T023 ran and were noticed (closeout/plants-results.md)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234801,13 +235130,46 @@
       "spec_path": "specs/4160-mg-4160-part-edits-small-faults",
       "scope": "mgl fill is refused on 4 plans whose drums have a PARAM that its engine lacks (fill.cpp:66-82); replace_motif accepts a rest only as r while plans write R, and calls it a pitch out of range (semantic.cpp:365); renaming a part changes the notes of 56 of 90 engine-made parts, because the stable mode of MG-1271 is reached only by its test (compiler.h:58)",
       "acceptance": "AC-1: fill works on those plans or names the PARAM it leaves out [planted] | AC-2: r and R are both a rest [planted] | AC-3: renaming a part keeps its notes, or the person is told before that they change and can choose the stable mode | AC-4: no committed plan changes its MIDI",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:12:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -234818,7 +235180,8 @@
         "Research 2026-12-25 (outside read, group XJJ, READY AFTER THESE SENTENCES): Add to help and warning: 'It keeps notes when a part is renamed, not when parts are added in front, removed or moved.'",
         "Research 2026-12-25 (outside read, group XJJ, READY AFTER THESE SENTENCES): Join 8708d2d90c, then the outside converge.",
         "Research 2026-12-25: small steps to record.",
-        "Studio: MG-5374. False warning when parts are only added, removed or moved, and the help sentence: MG-5373. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "Studio: MG-5374. False warning when parts are only added, removed or moved, and the help sentence: MG-5373. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Studio warning and help sentence moved to MG-5374 and MG-5373 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -236014,44 +236377,44 @@
       "scope": "By research, repeated on build 37b6567bed: the song instructions teach the short mark on G lines and carried loudness, which work only in CHART 3, but do not ask for that line. 91 of 256 finished songs play some notes differently from how they were written (10,967 lengths, 1,943 loudness values)",
       "acceptance": "AC-1: a test compares each mark the instructions name with and without it in the format they ask for, and fails when one has no effect [planted: the short mark without CHART 3] | AC-2: new instructions ask for CHART 3 as the first line or leave the marks out; research chooses, since the wording is part of its comparisons | AC-3: approved plans and filed songs stay as they are",
       "state": "pass",
-      "attempts": 1,
-      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
+      "attempts": 3,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-31T10:02:21+00:00",
+      "updated_utc": "2026-12-31T12:22:02+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
-          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
           "kind": "native-windows",
-          "run_id": "20261231T091106Z",
-          "tests": "^(core\\.chart_marks_(remarks|counts|bytes|taught|planted)|cli\\.chart_marks|cli\\.chart_marks_planted|core\\.chart_rules_versions_(table|reprove|planted|corpus|corpus_planted)|cli\\.chart_check_corpus_rules|cli\\.chart_check_corpus_rules_planted|core\\.chart_check|core\\.chart_format3)$"
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.chart_marks_|cli\\.chart_marks)"
         },
         {
           "name": "build-release",
           "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
-          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
           "kind": "native-windows",
-          "run_id": "20261231T091106Z",
-          "tests": "^(core\\.chart_marks_(remarks|counts|bytes|taught|planted)|cli\\.chart_marks|cli\\.chart_marks_planted|core\\.chart_rules_versions_(table|reprove|planted|corpus|corpus_planted)|cli\\.chart_check_corpus_rules|cli\\.chart_check_corpus_rules_planted|core\\.chart_check|core\\.chart_format3)$"
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.chart_marks_|cli\\.chart_marks)"
         },
         {
           "name": "test-product",
           "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
-          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
           "kind": "native-windows",
-          "run_id": "20261231T091106Z",
-          "tests": "^(core\\.chart_marks_(remarks|counts|bytes|taught|planted)|cli\\.chart_marks|cli\\.chart_marks_planted|core\\.chart_rules_versions_(table|reprove|planted|corpus|corpus_planted)|cli\\.chart_check_corpus_rules|cli\\.chart_check_corpus_rules_planted|core\\.chart_check|core\\.chart_format3)$"
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.chart_marks_|cli\\.chart_marks)"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -236061,12 +236424,23 @@
         "Lead note 2026-12-23: its work is on the branch feat/mg-4187-4188-4221-chart-marks (911e5628a1), not on main yet.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 05, 2026-12-24); records from gate 3 once its boxes are judged",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "owner reopen 2026-12-31T10:11:58+00:00 (pass -> pending): lead correction under the owner's standing rule of 2026-12-06: recorded too early on 2026-12-31 from gate 37; reads-night-2.md section 14 (row MG-4187) had found that the T013 case of an industrial version 1 chart is missing and that copy_clear.clean cannot fire; both are mended in candidate 38, so it is recorded from the gate that contains them",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466): the cases T012 and T013 ask for are complete in this candidate (reads-night-2.md, section 34.3). AC-2 is settled by research's ruling 262, point 2; the taught sheet itself changes with the first newly approved funk plan."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Wording only: the Assumptions name research's ruling 262, point 2 as the answer to AC-2. No FR, SC or acceptance text changed.",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "e9a672275c9d46d1ef797694875d189bb873a983",
+          "plan.md": "0b890d4aac4d42a29d2a916f4f293e09b393f940"
+        },
+        "utc": "2026-12-31T12:22:01+00:00"
+      }
     },
     {
       "id": "MG-4188",
@@ -238527,13 +238901,46 @@
       "spec_path": "specs/4251-mg-4251-lost-lines-at-a-join-are-noticed",
       "scope": "Research cut songs that had joined correctly: with one line lost, 25 of 40 were accepted with a wrong MIDI file; with one repeated, none. No real case was found in 158 joined songs. Five checks written as a script (MidiGenesis-tmp/research-r/runs-29/checks.py) caught 56% of the wrong ones, 55% on songs not used to choose them, for one needless hold in 158; they were adjusted after the first results",
       "acceptance": "AC-1: a joined song in which one of the five checks finds something has the sign in its record and its warnings, and is held when the plan names that check: the part at the cut has an unusual length and fits none of its places, another part is never placed, the drum rows of the part differ in length, a BAR line at the cut has nothing under it, or a line stands twice at the cut; a made-up case for each, and each can be switched off alone [planted: each check off] | AC-2: a held song keeps both answers, names the check and the place, and can be accepted by the person | AC-3: only joined songs are checked | AC-4: the text says that some losses can't be seen from the text alone; nothing claims that a passed join is complete | AC-5: no check holds a song unless the plan names it",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": "2026-12-23T04:30:30+00:00",
-      "updated_utc": "2026-12-26T05:06:05+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:45:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.factory_(run|seam_damage|interleave)|cli\\.factory_from_cell)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.factory_(run|seam_damage|interleave)|cli\\.factory_from_cell)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.factory_(run|seam_damage|interleave)|cli\\.factory_from_cell)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -238547,12 +238954,22 @@
         "Research 2026-12-25 (outside read, group M, SPLIT): Holding by default may be proposed only if the five checks together object to at most 5% of the real joins (at most 7 of 158) and each alone to at most 3% (at most 4 of 158); the lead decides, in an id of its own.",
         "Research 2026-12-25 (outside read, group M, SPLIT): Add to the guide: a 4-bar part that lost one bar and plays over 12 bars, because 3 bars fit 12.",
         "Outside converge on c4f3744e99 (engineering reader, 2026-12-25/26), exact gap: Split AC-5/SC-006 into its own id. Then the built part is ready: gate 6 may record if its tests are green there",
-        "Research 2026-12-25 (group M): AC-1 and AC-5 in its words. The old AC-5 (research repeats its test) is the row join-checks-hold-by-default of ledger-group-g36.tsv; put this row in after it has an id, and close T019 with it"
+        "Research 2026-12-25 (group M): AC-1 and AC-5 in its words. The old AC-5 (research repeats its test) is the row join-checks-hold-by-default of ledger-group-g36.tsv; put this row in after it has an id, and close T019 with it",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). The measurement on real joins is MG-5384."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "Wording only: MG-5384 carries the measurement on real joins (ruling 582). No FR, SC or acceptance text changed.",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "5c4d73a4c2d3c37be11b48e2a24645dd402b0910",
+          "plan.md": "efebd54d0a9df66bef729e8ace701df7a13ad8e7"
+        },
+        "utc": "2026-12-31T12:45:58+00:00"
+      }
     },
     {
       "id": "MG-4252",
@@ -248881,13 +249298,46 @@
       "spec_path": "specs/4576-mg-4576-instrument-range-check-before-render",
       "scope": "Music; T4",
       "acceptance": "AC-1: a note out of range is named with note, bar and lane before rendering",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:46:13+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(analysis\\.mg4576\\..*|cli\\.mg4576\\.range_before_render)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(analysis\\.mg4576\\..*|cli\\.mg4576\\.range_before_render)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(analysis\\.mg4576\\..*|cli\\.mg4576\\.range_before_render)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -248895,7 +249345,8 @@
         "Priority 2026-12-25: 164 of 1,457 finished renders have notes on silent keys; match lanes by number, not by word; scenario: 81 silent, 80 heard on the made-up map.",
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
         "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
-        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -248911,20 +249362,54 @@
       "spec_path": "specs/4577-mg-4577-judge-names-bar",
       "scope": "Music; T4",
       "acceptance": "AC-1: every judge finding names its bar",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T21:08:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:46:27+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^((analysis|core)\\.mg4577\\..*|cli\\.factory_reprove)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^((analysis|core)\\.mg4577\\..*|cli\\.factory_reprove)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^((analysis|core)\\.mg4577\\..*|cli\\.factory_reprove)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "lead 2026-12-23, alloc-after-q.md (read, not reproduced); allocated after gate 2 (decision 446, dialogue B; B10.5 area check: outside MG-1171..1183 and MG-4157)",
         "Research 2026-12-25: the chart specs at f5831e51e2 may be built.",
         "Lead 2026-12-26: gate 8 checklist ticks from outside readers' reports in 011bfd732c (tick rule of 12-26 11:58); its checklists are closed.",
-        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8."
+        "Lead 2026-12-26: in gate 8 (fix/g8-cadence-place 5d564dbcc4 joined for MG-4024 and MG-4837), but plants not run, so recorded from gate 9, not 8.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-2.md and reads-low-3.md, sha256 70e3f89516). Findings about the whole song name no bar, and chart findings name the chart line."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -260824,13 +261309,46 @@
       "spec_path": "specs/4969-mg-4969-other-model-answer-kept",
       "scope": "A paid Claude API answer from another model than the one asked is not kept as a refused answer with both model names (ruling 343)",
       "acceptance": "AC-1: a planted answer from another model is kept as refused with both names",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-27T21:11:30+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:36:47+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_4969\\..*|core\\.api_verb_route)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_4969\\..*|core\\.api_verb_route)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_4969\\..*|core\\.api_verb_route)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -260839,7 +261357,8 @@
         "Ledger 2026-12-26: it has a spec folder now (bind when on main).",
         "Research 2026-12-26: not ready; a954abf5bb prices another model's answer at the pinned price.",
         "Ledger 2026-12-27 (respec): spec_path set to the folder that main holds since gate 10; the folder it named does not exist. (spec_path changed from specs/4969-mg-4969-other-model-answer-refused to specs/4969-mg-4969-other-model-answer-kept)",
-        "Lead 2026-12-27 (gate 10 plan): the open rest of the cost booking is MG-5240 (the studio limits count too little; first in gate 11) and MG-5239 (the paid test client books the asked model's price; before the real_validation ban is lifted). No text says that the limit is exact."
+        "Lead 2026-12-27 (gate 10 plan): the open rest of the cost booking is MG-5240 (the studio limits count too little; first in gate 11) and MG-5239 (the paid test client books the asked model's price; before the real_validation ban is lifted). No text says that the limit is exact.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-1.md). Texts 28 to 31: owner decision 469, 27 December 2026, 21:01 EST, 'Yes, approve it' (new-wording-APPROVED-1227.md, sha256 5c5a540604a81813), compared with the code by the lead; 31 with the approved better version 'worst case counted'."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -267897,18 +268416,52 @@
       "spec_path": "specs/5232-mg-5232-mg4666-leftovers",
       "scope": "Functions without a caller and records named in MG-4666 research.md section 1 for MG-682, MG-1211, MG-3592, MG-3662 and MG-4048: each gets a note in its own folder (amendment) or its own id",
       "acceptance": "AC-1: each of the five has a written disposition, an amendment named in its ledger notes or a new id; AC-2: no passed spec folder is edited except by a named amendment",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:29:06+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.interface_index$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.interface_index$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^governance\\.interface_index$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "from the split of MG-4666 (spec and research.md on feat/mg-4666-single-send-receipt-and-choice at 51782f6fb7, Out of scope); reserved 2026-12-27 00:45",
-        "Ruling 478 (lead, 2026-12-28): from MG-4666's scope, word for word: \"the product CLI route gives the bridge host a journal (MG-1211)\", \"the scope-leak stop is enforced (MG-3592)\", \"compareArms, stop-on-satisfied and runReadingDue have product callers (MG-682, MG-3662)\", \"MG-4048 FR-007 inventory\"."
+        "Ruling 478 (lead, 2026-12-28): from MG-4666's scope, word for word: \"the product CLI route gives the bridge host a journal (MG-1211)\", \"the scope-leak stop is enforced (MG-3592)\", \"compareArms, stop-on-satisfied and runReadingDue have product callers (MG-682, MG-3662)\", \"MG-4048 FR-007 inventory\".",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). Documents only: the five notes stand in the ledger; the attached check is the gate's own list check, not a test of this feature."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270038,18 +270591,52 @@
       "spec_path": "specs/5306-mg-5306-running-studio-mark",
       "scope": "Money, safe side today: on Windows a running studio soon looks ended (its mark's lock is held by a pool thread that ends after 30 s); other file names in running/ stop give-backs for good; run files pile up",
       "acceptance": "On Windows a running studio never looks ended while it runs, other file names in running/ never stop give-backs for good, and run files don't pile up",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:46:07+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:28:26+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_5306\\.running_mark|core\\.api_verb_route|backlog\\.mg_5277\\.reserve_without_record)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_5306\\.running_mark|core\\.api_verb_route|backlog\\.mg_5277\\.reserve_without_record)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg_5306\\.running_mark|core\\.api_verb_route|backlog\\.mg_5277\\.reserve_without_record)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-28; money, safe side today; source: join fixes F1 in the converge reading of MG-4803 for gate 14. Missing dependency edge: it is the predecessor of MG-5284, which has an earlier number, so the edge is not in MG-5284's predecessors yet; acceptance sentence written at allocation, spec may sharpen it",
-        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5306-mg-5306-running-studio-mark-holds to specs/5306-mg-5306-running-studio-mark)"
+        "spec_path set to the folder gate 15 holds; the allocation named a folder that was never made (spec_path changed from specs/5306-mg-5306-running-studio-mark-holds to specs/5306-mg-5306-running-studio-mark)",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). Predecessor in substance of MG-5284."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270708,17 +271295,51 @@
       "spec_path": "specs/5330-mg-5330-attempts-failed-exit-code",
       "scope": "src/cli/studio/studio_core.cpp:180-194 exitCodeFor() has no row for studio.song.attempts_failed, so it falls through to the internal-error code; contract song-create-attempts.md line 6 says the refused-plan code (kExitValidation, 5, the row of studio.song.plan at line 181). Risk: small, a script reads 'internal error' where the plan is at fault; message, list and 'nothing saved' are right",
       "acceptance": "AC-1: studio song create --attempts N with a plan that fails at every seed exits 5 (tests/cli/studio/song/best_of_n_check.cpp) [planted: today's code] | AC-2: message and list unchanged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-29T20:50:14+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:28:39+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.r6_studio_exit_codes|cli\\.studio_song\\.best_of_n_plan)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.r6_studio_exit_codes|cli\\.studio_song\\.best_of_n_plan)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(core\\.r6_studio_exit_codes|cli\\.studio_song\\.best_of_n_plan)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "source audit-700/commands-faults.md (MG-1406) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29"
+        "source audit-700/commands-faults.md (MG-1406) and closeout/reads-audit-commands.md section 4; reserved 2026-12-29",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -270996,17 +271617,51 @@
       "spec_path": "specs/5341-mg-5341-pinned-run-ordinal-all-events",
       "scope": "src/workspace/store.cpp:1187 pinnedRunOrdinal reads only the newest 1,000,000 events; in a larger song a repeated pinned run (--seed and --clock) can count too few earlier runs and be refused for an id that exists already. Risk: a refused command, no lost work; very unlikely",
       "acceptance": "AC-1: with more than 1,000,000 events, a repeated pinned run gets a new unique id [planted] | AC-2: smaller songs unchanged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-29T20:50:14+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:28:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^core\\.(ws_event_ids_per_run|damage_context)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^core\\.(ws_event_ids_per_run|damage_context)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^core\\.(ws_event_ids_per_run|damage_context)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "source audit-700/music-faults.md (MG-883) and closeout/reads-audit-music.md section 4; reserved 2026-12-29"
+        "source audit-700/music-faults.md (MG-883) and closeout/reads-audit-music.md section 4; reserved 2026-12-29",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading: closeout/reads-low-1.md (fixed copy sha256 7a7634b9c5). "
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273040,9 +273695,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5403",
+      "name": "The offline composer no longer cuts the first note of a section to a few ticks",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-834"
+      ],
+      "slug": "mg-5403-composer-early-first-note",
+      "spec_path": "specs/5403-mg-5403-composer-early-first-note",
+      "scope": "MUSIC FAULT. The rule: a note that starts at most 20 ticks before a bar line and sounds past it belongs to the bar after the line; one shared function decides it. Today: `windowPatch` (`src/orchestration/full_song_workflow.cpp:181-186`) gives a humanized note that starts just before section B to section A and shortens it to the end of A. Seen with the program of fc642405e1, rounds 0, against `generate` with the same preset, form and seed: chorale A:3,B:5 seed 3, lead at 5759: 476 ticks become 1. synthwave A:8,B:8 seed 7: 6 notes (4 of the pad's chord: about 3800 ticks become 1). ambient A:8,B:8 seed 7: 8 notes (15365 ticks become 5)",
+      "acceptance": "AC-1: a note that belongs to the next section by the rule in this entry keeps its start and its length, and is written once. Test: synthwave A:8,B:8 seed 7, the pad's note 52 at 15359 lasts 3883 ticks. [planted: today's cut] | AC-2: a note of section A that sounds over its end is still shortened there, and `clipped_notes` counts only these. [planted: no note shortened] | AC-3: when section A is written by a provider or is missing, the first note of section B is still written with B. [planted: the note left to the window of A] | AC-4: songs already stored keep their bytes; new drafts change where a section starts with an early note, so their golden hashes are named before the join",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T11:07:51+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-31 by the helper of MG-4274 T038 with the program of fc642405e1, places read at 6b3ad4ae3b; all 5,396 entries searched, none covers it. New drafts sound different, so the owner is asked before it joins"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5404",
+      "name": "Writing a bar again keeps the early first note of the next bar",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5403"
+      ],
+      "slug": "mg-5404-rewritten-bar-early-note",
+      "spec_path": "specs/5404-mg-5404-rewritten-bar-early-note",
+      "scope": "MUSIC FAULT. Uses the shared function of MG-5403. Today: every rewrite decides by the start tick alone (`n.start >= a && n.start < b`). Humanizing moves a note up to 20 ticks early (`generators.h:261`, `rhythm_arrangement.cpp:936`), so the first note of a bar can count as the bar before. Places: `src/mgl/transaction.cpp:122` (regenerate_phrase: command line, AI tools, critique round, the specialists), `src/generators/edit.cpp:662` (variants, MCP `generator.apply`, the develop-idea panel, one-bar fills), `src/generators/scoped_write.cpp:110` (selection in the window), and the same line in `edit.cpp:372` (scope check), `motif_develop.cpp:416`, `pipeline.cpp:748`, `evolution.cpp:161`, `crossover_catalog.cpp:143`, `take_comp.cpp:48`, `clipboard.cpp:164`, `song.cpp:1274` and `:1280` (shared sections). Seen with the program of fc642405e1 (chorale, A:3,B:5, seed 3; the A of bar 2 starts at tick 1918): bar 1 written again takes this A out; bar 2 written again leaves it, so the old A sounds with the new chord at tick 1920. What the data can carry: a note stores start, length, pitch, loudness, articulation, lock and motif, not the place it was written for. So this is a rule by distance, and it also works for old and imported songs. It cannot tell a humanized note from an anticipation meant to be up to 20 ticks early, and it misses chart lanes with looser timing. For charts the trace of MG-3595 knows the bar (`chart_patch.cpp:303`). A stored written place would be exact, but only for new songs, and would change their bytes. Expected golden changes: `core.engine_that_played.compose_draft` (the reviewed hash 839487193e..., the chorale case) and other drafts with kept review rounds",
+      "acceptance": "AC-1: a note that starts at most 20 ticks before a bar line and sounds past it belongs to the bar after the line. Bar 1 written again keeps the A of bar 2 unchanged; bar 2 written again removes it. [planted: today's comparison by ticks fails both] | AC-2: one shared function decides it, for every place above, and the scope check (`edit.cpp:372`) uses the same one. One case per way in. [planted: one way in left on the old rule] | AC-3: a note 21 ticks early, a grace note that ends before the bar line, and a selection in the window that does not end on a bar line follow the start tick, as today. [planted: every note before a bar line counts as the next bar] | AC-4: locks win as today: a note that sounds in a locked bar, or is locked itself, is never removed; the report names a note that stays for this reason. [planted: the early note of a locked bar 1 removed when bar 2 is written again] | AC-5: stored songs keep their bytes, and a stored change (critique round, transaction, variant) replays with the rule it was made with: the operation carries the rule's version, none means the old one. [planted: the new rule used for an old record]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T11:08:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found 2026-12-31 by the helper of MG-4274 T038 with the program of fc642405e1, places read at 6b3ad4ae3b; all 5,396 entries searched, none covers it. New drafts sound different, so the owner is asked before it joins"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5405",
+      "name": "The production MIDI export can carry the AI mark",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2722"
+      ],
+      "slug": "mg-5405-production-export-ai-mark",
+      "spec_path": "specs/5405-mg-5405-production-export-ai-mark",
+      "scope": "What a person does: they export an AI-made song with File > Export production MIDI or with studio export --format production and want the file to say that AI helped. What they see today: the command refuses --ai-provenance with this format (studio_album_export.cpp:294-295), the window has no such choice, and production_midi.cpp never writes the mark. --format mid, musicxml and package have it (MG-1225)",
+      "acceptance": "AC-1: studio export --format production --ai-provenance writes the same mark text as --format mid for the same stored version, once at the start of the first track; with several files each has it [planted: the option accepted and nothing written] | AC-2: File > Export production MIDI has the same choice, off by default, and writes the same bytes as the command [planted: the choice isn't passed on] | AC-3: without the option every exported file keeps its bytes [planted: the mark written always] | AC-4: when no version was written by a model, no mark is written and the answer says so [planted: silence]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T12:41:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split from MG-2722 (old AC4), 12-31. Near MG-4372 (the same choice for File > Export MIDI in the window) and MG-4000 AC-3 (every export route takes the option): build with MG-4372, and use its sentences for pending edits and for a song without a mark. New words in the window: the owner"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5406",
+      "name": "A compact archive of a long history, also from the window, and honest about what stayed large",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3851"
+      ],
+      "slug": "mg-5406-compact-archive-of-a-long-history",
+      "spec_path": "specs/5406-mg-5406-compact-archive-of-a-long-history",
+      "scope": "What a person does: they keep a song with hundreds of versions and want a small file to store or send. What they have today: midigenesis_ws export DIR --out FILE.mgarchive --compact (MG-3851, passed). What is missing: File > Export Portable Archive in the window has no such choice (document.cpp:2296-2302), and an entry over 256 MiB stays uncompressed without a word (archive_container.cpp:102, :152)",
+      "acceptance": "AC-1: the window's archive export offers the compact form, off by default; for a song of 200 versions the file is smaller than its snapshot and imports with identical version hashes [planted: the choice isn't passed on] | AC-2: when a file of the song is too large to be compressed, the export says so with its size and does not call the archive compact, in the command and in the window [planted: a 257 MiB entry is stored and the text still says compact] | AC-3: without the choice the archive keeps its bytes [planted: compact by default]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T12:41:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "kept from MG-1616 AC-2 so that nothing gets lost if MG-1616 is closed in favour of MG-2186, 12-31. The other parts of MG-1616: compact by command = MG-3851 (passed), over 4 GiB = MG-3850 (passed), encryption = MG-2186 AC-1 and AC-3. AC-2 is research's sentence of 12-25. New words in the window: the owner. MG-1616 itself stays open"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T10:04:20+00:00",
+  "updated_utc": "2026-12-31T12:46:38+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273456,7 +274223,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4116,
+    "count": 4120,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

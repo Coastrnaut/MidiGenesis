@@ -34,6 +34,8 @@ T001 -> T002 -> T004; T003 independent.
 - [ ] T006 tools/repo_check/checks/batch_parity.cpp: `--negatives` applies the rules of FR-001 and FR-002 to the committed records of MG-866, registered
   as `backlog.mg_2738.sc001_real_records_covered` in tests/repo_check/batches/mg-2738.cmake, per SC-001. Planted fault: a committed record without
   its negative case
+  Facts for the reader (2026-12-31): `backlog.mg_2738.sc001_real_records_covered` no. 3609 Passed in gate 37 (68740bde79, run 20261231T091106Z) and no. 3613 in gate 38 (61ca852466, run 20261231T112840Z). The planted
+  fault has no patch and has not been run.
 
 ## Gate 4c review (2026-12-25)
 

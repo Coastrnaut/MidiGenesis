@@ -274,6 +274,13 @@ the test fails.
 
 - The remarks describe today's behaviour; whether KIT `over` should spare the hand drums, and whether the sheet should ask for
   `CHART 3` (ledger AC-2), are research's and the format owner's choices and are not made here. AC-2 stays open for research.
+  - **Wording note, 2026-12-31: AC-2 is settled** by research's ruling 262, point 2 (docs/lab/research-review-audit/rulings-2026-12-10.md on
+    the branch research/paper, commit 70c400ea6f; heading "262. Network faults (MG-4369) and the marks in the song sheet (MG-4187)
+    (2026-12-23 08:40 EST, research lead)"). The ledger calls it "Research's ruling (a)". Word for word: "**2. MG-4187: the sheet asks for
+    `CHART 3`.** Leaving the marks out would take away a way of playing that 100 of 319 funk songs use." "**Words** for the funk sheet, as
+    the first header line: `CHART 3   always the first line`." "**From when:** the first new funk plan whose text Music has decided and the
+    owner has approved. Never in a plan that is already approved, and never in X3 or X4: their texts are pinned." So the choice is made; the
+    sheet itself changes only with that plan, and this feature still changes no sheet. No requirement changes.
 - The new remarks join the check's findings like the existing reader diagnostics (MG-3620); whether the song's record and the run's
   summary show them is MG-4188.
 - "Lane of its own" for a KIT `over`: any pattern whose lane is not KIT; research measured CONGA and PERC, the rule names any such
