@@ -43,15 +43,26 @@ public:
     bool canPay() const { return !read_ || !read_().key.empty(); }  // false: the account of now can't be determined
     bool same() const { return !read_ || mg::ai::sameAccount(shown_.mark, read_()); }
     // Directly before a request, from any thread.
-    Status still() const {
-        return same() ? okStatus() : Status::fail(kChangedCode, "another Claude account would pay than the one you agreed to; nothing was sent");
+    Status still() const { return same() ? okStatus() : changed(); }
+    // StructuredRequest::keyCheck: the key that leaves is the key of this account. Empty for an AI without a Claude account.
+    std::function<Status(const std::string& key)> keyCheck() const {
+        if (!read_) return {};
+        return [shown = shown_](const std::string& key) {
+            mg::ai::PayingAccount paying{shown.name, key};
+            const bool agreed = mg::ai::sameAccount(shown.mark, paying);
+            mg::ai::wipeString(paying.key);
+            return agreed ? okStatus() : changed();
+        };
     }
     // The window's thread. True: the account of now may pay, because it is the same one or the person chose Yes; from then on it is the one
     // compared with. `earlier` describes an account that only its mark is known of. False: `why` ends a sentence.
     bool agreed(QString* why, const QString& earlier = {}) {
         if (!read_) return true;
         const mg::ai::PayingAccount now = read_();
-        if (mg::ai::sameAccount(shown_.mark, now)) return true;
+        if (mg::ai::sameAccount(shown_.mark, now)) {
+            shown_.name = now.name;  // a stored mark has none
+            return true;
+        }
         const mg::ai::ShownAccount next = mg::ai::shownAccount(now);
         if (next.mark.empty()) {
             *why = tr("the Claude account that would pay can't be determined");
@@ -72,6 +83,7 @@ public:
     }
 
 private:
+    static Status changed() { return Status::fail(kChangedCode, "another Claude account would pay than the one you agreed to; nothing was sent"); }
     Read read_;
     Ask ask_;
     mg::ai::ShownAccount shown_;

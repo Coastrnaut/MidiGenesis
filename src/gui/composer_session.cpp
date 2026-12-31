@@ -192,8 +192,11 @@ public:
     // MG-4740: `locks` is the last question before each request.
     // MG-4969: `keep` stores the paid answer of another model, which the run doesn't use.
     using KeepOther = std::function<Status(const std::string& role, const ai::StructuredResponse&)>;
-    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep)
-        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)) {}
+    // MG-5429: `keyCheck` is StructuredRequest::keyCheck of every request.
+    using KeyCheck = std::function<Status(const std::string& key)>;
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep,
+                    KeyCheck keyCheck)
+        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)), keyCheck_(std::move(keyCheck)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -209,6 +212,7 @@ public:
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
         ai::StructuredRequest asked = req;
+        asked.keyCheck = keyCheck_;
         asked.lastCheck = [locks = locks_, own = req.lastCheck]() -> Status {
             if (Status st = locks ? locks() : okStatus(); !st.ok()) return st;
             return own ? own() : okStatus();
@@ -238,6 +242,7 @@ private:
     std::shared_ptr<orch::RunSendGate> gate_;
     std::function<Status()> locks_;
     KeepOther keep_;
+    KeyCheck keyCheck_;
     std::atomic<bool> stoppedInFlight_{false};
 };
 
@@ -766,6 +771,11 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
                                                      Status kept = keepOtherModelAnswer(r, folder);
                                                      if (!kept.ok()) lost->lost({role, ai::answerForThePerson(r)});  // MG-5292
                                                      return kept;
+                                                 },
+                                                 [check = params_.account.keyCheck(), other = otherAccount_](const std::string& key) {
+                                                     const Status st = check ? check(key) : okStatus();
+                                                     if (!st.ok()) *other = true;
+                                                     return st;
                                                  });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);

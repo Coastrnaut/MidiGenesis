@@ -91,6 +91,7 @@ struct MockRequests {
     std::string answer = "OK";
     std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
     std::atomic<bool> rateLimited{false};  // answers every request with "too many requests" (429)
+    std::function<void()> beforeKey;  // MG-5429: runs on the sending thread after every check, directly before the key is read
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
     std::function<void(const mg::ai::StructuredRequest&, mg::ai::StructuredResponse&)> shape;  // MG-4735: changes an accepted answer
     QStringList list() {
@@ -110,7 +111,10 @@ struct MockRequests {
             return c;
         }
         mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+            if (requests.beforeKey) requests.beforeKey();
             const auto k = key ? key() : std::nullopt;
+            if (k)
+                if (auto f = mg::ai::refusedKey(req, k->trimmed().toStdString())) return mg::ai::failedResponse(*this, *f);  // as the real adapter
             {
                 std::lock_guard<std::mutex> l(requests.m);
                 requests.owners << (k ? ownerIn(*k) : QStringLiteral("nobody"));

@@ -867,6 +867,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.lastCheck = [stillAllowed, closing = std::make_shared<std::atomic<bool>>(false)] {
             return inWindowThread<Status>(closing, stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
         };
+        req.keyCheck = account.keyCheck();
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).

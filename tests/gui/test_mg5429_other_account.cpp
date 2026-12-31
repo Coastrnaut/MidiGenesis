@@ -90,8 +90,9 @@ struct Studio : mgtest::StudioWindow {
         return all.ok() ? all.value() : std::vector<orch::ContextActionView>(99);
     }
     // While the first request is on its way the person chooses another account.
-    void switchDuringTheFirstRequest(const QString& to) {
-        requests.onSend = [this, to, done = std::make_shared<std::atomic<bool>>(false)] {
+    void switchDuringTheFirstRequest(const QString& to) { requests.onSend = switchOnce(to); }
+    std::function<void()> switchOnce(const QString& to) {
+        return [this, to, done = std::make_shared<std::atomic<bool>>(false)] {
             if (!done->exchange(true)) QMetaObject::invokeMethod(w.get(), [this, to] { (void)w->models()->switchAccount(to); }, Qt::BlockingQueuedConnection);
         };
     }
@@ -107,6 +108,7 @@ bool only(const QStringList& owners, const QString& who) { return !owners.isEmpt
 class TestMg5429OtherAccount : public QObject {
     Q_OBJECT
 private slots:
+    void onlyTheComparedKeyIsSent();
     void planAsksForAnotherAccount();
     void startGenerationAsksForAnotherAccount();
     void olderApprovalAsks();
@@ -340,6 +342,29 @@ void TestMg5429OtherAccount::regionQuestionComesBeforeTheRecord() {
     QCOMPARE(recorded, (std::vector<std::size_t>{0, 0}));
     QCOMPARE(s.actions().size(), std::size_t(1));
     QCOMPARE(s.requests.list(), QStringList{kBob});
+}
+
+// The account changes after the last check, in the instant before the key is read: nothing leaves.
+void TestMg5429OtherAccount::onlyTheComparedKeyIsSent() {
+    {
+        Studio s;
+        s.start(kAna);
+        if (QTest::currentTestFailed()) return;
+        s.requests.beforeKey = s.switchOnce(kBob);
+        (void)s.flow()->askForPlan();
+        s.flow()->waitForIdle();
+        QCOMPARE(s.requests.count(), 0);
+        QVERIFY(s.questions.isEmpty());
+    }
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.requests.beforeKey = s.switchOnce(kBob);
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    auto* svc = s.w->composerSession()->service();
+    QVERIFY2(svc->statusText().contains("another Claude account would have paid"), qPrintable(svc->statusText()));
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

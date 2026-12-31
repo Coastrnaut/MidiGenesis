@@ -13,6 +13,12 @@ std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req) {
     return std::nullopt;
 }
 
+std::optional<ProviderFailure> refusedKey(const StructuredRequest& req, const std::string& key) {
+    if (const Status st = req.keyCheck ? req.keyCheck(key) : okStatus(); !st.ok())
+        return makeFailure(FailureKind::PolicyRefused, st.error().code, st.error().message);
+    return std::nullopt;
+}
+
 std::string providerKindName(ProviderKind k) {
     switch (k) {
         case ProviderKind::LocalCompatible: return "local-compatible";

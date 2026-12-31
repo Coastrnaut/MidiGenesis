@@ -461,7 +461,9 @@ void AiSongFlow::sendAsync() {
     ai::StructuredRequest req = ask_->request;
     // MG-4740: the request may wait for its turn or for a rate limit; the locks are asked again when it is about to leave.
     // MG-5429: and the account, also when the key file's next one would take over from a refused one.
-    req.lastCheck = [this, closing = closing_, base = *base_, account = named_ ? named_->account : AccountInUse()]() -> Status {
+    const AccountInUse account = named_ ? named_->account : AccountInUse();
+    req.keyCheck = account.keyCheck();
+    req.lastCheck = [this, closing = closing_, base = *base_, account]() -> Status {
         if (Status st = account.still(); !st.ok()) return st;
         return inWindowThread<Status>(closing, [this, base]() -> Status {
             sendLock_ = lockInTheWayOf(base);
