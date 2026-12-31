@@ -4,8 +4,9 @@
 
 ## Summary
 
-The window works out the song that the current answers would store, lists its findings with a box each, and gives the ticked keys to the
-document. The document works out the findings of the song it is about to store and approves only when every one is among those keys.
+The window works out the song that the current answers would store, lists its findings with a box each, and gives the ticked findings to
+the document. The document works out the findings of the song it is about to store and approves only when every one is among those, with the
+same key and the same sentence.
 
 ## Technical Context
 
@@ -32,4 +33,4 @@ src/gui/document.{h,cpp}       # commitMerge(..., approvedFindings)
 tests/gui/test_mg4773_merge_findings.cpp
 ```
 
-**Structure Decision**: the document compares keys itself, so an approval can never cover a finding that the person did not see.
+**Structure Decision**: the document compares keys and sentences itself, so an approval can never cover a finding that the person did not see.

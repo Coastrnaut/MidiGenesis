@@ -15,5 +15,6 @@
 
 ## R3: how an approval is passed on
 
-- Decision: as the keys of the ticked findings.
-- Rationale: a plain yes could cover a finding that appeared later.
+- Decision: as key and sentence of each ticked finding.
+- Rationale: a plain yes could cover a finding that appeared later. The key alone is not enough: the key of a chord fit drop has no amount, so
+  the approval of a fall by 16% would cover one by 60%. The key itself does not change, because MG-745's record holds it.

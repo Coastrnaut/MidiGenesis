@@ -10,7 +10,7 @@ A task is ticked only from a build or test log. Nothing is built on this branch 
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 `approvedFindings` in `StudioDocument::commitMerge` (`src/gui/document.h`, `src/gui/document.cpp`), compared with the findings of the resolved merge
+- [ ] T002 `approvedFindings` in `StudioDocument::commitMerge` (`src/gui/document.h`, `src/gui/document.cpp`), compared by key and sentence with the findings of the resolved merge
 
 ## Phase 3: User Story 1 - approve and merge (P1)
 
@@ -25,6 +25,11 @@ A task is ticked only from a build or test log. Nothing is built on this branch 
 
 - [ ] T005 [US2] Test `answersChangeTheList` in `tests/gui/test_mg4773_merge_findings.cpp`, with a new Prepare, and with an approval of another finding given to the document
 - [ ] T006 [US2] The list follows each changed answer in `src/gui/merge_dialog.cpp`
+- [ ] T010 [US2] Test `aWorseFindingIsAskedAgain` in `tests/gui/test_mg4773_merge_findings.cpp`: two answers with a chord fit drop of 25% and 50%, in the window and given to the document
+- [ ] T011 [US2] A tick stays only with the same key and sentence in `src/gui/merge_dialog.cpp`
+- [ ] T012 [US2] Test `anotherSourceIsPreparedAgain` in `tests/gui/test_mg4773_merge_findings.cpp`, and the prepared merge dropped in `src/gui/merge_dialog.cpp`
+
+- [ ] T013 [US2] The branch moves on after the ticks (MG-5350): tests `theBranchMovesOnWithTheSameFindings` and `theBranchMovesOnWithANewFinding` in `tests/gui/test_mg4773_merge_findings.cpp`, and the kept ticks in `prepareAgain` of `src/gui/merge_dialog.cpp`
 
 ## Phase 5: User Story 3 - without findings as before (P2)
 
@@ -34,7 +39,7 @@ A task is ticked only from a build or test log. Nothing is built on this branch 
 
 ## Phase 6: Polish
 
-- [ ] T008 The planted fault (today's call, as a patch outside the repository) turns the tests of T003 and T005 red; taken back, green
+- [ ] T008 The planted fault (today's call, as a patch outside the repository) turns the tests of T003 and T005 red; two more (the tick by key alone in the window; the key alone in the document) each turn T010 red; all taken back, green
 - [ ] T009 Run the existing merge suites and the studio's accessibility checks
 
 ## Dependencies
