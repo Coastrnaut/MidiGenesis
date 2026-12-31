@@ -20,6 +20,7 @@ touched areas when an engine's ParamSpec changes: `^(cli\.|mcp\.|catalog\.)` and
 ## Phase 2: Foundational
 
 - [ ] T003 Create tests/mgl/integer_param_fraction_check.cpp with cases `paths` and `audit` (prints "integer_param_fraction_check <case>: OK") and register `mgl.integer_param_fraction` (paths) and `mgl.integer_param_fraction_audit` (audit, TIMEOUT 300) in tests/mgl/CMakeLists.txt, linking mg_core; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if dropped by the core filter, rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+  Note in place of "add the honesty entry ..." (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
 
 ## Phase 3: User Story 1 - Every path refuses 2.7 (P1) MVP
 
