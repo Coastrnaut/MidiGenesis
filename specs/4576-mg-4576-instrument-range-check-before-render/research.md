@@ -48,5 +48,7 @@ VIBES E3 F3 F6 and GTR A5 A#5: no message from `chart lint` or `midi-export`. By
     the table in src/mgl/chart_codes.cpp holds the errors `midi_note`, `tempo`, `swing`, `value`, `late`, `unit`, `bars` and `length`. Nothing in src or
     scripts takes the prefix alone for an error.
   - Tests that name such a code: tests/analysis/mg4576_range_check.cpp, tests/cli/range_before_render.cmake, tests/mgl/chart_format3_check.cpp.
-  - Programs that read the output of the two commands: scripts/experiments/review/chart_review.py, arm.py, coverage.py and experiment.py; the chart
-    and factory tests in tests/cli. The MCP tool chart.export_midi (src/mcp/tools/mgl_tools.cpp) makes the same answer itself.
+  - Programs that read the output of the two commands: scripts/experiments/review/chart_review.py, arm.py, coverage.py, experiment.py and morph.py, with
+    their tests; the chart and factory tests in tests/cli.
+  - The MCP tool chart.export_midi gives no range warnings: nothing in src/mcp uses src/analysis/lane_ranges.cpp. `chart.check` there compares only
+    with a list of lanes that its caller gives. FR-001 to FR-004 speak of the two commands only, so this is no gap of this feature.
