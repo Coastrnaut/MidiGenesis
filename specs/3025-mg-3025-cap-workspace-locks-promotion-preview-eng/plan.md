@@ -9,8 +9,8 @@ Additive fields on the MG-2481 `PromotionPreview` (include/midigenesis/workspace
 `detailText()`; `text()` is untouched. `previewPromotion` in src/workspace/promotion_view.cpp already loads the base and the
 candidate envelopes and, when a target is given, the target head; it additionally computes, per note change, the position of
 `before` with `base.score.timeMap.positionAt(start)` and of `after` with `candidate.score.timeMap.positionAt(start)`, and, with
-a target, `diffEnvelopes(base, targetHead)` intersected by note id with the base->candidate note changes. The promotion dialog
-in src/gui showing them is the split MG-3025-gui.
+a target, calls `stagePromotion` (candidate_promotion.h) and lists its conflicts; the fields of a note come from `changedNoteFields`, the
+comparison of version_diff.cpp made public. The Promote window showing them (FR-005) is not in this group's files and still to be built.
 
 ## Technical Context
 
@@ -26,7 +26,7 @@ in src/gui showing them is the split MG-3025-gui.
 
 **Project Type**: mg_core library
 
-**Performance Goals**: one extra diff per preview with a target
+**Performance Goals**: one staging per preview with a target, without the harmony check
 
 **Constraints**: Qt-free; existing fields, states, errors and `text()` byte-identical (the r8_208 test passes unchanged); never promotes; stores nothing
 
@@ -51,7 +51,7 @@ tests/candidate_decisions.cmake                  # backlog.mg_3025.* registratio
 
 ## Splits
 
-- **MG-3025-gui** (studio window slot): the candidate promotion dialog shows the timing and conflict lists (`detailText()` or the fields).
+- None: FR-005 makes the window part of this feature. mainwindow.cpp, promoteCandidate: `detailText()` before "How to promote" (without a target) and in the question before accepting, and in place of the bare number of conflicts.
 
 ## Complexity Tracking
 

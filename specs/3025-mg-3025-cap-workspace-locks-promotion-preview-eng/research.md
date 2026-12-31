@@ -6,9 +6,9 @@
 - Alternative: one map for both sides; rejected (a meter change in the candidate would misplace the after side).
 
 ## R2 Conflicts
-- Decision: `diffEnvelopes(baseEnvelope, targetHeadEnvelope).notes` by note id, intersected with the preview's `notes` by note id; each conflict keeps both NoteChanges' kind and fields.
-- Rationale: same diff and same base the preview already uses; only notes (clarification).
-- When the target head equals the base the target diff is empty; `targetCompared` is true whenever a target was read.
+- Decision: `stagePromotion` itself; its conflicts, reasons and order are taken over.
+- Rationale: the preview must say what the promotion will do. The first plan (note changes on both sides) says the opposite for the same change on both sides, a lock on the target and one number on both sides (selective_merge.cpp, `decide`).
+- Note numbers are those of the staged merge; they differ from the candidate's only for notes that get a new number.
 
 ## R3 Text
 - Decision: `detailText()` new; `text()` unchanged so r8_208 keeps passing.

@@ -10,8 +10,8 @@
 ## ConflictingEdit
 | Field | Rule |
 |---|---|
-| note | note id changed on both sides |
-| targetKind, targetFields | from base -> target head |
-| candidateKind, candidateFields | from base -> candidate |
+| kind, identity, reason | those of staging (MergeConflict) |
+| target, candidate | notes only: the change of each side since the common version; no fields when only the lock differs |
 
-Lists ascending by note id. `targetCompared` = a target branch was given and its head read.
+`targetCompared`: staging answered (also "nothing to take"). `conflictsUnknown`: the error code of a staging that failed; the list is then empty
+and says nothing.
