@@ -37,6 +37,8 @@ Depends on the salvage of MG-1641 (`salvageAsNewWorkspace`, `storedSalvageReport
 
 - [ ] T008 The new actions in tests/cli/studio/audit/coverage-map.json and tests/cli/studio/parity/parity-map.json; docs/guides/professional.md
 - [ ] T009 The tests of the restore, the backup and the damaged song run again (test_studio_backup, test_restore_upgrade_copy, `backlog.mg4049.*`)
+- [ ] T012 [US2] Test `missingVersionsAreNamedAsFarAsKnown`, then `salvageReportText` in src/gui/salvage_dialog.cpp: a version whose row is gone
+  (MG-1641 T012) is listed with what is still known; a last line says when that is not everything (FR-004)
 - [ ] T010 The planted faults of SC-004 as patches, not run without the owner's approval
 
 ## Dependencies

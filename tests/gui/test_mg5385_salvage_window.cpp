@@ -25,6 +25,7 @@
 
 #include "document.h"
 #include "mainwindow.h"
+#include "salvage_dialog.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -264,6 +265,27 @@ private slots:
         QCOMPARE(reports_[1], expectedReport());
         for (const QString& text : questions_ + messages_ + reports_)
             QVERIFY2(!text.contains(d_.path()) && !text.contains(QDir::toNativeSeparators(d_.path())), qPrintable(text));
+    }
+
+    // A version whose row is gone: the report says what is still known, and never a number, branch or time that isn't.
+    void missingVersionsAreNamedAsFarAsKnown() {
+        const QDateTime at(QDate(2026, 12, 30), QTime(9, 5));
+        const ws::UtcTime when{at.toMSecsSinceEpoch()};
+        ws::SalvageReport r;
+        r.total = 6;
+        r.saved = 2;
+        r.lost = 4;
+        const std::string gone = ws::kMissingVersionCode;
+        r.lostVersions = {{"a", 3, "main", when, gone}, {"b", 4, "", {}, gone}, {"c", 0, "main", {}, gone}, {"", 0, "", {}, gone}};
+        const QString head = "Versions of the damaged song: 6\nSaved in the new song: 2\nThe same as the version before, so not saved again: 0\nLost: 4\n\nLost versions:\n";
+        const QString first = QStringLiteral("Version 3 of main, saved %1: it is missing from the damaged song").arg(QLocale().toString(at, QLocale::ShortFormat));
+        QCOMPARE(salvageReportText(r), head + first + "\nVersion 4: it is missing from the damaged song\nA version of main: it is missing from the damaged song\n"
+                                       "A version: it is missing from the damaged song\n"
+                                       "The damaged song no longer tells more about the missing versions.");
+        r.total = 3;
+        r.lost = 1;
+        r.lostVersions.resize(1);  // everything is known: nothing more to say
+        QVERIFY(salvageReportText(r).endsWith("\n" + first));
     }
 
     // AC-4: a refused salvage says why and leaves nothing; a folder without a song file asks nothing.
