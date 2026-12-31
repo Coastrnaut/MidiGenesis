@@ -12,6 +12,11 @@ Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::
 }
 ```
 
+Additions of 2026-12-31: `UnitOutcome.uncertain` (the caller knows that the attempt may have been processed; it is held whatever its
+kind) and `UnitOutcome.earlier` (the unit's earlier attempts, oldest first; the held ones enter `heldFailures` before the last one).
+`outcomeSummary(t, "song", "songs")` gives "12 songs planned, 8 kept, 1 earlier or last request may have been charged." and
+`keptShareText(t)` gives "8 of 12 kept", with ", 3 of them mock" when the tally holds mock units.
+
 ## Resend rule (replaces the wording of MG-177 FR-006)
 
 | Failure | Repeated automatically? | Held? |
@@ -20,6 +25,7 @@ Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::
 | refused before sending (offline, policy, consent, credential, budget, unsupported) | no (durable policy: only `net.dns_failed` is repeated) | no |
 | spend limit | no | no |
 | overload 529, server error 5xx, timeout, network after sending, uncertain delivery, stream cut, cancel after sending | never | yes |
+| batch item canceled or expired before it was processed (`batch.canceled`, `batch.expired`) | no | no |
 | authentication, permission, not found, invalid request, refusal, malformed, context exhausted | no | no |
 
 Held message suffix: " (held for you: it may have been processed and charged; it is sent again only if you choose to
@@ -28,7 +34,7 @@ retry)".
 ## Containment with MG-372
 
 For every `FailureKind` (with sent = true): `mg::ws::classifyFailure` Ambiguous, or Paused for Overloaded ⇒ `held`;
-`held` ⇒ not Transient.
+`held` ⇒ not Transient. The two batch codes above are the one exception: they are named by code, not by kind.
 
 ## Tests
 
