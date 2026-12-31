@@ -536,6 +536,10 @@ void newFolderAsks(const fs::path& root) {
         lost(p, p.fresh("copy"), "the copy stays closed", 2);
         (void)p.go(p.fresh("elsewhere"));
         check(p.startsIn("elsewhere") == 2 && p.startsOf(3) == 1, "then it sends");
+        fs::rename(p.fresh("elsewhere"), p.root / "gone", ec);
+        if (!ec) fs::rename(p.fresh("copy"), p.fresh(), ec);  // the place that the copy's approval names
+        check(!ec, "the copy is put into the first place");
+        lost(p, p.fresh(), "a copy in the first place, when the songs were sent from the second one", 4);
     }
     for (const bool answered : {true, false}) {   // the old folder started a taken song all the same (an older MidiGenesis)
         const Place p = approved(root / (answered ? "older" : "older-uncertain"));
