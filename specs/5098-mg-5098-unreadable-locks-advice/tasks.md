@@ -22,12 +22,13 @@
 
 **Independent test**: `core.lock_send_check` and `backlog.mg_5098.compose_claude_and_local`
 
-- [ ] T005 [US1] In tests/core/test_lock_send_check.cpp: the words for a new song and for a part, also with a locked track beside; after the entry is removed the request may go out
+- [ ] T005 [US1] In tests/core/test_lock_send_check.cpp: the words for a new song and for a part, also with a locked track beside; after the entry is removed (the function that the Region locks panel calls; the press itself is tested in MG-4362 US7) the request may go out
 - [ ] T006 [P] [US1] In tests/core/test_ai_verbs.cpp: a new song, a part and chosen fields in the AI panel's request
 - [ ] T007 [P] [US1] In tests/core/test_proof_e_flow.cpp: the one-sentence song, with no request sent
-- [ ] T008 [P] [US1] In tests/core_standalone/contextual_actions_check.cpp: an action on a selection
+- [ ] T008 [P] [US1] In tests/core_standalone/contextual_actions_check.cpp: an action on a selection, also when all its tracks are locked
 - [ ] T009 [US1] In tests/gui/test_mg4883_compose_asks_locks.cpp: Compose at the press, before the first request and before a repair, with Claude and with a local model (MOCK); after the entry is removed the request goes out
 - [ ] T010 [US1] Both refusals in src/workspace/lock_send_check.cpp use the new words when the region locks can't be read; its header says so
+- [ ] T016 [US1] The earlier refusal of `resolveContextTarget` in src/orchestration/contextual_actions.cpp, "every track in the target is locked", uses the new words too (analyze C1)
 
 ## Phase 4: User Story 2 - Locks that can be read are answered as before (P1)
 
@@ -42,7 +43,7 @@
 
 ## Dependencies
 
-T002 before T003, T004 and T010. T005 to T009 are written before T010. T011 to T013 need a build.
+T002 before T003, T004, T010 and T016. T005 to T009 are written before T010 and T016. T011 to T013 need a build.
 
 ## Parallel example
 

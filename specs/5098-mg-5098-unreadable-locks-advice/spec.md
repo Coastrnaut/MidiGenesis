@@ -65,6 +65,8 @@ A person whose song holds an ordinary lock reads which lock is in the way and "U
 
 - The song holds a locked track and region locks that can't be read: the message is about the locks that can't be read, because they stop every change. After they are
   removed, the next request names the track.
+- An action on a selection whose tracks are all locked, in a song whose region locks can't be read: today it is refused earlier, with "unlock one to use AI actions". It gets
+  the same words as the others (found by analyze, 2026-12-26).
 - The request asks for nothing that a lock could refuse: it goes out as today, also when the locks can't be read.
 - The song that can't be changed is the draft copy of a one-sentence song: the same words.
 - A session that is stopped by such locks before a role's request, "Not resumed": not reachable today (MG-4362 US7, fifth message). It is not part of this feature.

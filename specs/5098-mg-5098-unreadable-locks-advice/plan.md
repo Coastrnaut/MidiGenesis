@@ -48,6 +48,7 @@ After the design: unchanged, no violation.
 ```text
 include/midigenesis/core/region_locks.h, src/core/region_locks.cpp   # the reason and the ways out
 src/workspace/lock_send_check.cpp                                    # both refusals use them
+src/orchestration/contextual_actions.cpp                             # its own earlier refusal
 src/orchestration/session_locks.cpp                                  # its reason comes from there
 src/gui/lock_in_the_way.h                                            # its ways out come from there
 tests/core/test_lock_send_check.cpp, test_ai_verbs.cpp, test_proof_e_flow.cpp
