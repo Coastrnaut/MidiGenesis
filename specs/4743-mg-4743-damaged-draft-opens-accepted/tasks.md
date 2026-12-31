@@ -56,7 +56,7 @@
 - [ ] T018 tests/gui/test_damaged_draft_opens.cpp: `opensWhenTextCannotBeChecked`, `switchesWhenTextCannotBeChecked`, `nothingBuiltOnAnOlderText`, on a real song file
 - [ ] T019 include/midigenesis/workspace/checkpoint_scheduler.h and src/workspace/checkpoint_scheduler.cpp: the table of the contract
 - [ ] T020 src/gui/document.cpp and src/gui/mainwindow.cpp: `lookAtTypedText` at the opening and the switch; the warning; `saveDraftOn` refuses
-- [ ] T021 src/workspace/startup_recovery.cpp: a text that can't be read doesn't stop the recovery check
+- [ ] T021 src/workspace/startup_recovery.cpp: a text that can't be read doesn't stop the recovery check, and a look that fails is among its reasons (`backlog.mg_4743.text_not_checked_recovery`)
 - [ ] T022 src/workspace/storage_budget.cpp, with tests/core_standalone/rejection_sources_check.cpp: rejections come from the newest typed text (MG-4387 FR-012), and the clean-up keeps a branch with a typed text
 
 ## Phase 7: Polish

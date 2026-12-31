@@ -2722,16 +2722,21 @@ void MainWindow::showRestoredTexts() {
 // MG-4743: a draft that can't be read stops neither the opening nor the change of the branch. It is named in one warning per
 // opening, with the older draft that is shown instead; the status line has a few words about it each time its branch is shown.
 void MainWindow::showUnreadableDrafts(bool opening) {
-    if (opening) warnedDrafts_.clear();
-    if (const QString unchecked = doc_->uncheckedDraftsText(); !unchecked.isEmpty())
-        QTimer::singleShot(0, this, [this, unchecked] {
-            if (auto* hub = findChild<NotificationHub*>()) {
+    if (opening) {
+        warnedDrafts_.clear();
+        warnedUnchecked_.clear();
+    }
+    if (const QString unchecked = doc_->uncheckedDraftsText(); !unchecked.isEmpty()) {
+        const bool first = warnedUnchecked_.insert(doc_->activeBranchId().toStdString()).second;
+        QTimer::singleShot(0, this, [this, unchecked, first] {
+            if (auto* hub = findChild<NotificationHub*>(); hub && first) {
                 auto notice = mg::shell::statusNotice(unchecked.toStdString());
                 notice.severity = mg::shell::Severity::Warning;
                 hub->center().post(std::move(notice));
             }
             addToStatus(QString::fromStdString(ws::uncheckedDraftsStatus()));
         });
+    }
     const auto drafts = doc_->unreadableDrafts();
     if (drafts.empty()) return;
     std::vector<ws::UnreadableDraftNote> fresh;

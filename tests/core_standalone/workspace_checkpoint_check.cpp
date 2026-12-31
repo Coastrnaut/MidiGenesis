@@ -14,6 +14,8 @@
 
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/unreadable_drafts.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -244,6 +246,18 @@ int checkDamagedText() {
     CHECK(n.ok() && !n->heldBack() && n->draft("mgl.source") == std::string("whole"));
     const auto told = restoredTexts(*g.svc, "main");
     CHECK(told.ok() && told->unreadable.size() == 1 && told->unreadable.front().why.code == "ws.draft.schema");
+
+    // A draft that the second look at the branch doesn't find any more is named by the record that is known.
+    RestoredTexts gone = told.value();
+    gone.unreadable.front().record.draftHash = contentHash(BlobKind::Draft, "no longer there");
+    const auto notes = unreadableDrafts(*g.svc, "main", gone);
+    CHECK(notes.ok() && notes->size() == 1 && notes->front().record.id == gone.unreadable.front().record.id && !notes->front().damaged);
+    // Nobody can switch to an archived branch, so nothing is promised there.
+    UnreadableDraftNote archived = notes->front();
+    archived.branch = "old take";
+    archived.archived = true;
+    archived.older = UtcTime{0};
+    CHECK(unreadableDraftsText({archived}, "main", 3).find(" UTC, can be read. The song you hear is version #3 of branch 'main'.") != std::string::npos);
     return 0;
 }
 

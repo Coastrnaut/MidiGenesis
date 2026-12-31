@@ -285,7 +285,7 @@ public:
     bool restoreFromWorkspace();
     // Saves the record (and candidates of staged proposals) to the attached workspace; no-op in legacy mode.
     Status persist();
-    // MG-1590: appends " (session not saved: <code>)" to the status when `st` failed; returns st.ok().
+    // MG-1590: appends " (session not saved: <reason> [<code>])" to the status when `st` failed; returns st.ok().
     bool noteSaveOutcome(const Status& st);
     // MG-1590: whether persist() writes anything durable (false: legacy, read-only or started without a song folder).
     bool persistsHere() const;

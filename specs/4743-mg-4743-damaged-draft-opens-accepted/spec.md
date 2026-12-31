@@ -24,7 +24,7 @@ Decided with documented, reversible defaults under the standing rule for autonom
 - Q: Several records can hold the same damaged draft, because Pause and Resume name it again. Which one is told? → A: The first: that is when the text was saved.
 - Q: A damaged song opens on main, whatever branch was in front last. Is a damaged draft of another branch named? → A: Yes. Every damaged draft of the song is named at opening, each with its branch.
 - Q: In which time is the draft's time told? → A: In UTC, with the letters UTC, because the damage report beside it does so and the record in the song folder has the same time.
-- Q: How long is a draft named that is whole but is no draft? → A: At every opening of its branch until a newer draft with a typed text is saved there; from then on that one is the newest draft.
+- Q: How long is a draft named that is whole but is no draft? → A: Until a newer draft with a typed text is stored on its branch. When there is an older draft with a typed text, that happens at once: the first opening for writing names the foreign draft, shows the older one and stores it again as the window's start record. So the foreign draft is named at that first opening and no more. An opening for reading only stores nothing, and the next opening names it again. Without an older typed text it is named at every opening until something is typed and stored.
 - Q: A status line always leaves a line in the list of notices. Does that count as a second notice? → A: No. The whole sentence stands in one warning; the status line says in a few words that there is an unreadable draft and on which branch.
 
 - Q: What happens when the look at the saved text itself fails, not only one draft? (Lead, 31 December) → A: The song opens with its music all the same. The window says that the saved text couldn't be checked, shows none of it as today's, and leaves the bytes alone. The same holds for a change of the branch.
@@ -95,7 +95,7 @@ The musician or a helper asks what is damaged. The report of the window and of t
 
 ### Edge Cases
 
-- The draft's bytes are whole but are no draft (another program wrote them): that is no damage. The song opens for writing, with the sentence and the older draft as in stories 1 and 2.
+- The draft's bytes are whole but are no draft (another program wrote them): that is no damage. The song opens for writing, with the sentence and the older draft as in stories 1 and 2. That first opening for writing stores the older text again, so the next one says nothing more about the foreign draft.
 - More than three unreadable drafts: the newest three are named, the others are counted.
 - A newer record without a draft, or the studio's own start record, lies on a damaged draft: the draft is named all the same.
 - An older draft is damaged and the newest is whole: the newest is restored as always; the damaged one is named, without the words about an older draft.
@@ -133,8 +133,8 @@ MG-4049 has one rule: a song file in which the check finds damage is opened for 
 - **FR-007**: In a song with damage every damaged draft MUST be named at opening, on every branch and also under newer records.
 - **FR-008**: The damage report of the window and of the commands MUST call a damaged draft a saved draft, with its branch, time and record.
 - **FR-009**: Songs without an unreadable draft MUST open, switch and save as before, with the same records, and with no additional read of the song file.
-- **FR-010**: When the look at the saved text of a branch fails, the opening and the change of the branch MUST succeed with the music. The window MUST say in one warning that the saved drafts couldn't be checked, with the reason, that what is stored is kept, and which version is heard, and in the status line in a few words. It MUST NOT show any of that text.
-- **FR-011**: While a newer text of a branch is damaged or couldn't be checked, no record that the window makes by itself (start, stage, timer, close) MUST hold an older text or anything built on it. What the person types then MUST be stored. An answer for a branch that isn't in front MUST be refused with the reason.
+- **FR-010**: When the look at the saved text of a branch fails, the opening and the change of the branch MUST succeed with the music. The window MUST say in one warning that the saved drafts couldn't be checked, with the reason, that what is stored is kept, and which version is heard, and in the status line in a few words. The warning comes once for each branch during an opening of the song; at a further switch to that branch only the status line says it. The recovery check MUST say it too, with the reason, when its own look at the drafts fails for another cause than damage of a draft. It MUST NOT show any of that text.
+- **FR-011**: While a newer text of a branch is damaged or couldn't be checked, no record that the window makes by itself (start, stage, timer, close) MUST hold an older text or anything built on it. What the person types then MUST be stored. An answer for a branch that isn't in front MUST be refused, and the status of the composer MUST say the reason in words, with the code after them.
 
 ### Key Entities
 

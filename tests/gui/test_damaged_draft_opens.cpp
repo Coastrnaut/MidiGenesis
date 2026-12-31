@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QPlainTextEdit>
+#include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStatusBar>
@@ -84,12 +85,14 @@ void saveText(ws::WorkspaceService& s, const char* branch, const std::string& te
     if (record) *record = r.value();
 }
 
-// One statement on the closed song file; the first value of the first row, or the number of changed rows.
-QVariant onFile(const QString& song, const QString& sql, const QVariantList& values) {
+// One statement on the song file; the first value of the first row, or the number of changed rows. A test may use it while a window
+// holds the song: it waits for a write of the window, and it leaves the window's journal file alone.
+QVariant onFile(const QString& song, const QString& sql, const QVariantList& values, bool windowOpen = false) {
     QVariant first;
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4743_file"));
         db.setDatabaseName(dbFile(song));
+        db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=30000"));
         if (db.open()) {
             {
                 QSqlQuery q(db);
@@ -97,7 +100,7 @@ QVariant onFile(const QString& song, const QString& sql, const QVariantList& val
                 for (const auto& v : values) q.addBindValue(v);
                 if (q.exec()) first = q.next() ? q.value(0) : QVariant(q.numRowsAffected());
             }
-            {
+            if (!windowOpen) {
                 QSqlQuery wal(db);
                 (void)wal.exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
             }
@@ -107,23 +110,24 @@ QVariant onFile(const QString& song, const QString& sql, const QVariantList& val
     QSqlDatabase::removeDatabase(QStringLiteral("mg4743_file"));
     return first;
 }
-QByteArray draftBytes(const QString& song, const ws::CheckpointRecord& r) {
-    return onFile(song, QStringLiteral("SELECT data FROM blobs WHERE hash = ?"), {QString::fromStdString(*r.draftHash)}).toByteArray();
+QByteArray draftBytes(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    return onFile(song, QStringLiteral("SELECT data FROM blobs WHERE hash = ?"), {QString::fromStdString(*r.draftHash)}, windowOpen).toByteArray();
 }
 // Changes one byte of the stored draft, as a disk fault does.
-void damage(const QString& song, const ws::CheckpointRecord& r) {
-    QByteArray data = draftBytes(song, r);
+void damage(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    QByteArray data = draftBytes(song, r, windowOpen);
     QVERIFY(!data.isEmpty());
     data[data.size() / 2] = static_cast<char>(data[data.size() / 2] ^ 0x01);
-    QCOMPARE(onFile(song, QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"), {data, QString::fromStdString(*r.draftHash)}).toInt(), 1);
+    QCOMPARE(onFile(song, QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"), {data, QString::fromStdString(*r.draftHash)}, windowOpen).toInt(), 1);
 }
 // Makes the record itself unusable: its time is no time any more. Every look at the drafts of its branch fails then.
-void breakRecord(const QString& song, const ws::CheckpointRecord& r) {
-    QCOMPARE(onFile(song, QStringLiteral("UPDATE checkpoints SET created_at = replace(created_at, ':', ';') WHERE id = ?"),
-                    {QString::fromStdString(r.id.str())}).toInt(), 1);
+// ';' sorts it before the other records of its hour, as if it were the newest one; '.' leaves it older.
+void breakRecord(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false, const char* sign = ";") {
+    QCOMPARE(onFile(song, QStringLiteral("UPDATE checkpoints SET created_at = replace(created_at, ':', ?) WHERE id = ?"),
+                    {QString::fromLatin1(sign), QString::fromStdString(r.id.str())}, windowOpen).toInt(), 1);
 }
-QString timeOf(const QString& song, const ws::CheckpointRecord& r) {
-    return onFile(song, QStringLiteral("SELECT created_at FROM checkpoints WHERE id = ?"), {QString::fromStdString(r.id.str())}).toString();
+QString timeOf(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    return onFile(song, QStringLiteral("SELECT created_at FROM checkpoints WHERE id = ?"), {QString::fromStdString(r.id.str())}, windowOpen).toString();
 }
 // The song file and its write-ahead journal as one value.
 QByteArray songBytes(const QString& song) {
@@ -329,6 +333,13 @@ private slots:
             QCOMPARE(warnings(w).front(), named(strange, "main") + older(first, "is shown instead.") + heard(newest, "main"));
             close(w);
         }
+        {  // that opening has stored the older text again, so it is the newest draft now and nothing is said any more
+            MainWindow w(options(tmp, song));
+            QTest::qWait(100);
+            QCOMPARE(w.mglEditor()->planText(), QString::fromStdString(kOld));
+            QVERIFY2(warnings(w).isEmpty() && !status(w).contains(QStringLiteral("could not be read")), qPrintable(status(w)));
+            close(w);
+        }
         QCOMPARE(draftBytes(song, strange), QByteArray("not a draft"));
     }
 
@@ -388,6 +399,26 @@ private slots:
         QVERIFY(songBytes(song) == before);
     }
 
+    // The check of the last session says it too, with the reason, when an older record is the broken one. (The check itself needs the
+    // newest record.)
+    void recoveryCheckSaysWhatWasNotChecked() {
+        QTemporaryDir tmp;
+        const QString song = tmp.filePath("song.mgworkspace");
+        makeSong(song);
+        ws::CheckpointRecord first;
+        withSong(song, [&](ws::WorkspaceService& s) {
+            saveText(s, "main", kOld, &first);
+            saveText(s, "main", kNew, nullptr);
+        });
+        breakRecord(song, first, false, ".");
+        MainWindow w(options(tmp, song));
+        QVERIFY2(w.document()->attached(), qPrintable(status(w)));
+        const QString check = w.document()->recoverySummary();
+        QVERIFY2(QRegularExpression(QStringLiteral("the saved drafts could not be checked \\([^)]+\\)")).match(check).hasMatch(), qPrintable(check));
+        QTRY_COMPARE(notChecked(w).size(), 1);
+        close(w);
+    }
+
     // The same at a change of the branch in a song that is open for writing: the branch comes to the front with its music, its text
     // isn't shown, and what is typed then is stored on its own. No answer of the composer for that branch is built on it either.
     void switchesWhenTextCannotBeChecked() {
@@ -404,9 +435,11 @@ private slots:
         {
             MainWindow w(options(tmp, song));
             QVERIFY(!w.document()->workspaceReadOnly());
-            breakRecord(song, text);
-            const QString broken = timeOf(song, text);
-            QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(text.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
+            breakRecord(song, text, true);
+            const QString broken = timeOf(song, text, true);
+            const Status refused = w.document()->saveDraftOn(QString::fromStdString(text.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}"));
+            QVERIFY(!refused.ok());
+            QVERIFY2(refused.error().message.rfind("the saved drafts of that branch could not be checked (", 0) == 0, refused.error().message.c_str());
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(w.document()->activeBranch(), QStringLiteral("alt"));
             QCOMPARE(notes(w), expected.notes);
@@ -414,9 +447,12 @@ private slots:
             QTRY_COMPARE(notChecked(w).size(), 1);
             QVERIFY2(notChecked(w).front().endsWith(kept(expected.sequence)), qPrintable(notChecked(w).front()));
             QVERIFY(w.document()->setDraftDirty(QStringLiteral("composer.brief"), QStringLiteral("typed now")).ok() && w.document()->keepDraftsNow().ok());
-            QCOMPARE(timeOf(song, text), broken);
+            QCOMPARE(timeOf(song, text, true), broken);
             QVERIFY(w.switchBranchInteractive("main"));
             QCOMPARE(w.mglEditor()->planText(), QStringLiteral("main text"));
+            QVERIFY(w.switchBranchInteractive("alt"));  // again: the status line says it, the list of notices has it already
+            QTRY_VERIFY2(status(w).contains(QStringLiteral("The saved drafts of this branch could not be checked.")), qPrintable(status(w)));
+            QCOMPARE(notChecked(w).size(), 1);
             close(w);
         }
         QVERIFY(draftBytes(song, text) == bytes);
@@ -434,18 +470,21 @@ private slots:
             saveText(s, "alt", kNew, &bad);
         });
         const Accepted expected = accepted(song, "alt");
-        const auto newest = [&] {
-            std::vector<ws::CheckpointRecord> records;
-            withSong(song, [&](ws::WorkspaceService& s) { records = s.draftCheckpoints("alt", 1).take(); });
-            return records.empty() ? std::string() : records.front().id.str();
+        const auto newest = [&] {  // read beside the window, which holds the song
+            return onFile(song, QStringLiteral("SELECT id FROM checkpoints WHERE branch_id = ? AND draft_hash IS NOT NULL "
+                                               "ORDER BY created_at DESC, rowid DESC LIMIT 1"),
+                          {QString::fromStdString(bad.branch.str())}, true).toString().toStdString();
         };
         QByteArray bytes;
         {
             MainWindow w(options(tmp, song));
             QVERIFY(!w.document()->workspaceReadOnly());
-            damage(song, bad);
-            bytes = draftBytes(song, bad);
-            QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(bad.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
+            damage(song, bad, true);
+            bytes = draftBytes(song, bad, true);
+            const Status refused = w.document()->saveDraftOn(QString::fromStdString(bad.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}"));
+            QVERIFY(!refused.ok());
+            QCOMPARE(QString::fromStdString(refused.error().message),
+                     QStringLiteral("the newest saved draft of that branch could not be read, and nothing is stored over it"));
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(notes(w), expected.notes);
             QCOMPARE(w.mglEditor()->planText(), QString::fromStdString(kOld));
