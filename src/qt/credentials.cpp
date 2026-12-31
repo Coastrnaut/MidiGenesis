@@ -96,7 +96,30 @@ Result<bool> SessionOnlyKey::keep(const QString& key) {
     (void)forget();
     const std::lock_guard lock(m_);
     key_ = QString(v.value().constData(), v.value().size());
+    ++kept_;
     return true;
+}
+
+std::uint64_t SessionOnlyKey::number() const {
+    const std::lock_guard lock(m_);
+    return key_.isEmpty() ? 0 : kept_;
+}
+
+Result<bool> SessionOnlyKey::noteBatch(const QString& recordKey, bool on) const {
+    const auto s = openUserSettings(settingsFile_);
+    const QString name = QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey;
+    if (s->contains(name) != on && !settingsLeftAlone()) {
+        if (on) s->setValue(name, true);
+        else s->remove(name);
+    }
+    s->sync();
+    if (s->status() == QSettings::NoError && s->contains(name) == on) return true;
+    return Result<bool>::fail("cred.record_failed", "the note about the batch's key can't be written in the settings " + s->fileName().toStdString());
+}
+
+bool SessionOnlyKey::sentBatch(const QString& recordKey) const {
+    const auto s = openUserSettings(settingsFile_);
+    return s->contains(QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey) || s->status() != QSettings::NoError || settingsTextDamaged(*s);
 }
 
 bool SessionOnlyKey::storedKeyMayBeUsed() const { return !storedRecord(*openUserSettings(settingsFile_)).contains(kStoredSessionKey); }
