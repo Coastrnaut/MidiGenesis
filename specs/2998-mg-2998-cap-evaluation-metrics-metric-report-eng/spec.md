@@ -56,6 +56,15 @@ unknown) and the most frequent reason seen with its count.
 1. **Given** a batch with a coverage report requested, **Then** every registered metric has one line with eligible, missing, not scored, failure condition and top reason, and eligible + missing + not scored = songs in the list.
 2. **Given** a planted report (counts changed so they do not add up or disagree with the table, a failure condition blanked or a metric line dropped), **Then** the test rejects it.
 3. **Given** no coverage report requested, **Then** the table and summary are byte-identical to today's.
+4. **Given** nine songs of which six miss a metric for reasons that differ only in a number ("0 eighth pair(s), at least 4 needed" up to
+   "3 eighth pair(s), at least 4 needed") and three for one other reason, **When** the report is made, **Then** the six win: the top reason
+   is the text with 0 and its count is 6 (backlog.mg_2998.ac01_eligible_missing_condition).
+5. **Given** two batches, each with a table and a report, **When** the SHA-256 of a table file is compared with the line `# table_sha256`
+   of a report, **Then** it is equal for the table and the report of one run, and different across the two runs (cli.metrics_batch).
+6. **Given** `--coverage` and `--out` that name one file (the same name, "./" before it, another letter case where the disk ignores it, a
+   link), with or without `--overwrite`, **When** the batch is started, **Then** it is refused with exit code 2 and no file comes, goes or
+   changes. **Given** `--coverage` on the list or on a song that is read, **Then** it is refused too, and both keep their bytes
+   (backlog.mg_2998.fr004_one_file).
 
 ### Edge Cases
 
