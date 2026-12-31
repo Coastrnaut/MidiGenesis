@@ -31,7 +31,7 @@ definitions | **Target Platform**: Windows, Linux, macOS | **Project Type**: CLI
 1. In `cmdWriteManifest` (src/cli/studio/studio_theory_fixtures.cpp:332), after the tree is read and before
    `writeFiles`: when `symlink_status(OUT/manifest.json)` exists and `--overwrite` is not set, return
    `studio.output.exists` "manifest.json under --out already exists and was not changed; pass --overwrite; nothing was
-   written". When the dev folder would also be refused, `writeFiles` keeps its message and the manifest is named in it.
+   written". When the dev folder would also be refused, the message names the manifest.
 2. The `--overwrite` description gains "and replace manifest.json".
 
 ## Plants
