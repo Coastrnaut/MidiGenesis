@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -152,13 +153,13 @@ std::shared_ptr<ApiRouteVerbTransport> apiTransport(std::shared_ptr<ai::ModelPro
     return std::make_shared<ApiRouteVerbTransport>(ar::ApiVerbRoute::create(std::move(p), std::move(o)).value(),
                                                    [](const ar::Preview&, const QString&) { return true; });
 }
-// The answer for "idea" is stored, and the program ends before any tab has it.
-bool answerLeftBehind(ws::WorkspaceService& svc, const QString& folder) {
-    const Composition base = score(svc, "idea");
-    auto t = apiTransport(paid({halfTimeReply(svc, "idea")}), folder);
+// The answer for `branch` is stored, and the program ends before any tab has it.
+bool answerLeftBehind(ws::WorkspaceService& svc, const QString& folder, const char* branch = "idea") {
+    const Composition base = score(svc, branch);
+    auto t = apiTransport(paid({halfTimeReply(svc, branch)}), folder);
     t->setProject(svc.info().id.str());
     t->setSongStored(true);
-    const VerbSendResult r = t->send(halfTimeRequest(svc, "idea", base));
+    const VerbSendResult r = t->send(halfTimeRequest(svc, branch, base));
     return r.ok && r.replyFileComplete;
 }
 }  // namespace
@@ -507,6 +508,56 @@ private slots:
         QCOMPARE(panel->answerBox()->bytes(), backOnMain ? std::string() : ofMain);
         if (!declined && !backOnMain)
             QVERIFY2(panel->statusText().startsWith("An earlier answer from the Claude API to your question ("), qPrintable(panel->statusText()));
+        QCOMPARE(never->calls(), 0);
+    }
+
+    // Two answers were left behind, one per branch: once the first is used, put aside or deleted, the tab shows the next one.
+    void theNextStoredAnswerFollowsTheFirst_data() {
+        QTest::addColumn<QString>("way");
+        for (const char* way : {"apply", "put aside", "delete"}) QTest::newRow(way) << QString(way);
+    }
+    void theNextStoredAnswerFollowsTheFirst() {
+        QFETCH(QString, way);
+        Studio s;
+        QVERIFY(s.open(true));
+        const QString folder = s.d.filePath("stand-in-answers");
+        const std::string ofIdea = halfTimeReply(s.svc(), "idea"), ofMain = halfTimeReply(s.svc(), "main");
+        QVERIFY(answerLeftBehind(s.svc(), folder, "idea"));
+        QVERIFY(answerLeftBehind(s.svc(), folder, "main"));
+        if (way == "delete") {  // main went on, so its answer can only be shown
+            Composition c = score(s.svc(), "main");
+            const auto played = std::find_if(c.tracks.begin(), c.tracks.end(), [](const Track& t) { return !t.notes.empty(); });
+            QVERIFY(played != c.tracks.end());
+            played->notes.front().velocity = played->notes.front().velocity == 90 ? 91 : 90;
+            QVERIFY(commitOn(s.svc(), "main", c));
+        }
+        QVERIFY(s.reopen());
+        QVERIFY(s.doc().switchBranch("main"));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        auto never = paid({});
+        panel->setTransport(apiTransport(never, folder));
+        panel->setReplyQuestionRunner([](const QString&) { return true; });
+        QCOMPARE(panel->answerBox()->bytes(), ofMain);
+        if (way == "apply") {
+            QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        } else {
+            auto* button = panel->answerBox()->findChild<QPushButton*>(way == "delete" ? "aiVerbReplyDelete" : "aiAnswerPutAside");
+            QVERIFY(button && !button->isHidden());
+            button->click();
+        }
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        QCOMPARE(panel->answerBox()->bytes(), ofIdea);
+        const QString said = panel->statusText();  // first what became of the one before
+        QVERIFY2(said.endsWith(QLatin1Char(' ') + kOfIdea), qPrintable(said));
+        QVERIFY(!panel->preview()->applyEnabled());
+
+        QVERIFY(s.doc().switchBranch("idea"));
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+        QVERIFY(!panel->answerBox()->hasAnswer());
         QCOMPARE(never->calls(), 0);
     }
 
