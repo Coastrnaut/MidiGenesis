@@ -131,6 +131,28 @@ execute_process(COMMAND "${EXE}" bass-lag "${SRC}" --bass bass --drums drums OUT
 if(NOT _r3 EQUAL 0 OR NOT _o3 MATCHES "bass_lag bass=bass drums=drums bass_notes=[0-9]+ matched=" OR NOT _o3 MATCHES "constant lag: ")
     fail("3: bass-lag exit ${_r3}: ${_o3}${_e3}")
 endif()
+# The words for a bass 24 ticks after the kick (eighth notes, kick on 1 and 3), one 24 ticks before it, and drums without a kick.
+function(lag_line name kit bass want)
+    file(WRITE "${WORK}/${name}.mgl" "MGL 1\nTEMPO 120\nSECTION A 2 BARS\nTRACK DRUMS { ROLE DRUMS }\nTRACK BASS { ROLE BASS }\n"
+         "PATCH TRACK DRUMS BARS 1..1 { NOTE ${kit} AT BAR 1 LENGTH 1/8; NOTE ${kit} AT BAR 1 BEAT 3 LENGTH 1/8 }\n"
+         "PATCH TRACK BASS BARS 1..1 { ${bass} }\n")
+    execute_process(COMMAND "${EXE}" mgl compile "${WORK}/${name}.mgl" --out "${WORK}/${name}.mid" OUTPUT_QUIET ERROR_VARIABLE _e RESULT_VARIABLE _r)
+    execute_process(COMMAND "${EXE}" bass-lag "${WORK}/${name}.mid" --bass BASS --drums DRUMS OUTPUT_VARIABLE _o ERROR_VARIABLE _e2 RESULT_VARIABLE _r2)
+    string(FIND "${_o}" "\nconstant lag: ${want}\n" _at)
+    if(NOT _r EQUAL 0 OR NOT _r2 EQUAL 0 OR _at EQUAL -1)
+        fail("3: ${name}: exit ${_r}, ${_r2}; want 'constant lag: ${want}' in: ${_o}${_e}${_e2}")
+        set(_failures ${_failures} PARENT_SCOPE)
+    endif()
+endfunction()
+set(_late "")
+foreach(_beat 21/20 31/20 41/20 51/20 61/20 71/20 81/20 91/20)
+    list(APPEND _late "NOTE E1 AT BAR 1 BEAT ${_beat} LENGTH 1/16")
+endforeach()
+string(REPLACE ";" "\; " _late "${_late}")
+set(_early "NOTE E1 AT BAR 1 BEAT 2 LENGTH 1/16\; NOTE E1 AT BAR 1 BEAT 59/20 LENGTH 1/16")
+lag_line(late C2 "${_late}" "24 ticks (25.0 ms), 2 of 8 bass notes matched")
+lag_line(early C2 "${_early}" "not measured, the bass plays before 1 kick")
+lag_line(nokick D2 "${_late}" "not measured, the drums have no kick")
 
 # 4. kick-bass budget (the drum part is the same with and without it)
 foreach(_n 0 4)
