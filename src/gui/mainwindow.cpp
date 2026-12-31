@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "brief_panel.h"
 #include "import_preview_dialog.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/analysis/import_preview.h"
@@ -4253,11 +4254,14 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     const QString key = QStringLiteral("mgl.source");
     const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
     const bool notStored = mgl_ && mgl_->planText() != stored();
-    if (notStored && !doc_->workspaceReadOnly())
-        if (auto st = doc_->setDraftDirty(key, mgl_->planText()); !st) {
-            statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(st.error().code), QString::fromStdString(st.error().message)));
-            return false;
-        }
+    Status kept = okStatus();
+    if (notStored && !doc_->workspaceReadOnly()) kept = doc_->setDraftDirty(key, mgl_->planText());
+    for (auto* brief : findChildren<BriefPanel*>())  // the Brief tab follows the branch by itself
+        if (kept) kept = brief->storeTyped();
+    if (!kept) {
+        statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(kept.error().code), QString::fromStdString(kept.error().message)));
+        return false;
+    }
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
