@@ -527,6 +527,8 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
+    if (f.code == "cli.malformed" || f.code == "cli.uncertain")  // MG-4409 amendment 001: it may be paid for; the rerun asks (endNotKnown)
+        return {"malformed", "failed", "", uncertainNextAction(cell, {}, false)};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     if (oneSongFailure(f.code, f.kind == FailureKind::ServerError, f.httpStatus)) return {"other", "failed", "", "read the record, then " + rerun};
@@ -1468,7 +1470,7 @@ static SecondPayment secondPayment(const fs::path& runDir, int cell, bool runner
     for (const auto& s : states.value()) {
         if (s.number != cell || s.attempt <= 0) continue;
         const bool paidPart = limitNeedsYes(s);
-        if ((!paidPart && s.state != "uncertain") || !storedReply(runDir, cell).empty()) return {};
+        if ((!paidPart && !endNotKnown(s)) || !storedReply(runDir, cell).empty()) return {};
         if (paidPart)
             return {s.attempt, s.state, "paid_part_accepted",
                     Status::fail("factory.rerun_paid_part", paidPartMessage(*s.usageLimit, cell, attemptDir({}, cell, s.attempt).generic_string()))};
@@ -2799,7 +2801,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  {"message", Json(resp.failure.message)}});
                 if (resp.failure.httpStatus > 0) rec["failure"]["http_status"] = Json(static_cast<std::int64_t>(resp.failure.httpStatus));
                 const bool batchFault = oc.cls == "other" && oc.runEffect == "stop";  // MG-5006: the paid answer is kept to read, never as a song
-                if (!out.limit.isNull() || batchFault) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
+                const bool endUnknown = code == "cli.malformed" || code == "cli.uncertain";  // MG-4409 amendment 001
+                if (!out.limit.isNull() || batchFault || endUnknown) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
                     JsonArray files;
                     for (std::size_t i = 0; i < facts.replies.size(); ++i)
                         if (!facts.replies[i].text.empty()) {
@@ -2807,7 +2810,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                             if (signs.empty()) store(file, facts.replies[i].text);  // with signs it is stored above
                             files.push_back(Json(file));
                         }
-                    if (!files.empty() && batchFault) rec["stopped_text"] = Json(JsonObject{{"files", Json(files)}});
+                    if (endUnknown) {
+                        oc.nextAction = uncertainNextAction(cell->number, keptReplyFiles(dir), false);
+                        if (!files.empty()) rec["kept_files"] = Json(files);
+                    } else if (!files.empty() && batchFault) rec["stopped_text"] = Json(JsonObject{{"files", Json(files)}});
                     else if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
                 }
             } else {

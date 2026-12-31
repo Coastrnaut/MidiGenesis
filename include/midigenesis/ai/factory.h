@@ -760,6 +760,10 @@ struct CellState {
 // MG-5423: a rerun of this song needs the person's yes: a usage limit stopped it after an answer, or nobody can read whether one had come.
 // The runner and the studio's page both ask this.
 bool limitNeedsYes(const CellState& state);
+// MG-4409 amendment 001: nobody knows how the last send ended, so it may be paid for: an uncertain song, and one recorded as failed because
+// Claude Code's output can't be read to its end (cli.malformed), has no result (cli.uncertain) or ends with an unknown error. Its record
+// keeps the state it was given. The runner and the studio's page both ask this.
+bool endNotKnown(const CellState& state);
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
 // MG-1333: checkReplies false opens no reply file (a changed or missing reply is then not named incomplete here).
@@ -847,7 +851,7 @@ std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, 
 // a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
 std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
 // A rerun that may pay a second time is refused until RunOptions::acceptUncertain says yes. MG-4409, factory.rerun_uncertain: the song's last
-// send has no known end (factory status: uncertain). MG-5423, factory.rerun_paid_part: a usage limit stopped it after an answer that is paid
+// send has no known end (endNotKnown). MG-5423, factory.rerun_paid_part: a usage limit stopped it after an answer that is paid
 // for (limitNeedsYes). Fine for a song without a try, one with another known end, one whose answer is stored (storedReply:
 // factory.reply_stored speaks for it) and one that a live runner is sending now (that rerun is refused as factory.runner_busy). now 0: the
 // current time. Reads only.

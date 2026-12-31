@@ -2068,6 +2068,46 @@ MG_TEST_MAIN(factory_run_check) {
                   what + "with the yes it is sent once, the first try unchanged");
             check(accepted(r) == "\tpaid_part_accepted\t1\t1\trefused\tattempt 2\n", what + "the event log says that the second payment was accepted: " + accepted(r));
         }
+        // MG-4409 amendment 001: Claude Code's output holds a line that can't be read, or ended without a result, or with an error nobody knows.
+        // The answer may be paid for: its texts are kept and named, and a rerun needs the yes. A failure with a known end needs none.
+        for (const char* code : {"cli.malformed", "cli.uncertain", "cli.unknown_error", "cli.error_result"}) {
+            Runner r;
+            r.run = root / ("end-" + std::string(code).substr(4));
+            const std::string what = std::string("MG-4409 ") + code + ": ";
+            const bool known = std::string(code) == "cli.error_result", unknownClass = std::string(code) == "cli.unknown_error";
+            r.planted.answer = [&](int n) {
+                if (n > 1) return ok("x");
+                SendOutcome x = failed(known || unknownClass ? FailureKind::ServerError : FailureKind::MalformedResponse, code, "planted");
+                x.rawStream = R"({"type":"assistant","message":{"id":"a","model":"m","content":[{"type":"text","text":"SONG 1"}]}})" "\n"
+                              R"({"type":"assistant","message":{"id":"b","model":"m","content":[]}})" "\n"
+                              R"({"type":"assistant","message":{"id":"c","model":"m","content":[{"type":"text","text":"SONG 3"}]}})" "\n{\"type\":\"resu";
+                return x;
+            };
+            check(r.go(arm, pool(1)).ok() && r.planted.sends == 1, what + "one send");
+            const fs::path attempt = r.run / "cells" / "001" / "attempt-1";
+            const std::string before = readFile(attempt / "record.json");
+            const Json rec = readJson(attempt / "record.json");
+            check(rec["state"].asString() == "failed" && rec["code"].asString() == code && rec["reply_sha256"].asString().empty(), what + "recorded under its own code, no song");
+            if (!known) check(readFile(attempt / "reply-1.txt") == "SONG 1" && readFile(attempt / "reply-3.txt") == "SONG 3" && !fs::exists(attempt / "reply-2.txt"), what + "every text that came is kept");
+            if (!known && !unknownClass)
+                check(rec["kept_files"].size() == 2 && rec["kept_files"].asArray()[0].asString() == "reply-1.txt" && rec["kept_files"].asArray()[1].asString() == "reply-3.txt" &&
+                          rec["next_action"].asString() == uncertainNextAction(1, {"reply-1.txt", "reply-3.txt"}, false),
+                      what + "the texts are named before the rerun: " + rec["next_action"].asString());
+            check(endNotKnown(cellStates(r.run).value()[0]) == !known && checkSecondPayment(r.run, 1, r.clock).ok() == known, what + "the yes is needed only when the end is not known");
+            r.planted.answer = [](int) { return ok("x"); };
+            RunOptions again;
+            again.rerunCell = 1;
+            const auto first = r.go(arm, pool(1), again);
+            if (known) {
+                check(first.ok() && r.planted.sends == 2 && accepted(r).empty(), what + "sent again without a yes, as before");
+                continue;
+            }
+            check(isRefusal(first) && r.planted.sends == 1 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  what + "refused, nothing is sent: " + (first.ok() ? first.value().state : first.error().code + " " + first.error().message));
+            again.acceptUncertain = true;
+            check(r.go(arm, pool(1), again).ok() && r.planted.sends == 2 && readFile(attempt / "record.json") == before, what + "with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tuncertain_accepted\t1\t1\tfailed\tattempt 2\n", what + "the event log says that the second send was accepted: " + accepted(r));
+        }
         {  // refused before it answered: nothing was paid, so nothing is asked, and a yes that isn't needed leaves no line
             Runner r;
             r.run = root / "paid-nothing";

@@ -481,10 +481,13 @@ bool FactoryRunPage::rerunSelected() {
         return refuse("factory.rerun", "only a held, failed, refused or uncertain cell is rerun");
     const int cell = cells_->item(r, 0)->text().toInt();
     std::optional<fac::UsageLimit> limit;  // MG-4745: read now, not from the table
+    bool uncertain = st == QLatin1String("uncertain");
     if (auto states = fac::cellStates(pathFromUtf8(panel_->runDir().toStdString())); states.ok())
-        for (const auto& c : states.value())
-            if (c.number == cell && fac::limitNeedsYes(c)) limit = c.usageLimit;  // MG-5423: the runner's rule
-    const bool uncertain = st == QLatin1String("uncertain");
+        for (const auto& c : states.value()) {
+            if (c.number != cell) continue;
+            if (fac::limitNeedsYes(c)) limit = c.usageLimit;  // MG-5423: the runner's rule
+            if (c.state == "failed" && fac::endNotKnown(c)) uncertain = true;  // MG-4409 amendment 001: failed, yet it may be paid for
+        }
     if (limit) {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeLimitRerunQuestion(this, cell, limit->answers > 0)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the cell was not sent again; nothing was sent");

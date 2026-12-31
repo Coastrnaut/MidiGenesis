@@ -764,6 +764,22 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
             const QString next = page->cells()->item(1, 5)->text();
             QVERIFY2(next.startsWith(QStringLiteral("Wait until")) && !next.contains(QStringLiteral("rerun")), qPrintable(next));
         }
+        // MG-4409 amendment 001: an output that can't be read to its end is a failed song, and may be paid for: the page asks here too.
+        for (const char* code : {"cli.malformed", "cli.uncertain"}) {
+            Json r = Json::parse(before).value();
+            r["state"] = Json("failed");
+            r["class"] = Json("malformed");
+            r["code"] = Json(code);
+            std::ofstream(recPath, std::ios::binary | std::ios::trunc) << r.dump();
+            page->refresh();
+            table->selectRow(1);
+            QCOMPARE(page->cells()->item(1, 3)->text(), QStringLiteral("failed"));
+            const int was = asked;
+            QVERIFY(!page->rerunSelected());
+            QCOMPARE(asked, was + 1);
+            QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+            QVERIFY(!fs::exists(fac::attemptFolder(run, 2, held + 1)));
+        }
         plant(0);
         QVERIFY(!fac::cellStates(run).value()[1].usageLimit->answers);
         for (const bool paid : {true, false}) {

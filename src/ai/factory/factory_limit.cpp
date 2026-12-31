@@ -5,6 +5,7 @@
 #include <ctime>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 
@@ -130,6 +131,10 @@ std::optional<UsageLimit> usageLimitOf(const fs::path& attemptDir, const Json& r
 }
 
 bool limitNeedsYes(const CellState& s) { return s.attempt > 0 && s.usageLimit && s.usageLimit->answers != 0; }
+
+bool endNotKnown(const CellState& s) {
+    return s.attempt > 0 && (s.state == "uncertain" || (s.state == "failed" && !s.usageLimit && (cliEndUnknown(s.code) || s.code == "cli.malformed")));
+}
 
 std::string paidPartMessage(const UsageLimit& u, int cell, const std::string& folder) {
     std::string s = "cell " + std::to_string(cell) + " was stopped by " + cliLimitName(u.limit);

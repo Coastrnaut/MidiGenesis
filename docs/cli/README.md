@@ -952,7 +952,9 @@ printed; an attempt with no outcome is `uncertain` and is sent again only by `fa
 the same request. Such a song may already have been paid for, so `factory rerun` first refuses it (`factory.rerun_uncertain`,
 exit 2, before any program starts; nothing is sent). Check your account first; then add
 `--pay-again` to send it once more. The run's `events.log` then gets a line `uncertain_accepted` that names both
-attempts. A held, failed or refused song needs no option for that, unless a usage limit stopped it after an answer (`factory.rerun_paid_part`, above;
+attempts. The same holds for a song that is recorded as `failed` because Claude Code's output could not be read to its end (`cli.malformed`), held no
+result (`cli.uncertain`) or ended with an error of an unknown kind (`cli.unknown_error`): its answer may be paid for. The texts that came are kept as `reply-1.txt` and so on;
+the record names them (`kept_files`, or `stopped_text` when the batch stopped), and the next step names them for the first two codes. Another held, failed or refused song needs no option for that, unless a usage limit stopped it after an answer (`factory.rerun_paid_part`, above;
 its line in `events.log` is `paid_part_accepted`), `rerun --dry-run` says when the option is needed, every other
 `factory` command refuses the option, and `factory run` never asks: it goes on with the other songs. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
