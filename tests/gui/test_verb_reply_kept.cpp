@@ -2894,7 +2894,8 @@ void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing_data() {
 }
 
 // MG-4447 US2: a Write whose song could not be stored on the run's draft line is refused before the send: the reason is said,
-// Send is off, and no provider is started and no request made.
+// and no provider is started and no request made. Without a preview Send is off; a preview that was there stays (MG-4740), nothing
+// goes out by itself when the song can be stored again, and Send then sends once.
 // [planted: plants-4447 p3 (no check before the send) makes the first two rows send once]
 void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing() {
     QFETCH(bool, claudeCode);
@@ -2927,12 +2928,20 @@ void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing() {
     const QString why = brief->statusText();
     QVERIFY(!brief->confirmSend());
     const QString status = refusal == "read-only after the preview" ? brief->statusText() : why;
-    const QString code = refusal == "locked" ? QStringLiteral("ws.service.not_permitted") : QStringLiteral("ws.service.read_only");
+    const QString code = refusal == "locked" ? QStringLiteral("proof_e.locked") : QStringLiteral("ws.service.read_only");
     QVERIFY2(status.contains(code), qPrintable(status));
-    if (refusal != "read-only") QVERIFY2(status.contains(QStringLiteral("nothing was sent")), qPrintable(status));
-    QVERIFY(!brief->sendButton()->isEnabled());
+    if (refusal != "read-only") QVERIFY2(status.contains(QStringLiteral("Nothing was sent")), qPrintable(status));
     QCOMPARE(route.requests(), 0);
     QCOMPARE(dumpOf(*s.svc), before);
+    if (refusal != "read-only after the preview") {
+        QVERIFY(!brief->sendButton()->isEnabled());
+        return;
+    }
+    s.store.setReadOnly(false);
+    QTest::qWait(50);
+    QCOMPARE(route.requests(), 0);
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(route.requests(), 1);
 }
 
 // MG-4447 FR-009: an empty song writes as before: one send, the song on the run's draft line, main unchanged.

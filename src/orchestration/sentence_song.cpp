@@ -60,6 +60,12 @@ Status lockIn(ws::WorkspaceService& service, const std::vector<std::string>& bra
     return okStatus();
 }
 
+// MG-4447: a song that is open read-only can store neither a brief nor a song, so nothing is paid for. Reading alone, as below,
+// would not show it.
+Status readOnlyIn(const ws::WorkspaceService& service) {
+    return service.readOnly() ? Status::fail("ws.service.read_only", "the song is open read-only, so the AI's answer could not be stored") : okStatus();
+}
+
 Error notSent(const Error& why) { return Error{why.code, why.message + ". Nothing was sent"}; }
 
 Status refuseLocked(ws::WorkspaceService& service, const std::vector<std::string>& branches) {
@@ -77,6 +83,7 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
     for (const auto& s : run.steps.asArray())
         if (s["step"].asString() == step) return Status::fail("proof_e.step_done", std::string("this run already sent its ") + step + "; start a new run");
     if (run.sends >= kMaxSends) return Status::fail("proof_e.send_limit", "this run has used its " + std::to_string(kMaxSends) + " sends");
+    if (auto st = readOnlyIn(service); !st.ok()) return notSent(st.error());  // MG-4447: before the AI brief too
     return refuseLocked(service, {"main", run.branch});
 }
 
@@ -84,8 +91,7 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
 // with a stand-in (an empty song by the run's writer) that is staged and never written. Asked before Write's request is
 // shown and again right before it is sent, so a store that would be refused costs no request.
 Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
-    if (service.readOnly())  // staging reads only; the store itself would refuse it
-        return Status::fail("ws.service.read_only", "the song is open read-only, so the AI's song could not be stored; nothing was sent");
+    if (auto st = readOnlyIn(service); !st.ok()) return notSent(st.error());
     auto head = service.snapshot(run.branch);
     if (!head.ok()) return head.error();
     Composition standIn;
@@ -102,8 +108,7 @@ Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
     req.ownRun = run.id;
     auto staged = service.stage(req, ws::Actor::agent("writer"));
     if (!staged.ok())
-        return Status::fail(staged.error().code, "the AI's song could not be stored on this run's draft line (" + staged.error().message +
-                                                     "); nothing was sent");
+        return notSent(Error{staged.error().code, "the AI's song could not be stored on this run's draft line (" + staged.error().message + ")"});
     return okStatus();
 }
 
@@ -217,7 +222,10 @@ void endRun(ws::WorkspaceService& service, const Run& run) {
 
 }  // namespace
 
-Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) { return lockIn(service, {"main", run.branch}); }
+Status lockBeforeSend(ws::WorkspaceService& service, const Run& run) {
+    if (auto st = readOnlyIn(service); !st.ok()) return st;  // MG-4447
+    return lockIn(service, {"main", run.branch});
+}
 
 Result<Run> startRun(ws::WorkspaceService& service, std::string backend, bool mock, const ws::Actor& person) {
     Status whole = okStatus();
