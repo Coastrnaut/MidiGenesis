@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [ ] T016 [P] One sentence in docs/guides/quickstart.md: the newest choice decides
-- [ ] T017 Planted faults, each red alone and green after: old order in `toolbarTarget`; the same bars dragged again don't count; a derived range counts as a choice; the range's tracks with the empty Lead; the lock isn't a stop; "widened" for the track; the range line missing in the preview; the inspector shows the old note; a click on a selected note doesn't count
+- [ ] T017 Planted faults, each red alone and green after: old order in `toolbarTarget`; the same bars dragged again don't count; a derived range counts as a choice; the range's tracks with the empty Lead; the lock isn't a stop; "widened" for the track; the range line missing in the preview; the inspector shows the old note; a click on a selected note doesn't count; Create reads the selection again
 - [ ] T018 Run the tests of quickstart.md and `ctest --preset agent-ninja-product`
 
 ## Dependencies

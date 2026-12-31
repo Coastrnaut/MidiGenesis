@@ -102,7 +102,8 @@ A person clicks a note, later selects other bars and starts an AI action. It wor
 - **FR-004**: With the range newest, the target's tracks MUST be the range's tracks that have a note starting in its bars; if none has, all the range's tracks. The request's
   record names the same tracks.
 - **FR-005**: The preview, the request that is sent, the inspector and the timeline MUST name the same bars. With notes newest, the timeline says that its bars are not in use.
-- **FR-006**: If the newest part can't be used because its tracks are locked, the toolbar action MUST stop with the reason and MUST NOT take another target.
+- **FR-006**: If the newest part can't be used because all its tracks are locked, the toolbar action MUST stop with the reason and MUST NOT take another target.
+  If only some of its tracks are locked, the action MUST work on the others, leave the locked ones alone and name them, as today.
 - **FR-007**: While the range is newest, the inspector's title is the range, its list names the tracks that have notes there when not all have, and the menu lists the section
   entries first. The entries for the notes chosen before then name their bars.
 - **FR-008**: "Widened to whole bars" MUST be said only for the section target that comes from the selected range and isn't on bar lines.
