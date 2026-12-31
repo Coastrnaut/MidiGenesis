@@ -393,6 +393,8 @@ public:
     // shown; after a change of the branch those of that branch. The text for `drafts` names the version shown.
     std::vector<ws::UnreadableDraftNote> unreadableDrafts() const;
     QString unreadableDraftsText(const std::vector<ws::UnreadableDraftNote>& drafts) const;
+    // The saved text of the branch shown could not be checked: the sentence about it; else empty. draft() gives nothing of it then.
+    QString uncheckedDraftsText() const;
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
     Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)

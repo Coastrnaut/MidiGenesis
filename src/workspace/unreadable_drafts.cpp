@@ -111,4 +111,11 @@ std::string unreadableDraftsStatus(const std::vector<UnreadableDraftNote>& draft
     return std::to_string(drafts.size()) + " saved drafts could not be read; what is stored of them is kept.";
 }
 
+std::string uncheckedDraftsText(const std::string& reason, std::uint64_t sequence) {
+    return "The saved drafts of this branch could not be checked (" + reason +
+           "). What is stored of them is kept in the song folder. The song you hear is version #" + std::to_string(sequence) + ".";
+}
+
+std::string uncheckedDraftsStatus() { return "The saved drafts of this branch could not be checked."; }
+
 }  // namespace mg::ws

@@ -2712,6 +2712,15 @@ void MainWindow::showRestoredTexts() {
 // opening, with the older draft that is shown instead; the status line has a few words about it each time its branch is shown.
 void MainWindow::showUnreadableDrafts(bool opening) {
     if (opening) warnedDrafts_.clear();
+    if (const QString unchecked = doc_->uncheckedDraftsText(); !unchecked.isEmpty())
+        QTimer::singleShot(0, this, [this, unchecked] {
+            if (auto* hub = findChild<NotificationHub*>()) {
+                auto notice = mg::shell::statusNotice(unchecked.toStdString());
+                notice.severity = mg::shell::Severity::Warning;
+                hub->center().post(std::move(notice));
+            }
+            addToStatus(QString::fromStdString(ws::uncheckedDraftsStatus()));
+        });
     const auto drafts = doc_->unreadableDrafts();
     if (drafts.empty()) return;
     std::vector<ws::UnreadableDraftNote> fresh;

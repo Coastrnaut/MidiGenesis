@@ -98,6 +98,7 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
     ws::RestoredTexts restored;                          // MG-5220: about the drafts that `checkpoints` was opened with
     std::vector<ws::UnreadableDraftNote> unreadable;     // MG-4743
+    std::optional<Error> unchecked;                      // MG-4743: the look at the typed text failed; nothing of it is shown
     std::unique_ptr<ws::JournalMaintainer> journal;      // MG-344: own thread and connection; never the studio's
     std::optional<ws::BackupScheduler> backups;          // MG-348: refers to store
     QString dir;                                         // absolute workspace folder
@@ -1417,6 +1418,7 @@ Status StudioDocument::saveDraftOn(const QString& branchId, const QString& key, 
     if (!ws_ || branchId == activeBranchId()) return saveDraft(key, text, true);
     auto other = ws::CheckpointScheduler::create(*ws_->service, branchId.toStdString(), nullptr, {}, clock_.elapsed());
     if (!other.ok()) return other.error();
+    if (other->heldBack()) return *other->heldBack();  // MG-4743: nobody sees that an older text would stand for a damaged one
     if (auto st = other->setDraft(key.toStdString(), text.toStdString()); !st) return st;
     auto r = other->stage(clock_.elapsed());
     return r.ok() ? okStatus() : Status(r.error());
@@ -1447,6 +1449,10 @@ QString StudioDocument::unreadableDraftsText(const std::vector<ws::UnreadableDra
     return qs(ws::unreadableDraftsText(drafts, shown.branch.name, shown.revision.sequence));
 }
 
+QString StudioDocument::uncheckedDraftsText() const {
+    return ws_ && ws_->unchecked ? qs(ws::uncheckedDraftsText(ws_->unchecked->message, ws_->bridge->head().revision.sequence)) : QString();
+}
+
 std::optional<QString> StudioDocument::draft(const QString& key) const {
     if (!ws_) return std::nullopt;
     auto d = ws_->checkpoints->draft(key.toStdString());
@@ -1465,6 +1471,7 @@ Status StudioDocument::setCheckpointInterval(qint64 intervalMs) {
     if (auto st = ws::validateCheckpointOptions(o); !st) return st;
     auto next = ws::CheckpointScheduler::create(*ws_->service, ws_->bridge->branch(), &ws_->tracker, o, clock_.elapsed());
     if (!next.ok()) return next.error();
+    if (ws_->unchecked) next->holdBack(*ws_->unchecked);  // MG-4743
     for (const auto& [k, v] : ws_->checkpoints->bundle().all()) (void)next->setDraft(k, v);  // keep unsaved changes dirty
     ws_->checkpoints.reset();
     ws_->checkpoints.emplace(std::move(next).take());
@@ -1879,6 +1886,28 @@ void startOnShownBranch(ws::WorkspaceService& service, ws::CheckpointScheduler& 
     if (known.ok() && known.value() && *known.value() == branchId) return;
     (void)service.setViewPreference(kShownBranchScope, kShownBranchKey, branchId);
 }
+
+// MG-5220, MG-4743: what is to be said about the typed text of a branch, before this window's start mark. The music never waits for it:
+// when the text can't be checked, nothing of it is shown, its records stay as they are, and `unchecked` says why.
+struct TypedText {
+    ws::RestoredTexts restored;
+    std::vector<ws::UnreadableDraftNote> unreadable;
+    std::optional<Error> unchecked;
+};
+TypedText lookAtTypedText(ws::WorkspaceService& service, const std::string& branch, ws::CheckpointScheduler& checkpoints) {
+    const auto failed = [&](const Error& why) {
+        checkpoints.holdBack(why);
+        TypedText none;
+        none.unchecked = why;
+        return none;
+    };
+    if (const auto& held = checkpoints.heldBack(); held && !ws::isDamageCode(held->code)) return failed(Error(*held));
+    auto restored = ws::restoredTexts(service, branch);
+    if (!restored.ok()) return failed(restored.error());
+    auto unreadable = ws::unreadableDrafts(service, branch, restored.value());
+    if (!unreadable.ok()) return failed(unreadable.error());
+    return {std::move(restored).take(), std::move(unreadable).take(), std::nullopt};
+}
 }  // namespace
 
 bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* selection, QString* error) {
@@ -1900,10 +1929,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     auto cps = ws::CheckpointScheduler::create(*ws_->service, target->branch.id.str(), &ws_->tracker, ws_->checkpoints->options(),
                                                clock_.elapsed());
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
-    auto restored = ws::restoredTexts(*ws_->service, target->branch.id.str());  // MG-5220: before this window's start mark
-    if (!restored.ok()) return fail(qs(restored.error().code), qs(restored.error().message), error);
-    auto unreadable = ws::unreadableDrafts(*ws_->service, target->branch.id.str(), restored.value());  // MG-4743
-    if (!unreadable.ok()) return fail(qs(unreadable.error().code), qs(unreadable.error().message), error);
+    TypedText typed = lookAtTypedText(*ws_->service, target->branch.id.str(), cps.value());
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
     const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
@@ -1915,8 +1941,9 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
-    ws_->restored = std::move(restored).take();
-    ws_->unreadable = std::move(unreadable).take();
+    ws_->restored = std::move(typed.restored);
+    ws_->unreadable = std::move(typed.unreadable);
+    ws_->unchecked = std::move(typed.unchecked);
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -2016,15 +2043,15 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
-    auto restored = ws::restoredTexts(*link->service, link->bridge->branch());  // MG-5220: before this window's start mark
-    if (!restored.ok()) return restored.error();
-    link->restored = std::move(restored).take();
-    auto unreadable = ws::unreadableDrafts(*link->service, link->bridge->branch(), link->restored);  // MG-4743
-    if (!unreadable.ok()) return unreadable.error();
-    link->unreadable = std::move(unreadable).take();
-    for (const auto& bad : damage_.drafts)  // of the whole song, from the check
-        if (std::none_of(link->unreadable.begin(), link->unreadable.end(), [&](const auto& known) { return known.record.id == bad.record.id; }))
-            link->unreadable.push_back(bad);
+    TypedText typed = lookAtTypedText(*link->service, link->bridge->branch(), *link->checkpoints);
+    link->restored = std::move(typed.restored);
+    link->unreadable = std::move(typed.unreadable);
+    link->unchecked = std::move(typed.unchecked);
+    for (auto bad : damage_.drafts) {  // of the whole song, from the check
+        if (std::any_of(link->unreadable.begin(), link->unreadable.end(), [&](const auto& known) { return known.record.id == bad.record.id; })) continue;
+        if (link->unchecked && bad.record.branch == link->bridge->branchId()) bad.older.reset();  // no older one is shown
+        link->unreadable.push_back(std::move(bad));
+    }
     std::stable_sort(link->unreadable.begin(), link->unreadable.end(),
                      [](const auto& a, const auto& b) { return a.record.createdAt.ms > b.record.createdAt.ms; });
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.

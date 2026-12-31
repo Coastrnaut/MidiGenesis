@@ -37,5 +37,8 @@ inline constexpr std::size_t kUnreadableDraftsNamed = 3;  // the others are coun
 std::string unreadableDraftsText(const std::vector<UnreadableDraftNote>& drafts, std::string_view shownBranch, std::uint64_t sequence);
 // The same in a few words, for the status line.
 std::string unreadableDraftsStatus(const std::vector<UnreadableDraftNote>& drafts);
+// When the look at the drafts itself fails: nothing of them is shown, and the song opens all the same.
+std::string uncheckedDraftsText(const std::string& reason, std::uint64_t sequence);
+std::string uncheckedDraftsStatus();
 
 }  // namespace mg::ws

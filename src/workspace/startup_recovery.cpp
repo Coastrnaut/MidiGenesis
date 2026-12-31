@@ -79,23 +79,20 @@ Result<RecoveryScan> scanRecovery(WorkspaceService& service, std::string_view br
         if (!cp.ok()) return cp.error();
         if (cp.value()) s.checkpoint = CheckpointInfo{*cp.value(), std::nullopt};
     }
-    if (s.checkpoint && s.checkpoint->record.draftHash) {  // drafts that can't be read never stop the scan (MG-4387)
-        auto draft = service.draftOf(s.checkpoint->record);
-        if (draft.ok()) s.checkpoint->draft = std::move(draft).take();
-        else if (draft.error().code.rfind("ws.blob.", 0) != 0) return draft.error();
-    }
+    if (s.checkpoint && s.checkpoint->record.draftHash)  // drafts that can't be read never stop the scan (MG-4387)
+        if (auto draft = service.draftOf(s.checkpoint->record); draft.ok()) s.checkpoint->draft = std::move(draft).take();
     // MG-2454: the saved score's time apart from the draft's, and the draft items with the checkpoint they come from.
     s.headTime = s.head.revision.createdAt;
     if (s.checkpoint) {
         const UtcTime at = s.checkpoint->record.createdAt;
         const std::int64_t seconds = (at.ms - s.headTime.ms) / 1000;  // truncated toward zero
         s.draftAge = DraftAge{seconds > 0 ? DraftAgeClass::Newer : seconds < 0 ? DraftAgeClass::Older : DraftAgeClass::Same, seconds, at};
-        auto stored = storedDrafts(service, branch);  // MG-4387: not always those of the newest checkpoint
-        if (!stored.ok()) return stored.error();
-        for (const auto& [key, text] : stored.value().bundle.all()) {
-            if (s.restoredItems.size() == kRecoveryListLimit) break;
-            s.restoredItems.push_back(RestoredItem{key, stored.value().record->id, stored.value().record->createdAt});
-        }
+        // MG-4387: not always those of the newest checkpoint. MG-4743: when they can't be checked, none is listed and the scan goes on.
+        if (const auto stored = storedDrafts(service, branch); stored.ok())
+            for (const auto& [key, text] : stored.value().bundle.all()) {
+                if (s.restoredItems.size() == kRecoveryListLimit) break;
+                s.restoredItems.push_back(RestoredItem{key, stored.value().record->id, stored.value().record->createdAt});
+            }
     }
 
     // Sessions and tasks (read-only loads through the MG-359 service).
