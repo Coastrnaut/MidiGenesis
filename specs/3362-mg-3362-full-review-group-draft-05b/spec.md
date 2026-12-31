@@ -12,6 +12,8 @@ control moves its metric; planted inert control detected". Source asks: P-E-0158
   (complexity - 0.5) x 0.6, within 0 to 1. A GUI test checks that the song changes, but nothing measures by how much, or
   checks that nothing else moves.
 - MG-653 sweeps each drum engine's energy, to find dead zones (`core.r6_energy_response`).
+- MG-894: section energy also scales the velocity of every engine's notes. That is why loudness can move while the number of notes
+  stays the same, and why loudness takes no part in the verdict here.
 - MG-929 holds a Spearman rank correlation and E43's 0.8 threshold, for level sets. These are degradations, not steering
   controls.
 - No harness sweeps a person-facing steering control over settings, seeds and presets, and checks both that its target moves
@@ -28,6 +30,8 @@ The draft's three rows map as follows:
 - Complexity against rho >= 0.8, and a shuffled-setting fixture below it: US1 scenarios 1 and 2;
 - off-target fields stay unchanged, and a planted tempo control fails: US2 scenario 2;
 - the inert control is caught: US2 scenario 1.
+
+A **cell** is one preset and one seed, with its songs at every setting.
 
 ## Clarifications
 
@@ -95,7 +99,8 @@ The sweep fails a control that does nothing, and a control that moves a field it
 
 **Why this priority**: both asks require the planted failures to be caught.
 
-**Independent Test**: two planted controls, used only by the test.
+**Independent Test**: planted controls, used only by the test: one that changes nothing, ones that move a field they must not touch, and
+one whose songs cannot be made.
 
 **Acceptance Scenarios**:
 
@@ -127,7 +132,8 @@ The sweep fails a control that does nothing, and a control that moves a field it
   - its target observable and the expected sign;
   - its off-target fields.
 
-  The shipped table holds `complexity` (the MG-2791 dial) and the request's section `energy`.
+  The shipped table holds `complexity` (the MG-2791 dial) and the request's section `energy`. The expected sign of both is positive: a
+  higher setting is expected to give more notes per bar.
 - **FR-002**: `studio lab sweep [--control ID] [--settings 5] [--seeds 8] [--presets P1,P2,P3]` MUST:
   - make each song offline, with the native engine only;
   - compute the target observable and the off-target fields of every song;

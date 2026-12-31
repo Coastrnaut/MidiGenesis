@@ -25,7 +25,7 @@
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria -- FR-001/002 to US1, FR-003/004 to US2, FR-005/006 to SC-003 and the decision 325 rule. -- **text changed 12-31, to be read again**
-- [x] User scenarios cover primary flows -- US1 is the primary sweep; US2 covers the failures.
+- [ ] **text changed 12-31, to be read again** User scenarios cover primary flows -- US1 is the primary sweep; US2 covers the failures.
 - [ ] Feature meets measurable outcomes defined in Success Criteria -- The SCs are traced through the AC table and the draft rows. -- **text changed 12-31, to be read again**
 - [ ] No implementation details leak into specification -- Same as the first item. -- **text changed 12-31, to be read again**
 
