@@ -39,6 +39,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/written_folder.h"
+#include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
@@ -127,7 +128,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"candidate", {{"id", "from", "branch", "note", "out"}, {"overwrite", "json"}}},  // MG-4145
         {"take-history", {{"task"}, {"json"}}},  // MG-2470
         {"validate", {{}, {"json"}}},
-        {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
+        {"export", {{"out", "branch", "revision", "format", "ports"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
         {"backup", {{"label", "into"}, {"json"}}},
         {"restore", {{"into"}, {"json"}}},
@@ -228,8 +229,9 @@ int usage(std::ostream& o) {
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws take-history DIR [--task ID] [--json]   (every request of one AI task and its retries; without --task: the tasks)\n"
          "  midigenesis_ws validate DIR [--json]\n"
-         "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
-         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json)\n"
+         "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--ports N] [--overwrite] [--json]\n"
+         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json;\n"
+         "                 --ports: a song from several MIDI ports as FILE-port1.mid, FILE-port2.mid and so on)\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
@@ -936,6 +938,13 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "an archive holds the whole song with every version; leave out --branch and --revision"}, kExitUsage);
     if (a.has("compact") && format != "archive")  // MG-3851
         return refuse(c, {"ws.cli.usage", "--compact applies only to a whole-song archive (.mgarchive)"}, kExitUsage);
+    std::uint64_t ports = 1;  // MG-4868
+    if (a.has("ports")) {
+        if (format != "mid") return refuse(c, {"ws.cli.usage", "--ports is for a MIDI file (--format mid)"}, kExitUsage);
+        auto n = wholeOption(a, "ports", 1, 32);
+        if (!n.ok()) return refuse(c, n.error(), kExitUsage);
+        ports = n.value();
+    }
     if (format == "archive" && lowerExt(target) != kArchiveExtension)
         return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
     if (a.has("format")) {  // MG-1787: the name must end with one of the format's own extensions; checked before any disk access
@@ -958,8 +967,8 @@ int cmdExport(Ctx& c, const Args& a) {
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
     if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
         return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
-    if (fs::exists(target, ec) && !a.has("overwrite"))
-        return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
+    const auto exists = [&] { return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"}); };
+    if (ports == 1 && fs::exists(target, ec) && !a.has("overwrite")) return exists();  // with more ports the names are known below
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
     if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
@@ -982,22 +991,63 @@ int cmdExport(Ctx& c, const Args& a) {
     snap->envelope.score = withPresentPrivateMarks(std::move(snap->envelope.score), marks);
     const Composition& score = snap->envelope.score;
 
+    // MG-4868: a part from the second MIDI port of its source file would share a channel with a part of the first port in one
+    // file, so such a song goes through the channel plan of `midigenesis export`: one file per port, or a refusal.
+    std::vector<exporter::PlannedFile> portFiles;
+    if (format == "mid" && std::any_of(score.tracks.begin(), score.tracks.end(), [](const Track& t) { return t.sourcePort > 0 && t.channel == t.sourceChannel; })) {
+        exporter::PlannedExportOptions po;
+        po.ports = static_cast<int>(ports);
+        auto planned = exporter::exportMidiPlanned(score, pathToUtf8(target), po);
+        if (!planned.ok()) {
+            Error e = planned.error();
+            po.ports = 32;
+            if (const auto wide = exporter::exportMidiPlanned(score, pathToUtf8(target), po); wide.ok())
+                e.message += "; --ports " + std::to_string(wide->plan.ports) + " writes one file for each port";
+            return refuse(c, e, kExitExport);
+        }
+        portFiles = std::move(planned->files);
+        std::vector<std::string> names;
+        for (const auto& f : portFiles) {
+            if (insideDir(pathFromUtf8(f.name), pathFromUtf8(dir)))
+                return refuse(c, insideError(f.name, dir, "exports are copies and are never written inside the workspace directory; choose a path outside it"));
+            names.push_back(f.name);
+        }
+        if (const auto there = existingFiles(names); !there.empty() && !a.has("overwrite")) {
+            std::string list;
+            for (const auto& n : there) list += (list.empty() ? "" : ", ") + pathToUtf8(pathFromUtf8(n).filename());
+            return refuse(c, {"ws.cli.exists", "already there: " + list + "; nothing was written; pass --overwrite to replace"});
+        }
+    }
+    if (portFiles.empty() && ports > 1 && fs::exists(target, ec) && !a.has("overwrite")) return exists();
+
     std::string bytes;
+    std::uint64_t written = 0;  // bytes of all files
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid export (stderr and --json)
     if (format == "mgproj") {
         bytes = projectText(score);
         if (auto st = checkProjectText(bytes); !st.ok()) return refuse(c, st.error(), kExitExport);  // MG-4922
     } else if (format == "json") {
         bytes = toJson(score).dump();  // the canonical score bytes of the version (hash = its score hash)
-    } else {
+    } else if (portFiles.empty()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3, &midiReport));
         bytes.assign(smf.begin(), smf.end());
     }
-    if (bytes.empty()) return refuse(c, {"ws.cli.export", "the export produced no data; nothing was written"}, kExitExport);
+    if (bytes.empty() && portFiles.empty()) return refuse(c, {"ws.cli.export", "the export produced no data; nothing was written"}, kExitExport);
     // Temporary sibling + rename: an interrupted export never leaves a partial target (no .bak copy).
-    if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
-        return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
-    exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    if (portFiles.empty()) {
+        if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
+            return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
+        written = bytes.size();
+        exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    } else {
+        std::vector<FileToWrite> set;
+        for (const auto& f : portFiles) {
+            set.push_back({f.name, std::string(f.bytes.begin(), f.bytes.end())});
+            written += f.bytes.size();
+        }
+        if (auto s = writeFilesTogether(set); !s.ok()) return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
+        for (const auto& f : portFiles) exporter::printMidiExportReport(c.err, pathToUtf8(pathFromUtf8(f.name).filename()), f.midiReport);
+    }
     const std::string note = privateFileNote(marks);
     if (!note.empty()) c.err << "private_parts: " << note << "\n";
     // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
@@ -1008,8 +1058,19 @@ int cmdExport(Ctx& c, const Args& a) {
         j["revision"] = snap->revision.id.str();
         j["scoreHash"] = snap->revision.scoreHash;
         j["format"] = format;
-        j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
-        if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        j["bytes"] = Json(written);
+        if (!portFiles.empty()) {  // MG-4868: one entry per port, each with its own report
+            Json files = Json::array();
+            for (const auto& f : portFiles) {
+                Json one = Json::object();
+                one["file"] = f.name;
+                one["port"] = Json(static_cast<std::int64_t>(f.port + 1));
+                one["bytes"] = Json(static_cast<std::uint64_t>(f.bytes.size()));
+                one["export_report"] = exporter::midiExportReportJson(f.midiReport);
+                files.push(std::move(one));
+            }
+            j["files"] = std::move(files);
+        } else if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
         if (!note.empty()) j["private_parts"] = note;
         if (!muted.empty()) {
             Json m = Json::array();
@@ -1020,7 +1081,9 @@ int cmdExport(Ctx& c, const Args& a) {
     } else {
         for (const auto& line : muted) c.out << "muted_part: " << line << "\n";
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
-              << bytes.size() << " bytes)\n";
+              << written << " bytes)\n";
+        for (const auto& f : portFiles)
+            c.out << "port " << f.port + 1 << ": " << pathToUtf8(pathFromUtf8(f.name).filename()) << " (" << f.bytes.size() << " bytes)\n";
     }
     return kExitOk;
 }
@@ -1473,7 +1536,8 @@ int cmdImport(Ctx& c, const Args& a) {
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
                           kExitUsage);
     }
-    const midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
+    open.keepFileSounds = true;  // MG-4868
     if ((open.lenient || open.estimate) && format != LegacyFormat::Midi)
         return refuse(c, {"ws.import.midi_only", "--lenient and --estimate are for MIDI files"}, kExitUsage);
     std::vector<std::string> sources = a.positional;

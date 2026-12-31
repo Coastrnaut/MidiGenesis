@@ -1042,12 +1042,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             c.sections.push_back(std::move(s));
         }
     }
+    // MG-4868: the last program at tick 0 for each port and channel, over all file tracks; the songs of a format 2 file share none.
+    std::map<std::pair<int, int>, int> openingPrograms;
+    std::set<std::pair<int, int>> playedChannels;
+    if (options.keepFileSounds) {
+        rep.sounds.emplace();
+        for (const auto& track : smf.tracks) {
+            const auto portMeta = std::find_if(track.events.begin(), track.events.end(),
+                                               [](const RawEvent& e) { return e.isMeta() && e.metaType == 0x21 && e.data.size() == 1; });
+            const int filePort = portMeta == track.events.end() ? 0 : portMeta->data[0];
+            for (const auto& e : track.events) {
+                if (e.isMeta() || e.isSysEx() || e.kind() != 0xC0) continue;
+                rep.sounds->named = true;
+                if (e.tick == 0 && smf.format != 2) openingPrograms[{filePort, e.channel()}] = e.data[0];
+            }
+        }
+    }
     // Pass 2: channel events per (source track, channel) -> canonical tracks.
     for (std::size_t ti = 0; ti < smf.tracks.size(); ++ti) {
         const std::size_t tracksBefore = c.tracks.size();  // MG-3581: whether this file track gave a score track
         std::string name;
         std::map<int, Track> byChannel;
         std::set<int> hasProgram;  // channels that have had a program change
+        std::set<int> opensWithProgram;  // MG-4868: channels whose first program change stands at tick 0
         std::map<std::pair<int, int>, std::deque<std::pair<Tick, int>>> open;  // (ch,pitch) -> (start,vel)
         Tick lastTick = 0;
         int port = -1;  // MG-3591: the first MIDI port meta (FF 21) of this file track; none means port 0
@@ -1108,8 +1125,10 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             } else if (kind == 0xC0) {
                 // F3-05: the first tick-0 program is the track program even after tick-0 controls (bank select).
                 const bool firstProgram = hasProgram.insert(ch).second;
-                if (e.tick == 0 && firstProgram) tr.program = e.data[0];
-                else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
+                if (e.tick == 0 && firstProgram) {
+                    tr.program = e.data[0];
+                    opensWithProgram.insert(ch);
+                } else tr.controls.push_back({e.tick, ControlType::ProgramChange, e.data[0], 0});
             } else if (kind == 0xB0) {
                 tr.controls.push_back({e.tick, ControlType::ControlChange, e.data[0], e.data[1]});
             } else if (kind == 0xE0) {
@@ -1140,6 +1159,14 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
+            if (rep.sounds) {
+                playedChannels.insert({std::max(port, 0), ch});
+                if (opensWithProgram.count(ch) == 0) {
+                    const auto opening = openingPrograms.find({std::max(port, 0), ch});
+                    if (opening != openingPrograms.end() && (changesProgram || !tr.notes.empty())) rep.sounds->parts.push_back({tr.id, opening->second});
+                    else if (changesProgram) rep.sounds->parts.push_back({tr.id, -1});
+                }
+            }
             if (const auto marked = markedRole(smf.tracks[ti], ch)) {
                 tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
             } else {
@@ -1221,6 +1248,13 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             c.tracks.push_back(std::move(lane));
         }
     }
+    std::string unplayed;  // MG-4868: channels that get a program at tick 0 and have no part
+    for (const auto& [place, program] : openingPrograms)
+        if (playedChannels.count(place) == 0)
+            unplayed += (unplayed.empty() ? "" : ", ") + (place.first > 0 ? "port " + std::to_string(place.first + 1) + ": " : std::string()) +
+                        std::to_string(place.second + 1);
+    if (!unplayed.empty())
+        rep.warnings.push_back({kProgramUnused, "the file sets instruments on channels that no part plays: " + unplayed + "; they are not kept", -1, 0, {}});
     readChordMarks(smf, c, rep);
     readDeclarationMarks(smf, c, rep);  // MG-2421
     readPlanMarks(smf, c, rep);  // MG-2723

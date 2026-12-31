@@ -454,6 +454,8 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
 
 // MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
 Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr); }  // MG-2742: import warnings too
+// MG-4868: `export` keeps the instruments that other tracks of a MIDI file set; analysis reads as before.
+Result<Composition> loadForExport(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr, true); }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
@@ -1451,7 +1453,7 @@ int cmdExportPlanned(const Args& a) {
         po.ports = std::stoi(v);
     }
     if (a.has("no-source-routes")) po.keepSourceRoutes = false;
-    auto c = loadAny(a.positional[0]);
+    auto c = loadForExport(a.positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     // MG-2205: --routing R.json maps each role to an instrument, channel and program. A missing file is written from the
     // song (after every check passed); an existing one is only read. Without the option nothing below changes the song.
@@ -1529,7 +1531,7 @@ int cmdExport(const Args& a) {
     if (a.has("ports") || a.has("no-source-routes") || a.has("routing"))
         return fail(2, "--ports, --no-source-routes and --routing go with --out (MIDI export), not with --dir");
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
-    auto c = loadAny(a.positional[0]);
+    auto c = loadForExport(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     exporter::BundleOptions bo;
     bo.renderAudio = !a.has("no-audio");

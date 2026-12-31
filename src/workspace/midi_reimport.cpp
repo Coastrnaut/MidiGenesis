@@ -46,11 +46,11 @@ std::vector<std::string> leftOut(const Composition& before, const Composition& a
     return names;
 }
 
-// The version's own MIDI export, read back by the same reader as the imported file.
-Result<Composition> exportedAndRead(const Composition& score) {
-    auto own = midi::openSong(midi::writeSmf(midi::compositionToSmf(score)));
+// The version's own MIDI export, read back by the same reader as the imported file (MG-4868: with its sounds and tuning).
+Result<Composition> exportedAndRead(const Composition& score, const std::string& path, const midi::OpenOptions& open) {
+    auto own = readLegacyMidiBytes(midi::writeSmf(midi::compositionToSmf(score)), path, open);
     if (!own.ok()) return own.error();
-    return std::move(own->song);
+    return std::move(own->envelope.score);
 }
 
 // MG-2319: the version's own score, read back by the same reader as the imported score.
@@ -70,7 +70,9 @@ bool sameMidiMusic(const Composition& a, const Composition& b) {
 Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person, bool markPrivate) {
     using R = Result<MidiReimport>;
     const bool score = exporter::isScorePath(path);  // MG-2319
-    auto read = readLegacy(path, score ? LegacyFormat::MusicXml : LegacyFormat::Midi);
+    midi::OpenOptions open;
+    open.keepFileSounds = true;  // MG-4868
+    auto read = readLegacy(path, score ? LegacyFormat::MusicXml : LegacyFormat::Midi, 1, gen::EngineMode::Default, gen::EngineFamily::Declared, open);
     if (!read.ok()) return read.error();
     auto head = svc.snapshot(branch);
     if (!head.ok()) return head.error();
@@ -86,7 +88,7 @@ Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path
     // export, so the comparison below misses it).
     if (sameMidiMusic(current.score, read->envelope.score)) return unchanged();
     // A version that cannot be exported and read again has nothing to compare with; the import then goes on.
-    if (auto own = score ? scoredAndRead(current.score) : exportedAndRead(current.score); own.ok() && sameMidiMusic(own.value(), read->envelope.score))
+    if (auto own = score ? scoredAndRead(current.score) : exportedAndRead(current.score, path, open); own.ok() && sameMidiMusic(own.value(), read->envelope.score))
         return unchanged();
 
     Composition edited = read->envelope.score;

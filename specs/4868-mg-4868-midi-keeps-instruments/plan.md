@@ -69,7 +69,7 @@ Checked again after the design: no change.
 | import note | `the file sets instruments on channels that no part plays: 4, 5, port 2: 3; they are not kept` |
 | export refusal | `[export.channels.needs_ports] the lanes need 2 ports ...; nothing was written; --ports 2 writes one file for each port` |
 | `--ports` misuse | `--ports is for a MIDI file (--format mid)` |
-| export result | `wrote song-port1.mid (N bytes), song-port2.mid (N bytes)` after the version line |
+| export result | `port 1: song-port1.mid (N bytes)`, one line for each file after the version line |
 
 ## Project Structure
 

@@ -32,6 +32,8 @@ inline constexpr const char* kDefaultsAssumed = "import.defaults_assumed";
 // track), and a tempo change that is not on a bar line (kept at its tick; track -1). Notes: nothing was lost.
 inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_channel";
 inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
+// MG-4868: channels that the file gives an instrument at tick 0 and on which no part plays (only with keepFileSounds).
+inline constexpr const char* kProgramUnused = "import.program_unused";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 // MG-4163 follow-up (reader a44): the open-note codes that report a loss (tracks or bytes read past, release velocities
@@ -68,6 +70,7 @@ struct OpenOptions {
     // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
     // leaves the parts whose role came from their name, and those named for drums off channel 10, alone.
     RoleReading roleReading = RoleReading::ProgramV1;
+    bool keepFileSounds = false;  // MG-4868: ImportOptions::keepFileSounds (the person's own imports and exports only)
 };
 
 // readFileBytes, but a file that is too large is refused with its size and the limit.

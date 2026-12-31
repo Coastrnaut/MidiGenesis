@@ -69,7 +69,7 @@ std::string titleText(const std::string& raw) {
 
 bool isOpenNote(const std::string& code) {
     for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity,
-                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar})
+                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar, kProgramUnused})
         if (code == note) return true;
     return false;
 }
@@ -180,6 +180,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     ImportOptions importOptions;
     importOptions.keepReleaseVelocity = options.keepReleaseVelocity;  // MG-3556
     importOptions.roleReading = options.roleReading;                  // MG-4177
+    importOptions.keepFileSounds = options.keepFileSounds;            // MG-4868
     auto song = smfToComposition(file.value(), opened.report, importOptions);
     if (!song) return song.error();
     opened.song = std::move(song).take();

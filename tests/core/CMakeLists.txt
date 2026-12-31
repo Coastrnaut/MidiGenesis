@@ -748,6 +748,19 @@ foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_pr
     add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
     set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
+# MG-4868: instruments, banks and ports of a MIDI file through import and export; the tracked files keep their bytes.
+mg_test_program(mg_core_tests file_sounds_check core_standalone/file_sounds_check.cpp)
+target_link_libraries(file_sounds_check PRIVATE mg_core)
+mg_apply_flags(file_sounds_check)
+foreach(_mg_case setup off late order)
+    add_test(NAME core.file_sounds_${_mg_case} COMMAND mg_core_tests file_sounds_check ${_mg_case})
+endforeach()
+add_test(NAME core.file_sounds_tracked COMMAND mg_core_tests file_sounds_check tracked "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/contract/mid" "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/planted"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/lock/contract/mid" "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf")
+foreach(_mg_case setup off late order tracked)
+    set_tests_properties(core.file_sounds_${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "file_sounds_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
 # MG-1269: MusicXML percussion part for drum tracks (unpitched notes, drum staff places, instruments; Qt-free).
 mg_test_program(mg_core_tests musicxml_chord_symbols_check core_standalone/musicxml_chord_symbols_check.cpp)
 target_link_libraries(musicxml_chord_symbols_check PRIVATE mg_core)

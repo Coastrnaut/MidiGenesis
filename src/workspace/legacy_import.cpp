@@ -180,7 +180,7 @@ Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, c
         else if (midi::isOpenNote(w.code)) r.warnings.push_back(w.code + ": " + w.message);  // MG-2234, MG-1602
     }
     for (const auto& [code, n] : codes) r.warnings.push_back(code + " x" + std::to_string(n));
-    for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
+    for (std::string& remark : theory::completeOpenedSong(opened->song, rep.tracksWithoutProgram, rep.sounds ? &*rep.sounds : nullptr)) r.warnings.push_back(std::move(remark));  // MG-3549, MG-3552
     return finish(std::move(r), std::move(opened->song), path);
 }
 

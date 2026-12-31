@@ -3158,9 +3158,14 @@ if(TARGET midigenesis_ws)
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/option_numbers_ws" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/option_numbers.cmake")
     add_test(NAME cli.song_folder_spellings COMMAND ${CMAKE_COMMAND} -DWS=$<TARGET_FILE:midigenesis_ws>
         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/song_folder_spellings" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_folder_spellings.cmake")
+    # MG-4868: instruments, banks and MIDI ports of a file through import and export.
+    add_test(NAME cli.midi_instruments_kept COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWS=$<TARGET_FILE:midigenesis_ws>
+        -DCORE=$<TARGET_FILE:mg_core_tests> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_instruments_kept"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_instruments_kept.cmake")
+    set_tests_properties(cli.midi_instruments_kept PROPERTIES PASS_REGULAR_EXPRESSION "midi_instruments_kept: OK")
     set_tests_properties(cli.option_numbers_ws PROPERTIES PASS_REGULAR_EXPRESSION "option_numbers ws: OK")
     set_tests_properties(cli.song_folder_spellings PROPERTIES PASS_REGULAR_EXPRESSION "song_folder_spellings: OK")
-    set_tests_properties(cli.option_numbers_ws cli.song_folder_spellings PROPERTIES TIMEOUT 600
+    set_tests_properties(cli.option_numbers_ws cli.song_folder_spellings cli.midi_instruments_kept PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-4759: `mgl patch` and `mgl fill` replace the plan and the project together or not at all.

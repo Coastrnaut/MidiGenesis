@@ -27,7 +27,8 @@ inline constexpr int kMetricsBatchMaxJobs = 16;
 // projects, song text, MusicXML scores, else a MIDI file completed with theory::completeOpenedSong. Loader notes and
 // remarks go to `notes`, one line each; MG-2742: with `warnings`, every other import warning of a MIDI file goes there, one
 // `warning ...` line each, as `midigenesis validate` prints it. Errors keep the loaders' codes (io.* when the file cannot be read).
-Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings = nullptr);
+// MG-4868: `keepFileSounds` is for `midigenesis export` only; every analysis reads without it.
+Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings = nullptr, bool keepFileSounds = false);
 
 // The --melody-track rule of `analyze`: the one sounding pitched (not drums/percussion) track named `name`; nullopt with
 // `why` set when the name is empty, absent, ambiguous or names an empty or unpitched track.
