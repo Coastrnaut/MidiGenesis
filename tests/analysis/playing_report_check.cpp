@@ -205,11 +205,11 @@ int separateDurations() {
     const auto s = analysis::playingReport(slower);
     PR_CHECK(near(s.tracks.at(0).noteSeconds, 2) && near(s.tracks.at(0).pedalSustainedSeconds, 2) && near(s.arrangementSeconds, 2 + 28));
 
-    // The pedal down before the first note counts as pedal-sustained time (the MG-3056 pedal_held time).
+    // The pedal down before the first note holds nothing: 0, while the pedal_held share of MG-3056 counts it.
     Composition before = songOf({noteAt(2 * kBeat, 2 * kBeat)});
     before.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {kBeat, ControlType::ControlChange, 64, 0}};
     const auto b = analysis::playingReport(before).tracks.at(0);
-    PR_CHECK(near(b.pedalSustainedBeats, 1) && near(b.noteBeats, 2));
+    PR_CHECK(near(b.pedalSustainedBeats, 0) && near(b.pedalSustainedSeconds, 0) && near(b.noteBeats, 2) && near(b.pedalHeld, 1.0 / 32));
 
     // A scope: bars 2-3 only.
     analysis::PlayingScope bars;
@@ -231,7 +231,41 @@ int separateDurations() {
     return 0;
 }
 
+// FR-008 D5 to D7: a pedal that holds nothing counts 0; the state at the start of a scope comes from the whole track. The
+// last number of each case is what a wrong rule gives: pedal_held, one that looks only inside the scope, or one that wants the
+// pedal down before the tick where the note ends.
+int pedalThatHoldsNothing() {
+    struct Case { const char* name; Tick noteFrom, noteTo, down, up, scopeFrom; double want, wrong; };
+    const std::vector<Case> cases = {
+        {"D5 pressed after the note ended", 0, 4, 5, 7, 0, 0, 2},
+        {"D6 down before the first note", 4, 8, 0, 6, 0, 0, 4},
+        {"D7 held into the scope", 0, 4, 0, 6, 4, 2, 0},
+        {"pressed as the note ends", 0, 4, 4, 7, 0, 3, 0},
+        {"the scope starts in the held part", 0, 4, 0, 6, 5, 1, 0},
+        {"pressed after the note, down when the scope starts", 0, 4, 5, 8, 6, 0, 2},
+    };
+    for (const Case& k : cases) {
+        Composition c = songOf({noteAt(k.noteFrom * kBeat, (k.noteTo - k.noteFrom) * kBeat)});
+        c.timeMap.setTempo(0, 120.0);
+        c.tracks[0].controls = {{k.down * kBeat, ControlType::ControlChange, 64, 127}, {k.up * kBeat, ControlType::ControlChange, 64, 0}};
+        analysis::PlayingScope scope;
+        scope.from = k.scopeFrom * kBeat;
+        const auto t = analysis::playingReport(c, scope).tracks.at(0);
+        if (!near(t.pedalSustainedBeats, k.want) || !near(t.pedalSustainedSeconds, k.want / 2) || near(t.pedalSustainedBeats, k.wrong)) {
+            std::printf("playing_report_check: FAIL %s: %g beats, want %g\n", k.name, t.pedalSustainedBeats, k.want);
+            return 1;
+        }
+    }
+    // The pedal lifted between two notes and pressed again holds only until the lift; the next note is held anew.
+    Composition two = songOf({noteAt(0, 2 * kBeat), noteAt(8 * kBeat, 2 * kBeat)});
+    two.tracks[0].controls = {{0, ControlType::ControlChange, 64, 127}, {3 * kBeat, ControlType::ControlChange, 64, 0},
+                              {4 * kBeat, ControlType::ControlChange, 64, 127}, {11 * kBeat, ControlType::ControlChange, 64, 0}};
+    PR_CHECK(near(measured(two).pedalSustainedBeats, 1 + 1));
+    return 0;
+}
+
 int plantedDurations() {
+    if (const int failed = pedalThatHoldsNothing()) return failed;
     const Json good = analysis::playingReportToJson(analysis::playingReport(pedalledPiano()));
     PR_CHECK(durationDefects(good, 4, 2, 32) == 0);
     int rejected = 0;
