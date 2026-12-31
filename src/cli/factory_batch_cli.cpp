@@ -614,6 +614,14 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             // MG-4573 SC-003: a headroom refusal says the same line as the run did (the figure, the estimate, the limit, the cell)
             if (status["code"].asString().rfind("factory.usage_headroom", 0) == 0 && !status["message"].asString().empty())
                 out << ": " << status["message"].asString();
+            if (status["code"].asString() == "factory.argv_mismatch" && !status["runner_live"].asBool(false)) {  // MG-5375: the way on, as the folder is now
+                fac::SongGroups songs = fac::songGroupsNow(run, false);
+                songs.takenText.clear();  // both are said below
+                songs.noteUnreadable = false;
+                const auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20);
+                const auto pin = text.ok() ? Json::parse(text.value()) : Result<Json>::fail("io.open", "");
+                out << ": " << fac::wayOnText(songs, pin.ok() && pin.value()["purpose"].asString() == "study");
+            }
             out << "\n";
             if (status.contains("ignored_marks")) {  // MG-4188
                 for (const auto& m : status["ignored_marks"]["songs"].asArray())

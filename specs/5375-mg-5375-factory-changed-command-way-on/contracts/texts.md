@@ -48,6 +48,8 @@ The word "now" matters: an earlier attempt of the same song may have been sent.
 nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from and approve that plan (the run's message lists them)
 ```
 
+`factory status` ends its line `run paused factory.argv_mismatch` with `: {the way on}`, made from the folder as it is at that moment. While a run is alive in the folder, the line has no way on.
+
 ## Run, rerun or plan in a folder where only the command lines differ (`factory.argv_mismatch`)
 
 ```text
