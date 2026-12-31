@@ -839,6 +839,11 @@ if(MIDIGENESIS_BUILD_QT)
              COMMAND mg_studio_tests test_provider_entrypoints drumsFollowPartsReachesEverySong)
     set_tests_properties(backlog.cap_0477c.drums_follow_parts_routes_window PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1318: the box in Generate > Compose names the AI that is asked (offscreen, mock model adapters).
+    add_test(NAME backlog.cap_0032.ac02_show_selected_provider_plan_option
+             COMMAND mg_studio_tests test_provider_entrypoints composeBoxNamesTheAi)
+    set_tests_properties(backlog.cap_0032.ac02_show_selected_provider_plan_option PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2797: the evaluation dock's plot follows the dark and high-contrast themes; the light image is unchanged.
     add_test(NAME backlog.r8_524.ac01 COMMAND mg_studio_tests test_evaluation_dark_theme)
     set_tests_properties(backlog.r8_524.ac01 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

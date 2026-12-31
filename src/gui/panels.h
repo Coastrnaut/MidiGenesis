@@ -57,8 +57,9 @@ public:
     QLabel* presetNoteLabel() const { return presetNote_; }  // MG-634: how the prompt chose the genre, or the announced fallback
     QString promptText() const;
     std::uint64_t seed() const;
-    // Optional "Plan with local LLM": enabled only when the model manager reports an approved loopback endpoint.
+    // The box "Plan with local LLM" (or the name that setPlannerName gave it): enabled only when that AI can be asked.
     void setLocalLlmAvailable(bool available, const QString& note);
+    void setPlannerName(const QString& name);  // MG-1318: the shown and the spoken name of the AI that would be asked
     QCheckBox* llmCheck() const { return llm_; }
     bool planWithLlm() const;
     // MG-4341: the line about private parts of the open song, under the check box that lets an AI plan.

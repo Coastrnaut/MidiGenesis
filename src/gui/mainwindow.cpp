@@ -2811,6 +2811,7 @@ int MainWindow::composeAsync(const gen::ComposeRequest& asked) {
 void MainWindow::configureWizard(CompositionWizard& w) const {
     w.showPrivateLine([doc = doc_] { return doc->presentPrivateMarks(); });
     if (models_->providerSettings().provider == qt::ProviderChoice::Claude) {  // MG-172
+        w.setPlannerName(tr("Plan with Claude"));  // MG-1318: composeFromWizard asks Claude then
         const QString why = models_->providerGateReason();
         w.setLocalLlmAvailable(why.isEmpty(), why.isEmpty() ? tr("Claude (asks for consent before sending)") : tr("Disabled: %1.").arg(why));
         return;
