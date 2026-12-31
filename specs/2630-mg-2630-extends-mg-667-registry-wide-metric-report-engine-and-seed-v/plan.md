@@ -107,3 +107,8 @@ one small analysis unit for leaps; no new library.
 ## Complexity Tracking
 
 None.
+
+## Results
+
+T022: backlog.r8_357.ac01 (no. 6150), backlog.r8_357.ac02 (6151) and the two CLI tests cli.r8_357_analyze_seeds_compare (4145) and
+cli.r8_357_analyze_leaps (4146) passed in gate 32 (cd0451833d).
