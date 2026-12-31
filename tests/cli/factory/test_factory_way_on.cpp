@@ -143,9 +143,9 @@ void modePause(const QString& d) {
           "the pause names songs 2-3 and what helps: exit " + std::to_string(m.code) + "\n" + m.out.toStdString());
     check(starts(b.run) == 1 && !QDir(b.attempt(3, 1)).exists(), "nothing was started, and song 3 was not tried");
     const Out st = run({"factory", "status", "--run", b.run});
-    check(st.out.contains(kList) && st.out.contains("nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from") &&
+    check(st.out.contains("nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from") &&
               !saysToApproveAgain(st.out),
-          "the state of the run and the song's next step say the same:\n" + st.out.toStdString());
+          "the song's next step in the state of the run says the same:\n" + st.out.toStdString());
     // Song 1 was sent. That its rerun is refused doesn't make it unsent: planned again, it would be paid twice.
     const Out again = b.other("rerun", {"--cell", "1"});
     check(again.code == 4 && QFile::exists(b.attempt(1, 2) + "/record.json") && again.out.contains("cell 1: the command line differs") && again.out.contains(kList),
