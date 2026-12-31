@@ -8,6 +8,7 @@
 #include <system_error>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 
@@ -342,8 +343,8 @@ Result<AvResult> exportAudiovisual(const Composition& c, const std::string& pare
     if (auto st = writeBytes(stage / "av_manifest.json", std::vector<std::uint8_t>(manText.begin(), manText.end())); !st.ok()) return abort(st.error());
     res.manifestSha256 = sha256Hex(manText);
 
-    fs::rename(stage, target, ec);
-    if (ec) return abort({"av.io", "cannot finalize export directory: " + ec.message()});
+    const platform::PersonFileWait wait;  // MG-4859
+    if (const auto moved = platform::renameFolder(stage, target); !moved.ok()) return abort({"av.io", "cannot finalize export directory: " + moved.error().message});
     res.directory = pathToUtf8(target);
     res.files = {"av_manifest.json", "composition.mid", "preview.wav", "visual_events.json"};
     return res;

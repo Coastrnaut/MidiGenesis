@@ -88,7 +88,7 @@ Status checkProjectDir(const std::string& dir) {
 Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnlyStore(const std::string& dbPath) {
     SqliteOptions o;
     o.readOnly = true;
-    return SqliteWorkspaceStore::open(dbPath, o);
+    return openSongFile(dbPath, o);  // MG-4859
 }
 
 struct ScratchDir {
@@ -180,6 +180,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         auto ro = openReadOnlyStore(dbPathOf(dir));
         if (!ro.ok()) {
             Error e = ro.error();
+            if (songFileNotReadable(e.code)) return e;  // MG-4859
             e.message += " (opened read-only without the project lock; nothing was changed)";
             return e;
         }

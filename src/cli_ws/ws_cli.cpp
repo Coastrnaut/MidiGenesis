@@ -263,9 +263,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
     SqliteOptions o;
     o.readOnly = true;
     if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
-    auto s = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+    auto s = openSongFile(dbPathOf(dir), o);
     if (!s.ok()) {
         Error e = s.error();
+        if (songFileNotReadable(e.code)) return e;  // MG-4859: it says already that nothing was changed
         e.message += " (opened read-only without the project lock; nothing was changed)";
         return e;
     }
@@ -604,6 +605,7 @@ int cmdValidate(Ctx& c, const Args& a) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
         const std::string& code = song.error.code;
         if (!song.older && (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer")) return refuse(c, song.error);
+        if (songFileNotReadable(code)) return refuse(c, song.error);  // MG-4859: the song was not looked at
         const bool unchecked = !song.older && songCouldNotBeRead(code);
         // MG-4909: an older format is not damage; what is damaged in such a file is named.
         const auto& older = song.older;
@@ -1357,6 +1359,7 @@ int cmdHealth(Ctx& c, const Args& a) {
         const std::string& code = song.error.code;
         // A newer format is refused as validate refuses it.
         if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, song.error);
+        if (songFileNotReadable(code)) return refuse(c, song.error);  // MG-4859
         // The file exists but cannot be opened: damaged, unless it only could not be read now.
         facts.integrity = songCouldNotBeRead(code) ? IntegrityState::Unknown : IntegrityState::Problems;
         facts.problems.push_back(code + ": " + song.error.message);
@@ -2627,19 +2630,15 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
                                                "real folder or a new name. Nothing was changed"});
         }
-        fs::rename(target, old, ec);
-        if (ec) {
+        if (const auto moved = platform::renameFolder(target, old); !moved.ok()) {
             removeTree(tmp);
-            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + ec.message() + "; nothing was changed"}, kExitIo);
+            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + moved.error().message + "; nothing was changed"}, kExitIo);
         }
     }
     if (!old.empty()) testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE");  // MG-4458 FR-005: between the two moves
-    fs::rename(tmp, target, ec);
-    if (ec) {
+    if (!platform::renameFolder(tmp, target).ok()) {
         if (!old.empty()) {
-            std::error_code back;
-            fs::rename(old, target, back);
-            if (back)  // owner wording (MG-4721): nothing is removed, both folders are named
+            if (!platform::renameFolder(old, target).ok())  // owner wording (MG-4721): nothing is removed, both folders are named
                 return refuse(c, {"ws.cli.io", "cannot move the export into place, and the old folder could not be put back: it is now '" +
                                                    pathToUtf8(old) + "' and the new album is in '" + pathToUtf8(tmp) + "'; nothing was deleted"},
                               kExitIo);

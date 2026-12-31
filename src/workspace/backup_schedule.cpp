@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/workspace/disk_fault.h"
 
 namespace mg::ws {
@@ -282,8 +283,8 @@ Status BackupScheduler::rotate(UtcTime now) {
         // Hide it first with one rename (fails as a whole while a file inside is in use), then delete the hidden copy:
         // a half-deleted backup is never left looking like a backup with a missing manifest.
         const fs::path hidden = root / pathFromUtf8(".removing-" + name);
-        fs::rename(p, hidden, ec);
-        if (ec) return Status::fail("ws.backup.prune", "an old backup could not be removed (a file in it is in use); it is kept and listed again");
+        if (!platform::renameFolder(p, hidden).ok())  // MG-4859
+            return Status::fail("ws.backup.prune", "an old backup could not be removed (a file in it is in use); it is kept and listed again");
         fs::remove_all(hidden, ec);  // leftovers are hidden and retried at the next rotation
         status_.prunedLastRun.push_back(name);
     }

@@ -242,6 +242,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   // RP-179 C07-R3 / C07 #6 lock refusals
                                                   "ws.service.lock_override_required", "ws.service.lock_change_content",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
+                                                  "ws.open.held",  // MG-4859
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)

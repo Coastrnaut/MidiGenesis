@@ -1941,7 +1941,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         if (auto st = mayUpgrade(dir); !st.ok()) return st;  // the link releases the lock
     // MG-4049 (reader K): the store open below upgrades an older file (after its safety copy): no Cancel from here on.
     if (damage_.beforeUpgrade && !opt.readOnly) upgradedInOpen_ = true;
-    auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
+    auto store = ws::openSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);  // MG-4859: held since the check
     if (!store.ok()) return store.error();
     link->store = std::move(store).take();
     link->dbPath = (QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString();
@@ -2163,6 +2163,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     struct Report {
         std::vector<std::string> problems;
         std::string error, code;
+        std::optional<Error> notReadable;  // MG-4859
         bool ran = false;
         bool offThread = false;
         bool beforeUpgrade = false;
@@ -2177,8 +2178,9 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         ws::SqliteOptions ro;
         ro.readOnly = true;
         ro.integrityCheckOnly = true;  // an old or empty file is checked as it is; the real open upgrades it
-        auto store = ws::SqliteWorkspaceStore::open(dbPath, ro);
+        auto store = ws::openSongFile(dbPath, ro);  // MG-4859
         if (!store.ok()) {
+            if (ws::songFileNotReadable(store.error().code)) r.notReadable = store.error();
             r.error = store.error().code + ": " + store.error().message;
             r.code = store.error().code;
             return r;
@@ -2233,7 +2235,9 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     out.beforeUpgrade = r.beforeUpgrade;
     out.olderVersion = r.olderVersion;
     out.checkedOffWindowThread = r.offThread;
-    if (!r.ran && ws::songCouldNotBeRead(r.code)) {  // MG-4909: it may be healthy, so nobody is sent back to a backup
+    if (cancellable && r.notReadable) {  // MG-4859: held by another program or only online; the answer names the cause
+        out.unreadable = r.notReadable;
+    } else if (!r.ran && (r.notReadable || ws::songCouldNotBeRead(r.code))) {  // MG-4909: it may be healthy, so nobody is sent back to a backup
         // Not cancellable: the check after the upgrade, so the file was changed.
         const QString said = cancellable ? tr("The song could not be checked (%1). Nothing was changed. Close other programs that use it and open it again.")
                                          : tr("The song was upgraded, but it could not be checked (%1). Close other programs that use it and open it again.");

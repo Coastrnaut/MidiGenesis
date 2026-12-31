@@ -201,7 +201,7 @@ int main(int argc, char** cargv) {
             std::fprintf(stderr, "midigenesis_ws_mcp: ws.cli.not_workspace: the directory holds no song workspace\n");
             return 3;
         }
-        auto s = ws::SqliteWorkspaceStore::open(db, ro);
+        auto s = ws::openSongFile(db, ro);  // MG-4859
         if (!s.ok()) {
             std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", s.error().code.c_str(), s.error().message.c_str());
             return 3;

@@ -198,6 +198,7 @@ int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path
 // Flushes a file's naming to the device after it was renamed or linked (MG-1282). 0 ok or not supported by this disk,
 // 2 failed. Windows: flushes the file itself, which is needed only after a hard link (its renames are write-through).
 int flushNaming(const std::filesystem::path& target, std::string& sys);
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting);  // MG-4859: what the system says
 // Renames `tmp` to `target` unless that name is taken, in one system step. 0 ok, 1 the name is taken, 2 not supported
 // here, 3 failed (MG-1282).
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys);
@@ -218,6 +219,24 @@ thread_local std::chrono::milliseconds heldFileWait{2500};
 }  // namespace
 
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit) { return std::exchange(heldFileWait, limit); }
+
+PersonFileWait::PersonFileWait() : HeldFileWait(std::chrono::milliseconds(heldFileWait < std::chrono::milliseconds(2500) ? 1000 : 5000)) {}
+
+namespace {
+std::mutex onlineOnlyMutex;
+std::filesystem::path onlineOnlyFile;
+}  // namespace
+void setOnlineOnlyForTest(const std::filesystem::path& path) {
+    const std::lock_guard<std::mutex> hold(onlineOnlyMutex);
+    onlineOnlyFile = path;
+}
+FileState fileStateNow(const std::filesystem::path& path, bool forWriting) {
+    {
+        const std::lock_guard<std::mutex> hold(onlineOnlyMutex);
+        if (!onlineOnlyFile.empty() && onlineOnlyFile == path) return FileState::OnlineOnly;
+    }
+    return detail::fileStateNow(path, forWriting);
+}
 
 namespace {
 // `renames`: the step renames a folder, so a hold that no look at its files shows counts, too. For every other step a folder without an open
@@ -402,9 +421,13 @@ std::filesystem::path temporaryName(const std::filesystem::path& target, const s
 bool backUp(const std::filesystem::path& target, const std::filesystem::path& copy, const std::filesystem::path& bak, std::string& sys) {
     namespace fs = std::filesystem;
     std::error_code ec;
-    fs::copy_file(target, copy, ec);
+    (void)tryWhileHeld({target}, [&] {  // MG-4859: also a file that another program doesn't let be read
+        fs::copy_file(target, copy, ec);
+        return ec != std::errc::permission_denied;
+    });
+    const bool held = ec == std::errc::permission_denied && !heldFile(target).empty();
     if (!ec) fs::permissions(copy, fs::perms::owner_write, fs::perm_options::add, ec);  // the copy of a read-only file must be replaceable later
-    if (ec) sys = ec.message();
+    if (ec) sys = held ? std::string(kHeldText) : ec.message();
     else if (detail::flushFileDurably(copy, sys) == 0 && detail::replaceDurably(copy, bak, sys) != 1) return true;
     fs::remove(copy, ec);
     return false;

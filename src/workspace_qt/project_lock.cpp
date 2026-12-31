@@ -30,6 +30,7 @@
 #include <QString>
 #include <QTemporaryDir>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/workspace/ids.h"
@@ -442,6 +443,40 @@ Status requireSong(const std::string& dir) {
     return okStatus();
 }
 
+bool songFileNotReadable(const std::string& code) { return code == "ws.open.held" || code == "ws.open.online_only"; }
+
+Result<std::unique_ptr<SqliteWorkspaceStore>> openSongFile(const std::string& dbPath, const SqliteOptions& options) {
+    using R = Result<std::unique_ptr<SqliteWorkspaceStore>>;
+    using platform::FileState;
+    const auto file = pathFromUtf8(dbPath);
+    R store = SqliteWorkspaceStore::open(dbPath, options);
+    const auto state = [&] {  // asked only when the file couldn't be read; "busy" is a session of this program and has its own words
+        if (store.ok() || !songCouldNotBeRead(store.error().code) || store.error().code == "ws.store.busy") return FileState::Unknown;
+        for (const char* part : {"", "-wal", "-shm"}) {
+            auto name = file;
+            name += part;
+            if (const FileState s = platform::fileStateNow(name, !options.readOnly); s != FileState::Unknown) return s;
+        }
+        return FileState::Unknown;
+    };
+    FileState now = state();
+    if (now == FileState::Held) {
+        const platform::PersonFileWait wait;
+        (void)platform::tryWhileHeld({file}, [&] {
+            if (now == FileState::Held) {
+                store = SqliteWorkspaceStore::open(dbPath, options);
+                now = state();
+            }
+            return now != FileState::Held;
+        });
+    }
+    if (now == FileState::Held)
+        return R::fail("ws.open.held", "Another program (often a virus scanner or OneDrive) is using the song file. Nothing was changed. Try again in a moment.");
+    if (now == FileState::OnlineOnly)
+        return R::fail("ws.open.online_only", "This song file is only online. Connect to the internet and try again. Nothing was changed.");
+    return store;
+}
+
 Result<OpenedWorkspace> openExistingWorkspaceDirectory(const std::string& dir, const std::string& appVersion) {
     if (auto song = requireSong(dir); !song.ok()) return song.error();
     return openWorkspaceDirectory(dir, appVersion);
@@ -456,7 +491,7 @@ Result<OpenedWorkspace> openWorkspaceDirectory(const std::string& dir, const std
     SqliteOptions options;
     options.readOnly = !attempt->lock;
     options.checkBeforeUpgrade = !options.readOnly;  // MG-4961
-    auto store = SqliteWorkspaceStore::open(db, options);
+    auto store = openSongFile(db, options);
     if (!store.ok()) return store.error();  // the lock (if any) is released by its destructor
     ws.store = std::shared_ptr<SqliteWorkspaceStore>(std::move(store).take());
     ws.lock = std::move(attempt->lock);
@@ -475,7 +510,7 @@ Result<bool> tryUpgrade(OpenedWorkspace& ws, const std::string& dir, const std::
     ws.store.reset();  // close the read-only connection first
     SqliteOptions options;
     options.checkBeforeUpgrade = true;  // MG-4961
-    auto store = SqliteWorkspaceStore::open(db, options);
+    auto store = openSongFile(db, options);
     if (!store.ok()) {
         SqliteOptions ro;
         ro.readOnly = true;
