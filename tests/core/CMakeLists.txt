@@ -1838,6 +1838,13 @@ target_link_libraries(studio_song_offline_lane_check PRIVATE mg_studio_cli mg_co
 mg_apply_flags(studio_song_offline_lane_check)
 add_test(NAME backlog.cap_0259.ac03_offline_lane_song COMMAND mg_core_tests studio_song_offline_lane_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_offline_lane")
 set_tests_properties(backlog.cap_0259.ac03_offline_lane_song PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_offline_lane_check: OK" TIMEOUT 600)
+# MG-5012: `studio listen unblind` puts both result files in place as one set; a failing put-in-place leaves nothing of
+# the run and an earlier pair byte for byte (made-up key and sheets).
+mg_test_program(mg_core_tests unblind_write_check cli/studio/listen/unblind_write_check.cpp)
+target_link_libraries(unblind_write_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(unblind_write_check)
+add_test(NAME listen.unblind_write_together COMMAND mg_core_tests unblind_write_check "${CMAKE_CURRENT_BINARY_DIR}/unblind_write")
+set_tests_properties(listen.unblind_write_together PROPERTIES PASS_REGULAR_EXPRESSION "unblind_write_check: OK" TIMEOUT 300 LABELS listen)
 # MG-4834: a file of a finished song that can't be written.
 mg_test_program(mg_core_tests studio_song_failed_output_check cli/studio/song/failed_output_check.cpp)
 target_link_libraries(studio_song_failed_output_check PRIVATE mg_studio_cli mg_core)
