@@ -1,0 +1,25 @@
+Planted fault of MG-4409 (AC-1): the check is left out for a Claude Code arm, which only midigenesis_ws can run; midigenesis still asks. Kept as a patch; not applied, not built, not run (needs the owner's yes).
+It must turn cli.factory_rerun_uncertain red: "midigenesis_ws: an uncertain song is refused", "refused before the version or help question of any program" and "no program was started and nothing was sent".
+
+diff --git a/src/ai/factory/factory_run.cpp b/src/ai/factory/factory_run.cpp
+index 2d93d10830..2a475cd746 100644
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1638,7 +1638,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
+                                                             " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
+                                                             "differently in a new plan (a new run folder), or leave the song out.");
+     // MG-4409: a song that may already have been paid for is sent again only with the person's yes (before any program starts).
+-    if (opt.rerunCell && !opt.acceptUncertain)
++    if (opt.rerunCell && !opt.acceptUncertain && arm.route != "cli")
+         if (auto s = checkUncertainRerun(run, *opt.rerunCell, now(), opt.liveness); !s.ok()) return R(s.error());
+     // The songs that this run may send. MG-5245 FR-015: a log or a folder that can't be read since the check above is no answer: then the
+     // run isn't started. What a person has accepted as lost stays "started".
+@@ -1740,7 +1740,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
+         }
+     // MG-4409: once more under the lock: another runner may have died after the first look and left this song without an end.
+     const int uncertainBefore = opt.rerunCell ? uncertainTry(run, *opt.rerunCell, false) : 0;
+-    if (uncertainBefore > 0 && !opt.acceptUncertain) {
++    if (uncertainBefore > 0 && !opt.acceptUncertain && arm.route != "cli") {
+         (void)writeStatusTsv(run);
+         return R(rerunUncertain(*opt.rerunCell).error());
+     }
