@@ -24,11 +24,11 @@
 
 ## Phase 2: User Story 1 - the score keeps or reports (MG-2119a, P1)
 
-- [ ] T002 [US1] Add report items in the key-change loop of toMusicXml (src/export/package.cpp, about line 406). Write no new score
+- [x] T002 [US1] Add report items in the key-change loop of toMusicXml (src/export/package.cpp, about line 406). Write no new score
   bytes.
   - A change replaced by a later change in the same bar: `key_change` / `dropped`, detail "replaced by a later key change in bar N".
   - A change whose keyXml equals the bar before: `key_change` / `changed`, detail "same signature as before; written as no change".
-- [ ] T003 [US1] Write tests/core_standalone/musicxml_keeps_or_reports_check.cpp. The song has:
+- [x] T003 [US1] Write tests/core_standalone/musicxml_keeps_or_reports_check.cpp. The song has:
   - 3 tempo changes, one of them mid-bar;
   - key changes at bars 3 and 5, plus a second change at bar 5;
   - a doubled note;
@@ -42,7 +42,7 @@
   - the tied parts add up to the note's length.
 
   Planted fault `silent-key`.
-- [ ] T004 [US1] Register `backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports` in tests/core/CMakeLists.txt with
+- [x] T004 [US1] Register `backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports` in tests/core/CMakeLists.txt with
   PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" and TIMEOUT 120.
 
 ## Phase 3: User Story 3 - atomic export (MG-2119c, P1)
@@ -55,20 +55,20 @@
   - The log names core.util_save_atomic_kill for the kill case, and the bundle (package) path's existing MG-1041 replace tests plus T014's
     failAfterFile points for the package export.
   - Planted fault `partial-write`.
-- [ ] T006 [US3] Register `backlog.cap_0502.ac04_atomic_export` in tests/core/CMakeLists.txt.
+- [x] T006 [US3] Register `backlog.cap_0502.ac04_atomic_export` in tests/core/CMakeLists.txt.
 - [ ] T007 [US3] Grep src/export and src/cli/studio for export writes that do not go through midi::writeFileAtomic or saveAtomic
   (`std::ofstream`, `fopen`). Move any that are found onto writeFileAtomic in this part, or record "none found" in the commit.
 
 ## Phase 4: User Story 2 - bank order and role (MG-2119b, P2)
 
-- [ ] T008 [P] [US2] Write tests/core_standalone/bank_order_roundtrip_check.cpp, per plan §b.
+- [x] T008 [P] [US2] Write tests/core_standalone/bank_order_roundtrip_check.cpp, per plan §b.
   - Track 1: program 49 with the stored controls in the order program, CC32 2, CC0 1.
   - Track 2: a drum track with a bank.
   - The written order must be CC0, CC32, program.
   - Import and re-export must give equal bytes.
   - The imported role must equal the exported one.
   - Planted fault `program-first`.
-- [ ] T009 [US2] Register `backlog.cap_0502.ac03_bank_select_before_program`. Change src/midi/smf.cpp (V3 only, about lines 606-620)
+- [x] T009 [US2] Register `backlog.cap_0502.ac03_bank_select_before_program`. Change src/midi/smf.cpp (V3 only, about lines 606-620)
   only if T008 fails, and say which case failed.
 
 ## Phase 5: User Story 4 - plan fields (MG-2119d, P2)
@@ -84,17 +84,17 @@
   - The mg:section marks replace the sections taken from the plain markers.
   - The mg:motif marks set c.motifs.
   - A mark that cannot be read warns `import.plan_mark_ignored`, giving its text, track and tick.
-- [ ] T012 [US4] Write tests/core_standalone/plan_marks_roundtrip_check.cpp. Check three things:
+- [x] T012 [US4] Write tests/core_standalone/plan_marks_roundtrip_check.cpp. Check three things:
   - with song marks on, the chords, sections (energy and tension), motifs and roles are equal after the round trip;
   - with song marks off, the bytes equal compositionToSmf alone;
   - a malformed mark gives the warning.
 
   Planted fault `energy-dropped`.
-- [ ] T013 [US4] Register `backlog.cap_0502.ac05_plan_fields_round_trip_midi`.
+- [x] T013 [US4] Register `backlog.cap_0502.ac05_plan_fields_round_trip_midi`.
 
 ## Phase 6: User Story 5 - neighbours and section names (MG-2119e, P3)
 
-- [ ] T014 [P] [US5] Write tests/core_standalone/bundle_neighbour_check.cpp.
+- [x] T014 [P] [US5] Write tests/core_standalone/bundle_neighbour_check.cpp.
   - Set up the bundle "song" with the neighbours "song 2", "song.previous-x", "song.partial-x", and "Song" where the volume tells it
     apart from "song".
   - Fail the bundle at each `failAfterFile` point and with a rename fault. Hash every neighbour's files before and after: they must
@@ -102,7 +102,7 @@
   - sectionClips must give "Verse/1" and "Verse:1" different folder keys.
   - parseClips must refuse a list with both names, as `duplicate name`.
   - Planted fault `touch-neighbour`.
-- [ ] T015 [US5] Register `backlog.cap_0502.ac06_replace_keeps_similar_folder` (provisional name; the lead confirms it). Change
+- [x] T015 [US5] Register `backlog.cap_0502.ac06_replace_keeps_similar_folder` (provisional name; the lead confirms it). Change
   src/export/bundle_recovery.cpp or src/export/production_midi.cpp only if T014 fails.
 
 ## Phase 7: Polish
