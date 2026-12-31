@@ -225,6 +225,7 @@ private slots:
         QVERIFY2(trap.fired && r.code == 5, (std::to_string(r.code) + r.out.substr(0, 600)).c_str());
         if (!json) {
             QVERIFY2(r.out.rfind("cancelled: the review stage did not run: the compose was cancelled\n", 0) == 0, r.out.c_str());
+            QVERIFY2(r.out.find("composed \"") == std::string::npos && r.out.find("\nwhole song, review cancelled: \"") != std::string::npos, r.out.c_str());
             return;
         }
         const mg::Json j = r.json();
@@ -243,6 +244,7 @@ private slots:
         if (!json) {
             QVERIFY2(r.out.rfind("cancelled: the compose was cancelled during the review; 0 of 1 review rounds ran, and the song is whole\n", 0) == 0, r.out.c_str());
             QVERIFY(r.out.find("NOT COMPLETE") == std::string::npos && r.out.find("proposal on draft branch ") != std::string::npos);
+            QVERIFY2(r.out.find("composed \"") == std::string::npos && r.out.find("\nwhole song, review cancelled: \"") != std::string::npos, r.out.c_str());
             return;
         }
         const mg::Json j = r.json();
