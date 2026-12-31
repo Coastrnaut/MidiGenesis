@@ -33,7 +33,7 @@ owning MG id, spec folder and support state (supported, read-only or unsupported
 
 Every command of the three command lines refuses a line that gives the same option twice, flags included and even with
 the same value: it exits 2, names the option and the command, and runs nothing. `--brief` and `--prompt` follow the same
-rule. `--help` may be given more than once. Only these options are repeatable, and every value is used:
+rule. Only these options are repeatable, and every value is used:
 
 - the studio commands: every option whose parameter in the command's catalogue (`studio <command> --help --json`) is a
   list, for example `part add --section`, `song create --accept-plan-value`, `range gate --set`, and `lab rank
@@ -42,6 +42,27 @@ rule. `--help` may be given more than once. Only these options are repeatable, a
 - `midigenesis factory record event --file FILE` (one attached file each time);
 - `midigenesis factory parity`: `--catalogue` starts a group, and `--status`, `--profile`, `--overrides`, `--reason-map`
   and `--prints` belong to the group they follow.
+
+## Asking for help (MG-4144)
+
+`--help`, or `-h`, anywhere in a line prints the help of that command and does nothing else: no file is read or written, no
+song is opened, no run starts or stops, nothing is sent. So you can add it to a finished line to look something up. It ends
+with exit 0. This holds for `midigenesis`, `midigenesis_ws`, the studio commands, the studio window, the MCP servers,
+`midigenesis_visualhost`, `mg_ledger`, `mg_evidence` and `mg_repo_check`. Three limits:
+
+- `-h` directly after an option that takes a value is that value; `--help` never is.
+- An unknown command with `--help` stays a wrong call (exit 2).
+- `mg_job_run` and `mg_evidence op` start another program's line; `--help` in that line belongs to the other program.
+
+Before, some commands ended with exit 2 when they printed their help: `adherence`, `envelope`, `experiment`, `factory`
+with a verb, `judge`, `lanes`, `lifecycle`, `listen`, `memory`, `mgl`, `nollm`, `recipes`, `revisions`, `seam-preview`,
+`target` and `tension-rank`; `review-stdio` ended with 1. A script that relied on this needs a change. `lifecycle cancel DIR --help` cancelled the
+run, and `lifecycle run ... --help` started one.
+
+`lifecycle` now refuses an option that the verb doesn't have, an option without its value and a repeated option (exit 2).
+
+`occurrences join`, `occurrences lock-check`, `chart lint --json` and `chart check --json` print their JSON in one line of
+at most 4096 bytes. A longer result is printed indented, over several lines. A file written with `--out` always has one line.
 
 ## Read-only song measures (MG-1647, MG-1648, MG-1649, MG-3831)
 
