@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/form_specialist.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/workspace/private_present.h"
 
 namespace mg::studio {
 
