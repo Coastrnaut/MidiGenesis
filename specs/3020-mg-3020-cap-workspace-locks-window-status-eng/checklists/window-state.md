@@ -33,3 +33,12 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 - [x] CHK012 - Is there a planted wrong state the oracle must reject for each half of the sentence (state, response)? [Measurability, Spec §SC-002]
 - [x] CHK013 - Do the summary counts have a measurable invariant (they sum to the window count)? [Measurability, Spec §SC-003]
+
+## Added on 2026-12-31 after clarify and plan (for an independent reader)
+
+- [ ] CHK014 - Is it said where a person sees the states, in the command and in the tool? [Completeness, Spec §FR-007, §FR-008]
+- [ ] CHK015 - Is it said which sources these answers can name today, and why the others are proven only in the library? [Scope, Clarifications]
+- [ ] CHK016 - Is a window with nothing to play given a state and a mark, in the list and in the text? [Edge Case, Clarifications]
+- [ ] CHK017 - Is it defined which windows get a line and which only a count, also after a stop that lists parts itself? [Clarity, Spec §FR-008]
+- [ ] CHK018 - Is the state of an offline window whose turn never came the same in spec, research and data model? [Consistency, Spec §FR-003, Research R1]
+- [ ] CHK019 - Are the limits of the tool's time limit given? [Clarity, Spec §FR-007]

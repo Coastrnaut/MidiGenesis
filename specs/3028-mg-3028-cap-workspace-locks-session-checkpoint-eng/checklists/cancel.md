@@ -29,3 +29,15 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 - [x] CHK011 - Does each half of the sentence have a planted false record the oracle must reject? [Measurability, Spec §SC-003]
 - [x] CHK012 - Are the planted scenario's sections and parts named so the expected record is fixed? [Measurability, Spec §SC-001]
+
+## Added on 2026-12-31 after clarify and plan (for an independent reader)
+
+- [ ] CHK013 - Is it said how a person cancels in the command and in the tool, and that the studio has no such compose? [Completeness, Clarifications, Spec §FR-006]
+- [ ] CHK014 - Is the second press of the key defined, with what the person then doesn't get? [Clarity, Clarifications]
+- [ ] CHK015 - Is it said what the answer must name after a cancel, and that it can't read as a whole song? [Completeness, Spec §FR-006]
+- [ ] CHK016 - Is the case defined in which only the review was cancelled? [Edge Case, Clarifications]
+- [ ] CHK017 - Are other messages of the client during a compose covered, and a cancel for another request? [Coverage, Spec §FR-006]
+- [ ] CHK018 - Is the deviation from the protocol's recommendation (no answer to a cancelled request) stated with its reason? [Consistency, Clarifications]
+- [ ] CHK019 - Is a failed stage kept apart from a cancel, with what is named then? [Clarity, Spec §FR-007]
+- [ ] CHK020 - Is it required that nothing is sent twice after a kill and a reopen? [Recovery, Spec §FR-008]
+- [ ] CHK021 - Are plan, research and spec agreed on whether a part already sent may still be repaired? [Consistency, Spec §FR-001, Research R1]
