@@ -1,6 +1,6 @@
 # Window contract: MG-4958, paid path
 
-No text is new. "X" is the name of the branch of the answer.
+Only W6 is new. "X" is the name of the branch of the answer.
 
 | Id | Where | Text (exists since) |
 |---|---|---|
@@ -9,6 +9,10 @@ No text is new. "X" is the name of the branch of the answer.
 | W3 | AI verbs, the same, X is gone | `This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.` (MG-5284) |
 | W4 | AI verbs, X in front again | `Review the result, then Apply or Cancel. The song has not changed.` (MG-3589) |
 | W5 | AI verbs, the scope line, in a song with more than one branch | `{scope}. Branch: X` ("Branch: X" is the text of the status bar, MG-382) |
+| W6 | AI verbs, below the answer, one line for each answer laid aside | `An answer for the branch X is waiting in this tab. It is shown again when you go back to that branch.` (new; its screen-reader description is `Answers for other branches`) |
+
+When an answer comes back at the same moment as "Nothing was sent" (W1) or the failure of another request, the status line says that
+first and W4 after it.
 
 The plan editor's field `planEditorBranch` holds the name of the branch in front until the person edits it.
 

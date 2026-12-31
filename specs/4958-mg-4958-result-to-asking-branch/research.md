@@ -23,6 +23,14 @@ Read in the code of 6b36a4bd50; nothing was run for this.
 - **Rationale**: no new words, one rule for a fresh and a brought-back answer, and nobody changes a branch out of sight.
 - **Alternatives considered**: applying to X at once (2221c1f037): needs two new sentences, and the change is not seen.
 
+## R3a. A request on another branch while a result waits (closeout reading 39, M1)
+
+- **Decision**: the tab lays the waiting answer aside with everything that belongs to it, in memory, and shows it again when its
+  branch is in front. The answer on the screen then changes places with it.
+- **Rationale**: the answer was paid. Before, Prepare let it go and recorded "declined", which nobody had said.
+- **Alternatives considered**: a question before Prepare: it would make the person choose between two paid answers for no reason.
+  Leaving the answer in place and refusing Prepare: the person could not work on the branch in front.
+
 ## R4. A stored answer after a restart
 
 - **Decision**: MG-5284 compares the answer's branch with the tab's branch already. With the right branch in the tab its rule is

@@ -1137,7 +1137,8 @@ also when you changed every note of the AI. Songs in which you applied such a ch
 AI verbs, Kept candidates and the Branch field of the plan editor follow the branch that the window shows; a branch name that
 you typed into the field stays. The AI gets the song of the branch you see, and in a song with several branches the Scope line
 above the text to be sent names it. If you switch before the request leaves, nothing is sent. If you switch while it runs, the
-answer waits for its branch: the tab names that branch, and Apply is on again when you go back to it. If the branch is gone by
+answer waits for its branch: the tab names that branch, and Apply is on again when you go back to it. Meanwhile you can ask on
+the branch you see: the waiting answer stays as it is, and a line in the tab names its branch. If the branch is gone by
 then, the answer stays in the tab and no branch is changed. Brief and Write in the AI verbs tab always put their song on the
 main line.
 

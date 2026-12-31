@@ -37,6 +37,10 @@ A box is ticked only from a reviewer's written report or a test log that names i
 - [ ] T009 [US2] Tests in `tests/gui/test_mg4958_answer_waits.cpp`: the branch is gone when the answer arrives (W3); an answer to a question is judged against its own branch
 - [ ] T010 [US2] In `src/gui/ai_verb_panel.{h,cpp}`: a result is offered only while its branch is in front (FR-004, FR-005); a stored answer refused only for its branch is looked at again after a switch (FR-006)
 
+- [ ] T023 [US2] Tests in `tests/gui/test_mg4958_answer_waits.cpp`: a request on another branch leaves the waiting answer alone, for an answer in a file and one only in the tab; two answers; closing asks; the branch goes meanwhile. In `tests/gui/test_mg4958_results_follow_branch.cpp`: the same through the window with the route's file, fresh and after a restart (FR-011, SC-008); red on the code before
+- [ ] T024 [US2] In `src/gui/ai_verb_panel.{h,cpp}` and `src/gui/ai_answer_box.{h,cpp}`: the waiting answer is laid aside at Prepare and comes back with its branch (FR-011)
+- [ ] T025 [US1] Test in `tests/gui/test_mg4958_answer_waits.cpp`, then the guard in `src/gui/ai_verb_panel.cpp`: a switch while Send asks something sends nothing (FR-012)
+
 ## Phase 5: User Story 4 - The plan editor starts on the branch the person sees (P1)
 
 **Goal**: the field follows until it is edited. **Independent test**: start a session with "idea" in front.
@@ -61,7 +65,7 @@ A box is ticked only from a reviewer's written report or a test log that names i
 
 ## Dependencies & Execution Order
 
-T001 and the test tasks come first, then T002. T021 needs T006. Story 2 needs T006. Stories 3 and 4 need only T002. T016 to T019 come last.
+T001 and the test tasks come first, then T002. T021 needs T006. Story 2 needs T006; T024 needs T010 and T023. Stories 3 and 4 need only T002. T016 to T019 come last.
 
 ## Parallel Example
 

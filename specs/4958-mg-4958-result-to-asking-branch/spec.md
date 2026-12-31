@@ -109,6 +109,11 @@ A person asks on "idea" and switches to the main line, or closes the program, be
    **When** the person switches to "idea", **Then** the answer can be applied there.
 5. **Given** "idea" is gone when the answer arrives, **Then** no branch changes, the whole answer stays in the tab, and the tab
    says that the song no longer has that branch.
+6. **Given** an answer for "idea" waits and the main line is in front, **When** the person prepares and sends a request there,
+   **Then** nothing is asked, declined or discarded, the tab says that an answer for "idea" is waiting, and back on "idea" the
+   answer is there and Apply works. The answer for the main line waits for the main line in the same way.
+7. **Given** scenario 6 and an answer whose only copy is in the tab, **When** the person closes the window, **Then** the tab asks
+   first, as it does for the answer on the screen.
 
 ---
 
@@ -173,9 +178,15 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **FR-007**: The list of kept candidates MUST close an unconfirmed Apply on a switch, and an open edit window MUST keep its
   edit on the branch of its candidate.
 - **FR-008**: The plan editor's branch field MUST keep a name that the person typed.
-- **FR-009**: The feature MUST NOT add shown words, requests, or stored record fields, and MUST NOT send again by itself.
+- **FR-009**: The feature MUST NOT add shown words other than the line of FR-011, nor requests or stored record fields, and MUST
+  NOT send again by itself.
 - **FR-010**: In a song with more than one branch the tab MUST name the branch of the request before it is sent, in the
   existing words "Branch: X".
+- **FR-011**: A request on one branch MUST leave the result or stored answer that waits for another branch as it is: its kept
+  candidate, its file and its record, with no outcome recorded for it. One line per such answer MUST name its branch. When that
+  branch is in front and no request runs, the answer MUST be shown again and FR-005 holds. When the branch is gone, the answer
+  comes back once its place in the tab is free after a Cancel or a switch.
+- **FR-012**: When another branch comes in front while Send asks the person something, nothing MUST be sent, whatever the reply.
 
 ### Key Entities
 
@@ -196,6 +207,8 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **SC-006**: A session started from the plan editor belongs to the branch in front in 1 of 1 cases.
 - **SC-007**: In a song with two branches the scope line names the branch of the request in 3 of 3 checks (before Send, while it
   runs, while its answer waits); in a song with one branch it names a branch 0 times.
+- **SC-008**: With an answer waiting for "idea" and a request on the main line, 0 answers are lost, 0 outcomes "declined" are
+  recorded, and Apply on "idea" afterwards makes 1 new version there with 0 further requests.
 
 ## Assumptions
 

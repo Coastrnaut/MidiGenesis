@@ -27,7 +27,7 @@ that branch until the result has ended, and offers Apply only while that branch 
 **Performance Goals**: a change without a switch adds one comparison of two short strings per tab, and a change in the AI verbs tab one
 read of the list of branches
 
-**Constraints**: no new shown words; no request more than today; a request on the main line is byte for byte as before
+**Constraints**: one new line of shown words (W6); no request more than today; a request on the main line is byte for byte as before
 
 **Scale/Scope**: three panels and the shell wiring
 
@@ -60,14 +60,15 @@ specs/4958-mg-4958-result-to-asking-branch/
 
 ```text
 src/gui/
-├── ai_verb_panel.{h,cpp}        # setBranch, the branch of the request, Apply only on its own branch
+├── ai_verb_panel.{h,cpp}        # setBranch, the branch of the request, Apply only on its own branch, answers laid aside
+├── ai_answer_box.{h,cpp}        # two boxes change places in what they hold
 ├── candidate_flow_panel.{h,cpp} # setBranch; the open edit window keeps the list of its own branch alive
 ├── plan_editor_panel.{h,cpp}    # setBranch for a field the person did not touch
 └── studio_shell.cpp             # gives the three tabs the branch in front
 tests/gui/
 ├── mg4958_song.h                          # the song with two branches and the AI stand-in (from d2fb3973af)
 ├── test_mg4958_results_follow_branch.cpp  # through the window; builds on the code before
-└── test_mg4958_answer_waits.cpp           # the panels alone: a stored answer, a branch that is gone, the edit window
+└── test_mg4958_answer_waits.cpp           # the panels alone: two answers, a branch that is gone, the edit window
 docs/guides/professional.md      # one paragraph
 ```
 
