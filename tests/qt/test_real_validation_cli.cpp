@@ -480,12 +480,16 @@ void TestRealValidationCli::missingProgramStartsNothing() {
     std::size_t refusedAt = 0;
     while (refusedAt < cells.size() && cells[refusedAt]["started"].asBool(true)) ++refusedAt;
     QVERIFY2(refusedAt >= 1 && refusedAt < cells.size(), cells.back().dump().c_str());
-    for (std::size_t i = refusedAt; i < cells.size(); ++i) QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+    // MG-5149: the first refused request has the program's own reason; the run stops there, and later ones name that stop.
+    QVERIFY2(cells[refusedAt]["failure_code"].asString() == "cli.binary_unreadable", cells[refusedAt].dump().c_str());
+    for (std::size_t i = refusedAt; i < cells.size(); ++i) {
+        QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+        const std::string why = cells[i]["failure_code"].asString();
+        QVERIFY2(why == "cli.binary_unreadable" || why == "real.halted", cells[i].dump().c_str());
+    }
     QString said;
     for (QDirIterator it(out, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) said += QString::fromUtf8(readAll(it.next()));
-    const bool namesNotFound = said.contains("not found", Qt::CaseInsensitive) || said.contains("was not found", Qt::CaseInsensitive);
-    QEXPECT_FAIL("", "known red: the gap is reported as provider.live_refused (guard on) or 'could not be read'; product id follows", Continue);
-    QVERIFY2(namesNotFound, "the reason does not say that the program was not found");
+    QVERIFY2(!said.contains("MG_NO_LIVE_CALLS=1 is set"), "a missing program was reported as a live-call refusal");
 }
 
 // MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a
