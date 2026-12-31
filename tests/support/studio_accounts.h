@@ -268,6 +268,7 @@ struct StudioWindow {
         });
         const auto yes = [](const mg::qt::ConsentRequest&) { return mg::qt::ConsentScope::Session; };
         w->setConsentPrompter(yes);
+        w->models()->setAccountAsk([](const QString&) { return false; });  // MG-5429: a test that changes the account answers it itself
         w->providerStudio()->setConsentPrompter(yes);
         w->consentStore().grant(mg::qt::consentRequestFor(stored()), mg::qt::ConsentScope::Session);
         if (how.way == Way::Local) {  // the Models panel's fields of the local server
@@ -308,6 +309,7 @@ struct StudioWindow {
     }
 
     // MG-4844: the first press after a change of the AI sends nothing and names the new one; the next runSession() goes on with it.
+    // MG-5429: after a change of the account the question is asked at each press until it is answered with Yes.
     void sessionNoticesTheNewAi() {
         auto* session = w->composerSession();
         session->answerBox()->setQuestionRunner([](const QString&) { return true; });

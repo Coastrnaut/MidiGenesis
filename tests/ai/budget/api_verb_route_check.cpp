@@ -1536,7 +1536,20 @@ void damagedRecordCase() {
 }
 
 // MG-4337 T003, T006: whose consent counts, and whose key goes with the request. The accounts and keys are invented.
+// MG-5429: by what a page and a song recognise the account that pays.
+void accountMarkCase() {
+    const PayingAccount ana{"ana@example.com", "invented-key-one"}, bob{"bob@example.com", "invented-key-one"}, newKey{"ana@example.com", "invented-key-two"};
+    const ShownAccount shown = shownAccount(ana);
+    EXPECT(shown.name == ana.name && shown.mark.size() == 97);
+    EXPECT(shown.mark.find(ana.key) == std::string::npos && shown.mark.find("ana") == std::string::npos);
+    EXPECT(sameAccount(shown.mark, ana) && !sameAccount(shown.mark, bob) && !sameAccount(shown.mark, newKey));
+    EXPECT(shownAccount(ana).mark != shown.mark);  // a salt of its own each time
+    const PayingAccount none{"ana@example.com", ""};
+    EXPECT(shownAccount(none).mark.empty() && !sameAccount("", ana) && !sameAccount("", none) && !sameAccount(shown.mark, none));
+}
+
 void accountCase() {
+    accountMarkCase();
     const fs::path d = freshDir("account");
     const fs::path file = d / "projects" / projectKey(kProject) / "consent.json";
     const auto stored = [&] { return Json::parse(readAll(file)).value(); };

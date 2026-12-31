@@ -227,6 +227,7 @@ struct Song {
 
 // Another choice in the Models panel: stored, and allowed for this session.
 void choose(StudioWindow& s, qt::ProviderChoice provider, const QString& model, bool allow = true) {
+    s.w->models()->setAccountAsk([](const QString&) { return true; });  // MG-5429: a run of a local model names no account; asked in test_mg5429
     auto p = s.stored();
     p.provider = provider;
     if (provider == qt::ProviderChoice::Claude) p.claudeModel = model;
@@ -311,7 +312,7 @@ void TestMg4765ResumeModel::anotherModelIsAsked() {
     s.w->composerSession()->providerCheck()->setChecked(false);
     // MG-4844 amendment 001: the AI of now stands beside the button before the press.
     QCOMPARE(s.w->composerSession()->findChild<QLabel*>("sessionGoesTo")->text(),
-             QStringLiteral("Resume interrupted run: Goes to: Claude API, claude-other-model (paid)."));
+             "Resume interrupted run: Goes to: Claude API, claude-other-model (paid). Account: " + ModelManager::storedKeyName() + ".");
 
     for (const QString& no : {QStringLiteral("Cancel"), QString(), QStringLiteral("(Escape)")}) {
         Presser answer(no);

@@ -698,7 +698,7 @@ void TestMg4443ActionsReachTheModel::paidRouteIsNamed() {
     QVERIFY(paid.key != here.key);
     ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
     QVERIFY(dlg);
-    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: Claude API, " + claude + " (paid)");
+    QCOMPARE(dlg->routeBox()->currentText(), "Goes to: Claude API, " + claude + " (paid). Account: " + ModelManager::storedKeyName() + ".");
     dlg->close();
 
     // A compatible model on another host can cost money too.
@@ -795,7 +795,7 @@ void TestMg4443ActionsReachTheModel::startGenerationAfterARestart() {
     flow = s.w->studioShell()->aiSongFlow();
     s.w->composeWithAi();
     QTRY_VERIFY2(flow->canStartGeneration(), qPrintable(flow->statusText()));
-    QCOMPARE(line(), "Goes to: Claude API, " + claude + " (paid). The roles send up to 32 requests. The plan was approved with " + first + ".");
+    QCOMPARE(line(), "Goes to: Claude API, " + claude + " (paid). The roles send up to 32 requests. Account: " + ModelManager::storedKeyName() + ". The plan was approved with " + first + ".");
 
     QVERIFY(choose(QStringLiteral("claude-other-model")));
     QVERIFY(!page()->triggerPrimary());  // the studio's own connection stands behind the button here

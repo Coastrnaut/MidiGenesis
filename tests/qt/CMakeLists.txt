@@ -2822,6 +2822,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_nm_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5429: another account or key of the same AI is named and asks before it pays (offscreen; invented keys, a MOCK behind the real chain).
+    foreach(_oa "ac01_plan_request;planAsksForAnotherAccount" "ac01_start_generation;startGenerationAsksForAnotherAccount" "ac02_older_approval;olderApprovalAsks"
+                "ac01_session_tab;sessionAsksForAnotherAccount" "ac03_run_and_resume;runStopsAtAnotherAccount" "ac01_region_actions;regionActionAsksForAnotherAccount")
+        list(GET _oa 0 _oa_name)
+        list(GET _oa 1 _oa_slot)
+        add_test(NAME backlog.mg5429.${_oa_name} COMMAND mg_studio_tests test_mg5429_other_account ${_oa_slot})
+        set_tests_properties(backlog.mg5429.${_oa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg5429_other_account)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg5429_other_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # MG-4842: the cost that is shown and booked is the true one (offscreen; stand-ins and a loopback mock server only).
     foreach(_tc "backlog.mg4842.ac02_plan_step_amount;test_mg4280_compose_limits;planStepShowsWhatIsSetAside"
                 "backlog.mg4842.ac02_plan_step_unknown;test_mg4280_compose_limits;planStepWithoutAKnownCost")

@@ -290,6 +290,7 @@ void TestMg4281CreateAccount::switchHoldsForNextRequest() {
     Studio s;
     s.open(KeyFile::TwoAccounts, kAna, true, 3);
     if (QTest::currentTestFailed()) return;
+    s.w->models()->setAccountAsk([](const QString&) { return true; });  // MG-5429: the person agrees to each new account
     s.ask();
     QVERIFY(s.w->models()->switchAccount(kBob));
     s.ask();

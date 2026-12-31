@@ -1,0 +1,251 @@
+// MG-5429: another account or key of the same AI is named and asks before it pays: the plan request, Start generation, the Session tab and
+// the region actions. Invented keys, a credential store in memory and a MOCK adapter behind the window's real chain; nothing reaches a provider.
+#include <QLabel>
+#include <QtTest>
+
+#include "ai_connection.h"
+#include "ai_song_flow.h"
+#include "midigenesis/mgl/examples.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "mg_test_main.h"
+#include "studio_accounts.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using mgtest::kAna;
+using mgtest::kBob;
+using mgtest::kCredentialManager;
+
+namespace {
+struct Studio : mgtest::StudioWindow {
+    QStringList questions;
+    std::function<bool()> answer = [] { return false; };
+
+    void start(const QString& chosen) {
+        w.reset();
+        mgtest::Start how;
+        how.file = mgtest::KeyFile::TwoAccounts;
+        how.chosen = chosen;
+        how.shell = QStringLiteral("studio2");
+        how.workspace = true;
+        for (const auto& e : mgl::modelExamples())
+            if (e.id == "minimal_form") requests.answer = e.text;
+        open(how);
+        if (QTest::currentTestFailed()) return;
+        w->models()->setAccountAsk([this](const QString& q) {
+            questions << q;
+            return answer();
+        });
+        composer::SongBrief brief;
+        brief.prompt = "A warm evening song.";
+        flow()->setBriefSource([brief] { return brief; });
+        w->composeWithAi();
+    }
+    AiSongFlow* flow() const { return w->studioShell()->aiSongFlow(); }
+    StudioAiConnection* connection() const { return findStudioAiConnection(w.get()); }
+    // The page named the first account; the plan of its AI is approved and the generation waits for Start generation.
+    void approved() {
+        QVERIFY2(flow()->askForPlan(), qPrintable(flow()->statusText()));
+        flow()->waitForIdle();
+        QTRY_COMPARE(flow()->step(), composer::AiFlowStep::Review);
+        w->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        QVERIFY(!flow()->approvePlan());
+        w->document()->saveTracker()->clearFailure();
+        QVERIFY2(flow()->canStartGeneration(), qPrintable(flow()->statusText()));
+        requests.owners.clear();
+        QVERIFY(questions.isEmpty());  // the same account all the time
+    }
+    void waitForRun() {
+        QTRY_VERIFY_WITH_TIMEOUT(!w->composerSession()->service()->isRunning(), 60000);
+        for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+    }
+    // While the first request is on its way the person chooses another account.
+    void switchDuringTheFirstRequest(const QString& to) {
+        requests.onSend = [this, to, done = std::make_shared<std::atomic<bool>>(false)] {
+            if (!done->exchange(true)) QMetaObject::invokeMethod(w.get(), [this, to] { (void)w->models()->switchAccount(to); }, Qt::BlockingQueuedConnection);
+        };
+    }
+    void asked(int n, const QString& before, const QString& now) const {
+        QCOMPARE(questions.size(), n);
+        QVERIFY2(questions.last().contains("Before: " + before) && questions.last().contains("Now: " + now), qPrintable(questions.last()));
+        QVERIFY(!questions.last().contains("sk-ant"));
+    }
+};
+bool only(const QStringList& owners, const QString& who) { return !owners.isEmpty() && owners.count(who) == owners.size(); }
+}  // namespace
+
+class TestMg5429OtherAccount : public QObject {
+    Q_OBJECT
+private slots:
+    void planAsksForAnotherAccount();
+    void startGenerationAsksForAnotherAccount();
+    void olderApprovalAsks();
+    void sessionAsksForAnotherAccount();
+    void runStopsAtAnotherAccount();
+    void regionActionAsksForAnotherAccount();
+};
+
+void TestMg5429OtherAccount::planAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.flow()->planGoesTo().endsWith("Account: " + kAna + "."), qPrintable(s.flow()->planGoesTo()));
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    for (int press = 1; press <= 2; ++press) {  // a No isn't a yes at the next press
+        QVERIFY(!s.flow()->askForPlan());
+        s.asked(press, kAna, kBob);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(s.flow()->statusText().startsWith("Nothing was started or sent: "), qPrintable(s.flow()->statusText()));
+    }
+    s.answer = [&s] { return s.w->models()->switchAccount(kCredentialManager); };  // yes, but the account changes behind the question
+    QVERIFY(!s.flow()->askForPlan());
+    QCOMPARE(s.requests.count(), 0);
+
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    s.answer = [] { return true; };
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.flow()->waitForIdle();
+    QTRY_COMPARE(s.flow()->step(), composer::AiFlowStep::Review);
+    s.asked(4, kAna, kBob);
+    QVERIFY2(only(s.requests.list(), kBob), qPrintable(s.requests.list().join(", ")));
+    QVERIFY2(s.flow()->rolesGoTo().contains("Account: " + kBob + "."), qPrintable(s.flow()->rolesGoTo()));
+}
+
+void TestMg5429OtherAccount::startGenerationAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+
+    s.start(kBob);  // the restart
+    if (QTest::currentTestFailed()) return;
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    QVERIFY(!s.flow()->startGeneration());
+    s.asked(1, "the account that this plan was approved with", kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY(s.flow()->canStartGeneration());
+
+    s.start(kAna);  // the account of the approval: no question
+    if (QTest::currentTestFailed()) return;
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    QVERIFY(s.w->models()->switchAccount(kBob));  // the page has named the first one
+    s.answer = [] { return true; };
+    QVERIFY2(s.flow()->startGeneration(), qPrintable(s.flow()->statusText()));
+    s.asked(2, kAna, kBob);  // one question, not two
+    if (QTest::currentTestFailed()) return;
+    s.waitForRun();
+    QVERIFY2(only(s.requests.list(), kBob), qPrintable(s.requests.list().join(", ")));
+}
+
+void TestMg5429OtherAccount::olderApprovalAsks() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.flow()->setNamedAiSource([c = s.connection()] {  // an approval of an earlier version names no account
+        auto ai = c->namedNow();
+        ai.account = {};
+        return ai;
+    });
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    QVERIFY(!s.flow()->startGeneration());
+    s.asked(1, "not known", kAna);
+    QCOMPARE(s.requests.count(), 0);
+}
+
+void TestMg5429OtherAccount::sessionAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.questions.isEmpty() && only(s.requests.list(), kAna));
+    auto* session = s.w->composerSession();
+    QVERIFY(session->findChild<QLabel*>("sessionGoesTo")->text().endsWith("Account: " + kAna + "."));
+
+    s.requests.owners.clear();
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    s.sessionNoticesTheNewAi();  // a No, twice
+    s.sessionNoticesTheNewAi();
+    if (QTest::currentTestFailed()) return;
+    s.asked(2, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    s.answer = [] { return true; };
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.questions.size(), 3);
+    QVERIFY2(only(s.requests.list(), kBob), qPrintable(s.requests.list().join(", ")));
+
+    QCOMPARE(s.keys->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kStored)).ok(), true);
+    QVERIFY(s.w->models()->switchAccount(kCredentialManager));
+    s.runSession();
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.keys->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kPasted)).ok(), true);  // a replaced key
+    s.answer = [] { return false; };
+    s.sessionNoticesTheNewAi();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.questions.last().contains(ModelManager::storedKeyName() + ", with another key"), qPrintable(s.questions.last()));
+}
+
+void TestMg5429OtherAccount::runStopsAtAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+    s.switchDuringTheFirstRequest(kBob);
+    QVERIFY2(s.flow()->startGeneration(), qPrintable(s.flow()->statusText()));
+    s.waitForRun();
+    QCOMPARE(s.requests.list(), QStringList{kAna});
+    QVERIFY(s.questions.isEmpty());
+    auto* svc = s.w->composerSession()->service();
+    QVERIFY2(svc->statusText().contains("another Claude account would have paid"), qPrintable(svc->statusText()));
+
+    QVERIFY2(svc->resumeInfo().available, qPrintable(svc->resumeInfo().reason));
+    QVERIFY(!s.w->composerSession()->resumeRun());
+    QCOMPARE(s.questions.size(), 1);
+    QCOMPARE(s.requests.count(), 1);
+    QVERIFY(svc->resumeInfo().available);
+    s.answer = [] { return true; };
+    QVERIFY2(s.w->composerSession()->resumeRun(), qPrintable(svc->statusText()));
+    s.waitForRun();
+    QVERIFY2(only(s.requests.list().mid(1), kBob), qPrintable(s.requests.list().join(", ")));
+}
+
+void TestMg5429OtherAccount::regionActionAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    orch::ContextProviderCall call;
+    const auto connected = s.connection()->peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    call.providerProfile = connected.profileId.toStdString();
+    call.model = connected.model.toStdString();
+    call.content = ai::SongContent::noSong();
+    call.action = "vary";
+    call.role = "melody";
+    call.payload = R"({"schema":"test"})";
+    call.count = 3;
+    const auto shown = std::make_shared<AccountInUse>(s.w->models()->accountInUse());
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    const auto refused = s.connection()->contextReply(call, shown);
+    QVERIFY(!refused.ok());
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+
+    s.answer = [] { return true; };
+    s.requests.answer = "{}";  // an object, so the action asks for the next alternative
+    s.switchDuringTheFirstRequest(kAna);
+    (void)s.connection()->contextReply(call, shown);
+    QCOMPARE(s.requests.list(), QStringList{kBob});
+    QCOMPARE(s.questions.size(), 2);
+}
+
+MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)
+#include "test_mg5429_other_account.moc"
