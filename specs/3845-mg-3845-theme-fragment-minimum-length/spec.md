@@ -66,6 +66,8 @@ returns and six distractors) plus planted real fragments.
 4. **Given** the three-note theme C E G and the unrelated line D F A G B A C B, **When** the new version runs, **Then** it has no fragment
    hit, `min_fragment_notes` is 3 and the change says that a theme of 3 notes has no fragments; version 1 has at least one fragment hit in the
    same song (core.mg3845_theme_fragment_minimum).
+5. **Given** a caller's minimum as long as the theme or longer, **When** the new version runs, **Then** the minimum is the theme's notes minus
+   1: 4 for a theme of 5 notes and a caller's 5, and 7 for a theme of 8 notes and a caller's 20 (core.mg3845_theme_fragment_minimum).
 
 ---
 
