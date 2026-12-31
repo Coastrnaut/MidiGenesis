@@ -48,6 +48,13 @@ mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
 
+# MG-5402: the writes of a close share one waiting time while another program holds the song (a clock set by the test).
+mg_test_program(mg_core_tests mg5402_close_wait_core_check core_standalone/mg5402_close_wait_check.cpp)
+target_link_libraries(mg5402_close_wait_core_check PRIVATE mg_core)
+mg_apply_flags(mg5402_close_wait_core_check)
+add_test(NAME core.mg5402_close_wait COMMAND mg_core_tests mg5402_close_wait_core_check)
+set_tests_properties(core.mg5402_close_wait PROPERTIES PASS_REGULAR_EXPRESSION "mg5402_close_wait_check: OK")
+
 # MG-4370: the file that keeps edits the song refused or could not store, and which close is then recorded as normal.
 mg_test_program(mg_core_tests mg4370_kept_edits_core_check core_standalone/mg4370_kept_edits_check.cpp)
 target_link_libraries(mg4370_kept_edits_core_check PRIVATE mg_core)

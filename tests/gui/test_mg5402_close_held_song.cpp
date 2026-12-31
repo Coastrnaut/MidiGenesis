@@ -1,0 +1,482 @@
+// MG-5402: closing the studio while another program holds the song. The writes of a close wait 5 s together, not each for itself,
+// and none is left out. The person's way: the studio window offscreen, its own close, the buttons of the questions. The AI is a
+// scripted stand-in; nothing is sent over a network. The other program is a second connection, on a thread of its own, that holds
+// the song file's write lock. The checks count how long each write was allowed to wait (watchWritesForTest), not the clock.
+//   firstQuestionComesSoon      an unsaved answer and three AI sessions: 5000 ms before each question, every write tried
+//   editOnItsWayCounts          a save that is on its way uses up the shared time too
+//   shortHoldSavesAll           the song is let go after 2 s: saved, no question
+//   freeBetweenWrites           let go after the first write gave up: the later ones are stored; Retry save has its own 5000 ms
+//   automaticSavesTryBriefly    250 ms while the question is open, 5000 ms after Go back; then the answer is stored
+//   arrivingAnswerKeepsItsWait  an answer that arrives while a question is open waits 5000 ms as always
+#include "mg_test_main.h"
+#include <QAction>
+#include <QApplication>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <functional>
+#include <future>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <thread>
+#include <vector>
+
+#include "composer_session.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/session_service.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Unsaved answer\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
+
+// MOCK: answers every request; the first one waits until the test has locked the song file. With `stepwise` every request waits
+// for its turn (`allowed`). `paid`: says that it is no mock, only to reach the question about a request that costs money.
+class StandIn final : public ai::ModelProvider {
+public:
+    std::string name() const override { return "unsaved-answer-mock"; }
+    bool isMock() const override { return !paid; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    void cancel() override { stopped = true; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        const int n = ++sent;
+        withTools = withTools || !req.tools.empty();
+        const auto waits = [&] { return !stopped.load() && (stepwise ? n > allowed.load() : n == 1 && !release.load()); };
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+        while (waits() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        ai::StructuredResponse r;
+        r.isMock = !paid;
+        r.providerName = name();
+        r.ok = true;
+        r.text = R"({"commentary":"Scripted answer."})";
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        r.usage = {20, 7, 0, 0, true};
+        return r;
+    }
+    std::atomic<int> sent{0};
+    std::atomic<bool> release{false}, stopped{false}, withTools{false};
+    std::atomic<int> allowed{0};
+    bool stepwise = false, paid = false;
+};
+
+// Another program that holds the song file, until release() or the given time.
+class Hold {
+public:
+    explicit Hold(const QString& song) {
+        std::promise<bool> begun;
+        auto held = begun.get_future();
+        thread_ = std::thread([this, song, &begun] {
+            const QString name = QStringLiteral("mg5402_hold_%1").arg(++count_);
+            {
+                QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+                db.setDatabaseName(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)));
+                begun.set_value(db.open() && QSqlQuery(db).exec(QStringLiteral("BEGIN IMMEDIATE")));
+                std::unique_lock l(mutex_);
+                while (!free_) {
+                    if (!until_) changed_.wait(l);
+                    else if (changed_.wait_until(l, *until_) == std::cv_status::timeout) break;
+                }
+                QSqlQuery(db).exec(QStringLiteral("ROLLBACK"));
+                db.close();
+            }
+            QSqlDatabase::removeDatabase(name);
+        });
+        held_ = held.get();
+    }
+    ~Hold() { release(); }
+    bool held() const { return held_; }
+    void releaseIn(int ms) {
+        const std::lock_guard l(mutex_);
+        until_ = std::chrono::steady_clock::now() + std::chrono::milliseconds(ms);
+        changed_.notify_all();
+    }
+    void release() {
+        {
+            const std::lock_guard l(mutex_);
+            free_ = true;
+            changed_.notify_all();
+        }
+        if (thread_.joinable()) thread_.join();
+    }
+
+private:
+    inline static std::atomic<int> count_{0};
+    std::mutex mutex_;
+    std::condition_variable changed_;
+    bool free_ = false, held_ = false;
+    std::optional<std::chrono::steady_clock::time_point> until_;
+    std::thread thread_;
+};
+
+// The studio window over a song folder. `writes`: every attempt of the window's own connection to write into the song.
+struct Studio {
+    struct Write {
+        int allowedMs;
+        bool began;
+    };
+    QTemporaryDir files;
+    std::vector<Write> writes;
+    std::function<void()> onBusy;  // after a write that gave up
+    std::unique_ptr<MainWindow> window;
+    explicit Studio(const QString& song, int checkpointMs = 60000) {
+        MainWindow::Options o;
+        o.settingsFile = files.filePath("settings.ini");
+        o.journalPath = files.filePath("recovery.mgj");
+        o.libraryPath = files.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.checkpointIntervalMs = checkpointMs;
+        o.audioDevice = false;
+        o.workspaceDir = song;
+        window = std::make_unique<MainWindow>(o);
+        window->show();
+        auto* store = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc().workspaceService()->store());
+        if (store)
+            store->watchWritesForTest([this](int allowedMs, bool began) {
+                writes.push_back({allowedMs, began});
+                if (!began && onBusy) onBusy();
+            });
+    }
+    StudioDocument& doc() { return *window->document(); }
+    ComposerSessionService& session() { return *window->composerSession()->service(); }
+    QString shown() { return window->composerSession()->findChild<QLabel*>("sessionStatus")->text(); }
+};
+
+// Presses the buttons of the closing questions, one per question, and notes which writes were tried before and beside each.
+struct Answers {
+    struct Question {
+        QString text;
+        std::size_t shownAt, pressedAt;  // places in Studio::writes
+    };
+    Studio& studio;
+    QStringList next;
+    std::vector<Question> questions;
+    std::function<void()> beforePress;
+    QMessageBox* last = nullptr;
+    QTimer timer;
+    Answers(Studio& s, const QStringList& presses) : studio(s), next(presses) {
+        timer.setInterval(20);
+        QObject::connect(&timer, &QTimer::timeout, [this] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || !box->isVisible() || box == last) return;
+            last = box;
+            QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
+            questions.push_back({box->text() + QLatin1Char('\n') + box->informativeText(), studio.writes.size(), 0});
+            const QString press = next.isEmpty() ? QString() : next.takeFirst();
+            QTimer::singleShot(0, box, [this, box, press] {
+                if (beforePress) beforePress();
+                questions.back().pressedAt = studio.writes.size();
+                for (QAbstractButton* b : box->buttons())
+                    if (!press.isEmpty() && b->text().remove(QLatin1Char('&')) == press) return b->click();
+                QTest::keyClick(box, Qt::Key_Escape);
+            });
+        });
+        timer.start();
+    }
+    // The waits allowed to the writes before question `n`, since the answer of the one before.
+    std::vector<int> waitsBefore(std::size_t n) const {
+        std::vector<int> out;
+        for (std::size_t i = n == 0 ? 0 : questions[n - 1].pressedAt; i < questions[n].shownAt; ++i) out.push_back(studio.writes[i].allowedMs);
+        return out;
+    }
+};
+
+QString text(const std::vector<int>& waits) {
+    QStringList out;
+    for (const int w : waits) out << QString::number(w);
+    return QStringLiteral("allowed waits in ms: ") + (out.isEmpty() ? QStringLiteral("none") : out.join(QStringLiteral(", ")));
+}
+
+// 5000 ms together. What the first one really waited can be a little less than it was allowed; the rest goes to the next.
+bool together(const std::vector<int>& waits) {
+    int sum = 0;
+    for (const int w : waits) sum += w;
+    return sum <= 5500;
+}
+
+int waiting(ComposerSessionService& s) {
+    int n = 0;
+    for (const auto& r : s.proposalRows()) n += r.approvable ? 1 : 0;
+    return n;
+}
+
+// The changes that a studio started afterwards lists for approval in this song.
+int listedOnReopening(const QString& song) {
+    StudioDocument doc;
+    if (!doc.attachWorkspace(song).ok()) return -1;
+    ComposerSessionService s(&doc);
+    return s.restoreFromWorkspace() ? waiting(s) : 0;
+}
+
+ComposerSessionService::StartParams withModel(bool tools) {
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = tools;
+    p.providerCalls = 32;
+    p.maxSteps = 32;
+    p.roles = orch::defaultSessionRoles();
+    for (const char* r : {"harmony_specialist", "form_specialist", "melody_specialist", "bass_specialist"}) p.roles.emplace_back(r);
+    return p;
+}
+ComposerSessionService::StartParams toolsOff() { return withModel(false); }
+
+// Until the window has the result too: isRunning() turns false on the run's thread, before the end is told here and the text is set.
+void waitIdle(ComposerSessionService& s) {
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 120000);
+    QCoreApplication::processEvents();
+}
+
+// A run whose answer arrives while the song file is held: listed for approval, not saved.
+void answerNotSaved(Studio& st, const QString& song, std::unique_ptr<Hold>& hold, std::shared_ptr<StandIn>& model) {
+    model = std::make_shared<StandIn>();
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
+    hold = std::make_unique<Hold>(song);
+    QVERIFY(hold->held());
+    model->release = true;
+    waitIdle(st.session());
+    QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));
+    QVERIFY2(st.shown().contains(QStringLiteral("not saved yet")), qPrintable(st.shown()));
+}
+
+// Lets one request after the other go until `arrived` is true and the next request is under way.
+bool answerArrived(Studio& st, StandIn& model, const std::function<bool()>& arrived) {
+    for (int turn = 1; turn < 64; ++turn) {
+        if (!QTest::qWaitFor([&] { return model.sent.load() == turn || !st.session().isRunning(); }, 60000) || !st.session().isRunning()) return false;
+        if (arrived()) return true;
+        model.allowed = turn;
+    }
+    return false;
+}
+// AI sessions of the song with a step that runs: a close marks each of them.
+bool openSessions(Studio& st, int count) {
+    orch::SessionService service(st.doc().workspaceService()->store());
+    for (int i = 0; i < count; ++i) {
+        orch::DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto made = service.create(cfg, orch::planSongDag({{"a", 1, 8}}).value(), orch::TaskActor::user());
+        if (!made.ok()) return false;
+        const auto form = made->task("form@song")->record.id;
+        using enum orch::TaskState;
+        if (!service.transition(form, Queued, 0, Ready, orch::TaskActor::systemActor(), "").ok() ||
+            !service.transition(form, Ready, 1, Running, orch::TaskActor::systemActor(), "").ok())
+            return false;
+    }
+    return true;
+}
+int interrupted(Studio& st) {
+    orch::SessionService service(st.doc().workspaceService()->store());
+    const auto all = service.list();
+    if (!all.ok()) return -1;
+    return static_cast<int>(std::count_if(all->begin(), all->end(), [](const auto& s) { return s.status == ws::SessionStatus::Interrupted; }));
+}
+
+bool edit(Studio& st) {
+    return st.doc().apply(QStringLiteral("the person's edit"), [](Composition& c) {
+        c.title = "Edited by the person";
+        return okStatus();
+    });
+}
+const QString kNotSaved = QStringLiteral("Your latest changes could not be saved");
+}  // namespace
+
+class TestMg5402CloseHeldSong : public QObject {
+    Q_OBJECT
+private slots:
+    void firstQuestionComesSoon();
+    void editOnItsWayCounts();
+    void shortHoldSavesAll();
+    void freeBetweenWrites();
+    void automaticSavesTryBriefly();
+    void arrivingAnswerKeepsItsWait();
+};
+
+void TestMg5402CloseHeldSong::firstQuestionComesSoon() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    QVERIFY(openSessions(st, 3));
+    std::unique_ptr<Hold> hold;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, hold, model);
+    if (QTest::currentTestFailed()) return;
+    const int open = waiting(st.session());
+    st.writes.clear();
+    Answers answers(st, {QStringLiteral("Discard the answer"), QStringLiteral("Cancel")});
+    QVERIFY(!st.window->close());
+    QCOMPARE(answers.questions.size(), std::size_t(2));
+    const auto first = answers.waitsBefore(0), second = answers.waitsBefore(1);
+    qInfo().noquote() << "before the first question," << text(first);
+    qInfo().noquote() << "before the second question," << text(second);
+    QCOMPARE(first.size(), std::size_t(2));  // the change and the session's record: both tried
+    QCOMPARE(first.front(), 5000);
+    QVERIFY2(together(first), qPrintable(text(first)));
+    QVERIFY2(answers.questions[1].text.startsWith(kNotSaved), qPrintable(answers.questions[1].text));
+    QCOMPARE(second.size(), std::size_t(3));  // the three sessions
+    QCOMPARE(second.front(), 5000);           // after the question the whole time again
+    QVERIFY2(together(second), qPrintable(text(second)));
+    QCOMPARE(waiting(st.session()), open);
+    hold->release();
+}
+
+void TestMg5402CloseHeldSong::editOnItsWayCounts() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<Hold> hold;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, hold, model);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(edit(st));
+    st.writes.clear();
+    Answers answers(st, {QStringLiteral("Discard the answer"), QStringLiteral("Cancel")});
+    bool onItsWay = false;
+    answers.beforePress = [&] {
+        if (answers.questions.size() == 1) onItsWay = QTest::qWaitFor([&] { return st.doc().storeInFlight(); }, 10000);
+    };
+    QVERIFY(!st.window->close());
+    QVERIFY2(onItsWay, "the edit was not handed to the writer while the question was open");
+    QCOMPARE(answers.questions.size(), std::size_t(2));
+    const auto second = answers.waitsBefore(1);
+    qInfo().noquote() << "after a save on its way," << text(second);
+    QCOMPARE(second.size(), std::size_t(1));  // the edit once more
+    QVERIFY2(second.front() < 3000, qPrintable(text(second)));
+    QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
+    hold->release();
+}
+
+void TestMg5402CloseHeldSong::shortHoldSavesAll() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    int open = 0;
+    {
+        Studio st(song);
+        std::unique_ptr<Hold> hold;
+        std::shared_ptr<StandIn> model;
+        answerNotSaved(st, song, hold, model);
+        if (QTest::currentTestFailed()) return;
+        open = waiting(st.session());
+        QVERIFY(edit(st));
+        Answers none(st, {});
+        hold->releaseIn(2000);
+        QVERIFY(st.window->close());
+        QCOMPARE(none.questions.size(), std::size_t(0));
+    }
+    QCOMPARE(listedOnReopening(song), open);
+    StudioDocument again;
+    QVERIFY(again.attachWorkspace(song).ok());
+    QCOMPARE(QString::fromStdString(again.comp().title), QStringLiteral("Edited by the person"));
+}
+
+void TestMg5402CloseHeldSong::freeBetweenWrites() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    {
+        Studio st(song);
+        QVERIFY(openSessions(st, 2));
+        Hold hold(song);
+        QVERIFY(hold.held());
+        QVERIFY(edit(st));
+        st.writes.clear();
+        st.onBusy = [&] { hold.release(); };
+        Answers answers(st, {QStringLiteral("Retry save")});
+        int marked = -1;
+        answers.beforePress = [&] { marked = interrupted(st); };
+        QVERIFY(st.window->close());
+        QCOMPARE(answers.questions.size(), std::size_t(1));
+        const auto first = answers.waitsBefore(0);
+        qInfo().noquote() << "let go after the first write," << text(first);
+        QCOMPARE(first.size(), std::size_t(3));  // the edit gives up; both sessions are stored without waiting
+        QVERIFY2(together(first), qPrintable(text(first)));
+        QCOMPARE(marked, 2);
+        QVERIFY(st.writes.size() > answers.questions[0].pressedAt);
+        QCOMPARE(st.writes[answers.questions[0].pressedAt].allowedMs, 5000);  // Retry save
+    }
+    StudioDocument again;
+    QVERIFY(again.attachWorkspace(song).ok());
+    QCOMPARE(QString::fromStdString(again.comp().title), QStringLiteral("Edited by the person"));
+}
+
+void TestMg5402CloseHeldSong::automaticSavesTryBriefly() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song, 2000);
+    std::unique_ptr<Hold> hold;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, hold, model);
+    if (QTest::currentTestFailed()) return;
+    const int open = waiting(st.session());
+    {
+        st.writes.clear();
+        Answers answers(st, {QStringLiteral("Go back")});
+        answers.beforePress = [&] {
+            const std::size_t from = st.writes.size();
+            (void)QTest::qWaitFor([&] { return st.writes.size() >= from + 2; }, 20000);
+        };
+        QVERIFY(!st.window->close());
+        QCOMPARE(answers.questions.size(), std::size_t(1));
+        std::vector<int> beside;
+        for (std::size_t i = answers.questions[0].shownAt; i < answers.questions[0].pressedAt; ++i) beside.push_back(st.writes[i].allowedMs);
+        qInfo().noquote() << "beside the question," << text(beside);
+        QVERIFY2(beside.size() >= 2, "no automatic save was tried while the question was open");
+        QVERIFY2(std::all_of(beside.begin(), beside.end(), [](int w) { return w <= 250; }), qPrintable(text(beside)));
+    }
+    st.writes.clear();
+    QVERIFY(QTest::qWaitFor([&] { return !st.writes.empty(); }, 20000));
+    QCOMPARE(st.writes.front().allowedMs, 5000);  // after Go back as always
+    hold->release();
+    st.window->findChild<QAction*>("actionRetrySave")->trigger();
+    QTRY_VERIFY2_WITH_TIMEOUT(st.shown().contains(QStringLiteral("saved in the song now")), qPrintable(st.shown()), 30000);
+    QCOMPARE(waiting(st.session()), open);
+}
+
+void TestMg5402CloseHeldSong::arrivingAnswerKeepsItsWait() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(answerArrived(st, *model, [&] { return st.session().statusText().contains(QStringLiteral("stored so far")); }), "no answer was stored");
+    std::unique_ptr<Hold> hold;
+    st.writes.clear();
+    Answers answers(st, {QStringLiteral("Keep the window open")});
+    answers.beforePress = [&] {
+        hold = std::make_unique<Hold>(song);
+        model->allowed = 1000;  // the answers that are asked for arrive now
+        (void)QTest::qWaitFor([&] { return std::any_of(st.writes.begin(), st.writes.end(), [](const auto& w) { return !w.began; }); }, 60000);
+        hold->release();
+    };
+    QVERIFY(!st.window->close());
+    QCOMPARE(answers.questions.size(), std::size_t(1));
+    std::vector<int> gaveUp;
+    for (const auto& w : st.writes)
+        if (!w.began) gaveUp.push_back(w.allowedMs);
+    QVERIFY2(!gaveUp.empty(), "no answer arrived while the question was open");
+    QCOMPARE(gaveUp.front(), 5000);
+    waitIdle(st.session());
+}
+
+MG_QTEST_MAIN(test_mg5402_close_held_song, TestMg5402CloseHeldSong)
+#include "test_mg5402_close_held_song.moc"
