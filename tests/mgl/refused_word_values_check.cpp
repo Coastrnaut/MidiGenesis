@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/mgl/fixits.h"
 #include "midigenesis/theory/theory.h"
 
 namespace {
@@ -67,6 +68,7 @@ void enumCases() {
     };
     const std::vector<Row> rows = {
         {"WIDE", kHead + "HARMONY h { C | Am | F | G; VOICING ", " }\n" + theme + track},
+        {"Wide", kHead + "HARMONY h { C | Am | F | G; VOICING ", " }\n" + theme + track},
         {"AUTENTIC", kHead + "HARMONY h { C | Am | F | G; CADENCE ", " }\n" + theme + track},
         {"SMOOTH", kHead + harmony + theme + track + "PATCH TRACK LEAD BAR 1 { ARTICULATION ", " }\n"},
         {"SOME", kHead + harmony + theme + track + "PATCH TRACK LEAD BAR 1 { CLEAR ", " }\n"},
@@ -117,9 +119,18 @@ void instrumentCases() {
         check(listed(far->hint, "instruments: ") == catalog, "the names are in catalog order: " + far->hint);
         check(far->hint.size() < 1024, "the hint stays under 1,024 bytes");
     }
+    const auto piano = first(plan + "PIANO" + after, "mgl.arr.unknown_instrument");  // US1/AC1
+    check(piano && lineComplete(*piano, "PIANO", catalog), "INSTRUMENT PIANO lists every built-in name: " + (piano ? piano->hint : std::string("none")));
     // Near a name: the hint stays exactly "did you mean synth_pad?" (the offered fix reads that form).
     const auto near = first(plan + "synth_pd" + after, "mgl.arr.unknown_instrument");
     check(near && near->hint == "did you mean synth_pad?", "the near instrument keeps 'did you mean synth_pad?': " + (near ? near->hint : std::string("none")));
+    if (!near) return;
+    std::vector<mgl::Diagnostic> offered{*near};
+    mgl::attachFixes(offered, plan + "synth_pd" + after);
+    check(offered[0].fixes.size() == 1, "the near instrument has one offered fix");
+    if (offered[0].fixes.empty()) return;
+    const auto fixed = mgl::applyFix(plan + "synth_pd" + after, offered[0].fixes[0]);
+    check(fixed.ok() && fixed.value() == plan + "synth_pad" + after, "the offered fix writes synth_pad in the word's place");
 }
 
 void plantedLines() {
