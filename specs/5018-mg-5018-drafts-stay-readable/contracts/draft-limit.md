@@ -12,9 +12,9 @@ Where a person reads the second sentence:
 
 | Place | Text |
 |---|---|
-| Plan editor, while typing (MG-4942) | "Not stored with the song: <reason>. This text is only in this window." |
+| Plan editor, while typing (this feature since 2026-12-31, the words of MG-4942) | "Not stored with the song: <reason>. This text is only in this window." |
 | Brief panel, while typing | "The brief cannot be kept: <reason>" |
 | Status of an AI run whose record is refused | "... (session not saved: <reason>)" |
-| Switch of a read-only song (MG-4767) | "a text typed here can't go along (<reason>)" |
+| Switch of a read-only song (comes with MG-4767, not on main yet) | "a text typed here can't go along (<reason>)" |
 
 The other callers show the reason as they show every refusal.

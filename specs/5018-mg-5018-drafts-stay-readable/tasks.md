@@ -19,8 +19,9 @@ No setup: the test programs exist and take new files by themselves.
 **Independent Test**: fill a branch with line breaks, quotes and non-English letters, open it again, compare.
 
 - [ ] T002 [P] [US1] Show the fault: fill a branch with each kind of character as far as it goes, read it back after every save, and compare the measured with the stored length, in tests/core_standalone/workspace_plan_bridge_check.cpp
-- [ ] T003 [P] [US1] Show the fault in the window: a text that fits comes back, one that doesn't is refused, stays in the window and goes into a file at the close, in tests/gui/test_mg5018_drafts_stay_readable.cpp
+- [ ] T003 [P] [US1] Show the fault in the window: a text that fits comes back, one that doesn't is refused, stays in the window and is named there as not stored (its file at the close comes with MG-4942), in tests/gui/test_mg5018_drafts_stay_readable.cpp
 - [ ] T004 [US1] Refuse a change when the stored form would be longer than 4 MiB and would get longer, with the sentence of contracts/draft-limit.md, in src/workspace/plan_bridge.cpp
+- [ ] T012 [US1] Say in the plan panel that the typed text was not stored and why, in src/gui/mgl_editor.cpp (taken over from MG-4942 when this feature went onto main without it)
 
 - [ ] T011 [US1] Say the reason and the way out when the record of an AI run is refused, in src/gui/composer_session.cpp, with a test in tests/gui/test_composer_save_status.cpp
 

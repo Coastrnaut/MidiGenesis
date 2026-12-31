@@ -36,7 +36,8 @@ again and compare each text.
    before anything is written, the drafts stored before stay as they are, and the panel says that this text is only in the window and why.
 3. **Given** drafts in non-English letters, **When** they are stored, **Then** only their bytes count: such a letter gets no longer in the stored
    form.
-4. **Given** scenario 2, **When** the person closes the song, **Then** the refused text goes into a file, as MG-4942 says.
+4. **Given** scenario 2, **When** the person closes the song, **Then** nothing that is stored changes. The file that takes the refused text at closing is MG-4942's and comes
+   with it (2026-12-31: not on main yet); until then the sentence of FR-002 is the only warning.
 
 ---
 
