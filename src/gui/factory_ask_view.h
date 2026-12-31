@@ -155,6 +155,7 @@ private:
     std::optional<mg::ai::factory::Arm> arm_;
     std::filesystem::path run_;
     QFutureWatcher<Result<mg::ai::factory::RunResult>> worker_;
+    bool endTold_ = true;  // false from a step's start until finishStep(); the worker counts as finished a little before that
     QString state_, code_;
     int sendsTotal_ = 0;
     FactoryRunHold hold_;  // MG-4852

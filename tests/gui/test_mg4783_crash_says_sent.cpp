@@ -222,7 +222,7 @@ void TestMg4783CrashSaysSent::childRunsThenWaits() {
     svc.setReplacePrompter([](int) { return true; });
     if (qEnvironmentVariableIsSet("MG_4783_SAVED")) {
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), {}), qPrintable(svc.statusText()));
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         QTRY_VERIFY_WITH_TIMEOUT(doc.draft(QString::fromUtf8(ws::kSessionDraftKey)).has_value(), 20000);
     }
     const bool between = qEnvironmentVariableIsSet("MG_4783_BETWEEN"), afterPlan = qEnvironmentVariableIsSet("MG_4783_PLAN");
@@ -511,7 +511,7 @@ void TestMg4783CrashSaysSent::anotherKindOfModel() {
     QCOMPARE(field()["requests"].asString(), std::string("recorded"));
     QVERIFY2(svc.resumeRun(std::make_shared<PaidMock>(-1, false)), qPrintable(svc.statusText()));
     QVERIFY(!field().contains("requests"));
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
 }
 
 // The song can't store that a paid run starts: it does not start, and the run before it stays the one that is named.
@@ -533,7 +533,7 @@ void TestMg4783CrashSaysSent::startNotStored() {
         auto p = paidRun();
         p.roles = orch::aiSongSessionRoles();
         const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         QCOMPARE(model->requests.load(), 0);
         QVERIFY(!started);
         QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not started: the song could not store that this run starts")) &&
@@ -563,7 +563,7 @@ void TestMg4783CrashSaysSent::goingOnNotStored() {
     QVERIFY(before > 0);
     QVERIFY(sql(song, kNoSave));
     (void)svc.rejectRow(row);
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QCOMPARE(model->requests.load(), before);
     QVERIFY2(svc.statusText().contains(QStringLiteral("The song could not store that the run goes on")) &&
                  svc.statusText().contains(QStringLiteral("so nothing more was sent.")), qPrintable(svc.statusText()));
@@ -627,7 +627,7 @@ void TestMg4783CrashSaysSent::resumeWithoutConnection() {
         svc.restoreFromWorkspace();
         const auto record = doc.draft(kResumeKey);
         const bool resumed = svc.resumeRun();
-        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+        QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
         QVERIFY(!resumed);
         QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not resumed: ")) && svc.statusText().contains(QStringLiteral(" can't be used now. The run is kept.")),
                  qPrintable(svc.statusText()));
@@ -669,7 +669,7 @@ void TestMg4783CrashSaysSent::resumeInADamagedSong() {
     const auto record = doc.draft(kResumeKey);
     auto model = std::make_shared<PaidMock>(-1);
     const bool resumed = svc.resumeRun(model);
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QVERIFY(!resumed);
     QCOMPARE(model->requests.load(), 0);
     const QString said = svc.statusText();
@@ -721,7 +721,7 @@ void TestMg4783CrashSaysSent::damagedRecordKept() {
             auto p = paidRun();
             p.roles = orch::aiSongSessionRoles();
             const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
-            QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+            QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
             QVERIFY(!started);
             QCOMPARE(model->requests.load(), 0);
             QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("composer.resume")));
@@ -751,7 +751,7 @@ void TestMg4783CrashSaysSent::sendRecordsUnreadableAtStart() {
     auto p = paidRun();
     p.roles = orch::aiSongSessionRoles();
     const bool started = svc.startFromPlanText(QString::fromUtf8(kPlan), p, model);
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QVERIFY(!started);
     QCOMPARE(model->requests.load(), 0);
     QCOMPARE(svc.statusText(), notStarted(song, QStringLiteral("ws.toolloop.integrity")));
@@ -774,7 +774,7 @@ void TestMg4783CrashSaysSent::freeResumeNotStored() {
     QVERIFY(sql(song, kNoSave));
     auto model = std::make_shared<PaidMock>(-1, false);
     const bool resumed = svc.resumeRun(model);
-    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() && !svc.endNotToldYet(), 120000);
     QVERIFY(!resumed);
     QCOMPARE(model->requests.load(), 0);
     QVERIFY2(svc.statusText().startsWith(QStringLiteral("Not started: the song could not store that this run starts")), qPrintable(svc.statusText()));
