@@ -2,7 +2,16 @@
 
 **Branch**: `feat/spec-ahead-6` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
-## Summary
+## Summary (design since ruling 571, 2026-12-30)
+
+`rr16` in tests/core_standalone/whole_song_bench_check.cpp warms up once, makes five runs of 20 warm frames on notes100k and
+prints every p95. One judgement (`rr16Faults`) says what is wrong: a click on another note in any run, or no run within the
+limit. In the gate the limit is 100 ms, because the gate machine is loaded; `rr16_alone`, run by hand with nothing else on the
+machine, uses the 33 ms promise. The same judgement must refuse two planted renderers: one that prepares while drawing and is
+slow in every frame, and one whose clicks find another note. The two limits are checked with fixed numbers. Debug builds only
+report the time. Registered as `backlog.rr16_0007.ac01_notes100k_p95_required`.
+
+## First design (2026-12-22, replaced)
 
 Test-only change in tests/core_standalone/whole_song_bench_check.cpp. Add `void rr16()`:
 1. `productCase` with `BenchOptions{warmFrames = 20, enforceTarget = true}` on `sceneOf("notes100k")` with the product `ProductFrameRenderer`; expects `rep.pass()`, `rep.mismatches == 0`, and in NDEBUG `rep.targetEnforced && rep.target33 == "met" && rep.p95 < kWholeSongTargetMs` (whole_song_bench.h: `kWholeSongTargetMs = 33.0`, `BenchOptions::enforceTarget` "honoured only in optimized builds"); in debug builds `!rep.targetEnforced` and the timing is printed only.

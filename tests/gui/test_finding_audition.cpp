@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -39,6 +40,7 @@
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/transport.h"
+#include "midigenesis/shell/view_session.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_raster.h"
 #include "studio_shell.h"
@@ -153,6 +155,28 @@ std::vector<StableId> sortedIds(std::vector<StableId> v) {
     return v;
 }
 
+// Undo steps of the document, counted by undoing all of them; the same number is redone, so the song is as before.
+int undoSteps(StudioDocument& doc) {
+    int n = 0;
+    while (doc.canUndo() && n < 100) {
+        doc.undo();
+        ++n;
+    }
+    for (int i = 0; i < n; ++i) doc.redo();
+    return n;
+}
+
+// What is stored of the view, as text: the view's own fields only, and no note (MG-4127 FR-006).
+bool storesNoNotes(const shell::ViewSession& v) {
+    const auto text = shell::encodeViewSession(v);
+    if (!text.ok()) return false;
+    std::set<std::string> names;
+    const auto stored = Json::parse(text.value());
+    if (!stored.ok()) return false;
+    for (const auto& field : stored.value().asObject()) names.insert(field.first);
+    return names == std::set<std::string>{"v", "workspace", "level", "zoomNum", "zoomDen", "rowHeight", "scrollX", "scrollY", "inspector", "hidden", "active"};
+}
+
 void returnFromFinding(Return mode) {
     QTemporaryDir d;
     MainWindow w(studio(d));
@@ -174,6 +198,8 @@ void returnFromFinding(Return mode) {
         c.tracks.push_back(t);
         return okStatus();
     }));
+    const int steps = undoSteps(*doc);
+    QVERIFY(steps >= 1);
     const StableId found = doc->comp().tracks[0].id, work = doc->comp().tracks[1].id;
     auto* roll = w.findChild<LayeredRollWidget*>();
     auto* inspector = w.findChild<ContextInspectorPanel*>(QStringLiteral("contextInspector"));
@@ -216,6 +242,7 @@ void returnFromFinding(Return mode) {
     } else {
         QVERIFY2(agree({}), "the roll, the shared selection and the inspector name different notes");  // AC-3
     }
+    QVERIFY2(storesNoNotes(s->captureViewSession()), "at the finding the saved view names more than the view");  // FR-006
 
     std::vector<StableId> want = chosen;
     if (mode == Return::Deleted) {
@@ -279,6 +306,8 @@ void returnFromFinding(Return mode) {
         QVERIFY(agree({}));
         QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
         QVERIFY(agree(want));
+        QVERIFY2(storesNoNotes(s->captureViewSession()), "after going back the saved view names more than the view");  // FR-006
+        QCOMPARE(undoSteps(*doc), steps);  // FR-005, SC-004: opening the finding and going back made no undo step
     }
 }
 }  // namespace

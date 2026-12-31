@@ -1124,6 +1124,7 @@ benchmark.comparative_report	same test, same sources, runs in test-release	yes
 benchmark.round1_baseline	same test, same sources, runs in test-release	yes
 benchmark.round1_tool_mutation	same test, same sources, runs in test-release	yes
 build.autogen_guard	same test, same sources, runs in test-release	yes
+build.ci_compiler_cache	same test, same sources, runs in test-release	yes
 build.ci_signal_policy	same test, same sources, runs in test-release	yes
 build.compiler_cache	same test, same sources, runs in test-release	yes
 build.core_only	same test, same sources, runs in test-release	yes
@@ -1275,6 +1276,7 @@ cli.envelope	same test, same sources, runs in test-release	yes
 cli.events	same test, same sources, runs in test-release	yes
 cli.exit_codes	same test, same sources, runs in test-release	yes
 cli.experiment_atomic_bundles	same test, same sources, runs in test-release	yes
+cli.experiment_folder_as_plan	same test, same sources, runs in test-release	yes
 cli.experiment_lifecycle	same test, same sources, runs in test-release	yes
 cli.export	same test, same sources, runs in test-release	yes
 cli.export_chord_symbols	same test, same sources, runs in test-release	yes

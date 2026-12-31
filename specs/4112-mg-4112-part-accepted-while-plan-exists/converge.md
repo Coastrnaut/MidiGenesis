@@ -38,6 +38,18 @@ Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6
 
 | Point | Met by (code / test) | Evidence | Result |
 |---|---|---|---|
-| FR-005: the person is told when the accepted record is not written | src/gui/document.cpp:979 (acceptPromotion keeps the note), src/gui/mainwindow.cpp:2766 (the status after the promotion adds it) | ac04 recordNotWrittenTold (tests/gui/test_mg4112_part_accepted_with_plan.cpp:195): a test seam fails the record; the version is stored, the status says "still listed as staged" with the code, the list shows staged | pass: ac04 passed (targeted-clean.log) |
+| FR-005: the person is told when the accepted record is not written | src/gui/document.cpp:979 (acceptPromotion keeps the note), src/gui/mainwindow.cpp:2766 (the status after the promotion adds it) | ac04 recordNotWrittenTold (tests/gui/test_mg4112_part_accepted_with_plan.cpp:195): a test seam fails the record; the version is stored, the status says "still listed as staged" with the code, the list shows staged | pass at that commit: ac04 passed (targeted-clean.log). Since MG-2901 the list shows the proposal as accepted all the same, because the version names it; see Round 4 |
 | SC-004 plant | MG_PLANT_MG4112_NOTE: the window drops the note | ac04 red expected | pass: MG_PLANT_MG4112_NOTE fails only ac04 (the status lacks "still listed as staged") (plants.txt) |
 | Edge (spec.md): the record cannot be written | spec.md edge case and FR-005 second sentence | text | done (T014) |
+
+## Round 4: requirements added after round 3 (read 2026-12-30 at f105d2fe22, by the mending agent; not an independent reading)
+
+| Item | Met by (code / test) | Test in the gate | Gap |
+|---|---|---|---|
+| FR-005, second and third sentence: listed as accepted although the record is not written, and for every way of promoting | src/cli/studio/studio_proposals.cpp (a proposal that a version names is listed as accepted, MG-2901) | `test_mg4888_rejected_everywhere` (`acceptedWhenPromoted`: `studio branch promote`, `midigenesis_ws promote --apply`, song.promote) | T026 waits for its run |
+| FR-008, US4: locks don't count for the plan question; the target's plan and locks stay; the draft's own lock is named | src/workspace/selective_merge.cpp, src/workspace/merge_conflicts.cpp | `backlog.mg4112.locked_bars_merge_core` | none by reading |
+| FR-009: a plan that the song has only as text counts | selective_merge.cpp (the key of the carried text) | `backlog.mg4112.locked_bars_merge_core`, `backlog.mg4112.locked_bars_merge_mgproj_*` | none by reading |
+| FR-010: locking keeps the plan attached; a plan that leaves locked bars alone is applied | the plan apply path | `backlog.mg4112.plan_apply_locked_bars` | none by reading |
+| FR-011: a refused song.merge or song.promote names each cause once, in the merge window's words | src/mcp/tools/song_workspace_tools.cpp (`refusedWith`) | `mcp.r6_promote_merge` (`checkConflicts`, `checkPromoteConflict`) | T027 waits for its run |
+| SC-005: 6 of 6 cases with 0 plan questions | as FR-008, FR-009 | the six `backlog.mg4112.locked_bars_merge_<mgl or mgproj>_<never, before or after>` | none by reading |
+| SC-006: a plan for other bars applied, one for locked bars refused | as FR-010 | `backlog.mg4112.plan_apply_locked_bars` | none by reading |

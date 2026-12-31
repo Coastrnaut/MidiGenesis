@@ -82,7 +82,9 @@ MG-869 `governance.r6_no_python_tooling`) and the test-folder parity (MG-866, ba
   without reason; an input-error (exit 2) negative, which passes; a `selftest_only` check without negatives; the record
   under another feature id (not subject).
 - **FR-004**: `trace.md` MUST map AC-1 and AC-2 to the owning features and tests, keeping the three concerns apart.
-- **FR-005**: No parity record, registration, CTest name or pass pattern changes.
+- **FR-005**: No parity record changes, and no registration, CTest name or pass pattern that existed on 2026-12-12 changes. Two
+  registrations are added for this feature (tests/repo_check/batches/mg-2738.cmake): `backlog.mg_2738.ac01_negative_needs_a_reason`
+  and `backlog.mg_2738.sc001_real_records_covered`. (Corrected 2026-12-30: the first text ruled out every new registration.)
 
 ## Success Criteria *(mandatory)*
 

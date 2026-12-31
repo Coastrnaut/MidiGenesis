@@ -89,9 +89,39 @@ std::map<QString, Counts> placesFromJson(const mg::Json& list, const std::string
                 out[canon(QString::fromStdString(l["path"].asString()))] = {l["versions"].asInt(), l["branches"].asInt()};
     return out;
 }
+std::string copyLine(const std::string& path, const Counts& c) {
+    return "    copy: " + path + "  versions " + std::to_string(c.first) + ", branches " + std::to_string(c.second) + "\n";
+}
+// MG-3116: the test's one judgement of a library list, in JSON and as printed text: "" when each place of `id` shows its own
+// counts in both, otherwise what is wrong. The program's lists and the planted ones go through the same judgement.
+std::string wrongCounts(const mg::Json& list, const std::string& text, const std::string& id, const std::map<QString, Counts>& own) {
+    if (placesFromJson(list, id) != own) return "json: " + list.dump();
+    for (const auto& e : list["entries"].asArray())
+        if (e["id"].asString() == id)
+            for (const auto& l : e["locations"].asArray()) {
+                const std::string path = l["path"].asString(), line = copyLine(path, own.at(canon(QString::fromStdString(path))));
+                if (text.find(line) == std::string::npos) return "text: " + line + " is not in\n" + text;
+            }
+    return {};
+}
+// The program's JSON list and text with the counts of every place of `id` changed by `change`.
+template <class F>
+std::pair<mg::Json, std::string> withCounts(mg::Json list, std::string text, const std::string& id, F change) {
+    for (auto& e : list["entries"].mutArray())
+        if (e["id"].asString() == id)
+            for (auto& l : e["locations"].mutArray()) {
+                const Counts was{l["versions"].asInt(), l["branches"].asInt()}, now = change(was);
+                const std::string line = copyLine(l["path"].asString(), was);
+                if (const auto at = text.find(line); at != std::string::npos) text.replace(at, line.size(), copyLine(l["path"].asString(), now));
+                l["versions"] = mg::Json(now.first);
+                l["branches"] = mg::Json(now.second);
+            }
+    return {list, text};
+}
 // MG-3116: one song in two places (the original and a restored backup), one of them edited: the library list shows
-// each place's own version and branch counts (4 and 2 in the edited copy, 3 and 1 in the other), in text and JSON; two
-// planted lists, the newest copy's counts everywhere and only its branch count everywhere, fail the same comparison.
+// each place's own version and branch counts (4 and 2 in the edited copy, 3 and 1 in the other), in text and JSON. The same
+// judgement refuses the program's list with the newest copy's counts everywhere, and with only its branch count everywhere, in
+// the JSON alone and in the text alone.
 void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
     const QString root = QDir(tmpRoot).filePath(editOriginal ? "j-original" : "j-restored");
     const QString a = QDir(root).filePath("a"), b = QDir(root).filePath("b"), index = QDir(root).filePath("songs.library.json");
@@ -132,24 +162,17 @@ void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
     const std::map<QString, Counts> own = {{canon(song), ownCounts(song)}, {canon(copy), ownCounts(copy)}};
     QVERIFY((own.at(canon(editOriginal ? song : copy)) == Counts{4, 2}));
     QVERIFY((own.at(canon(editOriginal ? copy : song)) == Counts{3, 1}));
-    const auto places = placesFromJson(list, id);
-    QVERIFY2(places == own, list.dump().c_str());
-    for (const auto& l : list["entries"].asArray())
-        if (l["id"].asString() == id)
-            for (const auto& p : l["locations"].asArray()) {
-                const std::string line = "    copy: " + p["path"].asString() + "  versions " + std::to_string(p["versions"].asInt()) +
-                                         ", branches " + std::to_string(p["branches"].asInt());
-                QVERIFY2(text.out.find(line) != std::string::npos, (line + " in\n" + text.out).c_str());
-            }
-    // planted-newest-everywhere: every place given the edited copy's counts.
-    std::map<QString, Counts> planted = places;
+    const std::string wrong = wrongCounts(list, text.out, id, own);
+    QVERIFY2(wrong.empty(), wrong.c_str());
+    // planted-newest-everywhere: every place shows the edited copy's counts; planted-newest-branches: its own versions, but
+    // the edited copy's branch count.
     const Counts newest = own.at(canon(editOriginal ? song : copy));
-    for (auto& [path, counts] : planted) counts = newest;
-    QVERIFY(!(planted == own));
-    // planted-newest-branches: every place's own versions, but the edited copy's branch count.
-    planted = places;
-    for (auto& [path, counts] : planted) counts.second = newest.second;
-    QVERIFY(!(planted == own));
+    const auto everywhere = withCounts(list, text.out, id, [&](Counts) { return newest; });
+    const auto branches = withCounts(list, text.out, id, [&](Counts c) { return Counts{c.first, newest.second}; });
+    for (const auto& [plantedList, plantedText] : {everywhere, branches}) {
+        QVERIFY2(wrongCounts(plantedList, text.out, id, own).rfind("json: ", 0) == 0, "a JSON list with the newest copy's counts is accepted");
+        QVERIFY2(wrongCounts(list, plantedText, id, own).rfind("text: ", 0) == 0, "a text list with the newest copy's counts is accepted");
+    }
 }
 }  // namespace
 

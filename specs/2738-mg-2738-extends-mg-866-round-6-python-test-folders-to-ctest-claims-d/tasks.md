@@ -29,6 +29,12 @@ T001 -> T002 -> T004; T003 independent.
 
 - [X] T005 The case "missing" of the studio-cli self-test added a key instead of leaving one out and accepted any refusal; it now leaves out `dry_run` and expects `$: missing dry_run`, so the exception's evidence "each with its expected reason" is true, tools/repo_check/checks/studio_cli.cpp (written, not run) per US1 (contradicts)
 
+## After the outside read of 2026-12-30
+
+- [ ] T006 tools/repo_check/checks/batch_parity.cpp: `--negatives` applies the rules of FR-001 and FR-002 to the committed records of MG-866, registered
+  as `backlog.mg_2738.sc001_real_records_covered` in tests/repo_check/batches/mg-2738.cmake, per SC-001. Planted fault: a committed record without
+  its negative case
+
 ## Gate 4c review (2026-12-25)
 
 - T004 (closed later the same day from the CI full run): governance.r6_repo_check_batch_parity is retired and governance.r6_repo_check_helpers (and its shards) are not in gate 4c's product run.

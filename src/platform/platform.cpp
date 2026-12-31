@@ -190,7 +190,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
 // Flushes the existing file `path` to the device. 0 ok, 3 open, flush or close failed (MG-1282).
 int flushFileDurably(const std::filesystem::path& path, std::string& sys);
 // How a file stands (Windows): Held also when it is free at this moment, because the step before failed for some reason; Refused:
-// read-only, or the right is missing. A folder: Held while a file in it is open, else Free.
+// read-only, or the right is missing. A folder: Held also when no file in it is open.
 enum class Standing { Missing, Refused, Free, Held };
 Standing standingOf(const std::filesystem::path& path);
 // Replaces `target` with `tmp`. 0 ok, 1 replace failed (tmp still there), 2 replaced but the folder flush failed.
@@ -219,7 +219,10 @@ thread_local std::chrono::milliseconds heldFileWait{2500};
 
 std::chrono::milliseconds setHeldFileWait(std::chrono::milliseconds limit) { return std::exchange(heldFileWait, limit); }
 
-bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step) {
+namespace {
+// `renames`: the step renames a folder, so a hold that no look at its files shows counts, too. For every other step a folder without an open
+// file isn't held: it only lies where a file should be, and that is answered at once.
+bool tryWhile(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step, bool renames) {
     using Clock = std::chrono::steady_clock;
     using std::chrono::milliseconds;
     if (step()) return true;
@@ -229,7 +232,9 @@ bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::fu
     for (milliseconds pause{1};; pause = std::min(pause * 2, milliseconds(50))) {
         bool held = false, there = false, refused = false;
         for (const auto& f : files) {
-            const detail::Standing s = detail::standingOf(f);
+            detail::Standing s = detail::standingOf(f);
+            std::error_code ec;
+            if (!renames && std::filesystem::is_directory(f, ec)) s = heldFile(f).empty() ? detail::Standing::Free : detail::Standing::Held;
             held = held || s == detail::Standing::Held;
             there = there || s != detail::Standing::Missing;
             refused = refused || s == detail::Standing::Refused;
@@ -244,6 +249,9 @@ bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::fu
         if (step()) return true;
     }
 }
+}  // namespace
+
+bool tryWhileHeld(const std::vector<std::filesystem::path>& files, const std::function<bool()>& step) { return tryWhile(files, step, false); }
 
 namespace {
 
@@ -270,7 +278,12 @@ std::string nativeUtf8(const std::filesystem::path& p) {
 mg::Status renameFolder(const std::filesystem::path& from, const std::filesystem::path& to) {
     const HeldFileWait limit(std::max(heldFileWait, std::chrono::milliseconds(1000)));
     std::error_code ec;
-    if (tryWhileHeld({from}, [&] { std::filesystem::rename(from, to, ec); return !ec; })) return mg::okStatus();
+    (void)tryWhile({from}, [&] {
+        std::filesystem::rename(from, to, ec);
+        std::error_code none;
+        return ec != std::errc::permission_denied || std::filesystem::exists(to, none);  // a taken name is no hold
+    }, true);
+    if (!ec) return mg::okStatus();
     const std::string held = nativeUtf8(heldFile(from).filename());
     return mg::Status::fail("io.rename", held.empty() ? ec.message() : "another program has " + held + " open");
 }

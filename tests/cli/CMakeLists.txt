@@ -150,6 +150,10 @@ foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:co
              "-DREPORT=${_g15_report}" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_reports_g15.cmake")
     set_tests_properties(cli.analyze_${_g15_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_${_g15_report}: OK" TIMEOUT 300)
 endforeach()
+# A folder where `midigenesis experiment` expects its plan file is an ordinary refusal on every system.
+add_test(NAME cli.experiment_folder_as_plan COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DDIR=${MG_CLI_OUT}/experiment_folder_as_plan" -P "${PROJECT_SOURCE_DIR}/tests/cli/experiment_folder_as_plan.cmake")
+set_tests_properties(cli.experiment_folder_as_plan PROPERTIES PASS_REGULAR_EXPRESSION "experiment_folder_as_plan: OK" TIMEOUT 300)
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract

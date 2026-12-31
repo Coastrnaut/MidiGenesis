@@ -592,12 +592,14 @@ enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp
 Standing standingOf(const std::filesystem::path& path) {
     const DWORD attributes = GetFileAttributesW(path.c_str());
     if (attributes == INVALID_FILE_ATTRIBUTES) return Standing::Missing;
-    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return heldFile(path).empty() ? Standing::Free : Standing::Held;
-    if (attributes & FILE_ATTRIBUTE_READONLY) return Standing::Refused;
+    const bool folder = attributes & FILE_ATTRIBUTE_DIRECTORY;
+    if (!folder && (attributes & FILE_ATTRIBUTE_READONLY)) return Standing::Refused;
     const HANDLE h = CreateFileW(path.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
-                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+                                 folder ? FILE_FLAG_BACKUP_SEMANTICS : FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION ? Standing::Held : Standing::Refused;
-    CloseHandle(h);  // a holder that shares everything looks like this, too
+    // A holder that shares everything looks like this, too. So does a folder with a file in it that somebody opened only for its
+    // attributes, or with a folder that somebody has open: neither shows when the files are looked at.
+    CloseHandle(h);
     return Standing::Held;
 }
 
