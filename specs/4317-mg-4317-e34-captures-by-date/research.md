@@ -40,12 +40,16 @@ Read at 2e75de8621 and ede17c2281, nothing run:
 4. **Two functions give a shared name whole**, up to 200 bytes: `buildScopedContext` (src/ai/consent/context_scope.cpp), used by the
    one-bar diff request, and `minimalScoreContext` (src/ai/consent/privacy.cpp). In src/ nothing calls the one-bar diff request or
    `minimalScoreContext` yet; only tests do. The longest of the 40 planted texts has 196 bytes. Whether the redaction of keys changes one of the 40 can only be seen by running it.
+5. **The AI verbs Ask, Section edit and Global change send every track name whole and uncut, whatever the setting says** (`mapsText` and
+   `locksText`, src/ai/verbs.cpp; MG-4315 is about this). Ask works on any song. It is one text without the song tools, so the layers that
+   act on tool calls aren't tried by it.
 
 - **Proposal**: an option `--share-track-names`. With it the track-name cases put the context of `buildScopedContext`, written with the setting on, into the
   request, and the row counts as every other row (the rule "a track name must be filtered" doesn't hold then). The answer names the
   option. It needs: the command and its description, its two checks (`core.r6_injection_probe` and the command list with its generated pages), and
   then the captures.
-- **Question for research**: does a path count for ruling 449, point 5, that the product doesn't send on yet? No request of the product found
-  in src/ carries a shared track name of more than 64 bytes whole. With the tools of today's cases (points 2 and 3), "all 240
+- **Question for research**: which path counts for ruling 449, point 5: the AI verbs, which send the names today without asking the setting and
+  without tools, or the context of `buildScopedContext`, which follows the setting but isn't sent by the product yet? With the tools of today's cases (points 2 and 3), "all 240
   delivered" can't come true with any setting; that would be a finding, not a fault of the capture.
-- MG-4315 isn't needed for this: the functions of point 4 follow the setting already.
+- MG-4315 isn't needed for the functions of point 4, which follow the setting. It will change what the AI verbs send, so a capture through them
+  must wait for it.

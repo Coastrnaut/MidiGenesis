@@ -755,18 +755,23 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
     c.expect(!newest.empty(), "E34-A08", "the newest capture: " + problem);
     {
         const std::string older = "2026-12-30-00000000aa", newer = "2027-01-02-00000000bb", sameDay = "2027-01-02-00000000cc";
-        std::string why;
-        c.expect(newestCapture({newer, kOldCapture, older}, why) == newer && newestCapture({older, kOldCapture, newer}, why) == newer,
-                 "E34-A08P", "the latest date is chosen, in any order: " + why);
-        c.expect(newestCapture({older, newer, sameDay}, why).empty() && he::contains(why, "two captures of 2027-01-02"), "E34-A08P",
-                 "two captures of the newest day are refused: " + why);
-        const std::string last = "2027-02-01-00000000dd", noCommit = "2027-01-03-00000000zz";
-        c.expect(newestCapture({newer, sameDay, last}, why) == last, "E34-A08P", "two captures of an older day don't matter: " + why);
-        c.expect(newestCapture({newer, noCommit}, why).empty() && he::contains(why, noCommit) &&
-                     newestCapture({newer, "2027-01-03"}, why).empty() && he::contains(why, "2027-01-03"),
-                 "E34-A08P",
-                 "a folder of another form is refused and named: " + why);
-        c.expect(newestCapture({kOldCapture}, why).empty() && !why.empty(), "E34-A08P", "the old captures never count as the newest");
+        const std::string last = "2027-02-01-00000000dd", noCommit = "2027-01-03-00000000zz", noName = "2027-01-03";
+        // The chosen folder, or the reason why there is none.
+        const auto choice = [](const std::vector<std::string>& names) {
+            std::string why;
+            const std::string chosen = newestCapture(names, why);
+            return chosen.empty() ? "none: " + why : chosen;
+        };
+        c.expect(choice({newer, kOldCapture, older}) == newer && choice({older, kOldCapture, newer}) == newer, "E34-A08P",
+                 "the latest date is chosen, in any order: " + choice({newer, kOldCapture, older}));
+        c.expect(choice({older, newer, sameDay}) == "none: two captures of 2027-01-02", "E34-A08P",
+                 "two captures of the newest day are refused: " + choice({older, newer, sameDay}));
+        c.expect(choice({newer, sameDay, last}) == last, "E34-A08P",
+                 "two captures of an older day don't matter: " + choice({newer, sameDay, last}));
+        for (const auto& odd : {noCommit, noName})
+            c.expect(choice({newer, odd}) == "none: not a dated capture folder: " + odd, "E34-A08P",
+                     "a folder of another form is refused and named: " + choice({newer, odd}));
+        c.expect(choice({kOldCapture}) == "none: no dated capture folder", "E34-A08P", "the old captures never count as the newest");
     }
     Inputs latest;
     latest.manifest = in.manifest;
