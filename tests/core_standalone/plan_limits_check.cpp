@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/editor.h"
@@ -53,12 +54,12 @@ MG_TEST_MAIN_ARGS(plan_limits_check, int argc, char** argv) {
     };
     const auto answer = [&](const char* name, const std::string& source) {
         const auto out = tool(name, source);
-        return out ? out->structured.dump() + out->text : out.error().code;
+        return out ? out->structured.dump() + out->text : std::string("no such tool");
     };
     const std::vector<std::pair<std::string, std::function<std::string(const std::string&)>>> readers = {
         {"loadJson", [](const std::string& s) { return codes(mgl::loadJson(s).diagnostics); }},
         {"loadPlanSource", [](const std::string& s) { return codes(mgl::loadPlanSource(s).diagnostics); }},
-        {"formatSource", [](const std::string& s) { return codes(mgl::formatSource(s).diagnostics); }},
+        {"formatSource", [](const std::string& s) { return codes(mgl::formatSource(s, mgl::OutputForm::Json).diagnostics); }},
         {"mgl.validate", [&](const std::string& s) { return answer("mgl.validate", s); }},
         {"mgl.lint", [&](const std::string& s) { return answer("mgl.lint", s); }},
         {"mgl.format", [&](const std::string& s) { return answer("mgl.format", s); }},
@@ -75,13 +76,13 @@ MG_TEST_MAIN_ARGS(plan_limits_check, int argc, char** argv) {
 
     for (const char* file : {"legacy_basic.json", "legacy_flat.json"}) {
         const auto text = readText(std::string(argv[1]) + "/" + file);
-        check(static_cast<bool>(text), std::string("read ") + file);
-        if (!text) continue;
-        const auto lint = tool("mgl.lint", *text);
-        const auto valid = tool("mgl.validate", *text);
+        check(text.ok(), std::string("read ") + file);
+        if (!text.ok()) continue;
+        const auto lint = tool("mgl.lint", text.value());
+        const auto valid = tool("mgl.validate", text.value());
         check(lint && valid && !lint->isError, std::string(file) + ": both tools answer");
         if (!lint || !valid) continue;
-        const auto loaded = mgl::loadPlanSource(*text);
+        const auto loaded = mgl::loadPlanSource(text.value());
         check(loaded.document && lint->structured["parseOk"].asBool(), std::string(file) + ": linted");
         std::size_t notes = 0;
         std::map<std::string, int> found;
