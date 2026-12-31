@@ -2849,7 +2849,13 @@ void ComposerSessionService::putBackRecord(std::optional<ResumeRecord> before) {
 
 std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record) {
     Json j = Json::object();
-    const bool offlineRole = std::any_of(record.roleLimits.begin(), record.roleLimits.end(), [](const auto& l) { return l.second.offline; });
+    // Only what an older program would treat wrongly: a run that can go on, with an offline role that belongs to it (amendment 001).
+    orch::SessionConfig run;
+    run.roles = record.params.roles;
+    const auto order = orch::sessionRoleOrder(run);
+    const bool offlineRole = record.state != "done" && std::any_of(record.roleLimits.begin(), record.roleLimits.end(), [&](const auto& l) {
+        return l.second.offline && (record.params.roles.empty() || std::find(order.begin(), order.end(), l.first) != order.end());
+    });
     j["schema"] = offlineRole ? kResumeSchemaOffline : kResumeSchema;
     j["run"] = record.run;
     j["session"] = record.session;

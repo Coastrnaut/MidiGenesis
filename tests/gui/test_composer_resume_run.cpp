@@ -557,18 +557,21 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
 // record of such a run has another name; the record of any other run keeps the old one, and this program reads both.
 void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName_data() {
     QTest::addColumn<bool>("offline");
+    QTest::addColumn<bool>("inTheRun");
     QTest::addColumn<QString>("name");     // what the run writes
     QTest::addColumn<QString>("renamed");  // what the song holds at the next start ("" = the same)
     QTest::addColumn<bool>("resumes");
     const QString one = QStringLiteral("mg.composer.resume/1"), two = QStringLiteral("mg.composer.resume/2");
-    QTest::newRow("a role is offline") << true << two << QString() << true;
-    QTest::newRow("no role is offline") << false << one << QString() << true;
-    QTest::newRow("the old name with an offline role") << true << two << one << true;
-    QTest::newRow("a name that nobody knows") << true << two << QStringLiteral("mg.composer.resume/3") << false;
+    QTest::newRow("a role is offline") << true << true << two << QString() << true;
+    QTest::newRow("no role is offline") << false << true << one << QString() << true;
+    QTest::newRow("the old name with an offline role") << true << true << two << one << true;
+    QTest::newRow("a role is offline that isn't in the run") << true << false << one << QString() << true;
+    QTest::newRow("a name that nobody knows") << true << true << two << QStringLiteral("mg.composer.resume/3") << false;
 }
 
 void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName() {
     QFETCH(bool, offline);
+    QFETCH(bool, inTheRun);
     QFETCH(QString, name);
     QFETCH(QString, renamed);
     QFETCH(bool, resumes);
@@ -598,6 +601,7 @@ void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName() {
         p.useTools = true;
         p.providerCalls = 32;
         p.roles = orch::aiSongSessionRoles();
+        if (!inTheRun) std::erase(p.roles, std::string("bass_specialist"));
         QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), p, first, {}, profile), qPrintable(svc.statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
         svc.cancel();
@@ -628,6 +632,10 @@ void TestComposerResumeRun::recordWithAnOfflineRoleHasItsOwnName() {
     waitIdle(svc2);
     QVERIFY(second->calls() > 0);
     if (offline) QVERIFY(!second->byRole().contains("bass_specialist"));
+    // A finished run can't be resumed, so an older program may read its record again and start a new run in this song.
+    QCOMPARE(svc2.resumeInfo().state, QStringLiteral("done"));
+    const auto ended = doc2.draft(key);
+    QVERIFY(ended && ended->contains(QStringLiteral("mg.composer.resume/1")));
 }
 
 MG_QTEST_MAIN(test_composer_resume_run, TestComposerResumeRun)
