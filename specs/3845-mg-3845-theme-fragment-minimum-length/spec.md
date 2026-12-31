@@ -99,7 +99,7 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 
 - A theme of 2 or 3 notes has no fragments in version 2 (FR-001). A theme of 4 or more: the minimum is never more than the theme
   length minus 1.
-- A caller asking for a larger minimum than the rule: the larger value wins.
+- A caller asking for a larger minimum than the rule: the larger value wins, up to the theme's notes minus 1 (FR-001).
 - Version 1 remains the default for existing callers; version 2 is chosen explicitly.
 - A report version other than 1 or 2 is refused with the error `development.bad_version`; nothing is searched.
 
@@ -108,8 +108,8 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 ### Functional Requirements
 
 - **FR-001**: A version 2 theme report MUST count a fragment only when it holds at least
-  max(3, ceil(3/4 of the theme's notes)) theme notes, capped at the theme's notes minus 1, and never fewer than the
-  caller's own minimum. A theme of three notes or fewer has no fragments in version 2: the minimum equals the theme's length, and the
+  max(3, ceil(3/4 of the theme's notes), the caller's own minimum) theme notes, capped at the theme's notes minus 1. The cap wins: a caller's
+  minimum as long as the theme or longer counts as the theme's notes minus 1. A theme of three notes or fewer has no fragments in version 2: the minimum equals the theme's length, and the
   report says so.
 - **FR-002**: The version 2 report MUST carry the schema `midigenesis.theme_search_report.v2` and name the change (the
   minimum used, version 1's minimum for the same caller, MG-3845).

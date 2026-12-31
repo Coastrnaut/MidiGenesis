@@ -169,7 +169,7 @@ MG_TEST_MAIN(theme_fragment_minimum_check) {
     struct Row {
         int n, m, want;
     };
-    for (const Row& row : {Row{5, 2, 4}, Row{4, 2, 3}, Row{3, 2, 3}, Row{8, 2, 6}, Row{12, 2, 9}, Row{20, 2, 15}, Row{5, 4, 4}, Row{8, 7, 7}, Row{2, 2, 2}})
+    for (const Row& row : {Row{5, 2, 4}, Row{4, 2, 3}, Row{3, 2, 3}, Row{8, 2, 6}, Row{12, 2, 9}, Row{20, 2, 15}, Row{5, 4, 4}, Row{8, 7, 7}, Row{5, 5, 4}, Row{8, 20, 7}, Row{2, 2, 2}})
         check(analysis::themeFragmentMinimumV2(row.n, row.m) == row.want,
               "minimum for " + std::to_string(row.n) + " notes, caller " + std::to_string(row.m) + " is " + std::to_string(row.want));
 
