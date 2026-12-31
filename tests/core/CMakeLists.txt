@@ -3629,3 +3629,12 @@ foreach(_mg5358 compare correct)
     add_test(NAME core.mg5358.key_by_name.${_mg5358} COMMAND mg_core_tests mg5358_key_by_name_check ${_mg5358})
     set_tests_properties(core.mg5358.key_by_name.${_mg5358} PROPERTIES PASS_REGULAR_EXPRESSION "mg5358_key_by_name_check: OK ${_mg5358}" TIMEOUT 120)
 endforeach()
+# MG-3327: several previews labelled reference, identical, changed, silent or unavailable, never by a score (Qt-free).
+mg_test_program(mg_core_tests preview_outcomes_check core_standalone/preview_outcomes_check.cpp)
+target_link_libraries(preview_outcomes_check PRIVATE mg_core)
+mg_apply_flags(preview_outcomes_check)
+foreach(_mg_case ac01_identical_and_metadata ac01_equal_scores ac02_all_failing ac02_twelve_same ac02_silent ac04_engines changed_in groups notes_not_tracks
+        reference_skip resolution same_sound_other_events sc001_mixed)
+    add_test(NAME backlog.mg3327.${_mg_case} COMMAND mg_core_tests preview_outcomes_check ${_mg_case})
+    set_tests_properties(backlog.mg3327.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()

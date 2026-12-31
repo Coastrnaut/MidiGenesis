@@ -3578,3 +3578,13 @@ endif()
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_theme_return" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_theme_return.cmake")
 set_tests_properties(cli.adherence.theme_return PROPERTIES TIMEOUT 120)
+
+# MG-3327: `studio preview outcomes` on plans and MIDI files made by the test: the labels with their reasons, the engine that
+# played, too few previews, usage; both studio programs, offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_preview_outcomes
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_preview_outcomes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/preview/preview_outcomes_cli.cmake")
+    set_tests_properties(cli.studio_preview_outcomes PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_cli: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

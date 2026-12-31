@@ -1218,6 +1218,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("drop-report")) params["drop_report"] = p.get("drop-report");
             if (fileInput) params["input"] = *fileInput;
+            if (fileInput && row->catalog.params["properties"]["input"]["type"].asString() == "array") {  // MG-3327: a list of files
+                params["input"] = Json::array();
+                for (const auto& one : p.all["input"]) params["input"].push(one);
+            }
             if (row->name.rfind("listen ", 0) == 0)  // MG-1140: listen packet|unblind
                 for (const char* k : {"config", "packet", "key-dir", "bin-manifest", "build-branch", "build-commit", "renderer",
                                       "packet-id", "sheet", "locked-sha256"})

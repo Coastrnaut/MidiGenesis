@@ -2597,6 +2597,17 @@
         }
       ]
     },
+    "preview outcomes": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_preview_outcomes.cpp",
+          "calls": [
+            "orch::labelPreviews("
+          ]
+        }
+      ]
+    },
     "mgl ablate": {
       "kind": "cli_only",
       "cli": [
