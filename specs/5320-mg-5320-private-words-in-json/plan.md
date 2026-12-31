@@ -24,7 +24,7 @@ The masking step reads a text as it is written. It learns two things about JSON:
 
 **Performance Goals**: as today, one pass per rule. Each helper looks back over one run of backslashes at most; `core.redaction_long_input` holds the time limit, with a new input of 400,000 bytes of backslashes.
 
-**Constraints**: no regular expressions, no recursion, nothing masked less than today (FR-005, ruling 521), same bytes where nothing is found (FR-006)
+**Constraints**: no regular expressions, no recursion, nothing masked less than today but for the glued values of FR-005 (rulings 521 and 522), same bytes where nothing is found (FR-006)
 
 **Scale/Scope**: `src/ai/secret_scan.cpp`, `src/ai/consent/privacy.cpp`, `src/gui/revision_request_panel.cpp`, tests
 
