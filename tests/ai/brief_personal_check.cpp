@@ -43,6 +43,13 @@ int g_fail = 0;
         }                                                                             \
     } while (0)
 
+// The brief of a sentence; a brief that can't be made is named and is empty, so the checks after it still run.
+br::Brief briefOf(const std::string& sentence) {
+    auto b = br::localBrief(sentence);
+    EXPECT(b.ok());
+    return b.ok() ? std::move(b).take() : br::Brief{};
+}
+
 struct Line {
     std::set<std::string> kinds;
     std::string sentence;
@@ -120,7 +127,8 @@ void caseScan(const std::string& dir) {
         EXPECT(!holdsAnyWord(pd::rowRecord(r, "kept").dump(), r));
         EXPECT(pd::rowRecord(r, "kept")["count"].asInt() == static_cast<std::int64_t>(r.findings.size()));
         EXPECT(pd::questionText(r).find("can miss a detail") != std::string::npos);
-        EXPECT(pd::checkSend(r, {}).error().code == pd::kUnreviewedCode);
+        const auto noKeep = pd::checkSend(r, {});
+        EXPECT(!noKeep.ok() && noKeep.error().code == pd::kUnreviewedCode);
         EXPECT(pd::checkSend(r, {r.sentenceSha256}).ok());
     }
     for (const char* k : {"name", "health", "place", "contact"}) EXPECT(perKind[k] >= 2);
@@ -192,10 +200,12 @@ void caseSend() {
     const ws::Actor person = ws::Actor::user();
     auto run = se::startRun(*p.svc, kBackend, true, person);
     EXPECT(run.ok());
+    if (!run.ok()) return;
     se::Run& r = run.value();
     // Write: an approved brief whose sentence holds the details is refused the same way without a Keep.
     auto local = br::localBrief(kSentence);
     EXPECT(local.ok() && local.value().unresolved.empty());
+    if (!local.ok()) return;
     auto w = se::prepareWrite(*p.svc, r, local.value());
     EXPECT(w.ok() && w.value().personal.flagged());
     Counting tw;
@@ -213,6 +223,7 @@ void caseSend() {
     // A Keep for another sentence does not cover this one.
     auto prep = se::prepareBrief(*p.svc, r, kSentence);
     EXPECT(prep.ok());
+    if (!prep.ok()) return;
     r.personalKept.push_back(pd::scan(kSentence + " ").sentenceSha256);
     Counting t1;
     EXPECT(!se::sendBrief(*p.svc, r, prep.value(), kBackend, t1.transport()).ok() && t1.requests.empty());
@@ -235,8 +246,10 @@ void caseSend() {
     EXPECT(open(q));
     auto run2 = se::startRun(*q.svc, kBackend, true, person);
     EXPECT(run2.ok());
+    if (!run2.ok()) return;
     auto clean = se::prepareBrief(*q.svc, run2.value(), "a funk song at 104 BPM with a slap bass and a long horn break");
     EXPECT(clean.ok() && !clean.value().personal.flagged());
+    if (!clean.ok()) return;
     Counting t3;
     (void)se::sendBrief(*q.svc, run2.value(), clean.value(), kBackend, t3.transport());
     EXPECT(t3.requests.size() == 1 && !run2.value().steps.asArray().empty() && !run2.value().steps.asArray().back().contains("personal"));
@@ -246,17 +259,17 @@ void caseSend() {
 void caseBrief() {
     const std::string clean = "a funk song at 104 BPM with a slap bass and a long horn break";
     // No detail: the review is the sentence's and the brief stays as it is.
-    const br::Brief plain = br::localBrief(clean).take();
+    const br::Brief plain = briefOf(clean);
     EXPECT(!pd::reviewBrief(plain).flagged() && pd::reviewBrief(plain).sentenceSha256 == pd::scan(clean).sentenceSha256);
     EXPECT(br::briefJson(pd::cleanBrief(plain)) == br::briefJson(plain));
     // The copied intent is no second finding, and it is made again from the cleaned sentence.
-    const br::Brief local = br::localBrief(kSentence).take();
+    const br::Brief local = briefOf(kSentence);
     const auto lr = pd::reviewBrief(local);
     EXPECT(local.intent.find("Holloway") != std::string::npos);
     EXPECT(lr.findings.size() == 2 && lr.sentenceSha256 == pd::scan(kSentence).sentenceSha256);
     const br::Brief lc = pd::cleanBrief(local);
     EXPECT(lc.sentence == pd::sanitise(kSentence, pd::scan(kSentence)));
-    EXPECT(lc.intent == br::localBrief(lc.sentence).value().intent);
+    EXPECT(lc.intent == briefOf(lc.sentence).intent);
     EXPECT(!holdsAnyWord(br::writerBriefBlock(lc), lr) && !pd::reviewBrief(lc).flagged());
     // The sentence alone: a repeat without a cue goes too, by the same letters and capitals, as whole words.
     EXPECT(pd::cleanSentence("for my sister Maren Holloway; Maren, maren, Marena, Holloway") ==
@@ -267,7 +280,7 @@ void caseBrief() {
     while (far.size() < 288) far += " na";
     far.resize(287);
     far += " maren.h@example.com";
-    const br::Brief cut = br::localBrief(far).take();
+    const br::Brief cut = briefOf(far);
     EXPECT(cut.intent.find("maren.h@exam") != std::string::npos && cut.intent.find("example.com") == std::string::npos);
     EXPECT(br::briefJson(pd::cleanBrief(cut)).find("maren") == std::string::npos);
     // Another text's own detail: named once, the Keep of the sentence does not cover it, and it is replaced everywhere.
@@ -287,7 +300,8 @@ void caseBrief() {
     EXPECT(ac.sections.front().name == "[a name]'s intro" && ac.lanes.front().role == "bass, Tavita");  // whole words only
     br::Brief later = ai;
     later.feel = "for my son Orrin";
-    EXPECT(pd::checkSend(pd::reviewBrief(later), {ar.sentenceSha256}).error().code == pd::kUnreviewedCode);
+    const auto earlierKeep = pd::checkSend(pd::reviewBrief(later), {ar.sentenceSha256});
+    EXPECT(!earlierKeep.ok() && earlierKeep.error().code == pd::kUnreviewedCode);
     // The cleaned intent keeps to its 400 characters; a checksum is no phone number, any other parent text is looked at.
     br::Brief full = plain;
     full.intent = "hiv " + std::string(390, 'x') + " hiv";
@@ -310,8 +324,9 @@ void caseBriefGuard() {
         }
         auto run = se::startRun(*p.svc, kBackend, true, ws::Actor::user());
         EXPECT(run.ok());
+    if (!run.ok()) return;
         se::Run& r = run.value();
-        br::Brief b = br::localBrief(inIntent ? kSentence : std::string("a funk song at 104 BPM with a slap bass")).take();
+        br::Brief b = briefOf(inIntent ? kSentence : std::string("a funk song at 104 BPM with a slap bass"));
         (inIntent ? b.intent : b.sections.back().name) = "for my friend Tavi";
         r.personalKept.push_back(pd::scan(b.sentence).sentenceSha256);
         auto w = se::prepareWrite(*p.svc, r, b);
