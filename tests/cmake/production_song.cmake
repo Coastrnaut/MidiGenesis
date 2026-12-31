@@ -13,10 +13,18 @@ function(ps_track out id name role channel program muted notes controls)
     set(${out} "{\"channel\":${channel},\"controls\":[${controls}],\"engine\":\"\",\"id\":${id},\"locked\":false,\"muted\":${muted},\"name\":\"${name}\",\"notes\":[${notes}],\"program\":${program},\"role\":\"${role}\",\"solo\":false}" PARENT_SCOPE)
 endfunction()
 
-# A project file: 4/4, 480 ticks per quarter note, 120 BPM, C major, one section of `bars` bars. `chords` and `tracks` are
+# A project file: 4/4, 480 ticks per quarter note, 120 BPM, C major (or the tonic 0..11 given next, and then its key changes as JSON), one section of `bars` bars. `chords` and `tracks` are
 # JSON texts without the outer brackets.
 function(ps_project path bars chords tracks)
-    set(_body "{\"chords\":[${chords}],\"key\":{\"scale\":\"major\",\"tonic\":0},\"keyChanges\":[],\"metadata\":{},\"motifs\":[],\"nextId\":900,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[{\"bars\":${bars},\"energy\":0.5,\"label\":\"a\",\"locked\":false,\"startBar\":0,\"tension\":0.5,\"type\":\"a\"}],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"Small song\",\"tracks\":[${tracks}]}")
+    set(_tonic 0)
+    if(ARGC GREATER 4)
+        set(_tonic "${ARGV4}")
+    endif()
+    set(_changes "")
+    if(ARGC GREATER 5)
+        set(_changes "${ARGV5}")
+    endif()
+    set(_body "{\"chords\":[${chords}],\"key\":{\"scale\":\"major\",\"tonic\":${_tonic}},\"keyChanges\":[${_changes}],\"metadata\":{},\"motifs\":[],\"nextId\":900,\"schema\":\"midigenesis.composition\",\"schemaVersion\":1,\"sections\":[{\"bars\":${bars},\"energy\":0.5,\"label\":\"a\",\"locked\":false,\"startBar\":0,\"tension\":0.5,\"type\":\"a\"}],\"seed\":1,\"time\":{\"meters\":[{\"bar\":0,\"denominator\":4,\"numerator\":4}],\"ppq\":480,\"tempos\":[{\"microsPerQuarter\":500000,\"tick\":0}]},\"title\":\"Small song\",\"tracks\":[${tracks}]}")
     string(SHA256 _sha "${_body}")
     # file(WRITE) writes CRLF on Windows, which breaks the body hash; file(CONFIGURE) keeps LF and adds the final newline.
     set(_ps_text "{\"contentSha256\":\"${_sha}\",\"format\":\"midigenesis.project\",\"formatVersion\":1}\n${_body}")

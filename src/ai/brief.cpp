@@ -7,6 +7,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -169,13 +170,15 @@ void fillFromProfile(Brief& b, const Profile& p, const std::set<std::string>& sa
     if (!said.count("checks")) b.checks = p.checks;
     if (!said.count("kit_ref")) b.kitRef = p.kit;
     if (!said.count("locks")) b.locks.clear();
-    if (!said.count("intent")) b.intent = p.name + " song: " + b.sentence.substr(0, 300);
+    if (!said.count("intent")) b.intent = localIntent(p, b.sentence);
     b.explicitFields.clear();
     b.inferredFields.clear();
     for (const auto& f : briefFields()) (said.count(f) ? b.explicitFields : b.inferredFields).push_back(f);
 }
 
 }  // namespace
+
+std::string localIntent(const Profile& p, std::string_view sentence) { return p.name + " song: " + std::string(sentence.substr(0, 300)); }
 
 const std::vector<std::string>& briefFields() {
     static const std::vector<std::string> f = {"profile", "intent", "lanes", "locks", "tempo", "metre_map",
@@ -448,13 +451,13 @@ Result<Brief> localBrief(std::string_view sentence) {
             break;
         }
     }
-    // Metre: "<a>/<b>".
-    for (const auto& t : toks) {
-        const auto slash = t.find('/');
-        if (slash == std::string::npos || !allDigits(t.substr(0, slash)) || !allDigits(t.substr(slash + 1)) || t.size() > 5) continue;
-        b.metreMap = {MetreRow{1, std::stoi(t.substr(0, slash)), std::stoi(t.substr(slash + 1))}};
+    // Metre (MG-4310): the one rule of every route. Words that give no metre stand as an open row until the person sets it.
+    const auto stated = statedMeterInPrompt(b.sentence, kNewestRequestReading);
+    if (stated.meter) {
+        b.metreMap = {MetreRow{1, stated.meter->first, stated.meter->second}};
         said.insert("metre_map");
-        break;
+    } else if (!stated.conflicts.empty() && !stated.refused) {
+        b.unresolved.push_back(Unresolved{"metre_map", stated.conflicts.front()});
     }
     // Key: "<tonic> <mode>"; tuning: "drop <note>".
     for (std::size_t i = 0; i + 1 < toks.size(); ++i) {
@@ -677,10 +680,17 @@ Comparison compareBrief(const Brief& b, std::string_view chartText, chart::Diale
     return c;
 }
 
+Status readyToWrite(const Brief& b) {
+    const auto rows = checkBrief(b);
+    if (rows.empty() && b.unresolved.empty()) return okStatus();
+    const auto& first = rows.empty() ? b.unresolved.front() : rows.front();
+    return Status::fail("brief.unresolved", "the brief has unresolved values (" + first.field + ": " + first.reason + "); resolve them before Write");
+}
+
 Result<OfflinePlan> offlineRequest(const Brief& b) {
     using R = Result<OfflinePlan>;
     if (b.profile.empty()) return R::fail("brief.unresolved", "the brief names no profile; pick one first");
-    if (!checkBrief(b).empty()) return R::fail("brief.unresolved", "the brief has unresolved values; resolve them first");
+    if (auto st = readyToWrite(b); !st.ok()) return st.error();
     auto prof = findProfile(b.profile);
     if (!prof.ok()) return prof.error();
     const Profile& p = prof.value();

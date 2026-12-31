@@ -11,6 +11,7 @@
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/theory/theory.h"
+#include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::composer {
 
@@ -84,6 +85,19 @@ std::string planReviewNote(const std::vector<mgl::SongFlag>& flags, const std::v
     return note;
 }
 
+namespace {
+// MG-624, MG-5293: what the song keeps of a refused plan or a failed plan request, "" when nothing.
+std::string keptTextNote(const orch::PlanAttemptView& v) {
+    if (v.refusedMglMissing) return " Its text is not in this copy (archives leave refused plans out).";
+    if (v.refusedMgl.empty()) return {};
+    if (v.keptPart == orch::kKeptBeginning)
+        return " Only the beginning of its text (64 KiB) is kept in this song: choose Show refused plan to read and repair it.";
+    if (v.keptPart == orch::kKeptEarlierPlan)
+        return " The plan that came first is kept in this song: choose Show refused plan to read and repair it locally.";
+    return " Its text is kept in this song: choose Show refused plan to read and repair it.";
+}
+}  // namespace
+
 Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view branch) {
     AiFlowSnapshot snap;
     auto brief = loadBriefDraft(song, branch);
@@ -108,13 +122,11 @@ Result<AiFlowSnapshot> flowSnapshot(ws::WorkspaceService& song, std::string_view
             snap.step = AiFlowStep::Plan;
             snap.note = "The last plan was refused: " + (v.reasons.empty() ? std::string("no reason stored") : v.reasons.front().code) + ".";
             // MG-624: the refused text is kept locally beside its reasons and can be repaired without sending anything.
-            if (!v.refusedMgl.empty()) snap.note += " Its text is kept in this song: choose Show refused plan to read and repair it.";
-            else if (v.refusedMglMissing) snap.note += " Its text is not in this copy (archives leave refused plans out).";
-            snap.note += " Ask again or continue offline.";
+            snap.note += keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::ProviderFailed:
             snap.step = AiFlowStep::Plan;
-            snap.note = "The last plan request failed (" + v.failureKind + "). Ask again or continue offline.";
+            snap.note = "The last plan request failed (" + v.failureKind + ")." + keptTextNote(v) + " Ask again or continue offline.";
             break;
         case orch::LlmPlanStatus::Proposed:
         case orch::LlmPlanStatus::OfflineFallback:
@@ -227,6 +239,24 @@ std::string allowedSectionName(std::string_view wanted, const std::vector<std::s
     return name;
 }
 
+const std::vector<std::string>& planFieldsWithoutEffect() {
+    static const std::vector<std::string> v{"brief.prompt", "brief.genre", "brief.mood", "brief.targetSeconds",
+                                            "brief.instruments", "brief.constraints", "songKinds", "sectionKinds"};
+    return v;
+}
+
+std::vector<std::string> changedWithoutEffect(const orch::PlanDraft& from, const orch::PlanDraft& now) {
+    const auto value = [](const Json& draft, const std::string& key) {
+        const auto dot = key.find('.');
+        return (dot == std::string::npos ? draft[key] : draft[key.substr(0, dot)][key.substr(dot + 1)]).dump();
+    };
+    const Json a = orch::planDraftToJson(from), b = orch::planDraftToJson(now);
+    std::vector<std::string> out;
+    for (const auto& key : planFieldsWithoutEffect())
+        if (value(a, key) != value(b, key)) out.push_back(key);
+    return out;
+}
+
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed) {
     auto loaded = mgl::loadPlanSource(proposedMgl);
     if (!loaded.document) return Error{"composer.flow.mgl", "the proposed MGL plan no longer loads"};
@@ -303,6 +333,41 @@ std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, con
         out.push_back(std::move(row));
     }
     return out;
+}
+
+PlanRunTrace planRunTrace(ws::WorkspaceService& song, const orch::PlanAttemptView& approved) {
+    if (!approved.session) return PlanRunTrace::None;
+    auto rd = song.store().read();
+    if (!rd.ok()) return PlanRunTrace::Unclear;
+    const auto session = rd.value()->session(*approved.session);
+    const auto branches = rd.value()->branches();
+    const bool whole = rd.value()->whole().ok();  // MG-5313
+    rd.value().reset();
+    if (!whole || !session.ok() || !session.value() || !branches.ok()) return PlanRunTrace::Unclear;
+    const std::string id = approved.session->str();
+    PlanRunTrace trace = approved.runsNoted ? PlanRunTrace::None : PlanRunTrace::Unclear;
+    for (const auto& b : branches.value()) {
+        if (b.name.rfind("session/", 0) == 0) {  // a change that a composer session stored (MG-4147)
+            if (b.createdAt.ms >= session.value()->createdAt.ms) trace = PlanRunTrace::Unclear;
+            continue;
+        }
+        auto drafts = ws::latestDrafts(song, b.id.str());
+        if (!drafts.ok()) {
+            trace = PlanRunTrace::Unclear;
+            continue;
+        }
+        if (const auto text = drafts.value().get(kRunRecordDraftKey)) {
+            const auto r = Json::parse(*text);
+            if (!r.ok() || !r.value().isObject()) trace = PlanRunTrace::Unclear;
+            else if (r.value()["session"].asString() == id && !r.value()["never_ran"].asBool()) return PlanRunTrace::Ran;
+        }
+        if (const auto text = drafts.value().get("studio.song")) {  // `studio song create`
+            const auto r = Json::parse(*text);
+            if (!r.ok() || !r.value().isObject()) trace = PlanRunTrace::Unclear;
+            else if (r.value()["session"].asString() == id && r.value()["revision"].isString()) return PlanRunTrace::Ran;
+        }
+    }
+    return trace;
 }
 
 }  // namespace mg::composer

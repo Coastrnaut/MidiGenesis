@@ -220,11 +220,11 @@ void ContextInspectorPanel::refresh() {
     lockTrack_->setEnabled(!readOnly && track && !inspection_.trackLocked);
     unlockTrack_->setEnabled(!readOnly && track && inspection_.trackLocked);
     if (track) {
-        for (const auto& r : inspection_.rows) {
-            if (r.id == "name" && !name_->hasFocus()) name_->setText(QString::fromStdString(r.value));
+        for (const Track& t : doc_->comp().tracks) {
+            if (t.id != inspection_.trackId) continue;
+            if (!name_->hasFocus()) name_->setText(QString::fromStdString(t.name));  // MG-4519: also while notes or bars are shown
+            if (!program_->hasFocus()) program_->setValue(t.program);
         }
-        for (const Track& t : doc_->comp().tracks)
-            if (t.id == inspection_.trackId && !program_->hasFocus()) program_->setValue(t.program);
     }
     QString why;
     if (readOnly) why = roReason;

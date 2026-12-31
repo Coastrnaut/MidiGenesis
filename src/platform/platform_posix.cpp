@@ -2,10 +2,12 @@
 // second platform (owner amendment 2026-12-06); it runs on dev fixtures only, the run of record stays on Windows.
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/checked_replace.h"
+#include "midigenesis/core/fs.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstring>
+#include <iterator>
 #include <thread>
 #include <vector>
 
@@ -23,7 +25,6 @@
 #include <utility>
 
 #include <fcntl.h>
-#include <sys/file.h>
 #if defined(__GLIBC__)
 #include <gnu/libc-version.h>
 #endif
@@ -33,11 +34,16 @@
 #include <sys/resource.h>
 #include <sys/stat.h>
 #if defined(__linux__)
+#include <linux/fs.h>
+#include <sys/ioctl.h>
 #include <sys/syscall.h>
 #endif
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <uuid/uuid.h>
+#endif
 
 extern char** environ;
 
@@ -47,6 +53,14 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
                       const std::function<void()>& check) {
     if (check) check();
     return replaceFile(tmp, target);
+}
+
+std::filesystem::path heldFile(const std::filesystem::path&) { return {}; }  // an open file stops nothing here (MG-5245)
+
+// A rename replaces read-only and open files here; only a folder stays in the way.
+Status checkReplaceable(const std::filesystem::path& target) {
+    std::error_code ec;
+    return std::filesystem::is_directory(target, ec) ? Status::fail("io.rename", "it is a folder") : okStatus();
 }
 
 std::optional<std::string> getEnv(std::string_view name) {
@@ -93,6 +107,134 @@ std::tm utcCalendar(std::time_t t) {
 }
 
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status) { return std::filesystem::is_symlink(status); }
+
+namespace {
+// MG-4721 FR-015: the entries directly in `folder`, or false when one is not a regular file or the folder cannot be read.
+bool regularFilesIn(const std::filesystem::path& folder, std::vector<std::filesystem::path>& files, std::string& reason) {
+    std::error_code ec;
+    std::filesystem::directory_iterator it(folder, ec);
+    for (; !ec && it != std::filesystem::directory_iterator(); it.increment(ec)) {
+        std::error_code sec;
+        const auto st = std::filesystem::symlink_status(it->path(), sec);
+        if (sec || !std::filesystem::is_regular_file(st)) {
+            reason = "it holds '" + mg::pathToUtf8(it->path().filename()) + "', which is not a plain file";
+            return false;
+        }
+        files.push_back(it->path());
+    }
+    if (ec) {
+        reason = "it cannot be read: " + ec.message();
+        return false;
+    }
+    std::sort(files.begin(), files.end());
+    return true;
+}
+std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& files) {
+    std::vector<std::string> names;
+    for (const auto& f : files) names.push_back(mg::pathToUtf8(f.filename()));
+    return names;
+}
+}  // namespace
+
+namespace {
+// MG-4721 FR-015: true when `p` (not followed) carries the immutable or append-only flag, or the flags cannot be read.
+bool lockedFlag(const std::filesystem::path& p, std::string& why) {
+#if defined(__APPLE__)
+    struct stat st {};
+    if (::lstat(p.c_str(), &st) != 0) {
+        why = "its flags cannot be read";
+        return true;
+    }
+    if (st.st_flags & (UF_IMMUTABLE | SF_IMMUTABLE | UF_APPEND | SF_APPEND)) {
+        why = "it is locked (immutable or append-only)";
+        return true;
+    }
+    return false;
+#elif defined(__linux__)
+    const int fd = ::open(p.c_str(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) {
+        why = "it cannot be opened to read its attributes";
+        return true;
+    }
+    long flags = 0;
+    const int rc = ::ioctl(fd, FS_IOC_GETFLAGS, &flags);
+    const int err = errno;
+    ::close(fd);
+    if (rc != 0) {
+        if (err == ENOTTY || err == EOPNOTSUPP || err == ENOSYS || err == EINVAL) return false;  // no such attributes here
+        why = "its attributes cannot be read";
+        return true;
+    }
+    if (flags & (FS_IMMUTABLE_FL | FS_APPEND_FL)) {
+        why = "it is immutable or append-only";
+        return true;
+    }
+    return false;
+#else
+    (void)p;
+    (void)why;
+    return false;
+#endif
+}
+}  // namespace
+
+// MG-4721 FR-015 (research R11): check every flag first; then unlink in name order, stopping at the first failure.
+FolderRemoval removeFolderWhole(const std::filesystem::path& given) {
+    // Mac run at 723199c306 (FR-012): a trailing separator is cut first, so "link/" is refused like "link" and never followed.
+    std::filesystem::path folder = given;
+    while (!folder.has_filename() && folder.has_relative_path() && folder.parent_path() != folder) folder = folder.parent_path();
+    FolderRemoval r;
+    // Outside reading finding 2 (FR-012): a folder that is itself a symbolic link is never followed. The files are removed
+    // through a handle on the folder that was checked (unlinkat), so a folder swapped in meanwhile is never touched.
+    struct stat ls {};
+    if (::lstat(folder.c_str(), &ls) != 0 || !S_ISDIR(ls.st_mode)) {
+        r.reason = S_ISLNK(ls.st_mode) ? "it is a symbolic link, which is never followed" : "it cannot be read";
+        return r;
+    }
+    const int dfd = ::open(folder.c_str(), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat fst {};
+    if (dfd < 0 || ::fstat(dfd, &fst) != 0 || fst.st_dev != ls.st_dev || fst.st_ino != ls.st_ino) {
+        if (dfd >= 0) ::close(dfd);
+        r.reason = "it changed while it was checked, or it is a symbolic link";
+        return r;
+    }
+    struct Held {
+        int fd;
+        ~Held() { ::close(fd); }
+    } held{dfd};
+    std::vector<std::filesystem::path> files;
+    if (!regularFilesIn(folder, files, r.reason)) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::string why;
+    if (::access(folder.c_str(), W_OK | X_OK) != 0) r.reason = "the folder may not be changed";
+    else if (lockedFlag(folder, why)) r.reason = "the folder: " + why;
+    else
+        for (const auto& f : files)
+            if (lockedFlag(f, why)) {
+                r.reason = "'" + mg::pathToUtf8(f.filename()) + "': " + why;
+                break;
+            }
+    if (!r.reason.empty()) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::size_t i = 0;
+    for (; i < files.size(); ++i) {
+        if (::unlinkat(dfd, files[i].filename().c_str(), 0) != 0) {
+            r.reason = "'" + mg::pathToUtf8(files[i].filename()) + "' cannot be removed: " + std::strerror(errno);
+            break;
+        }
+        r.removed.push_back(mg::pathToUtf8(files[i].filename()));
+    }
+    for (std::size_t k = i; k < files.size(); ++k) r.kept.push_back(mg::pathToUtf8(files[k].filename()));
+    if (r.kept.empty()) {
+        if (::rmdir(folder.c_str()) == 0) r.folderGone = true;
+        else r.reason = std::strerror(errno);
+    }
+    return r;
+}
 
 std::filesystem::path noFollowTempDirectory(std::error_code& ec) {
     std::filesystem::path tmp = std::filesystem::temp_directory_path(ec);
@@ -197,80 +339,6 @@ bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context) {
     return ::pthread_join(thread, nullptr) == 0;
 }
 
-struct NamedProcessLock::Impl {
-    int fd = -1;
-    std::string file;
-};
-
-NamedProcessLock::NamedProcessLock(std::string name) : name_(std::move(name)), impl_(std::make_unique<Impl>()) {}
-
-NamedProcessLock::~NamedProcessLock() {
-    if (impl_->fd >= 0) {
-        // The holder removes the file while it still holds the lock, so no empty lock file is left behind (a lock named
-        // after a folder, such as the bundle swap lock, would otherwise leave one file per folder). A process that
-        // opened the old file and waits on it sees, once it gets the lock, that the path no longer names that file and
-        // opens the path again (acquire below), so two holders never exist.
-        ::unlink(impl_->file.c_str());
-        ::flock(impl_->fd, LOCK_UN);
-        ::close(impl_->fd);
-    }
-}
-
-bool NamedProcessLock::acquire(bool wait) {
-    // flock on a per-user temp file: released by the kernel when the holder ends, so a dead holder never blocks (the
-    // same effect as an abandoned Windows mutex). The file holds no data; the holder removes it when it releases.
-    if (impl_->fd >= 0) return true;
-    createFailed_ = true;  // until the lock file is open
-    std::error_code ec;
-    const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
-    if (ec) return false;
-    const std::string file = (dir / ("midigenesis-" + name_ + ".lock")).string();
-    // Each retry follows a holder that released (and removed the file) while this process waited, so the loop ends;
-    // it is still bounded, and a run of such releases longer than the bound reports the lock as busy.
-    for (int attempt = 0; attempt < 100; ++attempt) {
-        createFailed_ = true;  // until this open succeeds
-        const int fd = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-        if (fd < 0) return false;
-        createFailed_ = false;
-        int rc;
-        do {
-            rc = ::flock(fd, LOCK_EX | (wait ? 0 : LOCK_NB));
-        } while (rc != 0 && errno == EINTR);
-        if (rc != 0) {
-            ::close(fd);
-            return false;
-        }
-        // The lock counts only when the path still names the locked file: a holder that released meanwhile removed it.
-        // Retry only when the path is gone (ENOENT) or names another file; any other failure is reported as "cannot
-        // create" (createFailed_), never retried.
-        struct stat locked {};
-        struct stat named {};
-        if (::fstat(fd, &locked) != 0) {
-            ::close(fd);
-            createFailed_ = true;
-            return false;
-        }
-        if (::stat(file.c_str(), &named) != 0) {
-            const int err = errno;
-            ::close(fd);
-            if (err == ENOENT) continue;  // removed by its last holder: open the path again
-            createFailed_ = true;
-            return false;
-        }
-        if (locked.st_dev == named.st_dev && locked.st_ino == named.st_ino) {
-            impl_->fd = fd;
-            impl_->file = file;
-            return true;
-        }
-        ::close(fd);  // the path names a newer file: open it again
-    }
-    return false;  // the lock changed hands more than the bound allows: busy
-}
-
-bool NamedProcessLock::held() const {
-    return impl_->fd >= 0;
-}
-
 // ---- atomic save (MG-1025) ---------------------------------------------------------------------------------------
 namespace detail {
 
@@ -294,6 +362,35 @@ int durableSync(int fd) {
 }
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(getpid()); }
+
+// MG-4970: the host name, "" when it cannot be read.
+std::string computerName() {
+    char buf[256] = {};
+    if (::gethostname(buf, sizeof buf - 1) != 0) return {};
+    return std::string(buf);
+}
+
+// MG-4970: the id that the system gave this installation, "" when it cannot be read.
+std::string installationId() {
+#if defined(__APPLE__)
+    uuid_t id;
+    const timespec wait{1, 0};
+    if (::gethostuuid(id, &wait) != 0) return {};
+    std::string out;
+    for (const unsigned char b : id) out += std::to_string(static_cast<int>(b)) + ".";
+    return out;
+#else
+    for (const char* file : {"/etc/machine-id", "/var/lib/dbus/machine-id"}) {
+        std::FILE* f = std::fopen(file, "r");
+        if (!f) continue;
+        char buf[64] = {};
+        const std::size_t n = std::fread(buf, 1, sizeof buf - 1, f);
+        std::fclose(f);
+        if (n >= 32) return std::string(buf, 32);
+    }
+    return {};
+#endif
+}
 
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::generic_category().message(errno); };
@@ -330,7 +427,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report) {
     int err = 0;
     const auto lastError = [&sys, &err]() {
         err = errno;
@@ -338,7 +435,14 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     };
     if (failAt == AppendFault::Open) return 1;
     // A durable append uses O_DSYNC: each write returns once its bytes are on the device (no separate fsync).
-    const int fd = ::open(path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC | (flush ? O_DSYNC : 0), 0666);
+    // Without O_CREAT first: only then is it known whether this call made the file.
+    const int mode = O_WRONLY | O_APPEND | O_CLOEXEC | (flush ? O_DSYNC : 0);
+    int fd = ::open(path.c_str(), mode);
+    if (fd < 0 && errno == ENOENT) {
+        fd = ::open(path.c_str(), mode | O_CREAT | O_EXCL, 0666);
+        report.created = fd >= 0;
+        if (fd < 0 && errno == EEXIST) fd = ::open(path.c_str(), mode | O_CREAT, 0666);
+    }
     if (fd < 0) {
         lastError();
         return 1;
@@ -358,6 +462,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
             return err == ENOSPC ? 4 : 2;
         }
         done += static_cast<std::size_t>(n);
+        report.written = done;
     }
     if (failAt == AppendFault::ShortWrite) {
         ::fsync(fd);
@@ -404,6 +509,9 @@ int flushNaming(const std::filesystem::path& target, std::string& sys) {
     sys = std::generic_category().message(e);
     return 2;
 }
+
+enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp; nobody asks here
+Standing standingOf(const std::filesystem::path&) { return Standing::Free; }
 
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
     if (std::rename(tmp.c_str(), target.c_str()) != 0) {
@@ -814,6 +922,11 @@ BoundedResult runBounded(const std::string& program, const std::vector<std::stri
 // MG-1151: stops the process only when its live start time equals the recorded one (processStartTime in host_info_*).
 // The check and the signal are two steps; the window between them is a few microseconds and the start time makes a
 // reused PID visible before it.
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(INT_MAX)) return false;
+    return ::kill(static_cast<pid_t>(pid), 0) == -1 && errno == ESRCH;
+}
+
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (pid <= 0) return StopOutcome::not_alive;
     const auto live = processStartTime(pid);
@@ -822,6 +935,51 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (::kill(static_cast<pid_t>(pid), SIGKILL) != 0) return errno == ESRCH ? StopOutcome::not_alive : StopOutcome::failed;
     for (int i = 0; i < 500 && processStartTime(pid); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
     return StopOutcome::stopped;
+}
+
+// MG-4848: the stop key. The handler does only what a signal handler may do.
+static const int kKeySignals[] = {SIGINT, SIGHUP, SIGTERM, SIGALRM, SIGPIPE};
+static struct sigaction oldKey[std::size(kKeySignals)];
+
+static void onKeySignal(int signal) {
+    const int kept = errno;
+    // Of `... | tee log`, tee ends at the first Ctrl+C. The next line that this program prints must not end it.
+    if (signal == SIGPIPE) return;
+    if (signal == SIGALRM) StopKey::timeIsUp();
+    else StopKey::pressed(signal == SIGINT ? StopKey::Press::Key : StopKey::Press::Close);
+    errno = kept;
+}
+
+void StopKey::listen(bool on) {
+    if (!on) ::alarm(0);
+    for (std::size_t i = 0; i < std::size(kKeySignals); ++i) {
+        if (!on) {
+            ::sigaction(kKeySignals[i], &oldKey[i], nullptr);
+            continue;
+        }
+        struct sigaction act;
+        std::memset(&act, 0, sizeof act);
+        act.sa_handler = onKeySignal;
+        act.sa_flags = SA_RESTART;
+        sigemptyset(&act.sa_mask);  // no "::": a macro on macOS
+        ::sigaction(kKeySignals[i], nullptr, &oldKey[i]);
+        // nohup: a hang-up that is ignored stays ignored
+        if (kKeySignals[i] == SIGALRM || oldKey[i].sa_handler != SIG_IGN) ::sigaction(kKeySignals[i], &act, nullptr);
+    }
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    if (::write(STDERR_FILENO, text, size) < 0) return;  // nobody is left to read it
+}
+
+void StopKey::quitLater() { ::alarm(8); }
+void StopKey::quit() {
+    for (const auto& g : groups_)
+        if (const auto pid = static_cast<pid_t>(g.load()); pid > 0) {
+            ::kill(-pid, SIGKILL);
+            ::kill(pid, SIGKILL);  // it may not have made its group yet
+        }
+    ::_exit(5);
 }
 
 }  // namespace mg::platform

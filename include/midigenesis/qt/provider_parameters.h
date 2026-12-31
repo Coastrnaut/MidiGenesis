@@ -7,11 +7,13 @@
 // contacts a provider; parameters are re-derived from the saved metadata.
 #include <QString>
 #include <QStringList>
+#include <functional>
 #include <memory>
 #include <optional>
 
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/utc_time.h"
 
 class QSettings;
 
@@ -50,5 +52,25 @@ private:
                 const Change* change = nullptr);  // null: every limit is written
     QString settingsFile_;
 };
+
+// MG-4735: said beside the limits on both pages. MG-4650 (ruling 480): with the settings file, it names the start of the song's
+// count for a model paid per request.
+QString limitScopeText(const QString& settingsFile);
+
+// MG-4650 (FR-014, rulings 480 and 481): the moment this studio first checked the person's limits for one way, kept in a small
+// text file beside the person's settings (songCountFile), one line "<way> <time>" per way. Read at every check:
+// - no file or no line for the way: now is written and returned (so nothing before the update counts; a deleted file makes room
+//   once);
+// - a file that can't be read or a line that can't be parsed: the cause, never "now".
+// No change, save or re-save of a limit moves it (ruling 481); the person's Start a new count is stored in the song instead
+// (ProviderBudgetLedger::startNewSongCount).
+QString songCountFile(const QString& settingsFile);
+Result<std::optional<mg::ws::UtcTime>> songCountFrom(const QString& settingsFile, mg::ai::ProviderKind k);
+// "28 Dec 2026 09:00 UTC" for the way's kept moment; empty when none is kept yet; the cause when it can't be read.
+QString songCountSinceText(const QString& settingsFile, mg::ai::ProviderKind k);
+// MG-4735: the requests and tokens per session of the parameters page for this kind, for studioChainLimits (none: no model).
+std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k);
+// MG-4735: those of both kinds as one text; a connection that was built with another text is not used again.
+QString parameterLimitsKey(const QString& settingsFile);
 
 }  // namespace mg::qt

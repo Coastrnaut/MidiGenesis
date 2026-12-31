@@ -11,7 +11,7 @@ src/gui/composer_session.cpp:264, src/gui/ai_connection.cpp:356, src/gui/studio_
 dialog (src/gui/connect_claude_dialog.cpp, opened from src/gui/ai_connection.cpp:238, consent recorded through
 src/ai/provider/claude_connect.cpp:563 and src/qt/claude_connect_service.cpp:148), the Claude Code (subscription) consent
 box (src/gui/cli_send_preview.cpp:176-188, recorded by src/qt/cli_studio_route.cpp:247 in the route's own state), `studio consent record
---i-agree` (src/cli/studio/studio_provider.cpp:600) and `factory batch consent --plan-sha256`
+--i-agree` (src/cli/studio/studio_provider.cpp:600) and `factory consent --plan-sha256`
 (src/cli/factory_batch_cli.cpp:252, src/ai/factory/factory_run.cpp:365). A Qt-free check program,
 `consent_entry_points_check`, loads the register, validates every entry (default action is the decline, initial focus never on allow, decline no less
 prominent than allow, wording and text version against the compiled constants of
@@ -88,3 +88,17 @@ The independent human review of each entry point and the change of its review st
 ## Complexity Tracking
 
 None.
+
+## Results
+
+The test regex of tasks.md in gate 22 on b40115a3d4 (test-product.log of 20261230T111809Z, sha256 67e8e96f51), all passed:
+
+| Test | No. | Time (s) |
+|---|---|---|
+| backlog.cap_0034.ac01_enumerate_consent_flows | 6219 | 0.41 |
+| backlog.cap_0034.ac02_plant_preselected_consent | 6220 | 1.01 |
+| backlog.cap_0034.ac03_independent_review_recorded | 6221 | 0.54 |
+| core.online_offer_consent_declined | 6123 | 0.03 |
+| governance.interface_index | 872 | 1.16 |
+| governance.r6_test_honesty | 4573 | 3.45 |
+| test_mg1320_consent_windows (the real windows, FR-014) | 1897 | 0.96 |

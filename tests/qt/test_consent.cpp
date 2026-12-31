@@ -1,6 +1,7 @@
 // MG-171 network consent: no outbound request before an affirmative opt-in; revoking cancels the request in
 // flight and every queued request. All traffic goes to 127.0.0.1 mock servers with a fake key.
 #include "mg_test_main.h"
+#include <QFile>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -53,6 +54,9 @@ private slots:
     void directProviderRequiresConsent();
     void sessionGrantIsNotPersisted();
     void persistentGrantSurvivesAndRevokes();
+    void oldStateBringsNoConsentBack();
+    void undoOfAConnectionIsNoWithdrawal();
+    void listenersMayLetGoWhenTheWithdrawalIsOver();
     void consentIsPerDestinationAndModel();
     void limitsAreEnforced();
     void revokeCancelsInFlightAndQueuedWork();
@@ -160,6 +164,102 @@ void TestConsent::persistentGrantSurvivesAndRevokes() {
     QCOMPARE(ConsentStore(d.filePath("s.ini")).grantFor(cr), ConsentScope::None);
 }
 
+// MG-4365 US1: another program writes back what it had read before the withdrawal. The consent stays withdrawn, in this window
+// and after a restart; only a new yes counts, and it notes the withdrawal.
+void TestConsent::oldStateBringsNoConsentBack() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore window(d.filePath("s.ini"));
+    window.grant(cr, ConsentScope::Persistent);
+    const auto bytes = [&] {
+        QFile f(window.storePath());
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    const QByteArray old = bytes();
+    QVERIFY(!old.contains("after"));
+    const WithdrawalResult w = window.revoke(cr);
+    QVERIFY(!w.notStored && w.leftover.isEmpty() && w.hadConsent);
+    {
+        QFile f(window.storePath());
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(old) == old.size());
+    }
+    QCOMPARE(window.grantFor(cr), ConsentScope::None);
+    ConsentStore restarted(d.filePath("s.ini"));
+    QCOMPARE(restarted.grantFor(cr), ConsentScope::None);
+    ConsentGatedProvider gated(claude, restarted, cr);
+    QCOMPARE(gated.send(req()).failure.kind, FailureKind::ConsentRequired);
+    QCOMPARE(srv.connections, 0);
+    restarted.grant(cr, ConsentScope::Persistent);
+    QCOMPARE(window.grantFor(cr), ConsentScope::Persistent);
+    QVERIFY(bytes().contains("\"after\": 1"));
+}
+
+// MG-4365 T010: a failed connection takes its own consent back. That is no withdrawal by the person: no entry is written, and a
+// consent that builds on the same model stays.
+void TestConsent::undoOfAConnectionIsNoWithdrawal() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore store(d.filePath("s.ini"));
+    auto other = cr;
+    other.model = "another-model";
+    store.grant(other, ConsentScope::Persistent);
+    for (const ConsentScope scope : {ConsentScope::Persistent, ConsentScope::Session}) {
+        store.grant(cr, scope);
+        store.undoGrant(cr);
+        QCOMPARE(store.grantFor(cr), ConsentScope::None);
+    }
+    QCOMPARE(store.grantFor(other), ConsentScope::Persistent);
+    QVERIFY(!QFile::exists(d.filePath("consent-withdrawals")));
+    // Another window gave the same consent meanwhile: that one is the person's own and stays.
+    store.grant(cr, ConsentScope::Persistent);
+    QTest::qWait(20);
+    ConsentStore window(d.filePath("s.ini"));
+    window.grant(cr, ConsentScope::Persistent);
+    store.undoGrant(cr);
+    QCOMPARE(window.grantFor(cr), ConsentScope::Persistent);
+}
+
+// MG-4353 T003: the listener for "the withdrawal is over" comes once, after all others, and may let go of a provider that listens
+// itself. A listener that is removed meanwhile is not called any more.
+void TestConsent::listenersMayLetGoWhenTheWithdrawalIsOver() {
+    QTemporaryDir d;
+    MockHttpServer srv;
+    ClaudeMessagesProvider claude(claudeFor(srv));
+    const auto cr = consentFor(claude, srv);
+    ConsentStore store(d.filePath("s.ini"));
+    auto other = cr;
+    other.model = "another-model";
+    QStringList heard;
+    int second = 0;
+    auto gated = std::make_unique<ConsentGatedProvider>(claude, store, cr);
+    store.addWithdrawalOverListener([&] {
+        heard << "over";
+        gated.reset();
+    });
+    store.addRevocationListener([&](const QString&) {
+        heard << "first";
+        store.removeRevocationListener(second);
+    });
+    second = store.addRevocationListener([&](const QString&) { heard << "removed"; });
+    store.addRevocationListener([&](const QString&) { heard << "last"; });
+    store.grant(cr, ConsentScope::Session);
+    QVERIFY(store.revoke(cr).hadConsent);
+    QCOMPARE(heard, (QStringList{"first", "last", "over"}));
+    QVERIFY(!gated);
+    // Several consents are taken back at once: still one end.
+    store.grant(cr, ConsentScope::Session);
+    store.grant(other, ConsentScope::Persistent);
+    heard.clear();
+    QVERIFY(store.revokeAll().hadConsent);
+    QCOMPARE(heard.count("over"), 1);
+    QCOMPARE(heard.last(), QString("over"));
+    QVERIFY(heard.count("last") >= 2 && !heard.contains("removed"));
+}
+
 void TestConsent::consentIsPerDestinationAndModel() {
     QTemporaryDir d;
     MockHttpServer srv;
@@ -190,6 +290,17 @@ void TestConsent::limitsAreEnforced() {
     QVERIFY(gated.send(req()).ok);
     QCOMPARE(gated.send(req()).failure.kind, FailureKind::LimitExceeded);
     QCOMPARE(srv.connections, 2);
+
+    // MG-4735: a request that a layer further in refused never left, so it uses up nothing of the limit.
+    ConsentStore later(d.filePath("later.ini"));
+    ConsentGatedProvider inner(claude, later, cr);
+    ConsentGatedProvider outer(inner, store, cr);
+    for (int i = 0; i < 3; ++i) QCOMPARE(outer.send(req()).failure.kind, FailureKind::ConsentRequired);
+    later.grant(cr, ConsentScope::Session);
+    QVERIFY(outer.send(req()).ok);
+    QVERIFY(outer.send(req()).ok);
+    QCOMPARE(outer.send(req()).failure.code, std::string("consent.max_requests"));
+    QCOMPARE(srv.connections, 4);
 }
 
 void TestConsent::revokeCancelsInFlightAndQueuedWork() {

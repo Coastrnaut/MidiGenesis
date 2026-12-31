@@ -2,6 +2,8 @@
 // specs/327-mg-327-document-bridge/contracts/document-bridge.md.
 #include "midigenesis/workspace/document_bridge.h"
 
+#include <algorithm>
+
 #include "midigenesis/workspace/branch_switch.h"
 
 #include "midigenesis/orchestration/workbench.h"
@@ -208,7 +210,8 @@ Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, s
 }
 
 Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents,
-                                           std::string label, const std::optional<BranchId>& origin, std::string scope) {
+                                           std::string label, const std::optional<BranchId>& origin, std::string scope,
+                                           const std::optional<std::string>& promoteRationale, const TransactionHook& alsoInTransaction) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the merge has no valid base revision token"});
@@ -220,11 +223,22 @@ Result<CommitResult> DocumentBridge::merge(RevisionEnvelope merged, std::string_
     req.reason = label;
     req.scope = bounded(scope.empty() ? std::string("merge") : std::move(scope), kMaxScopeBytes);
     req.decision = DecisionInput{DecisionKind::Merge, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
+    if (promoteRationale) req.decision = DecisionInput{DecisionKind::Promote, std::nullopt, bounded(*promoteRationale, kMaxReasonBytes)};  // MG-4704
+    req.alsoInTransaction = alsoInTransaction;
     return submitRequest(std::move(req));
 }
 
+std::size_t DocumentBridge::partialMergeRoom(const RevisionId& incoming, const std::string& label) {
+    // The decision needs the most beside `what`: "partial merge of <version> (<what>): <label>". Of a long label the first
+    // 200 bytes are counted; the rest of it is what the decision's limit cuts.
+    constexpr std::size_t kLabelBytes = 200;
+    const std::size_t beside = ("partial merge of " + incoming.str() + " (): ").size() + std::min(label.size(), kLabelBytes);
+    return std::min(kMaxReasonBytes, kMaxScopeBytes) - beside;
+}
+
 Result<CommitResult> DocumentBridge::partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming,
-                                                  const std::string& what, std::string label, const std::optional<BranchId>& origin) {
+                                                  const std::string& what, std::string label, const std::optional<BranchId>& origin,
+                                                  const std::optional<std::string>& promoteRationale, const TransactionHook& alsoInTransaction) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the merge has no valid base revision token"});
@@ -236,6 +250,11 @@ Result<CommitResult> DocumentBridge::partialMerge(RevisionEnvelope merged, std::
     req.scope = bounded(std::string(kPartialMergeScope) + incoming.str() + " " + what, kMaxScopeBytes);
     req.decision = DecisionInput{DecisionKind::Merge, std::nullopt,
                                  bounded("partial merge of " + incoming.str() + " (" + what + "): " + label, kMaxReasonBytes)};
+    if (promoteRationale) {  // MG-4704: a partial promotion of a draft; the draft head is still checked for a rejected candidate
+        req.decision = DecisionInput{DecisionKind::Promote, std::nullopt, bounded(*promoteRationale, kMaxReasonBytes)};
+        req.promotedFrom = incoming;
+    }
+    req.alsoInTransaction = alsoInTransaction;
     return submitRequest(std::move(req));
 }
 

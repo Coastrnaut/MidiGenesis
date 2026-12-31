@@ -11,6 +11,7 @@
 
 #include "../core_standalone/batch_send_cases.h"
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -60,6 +61,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg1330-memory";
         window = std::make_unique<MainWindow>(o);
+        QVERIFY(window->document()->attachWorkspace(dir.filePath("song"), "Song").ok());  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
     }
@@ -130,7 +132,7 @@ private slots:
         QVERIFY2(text.contains("Counted as if nothing were cached: 0.010050 USD of 0.0103 USD allowed"), qPrintable(text));
         // The cost itself (0.0054) leaves room; the counter does not.
         const QString refused = b.offer();
-        QVERIFY2(refused.contains("counted as if nothing were cached, the requests would exceed the cost limit"), qPrintable(refused));
+        QVERIFY2(refused.contains("counted as if nothing were cached, it could go past your cost limit of") && refused.contains("nothing was sent"), qPrintable(refused));
         QVERIFY(b.studio->setBudget(0, 0, 1.0));
         const QString fits = b.offer();
         QVERIFY2(fits.contains("1 request in one batch") && fits.contains("Counted as if nothing were cached: 0.000"), qPrintable(fits));

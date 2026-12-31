@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -66,5 +67,13 @@ struct MigrationCopyListing {
 Result<std::vector<MigrationCopyListing>> listMigrationCopies(const std::string& songFolder);
 // One sentence for the backup status: how many copies are kept, the newest date and how to restore; empty without copies.
 std::string describeMigrationCopies(const std::vector<MigrationCopyListing>& copies);
+// MG-5235: the line a command writes to the error output when its opening upgraded the song; `directory`: the copy's folder.
+std::string songUpgradeLine(const MigrationBackupManifest& copy, const std::string& directory);
+
+// MG-4909: a healthy song of an older format is not a damaged one. One wording for health and validate: what it is and
+// what happens next, what was checked, and both with the two format numbers for --json.
+std::string olderFormatText(int schema);
+std::string olderFormatChecked();
+Json olderFormatJson(int schema);
 
 }  // namespace mg::ws

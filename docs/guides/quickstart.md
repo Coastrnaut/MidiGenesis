@@ -144,9 +144,12 @@ section: the current song and a candidate side by side with A/B listening and me
    song itself is never changed by an export. For a DAW-ready folder see [Export](professional.md#export).
 
 **Where your song is.** A song made from the "Create a song" page is a song folder, by default under
-`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
+`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page for one song, or name one for all new songs in
+**Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
+Opening never makes a song. If the song file isn't in the folder (a synchronised folder may still be waiting for it), the
+studio says so and leaves the folder as it is.
 
 **Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
 has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
@@ -165,6 +168,12 @@ and before another song is opened.
 save the new song, also when you close the studio. Your old file stays as it is. After **Edit > Undo** back to the old song, Save asks
 once more, so no file is written with another song unasked. A song that the composer makes from a brief is treated the same
 way: after **Edit > Undo** back past its first approval, Save asks for a place, also when that song was saved under a new name before.
+
+**Try the studio with a separate profile.** `midigenesis_studio.exe --profile <folder>` keeps the settings, the recent
+songs, the app data and new songs in that folder instead of your own places. It never reads or stores a key on your
+computer: a key you enter there is forgotten when the studio closes, and the status bar says so. The folder is made when it
+is missing. If it can't be used (it is a file, nothing can be written in it, or it overlaps a folder where the studio keeps
+your own things), the studio doesn't open; it says why and ends with exit code 2.
 
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
@@ -498,9 +507,12 @@ Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_com
 Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 
 **Where your song is.** A song made from the "Create a song" page is a song folder, by default under
-`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
+`Documents\MidiGenesis\<title>` (you can choose another parent folder on that page for one song, or name one for all new songs in
+**Settings > Advanced > Folder for new songs**; the program never moves songs that are there already). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
+Opening never makes a song. If the song file isn't in the folder (a synchronised folder may still be waiting for it), the
+studio says so and leaves the folder as it is.
 
 **Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
 has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
@@ -616,7 +628,7 @@ hard or soft, with requested and actual values and, for structure items, the exa
 (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such as `"D minor"`, `meter` such as
 `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object), `sections` (`label`, `bars`, `energy`,
 `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`, `excluded_roles`,
-`excluded_pitch_classes`, `energy_tolerance`, `reading` (how the prompt is read: 2 or 3; without it, as when the brief
+`excluded_pitch_classes`, `energy_tolerance`, `reading` (how the prompt is read: 2 to 4; without it, as when the brief
 was stored)) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and track ROLEs);
 `--prompt TEXT` checks a prompt alone. A prompt is compiled offline; nothing contacts a model. Violations are reported
 in the JSON (exit 0); exit 2 usage, 3 unreadable file, 4 malformed brief, 5 an invalid brief value (for example an

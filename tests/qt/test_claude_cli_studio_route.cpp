@@ -7,6 +7,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
+#include <QScopeGuard>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -18,6 +19,7 @@
 #include <thread>
 
 #include "claude_cli_test_util.h"
+#include "midigenesis/ai/call_identity.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
@@ -26,7 +28,9 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -45,6 +49,7 @@ struct Rig {
     QTemporaryDir tmp;
     std::int64_t t = kT0;
     std::unique_ptr<CliStudioRoute> route;
+    bool sharesUsage = false;  // the usage record lies in tmp, for the fake program too
     QString record() const { return tmp.filePath("fake-record.json"); }
     QString project() const { return tmp.filePath("project"); }
 
@@ -65,6 +70,7 @@ struct Rig {
     void open(bool chosen = true, const char* fixtureName = "success.jsonl", const char* mode = "replay", bool fake = true) {
         route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
         route->setClock([this] { return t; });
+        if (sharesUsage) route->setUsageShareFolder(tmp.path());
         QVERIFY(route->load().ok());
         if (chosen && !route->state().chosen) QVERIFY(route->choose(true).ok());
         if (route->state().settings.model.empty()) {  // no model id is built into the product: the person enters it
@@ -305,6 +311,87 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4365 US1: two windows with the same settings file. What the second one withdraws holds in the first one, which has the
+    // old consent in its memory and writes it back; a new yes in one window counts in both. Nothing is started.
+    void openWindowObeysAWithdrawalMadeElsewhere() {
+        for (const bool byCommand : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto p = r.prepare();
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            const auto window = [&] {
+                auto w = std::make_unique<CliStudioRoute>(file, r.tmp.filePath("data"));
+                w->setClock([&r] { return r.t; });
+                if (w->load().ok()) w->setProgram(r.program());
+                return w;
+            };
+            auto there = window();
+            QVERIFY(there->hasConsent("proj-1"));
+            if (byCommand) QVERIFY(ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored.ok());
+            else QVERIFY(there->withdrawAllConsent().ok());
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started && !QFileInfo::exists(r.record()));
+            // The first window stores a setting, and with it the consents as the file has them (MG-4793). The command does not
+            // touch this file, so there the entry still says "not withdrawn".
+            auto s = r.route->state().settings;
+            QVERIFY(r.route->setSettings(s).ok());
+            QCOMPARE(readJson(file)["consents"]["proj-1"]["withdrawn"].asBool(byCommand), !byCommand);
+            QVERIFY(!r.route->hasConsent("proj-1") && !there->hasConsent("proj-1") && !window()->hasConsent("proj-1"));
+            // A new yes in the other window.
+            QVERIFY(there->recordConsent("proj-1").ok());
+            QCOMPARE(readJson(file)["consents"]["proj-1"]["after"].asInt(0), std::int64_t{1});
+            QVERIFY(there->hasConsent("proj-1") && r.route->hasConsent("proj-1") && window()->hasConsent("proj-1"));
+        }
+    }
+    // MG-4365 US1: a request that was sent and waits for its last look when the consent goes in another program: nothing is started
+    // and nothing is counted.
+    void withdrawalBeforeTheProgramStarts() {
+        for (const bool withdrawn : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto p = r.prepare();
+            const auto before = r.route->state().personalCallsStarted;
+            int looks = 0;
+            p.lastCheck = [&] {
+                ++looks;
+                return withdrawn ? ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("cli")).stored : okStatus();
+            };
+            const auto out = r.route->send(p, r.reading());
+            QCOMPARE(looks, 1);
+            QCOMPARE(out.started, !withdrawn);
+            QCOMPARE(QFileInfo::exists(r.record()), !withdrawn);
+            QCOMPARE(r.route->state().personalCallsStarted, before + (withdrawn ? 0 : 1));
+            if (withdrawn) QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+        }
+    }
+    // MG-4365 US1: without a withdrawal the settings file has no new field and no folder is made. A withdrawal leaves
+    // everything else in the file as it is.
+    void consentFileIsAsBeforeWithoutAWithdrawal() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const QString file = r.tmp.filePath("settings/cli-route.json");
+        const Json before = readJson(file);
+        std::vector<std::string> names;
+        const Json entry = before["consents"]["proj-1"];
+        for (const auto& [k, v] : entry.asObject()) names.push_back(k);
+        QCOMPARE(names, (std::vector<std::string>{"accepted_at", "cli_version", "model", "withdrawn", "wording_sha256"}));
+        QVERIFY(!QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals")));
+        const auto done = r.route->withdrawConsents();
+        QVERIFY(done.stored.ok() && done.cleared.ok() && done.hadConsent);
+        QVERIFY(QFileInfo::exists(r.tmp.filePath("settings/consent-withdrawals/000001.json")));
+        Json after = readJson(file);
+        QVERIFY(after["consents"]["proj-1"]["withdrawn"].asBool(false));
+        after["consents"]["proj-1"]["withdrawn"] = false;
+        // The settings log gets one line more, as before MG-4365.
+        QVERIFY(after["settings_log"].asArray().size() == before["settings_log"].asArray().size() + 1);
+        after["settings_log"] = before["settings_log"];
+        QCOMPARE(after.dump(), before.dump());
+    }
     // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
     void consentWordingIsTheApprovedText() {
         QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
@@ -336,12 +423,118 @@ private slots:
             r.open();  // the next start of the studio
             QVERIFY(!r.route->hasConsent("proj-1"));
             QVERIFY(r.route->hasConsent("proj-2"));
+            // T008: the guard itself gets no entry, so its own check names the consent, before the provider asks.
+            const auto guard = r.route->check(r.prepare(), r.reading());
+            QVERIFY(!guard.allow);
+            QCOMPARE(QString::fromStdString(guard.code), QString("consent.required"));
             const auto out = r.route->send(r.prepare(), r.reading());
             QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
             QVERIFY(!out.started);
             QCOMPARE(r.route->programStarts(), 0);
             QVERIFY(!QFileInfo::exists(r.record()));
         }
+    }
+    // MG-4707 FR-004: a call record that could not be written holds the next send (persistence.paused, Claude Code not
+    // started) until it is written; the studio's paid-work check holds it too. Nothing is resent by itself.
+    void unsavedCallRecordHoldsTheNextSend() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const QString folder = CliStudioRoute::providerFolder(r.project());
+        QVERIFY(QDir().mkpath(folder + "/calls.jsonl"));  // a folder in the way: the record line cannot be appended
+        r.t += 5;
+        const auto first = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(first.started && first.response.ok, first.decision.code.c_str());
+        QVERIFY(r.route->callRecordFailed());
+        r.t += 5;
+        const auto held = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QCOMPARE(QString::fromStdString(held.decision.code), QString("persistence.paused"));
+        const QString why = QString::fromStdString(held.decision.message);
+        QVERIFY2(why.contains("call record could not be saved") && why.contains(QDir::toNativeSeparators(folder)) && why.contains("no restart is needed"),
+                 qPrintable(why));
+        QVERIFY(!held.started);
+        QCOMPARE(r.route->programStarts(), 1);
+        // The folder is fixed: the kept record is written first, then the send goes on.
+        QVERIFY(QDir(folder + "/calls.jsonl").removeRecursively());
+        r.t += 5;
+        const auto next = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(next.started, next.decision.code.c_str());
+        QVERIFY(!r.route->callRecordFailed());
+        QCOMPARE(r.route->programStarts(), 2);
+        QCOMPARE(readAll(folder + "/calls.jsonl").count('\n'), 2);
+        // The studio says the song cannot be saved: refused before Claude Code starts.
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>("Not sent: saving the song is failing (planted)."); }, &owner);
+        r.t += 5;
+        const auto paused = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        mg::qt::clearPaidWorkCheck(&owner);
+        QCOMPARE(QString::fromStdString(paused.decision.code), QString("persistence.paused"));
+        QCOMPARE(QString::fromStdString(paused.decision.message), QString("Not sent: saving the song is failing (planted)."));
+        QCOMPARE(r.route->programStarts(), 2);
+    }
+    // MG-4707 T028 and ruling 369: the route's last look before the start asks the folder check too (a song with no
+    // folder): refused, Claude Code not started; with a folder again the send goes on.
+    void noFolderHoldsTheStart() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>(); }, &owner,
+                                 [] { return std::optional<std::string>(mg::qt::kNoFolderPauseText); });
+        r.t += 5;
+        const auto held = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        mg::qt::clearPaidWorkCheck(&owner);
+        QCOMPARE(QString::fromStdString(held.decision.code), QString("persistence.paused"));
+        QVERIFY(QString::fromStdString(held.decision.message).contains("has no folder"));
+        QVERIFY(!held.started);
+        QCOMPARE(r.route->programStarts(), 0);
+        r.t += 5;
+        const auto next = r.route->send(r.prepare(), UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(next.started, next.decision.code.c_str());
+        QCOMPARE(r.route->programStarts(), 1);
+    }
+    // Ruling 488: a send of the new-song window goes without a song folder, because its answer is kept beside the songs. When that place
+    // can't be written, at Send or directly before the start, nothing starts or counts, and the sentence names the place.
+    void newSongNeedsAPlaceForItsAnswer() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int owner = 0;
+        mg::qt::setPaidWorkCheck([] { return std::optional<std::string>(); }, &owner,
+                                 [] { return std::optional<std::string>(mg::qt::kNoFolderPauseText); });
+        const auto clear = qScopeGuard([&owner] { mg::qt::clearPaidWorkCheck(&owner); });
+        const auto newSong = [&r] {
+            r.t += 5;
+            auto p = r.prepare();
+            p.answerKeptBesideSongs = true;
+            return p;
+        };
+        const auto now = [&r] { return UsageReading{40, 30, r.t, "entered"}; };
+        const auto block = [&r] {  // a file where the project's folder should be
+            (void)QDir(r.project()).removeRecursively();
+            QFile f(r.project());
+            return f.open(QIODevice::WriteOnly);
+        };
+        const auto namesThePlace = [&r](const CliSendOutcome& o) {
+            const QString said = QString::fromStdString(o.decision.message);
+            return !o.started && o.decision.code == "cli.answer_folder_unwritable" && !said.contains("Save the song") &&
+                   said.contains(QDir::toNativeSeparators(CliStudioRoute::providerFolder(r.project()) + "/replies"));
+        };
+        QVERIFY(block());
+        const auto atSend = r.route->send(newSong(), now());
+        QVERIFY2(namesThePlace(atSend), atSend.decision.message.c_str());
+        QVERIFY(QFile::remove(r.project()));
+        auto late = newSong();
+        late.lastCheck = [&block] { return block() ? okStatus() : Status::fail("test.block", "the place could not be blocked"); };
+        const auto atStart = r.route->send(late, now());
+        QVERIFY2(namesThePlace(atStart), atStart.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), 0);
+        QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+        QVERIFY(QFile::remove(r.project()));
+        const auto sent = r.route->send(newSong(), now());
+        QVERIFY2(sent.started, sent.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), 1);
+        QVERIFY(QFileInfo::exists(sent.replyPath));  // the answer lies in that place
     }
     void allowedSendIsExactAndRecorded() {
         Rig r;
@@ -410,6 +603,69 @@ private slots:
         CliStudioRoute reopened(same->tmp.filePath("settings/cli-route.json"), same->tmp.filePath("data"));
         QVERIFY(reopened.load().ok());
         QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
+    }
+    // MG-1228 T016: the route builds its own provider factory, so it gives it the call identity log itself. A send leaves
+    // one record in <dataDir>/provider-calls.jsonl (model, max tokens, provider defaults, runtime unavailable with a reason;
+    // no prompt or reply text, no path), written before the program starts; a log that cannot be written starts nothing.
+    void sendLeavesOneCallIdentityRecord() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare("make the chorus brighter", "You edit songs.");
+        r.t += 5;
+        const auto out = r.route->send(p, UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(out.started && out.response.ok, out.response.failure.code.c_str());
+        const QString logFile = r.tmp.filePath("data/provider-calls.jsonl");
+        auto log = CallIdentityLog(std::filesystem::path(logFile.toStdU16String())).readAll();
+        QVERIFY2(log.ok(), log.ok() ? "" : log.error().message.c_str());
+        QCOMPARE(int(log->records.size()), 1);
+        QVERIFY(log->badLines.empty());
+        const CallIdentityRecord& rec = log->records.front();
+        QCOMPARE(rec.call, std::int64_t(1));
+        QCOMPARE(QString::fromStdString(rec.model), QString("claude-opus-5-5"));
+        QVERIFY(!rec.providerKind.empty());
+        QVERIFY(!rec.temperature.requested && !rec.topP.requested && !rec.topK.requested && !rec.seed.requested);
+        QVERIFY(rec.maxTokens.requested && rec.maxTokens.value > 0);
+        QVERIFY(!rec.weightsSha256.known && !rec.weightsSha256.reason.empty());
+        QVERIFY(!rec.runtimeName.known && !rec.runtimeName.reason.empty());
+        const QByteArray raw = readAll(logFile);
+        QVERIFY(!raw.contains("chorus brighter") && !raw.contains("You edit songs") && !raw.contains("Fake plan text"));
+        QVERIFY(!raw.contains(r.tmp.path().toUtf8()));
+        // A log that cannot be written (a folder in its place) refuses the send before the program starts.
+        Rig w;
+        w.open();
+        QVERIFY(w.route->recordConsent("proj-1").ok());
+        QVERIFY(QDir().mkpath(w.tmp.filePath("data/provider-calls.jsonl")));
+        const auto q = w.prepare();
+        w.t += 5;
+        const auto refused = w.route->send(q, UsageReading{40, 30, w.t - 2, "entered"});
+        QVERIFY(!refused.response.ok);
+        QCOMPARE(QString::fromStdString(refused.response.failure.code), QString("identity.write_failed"));
+        QVERIFY2(refused.response.failure.message.find("in its Claude Code data folder") != std::string::npos, refused.response.failure.message.c_str());
+        QCOMPARE(w.route->programStarts(), 0);  // the guard before the start never ran: nothing started or counted
+    }
+    // MG-4369 SC-001: the studio's call record, as the song's folder holds it, names both of Claude Code's own repeats with their
+    // errors and statuses; a stream without one gives 0 and no line.
+    void recordNamesClaudeCodesOwnRepeats() {
+        for (const bool repeated : {true, false}) {
+            Rig r;
+            r.open(true, repeated ? "api_retry_two.jsonl" : "success.jsonl");
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started && out.response.ok, out.response.failure.code.c_str());
+            QCOMPARE(r.route->programStarts(), 1);
+            const auto stored = Json::parse(readAll(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl").trimmed().toStdString());
+            QVERIFY(stored.ok());
+            const Json& repeats = stored.value()["repeats"];
+            QCOMPARE(repeats["count"].asInt(-1), std::int64_t(repeated ? 2 : 0));
+            QCOMPARE(repeats["lines"].size(), std::size_t(repeated ? 2 : 0));
+            if (!repeated) continue;
+            const auto& lines = repeats["lines"].asArray();
+            QCOMPARE(QString::fromStdString(lines[0]["error"].asString()), QString("unknown"));
+            QVERIFY(lines[0].contains("status") && lines[0]["status"].isNull());
+            QCOMPARE(QString::fromStdString(lines[1]["error"].asString()), QString("rate_limit"));
+            QCOMPARE(lines[1]["status"].asInt(), std::int64_t(429));
+        }
     }
     // MG-4619 FR-006, FR-013: the call record says how the reply ended (the raw stop reason, or "" and inferred when Claude Code
     // reported none) and a reply cut at the limit is recorded as cut off; the record holds no reply text. Planted faults P6, P13.
@@ -497,6 +753,33 @@ private slots:
         block.close();
         QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
     }
+    // MG-5006: a single send names an API key, an open session or an unreadable login too when a stray line stands beside it.
+    void strayLineHidesNoApiKey() {
+        const QByteArray good = readAll(fixture("success.jsonl"));
+        const QByteArray stray = "a plugin prints {this\n";
+        QByteArray cutInit = good;
+        cutInit.remove(0, 5);
+        struct Case { QByteArray stream; const char* code; };
+        for (const Case& c : {Case{stray + readAll(fixture("api_key_source.jsonl")), "cli.api_key_source"}, Case{stray + readAll(fixture("void_hook.jsonl")), "cli.isolation_void"},
+                              Case{cutInit, "cli.isolation_void"}, Case{stray + good, "cli.malformed"}}) {
+            Rig r;
+            r.open();
+            QFile f(r.tmp.filePath("stream.jsonl"));
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(c.stream) == c.stream.size());
+            f.close();
+            CliProgram p = r.program();
+            for (auto& [name, value] : p.extraEnv)
+                if (name == "FAKE_CLAUDE_FIXTURE") value = r.tmp.filePath("stream.jsonl").toStdString();
+            r.route->setProgram(p);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QVERIFY2(out.started, out.decision.code.c_str());
+            QVERIFY(!out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString(c.code));
+            QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString(c.code));
+            QCOMPARE(r.route->programStarts(), 1);
+        }
+    }
     // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
     // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.
     void networkFaultIsSaidAndNotResent() {
@@ -562,16 +845,57 @@ private slots:
         };
         r.route->setProgram(prog);
         const auto p = r.prepare();
+        // MG-4774: the refusal after a cut-off line stands on a line of its own.
+        const QString refusals = CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl";
+        QVERIFY(QDir().mkpath(CliStudioRoute::providerFolder(r.project())));
+        {
+            QFile f(refusals);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"at\":\"20") == 9);
+        }
         const auto out = r.route->send(p, r.reading());
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.api_key_source"));
         QVERIFY(!out.started);
         QVERIFY(!QFileInfo::exists(r.record()));
-        const QByteArray log = readAll(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl");
+        const QByteArray log = readAll(refusals);
+        QVERIFY2(log.startsWith("{\"at\":\"20\n{") && Json::parse(log.split('\n')[1].toStdString()).ok(), log.constData());
         QVERIFY(log.contains("ANTHROPIC_API_KEY"));
         QVERIFY(log.contains("cli.api_key_source"));
         QVERIFY(log.contains("auth_mode"));
         QVERIFY(!log.contains("sk-planted"));
         QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
+    }
+    // MG-4936 US1.8: a Stop while the provider prepares the start, and the provider refuses by itself: the send is told as stopped,
+    // not as refused. The second look at the environment is the provider's own; Stop is pressed there and a key is found there.
+    // Planted fault: the look at Stop after the provider's refusal is gone.
+    void stopDuringAProviderRefusalIsAStop() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        int looks = 0;
+        bool sending = false, pressStop = true;
+        CliProgram prog = r.program();
+        prog.environmentSource = [&] {
+            auto m = cleanEnvironment();
+            if (!sending || ++looks < 2) return m;
+            if (pressStop) r.route->cancel();
+            m["ANTHROPIC_API_KEY"] = "sk-planted-value-never-logged";
+            return m;
+        };
+        r.route->setProgram(prog);
+        const auto p = r.prepare();  // asks the program about itself, so that the send doesn't
+        sending = true;
+        const auto out = r.route->send(p, r.reading());
+        QCOMPARE(looks, 2);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString(kCliStoppedBeforeStart));
+        QVERIFY(!out.started && !out.decision.allow);
+        QCOMPARE(r.route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(r.record()));
+        QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/refusals.jsonl"));
+        QVERIFY(!QFileInfo::exists(CliStudioRoute::providerFolder(r.project()) + "/calls.jsonl"));
+        // Without a Stop the same send is a refusal, and its code is the provider's own (the look before it says cli.api_key_source).
+        looks = 0;
+        pressStop = false;
+        QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("cli.api_key_env"));
     }
     void personalCapCountsStartsOnly() {
         Rig r;
@@ -591,6 +915,7 @@ private slots:
     }
     void proofBudgetDurableAndCapturedCasesFree() {
         Rig r;
+        r.sharesUsage = true;  // MG-4858: a login that has sent before needs its usage record, also when the program changes below
         r.open();
         QVERIFY(r.route->recordConsent("proj-1").ok());
         auto s = r.route->state().settings;
@@ -626,12 +951,101 @@ private slots:
         QVERIFY(r.route->setSettings(s).ok());
         r.t += 10;
         QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(), r.reading()).started);
-        // A missing record refuses budget_unknown.
+        // MG-4775: a cut-off line counts as one used send of B and stops nothing; the preview says so.
+        const auto prepared = [&] { return r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(); };
+        const QByteArray good = readAll(r.route->proofBudgetFile());
+        const auto put = [&](const QByteArray& bytes) {
+            QFile f(r.route->proofBudgetFile());
+            return f.open(QIODevice::WriteOnly) && f.write(bytes) == bytes.size();
+        };
+        QVERIFY(put(good + "{\"call_number\":9,\"pro"));
+        QCOMPARE(prepared().callsLeft.proof.value_or(-1), 4);  // 6, less one send and the cut-off line
+        r.t += 10;
+        QVERIFY(r.route->send(prepared(), r.reading()).started);
+        QVERIFY(readAll(r.route->proofBudgetFile()).startsWith(good + "{\"call_number\":9,\"pro\n{"));
+        QCOMPARE(prepared().callsLeft.proof.value_or(-1), 3);
+        // Other damage: no number is promised, nothing starts, and the refusal names the line. Without a proof run sends go on.
+        QVERIFY(put("damaged\n" + good));
+        QVERIFY(!prepared().callsLeft.proof && QString::fromStdString(prepared().proofRecordProblem).startsWith("line 1 of proof-budget.jsonl is damaged"));
+        r.t += 10;
+        const int starts = r.route->programStarts();
+        const auto refused = r.route->send(prepared(), r.reading());
+        QCOMPARE(QString::fromStdString(refused.decision.code), QString("cli.proof.budget_unknown"));
+        QVERIFY2(QString::fromStdString(refused.decision.message).contains("line 1 of proof-budget.jsonl"), refused.decision.message.c_str());
+        QCOMPARE(r.route->programStarts(), starts);
+        auto none = r.route->state().settings;
+        none.proofRun = ProofRun::None;
+        QVERIFY(r.route->setSettings(none).ok());
+        r.t += 10;
+        QVERIFY(r.route->send(prepared(), r.reading()).started);
+        QVERIFY(r.route->setSettings(s).ok());
+        // An older copy put back gives no send back.
+        QVERIFY(put(good));
+        QVERIFY2(QString::fromStdString(prepared().proofRecordProblem).startsWith("proof-budget.jsonl shows fewer proof sends (5) than were counted (7)"), prepared().proofRecordProblem.c_str());
+        r.t += 10;
+        QCOMPARE(QString::fromStdString(r.route->send(prepared(), r.reading()).decision.code), QString("cli.proof.budget_unknown"));
+        // A missing record refuses budget_unknown, also when the proof run is set to none and chosen again, and after a restart.
+        QVERIFY(QFile::remove(r.route->proofBudgetFile()));
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY(r.route->setSettings(none).ok());
+            const QStringList log = r.route->settingsLog();
+            auto withCap = s;
+            withCap.personalCallCap = 77;
+            const auto again = r.route->setSettings(withCap);
+            QCOMPARE(r.route->settingsLog(), log);  // a refused choice is no change of the cap, in the log either
+            QVERIFY(r.route->state().settings.personalCallCap != withCap.personalCallCap);
+            QCOMPARE(QString::fromStdString(again.ok() ? "" : again.error().code), QString("cli.proof.budget_unknown"));
+            QVERIFY(QString::fromStdString(again.error().message).startsWith("proof-budget.jsonl is missing"));
+            QVERIFY(r.route->state().settings.proofRun == ProofRun::None && !QFileInfo::exists(r.route->proofBudgetFile()));
+            // The second time without the count: the settings log alone says that the record was made.
+            if (i == 0) QVERIFY(QFile::remove(r.route->proofCountFile()));
+            r.open(true, "success.jsonl", "replay", false);
+        }
+        QVERIFY(put(good));
+        QVERIFY(r.route->setSettings(s).ok());
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         r.t += 10;
         QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(),
                                                       r.reading()).decision.code),
                  QString("cli.proof.budget_unknown"));
+    }
+    // MG-4775: another window books the last send of the share at the n-th look at the clock during this window's send, for every n.
+    // So it also comes between this window's check and its booking (the route reads the time there). The share is never passed.
+    void lastProofSendTakenDuringThisSend() {
+        int afterCheck = 0, last = 0;
+        for (int n = 1; n <= 200 && last == 0; ++n) {
+            Rig r;
+            r.open(true, "success.jsonl", "replay", false);
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            auto s = r.route->state().settings;
+            s.proofRun = ProofRun::D;
+            QVERIFY(r.route->setSettings(s).ok());
+            const auto file = std::filesystem::path(r.route->proofBudgetFile().toStdWString());
+            const auto count = std::filesystem::path(r.route->proofCountFile().toStdWString());
+            const auto otherWindow = [&](int call) { return appendProofBudgetRow(file, ProofBudgetRow{ProofRun::D, "proj-other", call, r.t}, count); };
+            for (int i = 1; i <= 3; ++i) QVERIFY(otherWindow(i).ok());
+            const auto p = r.prepare();
+            QCOMPARE(p.callsLeft.proof.value_or(-1), 1);
+            int looks = 0;
+            bool taken = false;
+            r.route->setClock([&] {
+                if (++looks == n) taken = otherWindow(4).ok();
+                return r.t;
+            });
+            const auto out = r.route->send(p, r.reading());
+            r.route->setClock([&r] { return r.t; });
+            const auto rows = readProofBudget(file, false, count);
+            QVERIFY2(rows.ok() && rows.value().size() == 4, qPrintable(QStringLiteral("look %1").arg(n)));
+            QCOMPARE(out.started, !taken);  // the last send went to exactly one of the two windows
+            QCOMPARE(r.route->programStarts(), taken ? 0 : 1);
+            if (taken) {
+                QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.proof.budget_spent"));
+                QCOMPARE(r.route->state().personalCallsStarted, std::int64_t(0));
+                ++afterCheck;
+            }
+            if (looks < n) last = n;
+        }
+        QVERIFY(afterCheck > 0 && last > 0);
     }
     void cancelAfterStartCountsAndFailureNotResent() {
         Rig r;
@@ -657,6 +1071,44 @@ private slots:
         const auto failed = f.route->send(f.prepare(), f.reading());
         QVERIFY(failed.started);
         QCOMPARE(f.route->programStarts(), 1);
+    }
+    // MG-4353 US1, FR-007: the consent is taken back while Claude Code runs. The program ends, the send says why and that it may be
+    // charged, and it is not started again. After the same withdrawal the settings of the route are as they were.
+    void withdrawalEndsTheRunningProgram() {
+        for (const bool everything : {false, true}) {
+            Rig r;
+            r.open(true, "truncated.jsonl", "hang");
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(!r.route->stopForWithdrawal());  // nothing runs
+            const auto p = r.prepare();
+            const std::string settings = r.route->state().settings.model;
+            CliSendOutcome out;
+            std::thread sender([&] { out = r.route->send(p, r.reading()); });
+            for (int i = 0; i < 400 && !QFileInfo::exists(r.record()); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            CliStudioRoute::ConsentWithdrawal done;
+            bool stored = true;
+            if (everything) {  // "Revoke all" has put its entry into the record; the route obeys it
+                stored = ws::ConsentStoreFile(r.route->consentPlace()).withdraw(ws::Withdrawal::all("studio")).stored.ok();
+                done = r.route->obeyWithdrawal();
+            } else {
+                done = r.route->withdrawConsents();
+            }
+            sender.join();
+            QVERIFY(stored && done.stopped && done.stored.ok() && done.cleared.ok());
+            QVERIFY(out.started && !out.response.ok);
+            QCOMPARE(QString::fromStdString(out.response.failure.code), QString("consent.revoked"));
+            QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
+            QCOMPARE(r.route->programStarts(), 1);
+            r.t += 10;
+            QCOMPARE(QString::fromStdString(r.route->send(p, r.reading()).decision.code), QString("consent.required"));
+            QCOMPARE(r.route->programStarts(), 1);
+            QVERIFY(r.route->state().chosen && r.route->state().settings.model == settings);
+            // A new yes works at once.
+            r.t += 10;
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            r.route->setProgram(r.program());
+            QVERIFY(r.route->send(r.prepare(), r.reading()).response.ok);
+        }
     }
     // MG-1031 FR-015 / SC-007 (review residual RR15-0005, CX012-0163): one text with planted fake values gets the same
     // free-text redaction on the CLI route preview, the desktop consent preview and the record text, and no planted value

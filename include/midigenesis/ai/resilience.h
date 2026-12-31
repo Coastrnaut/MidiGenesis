@@ -25,6 +25,10 @@ struct RetryPolicy {
     double jitter = 0.2;         // 0..1: the delay is scaled by a factor in [1 - jitter, 1]
     std::uint64_t seed = 0x4D47; // deterministic jitter (no security meaning)
     int maxRetryWaitMs = 60000;  // total retry waiting per call (0..3 600 000); a wait that would exceed it is not taken
+    // MG-1363: an arm with no automatic resend (maxRetries 0) that also holds its next send: a 429 that is not retried
+    // records its retry-after value on the attempt (AttemptRecord::armWaitMs, 0 without a header) and the next send on
+    // the same budgeted provider waits until it has passed. Nothing is resent. Default off: nothing changes.
+    bool holdNextAfterRateLimit = false;
 };
 // Owner rule (2026-12-03): the only failure resent automatically is a rate limit (429, not a spend limit), which the
 // API documents as refused before processing. Server errors (500/502/503), overload (529), timeouts (408/504, client
@@ -68,6 +72,9 @@ FailureAdvice adviseFailure(const ProviderFailure& f);
 // Keyword heuristic over a provider error message ("too long", "context length", "context window", "maximum context",
 // "too many tokens"); documented as a heuristic because providers word this differently.
 bool looksLikeContextExhaustion(std::string_view message);
+// MG-5240: the words name the context length or window. Narrower than the heuristic above: "too long" alone may also mean the
+// time a request took or the answer that was written, so it doesn't show that the model never ran.
+bool namesContextLimit(std::string_view message);
 // A successful-looking response the model stopped because its context window filled up becomes a typed
 // context_exhausted failure (usage kept so the budget ledger still charges it).
 StructuredResponse normalizeResponse(StructuredResponse r);

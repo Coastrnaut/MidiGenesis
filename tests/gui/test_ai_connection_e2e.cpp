@@ -45,6 +45,7 @@
 #include "context_ai_actions.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/qt/paid_work_gate.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/examples.h"
@@ -252,6 +253,8 @@ private slots:
     void localJourney();
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
+    void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
+    void grammarOptionReachesTheSongFlow();   // MG-1254 FR-010
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -284,6 +287,7 @@ void TestAiConnectionE2e::nothingContactedBeforeAcceptance() {
     MainWindow w(opts(d, "probe.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(lm)});
     conn->setModelsPortFactory([models] { return models; });
     w.providerFactory().setObserver([&chains](const qt::ChainRecord&) { ++chains; });
@@ -311,6 +315,12 @@ void TestAiConnectionE2e::nothingContactedBeforeAcceptance() {
 }
 
 void TestAiConnectionE2e::claudeJourney() {
+    // MG-5320: a made-up user name in place of the computer's, put back at the end of the journey.
+    struct UserName {
+        QByteArray old = qgetenv("USERNAME");
+        UserName() { qputenv("USERNAME", "Greta"); }
+        ~UserName() { old.isNull() ? qunsetenv("USERNAME") : qputenv("USERNAME", old); }
+    } userName;
     QTemporaryDir d;
     auto store = std::make_shared<MemoryStore>();
     MockHttpServer noLocal;  // MOCK loopback port without any model server behind it (404 everywhere)
@@ -330,6 +340,7 @@ void TestAiConnectionE2e::claudeJourney() {
     auto w = std::make_unique<MainWindow>(opts(d, "claude.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(noLocal)});
     conn->setModelsPortFactory([models] { return models; });
     w->providerFactory().setObserver([&](const qt::ChainRecord& r) {
@@ -446,6 +457,14 @@ void TestAiConnectionE2e::claudeJourney() {
     QCOMPARE(rep.value().requests, std::int64_t(1));
     QVERIFY(rep.value().roleResults.empty());
 
+    // MG-5320 (SC-004): two lines of the person, the user name at the start of the second; it is nowhere in what was sent.
+    call.payload = R"({"schema":"test","text":"softer\nGreta likes it so"})";
+    (void)conn->contextReply(call);
+    QCOMPARE(adapter->calls(), before + 2);
+    const std::string sentText = adapter->requests().back().turns.back().text;
+    QVERIFY2(sentText.find("softer\\n[personal] likes it so") != std::string::npos, sentText.c_str());
+    QVERIFY2(!QString::fromStdString(sentText).contains("greta", Qt::CaseInsensitive), sentText.c_str());
+
     // MG-590 Retry and MG-591 Test key run the MG-587 key check (MOCK models list), never a resend.
     auto checked = conn->claudeChecker()();
     QVERIFY2(checked.ok, checked.failure.message.c_str());
@@ -454,7 +473,7 @@ void TestAiConnectionE2e::claudeJourney() {
     QVERIFY2(tested.ok, qPrintable(tested.message));
     QCOMPARE(tested.code, QString("key.valid"));
     QCOMPARE(models->calls.load(), 3);
-    QCOMPARE(adapter->calls(), before + 1);
+    QCOMPARE(adapter->calls(), before + 2);
     qInfo("claude journey (MOCK models list, MOCK adapter behind the real chain): connected newest mock Opus, plan through %s, approved, "
           "generated; network requests to Claude: 0",
           qt::entryPointName(qt::ProviderEntryPoint::StudioComposeClaude).c_str());
@@ -480,6 +499,7 @@ void TestAiConnectionE2e::claudeFailureFallsBackOffline() {
     MainWindow w(opts(d, "fallback.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(noLocal)});
     conn->setModelsPortFactory([models] { return models; });
     w.show();
@@ -523,6 +543,7 @@ void TestAiConnectionE2e::localJourney() {
     MainWindow w(opts(d, "local.mgworkspace", store));
     StudioAiConnection* conn = findStudioAiConnection(&w);
     QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
     conn->setDetectPorts({port(lm)});
     conn->setModelsPortFactory([models] { return models; });
     w.providerFactory().setObserver([&](const qt::ChainRecord& r) {
@@ -747,6 +768,56 @@ void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
     (void)t.ask(&why);
     QCOMPARE(t.claude->calls(), 1);
     QCOMPARE(t.local->calls(), 2);
+}
+
+// MG-4707 FR-002, route "contextual actions" (the shared AI connection): after one refused save the song stays marked as
+// failing although the store works again; the request is refused right before the send and nothing leaves until a save
+// succeeds; after that nothing is sent by itself.
+void TestAiConnectionE2e::sharedRouteWaitsWhileSavingFails() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    t.w->consentStore().grant(qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), qt::ConsentScope::Persistent);
+    auto* tracker = t.w->document()->saveTracker();
+    QVERIFY(tracker);
+    tracker->failed(Error{"ws.store.io", "planted save failure"});
+    // The way every AI action of the studio sends: through the connection's one-at-a-time provider, which asks right before the send.
+    const auto send = [&t] {
+        const auto c = t.conn->songConnection();
+        ai::StructuredRequest req;
+        req.content = mg::ai::SongContent::noSong();
+        req.model = c.model.toStdString();
+        req.maxTokens = 100;
+        req.turns.push_back(ai::ChatTurn{"user", "a plan please", {}, {}});
+        return c.provider ? c.provider->send(req) : ai::StructuredResponse{};
+    };
+    const auto paused = send();
+    QVERIFY(!paused.ok);
+    QCOMPARE(QString::fromStdString(paused.failure.code), QString::fromLatin1(qt::kPersistencePausedCode));
+    QCOMPARE(t.claude->calls(), 0);
+    tracker->clearFailure();  // a save succeeded
+    QTest::qWait(50);
+    QCOMPARE(t.claude->calls(), 0);  // nothing sent by itself
+    const auto sent = send();
+    QVERIFY2(sent.ok, sent.failure.message.c_str());
+    QCOMPARE(t.claude->calls(), 1);
+}
+
+// MG-1254 FR-010: the stored choice "Constrain plans to the MGL grammar" reaches the connection that the song flow asks, both ways,
+// for either AI. Asking for the connection sends nothing.
+void TestAiConnectionE2e::grammarOptionReachesTheSongFlow() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(t.conn);
+    for (const auto choice : {qt::ProviderChoice::LocalCompatible, qt::ProviderChoice::Claude}) {
+        for (const bool on : {false, true, false}) {
+            auto ps = t.settings(choice);
+            ps.local.constrainPlans = on;
+            t.use(ps);
+            QCOMPARE(t.conn->songConnection().constrainToGrammar, on);
+        }
+    }
+    QCOMPARE(t.claude->calls() + t.local->calls(), 0);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

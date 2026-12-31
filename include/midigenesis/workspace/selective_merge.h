@@ -159,6 +159,12 @@ std::string restPartText(const RestPart& part);
 // The same changes for a person: notes by track and bars, a track by its name, chords and sections by their bar, a lock by what it
 // locks. Any other part keeps its name ("tempo"). Separated by "; ".
 std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items);
+// MG-5308: what `now` has that `seen` does not, for a person: notes by track and bars, tracks, chords, sections, locks, and the
+// song's settings by name. Empty only when the content is the same; "other details of the song" when nothing else can be named.
+std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const RevisionEnvelope& now);
+// MG-5351: `renumbered` for a person: each track with name, old and new number, then its notes by bars with the pairs of the first five.
+// Empty when nothing got a new number. Contract: specs/5351-mg-5351-merge-window-names-new-numbers/contracts/new-numbers-text.md.
+std::string newNumbersText(const StagedMerge& staged);
 
 // MG-4263 (FR-013): what version `version` still holds that version `into` does not have, measured by preparing a merge of
 // the whole song: everything that merge would take, ask or leave out, without what the person decided earlier. Nothing left
@@ -218,8 +224,13 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
 // ws.merge.conflicts while conflicts remain; the service refuses stale (ws.service.stale) and locked (ws.service.locked).
 // MG-745: a merge with semantic findings (merge_conflicts.h) is refused with ws.merge.semantic unless
 // options.acceptSemantic; an accepted one records "merge; accept_semantic=<n>: <keys>" in the revision scope.
+// MG-4704: `promoteRationale` set: the person's promotion of a draft (Promote draft). The version records a promote
+// decision with this rationale (<= 2000 bytes) instead of a merge decision, and a partial (one-parent) promotion still
+// refuses a rejected draft candidate (ws.promote.rejected, MG-2011) in the same save.
 struct MergeCommitOptions {
     bool acceptSemantic = false;
+    std::optional<std::string> promoteRationale;
+    TransactionHook alsoInTransaction;  // research sweep AC-1: stored with the merge's version or not at all
 };
 Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label,
                                  const MergeCommitOptions& options = {});

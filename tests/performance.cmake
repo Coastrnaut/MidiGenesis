@@ -21,7 +21,8 @@ mg_test_program(mg_core_tests project_large_import_check core_standalone/project
 target_link_libraries(project_large_import_check PRIVATE mg_core)
 mg_apply_flags(project_large_import_check)
 add_test(NAME core.project_large_import COMMAND mg_core_tests project_large_import_check)
-set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200)
+set_tests_properties(core.project_large_import PROPERTIES PASS_REGULAR_EXPRESSION "project_large_import_check: OK" TIMEOUT 1200
+    RUN_SERIAL TRUE)  # MG-4922: its refused file has 38 million values, about 2 to 4 GB of memory (estimate, not measured yet)
 # MG-551 follow-up ("Optimize 1M-note path"): the faster validation, envelope id check and in-place score reading give
 # the same results as before; notes1m timing smoke bounds in optimized builds only. Kept RUN_SERIAL: it fails when
 # validating 1M notes takes over 1.5 s or a one-note rebuild over 250 ms (large_song_path_check.cpp), and other tests
@@ -103,6 +104,21 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     set_tests_properties(gui.zoom_frame_budget PROPERTIES PASS_REGULAR_EXPRESSION "zoom_frame_budget: OK" TIMEOUT 600
         RUN_SERIAL TRUE
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3081 SC-002: the check itself fails for a zoom step that is left out and for frames that are too slow.
+    foreach(_mg3081_plant "skip|a zoom step did not change the zoom" "slow|every run missed the target")
+        string(REPLACE "|" ";" _mg3081_plant "${_mg3081_plant}")
+        list(GET _mg3081_plant 0 _mg3081_name)
+        list(GET _mg3081_plant 1 _mg3081_words)
+        set(_mg3081_only "")
+        if(_mg3081_name STREQUAL "slow")  # the target is judged in optimised builds only
+            set(_mg3081_only CONFIGURATIONS Release RelWithDebInfo MinSizeRel)
+        endif()
+        add_test(NAME gui.zoom_frame_budget_planted_${_mg3081_name} ${_mg3081_only}
+                 COMMAND mg_studio_tests zoom_frame_budget_check --planted ${_mg3081_name})
+        set_tests_properties(gui.zoom_frame_budget_planted_${_mg3081_name} PROPERTIES PASS_REGULAR_EXPRESSION "FAILED: ${_mg3081_words}" TIMEOUT 600
+            RUN_SERIAL TRUE
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-545: interaction latency through real mouse events on a durable workspace; smoke on song160.
     mg_test_program(mg_studio_tests interaction_latency_bench tools/interaction_latency_bench.cpp)
     target_link_libraries(interaction_latency_bench PRIVATE mg_gui Qt6::Widgets)

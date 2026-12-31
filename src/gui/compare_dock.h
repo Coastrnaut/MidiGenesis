@@ -11,7 +11,8 @@
 // song workspace open (WorkspacePanelHost); nothing here writes the song or contacts a provider.
 // MG-1382: the A/B tab can accept side B by keyboard: the exact result is worked out first (MG-508 preview of the whole
 // candidate), one question names the candidate, the branch and the changes ("No" is the first choice), and only Yes
-// adds one version through the person's bridge. Every other answer or refusal writes nothing.
+// adds one version through the person's bridge. Every other answer or refusal writes nothing. MG-5370: when another writer
+// changed the branch after the studio last showed it, the question names the changed places first.
 // MG-1384: the A/B tab also makes a fair pair (two offline candidates with the same recorded seed, track, bars and
 // starting version that differ in one setting) and says for every loaded pair how each side was made.
 // MG-1073: "Side A" chooses the base version (default) or another stored candidate of the same task as side A; both
@@ -48,6 +49,8 @@ class WorkspacePanelHost;
 class CompareDock : public QWidget {
     Q_OBJECT
 public:
+    // MG-4707: the provider of this dock's composer services (its journal takes the song's save tracker).
+    ComposerServicesProvider* servicesProvider() const { return provider_; }
     using WorkspaceSource = std::function<ws::WorkspaceService*()>;
     CompareDock(WorkspaceSource workspace, qt::TransportService* transport, qt::MidiOutputService* midi, QWidget* parent = nullptr);
 
@@ -73,6 +76,8 @@ public:
     void setConfirmer(Confirmer confirm) { confirm_ = std::move(confirm); }
     // The question as a window; "No" is the default and the Escape answer.
     static QMessageBox* acceptQuestion(const QString& question, QWidget* parent);
+    // Shows it; true only for Yes. False when `parent` was closed meanwhile (MG-5370: also for Accept part).
+    static bool askAccept(const QString& question, QWidget* parent);
     // Accepts the opened candidate (side B) after the question; returns the outcome sentence (empty when this dock was
     // closed while the question was open; nothing was changed then).
     QString acceptOpened();
@@ -85,7 +90,7 @@ public:
     QString statusText() const;
 
 signals:
-    void workspaceChanged();    // MG-1382: an acceptance added a version
+    void workspaceChanged();    // MG-1382: an acceptance added a version, or (MG-5370) another writer did and the person said no
     void decisionsRequested();  // open the MG-507..510 Candidate decisions window
     void draftOpenRequested(const QString& branch);  // MG-3853: the browser's "Open as draft" (the host switches branch)
 

@@ -4,10 +4,15 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <string>
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 
 namespace mg::orch {
@@ -18,6 +23,26 @@ namespace {
 std::int64_t clockMs(const ProviderBudget& b) {
     if (b.nowMs) return b.nowMs();
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+// MG-4649: the time a whole tool loop may take: maxLoopMillis, else maxMillis x turns (saturating); none when neither is set.
+std::optional<std::int64_t> loopMillis(const ProviderBudget& b, int turns) {
+    if (b.maxLoopMillis > 0) return b.maxLoopMillis;
+    if (b.maxMillis <= 0) return std::nullopt;
+    const std::int64_t t = std::max(1, turns);
+    if (b.maxMillis > std::numeric_limits<std::int64_t>::max() / t) return std::numeric_limits<std::int64_t>::max();
+    return b.maxMillis * t;
+}
+// Milliseconds from `from` to `to`, 0 when the clock went back, without overflow.
+std::int64_t elapsedMs(std::int64_t from, std::int64_t to) {
+    if (to <= from) return 0;
+    const std::uint64_t d = static_cast<std::uint64_t>(to) - static_cast<std::uint64_t>(from);
+    return d > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max()) ? std::numeric_limits<std::int64_t>::max() : static_cast<std::int64_t>(d);
+}
+// "2 min 40 s", or "40 s" below a minute.
+std::string duration(std::int64_t ms) {
+    const std::int64_t s = ms / 1000;
+    return s < 60 ? std::to_string(s) + " s" : std::to_string(s / 60) + " min " + std::to_string(s % 60) + " s";
 }
 
 std::string lower(std::string s) {
@@ -37,7 +62,8 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
     if (stop == ai::StopReason::ContextWindowExceeded || f.code == "context.exhausted") return kFallbackContextExhausted;
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;
-    if (f.code.rfind("budget.", 0) == 0) return kFallbackBudget;
+    if (f.code.rfind("budget.", 0) == 0 && f.code != ai::kRateLimitWaitCode) return kFallbackBudget;
+    if (f.code == "response.malformed_json") return kFallbackInvalidAnswer;  // the check of the reply found it before the role did
     return kFallbackProviderFailure;
 }
 
@@ -48,7 +74,8 @@ std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
 class LoopBudgetGuard : public ai::ModelProvider {
 public:
     LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, const ProviderBudget& budget, const RoleToolSession& tools)
-        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(budget.maxMillis), budget_(budget), tools_(tools) {}
+        : inner_(inner), maxCalls_(maxCalls), maxTokens_(maxOutputTokens), maxMillis_(budget.maxMillis), maxLoopMs_(loopMillis(budget, maxCalls)),
+          budget_(budget), tools_(tools) {}
     std::string name() const override { return inner_.name(); }
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
@@ -77,12 +104,24 @@ public:
             refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.tokens", "the role's output token budget is spent");
             return refused;
         }
+        if (maxLoopMs_ && firstSendMs_) {  // MG-4649: the whole loop's time, from its first request sent in this run
+            const std::int64_t used = elapsedMs(*firstSendMs_, clockMs(budget_));
+            if (used >= *maxLoopMs_) {
+                refused.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.time",
+                                                  "the role's time for this run is used up (" + duration(used) + " since its first request, limit " +
+                                                      duration(*maxLoopMs_) + "); nothing more was sent");
+                return refused;
+            }
+        }
         ai::StructuredRequest r = req;
         r.maxTokens = static_cast<int>(std::min<std::int64_t>(r.maxTokens > 0 ? r.maxTokens : maxTokens_, maxTokens_ - outputTokens_));
         const std::int64_t t0 = clockMs(budget_);
         ai::StructuredResponse resp = inner_.send(r);
         const std::int64_t ms = clockMs(budget_) - t0;
-        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) ++sent_;
+        if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
+            ++sent_;
+            if (!firstSendMs_) firstSendMs_ = t0;  // MG-4649: a request that was sent starts the loop's time; replayed turns never pass here
+        }
         if (resp.usage.reported) {
             usage_.reported = true;
             usage_.inputTokens += resp.usage.inputTokens;
@@ -117,6 +156,8 @@ private:
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
+    std::optional<std::int64_t> maxLoopMs_;   // MG-4649: none = no time check
+    std::optional<std::int64_t> firstSendMs_;  // MG-4649: the clock at the start of the loop's first request sent in this run
     const ProviderBudget& budget_;
     const RoleToolSession& tools_;
     int sent_ = 0;
@@ -129,8 +170,17 @@ private:
     std::string lastStopRaw_;
 };
 
-// MG-4379: a lost limit is named in the run log with the way to confirm it, not only by its code.
-std::string lostLimitReason(const ai::ProviderFailure& f) { return f.code == ai::kLimitsUnconfirmedCode ? ": " + f.message : std::string(); }
+// MG-4379, MG-4735: a limit that stopped the request is named in the run log with its value and place, not only by its code.
+// MG-4650 (finding 8): the run log is kept with the song, so the count file's path (with the person's user name) is left out.
+std::string limitText(const ai::ProviderFailure& f) {
+    return f.kind == ai::FailureKind::LimitExceeded && (f.code.rfind("budget.", 0) == 0 || f.code == "consent.max_requests") && ai::failedBeforeSending(f)
+               ? ai::withoutCountFilePath(f.message)
+               : std::string();
+}
+std::string limitReason(const ai::ProviderFailure& f) {
+    const std::string text = limitText(f);
+    return text.empty() ? text : ": " + text;
+}
 
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {
@@ -138,7 +188,7 @@ std::string providerFailureReason(const ai::ProviderFailure& f) {
         return "cancelled in flight: outcome unknown (may be charged); not resent";
     return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
            (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "") +  // MG-4227
-           lostLimitReason(f);
+           limitReason(f);
 }
 
 }  // namespace
@@ -437,12 +487,21 @@ Result<Json> parseAnswerText(const std::string& text) {
     if (!parsed.ok()) return Result<Json>::fail("orch.role.answer", "answer is not JSON");
     return parsed.value();
 }
+
+// MG-4765: an answer that an earlier part of the run stored keeps the name of the model that gave it.
+void answeredEarlier(Provenance& prov, const std::optional<ai::AnsweredBy>& by) {
+    if (!by) return;
+    prov.model = by->model;
+    prov.provider = prov.providerProfile = by->provider;
+}
 }  // namespace
 
 ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest req, const ProviderBudget& budget, Provenance& prov,
                            RoleToolSession* tools) {
     ProviderAnswer out;
     // MG-1141: every failure carries one fallback reason code on the provenance; a used answer clears it.
+    prov.failure.reset();
+    prov.lastAnswer = {};
     auto failWith = [&](std::string reason, const char* code = kFallbackInvalidAnswer) {
         out.ok = false;
         out.failure = std::move(reason);
@@ -479,6 +538,8 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             LoopBudgetGuard guard(provider, turns, tokens, budget, *tools);
             ai::ToolLoopOptions opts;
             opts.maxIterations = turns;
+            opts.runCallLimit = budget.runCallLimit;  // MG-4765
+            opts.newCallLimit = budget.newCallLimit;
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
             // MG-4554: the loop knows the tokens it may still use and needs one turn allowance for a tool round; below that
             // the request goes without tools (MG-1954). A reply without usage keeps the tools: the guard counts it whole.
@@ -487,9 +548,10 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.withholdOnUnreportedUsage = false;
             prov.callsPerTurn = opts.maxToolCallsPerTurn;
             const ai::ToolLoopResult r = tools->run(guard, req, offered, opts);
+            prov.lastAnswer = r.lastAnswer;
             // MG-611 follow-up: turns replayed from a durable loop's records were sent (and paid) by an earlier run of
             // this session; they count against the session's call and token budgets exactly as when they were sent.
-            prov.calls += guard.sent() + r.replayedTurns;
+            prov.calls += guard.sent() + r.replayedTurns + r.earlierCalls;
             if (guard.usage().reported || (r.replayedTurns > 0 && r.usage.reported)) {
                 const bool replayUsage = r.replayedTurns > 0 && r.usage.reported;
                 const ai::TokenUsage& u = replayUsage ? r.usage : guard.usage();  // the loop's sum covers sent + replayed turns
@@ -505,6 +567,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
             if (r.toolsWithheld) prov.toolsWithheld = true;  // MG-4554
+            if (!r.ok) prov.failure = r.failure;
             if (guard.sent() > 0) prov.stopReasonRaw = guard.lastStopRaw();
             if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure))
                 return failWith(providerFailureReason(r.failure), kFallbackCancelled);
@@ -514,8 +577,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
                 const std::string reason = "tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
-                                std::to_string(guard.sent()) + " call(s)" + lostLimitReason(r.failure);
+                                std::to_string(guard.sent()) + " call(s)" + limitReason(r.failure);
                 failWith(reason);
+                prov.limitText = limitText(r.failure);
                 prov.fallbackCode = code;
                 return out;
             }
@@ -525,6 +589,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             out.data = data.value();
             if (!out.data.isObject()) return failWith("answer is not a JSON object");
             prov.source = (provider.isMock() || guard.mockSeen()) ? ProvenanceSource::Mock : ProvenanceSource::Model;
+            answeredEarlier(prov, r.answeredBy);
             prov.fallbackCode.clear();
             out.ok = true;
             return out;
@@ -536,9 +601,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     prov.provider = provider.name();
     prov.model = req.model;
     const std::int64_t t0 = clockMs(budget);
-    const ai::StructuredResponse resp = provider.send(req);
+    const ai::StructuredResponse resp = budget.sendSingle ? budget.sendSingle(provider, req, budget) : provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
+    prov.lastAnswer = ai::unusedAnswerOf(resp);
     if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
+    prov.calls += resp.earlierCalls;  // MG-4765
     prov.exchange = resp.recordedExchange;  // MG-4207
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
@@ -553,9 +620,11 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         prov.usage.cacheReadInputTokens += resp.usage.cacheReadInputTokens;
     }
     if (!resp.ok) {
+        prov.failure = resp.failure;
         const std::string code = resp.failure.kind == ai::FailureKind::Cancelled ? std::string(kFallbackCancelled)
                                                                                 : failureCode(resp.failure, resp.stopReason);
         failWith(providerFailureReason(resp.failure));
+        prov.limitText = limitText(resp.failure);
         prov.fallbackCode = code;
         return out;
     }
@@ -577,6 +646,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     }
     if (!out.data.isObject()) return failWith("answer is not a JSON object");
     if (!resp.model.empty()) prov.model = resp.model;
+    answeredEarlier(prov, resp.answeredBy);
     prov.source = (provider.isMock() || resp.isMock) ? ProvenanceSource::Mock : ProvenanceSource::Model;
     prov.fallbackCode.clear();
     out.ok = true;

@@ -138,6 +138,8 @@ R cmdCritiqueS5a(Invocation& inv) {
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
         // A grant given under the earlier consent text (a short summary of the song) does not cover the whole plan.
         auto g = store.findProvider("openai-compatible@" + ep->authority, ep->origin, model, ws::kLocalConsentTextVersion);
+        if (!g.ok() && g.error().code == ws::kWithdrawalsUnreadable)  // MG-4365: a new consent would not count either
+            return failJ("studio.consent.withdrawals_unreadable", ws::withNothingSent(g.error()));
         if (!g.ok() || !g.value())
             return failJ("studio.consent.required",
                          "no consent is recorded for " + ep->origin + " and model " + model +
@@ -176,6 +178,8 @@ R cmdCritiqueS5a(Invocation& inv) {
     const fs::path dir = pathFromUtf8(outDir);
     if (!fs::is_directory(dir, ec)) return failJ("studio.io.output", "the output folder '" + outDir + "' does not exist; create it first; nothing was sent");
     const auto file = [&](const char* name) { return pathToUtf8(dir / name); };
+    if (auto kept = inv.keepInputs({file("prompt.json"), file("reply.txt"), file("hashes.json")}); !kept.ok())  // MG-4917
+        return R(Error{kept.error().code, kept.error().message + "; nothing was sent"});
     for (const char* name : {"prompt.json", "reply.txt", "hashes.json"})
         if (fs::exists(dir / name, ec) && !inv.params["overwrite"].asBool())
             return failJ("studio.output.exists", std::string(name) + " already exists in the output folder; pass --overwrite or choose a new folder; nothing was sent");

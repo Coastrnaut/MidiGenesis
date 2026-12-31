@@ -138,6 +138,6 @@ Counts are reported per kind and never summed.
 | `workspace.list_projects` | List workspace projects | read_only | workspace.session | session_id | - |
 | `workspace.open_project` | Open a project read-only | read_only | workspace.session, score.read | project_id, session_id | - |
 | `workspace.open_session` | Open a workspace session | candidate_write | workspace.session | - | - |
-| `workspace.open_song` | Read a song by id | read_only | workspace.session, score.read | session_id, song_id | - |
+| `workspace.open_song` | Read a song by id | read_only | workspace.session, score.read | session_id, song_id | notes_from |
 | `workspace.quota` | Show tool-call quotas | read_only | workspace.session | - | session_id |
 | `workspace.revise_song` | Propose a revision of a song | candidate_write | workspace.session, candidate.write | base_revision, session_id, song_id, transaction | - |

@@ -53,7 +53,8 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     const PrivateMarks marks = privateMarksOf(song);
     for (const auto& s : src) {
         c.isPrivate = c.isPrivate || isPrivatePlace(marks, s.track, s.note->start, s.note->end());
-        c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation});
+        c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation,
+                           s.note->releaseVelocity});
         latestEnd = std::max(latestEnd, s.note->end());
         tracks.insert(s.track);
     }
@@ -115,12 +116,15 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
         if (!t) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " have no target track; choose a mapping.");
         const bool exists = std::any_of(song.tracks.begin(), song.tracks.end(), [&](const Track& tr) { return tr.id == *t; });
         if (!exists) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " would go to track " + id(*t) + ", which does not exist; choose a mapping.");
+        // As clicks and keys do (MG-5334): a chosen track that is locked is told as such; its code gives the step that unlocks it.
+        if (std::any_of(scope.excluded.begin(), scope.excluded.end(), [&](const ScopeExclusion& ex) { return ex.trackId == *t && ex.reason == "track_locked"; }))
+            return err("pianoroll.track_locked", "Track " + id(*t) + " is locked.");
         if (!scope.contains(*t))
             return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " would go to track " + id(*t) + ", which is not in the edit scope; choose a mapping.");
         const Tick start = base + n.offset;
         if (start < 0 || start + n.duration > kMaxTick)
             return err("pianoroll.paste_out_of_range", "The pasted notes would end past the end of the song range.");
-        e.creations.push_back({*t, start, n.duration, n.pitch, n.velocity, n.articulation});
+        e.creations.push_back({*t, start, n.duration, n.pitch, n.velocity, n.articulation, n.releaseVelocity});
     }
     return e;
 }

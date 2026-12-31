@@ -13,6 +13,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QtTest>
+#include <cmath>
 
 #include "clip_scan.h"
 #include "document.h"
@@ -77,6 +78,11 @@ QColor pixelAt(QWidget* w, QPointF logical) {
     const QImage img = w->grab().toImage();
     const qreal dpr = img.devicePixelRatio();
     return img.pixelColor(QPoint(int(logical.x() * dpr), int(logical.y() * dpr)));
+}
+
+// The item's colour, with a little room for rounding.
+bool sameColour(const QColor& a, const QColor& b) {
+    return std::abs(a.red() - b.red()) + std::abs(a.green() - b.green()) + std::abs(a.blue() - b.blue()) <= 6;
 }
 
 }  // namespace
@@ -174,6 +180,13 @@ private slots:
             const QColor bg = pixelAt(&roll, QPointF(centre.x(), centre.y() - roll.noteHeight() * 3));  // rows above: background
             const QColor px = pixelAt(&roll, centre);
             QVERIFY2(px != bg, qPrintable(label() + " note pixel equals background"));
+            // MG-534 FR-004: the note's own colour, a quarter into the note (its centre lies on a beat line).
+            const QColor base = roll.palette().base().color(), ink = roll.palette().highlight().color();
+            const double a = (80 + n.velocity) / 255.0;
+            const auto mix = [a](int under, int over) { return int(std::lround(under * (1 - a) + over * a)); };
+            const QColor want(mix(base.red(), ink.red()), mix(base.green(), ink.green()), mix(base.blue(), ink.blue()));
+            const QColor got = pixelAt(&roll, QPointF(tl.x() + n.duration * roll.pxPerTick() / 4.0, centre.y()));
+            QVERIFY2(sameColour(got, want), qPrintable(label() + " note pixel " + got.name() + " vs " + want.name()));
             QTest::mouseClick(&roll, Qt::LeftButton, Qt::NoModifier, centre.toPoint());
             QCOMPARE(roll.selected(), n.id);
             ++probes;
@@ -201,6 +214,9 @@ private slots:
         }
         // Rendered: a white key row (C4) and the black key row above it (C#4) differ at the scaled position.
         QVERIFY(pixelAt(&strip, QPointF(6, strip.yOfPitch(60) + 6)) != pixelAt(&strip, QPointF(6, strip.yOfPitch(61) + 6)));
+        // MG-534 FR-004: and each shows its own colour (D4 and C#4 carry no label and no focus outline).
+        QVERIFY(sameColour(pixelAt(&strip, QPointF(20, strip.yOfPitch(62) + 6)), strip.palette().base().color()));
+        QVERIFY(sameColour(pixelAt(&strip, QPointF(20, strip.yOfPitch(61) + 6)), strip.palette().text().color()));
         qInfo().noquote() << label() << "key strip: 3 keys hit";
     }
 

@@ -94,7 +94,11 @@ int theme() {
     MR_CHECK(std::fabs(registered - sum / cells) < 1e-9 && registered > 0);
     const auto j = analysis::motifReferenceToJson(r);
     MR_CHECK(j["note"].asString().find("still measure against the opening cell") != std::string::npos);
-    // The melody ends in the intro: no full cell after it.
+    // The melody ends in the intro (or two notes after it): no full cell after it.
+    auto inIntro = introSong(true);
+    inIntro.tracks[0].notes.resize(8);
+    const auto ends = analysis::motifReference(inIntro);
+    MR_CHECK(ends.referenceInIntro && !ends.themeBar && ends.themeReason == "no full cell after the intro" && !ends.meanDistance);
     auto shortSong = introSong(true);
     shortSong.tracks[0].notes.resize(10);
     const auto s = analysis::motifReference(shortSong);
@@ -103,19 +107,35 @@ int theme() {
     auto late = introSong(false);
     late.sections.push_back({"intro 2", "intro", 4, 4});
     MR_CHECK(analysis::motifReference(late).themeIsReference);
+    // The label alone makes an intro ("INTRO riff" of type verse, any case), and "Intro" then "Intro 2" are skipped together.
+    auto labelled = introSong(true);
+    labelled.sections[0] = {"INTRO riff", "verse", 0, 4};
+    const auto l = analysis::motifReference(labelled);
+    MR_CHECK(l.referenceInIntro && l.introEndBar == 5 && l.themeBar == 5);
+    auto twoIntros = introSong(true);
+    twoIntros.sections = {{"Intro", "verse", 0, 2}, {"Intro 2", "verse", 2, 2}, {"Verse", "verse", 4, 4}};
+    const auto t = analysis::motifReference(twoIntros);
+    MR_CHECK(t.introEndBar == 5 && t.themeBar == 5 && t.laterCells == 3);
+    // One changed interval in one of three later cells: a mean distance of a third, written with 4 decimals.
+    auto varied = introSong(true);
+    varied.tracks[0].notes.back().pitch = 61;
+    const auto v = analysis::motifReference(varied);
+    MR_CHECK(v.laterCells == 3 && v.exactRepeats == 2);
+    MR_CHECK(analysis::motifReferenceToJson(v)["theme"]["meanDistance"].asDouble() == 0.3333);
     return 0;
 }
 
 // The report held against the song's sections and line.
 bool reportFollowsTheSong(const Composition& c, const Json& j) {
     const bool leadingIntro = !c.sections.empty() && c.sections.front().type == "intro";
-    if (leadingIntro) {
-        const int introEnd = c.sections.front().startBar + c.sections.front().bars;
-        if (!j["theme"]["bar"].isNull() && j["theme"]["bar"].asInt() <= introEnd) return false;  // the intro figure named as the theme
-    }
-    const auto& notes = c.tracks.empty() ? std::vector<Note>{} : c.tracks[0].notes;
-    if (notes.size() < 5 && !j["theme"]["meanDistance"].isNull()) return false;  // a distance for an unknown theme
-    return true;
+    const int introEnd = leadingIntro ? c.sections.front().startBar + c.sections.front().bars : 0;
+    if (leadingIntro && !j["theme"]["bar"].isNull() && j["theme"]["bar"].asInt() <= introEnd) return false;  // the intro figure named as the theme
+    int after = 0;  // notes from the end of the intro on; a cell of four intervals needs five
+    if (!c.tracks.empty())
+        for (const auto& n : c.tracks[0].notes) after += n.start >= c.timeMap.barToTick(introEnd) ? 1 : 0;
+    const bool unknown = after < 5;
+    if (unknown != j["theme"]["bar"].isNull()) return false;
+    return !unknown || j["theme"]["meanDistance"].isNull();  // no distance for an unknown theme
 }
 
 int planted() {
@@ -127,12 +147,13 @@ int planted() {
     pf1["theme"]["bar"] = Json(1);
     pf1["theme"]["isReference"] = Json(true);
     rejected += reportFollowsTheSong(c, pf1) ? 0 : 1;
-    const Composition empty;
-    const Json realEmpty = analysis::motifReferenceToJson(analysis::motifReference(empty));
-    MR_CHECK(reportFollowsTheSong(empty, realEmpty));
-    Json pf2 = realEmpty;  // a distance of 0 for an unknown theme
+    auto ends = introSong(true);  // the melody ends inside the intro; its opening cell is there, the theme is not
+    ends.tracks[0].notes.resize(8);
+    const Json realEnds = analysis::motifReferenceToJson(analysis::motifReference(ends));
+    MR_CHECK(!realEnds["reference"]["bar"].isNull() && reportFollowsTheSong(ends, realEnds));
+    Json pf2 = realEnds;  // a distance of 0 for an unknown theme
     pf2["theme"]["meanDistance"] = Json(0.0);
-    rejected += reportFollowsTheSong(empty, pf2) ? 0 : 1;
+    rejected += reportFollowsTheSong(ends, pf2) ? 0 : 1;
     MR_CHECK(rejected == 2);
     return 0;
 }

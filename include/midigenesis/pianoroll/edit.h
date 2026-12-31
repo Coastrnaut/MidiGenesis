@@ -80,6 +80,7 @@ struct NewNote {
     int pitch = 60;
     int velocity = 100;
     Articulation articulation = Articulation::Normal;  // MG-422: kept by copy/paste (appended)
+    int releaseVelocity = 0;  // MG-5324: kept by copy/paste; 0 = none, otherwise 1..127
     bool operator==(const NewNote&) const = default;
 };
 

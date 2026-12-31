@@ -159,9 +159,11 @@ int run() {
     const Json report = parsed.value();
     int midiOnlyItems = 0, scoreOnlyItems = 0, keyItems = 0;
     std::set<std::string> targets;
+    std::multiset<std::string> overlapIn;  // FR-001: the one planted overlap, once per file that it was fixed in
     for (const Json& item : report["items"].asArray()) {
         const std::string kind = item["kind"].asString();
         targets.insert(item["target"].asString());
+        if (kind == "same_pitch_overlap") overlapIn.insert(item["target"].asString());
         midiOnlyItems += midiOnly().count(kind) ? 1 : 0;
         scoreOnlyItems += scoreOnly().count(kind) ? 1 : 0;
         keyItems += kind == "key_change" ? 1 : 0;
@@ -169,6 +171,8 @@ int run() {
     }
     CHECK(midiOnlyItems >= 1 && scoreOnlyItems >= 1 && keyItems >= 1);  // SC-001: every class of item is present
     CHECK(targets.count("full_composition.mid") && targets.count("score.musicxml"));
+    CHECK(overlapIn.size() == 2 && overlapIn.count("full_composition.mid") == 1);  // the full file and the bass part's own file
+    CHECK(isMidiTarget(*overlapIn.begin()) && isMidiTarget(*overlapIn.rbegin()) && *overlapIn.begin() != *overlapIn.rbegin());
     const std::string verdict = perFileRule(report, bundle);
     if (!verdict.empty()) std::fprintf(stderr, "rule: %s\n", verdict.c_str());
     CHECK(verdict.empty());  // SC-001..SC-003

@@ -57,7 +57,8 @@ if(TARGET test_fault_consent_race)
 endif()
 
 # MG-567: archive portability. A song with a full life and a DPAPI-protected transcript is exported; the helper process
-# fault_portable_import (workspace adapter only: no cipher, no credential store, no provider code) imports it with another
+# fault_portable_import (its own source calls the workspace adapter only: no cipher, no credential store, no provider code;
+# it runs inside the shared mg_qt_tests program, which does contain them) imports it with another
 # user profile, working directory and a target path with spaces and non-ASCII characters; canonical states must match.
 if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests fault_portable_import tools/fault_portable_import.cpp)
@@ -68,3 +69,10 @@ if(TARGET test_fault_archive_portability AND TARGET mg_workspace_qt)
     target_compile_definitions(test_fault_archive_portability PRIVATE MG_PORTABLE_IMPORT="$<TARGET_FILE:mg_qt_tests>" MG_PORTABLE_IMPORT_PROGRAM="fault_portable_import")
     set_tests_properties(test_fault_archive_portability PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+
+# MG-4833: the shared reader for files that guard money, a consent or an approval: never there, readable, unreadable or gone.
+mg_test_program(mg_core_tests guard_file_check core_standalone/guard_file_check.cpp)
+target_link_libraries(guard_file_check PRIVATE mg_core)
+mg_apply_flags(guard_file_check)
+add_test(NAME core.guard_file COMMAND mg_core_tests guard_file_check)
+set_tests_properties(core.guard_file PROPERTIES PASS_REGULAR_EXPRESSION "guard_file_check: OK" TIMEOUT 120)

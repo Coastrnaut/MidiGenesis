@@ -6,8 +6,8 @@
 // alternative is shown. MG-508: choose tracks and an inclusive bar range (optionally chords and sections), "Preview"
 // (Alt+P) shows the exact result and every safety problem as text; "Accept part" (Alt+A) accepts exactly the previewed
 // version on the person's active branch (the studio supplies the person's document bridge) and is disabled while the
-// preview is unsafe. MG-509: "Reject" (Alt+J) records the person's rejection with the optional reason and keeps the music;
-// "Restore" (Alt+R) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
+// preview is unsafe. MG-509: "Reject" (Alt+R) records the person's rejection with the optional reason and keeps the music;
+// "Restore" (Alt+Z) withdraws it; rows read "rejected"; the explicit options (restore, MG-389 cleanup eligibility and the
 // exact plan) are shown as text - cleanup itself stays the confirmed MG-389 operation. MG-510: "Export" (Alt+X) writes the
 // selected candidate as MIDI, WAV and/or a bundle with a manifest into the chosen folder under a free base name; the
 // workspace is unchanged and nothing is ever overwritten; the written file names (no folders) are shown. Each action is a workspace call on the person's behalf; the list is re-read after each one.
@@ -36,6 +36,8 @@ class QPushButton;
 class QTreeWidget;
 
 namespace mg::gui {
+
+struct SeenVersion;  // changed_branch.h
 
 // MG-1073: the earliest stored candidate of `record`'s task stored before `recordHash`, with the same base revision and
 // a candidate version with the same notes (equal orch::distinctKey); nullopt when none or unreadable. Reads only.
@@ -74,10 +76,11 @@ public:
     const std::vector<ws::CandidateVersion>& candidates() const { return candidates_; }
 
 signals:
-    void workspaceChanged();  // a branch or record was added (never main's music in MG-507)
+    void workspaceChanged();  // a branch or record was added (never main's music in MG-507), or MG-5370: a No to a changed branch
 
 private:
     const ws::CandidateVersion* selected() const;
+    bool previewAgain(const SeenVersion& seen);  // MG-5370
     void onSelectionChanged();
     void updateButtons();
     void fillTracks();

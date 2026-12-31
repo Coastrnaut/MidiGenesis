@@ -918,6 +918,37 @@ private slots:
         QCOMPARE(runCli({"health", u8(dead)}).code, mg::wscli::kExitValidation);
     }
 
+    // FR-011: no account name, address or profile folder of the person in what is printed. All values are made up; the paths
+    // that the command names are the only ones that may be shown.
+    void printsNothingAboutThePerson() {
+        const std::vector<std::pair<QByteArray, QByteArray>> planted = {{"USERNAME", "FAKE-person"},
+                                                                        {"USER", "FAKE-person"},
+                                                                        {"USERPROFILE", tmp_.filePath("FAKE-profile").toUtf8()},
+                                                                        {"HOME", tmp_.filePath("FAKE-profile").toUtf8()},
+                                                                        {"EMAIL", "FAKE-address@example.invalid"}};
+        std::vector<std::pair<bool, QByteArray>> before;
+        for (const auto& [name, value] : planted) {
+            before.emplace_back(qEnvironmentVariableIsSet(name.constData()), qgetenv(name.constData()));
+            qputenv(name.constData(), value);
+        }
+        const std::string song = u8(ws_), missing = u8(tmp_.filePath("nowhere"));
+        const std::vector<std::vector<std::string>> commands = {
+            {"info", song}, {"info", song, "--json"}, {"history", song}, {"history", song, "--json"}, {"validate", song},
+            {"validate", song, "--json"}, {"health", song}, {"health", song, "--json"}, {"export", song, "--out", u8(tmp_.filePath("person.mgproj")), "--json"},
+            {"export", song, "--out", u8(tmp_.filePath("person.wav"))}, {"info", missing}, {"info", missing, "--json"}, {"validate", missing}, {"frobnicate"}};
+        std::vector<Out> shown;
+        for (const auto& c : commands) shown.push_back(runCli(c));
+        for (std::size_t i = 0; i < planted.size(); ++i) {
+            if (before[i].first) qputenv(planted[i].first.constData(), before[i].second);
+            else qunsetenv(planted[i].first.constData());
+        }
+        for (std::size_t i = 0; i < shown.size(); ++i) {
+            const std::string text = shown[i].out + shown[i].err;
+            QVERIFY2(!text.empty(), commands[i].front().c_str());
+            QVERIFY2(text.find("FAKE-") == std::string::npos, (commands[i].front() + ": " + text).c_str());
+        }
+    }
+
     void usageAndVersion() {
         QCOMPARE(runCli({}).code, mg::wscli::kExitUsage);
         QCOMPARE(runCli({"frobnicate"}).code, mg::wscli::kExitUsage);

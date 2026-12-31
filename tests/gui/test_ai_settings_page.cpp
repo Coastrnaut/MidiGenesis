@@ -16,6 +16,7 @@
 #include "ai_settings_page.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/netpolicy.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -28,12 +29,17 @@ QString fakeKey() { return "sk-ant-fake-" + QUuid::createUuid().toString(QUuid::
 class MemoryStore : public CredentialStore {
 public:
     std::map<QString, QString> items;
+    bool refuseRemove = false;
+    bool locked = false;  // nothing can be read or deleted
     std::optional<QString> read(const QString& t) const override {
         auto it = items.find(t);
-        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+        return locked || it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
     Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
-    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    Result<bool> remove(const QString& t) override {
+        if (refuseRemove || locked) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
+        return items.erase(t) > 0;
+    }
     QString backendName() const override { return "memory (test)"; }
 };
 
@@ -62,11 +68,15 @@ private slots:
     void init();
     void keyReplaceTestRemove();
     void detectOnOpenAndUseOffer();
+    void offlineStopsTheLook();
     void localSaveAndRemove();
+    void localTokenThatStaysIsNamed();
+    void lockedStoreIsNotReportedAsEmpty();
     void pinnedModelIsSavedAndCleared();
     void privacyTextFollowsProvider();
     void grammarOptionsAreSavedAndFollowTheServer();
     void outcomesArePostedAndKeyNeverShown();
+    void keyActionsAreReachedByKeyboard();
 
 private:
     std::unique_ptr<QTemporaryDir> dir_;
@@ -136,6 +146,15 @@ void TestAiSettingsPage::detectOnOpenAndUseOffer() {
     page.show();
     QTest::qWait(50);
     QCOMPARE(detects_.load(), 1);  // once per page
+    {
+        // MG-589 FR-009: what was found is shown, but nothing of it is stored before the person takes the offer.
+        QSettings before(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        QVERIFY(loadProviderSettings(before).localModel.isEmpty());
+        for (const QString& k : before.allKeys()) {
+            const QString v = before.value(k).toString();
+            QVERIFY2(!v.contains("qwen") && !v.contains("66048"), qPrintable(k));
+        }
+    }
     QTest::mouseClick(page.useDetectedButton(), Qt::LeftButton);
     QCOMPARE(page.settings().provider, ProviderChoice::LocalCompatible);
     QCOMPARE(page.settings().localModel, QString("qwen/qwen3.8-27b"));
@@ -164,6 +183,41 @@ void TestAiSettingsPage::pinnedModelIsSavedAndCleared() {
     QVERIFY(pin->text().isEmpty());
 }
 
+// MG-5361: in Offline neither opening the page nor Detect looks for a model, and the page says why; Local only and online do look.
+void TestAiSettingsPage::offlineStopsTheLook() {
+    const auto choose = [this](NetworkMode m) {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        NetworkSettings n;
+        n.mode = m;
+        saveNetworkSettings(st, n);
+    };
+    choose(NetworkMode::Offline);
+    AiSettingsPage page(deps(true));
+    page.setAttribute(Qt::WA_DontShowOnScreen);
+    QSignalSpy done(page.detector(), &LocalDetectService::finished);
+    page.show();
+    QTRY_COMPARE(done.count(), 1);
+    QCOMPARE(page.localStatus(), detectStateText(DetectState::Offline));
+    auto* detect = page.findChild<QPushButton*>("aiLocalDetect");
+    QVERIFY(detect);
+    posts_.clear();
+    QTest::mouseClick(detect, Qt::LeftButton);
+    QTRY_COMPARE(done.count(), 2);
+    QCOMPARE(page.localStatus(), detectStateText(DetectState::Offline));
+    QVERIFY(!posts_.empty() && posts_.back().first == page.localStatus());
+    QVERIFY(!page.useDetectedButton()->isEnabled());
+    QCOMPARE(detects_.load(), 0);
+    int looks = 0;
+    for (const auto m : {NetworkMode::LocalOnly, NetworkMode::ApprovedRemote}) {  // the mode that is stored now counts
+        choose(m);
+        QTest::mouseClick(detect, Qt::LeftButton);
+        ++looks;
+        QTRY_COMPARE(done.count(), 2 + looks);
+        QCOMPARE(detects_.load(), looks);
+        QVERIFY(page.useDetectedButton()->isEnabled());
+    }
+}
+
 void TestAiSettingsPage::localSaveAndRemove() {
     AiSettingsPage page(deps());
     page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://192.168.0.9:1234/v1");
@@ -175,6 +229,43 @@ void TestAiSettingsPage::localSaveAndRemove() {
     QVERIFY(page.removeLocalConnection().contains("token was deleted"));
     QVERIFY(store_->items.empty());
     QVERIFY(page.settings().localEndpoint.isEmpty());
+}
+
+// MG-4824: the token cannot be deleted. The page says that it is still stored, keeps the address, and a second press removes both.
+// Planted fault: 4824-error-ignored.
+void TestAiSettingsPage::localTokenThatStaysIsNamed() {
+    const QString address = "http://127.0.0.1:5678/v1", token = compatibleTokenTarget(address);
+    AiSettingsPage page(deps());
+    page.findChild<QLineEdit*>("aiLocalEndpoint")->setText(address);
+    page.findChild<QLineEdit*>("aiLocalModel")->setText("test-model");
+    QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
+    store_->items[token] = "lmstudio-token-fake-000000";
+    auto* remove = page.findChild<QPushButton*>("aiLocalRemove");
+    for (bool* fault : {&store_->refuseRemove, &store_->locked}) {
+        *fault = true;
+        remove->click();
+        *fault = false;
+        QVERIFY2(page.localStatus().contains("could not be deleted: it is still stored in memory (test)"), qPrintable(page.localStatus()));
+        QVERIFY(posts_.back().second);  // announced at once
+        QCOMPARE(page.findChild<QLineEdit*>("aiLocalEndpoint")->text(), address);
+        QCOMPARE(page.settings().localEndpoint, address);
+        QVERIFY(page.settings().provider != ProviderChoice::LocalCompatible);  // not used any more
+        QVERIFY(store_->items.count(token));
+    }
+    remove->click();
+    QVERIFY2(page.localStatus().contains("token was deleted"), qPrintable(page.localStatus()));
+    QVERIFY(store_->items.empty() && page.settings().localEndpoint.isEmpty());
+    remove->click();  // control: no address, no token
+    QCOMPARE(page.localStatus(), QString("Local connection removed."));
+}
+
+// MG-4823: a locked store cannot be read, so "No key was stored" would be a guess; the page says that the removal failed.
+// Planted fault: 4823-locked-reads-as-empty.
+void TestAiSettingsPage::lockedStoreIsNotReportedAsEmpty() {
+    AiSettingsPage page(deps());
+    store_->items[QString(kClaudeCredentialTarget)] = fakeKey();
+    store_->locked = true;
+    QVERIFY2(page.removeKey().startsWith("The key could not be removed"), qPrintable(page.keyStatus()));
 }
 
 void TestAiSettingsPage::privacyTextFollowsProvider() {
@@ -221,10 +312,23 @@ void TestAiSettingsPage::grammarOptionsAreSavedAndFollowTheServer() {
         return loadProviderSettings(st).local;
     };
     QVERIFY(stored().supportsGrammar && stored().constrainPlans);
+    QVERIFY(page.localStatus().contains("are constrained"));
     page.findChild<QLineEdit*>("aiLocalEndpoint")->setText("http://127.0.0.1:5679/v1");
     QVERIFY(page.saveLocalConnection().startsWith("Local connection saved"));
     QVERIFY(!stored().supportsGrammar && stored().constrainPlans);
     QVERIFY(!server->isChecked() && plans->isChecked());
+    // FR-007: a server on another computer gets no grammar, also when the box is ticked, and the page says so.
+    // Such an address is set in the Provider settings; this page itself takes only addresses on this computer.
+    {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        auto other = loadProviderSettings(st);
+        other.localEndpoint = "https://models.example.test/v1";
+        saveProviderSettings(st, other);
+    }
+    AiSettingsPage again(deps());
+    again.findChild<QCheckBox*>("aiLocalGrammarServer")->click();
+    QVERIFY(stored().supportsGrammar);
+    QVERIFY2(again.localStatus().contains("only to a server on this computer"), qPrintable(again.localStatus()));
 }
 
 void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {
@@ -241,6 +345,36 @@ void TestAiSettingsPage::outcomesArePostedAndKeyNeverShown() {
         QVERIFY(!w->accessibleDescription().contains(key));
         QVERIFY(!w->toolTip().contains(key));
     }
+}
+
+// SC-004: from the key field, Tab leads to Replace, Test and Remove in this order, and Space runs each; no mouse is used.
+void TestAiSettingsPage::keyActionsAreReachedByKeyboard() {
+    auto d = deps();
+    d.keyTester = [](const QString&) { return KeyTestResult{true, "key.valid", "Claude accepted the key."}; };
+    AiSettingsPage page(d);
+    page.show();
+    page.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&page));
+    auto* input = page.findChild<QLineEdit*>("aiKeyInput");
+    input->setFocus(Qt::TabFocusReason);
+    QTRY_VERIFY(input->hasFocus());
+    const QString key = fakeKey();
+    QTest::keyClicks(input, key);
+    const auto next = [](const char* wanted) {
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+        QWidget* f = QApplication::focusWidget();
+        return f && f->objectName() == QLatin1String(wanted);
+    };
+    QVERIFY(next("aiKeyReplace"));
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QCOMPARE(store_->items[QString(kClaudeCredentialTarget)], key);
+    QVERIFY(next("aiKeyTest"));
+    QSignalSpy tested(&page, &AiSettingsPage::keyTested);
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QTRY_COMPARE(tested.count(), 1);
+    QVERIFY(next("aiKeyRemove"));
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_Space);
+    QVERIFY(!store_->items.count(QString(kClaudeCredentialTarget)));
 }
 
 MG_QTEST_MAIN(test_ai_settings_page, TestAiSettingsPage)

@@ -80,7 +80,7 @@ MVP is US1 (the command); US2 follows in the same branch. Both are small; one sh
 
 ## Phase 7: Convergence
 
-- [ ] T023 Test the named failure codes of FR-007 on both routes: on the command line an unknown `--branch` gives `ws.service.branch` (exit 2), a folder that does not exist `ws.cli.not_found` (exit 3) and a folder without a song workspace `ws.cli.not_workspace` (exit 3), each with no `result.review` (the real `midigenesis_ws` in tests/cli/studio/analyze_outputs/form_review_cli.cmake; the CK stub at tests/core_standalone/mg4172_form_review_check.cpp:357-358 checks only "some code"); over MCP `score.form` with an unknown session gives `mcp.workspace.unknown_session` and a candidate of another project `mcp.inspect.candidate_mismatch`, no review per FR-007 (partial)
+- [x] T023 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: cli.mg4172_form_review no. 6323 and core.mg4172_form_review no. 5647 Passed) Test the named failure codes of FR-007 on both routes: on the command line an unknown `--branch` gives `ws.service.branch` (exit 2), a folder that does not exist `ws.cli.not_found` (exit 3) and a folder without a song workspace `ws.cli.not_workspace` (exit 3), each with no `result.review` (the real `midigenesis_ws` in tests/cli/studio/analyze_outputs/form_review_cli.cmake; the CK stub at tests/core_standalone/mg4172_form_review_check.cpp:357-358 checks only "some code"); over MCP `score.form` with an unknown session gives `mcp.workspace.unknown_session` and a candidate of another project `mcp.inspect.candidate_mismatch`, no review per FR-007 (partial) (written 2026-12-25; not built)
 
 ## Gate 4c review (2026-12-25)
 

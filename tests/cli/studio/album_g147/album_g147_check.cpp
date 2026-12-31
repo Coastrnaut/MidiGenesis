@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -25,6 +26,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/album_relations.h"
+#include "midigenesis/analysis/album_sequence.h"
 #include "midigenesis/analysis/seam_onset_window.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_bible_guard.h"
@@ -441,6 +443,31 @@ std::vector<std::string> continuityDefects(const Json& c, const std::map<std::st
     return d;
 }
 
+// MG-1880 FR-003: the orders that `album sequence` itself draws for this seed. It hands every order to its profile score:
+// first the album's own order, then the drawn ones, at the end the chosen one.
+std::vector<std::vector<std::size_t>> sequenceOrders(TestProject& p, std::uint64_t seed) {
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    auto h = albums.head();
+    auto in = albums.exportInputs(h.value()->album);
+    std::vector<mg::analysis::SeqTrack> tracks;
+    for (const auto& x : in.value())
+        if (x.score) tracks.push_back({"t" + std::to_string(tracks.size()), &*x.score, std::nullopt});
+    std::vector<std::vector<std::size_t>> seen;
+    const mg::analysis::ProfileScorer note = [&seen](const std::vector<std::size_t>& order) {
+        seen.push_back(order);
+        return std::optional<std::size_t>{0};
+    };
+    mg::analysis::SeqOptions options;
+    options.seed = seed;
+    const auto r = mg::analysis::albumSequence(tracks, mg::album::defaultRelationPlan(tracks.size()), &note, options);
+    EXPECT(r.ok() && r.value().method == "sampled" && seen.size() == r.value().orders + 2, "the orders of album sequence are seen");
+    if (seen.size() < 2) return {};
+    seen.erase(seen.begin());
+    seen.pop_back();
+    return seen;
+}
+
 int modeContinuity(const fs::path& work) {
     const fs::path albumFile = work / "album.json";
     writeAlbum(albumFile, false);
@@ -504,6 +531,18 @@ int modeContinuity(const fs::path& work) {
         EXPECT(a.code == 0 && c["method"].asString() == "sampled" && c["orders"].asInt() == 100000 && c["seed"].asInt() == 7,
                "sampled with the seed: " + a.err + c.dump());
         EXPECT(a.out == b.out, "sampled run reproducible for the seed");
+        // MG-1880 FR-003: without a seed the orders come from seed 20261203; the seed does decide which orders are drawn.
+        auto byDefault = p.run({"album", "sequence", "--continuity"});
+        auto named = p.run({"album", "sequence", "--continuity", "--seed", "20261203"});
+        const Json d = byDefault.env["result"]["continuity"], e = named.env["result"]["continuity"];
+        EXPECT(byDefault.code == 0 && d["seed"].asInt() == 20261203 && d["orders"].asInt() == 100000 && d.dump() == e.dump(),
+               "the default seed is 20261203: " + byDefault.err + d["seed"].dump());
+        EXPECT(d["metrics"].dump() != c["metrics"].dump(), "another seed draws other orders");
+        // The drawn orders are those of the sequence: the percentiles follow from them, and not from those of another seed.
+        const PairTable t = pairTable(p);
+        const auto bySeven = expectedOver(t, sequenceOrders(p, 7), false);
+        for (const auto& x : continuityDefects(c, bySeven)) EXPECT(false, "9 tracks, the orders of the sequence: " + x + " in " + c.dump());
+        EXPECT(!continuityDefects(d, bySeven).empty(), "the orders of another seed are rejected");
         bool inRange = true;
         for (const auto& row : c["metrics"].asArray())
             if (!row["percentile"].isNull()) inRange = inRange && row["percentile"].asDouble() >= 0 && row["percentile"].asDouble() <= 100;

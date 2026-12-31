@@ -51,11 +51,43 @@ std::string nativeFlag(const Native& n) {
     return "product_defect";  // skeleton, native_fill, unselected_suggestion
 }
 
+// A note on its exported track; `chain` takes the names of the changes, when someone wants them.
+struct Placed {
+    Tuple* t;
+    std::vector<std::string>* chain;
+};
+
+// The export's rule for overlapping notes of one pitch on one track (MG-1038 FR-001, research.md R6): the earlier note
+// ends one tick before the next start, but lasts at least one tick; a next note that starts at or before that new end
+// starts one tick after it and keeps its own end, but lasts at least one tick. Notes in order of start, then as they were added.
+void resolveOverlaps(std::vector<Placed> notes) {
+    auto key = [](const Placed& p) {
+        return std::make_tuple(std::get<2>(*p.t), std::get<1>(*p.t), std::get<5>(*p.t), std::get<3>(*p.t));
+    };
+    std::stable_sort(notes.begin(), notes.end(), [&](const Placed& a, const Placed& b) { return key(a) < key(b); });
+    for (std::size_t i = 1; i < notes.size(); ++i) {
+        Tuple& a = *notes[i - 1].t;
+        Tuple& b = *notes[i].t;
+        if (std::get<1>(a) != std::get<1>(b) || std::get<2>(a) != std::get<2>(b) || std::get<5>(a) != std::get<5>(b)) continue;
+        if (std::get<4>(a) <= std::get<3>(b)) continue;
+        const std::int64_t end = std::max(std::get<3>(a) + 1, std::get<3>(b) - 1);
+        if (end != std::get<4>(a)) {
+            std::get<4>(a) = end;
+            if (notes[i - 1].chain) notes[i - 1].chain->push_back("smf_overlap_trim");
+        }
+        if (end >= std::get<3>(b)) {
+            std::get<3>(b) = end + 1;
+            std::get<4>(b) = std::max(std::get<4>(b), std::get<3>(b) + 1);
+            if (notes[i].chain) notes[i].chain->push_back("smf_overlap_shift");
+        }
+    }
+}
+
 }  // namespace
 
-int windowOf(const Song& s, std::int64_t tick) {
+int windowOf(const Song& s, const std::string& role, std::int64_t tick) {
     for (const Window& w : s.windows)
-        if (tick >= w.start && tick < w.end) return w.index;
+        if (tick >= w.start && tick < w.end && (w.role.empty() || w.role == role)) return w.index;
     return -1;
 }
 
@@ -67,10 +99,13 @@ SongResult evaluate(const Case& c) {
     std::set<int> setAside;
     r.failures = recordCheck(c, setAside);
     const bool allAside = setAside.count(-1) > 0;
-    auto aside = [&](std::int64_t tick) { return allAside || setAside.count(windowOf(s, tick)) > 0; };
+    auto aside = [&](const std::string& role, std::int64_t tick) {
+        return allAside || setAside.count(windowOf(s, role, tick)) > 0;
+    };
 
     // 1. Rebuild from the accepted answers of windows whose records passed.
-    std::map<Tuple, std::vector<Entry>> rebuild;
+    std::vector<Entry> entries;
+    bool roleResults = false;
     std::map<Tuple, std::deque<std::string>> rejectedCandidates;  // invalid selected tool results -> reason
     std::set<Tuple> rejectedDrafts, superseded;
     std::set<std::string> referenced;
@@ -80,7 +115,9 @@ SongResult evaluate(const Case& c) {
         auto bytes = c.answerBytes.find(a.bytesFile);
         if (bytes == c.answerBytes.end() || !bytes->second.first) continue;
         if (a.accepted && (allAside || setAside.count(a.window))) continue;
-        ReadResult rr = readAnswer(bytes->second.second, a.requestId, s, c.receipts);
+        ReadResult rr;
+        if (readRoleResult(bytes->second.second, a, s, c.receipts, rr)) roleResults = true;
+        else rr = readAnswer(bytes->second.second, a.requestId, s, c.receipts);
         for (Item& it : rr.items) {
             Tuple t;
             referenced.insert(it.causeRef);  // a tool result the answer names is never an unselected suggestion
@@ -97,13 +134,14 @@ SongResult evaluate(const Case& c) {
                 superseded.insert(t);
                 continue;
             }
-            if (aside(std::get<3>(t))) continue;
-            rebuild[t].push_back(Entry{t, it.origin, it.causeRef, it.noteId, it.chain, windowOf(s, std::get<3>(t))});
+            if (aside(it.note.role, std::get<3>(t))) continue;
+            entries.push_back(Entry{t, it.origin, it.causeRef, it.noteId, it.chain, windowOf(s, it.note.role, std::get<3>(t))});
         }
     }
 
     // 2. The exported SMF as a multiset (independent reader, MG-1037 reporting pairing, as MG-1148).
     std::map<Tuple, int> smf;
+    std::vector<Tuple> asideNotes;  // exported notes of set-aside windows: neighbours for the overlap rule only
     std::map<std::string, std::string> trackRole;
     for (const auto& [role, out] : s.roles) trackRole[out.track] = role;
     if (c.smfPresent) {
@@ -119,8 +157,10 @@ SongResult evaluate(const Case& c) {
                 const auto it = trackRole.find(name);
                 const std::string role = it == trackRole.end() ? "unmapped" : it->second;
                 for (const oracle::PairedNote& n : oracle::pairNotes(f.tracks[ti], static_cast<int>(ti)).notes) {
-                    if (n.closedAtEnd || aside(n.on)) continue;
-                    ++smf[Tuple{role, n.ch, name, n.on, n.off, n.key, n.vel}];
+                    if (n.closedAtEnd) continue;
+                    const Tuple t{role, n.ch, name, n.on, n.off, n.key, n.vel};
+                    if (aside(role, n.on)) asideNotes.push_back(t);
+                    else ++smf[t];
                 }
             }
         } catch (const oracle::SmfError& e) {
@@ -129,13 +169,26 @@ SongResult evaluate(const Case& c) {
         }
     }
 
-    // 3. Supporting records for the extras: engine output, unselected delivered tool results, the merged score.
-    std::map<Tuple, std::deque<const Native*>> natives;
+    // 3. Supporting records for the extras: engine output, unselected delivered tool results, the merged score. For a
+    // role-result folder the export's overlap rule runs over everything that stood on the exported tracks (MG-5365).
+    std::vector<std::pair<Tuple, const Native*>> nativeNotes;
     for (const Native& n : c.natives)
         for (const Note& note : n.notes) {
             bool mapped = false;
-            natives[toTuple(s, note, mapped)].push_back(&n);
+            nativeNotes.emplace_back(toTuple(s, note, mapped), &n);
         }
+    if (roleResults) {
+        std::vector<Placed> track;
+        for (Entry& e : entries) track.push_back(Placed{&e.t, &e.chain});
+        for (auto& [t, n] : nativeNotes)
+            if (n->kind == "offline_window") track.push_back(Placed{&t, nullptr});
+        for (Tuple& t : asideNotes) track.push_back(Placed{&t, nullptr});
+        resolveOverlaps(std::move(track));
+    }
+    std::map<Tuple, std::vector<Entry>> rebuild;
+    for (const Entry& e : entries) rebuild[e.t].push_back(e);
+    std::map<Tuple, std::deque<const Native*>> natives;
+    for (const auto& [t, n] : nativeNotes) natives[t].push_back(n);
     std::map<Tuple, int> unselected;
     if (s.arm != "P+")
         for (const Receipt& rc : c.receipts)
@@ -146,10 +199,20 @@ SongResult evaluate(const Case& c) {
                 }
     std::map<Tuple, int> merged;
     std::set<Tuple> undeclaredTransform;
+    std::vector<Tuple> mergedNotes;
     for (const Merged& m : c.merged) {
         bool mapped = false;
-        const Tuple t = toTuple(s, m.note, mapped);
-        if (aside(std::get<3>(t))) continue;
+        mergedNotes.push_back(toTuple(s, m.note, mapped));
+    }
+    if (roleResults) {
+        std::vector<Placed> track;
+        for (Tuple& t : mergedNotes) track.push_back(Placed{&t, nullptr});
+        resolveOverlaps(std::move(track));
+    }
+    for (std::size_t i = 0; i < c.merged.size(); ++i) {
+        const Merged& m = c.merged[i];
+        const Tuple& t = mergedNotes[i];
+        if (aside(m.note.role, std::get<3>(t))) continue;
         ++merged[t];
         for (const std::string& k : m.transforms)
             if (!kWhitelist.count(k)) undeclaredTransform.insert(t);
@@ -167,7 +230,7 @@ SongResult evaluate(const Case& c) {
         const int rb = rbIt == rebuild.end() ? 0 : static_cast<int>(rbIt->second.size());
         const int sm = smf.count(t) ? smf[t] : 0;
         const int mg = merged.count(t) ? merged[t] : 0;
-        const int w = windowOf(s, std::get<3>(t));
+        const int w = windowOf(s, std::get<0>(t), std::get<3>(t));
         for (int k = 0; k < std::min(rb, sm); ++k) {
             exported.emplace_back(rbIt->second[static_cast<std::size_t>(k)], k);
             ++r.originCounts[rbIt->second[static_cast<std::size_t>(k)].origin];

@@ -41,9 +41,9 @@
 
 ## Phase 5: Polish
 
-- [ ] T011 Run `core.r6_mgl_version_corpus` and `core.r6_mgl_migration_registry` unchanged; record in research.md that no corpus document has a finding (or list the warnings if any)
+- [ ] T011 Run `core.r6_mgl_version_corpus` and `core.r6_mgl_migration_registry` unchanged; record in research.md that no corpus document has a finding (or list the warnings if any) (2026-12-30: mgl.name_validation now counts the findings over every corpus plan that loads; syntax checked, not built. By reading, two are expected: `r1-reference-plan-loose` and `r1-json-reference-plan`, the same plan in both forms, have a section named THEME. The spec's assumption that no corpus plan has such a name is wrong there. Open until a gate has run it and research.md lists them.)
 - [ ] T012 Run planted faults F1-F4, record the failing test in research.md, revert
-- [ ] T013 Run the feature regex and the touched-area tests through the test token
+- [x] T013 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: mgl.name_validation no. 5380, core.r6_mgl_version_corpus no. 427, core.r6_mgl_migration_registry no. 428, governance.interface_index no. 877 and governance.r6_test_honesty no. 4626 Passed; touched areas: cli.mgl_* 106, mcp.* 68 and workspace.* 14 Passed; mcp.export_musicxml_xsd skipped) Run the feature regex and the touched-area tests through the test token
 
 ## Dependencies
 
@@ -59,4 +59,4 @@ US1 and US2 share the module and the commit check; deliver both together (one sm
 
 ## Phase 6: Convergence
 
-- [ ] T014 Resolve the "patch" entry kind of FR-002: patches have no own name (PatchStmt), so either record in an amendment that the kind does not apply, or walk and test the name a patch introduces per FR-002 / SC-002 (partial)
+- [x] T014 (done by amendments/001.md, the kind doesn't apply; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Resolve the "patch" entry kind of FR-002: patches have no own name (PatchStmt), so either record in an amendment that the kind does not apply, or walk and test the name a patch introduces per FR-002 / SC-002 (partial)

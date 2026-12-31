@@ -829,7 +829,8 @@ private slots:
     }
 
     // MG-1382: a lock, a newer edit of the same note, and a version made while the question is open each refuse the
-    // candidate; the song, the candidate and the loaded pair stay as they were.
+    // candidate; the song, the candidate and the loaded pair stay as they were. MG-5370: the newer version is asked about in
+    // its turn (here: No), so a yes given before it never stores anything.
     void acceptKeepsLocksAndNewerEdits() {
         for (const QString& kind : {QString("locked"), QString("conflict"), QString("stale")}) {
             ws::MemoryWorkspaceStore store;
@@ -866,6 +867,7 @@ private slots:
             dock.setConfirmer([&](const QString& question) {
                 ++questions;
                 asked = question;
+                if (questions > 1) return false;
                 auto other = ws::DocumentBridge::attach(s).take();  // a newer version while the question is open
                 Composition next = other.score();
                 next.tracks[0].notes[0].velocity = 70;
@@ -873,8 +875,9 @@ private slots:
                 return true;
             });
             dock.abPanel()->requestAccept();
-            QCOMPARE(questions, kind == QLatin1String("stale") ? 1 : 0);
-            if (questions == 1) QVERIFY2(asked.contains("0 added, 0 removed, 0 moved, 1 changed"), qPrintable(asked));
+            QCOMPARE(questions, kind == QLatin1String("stale") ? 2 : 0);
+            if (questions == 2)
+                QVERIFY2(asked.contains("Branch main changed since") && asked.contains("0 added, 0 removed, 0 moved, 1 changed"), qPrintable(asked));
             QVERIFY2(dock.abPanel()->outcomeText().contains("Not accepted") && dock.abPanel()->outcomeText().contains("Nothing was changed"),
                      qPrintable(kind + ": " + dock.abPanel()->outcomeText()));
             // Each refusal has its own reason: the lock, or the two edits of one note.
@@ -884,7 +887,7 @@ private slots:
                          qPrintable(dock.abPanel()->outcomeText()));
             QCOMPARE(s.history("main", 100).value().size(), expected);
             QVERIFY(s.snapshot("main").value().envelope.score.tracks[0].notes[8].pitch != 47);
-            QCOMPARE(changes, 0);
+            QCOMPARE(changes, kind == QLatin1String("stale") ? 1 : 0);  // the host shows the newer version
             QVERIFY(dock.abController()->loaded());
             QCOMPARE(dock.abController()->pair()->b.tracks[0].notes[8].pitch, 47);
             QVERIFY(orch::loadCandidate(s, stored.recordHash).ok());

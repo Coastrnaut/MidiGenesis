@@ -40,7 +40,7 @@ void check(bool good, const std::string& what) {
 struct Run {
     int exit = 0;
     Json result;
-    std::string code, text;
+    std::string code, message, text;
 };
 
 Run cli(std::vector<std::string> words) {
@@ -50,7 +50,10 @@ Run cli(std::vector<std::string> words) {
     r.exit = runCli(words, r.text, err);
     if (const auto doc = Json::parse(r.text); doc.ok()) {
         r.result = doc.value()["result"];
-        if (doc.value()["error"].isObject()) r.code = doc.value()["error"]["code"].asString();
+        if (doc.value()["error"].isObject()) {
+            r.code = doc.value()["error"]["code"].asString();
+            r.message = doc.value()["error"]["message"].asString();
+        }
     }
     return r;
 }
@@ -294,6 +297,7 @@ void title(const fs::path& work) {
 
     struct Case {
         std::string name, row, code, source;
+        int revisions, broken;  // MG-4168 T012: the counts the person reads; the rest of the rows are intact
         std::function<void()> plantIt, undo;
     };
     const std::string missing(64, 'f');
@@ -305,18 +309,18 @@ void title(const fs::path& work) {
         writeTitleFile(p.store, "trusted", p.original, "");
     };
     std::vector<Case> cases = {
-        {"(a) the newest revision is unreadable", p.final_, "anchor", "named by pointers/001.json revision",
+        {"(a) the newest revision is unreadable", p.final_, "anchor", "named by pointers/001.json revision", 3, 1,
          [&] { check(writeBytes(revFile(p, p.final_), "not json"), "break the final revision"); }, restore},
         {"(b) the newest revision holds another title", p.other, "title_mismatch",
-         "holds title 002; named by pointers/001.json revision",
+         "holds title 002; named by pointers/001.json revision", 4, 1,
          [&] { writeTitleFile(p.store, "pointers", p.other, p.final_); }, restore},
-        {"(c) the newest revision is not stored", missing, "anchor_missing", "named by pointers/001.json revision",
+        {"(c) the newest revision is not stored", missing, "anchor_missing", "named by pointers/001.json revision", 4, 1,
          [&] { writeTitleFile(p.store, "pointers", missing, p.final_); }, restore},
-        {"(d) the prior is not stored", missing, "anchor_missing", "named by pointers/001.json prior",
+        {"(d) the prior is not stored", missing, "anchor_missing", "named by pointers/001.json prior", 4, 1,
          [&] { writeTitleFile(p.store, "pointers", p.final_, missing); }, restore},
-        {"(e) the pointer file is not JSON", "pointers/001.json", "anchor_unreadable", "the title file is not a JSON object",
+        {"(e) the pointer file is not JSON", "pointers/001.json", "anchor_unreadable", "the title file is not a JSON object", 4, 1,
          [&] { check(writeBytes(p.store / "pointers" / "001.json", "{"), "break the pointer file"); }, restore},
-        {"(g) the trusted original is not stored", missing, "anchor_missing", "named by trusted/001.json revision",
+        {"(g) the trusted original is not stored", missing, "anchor_missing", "named by trusted/001.json revision", 4, 1,
          [&] { writeTitleFile(p.store, "trusted", missing, ""); }, restore},
     };
     int caught = 0;
@@ -328,12 +332,19 @@ void title(const fs::path& work) {
         check(hasCode(r, c.row, c.code), c.name + ": the row " + c.row + " carries " + c.code);
         check(detailOf(r, c.row, c.code) == c.source, c.name + ": the detail is '" + c.source + "' (got '" +
                                                            detailOf(r, c.row, c.code) + "')");
+        const auto n = [&](const char* k) { return static_cast<int>(r.result["counts"][k].asInt()); };
+        check(n("revisions") == c.revisions && n("broken") == c.broken && n("intact") == c.revisions - c.broken,
+              c.name + ": counts are " + std::to_string(c.revisions) + " revisions, " + std::to_string(c.broken) + " broken (got " +
+                  std::to_string(n("revisions")) + " revisions, " + std::to_string(n("intact")) + " intact, " +
+                  std::to_string(n("broken")) + " broken)");
         if (c.code == "anchor") check(hasCode(r, c.row, "unreadable"), c.name + ": the record's own problem comes too");
         const fs::path out = work / "prov-case.json";
         Run pr = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", "001", "--out", pathToUtf8(out)});
         std::error_code ec;
         check(pr.exit == 5 && pr.code == "evidence.validation.history" && !fs::exists(out, ec),
               c.name + ": prov refuses and writes no file");
+        const std::string said = "title 001 does not verify (" + std::to_string(c.broken) + " broken revisions); nothing exported";
+        check(pr.message == said, c.name + ": prov says '" + said + "' (got '" + pr.message + "')");
         check(snapshot(p.store) == before, c.name + ": the store is unchanged (read-only)");
         Run o = presentFilter(p);
         if (o.exit == 0 && o.result["outcome"].asString() == "verified") ++caught;
@@ -350,6 +361,8 @@ void title(const fs::path& work) {
         Run v = cli({"history", "verify", "--store", pathToUtf8(p.store), "--title", t});
         Run pv = cli({"history", "prov", "--store", pathToUtf8(p.store), "--title", t});
         check(v.exit == 2 && v.code == "evidence.usage.argument", "verify refuses the title '" + t + "'");
+        check(v.message == "--title is not a plain title name" && pv.message == v.message,
+              "the refusal of the title '" + t + "' reads '--title is not a plain title name' (got '" + v.message + "' and '" + pv.message + "')");
         check(pv.exit == 2 && pv.code == "evidence.usage.argument", "prov refuses the title '" + t + "'");
     }
 }

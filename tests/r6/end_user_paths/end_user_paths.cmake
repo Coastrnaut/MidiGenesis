@@ -34,8 +34,27 @@ if(TARGET mg_repo_check)
     # MG-3774: every configured test runs with MG_NO_LIVE_CALLS=1 (set centrally in the top-level CMakeLists.txt).
     add_test(NAME governance.no_live_calls_env COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
              "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
-             "-DWORK=${_mg835_work}/no_live_calls" -P "${PROJECT_SOURCE_DIR}/tests/governance/no_live_calls/no_live_calls.cmake")
+             "-DWORK=${_mg835_work}/no_live_calls" "-DWORKFLOWS=${PROJECT_SOURCE_DIR}/.github/workflows" -P "${PROJECT_SOURCE_DIR}/tests/governance/no_live_calls/no_live_calls.cmake")
     set_tests_properties(governance.no_live_calls_env PROPERTIES LABELS governance TIMEOUT 300)
+    # MG-4365: every configured test has a consent store and studio settings of its own (set in tests/CMakeLists.txt).
+    add_test(NAME governance.own_consent_store COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}"
+             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+             "-DWORK=${_mg835_work}/own_consent_store" -P "${PROJECT_SOURCE_DIR}/tests/governance/own_consent_store.cmake")
+    set_tests_properties(governance.own_consent_store PROPERTIES LABELS governance TIMEOUT 300)
+endif()
+
+# MG-4742: a test runner started directly, without CTest's environment, sets MG_NO_LIVE_CALLS=1 itself.
+set(_mg4742_runners $<TARGET_FILE:mg_core_tests>)
+foreach(_mg4742_runner mg_qt_tests mg_studio_tests)
+    if(TARGET ${_mg4742_runner})
+        string(APPEND _mg4742_runners "|$<TARGET_FILE:${_mg4742_runner}>")
+    endif()
+endforeach()
+add_test(NAME core.direct_start_guard COMMAND ${CMAKE_COMMAND} "-DRUNNERS=${_mg4742_runners}"
+         -P "${PROJECT_SOURCE_DIR}/tests/governance/no_live_calls/direct_start.cmake")
+set_tests_properties(core.direct_start_guard PROPERTIES TIMEOUT 120)
+if(MG_QT_BIN_DIR)
+    set_tests_properties(core.direct_start_guard PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH}")
 endif()
 
 # US4 AS1-AS2: approve then Edit > Undo, and the AI actions from the main window (offscreen, scripted, no network).

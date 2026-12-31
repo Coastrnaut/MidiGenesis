@@ -134,6 +134,7 @@ std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBa
             for (int from = sec.startBar + 1; from <= sec.startBar + sec.bars; from += windowBars) {
                 StudyWindow w;
                 w.track = t->name;
+                w.trackId = t->id;
                 w.kind = kindOf(t->role);
                 w.role = std::string(roleForTaskKind(w.kind));
                 w.section = static_cast<int>(s);
@@ -211,10 +212,33 @@ IngestScope windowScope(const Composition& reference, const StudyWindow& w) {
     return IngestScope::bars(w.role, w.fromBar, last, {w.track});
 }
 
-std::string windowRequestText(const StudyWindow& w, int repair, const std::vector<std::string>& issues, const std::vector<std::string>& issueLines) {
+std::string windowSentTask(const Composition& base, const StudyWindow& w) {
+    std::string task = "track";  // the window's track is not in the snapshot
+    for (std::size_t i = 0; i < base.tracks.size(); ++i)
+        if (w.trackId != 0 && base.tracks[i].id == w.trackId) task = "track" + std::to_string(i);
+    return task + "@" + std::to_string(w.fromBar) + "-" + std::to_string(w.toBar);
+}
+
+const StudyWindow* windowOfSentTask(const Composition& base, const std::vector<StudyWindow>& windows, const std::string& task) {
+    const StudyWindow* found = nullptr;
+    for (const auto& w : windows) {
+        if (windowSentTask(base, w) != task) continue;
+        if (found) return nullptr;
+        found = &w;
+    }
+    return found;
+}
+
+std::string windowRequestText(const Composition& base, const StudyWindow& w, int repair, const std::vector<std::string>& issues,
+                              const std::vector<std::string>& issueLines) {
+    // MG-4717: the track is named by its model-facing words (never the window's name string). The sent task never carries a
+    // name: "track<i>" with i the track's position in the base snapshot, or "track" when the window's track is not there
+    // (a key made from a name joins its words with '_', which the privacy layer does not match). The internal key (w.key) is
+    // unchanged and never sent.
+    const std::string words = windowTrackWords(base, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
     Json j = Json::object();
-    j["task"] = w.key;
-    j["track"] = w.track;
+    j["task"] = windowSentTask(base, w);
+    j["track"] = words;
     j["role"] = w.role;
     j["section"] = w.section;
     j["from_bar"] = w.fromBar;
@@ -232,6 +256,28 @@ std::string windowRequestText(const StudyWindow& w, int repair, const std::vecto
         }
     }
     return j.dump();
+}
+
+std::string windowRequestTextSha256() {
+    // Two tracks of one name, so that the first is named by its position; a track with a name of its own; a window without a track.
+    Composition song;
+    song.tracks.resize(3);
+    for (std::size_t i = 0; i < 3; ++i) {
+        song.tracks[i].name = i < 2 ? "Piano" : "Bass";
+        song.tracks[i].id = static_cast<StableId>(i + 1);
+    }
+    song.sections.resize(1);
+    song.sections[0].bars = 4;
+    std::string texts;
+    for (const StableId id : {StableId{1}, StableId{3}, StableId{9}}) {
+        StudyWindow w;
+        w.track = "Piano";
+        w.role = "pad";
+        w.toBar = 4;
+        w.trackId = id;
+        texts += windowRequestText(song, w) + "\n" + windowRequestText(song, w, 1, {"ingest.json"}, {"a line"}) + "\n";
+    }
+    return sha256Hex(texts);
 }
 
 Json FullSongReport::toJson() const {
@@ -455,10 +501,18 @@ void recordMissingParts(FullSongReport& report, const Composition& reference, co
     }
 }
 
+// MG-5362: how a job ended for the song. In a group whose draft moved nothing was joined, so a merged part is held back.
+JobOutcome songJobOutcome(const BatchReport& br, const JobReport& j) {
+    return br.baseMoved && j.outcome == JobOutcome::Merged ? JobOutcome::Conflict : j.outcome;
+}
+std::string songJobCode(const BatchReport& br, const JobReport& j) {
+    return br.baseMoved && j.outcome == JobOutcome::Merged ? kDraftMovedCode : j.errorCode;
+}
+
 void tally(StageReport& sr, const BatchReport& br) {
     for (const auto& j : br.jobs) {
         ++sr.jobs;
-        switch (j.outcome) {
+        switch (songJobOutcome(br, j)) {
             case JobOutcome::Merged: ++sr.merged; break;
             case JobOutcome::Conflict: ++sr.conflicts; break;
             case JobOutcome::Quarantined: ++sr.quarantined; break;
@@ -673,8 +727,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
                                     {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
+    const auto ended = [&] { return songStop.stopped() || report.draftMoved; };  // MG-5362: nothing more is asked
     for (const auto& stage : stages) {
-        if (songStop.stopped()) break;
+        if (ended()) break;
         StageReport sr;
         sr.name = stage.name;
         progress.start(stage.name, static_cast<std::size_t>(std::count_if(windows.begin(), windows.end(), [&stage](const StudyWindow& w) {
@@ -683,7 +738,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                        })));
         for (int parity = 0; parity < 2; ++parity)
             for (const auto& batch : stageBatches(windows, stage, parity)) {
-                if (songStop.stopped()) break;
+                if (ended()) break;
                 std::vector<RoleJob> jobs;
                 for (const StudyWindow* window : batch) {
                     const StudyWindow& w = *window;
@@ -750,7 +805,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 if (attempt > 0) ++repairs;
                                 ai::StructuredRequest req;
                                 req.maxTokens = options.maxOutputTokens;
-                                req.turns = {{"user", windowRequestText(w, attempt, issues, issueLines), {}, {}}};
+                                req.turns = {{"user", windowRequestText(b.envelope.score, w, attempt, issues, issueLines), {}, {}}};
                                 std::string text;
                                 std::optional<DraftCheck> checked;  // P+ checks its drafts inside the attempt
                                 WindowAttempt& att = record->attempts.emplace_back();
@@ -831,7 +886,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 }
                                 const DraftCheck check = checked ? std::move(*checked) : checkDraft(text);
                                 if (options.repairTurnLocation)
-                                    issueLines = formatRepairIssueLines(b.envelope.score, check.value, check.issues, {w.section, w.track, w.fromBar, w.toBar});
+                                    issueLines = formatRepairIssueLines(b.envelope.score, check.value, check.issues, {w.section, w.track, w.fromBar, w.toBar, w.trackId});
                                 if (!check.parsed) {
                                     issues = check.codes;  // {"ingest.json"}, as before
                                     att.issues = issues;
@@ -869,11 +924,17 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                 tally(sr, br.value());
                 progress.counts(writtenParts(sr), sr.budgetExhausted, notAcceptedParts(sr));
                 for (const auto& j : br.value().jobs) {
-                    records[j.key].outcome = j.outcome;
-                    records[j.key].errorCode = j.errorCode;
+                    const std::string code = songJobCode(br.value(), j);
+                    records[j.key].outcome = songJobOutcome(br.value(), j);
+                    records[j.key].errorCode = code;
+                    ends[j.key] = WindowEnd{records[j.key].outcome, code.empty() ? j.conflictKind : code};
                 }
-                for (const auto& jr : br.value().jobs) ends[jr.key] = WindowEnd{jr.outcome, jr.errorCode.empty() ? jr.conflictKind : jr.errorCode};
-                if (br.value().mergedBranch) {
+                if (br.value().baseMoved) {  // MG-5362: the changed draft is the newest one, so it is the one the song names
+                    report.draftMoved = true;
+                    auto now = service.snapshot(base.value().branch.name);
+                    if (!now.ok()) return now.error();
+                    base = std::move(now);
+                } else if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
                     if (!next.ok()) return next.error();
                     base = std::move(next);
@@ -936,7 +997,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
         }
-    } else if (report.stop) {  // MG-1370: nothing more is asked; the review stage is shown as not run
+    } else if (report.stop || report.draftMoved) {  // MG-1370, MG-5362: nothing more is asked; the review stage is shown as not run
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);

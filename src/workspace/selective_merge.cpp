@@ -1998,7 +1998,8 @@ std::string restPartText(const RestPart& p) {
     return text + ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
 }
 
-std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
+namespace {
+std::vector<std::string> placeTexts(const StagedMerge& staged, const std::vector<std::string>& items) {
     std::vector<std::string> texts;
     for (const RestPart& part : restParts(staged, items))
         if (part.track) texts.push_back(restPartText(part));
@@ -2026,8 +2027,72 @@ std::string changesText(const StagedMerge& staged, const std::vector<std::string
         else if (kind == "version") texts.push_back("an earlier merge whose versions cannot be read");
         else texts.push_back(item);
     }
+    return texts;
+}
+}  // namespace
+
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
     std::string out;
-    for (const std::string& text : texts) out += (out.empty() ? "" : "; ") + text;
+    for (const std::string& text : placeTexts(staged, items)) out += (out.empty() ? "" : "; ") + text;
+    return out;
+}
+
+std::vector<std::string> changedPlaces(const RevisionEnvelope& seen, const RevisionEnvelope& now) {
+    const VersionDiff diff = diffEnvelopes(seen, now);
+    if (!diff.fromHash.empty() && diff.fromHash == diff.toHash) return {};
+    StagedMerge two;  // only the two songs, for the names and bars
+    two.current = seen;
+    two.incoming = now;
+    std::vector<std::string> notes;
+    for (const NoteChange& n : diff.notes) notes.push_back("note:" + std::to_string(n.note));
+    std::vector<std::string> out = placeTexts(two, notes);
+    for (const TrackChange& t : diff.tracks)
+        for (const std::string& name : placeTexts(two, {"track:" + std::to_string(t.track)}))
+            out.push_back(name + (t.kind == DiffKind::Added ? ": added" : t.kind == DiffKind::Removed ? ": removed" : ": its settings"));
+    std::vector<std::string> items;
+    for (const ChordChange& c : diff.chords) items.push_back("chord:" + std::to_string(c.start));
+    for (const SectionChange& s : diff.sections) items.push_back("section:" + std::to_string(s.startBar));
+    std::set<std::string> song;
+    for (const LockChange& l : diff.locks) {
+        if (l.subject == LockSubject::Region) song.insert("a locked region");
+        else items.push_back("lock:" + std::string(lockSubjectName(l.subject)) + ":" + l.identity);
+    }
+    for (std::string& text : placeTexts(two, items)) out.push_back(std::move(text));
+    if (diff.plan) song.insert("the plan");
+    if (!diff.constraints.empty()) song.insert("the song's rules");
+    for (const std::string& s : diff.song)
+        song.insert(s == "title" ? "the title" : s == "key" || s == "key_changes" ? "the key" : s == "tempos" ? "the tempo" : s == "meters" ? "the metre" : "other song settings");
+    out.insert(out.end(), song.begin(), song.end());
+    if (out.empty()) out.push_back("other details of the song");
+    return out;
+}
+
+std::string newNumbersText(const StagedMerge& staged) {
+    constexpr std::size_t kPairs = 5;
+    std::map<StableId, StableId> oldNumber;
+    for (const auto& [from, to] : staged.renumbered) oldNumber.emplace(to, from);
+    std::string out;
+    const auto add = [&out](const std::string& text) { out += (out.empty() ? "" : "; ") + text; };
+    const Composition& song = staged.proposed.score;
+    for (const Track& t : song.tracks) {
+        const std::string name = t.name.empty() ? std::string() : " (" + t.name + ")", number = "track " + std::to_string(t.id);
+        if (const auto old = oldNumber.find(t.id); old != oldNumber.end()) add("track " + std::to_string(old->second) + name + " is now " + number);
+        std::size_t count = 0;
+        int fromBar = 0, toBar = 0;
+        std::string pairs;
+        for (const Note& n : t.notes) {
+            const auto old = oldNumber.find(n.id);
+            if (old == oldNumber.end()) continue;
+            const int bar = song.timeMap.tickToBar(n.start).bar + 1;
+            fromBar = count ? std::min(fromBar, bar) : bar;
+            toBar = count ? std::max(toBar, bar) : bar;
+            if (count++ < kPairs) pairs += (pairs.empty() ? "" : ", ") + std::to_string(old->second) + " is now " + std::to_string(n.id);
+        }
+        if (!count) continue;
+        if (count > kPairs) pairs += ", and " + std::to_string(count - kPairs) + " more";
+        add(std::to_string(count) + (count == 1 ? " note in " : " notes in ") + number + name +
+            (fromBar == toBar ? ", bar " + std::to_string(fromBar) : ", bars " + std::to_string(fromBar) + "-" + std::to_string(toBar)) + ": " + pairs);
+    }
     return out;
 }
 
@@ -2153,26 +2218,26 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         return Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) + " conflict(s) must be resolved before merging"};
     // MG-745: semantic findings hold the merge unless the caller approves them explicitly (never prompted).
     const auto findings = semanticFindings(staged);
-    std::string scope = "merge";
-    if (!findings.empty()) {
-        // MG-1621: whole keys only, then " +<m> more", so a long list is never cut in the middle of a key.
-        if (!options.acceptSemantic)
-            return Error{"ws.merge.semantic",
-                         joinKeysWithin(std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): ",
-                                        findings, kMaxReasonBytes)};
-        scope = joinKeysWithin("merge; accept_semantic=" + std::to_string(findings.size()) + ": ", findings, kMaxScopeBytes);
-    }
+    // MG-1621: whole keys only, then " +<m> more", so a long list is never cut in the middle of a key.
+    if (!findings.empty() && !options.acceptSemantic)
+        return Error{"ws.merge.semantic",
+                     joinKeysWithin(std::to_string(findings.size()) + " semantic finding(s) need explicit approval (accept_semantic): ", findings,
+                                    kMaxReasonBytes)};
+    const std::string approved = "merge; accept_semantic=" + std::to_string(findings.size()) + ": ";
     if (staged.partial()) {
         // MG-4263: one parent, and the song remembers what this merge settled, so the rest is known when it is merged later.
         RevisionEnvelope proposed = staged.proposed;
         rememberMerge(proposed.score, staged);
         std::string what = partialScopeText(staged.scope);
-        if (scope != "merge") what += "; " + scope;
-        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
+        if (!findings.empty()) what = joinKeysWithin(what + "; " + approved, findings, DocumentBridge::partialMergeRoom(staged.incomingRevision, label));
+        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id,
+                                   options.promoteRationale, options.alsoInTransaction);
     }
     RevisionEnvelope proposed = staged.proposed;
     rememberMerge(proposed.score, staged);
-    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id, std::move(scope));
+    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
+                        findings.empty() ? std::string("merge") : joinKeysWithin(approved, findings, kMaxScopeBytes),
+                        options.promoteRationale, options.alsoInTransaction);
 }
 
 }  // namespace mg::ws

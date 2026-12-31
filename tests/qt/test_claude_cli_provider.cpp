@@ -177,6 +177,11 @@ private slots:
         QCOMPARE(rep["limit_requested"].asInt(-1), std::int64_t(0));
         QVERIFY(!rep["limit_confirmed"].asBool(true));
         QCOMPARE(rec["stream"]["repeats"]["count"].asInt(-1), std::int64_t(2));
+        // SC-005: a cell record from before the count has no `repeats`: nothing is said about it, neither a number nor "0 times".
+        QVERIFY(!cliRepeatsSentence(cliRepeatLinesFromJson(rep)).empty());
+        const Json old = Json(JsonObject{{"model", rec["model"]}});
+        QVERIFY(cliRepeatLinesFromJson(old["repeats"]).empty());
+        QVERIFY(cliRepeatsSentence(cliRepeatLinesFromJson(old["repeats"])).empty());
     }
     void noResultBreakIsNetwork() {
         QTemporaryDir tmp;

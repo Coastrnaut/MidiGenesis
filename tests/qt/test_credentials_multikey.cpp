@@ -1,82 +1,56 @@
-// MG-871 multi-key Claude credentials: one Windows Credential Manager entry per key label under an isolated test prefix
-// ("MidiGenesis/test/<uuid>/ring/"), fake keys generated here (never real, never in fixtures), removed afterwards.
-// No network call is made.
+// MG-871 multi-key Claude credentials: one entry of the Windows store per key label under an isolated test prefix
+// ("MidiGenesis/test/<uuid>/ring/"), fake keys generated here (never real, never in fixtures). The Windows calls are a
+// stand-in in memory (MG-4831); the real ones are checked by real.windows_credential_store. No network call is made.
 #include "mg_test_main.h"
 #include <QUuid>
 #include <QtTest>
 
 #include <memory>
+#include <vector>
 
+#include "../support/mg4741_counting_stores.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/key_ring_vault.h"
-
-// Windows-only subject (tests/windows_only.cmake, chore C47a): off Windows the file compiles and every case skips.
-#if defined(_WIN32)
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <wincred.h>
-#endif
 
 using namespace mg;
 using namespace mg::qt;
 
 namespace {
 std::string fakeKey() { return "sk-ant-test-" + QUuid::createUuid().toString(QUuid::Id128).toStdString() + "-notreal"; }
-
-// Every generic credential whose target starts with `prefix`.
-QStringList targetsWithPrefix(const QString& prefix) {
-    QStringList out;
-#if defined(_WIN32)
-    DWORD count = 0;
-    PCREDENTIALW* creds = nullptr;
-    const QString filter = prefix + "*";
-    if (CredEnumerateW(reinterpret_cast<LPCWSTR>(filter.utf16()), 0, &count, &creds)) {
-        for (DWORD i = 0; i < count; ++i) out << QString::fromWCharArray(creds[i]->TargetName);
-        CredFree(creds);
-    }
-#else
-    Q_UNUSED(prefix);
-#endif
-    return out;
-}
 }  // namespace
 
 class TestCredentialsMultikey : public QObject {
     Q_OBJECT
 private slots:
-    void initTestCase() {
-#if !defined(_WIN32)
-        QSKIP("Windows Credential Manager layout (MG-871); the Linux store is covered by test_r7_credential_store");
-#endif
-    }
     void init();
-    void cleanup();
     void threeKeysPerLabelAndRemoval();
+    void theStoreSaysWhetherAnythingIsStored();
     void invalidShapesAndLabelsAreRefused();
     void ringSourceFollowsTheActiveLabel();
     void productionPrefixIsTheRingPrefix();
 
 private:
+    // Every stored entry whose name starts with `prefix`.
+    QStringList targetsWithPrefix(const QString& prefix) const {
+        QStringList out;
+        for (const auto& [name, key] : api_->items)
+            if (name.startsWith(prefix)) out << name;
+        return out;
+    }
+    std::shared_ptr<mgtest::CountingWindowsApi> api_;
     QString base_;
     QString prefix_;
 };
 
 void TestCredentialsMultikey::init() {
+    api_ = std::make_shared<mgtest::CountingWindowsApi>();
     base_ = "MidiGenesis/test/" + QUuid::createUuid().toString(QUuid::Id128);
     prefix_ = base_ + "/ring/";
 }
 
-void TestCredentialsMultikey::cleanup() {
-    WindowsCredentialStore store;
-    for (const auto& t : targetsWithPrefix(base_)) (void)store.remove(t);
-    QVERIFY(targetsWithPrefix(base_).isEmpty());
-}
-
 void TestCredentialsMultikey::threeKeysPerLabelAndRemoval() {
-    auto store = std::make_shared<WindowsCredentialStore>();
+    auto store = std::make_shared<WindowsCredentialStore>(api_);
     CredentialKeyVault vault(store, prefix_);
     const std::string a = fakeKey(), b = fakeKey(), c = fakeKey();
     QVERIFY(vault.put("k1", a).ok());
@@ -97,8 +71,34 @@ void TestCredentialsMultikey::threeKeysPerLabelAndRemoval() {
     QVERIFY(again.ok() && !again.value());
 }
 
+// MG-4683: the store's own answer to "is anything stored", which decides whether a key may be written.
+void TestCredentialsMultikey::theStoreSaysWhetherAnythingIsStored() {
+    CredentialKeyVault vault(std::make_shared<WindowsCredentialStore>(api_), prefix_);
+    const auto answer = [&](const char* label) {
+        const auto r = vault.stored(label);
+        return r.ok() ? (r.value() ? 1 : 0) : -1;
+    };
+    const std::string a = fakeKey(), b = fakeKey();
+    QCOMPARE(answer("k1"), 0);
+    std::vector<mg::ai::StoredCredential> mine;
+    QVERIFY(mg::ai::storeNewCredential(vault, "k1", a, mine).ok() && mine.size() == 1);
+    QCOMPARE(answer("k1"), 1);
+    const auto other = mg::ai::storeNewCredential(vault, "k1", b, mine);
+    QVERIFY(!other.ok() && other.error().code == "keyring.label_stored" && vault.holdsSecret("k1", a));
+    QVERIFY(mg::ai::takeBackCredentials(vault, mine).empty());
+    QCOMPARE(answer("k1"), 0);
+    // A damaged value, written past the key check: no usable key, but something is there and it stays.
+    const QString target = vault.targetFor("k2");
+    QVERIFY(target.startsWith("MidiGenesis/test/"));
+    api_->items[target] = "damaged";
+    QVERIFY(!vault.has("k2"));
+    QCOMPARE(answer("k2"), 1);
+    const auto over = mg::ai::storeNewCredential(vault, "k2", b, mine);
+    QVERIFY(!over.ok() && over.error().code == "keyring.label_stored" && !vault.has("k2"));
+}
+
 void TestCredentialsMultikey::invalidShapesAndLabelsAreRefused() {
-    auto store = std::make_shared<WindowsCredentialStore>();
+    auto store = std::make_shared<WindowsCredentialStore>(api_);
     CredentialKeyVault vault(store, prefix_);
     QCOMPARE(QString::fromStdString(vault.put("k1", "short").error().code), QString("cred.too_short"));
     QCOMPARE(QString::fromStdString(vault.put("k1", "sk-ant-test with spaces in it 0123").error().code), QString("cred.bad_chars"));
@@ -112,7 +112,7 @@ void TestCredentialsMultikey::invalidShapesAndLabelsAreRefused() {
 }
 
 void TestCredentialsMultikey::ringSourceFollowsTheActiveLabel() {
-    auto store = std::make_shared<WindowsCredentialStore>();
+    auto store = std::make_shared<WindowsCredentialStore>(api_);
     auto vault = std::make_shared<CredentialKeyVault>(store, prefix_);
     const std::string a = fakeKey(), b = fakeKey();
     QVERIFY(vault->put("k1", a).ok());
@@ -126,14 +126,25 @@ void TestCredentialsMultikey::ringSourceFollowsTheActiveLabel() {
     QVERIFY(session->creditExhausted("k1").ok());
     QCOMPARE(session->activeLabel(), std::string("k2"));
     QCOMPARE(source().value_or(QString()).toStdString(), b);
+    // MG-4882: a key another ring stored under the label after the preflight is not handed out.
+    l.find("k1")->mark = mg::ai::makeKeyMark(a);
+    auto marked = makeKeyRingCredentialSource(vault, std::make_shared<mg::ai::KeyRingSession>(l, nullptr));
+    QCOMPARE(marked().value_or(QString()).toStdString(), a);
+    QVERIFY(vault->put("k1", b).ok());
+    QVERIFY(!marked().has_value());
     // A key read through the vault is a registered session secret: redaction masks it.
     QVERIFY(!redactSecrets(QString::fromStdString("echo " + b)).contains(QString::fromStdString(b)));
 }
 
 void TestCredentialsMultikey::productionPrefixIsTheRingPrefix() {
-    CredentialKeyVault vault(std::make_shared<WindowsCredentialStore>());
+    CredentialKeyVault vault(std::make_shared<WindowsCredentialStore>(api_));
     QCOMPARE(vault.targetFor("k1"), QString("MidiGenesis/claude-api-key/ring/k1"));
-    QVERIFY(defaultKeyRingLedgerPath().endsWith("/keyring-ledger.json"));
+    // Only the path is asked for; nothing is read. MG-4741: a test run gets none.
+    QVERIFY(defaultKeyRingLedgerPath().isEmpty());
+    qunsetenv("MG_NO_LIVE_CALLS");
+    const QString path = defaultKeyRingLedgerPath();
+    qputenv("MG_NO_LIVE_CALLS", "1");
+    QVERIFY(path.endsWith("/keyring-ledger.json"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_credentials_multikey, TestCredentialsMultikey)

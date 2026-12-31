@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "bridge_protocol.h"
+#include "claude_stand_in.h"
 
 using namespace mg;
 using namespace mg::clibridge;
@@ -138,10 +139,15 @@ Json resultEvent(const std::string& subtype, bool isError, const std::string& te
 }  // namespace
 
 MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
+    if (mg::clibridge::printsStandInMark(argc, argv)) return 0;
     std::unique_ptr<QCoreApplication> app;
     if (!QCoreApplication::instance()) app = std::make_unique<QCoreApplication>(argc, argv);
     const Json script = readJsonFile(QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_SCRIPT")));
     if (!script.isObject()) return 2;
+    // MG-1217 FR-005: MG_FAKE_CLAUDE_CAP_LOG=<file> gets one line per start, the output cap this program was started with.
+    if (QFile caps(QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_CAP_LOG")));
+        !caps.fileName().isEmpty() && caps.open(QIODevice::WriteOnly | QIODevice::Append))
+        caps.write(QProcessEnvironment::systemEnvironment().value(QStringLiteral("CLAUDE_CODE_MAX_OUTPUT_TOKENS"), QStringLiteral("none")).toUtf8() + "\n");
     callFirstMs = std::max(0, QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_CALL_FIRST")).toInt());
     std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
     const std::string pinned = argAfter(argc, argv, "--model");

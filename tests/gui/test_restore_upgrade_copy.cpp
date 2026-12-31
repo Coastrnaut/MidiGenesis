@@ -109,6 +109,11 @@ bool copyFolder(const QString& from, const QString& to) {
         if (!QFile::copy(QDir(from).filePath(n), QDir(to).filePath(n))) return false;
     return true;
 }
+// MG-5235: the person says yes to the upgrade of the old song.
+bool openUpgraded(MainWindow& w, const QString& song) {
+    w.document()->setUpgradeDecider([](const QString&) { return true; });
+    return w.openSongWorkspace(song, QStringLiteral("Untitled")).ok() && w.document()->attached();
+}
 bool addNote(StudioDocument& doc) {
     return doc.apply(QStringLiteral("later edit"), [](Composition& c) {
         c.tracks.at(0).notes.at(0).velocity = c.tracks[0].notes[0].velocity == 33 ? 34 : 33;
@@ -134,8 +139,8 @@ void TestRestoreUpgradeCopy::restoresTheSongFromBeforeTheUpgrade() {
     const QStringList old = versionsOf(songFile(song));
     QVERIFY(!old.isEmpty() && old.front().startsWith("1 rev_"));
 
-    MainWindow w(opts(d, song));
-    QVERIFY(w.document()->attached());
+    MainWindow w(opts(d, QString()));
+    QVERIFY(openUpgraded(w, song));
     QVERIFY(addNote(*w.document()));
     QTRY_VERIFY(versionsOf(songFile(song)).size() > old.size());  // the edit is stored (a later autosave may add more)
     const QString copy = onlyCopy(song);
@@ -199,8 +204,8 @@ void TestRestoreUpgradeCopy::refusalsCreateNothing() {
     QTemporaryDir d;
     const QString song = d.filePath("song");
     QVERIFY(plantOldSong(song));
-    MainWindow w(opts(d, song));
-    QVERIFY(w.document()->attached());
+    MainWindow w(opts(d, QString()));
+    QVERIFY(openUpgraded(w, song));
     const QString copy = onlyCopy(song);
     QVERIFY(!copy.isEmpty());
     const QByteArray copyHash = fileHash(copy + "/backup.sqlite");
@@ -263,8 +268,8 @@ void TestRestoreUpgradeCopy::statusAndListOnlyWithCopies() {
     }
     const QString song = d.filePath("song");
     QVERIFY(plantOldSong(song));
-    MainWindow w(opts(d, song));
-    QVERIFY(w.document()->attached());
+    MainWindow w(opts(d, QString()));
+    QVERIFY(openUpgraded(w, song));
     const QString copy = onlyCopy(song), root = QFileInfo(copy).path();
     auto one = ws::listMigrationCopies(song.toStdString());
     QVERIFY(one.ok() && one->size() == 1 && one->front().manifest);
@@ -315,6 +320,7 @@ void TestRestoreUpgradeCopy::commandLineRestoresTheCopy() {
     const QStringList old = versionsOf(songFile(song));
     {
         StudioDocument doc;
+        doc.setUpgradeDecider([](const QString&) { return true; });  // MG-5235
         QVERIFY(doc.attachWorkspace(song).ok());
         QVERIFY(addNote(doc));
         QVERIFY(doc.shutdown().ok());

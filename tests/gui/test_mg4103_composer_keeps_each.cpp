@@ -35,6 +35,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -320,7 +321,7 @@ void TestMg4103ComposerKeepsEach::reopenAfterCrash() {
     QVERIFY(svc2.restoreFromWorkspace());
     QCOMPARE(supplierAsked.load(), 0);  // nothing is prepared or sent on reopen
     QVERIFY2(svc2.statusText().contains(QStringLiteral("interrupted")), qPrintable(svc2.statusText()));
-    QVERIFY2(svc2.statusText().contains(QStringLiteral("nothing was sent again")), qPrintable(svc2.statusText()));  // FR-005
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("opening it sent nothing.")), qPrintable(svc2.statusText()));  // FR-005
     int approvable = 0;
     for (const auto& r : svc2.proposalRows())
         if (early.count(r.id.toStdString())) {
@@ -448,6 +449,12 @@ void TestMg4103ComposerKeepsEach::cancelKeepsStored() {
     for (const auto& [id, rev] : early) QCOMPARE(QString::fromStdString(stored(*after)[id]), QString::fromStdString(rev));
     const QString before = doc.revisionToken();
     const std::string pick = early.begin()->first;
+    // MG-2900: a change stored during the run and rejected afterwards is known to Candidate decisions, with its own record.
+    QVERIFY(early.size() >= 2);
+    const auto& [refusedId, refusedVersion] = *early.rbegin();
+    QVERIFY2(svc.rejectRow(rowOf(svc, refusedId)), qPrintable(svc.statusText()));
+    const auto known = orch::candidateDisposition(*doc.workspaceService(), ws::RevisionId::parse(refusedVersion).value());
+    QVERIFY(known.ok() && known->rejected && known->history.size() == 1 && !known->history[0].event.isNull());
     QVERIFY2(svc.approveRow(rowOf(svc, pick)), qPrintable(svc.statusText()));
     QVERIFY(doc.revisionToken() != before);
     const auto decided = record(doc);
@@ -478,8 +485,12 @@ void TestMg4103ComposerKeepsEach::editDuringRun() {
     }, &why), qPrintable(why));
     QVERIFY(doc.flushAutosave(&why));
     QVERIFY(doc.revisionToken() != runBase);
+    const auto asked = roles().size();
     model->release = true;
     waitIdle(svc);
+    // MG-4749: the answer was stored when it came, so the edit does not end the run: the other roles are asked too.
+    QVERIFY2(svc.coordinator()->status() == orch::SessionStatus::Completed, qPrintable(svc.statusText()));
+    QVERIFY2(roles().size() > asked, qPrintable(svc.statusText()));
     const auto rec = record(doc);
     QVERIFY(rec.has_value());
     std::string id, branch;
@@ -500,8 +511,8 @@ void TestMg4103ComposerKeepsEach::editDuringRun() {
     QVERIFY2(svc.statusText().contains(QStringLiteral("ws.service.stale")), qPrintable(svc.statusText()));
 }
 
-// Reader C 3: the branch changes while a request is in flight: the answer cannot be stored on the session's branch,
-// so the run stops before the next request and says why.
+// Reader C 3: the branch changes while a request is in flight: the run stops before the next request and says why.
+// MG-4749: the answer is stored on the run's own branch, no longer only listed.
 void TestMg4103ComposerKeepsEach::branchChangeStops() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -519,10 +530,11 @@ void TestMg4103ComposerKeepsEach::branchChangeStops() {
     QVERIFY2(doc.switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
     model->release = true;
     waitIdle(svc);
-    QCOMPARE(model->sent.load(), k[0]);  // nothing after the answer that could not be stored
+    QCOMPARE(model->sent.load(), k[0]);  // nothing after the answer in flight
     QVERIFY(svc.coordinator());
-    QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::Failed);
-    QVERIFY2(QString::fromStdString(svc.coordinator()->error()).contains(QStringLiteral("branch changed")), svc.coordinator()->error().c_str());
+    QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::Cancelled);
+    QVERIFY2(svc.statusText().contains(QStringLiteral("Another song or branch is open now")), qPrintable(svc.statusText()));
+    QVERIFY(!doc.draft(QString::fromUtf8(ws::kSessionDraftKey)));  // nothing on the branch shown
     // Reader K 2: the answer in flight when the branch changed is listed for approval, not lost.
     const auto rows = svc.proposalRows();
     QVERIFY2(!rows.empty(), qPrintable(svc.statusText()));
@@ -532,6 +544,13 @@ void TestMg4103ComposerKeepsEach::branchChangeStops() {
         for (const auto& row : rows) listed = listed || row.role.toStdString() == role;
         QVERIFY2(listed, role.c_str());
     }
+    QVERIFY(doc.switchBranch(QStringLiteral("main"), nullptr, &why));
+    const auto kept = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
+    QVERIFY(kept);
+    const auto record = ws::parseSessionRecord(kept->toStdString());
+    QVERIFY(record.ok());
+    QVERIFY(std::any_of(record.value().proposals.begin(), record.value().proposals.end(),
+                        [&](const auto& p) { return p.role == role && p.candidateRevision; }));
 }
 
 // Reader C 4: a session from a brief runs in two parts (the plan, its approval, the rest); during the second part the

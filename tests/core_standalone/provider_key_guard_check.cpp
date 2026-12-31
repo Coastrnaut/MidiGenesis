@@ -51,7 +51,7 @@ struct NullCommit : ClaudeConnectCommitPort {
     Status storeKey(const std::string&) override { return okStatus(); }
     Status recordConsent(const ListedClaudeModel&) override { return okStatus(); }
     Status applyProfile(const ListedClaudeModel&) override { return okStatus(); }
-    void rollback() override {}
+    mg::Status rollback() override { return mg::okStatus(); }
 };
 
 // PLANT: a connector that checks the value only after it has contacted the endpoint (one model-list request).

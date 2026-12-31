@@ -6,6 +6,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -31,6 +32,8 @@ class CredentialStore {
 public:
     virtual ~CredentialStore() = default;
     virtual std::optional<QString> read(const QString& target) const = 0;
+    // MG-4683: whether anything is stored, a damaged value included. A fault when the store cannot say.
+    virtual Result<bool> holds(const QString& target) const { return read(target).has_value(); }
     virtual Result<bool> write(const QString& target, const QString& secret) = 0;  // validates first
     virtual Result<bool> remove(const QString& target) = 0;                       // true if something was deleted
     virtual QString backendName() const = 0;
@@ -41,16 +44,41 @@ public:
 // keeps its code; its text is masked. The only other write is the connect rollback, which puts the previous value back.
 Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const QString& key);
 // MG-4060: the one way to read a stored Claude key for a request. cred.none: nothing is stored; another cred.* code: the
-// stored value is not a Claude key (it is left in place and must not be sent).
+// stored value is not a Claude key (it is left in place and must not be sent). MG-4855: kKeyStoreUnreadableCode: the store
+// could not say whether a key is stored, so nobody is asked to enter one.
+inline constexpr const char* kKeyStoreUnreadableCode = "cred.read_failed";
+std::string keyStoreUnreadableText(const std::string& reason);  // the sentence of that code, also after a removal (MG-4855)
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target);
 
-// Windows Credential Manager (CredReadW/CredWriteW/CredDeleteW, CRED_TYPE_GENERIC, CRED_PERSIST_LOCAL_MACHINE).
+// MG-4741: every platform store below asks mg::ai::credentialRefusal before it uses its backend. With MG_NO_LIVE_CALLS=1
+// only targets below "MidiGenesis/test/" reach it: any other read answers "nothing stored", and a write or delete fails
+// with cred.live_refused (specs/4741-mg-4741-credential-store-test-guard/contracts/credential-guard.md).
+
+// The system calls of the Windows store, so that tests can count them without a real store.
+class WindowsCredentialApi {
+public:
+    virtual ~WindowsCredentialApi() = default;
+    virtual std::optional<QString> read(const QString& target) = 0;
+    virtual unsigned long write(const QString& target, const QString& key) = 0;  // 0 or the Windows error number
+    virtual unsigned long remove(const QString& target) = 0;                     // 0 or the Windows error number
+    // MG-4683: whether anything is stored, a damaged value too: 0, ERROR_NOT_FOUND (1168) or another error number.
+    virtual unsigned long find(const QString& target) { return read(target) ? 0 : 1168; }
+};
+// CredReadW/CredWriteW/CredDeleteW (CRED_TYPE_GENERIC, CRED_PERSIST_LOCAL_MACHINE); null outside Windows.
+std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi();
+
+// Windows Credential Manager.
 class WindowsCredentialStore : public CredentialStore {
 public:
+    explicit WindowsCredentialStore(std::shared_ptr<WindowsCredentialApi> api = makeWindowsCredentialApi());
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Windows Credential Manager"; }
+
+private:
+    std::shared_ptr<WindowsCredentialApi> api_;
 };
 
 // MG-989 credential-store seam. Linux keeps keys in the freedesktop Secret Service (GNOME Keyring, KWallet, ...)
@@ -80,6 +108,7 @@ class SecretServiceCredentialStore : public CredentialStore {
 public:
     explicit SecretServiceCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "Secret Service"; }
@@ -100,6 +129,7 @@ class KeychainCredentialStore : public CredentialStore {
 public:
     explicit KeychainCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
     std::optional<QString> read(const QString& target) const override;
+    Result<bool> holds(const QString& target) const override;
     Result<bool> write(const QString& target, const QString& secret) override;
     Result<bool> remove(const QString& target) override;
     QString backendName() const override { return "macOS Keychain"; }
@@ -114,8 +144,15 @@ private:
 std::shared_ptr<SecretServiceBackend> makeKeychainBackend(const QString& service = QString::fromLatin1(kSecretServiceApplication));
 
 // The platform credential store: Windows Credential Manager on Windows, the macOS Keychain store on macOS, the Secret
-// Service store elsewhere.
+// Service store elsewhere. MG-4831: in a test run (MG_NO_LIVE_CALLS=1) it is a store of the same type that holds nothing, saves
+// nothing and never asks the computer's own store.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore();
+// Tests only (MG-4741): what makePlatformCredentialStore returns from now on; an empty function restores the platform's
+// own store. Lets a test open a window that names no store over a stand-in.
+void setPlatformCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make);
+// Tests only (MG-4831): a stand-in for the computer's own store, used exactly where the real one would be; an empty function
+// restores the real one.
+void setComputersCredentialStoreForTests(std::function<std::shared_ptr<CredentialStore>()> make);
 
 struct CredentialPolicy {
     QString target = kClaudeCredentialTarget;

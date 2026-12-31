@@ -9,16 +9,20 @@
 // folder (never in the workspace database, so never in a portable archive) and never in the repository. Nothing here
 // falls back to the API, another provider or offline generation, retries or resends. Never reads Claude Code's stored
 // credentials or any variable value.
+#include <QDir>
 #include <QString>
 #include <QStringList>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
@@ -29,6 +33,10 @@
 #include "midigenesis/qt/offline_watch.h"
 
 class QSettings;
+namespace mg::ws {
+class ConsentWithdrawals;
+struct ConsentSubject;
+}
 
 namespace mg::qt {
 
@@ -51,7 +59,7 @@ struct CliProgram {
     mg::ai::CliOptionalSupport support;
     bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     // MG-4116 (lead ruling 2026-12-23): where each help read in full is stored under the program file's SHA-256 and
-    // version, so a later unreadable help (read twice) is confirmed by it; empty = <temp>/midigenesis-claude-help (test seam).
+    // version, so a later unreadable help (read twice) is confirmed by it; empty = claude-help in the user's data folder, MG-4858 (test seam).
     QString helpStoreDir;
     bool helpProbed = false;        // MG-4116: probeHelp ran for this program (confirmProgram runs it when not)
     int questionMs = 20000;         // how long --version and each --help may take (test seam)
@@ -63,6 +71,7 @@ struct CliProgram {
 struct CliConsentEntry {
     std::string cliVersion, model, acceptedAt, wordingSha256;
     bool withdrawn = false;
+    std::int64_t after = 0;  // MG-4365: the last withdrawal known when it was given; stored only when above 0
 };
 
 struct CliRouteState {
@@ -75,6 +84,8 @@ struct CliRouteState {
 
 // One prepared send: what the preview shows. The outbound text is exactly what the program receives (system prompt as
 // --system-prompt, user text on standard input).
+inline constexpr const char* kCliStoppedBeforeStart = "cli.stopped";  // MG-4805: Stop came before Claude Code was started
+
 struct CliSendPreview {
     std::string projectId;
     QString projectDir;
@@ -86,6 +97,11 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    // Ruling 488: a send for a new song that has no folder yet (the new-song window). Its answer is kept in `projectDir`, so it asks
+    // whether saving works and whether that place can be written; any other send wants a song with a folder (ruling 369).
+    bool answerKeptBesideSongs = false;
+    std::function<Status()> lastCheck;  // MG-4805: the sender's last look, asked directly before the call is counted and started
+    std::string proofRecordProblem;    // MG-4775: why the proof sends left are not known (the record can't be read)
     bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
@@ -105,7 +121,31 @@ struct CliSendOutcome {
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
     std::string keptReply;             // MG-4260: the text of that reply, for showing it only
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
+    bool callRecordLost = false;       // MG-4774: the send ran, but its line in calls.jsonl could not be written
 };
+
+// MG-5228: a Claude Code call that was started and has no end in the records: the studio stopped while it ran, or its record was lost.
+struct CliOpenCall {
+    std::string startFile;  // the started.jsonl it is in (UTF-8 path)
+    std::string id, verb, model, at;
+    std::int64_t callNumber = 0;
+    bool mock = false;
+    bool newSong = false;  // sent for a song that had no folder yet
+};
+struct CliOpenCalls {
+    std::vector<CliOpenCall> calls;  // oldest first
+    bool unreadable = false;         // a record can't be read: there may be more
+};
+// The open calls of the song `projectId` under `dataDir`, and those of songs without a folder. A call that still runs, here or in
+// another window, is not among them. Reads only.
+CliOpenCalls openCliCalls(const QString& dataDir, const std::string& projectId);
+// The person closed the notice that named them: they are not named again. A line that can't be written names a call once more.
+void cliCallsTold(const CliOpenCalls& read);
+// MG-5354: the calls recorded under `dataDir` for the New song window's own number belong to the song `storedSong` from now on (one line
+// with that number, no title and no path). Nothing is written when that window called nothing. False: the line couldn't be written.
+bool cliCallsStoredAs(const QString& dataDir, const std::string& projectId, const std::string& storedSong);
+// The notice (its first line is the title); empty when there is nothing to show. `onlyOnce`: the window notes that they were told.
+std::string cliOpenCallsText(const CliOpenCalls& read, bool onlyOnce);
 
 class CliStudioRoute {
 public:
@@ -113,10 +153,22 @@ public:
     CliStudioRoute(QString settingsFile, QString dataDir);
     ~CliStudioRoute();
 
-    Status load();  // a missing file is the default state (not chosen)
+    Status load();  // a file that was never there is the default state (not chosen); one that is gone is a problem (MG-4833)
+    // MG-4833: the person's decision to go on without the old settings: it is recorded beside the file, an unreadable file is kept
+    // under another name, and default settings are saved (Claude Code off, no cap, 0 calls). Nothing is replaced when the file can be
+    // read after all (cli.settings.read_again).
+    Status startNewSettings();
+    // MG-4793: why the settings file cannot be read (cli.settings.unreadable: a newer version wrote it, damaged, cannot be opened, a
+    // value that is not allowed; MG-4833: gone, although other records show that it was there). While it is set the route is off, choose(true), setSettings, recordConsent and the sends are refused
+    // with it, and nothing writes the file. Each of these actions reads the file again first, so a repaired file counts at once. A send
+    // reads it again right before the start and counts from there; the stored count of calls never goes down.
+    const std::optional<Error>& settingsProblem() const { return problem_; }
+    // Chosen, or perhaps chosen: the file cannot be read and does not say "off". Then no other AI takes its place (no silent switch).
+    bool chosenOrUnknown() const { return state_.chosen || (problem_ && !problemSaysOff_); }
     Status save() const;
     const CliRouteState& state() const { return state_; }
     QString proofBudgetFile() const;
+    QString proofCountFile() const;  // MG-4775: beside the settings; empty without a settings file
     QString settingsFile() const { return settingsFile_; }
 
     // ---- choice and settings (the AI settings) ----
@@ -154,7 +206,7 @@ public:
     // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
     void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
-    // program; empty when not chosen.
+    // program; empty when not chosen; the settings problem while there is one (MG-4793).
     QString announcement() const;
 
     // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
@@ -163,9 +215,30 @@ public:
         "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete "
         "the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them.";
     static QString consentWording(const QString& cliVersion, const QString& model);
-    bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
+    // MG-4365: the shared consent file (consent-store.json) whose record of withdrawals this route obeys. Default: beside its
+    // own settings file. The studio sets its window's consent place.
+    void setConsentPlace(std::filesystem::path consentStoreFile);
+    const std::filesystem::path& consentPlace() const { return consentPlace_; }
+    // For the current program version, model and consentWording, and nothing took it back since. The record of withdrawals is
+    // read at every call. When this window's own entry no longer counts, the song's entry in the file is looked at: another
+    // window may have asked anew.
+    bool hasConsent(const std::string& projectId) const;
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
+    // MG-4365: `stored` is the entry in the record of withdrawals (for every song and batch over Claude Code), `cleared` the old
+    // entries of the settings file. withdrawAllConsent() gives the first error of the two.
+    struct ConsentWithdrawal {
+        Status stored = okStatus();
+        Status cleared = okStatus();
+        bool hadConsent = false;
+        bool stopped = false;  // MG-4353: a running send was ended (stopForWithdrawal)
+    };
+    ConsentWithdrawal withdrawConsents();
+    // MG-4353: after a withdrawal of everything that somebody else put into the record ("Revoke all"): the old entries of the
+    // settings file, and the running send. `cleared` and `stopped` are set.
+    ConsentWithdrawal obeyWithdrawal();
     Status withdrawAllConsent();                          // one action in the AI settings; saved
+    // The songs whose stored consent nothing took back.
+    int countConsents() const;
 
     // ---- sends ----
     // Refuses route.not_chosen, cli.not_connected, what confirmProgram refuses (MG-4116), cli.request_too_large (before the
@@ -179,11 +252,23 @@ public:
     // the GUI thread; cancel() may be called from another thread.
     CliSendOutcome send(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading);
     void cancel();
+    // MG-4805: cancel() counts from here on. The window calls it when the person presses Send; a Stop between that press and the start
+    // of Claude Code then refuses with kCliStoppedBeforeStart: nothing is started or counted.
+    void forgetStop() { stopAsked_ = false; }
     // MG-4227, MG-4279: Offline or "Local only" (`by`) ends the running send. A complete answer that arrived is kept as the
     // result (cancel(), the person's own Stop, leaves it unused); otherwise the send reports net.offline or net.local_only and
     // that it may be charged. send() calls it itself when the check says so while Claude Code runs; the Models panel at once.
     void stopForOffline(NetworkHold by);
+    // MG-4353: the person took the consent back in this window: the running send ends in the same way, with its own reason
+    // (consent.revoked). False: none was running.
+    bool stopForWithdrawal();
     bool sending() const { return sending_.load(); }
+    // MG-4707 FR-004: true after a call record could not be written to calls.jsonl, until a later write of it succeeds
+    // (tried again at the next send); send refuses with persistence.paused meanwhile (and while the studio's paid-work
+    // check says the song cannot be saved).
+    bool callRecordFailed() const { return recordFailed_.load(); }
+    // MG-5228: writes the kept call record now; its file when that still fails (empty while another thread is writing it), else nothing.
+    std::optional<QString> saveKeptRecord(std::chrono::milliseconds wait);
 
     // ---- MG-3662: automatic usage reader ----
     // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
@@ -194,7 +279,13 @@ public:
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     // MG-4439: when a person sets `*stop`, the reading ends (a running program within about 250 ms) with cli.usage.read_stopped; it is
     // logged, and it is no failed reading of the login. One reading at a time per route; a second caller waits for the first.
-    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr);
+    // MG-4858: `pastLimit`: the person asked to read past a refused limit, so figures from before this call are not used while it holds.
+    // `fullNotBefore`: see readUsageFull().
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr,
+                                           bool pastLimit = false, std::optional<std::int64_t> fullNotBefore = std::nullopt);
+    // MG-4573 (ruling 356): readUsage() for one reading in which a shared reading without a five-hour figure, or one read
+    // before `notBefore` (seconds), counts as none, so a usage report is started (the factory's full reading).
+    Result<mg::ai::UsageReading> readUsageFull(std::int64_t notBefore);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
     // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as
@@ -210,15 +301,27 @@ public:
     // midigenesis-claude-usage-shared-v3.json is taken over once by the login it names), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
-    // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
-    // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
+    // shared file (no /usage read); nullopt when the reply has no usable event. The folder lies in the user's own
+    // data (MG-4858) unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-4858 (ruling 332): only the limits that refused this reply go into the login's record (a batch without the usage reader).
+    void keepRefusedLimits(const std::string& rawStream);
     // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
-    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
-    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    // figures (no usage read starts): cli.usage.extra_usage for 24 h after extra usage was reported, or the unreadable-state
+    // refusal when the file cannot be read. MG-4858: a record of an earlier version in the temporary folder is taken over first;
+    // cli.usage.state_missing when the login's record was lost, until a reading succeeds. nullopt: no hold.
     std::optional<Error> storedUsageHold() const;
+    // MG-4858: the last look before a paid start, for every way to start Claude Code (the send window, the factory on the command line,
+    // the Run page, the Ask view): the stored hold once more, then, under the write lock, the used mark and the record. A refusal starts nothing.
+    std::optional<Error> recordStart() const;
+    // MG-4858: the folder of the usage holds: in the user's own data (`dataRoot`; "" when the system names none), and the temporary folder
+    // only while no live call is allowed.
+    static QString usageHoldsFolder(bool liveCallsAllowed, const QString& dataRoot);
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    // MG-5236: called once per readUsage() that has waited 5 s for another usage reading of this computer, with one line that says so.
+    void setUsageWaitNote(std::function<void(const std::string&)> f) { usageWaitNote_ = std::move(f); }
+    void setOldUsageFolder(const QString& dir) { oldShareDir_ = dir; }  // test seam (MG-4858), beside setUsageShareFolder only
     // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
     // default: this process. Names only; no value is read.
     void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
@@ -245,25 +348,49 @@ public:
     void recordRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d);
 
 private:
+    struct Stored {
+        CliRouteState state;
+        QStringList log;
+        bool saysOff = false;  // of an unreadable file of this version: its text still holds "chosen": false
+        bool missing = false;
+    };
+    std::optional<Error> readStored(Stored& out) const;
+    std::optional<Error> storedNow(Stored& out) const;  // the file as it is now, or this window's settings when there is none
+    bool usedBefore() const;  // MG-4833: other records, or this window, show that there was a settings file
+    Status write(const CliRouteState& state, const QStringList& settingsLog) const;
     std::int64_t now() const;
-    mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
+    mg::ws::ConsentWithdrawals& withdrawals() const;
+    static mg::ws::ConsentSubject subjectOf(const std::string& projectId);
+    CliRouteState stateNow() const;
+    static std::int64_t highestNote(const CliRouteState& state);
+    bool stillStands(const CliRouteState& state, const std::string& projectId, const CliConsentEntry& c) const;
+    Status clearConsents();
+    mg::ai::SendFacts facts(const CliRouteState& state, const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
-    void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
-    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason);  // MG-3929, MG-4108
+    void logShareWriteFailure(const std::string& error, std::int64_t at) const;  // MG-3929
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason) const;  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 
     QString settingsFile_, dataDir_;
+    std::filesystem::path consentPlace_;
     CliRouteState state_;
     std::optional<CliProgram> program_;
     QStringList settingsLog_;
+    std::optional<Error> problem_;  // MG-4793; set on the window's thread only
+    mutable std::atomic<bool> seen_{false};  // MG-4833: this route has seen or written the settings file
+    mutable std::mutex stateMutex_;  // MG-4793: a send reads state_ and problem_, and counts, beside the window's thread
+    bool problemSaysOff_ = false;
+    bool shownIsOld_ = false;        // MG-4793: the settings page may still show values from while the file could not be read
     bool sessionStopped_ = false;
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
     int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
-    QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    QString shareDir_;                   // MG-3929 (empty: the user's own data, MG-4858)
+    QString oldShareDir_;                // MG-4858
+    std::function<void(const std::string&)> usageWaitNote_;  // MG-5236
     int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
     // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
     std::int64_t chargedFailures_ = -1;
@@ -271,7 +398,26 @@ private:
     int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
     std::string usageLoginKeyNow() const;
     QString usageStatePath() const;                     // MG-4198: <share folder>/midigenesis-claude-usage-state-v4-<hash>.json
-    std::optional<Error> prepareUsageState();           // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    std::optional<Error> prepareUsageState() const;     // MG-4858: takeOverOldUsage, then prepareOwnState
+    std::optional<Error> prepareOwnState() const;       // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    // ---- MG-4858: the record outlives the temporary folder, and a lost one is not "no hold" ----
+    QString oldUsageFolder() const;                     // where earlier versions kept it: the temporary folder ("": none)
+    // Takes that record and its notes over when they are new to this folder; of each field the stricter value counts.
+    // A refusal when it cannot be read or stored.
+    std::optional<Error> takeOverOldUsage() const;
+    std::optional<Error> takeOver(const QString& from, const std::string& fromKey) const;  // one place and one key of it
+    std::string loginFolderNamed() const;  // MG-4944: CLAUDE_CONFIG_DIR as the program would get it
+    bool makeShareFolder() const;
+    QString usedMark() const;                           // beside the share folder: this login had a record
+    bool noteUsed() const;                              // false: it could not be written
+    mg::Error unreadableState(const QString& file, const std::string& why) const;  // notes the login as used: removing the file is not "no hold"
+    bool loginUsedBefore() const;                       // any sign of earlier calls of this login; true when it can't be told
+    mg::ai::SharedUsage newRecord() const;              // readAnew when loginUsedBefore()
+    Error lostRecord() const;
+    std::optional<Error> holdInRecord() const;          // storedUsageHold without the takeover
+    // Limits of a reply are kept in this program first, so one that cannot be written holds its next send too. True: there are some.
+    bool rememberRefusedLimits(const std::string& rawStream) const;
+    void storeRefusedLimits();
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
@@ -281,9 +427,15 @@ private:
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
+    std::atomic<bool> recordFailed_{false};  // MG-4707 FR-004
+    std::timed_mutex recordMutex_;            // MG-5228: the two below; the window saves the record too
+    QString pendingRecordFile_;               // MG-4707: the call record not written yet, tried again before the next send
+    std::string pendingRecord_;
     std::atomic<NetworkHold::Reason> stoppedBy_{NetworkHold::None};  // MG-4227: the mode that stopped the running send
+    std::atomic<bool> stoppedByWithdrawal_{false};                   // MG-4353
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
+    std::atomic<bool> stopAsked_{false};  // MG-4805: cancel() since the last send ended or forgetStop()
     NetworkCheck offline_;  // MG-4104
     std::function<bool()> modeChosen_;  // MG-4110
 };
@@ -292,6 +444,11 @@ private:
 // every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
 // `check` is unset or holds nothing back.
 std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4944: the text that names a Claude Code login: the real path of its settings folder, one for every spelling; empty for the default
+// folder. `named` is CLAUDE_CONFIG_DIR (empty: not set).
+QString claudeLoginFolder(const QString& named, const QString& home = QDir::homePath());
+// The login keys that earlier versions made from the text itself, for the spellings that can be told from `named`; not the key of today.
+std::vector<std::string> usageEarlierLoginKeys(const QString& named, const QString& home = QDir::homePath());
 // MG-4104, MG-4279, MG-4379: what the stored network mode says about Claude Code. Offline and Local only hold it back, and so
 // does a mode that is lost or cannot be read. Only a window whose person never chose a mode keeps the old route (MG-4110).
 NetworkHold networkHoldFrom(QSettings& s);
@@ -299,6 +456,8 @@ NetworkHold networkHoldFrom(QSettings& s);
 // Claude Code had started, so the call may be charged (one text for the factory's calls and the single sends).
 mg::ai::ProviderFailure offlineStopped(bool started, NetworkHold by);
 
+// MG-4707, ruling 488: why a Claude Code send must wait now (nothing is sent), or nothing. Any thread.
+std::optional<Error> cliAnswerHold(const QString& projectDir, bool answerKeptBesideSongs);
 // MG-4373: saves what call `callNumber` brought as a new file replies/call-N<ending> below `folder` and returns its path, "" when
 // it could not be saved. A file that is there is never replaced or renamed: the number comes from the user's settings and the
 // files lie in the song's folder below the data folder, so a number can come again (lost settings, two studio programs). The name is then call-N-2,

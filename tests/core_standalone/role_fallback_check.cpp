@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/mgl/compiler.h"
@@ -248,10 +249,17 @@ MG_TEST_MAIN(role_fallback_check) {
         check(a.prov.fallbackCode == kFallbackRefusal, "refusal: refusal");
         a = ask(reply(true, "not json", ai::StopReason::EndTurn, "end_turn"));
         check(a.prov.fallbackCode == kFallbackInvalidAnswer, "non-JSON: invalid_answer");
+        auto m = reply(false, "", ai::StopReason::EndTurn, "end_turn");
+        m.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "response.malformed_json", "not JSON (mock)");
+        a = ask(m);
+        check(a.prov.fallbackCode == kFallbackInvalidAnswer, "non-JSON refused by the reply check: invalid_answer");
         auto s = reply(false, "", ai::StopReason::None, "");
         s.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "server error (mock)", 500);
         a = ask(s);
         check(a.prov.fallbackCode == kFallbackProviderFailure && a.prov.stopReasonRaw.empty(), "server error: provider_failure");
+        s.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, ai::kRateLimitWaitCode, "the provider asked to wait (mock)");
+        a = ask(s);
+        check(a.prov.fallbackCode == kFallbackProviderFailure, "MG-4822: a pause that the provider asked for is not the person's spent budget");
         a = ask(reply(true, kAnswer, ai::StopReason::EndTurn, "end_turn"), 1);
         check(a.prov.fallbackCode == kFallbackBudget && a.sends == 0, "call budget spent: budget, nothing sent");
         a = ask(reply(true, kAnswer, ai::StopReason::EndTurn, "end_turn"));

@@ -11,7 +11,11 @@
 // (MG-4131). One rule with MG-4260 (its spec, FR-023 to FR-025): the person sees the whole paid reply in the panel, and no
 // call record and no budget journal holds its words (transcripts are off). Planted faults: the box stays empty (the checks
 // drop the words); the words are written to a record. Not a real model.
+// MG-4969 (otherModelIsNamed): the connection is pinned, and a whole answer comes from another model, without a name, or from
+// the pinned model under its dated name. The verb panel and the brief editor name both models and keep the answer unused, and the
+// next Send stops before the adapter. Its cost follows rulings 452, 454 and 455. Planted fault: the pin isn't looked at.
 #include "mg_test_main.h"
+#include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QSettings>
@@ -22,9 +26,11 @@
 #include <memory>
 #include <mutex>
 
+#include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
+#include "brief_editor.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/provider.h"
@@ -44,9 +50,16 @@ namespace ar = mg::ai::apiroute;
 
 namespace {
 
-constexpr const char* kServed = "claude-test-model-served-by-mock";
+constexpr const char* kServed = "claude-test-model-20260901";  // the asked model with its date, so its price is known (MG-4969)
 constexpr const char* kWords = "secret-words-of-the";
-const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
+// MG-5231 (replaces "only in this window" for the Claude API): the file beside the call record that holds the whole answer.
+QString savedIn(const QString& file) {
+    return QStringLiteral("The full reply is saved in %1. You can show or copy it below.").arg(QDir::toNativeSeparators(file));
+}
+std::string bytesOf(const QString& file) {
+    QFile f(file);
+    return f.open(QIODevice::ReadOnly) ? f.readAll().toStdString() : std::string("(can't be read)");
+}
 
 qt::StudioProviderPrefs prefs() {
     qt::StudioProviderPrefs p;
@@ -81,8 +94,9 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-enum class Reply { CutOff, HiddenCharacter, BrokenStream };
+enum class Reply { CutOff, HiddenCharacter, BrokenStream, Whole };
 std::string replyText(Reply kind) {
+    if (kind == Reply::Whole) return "CHART (mock) secret-words-of-the-reply";
     if (kind != Reply::HiddenCharacter) return "CHART (mock) secret-words-of-the-re";
     std::string whole = "CHART (mock) secret-words-of-the-reply";
     return whole.insert(6, "\x07");
@@ -105,15 +119,17 @@ public:
         }
         out.ok = true;
         out.isMock = true;
-        out.model = kServed;
+        out.model = served;
         out.stopReason = ai::StopReason::EndTurn;
         out.text = replyText(kind_);
         if (kind_ == Reply::CutOff) out.stopReason = ai::StopReason::MaxTokens;
         out.usage.reported = true;
         out.usage.inputTokens = 100;
-        out.usage.outputTokens = 1000;
+        out.usage.outputTokens = outputTokens;
         return out;
     }
+    std::string served = kServed;
+    std::int64_t outputTokens = 1000;
     int calls() const {
         std::lock_guard<std::mutex> l(m_);
         return calls_;
@@ -188,12 +204,16 @@ struct Studio {
     std::optional<ws::WorkspaceService> svc;
     std::unique_ptr<AiVerbPanel> panel;
 
+    bool pinned = false;
+
     explicit Studio(Reply kind) : adapter(std::make_shared<ScriptedClaude>(kind)) {}
     QString ini() const { return d.filePath("settings.ini"); }
     bool open() {
         {
             QSettings s(ini(), QSettings::IniFormat);
-            qt::saveProviderSettings(s, settings());
+            qt::ProviderSettings connection = settings();
+            if (pinned) connection.claudePinnedModel = connection.claudeModel;
+            qt::saveProviderSettings(s, connection);
             qt::NetworkSettings n;
             n.mode = qt::NetworkMode::ApprovedRemote;
             n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
@@ -242,6 +262,8 @@ private slots:
     void cutOffReplyNotUsed() { sendOnce(Reply::CutOff, "route.api.reply_cut_off"); }
     void chainRefusedReplyKept() { sendOnce(Reply::HiddenCharacter, "response.encoding"); }
     void partOfABrokenStreamIsShown();
+    void otherModelIsNamed_data();
+    void otherModelIsNamed();
 
 private:
     void sendOnce(Reply kind, const char* code);
@@ -256,12 +278,13 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QTest::qWait(200);  // nothing more is sent later either
     QCOMPARE(s.adapter->calls(), 1);
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere),
+    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(savedIn(s.panel->keptReplyFile())),
              qPrintable(status));
-    // The person sees what was paid for, whole, and no file holds it.
+    // The person sees what was paid for, whole. Its own file holds it as it came (MG-5231); no record does.
     QVERIFY(s.panel->hasKeptReply());
     QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(kind));
-    QVERIFY2(s.panel->keptReplyFile().isEmpty(), qPrintable(s.panel->keptReplyFile()));
+    QVERIFY2(s.panel->keptReplyFile().endsWith(QStringLiteral("/replies/api-call-1.txt")), qPrintable(s.panel->keptReplyFile()));
+    QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(kind));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);  // the reply was not applied
     const Json close = lastClose(s.d.path());
     QVERIFY2(close.isObject(), "the call record has a closing line");
@@ -293,12 +316,81 @@ void TestMg4048VerbReplyRefused::partOfABrokenStreamIsShown() {
     QTest::qWait(200);
     QCOMPARE(s.adapter->calls(), 1);
     QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::BrokenStream));
+    QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(Reply::BrokenStream));
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere), qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(savedIn(s.panel->keptReplyFile())), qPrintable(status));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
     QCOMPARE(QString::fromStdString(lastClose(s.d.path())["code"].asString()), QStringLiteral("stream.incomplete"));
     const QStringList leaked = filesHolding(s.d.path(), kWords);
     QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
+}
+
+void TestMg4048VerbReplyRefused::otherModelIsNamed_data() {
+    QTest::addColumn<bool>("brief");
+    QTest::addColumn<QString>("served");
+    QTest::addColumn<int>("outputTokens");
+    QTest::addColumn<QString>("settled");
+    for (const bool brief : {false, true}) {
+        const std::string where = brief ? "brief editor, " : "verb panel, ";
+        QTest::newRow((where + "another model").c_str()) << brief << "claude-other-9" << 1000 << "uncertain";       // no price: the reservation stays
+        QTest::newRow((where + "no name").c_str()) << brief << "" << 1000 << "uncertain";                           // ruling 454
+        QTest::newRow((where + "its dated name").c_str()) << brief << QString::fromLatin1(kServed) << 1000 << "charged";  // ruling 452
+        QTest::newRow((where + "more than reserved").c_str()) << brief << "claude-other-9" << 5000 << "charged";    // ruling 455
+    }
+}
+
+void TestMg4048VerbReplyRefused::otherModelIsNamed() {
+    QFETCH(bool, brief);
+    QFETCH(QString, served);
+    QFETCH(int, outputTokens);
+    QFETCH(QString, settled);
+    Studio s(Reply::Whole);
+    s.pinned = true;
+    s.adapter->served = served.toStdString();
+    s.adapter->outputTokens = outputTokens;
+    QVERIFY(s.open());
+    ProofEPanel* editor = s.panel->proofE();
+    QVERIFY(editor);
+    const std::string head = s.svc->snapshot("main").value().revision.id.str();
+    const auto send = [&](bool again) -> QString {  // what the person reads after pressing Send
+        if (brief) {
+            editor->setSentence("a funk song at 100 BPM");
+            if (editor->prepareAiBrief() && editor->confirmSend()) return "the brief was made";
+            return editor->statusText();
+        }
+        if ((again && !s.panel->prepare()) || !s.panel->confirmSend()) return s.panel->statusText();
+        return QTest::qWaitFor([&s] { return !s.panel->busy(); }, 10000) ? s.panel->statusText() : QStringLiteral("no end");
+    };
+    const QString said = send(false);
+    QCOMPARE(s.adapter->calls(), 1);
+    const QString code = served.isEmpty() ? QStringLiteral("connect.served_model_not_reported") : QStringLiteral("connect.served_model_mismatch");
+    const QString answer = served.isEmpty() ? QStringLiteral("the answer did not name its model") : QStringLiteral("the answer came from %1").arg(served);
+    QVERIFY2(said.contains(code) && said.contains("pinned to claude-test-model; " + answer + " and was not used") && said.contains(brief ? "is not resent" : "nothing is resent"), qPrintable(said));
+    if (brief) {
+        const auto* box = editor->findChild<AiAnswerBox*>("proofEAnswerBox1");
+        QVERIFY2(box, qPrintable(said));
+        QCOMPARE(box->bytes(), replyText(Reply::Whole));
+        QCOMPARE(bytesOf(box->routeFile()), replyText(Reply::Whole));  // MG-5231: another model's answer is stored too
+    } else {
+        QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::Whole));
+        QCOMPARE(bytesOf(s.panel->keptReplyFile()), replyText(Reply::Whole));
+    }
+    QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
+    const Json close = lastClose(s.d.path()), settle = lastSettle(s.d.path());
+    QCOMPARE(QString::fromStdString(close["model_served"].asString()), served);
+    QCOMPARE(QString::fromStdString(close["code"].asString()), code);
+    QVERIFY2(settle["outcome"].asString() == settled.toStdString(), settle.dump().c_str());
+    if (settled == "uncertain") QVERIFY2(close["cost_micros"].isNull(), close.dump().c_str());
+    else QVERIFY2(settle["cost_micros"].asInt() == close["cost_micros"].asInt() && settle["cost_micros"].asInt() >= outputTokens * 50, settle.dump().c_str());
+    QCOMPARE(close["cost_unknown"].asBool(false), outputTokens == 5000);
+    QVERIFY(filesHolding(s.d.path(), kWords).isEmpty());
+
+    for (auto* parent : {static_cast<QWidget*>(s.panel.get()), static_cast<QWidget*>(editor)})  // the unsaved reply: "Discard the answer"
+        for (auto* box : parent->findChildren<AiAnswerBox*>()) box->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    const QString next = send(true);  // the same connection sends nothing more
+    QCOMPARE(s.adapter->calls(), 1);
+    QVERIFY2(next.contains("an earlier answer did not name that model; nothing was sent"), qPrintable(next));
+    QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
 }
 
 MG_QTEST_MAIN(test_mg4048_verb_reply_refused, TestMg4048VerbReplyRefused)

@@ -444,6 +444,15 @@ AI-first integration amendment (2026-12-02): the studio's AI connection route (`
 person with the MG-171 consent dialog (or the window's consent prompter) when the configured provider needs consent that
 is not recorded, and writes the grant only from that answer, on the window's thread, in the person's AI request.
 
+MG-5240 amendment (2026-12-27): what is booked when a request gives no complete usage is decided in one place,
+`keyRingCostWithoutUsage` (`src/ai/keys/key_ring.cpp`), for the window's limits, the limit of the AI verbs, the limit of a
+key, the request's cost record and batches. Three things cost nothing: a refusal on a closed list of statuses, a request that the
+program itself stops before sending, and a failed request of a batch at Claude's own address. Every other ending keeps the worst
+case, a status that nobody knows included, and so does an error that names tokens. A song's own cost record keeps the worst case
+after every request that left. The table is in
+[cost-decision.md](../../specs/5240-mg-5240-limits-count-enough/contracts/cost-decision.md). The worst case is an estimate, so no
+limit is exact. `estimateInputTokensUpperBound` counts an answer that goes back with its thinking as the service counted it.
+
 MG-654 amendment (owner decision 2026-12-04): `src/cli_ws/mcp_main.cpp` is on the allow list of
 consent-grant-user-sites-only. It is not a provider consent site: it grants only the MCP `project.mutate` capability, and
 only from the person's own `midigenesis_ws_mcp --grant-merge BRANCH` launch flag, so that `song.merge` and `song.promote`
@@ -563,7 +572,10 @@ compare-and-commit path:
 
 **No competing authority.** Two construct rules keep it that way: `workspace-writes-service-only` (only the service and
 the storage implementations call the store's write operations) and `workspace-open-hosts-only` (only the storage
-adapter, the studio document and the workspace command line open workspace databases or project locks). Every edit
+adapter, the studio document and the workspace command line open workspace databases or project locks). One more file
+is on the second rule's list: `src/gui/compose_record.cpp` opens only the `compose-calls` record, the count of paid
+requests for songs without a song folder, and never a song. Its two functions that open the record or take a lock take no
+path, only the record's own folder, so ADR 0008's single authority over songs stands (MG-5309, ruling 520). Every edit
 path is listed in the [edit-path inventory](../../tools/repo_check/data/edit-paths.md) and checked against the tree by
 `mg_repo_check edit-paths` (CTest `governance.edit_paths`). Legacy paths that do not write workspace songs remain:
 the `midigenesis` command line with `.mgproj` files, the in-memory MCP sessions of the stdio tool server, and the older
@@ -877,14 +889,18 @@ verified like any backup (`test_workspace_archive_import`). A refused import lea
 
 ### Schema upgrades
 
-Opening a workspace made by an earlier MidiGenesis version upgrades it in one transaction. Before the first upgrade
-statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
+Opening a workspace made by an earlier MidiGenesis version for writing upgrades it in one transaction. The studio asks first, whichever
+way the song is opened (`test_mg5235_ask_before_upgrade`); without the person's yes the song isn't opened and its file isn't changed.
+A command that writes, backs up or archives the song doesn't ask; it writes one line to stderr with the folder of the copy.
+Before the first upgrade statement the program writes a safety copy to `migration-backups/pre-v<from>-to-v<to>-<UTC time>-<8 hex>/`
 (`backup.sqlite` plus `manifest.json`, `mg.migration-backup/1`) and verifies it. A failure or a killed process at any
 statement leaves the workspace at its old version with every row (`core.workspace_migration_safety_standalone`,
-`test_workspace_migration`). Safety copies are never removed by the program. An older workspace is never upgraded
+`test_workspace_migration`). A song whose record of earlier upgrades was changed is refused (`ws.schema.pin`) before the
+safety copy and the first statement, so nothing in it changes (MG-4947). Safety copies are never removed by the program. An older workspace is never upgraded
 through a read-only opening: that opening is refused until the song is opened once for writing. A workspace from a newer MidiGenesis is refused
-and left unchanged; this version cannot know what a newer layout means. Restoring a safety copy is not offered in the
-studio (it is a plain database at the old version) and is not covered by an automated test.
+and left unchanged; this version cannot know what a newer layout means. **File > Restore Backup as New Workspace...** and
+`midigenesis_ws restore` make a new song from a safety copy (`test_restore_upgrade_copy`); how to get a song back into an older
+version is in [Troubleshooting](../guides/troubleshooting.md#an-older-version-of-midigenesis-doesnt-open-my-song-any-more).
 
 ### Restore procedure
 
@@ -892,13 +908,16 @@ Use this when `health` or `validate` reports damage, or when you want an earlier
 separate copy. To go back to an earlier version inside a healthy song, use **Edit > Restore version...** instead; it
 adds a new version and removes nothing.
 
-1. Check the song: run `midigenesis_ws health DIR`. Exit 5 means the stored data is damaged; exit 7 means saving is
-   refused for space or read-only reasons (free space or close the other program, then run it again; no restore
-   needed).
+1. Check the song: run `midigenesis_ws health DIR`. An older format alone is not damage: `health`
+   names the format, says what it could not check yet and exits 0. Exit 5 means the stored data is damaged or could not be
+   checked; exit 7 means saving is refused for space or read-only reasons (free space or close the other program, then
+   run it again; no restore needed), or that a newer MidiGenesis wrote the song.
 2. Keep the damaged folder exactly as it is. Close the song in the studio. Nothing in MidiGenesis repairs a workspace
    in place, and the restore below never opens the original for writing.
 3. If you need the last state that still reads, copy it out first: `midigenesis_ws export DIR --out rescue.mgproj`
-   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master.
+   (add `--revision` or `--branch` to pick an intact version). The export is a copy, never a second master. A damaged song
+   of an older format is exported from an upgraded temporary copy, and the song itself stays as it is; commands that write refuse
+   it, so do not try to upgrade it first (MG-4961).
 4. Pick the source: a backup folder listed by **File > Backup Status...**, or a `.mgarchive` file.
 5. Restore into a new folder: **File > Restore Backup as New Workspace...** or **File > Import Portable Archive as New Workspace...**.
    The backup is verified first (manifest, file hash and size, integrity, foreign keys, every object

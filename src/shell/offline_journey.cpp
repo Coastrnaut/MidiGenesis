@@ -50,19 +50,24 @@ JourneyVerdict fail(std::string code, std::string step, int actions) {
 
 const std::vector<JourneyStep>& offlineJourney() {
     static const std::vector<JourneyStep> steps = [] {
-        const std::string offline = connectionStateText(mg::ai::OfferMode::Offline, "", false, "");
+        // The announcements are the opening words of what the studio says itself (status bar, focused control, status lines);
+        // tests/gui/test_offline_journey_window.cpp walks the real window and compares them.
         std::vector<JourneyStep> s;
-        s.push_back({"start_compose_offline", "start_screen", "startComposeOffline", "start:compose_offline", {}, false, 0, "Compose offline", offline});
+        s.push_back({"start_compose_offline", "start_screen", "startComposeOffline", "start:compose_offline", {}, false, 0, "Compose offline",
+                     "You chose to compose offline."});
         s.push_back({"open_provider_studio", "provider_studio", "providerStudio", "tab:dockProviders/providerStudio", {}, false, 0, "Provider studio",
-                     "Provider studio opened"});
+                     "Provider studio"});
         s.push_back({"provider_offline_status", "provider_studio", "studioStatus", "tab:dockProviders/providerStudio", {}, true, 0,
-                     "Provider status", "Offline. Nothing is contacted."});
-        s.push_back({"new_song", "main_window", "actionNewSong", "action:actionNewSong", {}, false, 0, "New song", "New song wizard opened"});
-        s.push_back({"generate_offline", "main_window", "wizardFinish", "", {"Enter"}, false, 0, "Finish", "Song generated offline"});
-        s.push_back({"play", "main_window", "actionPlay", "action:actionPlay", {}, false, 0, "Play", "Playing"});
-        s.push_back({"save", "main_window", "actionSave", "action:actionSave", {}, false, 0, "Save", "Saved"});
-        s.push_back({"export_midi", "main_window", "actionExportProductionMidi", "action:actionExportProductionMidi", {"file name", "Enter"}, false,
-                     0, "Export production MIDI", "MIDI exported"});
+                     "Provider status", "Offline - nothing is contacted."});
+        // The offline song starts on the Create page (its first control is Compose with AI, the next one the description).
+        // The New song wizard only writes a plan; it makes no song by itself.
+        // Provider studio is a tab of the Settings window: Esc closes that window, and the description has the focus again.
+        s.push_back({"new_song", "main_window", "simplePrompt", "", {"Esc"}, false, 0, "Describe your song", "The song is empty."});
+        s.push_back({"generate_offline", "main_window", "simpleCreate", "", {"description", "Ctrl+Enter"}, false, 0, "Create song", "Song created."});
+        // Space plays outside a text field; from the description the Transport menu does it.
+        s.push_back({"play", "main_window", "actionPlay", "menu:Transport", {"P"}, false, 0, "Play/Pause", "Playing"});
+        s.push_back({"save", "main_window", "actionSave", "action:actionSave", {"file name", "Enter"}, false, 0, "Save", "Saved"});
+        s.push_back({"export_midi", "main_window", "simpleExportMidi", "", {"Alt+X", "folder", "Enter"}, false, 0, "Export MIDI", "Exported"});
         // The start item's own Alt access key comes from the start screen's table (Alt+O), not repeated here.
         for (const auto& item : startItems())
             if (item.id == "compose_offline") s[0].accessKey = item.mnemonic;

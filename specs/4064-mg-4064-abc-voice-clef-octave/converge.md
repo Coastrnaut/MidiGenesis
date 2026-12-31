@@ -28,3 +28,37 @@ plant_none.log, plant_MG_PLANT_4064.log and q1.log in the slot 5 scratch folder.
 | Constitution: Qt-free core, offline | src/mgl in mg_core, src/cli; no network | met |
 
 The checklists of this id were ticked by script earlier on 22 December; a reader still has to judge them.
+
+## Converge: 2026-12-24 (group 11 builder, first look, on 8d6b3e0d23)
+
+Outcome: converged by the builder's first look. T011 and T012 are in the tests already and pass in slot 3
+(C:/GIT/MidiGenesis-tmp/group-logs/g11/t1.log): the file above 16 MiB tells the early size check from the import's own one
+(T011), and the K:, /key, /ppq, layout-word and missing-file cases are in note_import_check (f) and the CLI script (T012).
+The converge that counts is run by another agent on the joined commit.
+
+Entry point: `midigenesis mgl import FILE.abc|FILE.json --out PLAN.mgl` = src/cli/main.cpp:3716-3718 -> src/cli/mgl_cli.cpp:1444
+-> :1280 cmdImport -> :1285-1297 size before reading -> :1301 importSong (src/mgl/note_import.cpp:318) -> ABC reader
+(src/mgl/abc_reader.cpp:393-397 octave words; :269, :273, :277 places) -> buildSong / placeHeader (note_import.cpp:106-133).
+Tests (label tier_gate): cli.mgl_import_abc_clef_octave, backlog.cap_0220.ac01_abc_json_import_via_mgl, cli.mgl_import.
+
+| Item | Test | Product plant (C:/GIT/MidiGenesis-tmp/spec-handover) |
+|---|---|---|
+| FR-001 octave word refused at its V: line, nothing written | cli.mgl_import_abc_clef_octave, backlog.cap_0220.ac01_abc_json_import_via_mgl | planted-4064-octave-word-accepted.patch: both red |
+| FR-002 plain clefs and layout words as today | backlog.cap_0220.ac01 (b): treble, bass, alto, tenor, perc, none, middle=c, stafflines=5, stem=up | octave-word-accepted does not touch it; no separate plant (a refusal of a plain clef would fail (b)) |
+| FR-003 header refusals name the line / path | backlog.cap_0220.ac01 (d), (d2), (d3), (e), (e2), (e3); cli script M:/Q: | planted-4064-header-no-place.patch: both red |
+| FR-004 size refused before reading, exit 4, nothing written | cli.mgl_import_abc_clef_octave (16 MiB + 1 case: exit 4 not 3) | planted-4064-size-read-first.patch: red |
+| FR-005 accepted imports keep their plan text | backlog.cap_0220.ac01, cli.mgl_import | none needed (unchanged behaviour) |
+| FR-006 docs and contract | docs/mgl/README.md, contracts/ | by reading |
+| FR-007 offline, CLI test with planted verdict | cli.mgl_import_abc_clef_octave | as above |
+| SC-001..SC-004 | as FR-001, FR-002, FR-003, FR-004 | as above |
+
+Acceptance on the person's way: PATH `midigenesis mgl import song.abc --out song.mgl`. INPUT an ABC tune with `V:1 treble-8`.
+SEES exit 4 and `'treble-8' changes the octave the voice sounds in and is not supported` naming line 6. STORED no song.mgl.
+KILL not applicable (nothing written on refusal; one write on success). NOT `V:1 treble` imports as `V:1`.
+TEST cli.mgl_import_abc_clef_octave.
+
+## 2026-12-30, second look at the joined text
+
+Read at b40115a3d4 on 2026-12-30 by an agent that built none of this feature. The section above comes from 81f7565d4c. Lines today: src/cli/mgl_cli.cpp:1563 -> :1400 cmdImport;
+src/mgl/abc_reader.cpp:393-398 octave words. cli.mgl_import_abc_clef_octave, backlog.cap_0220.ac01_abc_json_import_via_mgl and
+cli.mgl_import Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log. No gap found.

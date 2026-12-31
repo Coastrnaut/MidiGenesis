@@ -55,6 +55,9 @@ struct ClaudeCliConfig {
     std::function<mg::ai::ProviderFailure(const std::string& transmitted)> checkTransmitted;
     // MG-4574 test seam: appended to the built command line (the factory sets it only for its fake program).
     std::vector<std::string> testExtraArgs;
+    // MG-4698 test seam (the factory sets it only for its fake program): 0 none, 1 the job step reports failure while the
+    // program runs, 2 the runner first waits up to 5 s for the program to end by itself, then the job step reports failure.
+    int testJobFail = 0;
 };
 
 enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused, Continued };

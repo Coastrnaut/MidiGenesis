@@ -17,14 +17,14 @@
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined (outside reader, gate 9, 2026-12-27: US1 scenario 4 had no When; repaired; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 5: met, spec.md:62-63)
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [X] All functional requirements have clear acceptance criteria (reader ae11, 2026-12-23: wrong, FR-009 had no scenario; repaired as US1 scenario 4, for a second look) (gate 4c review 2026-12-25: outside second look: US1 scenario 4 covers FR-009 (Notice status name, Tab to Refresh notice))
+- [x] All functional requirements have clear acceptance criteria (gate 4c review 2026-12-25: US1 scenario 4 covers FR-009) (outside reader, gate 9, 2026-12-27: FR-010 had no scenario and no SC; repaired; read again by the outside reader at 0222b26188, judge-g10-closeouts.md no. 6: met, scenario 5 and SC-007)
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification

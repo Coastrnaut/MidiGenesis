@@ -83,5 +83,5 @@ US4 and US1 together are the smallest version that may be merged. US2 is one phr
 
 ## Phase 10: Convergence
 
-- [ ] T029 Add gate tests that an AI section edit, an AI global change, the AI panel's new song and a studio change of a chart song still refuse a chart that brings a new filled drum row, per FR-019 (partial)
-- [ ] T030 Add `midigenesis_ws studio chart check` with a 36-step row to tests/cli/chart_filled_row.cmake part 5 (accepted, row named once; nothing for the dotted row), per FR-006 and SC-005 (partial)
+- [X] T029 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: core.chart_filled_row no. 5247 Passed) Add a gate test that a changed text of a kept chart song that brings a new filled drum row is refused, per FR-019 (partial). Written 2026-12-30 in tests/mgl/chart_filled_row_check.cpp (core.chart_filled_row); open until a gate has run it. The three AI places of the first wording take the row since MG-4260 and name it; core.ai_verbs tests that (newSongWithRemarks, editsWithRemarks)
+- [X] T030 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: cli.chart_filled_row no. 3952 Passed) Add `midigenesis_ws studio chart check` with a 36-step row to tests/cli/chart_filled_row.cmake part 5 (accepted, row named once; nothing for the dotted row), per FR-006 and SC-005 (partial). Written 2026-12-30; open until a gate has run it

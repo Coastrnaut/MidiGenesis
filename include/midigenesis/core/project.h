@@ -14,24 +14,35 @@ namespace mg {
 
 // Project import bounds (MG-551 follow-up, 2026-12-01). The general Json::Limits default (64 MiB, 10,000,000 elements)
 // refused a 1,000,000-note project (~9,000,000 elements, over 64 MiB of indented text). The project reader has its own
-// hard bounds instead: the file and its JSON text at most 256 MiB, nesting at most 128, at most 12,000,000 elements
-// (a 1,000,000-note song with headroom; worst-case parse memory stays bounded). Larger songs use the workspace or
-// the portable archive. Every other JSON reader keeps the general default.
+// hard bounds instead: the file and its JSON text at most 256 MiB, nesting at most 128, and a number of elements that keeps
+// the parse memory of a foreign file bounded. MG-4922: in the form written here every element has its own line, at least 4
+// levels deep, so at least 7 bytes; a file of this program reaches the size limit first.
 inline constexpr std::size_t kMaxProjectFileBytes = 256u * 1024u * 1024u;
-inline constexpr std::size_t kMaxProjectJsonElements = 12'000'000u;
+inline constexpr std::size_t kMaxProjectJsonElements = kMaxProjectFileBytes / 7 + 1;
 // The JSON bounds of a project body: kMaxProjectFileBytes, depth 128, kMaxProjectJsonElements.
 Json::Limits projectJsonLimits();
+// MG-4922: 1 MiB = 1048576 bytes, rounded up to a tenth ("64.1 MiB"), so a size above a limit never reads like the limit.
+std::string mebibytesText(std::uint64_t bytes);
+// MG-4922: refuses the text of a project file that loadProject would refuse for its size. Asked before anything is written.
+// Error project.too_large, with size and limit.
+Status checkProjectText(const std::string& text);
+// Tests only: the size limit for writing project files, kept edits and journal records and for the part of a journal that is
+// read. 0 sets kMaxProjectFileBytes again.
+void setProjectFileLimitForTest(std::size_t bytes);
 
 // MG-4263 (FR-012): the entry of the song that only its stored versions keep: which questions of an earlier limited merge the
 // person has answered. It is in no project file and no export folder.
 inline constexpr const char* kStoredVersionsOnlyKey = "merge.decided";
 Composition withoutStoredOnly(Composition c);
 
-// Project file = canonical composition JSON wrapped with a format header and content hash.
+// Project file = canonical composition JSON wrapped with a format header and content hash. Error project.too_large (nothing
+// is written) as checkProjectText.
 Status saveProject(const std::string& path, const Composition& c);
 // The exact bytes saveProject writes (format header line + canonical body), for callers that write elsewhere (MG-332).
 std::string projectText(const Composition& c);
+std::string projectText(const Composition& c, const std::string& mglPlan);  // as saveProject with a plan, below
 Result<Composition> loadProject(const std::string& path);
+Result<Composition> loadProjectText(const std::string& text);  // the bytes of a project file (MG-5271)
 // MG-1398: the same file with the MGL plan text it was compiled from in the header line ("mglPlan"). The composition and
 // its content hash are unchanged and readers that do not know the field ignore it; an empty plan writes the plain file.
 Status saveProject(const std::string& path, const Composition& c, const std::string& mglPlan);
@@ -88,9 +99,16 @@ private:
 
 // Append-only journal of full snapshots. Each record is length-prefixed and hashed; a torn tail
 // record (simulated crash) is ignored on recovery and the last complete snapshot is returned.
+// MG-4496: append() writes nothing when the song equals the last record. Above kRecoveryTrimBytes it replaces the file, in one
+// step, by the newest whole record and the new one. A file above kMaxProjectFileBytes is read from its end. Error
+// journal.too_large: the song alone could not be read back, by its bytes or by the element limit of a project file (ruling 510, R2).
+inline constexpr std::uint64_t kRecoveryTrimBytes = 64u * 1024u * 1024u;
 class RecoveryJournal {
 public:
-    explicit RecoveryJournal(std::string path) : path_(std::move(path)) {}
+    // `readLimits`: what reading takes back (maxBytes of the file's end, then the song's JSON by these limits); append() refuses a song
+    // that they couldn't give back (FR-007). The product uses projectJsonLimits(); tests make them small.
+    explicit RecoveryJournal(std::string path, Json::Limits readLimits = projectJsonLimits())
+        : path_(std::move(path)), limits_(readLimits) {}
     Status append(const Composition& c);
     Result<Composition> recoverLatest() const;
     Status clear();
@@ -98,6 +116,7 @@ public:
 
 private:
     std::string path_;
+    Json::Limits limits_;
 };
 
 }  // namespace mg

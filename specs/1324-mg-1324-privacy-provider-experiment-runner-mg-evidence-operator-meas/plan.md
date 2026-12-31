@@ -128,6 +128,8 @@ A scratch worktree, 23 December 2026, Release build of mg_evidence and the helpe
 - SC-005: 1,000 made-up JSON files (2.2 MB, no leak) are scanned in 0.6 to 1.6 s once they have been opened before. Freshly
   written files took 18.3, 11.3, 9.3 and 8.3 s on a machine at 100% load. A plain read of such files took 14.6, 6.7 and
   8.2 s, so the time goes to the first opening, not to the scan. A quiet machine was not available.
+  Measured again on 2026-12-30 (T036): 1,000 made-up files of 2.1 MB, opened once before, took 211, 299 and 226 ms (exit 0,
+  0 hits). Log: C:/GIT/MidiGenesis-tmp/closeout/mg1324-t036-sc005.log.
 - The planted fault zip-comment first passed all 11 tests, because the short comment is also found another way. The long
   comment was added for it; the row below is the run with that case.
 - Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/g011, listed in INDEX.txt there. Red on the old program: red-second-reading-on-70f1795ae4.log and

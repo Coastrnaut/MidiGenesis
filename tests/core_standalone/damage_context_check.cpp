@@ -10,11 +10,13 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "pass_through_reader.h"
 
 #define CHECK(x) do { if (!(x)) { std::printf("damage_context_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
 
@@ -22,52 +24,13 @@ namespace mg::ws {
 
 // T017: a reader that does not hold one version the history names, as a damaged file may (the memory store refuses such
 // a record, so the reader hides it).
-class HidingReader final : public StoreReader {
+class HidingReader final : public PassThroughReader {
 public:
-    std::unique_ptr<StoreReader> in;
     std::string hidden;
-    Result<std::optional<WorkspaceRecord>> workspace() override { return in->workspace(); }
-    Result<std::vector<BranchRecord>> branches() override { return in->branches(); }
     Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override {
         if (id.str() == hidden) return std::optional<RevisionRecord>{};
         return in->revision(id);
     }
-    Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override { return in->latestCheckpoint(branch); }
-    Result<std::uint64_t> maxSequence() override { return in->maxSequence(); }
-    Result<std::vector<EventRecord>> events(std::size_t limit) override { return in->events(limit); }
-    const BlobStore& blobs() override { return in->blobs(); }
-    Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return in->session(id); }
-    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return in->task(id); }
-    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return in->candidate(id); }
-    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return in->proposal(id); }
-    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return in->decisions(limit); }
-    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return in->attempt(id); }
-    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override { return in->attempts(state, limit); }
-    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return in->candidateForAttempt(id); }
-    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override { return in->proposals(status, limit); }
-    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) override { return in->journalEntry(attempt); }
-    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return in->attemptsForSession(session); }
-    Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return in->providerBudget(id); }
-    Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view sessionLabel) override { return in->sessionBudget(sessionLabel); }
-    Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) override { return in->roleBudgets(session); }
-    Result<std::vector<ProviderBudgetRecord>> sessionBudgets() override { return in->sessionBudgets(); }
-    Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override { return in->providerAttempt(id); }
-    Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) override { return in->providerAttempts(session); }
-    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return in->openProviderAttempts(); }
-    Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return in->providerAudit(seq); }
-    Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) override { return in->providerAuditEntries(limit); }
-    Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view sessionLabel) override { return in->providerAuditForSession(sessionLabel); }
-    Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view resultHash) override { return in->providerAuditForResult(resultHash); }
-    Result<bool> candidateExists(const CandidateId& id) override { return in->candidateExists(id); }
-    Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return in->transcriptSettings(); }
-    Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return in->transcript(seq); }
-    Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t auditSeq) override { return in->transcriptForAudit(auditSeq); }
-    Result<std::vector<TranscriptInfo>> transcriptList() override { return in->transcriptList(); }
-    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return in->expiredTranscripts(now); }
-    Result<std::vector<WorkspaceSessionRecord>> sessions() override { return in->sessions(); }
-    Result<std::vector<TaskRecord>> tasks(const SessionId& session) override { return in->tasks(session); }
-    Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) override { return in->taskDependencies(session); }
-    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return in->eventsFor(subject); }
 };
 class HidingStore final : public WorkspaceStore {
 public:
@@ -114,6 +77,48 @@ std::string dateOf(ws::UtcTime t) {
 }
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
+
+// Amendment 001: a tool may refuse in its result and not as an error, as chart.patch does. Damage named there is withheld too, a
+// refusal without damage is answered as it is.
+int refusalInAResult() {
+    const std::string damage = "ws.envelope.missing: component 'plan' is missing";
+    for (const std::string& said : {damage, std::string("chart.patch.block: the block has no such row")}) {
+        mcp::ToolRegistry tools;
+        mcp::ToolSpec spec;
+        spec.name = "chart.refuses";
+        spec.title = "Refuses";
+        spec.description = "Stand-in that refuses in its result.";
+        spec.inputSchema = Json::parse(R"({"type":"object","additionalProperties":false,"properties":{}})").value();
+        spec.outputSchema = Json::parse(R"({"type":"object","properties":{"verdict":{"type":"string"},"refusals":{"type":"array","items":{"type":"object"}}}})").value();
+        spec.capabilities = {"mgl.read"};
+        spec.handler = [&said](const Json&, mcp::ToolContext&) {
+            mcp::ToolOutcome o;
+            Json reason = Json::object();
+            reason["code"] = Json("chart.patch.refused");
+            reason["message"] = Json(said);
+            Json reasons = Json::array();
+            reasons.push(std::move(reason));
+            o.structured = Json::object();
+            o.structured["verdict"] = Json("refused");
+            o.structured["refusals"] = std::move(reasons);
+            return o;
+        };
+        const Status added = tools.add(std::move(spec));
+        if (!added.ok()) std::printf("%s\n", added.error().message.c_str());
+        CHECK(added.ok());
+        mcp::ToolContext ctx;
+        const auto answer = tools.call("chart.refuses", Json::object(), ctx);
+        CHECK(answer);
+        if (said == damage) {
+            CHECK(answer->isError && answer->text == "private.refused: This isn't available for this song. " + ws::damagedSongAdvice());
+            CHECK(answer->structured.dump().find("ws.envelope") == std::string::npos);
+            CHECK(answer->withheld.find(damage) != std::string::npos);  // the words for the person's log
+        } else {
+            CHECK(!answer->isError && answer->withheld.empty() && answer->structured.dump().find(said) != std::string::npos);
+        }
+    }
+    return 0;
+}
 
 int run() {
     ws::MemoryWorkspaceStore store;
@@ -174,6 +179,11 @@ int run() {
     // not damage: unchanged; damage without a hash: unchanged
     CHECK(ws::withDamageContext(store, "ws.service.stale", message) == message);
     CHECK(ws::withDamageContext(store, "ws.envelope.plan", "the plan is missing") == "the plan is missing");
+    // Amendment 001: what an AI is not told; the refusals of its own change stay readable.
+    CHECK(ws::tellsStoredDamage("ws.blob.corrupt: blob does not match its hash"));
+    CHECK(ws::tellsStoredDamage("candidate.record: ws.envelope.missing: component 'plan' is missing"));
+    CHECK(!ws::tellsStoredDamage("ws.blob.too_large: blob exceeds 64 MiB") && !ws::tellsStoredDamage("ws.envelope.locked: the edit changes locked material"));
+    CHECK(!ws::tellsStoredDamage("ws.envelope.plan_state: a plan is present exactly when the plan state is attached or detached"));
     CHECK(ws::isDamageCode("ws.blob.corrupt") && ws::isDamageCode("ws.envelope.state") && !ws::isDamageCode("ws.store.corrupt"));
     // FR-004: only fixed words, ids, numbers, the date and the person's names (no note or score text)
     CHECK(!has(named, "Lead") && !has(named, "not the music"));
@@ -193,6 +203,7 @@ int run() {
         CHECK(ws::withDamageContext(one, "ws.blob.corrupt", m1) == m1 + "; version #" + std::to_string(h1.revision.sequence) + " (" +
                                                                        h1.revision.id.str() + ") of " + dateOf(h1.revision.createdAt) + " UTC, its music");
     }
+    if (refusalInAResult() != 0) return 1;
     std::printf("damage_context_check: OK\n");
     return 0;
 }

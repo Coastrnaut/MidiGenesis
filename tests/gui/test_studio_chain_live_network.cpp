@@ -8,11 +8,13 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
+#include <QToolButton>
 #include <atomic>
 #include <thread>
 
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
+#include "ai_connection_wiring.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -197,6 +199,39 @@ private slots:
         // It had been sent (no cost, but true): the person never reads that it was stopped before anything was sent.
         const QString said = QString::fromStdString(list.failure.message);
         QVERIFY2(said.contains("may already have been sent") && !said.contains("before anything was sent"), qPrintable(said));
+        QCOMPARE(lm.connections, 1);
+    }
+
+    // MG-2335 FR-003 (T018): the window's own check of the local connection (Retry in the status bar) lists the models of the MOCK
+    // server while the mode allows it. After another window stored Offline the same Retry reaches nothing and says net.offline.
+    void retryOfTheLocalConnectionStopsAtOffline() {
+        QTemporaryDir d;
+        MockHttpServer lm;
+        lm.body = R"({"object":"list","data":[{"id":"test/mock-local","object":"model"}]})";
+        const QString file = d.filePath("settings.ini");
+        storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"));
+        QVERIFY(wiring && wiring->indicator());
+        qt::ChainOutcome failed;
+        failed.kind = ai::ProviderKind::LocalCompatible;
+        failed.model = "test/mock-local";
+        const auto failThenRetry = [&] {
+            failed.finished = false;
+            wiring->apply(failed);
+            failed.finished = true;
+            failed.failure = ai::makeFailure(ai::FailureKind::Network, "net.unreachable", "scripted");
+            wiring->apply(failed);
+            QTest::mouseClick(wiring->indicator()->retryButton(), Qt::LeftButton);
+        };
+        failThenRetry();
+        QTRY_VERIFY(wiring->indicator()->status().state == ai::ConnectionState::Connected);
+        QCOMPARE(lm.connections, 1);
+        storeMode(file, qt::NetworkMode::Offline);
+        failThenRetry();
+        QTRY_COMPARE(QString::fromStdString(wiring->indicator()->status().failureCode), QString("net.offline"));
+        QVERIFY(wiring->indicator()->status().state != ai::ConnectionState::Connected);
+        QCOMPARE(wiring->checksStarted(), 2);
         QCOMPARE(lm.connections, 1);
     }
 

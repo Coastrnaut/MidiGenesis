@@ -1,0 +1,95 @@
+Core and full suites with the repair 2e084f4631 (macOS arm64, Clang 21, Release, Qt 6.12.1, 2026-12-28), before the two-window cases were added.
+Shortened: the lines of the tests that passed are left out here. Left out of both runs: the tests that write into the real key store.
+The two red ones of the full suite don't come from this feature: research.r6_e34 is known and not a matter of macOS;
+cli.factory_held_files is red with main's own program too, a fault in the test, repaired in 8cb22b0648.
+
+== core: ctest, 3208 lines 'Passed'
+1659/3226 Test #2925: core.revision_request ...............................................   Passed    0.13 sec
+1932/3226 Test #1105: core.candidate_store ................................................   Passed    0.16 sec
+2223/3226 Test #2716: core.inline_correction ..............................................   Passed    0.18 sec
+3190/3226 Test #2717: core.mg5278_correction_link .........................................   Passed    0.13 sec
+100% tests passed out of 3224
+
+Label Time Summary:
+
+Total Test time (real) = 559.01 sec
+
+The following tests did not run:
+	  4 - build.parallel_compile (Skipped)
+	444 - core.r7_stats_python_math (Skipped)
+	445 - core.r7_stats_python_rng (Skipped)
+	447 - core.r7_stats_python_math_forged_crt (Skipped)
+	448 - core.r7_stats_python_math_planted_5ulp (Skipped)
+	454 - core.r7_stats_power (Skipped)
+	455 - core.r7_stats_multiverse (Skipped)
+	1218 - daw.live_inventory (Skipped)
+	1220 - daw.calibration_evidence (Skipped)
+	1225 - daw.sandbox_receipt (Skipped)
+	1272 - backlog.cap_0270.ac05_packaged_start_smoke (Disabled)
+	1273 - backlog.r_idea_23204.ac01 (Disabled)
+	1287 - core.metric_baseline (Skipped)
+	1835 - research.r7_equiv_e39 (Skipped)
+	1836 - research.r7_equiv_e32 (Skipped)
+	1837 - research.r7_equiv_e50 (Skipped)
+
+== qt: ctest, 5652 lines 'Passed'
+1787/5695 Test #5367: core.revision_request ...............................................   Passed    0.06 sec
+1827/5695 Test #1906: test_revision_request_panel .........................................   Passed    0.21 sec
+1997/5695 Test #1730: test_inline_correction_panel ........................................   Passed    0.13 sec
+2030/5695 Test #5092: core.inline_correction ..............................................   Passed    0.06 sec
+2971/5695 Test #5093: core.mg5278_correction_link .........................................   Passed    0.06 sec
+3064/5695 Test #1531: test_candidate_store_sqlite .........................................   Passed    0.08 sec
+3125/5695 Test #1189: test_candidate_store ................................................   Passed    0.07 sec
+4223/5695 Test #1134: core.candidate_store ................................................   Passed    0.04 sec
+99% tests passed, 2 tests failed out of 5678
+
+Label Time Summary:
+
+Total Test time (real) = 2122.71 sec
+
+The following tests did not run:
+	  5 - build.parallel_compile (Skipped)
+	458 - core.r7_stats_python_math (Skipped)
+	459 - core.r7_stats_python_rng (Skipped)
+	461 - core.r7_stats_python_math_forged_crt (Skipped)
+	462 - core.r7_stats_python_math_planted_5ulp (Skipped)
+	468 - core.r7_stats_power (Skipped)
+	469 - core.r7_stats_multiverse (Skipped)
+	1427 - test_projectm_loader (Disabled)
+	1456 - test_sandbox (Disabled)
+	1466 - test_transcript_dpapi (Disabled)
+	1609 - fullsong.fsc_qualify_local (Skipped)
+	2772 - governance.r6_corpus_census (Skipped)
+	2797 - research.r6_e15_entry_1 (Disabled)
+	2798 - research.r6_e15_entry_2 (Disabled)
+	2799 - research.r6_e15_entry_3 (Disabled)
+	2800 - research.r6_e15_entry_4 (Disabled)
+	2884 - research.r7_helpers (Skipped)
+	2935 - governance.r6_agent_slot_cmake (Disabled)
+	2953 - governance.job_run (Disabled)
+	2999 - daw.live_inventory (Skipped)
+	3001 - daw.calibration_evidence (Skipped)
+	3016 - daw.sandbox_receipt (Skipped)
+	3141 - governance.r6_install_without_python (Disabled)
+	3142 - backlog.cap_0270.ac05_packaged_start_smoke (Disabled)
+	3146 - backlog.r_idea_23204.ac01 (Disabled)
+	3147 - release.offline_pre_acceptance (Disabled)
+	3172 - governance.r8_disposable_candidate (Skipped)
+	3233 - core.metric_baseline (Skipped)
+	3974 - governance.r6_ledger_cpp_bind_start_failure (Disabled)
+	4106 - research.r7_equiv_e43 (Skipped)
+	4109 - research.r7_equiv_e52 (Skipped)
+	4110 - research.r7_equiv_e31 (Skipped)
+	4124 - research.r7_equiv_e47 (Skipped)
+	4125 - research.r7_equiv_e47_failing_verdict (Skipped)
+	4157 - research.r7_equiv_e39 (Skipped)
+	4158 - research.r7_equiv_e32 (Skipped)
+	4159 - research.r7_equiv_e50 (Skipped)
+	4170 - research.r7_equiv_e15 (Disabled)
+	5573 - governance.qt_tests_headless (Disabled)
+	5598 - gui.studio_missing_runtime (Disabled)
+
+The following tests FAILED:
+	2877 - research.r6_e34 (Failed)                          full research tier_extended
+	3777 - cli.factory_held_files (Failed)                   tier_gate
+

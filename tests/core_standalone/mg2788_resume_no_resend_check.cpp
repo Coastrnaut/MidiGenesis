@@ -180,7 +180,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         check(r.journal->recordIncomplete(a.value(), "stream.incomplete", ws::Usage{}).ok(), "B incomplete answer");
         const RunCounts before = r.snap();
         check(r.controls->pause(r.sid, TaskActor::user()).ok(), "B pause");
-        auto res = r.controls->resume(r.sid, TaskActor::user());
+        auto res = r.controls->resume(r.sid, TaskActor::user(), true);
         check(res.ok(), "B resume");
         const RunCounts after = r.snap();
         check(before == after, "B snapshot unchanged");
@@ -189,7 +189,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         std::printf("scenario response incomplete via session controls: sends on resume %d, new requests %d\n",
                     after.senderCalls - before.senderCalls, static_cast<int>(after.attempts - before.attempts));
         // Agent resume refused (sends nothing either).
-        check(!r.controls->resume(r.sid, TaskActor::systemActor()).ok(), "B agent resume refused");
+        check(!r.controls->resume(r.sid, TaskActor::systemActor(), true).ok(), "B agent resume refused");
         check(r.snap() == after, "B refused resume changed nothing");
     }
     // Scenario C (US2): in flight at a stop, SessionControls save and close -> reopen -> resume; then the person's retry.
@@ -207,7 +207,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         check(r.controls->reopen(r.sid).ok(), "C reopen");
         check(r.journal->recover().ok(), "C journal recovery on open");
         check(r.pendingWith(a.value(), ws::Outcome::Unknown), "C in-flight request reads unknown after reopen");
-        auto res = r.controls->resume(r.sid, TaskActor::user());
+        auto res = r.controls->resume(r.sid, TaskActor::user(), true);
         check(res.ok(), std::string("C resume") + (res.ok() ? "" : ": " + res.error().code));
         const RunCounts after = r.snap();
         check(after.senderCalls == before.senderCalls && after.attempts == before.attempts && after.sent == before.sent &&
@@ -218,7 +218,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         std::printf("scenario in flight at a stop via save, reopen and resume: sends on resume %d, new requests %d\n",
                     after.senderCalls - before.senderCalls, static_cast<int>(after.attempts - before.attempts));
         // A second resume is refused and sends nothing.
-        check(!r.controls->resume(r.sid, TaskActor::user()).ok(), "C second resume refused (nothing to resume)");
+        check(!r.controls->resume(r.sid, TaskActor::user(), true).ok(), "C second resume refused (nothing to resume)");
         check(r.snap() == after, "C second resume changed nothing");
         // US2/AC2: the person's explicit retry records exactly one new request (the person's decision, not resume's).
         ws::ResolveOptions o;
@@ -240,7 +240,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         check(r.journal->recover().ok(), "D recover (the other one becomes unknown)");
         const RunCounts before = r.snap();
         check(r.controls->pause(r.sid, TaskActor::user()).ok(), "D pause");
-        auto res = r.controls->resume(r.sid, TaskActor::user());
+        auto res = r.controls->resume(r.sid, TaskActor::user(), true);
         check(res.ok(), std::string("D resume") + (res.ok() ? "" : ": " + res.error().code));
         const RunCounts after = r.snap();
         check(before == after, "D snapshot unchanged");

@@ -196,7 +196,7 @@ Result<KeptSong> keptSong(StoreReader& reader, const RevisionId& id) {
     if (!rec.value()) return R::fail("ws.archive.manifest", "the version " + id.str() + " is not in the archive");
     auto blob = reader.blobs().get(rec.value()->scoreHash, BlobKind::Score);
     if (!blob.ok()) return blob.error();
-    auto j = Json::parse(blob.value());
+    auto j = Json::parse(blob.value(), Json::ownTextLimits(kMaxBlobBytes));  // MG-4922
     if (!j.ok()) return j.error();
     auto song = compositionFromJson(j.value());
     if (!song.ok()) return song.error();

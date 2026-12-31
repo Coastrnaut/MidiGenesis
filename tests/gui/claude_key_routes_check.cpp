@@ -40,7 +40,14 @@ class CountingStore : public qt::CredentialStore {
 public:
     std::map<QString, QString> items;
     int writes = 0;
+    bool unreadable = false;  // MG-4855
+    bool deletesNothing = false;  // and a delete says that it deleted nothing, not that it failed
+    Result<bool> holds(const QString& t) const override {
+        if (unreadable) return Result<bool>::fail("cred.read_failed", "the store could not be asked (test)");
+        return items.count(t) > 0;
+    }
     std::optional<QString> read(const QString& t) const override {
+        if (unreadable) return std::nullopt;
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
@@ -49,7 +56,11 @@ public:
         items[t] = s;
         return true;
     }
-    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    Result<bool> remove(const QString& t) override {
+        if (unreadable && deletesNothing) return false;
+        if (unreadable) return Result<bool>::fail("cred.delete_failed", "the store refused the delete (test)");
+        return items.erase(t) > 0;
+    }
     QString backendName() const override { return "memory (test)"; }
 };
 
@@ -274,6 +285,18 @@ void ClaudeKeyRoutesCheck::keysPanelSaysWhatGoverns() {
     QCOMPARE(bytesOf(ledger), ledgerBytes);
     QVERIFY(store->items == items);
     QCOMPARE(store->writes, 2);
+
+    // A damaged record: the window says so, and which key and budget the studio's own sends use is still true.
+    const QString damaged = d.filePath("damaged-ledger.json");
+    QFile f(damaged);
+    QVERIFY(f.open(QIODevice::WriteOnly) && f.write("{\"keys\":") > 0);
+    f.close();
+    const QByteArray damagedBytes = bytesOf(damaged);
+    KeysPanel unreadable(vault, damaged, [] { return QString(); }, nullptr, [&] { return after; });
+    unreadable.refresh();
+    const QString u = unreadable.summaryText();
+    QVERIFY2(u.startsWith("The key-ring ledger cannot be read (") && u.contains("); nothing was changed. ") && u.endsWith(studio), qPrintable(u));
+    QCOMPARE(bytesOf(damaged), damagedBytes);
 }
 
 // US2: a wrong value stored by an older version is named before a request, on each of the three places that speak of it.
@@ -315,6 +338,33 @@ void ClaudeKeyRoutesCheck::storedValueIsNamed() {
         QVERIFY2(!route.provider && route.unavailable.contains("not a usable Claude key") && saysWhy(route.unavailable, v), qPrintable(route.unavailable));
         for (const QString& text : {state, status, gate, route.unavailable}) QVERIFY2(!mgtest::holdsPartOf(text.toStdString(), v.value), qPrintable(text));
     }
+    // MG-4855 (Z-10): the store can't be read: every place says so, and none says that no key is stored or asks for one.
+    store->items[kTarget] = kOld;
+    store->unreadable = true;
+    m.setBatchOptIn(false);
+    conn->configurationChanged();
+    {
+        AiSettingsDeps deps;
+        deps.store = store;
+        deps.settingsFile = d.filePath("settings.ini");
+        AiSettingsPage page(deps);
+        for (const QString& text : {label(page, "aiKeyState"), label(m, "apiKeyStatus"), m.providerGateReason(),
+                                    conn->peek(qt::ProviderEntryPoint::StudioComposeClaude).unavailable}) {
+            QVERIFY2(text.contains("key store can't be read right now"), qPrintable(text));
+            QVERIFY2(!text.contains("No API key") && !text.contains("No Claude key") && !text.contains("no Claude key") && !text.contains("paste") && !text.contains("connect Claude"), qPrintable(text));
+        }
+        // The same line after a removal that failed (for MG-4823): the key may still be there, and it is.
+        const QString said = page.removeKey(), line = label(page, "aiKeyState");
+        QVERIFY2(said.startsWith("The key could not be removed"), qPrintable(said));
+        QVERIFY2(line.contains("key store can't be read right now") && !line.contains("No Claude key is stored"), qPrintable(line));
+        QCOMPARE(store->items[kTarget], QString(kOld));
+        // The store deleted nothing and can't say what it holds: the text claims neither a key nor none.
+        store->deletesNothing = true;
+        const QString unknown = page.removeKey();
+        QVERIFY2(unknown.startsWith("Nothing was removed: this computer's key store can't be read right now, so it is not known whether a Claude key is stored"), qPrintable(unknown));
+        store->deletesNothing = false;
+    }
+    store->unreadable = false;
     store->items.clear();
     m.setBatchOptIn(false);
     conn->configurationChanged();

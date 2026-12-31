@@ -91,7 +91,9 @@ public:
     // staged for (MG-382 guard). Errors: ws.bridge.branch, ws.bridge.token, ws.bridge.noop, ws.service.*.
     // MG-745: `scope` is the revision record scope (default "merge"; bounded to kMaxScopeBytes).
     Result<CommitResult> merge(RevisionEnvelope merged, std::string_view baseToken, std::vector<RevisionId> parents, std::string label,
-                               const std::optional<BranchId>& origin = std::nullopt, std::string scope = "merge");
+                               const std::optional<BranchId>& origin = std::nullopt, std::string scope = "merge",
+                               const std::optional<std::string>& promoteRationale = std::nullopt,  // MG-4704: promote decision
+                               const TransactionHook& alsoInTransaction = {});
     // MG-388: the person's acceptance of a staged candidate promotion: like merge (kind merge, the candidate version as
     // the additional parent) but recorded with a `promote` decision whose rationale names the candidate's content hash.
     // MG-2547: `provider` is the candidate version's provider label; the promoted version keeps it (model credit).
@@ -107,9 +109,14 @@ public:
     // ws.bridge.token, ws.bridge.noop, ws.service.*.
     // MG-4263: a merge limited to tracks or bars that leaves part of `incoming` behind: one parent (kind approval, as
     // acceptPartial), so `incoming` is not recorded as merged; scope "partial-merge <incoming> <what>" and a merge decision.
-    // Errors: as merge.
+    // Errors: as merge. `what` is kept whole in the scope and in the decision when it has at most partialMergeRoom bytes; a
+    // longer one is cut (MG-1621: the merge writes its list of approved findings to fit).
+    static std::size_t partialMergeRoom(const RevisionId& incoming, const std::string& label);
+    // MG-4704: `promoteRationale` set: a promote decision with it, and the rejected-candidate check on `incoming`.
     Result<CommitResult> partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming, const std::string& what,
-                                      std::string label, const std::optional<BranchId>& origin = std::nullopt);
+                                      std::string label, const std::optional<BranchId>& origin = std::nullopt,
+                                      const std::optional<std::string>& promoteRationale = std::nullopt,
+                                      const TransactionHook& alsoInTransaction = {});
     Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
                                        const std::string& candidateHash, const std::string& selection, std::string label,
                                        const std::optional<BranchId>& origin = std::nullopt,

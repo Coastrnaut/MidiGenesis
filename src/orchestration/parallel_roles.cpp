@@ -402,6 +402,48 @@ bool footprintsOverlap(const Footprint& a, const Footprint& b, std::vector<std::
     return !cells->empty();
 }
 
+namespace {
+
+// MG-5362: the finished parts of a group that ends without a stored joined draft.
+struct KeptParts {
+    std::size_t finished = 0, kept = 0;           // finished = generation parts with an accepted answer
+    std::vector<std::optional<std::string>> records;  // by job index: the candidate's record hash
+    std::optional<Error> failure;                 // the first part that could not be stored
+};
+
+// Stores each finished part as a candidate, in plan order; one that fails does not stop the next. A part that has a candidate
+// already is found in the store, never stored twice. It reads the workers' answers, so parts behind the writer's place count too.
+KeptParts keepFinishedParts(ws::WorkspaceService& service, ws::IdGenerator& ids, const ws::Snapshot& base, const std::vector<RoleJob>& jobs,
+                            const std::vector<WorkerResult>& results) {
+    KeptParts out;
+    out.records.resize(jobs.size());
+    for (std::size_t i = 0; i < jobs.size(); ++i) {
+        const RoleJob& job = jobs[i];
+        const WorkerResult& w = results[i];
+        if (job.kind != JobKind::Generation || w.error || w.ingest.outcome != IngestOutcome::Accepted) continue;
+        ++out.finished;
+        auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock}, base,
+                                             w.ingest, ws::utcNow());
+        if (stored.ok()) {
+            ++out.kept;
+            out.records[i] = stored.value().recordHash;
+        } else if (!out.failure) {
+            out.failure = stored.error();
+        }
+    }
+    return out;
+}
+
+// The error that ended the group, with what was kept; unchanged when no part was finished.
+Error withKeptParts(Error e, const KeptParts& parts) {
+    if (parts.finished == 0) return e;
+    e.message += "; " + std::to_string(parts.kept) + " of " + std::to_string(parts.finished) +
+                 (parts.finished == 1 ? " finished part was kept as a candidate" : " finished parts were kept as candidates");
+    return e;
+}
+
+}  // namespace
+
 Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenerator& ids, const TaskGraph& plan, const ws::Snapshot& base,
                                      const std::vector<RoleJob>& jobs, SharedBudget& budget, const ParallelOptions& options) {
     using R = Result<BatchReport>;
@@ -459,6 +501,9 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
         for (std::size_t t = 0; t < n; ++t) pool.emplace_back(worker);
         for (auto& t : pool) t.join();
     }
+
+    // MG-5362: every way out below without a stored joined draft keeps the finished parts first.
+    const auto keepAndFail = [&](Error e) { return withKeptParts(std::move(e), keepFinishedParts(service, ids, base, jobs, results)); };
 
     // ---- single writer: batch (plan) order ----
     BatchReport report;
@@ -525,10 +570,15 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
                 break;
             }
         }
-        if (!with.empty() || !staleWith.empty() || options.storeJobCandidates) {
+        // The change on the combined draft of the results merged so far. One that no longer fits there is a conflict too, and
+        // like every conflict it is stored, also when merged results are not (ParallelOptions::storeJobCandidates).
+        std::optional<IngestResult> applied;
+        if (with.empty() && staleWith.empty()) applied = checkNotePatch(merged, job.scope, in.patch);
+        const bool fits = applied && applied->outcome == IngestOutcome::Accepted && applied->candidate;
+        if (!fits || options.storeJobCandidates) {
             auto stored = storeIngestedCandidate(service, ids, job.task, CandidateProvenance{job.role, job.providerProfile, job.model, job.mock},
                                                  base, in, ws::utcNow());
-            if (!stored.ok()) return stored.error();
+            if (!stored.ok()) return keepAndFail(stored.error());
             jr.candidateRecordHash = stored.value().recordHash;
         }
         if (!with.empty()) {
@@ -547,8 +597,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             report.jobs.push_back(std::move(jr));
             continue;
         }
-        const IngestResult applied = checkNotePatch(merged, job.scope, in.patch);
-        if (applied.outcome != IngestOutcome::Accepted || !applied.candidate) {
+        if (!fits) {
             // Disjoint by footprint but not applicable on the combined draft: keep it separate, never force it.
             jr.outcome = JobOutcome::Conflict;
             jr.conflictWith = "merged-draft";
@@ -556,7 +605,7 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
             report.jobs.push_back(std::move(jr));
             continue;
         }
-        merged = *applied.candidate;
+        merged = *applied->candidate;
         mergedFootprints.push_back(MergedEntry{job.key, in.footprint, harmonic});
         anyMerged = true;
         jr.outcome = JobOutcome::Merged;
@@ -564,14 +613,18 @@ Result<BatchReport> runParallelBatch(ws::WorkspaceService& service, ws::IdGenera
     }
     if (anyMerged) {
         auto head = service.snapshot(base.branch.name);
-        if (!head.ok()) return head.error();
+        if (!head.ok()) return keepAndFail(head.error());
         if (head.value().token.str() != base.token.str()) {
             report.baseMoved = true;
+            const KeptParts parts = keepFinishedParts(service, ids, base, jobs, results);  // MG-5362: the draft is not joined
+            if (parts.failure) return withKeptParts(*parts.failure, parts);
+            for (std::size_t i = 0; i < report.jobs.size(); ++i)
+                if (parts.records[i]) report.jobs[i].candidateRecordHash = parts.records[i];
         } else {
             auto env = ws::candidateEnvelope(base.envelope, merged, "parallel batch merge");
-            if (!env.ok()) return env.error();
+            if (!env.ok()) return keepAndFail(env.error());
             auto saved = ws::saveCandidate(service, base, "parallel/batch", env.value(), "lead", "merged draft of a parallel batch");
-            if (!saved.ok()) return saved.error();
+            if (!saved.ok()) return keepAndFail(saved.error());
             report.mergedBranch = saved.value().branch;
             report.mergedRevision = saved.value().revision.str();
             report.mergedHash = saved.value().hash;

@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/provider_profile.h"  // MG-4650: chainProfileText
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
@@ -47,7 +48,7 @@ public:
                 bad.stopReason = r.stopReason;
                 bad.stopReasonRaw = r.stopReasonRaw;
                 bad.recordedExchange = r.recordedExchange;
-                bad.refusedText = std::move(r.text);
+                bad.refusedText = answerForThePerson(r);  // MG-5293: the tool calls too
                 bad.isolationDenied = true;  // MG-4612: the record layers keep no part of it
                 return bad;
             }
@@ -140,6 +141,8 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::int64_t ProviderChain::waitBeforeSendMs() const { return budget_ ? budget_->waitBeforeSendMs() : 0; }
+std::int64_t ProviderChain::pauseBeforeNextMs() const { return budget_ ? budget_->pauseBeforeNextMs() : 0; }
 std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
     return privacy_->refusalBeforeSend(withCaching(req));
 }
@@ -165,6 +168,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     const std::uint64_t startedBefore = networkRequestsOfThisThread();
     auto outgoing = withCaching(req);
     if (outgoing.content.kind() == mg::ai::SongContent::Kind::Unstated) outgoing.content = statedContent_;  // MG-4338
+    if (!outgoing.lastCheck) outgoing.lastCheck = statedLastCheck_;  // MG-4883
     auto r = top_->send(outgoing);
     mg::ai::SendObservation seen;
     seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
@@ -205,6 +209,10 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
     out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
+    if (mg::ai::endsPlanWithoutFallback(r.failure.code)) {  // MG-4883, MG-4707
+        out.locked = r.failure.message;
+        out.lockedCode = r.failure.code;
+    }
     return out;
 }
 
@@ -396,7 +404,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
     }
     // MG-4338: asked again directly before each attempt, because a retry can wait for minutes and a mark can come meanwhile.
-    push(std::make_unique<PrivateGateProvider>(*cur), "private_check");
+    push(std::make_unique<PrivateGateProvider>(*cur, true), "private_check");
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
@@ -405,12 +413,23 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     if (o.accounts) push(std::make_unique<AccountFailoverProvider>(*cur, *o.accounts, o.accountNotices), "account_failover");
     if (o.keyRing) push(std::make_unique<mg::ai::KeyRolloverProvider>(*cur, *o.keyRing, o.prices), "key_ring");  // MG-871
     if (o.consentStore) push(std::make_unique<ConsentGatedProvider>(*cur, *o.consentStore, *o.consentRequest, consentRequired), "consent_gate");
+    // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+    // on this computer and the Claude Code subscription are not paid per request and go on.
+    const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+    // MG-4969: a paid address names the model of each answer. Without the name, the budget layers keep the worst case booked.
+    const bool pinnedRun = o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model;
+    const bool namesModel = pinnedRun || ((o.claude || paidDestination) && !mockAdapter);
     mg::ws::PersistentBudgetProvider* persistentBudgetLayer = nullptr;
     if (o.persistentBudget) {
         mg::ws::BudgetBinding binding{o.persistentBudget->sessionLabel, o.persistentBudget->role, o.persistentBudget->providerProfile,
                                       chain->planModel_};
+        if (paidDestination) {  // MG-4650
+            binding.span = o.persistentBudget->span;
+            binding.countFrom = o.persistentBudget->countFrom;  // FR-014: read again for every reservation
+        }
         chain->persistentPort_ = o.persistentBudget->port;
         auto layer = std::make_unique<mg::ws::PersistentBudgetProvider>(*cur, *chain->persistentPort_, std::move(binding), o.prices);
+        layer->expectNamedModel(namesModel);
         persistentBudgetLayer = layer.get();
         chain->persistentBudget_ = layer.get();
         push(std::move(layer), "persistent_budget");
@@ -431,24 +450,28 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
-        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
-        // on this computer and the Claude Code subscription are not paid per request and go on.
-        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
-        if (!paidDestination) limits.unconfirmed.clear();
+        if (!paidDestination) {
+            limits.unconfirmed.clear();
+            limits.songReadOnly.clear();  // MG-4650 (ruling 483): a model on this computer and Claude Code are not touched
+        }
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
-        if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
+        b->expectNamedModel(namesModel);
+        if (o.spendCount) b->shareCount(std::move(o.spendCount));  // MG-4354
+        if (paidDestination && o.songReadOnlyNow) b->setSongReadOnlyNow(std::move(o.songReadOnlyNow));  // MG-4650 (finding 12)
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
         b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
-        if (o.retryOwner == RetryOwner::DurablePolicy) {
-            RetryPolicy none;  // MG-177 loop disabled: one call per send
-            none.retryOn.clear();
-            none.maxRetries = 0;
-            b->setRetryPolicy(none);
+        if (o.spendRecorder) b->setSpendRecorder(std::move(o.spendRecorder));  // MG-1337
+        RetryPolicy retry = rateLimitOnlyPolicy(limits.maxRateLimitRetries, limits.maxRetryWaitMs);
+        if (o.retryOwner == RetryOwner::DurablePolicy) {  // MG-177 loop disabled: one call per send
+            retry.retryOn.clear();
+            retry.maxRetries = 0;
         }
+        retry.holdNextAfterRateLimit = o.holdNextAfterRateLimit;  // MG-4822: repeats nothing, whoever owns the retries
+        b->setRetryPolicy(retry);
         chain->retryOwner_ = o.retryOwner;
         chain->budget_ = b.get();
         push(std::move(b), "budget");
@@ -491,7 +514,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
     chain->audit_->declaredBudget = limits;
     // MG-1329: a chain for the pinned model is a pinned run: the audit layer keeps only answers that name that model.
-    if (o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model) {
+    if (pinnedRun) {
         auto& sel = chain->audit_->modelSelection;
         sel.selection = mg::ai::SelectionReason::Pinned;
         sel.model = sel.pinnedModel = o.claude->pinnedModel.toStdString();
@@ -519,6 +542,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (observer_) observer_(rec);
     }
     return Result<std::unique_ptr<ProviderChain>>(std::move(chain));
+}
+
+std::string chainProfileText(const ProviderChainOptions& o) {
+    const auto kind = o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const std::string name = mg::ai::providerKindName(kind);
+    const QString url = o.claude ? o.claude->baseUrl : o.local ? o.local->baseUrl : QString();
+    const QString model = o.claude ? o.claude->model : o.local ? o.local->model : QString();
+    if (model.trimmed().isEmpty()) return name;
+    const auto origin = mg::ai::canonicalOrigin(url.toStdString());
+    if (!origin.ok()) return name;
+    return name + ":" + mg::ai::deriveProfileId(kind, origin.value(), model.trimmed().toStdString());
 }
 
 }  // namespace mg::qt

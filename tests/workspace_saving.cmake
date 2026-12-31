@@ -140,6 +140,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_backup workspace_qt/test_workspace_backup.cpp)
     target_link_libraries(test_workspace_backup PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_backup PROPERTIES RUN_SERIAL TRUE)
+    mg_add_qtest(mg_qt_tests test_held_folder workspace_qt/test_held_folder.cpp)  # MG-5245
+    target_link_libraries(test_held_folder PRIVATE mg_workspace_qt)
 endif()
 
 # MG-352: migration safety - schema classification, mg.migration-backup/1 manifest and folder verification (Qt-free);

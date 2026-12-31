@@ -44,7 +44,7 @@ MetricSpec audioSpec(std::string id, std::string formula, std::string units, std
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_audio.cpp analytic PCM (sine, half silence, full-scale square, click train) and timbre-vs-composition fixtures; reference fixture previews; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_audio.cpp analytic PCM (sine, half silence, full-scale square, click train) and timbre-vs-composition fixtures; reference fixture previews; oracle tests/oracles/metric_family";
     return s;
 }
 double dbOf(double x) { return 20.0 * std::log10(x); }

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -95,8 +96,14 @@ Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path
         if (!ec && std::filesystem::exists(st) && !std::filesystem::is_regular_file(st))
             return R::fail("io.read", "not a regular file");
     }
-    std::ifstream in(pathFromUtf8(path), std::ios::binary);
-    if (!in) return R::fail("io.read", "the file cannot be opened");
+    std::ifstream in;
+    const auto file = pathFromUtf8(path);
+    const bool open = platform::tryWhileHeld({file}, [&] {  // MG-5245
+        in.clear();
+        in.open(file, std::ios::binary);
+        return static_cast<bool>(in);
+    });
+    if (!open) return R::fail("io.read", "the file cannot be opened");
     Sha256 s;
     std::vector<char> buf(std::size_t(1) << 20);
     std::uint64_t total = 0;
@@ -174,7 +181,7 @@ std::string projectTextWith(const Composition& c, const std::string& mglPlan) {
 Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
     const auto nl = s.find('\n');
     if (nl == std::string::npos) return Result<Json>::fail("project.corrupt", "missing project header");
-    auto header = Json::parse(std::string_view(s).substr(0, nl));
+    auto header = Json::parse(std::string_view(s).substr(0, nl), projectJsonLimits());
     if (!header) return Result<Json>::fail("project.corrupt", "invalid project header: " + header.error().message);
     if (header.value()["format"].asString() != "midigenesis.project")
         return Result<Json>::fail("project.wrong_format", "not a MidiGenesis project");
@@ -183,13 +190,34 @@ Result<Json> projectHeader(const std::string& s, std::size_t& bodyStart) {
     bodyStart = nl + 1;
     return header;
 }
+std::atomic<std::size_t> g_projectFileLimit{kMaxProjectFileBytes};
+
+Status saveProjectText(const std::string& path, const std::string& text) {
+    if (auto st = checkProjectText(text); !st.ok()) return st;
+    return writeTextAtomic(path, text);
+}
 }  // namespace
 
-std::string projectText(const Composition& c) { return projectTextWith(c, {}); }
+void setProjectFileLimitForTest(std::size_t bytes) { g_projectFileLimit = bytes == 0 ? kMaxProjectFileBytes : bytes; }
 
-Status saveProject(const std::string& path, const Composition& c) { return writeTextAtomic(path, projectText(c)); }
+std::string mebibytesText(std::uint64_t bytes) {
+    const std::uint64_t tenths = (bytes / kMiB) * 10 + ((bytes % kMiB) * 10 + kMiB - 1) / kMiB;
+    return std::to_string(tenths / 10) + (tenths % 10 ? "." + std::to_string(tenths % 10) : std::string()) + " MiB";
+}
+
+Status checkProjectText(const std::string& text) {
+    const std::size_t limit = g_projectFileLimit;
+    if (text.size() <= limit) return okStatus();
+    return Status::fail("project.too_large", "the project file would be " + mebibytesText(text.size()) + ", and a project file can hold at most " +
+                                                 mebibytesText(limit) + "; nothing was written");
+}
+
+std::string projectText(const Composition& c) { return projectTextWith(c, {}); }
+std::string projectText(const Composition& c, const std::string& mglPlan) { return projectTextWith(c, mglPlan); }
+
+Status saveProject(const std::string& path, const Composition& c) { return saveProjectText(path, projectText(c)); }
 Status saveProject(const std::string& path, const Composition& c, const std::string& mglPlan) {
-    return writeTextAtomic(path, projectTextWith(c, mglPlan));
+    return saveProjectText(path, projectTextWith(c, mglPlan));
 }
 
 Result<std::string> projectPlan(const std::string& path) {
@@ -212,7 +240,10 @@ Json::Limits projectJsonLimits() {
 Result<Composition> loadProject(const std::string& path) {
     auto text = readText(path, kMaxProjectFileBytes);
     if (!text) return text.error();
-    const std::string& s = text.value();
+    return loadProjectText(text.value());
+}
+
+Result<Composition> loadProjectText(const std::string& s) {
     std::size_t bodyStart = 0;
     auto header = projectHeader(s, bodyStart);
     if (!header) return header.error();
@@ -277,27 +308,47 @@ const Composition* UndoHistory::redo() {
 
 // ---------------- journal ----------------
 // Record: "MGJ1 <length> <sha256>\n<json>\n"
-Status RecoveryJournal::append(const Composition& c) {
-    std::string body = toJson(c).dump();
-    std::ofstream out(mg::pathFromUtf8(path_), std::ios::binary | std::ios::app);
-    if (!out) return Status::fail("io.open", "cannot open recovery journal");
-    out << "MGJ1 " << body.size() << " " << sha256Hex(body) << "\n" << body << "\n";
-    out.flush();
-    if (!out) return Status::fail("io.write", "journal write failed");
-    return okStatus();
+namespace {
+std::string journalRecord(std::string_view body) {
+    const std::string text(body);
+    return "MGJ1 " + std::to_string(text.size()) + " " + sha256Hex(text) + "\n" + text + "\n";
 }
 
-Result<Composition> RecoveryJournal::recoverLatest() const {
-    auto text = readText(path_);
-    if (!text) return text.error();
-    const std::string& s = text.value();
+// The last `count` bytes of the file (all of it when it is shorter). A file that another program holds is waited for (MG-5245).
+Result<std::string> lastBytes(const std::string& path, std::size_t count) {
+    using R = Result<std::string>;
+    std::ifstream in;
+    const auto file = mg::pathFromUtf8(path);
+    const bool open = platform::tryWhileHeld({file}, [&] {
+        in.clear();
+        in.open(file, std::ios::binary | std::ios::ate);
+        return static_cast<bool>(in);
+    });
+    if (!open) return R::fail("io.open", "cannot open recovery journal");
+    const auto size = static_cast<std::uint64_t>(in.tellg());
+    const auto take = static_cast<std::size_t>(std::min<std::uint64_t>(size, count));
+    std::string text(take, '\0');
+    in.seekg(static_cast<std::streamoff>(size - take));
+    in.read(text.data(), static_cast<std::streamsize>(take));
+    if (!in || static_cast<std::size_t>(in.gcount()) != take) return R::fail("io.read", "short read");
+    return text;
+}
+
+// MG-4496: a journal above the reading limit is read from its end, where the newest song stands.
+Result<std::string> journalText(const std::string& path, std::size_t limit) {
+    auto text = readText(path, limit);
+    if (!text && text.error().code == "io.too_large") return lastBytes(path, limit);
+    return text;
+}
+
+// The body of the last whole record of a journal's text; empty when there is none.
+std::string_view newestJournalBody(std::string_view all) {
     // MG-3913: a damaged or torn record does not end the search. MG-4202: length and sha256 alone decide whether a record
     // counts, whatever follows its body, and after it the search goes on right behind the body, because the next header may
     // start there when only the line break was lost. The last record that counts wins.
     // What bounds the work: a header must have its line break before the next "MGJ1 " text, and a body, which append()
     // writes as one line, must end within its line. So each line is hashed for one header at most.
     static constexpr std::string_view kMagic = "MGJ1 ";
-    const std::string_view all(s);
     std::string_view lastGood;
     std::size_t pos = all.find(kMagic);
     while (pos != std::string_view::npos) {
@@ -319,8 +370,55 @@ Result<Composition> RecoveryJournal::recoverLatest() const {
         }
         pos = next;
     }
-    if (lastGood.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
-    auto j = Json::parse(std::string(lastGood));
+    return lastGood;
+}
+}  // namespace
+
+// MG-4496: an unchanged song is not written again, and a file above the trim limit keeps its newest record and the new one.
+Status RecoveryJournal::append(const Composition& c) {
+    const std::string body = toJson(c).dump();
+    const std::string record = journalRecord(body);
+    // FR-007: a song that reading couldn't give back is refused before anything else, so a cut never drops the earlier readable song.
+    if (const std::size_t most = std::min<std::size_t>(limits_.maxBytes, g_projectFileLimit); record.size() > most)  // MG-4922: said with the sizes
+        return Status::fail("journal.too_large", "this state of the song needs " + mebibytesText(record.size()) + ", and the recovery journal can hold at most " +
+                                                     mebibytesText(most) + "; it was not added");
+    bool tooLarge = false;
+    // Ruling 510, R2: reading also counts elements. Each takes at least one byte and one more between two, so a body of n elements
+    // has at least 2n - 1 bytes: below 2 x maxElements bytes the limit can't be passed and the parse is left out.
+    if (!tooLarge && body.size() + 1 > 2 * limits_.maxElements) tooLarge = !Json::parse(body, limits_).ok();
+    if (tooLarge) return Status::fail("journal.too_large", "the song is too large for the recovery journal");
+    std::error_code ec;
+    const std::uint64_t onDisk = std::filesystem::file_size(mg::pathFromUtf8(path_), ec);
+    const std::uint64_t size = ec ? 0 : onDisk;
+    if (size >= record.size()) {
+        const auto end = lastBytes(path_, record.size());
+        if (end && end.value() == record) return okStatus();
+    }
+    if (size > 0 && size + record.size() > kRecoveryTrimBytes) {
+        // The new file replaces the old one in one step: a stop at any moment leaves one of the two whole.
+        if (const auto text = journalText(path_, limits_.maxBytes)) {
+            const std::string_view newest = newestJournalBody(text.value());
+            if (!newest.empty()) {
+                const Status st = writeTextAtomic(path_, journalRecord(newest) + record, false);
+                if (st.ok() || st.error().code == "io.folder_flush") return okStatus();  // the new file is in place
+            }
+        }
+        // Nothing whole to keep, or the file could not be replaced: add to it as usual. It is trimmed at a later save.
+    }
+    std::ofstream out(mg::pathFromUtf8(path_), std::ios::binary | std::ios::app);
+    if (!out) return Status::fail("io.open", "cannot open recovery journal");
+    out << record;
+    out.flush();
+    if (!out) return Status::fail("io.write", "journal write failed");
+    return okStatus();
+}
+
+Result<Composition> RecoveryJournal::recoverLatest() const {
+    const auto text = journalText(path_, limits_.maxBytes);
+    if (!text) return text.error();
+    const std::string_view newest = newestJournalBody(text.value());
+    if (newest.empty()) return Result<Composition>::fail("journal.empty", "no complete snapshot in recovery journal");
+    auto j = Json::parse(newest, limits_);  // the limits of a project file (projectJsonLimits() in the product), as for a saved song
     if (!j) return j.error();
     return compositionFromJson(j.value());
 }

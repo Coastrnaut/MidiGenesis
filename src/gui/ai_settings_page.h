@@ -57,6 +57,7 @@ public:
     QString replaceKey(const QString& key);
     QString testKey();  // asynchronous when a tester is set; the result arrives in keyStatus()
     QString removeKey();
+    QString stopUsingKeyFile();  // MG-4823: forgets the chosen key file and its account; the file stays as it is
     QString saveLocalConnection();
     QString removeLocalConnection();
     bool detectLocalModel();   // starts detection (AiSettingsOpened); false when one is running
@@ -94,6 +95,9 @@ private:
     void showLocalConnection();
     void post(const QString& text, bool assertive);
     void refreshKeyState();
+    QString keyFileInUse() const;             // MG-4823: its name; empty when requests do not use one
+    QString claudeWithoutStoredKey() const;   // MG-4823
+    void sayAboutKeys(const QString& text);   // MG-4823
     void onDetected(const qt::LocalDetectResult& r);
 
     AiSettingsDeps deps_;
@@ -104,12 +108,17 @@ private:
     int outputLimitRead_ = 0;        // MG-4318: when the page was opened, or as this page last set it
     qt::LocalDetectService* detector_ = nullptr;
     std::optional<qt::LocalModelOffer> offer_;
+    void enableUseDetected(bool on);
+    QString keyServer_;  // MG-4734: the server that needs its key and has one stored; the "use detected" button picks it
+    bool lookForLocalModel(const QString& pickedServer);  // empty: a first look, without any key
     bool detectedOnce_ = false;
     QFutureWatcher<qt::KeyTestResult>* keyTest_ = nullptr;  // FR-010: the destructor waits for a running test
 
     QLineEdit* key_ = nullptr;
     QLabel* keyState_ = nullptr;
     QLabel* keyStatus_ = nullptr;
+    QPushButton* stopFile_ = nullptr;  // MG-4823; shown while a key file is in use
+    QString saidAbout_;                // MG-4823: the keys that the message in keyStatus_ speaks of
     QLineEdit* pin_ = nullptr;
     QLabel* pinStatus_ = nullptr;  // MG-4318
     QLineEdit* endpoint_ = nullptr;

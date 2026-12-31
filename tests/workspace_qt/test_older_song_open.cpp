@@ -389,7 +389,7 @@ private slots:
         const QString refusedTarget = second.filePath(QStringLiteral("refused"));
         auto refused = importArchiveAsNewWorkspace(u8(altered), u8(refusedTarget), "song.db", sqliteStoreOpener());
         QVERIFY(!refused.ok());
-        QVERIFY2(QString::fromStdString(refused.error().code).startsWith(QStringLiteral("ws.")), refused.error().code.c_str());
+        QVERIFY2(QString::fromStdString(refused.error().code).startsWith(QStringLiteral("ws.archive.")), refused.error().code.c_str());
         QVERIFY(!refused.error().message.empty());
         qInfo("altered archive refused: %s", refused.error().code.c_str());
         QVERIFY(!QDir(refusedTarget).exists());

@@ -23,6 +23,8 @@ constexpr std::array<DupProbeKind, 3> kKinds = {DupProbeKind::Transpose, DupProb
 
 constexpr std::size_t kUnrelatedMinNotes = 16;  // enough notes for every representation's span set (kDupMinSpanSet)
 
+constexpr const char* kCopyTrack = "unrelated_copy";   // the track that holds the copied notes
+
 constexpr const char* kStatement =
     "Controls are advice about this guard on this album: planted copies, a baseline, palettes and the motif mask. They "
     "change no song and no order and are not a judgement of originality or merit.";
@@ -174,7 +176,7 @@ Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
             if (fit == targetSpans.end()) continue;
             for (auto& n : notes) n.start = n.start - sp.start + fit->start;
             Track copy;
-            copy.name = "unrelated_copy";
+            copy.name = kCopyTrack;
             copy.role = track->role;
             copy.channel = 5;
             copy.program = track->program;
@@ -191,9 +193,14 @@ Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
             u.label = sp.label;
             u.bar = sp.bar;
             u.barLast = sp.barLast;
+            for (const auto& p : report.pairs)
+                if (p.a == u.source && p.b == u.target) u.priorVerdict = p.verdict;
             u.outcome = "missed";
-            for (const auto& p : rep->pairs)
-                if (p.a == u.source && p.b == u.target && !p.flags.empty()) u.outcome = "caught";
+            for (const auto& p : rep->pairs) {
+                if (p.a != u.source || p.b != u.target) continue;
+                for (const auto& f : p.flags)
+                    if (u.priorVerdict == "clear" || (f.spanB && f.spanB->track == kCopyTrack)) u.outcome = "caught";
+            }
             return u;
         }
     }
@@ -468,6 +475,7 @@ Json albumDuplicateControlsJson(const DupControlsReport& c) {
     j["mask"] = std::move(mask);
     Json u = Json::object();
     u["outcome"] = c.unrelatedCopy.outcome;
+    if (!c.unrelatedCopy.priorVerdict.empty()) u["prior_verdict"] = c.unrelatedCopy.priorVerdict;
     if (!c.unrelatedCopy.source.empty()) u["source"] = c.unrelatedCopy.source;
     if (!c.unrelatedCopy.target.empty()) u["target"] = c.unrelatedCopy.target;
     if (!c.unrelatedCopy.track.empty()) u["track"] = c.unrelatedCopy.track;

@@ -20,7 +20,10 @@ struct SelfcheckOptions {
     std::optional<fs::path> observer;     // mg_repo_check (default: beside mg_evidence)
 };
 
-mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o);
+// MG-5369: what the folder's selfcheck.json is to a check. Kept: nothing in the folder is written, the result is only returned.
+enum class SelfcheckRecord { Written, KeptRegistered, KeptUnknown };
+SelfcheckRecord selfcheckRecord(const fs::path& run, const SelfcheckOptions& o);
+mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o, SelfcheckRecord record);
 // MG-950 run-all: evidence.py preflight(root, reg, a, run) and postflight(root, run, entries) without the file write.
 std::vector<mg::Json> selfcheckPreflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o,
                                          const fs::path& run);

@@ -211,7 +211,12 @@ private slots:
         QCOMPARE(pending.value().size(), std::size_t(1));
         QVERIFY(pending.value().front().attempt == attempt);
         QCOMPARE(pending.value().front().retryAfterMs, 3000);
-        auto retry = log.resolve(attempt, PauseResolution{mg::ai::PauseChoice::WaitAndRetry, "", false}, Actor::user());
+        PauseResolution again{mg::ai::PauseChoice::WaitAndRetry, "", false, {}};  // MG-5239: with the price of today, here nothing
+        mg::ai::ModelPrice free;
+        free.model = "local-model";
+        free.inputPerMTok = free.outputPerMTok = 0;
+        QVERIFY(again.prices.set(free).ok());
+        auto retry = log.resolve(attempt, again, Actor::user());
         QVERIFY(retry.ok() && retry.value().newAttempt);
         QCOMPARE(ProviderBudgetLedger(*store.value()).usage("p").value().requests, std::int64_t{2});
         QVERIFY(log.pending().value().empty());

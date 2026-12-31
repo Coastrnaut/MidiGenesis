@@ -169,6 +169,25 @@ set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_
 set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
 set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
 
+# MG-4365: a withdrawn consent never comes back by itself: the record of withdrawals beside the consent store, two real
+# processes, every way that a song goes to an AI except Claude Code's window (tests/qt). The two cases of the command
+# `studio consent withdraw` run the built program and are registered in tests/cli/studio/consent/consent.cmake.
+mg_test_program(mg_core_tests mg4365_withdrawal_check core_standalone/mg4365_withdrawal_check.cpp)
+target_link_libraries(mg4365_withdrawal_check PRIVATE mg_core)
+mg_apply_flags(mg4365_withdrawal_check)
+foreach(_case no_withdrawal_is_lost withdrawn_stays_withdrawn bytes_as_before in_doubt_asks lock_has_an_owner)
+    add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case} "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work")
+    set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300)
+endforeach()
+if(MIDIGENESIS_BUILD_QT)  # the window: Claude Code here, the provider ways in test_consent_gate
+    add_test(NAME backlog.mg_4365.open_window_obeys COMMAND mg_qt_tests test_claude_cli_studio_route openWindowObeysAWithdrawalMadeElsewhere)
+    set_tests_properties(backlog.mg_4365.open_window_obeys PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+add_test(NAME backlog.mg_4365.readers_use_the_rule COMMAND mg_core_tests mg4365_withdrawal_check readers_use_the_rule
+         "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "${CMAKE_SOURCE_DIR}")
+set_tests_properties(backlog.mg_4365.readers_use_the_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK readers_use_the_rule" TIMEOUT 300)
+
 # MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
 # reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
 mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)
@@ -224,6 +243,28 @@ target_link_libraries(mg2353_max_tokens_cap_check PRIVATE mg_core)
 mg_apply_flags(mg2353_max_tokens_cap_check)
 add_test(NAME backlog.r8_080.ac01 COMMAND mg_core_tests mg2353_max_tokens_cap_check)
 set_tests_properties(backlog.r8_080.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2353_max_tokens_cap_check: OK" TIMEOUT 300)
+
+# MG-4969: an answer of a model without a price, or without a name, keeps the worst case booked (session and song).
+mg_test_program(mg_core_tests unknown_model_price_check ai/budget/unknown_model_price_check.cpp)
+target_link_libraries(unknown_model_price_check PRIVATE mg_core)
+mg_apply_flags(unknown_model_price_check)
+add_test(NAME backlog.mg_4969.unknown_price COMMAND mg_core_tests unknown_model_price_check)
+set_tests_properties(backlog.mg_4969.unknown_price PROPERTIES PASS_REGULAR_EXPRESSION "unknown_model_price_check: OK" TIMEOUT 300)
+
+# MG-4735: several providers draw on one count and never pass a limit together, also at the same time.
+mg_test_program(mg_core_tests shared_spend_count_check core_standalone/shared_spend_count_check.cpp)
+target_link_libraries(shared_spend_count_check PRIVATE mg_core)
+mg_apply_flags(shared_spend_count_check)
+foreach(_part threads held booked batch said)
+    add_test(NAME core.mg_4735_shared_count.${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
+    set_tests_properties(core.mg_4735_shared_count.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
+endforeach()
+# MG-4650 (outside reading of 12-28): a song open read-only is never sent to a paid model (finding 1, with finding 8's path rule);
+# Start a new count starts the window's whole count again, finished test batches included (finding 3).
+foreach(_part read_only new_count_batches)
+    add_test(NAME backlog.mg_4650.core_${_part} COMMAND mg_core_tests shared_spend_count_check ${_part})
+    set_tests_properties(backlog.mg_4650.core_${_part} PROPERTIES PASS_REGULAR_EXPRESSION "shared_spend_count_check: OK" TIMEOUT 300)
+endforeach()
 
 # MG-2380 (R8-107, extends MG-220): output headroom for the request preview; the context summary's schema and version.
 mg_test_program(mg_core_tests mg2380_output_headroom_check core_standalone/mg2380_output_headroom_check.cpp)
@@ -352,6 +393,65 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.lab_propose_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "\"outcome\": *\"safe\"" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1378 (CAP-0092 AC-1): `factory song-usage`, per-song reported tokens with each value's origin; an unreported attempt is
+# missing, never 0; reasoning only from a reported breakdown, which the runner writes as usage.reasoning_tokens
+# (specs/1378-mg-1378-privacy-provider-spend-ledger-system-present). Planted run folders and a planted route; nothing is sent.
+mg_test_program(mg_core_tests factory_song_usage_check core_standalone/factory_song_usage_check.cpp)
+target_link_libraries(factory_song_usage_check PRIVATE mg_core)
+mg_apply_flags(factory_song_usage_check)
+add_test(NAME backlog.cap_0092.ac01_per_song_reported_tokens_tagged COMMAND mg_core_tests factory_song_usage_check)
+set_tests_properties(backlog.cap_0092.ac01_per_song_reported_tokens_tagged PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_song_usage_check: OK" TIMEOUT 300)
+
+# MG-1333 (CAP-0047 AC-1): `factory endcheck`, the end check of a finished block: options, attempts, model pin and artifact
+# hashes, each from the files; planted faults each caught by their own check; hash-only, writes nothing
+# (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create). Mock blocks only; nothing is sent.
+mg_test_program(mg_core_tests factory_endcheck_check core_standalone/factory_endcheck_check.cpp)
+target_link_libraries(factory_endcheck_check PRIVATE mg_core)
+mg_apply_flags(factory_endcheck_check)
+add_test(NAME backlog.cap_0047.ac01_automate_paid_block_end_check COMMAND mg_core_tests factory_endcheck_check)
+set_tests_properties(backlog.cap_0047.ac01_automate_paid_block_end_check PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_endcheck_check: OK" TIMEOUT 300)
+
+# MG-1337 part 1 (CAP-0051): one cost record per paid request (mg.spend_record/1) with exact micro-USD amounts and honest
+# origin labels, and usage per attempted task (specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist). Mock
+# providers and planted usage only; nothing is sent. ac02 and ac05 belong to part 2.
+mg_test_program(mg_core_tests spend_record_check core_standalone/spend_record_check.cpp)
+target_link_libraries(spend_record_check PRIVATE mg_core)
+mg_apply_flags(spend_record_check)
+add_test(NAME backlog.cap_0051.ac01_usage_per_attempted_task COMMAND mg_core_tests spend_record_check ac01)
+set_tests_properties(backlog.cap_0051.ac01_usage_per_attempted_task PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac03_integer_micro_usd_round_trip COMMAND mg_core_tests spend_record_check ac03)
+set_tests_properties(backlog.cap_0051.ac03_integer_micro_usd_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac03: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac04_cache_write_read_separate COMMAND mg_core_tests spend_record_check ac04)
+set_tests_properties(backlog.cap_0051.ac04_cache_write_read_separate PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac04: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac06_uncached_reference_invariant COMMAND mg_core_tests spend_record_check ac06)
+set_tests_properties(backlog.cap_0051.ac06_uncached_reference_invariant PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac06: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac07_per_task_denominator COMMAND mg_core_tests spend_record_check ac07)
+set_tests_properties(backlog.cap_0051.ac07_per_task_denominator PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac07: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0051.ac08_reported_label_only_endpoint COMMAND mg_core_tests spend_record_check ac08)
+set_tests_properties(backlog.cap_0051.ac08_reported_label_only_endpoint PROPERTIES PASS_REGULAR_EXPRESSION "spend_record_check ac08: OK" TIMEOUT 300)
+
+# MG-1377 (CAP-0091, storage part): one open carry-over is stored with the announced credit_exhausted rollover after a
+# confirmed unprocessed credit refusal, at most one per request identity (ac01); uncertain and unconfirmed refusals store
+# none (ac02); whole micro-USD amounts and unchanged bytes of a ledger without carry-overs (ac03)
+# (specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist).
+mg_test_program(mg_core_tests keyring_carryover_check "${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/keyring_carryover_check.cpp")
+target_link_libraries(keyring_carryover_check PRIVATE mg_core)
+mg_apply_flags(keyring_carryover_check)
+add_test(NAME backlog.cap_0091.ac01_credit_refusal_one_subsequent_key
+         COMMAND mg_core_tests keyring_carryover_check ac01 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac01")
+add_test(NAME backlog.cap_0091.ac02_timeout_never_replays
+         COMMAND mg_core_tests keyring_carryover_check ac02 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac02")
+add_test(NAME backlog.cap_0091.ac03_integer_accounting_matches
+         COMMAND mg_core_tests keyring_carryover_check ac03 "${CMAKE_CURRENT_BINARY_DIR}/keyring_carryover/ac03")
+set_tests_properties(backlog.cap_0091.ac01_credit_refusal_one_subsequent_key PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac01" TIMEOUT 300)
+set_tests_properties(backlog.cap_0091.ac02_timeout_never_replays PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac02" TIMEOUT 300)
+set_tests_properties(backlog.cap_0091.ac03_integer_accounting_matches PROPERTIES
+                     PASS_REGULAR_EXPRESSION "keyring_carryover_check: OK ac03" TIMEOUT 300)
 
 # MG-1315 (CAP-0029 AC-1): a song opened from a synchronised folder or a network share is warned about once per song per
 # studio session, naming File > Export Portable Archive...; the place is judged by the new-song location check's rules.

@@ -11,12 +11,14 @@
 // (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
 #include <QDateTime>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "midigenesis/ai/batch_send.h"
 #include "midigenesis/ai/budget.h"
@@ -27,6 +29,7 @@
 #include "midigenesis/qt/studioprefs.h"
 #include "midigenesis/qt/transcripts.h"
 
+class QAbstractSpinBox;
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -39,6 +42,7 @@ class QTimer;
 namespace mg::gui {
 
 class ModelManager;
+class NoLimitField;
 
 class ProviderStudio : public QWidget {
     Q_OBJECT
@@ -72,15 +76,33 @@ public:
     // MG-482: the shared provider factory (the main window passes its own; otherwise a default one is used).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
     // MG-4287: adds the open song's cost record to a request (the main window's; a standalone panel has none).
+    // MG-4735: what the window's pages used on a way; the check follows the limits with it and is booked into it.
+    void setSpendCount(std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> f) { spendCount_ = std::move(f); }
     void setSongRecord(std::function<void(qt::ProviderChainOptions&, const std::string& role)> r) { songRecord_ = std::move(r); }
+    // MG-4650 (FR-016): what Start a new count does in this window (MainWindow::startNewSongCount); returns the sentence shown.
+    void setNewSongCount(std::function<QString()> f) { newSongCount_ = std::move(f); }
     void setTranscriptDirectory(const QString& dir);
     QString transcriptDirectory() const { return transcriptDir_; }
 
     // The only action that may contact a provider, beside the batch actions below; never called by the panel itself.
     Outcome checkStatus();
     int consentPrompts() const { return prompts_; }
-    void revokeConsent();     // the current provider's destination and model
+    // MG-4353: takes back the consent for the provider, address and model shown, and what builds on it; or every consent of this
+    // person on this computer. Both stop what runs on such a consent, and say on a line below the buttons what happened.
+    void revokeConsent();
     void revokeAllConsent();
+    QString revokedText() const;
+    // MG-4353: the AI ways of this window that this page doesn't know itself (AI verbs, Claude Code); set by the window's AI
+    // connection. `model`: a Claude model whose AI verbs lose their consent; empty: every way.
+    struct OtherWays {
+        std::function<bool(const QString& model)> hasConsent;  // asked before the withdrawal
+        struct Done {
+            QStringList leftovers;  // files that kept an old entry
+            bool stopped = false;   // a running request was stopped
+        };
+        std::function<Done(const QString& model)> obey;  // after it: clears old entries, stops what runs
+    };
+    void setOtherWays(OtherWays ways) { otherWays_ = std::move(ways); }
 
     bool loadKeyFile(const QString& path);
     bool switchAccount(const QString& selection);  // key-file e-mail or mg::ai::kCredentialManagerAccount
@@ -92,7 +114,8 @@ public:
     // MG-4379: the person's "Use these limits": the limits shown count as theirs (0 = no limit), also those that were lost.
     void confirmLimits();
     // MG-4396: stores a limit whose typing is not finished yet; the buttons of this page call it first.
-    void takeTypedLimits();
+    // MG-4692: false (nothing stored, N1 shown, the button's action does not go ahead) while a limit holds an unfinished text.
+    bool takeTypedLimits();
     QString lostLimitsNote() const;  // empty while every limit is known
     // Settings that were lost while this window was open: the page then shows its notes, and beside them the values it still knows.
     void readLostSettings();
@@ -106,6 +129,7 @@ public:
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
+    // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
     // MG-4173: deletes the expired entries kept because the person said no ("Delete the kept transcripts", shown only
     // while there are some); the setting then counts as confirmed.
@@ -119,7 +143,7 @@ public:
     qt::TranscriptExpiry expireTranscripts();
     QString transcriptNoteText() const;
     // Test seams: the clock used for expiry (default: current UTC time) and the question before transcripts are deleted
-    // under a new or unconfirmed setting (default: a Yes/No box; true = delete; closing the box = No).
+    // (default: a Yes/No box; true = delete; closing the box = No).
     void setTranscriptClock(std::function<QDateTime()> clock) { clock_ = std::move(clock); }
     void setTranscriptDeleteConfirmation(std::function<bool(const QString&)> confirm) { confirmDelete_ = std::move(confirm); }
     // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
@@ -179,15 +203,18 @@ private:
     int heldEntries_ = 0;   // MG-4173: expired entries kept because the person said no
     QDateTime heldSince_;   // when the person said no
     std::optional<mg::ai::AccountNotice> lastNotice_;
-    // Session usage across checks (the budget applies to the whole studio session).
-    int usedRequests_ = 0;
-    qint64 usedTokens_ = 0;
-    double usedCost_ = 0;
-    int unknownCostAttempts_ = 0;
-    mg::ai::UncachedEquivalent uncached_;  // MG-1330: the session's spend as if nothing were cached
+    // MG-4735: checks and batches are counted with the other pages of the window; without a window in a count of this page.
+    mg::ai::BudgetTotals batchUsed_;
+    mg::ai::UncachedEquivalent batchUncached_;  // MG-1330: the batches' spend as if nothing were cached
+    mg::ai::UncachedEquivalent uncachedInAll() const;
+    std::shared_ptr<mg::ai::SpendCount> countOf(mg::ai::ProviderKind way) const { return spendCount_ ? spendCount_(way) : ownCount_; }
+    std::shared_ptr<mg::ai::SpendCount> ownCount_ = std::make_shared<mg::ai::SpendCount>();
+    std::function<std::shared_ptr<mg::ai::SpendCount>(mg::ai::ProviderKind)> spendCount_;
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    std::shared_ptr<std::atomic<bool>> stopBatchRequest_ = std::make_shared<std::atomic<bool>>(false);  // MG-4353: by a withdrawal
+    OtherWays otherWays_;                  // MG-4353
     QString songFolder_;  // MG-3802
     bool songReadOnly_ = false;
 
@@ -201,6 +228,8 @@ private:
     QLabel* retentionNote_ = nullptr;
     QPushButton* revoke_ = nullptr;
     QPushButton* revokeAll_ = nullptr;
+    QLabel* revoked_ = nullptr;  // MG-4353: what the last withdrawal did
+    bool withdrawalOpen_ = false;  // MG-4353: the last withdrawal could not be stored, and its line stays until one is
     QLabel* credentials_ = nullptr;
     QComboBox* accounts_ = nullptr;
     QPushButton* switch_ = nullptr;
@@ -219,7 +248,12 @@ private:
     QSpinBox* maxTokens_ = nullptr;
     QDoubleSpinBox* maxCost_ = nullptr;
     QLabel* limitsLost_ = nullptr;       // MG-4379
+    QLabel* limitsRefused_ = nullptr;    // MG-4692: N1, one line per limit field whose typed text was not taken
+    QMap<QAbstractSpinBox*, QString> limitRefusals_;
+    std::vector<mg::gui::NoLimitField*> limitGuards_;  // MG-4692
+    void showLimitRefusal(QAbstractSpinBox* field, const QString& text);
     QPushButton* confirmLimits_ = nullptr;
+    std::function<QString()> newSongCount_;  // MG-4650
     QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;
     QSpinBox* retention_ = nullptr;
@@ -250,6 +284,9 @@ private:
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;
     bool ensureConsent(const qt::ConsentRequest& request, const QString& feature);
+    void sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all);
+    // MG-4353: before the provider is contacted about an open batch: the question, when there is no consent. False: no.
+    bool mayAskAboutBatch(const QString& feature);
     Outcome runMock();
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);
@@ -263,6 +300,10 @@ private:
     QString batchStateText() const;
     void bookBatches();                 // after each use of the sender: adds what it booked and reads what is open
     mg::ai::BudgetTotals openBatchWorst() const;
+    // MG-4965: true when the person agreed to what `question` says at the end, or when it is empty (nothing would go).
+    bool agreedToDelete(const std::function<QString()>& question);
+    QString deletionQuestion(bool all, int retentionDays) const;  // names what would go; empty = nothing
+    QString retentionQuestion(int days, const mg::qt::TranscriptExpiry& plan) const;
     void recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response);
 };
 

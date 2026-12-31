@@ -266,7 +266,17 @@ Result<SessionView> SessionService::create(const DurableSessionConfig& config, c
     if (auto s = validateConfig(config); !s.ok()) return s.error();
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
-    auto& t = *tx.value();
+    auto id = createIn(*tx.value(), config, plan, actor);
+    if (!id.ok()) return id.error();
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    tx.value().reset();  // a store has one transaction at a time: release it before reading
+    return load(id.value());
+}
+
+Result<ws::SessionId> SessionService::createIn(ws::StoreTransaction& t, const DurableSessionConfig& config, const TaskGraph& plan,
+                                               const TaskActor& actor) {
+    if (!sessionActorOk(actor)) return fail("orch.session.actor", "only the user or the system may start a session");
+    if (auto s = validateConfig(config); !s.ok()) return s.error();
     auto branch = findBranch(t, config.branch);
     if (!branch.ok()) return branch.error();
     if (auto s = modeAllowedOn(branch.value(), config.mode); !s.ok()) return s.error();
@@ -305,9 +315,7 @@ Result<SessionView> SessionService::create(const DurableSessionConfig& config, c
     payload["tasks"] = Json(static_cast<std::int64_t>(order.size()));
     payload["actor"] = Json(actor.label());
     if (auto s = t.appendEvent(event(*ids_, "session.created", rec.id.str(), payload, at)); !s.ok()) return s.error();
-    if (auto s = t.commit(); !s.ok()) return s.error();
-    tx.value().reset();  // a store has one transaction at a time: release it before reading
-    return load(rec.id);
+    return rec.id;
 }
 
 Result<ws::TaskId> SessionService::addTask(const ws::SessionId& session, const PlannedTask& task, std::uint64_t seed, const TaskActor& actor) {
@@ -535,7 +543,7 @@ Status SessionService::complete(const ws::SessionId& id, const TaskActor& actor)
     if (closed(v.record.status)) return fail("orch.session.closed", "the session is closed");
     if (v.record.status == SessionStatus::Interrupted) return fail("orch.session.status", "resume the interrupted session first");
     for (const auto& tv : v.tasks)
-        if (!isFinalTaskState(tv.state)) return fail("orch.session.incomplete", "task '" + tv.key + "' is " + std::string(taskStateName(tv.state)));
+        if (!isFinalTaskState(tv.state) && !isAnswerTask(tv.key)) return fail("orch.session.incomplete", "task '" + tv.key + "' is " + std::string(taskStateName(tv.state)));
     if (auto s = statusChange(*tx.value(), *ids_, v, SessionStatus::Completed, actor, {}, now()); !s.ok()) return s;
     return tx.value()->commit();
 }

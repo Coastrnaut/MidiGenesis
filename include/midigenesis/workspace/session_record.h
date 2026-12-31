@@ -24,6 +24,9 @@ namespace mg::ws {
 
 inline constexpr const char* kSessionRecordSchema = "mg.composer.session/1";
 inline constexpr const char* kSessionDraftKey = "composer.session";
+// JSON "proposals" holds at most this many, those that wait for a decision first. The others follow in "more_proposals" (MG-4399), written
+// only when there are more: programs before it skip that key, and refuse a record whose first list is longer. Only the size of a stored
+// draft bounds the second list; a record that is too big is not written, and the write says so.
 inline constexpr std::size_t kMaxSessionProposals = 64;
 inline constexpr std::size_t kMaxSessionTasks = 64;
 inline constexpr std::size_t kMaxSessionText = 2000;
@@ -31,6 +34,14 @@ inline constexpr std::size_t kMaxSessionText = 2000;
 struct SessionTask {
     std::string role;    // role profile id
     std::string status;  // queued | running | waiting_review | approved | failed | interrupted | skipped | done
+};
+
+// MG-4704: who made a proposal, kept so a reopened session announces the same author on approval. kind is offline_engine,
+// provider or person (<= 64 bytes); provider and model <= 128 bytes each.
+struct SessionAuthor {
+    std::string kind, provider, model;
+    bool mock = false;
+    bool operator==(const SessionAuthor&) const = default;
 };
 
 struct SessionProposalRecord {
@@ -42,6 +53,13 @@ struct SessionProposalRecord {
     std::optional<RevisionId> candidateRevision;
     std::string candidateHash;
     std::string candidateBranch;
+    std::optional<SessionAuthor> author;  // MG-4704: absent in records saved before it (announced as before)
+    bool offlineByLimit = false;  // MG-4735: its role worked offline because a limit stopped the request. JSON "offline_by_limit" only when true
+};
+
+// MG-4735: a role that went on offline because a limit stopped its request, with the limit's sentence.
+struct SessionOfflineRole {
+    std::string role, reason;
 };
 
 struct SessionRecord {
@@ -60,6 +78,7 @@ struct SessionRecord {
     // MG-4558: the model change lines shown at Start (orch::announceRoleModelChanges, one per role, in role order), recorded
     // before the first request. JSON "model_changes" only when not empty, so earlier records are unchanged.
     std::vector<std::string> modelChanges;
+    std::vector<SessionOfflineRole> offlineRoles;  // MG-4735: JSON "offline_roles" only when not empty
 };
 
 Json sessionRecordToJson(const SessionRecord& r);

@@ -135,6 +135,32 @@ std::optional<std::string> injectionMarker(std::string_view text) {
     return std::nullopt;
 }
 
+std::string_view withoutHalfCharacter(std::string_view text) {
+    std::size_t start = text.size();  // of the last character
+    for (int back = 0; back < 4 && start > 0; ++back)
+        if ((static_cast<unsigned char>(text[--start]) & 0xC0) != 0x80) break;
+    if (start == text.size()) return text;
+    const auto c = static_cast<unsigned char>(text[start]);
+    const std::size_t whole = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : c >= 0xC0 ? 2 : 1;
+    return text.size() - start < whole ? text.substr(0, start) : text;
+}
+
+bool refusedByCheck(const StructuredResponse& reply) {
+    if (!reply.isolationDenied) return false;
+    for (const char* code : {"response.injection", "response.encoding", "response.oversized", "response.unexpected_tool", "response.tool_input"})
+        if (reply.failure.code == code) return true;
+    return false;
+}
+
+UnusedAnswer unusedAnswerOf(const StructuredResponse& reply) {
+    return {answerForThePerson(reply), reply.heldInRecord, refusedByCheck(reply), reply.refusedRaw, reply.refusedRaw && reply.failure.code != "response.malformed"};
+}
+
+bool partMayBeKept(std::string_view text) {
+    text = withoutHalfCharacter(text);
+    return text.size() <= IsolationLimits{}.maxTextBytes && cleanText(text) && !injectionMarker(text);
+}
+
 std::optional<ProviderFailure> isolateResponse(const StructuredRequest& req, const StructuredResponse& resp, const IsolationLimits& l) {
     if (!resp.ok) return std::nullopt;
     if (resp.toolCalls.size() > l.maxToolCalls) return deny("response.oversized", "the response has more tool calls than allowed; it was not used");

@@ -31,11 +31,6 @@ inline constexpr int kMaxModelListings = 1;
 inline constexpr int kMaxPlanRequests = 2;  // one plan request plus at most one repair turn
 inline constexpr int kMaxOutputTokensPerRequest = 2048;
 
-// Owner approvals, verbatim (given in chat on 2026-11-30).
-inline constexpr const char* kLocalApprovalQuote = "the owner chose to run MG-128 with their local model";
-inline constexpr const char* kClaudeKeyConfirmationQuote = "the keys are compared, they are the same";
-inline constexpr const char* kClaudeApprovalQuote = "approved, use opus 5.5";
-
 // The fixed original brief and seed used for both providers.
 mghybrid::Brief smokeBrief();
 
@@ -174,7 +169,17 @@ struct SmokeEvidence {
     QString keyMaterialScan;  // "clean" or the offending file names
 };
 
+// MG-4538: the command name an approval record (mg.auth/1) must list, and the least cap it must allow: two requests of 2048
+// output tokens and their input stay below it at the price of Claude Opus 5.5.
+inline constexpr const char* kSmokeCommand = "provider-smoke";
+inline constexpr std::int64_t kSmokeMinCapMicros = 500'000;
+
 struct SmokeConfig {
+    QString authorizationFile;  // MG-4538: mg.auth/1; paid for exactly claudeModel, or local_model when runClaude is off
+    QString share;              // the paid record's share (research | engineering)
+    // A paid record is good for one start: this folder gets a file <authorization_id>.used, so a copy or another file name of
+    // the record counts as the same one (auth.already_used). Required for a Claude run; the tool uses one folder per user.
+    QString usedDir;
     QString keyFilePath;  // required when runClaude
     QString claudeBase = kClaudeApiBase;
     QString claudeModel = kApprovedClaudeModel;
@@ -196,6 +201,7 @@ struct SmokeOutput {
     SmokeEvidence evidence;
     QString runDir;
 };
+// MG-4538: the approval record is checked first of all; without a fitting one nothing is read, made or sent (auth.*).
 // Refusals (bad endpoint, model outside the approved scope, output cap above 2048) happen before any directory or
 // request. Errors: smoke.endpoint, smoke.model_scope, smoke.output_cap, smoke.io, smoke.secret_in_evidence.
 mg::Result<SmokeOutput> runSmoke(const SmokeConfig& cfg, const QString& outRoot);

@@ -268,6 +268,7 @@ Status CandidateFlow::reload() {
     store_ = edit::CandidateStore{};
     entries_.clear();
     legacy_.clear();
+    discarded_.clear();
     damaged_.clear();
     keptNumbers_.clear();
     edits_.clear();
@@ -306,7 +307,7 @@ Status CandidateFlow::reload() {
                     setAside(id, bytes.error().code, "the saved record cannot be fetched");
                     continue;
                 }
-                auto j = Json::parse(bytes.value());
+                auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
                 if (!j.ok()) {
                     setAside(id, "candidate.record", "the saved record is not a readable candidate");
                     continue;
@@ -341,7 +342,7 @@ Status CandidateFlow::reload() {
                 const std::string hash = payload.value()["record"].asString();
                 auto bytes = rd.value()->blobs().get(hash, ws::BlobKind::Candidate);
                 if (!bytes.ok()) continue;
-                auto j = Json::parse(bytes.value());
+                auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
                 if (!j.ok()) continue;
                 auto rec = candidateRecordFromJson(j.value());
                 if (!rec.ok()) continue;
@@ -359,6 +360,7 @@ Status CandidateFlow::reload() {
             const auto& was = f.parsed.candidate;
             if (was.edit && edit::CandidateStore{}.restore(was.record, f.parsed.base, f.parsed.result, was.extraProtected).ok())
                 edits_[id] = *was.edit;
+            discarded_.push_back(was);  // MG-5284: the answer it names stays held
             continue;
         }
         FlowCandidate c = f.parsed.candidate;

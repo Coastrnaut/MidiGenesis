@@ -38,3 +38,13 @@ mgl-grammar-ebnf windows eccfc5aeecec57b5a07d720a04b2cc7e4db49a4f9e26524e13fbe19
 # block; snapshot mgl-1.r9.grammar.json in the MGL grammar versions manifests): both grammar forms are pinned anew; the earlier lines stay as records.
 mgl-grammar-json windows 55931b953256eaff07c6effaf7e64f227b3ad0d45cb5b3f3579ef9941692f0b1 midigenesis mgl grammar --json
 mgl-grammar-ebnf windows 0682bd209e40e61888530b82c56796345b084a1e221263d0e6f225a11d8fae41 midigenesis mgl grammar
+# Notes of revision 9 reworded (GENRE, the repeat count x1..x64, ARTICULATION; editorial, no revision bump): both grammar forms
+# are pinned anew; the earlier lines stay as records.
+mgl-grammar-json windows b62f2eb3b65c56f046e00644f828ac9644e71b8485c360311bb2602e9ebe26b6 midigenesis mgl grammar --json
+mgl-grammar-ebnf windows d915f62baf335b86a5169b9ea10c571235f6bde185a89f3680bcb99570f95a3c midigenesis mgl grammar
+# The two studio hosts and the tool server (MG-991 amendment 001), recorded 2026-12-29 on Windows: outputs that hold no revision id, no
+# clock and no list of commands or tools. The version line of the server moves with a new program version or protocol.
+ws-provider-offline windows f5123abea58bdb6d063fc14e6551ac9624bdb8fa27d2664fadf58f9c81175f45 midigenesis_ws studio provider show offline --json
+core-provider-offline windows f5123abea58bdb6d063fc14e6551ac9624bdb8fa27d2664fadf58f9c81175f45 midigenesis_studio_core studio provider show offline --json
+ws-toolsafety-limits windows 012d0d88cc3bf2ce4de27d2108c7efb5cc4cefbe6ef453e054498b04bdbe28ae midigenesis_ws studio toolsafety limits --json
+mcp-version windows 651d15728e5798649aa9efd7bf8d5b87ad86bf1de6a52e69a3f9942abb605dd9 midigenesis_mcp --version

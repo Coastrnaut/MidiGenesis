@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/analysis/section_cadence.h"
 #include "midigenesis/analysis/song_context.h"
 
 using namespace mg;
@@ -74,6 +75,27 @@ int accents() {
     held.tracks = {t};
     const auto h = analysis::songContext(held);
     SC_CHECK(h.bars == 2 && h.roles[0].barsCovered == 1 && h.roles[0].accented == 0);  // median 72.5: 76 < 82.5
+    // Roles follow their first track, not the role list; two guitars read as one role with both names, each against its
+    // own median (60 and 100: only the louder note of each counts); drums are counted for accents.
+    Composition band;
+    auto lead1 = trackOf("LEAD", TrackRole::Lead), gtr1 = trackOf("GTR L", TrackRole::Guitar), gtr2 = trackOf("GTR R", TrackRole::Guitar), kit = trackOf("KIT", TrackRole::Drums);
+    for (int b = 0; b < 3; ++b) {
+        lead1.notes.push_back(noteAt(b * kBar, 72));
+        gtr1.notes.push_back(noteAt(b * kBar, 52, b == 0 ? 70 : 60));
+        gtr2.notes.push_back(noteAt((b + 3) * kBar, 55, b == 0 ? 110 : 100));
+        kit.notes.push_back(noteAt(b * kBar, 36, b == 0 ? 120 : 90));
+    }
+    band.tracks = {lead1, gtr1, kit, gtr2};
+    const auto bd = analysis::songContext(band);
+    SC_CHECK(bd.roles.size() == 3 && bd.roles[0].role == "lead" && bd.roles[1].role == "guitar" && bd.roles[2].role == "drums");
+    SC_CHECK(bd.roles[1].tracks == std::vector<std::string>({"GTR L", "GTR R"}) && bd.roles[1].notes == 6 && bd.roles[1].accented == 2 && bd.roles[1].barsCovered == 6);
+    SC_CHECK(bd.roles[2].accented == 1 && bd.roles[2].notes == 3);
+    // The JSON rounds shares to 4 decimals (1 of 3); the report itself keeps them exact.
+    const auto bj = analysis::songContextToJson(bd);
+    SC_CHECK(bj["roles"].asArray()[2]["accentedShare"].asDouble() == 0.3333 && bd.roles[2].accentedShare > 0.33333);
+    auto seven = band;  // the kit plays 3 of 7 bars
+    seven.sections = {{"A", "verse", 0, 7}};
+    SC_CHECK(analysis::songContextToJson(analysis::songContext(seven))["roles"].asArray()[2]["coverage"].asDouble() == 0.4286);
     // No notes and no sections: no roles, no keys, 0 bars, shares 0.
     const auto none = analysis::songContext(Composition{});
     SC_CHECK(none.bars == 0 && none.roles.empty() && none.keys.empty() && none.keyCoverage == 0 && none.metreCoverage == 0);
@@ -114,6 +136,27 @@ int keys() {
     gap.sections[1].bars = 6;
     const auto g = analysis::songContext(gap);
     SC_CHECK(g.keys.size() == 3 && g.keys[2].firstBar == 8 && g.keys[2].bars == 2 && g.keys[2].reason == "no section");
+    // The section key is the one the section cadence report reads for the same song.
+    const auto cadence = analysis::sectionCadencesLocalKey(keySong(false));
+    SC_CHECK(cadence.sections.size() == 2 && two.keys[0].key == analysis::sectionCadenceKeyName(cadence.sections[0].key) && two.keys[1].key == analysis::sectionCadenceKeyName(cadence.sections[1].key));
+    // Drums alone in a stretch say nothing about its key.
+    auto drumsOnly = keySong(true);
+    auto kit = trackOf("KIT", TrackRole::Drums);
+    kit.channel = kPercussionChannel;
+    for (int b = 8; b < 16; ++b) kit.notes.push_back(noteAt(b * kBar, 36));
+    drumsOnly.tracks.push_back(kit);
+    const auto d = analysis::songContext(drumsOnly);
+    SC_CHECK(d.keys.size() == 2 && !d.keys[1].key && d.keys[1].reason == "no notes" && near(d.keyCoverage, 0.5));
+    // Overlapping sections: a bar counts once, in the first section that holds it. B (bars 9-16) is silent and comes
+    // first, so its bars stay unknown although the whole-song section after it has a key.
+    auto overlap = keySong(true);
+    overlap.sections = {{"B", "chorus", 8, 8}, {"ALL", "verse", 0, 16}};
+    const auto o = analysis::songContext(overlap);
+    SC_CHECK(o.keys.size() == 2 && !o.keys[0].key && o.keys[1].key == std::optional<std::string>("C major") && near(o.keyCoverage, 0.5));
+    // A third of the bars: 4 decimals in the JSON (8 of 24).
+    auto third = keySong(true);
+    third.sections[1].bars = 16;
+    SC_CHECK(analysis::songContextToJson(analysis::songContext(third))["keyCoverage"].asDouble() == 0.3333);
     // Without sections: 8-bar stretches.
     auto plain = keySong(false);
     plain.sections.clear();

@@ -1,0 +1,38 @@
+Red run on 6ce317f03b with only the new tests added (macOS arm64, Clang 21, Release, 2026-12-28).
+otherCandidatesAreNoCorrection guards what must stay as it is, so it is green before and after.
+
+== mg_core_tests mg5278_correction_link_check
+CHECK failed: done || w.requests() == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:81)
+  with commit 2 failing
+CHECK failed: done || w.requests() == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:81)
+  with commit 3 failing
+CHECK failed: w.everyChildLinked() (tests/core_standalone/mg5278_correction_link_check.cpp:75)
+  with commit 4 failing
+CHECK failed: done && commits == 4 (tests/core_standalone/mg5278_correction_link_check.cpp:93)
+CHECK failed: again.ok() && w.candidates() == 2 && w.links().size() == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:104)
+CHECK failed: again.ok() && !again.value().stored.created && again.value().stored.recordHash == child.recordHash (tests/core_standalone/mg5278_correction_link_check.cpp:116)
+CHECK failed: second.id == first.id && second.at == first.at && w.requests() == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:147)
+CHECK failed: w.requests() == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:174)
+FAIL: eachWriteFailsOnce
+FAIL: storedAlthoughAFailureWasReported
+FAIL: olderUnlinkedChildGetsItsLink
+PASS: otherCandidatesAreNoCorrection
+FAIL: openRequestIsReused
+FAIL: revisionsKeepTheirOwnRequest
+
+== mg_studio_tests test_inline_correction_panel
+PASS   : TestInlineCorrectionPanel::initTestCase()
+PASS   : TestInlineCorrectionPanel::correctByKeyboard()
+FAIL!  : TestInlineCorrectionPanel::pressedAgainAfterAFailedWrite() Compared values are not the same
+   Actual   (correctionRequests(song, parent.record.task).take().size()): 2
+   Expected (std::size_t(1))                                            : 1
+   Loc: [tests/gui/test_inline_correction_panel.cpp(92)]
+PASS   : TestInlineCorrectionPanel::cleanupTestCase()
+Totals: 3 passed, 1 failed, 0 skipped, 0 blacklisted, 15ms
+
+== Added after the outside reading: the two-window cases, same program, same day (the lines of the other cases are as above)
+CHECK failed: twoWindows(false, 0, alone) && alone == 2 (tests/core_standalone/mg5278_correction_link_check.cpp:121)
+CHECK failed: a.ok() && a.value().request == request.id && a.value().parent == w.parent.recordHash (tests/core_standalone/mg5278_correction_link_check.cpp:110)
+CHECK failed: twoWindows(true, 0, alone) && alone == 1 (tests/core_standalone/mg5278_correction_link_check.cpp:128)
+FAIL: twoWindowsStoreTheSameChild
+FAIL: twoWindowsLinkTheSameOlderChild

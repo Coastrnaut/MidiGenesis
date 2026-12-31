@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -17,6 +18,11 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/qt/credentials.h"
+
+namespace mg::qt {
+class CredentialStore;
+}
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -24,10 +30,15 @@ namespace mgrv {
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+// MG-4742: `run` for the program mg_real_run only (tests/tools/real_validation_main.cpp). Without it the tool loop of
+// `--backend cli` starts marked stand-ins only, also when a test drives these commands without --mock yes.
+int runPaidClient(const QStringList& args);
 // MG-1078: every option name the commands read (one table); any other name is refused with real.unknown_option.
 const std::set<std::string>& optionNames();
 // MG-1078 T026: the names one command accepts (the common names + that command's row); empty for an unknown command.
 std::set<std::string> optionNamesFor(const std::string& command);
+// MG-4538: true for the commands that never contact a provider; every other command needs an approval.
+bool contactsNobody(const std::string& cmd);
 
 // MG-1078: counts of the last (or running) command, reset at the start of every run(): chains built, scripted mock
 // adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.
@@ -37,8 +48,18 @@ struct TransportSpyCounts {
 };
 TransportSpyCounts transportSpy();
 namespace testing {
+// MG-4831: the key store of practice runs (--mock yes), in memory and shared by all of them in this program.
+std::shared_ptr<mg::qt::CredentialStore> practiceCredentialStore();
 // Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
 void plantDryRunSend(bool on);
+// MG-4538: every key this tool reads comes from `store` instead of the Windows credential store (nullptr = the real one again).
+void setCredentialStore(std::shared_ptr<mg::qt::CredentialStore> store);
+// MG-4538: how often this process opened a --key-file.
+int keyFilesOpened();
+// While set, a run without stand-ins that passed every check returns kStoppedAtBarrier before the share, a key or a request.
+constexpr int kStoppedAtBarrier = 99;
+void setRealRunBarrier(bool on);
+int realRunsStopped();  // how many runs ended there
 // MG-1079: the campaign end of the deadline check (nullopt = the key ring's hard stop on the key-ring route, none otherwise).
 void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // MG-1079 wire probe: resolves the share from `options` (mock runs only: --mock yes, temporary --spend-file or
@@ -47,7 +68,11 @@ void setCampaignEnd(std::optional<std::int64_t> utcMillis);
 // "crashed" when the adapter stopped after the dispatch line), the request's worst case and the run's adapter sends.
 // ErrorInsideAnswer: an error event inside a started answer, without a count of its tokens. CutOffWithUsage: an answer cut
 // off at the output limit, with its usage. LongPrompt: an answer to a prompt whose upper estimate is above 100,000 tokens.
-enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt };
+// Given (MG-5239): the answer of setProbeAnswer. The pseudo option --through-ring yes puts the key ring around the guard, as in a paid
+// run (a mock share with its own --key-ring-ledger). The hook of setMockSendHook is called at each request of the probe too.
+enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch, ErrorInsideAnswer, CutOffWithUsage, LongPrompt, Given };
+// `realConnection`: the adapter says that it is no stand-in. It still contacts nobody.
+void setProbeAnswer(mg::ai::StructuredResponse answer, bool realConnection = false);
 struct WireProbeResult {
     std::string code;
     double worstUsd = 0;
@@ -56,6 +81,17 @@ struct WireProbeResult {
 std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
 // The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
 std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// MG-5239: what the run in this process counts as spent, in micro-USD (the amount that --allowance-usd limits).
+std::int64_t runSpentMicrosOf();
+// MG-5239: the scripted practice adapter answers as this model ("" = the model asked for).
+void setMockAnswerModel(const std::string& model);
+// MG-5239: how many requests the start check of a paid run finds booked differently in the spend file and its journal; -1 = not readable.
+int spendDifferencesOf(const QString& spendFile);
+// MG-5239, ruling 466: the money lock or the lock for one key-ring run at a time gets a name that no system can make, so that the
+// system's own call fails.
+enum class BrokenLock { None, Money, KeyRingRun };
+void setLockThatFails(BrokenLock which);
+int locksAskedFor();  // MG-5229: how often this program made one of the two locks above
 // SC-007 (MG-1079 amendment 004): the reservation check alone, the in-memory decision over the cached spend total with
 // nothing in flight. Writes nothing. Returns "ok" or the refusal code (budget.cap_below_spent, budget.over_share).
 std::string reservationCheckOf(const QString& spendFile, double cap, double worstUsd);

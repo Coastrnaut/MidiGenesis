@@ -889,6 +889,25 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          EXPECT(cli != "none", "the answer is in the store");
                          return std::make_pair(cli, read(sb));
                      }});
+    // MG-4365: one command and the window's Revoke all write the same kind of entry; neither consent counts afterwards.
+    cases.push_back({"consent withdraw", [grantText] {
+                         Fixture a, b;
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         const auto give = [&](Fixture& f) {
+                             auto svc = f.service();
+                             EXPECT(ws::recordSongConsent(store, svc, "mock", "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the song grant");
+                             EXPECT(grantText(svc, "mock") != "none", "the grant counts before the withdrawal");
+                         };
+                         give(a);
+                         RunOut r = studio({"studio", "consent", "withdraw"}, a.store);
+                         EXPECT(r.code == 0 && r.result()["withdrawn"].asBool(false), "consent withdraw through the CLI " + describe(r));
+                         auto sa = a.service();
+                         const std::string cli = grantText(sa, "mock");
+                         give(b);
+                         EXPECT(store.withdraw(ws::Withdrawal::all("studio")).stored.ok(), "the direct withdrawal");
+                         auto sb = b.service();
+                         return std::make_pair(cli, grantText(sb, "mock"));
+                     }});
     cases.push_back({"consent show", [grantText] {
                          Fixture a;
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());
@@ -1151,11 +1170,14 @@ int modeExecute(const std::string& wsExe, const fs::path& root, const fs::path& 
     return 0;
 }
 
-// In process: the dry run's proposed content hash equals the committed one for every writing seam command.
+// In process: the dry run's proposed content hash equals the committed one for every writing seam command. A command that also gives
+// a report (`report`) is compared by that too: what it says would happen is what happens (MG-5347).
 struct DryCase {
     std::string command;
     std::function<std::vector<std::string>(Fixture&)> args;
     std::function<std::string(const RunOut&)> hash;
+    std::function<void(Fixture&)> prepare = {};  // done to the song and to its copy first
+    std::function<std::string(const RunOut&)> report = {};
 };
 
 int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& scratch, const fs::path& transcriptFile) {
@@ -1185,6 +1207,7 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     std::vector<DryCase> dry;
     auto mergeHash = [](const RunOut& r) { return r.result()["result"]["envelope_hash"].asString(); };
     auto contentHash = [](const RunOut& r) { return r.result()["content_hash"].asString(); };
+    auto frameHash = [](const RunOut& r) { return r.env["content_hash"].asString(); };  // private add, remove and settle name the hash only there
     dry.push_back({"branch merge", [](Fixture&) { return std::vector<std::string>{"studio", "branch", "merge", "--branch", "main", "--from", "idea"}; },
                    mergeHash});
     dry.push_back({"branch promote",
@@ -1201,9 +1224,48 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
     dry.push_back({"edit hook", [](Fixture& f) {
                        return std::vector<std::string>{"studio", "edit", "hook", "--track", std::to_string(f.head().envelope.score.tracks.front().id), "--start-bar", "0", "--end-bar", "4"};
                    }, contentHash});
+    // Locks and private marks (what a person protects), and the words fitted to a part.
+    auto firstPart = [](Fixture& f) { return std::to_string(f.head().envelope.score.tracks.front().id); };
+    auto lockArgs = [](Fixture&) {
+        std::vector<std::string> args = {"studio", "lock", "add", "--kind", "region"};
+        const auto cases = regionCases();
+        args.insert(args.end(), cases.front().args.begin(), cases.front().args.end());
+        return args;
+    };
+    auto withBase = [](Fixture& f, std::vector<std::string> args) {
+        args.insert(args.end(), {"--base-revision", f.head().revision.id.str()});
+        const RunOut r = studio(args, f.store);
+        EXPECT(r.code == 0, "dry-run preparation " + args[1] + " " + args[2] + ": " + describe(r));
+    };
+    auto markArgs = [firstPart](Fixture& f) {
+        return std::vector<std::string>{"studio", "private", "add", "--kind", "bars", "--tracks", firstPart(f), "--start-bar", "0", "--end-bar", "2"};
+    };
+    auto reportText = [](const RunOut& r) {  // the answer without the names of the stored version, which a dry run does not have
+        static const std::set<std::string> stored = {"revision", "token", "sequence", "content_hash", "score_hash"};
+        std::string text;
+        if (r.result().isObject())
+            for (const auto& [key, value] : r.result().asObject())
+                if (!stored.count(key)) text += key + "=" + value.dump() + ";";
+        return text;
+    };
+    auto lockFirst = [lockArgs, withBase](Fixture& f) { withBase(f, lockArgs(f)); };
+    auto markFirst = [markArgs, withBase](Fixture& f) { withBase(f, markArgs(f)); };
+    dry.push_back({"lock add", lockArgs, contentHash});
+    dry.push_back({"lock remove", [](Fixture&) { return std::vector<std::string>{"studio", "lock", "remove", "--kind", "region", "--lock", "rl1", "--allow-lock-override"}; },
+                   contentHash, lockFirst});
+    dry.push_back({"lyric fit", [firstPart](Fixture& f) { return std::vector<std::string>{"studio", "lyric", "fit", "--track", firstPart(f), "--lyrics", "'la-la 'la"}; },
+                   contentHash, {}, reportText});
+    dry.push_back({"private add", markArgs, frameHash, {}, reportText});
+    dry.push_back({"private remove", [](Fixture&) { return std::vector<std::string>{"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai"}; },
+                   frameHash, markFirst, reportText});
+    dry.push_back({"private settle", [](Fixture&) { return std::vector<std::string>{"studio", "private", "settle"}; }, frameHash, markFirst, reportText});
     for (const auto& c : dry) {
         // midigenesis_ws serves a dry run a scratch copy of the song folder; here the copy is an equal fixture.
         Fixture f, copy;
+        if (c.prepare) {
+            c.prepare(f);
+            c.prepare(copy);
+        }
         const std::string before = f.head().revision.id.str();
         auto args = c.args(f);
         auto d = args;
@@ -1215,10 +1277,11 @@ int modeRepeat(const std::string& wsExe, const fs::path& root, const fs::path& s
         RunOut cr = studio(args, f.store);
         EXPECT(cr.code == 0, c.command + ": commit " + describe(cr));
         const std::string a = c.hash(dr), b = c.hash(cr), stored = f.hashAt(f.head().revision.id.str());
-        const bool equal = !a.empty() && a == b && b == stored;
+        const bool equal = !a.empty() && a == b && b == stored && stored != f.hashAt(before);  // the old version's hash would be no answer
         std::printf("DRYRUN %s proposed=%s committed=%s %s\n", c.command.c_str(), a.c_str(), b.c_str(), equal ? "equal" : "DIFFERENT");
         t << c.command << " -> dry-run " << a << ", committed " << b << ", stored head " << stored << ", " << (equal ? "equal" : "DIFFERENT") << "\n";
         EXPECT(equal, c.command + ": the dry run's proposed content hash equals the committed one");
+        if (c.report) EXPECT(!c.report(dr).empty() && c.report(dr) == c.report(cr), c.command + ": the dry run's report equals the committed one");
     }
     writeFile(transcriptFile, t.str());
     if (g_failures) return 1;

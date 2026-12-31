@@ -274,9 +274,9 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
         p.timeoutSeconds = {t, ParameterSource::Default, "60 s plus the output limit at 40 tokens per second (300 to 900 s)"};
     }
     p.maxRequestsPerSession = {claude ? kClaudeDefaultMaxRequestsPerSession : 0, ParameterSource::Default,
-                               claude ? "billed provider: a modest cap per session" : "local: no limit"};
+                               claude ? "billed provider: a modest cap; counts this window and the open song since its count began" : "local: no limit"};
     p.sessionTokenBudget = {claude ? kClaudeDefaultSessionTokenBudget : 0, ParameterSource::Default,
-                            claude ? "input plus output tokens per session" : "local: no limit"};
+                            claude ? "input plus output tokens; counts this window and the open song since its count began" : "local: no limit"};
 
     // Overrides (validated; an override always wins and is labelled as such).
     auto fail = [](const char* code, const std::string& msg) { return Result<DerivedParameters>::fail(code, msg); };
@@ -307,11 +307,11 @@ Result<DerivedParameters> deriveParameters(const ModelMetadata& m, const Paramet
         p.timeoutSeconds = {*o.timeoutSeconds, ParameterSource::Override, {}};
     }
     if (o.maxRequestsPerSession) {
-        if (*o.maxRequestsPerSession < 0 || *o.maxRequestsPerSession > 10000) return fail("params.requests", "requests per session must be 0 (no limit) to 10,000");
+        if (*o.maxRequestsPerSession < 0 || *o.maxRequestsPerSession > 10000) return fail("params.requests", "the request limit must be 0 (no limit) to 10,000");
         p.maxRequestsPerSession = {*o.maxRequestsPerSession, ParameterSource::Override, {}};
     }
     if (o.sessionTokenBudget) {
-        if (*o.sessionTokenBudget < 0 || *o.sessionTokenBudget > 1'000'000'000) return fail("params.budget", "the session token budget must be 0 (no limit) to 1,000,000,000");
+        if (*o.sessionTokenBudget < 0 || *o.sessionTokenBudget > 1'000'000'000) return fail("params.budget", "the token limit must be 0 (no limit) to 1,000,000,000");
         p.sessionTokenBudget = {*o.sessionTokenBudget, ParameterSource::Override, {}};
     }
     return p;
@@ -424,10 +424,10 @@ std::vector<ParameterRow> describeParameters(const DerivedParameters& p) {
     r.push_back(row("structured_output", "Structured output", yesNo(p.structuredOutput.value), p.structuredOutput.source, p.structuredOutput.note));
     r.push_back(row("tool_use", "Tool use", yesNo(p.toolUse.value), p.toolUse.source, p.toolUse.note));
     r.push_back(row("timeout_seconds", "Timeout per request", std::to_string(p.timeoutSeconds.value) + " s", p.timeoutSeconds.source, p.timeoutSeconds.note));
-    r.push_back(row("max_requests_per_session", "Requests per session",
+    r.push_back(row("max_requests_per_session", "Request limit (window and song)",
                     p.maxRequestsPerSession.value > 0 ? std::to_string(p.maxRequestsPerSession.value) : std::string("no limit"),
                     p.maxRequestsPerSession.source, p.maxRequestsPerSession.note));
-    r.push_back(row("session_token_budget", "Token budget per session",
+    r.push_back(row("session_token_budget", "Token limit (window and song)",
                     p.sessionTokenBudget.value > 0 ? withThousands(p.sessionTokenBudget.value) + " tokens" : std::string("no limit"),
                     p.sessionTokenBudget.source, p.sessionTokenBudget.note));
     return r;

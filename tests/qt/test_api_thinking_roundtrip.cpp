@@ -10,6 +10,7 @@
 #include <QtTest>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/qt/claude.h"
@@ -220,6 +221,34 @@ private slots:
         StructuredRequest stripped = p.requests[1];
         for (auto& t : stripped.turns) t.contentBlocks.clear();
         QCOMPARE(requestHash(p.requests[1]), requestHash(stripped));
+    }
+    // MG-5240: the estimate of the next step holds the earlier answer as the service counted it. That number stays in memory: the
+    // body, the fingerprint and the audit record are the same without it.
+    void answerTokensOnlyForTheEstimate() {
+        auto first = parseMessagesResponse(fixture("message_thinking_tool_use.json"));
+        first.usage.outputTokens = 34567;
+        const auto last = parseMessagesResponse(fixture("message_end.json"));
+        RecordingScript p({first, last});
+        QVERIFY(runToolLoop(p, startRequest(), {readTrack()}).ok);
+        const StructuredRequest& next = p.requests[1];
+        QVERIFY(estimateInputTokensUpperBound(next) >= 34567);
+        StructuredRequest with = next, without = next;
+        with.turns[1].answerTokens = 34567;
+        without.turns[1].answerTokens = 0;
+        QCOMPARE(buildMessagesBody(with, "m"), buildMessagesBody(without, "m"));
+        for (const int version : {1, 2}) QCOMPARE(requestHash(with, version), requestHash(without, version));
+        QStringList records;
+        for (const StructuredRequest* r : {&with, &without}) {
+            RecordingScript inner({last});
+            SessionAudit audit;
+            RecordingProvider recorded(inner, audit, true, PrivacyPolicy{});  // with the transcript
+            QVERIFY(recorded.send(*r).ok);
+            QCOMPARE(audit.records.size(), std::size_t(1));
+            records << QString::fromStdString(audit.records.front().requestHash + audit.records.front().requestHashV1);
+            const std::string file = auditToJson(audit).dump();
+            QVERIFY2(file.find("34567") == std::string::npos, file.c_str());
+        }
+        QCOMPARE(records[0], records[1]);
     }
 };
 

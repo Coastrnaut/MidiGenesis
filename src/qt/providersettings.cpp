@@ -2,14 +2,18 @@
 // No network objects are created here.
 #include "midigenesis/qt/providersettings.h"
 
+#include <QDateTime>
 #include <QHostAddress>
 #include <QRegularExpression>
 #include <QUrl>
+#include <algorithm>
+#include <atomic>
 
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/lmstudio_log.h"
 
@@ -32,6 +36,7 @@ constexpr const char* kClaudeBatch = "providers/claude/batchOptIn";    // MG-133
 constexpr const char* kClaudeEffort = "providers/claude/effort";  // MG-588
 constexpr const char* kClaudePinned = "providers/claude/pinnedModel";  // fix 2026-12-03: empty = newest Opus
 constexpr const char* kClaudeRingLabel = "providers/claude/keyRingLabel";  // MG-1329: a label, never a key
+constexpr const char* kClaudeKeptList = "providers/claude/keptModelList";  // MG-2576: the model list of the last connect
 // MG-178 local model settings
 constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
@@ -53,14 +58,22 @@ int intOr(const QSettings& s, const char* key, int def, int lo, int hi) {
     return ok && inRange(v, lo, hi) ? v : def;
 }
 
+// MG-4962: a key that stayed in the settings file is no model id and no address, whatever field it stands in.
+bool holdsKey(const QString& text) { return redactSecrets(text) != text; }
+
 QString modelOrEmpty(const QVariant& v) {
     auto m = validateModelId(v.toString());
-    return m ? m.value() : QString();
+    return m && !holdsKey(m.value()) ? m.value() : QString();
 }
 
 QString endpointText(const QVariant& v) {
     const QString e = v.toString().trimmed();
-    return e.size() <= kMaxEndpointUrlLength ? e : QString();
+    return e.size() <= kMaxEndpointUrlLength && !holdsKey(e) ? e : QString();
+}
+
+// MG-4962: an empty field never replaces a key that stayed there; the next start takes the key over.
+void saveField(QSettings& s, const char* name, const QString& text) {
+    if (!text.isEmpty() || !holdsKey(s.value(name).toString())) s.setValue(name, text);
 }
 
 bool hostIsLoopback(const QString& url) {
@@ -179,6 +192,12 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     if (auto e = validateEffort(s.value(kClaudeEffort).toString()); e.ok()) p.claudeEffort = e.value();  // MG-588: invalid -> empty
     p.claudePinnedModel = modelOrEmpty(s.value(kClaudePinned));  // invalid -> no pin
     p.keyRingLabel = s.value(kClaudeRingLabel).toString();  // MG-1329
+    if (s.contains(kClaudeKeptList)) {  // MG-2576: unreadable text is no kept list (the old route)
+        if (auto j = Json::parse(s.value(kClaudeKeptList).toString().toStdString()); j.ok() && j.value().isArray()) {
+            p.claudeHasKeptList = true;
+            p.claudeKeptModels = mg::ai::keptModelsFromJson(j.value());
+        }
+    }
     LocalModelSettings local;
     local.contextTokens = intOr(s, kLocalContext, 0, 0, kMaxLocalContextTokens);
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
@@ -196,12 +215,12 @@ ProviderSettings loadProviderSettings(QSettings& s) {
 void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     s.setValue(kVersionKey, kProviderSettingsVersion);
     s.setValue(kKindKey, providerChoiceName(p.provider));
-    s.setValue(kClaudeModel, modelOrEmpty(p.claudeModel));
-    s.setValue(kClaudeEndpoint, endpointText(p.claudeEndpoint));
+    saveField(s, kClaudeModel, modelOrEmpty(p.claudeModel));
+    saveField(s, kClaudeEndpoint, endpointText(p.claudeEndpoint));
     auto w = validateWorkspaceId(p.workspaceId);
     s.setValue(kClaudeWorkspace, w ? w.value() : QString());
-    s.setValue(kLocalModel, modelOrEmpty(p.localModel));
-    s.setValue(kLocalEndpoint, endpointText(p.localEndpoint));
+    saveField(s, kLocalModel, modelOrEmpty(p.localModel));
+    saveField(s, kLocalEndpoint, endpointText(p.localEndpoint));
     const auto l = validateLimits(p.limits);
     const ProviderLimits v = l ? l.value() : ProviderLimits{};
     s.setValue(kLimitTokens, v.maxOutputTokens);
@@ -213,9 +232,11 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     if (validateEffort(p.claudeEffort).ok()) s.setValue(kClaudeEffort, p.claudeEffort);  // MG-588
     else s.remove(kClaudeEffort);
     if (const QString pin = modelOrEmpty(p.claudePinnedModel); !pin.isEmpty()) s.setValue(kClaudePinned, pin);
-    else s.remove(kClaudePinned);
+    else if (!holdsKey(s.value(kClaudePinned).toString())) s.remove(kClaudePinned);
     if (mg::ai::validateKeyLabel(p.keyRingLabel.toStdString()).ok()) s.setValue(kClaudeRingLabel, p.keyRingLabel);  // MG-1329
     else if (p.keyRingLabel.isEmpty()) s.remove(kClaudeRingLabel);  // any other text is never written; a stored one stays
+    if (p.claudeHasKeptList) s.setValue(kClaudeKeptList, QString::fromStdString(mg::ai::keptModelsToJson(p.claudeKeptModels).dump()));
+    else s.remove(kClaudeKeptList);  // MG-2576
     const LocalModelSettings lv = withinRanges(p.local);
     s.setValue(kLocalContext, lv.contextTokens);
     s.setValue(kLocalTimeout, lv.timeoutSeconds);
@@ -246,16 +267,33 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
                            .arg(kProviderSettingsVersion);
         return rep;
     }
-    // Secrets first: never leave a key-like value on disk, whatever the version.
+    // Secrets first, whatever the version. MG-4962: a usable key leaves the file only when the store has a usable one or took
+    // this one, and nothing is written over a value that can't be read out or isn't a usable key.
+    QStringList& kept = rep.keptNames;
     for (const auto& k : relevant) {
         const QString v = s.value(k).toString();
         if (!secretKeyName(k) && redactSecrets(v) == v) continue;
-        if (store && !v.trimmed().isEmpty() && !store->read(target).has_value()) {
-            if (auto w = writeClaudeKey(*store, target, v); w.ok()) {
+        const std::optional<QString> stored = store ? store->read(target) : std::nullopt;
+        if (store && !v.trimmed().isEmpty() && !(stored && validateClaudeApiKey(*stored).ok())) {
+            if (const auto usable = validateClaudeApiKey(v); !usable) {
+                rep.actions << QString("did not move the secret in %1: %2").arg(k, QString::fromStdString(usable.error().message));
+            } else {
+                mg::ai::registerSessionSecret(usable.value().toStdString());  // also a key that stays in the file is redacted
+                const auto held = stored ? Result<bool>(true) : store->holds(target);
+                Result<bool> moved = stored         ? Result<bool>::fail("cred.unusable", "the stored value is not a usable Claude key; it was not overwritten")
+                                     : !held        ? held
+                                     : held.value() ? Result<bool>::fail(kKeyStoreUnreadableCode, "a stored value is there, but it can't be read")
+                                                    : writeClaudeKey(*store, target, v);
+                if (!moved) {
+                    ++rep.secretsKept;
+                    kept << k;
+                    rep.storeRefused |= !stored && held.ok() && !held.value();
+                    rep.actions << QString("left the secret in %1 in the settings file: %2")
+                                       .arg(k, redactSecrets(QString::fromStdString(moved.error().message), {v}));
+                    continue;
+                }
                 ++rep.secretsMoved;
                 rep.actions << QString("moved the secret in %1 to the credential store").arg(k);
-            } else {
-                rep.actions << QString("did not move the secret in %1: %2").arg(k, QString::fromStdString(w.error().message));
             }
         }
         s.remove(k);
@@ -267,7 +305,7 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
         const struct { const char* from; const char* to; } legacy[] = {
             {"llm/endpoint", kLocalEndpoint}, {"llm/model", kLocalModel}, {"claude/model", kClaudeModel}};
         for (const auto& m : legacy) {
-            if (!s.contains(m.from)) continue;
+            if (!s.contains(m.from) || kept.contains(m.from)) continue;  // a key that stays keeps its name; it is no model id or address
             if (!s.contains(m.to)) s.setValue(m.to, s.value(m.from).toString());
             s.remove(m.from);
             rep.actions << QString("mapped %1 to %2").arg(m.from, m.to);
@@ -278,6 +316,43 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
     }
     if (rep.changed) s.sync();
     return rep;
+}
+
+bool keptKeyInFile(const QSettings& s, const ProviderMigrationReport& rep) {
+    return std::any_of(rep.keptNames.begin(), rep.keptNames.end(), [&s](const QString& name) { return holdsKey(s.value(name).toString()); });
+}
+
+mg::ai::SavedConnection savedConnectionOf(const ProviderSettings& p) {
+    mg::ai::SavedConnection c;
+    c.model = p.claudeModel.trimmed().toStdString();
+    c.pinned = !p.claudePinnedModel.isEmpty() && p.claudePinnedModel == p.claudeModel.trimmed();
+    c.hasKeptList = p.claudeHasKeptList;
+    c.keptModels = p.claudeKeptModels;
+    return c;
+}
+
+namespace {
+std::atomic<std::int64_t> g_savedModelClock{0};  // 0 = the real time
+}
+std::int64_t savedModelClock() {
+    const std::int64_t t = g_savedModelClock.load();
+    return t > 0 ? t : QDateTime::currentSecsSinceEpoch();
+}
+void setSavedModelClockForTests(std::optional<std::int64_t> epochSeconds) { g_savedModelClock = epochSeconds.value_or(0); }
+
+void saveKeptModelList(QSettings& s, const std::vector<mg::ai::ListedClaudeModel>& models) {
+    s.setValue(kClaudeKeptList, QString::fromStdString(mg::ai::keptModelsToJson(models).dump()));
+}
+
+std::optional<mg::Error> savedModelRefusal(const ProviderSettings& p) {
+    if (p.provider != ProviderChoice::Claude) return std::nullopt;
+    const mg::ai::NextStepModel n = mg::ai::nextStepModel(savedConnectionOf(p), savedModelClock());
+    return n.allowed ? std::nullopt : std::optional<mg::Error>(mg::Error{n.reason, n.message});
+}
+
+QString savedModelHold(const ProviderSettings& p) {
+    const auto held = savedModelRefusal(p);
+    return held ? QStringLiteral("%1 (%2)").arg(QString::fromStdString(held->message), QString::fromStdString(held->code)) : QString();
 }
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
@@ -293,7 +368,7 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
     if (p.provider == ProviderChoice::LocalCompatible) {  // MG-178: what the user says the loaded model supports
         c.toolUse = c.toolUse && p.local.supportsTools;
         c.structuredOutput = c.structuredOutput && p.local.supportsStructuredOutput;
-        c.grammarConstrained = p.local.supportsGrammar;  // MG-1254
+        c.grammarConstrained = p.local.supportsGrammar && hostIsLoopback(p.localEndpoint);  // MG-1254 FR-007: only on this computer
         if (c.grammarConstrained) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     }
     return c;

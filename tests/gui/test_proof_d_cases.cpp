@@ -9,6 +9,7 @@
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileInfo>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -21,11 +22,13 @@
 #include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
+#include "brief_editor.h"
 #include "claude_cli_test_util.h"
 #include "cli_send_preview.h"
 #include "cli_verb_transport.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
 #include "midigenesis/workspace/store.h"
 #include "../core_standalone/proof_d_case.h"
 
@@ -75,6 +78,56 @@ struct CaseRun {
     bool textOk = true, deltaOk = true;
     int realStarts = 0, starts = 0;
 };
+
+// MG-4374 T014: the person presses Send in the send window, answers the consent question with "Do not allow" and closes the
+// window with Cancel. Two timers, because the question opens inside the first one's click.
+class ConsentRefuser {
+public:
+    ConsentRefuser() {
+        answer_.setInterval(20);
+        QObject::connect(&answer_, &QTimer::timeout, [this] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box) return;
+            for (auto* b : box->buttons())
+                if (b->text() == QLatin1String("Do not allow")) {
+                    answer_.stop();
+                    ++asked;
+                    b->click();
+                    return;
+                }
+        });
+        press_.setInterval(20);
+        QObject::connect(&press_, &QTimer::timeout, [this] {
+            auto* dlg = qobject_cast<CliSendPreviewDialog*>(QApplication::activeModalWidget());
+            if (!dlg) return;
+            press_.stop();
+            answer_.start();
+            dlg->findChild<QPushButton*>("cliPreviewSend")->click();
+            answer_.stop();
+            shown = dlg->statusText();
+            dlg->findChild<QPushButton*>("cliPreviewCancel")->click();
+        });
+        press_.start();
+    }
+    int asked = 0;
+    QString shown;
+
+private:
+    QTimer press_, answer_;
+};
+
+// Claude Code chosen, with a model, the stand-in as its program and no consent for any song.
+std::shared_ptr<CliStudioRoute> routeWithoutConsent(const QTemporaryDir& tmp, const pd::CapturedCase& c) {
+    auto route = std::make_shared<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+    if (!route->choose(true).ok()) return nullptr;
+    auto m = route->state().settings;
+    m.model = "claude-opus-5-5";
+    if (!route->setSettings(m).ok()) return nullptr;
+    CliProgram program = caseProgram(c, tmp.filePath("rec.json"));
+    program.extraEnv["FAKE_CLAUDE_COUNT"] = tmp.filePath("starts.txt").toStdString();
+    route->setProgram(program);
+    return route;
+}
 }  // namespace
 
 class TestProofDCases : public QObject {
@@ -107,11 +160,12 @@ private:
                 std::printf("%s preview: %s\n", c.id.c_str(), pd::firstDifference(c.expectedRequest, dlg.preview().transmittedText()).c_str());
             }
             if (steps["cancel_at"].asString() == "sending") return std::nullopt;  // the person closes the send window
-            if (steps["manual_edit"].asString() == "during_answer")  // the person edits the song while the AI answers
-                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
             dlg.setSynchronous(true);
             dlg.enterReading(10, 10);
             (void)dlg.pressSend();
+            // The person edited the song while the AI answered. An edit before the start stops the request (MG-4805).
+            if (steps["manual_edit"].asString() == "during_answer")
+                (void)pd::commitScore(svc, pd::manualEdit(svc.snapshot("main").value().envelope.score), "manual edit");
             return dlg.outcome();
         });
 
@@ -285,6 +339,78 @@ private slots:
         QVERIFY(readAll(folder + "/outcomes.jsonl").contains("\"code\":\"cli.usage.weekly_stop\""));
         QVERIFY(!QFileInfo::exists(folder + "/calls.jsonl"));  // no call record: nothing was sent
         std::printf("weekly stop path: %s\n", qPrintable(folder));
+    }
+    // MG-4374 T014, FR-004: after a refused consent the line in outcomes.jsonl names consent.required and holds no text.
+    void refusedConsentIsNamedInTheOutcomeRecord() {
+        QTemporaryDir tmp;
+        std::string error;
+        auto c = pd::loadCase(kCases / "a-01", error);
+        QVERIFY2(c.has_value(), error.c_str());
+        ws::MemoryWorkspaceStore store;
+        auto ids = pd::repeatableIds();
+        auto svc = ws::WorkspaceService::create(store, "proof-d", *ids).value();
+        QVERIFY(pd::setupSong(svc, *c, kRoot).empty());
+        auto route = routeWithoutConsent(tmp, *c);
+        QVERIFY(route);
+        auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"));  // the studio's own modal window
+        AiVerbPanel panel(svc, "main");
+        panel.setTransport(transport);
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence(QString::fromStdString(c->sentence));
+        v::VerbScope occ;
+        occ.occurrenceId = "s4";
+        panel.setSelection(occ);
+        QVERIFY(panel.prepare());
+        ConsentRefuser person;
+        QVERIFY(panel.confirmSend());
+        QVERIFY(QTest::qWaitFor([&] { return !panel.busy() && !panel.outcomes().empty(); }, 30000));
+        QCOMPARE(person.asked, 1);
+        QVERIFY2(person.shown.startsWith("consent.required"), qPrintable(person.shown));
+        QCOMPARE(route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(tmp.filePath("starts.txt")));
+        QCOMPARE(panel.outcomes().back().code, std::string("consent.required"));
+        const QString folder = CliStudioRoute::providerFolder(transport->projectDir());
+        const QByteArrayList lines = readAll(folder + "/outcomes.jsonl").trimmed().split('\n');
+        QCOMPARE(lines.size(), 1);
+        const Json line = Json::parse(lines.front().toStdString()).value();
+        QCOMPARE(line["code"].asString(), std::string("consent.required"));
+        QCOMPARE(line["outcome"].asString(), std::string("refused"));
+        QCOMPARE(line["call_number"].asInt(-1), std::int64_t{0});
+        QVERIFY2(!lines.front().contains(QByteArray::fromStdString(c->sentence)) && !lines.front().contains("not allowed"), lines.front().constData());
+        QVERIFY(!QFileInfo::exists(folder + "/calls.jsonl"));
+    }
+    // The same for a draft of the Create page: the send's entry in the song names consent.required and holds no text.
+    void refusedConsentIsNamedInTheDraft() {
+        QTemporaryDir tmp;
+        std::string error;
+        auto c = pd::loadCase(kCases / "a-01", error);
+        QVERIFY2(c.has_value(), error.c_str());
+        ws::MemoryWorkspaceStore store;
+        auto ids = pd::repeatableIds();
+        auto svc = ws::WorkspaceService::create(store, "draft", *ids).value();
+        auto route = routeWithoutConsent(tmp, *c);
+        QVERIFY(route);
+        const QString sentence = QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break");
+        ProofEPanel panel(svc);
+        panel.setTransport(std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data")));
+        panel.setSentence(sentence);
+        QVERIFY(panel.prepareAiBrief());
+        ConsentRefuser person;
+        QVERIFY(!panel.confirmSend());
+        QCOMPARE(person.asked, 1);
+        QCOMPARE(route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(tmp.filePath("starts.txt")));
+        int entries = 0;
+        auto reader = std::move(store.read()).take();
+        for (const auto& e : reader->events(100000).value()) {
+            if (e.kind != orch::chartpatch::kRepairOutcomeEvent) continue;
+            ++entries;
+            const Json j = Json::parse(e.payload).value();
+            QCOMPARE(j["status"].asString(), std::string("failed"));
+            QCOMPARE(j["code"].asString(), std::string("consent.required"));
+            QVERIFY2(e.payload.find("slap bass") == std::string::npos && e.payload.find("not allowed") == std::string::npos, e.payload.c_str());
+        }
+        QCOMPARE(entries, 1);
     }
     // Reader L3: one outcome per call. A shown section-edit result that a new Prepare drops is recorded "declined" and
     // its kept candidate is discarded; the song is unchanged.

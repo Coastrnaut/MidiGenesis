@@ -8,6 +8,7 @@
 //   - composeReachesTheModel (control): the thread is named, and Generate > Compose, which asks from a job, reaches the same model.
 //   - oneRequestPerPress: three alternatives are three requests, each answer is stored before the next one, the window says which is
 //     being made, its own controls are off, and the song can be edited meanwhile.
+//   - lockedBarsAreNotPaidFor (MG-4740): no request when the locks refuse every answer; the window names the lock.
 //   - cancelStopsTheRest: a real click on Cancel ends the request under way; what was stored stays, nothing more is sent.
 //   - oneActionAsks: a second action window can't ask meanwhile; the offline engine works there.
 //   - composeWithAiKeepsItsRequest: "Compose with AI" uses the same connection. One waits for the other, and Cancel in one leaves the
@@ -29,6 +30,7 @@
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QProgressBar>
+#include <QRegularExpression>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QSqlDatabase>
@@ -49,6 +51,7 @@
 #include "../support/studio_accounts.h"
 #include "ai_connection.h"
 #include "ai_connection_wiring.h"
+#include "brief_panel.h"
 #include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "document.h"
@@ -150,6 +153,7 @@ struct Studio {
         if (standIn) w->providerFactory().setAdapterBuilder(standIn);
         auto* connection = findStudioAiConnection(w.get());
         QVERIFY(connection);
+        connection->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         connection->setDetectPorts({int(model.port())});
         w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         w->show();
@@ -362,6 +366,9 @@ private slots:
     void trackNamesAreWithheld();
     void composeReachesTheModel();
     void oneRequestPerPress();
+    void lockedBarsAreNotPaidFor();
+    void lockElsewhereSameBytesOfVary();
+    void lockWhileItWaitsForItsTurn();
     void cancelStopsTheRest();
     void oneActionAsks();
     void composeWithAiKeepsItsRequest();
@@ -373,7 +380,39 @@ private slots:
     void unstoredAnswerKeepsItOpen();
     void noSendWithoutConsentOrNetwork();
     void markedSongIsNeverSent();
+    void pauseIsShown();
 };
+
+// MG-4822: the provider answered "too many requests" and named a pause. The next action waits for it, and its window says so; Cancel
+// then sends nothing.
+void TestMg4443ActionsReachTheModel::pauseIsShown() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.script = {{429, "Too Many Requests", R"({"error":{"message":"slow down","type":"rate_limit_error"}})", "retry-after: 40\r\n"}};
+    s.model.body = answer(41);
+    ContextActionDialog* dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QVERIFY(!dlg->createCandidates());
+    QCOMPARE(s.asked(), 1);
+    dlg->close();
+
+    dlg = s.action(ContextActionKind::Revise, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    static const QRegularExpression waits(
+        "^Waiting (40|[1-3]?\\d) s before asking the model: .+ after too many requests\\. This request has not been sent yet; Cancel now adds no cost\\.$");
+    Meanwhile person(s, {{[&] { return waits.match(dlg->statusText()).hasMatch(); }, [&] {
+        QCOMPARE(s.asked(), 1);
+        realClick(dlg->findChild<QPushButton*>("contextActionCancel"));
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text() + ": " + dlg->statusText()));
+    QCOMPARE(dlg->statusText(), QStringLiteral("Cancelled: nothing was sent, and no candidate was stored."));
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 1);
+    QCOMPARE(s.waiting(), 0);
+}
 
 void TestMg4443ActionsReachTheModel::actionsReachTheModel() {
     NamedWindowThread asInMain;
@@ -483,6 +522,166 @@ void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
     QCOMPARE(s.asked(), 3);
     QVERIFY2(s.waiting() == 3, qPrintable(dlg->statusText()));
     QVERIFY(!row->isVisible() && dlg->countBox()->isEnabled() && !dlg->requestRuns());
+}
+
+// MG-4740: bars 5 and 6 lie in the verse. A locked verse refuses every answer, so nothing is sent, whenever the person locks it; a locked
+// chorus is not in the way.
+void TestMg4443ActionsReachTheModel::lockedBarsAreNotPaidFor() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    const auto lock = [&](std::size_t section, bool on) {
+        return s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[section].locked = on;
+            return okStatus();
+        });
+    };
+    const auto named = [](const ContextActionDialog* dlg) {
+        qInfo("%s", qPrintable(dlg->statusText()));
+        return dlg->statusText().contains("section 'verse' (bars 5-12)") && dlg->statusText().contains("Unlock it and ask again");
+    };
+    for (const ContextActionKind kind : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) {
+        QVERIFY(lock(1, true));  // before the preview
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg);
+        QVERIFY(!dlg->createButton()->isEnabled());
+        QVERIFY2(named(dlg), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(1, false));
+        dlg = s.action(kind, 1);  // after the preview
+        QVERIFY2(dlg && dlg->createButton()->isEnabled(), qPrintable(dlg ? dlg->statusText() : QString()));
+        QVERIFY(lock(1, true));
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(named(dlg), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(1, false));
+    }
+    QCOMPARE(s.asked(), 0);
+    QCOMPARE(s.stored(), 0);
+
+    QVERIFY(lock(2, true));
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QTRY_COMPARE_WITH_TIMEOUT(s.waiting(), 1, 20000);
+    QCOMPARE(s.asked(), 1);
+    dlg->close();
+
+    // While the second of three alternatives is under way: its answer is judged as before, and the third is not asked for.
+    s.model.bodies = {answer(42)};
+    s.holdFrom = 3;
+    dlg = s.action(ContextActionKind::Vary, 3);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    Meanwhile person(s, {{[&] { return s.asked() == 3; }, [&] {
+        QVERIFY(lock(1, true));
+        s.holdFrom = 1000;
+        s.answerHeld(answer(43));
+    }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    QTest::qWait(300);
+    QCOMPARE(s.asked(), 3);
+    QVERIFY(s.stored() >= 2);  // the first alternative of this action is kept
+    qInfo("%s", qPrintable(dlg->statusText()));
+}
+
+// MG-4740 SC-002: a lock outside the reach changes no byte of Vary's request.
+void TestMg4443ActionsReachTheModel::lockElsewhereSameBytesOfVary() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    s.model.body = answer(41);
+    QByteArray body[2];
+    for (const bool locked : {false, true}) {
+        QVERIFY(s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[2].locked = locked;  // the chorus; the marked notes lie in the verse
+            return okStatus();
+        }) || !locked);
+        const int asked = s.asked();
+        ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+        QVERIFY(dlg);
+        dlg->findChild<QSpinBox*>(QStringLiteral("contextActionSeed"))->setValue(7);  // the dialog offers one from the clock
+        QVERIFY(dlg->createButton()->isEnabled());
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QTRY_COMPARE_WITH_TIMEOUT(s.waiting(), locked ? 2 : 1, 20000);
+        QCOMPARE(s.asked(), asked + 1);
+        const QByteArray& raw = s.model.requests.back();
+        body[locked] = raw.mid(raw.indexOf("\r\n\r\n") + 4);
+        dlg->close();
+    }
+    QVERIFY(body[0].contains("a busier bass"));
+    qsizetype at = 0;
+    while (at < std::min(body[0].size(), body[1].size()) && body[0][at] == body[1][at]) ++at;
+    QVERIFY2(body[1] == body[0], (body[0].mid(std::max<qsizetype>(0, at - 80), 160) + "\n   with the lock: " + body[1].mid(std::max<qsizetype>(0, at - 80), 160)).constData());
+}
+
+// MG-4740: another request has the connection. The lock is set while this one waits, and is asked for when its turn comes.
+void TestMg4443ActionsReachTheModel::lockWhileItWaitsForItsTurn() {
+    NamedWindowThread asInMain;
+    Studio s;
+    s.open();
+    if (QTest::currentTestFailed()) return;
+    const auto lock = [&](bool on) {
+        return s.w->document()->apply(QStringLiteral("lock"), [&](Composition& c) {
+            c.sections[1].locked = on;
+            return okStatus();
+        });
+    };
+    const auto song = findStudioAiConnection(s.w.get())->songConnection();
+    QVERIFY2(song.provider, qPrintable(song.unavailable));
+    ai::StructuredRequest req;
+    req.model = song.model.toStdString();
+    req.turns.push_back(ai::ChatTurn{"user", "a plan", {}, {}});
+    req.maxTokens = 500;
+    req.content = ai::SongContent::noSong();
+    int asked = 0;
+    for (const ContextActionKind kind : {ContextActionKind::Vary, ContextActionKind::Regenerate, ContextActionKind::Revise}) {
+        s.holdFrom = ++asked;
+        const auto other = QtConcurrent::run([p = song.provider, req] { return p->send(req); });
+        QTRY_COMPARE_WITH_TIMEOUT(s.asked(), asked, 20000);
+        ContextActionDialog* dlg = s.action(kind, 1);
+        QVERIFY(dlg && dlg->createButton()->isEnabled());
+        Meanwhile person(s, {{[&] { return dlg->requestRuns(); }, [] {}}, {after(500), [&] {
+            QVERIFY(lock(true));
+            s.holdFrom = 1000;
+            s.answerHeld(answer(41));
+        }}});
+        QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+        QVERIFY2(person.done(), qPrintable(person.text()));
+        QVERIFY(QTest::qWaitFor([&] { return other.isFinished(); }, 20000));
+        QTest::qWait(200);
+        QCOMPARE(s.asked(), asked);
+        QCOMPARE(s.stored(), 0);
+        qInfo("%s", qPrintable(dlg->statusText()));
+        QVERIFY2(dlg->statusText().contains("section 'verse' (bars 5-12)") && dlg->statusText().contains("Unlock it and ask again"), qPrintable(dlg->statusText()));
+        dlg->close();
+        QVERIFY(lock(false));
+    }
+
+    // The other way round: an action asks, and the plan of the AI song page waits.
+    QVERIFY(s.w->composeWithAi());
+    AiSongFlow* flow = s.w->studioShell()->aiSongFlow();
+    composer::SongBrief brief;
+    brief.prompt = "A calm piece for piano and bass in A minor.";
+    s.w->findChild<BriefPanel*>()->setBrief(brief);
+    s.holdFrom = ++asked;
+    ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 1);
+    QVERIFY(dlg && dlg->createButton()->isEnabled());
+    Meanwhile person(s, {{[&] { return s.asked() == asked; }, [&] { QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText())); }},
+                         {after(500), [&] {
+                              QVERIFY(lock(true));
+                              s.holdFrom = 1000;
+                              s.answerHeld(answer(42));
+                          }}});
+    QTest::mouseClick(dlg->createButton(), Qt::LeftButton);
+    QVERIFY2(person.done(), qPrintable(person.text()));
+    flow->waitForIdle();
+    QCOMPARE(s.asked(), asked);
+    qInfo("%s", qPrintable(flow->statusText()));
+    QVERIFY2(flow->statusText().startsWith("Not asked:") && flow->statusText().contains("Unlock it and ask again"), qPrintable(flow->statusText()));
 }
 
 void TestMg4443ActionsReachTheModel::cancelStopsTheRest() {
@@ -611,12 +810,13 @@ void TestMg4443ActionsReachTheModel::closingTheWindowAsks() {
     s.holdFrom = 1;
     QPointer<ContextActionDialog> dlg = s.action(ContextActionKind::Vary, 2);
     QVERIFY(dlg);
-    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); }},
+    bool closeReturned = false;  // a second close() inside the first one does nothing
+    Meanwhile person(s, {{[&] { return s.asked() == 1; }, [&] { dlg->close(); closeReturned = true; }},
                          {[] { return question() != nullptr; }, [] {
                              isTheQuestion(question());
                              QTest::keyClick(question(), Qt::Key_Escape);
                          }},
-                         {[] { return question() == nullptr; }, [&] {
+                         {[&] { return closeReturned && question() == nullptr; }, [&] {
                              QVERIFY(dlg->isVisible() && dlg->requestRuns());
                              dlg->close();
                          }},
@@ -640,12 +840,13 @@ void TestMg4443ActionsReachTheModel::closingTheStudioAsks() {
     s.holdFrom = 2;
     ContextActionDialog* dlg = s.action(ContextActionKind::Vary, 3);
     QVERIFY(dlg);
-    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); }},
+    bool closeReturned = false;  // a second close() inside the first one does nothing
+    Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] { s.w->close(); closeReturned = true; }},
                          {[] { return question() != nullptr; }, [] {
                              isTheQuestion(question());
                              QTest::keyClick(question(), Qt::Key_Escape);
                          }},
-                         {[] { return question() == nullptr; }, [&] {
+                         {[&] { return closeReturned && question() == nullptr; }, [&] {
                              QVERIFY(s.w->isVisible() && dlg->requestRuns());
                              s.w->close();
                          }},

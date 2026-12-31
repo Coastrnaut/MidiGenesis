@@ -33,6 +33,7 @@ ComposerServices* ComposerServicesProvider::services() {
         services_.reset();
         for_ = now;
         if (now) services_ = std::make_unique<ComposerServices>(*now);
+        if (services_ && trackerSource_) services_->journal.setSaveTracker(trackerSource_());  // MG-4707 FR-003
         ++generation_;
     }
     return services_.get();

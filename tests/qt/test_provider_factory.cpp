@@ -60,9 +60,18 @@ struct MockSeam {
     std::vector<StructuredResponse> script{okResponse()};
     ScriptedModelProvider* last = nullptr;
     int built = 0;
+    int sent = 0;  // counted here, because a refused chain is gone with its mock
+    struct Counting : ScriptedModelProvider {
+        Counting(int& sentCount, const ProviderCapabilities& c, const std::vector<StructuredResponse>& s) : ScriptedModelProvider("mock-adapter", c, s), count(sentCount) {}
+        StructuredResponse send(const StructuredRequest& r) override {
+            ++count;
+            return ScriptedModelProvider::send(r);
+        }
+        int& count;
+    };
     void install(ProviderFactory& f) {
         f.setAdapterBuilder([this](const AdapterSpec&) -> std::unique_ptr<ModelProvider> {
-            auto p = std::make_unique<ScriptedModelProvider>("mock-adapter", caps, script);
+            auto p = std::make_unique<Counting>(sent, caps, script);
             last = p.get();
             ++built;
             return p;
@@ -344,6 +353,43 @@ private slots:
         }
     }
 
+    // MG-4969, ruling 454: every paid address must name the model of its answer, from the first answer on. Without the name the
+    // worst case is booked. A model on this computer and a mock need not name one.
+    void paidAddressMustNameItsModel() {
+        struct Unnamed : ModelProvider {
+            bool mock;
+            explicit Unnamed(bool m) : mock(m) {}
+            std::string name() const override { return "real-fake"; }
+            bool isMock() const override { return mock; }
+            ProviderCapabilities capabilities() const override { return localCompatibleCapabilities(false); }
+            StructuredResponse send(const StructuredRequest&) override {
+                auto r = okResponse();
+                r.model.clear();
+                return r;
+            }
+        };
+        const auto costOf = [](const QString& address, bool mock) {
+            ProviderFactory f;
+            f.setAdapterBuilder([mock](const AdapterSpec&) -> std::unique_ptr<ModelProvider> { return std::make_unique<Unnamed>(mock); });
+            ProviderChainOptions o;
+            LlmEndpointConfig c = loopbackConfig();
+            c.baseUrl = address;
+            c.consent = [] { return true; };
+            o.local = c;
+            ModelPrice p;
+            p.model = "mock-model";
+            p.inputPerMTok = 3.0;
+            p.outputPerMTok = 15.0;
+            (void)o.prices.set(p);
+            auto chain = f.build(std::move(o));
+            if (!chain.ok() || !chain.value()->send(simpleRequest()).ok) return std::string("not sent");
+            return chain.value()->budgetLedger().attempts().back().cost.reason;
+        };
+        QCOMPARE(QString::fromStdString(costOf("https://llm.example.org/v1", false)).left(47), QString("cost unknown: the answer named no model; worst "));
+        for (const auto& reason : {costOf("https://llm.example.org/v1", true), costOf("http://127.0.0.1:9/v1", false)})
+            QVERIFY2(QString::fromStdString(reason).startsWith("estimate"), reason.c_str());
+    }
+
     void loopbackLocalNeedsNoConsent() {
         ProviderFactory f;  // real OpenAI-compatible adapter, loopback, offline network mode
         ProviderChainOptions o;
@@ -385,7 +431,8 @@ private slots:
         auto r = f.build(o);
         QVERIFY(!r.ok());
         QCOMPARE(QString::fromStdString(r.error().code), QString("factory.consent_missing"));
-        QCOMPARE(seam.last->calls(), 0);
+        QCOMPARE(seam.built, 1);
+        QCOMPARE(seam.sent, 0);
     }
 
     void invalidRequestNeverReachesAdapter() {
@@ -680,6 +727,45 @@ private slots:
                  QStringLiteral("factory.no_persistent_budget"));
     }
 
+    // MG-4822: a chain whose retries belong to the durable policy also keeps the hold after a rate limit: it repeats nothing by
+    // itself, and the next request is held back.
+    void durableChainWithTheHoldRepeatsNothing() {
+        const auto limited = [](int waitMs) {
+            StructuredResponse r;
+            r.failure = makeFailure(FailureKind::RateLimited, "http.429", "slow down", 429, waitMs);
+            return r;
+        };
+        const auto build = [](ProviderFactory& f) {
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            o.retryOwner = RetryOwner::DurablePolicy;
+            o.holdNextAfterRateLimit = true;
+            return f.build(o);
+        };
+        {
+            ProviderFactory f;
+            MockSeam seam{localCaps()};
+            seam.script = {limited(1), okResponse()};
+            seam.install(f);
+            auto chain = build(f);
+            QVERIFY(chain.ok());
+            QVERIFY(!chain.value()->send(simpleRequest()).ok);  // a wait of 1 ms: a loop that repeats would have done so
+            QCOMPARE(seam.last->calls(), 1);
+            QVERIFY(chain.value()->send(simpleRequest()).ok);  // the caller's own next request
+            QCOMPARE(seam.last->calls(), 2);
+        }
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.script = {limited(90'000), okResponse()};
+        seam.install(f);
+        auto chain = build(f);
+        QVERIFY(chain.ok());
+        QVERIFY(!chain.value()->send(simpleRequest()).ok);
+        const auto next = chain.value()->send(simpleRequest());
+        QCOMPARE(QString::fromStdString(next.failure.code), QString::fromUtf8(kRateLimitWaitCode));
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
     // MG-494 (a) + (b): an MG-372 retry chain through a factory chain with a workspace budget. Every attempt's ledger
     // reservation is made first, linked by its journal intent and adopted by the chain's persistent budget layer, so the
     // journal view, the ledger view and the single accounted total agree, with one adapter call per journal attempt.
@@ -892,6 +978,70 @@ private slots:
         QCOMPARE(audit.records.size(), std::size_t(1));
         QVERIFY(audit.records.front().transcript.has_value());
         QVERIFY(&chain.value()->audit() == &audit);
+    }
+
+    // MG-482 SC-003: a consent that is taken back stops the next request of a chain that was built, and had sent, with it.
+    void revokedConsentStopsTheNextRequest() {
+        QTemporaryDir dir;
+        ConsentStore store(dir.filePath("consent.ini"));
+        ConsentRequest req;
+        req.providerName = "mock";
+        req.destination = "https://example.invalid:443";
+        req.model = "mock-model";
+        store.grant(req, ConsentScope::Session);
+        ProviderFactory f;
+        MockSeam seam{claudeCapabilities()};
+        seam.script = {okResponse(), okResponse()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.claude = ClaudeConfig{};
+        o.consentStore = &store;
+        o.consentRequest = req;
+        auto chain = f.build(o);
+        QVERIFY(chain.ok());
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        QCOMPARE(seam.last->calls(), 1);
+        store.revoke(req);
+        const auto r = chain.value()->send(simpleRequest());
+        QVERIFY(!r.ok);
+        QCOMPARE(r.failure.kind, FailureKind::ConsentRequired);
+        QCOMPARE(seam.last->calls(), 1);
+    }
+
+    // MG-1693 FR-002, FR-003: the record of a request holds the context length that the settings of its own route hold; a local
+    // route without one, and the Claude route, say why there is none.
+    void contextLengthOfEachRoute() {
+        QTemporaryDir dir;
+        auto log = std::make_shared<CallIdentityLog>(std::filesystem::path(dir.filePath("calls.jsonl").toStdU16String()));
+        ProviderFactory f;
+        MockSeam local{localCaps()};
+        local.install(f);
+        f.setCallIdentityLog(log);
+        for (const int tokens : {8192, 0}) {
+            ProviderChainOptions o;
+            o.local = loopbackConfig();
+            o.local->contextTokens = tokens;
+            auto chain = f.build(std::move(o));
+            QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+            QVERIFY(chain.value()->send(simpleRequest()).ok);
+        }
+        MockSeam cloud{claudeCapabilities()};
+        cloud.install(f);
+        ProviderChainOptions oc;
+        oc.claude = ClaudeConfig{};
+        oc.claude->consent = [] { return true; };
+        auto cc = f.build(std::move(oc));
+        QVERIFY2(cc.ok(), cc.ok() ? "" : cc.error().message.c_str());
+        QVERIFY(cc.value()->send(simpleRequest()).ok);
+        const auto all = log->readAll();
+        QVERIFY(all.ok());
+        QCOMPARE(all.value().records.size(), std::size_t(3));
+        const auto length = [&all](std::size_t i) { return all.value().records[i].contextLength; };
+        QVERIFY(length(0).known && length(0).value == "8192" && length(0).source == "settings");
+        QVERIFY(!length(1).known && length(1).value.empty());
+        QCOMPARE(QString::fromStdString(length(1).reason), QString::fromLatin1(kContextNotReportedReason));
+        QVERIFY(!length(2).known);
+        QCOMPARE(QString::fromStdString(length(2).reason), QString::fromLatin1(kCloudRuntimeReason));
     }
 };
 

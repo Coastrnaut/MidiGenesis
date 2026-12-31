@@ -8,14 +8,20 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
+#include <system_error>
 #include <thread>
 
+#include "../support/console_capture.h"
+#include "../support/counting_key_store.h"
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/json.h"
 
 using namespace mg;
@@ -86,8 +92,11 @@ class TestRealValidationCli : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void cleanupTestCase();
     void dryPlansNameTheBackend();
     void optionRefusals();
+    void mockRunStartsOnlyTheStandIn();
+    void cliRunRefusesAMisspelledSwitch();
     void apiKeyVariableRefuses();
     void toolBridgeArguments();
     void planOnlyRunsOnTheSingleTurnFake();
@@ -97,23 +106,40 @@ private slots:
     void maxTurnsOnlyWhenTheHelpListsIt();
     void updatedProgramStartsNothing();
     void updatedProgramStartsNoToolLoop();
+    void missingProgramStartsNothing();
     void usageStopAndLedger();
     void resumeWithoutResending();
     void loopsNeedTheirLinesOnDisk();
     void midiParityAcrossBackends();
     void stableRequestIdsAcrossResume();
+    void recordsOfOneBackendNeverApproveTheOther();
+    void deniedConsentStopsACliRun();
+    void theCliDryRunPrintsItsPlan();
+    void toolLoopsKeepTheUsageStopAndTheOutputCap();
+    void aSavedLoopOfAnotherRequestIsRefused();
 
 private:
     QTemporaryDir dir_;
+    std::shared_ptr<mgtest::CountingStore> keys_ = std::make_shared<mgtest::CountingStore>();
     QString path(const QString& n) const { return dir_.filePath(n); }
     int run(const QString& cmd, const QStringList& args) { return mgrv::run(QStringList{"real_validation", cmd} + args); }
 };
 
 void TestRealValidationCli::initTestCase() {
+    QVERIFY2(mg::ai::noLiveCalls(), "run this test through CTest: MG_NO_LIVE_CALLS=1 is not set");
     QVERIFY(dir_.isValid());
+    mgrv::testing::setCredentialStore(keys_);
+    mgrv::testing::setRealRunBarrier(true);  // no run of this program without stand-ins gets past the checks
     // The auth preflight refuses API-key variables; a developer machine may have one set. This test process never sends.
     for (const char* k : {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"})
         qunsetenv(k);
+}
+
+void TestRealValidationCli::cleanupTestCase() {
+    QCOMPARE(mgrv::testing::realRunsStopped(), 0);  // none got that far
+    QCOMPARE(keys_->reads, 0);                      // and nobody asked for a stored key
+    mgrv::testing::setRealRunBarrier(false);
+    mgrv::testing::setCredentialStore(nullptr);
 }
 
 // MG-1215 acceptance: dry plans with each value name the backend in the record; no value means api.
@@ -133,6 +159,11 @@ void TestRealValidationCli::dryPlansNameTheBackend() {
     QVERIFY(!QFileInfo::exists(QDir(path("dry-cli")).filePath("cli-cells.jsonl")));
     // aisong too
     QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("dry-ai")} + fakeSingle()), 0);
+    // MG-1337: the CLI backend books no cost, so --spend-records would leave an empty file: the same run is refused with it.
+    const QString costFile = QDir(path("dry-ai-cost")).filePath("cost.jsonl");
+    QCOMPARE(run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("dry-ai-cost"),
+                                       "--spend-records", costFile} + fakeSingle()), 2);
+    QVERIFY(!QFileInfo::exists(costFile));
     QCOMPARE(readJson(QDir(path("dry-ai")).filePath("dry-run.json"))["backend"].asString(), std::string("cli"));
 }
 
@@ -158,10 +189,70 @@ void TestRealValidationCli::optionRefusals() {
     QCOMPARE(spy.chainBuilds, std::int64_t(0));
 }
 
+// MG-4538: a mock run needs no approval, so it never starts a program that is not the project's stand-in. The file here has
+// the real program's name and no stand-in mark; it is not a program, so nothing could start even without the check.
+void TestRealValidationCli::mockRunStartsOnlyTheStandIn() {
+    const QString other = path("claude.exe");
+    QFile f(other);
+    QVERIFY(f.open(QIODevice::WriteOnly) && f.write("not the stand-in") > 0);
+    f.close();
+    const QStringList base = {"--provider", "claude", "--mock", "yes", "--backend", "cli", "--cli-version", "0.0.0-fake (test)"};
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString single = path(QString("real-single-%1").arg(cmd)), loop = path(QString("real-loop-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", other, "--out", single, "--work", single + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(single));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-loop-program", other, "--out", loop, "--work", loop + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(loop));
+        const QString bridge = path(QString("real-bridge-%1").arg(cmd));
+        QCOMPARE(run(cmd, base + QStringList{"--cli-program", QStringLiteral(MG_FAKE_CLAUDE), "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM),
+                                             "--cli-bridge-program", other, "--out", bridge, "--work", bridge + "-work"}), 2);
+        QVERIFY(!QFileInfo::exists(bridge));
+    }
+    // A dry run starts nothing, so it may name the real program.
+    QCOMPARE(run("aisong", base + QStringList{"--dry-run", "yes", "--cli-program", other, "--out", path("real-dry")}), 0);
+}
+
+void TestRealValidationCli::cliRunRefusesAMisspelledSwitch() {
+    // With --cli-program too, only the exact word counts. Stand-in program; no row has an approval, so none could start it.
+    int n = 0;
+    for (const char* cmd : {"fullsong", "aisong"})
+        for (const char* option : {"dry-run", "mock", "preflight", "variant"})
+            for (const char* word : {"yes", "Yes", "YES", "true", "1", "", "maybe", "Offline"}) {
+                const bool isVariant = QString(option) == "variant";
+                const QString out = path(QString("cli-switch-%1").arg(++n)), name = QString("%1 --%2 '%3'").arg(cmd, option, word);
+                QStringList args = QStringList{"--provider", "claude", "--backend", "cli", "--require-authorization", "yes", "--out", out, "--work",
+                                               out + "-work", QString("--") + option, word} + fakeSingle();
+                if (QString(option) != "mock") args << "--mock" << "yes";
+                QVERIFY2(run(cmd, args) == (QString(word) == "yes" && !isVariant ? 3 : 2), qPrintable(name));  // 3: the approval is missing
+                const auto spy = mgrv::transportSpy();
+                QVERIFY2(spy.chainBuilds == 0 && spy.adapterSends == 0 && spy.transportAttempts == 0, qPrintable(name));
+                QVERIFY2(!QFileInfo::exists(out + "-work"), qPrintable(name));
+            }
+}
+
 void TestRealValidationCli::apiKeyVariableRefuses() {
     qputenv("ANTHROPIC_API_KEY", "planted-fake-not-a-key");
     const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", path("key")} + fakeSingle());
+    // MG-5356: a dry run that names the folder of a run is refused before this check could write its file there.
+    const QByteArray real = R"({"schema":"a.run/1","committed_usd":1.5})";
+    int held[2] = {-1, -1}, n = 0;
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("key-held-") + cmd);
+        QFile f(out + "/result.json");
+        if (QDir().mkpath(out) && f.open(QIODevice::WriteOnly) && f.write(real) == real.size()) {
+            f.close();
+            held[n] = run(cmd, QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", out} + fakeSingle());
+        }
+        ++n;
+    }
     qunsetenv("ANTHROPIC_API_KEY");
+    for (const int refused : held) QCOMPARE(refused, 2);
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("key-held-") + cmd);
+        QCOMPARE(QDir(out).entryList(QDir::Files | QDir::Hidden), QStringList{"result.json"});
+        QCOMPARE(readAll(out + "/result.json"), real);
+    }
     QCOMPARE(code, 3);
     const QByteArray rec = readAll(QDir(path("key")).filePath("cli-preflight-refused.json"));
     QVERIFY(rec.contains("ANTHROPIC_API_KEY"));
@@ -253,8 +344,8 @@ void TestRealValidationCli::toolUseRunsOnTheLoopFake() {
 
 void TestRealValidationCli::aisongRunsOnBothFakes() {
     const QString out = path("ai");
-    const int code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--out", out, "--work",
-                                               path("ai-work")} +
+    const int code = run("aisong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--loop-turn-budget", "3", "--attempt", "4", "--out",
+                                               out, "--work", path("ai-work")} +
                                        fakeSingle() + fakeLoop());
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
     const Json r = readJson(QDir(out).filePath("result.json"));
@@ -263,6 +354,8 @@ void TestRealValidationCli::aisongRunsOnBothFakes() {
     QCOMPARE(r["loop_turn_budget"].asInt(), std::int64_t(3));
     QCOMPARE(r["turns_counted_by"].asString(), std::string("cli"));
     QVERIFY(r["cli"]["cells"].asInt() >= 1);
+    QCOMPARE(r["attempt"].asInt(), std::int64_t(4));  // MG-1218 FR-006: aisong records its attempt too
+    for (const auto& c : readLines(QDir(out).filePath("cli-cells.jsonl"))) QCOMPARE(c["attempt"].asInt(), std::int64_t(4));
 }
 
 // MG-4116 (FR-005): --max-turns is passed, to a single request and to a tool loop, only when the recorded help lists it.
@@ -303,9 +396,18 @@ void TestRealValidationCli::maxTurnsOnlyWhenTheHelpListsIt() {
     }
 }
 
-// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (its file is
-// renamed away and another one put in its place, as an updater does while the old one may still run): nothing starts from the
-// new file, and the run stops with the refusal.
+// The update of the two tests below: the new program file takes the old one's name in one rename, so there is never a moment
+// without a file at that path (two renames left one, and a loop that started then was refused by the live-call guard as
+// provider.live_refused instead of cli.flags_missing: gate 7, 9afc6dc16a). While the old file still runs, Windows refuses to
+// replace it; the caller tries again 2 ms later, and a cell that starts meanwhile starts from the old file, as before.
+static bool replaceInOneStep(const QString& from, const QString& to) {
+    std::error_code ec;
+    std::filesystem::rename(std::filesystem::path(from.toStdWString()), std::filesystem::path(to.toStdWString()), ec);
+    return !ec;
+}
+
+// MG-4116: the recorded help counts for one program file. Claude Code updates itself after the run's first request (another
+// file takes its name, replaceInOneStep): nothing starts from the new file, and the run stops with the refusal.
 void TestRealValidationCli::updatedProgramStartsNothing() {
     const QString copy = path("claude-copy.exe"), newer = path("claude-newer.exe"), out = path("updated");
     for (const QString& p : {copy, newer}) {
@@ -321,7 +423,7 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
@@ -348,6 +450,44 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     QCOMPARE(readJson(QDir(out).filePath("result.json"))["stop_reason"].asString(), std::string("cli.flags_missing"));
 }
 
+// The gap itself (lead 12-26): the program file is gone after the run's first request (an update that renames it away and
+// has not yet put the new one in place). Nothing starts after that, and the reason the person reads says the program was not
+// found. Known red (lead, an id for the product follows): under MG_NO_LIVE_CALLS=1 (every test) the live-call guard answers
+// first ("provider.live_refused ... MG_NO_LIVE_CALLS=1 is set"), and without it the text is "could not be read".
+void TestRealValidationCli::missingProgramStartsNothing() {
+    const QString copy = path("gone-copy.exe"), out = path("gone");
+    QVERIFY(QFile::copy(QStringLiteral(MG_FAKE_CLAUDE), copy));
+    (void)QFile(copy).setPermissions(QFile(copy).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    const QStringList help = helpFile(path("help-gone.txt"));
+    QCOMPARE(help.size(), qsizetype(2));
+    std::atomic<bool> done{false}, gone{false};
+    std::thread updater([&] {
+        while (!done && !gone) {
+            if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n')) gone = QFile::rename(copy, copy + ".old");
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    });
+    const int code = run("fullsong", QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "plan_only", "--windows",
+                                                 "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work", path("gone-work"),
+                                                 "--cli-program", copy, "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version",
+                                                 "0.0.0-fake (test)"} + help);
+    done = true;
+    updater.join();
+    QVERIFY(gone);
+    QVERIFY(code != 0);
+    const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
+    QVERIFY(cells.size() >= 2);
+    std::size_t refusedAt = 0;
+    while (refusedAt < cells.size() && cells[refusedAt]["started"].asBool(true)) ++refusedAt;
+    QVERIFY2(refusedAt >= 1 && refusedAt < cells.size(), cells.back().dump().c_str());
+    for (std::size_t i = refusedAt; i < cells.size(); ++i) QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+    QString said;
+    for (QDirIterator it(out, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) said += QString::fromUtf8(readAll(it.next()));
+    const bool namesNotFound = said.contains("not found", Qt::CaseInsensitive) || said.contains("was not found", Qt::CaseInsensitive);
+    QEXPECT_FAIL("", "known red: the gap is reported as provider.live_refused (guard on) or 'could not be read'; product id follows", Continue);
+    QVERIFY2(namesNotFound, "the reason does not say that the program was not found");
+}
+
 // MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a
 // real run, and it is updated once the first loop's record is on disk: that loop ran, every loop after the update is refused.
 void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
@@ -365,7 +505,7 @@ void TestRealValidationCli::updatedProgramStartsNoToolLoop() {
     std::thread updater([&] {
         while (!done && !updated) {
             if (readAll(QDir(out).filePath("cli-cells.jsonl")).contains('\n'))
-                updated = QFile::rename(copy, copy + ".old") && QFile::rename(newer, copy);
+                updated = replaceInOneStep(newer, copy);
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
     });
@@ -451,6 +591,11 @@ void TestRealValidationCli::dryRunListsTheCliPlan() {
     QVERIFY(da["cli_plan"]["loop"].isObject());
     QCOMPARE(da["cells"].asArray()[1]["max_turns"].asInt(), std::int64_t(3));
     QVERIFY(!da["cells"].asArray()[1]["role_tools"].asArray().empty());
+    for (const auto& role : da["cells"].asArray()[1]["role_tools"].asArray()) {  // MG-1216 SC-002: every role loop lists its tools
+        QVERIFY(!role["role"].asString().empty());
+        QVERIFY2(!role["tools"].asArray().empty(), role["role"].asString().c_str());
+        for (const auto& t : role["tools"].asArray()) QVERIFY2(t.asString().rfind("mcp__mgcell__", 0) == 0, t.asString().c_str());
+    }
     QVERIFY(!QFileInfo::exists(record));
     qunsetenv("FAKE_CLAUDE_RECORD");
     // the API dry plan has no CLI plan
@@ -848,6 +993,184 @@ void TestRealValidationCli::stableRequestIdsAcrossResume() {
         QVERIFY(!w.contains("request_key"));
     }
     QVERIFY(lines > 0);
+}
+
+// MG-1215 FR-013: a paid record never approves a CLI run, a subscription record never approves an API run.
+void TestRealValidationCli::recordsOfOneBackendNeverApproveTheOther() {
+    auto record = [&](const QString& name, bool subscription) {
+        Json j = Json::object();
+        j["schema"] = "mg.auth/1";
+        j["authorization_id"] = subscription ? "auth-fake-subscription" : "auth-fake-paid";
+        j["mode"] = subscription ? "subscription" : "paid";
+        j["provider"] = subscription ? "claude-cli" : "claude";
+        j["model"] = "claude-opus-5-5";
+        j["share"] = subscription ? "none" : "engineering";
+        j["cap_usd"] = subscription ? "0" : "2.00";
+        Json commands = Json::array();
+        for (const char* c : {"fullsong", "aisong"}) commands.push(Json(c));
+        j["commands"] = commands;
+        j["not_before_utc"] = "2026-12-01T00:00:00Z";
+        j["not_after_utc"] = "2026-12-12T00:00:00Z";
+        j["approved_by"] = "owner";
+        j["approval_quote"] = "FAKE quote for a test";
+        j["approved_utc"] = "2026-12-01T00:00:00Z";
+        QFile f(path(name));
+        if (f.open(QIODevice::WriteOnly)) f.write(QByteArray::fromStdString(j.dump()));
+        return path(name);
+    };
+    const QString paid = record("auth-paid.json", false), subscription = record("auth-subscription.json", true);
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));  // 2026-12-05, inside both records
+    const auto clockBack = qScopeGuard([] { mgrv::testing::setAuthorizationClock(std::nullopt); });
+    const QStringList dry = {"--provider", "claude", "--mock", "yes", "--dry-run", "yes"};
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString a = path(QString("auth-a-%1").arg(cmd)), b = path(QString("auth-b-%1").arg(cmd)), ok = path(QString("auth-ok-%1").arg(cmd));
+        QCOMPARE(run(cmd, dry + QStringList{"--backend", "cli", "--authorization", paid, "--out", a} + fakeSingle()), 3);
+        QCOMPARE(run(cmd, dry + QStringList{"--authorization", subscription, "--out", b}), 3);
+        for (const QString& out : {a, b}) {
+            const Json r = readJson(QDir(out).filePath("authorization-refused.json"));
+            QCOMPARE(r["code"].asString(), std::string("auth.mismatch"));
+            QCOMPARE(r["field"].asString(), std::string("mode"));
+            QVERIFY(!QFileInfo::exists(QDir(out).filePath("dry-run.json")));
+        }
+        // the subscription record is the right one for the CLI run
+        QCOMPARE(run(cmd, dry + QStringList{"--backend", "cli", "--authorization", subscription, "--out", ok} + fakeSingle()), 0);
+        const Json d = readJson(QDir(ok).filePath("dry-run.json"));
+        QCOMPARE(d["authorization"]["verdict"].asString(), std::string("accepted"));
+        QCOMPARE(d["authorization"]["authorization_id"].asString(), std::string("auth-fake-subscription"));
+    }
+}
+
+// MG-1215 FR-013: --consent denied stops a CLI run before a program is started, as it stops an API run.
+void TestRealValidationCli::deniedConsentStopsACliRun() {
+    const QString record = path("denied-record.jsonl");
+    qputenv("FAKE_CLAUDE_RECORD", record.toUtf8());
+    const auto unset = qScopeGuard([] { qunsetenv("FAKE_CLAUDE_RECORD"); });
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("denied-%1").arg(cmd));
+        QCOMPARE(run(cmd, QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--consent", "denied", "--out", out, "--work", out + "-work"} +
+                              fakeSingle() + fakeLoop()),
+                 3);
+        QCOMPARE(readJson(QDir(out).filePath("authorization-refused.json"))["code"].asString(), std::string("consent.denied"));
+        for (const char* f : {"wire.jsonl", "cli-cells.jsonl", "result.json", "cli-fake"}) QVERIFY2(!QFileInfo::exists(QDir(out).filePath(f)), f);
+        QVERIFY(!QFileInfo::exists(record));
+    }
+}
+
+// MG-1216 FR-005: what a CLI dry run prints: the backend, one line per cell and the run's worst estimate.
+void TestRealValidationCli::theCliDryRunPrintsItsPlan() {
+    for (const char* cmd : {"fullsong", "aisong"}) {
+        const QString out = path(QString("print-%1").arg(cmd)), shown = out + ".txt";
+        int code = -1;
+        {
+            const mgtest::PrintedText capture(shown.toStdString());
+            code = run(cmd, QStringList{"--provider", "claude", "--mock", "yes", "--dry-run", "yes", "--backend", "cli", "--out", out} + fakeSingle() + fakeLoop());
+        }
+        QCOMPARE(code, 0);
+        const QByteArray text = readAll(shown);
+        const Json d = readJson(QDir(out).filePath("dry-run.json"));
+        QCOMPARE(text.count("backend: cli"), 1);
+        QVERIFY(!d["cells"].asArray().empty());
+        QCOMPARE(text.count("  cell "), static_cast<qsizetype>(d["cells"].asArray().size()));
+        for (const auto& c : d["cells"].asArray()) QVERIFY2(text.contains(QByteArray::fromStdString(c["cell"].asString())), c["cell"].asString().c_str());
+        QVERIFY(d["run_worst_usd"].asDouble() > 0);
+        QVERIFY2(text.contains("run worst_estimate_usd " + QByteArray::number(d["run_worst_usd"].asDouble(), 'f', 6)), text.constData());
+    }
+}
+
+// MG-1217 FR-003, FR-005, SC-001: a tool loop has its own check of the weekly usage stop, and the program that runs it is
+// started with the output cap of --max-tokens.
+void TestRealValidationCli::toolLoopsKeepTheUsageStopAndTheOutputCap() {
+    const QString reading = path("loop-reading.json"), capLog = path("loop-caps.txt");
+    qputenv("MG_FAKE_CLAUDE_CAP_LOG", capLog.toUtf8());
+    const auto unset = qScopeGuard([] { qunsetenv("MG_FAKE_CLAUDE_CAP_LOG"); });
+    const QStringList common = QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows",
+                                           "first-window-per-track", "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--max-tokens", "2345",
+                                           "--usage-file", reading, "--usage-start", "10"} +
+                               fakeSingle() + fakeLoop();
+    // the stop is reached before the first loop: none starts, and the stop is in the wire log
+    writeReading(reading, 15);
+    const QString stopped = path("loop-stopped");
+    QVERIFY(run("fullsong", common + QStringList{"--out", stopped, "--work", stopped + "-work"}) != 0);
+    QCOMPARE(readJson(QDir(stopped).filePath("result.json"))["cli"]["loops"].asInt(-1), std::int64_t(0));
+    QVERIFY(!QFileInfo::exists(capLog));
+    QVERIFY(!QFileInfo::exists(QDir(stopped).filePath("cli-usage.jsonl")));
+    int stops = 0;
+    for (const auto& w : readLines(QDir(stopped).filePath("wire.jsonl"))) {
+        QVERIFY(w["event"].asString() != "dispatch");
+        stops += w["event"].asString() == "usage_stop" && w["code"].asString() == "cli.usage_stop" && w["reason"].asString() == "delta";
+    }
+    QCOMPARE(stops, 1);
+    // under the stop the same run starts its loops, each with the cap
+    writeReading(reading, 12);
+    const QString ran = path("loop-ran");
+    const int code = run("fullsong", common + QStringList{"--out", ran, "--work", ran + "-work"});
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const std::int64_t loops = readJson(QDir(ran).filePath("result.json"))["cli"]["loops"].asInt();
+    QVERIFY(loops > 0);
+    const QList<QByteArray> caps = readAll(capLog).trimmed().split('\n');
+    QVERIFY(caps.size() >= loops);  // a loop at its turn limit may start the program once more for the last answer
+    for (const QByteArray& c : caps) QCOMPARE(c.trimmed(), QByteArray("2345"));
+    int loopRows = 0;
+    for (const auto& c : readLines(QDir(ran).filePath("cli-cells.jsonl"))) {
+        if (c["kind"].asString() != "loop") continue;
+        ++loopRows;
+        QCOMPARE(c["caps"]["output_cap_tokens"].asInt(), std::int64_t(2345));
+    }
+    QCOMPARE(static_cast<std::int64_t>(loopRows), loops);
+}
+
+// MG-1218 FR-004, FR-007: a saved loop answer that belongs to another request is not served and nothing is started for it;
+// the checkpoint names its backend before its first loop.
+void TestRealValidationCli::aSavedLoopOfAnotherRequestIsRefused() {
+    const QString cp = path("diverged-cp.jsonl"), capLog = path("diverged-starts.txt");
+    auto args = [&](const QString& out) {
+        return QStringList{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--variant", "tool_use", "--windows", "first-window-per-track",
+                           "--repairs", "0", "--critique", "0", "--loop-turn-budget", "3", "--checkpoint", cp, "--out", out, "--work", out + "-work"} +
+               fakeSingle() + fakeLoop();
+    };
+    const QString r1 = path("diverged-1");
+    const int code = run("fullsong", args(r1));
+    QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
+    const std::int64_t loops = readJson(QDir(r1).filePath("result.json"))["cli"]["loops"].asInt();
+    QVERIFY(loops > 0);
+    bool backendNamed = false;
+    for (const auto& l : readLines(cp)) {
+        if (l["event"].asString() == "checkpoint_backend") backendNamed = l["backend"].asString() == "cli";
+        if (l["event"].asString() == "loop_dispatch") QVERIFY(backendNamed);
+    }
+    QVERIFY(backendNamed);
+    // the first saved answer now belongs to another request
+    QByteArray changed;
+    bool planted = false;
+    for (Json l : readLines(cp)) {
+        if (!planted && l["event"].asString() == "loop_answer") {
+            QVERIFY(!l["request_hash"].asString().empty());
+            l["request_hash"] = "FAKE-other-request";
+            planted = true;
+        }
+        changed += QByteArray::fromStdString(l.dump()) + "\n";
+    }
+    QVERIFY(planted);
+    QFile f(cp);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(changed) == changed.size());
+    f.close();
+    qputenv("MG_FAKE_CLAUDE_CAP_LOG", capLog.toUtf8());
+    const auto unset = qScopeGuard([] { qunsetenv("MG_FAKE_CLAUDE_CAP_LOG"); });
+    const QString r2 = path("diverged-2");
+    run("fullsong", args(r2));
+    const Json res = readJson(QDir(r2).filePath("result.json"));
+    QCOMPARE(res["cli"]["loops"].asInt(-1), std::int64_t(0));
+    QCOMPARE(res["cli"]["loops_refused"].asInt(), std::int64_t(1));
+    QCOMPARE(res["cli"]["loops_uncertain"].asInt(-1), std::int64_t(0));
+    QCOMPARE(res["cli"]["loops_replayed"].asInt(-1), loops - 1);
+    QVERIFY(!QFileInfo::exists(capLog));  // no program was started
+    bool refusedEvent = false;
+    for (const auto& w : readLines(QDir(r2).filePath("wire.jsonl"))) refusedEvent = refusedEvent || w["event"].asString() == "replay_refused";
+    QVERIFY(refusedEvent);
+    bool named = false;  // the run's records give the reason
+    for (QDirIterator it(r2, {"*.json", "*.jsonl"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext() && !named;)
+        named = readAll(it.next()).contains("real.replay_diverged");
+    QVERIFY(named);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_cli, TestRealValidationCli)

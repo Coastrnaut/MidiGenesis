@@ -111,6 +111,7 @@ public:
     void stop();
     int sounding() const { return pitch_; }  // -1 when silent
     int velocity() const { return velocity_; }
+    AuditionOutput* output() const { return out_; }  // MG-4489: which output it sounds through
 
 private:
     AuditionOutput* out_ = nullptr;

@@ -31,6 +31,9 @@ tests/fixtures/r6/holdout/** -text
 tests/fixtures/r6/brief-targets.schema.json text eol=lf
 # MG-665 overlap fixtures: X8 plans are byte copies of recorded evidence (sha256 in SOURCES.md); goldens compared exactly
 tests/fixtures/r6_decompile_overlap/** -text
+# MG-2416 stored report and MG-2701 list of altered songs: compared byte for byte
+tests/fixtures/mg2416/motif-report-mg687.json -text
+tests/r6/autonomy/similarity_repr/copies.tsv -text
 # MG-2304 screen fixtures: the golden holds the SHA-256 of the exact LF bytes of refs.json and ref-line.mgl
 tests/fixtures/mg2304/* -text
 # MG-659 frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
@@ -200,6 +203,7 @@ docs/lab/engineering/backlog/coverage-index.tsv -text
 tests/analysis/listening/fixtures/draw_codes/** -text
 # MG-1149 NE5' Q10 fixtures: research input copies, answer bytes and records are pinned by sha256 (byte-exact)
 tests/oracles/ne5/q10/** -text
+tests/oracles/ne5/q10_role/** -text
 tests/evidence/ne6/fixtures/** -text
 tests/fixtures/ne6/** -text
 tests/evidence/token_bound/fixtures/** -text
@@ -232,6 +236,8 @@ tests/fixtures/chart_diag/** -text
 tests/fixtures/chart_marks/** -text
 tests/fixtures/factory_marks/** -text
 tests/fixtures/chart_hits/** -text
+# MG-4577: a made-up chart and the record an older program wrote for it; the record names the sha256 of the chart's exact bytes
+tests/fixtures/factory_places/** -text
 tests/daw/evidence/** -text
 # MG-3654 amendment 001 (owner decision 206): legacy factory format guides, fingerprinted over the exact LF bytes
 resources/factory/guides/*.md text eol=lf

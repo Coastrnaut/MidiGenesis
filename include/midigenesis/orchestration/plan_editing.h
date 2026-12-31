@@ -172,6 +172,7 @@ struct PlanRecord {
     std::vector<PlanRevisionInfo> revisions;  // oldest first
     std::vector<PlanDecisionInfo> decisions;  // oldest first
     std::optional<std::string> sourcePlan, sourceHash;  // alternatives only
+    std::string aiPlan;  // MG-3985: id of the AI plan (planning attempt) it was made from; empty = none or not known
     std::optional<ws::SessionId> session;              // started only
     std::string damage;                                // damaged only
 };
@@ -196,7 +197,9 @@ public:
     // New plan when `plan` is empty (then `expectedHead` must be empty). Errors: orch.plan.not_permitted,
     // orch.plan.invalid_text, orch.plan.unknown, orch.plan.stale, orch.plan.started, orch.plan.damaged,
     // ws.service.read_only, ws.store.*.
-    Result<PlanRecord> save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor);
+    // MG-3985: `aiPlan` is stored with a new plan (its first revision) and ignored for a plan that exists.
+    Result<PlanRecord> save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor,
+                            std::string_view aiPlan = {});
     // Errors: orch.plan.not_permitted, orch.plan.rationale, orch.plan.unknown, orch.plan.stale, orch.plan.started,
     // orch.plan.rejected (already rejected), ws.service.read_only, ws.store.*.
     Result<PlanRecord> reject(std::string_view plan, std::string_view expectedHead, std::string rationale, const TaskActor& actor);
@@ -210,6 +213,18 @@ public:
     // created but the decision could not be recorded; the message names the session).
     Result<PlanStart> start(std::string_view plan, std::string_view expectedHead, DurableSessionConfig config, SessionService& sessions,
                             const TaskActor& actor);
+
+    // MG-4871: the writes of save (a new plan) and of start's decision, inside a transaction the caller owns and commits,
+    // so a person's approval of a proposed plan stores the plan, its session and its start together or not at all.
+    struct SavedIn {
+        std::string plan;      // the new plan's id
+        std::string headHash;  // the hash of its first revision
+    };
+    // Errors: orch.plan.not_permitted, ws.service.read_only, orch.plan.invalid_text, orch.plan.history_unreadable, ws.store.*.
+    Result<SavedIn> saveIn(ws::StoreTransaction& tx, const PlanDraft& draft, const TaskActor& actor);
+    // Records the plan's start decision naming `session`. Errors: orch.plan.unknown, orch.plan.stale, orch.plan.started,
+    // orch.plan.rejected, orch.plan.damaged, ws.store.*.
+    Status recordStartIn(ws::StoreTransaction& tx, std::string_view plan, std::string_view expectedHead, const ws::SessionId& session);
 
 private:
     ws::UtcTime now() const;

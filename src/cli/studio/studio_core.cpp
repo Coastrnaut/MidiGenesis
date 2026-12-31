@@ -21,6 +21,7 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
@@ -124,6 +125,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.rights.not_imported", kExitRefused},   // MG-1290: a song of the person's own has no rights question
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
+        {"studio.song.attempts_failed", kExitValidation},  // MG-5330: no attempt of the plan gave a song
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
         {"studio.song.exists", kExitRefused},      // MG-696: the brief's draft flow exists; add --resume
         {"studio.theory.realisation_unknown", kExitRefused},  // MG-757: --humanize off on a recorded song
@@ -178,7 +180,8 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.rights.not_imported" ||  // MG-1290
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
-        if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
+        if (code == "studio.song.plan" || code == "studio.song.attempts_failed" || code == "studio.report.false")
+            return kExitValidation;  // MG-696; MG-5330; MG-3039
         if (code == "studio.critique.reply_not_json") return kExitProvider;  // MG-1196
         if (code == "studio.keys.key_on_command_line") return kExitUsage;  // MG-872
         if (startsWith(code, "studio.refused.")) return kExitRefused;  // MG-913: studio.refused.corpus.holdout_path
@@ -193,6 +196,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4716: records of different arms read as one set: refused as the reading command's parse refusals.
+    if (code == "gen.arms_mixed") return kExitParse;
     // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
     if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
@@ -223,7 +228,7 @@ int exitCodeFor(std::string_view codeView) {
     if (startsWith(code, "keyring.") || startsWith(code, "cred.")) {
         if (code == "keyring.bad_label" || code == "keyring.cap_invalid" || startsWith(code, "cred.")) return kExitValidation;
         if (code == "keyring.ledger_corrupt") return kExitParse;
-        if (code == "keyring.ledger_read" || code == "keyring.ledger_write") return kExitIo;
+        if (startsWith(code, "keyring.ledger_") || startsWith(code, "keyring.store_")) return kExitIo;  // read, write, busy, unconfirmed
         return kExitRefused;  // cap_above_default, too_many_keys, duplicate_label, unknown_label, cap_below_spent, ...
     }
     // MG-3706/MG-3707: range profile refusals (rule refusals and the optimisation guard) and malformed range inputs.
@@ -251,6 +256,7 @@ int exitCodeFor(std::string_view codeView) {
                                                      "ws.bridge.token",
                                                      "key.unknown_option", "key.invalid_option"};  // MG-757: theory key options
     if (refused.count(code)) return kExitRefused;
+    if (code == "ws.schema.newer") return kExitRefused;  // MG-4909: a song of a newer program version
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
     if (code == "ws.album.token") return kExitUsage;
@@ -396,14 +402,56 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
                        reason + ")");
 }
 
+Status Invocation::keepInputs(const std::vector<std::string>& outputs) const {
+    std::error_code ec;
+    for (const auto& output : outputs) {
+        if (output.empty() || !fs::exists(pathFromUtf8(output), ec)) continue;  // a new file replaces nothing
+        std::vector<NamedFile> inputs;
+        const auto add = [&](const std::string& what, const std::string& text) {
+            if (!text.empty() && text.size() <= 4096 && text.find('\n') == std::string::npos && fs::is_regular_file(pathFromUtf8(text), ec))
+                inputs.push_back({what, text});
+        };
+        add("the song", inputPath);
+        for (const auto& [key, value] : params.asObject()) {
+            // `range gate --append FILE --out FILE` adds a record to FILE and keeps the others.
+            if (key == "append") continue;
+            std::string what = key == "args" ? std::string("the input") : "the --" + key + " file";
+            std::replace(what.begin(), what.end(), '_', '-');
+            for (const auto& one : value.isArray() ? value.asArray() : JsonArray{value}) {
+                if (!one.isString()) continue;
+                const std::string text = one.asString();
+                if (outputOptions.count(key) && text == output) continue;
+                add(what, text);
+                // SET=FILE, SET=FILE,FILE,... and FILE,FILE,...: each file, and each rest, because a name can hold a comma.
+                // A text above 32 KiB is no list of files but data, such as a score given in --params.
+                if (text.size() > 32768) continue;
+                const auto eq = text.find('=');
+                std::size_t from = eq == std::string::npos ? 0 : eq + 1;
+                if (from > 0) add(what, text.substr(from));
+                for (auto comma = text.find(',', from); comma != std::string::npos; comma = text.find(',', from)) {
+                    add(what, text.substr(from, comma - from));
+                    from = comma + 1;
+                    add(what, text.substr(from));
+                }
+            }
+        }
+        for (const auto& file : alsoReads) add("a file that this command reads", file);
+        if (const std::string why = outputClash({{"the output", output}}, inputs); !why.empty())
+            return Status::fail("studio.usage.output_is_input", why + "; choose another name");
+    }
+    return okStatus();
+}
+
 Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
         return Status::fail("studio.output.inside_project",
                             "outputs are copies and are never written inside the project directory; choose a path outside it");
+    if (auto kept = keepInputs({path}); !kept.ok()) return kept;
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
         return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+    if (fs::is_directory(target, ec)) return Status::fail("studio.io.output", path + " is a folder; choose another file name");  // MG-4811
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return Status::fail("studio.io.output", "the output folder does not exist; create it first");
     if (probe && !dryRun) {  // MG-4363: a file can be made there; the probe is removed at once
@@ -422,6 +470,8 @@ Status Invocation::checkOutputPlace(const std::string& path, bool probe, const O
         }
         fs::remove(probePath, ec);
         if (!made) return Status::fail("studio.io.output", "no file can be made in the output folder " + pathToUtf8(parent));
+        if (const Status s = platform::checkReplaceable(target); !s.ok())  // MG-4811
+            return Status::fail("studio.io.output", path + " cannot be replaced: " + s.error().message);
     }
     return okStatus();
 }
@@ -445,7 +495,7 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {
             if (save) save->cause = s.error();
-            return Result<Json>::fail("studio.io.output", s.error().message + "; the song was not changed");
+            return Result<Json>::fail("studio.io.output", "the output file " + path + " was not written: " + s.error().message);
         }
         written = true;
     }
@@ -455,6 +505,37 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     j["sha256"] = sha256Hex(bytes);
     j["written"] = written;
     return j;
+}
+
+namespace {
+std::function<void(const std::vector<OutputItem>&)>& outputProbe() {
+    static std::function<void(const std::vector<OutputItem>&)> p;
+    return p;
+}
+}  // namespace
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> p) { outputProbe() = std::move(p); }
+
+Result<std::vector<Json>> Invocation::writeOutputs(const std::vector<OutputItem>& items) {
+    if (outputProbe()) outputProbe()(items);
+    std::vector<Json> done;
+    std::string written, replaced, missing;
+    const auto name = [](std::string& list, const std::string& path) { list += (list.empty() ? "" : ", ") + path; };
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        std::error_code ec;
+        const bool older = fs::exists(pathFromUtf8(items[i].path), ec);
+        auto w = writeOutput(items[i].path, items[i].bytes, items[i].format, items[i].save);
+        if (w.ok()) {
+            done.push_back(w.value());
+            name(older ? replaced : written, items[i].path);
+            continue;
+        }
+        for (std::size_t k = i; k < items.size(); ++k) name(missing, items[k].path);
+        std::string text = w.error().message;
+        if (dryRun || i == 0) text += "; no file was written";
+        else text += (written.empty() ? "" : "; already written: " + written) + (replaced.empty() ? "" : "; already replaced: " + replaced);
+        return Result<std::vector<Json>>::fail(w.error().code, text + "; not written: " + missing);
+    }
+    return done;
 }
 
 // ---------------- MG-4363: the replies a command received ----------------
@@ -1292,6 +1373,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            if (!access.note.empty()) err << access.note << "\n";  // MG-5235
             damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
@@ -1358,6 +1440,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.in = &in;
         inv.err = &err;  // MG-688
         inv.arrived = &arrived;  // MG-4363
+        if (p.has("request") && p.get("request") != "-") inv.alsoReads.push_back(p.get("request"));  // MG-4917
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
@@ -1454,6 +1537,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         inv.clock = options.clock;
         inv.inputPath = options.inputPath;
         inv.registry = &registry;
+        inv.alsoReads = options.alsoReads;  // MG-4917
         inv.store = options.store;  // MG-767
         inv.ids = options.ids;
         inv.now = options.now;

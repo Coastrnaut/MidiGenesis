@@ -66,6 +66,7 @@ private slots:
     void eraseAndCancel();
     void articulationKeys();
     void lockedTrackRefused();
+    void shiftDragDrawsARamp();
 };
 
 void TestExpressionLane::drawControllerLine() {
@@ -150,6 +151,29 @@ void TestExpressionLane::lockedTrackRefused() {
     r.draw(QPoint(0, 50), QPoint(60, 50));
     QCOMPARE(refused.count(), 1);
     QCOMPARE(toJson(r.doc.comp()).dump(), before);
+}
+
+// MG-1533 FR-001, FR-002: Shift-drag writes a point at every grid step, also where the value stays the same; the plain drag of
+// the same two places leaves those out. It is one change, and one Undo takes it back.
+void TestExpressionLane::shiftDragDrawsARamp() {
+    const QPoint from(0, 127 - 60), to(60, 127 - 62);
+    Rig plain;
+    plain.draw(from, to);
+    QCOMPARE(laneValues(plain.a(), controllerLane(11)), (std::vector<LaneValue>{{0, 60}, {120, 61}, {360, 62}}));
+    Rig r;
+    const std::string before = toJson(r.doc.comp()).dump();
+    QSignalSpy changed(&r.doc, &gui::StudioDocument::changed);
+    r.draw(from, to, Qt::ShiftModifier);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(laneValues(r.a(), controllerLane(11)), (std::vector<LaneValue>{{0, 60}, {120, 61}, {240, 61}, {360, 62}, {480, 62}}));
+    r.doc.undo();
+    QCOMPARE(toJson(r.doc.comp()).dump(), before);
+    // Downwards on the pitch bend lane: every step is there and none goes back up.
+    QVERIFY(r.lane.setLane(pitchBendLane()).ok());
+    r.draw(QPoint(0, 20), QPoint(60, 100), Qt::ShiftModifier);
+    const auto bend = laneValues(r.a(), pitchBendLane());
+    QCOMPARE(bend.size(), std::size_t(5));
+    for (std::size_t i = 1; i < bend.size(); ++i) QVERIFY(bend[i].tick == Tick(120) * Tick(i) && bend[i].value < bend[i - 1].value);
 }
 
 MG_QTEST_MAIN(test_expression_lane, TestExpressionLane)

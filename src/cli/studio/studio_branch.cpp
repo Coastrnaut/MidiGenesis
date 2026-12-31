@@ -184,9 +184,13 @@ Result<Json> cmdBranchSwitch(Invocation& inv) {
 Result<Json> cmdBranchDiff(Invocation& inv) {
     const std::string from = str(inv.params, "from");
     const std::string to = inv.params["to"].isString() ? inv.params["to"].asString() : inv.branch();
-    auto d = diffVersions(inv.service, from, to);
-    if (!d.ok()) return Result<Json>(d.error());
-    const VersionDiff& v = d.value();
+    // Both versions are read once: the counts, the note list and the bars describe the same two versions even when a
+    // branch moves on while the command runs (MG-1789 FR-005).
+    auto a = resolveVersionRef(inv.service, from);
+    if (!a.ok()) return Result<Json>(a.error());
+    auto b = resolveVersionRef(inv.service, to);
+    if (!b.ok()) return Result<Json>(b.error());
+    const VersionDiff v = diffEnvelopes(a->envelope, b->envelope);
     Json out = Json::object();
     out["from"] = from;
     out["to"] = to;
@@ -211,10 +215,6 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     // MG-1789: --notes adds the changed notes of the same comparison and a per-bar note F1; without it the output is
     // unchanged. Read only.
     if (inv.params["notes"].asBool(false)) {
-        auto a = resolveVersionRef(inv.service, from);
-        if (!a.ok()) return Result<Json>(a.error());
-        auto b = resolveVersionRef(inv.service, to);
-        if (!b.ok()) return Result<Json>(b.error());
         const Composition& fromScore = a->envelope.score;
         const Composition& toScore = b->envelope.score;
         auto noteJson = [](const std::optional<Note>& n, StableId track) {
@@ -372,7 +372,7 @@ void addDraft(Json& out, WorkspaceService& service, const RevisionMetadata& meta
         if (!dm->role.empty()) out["draft_role"] = dm->role;
         if (dm->provider && !dm->provider->model.empty()) out["draft_model"] = dm->provider->model;
     }
-    out["edited"] = Json(meta.editedBeforeApproval);
+    if (meta.editedKnown) out["edited"] = Json(meta.editedBeforeApproval);  // MG-4319: never guessed
 }
 
 // ---------------- revision show ----------------

@@ -10,6 +10,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/composer/brief.h"
@@ -86,6 +87,26 @@ MG_TEST_MAIN(composer_brief_check) {
         only.tempo = 90;
         CHECK(!briefIsEmpty(only));
         CHECK(validateBrief(only).ok());
+    }
+    // ---- MG-4135 SC-004: a stored brief keeps its bytes and its hash when it is read again, also with a style in another letter case.
+    // The hashes are SHA-256 of the texts as written here, computed outside the program. ----
+    {
+        const std::vector<std::pair<std::string, std::string>> stored = {
+            {R"({"constraints":[],"genre":"ambient","instruments":["piano"],"prompt":"a song","schema":"mg.composer.brief/1"})",
+             "51318be81e76e5821ac2637159e44060396df49b06e56c68adee949bebe981ff"},
+            {R"({"constraints":[],"genre":"rock","instruments":["piano"],"prompt":"a song","schema":"mg.composer.brief/1"})",
+             "abb9b81c4342164a48e264f5304adf01c086c79381f11aad5cfbadf2485192b2"},
+            {R"({"constraints":[],"genre":"Jazz","instruments":["piano"],"prompt":"a song","schema":"mg.composer.brief/1"})",
+             "cf140eab382de1b6e475c1723617144f4e7bd4a00632f39a8d622c81f7ce5567"},
+            {R"({"constraints":[],"instruments":["piano"],"prompt":"a song","schema":"mg.composer.brief/1"})",
+             "25e19f7777d454dcbcb46abaf09277cd361febc9c21fe4074a9d65f1160bbd00"},
+        };
+        for (const auto& [text, hash] : stored) {
+            auto b = parseBrief(text);
+            CHECK(b.ok() && briefIssues(b.value()).empty());
+            CHECK(canonicalBriefText(b.value()) == text);
+            CHECK(briefHash(b.value()) == hash);
+        }
     }
     // ---- strict parse refusals ----
     {

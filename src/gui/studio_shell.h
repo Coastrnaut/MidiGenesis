@@ -79,6 +79,7 @@ class ReviewHub;
 class FocusRecovery;
 class PanelsTab;
 class FactoryAskView;
+class FactoryBatchStrip;
 class AiNewSongWindow;
 
 class StudioShell : public QObject {
@@ -177,11 +178,11 @@ public:
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
     // MG-3660: Create with an AI chosen and no song open opens this window (null until then); a new song made from the
-    // AI's reply goes into newSongFolder() (default Documents/MidiGenesis).
+    // AI's reply goes into newSongFolder(), the folder set in Settings (MG-5250; default Documents/MidiGenesis).
     AiNewSongWindow* newSongWindow() const;
     // MG-3665: a Create sentence asking for N songs of a known kind opens this view (null until then; one at a time).
     FactoryAskView* factoryAskView() const;
-    void setNewSongFolder(const QString& folder) { newSongFolder_ = folder; }
+    void setNewSongFolder(const QString& folder);  // tests: the stored setting, also with a folder that can't be used
     QString newSongFolder() const;
     DevelopIdeaPanel* developIdeaPanel() const { return developIdea_; }  // MG-1075, under the Compose page
 
@@ -191,6 +192,9 @@ public:
     PianoKeyboardWidget* rollKeyboard() const;
     ArrangementTimelineView* arrangeTimeline() const;
     QTabWidget* editViews() const { return editViews_; }
+    // MG-4986: the active track of the roll in front: the shown edit tab's roll, or for another tab the roll tab shown
+    // last (the layered roll at start); 0 when that roll has none.
+    mg::StableId frontRollTrack() const;
     mg::tl::SharedSelection& selection() { return selection_; }
     mg::tl::SharedPlayhead& playhead() { return playhead_; }
     QLabel* analyzeSummary() const { return analyzeSummary_; }
@@ -240,6 +244,7 @@ public:
     // step from the saved work (no provider contact). The entry point for the start screen (MG-586), menus and palette.
     bool composeWithAi();
     AiSongFlow* aiSongFlow() const;
+    bool showComposerTab(const char* id);  // a tab of the AI composer comes to the front, from the Panels tab too
 
     // ---- MG-596 Studio tab task pages (Create, Edit, Arrange, Review) ----
     StudioPages* studioPages() const { return studioPages_; }
@@ -301,7 +306,7 @@ private:
     SimpleComposePage* composePage_ = nullptr;  // MG-394
     QPointer<AiNewSongWindow> newSong_;          // MG-3660
     QPointer<FactoryAskView> askView_;           // MG-3665
-    QString newSongFolder_;                      // MG-3660 (empty: Documents/MidiGenesis)
+    QPointer<FactoryBatchStrip> batchStrip_;     // MG-4850: the status bar shows a batch whose window is hidden
     DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
@@ -352,6 +357,9 @@ private:
     void noteViewChange();
     void restartViewHistory();
     void stepView(bool back);
+    // MG-4519: a roll's new active track becomes the shared selection's active track (selected tracks kept when it is
+    // among them, else it alone); the Tracks panel's row follows. 0 or the active track again changes nothing.
+    void followRollTrack(mg::StableId id);
     void showPlace(int track, mg::Tick tick, int pitch);  // MG-3113: a finding's bar in the roll; Alt+Left returns
     void showAllTracks();  // MG-1562
     QString legacyViewKey() const;
@@ -376,6 +384,7 @@ private:
     void fitToWindow();
     // Edit
     QTabWidget* editViews_ = nullptr;
+    bool singleRollInFront_ = false;  // MG-4986: the roll tab shown last is the single-track roll
     QPointer<LayeredRollWidget> roll_;
     QPointer<PianoKeyboardWidget> keys_;
     std::unique_ptr<TransportAuditionOutput> audition_;

@@ -111,7 +111,8 @@ Result<SessionControlState> SessionControls::state(const ws::SessionId& session)
     s.session = session;
     s.mode = v.record.mode;
     s.status = v.record.status;
-    for (const auto& t : v.tasks) ++s.counts[static_cast<std::size_t>(t.state)];
+    for (const auto& t : v.tasks)
+        if (!isAnswerTask(t.key)) ++s.counts[static_cast<std::size_t>(t.state)];  // MG-4749: places for answers, never finished
     PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
     auto ps = pc.state(session);
     if (!ps.ok()) return ps.error();
@@ -194,6 +195,7 @@ Result<SessionControlState> SessionControls::start(const ws::SessionId& session,
     j["reason"] = "start";
     j["mode"] = std::string(ws::sessionModeName(st.value().mode));
     if (st.value().mode == ws::SessionMode::Autonomous) {
+        if (auto s = readWhole(session); !s.ok()) return s.error();  // MG-5313: the newest limits may stand in the part that can't be read
         RunPolicyService policy(*song_, *sessions_, *ids_, clock_);
         auto cur = policy.current(session);
         if (!cur.ok()) return cur.error();
@@ -204,6 +206,28 @@ Result<SessionControlState> SessionControls::start(const ws::SessionId& session,
         j["policyVersion"] = static_cast<std::int64_t>(cur.value().version);
     }
     {
+        auto tx = song_->store().write();
+        if (!tx.ok()) return tx.error();
+        auto eid = ids_->next<ws::IdKind::Event>();
+        if (!eid.ok()) return eid.error();
+        if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kRunStartedEvent, session.str(), j.dump(), now()}); !s.ok())
+            return s.error();
+        if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    }
+    return state(session);
+}
+
+Result<SessionControlState> SessionControls::noteRun(const ws::SessionId& session, const TaskActor& actor) {
+    if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person controls the run");
+    auto st = state(session);
+    if (!st.ok()) return st.error();
+    if (song_->readOnly()) return fail("ws.service.read_only", "the project is open read-only");
+    if (st.value().status != ws::SessionStatus::Active || st.value().phase != PausePhase::Running || st.value().started) return st;
+    Json j = Json::object();
+    j["schema"] = kRunStartedSchema;
+    j["reason"] = "going";
+    j["mode"] = std::string(ws::sessionModeName(st.value().mode));
+    {  // the song file takes one transaction at a time: this one ends before the state is read
         auto tx = song_->store().write();
         if (!tx.ok()) return tx.error();
         auto eid = ids_->next<ws::IdKind::Event>();
@@ -228,15 +252,19 @@ Result<SessionControlState> SessionControls::pause(const ws::SessionId& session,
     return state(session);
 }
 
-Result<SessionControlState> SessionControls::resume(const ws::SessionId& session, const TaskActor& actor) {
+Status SessionControls::readWhole(const ws::SessionId& session) const { return sessionReadWhole(song_->store(), session); }
+
+Result<SessionControlState> SessionControls::resume(const ws::SessionId& session, const TaskActor& actor, bool asksModel) {
     if (actor.kind != TaskActorKind::User) return fail("orch.controls.not_permitted", "only the person resumes the run");
     auto st = state(session);
     if (!st.ok()) return st.error();
     if (auto s = requireAvailable(st.value(), SessionControl::Resume); !s.ok()) return s.error();
+    if (asksModel)
+        if (auto s = readWhole(session); !s.ok()) return s.error();
     const auto& v = st.value();
     if (v.status == ws::SessionStatus::Paused || v.status == ws::SessionStatus::Interrupted || v.phase == PausePhase::Pausing) {
         PauseControl pc(*song_, *sessions_, *journal_, *ids_, clock_);
-        auto r = pc.resume(session, actor);
+        auto r = pc.resume(session, actor, asksModel);
         if (!r.ok()) return r.error();
     }
     Json j = Json::object();

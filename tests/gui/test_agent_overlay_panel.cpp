@@ -10,6 +10,7 @@
 #include "accessible_naming.h"
 #include "agent_overlay_panel.h"
 #include "document.h"
+#include "midigenesis/timeline/cues.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -82,6 +83,18 @@ private slots:
         QVERIFY(panel.detailLines().join("\n").contains(QString::fromStdString(saved->revision.str())));
         QCOMPARE(svc->history("main", 1000).value().size(), historyBefore);  // read only
         QVERIFY(panel.findChild<QPushButton*>("agentOverlayRefresh")->focusPolicy() != Qt::NoFocus);
+        // MG-5345: after an edit the candidate is older work; the line says so in the words that the colour check holds.
+        QVERIFY(doc.apply("edit", [](Composition& c) {
+            c.tracks[0].notes[0].velocity = 90;
+            return okStatus();
+        }));
+        panel.refresh();
+        panel.selectCell(0, 1);
+        QString words;
+        for (const auto& s : tl::cueCatalog(roll::TrackPalette::builtin(), roll::Theme::Light))
+            if (s.surface == "overlay.status" && s.state == "stale") words = QString::fromStdString(s.text);
+        QVERIFY(words.startsWith("staged") && words.size() > 6);
+        QVERIFY2(panel.detailLines().join("\n").contains(words.mid(6)), qPrintable(panel.detailLines().join("\n")));
     }
 };
 

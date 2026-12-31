@@ -1,12 +1,14 @@
 // Candidate decisions panel (MG-507..MG-510).
 #include "candidate_decisions_panel.h"
 
+#include <set>
 #include <utility>
 
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QListWidget>
+#include <QPointer>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QHBoxLayout>
@@ -19,6 +21,8 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "changed_branch.h"
+#include "compare_dock.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_export.h"
@@ -140,10 +144,10 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     accept_ = new QPushButton(tr("Accept part (Alt+A)"), this);
     accept_->setObjectName("candidateDecisionsAccept");
     accept_->setAccessibleName(tr("Accept exactly the previewed part into the active branch"));
-    reject_ = new QPushButton(tr("Reject (Alt+J)"), this);
+    reject_ = new QPushButton(tr("Reject (Alt+R)"), this);
     reject_->setObjectName("candidateDecisionsReject");
     reject_->setAccessibleName(tr("Reject the selected candidate; its music is kept and the rejection can be withdrawn"));
-    restore_ = new QPushButton(tr("Restore (Alt+R)"), this);
+    restore_ = new QPushButton(tr("Restore (Alt+Z)"), this);
     restore_->setObjectName("candidateDecisionsRestore");
     restore_->setAccessibleName(tr("Withdraw the rejection of the selected candidate"));
     export_ = new QPushButton(tr("Export (Alt+X)"), this);
@@ -171,13 +175,14 @@ CandidateDecisionsPanel::CandidateDecisionsPanel(ws::WorkspaceService& song, QWi
     const std::pair<QPushButton*, QKeySequence> keys[] = {{keep_, QKeySequence(Qt::ALT | Qt::Key_K)},
                                                           {previewButton_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {accept_, QKeySequence(Qt::ALT | Qt::Key_A)},
-                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_J)},
-                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {reject_, QKeySequence(Qt::ALT | Qt::Key_R)},
+                                                          {restore_, QKeySequence(Qt::ALT | Qt::Key_Z)},
                                                           {export_, QKeySequence(Qt::ALT | Qt::Key_X)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
+        sc->setAutoRepeat(false);  // MG-4864: a held key decides about one item, not about one after another
         connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
@@ -214,10 +219,13 @@ void CandidateDecisionsPanel::refresh() {
         return;
     }
     candidates_ = std::move(listed).take();
+    std::set<std::string> rejected;  // MG-2900: read once for all rows
+    if (auto all = orch::rejectedCandidates(*song_); all.ok())
+        for (const auto& d : all.value()) rejected.insert(d.candidate.str());
     for (const auto& c : candidates_) {
         auto kept = orch::alternativesOfCandidate(*song_, c.revision);
         QString status = kept.ok() && !kept->empty() ? tr("kept as %1 alternative(s)").arg(kept->size()) : tr("open");
-        if (auto d = orch::candidateDisposition(*song_, c.revision); d.ok() && d->rejected) status = tr("rejected; music kept");  // MG-509
+        if (rejected.count(c.revision.str())) status = tr("rejected; music kept");  // MG-509
         // MG-1073: a duplicate of an earlier candidate of the same task and base version is named in words.
         if (auto sel = orch::resolveSelection(*song_, {c.revision.str(), c.hash}); sel.ok() && sel->record) {
             if (auto same = earlierSameNotes(*song_, *sel->record, sel->recordHash))
@@ -359,7 +367,7 @@ void CandidateDecisionsPanel::showOptions(const ws::RevisionId& candidate) {
     auto o = orch::rejectionOptions(*song_, candidate);
     if (!o.ok()) return;
     QString text = detail_->toPlainText();
-    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+R) withdraws the rejection") : tr("the candidate is open"));
+    text += tr("\nOptions: %1").arg(o->canReinstate ? tr("restore (Alt+Z) withdraws the rejection") : tr("the candidate is open"));
     text += o->materialRetained ? tr("; its music is kept") : tr("; its music is no longer stored");
     if (o->cleanupEligible && o->cleanupPreview)
         text += tr(".\nIt can be removed with History cleanup (explicit, confirmed): %1 version(s), %2 bytes, confirmation code %3.")
@@ -463,22 +471,81 @@ bool CandidateDecisionsPanel::previewSelected() {
     return true;
 }
 
+// MG-5370: the branch has a newer version than the preview. True when the part may go on in the same press: the new preview is
+// safe, and its result is the same as before, or it takes the same changes and the question will name what changed since `seen`.
+// False: the person has to look at the new preview first (statusText() says so). The same result can be unsafe: when another
+// writer took the part meanwhile, the branch is already what the old preview promised.
+bool CandidateDecisionsPanel::previewAgain(const SeenVersion& seen) {
+    const orch::SelectivePreview before = *preview_;
+    const bool made = previewSelected();
+    if (made && preview_->safe() && preview_->previewHash == before.previewHash) return true;
+    if (made && preview_->safe() && preview_->staged.merge.applied == before.staged.merge.applied && !changedSince(seen, preview_->staged.merge).isEmpty())
+        return true;
+    // Owner wording, draft.
+    status_->setText(made ? tr("Branch %1 has a new version, so the preview was made again. Nothing was accepted.").arg(q(before.staged.merge.target.name)) +
+                                " " + status_->text()
+                          : tr("%1 Nothing was accepted.").arg(status_->text()));
+    return false;
+}
+
 bool CandidateDecisionsPanel::acceptPreviewed() {
     ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
     if (!preview_ || !person) return false;
-    // MG-4132 FR-007: an edit made just before is stored first; the preview was made on the stored song, so a stored
-    // edit makes the accept refused as stale (preview again) instead of the edit being stored over the accepted part.
+    // MG-4132 FR-007: an edit made just before is stored first; the preview was made on the stored song, so after a stored
+    // edit the part is previewed again (MG-5370) instead of the edit being stored over the accepted part.
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
         status_->setText(tr("%1 Nothing was accepted.").arg(why));
         return false;
     }
-    auto r = orch::acceptSelection(*person, *preview_, preview_->previewHash, "accept part of candidate");
-    if (!r.ok()) {
-        status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));
-        return false;
+    // MG-5370: a part goes only into the version of the branch that the person knows. What another writer changed since the
+    // studio last showed the branch is named and asked first; a yes counts for that version only.
+    const ws::RevisionId shown = shownVersion(*person).id;
+    SeenVersion seen = shownVersion(*person);
+    const bool compare = preview_->safe() && !song_->readOnly() && preview_->staged.merge.target.id == person->branchId();
+    if (compare) {
+        const auto head = song_->snapshot(person->branchId().str());
+        if (head.ok() && head->revision.id != preview_->staged.merge.currentRevision && !previewAgain(seen)) return false;
+    }
+    const QPointer<CandidateDecisionsPanel> self(this);
+    const ws::BranchId target = person->branchId();
+    ws::CommitResult accepted;
+    for (;;) {
+        const QStringList places = compare ? changedSince(seen, preview_->staged.merge) : QStringList();
+        const QString branch = q(preview_->staged.merge.target.name);
+        // Owner wording, draft.
+        const QString question = changedBranchText(branch, places) + "\n\n" +
+                                 tr("The part goes into the branch as it is now. Your yes is for this version of the branch only.") + "\n\n" +
+                                 tr("Accept the part anyway?");
+        const bool yes = places.isEmpty() || CompareDock::askAccept(question, this);
+        if (!self) return false;
+        if (!yes) {
+            emit workspaceChanged();  // the studio shows the branch as it is now
+            if (!self) return false;
+            QString said = tr("Not accepted: branch %1 changed and you said no. Nothing was accepted.").arg(branch);
+            const ws::DocumentBridge* now = bridge_ ? bridge_() : nullptr;
+            if (now && shownVersion(*now).id != shown) said += " " + tr("The studio shows the branch as it is now.");
+            status_->setText(said);
+            return false;
+        }
+        if (!preview_ || !bridge_ || bridge_() != person || person->branchId() != target) {
+            status_->setText(tr("Another song or branch was opened meanwhile. Nothing was accepted."));
+            return false;
+        }
+        seen = preparedVersion(preview_->staged.merge);
+        auto r = orch::acceptSelection(*person, *preview_, preview_->previewHash, "accept part of candidate");
+        if (r.ok()) {
+            accepted = std::move(r).take();
+            break;
+        }
+        const auto head = song_->snapshot(person->branchId().str());
+        if (!compare || r.error().code != "ws.service.stale" || !head.ok() || head->revision.id == seen.id) {
+            status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));
+            return false;
+        }
+        if (!previewAgain(seen)) return false;  // another version came meanwhile
     }
     detail_->setPlainText(tr("Accepted part of candidate %1 as version %2 (content %3). The candidate itself is unchanged.")
-                              .arg(q(preview_->staged.candidate.str()), q(r->revision.str()), q(preview_->previewHash)));
+                              .arg(q(preview_->staged.candidate.str()), q(accepted.revision.str()), q(preview_->previewHash)));
     preview_.reset();
     status_->setText(tr("Part accepted as a new version; the rest of the candidate is still available."));
     updateButtons();

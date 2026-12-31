@@ -31,6 +31,7 @@
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/genre_profiles.h"
@@ -398,6 +399,8 @@ R cmdSongCreate(Invocation& inv) {
         outPath = pathToUtf8(dir / "song.mid");
         planOutPath = pathToUtf8(dir / "song.mgl");
     }
+    if (auto kept = inv.keepInputs({outPath, planOutPath}); !kept.ok())  // MG-4917: before anything is saved or sent
+        return R(Error{kept.error().code, kept.error().message + "; nothing was saved or sent"});
     // MG-1406: --attempts N makes the reviewed plan at N seeds and keeps the best composite; checked before anything is saved.
     std::int64_t attemptCount = 1;
     if (!prm["attempts"].isNull()) {
@@ -449,6 +452,15 @@ R cmdSongCreate(Invocation& inv) {
     const std::string draft = draftName(briefHash);
     const std::string target = inv.branch();
     std::optional<Json> record;
+    const auto placesOk = [&]() -> Status {  // MG-4834: before a draft is stored or a provider is asked
+        if (untilIdx < stepIndex("generate")) return okStatus();
+        if (!outPath.empty() && !planOutPath.empty() && isSameFile(pathFromUtf8(outPath), pathFromUtf8(planOutPath)))
+            return Status::fail("studio.usage.same_output", "--out and --plan-out name the same file; give each its own name; nothing was changed");
+        for (const std::string& path : {outPath, planOutPath})
+            if (!path.empty())
+                if (auto place = inv.checkOutputPlace(path, true); !place.ok()) return place;
+        return okStatus();
+    };
     if (auto existing = findBranch(svc, draft)) {
         auto rec = loadFlow(svc, draft);
         if (!rec.ok()) return R(rec.error());
@@ -456,7 +468,9 @@ R cmdSongCreate(Invocation& inv) {
         if (record && !resume)
             return fail("studio.song.exists", "the flow of this brief already exists on draft branch " + draft +
                                                   "; add --resume to continue it (nothing was changed)");
+        if (auto place = placesOk(); !place.ok()) return R(place.error());
     } else {
+        if (auto place = placesOk(); !place.ok()) return R(place.error());
         auto created = svc.createBranch(draft, ws::BranchKind::Draft, target, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
         if (!created.ok()) return R(created.error());
     }
@@ -627,7 +641,8 @@ R cmdSongCreate(Invocation& inv) {
             const std::string session = prm["session"].isString() ? prm["session"].asString() : std::string(kDefaultBudgetSession);
             orch::PlanProviderLabel who = orch::labelOf(*prov.provider, model);
             auto ask = planner.begin(base, briefHash, who, orch::planTokensForLayers(base.brief.layers));  // the request is recorded before the send
-            if (!ask.ok()) return R(ask.error());
+            if (!ask.ok())
+                return ask.error().code == ws::kPartReadCode ? fail(ask.error().code, ask.error().message + "; nothing was sent") : R(ask.error());  // MG-5313
             orch::PlanAsk a = std::move(ask).take();
             rec["attempt"] = a.attempt;
             if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
@@ -824,7 +839,9 @@ R cmdSongCreate(Invocation& inv) {
     if (accept.empty() && !prm["accept_plan_value"].isArray() && rec["accept_plan_value"].isArray())
         for (const auto& v : rec["accept_plan_value"].asArray()) accept.push_back(v.asString());
     auto decided = orch::planValueDecisions(view->divergences, accept);
-    if (!decided.ok()) return fail("studio.usage.accept_plan_value", decided.error().message + "; nothing was changed");
+    if (!decided.ok())  // MG-4834: the plan of this very command may be stored already
+        return fail("studio.usage.accept_plan_value",
+                    decided.error().message + (inv.dryRun || !inv.inputPath.empty() ? "; nothing was changed" : "; the plan stays on draft " + draft + " and no song was made"));
     std::vector<orch::PlanValueDecision> decisions = std::move(decided).take();
     reviewed = orch::applyPlanValueDecisions(reviewed, view->divergences, decisions);
     for (const auto& f : accept) {
@@ -850,6 +867,31 @@ R cmdSongCreate(Invocation& inv) {
             notRestored.push(nr);
             inv.warnings.push_back("the brief's sections were not applied to the plan (" + why + "); the plan's sections were kept");
         }
+    }
+    // The person approved this plan already, perhaps in the studio with other values: the song is made from what was
+    // approved, never from the values of this call (MG-3985's rule on this route).
+    if (view->adoptedPlan && reachedBefore < 3) {
+        auto approved = orch::PlanEditor(svc).load(*view->adoptedPlan);
+        if (!approved.ok()) return mapped(approved.error(), "studio.song.plan");
+        auto text = composer::generationPlanText(view->mgl, approved->draft);
+        if (!text.ok() || !genText.ok() || text.value() != genText.value()) {
+            if (prm["accept_plan_value"].isArray())
+                return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already approved with other values; --accept-plan-value cannot "
+                                                              "change it; nothing was changed");
+            const orch::PlanDraft& kept = approved->draft;
+            std::erase_if(restored, [&](const std::string& f) {
+                return f == "tempo" ? kept.brief.tempoBpm != reviewed.brief.tempoBpm
+                     : f == "key"   ? kept.brief.key != reviewed.brief.key
+                     : f == "meter" ? kept.brief.meterNumerator != reviewed.brief.meterNumerator || kept.brief.meterDenominator != reviewed.brief.meterDenominator
+                                    : kept.sections != reviewed.sections;
+            });
+            reviewed = kept;
+            genText = std::move(text);
+            out["plan"]["decisions"] = orch::planValueDecisionsJson(view->planValueDecisions);
+            inv.warnings.push_back("this plan was already approved with other values than this command gives; the song is made from the approved plan");
+        }
+        if (view->approvedRun)  // MG-3985: the roles of the approval belong to the studio
+            inv.warnings.push_back("this plan was approved in the studio with a choice of roles; this command makes the song from the plan alone and runs no role");
     }
     if (!genText.ok()) {
         Json er = Json::object();
@@ -938,7 +980,15 @@ R cmdSongCreate(Invocation& inv) {
         rec["attempts"] = block;
     }
     if (rec["attempts"].isObject()) out["attempts"] = rec["attempts"];  // MG-1406: also on later calls of the flow
+    // MG-4871 FR-009: with this note the studio doesn't offer to start this plan's generation, which could cost.
+    const auto noteRun = [&] {
+        if (view->runStarted) return;
+        if (auto noted = planner.noteRunStarted(view->attempt); !noted.ok())  // owner wording (draft)
+            out["plan_run_note"] = "the song is made; the note that its plan's generation has run could not be stored (" + noted.error().message +
+                                   "); run the same command with --resume to store the note: it makes nothing again and asks no provider";
+    };
     if (reachedBefore < 3) {
+        const bool sessionSaved = rec["session"].isString();
         if (!view->adoptedPlan) {
             orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
             orch::DurableSessionConfig cfg;
@@ -947,10 +997,23 @@ R cmdSongCreate(Invocation& inv) {
             cfg.brief = in.brief.prompt.empty() ? std::string("studio song create ") + in.file : in.brief.prompt;
             cfg.seed = generateSeed;
             // MG-1279: with conflicts the adoption records the decisions (field, brief, plan, decision, source).
-            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user())
-                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user());
+            auto adopted = view->divergences.empty() ? planner.adoptAndStart(view->attempt, reviewed, cfg, sessions, orch::TaskActor::user(), false)  // it generates offline
+                                                     : planner.adoptAndStart(view->attempt, reviewed, accept, cfg, sessions, orch::TaskActor::user(), false);
             if (!adopted.ok()) return mapped(adopted.error(), "studio.song.plan");
             rec["session"] = adopted->start.session.record.id.str();
+        } else if (!rec["session"].isString()) {
+            // MG-4871: approved in one transaction, but this flow's own record never named its session (it stopped before
+            // saving it). The approved session is taken up again, writing nothing new; a plan whose run has begun is not.
+            orch::SessionService sessions(svc.store(), ids, inv.now ? orch::SessionService::Clock(inv.now) : orch::SessionService::Clock());
+            auto again = planner.resumeApproved(view->attempt, sessions, false);
+            if (!again.ok()) {
+                if (again.error().code != "orch.llmplan.has_run") return mapped(again.error(), "studio.song.plan");
+                return fail("studio.song.plan", "[" + again.error().code + "] " + again.error().message +
+                                                    ", so it is not started a second time; nothing was changed. Open the song in the studio: Plan card shows "
+                                                    "the plan, and Start from MGL plan in the Session tab generates from its text again");
+            }
+            rec["session"] = again->start.session.record.id.str();
+            out["note"] = "the plan was already approved; starting its generation";  // owner wording (MG-4871, draft)
         }
         auto bridge = ws::DocumentBridge::attach(svc, draft);
         if (!bridge.ok()) return R(bridge.error());
@@ -964,12 +1027,21 @@ R cmdSongCreate(Invocation& inv) {
         req.padBassRepairs = &repairs;
         std::vector<gen::EngineSwap> swaps;
         req.engineSwaps = &swaps;
+        // Before the song is written, so that a stop in between never leaves a made song without word of its run. The flow's session is
+        // saved first: with it --resume goes on after such a stop.
+        if (!sessionSaved)
+            if (auto s = saveRec(rec["reached"].asString()); !s.ok()) return R(s.error());
+        noteRun();
         auto committed = ws::compilePlan(bridge.value(), req);
-        if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
-        rec["revision"] = committed->revision.str();
+        // MG-4871: "nothing changed" says that a call before made this song and stopped before its record was saved.
+        const bool madeBefore = !committed.ok() && committed.error().code == "ws.bridge.noop";
+        if (!committed.ok() && !madeBefore) return mapped(committed.error(), "studio.song.plan");
+        rec["revision"] = madeBefore ? bridge->head().revision.id.str() : committed->revision.str();
         gen::addEngineSwaps(rec, swaps);  // MG-4278: kept with the flow, so later calls say the same
         if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
+    } else {
+        noteRun();  // a song made by a call that could not store the note
     }
     copySwaps(rec, out);
     auto head = svc.snapshot(draft);
@@ -981,17 +1053,29 @@ R cmdSongCreate(Invocation& inv) {
     if (const auto flags = mgl::songFlags(head->envelope.score); !flags.empty()) out["flags"] = mgl::songFlagsJson(flags);  // MG-1982: of the finished song
     if (const std::string mixed = exporter::channelConflictText(head->envelope.score); !mixed.empty()) out["shared_channels"] = mixed;  // MG-3546 amendment 001
     out["specialists"] = orch::songSpecialistsJson(orch::songSpecialistsWithoutRoles());  // MG-3517
+    std::vector<OutputItem> files;
     if (!outPath.empty()) {
         const auto smf = midi::writeSmf(midi::compositionToSmf(head->envelope.score));
-        auto w = inv.writeOutput(outPath, std::string(smf.begin(), smf.end()), "mid");
-        if (!w.ok()) return w;
-        out["output"] = w.value();
+        files.push_back({outPath, std::string(smf.begin(), smf.end()), "mid"});
     }
-    if (!planOutPath.empty()) {
-        auto w = inv.writeOutput(planOutPath, genText.value(), "mgl");
-        if (!w.ok()) return w;
-        out["plan_output"] = w.value();
+    if (!planOutPath.empty()) files.push_back({planOutPath, genText.value(), "mgl"});
+    auto wrote = inv.writeOutputs(files);
+    if (!wrote.ok()) {  // MG-4834: the song is made; only its files are missing
+        const std::string why = wrote.error().message;
+        if (inv.dryRun || !inv.inputPath.empty()) return fail(wrote.error().code, "the song was made on a copy and was not kept; " + why);
+        Json er = Json::object();
+        er["draft"] = draft;
+        er["revision"] = out["revision"];
+        inv.errorResult = er;
+        const bool some = why.find("; no file was written") == std::string::npos;
+        const bool unapproved = untilIdx > 3 && approve && !(rec["approved"].isBool() && rec["approved"].asBool());
+        return fail(wrote.error().code, "the song was made and is on draft " + draft + " (version " + head->revision.id.str() + "); " + why +
+                                            (unapproved ? "; the approval was not recorded" : "") +
+                                            ". Run the same command with --resume to write the files from it; no provider is asked again" +
+                                            (some ? ", and with --overwrite for the files that are there" : ""));
     }
+    if (!outPath.empty()) out["output"] = wrote.value().front();
+    if (!planOutPath.empty()) out["plan_output"] = wrote.value().back();
     if (untilIdx == 3) return finish("generate", "reached");
 
     // ---- 5. approve: only with the person's --approve ----
@@ -1001,7 +1085,14 @@ R cmdSongCreate(Invocation& inv) {
         rec["approved"] = true;
         rec["approved_by"] = "user";
         rec["approved_note"] = "studio song create --approve";
-        if (auto s = saveRec("approve"); !s.ok()) return R(s.error());
+        if (auto s = saveRec("approve"); !s.ok()) {
+            if (inv.dryRun || !inv.inputPath.empty()) return R(s.error());
+            inv.errorResult = Json(JsonObject{{"draft", Json(draft)}, {"revision", out["revision"]}});  // MG-4834: the song and its files stand
+            return fail(s.error().code, s.error().message + "; the song was made and is on draft " + draft + " (version " + head->revision.id.str() + ")" +
+                                            (files.empty() ? "" : " and its files were written") +
+                                            "; only the approval was not recorded. Run the same command with --resume" +
+                                            (files.empty() ? "" : " and --overwrite") + " to approve it; no provider is asked again");
+        }
     }
     return finish("approve", "approved");
 }
@@ -1105,6 +1196,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "review": {"type": "object", "description": "restored: the brief fields restored on the reviewed plan"},
     "generation_plan_sha256": {"type": "string"},
     "revision": {"type": "object", "description": "branch, id, content_hash of the draft head"},
+    "plan_run_note": {"type": "string", "description": "only when the song is made and the note that its plan's generation has run could not be stored: why, and that --resume stores it"},
     "provider": {"type": "object", "description": "class, name, is_mock (absent offline)"},
     "fallback": {"type": "object", "required": ["used"], "properties": {"used": {"type": "boolean"}}},
     "names_checked": {"type": "integer", "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)"},

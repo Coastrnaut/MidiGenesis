@@ -78,6 +78,8 @@ private:
     QPushButton* browse_ = nullptr;
     QLabel* folder_ = nullptr;
     QLabel* locationNotes_ = nullptr;
+    QPushButton* suggest_ = nullptr;  // MG-5250: a folder that isn't synced, for this song only
+    QString filled_;                  // MG-5250: the folder that was filled in, not chosen
     QPlainTextEdit* review_ = nullptr;
     QCheckBox* planNow_ = nullptr;
     QPushButton* back_ = nullptr;

@@ -14,6 +14,8 @@
 #include <optional>
 #include <vector>
 
+#include <QPointer>
+
 #include "resume_choice.h"
 
 #include "midigenesis/orchestration/session_controls.h"
@@ -22,6 +24,8 @@ class QLabel;
 class QPushButton;
 
 namespace mg::gui {
+
+class ComposerSessionService;
 
 class SessionControlsBar : public QWidget {
     Q_OBJECT
@@ -32,11 +36,21 @@ public:
     explicit SessionControlsBar(mg::orch::SessionControls& controls, QWidget* parent = nullptr);
 
     void setSession(const mg::ws::SessionId& session);
+    // MG-4749: the composer's run. While it goes on, the bar names it, and Pause, Resume, Cancel run and Save & close act on
+    // it first and on its saved session second. `songOpen`: false once the song of `controls` is no longer the open one;
+    // then the bar does nothing more.
+    void setRun(ComposerSessionService* run, std::function<bool()> songOpen);
     void setConfirmer(Confirmer c) {  // replaces the Cancel run and Promote draft confirmations
         confirm_ = c;
         promoteConfirm_ = std::move(c);
     }
     void setPromoter(Promoter p);
+    // MG-4704 FR-011: the promoter asks this when musical findings hold the draft; No is the default answer.
+    bool askFindings(const QStringList& findings);
+    // MG-5308: the promoter asks this when main changed after the window last showed it; No is the default answer. Empty: the change
+    // can't be named. A promoter that ends because of a No returns kMainChanged; its text is then the whole reason.
+    bool askMainChanged(const QStringList& places);
+    static constexpr const char* kMainChanged = "studio.promote.main_changed";
     // MG-3940: with an items source, Resume first shows the resume choice (one thumbnail per resumable task, sized for
     // the available screen, a legend of the marks drawn). The screen source and the chooser are test seams (defaults:
     // the screen the bar is on, read once when the choice opens; exec() == Accepted).
@@ -56,6 +70,8 @@ public:
     bool resume();
     bool cancel();
     bool saveAndClose();
+    // MG-4749: the song was opened again. A run that was started before and has no running task is shown as waiting for Resume.
+    void openedAgain();
     void closeRefused();  // MG-4405: the window that closeRequested asked to close stayed open
     bool promote();
 
@@ -69,12 +85,28 @@ signals:
 
 private:
     void showState(const mg::orch::SessionControlState& s);
-    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done);
+    // `unread`: the ending of a refusal because the records can be read only in part (MG-5313).
+    bool finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread = {});
     void setStatus(const QString& text);
+    // MG-4749
+    void runUpdated();
+    bool leftSong();  // true: another song is open, and the bar says so
+    bool runGoing() const;
+    void showRun();
+    void allow(QPushButton* b, const QString& unavailable);  // empty: available
+    QString storeRunPause(const mg::ws::SessionId& session);  // what could not be stored, or empty
+    bool pauseRun();
+    bool resumeRun();
+    bool cancelRun();
+    bool closeWithRun();
 
     mg::orch::SessionControls& controls_;
     std::optional<mg::ws::SessionId> session_;
     std::optional<mg::orch::SessionControlState> state_;
+    QPointer<ComposerSessionService> run_;  // MG-4749
+    std::function<bool()> songOpen_;
+    std::optional<mg::ws::SessionId> runSession_;  // the going run's session, when it can be read
+    QString shownRun_, stoppedRun_, storeNote_;
     Confirmer confirm_;
     Promoter promoter_;
     Confirmer promoteConfirm_;

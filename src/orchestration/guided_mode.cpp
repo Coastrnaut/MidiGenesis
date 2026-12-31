@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 
 namespace mg::orch {
 
@@ -63,7 +64,14 @@ std::optional<DecisionChoice> decisionChoiceFromName(std::string_view n) {
     return std::nullopt;
 }
 
-std::string planDigest(const TaskGraph& graph) { return sha256Hex(graph.toJson().dump()); }
+std::string planDigest(const TaskGraph& graph) {
+    Json plan = graph.toJson();
+    Json work = Json::array();
+    for (const auto& t : plan["tasks"].asArray())
+        if (!isAnswerTask(t["key"].asString())) work.push(t);  // MG-4749: added after the person approved the plan
+    plan["tasks"] = std::move(work);
+    return sha256Hex(plan.dump());
+}
 
 Status checkPersonDecision(const TaskActor& actor, std::string_view rationale, std::string_view area) {
     const std::string prefix = "orch." + std::string(area) + ".";
@@ -177,6 +185,11 @@ Status writeModeDecision(ws::StoreTransaction& t, ws::IdGenerator& ids, const ws
 }
 }  // namespace
 
+Status writeModeDecisionIn(ws::StoreTransaction& tx, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision& d, ws::UtcTime at,
+                           bool withDecisionRecord) {
+    return writeModeDecision(tx, ids, session, d, at, withDecisionRecord);
+}
+
 Result<ModeDecision> recordModeDecision(ws::WorkspaceStore& store, ws::IdGenerator& ids, const ws::SessionId& session, ModeDecision d,
                                         ws::UtcTime at, bool withDecisionRecord) {
     auto tx = store.write();
@@ -205,6 +218,23 @@ Result<ModeDecision> decidePlanFor(ws::WorkspaceService& song, ws::IdGenerator& 
         d.baseRevision = *b.value().head;
     }
     return recordModeDecision(song.store(), ids, v.record.id, std::move(d), at, true);
+}
+
+Result<ModeDecision> decidePlanIn(ws::StoreTransaction& tx, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& v,
+                                  DecisionChoice choice, const TaskActor& actor, std::string rationale) {
+    if (closedStatus(v.record.status)) return fail("orch.session.closed", "the session is " + std::string(ws::sessionStatusName(v.record.status)));
+    ModeDecision d;
+    d.subject = DecisionSubject::Plan;
+    d.choice = choice;
+    d.actor = actor.label();
+    d.rationale = std::move(rationale);
+    d.planDigest = planDigest(v.graph);
+    auto b = branchOf(tx, v.record.branch);
+    if (!b.ok()) return b.error();
+    if (!b.value().head) return fail("orch.session.corrupt", "the session's target branch has no version");
+    d.baseRevision = *b.value().head;
+    if (auto s = writeModeDecisionIn(tx, ids, v.record.id, d, at, true); !s.ok()) return s.error();
+    return d;
 }
 
 Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService& sessions, ws::IdGenerator& ids, ws::UtcTime at,
@@ -278,7 +308,13 @@ Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService&
     }
     // MG-561 (finding F4b): the task move and the decision record are stored in ONE transaction.
     auto moved = sessions.transition(rec.task, TaskState::WaitingApproval, count, to, actor, std::move(reason),
-                                     [&](ws::StoreTransaction& t) { return writeModeDecision(t, ids, sid, d, at, true); });
+                                     [&](ws::StoreTransaction& t) -> Status {
+                                         // MG-2900: with the record that Candidate decisions reads, so Restore knows this rejection too.
+                                         if (choice == DecisionChoice::Reject)
+                                             if (auto s = appendRejection(t, ids, rec.candidateRevision, rec.candidateHash, d.candidate, d.actor, d.rationale, at); !s.ok())
+                                                 return s;
+                                         return writeModeDecision(t, ids, sid, d, at, true);
+                                     });
     if (!moved.ok()) return moved.error();
     return d;
 }

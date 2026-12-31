@@ -140,6 +140,7 @@ private slots:
     void shellSectionSurvivesRestart();
     void simpleLevelHistoryByCtrl5();
     void acceptedCandidateIsShown();
+    void hubButtonsDecideAStoredItem();
 };
 
 // MG-1382: after Yes in the A/B panel the studio window itself holds the new version; No leaves it as it was.
@@ -493,6 +494,55 @@ void TestReviewHub::simpleLevelHistoryByCtrl5() {
     QTRY_COMPARE(hub->currentSection(), QStringLiteral("history"));
     QVERIFY(hub->sectionVisible(QStringLiteral("history")));
     QTRY_COMPARE(storedSection(d), QStringLiteral("history"));
+}
+
+// FR-005: Approve and Reject of the hub act on the stored item that is selected in the inbox: one durable decision of the
+// person each, on that item only.
+void TestReviewHub::hubButtonsDecideAStoredItem() {
+    QTemporaryDir d, song;
+    MainWindow w(opts(d, song.filePath("song")));
+    w.document()->setComposition(mgtest::modeSong(), QStringLiteral("song"));
+    QString why;
+    QVERIFY2(w.document()->flushAutosave(&why), qPrintable(why));
+    auto& store = w.document()->workspaceService()->store();
+    orch::SessionService sessions(store);
+    const auto first = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+    const auto second = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main");
+    QVERIFY(first.ok() && second.ok());
+    ReviewHub* hub = shellHub(w);
+    QVERIFY(hub);
+    QVERIFY(hub->showSection("approvals") && hub->showView("approvals"));
+    QVERIFY(hub->trigger("review.approvals.refresh"));
+    auto* inbox = w.findChild<ApprovalInboxPanel*>();
+    QVERIFY(inbox);
+    const auto select = [&](const ws::SessionId& session) {
+        for (std::size_t i = 0; i < inbox->items().size(); ++i)
+            if (inbox->items()[i].session == session) return inbox->selectRow(int(i));
+        return false;
+    };
+    const auto choices = [&](const ws::SessionId& session) {
+        QStringList out;
+        auto reader = store.read();
+        if (!reader.ok()) return QStringList{QStringLiteral("unreadable")};
+        const auto stored = orch::sessionDecisions(*reader.value(), session);
+        if (!stored.ok()) return QStringList{QStringLiteral("unreadable")};
+        for (const auto& x : stored.value()) out << QString::fromStdString(x.actor) + ' ' + qs(orch::decisionChoiceName(x.choice));
+        return out;
+    };
+    const QString approved = QStringLiteral("user ") + qs(orch::decisionChoiceName(orch::DecisionChoice::Approve));
+    const QString rejected = QStringLiteral("user ") + qs(orch::decisionChoiceName(orch::DecisionChoice::Reject));
+    QVERIFY(select(second.value()));
+    auto* reject = hub->actionButton("review.approvals.reject");
+    QTRY_VERIFY(reject->isEnabled());
+    reject->click();
+    QCOMPARE(choices(second.value()), QStringList{rejected});
+    QCOMPARE(choices(first.value()), QStringList{});
+    QVERIFY(select(first.value()));
+    auto* approve = hub->actionButton("review.approvals.approve");
+    QTRY_VERIFY(approve->isEnabled());
+    approve->click();
+    QCOMPARE(choices(first.value()), QStringList{approved});
+    QCOMPARE(choices(second.value()), QStringList{rejected});
 }
 
 MG_QTEST_MAIN(test_review_hub, TestReviewHub)

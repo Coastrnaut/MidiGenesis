@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <memory>
 
+#include "status_bar_fit.h"
 #include "system_prefs.h"
 #include "midigenesis/qt/usersettings.h"
 
@@ -155,7 +156,7 @@ QStringList clippedText(QWidget* root) {
         return w->objectName().isEmpty() ? QString::fromLatin1(w->metaObject()->className()) : w->objectName();
     };
     for (QWidget* w : root->findChildren<QWidget*>()) {
-        if (!w->isVisibleTo(root)) continue;
+        if (!w->isVisibleTo(root) || statusBarAside(w)) continue;  // aside for a notice (MG-5359)
         if (auto* l = qobject_cast<QLabel*>(w)) {
             if (l->text().isEmpty() || l->textFormat() == Qt::RichText || !l->pixmap().isNull()) continue;
             const QRect cr = l->contentsRect();

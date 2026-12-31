@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <iostream>
 #include <thread>
 #include <memory>
 #include <mutex>
@@ -61,7 +62,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
                                      "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY", "FAKE_CLAUDE_FIXTURE_SEQ",
-                                     "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK"});  // MG-3909: per-call fixtures; MG-4462
+                                     "FAKE_CLAUDE_SEQ_COUNTER", "FAKE_CLAUDE_VERSION_MARK", "FAKE_CLAUDE_WAIT_FOR",
+                                     "FAKE_CLAUDE_REQUESTS"});  // MG-3909: per-call fixtures; MG-4462; MG-4698: starts and requests
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -72,6 +74,16 @@ mg::cli::HostRoutes factoryHostRoutes() {
             }
             // MG-4574 test seam (the fake only): one argument added to the command line after consent, so a test sees the send refused.
             if (const auto t = opt.find("--fake-extra-arg"); t != opt.end()) f.testExtraArgs = {t->second};
+            // MG-4698 test seam (the fake only): the job step of song N fails while the program runs, or after it ended by itself.
+            for (const auto& [name, mode] : {std::pair<const char*, int>{"--fake-job-fail", 1}, {"--fake-job-fail-after-exit", 2}}) {
+                const auto t = opt.find(name);
+                if (t == opt.end()) continue;
+                int n = 0;
+                try { n = std::stoi(t->second); } catch (...) { n = 0; }
+                if (n < 1) return R::fail("cli.usage", std::string(name) + " is a song number");
+                f.testJobFailCell = n;
+                f.testJobFailMode = mode;
+            }
             if (const auto t = opt.find("--fake-no-output-ms"); t != opt.end()) {  // MG-4200: the same seam for the silent start
                 try {
                     f.noOutputMs = std::clamp(std::stoi(t->second), 100, 600000);
@@ -82,6 +94,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
         } else {
             auto given = opt.find("--claude");
             auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
+            if (platform::StopKey::endNow()) return R::fail("cli.ended_now", kCliEndedBeforeStart);  // MG-4848
             if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
             f.program = *prog;
         }
@@ -92,11 +105,21 @@ mg::cli::HostRoutes factoryHostRoutes() {
             std::unique_ptr<CliStudioRoute> route;
         };
         auto holder = std::make_shared<HoldReader>();
-        holder->route = std::make_unique<CliStudioRoute>(QString(), QString());  // no settings path: nothing is ever written
+        // No settings path: of the route's own files nothing is written. MG-4858: its look takes over the usage record that an earlier
+        // version kept in the temporary folder.
+        holder->route = std::make_unique<CliStudioRoute>(QString(), QString());
         holder->route->setProgram(f.program);
         f.usageHold = [holder]() -> std::optional<Error> {
             std::lock_guard<std::mutex> lock(holder->m);
             return holder->route->storedUsageHold();
+        };
+        f.usageStart = [holder]() -> std::optional<Error> {
+            std::lock_guard<std::mutex> lock(holder->m);
+            return holder->route->recordStart();
+        };
+        f.usageLimits = [holder](const std::string& output) {
+            std::lock_guard<std::mutex> lock(holder->m);
+            holder->route->keepRefusedLimits(output);
         };
         // MG-3915, MG-4116: the version, the arm's effort and the flags are checked here, before consent and before any send,
         // by the one check the studio's factory pages use too.
@@ -117,7 +140,8 @@ int usageRetryWaitMs(std::size_t i) {
 }  // namespace
 
 mg::cli::UsageReaderMaker factoryUsageReader() {
-    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir, mg::cli::ReplyUsageSource* fromReply) -> mg::cli::UsageSource {
+    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir, mg::cli::ReplyUsageSource* fromReply,
+              mg::cli::FullUsageSource* full) -> mg::cli::UsageSource {
         // One route object per command: it holds only the program and the usage-log folder (it is never chosen, loaded
         // or saved, and holds no consent; its settings path is empty, so nothing else is ever written). FR-009: readings are taken one at a time.
         struct Reader {
@@ -128,6 +152,18 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         auto r = std::make_shared<Reader>();
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
         r->route->setKeepRawUsageReport(true);  // MG-3773
+        r->route->setUsageWaitNote([](const std::string& line) { std::cerr << "note: " + line + "\n" << std::flush; });  // MG-5236
+        std::optional<std::string> fake, given;
+        if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
+        if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
+        if (fake) {
+            // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these. Set now (nothing is
+            // started), so a planted reply never goes into the person's usage record (MG-4858).
+            r->route->setProgram(fakeProgram(*fake, std::string(),
+                                             {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE",
+                                              "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS", "FAKE_CLAUDE_CHILD_PID", "FAKE_CLAUDE_COUNT",
+                                              "FAKE_CLAUDE_USAGE_WAIT_FILE"}));
+        }
         // MG-3929: a finished reply's rate-limit event is the after-send reading and goes to the shared file; the
         // route needs no program for it (nothing is started).
         if (fromReply)
@@ -137,19 +173,11 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (u) u->source = u->shared ? "shared-" + u->source : u->source;
                 return u;
             };
-        std::optional<std::string> fake, given;
-        if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
-        if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
-        return [r, fake, given]() -> std::optional<UsageReading> {
+        auto readOnce = [r, fake, given](std::optional<std::int64_t> notBefore) -> std::optional<UsageReading> {
             std::lock_guard<std::mutex> lock(r->m);
             if (!r->resolved) {  // at the first reading: plan and --dry-run start nothing
                 r->resolved = true;
-                if (fake) {
-                    // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
-                    r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS",
-                                                      "FAKE_CLAUDE_COUNT"}));
-                } else {
+                if (!fake) {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
                     r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
                 }
@@ -157,14 +185,17 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its
             // standard output is read. A failure (api key set, no answer, unparsable, log unwritable) gives no reading:
             // the runner pauses and sends nothing; nothing is estimated.
-            auto reading = r->route->readUsage();
+            const auto readNow = [&] { return notBefore ? r->route->readUsageFull(*notBefore) : r->route->readUsage(); };
+            auto reading = readNow();
             // MG-3773: a reader failure (not an API-key refusal or an unwritable log) is tried again after 3 s, 30 s and
             // 60 s; each try is its own usage-log line with its reason, and the last unreadable report's masked text is
             // kept (usage-raw-<at>.txt) and named in the pause.
             std::string kept = r->route->lastUsageRawFile();
             for (std::size_t i = 0; i < ai::kUsageRetryWaitsMs.size() && !reading.ok() && reading.error().code == "cli.usage.reader_failed"; ++i) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(usageRetryWaitMs(i)));
-                reading = r->route->readUsage();
+                for (int left = usageRetryWaitMs(i); left > 0 && !platform::StopKey::asked(); left -= 100)
+                    std::this_thread::sleep_for(std::chrono::milliseconds(std::min(left, 100)));
+                if (platform::StopKey::asked()) break;  // MG-4848: Ctrl+C ends the wait; no further reading
+                reading = readNow();
                 if (!r->route->lastUsageRawFile().empty()) kept = r->route->lastUsageRawFile();
             }
             // MG-3908: a suspected model reply (cli.usage.reader_model_reply_suspected) is never retried: the loop above
@@ -188,6 +219,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
             u.source = u.shared ? "shared-" + u.source : "reader";  // FR-007: the record's usage_source (MG-3929: shared named)
             return u;
         };
+        if (full) *full = [readOnce](std::int64_t notBefore) { return readOnce(notBefore); };  // MG-4573 (ruling 356)
+        return [readOnce]() { return readOnce(std::nullopt); };
     };
 }
 

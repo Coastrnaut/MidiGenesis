@@ -1,7 +1,7 @@
 // MG-3918 (part c of MG-2118, CAP-0501 AC-3 and AC-4): controller curves survive the MIDI file. Qt-free; links only mg_core.
 // Case `swell`: a song with a controller 11 swell, sustain presses (a release and a press at one tick), a pitch bend and a
 // chord at a controller's tick is written as a V3 file and read back; every control (tick, type, number, value, in stored
-// order) and every note (start, pitch, length, velocity) is equal. Planted fault `order-swapped`: the same read-back with the
+// order) and every note (start, pitch, length, velocity, in stored order, unsorted) is equal. Planted fault `order-swapped`: the same read-back with the
 // same-tick release and press swapped must be refused.
 // Case `curve`: a MIDI file with a dense controller 1 curve (one point every 10 ticks over four bars, two at one tick) is
 // imported, exported and read back: the curve is equal. After the piano roll redraws bars 2-3, every point outside the span
@@ -54,14 +54,15 @@ std::string sameControls(const std::vector<ControlEvent>& want, const std::vecto
     return {};
 }
 
-std::string sameNotes(std::vector<Note> want, std::vector<Note> got) {
+// Notes compared in their stored order, unsorted (MG-3918 FR-002: the read-back keeps the note order of the track, by
+// start, then pitch); empty when equal, otherwise the first difference.
+std::string sameNotes(const std::vector<Note>& want, const std::vector<Note>& got) {
     const auto key = [](const Note& n) { return std::make_tuple(n.start, n.pitch, n.duration, static_cast<int>(n.velocity)); };
-    const auto byKey = [&](const Note& a, const Note& b) { return key(a) < key(b); };
-    std::sort(want.begin(), want.end(), byKey);
-    std::sort(got.begin(), got.end(), byKey);
     if (want.size() != got.size()) return std::to_string(got.size()) + " notes, not " + std::to_string(want.size());
     for (std::size_t i = 0; i < want.size(); ++i)
-        if (key(want[i]) != key(got[i])) return "note " + std::to_string(i) + " differs (start " + std::to_string(want[i].start) + ", pitch " + std::to_string(want[i].pitch) + ")";
+        if (key(want[i]) != key(got[i]))
+            return "note " + std::to_string(i) + " in stored order: expected start " + std::to_string(want[i].start) + " pitch " + std::to_string(want[i].pitch) +
+                   ", got start " + std::to_string(got[i].start) + " pitch " + std::to_string(got[i].pitch);
     return {};
 }
 

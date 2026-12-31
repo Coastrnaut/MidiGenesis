@@ -177,7 +177,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
 StructuredResponse normalizeResponse(StructuredResponse r) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
-        r.refusedText = std::move(r.text);  // MG-4260 FR-033: the part that came is shown, never used
+        r.refusedText = answerForThePerson(r);  // MG-4260 FR-033, MG-5293: the part that came is shown, never used
         r.text.clear();
         r.toolCalls.clear();
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",
@@ -204,6 +204,13 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
     return r;
 }
 
+bool namesContextLimit(std::string_view message) {
+    const std::string m = lower(message);
+    for (const char* words : {"context length", "context_length", "context window", "maximum context"})
+        if (m.find(words) != std::string::npos) return true;
+    return false;
+}
+
 ProviderFailure classifyHttpError(int status, std::string_view type, std::string_view code, std::string_view message, int retryAfterMs,
                                   std::optional<bool> shouldRetry) {
     FailureKind kind = failureKindForHttpStatus(status);
@@ -220,6 +227,7 @@ ProviderFailure classifyHttpError(int status, std::string_view type, std::string
     if (!message.empty()) text += ": " + clip(message);
     auto f = makeFailure(kind, fcode, text, status, kind == FailureKind::SpendLimit ? -1 : retryAfterMs);
     if (shouldRetry && kind != FailureKind::SpendLimit && isRetryable(kind)) f.retryable = *shouldRetry;
+    f.knownFree = status == 400 && (code == "context_length_exceeded" || namesContextLimit(message));  // MG-5240
     return f;
 }
 

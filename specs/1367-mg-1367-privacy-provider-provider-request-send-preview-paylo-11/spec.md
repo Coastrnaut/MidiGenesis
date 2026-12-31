@@ -34,13 +34,28 @@ Tests are `backlog.cap_0081.ac01..ac05`.
 - Q: Where do the egress events live? → A: in a bounded in-process list (1000 events) that the studio's network status and the tests read; writing them to a file is a follow-up split, not in this feature.
 - Q: Where is the key-check audit entry saved? → A: as its own session audit file ("key-check") through the existing audit store and its retention; with retention 0 it is kept in memory for the session only.
 
+### Session 2026-12-25 (outside converge)
+
+Lead decisions recorded as reversible defaults.
+
+- Q: Does the studio save key checks to disk today? → A: No. The studio has no audit store and no retention setting, so each entry
+  is kept in memory for the session (`saved` is false). The service can save entries when it is given a store. Turning that on,
+  and the page's sentence that an entry was not saved (User Story 3, scenario 2), are new privacy behaviour and wording: they
+  wait for the owner's yes.
+- Q: What does the AC-2 scan cover? → A: Every catalogued prompt text, the plan, plan repair, long plan, brief, create, judge,
+  critic, album and role comment requests, every request of a tool loop, and the tools each role offers. The quota tool for
+  outside MCP clients says "calls remaining"; no role offers it, so the studio never sends it to a model.
+- Q: Is AC-4 part of this delivery? → A: No. The engineering lead split it off on 2026-12-25: AC-4 (User Story 4, FR-004, SC-004
+  and the egress event) becomes MG-4764, built on the per-call log that MG-1228 is adding, so that there is one log. MG-1367
+  keeps AC-1, AC-2, AC-3 and AC-5. The ids stay here and are not reused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Offline really means silent, in every state (Priority: P1)
 
 A person works offline. Through the whole session, nothing is sent and no name is looked up: on the start screen, after declining the AI offer, while generating offline, while editing, saving, reopening, exporting and closing.
 
-**Independent Test**: an offscreen studio session walks the listed states with the offline provider. The transport counters and the egress event list stay unchanged from before the window opens to after it closes. The test also creates no network object.
+**Independent Test**: an offscreen studio session walks the listed states with the offline provider. The transport counters stay unchanged from before the window opens to after it closes. The test also creates no network object.
 
 **Acceptance Scenarios**:
 
@@ -76,7 +91,9 @@ A person presses "Test key" and the provider refuses the key, or the check fails
 
 ---
 
-### User Story 4 - Every connection leaves an event (Priority: P2)
+### User Story 4 - Every connection leaves an event (moved to MG-4764)
+
+Not built or tested here. The text below is what MG-4764 starts from.
 
 Each network object the guarded transport opens is recorded as an event at the moment it opens, and again when it ends. The events are not sampled by polling, so a connection of a few milliseconds is recorded like a long one.
 
@@ -107,7 +124,7 @@ This story is already on main (MG-1228). It is listed so the AC-5 test name has 
 - **FR-001**: In every listed offline state, the transport attempts, name lookups and network objects MUST NOT change.
 - **FR-002**: Program-built request text MUST NOT contain the whole words "elapsed", "remaining" or "allowance" (case-insensitive). The only exception is the MG-1371 budget line, when the person turns it on.
 - **FR-003**: Every key check MUST add one key-check audit entry (time, provider kind, code, HTTP status, no key). It is saved under the audit retention, or kept for the session when the retention is 0.
-- **FR-004**: Every network object the guarded transport opens MUST give one open event and one end event (sequence, time, destination host:port, route purpose, result code, duration). Events are recorded when they happen and never by polling.
+- **FR-004** (moved to MG-4764): Every network object the guarded transport opens MUST give one open event and one end event (sequence, time, destination host:port, route purpose, result code, duration). Events are recorded when they happen and never by polling.
 - **FR-005**: AC-5 MUST be covered by the existing call identity record. The ledger test name points at it.
 - **FR-006**: Stored audits and call-identity logs MUST read unchanged. The key-check entries are a new session of their own and change no existing record format.
 - **FR-007**: Tests use scripted testers, loopback stand-ins and the offline provider only. They send nothing to a real provider and never count as real models.
@@ -115,19 +132,19 @@ This story is already on main (MG-1228). It is listed so the AC-5 test name has 
 ### Key Entities
 
 - **Key-check audit entry**: utc, provider_kind, code, http_status (0 when unknown or nothing was sent), saved.
-- **Egress event**: seq, utc, kind (open or end), host:port, purpose, result code, duration_ms (end only). The destination keeps only host and port: never user info, path, query, headers or body.
+- **Egress event** (moved to MG-4764): seq, utc, kind (open or end), host:port, purpose, result code, duration_ms (end only). The destination keeps only host and port: never user info, path, query, headers or body.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 0 counter changes across 8 of 8 offline states. The planted call is caught, 1 of 1.
 - **SC-002**: 0 timing words in the recorded requests. The planted line is caught, 1 of 1.
 - **SC-003**: 1 audit entry per key check, 3 of 3 cases (refused, ok, nothing sent). The key appears 0 times.
-- **SC-004**: Events equal network objects, 5 of 5, with no sequence gap. A connection that ends within 5 ms is recorded with a duration of 5 ms or less.
+- **SC-004** (moved to MG-4764): Events equal network objects, 5 of 5, with no sequence gap. A connection that ends within 5 ms is recorded with a duration of 5 ms or less.
 
 ## Assumptions
 
 - A packet capture at the operating-system level needs administrator rights and a capture driver, so it cannot run in CTest. The in-process counters together with the network census stand in for it, and that substitute is named. The real capture is a manual check for the owner (see the rulings needed).
 - The eight offline states are: start screen, AI offer declined, offline generation, note editing, save, reopen, MIDI export, close.
-- About 5 hours in total, so a split is proposed (see plan).
+- AC-4 is split off as MG-4764; the rest is one delivery.
 - AC-3 touches the key check, which is in the same area as the provider-key group R7-G018 (agent-spec-3). It is kept here and flagged for the lead.
 - No metric rows are added.

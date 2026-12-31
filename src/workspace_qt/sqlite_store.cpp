@@ -51,10 +51,12 @@ struct SqliteWorkspaceStore::Impl {
     StatementHook hook;
     mutable bool inWrite = false;
     mutable int statementIndex = 0;
+    mutable std::optional<Error> brokeOff;  // MG-5313: why the first list of this read or write ended before its last row
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
     QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
     std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
+    std::function<void()> duringOlderCheckForTest;  // MG-4909, see SqliteOptions
     bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
@@ -150,6 +152,25 @@ Status runPlain(const Impl& impl, const QString& sql) {
     return okStatus();
 }
 
+// MG-5309: a step that fails after the first rows ends the loop of a read as the last row does. For budgets and requests its error is the
+// answer, never fewer rows: a count that misses some would make room under the person's limits. Events don't end with it: a song opens with
+// a damaged list of events (Undo reads it there), and no booked amount is known from events alone. step() below notes it for them.
+std::optional<Error> stoppedEarly(const QSqlQuery& q) {
+    if (!q.lastError().isValid()) return std::nullopt;
+    return mapError(q.lastError(), "read failed");
+}
+
+// MG-5313: the next row of a list. A step that fails looks like the end of the list, so the first one is noted for StoreReader::whole().
+bool step(const Impl& impl, QSqlQuery& q) {
+    if (q.next()) return true;
+    if (!impl.brokeOff) impl.brokeOff = stoppedEarly(q);
+    return false;
+}
+Status readWhole(const Impl& impl) {
+    if (!impl.brokeOff) return okStatus();
+    return Status::fail(kPartReadCode, "part of the song's records could not be read (" + impl.brokeOff->code + ": " + impl.brokeOff->message + ")");
+}
+
 QVariant text(const std::string& s) { return QVariant(QString::fromStdString(s)); }
 QVariant optText(const std::optional<std::string>& s) { return s ? text(*s) : QVariant(QMetaType::fromType<QString>()); }
 QVariant integer(long long v) { return QVariant(static_cast<qlonglong>(v)); }
@@ -193,7 +214,7 @@ public:
 
     Result<PutResult> put(BlobKind kind, std::string_view bytes) override {
         if (!writable_) return Result<PutResult>::fail("ws.store.read_only", "blob writes need a write transaction");
-        if (bytes.size() > kMaxBlobBytes) return Result<PutResult>::fail("ws.blob.too_large", "blob exceeds 64 MiB");
+        if (bytes.size() > kMaxBlobBytes) return tooLargeToStore(kind, bytes.size()).error();
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         auto q = runSql(impl_, "SELECT kind, data FROM blobs WHERE hash = ?", {text(h)});
@@ -285,7 +306,7 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
     auto q = runSql(impl, "SELECT id, name, kind, head_revision, forked_from, archived, created_at FROM branches ORDER BY created_at, rowid");
     if (!q.ok()) return q.error();
     std::vector<BranchRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Branch>(q.value().value(0));
         auto head = optIdOf<IdKind::Revision>(q.value().value(3));
         auto fork = optIdOf<IdKind::Revision>(q.value().value(4));
@@ -380,7 +401,7 @@ Result<std::vector<EventRecord>> readEvents(const Impl& impl, std::size_t limit)
                     {integer(static_cast<long long>(limit))});
     if (!q.ok()) return q.error();
     std::vector<EventRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Event>(q.value().value(0));
         auto t = timeOf(q.value().value(4));
         if (!id.ok()) return id.error();
@@ -513,7 +534,7 @@ Result<std::vector<AttemptRecord>> readAttempts(const Impl& impl, std::optional<
                             {integer(static_cast<long long>(limit))});
     if (!q.ok()) return q.error();
     std::vector<AttemptRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = attemptRow(q.value());
         if (!a.ok()) return a.error();
         out.push_back(std::move(a).take());
@@ -555,6 +576,7 @@ Result<std::vector<ProviderBudgetRecord>> budgetsOf(Result<QSqlQuery> q) {
         if (!b.ok()) return b.error();
         out.push_back(std::move(b.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -636,6 +658,7 @@ Result<std::vector<ProviderAttemptRecord>> attemptsOf(Result<QSqlQuery> q) {
         if (!a.ok()) return a.error();
         out.push_back(std::move(a.value()));
     }
+    if (auto e = stoppedEarly(q.value())) return *e;
     return out;
 }
 
@@ -824,7 +847,7 @@ Result<std::vector<AttemptRecord>> readAttemptsForSession(const Impl& impl, cons
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<AttemptRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = attemptRow(q.value());
         if (!a.ok()) return a.error();
         out.push_back(std::move(a).take());
@@ -999,7 +1022,7 @@ Result<std::vector<WorkspaceSessionRecord>> readSessions(const Impl& impl) {
     auto q = runSql(impl, "SELECT id, branch_id, mode, brief_hash, policy, status, created_at, updated_at FROM sessions ORDER BY rowid");
     if (!q.ok()) return q.error();
     std::vector<WorkspaceSessionRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto row = sessionFromRow(q.value());
         if (!row.ok()) return row.error();
         out.push_back(std::move(row.value()));
@@ -1055,7 +1078,7 @@ Result<std::vector<TaskRecord>> readTasks(const Impl& impl, const SessionId& ses
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<TaskRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto row = taskFromRow(q.value());
         if (!row.ok()) return row.error();
         out.push_back(std::move(row.value()));
@@ -1082,7 +1105,7 @@ Result<std::vector<TaskDependencyRow>> readTaskDependencies(const Impl& impl, co
                     {text(session.str())});
     if (!q.ok()) return q.error();
     std::vector<TaskDependencyRow> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto a = idOf<IdKind::Task>(q.value().value(0));
         auto b = idOf<IdKind::Task>(q.value().value(1));
         if (!a.ok()) return a.error();
@@ -1097,7 +1120,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
                     {text(std::string(subject))});
     if (!q.ok()) return q.error();
     std::vector<EventRecord> out;
-    while (q.value().next()) {
+    while (step(impl, q.value())) {
         auto id = idOf<IdKind::Event>(q.value().value(0));
         auto t = timeOf(q.value().value(4));
         if (!id.ok()) return id.error();
@@ -1147,6 +1170,7 @@ Result<std::vector<EventRecord>> readEventsFor(const Impl& impl, std::string_vie
     Result<std::optional<TaskRecord>> task(const TaskId& id) override { return readTask(impl_, id); }                 \
     Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& id) override { return readTaskDependencies(impl_, id); } \
     Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return readEventsFor(impl_, subject); } \
+    Status whole() override { return readWhole(impl_); } /* MG-5313 */                                                      \
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key) override {               \
         return readViewPreference(impl_, scope, key);                                                                    \
     }                                                                                                                    \
@@ -1780,6 +1804,35 @@ std::int64_t walFileBytes(const Impl& impl) {
     return f.exists() ? static_cast<std::int64_t>(f.size()) : 0;
 }
 
+// MG-4947: whether the upgrade steps recorded in the file are exactly this program's own up to format `schema`.
+Result<bool> recordedStepsMatch(const Impl& impl, int schema) {
+    auto q = runSql(impl, "SELECT version, sha256 FROM schema_migrations ORDER BY version");
+    if (!q.ok()) return q.error();
+    std::vector<std::pair<int, std::string>> recorded, expected;
+    while (q.value().next()) recorded.emplace_back(q.value().value(0).toInt(), str(q.value().value(1)));
+    if (q.value().lastError().isValid()) return mapError(q.value().lastError(), "the record of earlier upgrades could not be read");
+    for (const auto& m : migrations())
+        if (m.version <= schema) expected.emplace_back(m.version, std::string(m.sha256));
+    return recorded == expected;
+}
+
+// MG-4947: why a song whose recorded upgrade steps were altered is not upgraded.
+Error alteredStepsError(int schema) {
+    return {"ws.schema.pin", "the record of earlier upgrades in this song was changed: it does not match format " + std::to_string(schema) +
+                                 ". The song was not upgraded; nothing was changed. Restore a backup into a new workspace"};
+}
+
+// MG-4961: why a damaged song of an older format is not upgraded: what is damaged (the first three findings) and the way out.
+std::string damagedOlderText(int schema, const std::vector<std::string>& problems) {
+    std::string found;
+    for (std::size_t i = 0; i < problems.size() && i < 3; ++i) found += (i ? "; " : "") + problems[i];
+    if (problems.size() > 3) found += "; and " + std::to_string(problems.size() - 3) + " more, which midigenesis_ws validate lists";
+    return "the song file is damaged (" + found + ") and has an older format (" + std::to_string(schema) +
+           "), so it was neither upgraded nor changed. Keep it as it is and restore a backup into a new workspace: "
+           "midigenesis_ws restore BACKUP_FOLDER --into NEWDIR, or in the studio File > Restore Backup as New Workspace. "
+           "Without a backup, midigenesis_ws export DIR --out FILE.mid can still take out what is readable";
+}
+
 // Applies pending migrations atomically and verifies the recorded migration hashes.
 Status migrate(Impl& impl, int userVersion,
                const std::function<std::optional<Error>(int version, int statementIndex)>& hook = {}) {
@@ -1939,12 +1992,14 @@ Result<MigrationBackupInfo> writeMigrationBackup(SqliteWorkspaceStore& store, co
         out.flush();
         if (!out) return refuse("the manifest cannot be written");
     }
-    fs::rename(staging, finalDir, ec);
-    if (ec) return refuse("the copy could not be published");
+    if (const auto s = platform::renameFolder(staging, finalDir); !s.ok())  // MG-5245
+        return refuse("the copy could not be finished: " + s.error().message);
     cleanup.armed = false;
     auto verified = verifyMigrationBackupFolder(pathToUtf8(finalDir));
     if (!verified.ok() || !(verified.value() == m)) {
-        fs::remove_all(finalDir, ec);  // an unverified copy is not kept as if it were one
+        // An unverified copy is not kept as if it were one. MG-5245: it loses its final name first, so that no part of it can stay under that.
+        if (platform::renameFolder(finalDir, staging).ok()) cleanup.armed = true;
+        else fs::remove_all(finalDir, ec);
         return refuse("the published copy does not verify");
     }
     return MigrationBackupInfo{pathToUtf8(finalDir), m};
@@ -2024,7 +2079,41 @@ std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
     return "not_applicable";
 }
 
+// Closing a writable connection folds a journal that a killed program left (-wal) into the song file, also when that
+// connection wrote nothing. So a song that may be refused is looked at through a read-only connection first.
+Result<bool> SqliteWorkspaceStore::lookBeforeUpgrade(const std::string& path, const SqliteOptions& options) {
+    SqliteOptions look;
+    look.readOnly = true;
+    look.integrityCheckOnly = true;
+    look.busyTimeoutMs = options.busyTimeoutMs;
+    look.duringOlderCheckForTest = options.duringOlderCheckForTest;
+    auto store = open(path, look);
+    if (!store.ok()) {
+        // No file yet, or a rollback journal left by a stop during the switch of the journal mode: only a writable open
+        // makes the one and heals the other, so it goes on and checks the song itself.
+        const std::string& code = store.error().code;
+        if (code == "ws.store.open" || code == "ws.store.permission" || code == "ws.store.io") return false;
+        return store.error();
+    }
+    auto version = pragmaInt(*store.value()->impl_, "PRAGMA user_version");
+    if (!version.ok()) return version.error();
+    if (!store.value()->schemaPending() || version.value() < 1) return true;
+    const int schema = static_cast<int>(version.value());
+    auto same = recordedStepsMatch(*store.value()->impl_, schema);
+    if (!same.ok() && same.error().code != "ws.store.corrupt") return same.error();  // a destroyed record is damage, found below
+    if (same.ok() && !same.value()) return alteredStepsError(schema);
+    auto older = store.value()->olderFormat();
+    if (!older.ok()) return older.error();
+    if (!older->problems.empty()) return Error{"ws.health.corrupt", damagedOlderText(schema, older->problems)};
+    return true;
+}
+
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
+    if (options.checkBeforeUpgrade && !options.readOnly) {
+        auto looked = lookBeforeUpgrade(path, options);
+        if (!looked.ok()) return looked.error();
+        options.checkBeforeUpgrade = !looked.value();  // the full check is made once
+    }
     // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
     // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
     if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
@@ -2053,7 +2142,8 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     if (!stamp.ok) return first;
     if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
     auto fallback = openImpl(path, options, true, false);
-    if (!fallback.ok()) return first;
+    // MG-4909: the retry read the file, so "older format" and "newer format" are the answer, not the first fault.
+    if (!fallback.ok() && fallback.error().code != "ws.store.read_only" && fallback.error().code != "ws.schema.newer") return first;
     if (options.readOnlyFallbackReadDoneForTest) options.readOnlyFallbackReadDoneForTest();
     if (!walWithoutSidecars(path) || !(fileStamp(path) == stamp)) return first;
     return fallback;
@@ -2075,6 +2165,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
     impl->readOnlyFallback = immutable;
+    impl->duringOlderCheckForTest = options.duringOlderCheckForTest;
     impl->path = qpath;
     // Chore F6-3: -wal/-shm left read-only by a read-only period (POSIX SQLite copies the database's mode bits to the
     // sidecars it creates) get the database's bits back before a writable open; Windows: nothing to do (the seam).
@@ -2084,7 +2175,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
         QString opts = QStringLiteral("QSQLITE_BUSY_TIMEOUT=%1;QSQLITE_OPEN_NOFOLLOW").arg(options.busyTimeoutMs);
         if (options.readOnly) opts += QStringLiteral(";QSQLITE_OPEN_READONLY");
         if (immutable) {
-            db.setDatabaseName(QUrl::fromLocalFile(qpath).toString(QUrl::FullyEncoded) + QStringLiteral("?mode=ro&immutable=1"));
+            const QUrl url = QUrl::fromLocalFile(qpath);
+            QString uri = url.toString(QUrl::FullyEncoded);
+            if (!url.host().isEmpty()) uri.insert(7, QStringLiteral("//"));  // MG-4856: a network folder; the engine takes no host name
+            db.setDatabaseName(uri + QStringLiteral("?mode=ro&immutable=1"));
             opts += QStringLiteral(";QSQLITE_OPEN_URI");
         } else {
             db.setDatabaseName(qpath);
@@ -2137,11 +2231,29 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
             im.schemaPending = true;  // MG-4049: checked as it is; the real open upgrades it after its safety copy
         } else if (state.value() == SchemaState::Upgrade) {
             if (options.readOnly)
-                return R::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
+                return R::fail("ws.store.read_only", "the song has an older format (" + std::to_string(userVersion.value()) + "; this program uses " +
+                                                         std::to_string(kSchemaVersion) +
+                                                         ") and needs a schema upgrade, which reading cannot make. Open it once in the studio, or "
+                                                         "run a command that writes to it, for example midigenesis_ws backup DIR; a safety copy "
+                                                         "is made first");
             if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
-            auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
-            if (!copy.ok()) return copy.error();
-            im.migrationBackup = std::move(copy).take();
+            // MG-4947: compared before the safety copy and the first step. Compared only afterwards, the song was already
+            // changed when the open was refused, and no program could open it again.
+            auto same = recordedStepsMatch(im, userVersion.value());
+            if (!same.ok()) return same.error();
+            if (!same.value()) return alteredStepsError(static_cast<int>(userVersion.value()));
+            if (options.checkBeforeUpgrade) {  // MG-4961: nothing is written into a damaged song, and its upgrade is a write
+                im.schemaPending = true;
+                auto older = store->olderFormat();
+                im.schemaPending = false;
+                if (!older.ok()) return older.error();
+                if (!older->problems.empty()) return R::fail("ws.health.corrupt", damagedOlderText(userVersion.value(), older->problems));
+            }
+            if (options.safetyCopy) {
+                auto copy = writeMigrationBackup(*store, im, options, userVersion.value());
+                if (!copy.ok()) return copy.error();
+                im.migrationBackup = std::move(copy).take();
+            }
         }
     }
 
@@ -2193,6 +2305,25 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     return store;
 }
 
+Result<bool> SqliteWorkspaceStore::holdsNoSong(const std::string& path) {
+    SqliteOptions options;
+    options.readOnly = true;
+    options.integrityCheckOnly = true;  // an old song is a song; a file without tables opens too
+    auto store = openImpl(path, options, true, false);
+    if (!store.ok()) return store.error();
+    return store.value()->withoutSong();
+}
+
+Result<bool> SqliteWorkspaceStore::withoutSong() const {
+    const Impl& im = *impl_;
+    auto table = pragmaInt(im, "SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'workspace'");
+    if (!table.ok()) return table.error();
+    if (table.value() == 0) return true;
+    auto rows = pragmaInt(im, "SELECT count(*) FROM workspace");
+    if (!rows.ok()) return rows.error();
+    return rows.value() == 0;
+}
+
 Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
     using R = Result<std::unique_ptr<StoreReader>>;
     if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
@@ -2205,6 +2336,7 @@ Result<std::unique_ptr<StoreReader>> SqliteWorkspaceStore::read() {
         return pin.error();
     }
     impl_->inTransaction = true;
+    impl_->brokeOff.reset();
     return std::unique_ptr<StoreReader>(std::make_unique<SqlReader>(*impl_));
 }
 
@@ -2219,6 +2351,7 @@ Result<std::unique_ptr<StoreTransaction>> SqliteWorkspaceStore::write() {
     impl_->inTransaction = true;
     impl_->inWrite = true;
     impl_->statementIndex = 0;
+    impl_->brokeOff.reset();
     return std::unique_ptr<StoreTransaction>(std::make_unique<SqlTransaction>(*impl_));
 }
 
@@ -2420,6 +2553,60 @@ constexpr RecordCheck kRecordChecks[] = {
 };
 #undef MG_UTC_GLOB
 
+// MG-4909: true when this error of a check means that the file is damaged, not that it could not be read now.
+static bool stoppedByDamage(const Error& e) { return e.code == "ws.store.corrupt" || e.code == "ws.store.sql"; }
+
+// MG-4909: adds the lines of one of the engine's own checks. Damage can stop the check itself: that is a finding, and
+// what was found before stays. A fault of another kind (busy, I/O, permission) is an error only while nothing was found.
+static Status addCheckLines(const Impl& impl, const char* pragma, const std::string& name, std::vector<std::string>& out,
+                            const std::function<std::string(const QSqlQuery&)>& line) {
+    auto q = runSql(impl, pragma);
+    std::optional<Error> stopped;
+    if (!q.ok()) {
+        stopped = q.error();
+    } else {
+        while (q.value().next())
+            if (const std::string l = line(q.value()); !l.empty()) out.push_back(name + ": " + l);
+        if (q.value().lastError().isValid()) stopped = mapError(q.value().lastError(), "the check stopped");
+    }
+    if (!stopped) return okStatus();
+    if (out.empty() && !stoppedByDamage(*stopped)) return *stopped;
+    out.push_back(name + ": could not be finished (" + stopped->code + ")");
+    return okStatus();
+}
+
+// Adds what the record checks find. `existingOnly` (MG-4909, a file of an older format): a check whose column the file
+// does not have yet is left out.
+static Status addRecordProblems(const Impl& impl, std::vector<std::string>& out, bool existingOnly) {
+    for (const auto& c : kRecordChecks) {
+        if (existingOnly) {
+            const std::string what = c.what;  // "table.column"
+            const auto dot = what.find('.');
+            auto col = runSql(impl, "SELECT count(*) FROM pragma_table_info(?) WHERE name = ?", {text(what.substr(0, dot)), text(what.substr(dot + 1))});
+            if (!col.ok()) {
+                if (out.empty() && !stoppedByDamage(col.error())) return col.error();
+                out.push_back("record_check: could not read " + what + " (" + col.error().code + ")");
+                continue;
+            }
+            if (!col.value().next() || col.value().value(0).toLongLong() == 0) continue;
+        }
+        auto q = runSql(impl, c.sql);
+        if (!q.ok()) {
+            // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
+            // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors. In an older
+            // file the column was there a moment ago, so a statement that fails on it means damage too (MG-4909).
+            if (q.error().code == "ws.store.corrupt" || !out.empty() || (existingOnly && stoppedByDamage(q.error()))) {
+                out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
+                continue;
+            }
+            return q.error();
+        }
+        if (q.value().next() && q.value().value(0).toLongLong() > 0)
+            out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
+    }
+    return okStatus();
+}
+
 Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
     std::vector<std::string> out;
     auto ic = runSql(*impl_, "PRAGMA integrity_check");
@@ -2435,21 +2622,12 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
                       str(fk.value().value(2)));
     SqlBlobStore blobs(*impl_, false);
     for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
-    for (const auto& c : kRecordChecks) {
-        auto q = runSql(*impl_, c.sql);
-        if (!q.ok()) {
-            // A record check that cannot read a damaged file is itself a corruption finding; keep what was already
-            // found instead of reporting the integrity as unknown. Other errors (I/O, busy) stay errors.
-            if (q.error().code == "ws.store.corrupt" || !out.empty()) {
-                out.push_back(std::string("record_check: could not read ") + c.what + " (" + q.error().code + ")");
-                continue;
-            }
-            return q.error();
-        }
-        if (q.value().next() && q.value().value(0).toLongLong() > 0)
-            out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
-    }
+    if (auto s = addRecordProblems(*impl_, out, false); !s.ok()) return s.error();
     return out;
+}
+
+bool songCouldNotBeRead(const std::string& code) {
+    return code == "ws.store.busy" || code == "ws.store.io" || code == "ws.store.permission";
 }
 
 bool SqliteWorkspaceStore::schemaPending() const { return impl_->schemaPending; }
@@ -2457,24 +2635,101 @@ bool SqliteWorkspaceStore::schemaPending() const { return impl_->schemaPending; 
 Result<std::vector<std::string>> SqliteWorkspaceStore::fileProblems() {
     if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
     std::vector<std::string> out;
-    auto ic = runSql(*impl_, "PRAGMA integrity_check");
-    if (!ic.ok()) return ic.error();
-    while (ic.value().next()) {
-        const std::string line = str(ic.value().value(0));
-        if (line != "ok") out.push_back("integrity_check: " + line);
-    }
-    auto fk = runSql(*impl_, "PRAGMA foreign_key_check");
-    if (!fk.ok()) return fk.error();
-    while (fk.value().next())
-        out.push_back("foreign_key_check: table " + str(fk.value().value(0)) + " row " + str(fk.value().value(1)) + " references " +
-                      str(fk.value().value(2)));
+    if (auto s = addCheckLines(*impl_, "PRAGMA integrity_check", "integrity_check", out,
+                               [](const QSqlQuery& q) { const std::string l = str(q.value(0)); return l == "ok" ? std::string() : l; });
+        !s.ok())
+        return s.error();
+    if (auto s = addCheckLines(*impl_, "PRAGMA foreign_key_check", "foreign_key_check", out,
+                               [](const QSqlQuery& q) {
+                                   return "table " + str(q.value(0)) + " row " + str(q.value(1)) + " references " + str(q.value(2));
+                               });
+        !s.ok())
+        return s.error();
     auto cols = runSql(*impl_, "SELECT count(*) FROM pragma_table_info('blobs') WHERE name IN ('hash', 'kind', 'data')");
-    if (!cols.ok()) return cols.error();
+    if (!cols.ok()) {
+        if (out.empty() && !stoppedByDamage(cols.error())) return cols.error();
+        out.push_back("the stored objects could not be read (" + cols.error().code + ")");
+        return out;
+    }
     if (cols.value().next() && cols.value().value(0).toLongLong() == 3) {
         SqlBlobStore blobs(*impl_, false);
-        for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
+        for (const auto& p : blobs.verifyAll()) {
+            // MG-4909: without a hash the objects could not be read; only a corrupt file makes that damage.
+            if (p.hash.empty() && p.code != "ws.store.corrupt" && out.empty()) return Error{p.code, "the stored objects could not be read"};
+            out.push_back(p.code + " " + p.hash);
+        }
     }
     return out;
+}
+
+Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormat() {
+    using R = Result<OlderFormat>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    if (impl_->inTransaction) return R::fail("ws.store.busy", "this store already has an open transaction");
+    // One read transaction: another window may upgrade the song meanwhile, and the check must see one state of it.
+    if (auto s = runPlain(*impl_, QStringLiteral("BEGIN")); !s.ok()) return s.error();
+    auto out = olderFormatInTransaction();
+    (void)runPlain(*impl_, QStringLiteral("ROLLBACK"));
+    return out;
+}
+
+Result<SqliteWorkspaceStore::OlderFormat> SqliteWorkspaceStore::olderFormatInTransaction() {
+    using R = Result<OlderFormat>;
+    auto version = pragmaInt(*impl_, "PRAGMA user_version");
+    if (!version.ok()) return version.error();
+    if (impl_->duringOlderCheckForTest) impl_->duringOlderCheckForTest();
+    if (!impl_->schemaPending || version.value() < 1 || version.value() >= kSchemaVersion)
+        return R::fail("ws.store.invalid", "the song file does not have an older format");
+    OlderFormat out;
+    out.schema = static_cast<int>(version.value());
+    auto file = fileProblems();
+    if (!file.ok()) return file.error();
+    out.problems = std::move(file).take();
+    // A file that another program holds, or that cannot be read, is not a damaged one: such a fault ends the check. Damage
+    // that was found before the fault is still named.
+    const auto unreadable = [&out](const Error& e) { return out.problems.empty() && !stoppedByDamage(e); };
+    if (auto s = addRecordProblems(*impl_, out.problems, true); !s.ok()) return s.error();
+    auto song = pragmaInt(*impl_, "SELECT count(*) FROM workspace");
+    if (!song.ok() && unreadable(song.error())) return song.error();
+    if (!song.ok()) out.problems.push_back("song record: " + song.error().code + ": " + song.error().message);
+    else if (song.value() != 1) out.problems.push_back("song record: the file holds " + std::to_string(song.value()) + " song records instead of one");
+    auto same = recordedStepsMatch(*impl_, out.schema);
+    if (!same.ok()) {
+        if (unreadable(same.error())) return same.error();
+        out.problems.push_back("upgrade steps: " + same.error().code + ": " + same.error().message);
+    } else if (!same.value()) {
+        out.problems.push_back("upgrade steps: the recorded steps do not match format " + std::to_string(out.schema) +
+                               "; the record of earlier upgrades was changed");
+    }
+    return out;
+}
+
+Result<SqliteWorkspaceStore::OlderSong> SqliteWorkspaceStore::olderSong() {
+    using R = Result<OlderSong>;
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    // One statement, so one state of the file. The first format already has these columns.
+    auto q = runSql(*impl_, "SELECT uuid, title, (SELECT count(*) FROM branches), (SELECT count(*) FROM revisions), "
+                            "(SELECT coalesce(max(sequence), 0) FROM revisions), (SELECT max(created_at) FROM revisions), "
+                            "(SELECT user_version FROM pragma_user_version) FROM workspace WHERE singleton = 1");
+    if (!q.ok()) return q.error();
+    if (!q.value().next()) return R::fail("ws.store.corrupt", "the song file holds no song record");
+    const int version = q.value().value(6).toInt();
+    if (!impl_->schemaPending || version < 1 || version >= kSchemaVersion)
+        return R::fail("ws.store.invalid", "the song file does not have an older format");
+    auto id = idOf<IdKind::Workspace>(q.value().value(0));
+    if (!id.ok()) return id.error();
+    OlderSong s;
+    s.id = id.value();
+    s.title = str(q.value().value(1));
+    s.branches = static_cast<std::size_t>(q.value().value(2).toULongLong());
+    s.versions = static_cast<std::size_t>(q.value().value(3).toULongLong());
+    s.headSequence = q.value().value(4).toULongLong();
+    if (!q.value().value(5).isNull()) {
+        auto t = timeOf(q.value().value(5));
+        if (!t.ok()) return t.error();
+        s.lastCommit = t.value();
+    }
+    return s;
 }
 
 // MG-347: consistent snapshot into a new file; the copy alone is scrubbed and compacted.

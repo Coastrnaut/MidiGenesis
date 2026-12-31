@@ -242,7 +242,7 @@ Parity libraryFlow(const std::string& projectName, const std::string& briefFile)
     mg::orch::DurableSessionConfig cfg;
     cfg.branch = draft;
     cfg.brief = b->prompt;
-    if (!planner.adoptAndStart(out->attempt, reviewed, cfg, sessions, mg::orch::TaskActor::user()).ok()) return p;
+    if (!planner.adoptAndStart(out->attempt, reviewed, cfg, sessions, mg::orch::TaskActor::user(), false).ok()) return p;
     auto bridge = DocumentBridge::attach(svc.value(), draft);
     if (!bridge.ok()) return p;
     CompileRequest req;
@@ -318,6 +318,81 @@ void flowMode() {
             EXPECT(r.result()["revision"]["content_hash"].asString() == p.contentHash,
                    "parity: draft head content hash, brief " + nn + " cli " + r.result()["revision"]["content_hash"].asString() + " lib " + p.contentHash);
         }
+    }
+    // MG-4871 T013: the approval was stored, but the command ended before its own record named the session. The next call
+    // takes the approved session up again, says so, and stores no second plan, session or approval.
+    {
+        const std::string name = "approved-before";
+        project(name);
+        EXPECT(run(create(name, brief("01"), "review")).code == 0, "MG-4871: the plan is reviewed");
+        auto svc = WorkspaceService::open(*g_stores[name]);
+        EXPECT(svc.ok(), "MG-4871: the song opens");
+        if (svc.ok()) {
+            mg::orch::SongSessionPlanner planner(svc.value());
+            mg::orch::SessionService sessions(svc->store());
+            auto all = planner.history();
+            EXPECT(all.ok() && all->size() == 1 && all->front().draft, "MG-4871: one proposed plan");
+            if (all.ok() && all->size() == 1 && all->front().draft) {
+                mg::orch::DurableSessionConfig cfg;
+                cfg.mode = SessionMode::Guided;
+                for (const auto& b : branchNames(name))
+                    if (b.rfind("song-", 0) == 0) cfg.branch = b;
+                auto adopted = planner.adoptAndStart(all->front().attempt, *all->front().draft, cfg, sessions, mg::orch::TaskActor::user(), false);
+                EXPECT(adopted.ok(), "MG-4871: approved outside the command's own record");
+            }
+            auto r = run(create(name, brief("01"), "generate", {"--resume"}));
+            EXPECT(r.code == 0 && r.result()["note"].asString() == "the plan was already approved; starting its generation",
+                   "MG-4871: the approved session is taken up: " + describe(r) + " " + r.result()["note"].asString());
+            EXPECT(sessions.list().ok() && sessions.list()->size() == 1, "MG-4871: one session");
+            auto again = run(create(name, brief("01"), "generate", {"--resume"}));
+            EXPECT(again.code == 0 && !again.result().contains("note") && sessions.list()->size() == 1, "MG-4871: a repeated call starts nothing: " + describe(again));
+            // Outside reading S3: the song is made, so the studio must not offer to start this plan's generation.
+            const auto ran = planner.resumeApproved(all.ok() && !all->empty() ? all->front().attempt : std::string(), sessions, false);
+            EXPECT(!ran.ok() && ran.error().code == "orch.llmplan.has_run", "MG-4871: a generation by the command counts as this plan's run");
+        }
+    }
+    // MG-4871 (second reading N3, third reading N5): the command is stopped by a failing write, once at each of its writes. A made song is
+    // never without word of its plan's run, or the studio would offer a second one that can cost. When only the note fails, the command
+    // says so. --resume goes on from every stop after the approval.
+    {
+        project("counted");
+        const auto before = g_stores["counted"]->publishedCommitsForTest();
+        EXPECT(run(create("counted", brief("01"), "generate")).code == 0, "MG-4871: the same command without a fault");
+        const auto commits = static_cast<int>(g_stores["counted"]->publishedCommitsForTest() - before);
+        int approved = 0, madeAndStopped = 0, noteFailed = 0;
+        for (int k = 0; k < commits; ++k) {
+            const std::string at = "MG-4871, write " + std::to_string(k + 1) + " of " + std::to_string(commits) + " fails: ", name = "stopped-" + std::to_string(k);
+            project(name);
+            g_stores[name]->failCommitAfterForTest(k);
+            auto r = run(create(name, brief("01"), "generate"));
+            auto svc = WorkspaceService::open(*g_stores[name]);
+            EXPECT(svc.ok(), at + "the song opens");
+            if (!svc.ok()) continue;
+            const auto plan = [&] {
+                auto all = mg::orch::SongSessionPlanner(svc.value()).history();
+                return all.ok() && !all->empty() ? all->back() : mg::orch::PlanAttemptView{};
+            };
+            bool made = false;
+            for (const auto& b : branchNames(name))
+                if (b.rfind("song-", 0) == 0)
+                    if (auto head = svc->snapshot(b); head.ok()) made = !head->envelope.score.tracks.empty();
+            EXPECT(!made || mg::composer::planRunTrace(svc.value(), plan()) == mg::composer::PlanRunTrace::Ran || plan().runStarted, at + "a made song tells of the run");
+            madeAndStopped += made && r.code != 0;
+            const std::string said = r.result()["plan_run_note"].asString();
+            if (r.code == 0) {
+                ++noteFailed;
+                EXPECT(made && said.rfind("the song is made; ", 0) == 0 && said.find("could not be stored") != std::string::npos && said.find("--resume") != std::string::npos,
+                       at + "only the note may fail quietly, and it is said: " + said);
+            }
+            if (!plan().adoptedPlan) continue;
+            ++approved;
+            auto again = run(create(name, brief("01"), "generate", {"--resume"}));
+            EXPECT(again.code == 0 && !again.result().contains("plan_run_note") && plan().runStarted, at + "--resume goes on and the note is stored: " + describe(again));
+            if (r.code == 0)
+                EXPECT(again.result()["revision"]["id"].asString() == r.result()["revision"]["id"].asString(), at + "--resume makes nothing again");
+        }
+        EXPECT(noteFailed == 1 && madeAndStopped > 0 && approved > madeAndStopped,
+               "MG-4871: the stops that matter happened: " + std::to_string(noteFailed) + " " + std::to_string(madeAndStopped) + " " + std::to_string(approved));
     }
     // Refusals: nothing saved.
     project("bad");
@@ -679,17 +754,22 @@ void cutMode() {
         EXPECT(f.code == 0 && f.out.find("MG4205-PLAIN-MARKER") != std::string::npos && f.err.find("the plan reply was cut off and not used") != std::string::npos,
                "cut + fallback without --json: text in the result, warning: " + f.err);
     }
-    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then a file
-    // that is already there stops the command. [planted: cutReply not kept on the invocation -> no text]
+    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then the
+    // plan file stops the command: another program made it meanwhile (MG-4834: one that is there before the start is refused first).
+    // [planted: cutReply not kept on the invocation -> no text]
     {
-        const std::string taken = writeFile("taken-plan.mgl", "already here");
         for (const bool json : {true, false}) {
             const std::string name = json ? "cut-later-json" : "cut-later";
+            const std::string midi = writeFile(name + ".mid", ""), taken = writeFile(name + ".plan.mgl", "");
+            fs::remove(mg::pathFromUtf8(midi));
+            fs::remove(mg::pathFromUtf8(taken));
+            st::setOutputProbeForTest([&](const auto&) { writeFile(name + ".plan.mgl", "theirs"); });
             project(name);
             consentAndBudget(name);
             const auto args = create(name, brief("01"), "generate",
-                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--plan-out", taken});
+                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--out", midi, "--plan-out", taken});
             auto r = json ? run(args) : runPlain(args);
+            st::setOutputProbeForTest({});
             EXPECT(r.code != 0 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later error: " + r.err);
             if (json) EXPECT(r.result()["received"]["text"].asString() == whole, name + ": received in the error result: " + describe(r));
             else EXPECT(r.out.find("\n" + whole + "\n----- end of the cut-off reply") != std::string::npos, name + ": the text is printed: " + r.out);
@@ -703,8 +783,25 @@ void cutMode() {
         m["outcome"] = "cut";
         EXPECT(!st::receivedReply(m, "", 0).isObject(), "a cut without a text has no received object");
     }
-    // T021: a provider failure response.truncated is a cut too (the Claude adapter's way of reporting one); the mock
-    // cannot give that code, so the shared check is tested directly. [planted: the response.truncated branch removed]
+    // The failure response.truncated (how the Claude adapter reports a cut before any answer) through both commands: named
+    // as a cut without a text, one call, main unchanged. [planted: the response.truncated branch removed -> another code]
+    {
+        project("cut-limit");
+        consentAndBudget("cut-limit");
+        const std::string before = mainHead("cut-limit");
+        auto r = run(create("cut-limit", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-limit", {whole}, "output_limit")}));
+        auto s = run({"provider", "send", "--project", "cut-limit", "--prompt", "hi", "--provider",
+                      "mock:" + mockScript("cut-limit-send", {whole}, "output_limit")});
+        for (const auto* x : {&r, &s}) {
+            const std::string msg = x->env["error"]["message"].asString();
+            EXPECT(x->code == 10 && x->errCode() == "studio.provider.reply_cut", "output limit before an answer: exit 10 reply_cut: " + describe(*x));
+            EXPECT(msg.find("cut at the output limit") != std::string::npos && msg.find("returned no text") != std::string::npos,
+                   "output limit before an answer: the message says that no text came: " + msg);
+            EXPECT(!hasKey(x->result(), "received"), "output limit before an answer: no received text: " + x->result().dump());
+        }
+        EXPECT(r.result()["calls"].asInt() == 1 && mainHead("cut-limit") == before, "output limit before an answer: one call, main unchanged");
+    }
+    // T021: the shared check itself. [planted: the response.truncated branch removed]
     {
         mg::ai::StructuredResponse truncated;
         truncated.ok = false;

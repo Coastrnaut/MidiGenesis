@@ -1437,7 +1437,8 @@
    "moved_by": "MG-601",
    "covers": [
     "dock:dockModels",
-    "action:actionShowModels"
+    "action:actionShowModels",
+    "dialog:QMessageBox:Start a new count"
    ],
    "reachable_today": true
   },
@@ -1572,7 +1573,9 @@
    "keys": "Ctrl+1",
    "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
    "moved_by": "MG-592",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Start generation"
+   ],
    "reachable_today": true
   },
   {
@@ -2071,7 +2074,7 @@
    },
    "panels_group": "create_ai",
    "routes": [],
-   "keys": "Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops",
+   "keys": "Alt+M makes the plan, Alt+W approves it, Alt+B starts, Alt+S pauses, Alt+O stops",
    "help": "Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.",
    "moved_by": "MG-596",
    "covers": [],
@@ -3458,7 +3461,7 @@
    "routes": [
     "File > Export production MIDI..."
    ],
-   "keys": "Alt+F, P",
+   "keys": "Alt+F, M",
    "help": "Write the song and one MIDI file per track with stem notes, without the guided steps.",
    "moved_by": "MG-598",
    "covers": [],
@@ -3549,7 +3552,7 @@
    "routes": [
     "File > Back Up Now"
    ],
-   "keys": "Alt+F, K",
+   "keys": "Alt+F, U",
    "help": "Write a checked copy of the whole song history to its backup folder.",
    "moved_by": "MG-600",
    "covers": [],
@@ -3579,7 +3582,7 @@
    "routes": [
     "File > Create Named Backup..."
    ],
-   "keys": "Alt+F, M",
+   "keys": "Alt+F, C",
    "help": "Keep a named backup that is never removed automatically.",
    "moved_by": "MG-600",
    "covers": [],
@@ -3734,7 +3737,7 @@
    "routes": [
     "File > Backup Status..."
    ],
-   "keys": "Alt+F, S",
+   "keys": "Alt+F, T",
    "help": "When the song was last backed up and where.",
    "moved_by": "MG-600",
    "covers": [],
@@ -3862,7 +3865,7 @@
    "routes": [
     "Edit > Retry save"
    ],
-   "keys": "Alt+E, R",
+   "keys": "Alt+E, V",
    "help": "Try to save again after a save failed. Your work is kept meanwhile.",
    "moved_by": "MG-596",
    "covers": [],
@@ -3893,7 +3896,7 @@
    "routes": [
     "Edit > Save Recovery Copy..."
    ],
-   "keys": "Alt+E, C",
+   "keys": "Alt+E, Y",
    "help": "Save what you see now to a new file in another folder, when normal saving fails.",
    "moved_by": "MG-596",
    "covers": [],
@@ -4272,6 +4275,68 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionKeptPlans",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Kept AI plans",
+   "purpose": "Read a paid plan of the AI again and make its song without a new request.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Kept AI plans",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Kept AI plans"
+   ],
+   "keys": "Alt+G, K",
+   "help": "Every answer of the AI for Compose is stored on this computer before it is used. Opening the window and making the song send nothing.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionUseComposedSong",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Use the composed song",
+   "purpose": "Put a composed song that is kept in the place of the open song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Use the composed song",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Use the composed song"
+   ],
+   "keys": "Alt+G, U",
+   "help": "On only while a composed song is kept: another song, branch or version was open when it was ready, or a lock refused it. Nothing is composed or sent again.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionCompose",
    "kind": "action",
    "shells": [
@@ -4299,7 +4364,9 @@
    "keys": "Ctrl+G",
    "help": "Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up.",
    "moved_by": "MG-592",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Compose with Claude"
+   ],
    "reachable_today": true
   },
   {
@@ -4897,7 +4964,7 @@
    "routes": [
     "Transport > Play on external MIDI device"
    ],
-   "keys": "Alt+N, E",
+   "keys": "Alt+N, X",
    "help": "Play through an external MIDI device instead of the built-in sound.",
    "moved_by": "MG-601",
    "covers": [],
@@ -4927,7 +4994,7 @@
    "routes": [
     "Transport > MIDI panic (all notes off)"
    ],
-   "keys": "Alt+N, P",
+   "keys": "Alt+N, N",
    "help": "Stop every sounding note at once.",
    "moved_by": "MG-596",
    "covers": [],
@@ -5179,7 +5246,7 @@
    "routes": [
     "View > Reduce motion"
    ],
-   "keys": "Alt+V, R",
+   "keys": "Alt+V, M",
    "help": "Turn off moving effects such as smooth scrolling.",
    "moved_by": "MG-601",
    "covers": [],
@@ -5272,7 +5339,7 @@
    "routes": [
     "View > Save layout"
    ],
-   "keys": "Alt+V, S",
+   "keys": "Alt+V, Y",
    "help": "Keep the current panel arrangement for this page.",
    "moved_by": "MG-598",
    "covers": [],
@@ -5789,7 +5856,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song",
+   "keys": "Alt+A approves, Alt+E releases, Alt+P pauses, Alt+T stops, Alt+O opens a song",
    "help": "Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.",
    "moved_by": "MG-596",
    "covers": [],
@@ -6056,7 +6123,9 @@
    "keys": "Alt+E, M",
    "help": "Pick what to take from another branch. You see the result before it is applied.",
    "moved_by": "MG-600",
-   "covers": [],
+   "covers": [
+    "dialog:QMessageBox:Merge from branch"
+   ],
    "reachable_today": true
   },
   {
@@ -6347,6 +6416,35 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:KeptPlansWindow",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Kept AI plans",
+   "purpose": "Read, copy, save or delete a kept plan, or make its song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Generate > Kept AI plans",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+G, K",
+   "help": "Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:PrivateMarksDialog",
    "kind": "dialog",
    "shells": [
@@ -6483,7 +6581,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Alt+F, P",
+   "keys": "Alt+F, M",
    "help": "Choose the folder for the production MIDI files.",
    "moved_by": "MG-598",
    "covers": [],
@@ -6628,7 +6726,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Alt+E, C",
+   "keys": "Alt+E, Y",
    "help": "Choose a folder for the recovery copy.",
    "moved_by": "MG-596",
    "covers": [],
@@ -6885,7 +6983,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Alt+F, M",
+   "keys": "Alt+F, K",
    "help": "Give the backup a name you will recognise.",
    "moved_by": "MG-600",
    "covers": [],
@@ -6944,34 +7042,6 @@
    "routes": [],
    "keys": "Alt+W in the Song factory tab",
    "help": "The folder that holds one batch run and its songs.",
-   "moved_by": "MG-596",
-   "covers": [],
-   "reachable_today": true
-  },
-  {
-   "id": "dialog:QMessageBox:A factory run is going",
-   "kind": "dialog",
-   "shells": [
-    "studio2"
-   ],
-   "name": "A factory run is going",
-   "purpose": "Asked when the studio closes during a factory run.",
-   "users": [
-    "composer",
-    "reviewer"
-   ],
-   "frequency": "rare",
-   "task": "create",
-   "primary": false,
-   "current": "AI composer > Song factory",
-   "home": {
-    "type": "contextual",
-    "target": "create/ai verbs"
-   },
-   "panels_group": null,
-   "routes": [],
-   "keys": "Enter or Esc",
-   "help": "Closing stops the run after the songs being sent; nothing is resent.",
    "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
@@ -7233,7 +7303,7 @@
    },
    "panels_group": null,
    "routes": [],
-   "keys": "Alt+F, S",
+   "keys": "Alt+F, T",
    "help": "When and where the song was last backed up.",
    "moved_by": "MG-600",
    "covers": [],
@@ -8177,7 +8247,9 @@
    "keys": "Ctrl+F searches; Enter opens the first result",
    "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
    "moved_by": "MG-601",
-   "covers": [],
+   "covers": [
+    "dialog:QFileDialog:Folder for new songs"
+   ],
    "reachable_today": true
   }
  ]

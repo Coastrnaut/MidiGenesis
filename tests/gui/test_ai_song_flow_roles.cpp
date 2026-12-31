@@ -57,6 +57,8 @@ class TestAiSongFlowRoles : public QObject {
     Q_OBJECT
 private slots:
     void chosenRolesRun();
+    void leadComposerGetsTheBrief_data();
+    void leadComposerGetsTheBrief();
 };
 
 void TestAiSongFlowRoles::chosenRolesRun() {
@@ -121,6 +123,58 @@ void TestAiSongFlowRoles::chosenRolesRun() {
     bool acted = false;
     for (const auto& e : coord->log().entries()) acted |= e.role == "percussion_specialist" && e.event == "start";
     QVERIFY(acted);
+    QVERIFY(!coord->config().brief);  // FR-006: no lead composer, so no brief
+}
+
+// MG-1589 FR-006: chosen in the panel, the lead composer gets the genre and the length of the plan's brief, or 60 seconds when the
+// brief has no length, and it does run: the run holds its plan in that genre.
+void TestAiSongFlowRoles::leadComposerGetsTheBrief_data() {
+    QTest::addColumn<double>("asked");
+    QTest::addColumn<double>("given");
+    QTest::newRow("a length") << 90.0 << 90.0;
+    QTest::newRow("no length") << 0.0 << 60.0;
+}
+
+void TestAiSongFlowRoles::leadComposerGetsTheBrief() {
+    QFETCH(double, asked);
+    QFETCH(double, given);
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    auto w = std::make_unique<MainWindow>(opts(d, "lead.mgworkspace"));
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    flow->setProviderSource([] { return AiSongFlow::Connection{nullptr, QStringLiteral("no AI connection in this test"), {}}; });
+    QVERIFY(w->composeWithAi());
+    settle();
+    composer::SongBrief brief;
+    brief.prompt = "A short piece for a small band.";
+    brief.genre = "jazz";
+    if (asked > 0) brief.durationSeconds = asked;
+    qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(panel);
+    QVERIFY(!panel->triggerPrimary());  // announced fallback
+    settle();
+    QVERIFY(flow->continueOffline());
+    settle();
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+    QCheckBox* lead = box(panel, "lead_composer");
+    QVERIFY(lead && !lead->isChecked());
+    lead->setChecked(true);
+    QVERIFY2(flow->approvePlan(), qPrintable(flow->statusText()));
+    flow->waitForIdle();
+    ComposerSessionService* composer = w->composerSession()->service();
+    composer->waitForRun();
+    settle();
+    const orch::Coordinator* coord = composer->coordinator();
+    QVERIFY(coord);
+    QVERIFY(coord->config().brief);
+    QCOMPARE(QString::fromStdString(coord->config().brief->genre.value_or("none")), QStringLiteral("jazz"));
+    QCOMPARE(coord->config().brief->durationSeconds.value_or(0), given);
+    bool planned = false;
+    for (const auto& p : coord->proposals()) planned |= p.role == "lead_composer" && p.summary.find("genre jazz") != std::string::npos;
+    QVERIFY(planned);
 }
 
 MG_QTEST_MAIN(test_ai_song_flow_roles, TestAiSongFlowRoles)

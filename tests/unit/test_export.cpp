@@ -1,5 +1,5 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 export tests (written before implementation). Writes a reference bundle
-// into MG_ARTIFACT_DIR for the independent Python oracle test (oracle.export_bundle).
+// into MG_ARTIFACT_DIR. The independent check of a bundle is mg_oracle_bundle (governance.r6_oracle_smf_parity).
 #include "mg_test_main.h"
 #include <QDir>
 #include <QTemporaryDir>
@@ -34,6 +34,18 @@ private slots:
         const auto& n = c.tracks[0].notes[0];
         auto on = std::find_if(ev.begin(), ev.end(), [&](auto& e) { return e.note == n.id && e.noteOn; });
         QCOMPARE(on->sample, static_cast<std::size_t>(std::llround(c.timeMap.tickToSeconds(n.start) * 44100)));
+        // MG-097 FR-001: where one note ends and the next starts at the same sample, the end comes first. The later note is
+        // stored first and the other one starting there is lower, so neither the stored order nor the pitch gives this order.
+        Composition two;
+        Track t; t.id = two.allocateId();
+        const StableId later = two.allocateId(), first = two.allocateId(), low = two.allocateId();
+        t.notes = {{later, 480, 480, 60, 90}, {first, 0, 480, 60, 90}, {low, 480, 480, 48, 90}};
+        two.tracks.push_back(t);
+        const auto order = schedule(two, 44100);
+        QCOMPARE(order.size(), std::size_t(6));
+        QCOMPARE(order[1].sample, order[3].sample);
+        QVERIFY(order[1].note == first && !order[1].noteOn);
+        QVERIFY(order[2].noteOn && order[3].noteOn);
         OscillatorBackend osc;
         QVERIFY(osc.available());
         QVERIFY(osc.render(c, {}).ok());
@@ -162,6 +174,50 @@ private slots:
         QDir().mkpath(MG_ARTIFACT_DIR);
         QDir(QString(MG_ARTIFACT_DIR) + "/Composition_ref").removeRecursively();
         QVERIFY(exportBundle(c, &r, MG_ARTIFACT_DIR, "Composition_ref", opt).ok());
+    }
+    // MG-101 FR-001: every part file has the song's tempo changes and metres at the song's ticks, not only the first tempo.
+    void partFilesShareTheTimeline() {
+        Composition c;
+        c.timeMap.setTempo(0, 96);
+        c.timeMap.setMeter(1, 3, 4);
+        c.timeMap.setTempo(c.timeMap.barToTick(2), 140);
+        for (int i = 0; i < 2; ++i) {
+            Track t; t.id = c.allocateId(); t.name = i ? "Low" : "High"; t.role = i ? TrackRole::Bass : TrackRole::Lead; t.channel = i;
+            for (int k = 0; k < 8; ++k) t.notes.push_back({c.allocateId(), k * 960 + i * 240, 240, 60 - 12 * i, 90});
+            c.tracks.push_back(t);
+        }
+        QTemporaryDir dir;
+        BundleOptions opt;
+        opt.renderAudio = false;
+        auto b = exportBundle(c, nullptr, dir.path().toStdString(), "two_tempos", opt);
+        QVERIFY2(b.ok(), b.ok() ? "" : b.error().message.c_str());
+        using Timeline = std::vector<std::pair<Tick, std::vector<std::uint8_t>>>;
+        auto timeline = [](const std::string& path) {
+            Timeline out;
+            const auto smf = midi::readSmf(midi::readFileBytes(path, 1u << 20).value()).value();
+            for (const auto& e : smf.tracks[0].events)
+                if (e.isMeta() && (e.metaType == 0x51 || e.metaType == 0x58)) out.push_back({e.tick, e.data});
+            return out;
+        };
+        const Timeline song = timeline(b.value().directory + "/full_composition.mid");
+        QCOMPARE(song.size(), std::size_t(4));  // two tempos, two metres
+        const QDir parts(QString::fromStdString(b.value().directory + "/tracks"));
+        const auto files = parts.entryList({"*.mid"});
+        QCOMPARE(files.size(), 2);
+        for (const QString& f : files) QVERIFY2(timeline(parts.filePath(f).toStdString()) == song, qPrintable(f));
+    }
+    // MG-106 FR-003: an engine that is not in the catalogue is named in the manifest, and the song is not called reproducible.
+    void missingEngineIsNamed() {
+        auto r = req();
+        auto c = gen::composeSong(r).value();
+        c.tracks[0].engine = "an_engine_that_is_gone";
+        const auto m = reproducibilityManifest(c, &r, {});
+        QCOMPARE(m["missingAssets"].size(), std::size_t(1));
+        QCOMPARE(m["missingAssets"].asArray()[0].asString(), std::string("an_engine_that_is_gone"));
+        QCOMPARE(m["deterministic"].asBool(), false);
+        const auto check = reproduce(m, sha256Hex(midi::writeSmf(midi::compositionToSmf(c))));
+        QVERIFY(!check.identical && !check.deterministic);
+        QVERIFY(check.missingAssets == std::vector<std::string>{"an_engine_that_is_gone"});
     }
     void reproducibilityManifestReproduces() {
         auto r = req();

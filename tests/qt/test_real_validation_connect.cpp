@@ -2,7 +2,7 @@
 // driven in process with MOCKS ONLY. The Claude model list is a scripted MOCK transport, the provider adapter is a
 // scripted MOCK installed through the provider factory's test seam, and the local server is a scripted LOOPBACK MOCK
 // (tests/support/mock_http_server.h) on a random 127.0.0.1 port - never port 1234 and never the Claude API. The test
-// credential goes to a unique test-scoped Windows Credential Manager target and must be gone afterwards. Every result
+// credential goes to the practice runs' store in memory (MG-4831) and must be gone afterwards. Every result
 // of these runs is labelled mock; none is a real model result.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
@@ -15,6 +15,16 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <cstdio>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>  // POSIX dup, dup2, fileno and close behind the Windows names used below
+#define _dup dup
+#define _dup2 dup2
+#define _fileno fileno
+#define _close close
+#endif
 #include <iterator>
 #include <map>
 #include <set>
@@ -68,6 +78,34 @@ QMap<QString, QByteArray> filesBelow(const QString& dir) {
     }
     return out;
 }
+// MG-3452: what the command prints (stdout and stderr) while this lives, in `file`.
+class ConsoleCapture {
+public:
+    explicit ConsoleCapture(const QString& file) {
+        std::fflush(stdout);
+        std::fflush(stderr);
+        out_ = _dup(1);
+        err_ = _dup(2);
+        f_ = std::fopen(file.toLocal8Bit().constData(), "wb");
+        if (f_) {
+            _dup2(_fileno(f_), 1);
+            _dup2(_fileno(f_), 2);
+        }
+    }
+    ~ConsoleCapture() {
+        std::fflush(stdout);
+        std::fflush(stderr);
+        _dup2(out_, 1);
+        _dup2(err_, 2);
+        _close(out_);
+        _close(err_);
+        if (f_) std::fclose(f_);
+    }
+
+private:
+    int out_ = -1, err_ = -1;
+    std::FILE* f_ = nullptr;
+};
 }  // namespace
 
 class TestRealValidationConnect : public QObject {
@@ -78,6 +116,7 @@ private slots:
     void connectHonoursPinnedModel();
     void connectBlockedWithoutKeyFile();
     void connectUsesKeyRing();
+    void connectRefusesAnotherRingsKey();
     void connectWithoutUsableRingKeyRecordsTheReason();
     void aisongClaudeMockEndToEnd();
     void aisongLocalMockEndToEnd();
@@ -168,7 +207,7 @@ void TestRealValidationConnect::connectSelectsNewestOpusAndDeletesTestCredential
     const QString target = QString::fromStdString(c["credential"]["target"].asString());
     QVERIFY(target.startsWith("MidiGenesis/test/mg-607-connect-"));
     QVERIFY(target != QString::fromLatin1(qt::kClaudeCredentialTarget));
-    QVERIFY(!qt::WindowsCredentialStore().read(target).has_value());  // a fresh store agrees: nothing left behind
+    QVERIFY(!mgrv::testing::practiceCredentialStore()->read(target).has_value());  // nothing left behind
     // No key text and no account label anywhere in the result; the masked key is not the key.
     QFile rf(QDir(out).filePath("result.json"));
     QVERIFY(rf.open(QIODevice::ReadOnly));
@@ -246,10 +285,36 @@ void TestRealValidationConnect::connectUsesKeyRing() {
     const QString ledger = ringLedger("ring-connect", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
     const QByteArray ledgerBefore = [&] { QFile f(ledger); return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray(); }();
+    // The share has spent something before; connect adds, changes and removes nothing there.
+    const QString spendFolder = QFileInfo(ledger).absolutePath(), spendName = "r6-share-research.jsonl";
+    const QByteArray spent = R"({"event":"dispatch","id":"earlier#1","worst_usd":1.5})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":1.25})" "\n";
+    {
+        QFile f(QDir(spendFolder).filePath(spendName));
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write(spent) == spent.size());
+    }
+    const auto spendFiles = [&] {  // the share's spend file and whatever stands beside it under its name (a journal)
+        QMap<QString, QByteArray> found;
+        const auto all = filesBelow(spendFolder);
+        for (auto it = all.begin(); it != all.end(); ++it)
+            if (it.key().startsWith("r6-share-")) found[it.key()] = it.value();
+        return found;
+    };
+    const auto spendBefore = spendFiles();
     const QString out = path("connect-ring");
-    const int code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
-                          "--now-utc", kMockNowUtc});
+    const QString printedFile = path("connect-ring-printed.txt");
+    int code = -1;
+    {
+        const ConsoleCapture capture(printedFile);
+        code = run({"connect", "--out", out, "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock", "yes",
+                    "--now-utc", kMockNowUtc});
+    }
     QCOMPARE(code, 0);
+    QCOMPARE(spendFiles(), spendBefore);  // FR-006
+    QCOMPARE(spendBefore.value(spendName), spent);
+    QByteArray printed;
+    if (QFile f(printedFile); f.open(QIODevice::ReadOnly)) printed = f.readAll();
+    QVERIFY2(printed.contains("\"key ring\"") && printed.contains("\"connected\""), printed.constData());  // the capture holds the command's output
+    QVERIFY(!printed.contains("sk-ant-mock-c15-k1"));  // SC-002: not the key, nor its start without the mask
     const Json r = readJson(QDir(out).filePath("result.json"));
     QCOMPARE(r["claude"]["connected"].asBool(), true);
     QCOMPARE(r["claude"]["mock_transport"].asBool(), true);
@@ -272,6 +337,39 @@ void TestRealValidationConnect::connectUsesKeyRing() {
                   "--local", "no", "--mock", "yes", "--now-utc", kMockNowUtc}),
              2);
     QVERIFY(!QFileInfo::exists(QDir(path("connect-ring-both")).filePath("result.json")));
+}
+
+// MG-4882: the model list with a key read from a planted practice vault: this ring's own key works, another key under the
+// same label is refused before any request. In memory only; the network part is the mock model list.
+void TestRealValidationConnect::connectRefusesAnotherRingsKey() {
+    const std::string own = "sk-ant-mock-c82-" + std::string(28, '7'), other = "sk-ant-mock-c82-" + std::string(28, '8');
+    const QString ledger = ringLedger("ring-connect-own", 200'000'000, 0);
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    l.value().keys[0].mark = ai::makeKeyMark(own);
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), l.value()).ok());
+    const QString prefix = QStringLiteral("MidiGenesis/test/c82-connect/ring/"), target = prefix + QStringLiteral("k1");
+    const auto store = mgrv::testing::practiceCredentialStore();
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });
+    const auto connect = [&](const std::string& key, const QString& name) {
+        if (!store->write(target, QString::fromStdString(key)).ok()) return std::pair<int, Json>{-1, Json()};
+        const int code = run({"connect", "--out", path(name), "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock",
+                              "yes", "--vault-prefix", prefix, "--now-utc", kMockNowUtc});
+        return std::pair<int, Json>{code, readJson(QDir(path(name)).filePath("result.json"))};
+    };
+    const auto good = connect(own, "connect-own-key");
+    QCOMPARE(good.first, 0);
+    QCOMPARE(good.second["claude"]["connected"].asBool(), true);
+    const auto bad = connect(other, "connect-other-key");
+    QVERIFY(bad.first != 0);
+    QCOMPARE(QString::fromStdString(bad.second["claude"]["error_code"].asString()), QString("keyring.other_key"));
+    QCOMPARE(bad.second["claude"]["requests"].asInt(), std::int64_t(0));
+    QCOMPARE(bad.second["claude"]["connected"].asBool(false), false);
+    QVERIFY(!bad.second.contains("key"));
+    // The option names a test vault only, and only for a practice run.
+    QCOMPARE(run({"connect", "--out", path("connect-bad-vault"), "--share", "research", "--key-ring-ledger", ledger, "--local", "no", "--mock",
+                  "yes", "--vault-prefix", "MidiGenesis/keyring/", "--now-utc", kMockNowUtc}),
+             2);
 }
 
 void TestRealValidationConnect::aisongClaudeMockEndToEnd() {
@@ -390,6 +488,7 @@ void TestRealValidationConnect::aisongLocalMockEndToEnd() {
     mid.close();
     const auto firstRun = filesBelow(songs1);
     QCOMPARE(firstRun.size(), qsizetype(4));  // .mid, .mgproj, .mgl, index.csv
+    rest[rest.indexOf("--work") + 1] = path("work-local-songs-2");  // MG-4538: a used work folder is refused
     QCOMPARE(run(QStringList{"aisong", "--out", path("aisong-songs-2")} + rest), 0);
     const Json r2 = readJson(QDir(path("aisong-songs-2")).filePath("result.json"));
     QVERIFY(r2["final"]["songs_folder"].asString() != r1["final"]["songs_folder"].asString());
@@ -437,6 +536,7 @@ void TestRealValidationConnect::aisongUnknownOutcomeNotResent() {
     const QString cp = path("checkpoint-uncertain.jsonl");
     QFile f(cp);
     QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"event":"practice_run","utc":"2026-12-02T00:00:00Z"})" "\n");  // MG-4538: begun by a practice run
     f.write(R"({"event":"dispatch","key":"single#1","utc":"2026-12-02T00:00:00Z"})" "\n");
     f.close();
     const QString out = path("aisong-uncertain");
@@ -730,8 +830,9 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     QVERIFY(!ledger.isEmpty());
     const QString prefix = QStringLiteral("MidiGenesis/test/c27-") + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral("/ring/");
     const std::string mockKey = "sk-ant-mock-c27-" + std::string(28, '7') + "WXYZ";
-    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    const auto store = mgrv::testing::practiceCredentialStore();
     const QString target = prefix + QStringLiteral("k1");
+    const auto cleanUp = qScopeGuard([&] { (void)store->remove(target); });  // also after a failed check (MG-4741)
     QVERIFY(store->write(target, QString::fromStdString(mockKey)).ok());
     const QString out = path("preflight");
     const QStringList base{"aisong", "--preflight", "yes", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
@@ -748,6 +849,20 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
     QCOMPARE(r["stopped_before_dispatch"].asBool(), true);
     QVERIFY(QFileInfo::exists(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl")));  // seeded
+    // MG-4882: with the check value of another key the run is blocked, and that key's tail is not shown.
+    auto marked = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(marked.ok());
+    marked.value().find("k1")->mark = ai::makeKeyMark("sk-ant-mock-FAKE-another-ring-0123456789abcdef");
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), marked.value()).ok());
+    const QString foreign = path("preflight-other-key");
+    QCOMPARE(run(base + QStringList{"--out", foreign, "--now-utc", "2026-12-13T04:58:59.999Z"}), 3);
+    const Json rf = readJson(QDir(foreign).filePath("result.json"));
+    QVERIFY2(rf["blocked"].dump().find("keyring.other_key") != std::string::npos, rf.dump().c_str());
+    QCOMPARE(rf["key_loaded"].asBool(), false);
+    QVERIFY(rf["key_masked"].asString().empty());
+    marked.value().find("k1")->mark = ai::makeKeyMark(mockKey);
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), marked.value()).ok());
+    QCOMPARE(run(base + QStringList{"--out", path("preflight-own-key"), "--now-utc", "2026-12-13T04:58:59.999Z"}), 0);
     // Just after the hard stop: blocked with the named diagnostic, still nothing sent.
     const QString late = path("preflight-late");
     QCOMPARE(run(base + QStringList{"--out", late, "--now-utc", "2026-12-13T04:59:00.000Z"}), 3);

@@ -21,6 +21,7 @@
 #include "document.h"
 #include "editors.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/timeline/status_words.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::gui {
@@ -131,6 +132,7 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
         sc->setContext(Qt::WidgetWithChildrenShortcut);
+        sc->setAutoRepeat(false);  // MG-4864: a held key decides about one item, not about one after another
         connect(sc, &QShortcut::activated, b, [b] { if (b->isEnabled()) b->click(); });
         b->setAccessibleDescription(tr("Shortcut %1").arg(k.toString(QKeySequence::NativeText)));
     }
@@ -174,7 +176,7 @@ void ApprovalInboxPanel::refresh() {
         QString source = i.kind == orch::InboxItemKind::Patch
                              ? (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model))
                              : tr("person");
-        QString state = i.stale ? tr("stale: the song changed") : tr("waiting");
+        QString state = q(std::string(i.stale ? tl::kApprovalStaleWords : tl::kApprovalWaitingWords));
         if (!i.editedFrom.empty()) state += i.superseded ? tr(", your edit (superseded)") : tr(", your edit");  // MG-2468
         if (i.analysisFailed) state += tr(", analysis not available");
         if (!i.replacedBy.empty()) state += tr(", replaced by %1").arg(q(i.replacedBy.substr(0, 12)));

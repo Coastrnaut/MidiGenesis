@@ -1,17 +1,18 @@
 // MG-590 wiring of the persistent AI connection status (see the header).
 #include "ai_connection_wiring.h"
 
+#include "ai_connection.h"  // MG-5228: verbCliFolder
 #include "cli_verb_transport.h"
 
 #include <QDir>
 #include <QFileInfo>
-#include <QStandardPaths>
 #include "settings_window.h"
 
 #include <QApplication>
 #include <QFutureWatcher>
 #include <QSettings>
 #include <QStatusBar>
+#include <QTimer>
 #include <QtConcurrent/QtConcurrentRun>
 #include <atomic>
 #include <memory>
@@ -24,6 +25,7 @@
 #include "connection_status_indicator.h"
 #include "status_bar_fit.h"
 #include "mainwindow.h"
+#include "midigenesis/core/record_append.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/workspace/cost_token_view.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -33,6 +35,8 @@
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/usersettings.h"
+#include "midigenesis/qt/studio_profile.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -120,6 +124,10 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
                                               .arg(QString::fromStdString(o.unsettled->id.str()), QString::fromStdString(o.unsettled->code)));
 }
 
+void AiConnectionWiring::panelLimitReached(bool reached) {
+    if (indicator_) indicator_->setPanelLimitReached(reached);
+}
+
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
     std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);
@@ -131,8 +139,10 @@ AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     }
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;
-    auto store = qt::makePlatformCredentialStore();
-    const auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
+    // The window's key store, and only the key stored for the saved address (MG-4734).
+    std::shared_ptr<qt::CredentialStore> store = store_ ? store_ : std::shared_ptr<qt::CredentialStore>(qt::makePlatformCredentialStore());
+    auto cfg = qt::localConfigFrom(p, net, {}, qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(p.localEndpoint)));
+    cfg.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-2335 FR-003: Offline stops this check too
     std::atomic<bool> cancel{false};
     const auto list = qt::listCompatibleModels(cfg, cancel);
     if (!list.ok) {
@@ -188,11 +198,14 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
 
 std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
     if (!cliRoute_) {
-        const QString base = settingsFile_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
-                                                     : QFileInfo(settingsFile_).absolutePath();
-        const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
+        const QString dir = verbCliFolder(settingsFile_);
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
-        (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
+        cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365: this window's consent place
+        // MG-4793: an unreadable file leaves the route off, is never written over, and is named once the window runs.
+        if (const Status read = cliRoute_->load(); !read)
+            QTimer::singleShot(0, this, [this, text = QString::fromStdString(read.error().message)] {
+                if (window_ && window_->alertCenter()) window_->alertCenter()->post(AlertKind::Provider, AlertLevel::Assertive, text);
+            });
         // MG-4104, MG-4279: Claude Code honours the window's stored network mode, read at the start of every send: Offline and
         // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
         // old route (Claude Code chosen in AI settings sets none).
@@ -212,8 +225,13 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
     return cliRoute_;
 }
 
+void AiConnectionWiring::saveKeptCliRecord() {
+    if (cliRoute_) (void)cliRoute_->saveKeptRecord(kWindowRecordWait);
+}
+
 void AiConnectionWiring::setCliRoute(std::shared_ptr<qt::CliStudioRoute> r) {
     cliRoute_ = std::move(r);
+    if (cliRoute_) cliRoute_->setConsentPlace(ws::resolveConsentStorePath(settingsFile_.toStdString()));  // MG-4365
     if (cliRoute_) installCliVerbTransport(cliRoute_, QFileInfo(cliRoute_->settingsFile()).absolutePath());
 }
 

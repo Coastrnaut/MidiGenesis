@@ -2,6 +2,7 @@
 // MG-4173: expiry with a report; only files proven to be studio transcripts are rewritten or deleted.
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/ai/redaction_surfaces.h"
+#include "midigenesis/qt/studio_profile.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -11,7 +12,6 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
-#include <QStandardPaths>
 
 namespace mg::qt {
 
@@ -68,7 +68,7 @@ bool writeFile(const QString& path, const QString& id, const std::vector<Transcr
 }
 }  // namespace
 
-QString defaultTranscriptDirectory() { return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + "/transcripts"; }
+QString defaultTranscriptDirectory() { return studioAppLocalDataFolder() + "/transcripts"; }
 
 bool retentionDaysValid(int days) { return days >= 0 && days <= 365; }
 

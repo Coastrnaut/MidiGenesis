@@ -86,7 +86,8 @@ struct LocalModelOffer {
 };
 
 // SeveralModels: only an OpenAI-compatible list (no loaded state) with more than one chat model: the person chooses.
-enum class DetectState { NotAllowed, ConsentRequired, Cancelled, NoServer, TokenRequired, Malformed, NoChatModel, SeveralModels, Found };
+enum class DetectState { NotAllowed, ConsentRequired, Cancelled, NoServer, TokenRequired, Malformed, NoChatModel, SeveralModels, Found,
+                         Offline };  // MG-5361: the network mode is Offline, or it was chosen while the look ran
 QString detectStateName(DetectState s);  // not_allowed | consent_required | cancelled | no_server | ...
 QString detectStateText(DetectState s);  // one short sentence for the person
 
@@ -95,6 +96,7 @@ struct LocalDetectResult {
     ProbeTrigger trigger = ProbeTrigger::PlainLaunch;
     std::vector<QString> probed;          // every requested URL (no secrets), in order
     std::vector<LocalModelFacts> models;  // every model reported, all ports, server order
+    std::vector<QString> keyNeeded;       // MG-4734: base URLs that answered 401 or 403, in the order asked (never a key)
     std::optional<LocalModelOffer> offer;
     int requests = 0;
     qint64 elapsedMs = 0;
@@ -122,9 +124,18 @@ struct LocalDetectOptions {
     int requestTimeoutMs = kDetectRequestTimeoutMs;  // clamped to 100..2000
     mg::ai::ConsentPolicy consentPolicy;  // MG-486: "require" asks before contacting loopback servers too
     ConsentCheck consent;
-    // MG-178 optional LM Studio token per endpoint (e.g. makeCompatibleTokenSource for compatibleTokenTarget(base)).
+    // MG-4734: empty = a first look, which never reads or sends a stored token. Set to one entry of a first look's keyNeeded
+    // (http://127.0.0.1:<port>/v1) after the person picked that server: only this address is asked, with its own token. Any
+    // other form is refused (NotAllowed) before anything is read or sent.
+    QString pickedServer;
+    // MG-178 optional LM Studio token per endpoint (e.g. makeCompatibleTokenSource for compatibleTokenTarget(base)). Read only
+    // for pickedServer (MG-4734).
     std::function<SecretSource(const QString& baseUrl)> tokenFor;
     LocalParameterDeriver deriver;  // MG-588 seam
+    // MG-5361: the person's network settings, read before the look, before each request and while one runs. Offline, or settings
+    // that cannot be read, ends the look (DetectState::Offline). Called from the look's thread too. Empty: no check (the look
+    // that the person allowed in Connect AI or Compose with AI).
+    NetworkSettingsSource liveNetwork;
 };
 // Blocking; never on the window's thread (the transport refuses it). Thread-safe: no shared state.
 LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atomic<bool>& cancel);
@@ -141,8 +152,8 @@ public:
     using Runner = std::function<LocalDetectResult(const LocalDetectOptions&, const std::atomic<bool>&)>;
     explicit LocalDetectService(QObject* parent = nullptr, Runner runner = {});
     ~LocalDetectService() override;
-    // false when a run is already in progress or the trigger is not allowed (then `finished` is emitted with
-    // NotAllowed immediately, without any thread or connection).
+    // false when a run is already in progress, the trigger is not allowed or the network mode is Offline (then `finished` is
+    // emitted with NotAllowed or Offline immediately, without any thread or connection).
     bool start(const LocalDetectOptions& o);
     void cancel();
     bool running() const;

@@ -26,6 +26,8 @@
 #include "stalled_stream.h"
 #include "studio_core.h"
 #include "studio_request_read.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
@@ -241,6 +243,7 @@ int modeExitCodes(const std::string& song, const fs::path& scratch) {
         CHECK_MSG(st::exitCodeFor(code) == row.exit, code);
         CHECK(st::inExitTable(row.exit));
     }
+    CHECK(st::exitCodeFor("studio.song.attempts_failed") == st::exitCodeFor("studio.song.plan"));  // MG-5330
     // Workspace codes keep the numbers midigenesis_ws always gave them (golden list).
     const std::map<std::string, int> golden = {
         {"ws.service.stale", 7}, {"ws.cli.in_use", 7}, {"ws.store.busy", 7},     {"ws.import.not_empty", 7}, {"ws.cli.usage", 2},
@@ -414,11 +417,84 @@ int modeDryRun(const std::string& song, const fs::path& scratch) {
         auto ro = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, h);
         CHECK(ro.code == 0 && !seen->write && !seen->dry);
     }
+    // MG-883 FR-008: when the stored events can't be read for the count of pinned runs, the run fails with the store's own
+    // reason and writes nothing. Only the first reading fails, so a run that goes on with a guessed count would succeed.
+    {
+        struct FirstReadFails final : mg::ws::WorkspaceStore {
+            mg::ws::MemoryWorkspaceStore inner;
+            int reads = 0, writes = 0;
+            bool fail = false;
+            mg::Result<std::unique_ptr<mg::ws::StoreReader>> read() override {
+                if (++reads == 1 && fail) return mg::Error{"ws.store.io", "planted: the song's records cannot be read"};
+                return inner.read();
+            }
+            mg::Result<std::unique_ptr<mg::ws::StoreTransaction>> write() override {
+                ++writes;
+                return inner.write();
+            }
+            bool readOnly() const override { return inner.readOnly(); }
+        };
+        for (const bool fail : {false, true}) {
+            auto store = std::make_shared<FirstReadFails>();
+            CHECK(mg::ws::WorkspaceService::create(store->inner, "pinned").ok());
+            store->fail = fail;
+            st::Host h;
+            h.program = "test";
+            h.openProject = [store](const std::string&, bool, bool) -> mg::Result<st::ProjectAccess> {
+                st::ProjectAccess a;
+                a.store = store;
+                return a;
+            };
+            auto r = runStudio({"studio", "do", "branch.create", "--project", (scratch / "proj").string(), "--json", "--seed", "7", "--clock",
+                                "2030-01-01T00:00:00Z", "--params", R"({"name":"try","kind":"draft","from":"main"})"},
+                               h);
+            if (!fail) {
+                CHECK_MSG(r.code == 0 && store->writes > 0, r.out + r.err);
+            } else {
+                CHECK_MSG(r.code != 0 && r.env["error"]["code"].asString() == "ws.store.io" && store->writes == 0, r.out + r.err);
+            }
+        }
+    }
     std::printf("r6_studio_core_check: OK dry_run\n");
     return 0;
 }
 
+// MG-4917: which options count as read. `range gate --append FILE --out FILE` adds to FILE and stays allowed.
+int keepInputsRule(const fs::path& scratch) {
+    const auto at = [&](const char* name) { return (scratch / name).string(); };
+    for (const char* name : {"keep_a.json", "keep_b.json", "keep_c.json", "keep_d.json", "keep_e,f.json"}) std::ofstream(scratch / name) << "{}";
+    mg::ws::MemoryWorkspaceStore store;
+    auto svc = mg::ws::WorkspaceService::create(store, "keep");
+    CHECK(svc.ok());
+    const auto code = [&](const std::vector<std::pair<std::string, std::string>>& options, const std::string& output) {
+        Json params = Json::object();
+        for (const auto& [k, v] : options) params[k] = v;
+        st::Invocation inv(svc.value(), params);
+        const auto kept = inv.keepInputs({output});
+        return kept.ok() ? std::string() : kept.error().code;
+    };
+    const std::string a = at("keep_a.json"), b = at("keep_b.json"), refused = "studio.usage.output_is_input";
+    CHECK(code({{"append", a}, {"out", a}}, a).empty());
+    CHECK(code({{"profile_file", b}, {"out", a}}, a).empty());
+    CHECK(code({{"profile_file", a}, {"out", a}}, a) == refused);
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", b}}, b) == refused);
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", a}}, a) == refused);
+    CHECK(code({{"scored", "funk=" + a}, {"out", a}}, a) == refused);
+    const std::string c = at("keep_c.json"), d = at("keep_d.json");
+    for (const auto& file : {a, b, c, d}) {  // every file of a longer list, with and without a name
+        CHECK(code({{"set", "funk200=" + a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+        CHECK(code({{"files", a + "," + b + "," + c + "," + d}, {"out", file}}, file) == refused);
+    }
+    CHECK(code({{"set", "funk200=" + a + "," + b}, {"out", c}}, c).empty());
+    const std::string odd = at("keep_e,f.json");  // a name that holds a comma
+    CHECK(code({{"set", "funk200=" + a + "," + odd}, {"out", odd}}, odd) == refused);
+    CHECK(code({{"coverage", a}, {"out", a}}, a) == refused);  // range gate reads --coverage; metrics batch says that it writes it
+    CHECK(code({{"out", at("keep_new.json")}}, at("keep_new.json")).empty());
+    return 0;
+}
+
 int modeCoreHost(const std::string& song, const fs::path& scratch) {
+    if (keepInputsRule(scratch) != 0) return 1;
     const st::Host host = memoryHost();  // no project opener: the Qt-free host
     auto p = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, host);
     CHECK(p.code == 7 && p.env["error"]["code"].asString() == "studio.host.no_persistent_store");

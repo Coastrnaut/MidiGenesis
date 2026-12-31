@@ -53,6 +53,10 @@ Replay replayPlan(std::string_view source, std::uint64_t seed, gen::EngineMode e
                   int soundRules = 2,                                // MG-3487
                   const gen::PadBassGuard& guard = {});  // MG-1544: the pad and bass guard stored with the song (default off)
 
+// MG-5322: the sound rules a song was made with, from its mark kSoundRulesMetadata: 3 for "3", 2 for any other mark, and 1
+// without a mark (MG-3487: such a song sounds the same under rules 1).
+int soundRulesOfSong(const std::map<std::string, std::string>& songMetadata);
+
 // The compile switches that the compiler stored with a song (metadata mgl.*), to replay it as it was made. MG-2609: read
 // here once for studio reproduce and for the replay of a history.
 struct StoredCompile {
@@ -61,7 +65,7 @@ struct StoredCompile {
     bool followChords = false;
     int drumFeelPercent = 0;
     bool songTheme = false;
-    int soundRules = 1;  // a song without the mark was made under rules 1 (MG-3487)
+    int soundRules = 1;  // soundRulesOfSong
 };
 StoredCompile storedCompile(const std::map<std::string, std::string>& songMetadata);
 

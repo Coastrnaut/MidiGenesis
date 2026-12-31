@@ -60,4 +60,4 @@ dialog warning line and the studio window's embedded-consent wiring are a GUI sp
 
 ## Phase 6: Convergence
 
-- [ ] T017 Extend the originTable slot in tests/qt/test_mg2334_local_network_consent.cpp to at least 6 mismatched pairs (host, port, scheme, IPv6 form, trailing dot, case) and drive each through guardedPostJson, asserting net.unchecked_destination and no network object per SC-003 (partial)
+- [x] T017 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.r8_061.ac02 no. 1584 and test_mg2334_local_network_consent no. 1518 Passed; which pairs count: amendments/001.md) Extend the originTable slot in tests/qt/test_mg2334_local_network_consent.cpp to at least 6 mismatched pairs (host, port, scheme, IPv6 form, trailing dot, case) and drive each through guardedPostJson, asserting net.unchecked_destination and no network object per SC-003 (partial)

@@ -5,12 +5,17 @@
 // ignored; a failed open reports no Done.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
+#include <QElapsedTimer>
 #include <QFile>
+#include <QMap>
+#include <QProgressDialog>
+#include <QPushButton>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <vector>
 
 #include "document.h"
+#include "mainwindow.h"
 #include "midigenesis/workspace/open_progress.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -49,6 +54,24 @@ void prepare(const QString& ws, bool clean) {
     doc.setComposition(seed(1), "work");
     if (clean) QVERIFY(doc.shutdown().ok());
 }
+// What the open's progress dialog last showed for each text while the open handled events.
+struct ProgressWatch : QObject {
+    struct Shown {
+        int value = -1;
+        bool cancel = false;
+    };
+    QWidget* window;
+    QMap<QString, Shown> seen;
+    explicit ProgressWatch(QWidget* w) : window(w) {}
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::Destroy) return false;  // a part of the dialog goes: its list of children has an empty place now
+        if (auto* d = window->findChild<QProgressDialog*>(); d && d->isVisible()) {
+            const auto* cancel = d->findChild<QPushButton*>();
+            seen[d->labelText()] = Shown{d->value(), cancel && cancel->isVisible()};
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
 }  // namespace
 
 class TestOpenProgress : public QObject {
@@ -134,6 +157,47 @@ private slots:
         }).ok());
         QVERIFY(std::find(seen.begin(), seen.end(), ws::OpenPhase::Done) == seen.end());
         QVERIFY(!doc.attached());
+    }
+
+    // MG-550 FR-003: the window's progress dialog. The open is held for more than 500 ms where the last session is judged: from
+    // then on the dialog names each phase and its share, with Cancel only while nothing was written. A quick open shows none.
+    void windowShowsTheProgressOfASlowOpen() {
+        for (const bool slow : {true, false}) {
+            QTemporaryDir dir;
+            const QString song = dir.filePath("song.mgworkspace");
+            prepare(song, false);
+            MainWindow::Options o;
+            o.settingsFile = dir.filePath("settings.ini");
+            o.journalPath = dir.filePath("recovery.mgj");
+            o.libraryPath = dir.filePath("library.sqlite");
+            o.autosaveMs = 0;
+            o.audioDevice = false;
+            MainWindow w(o);
+            w.show();
+            w.document()->setRecoveryDecider([slow](const ws::RecoveryScan&) {
+                if (slow) QTest::qSleep(700);
+                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+            });
+            ProgressWatch watch(&w);
+            qApp->installEventFilter(&watch);
+            QElapsedTimer clock;
+            clock.start();
+            const Status st = w.openSongWorkspace(song, QStringLiteral("Slow song"));
+            const qint64 took = clock.elapsed();
+            qApp->removeEventFilter(&watch);
+            QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+            QVERIFY(!w.findChild<QProgressDialog*>());  // gone once the song is open
+            if (!slow) {
+                if (took < 500) QVERIFY(watch.seen.isEmpty());  // a loaded machine may be slower than the limit
+                continue;
+            }
+            for (const auto phase : {ws::OpenPhase::Recovery, ws::OpenPhase::SessionStart, ws::OpenPhase::Services}) {
+                const QString text = QString::fromStdString(ws::openPhaseText(phase));
+                QVERIFY2(watch.seen.contains(text), qPrintable(text));
+                QCOMPARE(watch.seen[text].value, int(ws::openPhaseFraction(phase) * 100.0));
+                QCOMPARE(watch.seen[text].cancel, ws::openPhaseCancellable(phase));
+            }
+        }
     }
 };
 

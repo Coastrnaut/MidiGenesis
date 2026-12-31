@@ -13,6 +13,7 @@
 #include <iosfwd>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -68,7 +69,7 @@ const std::vector<ExitRow>& workspaceExitTable();  // midigenesis_ws: 0, 2-7
 bool inExitTable(int code);
 
 // Exit code for an error code (total: every string maps to exactly one code of exitTable()). The workspace codes keep
-// the numbers midigenesis_ws always gave them (mg::wscli::exitCodeFor delegates here).
+// the numbers midigenesis_ws always gave them, except ws.schema.newer: 7 since MG-4909 (mg::wscli::exitCodeFor delegates here).
 int exitCodeFor(std::string_view errorCode);
 
 // Studio error codes (exact codes and `prefix.*` families) with their documented exit code.
@@ -82,6 +83,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes();
 struct ProjectAccess {
     std::shared_ptr<void> hold;  // lock, guard, scratch folder: declared first, so it is released after the store
     std::shared_ptr<ws::WorkspaceStore> store;
+    std::string note;  // MG-5235: what the open did (an upgrade and its safety copy); printed on the error stream
 };
 
 // MG-872: the Claude key ring of a host (`studio keys ...`). The vault stores keys by label in secure storage; the
@@ -90,7 +92,11 @@ struct ProjectAccess {
 struct KeyRingAccess {
     std::shared_ptr<ai::KeyVault> vault;
     std::string defaultLedger;
+    platform::SaveStep failRemovalSave = platform::SaveStep::None;  // test switch of `keys remove`; no product caller sets it
     std::function<Result<std::string>()> readClipboard;
+    std::string testNotice;  // MG-4831: set only for a test's store; every key command shows it as a warning
+    std::string testFolder;    // MG-4831: with a test's store, the only folder whose records are opened (`testNotice` is set)
+    std::string personRecord;  // MG-4831: where the person's own record is; never opened with a test's store
 };
 
 // MG-1140: the render path of `studio listen packet`. The midigenesis_ws host loads the user's FluidSynth library from
@@ -156,6 +162,11 @@ std::string executableSha256();
 struct OutputSave {
     platform::SaveStep failAt = platform::SaveStep::None;  // test switch: FolderFlush after the write, else instead of it
     std::optional<Error> cause;                            // out: the save's own error, when the save itself failed
+};
+// MG-4834: one of several files that a command writes in order (Invocation::writeOutputs).
+struct OutputItem {
+    std::string path, bytes, format;
+    OutputSave* save = nullptr;  // test switch
 };
 class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
@@ -397,6 +408,11 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    // MG-4917: files this command reads that no option names, such as the songs of a list. Added before the first write.
+    std::vector<std::string> alsoReads;
+    // MG-4917: options that name an output, so that `--out FILE` is not taken for a file the command reads. A command whose
+    // own option names an output adds it, because another command can read a file under the same option name.
+    std::set<std::string> outputOptions = {"out", "plan_out", "labels_out", "json_out", "md", "cells", "transcript"};
     bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;
@@ -405,7 +421,11 @@ public:
     Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
     // Branch the command addresses: params.branch, else "main".
     std::string branch() const;
-    // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
+    // MG-4917: refuses (studio.usage.output_is_input, exit 2) when one of `outputs` is a file that this command reads: the
+    // song, a file that an option or a word names, or one of alsoReads, under any spelling or link. --overwrite does
+    // not change that. writeOutput asks it for its own path; a command with several outputs asks for all before the first.
+    Status keepInputs(const std::vector<std::string>& outputs) const;
+    // Writes an output file: refused when it is an input (keepInputs), inside the project directory (studio.output.inside_project, 7), when it exists
     // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
@@ -414,6 +434,9 @@ public:
     // with `probe`, that a file can be made there: a probe file next to the target, removed at once (save->failAt ==
     // Create makes it fail, for tests). The same codes as writeOutput.
     Status checkOutputPlace(const std::string& path, bool probe = false, const OutputSave* save = nullptr) const;
+    // MG-4834: writes the files in order and stops at the first that fails. Its error keeps that file's code and names the files
+    // already written, those that replaced an older file, and the ones not written. Files already written stay.
+    Result<std::vector<Json>> writeOutputs(const std::vector<OutputItem>& items);
     // MG-1282: one warning per run that files are in place but their folder was not flushed.
     void warnFolderNotFlushed(const std::string& reason);
 };
@@ -452,6 +475,7 @@ struct RequestOptions {
     std::optional<std::string> clock;
     std::string inputPath;
     const Registry* registry = nullptr;
+    std::vector<std::string> alsoReads;  // MG-4917: what the caller itself reads (the script of studio run)
     // MG-767: the running host's store, ids and clock, so script lines of store-backed commands (studio auto) see the
     // same project as `studio <command>`; trailing, so existing initialisers stay valid.
     ws::WorkspaceStore* store = nullptr;
@@ -470,6 +494,9 @@ Executed executeRequest(const Registry& registry, ws::WorkspaceService& service,
 // MG-697 test only (cli.r6_studio_script_kill_census): called by `studio run` after each executed line ("line", its
 // number) and right before the atomic commit ("commit", 0). Pass an empty function to remove.
 void setScriptProbeForTest(std::function<void(std::string_view point, int line)> probe);
+
+// MG-4834 test only: called right before a command writes its output files, with their places. Pass an empty function to remove.
+void setOutputProbeForTest(std::function<void(const std::vector<OutputItem>& items)> probe);
 
 // MG-3066 test only (backlog.mg3066.ac01_max_seconds_incomplete): replaces the elapsed seconds that `studio validity
 // metamorphic --max-seconds` compares with its budget before each pair. Pass an empty function to remove.

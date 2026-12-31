@@ -10,6 +10,7 @@
 
 #include "composer_workbench.h"
 #include "document.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -43,6 +44,7 @@ private slots:
     void staleAfterHandEdit();
     void loadPlanNamesTheDroppedWords();  // MG-4123
     void rejectKeepsTheStoredCandidate();  // MG-568 follow-up (KJ-F3/F4)
+    void unsavedPreviewIsNotOffered();     // MG-4707 FR-006
 };
 
 void TestWorkbenchWorkspace::approveInstallsExactlyThePreview() {
@@ -151,6 +153,34 @@ void TestWorkbenchWorkspace::loadPlanNamesTheDroppedWords() {
     QVERIFY(!midi::lyricEntryOf(doc.comp(), lead).has_value());
     doc.undo();
     QVERIFY(midi::lyricEntryOf(doc.comp(), lead).has_value());
+}
+
+
+// MG-4707 FR-006: with the song attached, a preview that could not be saved as a candidate (here: every statement of the
+// song folder fails while Compare runs) cannot be approved; once saving works, a new Compare saves it and Approve is offered.
+void TestWorkbenchWorkspace::unsavedPreviewIsNotOffered() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerWorkbench w(&doc, nullptr);
+    QVERIFY(w.loadPlanText(QString::fromUtf8(kPlan), 5));
+    QVERIFY(w.generateProposals());
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc.workspaceService()->store());
+    QVERIFY(sql);
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "database or disk is full"};
+        return std::nullopt;
+    });
+    (void)compareFirstUsable(w);
+    QVERIFY(!w.workspacePreview() || !w.workspacePreview()->saved);
+    QVERIFY(!w.approveButton()->isEnabled());
+    QVERIFY(!w.approveSelected());
+    auto* audition = w.findChild<QPushButton*>("wbAuditionCandidate");
+    QVERIFY(audition && !audition->isEnabled());  // FR-006 holds for both buttons
+    sql->setStatementHookForTest({});
+    QVERIFY(compareFirstUsable(w) >= 0);
+    QVERIFY(w.workspacePreview() && w.workspacePreview()->saved);
+    QVERIFY(w.approveButton()->isEnabled() && audition->isEnabled());
 }
 
 MG_QTEST_MAIN(test_workbench_workspace, TestWorkbenchWorkspace)

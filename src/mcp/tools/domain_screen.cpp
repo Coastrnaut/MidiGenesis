@@ -7,18 +7,13 @@
 #include <limits>
 #include <set>
 
+#include "midigenesis/core/hash.h"
+
 namespace mg::mcp {
 
 namespace {
 
-std::uint64_t fnv1a(const std::string& s) {
-    std::uint64_t h = 1469598103934665603ULL;
-    for (unsigned char c : s) {
-        h ^= c;
-        h *= 1099511628211ULL;
-    }
-    return h;
-}
+std::uint64_t fnv1a(const std::string& s) { return fnv1a64Update(kMgFnvBasis, s); }  // MG-1026
 // SplitMix64: the same sequence on every compiler (std distributions are not portable).
 struct SplitMix {
     std::uint64_t state;
@@ -57,13 +52,34 @@ void uncovered(ParameterDomain& d, const std::string& why) {
     d.notes.push_back("not covered: " + why);
 }
 
+// Whether a number stands on the schema's step (multipleOf, counted from 0 as JSON Schema does); true without a step.
+bool onStep(const Json& schema, const Json& value) {
+    if (!schema["multipleOf"].isNumber() || !(schema["multipleOf"].asDouble() > 0)) return true;
+    if (schema["multipleOf"].isInt() && value.isInt()) return value.asInt() % schema["multipleOf"].asInt() == 0;
+    const double steps = value.asDouble() / schema["multipleOf"].asDouble();
+    return std::fabs(steps - std::round(steps)) <= 1e-9 * std::max(1.0, std::fabs(steps));
+}
+
+// A default that is not one of the values of an enumerated domain (every value of a range or of its steps) is noted.
+void noteUnusedDefault(ParameterDomain& d, const Json& schema) {
+    if (!schema.contains("default")) return;
+    const Json& def = schema["default"];
+    const bool typed = d.kind == "integer" ? def.isInt() : def.isNumber();
+    const bool inRange = typed && def.asDouble() >= schema["minimum"].asDouble() && def.asDouble() <= schema["maximum"].asDouble();
+    if (!typed) d.notes.push_back("default " + def.dump() + " is not of the parameter's type; not used");
+    else if (!inRange) d.notes.push_back("default " + def.dump() + " is outside the range; not used");
+    else if (!onStep(schema, def)) d.notes.push_back("default " + def.dump() + " is not on the step; not used");
+}
+
 void wideIntegerPoints(ParameterDomain& d, const Json& schema, std::int64_t lo, std::int64_t hi, const DomainOptions& o) {
     Values v{d.values, {}};
     v.add(Json(lo));
     v.add(Json(hi));
     if (schema.contains("default")) {
         const Json& def = schema["default"];
-        if (def.isInt() && def.asInt() >= lo && def.asInt() <= hi) v.add(def);
+        if (def.isInt() && def.asInt() >= lo && def.asInt() <= hi && !onStep(schema, def))
+            d.notes.push_back("default " + def.dump() + " is not on the step; not used");
+        else if (def.isInt() && def.asInt() >= lo && def.asInt() <= hi) v.add(def);
         else d.notes.push_back("default " + def.dump() + " is outside the range or not an integer; not used");
     }
     int even = 0;
@@ -93,7 +109,9 @@ void wideNumberPoints(ParameterDomain& d, const Json& schema, double lo, double 
     v.add(Json(hi));
     if (schema.contains("default")) {
         const Json& def = schema["default"];
-        if (def.isNumber() && def.asDouble() >= lo && def.asDouble() <= hi) v.add(Json(def.asDouble()));
+        if (def.isNumber() && def.asDouble() >= lo && def.asDouble() <= hi && !onStep(schema, def))
+            d.notes.push_back("default " + def.dump() + " is not on the step; not used");
+        else if (def.isNumber() && def.asDouble() >= lo && def.asDouble() <= hi) v.add(Json(def.asDouble()));
         else d.notes.push_back("default " + def.dump() + " is outside the range; not used");
     }
     int even = 0;
@@ -161,12 +179,14 @@ ParameterDomain buildDomain(const std::string& name, const Json& schema, bool re
             if (width != 0 && width <= static_cast<std::uint64_t>(kScreenEnumerateWidth)) {
                 Values v{d.values, {}};
                 for (std::int64_t x = lo; x <= hi; ++x) v.add(Json(x));
+                noteUnusedDefault(d, schema);
             } else if (step > 0) {
                 const std::int64_t first = lo % step == 0 ? lo : lo + (step - ((lo % step) + step) % step);
                 const std::uint64_t count = first > hi ? 0 : (static_cast<std::uint64_t>(hi) - static_cast<std::uint64_t>(first)) / static_cast<std::uint64_t>(step) + 1;
                 if (count > 0 && count <= static_cast<std::uint64_t>(kScreenEnumerateWidth)) {
                     Values v{d.values, {}};
                     for (std::uint64_t i = 0; i < count; ++i) v.add(Json(first + static_cast<std::int64_t>(i) * step));
+                    noteUnusedDefault(d, schema);
                 } else {
                     wideIntegerPoints(d, schema, lo, hi, o);
                 }
@@ -187,6 +207,7 @@ ParameterDomain buildDomain(const std::string& name, const Json& schema, bool re
                 Values v{d.values, {}};
                 const double first = std::ceil(lo / step);
                 for (int i = 0; i < static_cast<int>(count); ++i) v.add(Json((first + i) * step));
+                noteUnusedDefault(d, schema);
             } else {
                 wideNumberPoints(d, schema, lo, hi, o);
             }
@@ -342,7 +363,7 @@ ScreenReport screenTools(const std::vector<ai::ClientTool>& tools, const Collisi
             Json args = argumentsFor(ts.domains, row);
             const ai::ToolOutcome out = tool.handler ? tool.handler(args) : ai::ToolOutcome{false, "no handler"};
             if (!out.ok) {
-                report.failedCalls.push_back({ts.tool, std::move(args), out.content});
+                report.failedCalls.push_back({ts.tool, std::move(args), rangeOf(ts.domains, row), out.content});
                 continue;
             }
             if (auto reason = check ? check(ts.tool, args, out) : std::nullopt) {
@@ -409,6 +430,7 @@ Json ScreenReport::toJson() const {
         Json o = Json::object();
         o["tool"] = Json(f.tool);
         o["arguments"] = f.arguments;
+        o["seed_range"] = Json(seedRangeName(f.range));
         o["content"] = Json(f.content);
         fs.push(o);
     }

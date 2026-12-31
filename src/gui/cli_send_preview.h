@@ -11,6 +11,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <thread>
 
 #include "midigenesis/qt/cli_studio_route.h"
 
@@ -43,6 +44,8 @@ public:
     // MG-3662: when no reading is fresh, read Claude Code's own usage report (on by default). A hand reading that is
     // still fresh is used as it is.
     void setAutoUsageRead(bool on);
+    // MG-4740: asked when Send is pressed, after every other question; an error starts nothing and is shown as the refusal.
+    void setLastCheck(std::function<Status()> check) { lastCheck_ = std::move(check); }
 
     QString outboundText() const;
     QString readingText() const;
@@ -50,8 +53,14 @@ public:
     QString statusText() const;
     QString refusedCode() const { return refusedCode_; }  // the last refusal shown at Send ("" = none)
     QPushButton* sendButton() const { return send_; }
-    const std::optional<qt::CliSendOutcome>& outcome() const { return outcome_; }
+    const std::optional<qt::CliSendOutcome>& outcome() const { return *outcome_; }
+    // MG-4936: the same outcome, readable after the window is gone; set also when the window was destroyed during a send.
+    std::shared_ptr<const std::optional<qt::CliSendOutcome>> sharedOutcome() const { return outcome_; }
+    bool sendRuns() const;  // Send was pressed and the send has not ended, also before Claude Code has started
     const qt::CliSendPreview& preview() const { return preview_; }
+
+    // Escape, the window's close button and Cancel. MG-4936 (ruling 324): while a send runs the window stays and names Stop.
+    void reject() override;
 
 signals:
     void sendFinished();  // outcome() is set
@@ -62,20 +71,25 @@ protected:
 private:
     void refreshReading();
     bool usageDue() const;             // no shown reading that still counts, and Claude Code can be asked
+    bool limitHeld() const;            // MG-4858: a refused limit holds this login's sends
     QString readUsage(bool pressed);   // `pressed`: the person pressed Send, so a failure is a refusal of that press
     void usageCame(const Result<mg::ai::UsageReading>& r, bool pressed);
     void endReading();                 // stops a running reading and waits for its end; its result is not used
     void finish(qt::CliSendOutcome out);
     void setStatus(const QString& text);
+    void sayStatus(const QString& text, bool interrupts);  // MG-4866: shown and announced
 
     qt::CliStudioRoute& route_;
     qt::CliSendPreview preview_;
     ConsentAsk ask_;
+    std::function<Status()> lastCheck_;
     std::optional<mg::ai::UsageReading> reading_;
     QString usageFailure_;  // why the last reading gave no figures ("code: reason"; "" = it did, or none was tried)
     bool autoRead_ = true;
-    std::optional<qt::CliSendOutcome> outcome_;
+    bool limitRead_ = false;  // MG-4858: the figures shown were read past a refused limit, and no refusal was shown since
+    std::shared_ptr<std::optional<qt::CliSendOutcome>> outcome_ = std::make_shared<std::optional<qt::CliSendOutcome>>();
     bool synchronous_ = false;
+    bool stopAsked_ = false;         // Stop was pressed: a stop before Claude Code has started is lost, so it is repeated
     QString refusedCode_;
     QPlainTextEdit* text_ = nullptr;
     QDoubleSpinBox* five_ = nullptr;
@@ -89,6 +103,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QTimer* ageTimer_ = nullptr;
     std::shared_ptr<struct CliSendJob> job_;
+    std::thread sendWorker_, usageWorker_;  // joined by this window only (MG-4936)
     std::shared_ptr<struct CliUsageJob> usageJob_;  // set while the usage is being read
 };
 

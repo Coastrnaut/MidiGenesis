@@ -12,8 +12,8 @@ definition and the literature source [pass: catalog golden / fail: metric missin
 expected value on a planted fixture [pass: AAB form -> 0.5 of transitions / fail: any-earlier-section repeat counted].
 Literature: Dai, Zhang and Dannenberg 2020, "Automatic Analysis and Influence of Hierarchical Structure on Melody,
 Rhythm and Harmony in Popular Music", arXiv:2010.07518, Sec 4.1-4.2, which reports that 20% of sections exactly repeat
-the previous section (recorded as source C15-R3 in `docs/lab/engineering/rounds/round6/style-bands-sources.json`, whose
-mapping table says that no registry metric computes this share).
+the previous section (recorded as source C15-R3 in the project's style-band source register, whose mapping table says that
+no registry metric computes this share).
 
 ## Clarifications
 
@@ -26,6 +26,19 @@ The run is autonomous: each question was answered with the recommended, reversib
 - Q: Do percussion tracks count as content? → A: No. The measure is about pitched material; a looped drum track would
   make most neighbouring sections look alike.
 - Q: Does the new metric enter a composite score or a style range? → A: No, it is only reported.
+
+### Session 2026-12-26
+
+Outside reader's requirements review of 2026-12-25; answers are the recommended options, taken autonomously under the
+owner's standing rule (decision 449) as reversible decisions.
+
+- Q: Which metamorphic relations does the metric declare, and with which verdict? → A: Nine. Invariant (the value
+  must not change): transposition, tempo scaling, a whole-bar shift, track reordering, a channel remap that keeps the
+  drum channel, enharmonic respelling and velocity scaling. Undetermined (declared as doubt, never asserted): a
+  sub-beat time shift (section bounds are bars and do not move) and reordering the sections (it changes which sections
+  are compared) (FR-008).
+- Q: May the specification name the repository file that holds the literature source? → A: No; it names the source
+  register by purpose and the source key C15-R3 only (Input).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,8 +110,10 @@ or the difference between neighbouring sections; none counts exact repeats of th
   never "better"), advisory range 0.05 to 0.4 (around the published 0.2; uncalibrated), scope, confidence, unknown
   conditions, overlap (`shared-input: form.repeated_block_coverage, form.section_contrast`), fixture and a source naming
   arXiv:2010.07518 and the adaptation to declared sections.
-- **FR-008**: Every metric surface MUST show the metric through the registry, with a relation declaration for each
-  metamorphic relation. The metric MUST NOT enter a composite score, gate or style band. The computation stays in the
+- **FR-008**: Every metric surface MUST show the metric through the registry, with one relation declaration row whose
+  verdicts are: invariant under transposition, tempo scaling, a whole-bar shift, track reordering, a channel remap that
+  keeps the drum channel, enharmonic respelling and velocity scaling; undetermined (doubt) under a sub-beat time shift
+  and under reordering the sections. The metric MUST NOT enter a composite score, gate or style band. The computation stays in the
   Qt-free, offline core.
 
 ### Key Entities

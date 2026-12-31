@@ -140,6 +140,7 @@ Result<std::optional<AttemptId>> successorOf(StoreReader& rd, const AttemptRecor
         if (!e.ok()) return e.error();
         if (e.value() && e.value()->retryOf && *e.value()->retryOf == a.id) return std::optional<AttemptId>(other.id);
     }
+    if (auto s = rd.whole(); !s.ok()) return s.error();  // MG-5313: its retry may stand in the part that can't be read
     return std::optional<AttemptId>();
 }
 

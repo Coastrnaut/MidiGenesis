@@ -5,6 +5,8 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/listening_draw.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/output_files.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_writer.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -16,7 +18,6 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
-#include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -1142,15 +1143,13 @@ int suggestBatch(const Options& o) {
     check(!profile || !analysis::bandedProfile(profile.value()),"Banded profiles unsupported");  // MG-3683: bounds assume raw or point-target terms
     const double goal=numeric(o,"require-above",.90,0,1);
     const auto items=readBatch(get(o,"batch"));
-    std::error_code ec;
-    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
-    check(!ec,"Invalid --out");
+    const auto out=pathFromUtf8(get(o,"out"));
     std::vector<std::string> inputs{get(o,"batch")};
     for (const auto& item:items) for (const auto* p:{&item.source,&item.midi}) if (!p->empty()) inputs.push_back(*p);
-    for (const auto& p:inputs) {
-        std::error_code e;
-        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
-    }
+    std::vector<NamedFile> read;
+    for (const auto& p:inputs) read.push_back({"a file it reads",p});
+    const auto clash=outputClash({{"--out",get(o,"out")}},read);  // MG-4755
+    check(clash.empty(),clash);
     const auto reader=reviewReader(chart::ChartDocument{})["executable_sha256"].asString();
     Json rows=Json::array();
     int conditional=0,strict=0;
@@ -1169,11 +1168,7 @@ int suggestBatch(const Options& o) {
         {"counts",counts},{"units","Scores and ceilings 0..1 as in suggest; gap_points in weighted points (x100)."},
         {"assumptions","Same attack ticks, meter, pitched population, pinned lead and known terms including leap recovery. Optimistic chart bound only. Velocity cannot establish audibility."},
         {"rows",rows}};
-    {
-        std::ofstream file(out,std::ios::binary|std::ios::trunc);
-        file<<doc.dump()<<'\n';
-        check(static_cast<bool>(file.flush()),"Cannot write --out");
-    }
+    check(filesInPlace(writeTextAtomic(pathToUtf8(out),doc.dump()+"\n",false)),"Cannot write --out");  // MG-4755
     if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.batch/1"},{"counts",counts}}).dump()<<'\n';
     else std::cout<<"Wrote "<<total<<" rows: "<<conditional<<" conditional, "<<total-conditional<<" unknown, "
                   <<strict<<" with a strict span at most 126\n";
@@ -1263,9 +1258,7 @@ Json scoreBatchRow(ScorePair p,const ScoreBatch& b,chart::Dialect d,const std::s
             check(p.sourceSha.empty() || sha256Hex(text)==p.sourceSha,"Stale source SHA-256");
             const auto built=verifyPair(text,nullptr,d,credit);
             const auto path=pathFromUtf8(midiDir)/pathFromUtf8(p.id+".mid");
-            std::ofstream file(path,std::ios::binary|std::ios::trunc);
-            file.write(reinterpret_cast<const char*>(built.midi.data()),static_cast<std::streamsize>(built.midi.size()));
-            check(static_cast<bool>(file.flush()),"Cannot write the candidate MIDI");
+            check(filesInPlace(midi::writeFileAtomic(pathToUtf8(path),built.midi)),"Cannot write the candidate MIDI");
             const auto u8=path.u8string();
             p.midi.assign(reinterpret_cast<const char*>(u8.data()),u8.size());
             row["midi_path"]=p.midi;
@@ -1300,16 +1293,18 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
     check(!holdoutPath(get(o,"out")),"Refused: a holdout path");
     const auto b=readScoreBatch(get(o,"score-batch"));
     const auto d=chart::dialectFromName(b.dialect);
-    std::error_code ec;
-    const auto out=std::filesystem::weakly_canonical(pathFromUtf8(get(o,"out")),ec);
-    check(!ec,"Invalid --out");
-    std::vector<std::string> inputs{get(o,"score-batch"),b.original.source,b.original.midi};
-    for (const auto& c:b.candidates) { inputs.push_back(c.source); inputs.push_back(c.midi); }
-    for (const auto& p:inputs) {
-        if (p.empty()) continue;
-        std::error_code e;
-        check(std::filesystem::weakly_canonical(pathFromUtf8(p),e)!=out || e,"--out would overwrite an input");
+    const auto out=pathFromUtf8(get(o,"out"));
+    // MG-4755: --out and the MIDI files made in --midi-dir against each other and against every file read.
+    std::vector<NamedFile> read{{"a file it reads",get(o,"score-batch")},{"a file it reads",b.original.source},{"a file it reads",b.original.midi}};
+    std::vector<NamedFile> made{{"--out",get(o,"out")}};
+    for (const auto& c:b.candidates) {
+        read.push_back({"a file it reads",c.source});
+        read.push_back({"a file it reads",c.midi});
+        if (c.midi.empty() && o.contains("midi-dir"))
+            made.push_back({"the MIDI file of candidate "+c.id,pathToUtf8(pathFromUtf8(get(o,"midi-dir"))/pathFromUtf8(c.id+".mid"))});
     }
+    const auto clash=outputClash(made,read);
+    check(clash.empty(),clash);
     const auto originalBytes=midi::readFileBytes(b.original.source,262144);
     check(originalBytes.ok(),"Unreadable or oversized original source");
     const std::string originalText(originalBytes->begin(),originalBytes->end());
@@ -1343,11 +1338,7 @@ int suggestScoreBatch(const std::string& positional,const Options& o) {
         {"reader",reviewReader(chart::ChartDocument{})},{"original",original},{"candidates",rows},{"counts",counts},
         {"e1_note","E1 is reported only here; MG-3640 owns any rule on it."},
         {"elapsed_seconds",std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count()}};
-    {
-        std::ofstream file(out,std::ios::binary|std::ios::trunc);
-        file<<doc.dump()<<'\n';
-        check(static_cast<bool>(file.flush()),"Cannot write --out");
-    }
+    check(filesInPlace(writeTextAtomic(pathToUtf8(out),doc.dump()+"\n",false)),"Cannot write --out");  // MG-4755
     if (o.contains("json")) std::cout<<Json(JsonObject{{"schema","mg.suggest.score_batch/1"},{"counts",counts}}).dump()<<'\n';
     else std::cout<<"Scored "<<scored<<" of "<<total<<" candidates against the original\n";
     return 0;

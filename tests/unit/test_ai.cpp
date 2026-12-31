@@ -64,8 +64,23 @@ private slots:
         QVERIFY(c.conflicts.empty());
         auto conflict = compilePrompt("calm ambient piece at 180 bpm, in C major and A minor");
         QVERIFY(conflict.conflicts.size() >= 2);  // tempo vs genre, two keys
+        // SC-001: exactly these three warnings, and what the person wrote is kept.
+        const auto warned = [&conflict](const char* text) {
+            return std::count(conflict.conflicts.begin(), conflict.conflicts.end(), std::string(text)) == 1;
+        };
+        QCOMPARE(conflict.conflicts.size(), std::size_t(3));
+        QVERIFY(warned("several keys requested; using the first (C major)"));
+        QVERIFY(warned("tempo 180 BPM is unusual for ambient (60-80); explicit choice kept"));
+        QVERIFY(warned("calm mood requested with a fast tempo"));
+        QCOMPARE(*conflict.genre, std::string("ambient"));
+        QCOMPARE(*conflict.tempo, 180.0);
+        QCOMPARE(conflict.key->tonic, 0);
+        QCOMPARE(conflict.key->scale, std::string("major"));
         auto meter = compilePrompt("jazz waltz in 3/4, very experimental and complex, 90 seconds");
         QCOMPARE(meter.meter->first, 3);
+        QCOMPARE(meter.meter->second, 4);
+        QCOMPARE(*meter.genre, std::string("jazz_waltz"));  // a preset of its own; the longest name wins (MG-634)
+        QVERIFY(!meter.tempo && !meter.key);  // not stated, so not invented
         QVERIFY(meter.creativity > 0.7);
         QVERIFY(meter.complexity > 0.7);
         QVERIFY(std::abs(*meter.durationSeconds - 90.0) < 1e-9);
@@ -187,6 +202,25 @@ private slots:
         QVERIFY(recorded);
         QCOMPARE(song.value().metadata.at("route.lead"), std::string("llm:qwen-local -> contour_arch (fallback: engine unavailable offline)"));
         QVERIFY(!routeEngines({{TrackRole::Lead, EngineKind::LLM, "llm:x", "missing_fallback"}}, offline).ok());
+    }
+    // MG-061 FR-001: a plan with a key or a metre that the program can't play is refused, by the rule that names it.
+    void planKeyAndMeterRefusals() {
+        const auto good = Json::parse(kGoodPlan);
+        QVERIFY(good.ok());
+        const auto refusal = [&good](const char* field, const char* value) {
+            Json plan = good.value();
+            plan[field] = Json::parse(value).value();
+            const auto p = planFromJson(plan);
+            return p.ok() ? std::string("accepted") : p.error().code;
+        };
+        QCOMPARE(refusal("key", R"({"tonic":11,"scale":"major"})"), std::string("accepted"));
+        for (const char* key : {R"({"tonic":12,"scale":"major"})", R"({"tonic":-1,"scale":"major"})", R"({"tonic":"E","scale":"minor"})",
+                                R"({"scale":"minor"})", R"({"tonic":4})", R"({"tonic":4,"scale":"no_such_scale"})", R"("E minor")"})
+            QVERIFY2(refusal("key", key) == "plan.key", (std::string(key) + " -> " + refusal("key", key)).c_str());
+        QCOMPARE(refusal("meter", "[7,8]"), std::string("accepted"));
+        QCOMPARE(refusal("meter", "[16,2]"), std::string("accepted"));
+        for (const char* meter : {"[0,4]", "[17,4]", "[4,3]", "[4,1]", "[4,0]", "[4]", "[4,4,4]", R"(["4","4"])", R"("4/4")"})
+            QVERIFY2(refusal("meter", meter) == "plan.meter", (std::string(meter) + " -> " + refusal("meter", meter)).c_str());
     }
 };
 

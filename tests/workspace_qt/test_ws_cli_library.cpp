@@ -100,6 +100,33 @@ private slots:
         QVERIFY(QFileInfo(folder).isDir());
         QVERIFY(QDir(tmp_.path()).entryList({"folder.json.damaged-*"}, QDir::AllEntries).isEmpty());
     }
+
+    // MG-1635 FR-007: the copy is made, then the new library cannot be written: the error names the copy, and the damaged
+    // file keeps its bytes. Another program's hold (Windows) stops the replacing step only.
+    void aFailedWriteAfterTheCopyNamesIt() {
+#ifndef Q_OS_WIN
+        QSKIP("a file that is open elsewhere can be replaced here");
+#else
+        const QByteArray damaged("damaged, and in use");
+        const QString file = tmp_.filePath("held.json");
+        QVERIFY(writeBytes(file, damaged));
+        QFile hold(file);
+        QVERIFY(hold.open(QIODevice::ReadOnly));  // shares reading and writing, not replacing
+        const Out r = runCli({"library", "rebuild", "--index", u8(file), "--root", u8(rootA_), "--json"});
+        hold.close();
+        QCOMPARE(r.code, mg::wscli::kExitIo);
+        const QStringList made = QDir(tmp_.path()).entryList({"held.json.damaged-*"}, QDir::Files);
+        QCOMPARE(made.size(), 1);
+        const mg::Json doc = r.json();
+        QCOMPARE(doc["error"]["code"].asString(), std::string("ws.cli.io"));
+        const std::string message = doc["error"]["message"].asString();
+        QVERIFY2(message.find("the damaged library file was kept as ") != std::string::npos && message.find(u8(made.first())) != std::string::npos,
+                 message.c_str());
+        QCOMPARE(bytesOf(file), damaged);
+        QCOMPARE(bytesOf(tmp_.filePath(made.first())), damaged);
+#endif
+    }
+
     // MG-2214 (T010): `library list` shows each copy's own facts when the library kept them; an older ambiguous entry
     // without them prints as before.
     void libraryListShowsLocations() {

@@ -345,6 +345,8 @@ void TestMcpHarmony::applyRefusesLocks() {
     auto planLocked = apply(o.project, o.revision, {revision(2, {"Dm"})});
     QVERIFY(planLocked.isError);
     QVERIFY2(planLocked.text.find("mcp.harmony.locked_bar") != std::string::npos, planLocked.text.c_str());
+    const char* who = "Only the person can unlock it: ask them, or change another part.";  // MG-5352
+    QVERIFY2(planLocked.text.find(who) != std::string::npos, planLocked.text.c_str());
     // all or nothing: one unlocked and one locked bar
     auto mixed = apply(o.project, o.revision, {revision(3, {"Am"}), revision(2, {"Dm"})});
     QVERIFY(mixed.isError);
@@ -391,6 +393,7 @@ void TestMcpHarmony::applyRefusesLocks() {
                                                     {"harmony", Json("main")}, {"revisions", Json(JsonArray{revision(3, {"Em"})})}}));
     QVERIFY(scoreLocked.isError);
     QVERIFY2(scoreLocked.text.find("mgl.tx.locked_chord") != std::string::npos, scoreLocked.text.c_str());
+    QVERIFY2(scoreLocked.text.find("keep the locked chord or unlock it") != std::string::npos && scoreLocked.text.find(who) != std::string::npos, scoreLocked.text.c_str());
     QVERIFY(sp->candidates.empty());
 }
 

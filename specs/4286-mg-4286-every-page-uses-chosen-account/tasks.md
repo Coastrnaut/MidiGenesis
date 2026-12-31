@@ -54,14 +54,18 @@
   tests/gui/test_mg4286_every_page_account.cpp
 - [X] T010 [US3] `replaceKey` chooses the stored key and says so; `saveSettings` keeps the stored key file and account, in
   src/gui/ai_settings_page.h and src/gui/ai_settings_page.cpp
-- [ ] T011 [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
+- [x] T011 (2026-12-30, from the log: gate MG-1807 run 20261230T185651Z at 25f1369be9, C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef: backlog.mg_4286.classic_window_reads_again no. 2717 Passed; the code is src/gui/settings_window.cpp:347) [US3] In the classic window the Models panel reads the settings again after a change, in src/gui/settings_window.cpp
 
 ## Phase 6: Polish
 
 - [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4286-silent-fallback.patch,
   planted-4286-retry-stored-key.patch, planted-4286-replace-not-chosen.patch; each makes its tests in quickstart.md fail
-- [ ] T013 Red on commit 3bb541766c: every `backlog.mg_4286.*` test but `chosen_account_used` fails
-- [ ] T014 Green on the fix: `^backlog\.mg_(428[0167])\.` and the neighbours listed in quickstart.md
+- [X] T013 (2026-12-30, closeout/reads-g22-c.md) Red with the fix's part taken out (planted runs of 2026-12-23 on e5f6daf824:
+  joint-23dec-planted-rounds.txt rounds D and E, joint-23dec-planted-switched.txt): each of the ten `backlog.mg_4286.*` tests
+  of commit 3bb541766c but the control `chosen_account_used` fails. Not run on 3bb541766c itself. Never red:
+  `rejected_accounts_refused` (a control that came with the fix), and, as separate parts, Retry's new checker at every press,
+  FR-007 and the refusal texts.
+- [X] T014 (2026-12-30, from the log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: all backlog.mg_4280, 4281, 4286 and 4287 tests and the neighbours of quickstart.md that the gate runs Passed) Green on the fix: `^backlog\.mg_(428[0167])\.` and the neighbours listed in quickstart.md
 
 ## Dependencies
 

@@ -28,6 +28,13 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/equiv/refuses.cmake")
     set_tests_properties(evidence.r7_equiv_refuses_registered PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_equiv_refuses_registered: OK")
+    # MG-4730: a worktree of the evidence tools stays when a song would be lost with it. mg_repo_check answers that.
+    add_test(NAME evidence.temporary_worktree_songs
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/temporary_worktree_songs"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/worktree_songs/worktree_songs.cmake")
+    set_tests_properties(evidence.temporary_worktree_songs PROPERTIES LABELS evidence RUN_SERIAL TRUE TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "temporary_worktree_songs: OK")
     # MG-3810: `equiv run` and a prereg run refuse sealed entries before anything starts. Planted roots, stand-in
     # programs; the exit code of the script is the verdict.
     add_test(NAME evidence.sealed_equiv_run_refused
@@ -57,6 +64,11 @@ if(Python3_EXECUTABLE)
     set_tests_properties(evidence.r7_registry PROPERTIES LABELS evidence TIMEOUT 600
                          PASS_REGULAR_EXPRESSION "r7_registry: OK")
 endif()
+# The refusal of a key-like word alone, also by `op` (MG-956): no Python, no studio program, so the gate can run it.
+add_test(NAME evidence.key_like_word_refused
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/key_like_word_refused"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/registry/key_refusal.cmake")
+set_tests_properties(evidence.key_like_word_refused PROPERTIES LABELS evidence TIMEOUT 300)
 # selfcheck and transcript start the studio CLI (midigenesis_ws, a Qt target), so the Qt-free core build skips them.
 if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis AND TARGET mg_repo_check
    AND TARGET midigenesis_ws)
@@ -92,13 +104,17 @@ set_tests_properties(evidence.r7_freeze PROPERTIES LABELS evidence TIMEOUT 600 P
 find_package(Git QUIET)
 add_executable(mg_evidence_standin_cli "${CMAKE_CURRENT_LIST_DIR}/runner/standin_cli.cpp")
 mg_apply_flags(mg_evidence_standin_cli)
-foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|result,deviations")
+# The 19 preflight cases plant a git repository each, so they run in five parts (-DSHARD=K/5) that the gate can hold.
+foreach(_mg_r7 "evidence.r7_preflight|preflight|1/5" "evidence.r7_preflight.part2|preflight|2/5"
+               "evidence.r7_preflight.part3|preflight|3/5" "evidence.r7_preflight.part4|preflight|4/5"
+               "evidence.r7_preflight.part5|preflight|5/5" "evidence.r7_result_check|result,deviations|1/1")
     string(REPLACE "|" ";" _mg_r7 "${_mg_r7}")
     list(GET _mg_r7 0 _mg_r7_name)
     list(GET _mg_r7 1 _mg_r7_cases)
+    list(GET _mg_r7 2 _mg_r7_shard)
     add_test(NAME ${_mg_r7_name}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
-                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DGIT=${GIT_EXECUTABLE}"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=${_mg_r7_cases}" "-DSHARD=${_mg_r7_shard}" "-DGIT=${GIT_EXECUTABLE}"
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
 endforeach()
@@ -255,6 +271,16 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
+    # MG-3154 T011: the kept-songs checks of the two runners alone, in the gate (two songs of one name, a second run at the
+    # same time, the arm, unit, seed and model columns).
+    add_test(NAME backlog.mg_3154.ac01_runner_keeps_first_songs
+             COMMAND mg_core_tests r7_run_harness --case kept_songs
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
+    set_tests_properties(backlog.mg_3154.ac01_runner_keeps_first_songs PROPERTIES LABELS evidence TIMEOUT 600
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                         FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_kept_songs: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_kept_songs: FAILED")
     add_test(NAME evidence.r7_run_rendering
              COMMAND mg_core_tests r7_run_harness --case run_rendering
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
@@ -316,7 +342,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_release: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
-    # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
+    # journal cases); a run stopped at every point is evidence.run_all_stopped_* in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all
              COMMAND mg_core_tests r7_pipeline_harness --case run_all
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"

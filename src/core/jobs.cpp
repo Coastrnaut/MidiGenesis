@@ -1,4 +1,5 @@
 #include "midigenesis/core/jobs.h"
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <exception>
@@ -221,6 +222,7 @@ Roles& roles() {
 void registerUiThread() {
     std::lock_guard g(roles().mutex);
     roles().ui = std::this_thread::get_id();
+    platform::setHeldFileWait(std::chrono::milliseconds(250));  // MG-5245: the window must not freeze
 }
 
 void unregisterUiThread() {

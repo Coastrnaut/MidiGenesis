@@ -2,10 +2,13 @@
 // MGL diagnostics (MG-147): severity, stable code, actionable message, JSON path or source location.
 // Part of mg_core: no Qt, no I/O.
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+
+#include "midigenesis/core/time.h"
 
 namespace mg::mgl {
 
@@ -38,6 +41,30 @@ struct Fix {
     bool operator==(const Fix&) const = default;
 };
 
+// MG-4024: where in the song a message holds. A check that names a bar hands over the tick (and what it knows beside it);
+// PlanPlaces (warning_place.h) completes it, or works the whole place out from the JSON pointer. Bars count from 1, a pickup
+// is bar 0; the tick counts from the start of the song.
+struct WarningPlace {
+    std::string lane;             // the track; empty when the message is not about one track
+    std::string section;          // with sectionBar; empty for a pickup
+    int sectionBar = 0;           // from 1
+    std::optional<int> songBar;   // absent with a barReason
+    std::optional<Tick> tick;     // absent with a barReason
+    std::size_t places = 0;       // 1 or more when songBar is there
+    std::string scope = "construct";  // construct | track | song
+    std::string barReason;        // whole_song | not_played | plan_has_errors | list_cut
+    std::string lineReason;       // json_plan | list_cut
+    std::string namesKind;        // theme | harmony, when the message counts the bars of that one
+    std::string namesName;
+    int namesBar = 0;
+    // What a check hands over for PlanPlaces, never written out:
+    std::optional<std::size_t> themeItem;  // with namesKind theme: the index of the note or rest that the message names
+    std::string engine;           // the message holds only where the track plays this engine
+    // False until PlanPlaces has run (or the check itself gave a reason): commands that are no plan check show no place.
+    bool complete() const { return songBar.has_value() || !barReason.empty(); }
+    bool operator==(const WarningPlace&) const = default;
+};
+
 struct Diagnostic {
     Severity severity = Severity::Error;
     std::string code;     // e.g. "mgl.schema.unknown_field"
@@ -46,6 +73,7 @@ struct Diagnostic {
     SourceLocation location;
     std::string hint;     // optional suggestion ("did you mean 'bass_octave'?")
     std::vector<Fix> fixes;  // MG-750: offered fixes (at most one today); filled by mgl::attachFixes, empty by default
+    std::optional<WarningPlace> place;  // MG-4024: filled by the plan checks only; never part of the message or of formatDiagnostic
 };
 
 std::string severityName(Severity s);
@@ -61,7 +89,8 @@ bool hasErrors(const std::vector<Diagnostic>& ds);
 // U+200E/F, U+202A..U+202E, U+2066..U+2069 (`\u{XXXX}`); clips to maxBytes with "...". Applied by DiagnosticSink::report (message,
 // hint, path) and formatDiagnostic, so diagnostics never carry raw input control sequences.
 std::string sanitizeText(std::string_view text, std::size_t maxBytes = 1024);
-// MG-166: sanitizes every text field and keeps at most `limit` diagnostics plus one final "mgl.too_many_diagnostics" error;
+// MG-166: sanitizes every text field and keeps at most `limit` diagnostics plus one final "mgl.too_many_diagnostics" (an error
+// when the whole list has one, else a warning, MG-5331);
 // applied where stages concatenate diagnostics (compile, preview, plan check) so API results stay bounded.
 void boundDiagnostics(std::vector<Diagnostic>& ds, std::size_t limit = 100);
 std::size_t countCode(const std::vector<Diagnostic>& ds, const std::string& code);

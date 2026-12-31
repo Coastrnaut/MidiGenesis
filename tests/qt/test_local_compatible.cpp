@@ -6,12 +6,15 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QNetworkAccessManager>
 #include <QNetworkProxy>
+#include <QNetworkReply>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
 
 #include <map>
+#include <optional>
 
 #include <QElapsedTimer>
 
@@ -23,6 +26,9 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
+#include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -112,12 +118,19 @@ private slots:
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
     void loopbackPostNeverUsesAProxy();
+    void proxyVariablesAreIgnoredForThisComputer();
     void lanServerNeverUsesAProxy();  // MG-4072 AC-1
     void transportReportsWhatWasSent();
     void nonChatModelsAreLabeled();
     void reasoningContentIsNeverParsed();
     void truncatedBeforeAnswerIsTyped();
     void cutToolArgumentsAreTruncated();  // MG-1954
+    void refusedToolCallHandsItsWordsOver();  // MG-5293
+    void brokenUsageIsNotGiven();         // MG-5240
+    void anErrorCanNameItsUsage();        // MG-5240
+    void aRefusedAnswerKeepsItsCounts();  // MG-5240
+    void reasoningCountDecidesNothing();  // MG-5240
+    void noPriceAddsNoCost();             // MG-5240
 };
 
 // Synthetic reasoning-model reply in the shape the lead observed from a local server (content + hidden
@@ -220,6 +233,169 @@ void TestLocalCompatible::cutToolArgumentsAreTruncated() {
     QVERIFY(!m.ok);
     QCOMPARE(m.failure.code, std::string("response.malformed"));
     QCOMPARE(m.failure.message, std::string("tool call arguments are not valid JSON"));
+}
+
+// MG-5293 FR-007a: an answer refused for its tool calls hands over its text, the calls read so far and the raw part of the bad one.
+void TestLocalCompatible::refusedToolCallHandsItsWordsOver() {
+    const auto call = [](const char* id, const char* name, const char* arguments) {
+        return QJsonObject{{"id", id}, {"type", "function"}, {"function", QJsonObject{{"name", name}, {"arguments", arguments}}}};
+    };
+    const auto answer = [](const char* finish, const QJsonArray& calls) {
+        const QJsonObject msg{{"role", "assistant"}, {"content", "The first bars"}, {"reasoning_content", "PRIVATEWORD"}, {"tool_calls", calls}};
+        MockHttpServer srv;
+        srv.body = QJsonDocument(QJsonObject{{"id", "c4"}, {"model", "test-model-b"},
+                                             {"choices", QJsonArray{QJsonObject{{"index", 0}, {"message", msg}, {"finish_reason", finish}}}},
+                                             {"usage", QJsonObject{{"prompt_tokens", 5}, {"completion_tokens", 64}}}})
+                       .toJson(QJsonDocument::Compact);
+        return OpenAiCompatibleProvider(localFor(srv)).send(req());
+    };
+    const auto cut = answer("length", {call("t1", "set_tempo", R"({"bpm": 90})"), call("t2", "set_key", R"({"key": "D)")});
+    QCOMPARE(cut.failure.code, std::string("tool.arguments_truncated"));
+    QVERIFY(cut.text.empty() && cut.toolCalls.empty());
+    QCOMPARE(cut.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}\n\nset_key\n{\"key\": \"D"));
+    const auto twice = answer("tool_calls", {call("t1", "set_tempo", R"({"bpm":90})"), call("t1", "set_key", "{}")});
+    QVERIFY(!twice.ok && twice.text.empty() && twice.toolCalls.empty());
+    QCOMPARE(twice.refusedText, std::string("The first bars\n\nset_tempo\n{\"bpm\":90}\n\nset_key\n{}"));
+}
+
+// MG-5240 FR-004: an answer with a usage that can't be read in full. The stand-in's model has a price in this test, so a limit counts
+// it as a paid address; how the usage is read is the same for every address.
+void TestLocalCompatible::brokenUsageIsNotGiven() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    const auto q = [] {
+        auto r = req("hello", 64);
+        r.model = "test-model-b";
+        return r;
+    }();
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    struct Case {
+        const char* usage;
+        bool given;
+        std::int64_t in, out;  // the good counts
+    };
+    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":1})", true, 5, 1}, Case{R"({"prompt_tokens":5,"completion_tokens":0})", true, 5, 0},
+                          Case{R"({"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5})", false, 5, 0}, Case{"{}", false, 0, 0},
+                          Case{R"({"total_tokens":12})", false, 0, 0}, Case{R"({"prompt_tokens":0,"completion_tokens":7})", false, 0, 7},
+                          Case{R"({"prompt_tokens":-3,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":-1})", false, 5, 0},
+                          Case{R"({"prompt_tokens":2.5,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":"7"})", false, 5, 0},
+                          Case{R"({"prompt_tokens":null,"completion_tokens":7})", false, 0, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":null})", false, 5, 0},
+                          Case{R"({"prompt_tokens":9000,"completion_tokens":null})", false, 9000, 0}, Case{R"({"completion_tokens":300})", false, 0, 300}}) {
+        MockHttpServer server;
+        server.body = kLocalOk;
+        server.body.replace(R"({"prompt_tokens":5,"completion_tokens":1})", c.usage);
+        OpenAiCompatibleProvider inner(localFor(server));
+        BudgetedProvider p(inner, {}, prices);
+        const auto r = p.send(q);
+        QVERIFY2(r.ok && r.text == "ok", c.usage);  // the answer is kept
+        QVERIFY2(r.usage.reported == c.given, c.usage);
+        QVERIFY2(r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, c.usage);
+        const auto t = p.ledger().totals();
+        const std::int64_t in = c.given ? c.in : std::max(worst.inputTokens, c.in), out = c.given ? c.out : std::max(worst.outputTokens, c.out);
+        QVERIFY2(t.inputTokens == in && t.outputTokens == out, c.usage);
+        QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, c.usage);
+        // The song's own cost record holds the same.
+        ws::MemoryWorkspaceStore store;
+        QVERIFY(ws::WorkspaceService::create(store, "broken usage").ok());
+        ws::ProviderBudgetLedger song(store);
+        QVERIFY(song.openSession("s", ws::BudgetLimitValues{}).ok());
+        ws::DirectBudgetPort port(store);
+        ws::PersistentBudgetProvider inSong(inner, port, ws::BudgetBinding{"s", "critic", "prof_test", ""}, prices);
+        QVERIFY2(inSong.send(q).text == "ok", c.usage);
+        const auto u = song.usage("s");
+        QVERIFY2(u.ok() && u->inputTokens == in && u->outputTokens == out && u->knownCostMicros == in * 3 + out * 15, c.usage);
+    }
+}
+
+// MG-5240 FR-016 (ruling 462): a usage in the body of an error never lowers what is booked (the same rule as for Claude's format).
+void TestLocalCompatible::anErrorCanNameItsUsage() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    auto q = req("hello", 64);
+    q.model = "test-model-b";
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    struct Case {
+        const char* usage;
+        std::int64_t in, out;  // the counts that can be read
+    };
+    for (const Case& c : {Case{R"({"prompt_tokens":5,"completion_tokens":7})", 5, 7}, Case{R"({"prompt_tokens":5,"completion_tokens":300})", 5, 300},
+                          Case{R"({"prompt_tokens":9000,"completion_tokens":300})", 9000, 300}, Case{R"({"completion_tokens":7})", 0, 7},
+                          Case{R"({"completion_tokens":300})", 0, 300}, Case{R"({"prompt_tokens":5})", 5, 0},
+                          Case{R"({"prompt_tokens":0,"completion_tokens":0})", 0, 0}, Case{"{}", 0, 0}, Case{"null", 0, 0}})
+        for (const int status : {401, 429, 503}) {
+            MockHttpServer server;
+            server.status = status;
+            server.extraHeaders = "x-should-retry: false\r\n";
+            server.body = QByteArray(R"({"error":{"message":"no"},"usage":)") + c.usage + "}";
+            OpenAiCompatibleProvider inner(localFor(server));
+            BudgetLimits once;
+            once.maxRateLimitRetries = 0;
+            BudgetedProvider p(inner, once, prices);
+            p.expectNamedModel(true);  // as the studio does for every paid address
+            const auto r = p.send(q);
+            const QByteArray label = QByteArray::number(status) + " " + c.usage;
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == c.in && r.usage.outputTokens == c.out, label.constData());
+            const bool free = c.in == 0 && c.out == 0 && status != 503;
+            const std::int64_t in = free ? 0 : std::max(worst.inputTokens, c.in), out = free ? 0 : std::max(worst.outputTokens, c.out);
+            const auto t = p.ledger().totals();
+            QVERIFY2(t.inputTokens == in && t.outputTokens == out, label.constData());
+            QVERIFY2(qAbs(t.knownCost - (static_cast<double>(in) * 3.0 + static_cast<double>(out) * 15.0) / 1e6) < 1e-9, label.constData());
+        }
+}
+
+// MG-5240 FR-015: a whole answer that this program refuses is booked at the higher of the worst case and its own counts.
+void TestLocalCompatible::aRefusedAnswerKeepsItsCounts() {
+    PriceTable prices;
+    QVERIFY(prices.set(ModelPrice{"test-model-b", 3.0, 15.0, std::nullopt, std::nullopt, "USD"}).ok());
+    auto q = req("hello", 64);
+    q.model = "test-model-b";
+    const PreflightEstimate worst = preflightEstimate(q, prices, "test-model-b");
+    const char* call = R"("choices":[{"index":0,"message":{"role":"assistant","content":"","tool_calls":[{"id":"c1","type":"function","function":{"name":"%1","arguments":"%2"}}]},"finish_reason":"%3"}])";
+    const QString brokenArguments = QString(call).arg("notes", "{", "tool_calls"), cutArguments = QString(call).arg("notes", "{", "length"),
+                  nameless = QString(call).arg("", "{}", "tool_calls"), noAnswer = "\"choices\":[]";
+    for (const QString& answer : {brokenArguments, cutArguments, nameless, noAnswer})
+        for (const auto& [in, out] : {std::pair<std::int64_t, std::int64_t>{5, 7}, {5, 300}, {9000, 7}}) {
+            MockHttpServer server;
+            server.body = QString(R"({"id":"c1","model":"test-model-b",%1,"usage":{"prompt_tokens":%2,"completion_tokens":%3}})").arg(answer).arg(in).arg(out).toUtf8();
+            OpenAiCompatibleProvider inner(localFor(server));
+            BudgetedProvider p(inner, {}, prices);
+            const auto r = p.send(q);
+            QVERIFY2(!r.ok && !r.usage.reported && r.usage.inputTokens == in && r.usage.outputTokens == out, server.body.constData());
+            QCOMPARE(r.model, std::string("test-model-b"));  // MG-5239 FR-030: paid at the price of the model that it names
+            const auto t = p.ledger().totals();
+            const std::int64_t bookedIn = std::max(worst.inputTokens, in), bookedOut = std::max(worst.outputTokens, out);
+            QVERIFY2(t.inputTokens == bookedIn && t.outputTokens == bookedOut, server.body.constData());
+            QVERIFY2(qAbs(t.knownCost - (static_cast<double>(bookedIn) * 3.0 + static_cast<double>(bookedOut) * 15.0) / 1e6) < 1e-9, server.body.constData());
+        }
+}
+
+// MG-5240 FR-005: the optional breakdown of hidden reasoning never decides whether the usage is given.
+void TestLocalCompatible::reasoningCountDecidesNothing() {
+    for (const auto& [count, given, tokens] : {std::tuple{"3", true, 3}, std::tuple{"0", true, 0}, std::tuple{"-3", false, 0}, std::tuple{"2.5", false, 0},
+                                               std::tuple{"\"3\"", false, 0}, std::tuple{"null", false, 0}}) {
+        MockHttpServer server;
+        server.body = kLocalOk;
+        server.body.replace("\"completion_tokens\":1", QByteArray("\"completion_tokens\":1,\"completion_tokens_details\":{\"reasoning_tokens\":") + count + "}");
+        const auto r = OpenAiCompatibleProvider(localFor(server)).send(req());
+        QVERIFY2(r.ok && r.usage.reported && r.usage.inputTokens == 5 && r.usage.outputTokens == 1, count);
+        QVERIFY2(r.usage.reasoningReported == given && r.usage.reasoningTokens == tokens, count);
+    }
+}
+
+// MG-5240 FR-006: a local server without a price adds no cost, whatever its answer says or lacks. Green before MG-5240 too.
+void TestLocalCompatible::noPriceAddsNoCost() {
+    for (const int status : {200, 500}) {
+        MockHttpServer server;
+        server.status = status;
+        server.body = kLocalOk;
+        server.body.replace(R"({"prompt_tokens":5,"completion_tokens":1})", "{}");
+        OpenAiCompatibleProvider inner(localFor(server));
+        BudgetedProvider p(inner, {}, {});
+        (void)p.send(req());
+        (void)p.send(req());
+        QCOMPARE(server.requests.size(), qsizetype(2));
+        QCOMPARE(p.ledger().totals().knownCost, 0.0);
+    }
 }
 
 void TestLocalCompatible::lmStudioPresetHasNoModel() {
@@ -523,8 +699,8 @@ void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
 
 // MG-4072 AC-1: the transport's one proxy choice (requestGoesDirect, read by guardedPostJson for every POST and stream) is
 // direct for an approved LAN server, as for this computer, and keeps the proxy for an approved remote host (MG-1365 ruling).
-// The LAN server is never contacted in a test: a direct connection would leave this machine. With the stand-in proxy set,
-// the loopback POST of loopbackPostNeverUsesAProxy shows the same choice end to end.
+// The LAN server is never contacted in a test: a direct connection would leave this machine. The transport's own choice for it is
+// read from its result (skipsProxy), which the manager's proxy is set from; the loopback POST shows it carried out.
 void TestLocalCompatible::lanServerNeverUsesAProxy() {
     NetworkSettings loc;
     loc.mode = NetworkMode::LocalOnly;
@@ -545,6 +721,43 @@ void TestLocalCompatible::lanServerNeverUsesAProxy() {
     PolicyDecision refused = lan;
     refused.allowed = false;
     QVERIFY(!requestGoesDirect(refused));
+
+    // The transport itself, with a stand-in proxy set for the program: the LAN request is admitted with no proxy and then refused by
+    // MG_NO_LIVE_CALLS before any network object, so nothing leaves this machine and the proxy sees no connection.
+    QVERIFY2(mg::ai::noLiveCalls(), "this test runs only with MG_NO_LIVE_CALLS=1 (CTest sets it)");
+    MockHttpServer proxy, srv;
+    srv.body = kLocalOk;
+    struct ProxyGuard {
+        QNetworkProxy before = QNetworkProxy::applicationProxy();
+        ~ProxyGuard() { QNetworkProxy::setApplicationProxy(before); }
+    } guard;
+    QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), proxy.port()));
+    std::atomic<bool> cancel{false};
+    GuardedHttpRequest r;
+    r.network = loc;
+    r.body = "{}";
+    r.timeoutMs = 5000;
+    r.url = QStringLiteral("http://192.168.1.20:1234/v1/chat/completions");
+    const auto objects = transportCounters().networkObjects;
+    const auto toLan = guardedPostJson(r, cancel);
+    QCOMPARE(toLan.decision.code, QString("provider.live_refused"));
+    QVERIFY2(toLan.skipsProxy, "the transport would send an approved LAN request through this computer's proxy");
+    QVERIFY(!requestLeft(toLan));
+    QCOMPARE(transportCounters().networkObjects, objects);
+    // The same choice, carried out: this computer is reached although the proxy is set.
+    r.url = QStringLiteral("http://127.0.0.1:%1/v1/chat/completions").arg(srv.port());
+    const auto toSelf = guardedPostJson(r, cancel);
+    QVERIFY(toSelf.decision.allowed && toSelf.skipsProxy);
+    QCOMPARE(toSelf.status, 200);
+    QCOMPARE(srv.requests.size(), 1);
+    QCOMPARE(proxy.connections, 0);
+    // An approved remote host keeps the proxy of this computer.
+    r.network = rem;
+    r.url = QStringLiteral("https://llm.example.org/v1/chat/completions");
+    const auto toRemote = guardedPostJson(r, cancel);
+    QCOMPARE(toRemote.decision.code, QString("provider.live_refused"));
+    QVERIFY(!toRemote.skipsProxy);
+    QCOMPARE(proxy.connections, 0);
 }
 
 // MG-1196: with an application proxy set, a POST to this computer still goes to the server itself. The second half is the
@@ -583,6 +796,7 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     const auto viaProxy = guardedPostJson(remote, cancel);
     QVERIFY2(viaProxy.decision.allowed, qPrintable("the approved remote host skipped this computer's proxy: " + viaProxy.decision.code));
     QVERIFY(viaProxy.networkError);
+    QVERIFY(!viaProxy.withoutProxy);
     QVERIFY(proxy.connections >= 1);
     QVERIFY(proxy.lastRequest.startsWith("CONNECT llm.invalid:443"));
 
@@ -600,6 +814,73 @@ void TestLocalCompatible::loopbackPostNeverUsesAProxy() {
     QVERIFY(!requestLeft(elsewhere));
     QTest::qWait(50);
     QVERIFY(!unknown.hasPendingConnections());
+    QCOMPARE(proxy.connections, before);
+}
+
+// MG-1365 SC-001: HTTPS_PROXY and HTTP_PROXY name a stand-in proxy on this computer. Qt on Windows does not read the two
+// variables, so the test adds a factory that answers every proxy question from them. Qt also never asks a proxy for a
+// loopback address, whatever our rule says; it does for an approved LAN server. So the control is a plain client's request
+// to a LAN address, which the stand-in proxy answers (nothing leaves this computer), and our own requests are judged by
+// what the transport says of its connection (withoutProxy) as well as by the proxy's count: dropping the rule shows there.
+void TestLocalCompatible::proxyVariablesAreIgnoredForThisComputer() {
+    MockHttpServer srv;
+    MockHttpServer proxy;
+    proxy.status = 502;
+    proxy.reason = "Bad Gateway";
+    const std::vector<const char*> variables{"HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"};
+    struct Restore {
+        std::vector<std::pair<QByteArray, std::optional<QByteArray>>> before;
+        bool system = QNetworkProxyFactory::usesSystemConfiguration();
+        ~Restore() {
+            for (const auto& [name, value] : before) value ? qputenv(name.constData(), *value) : qunsetenv(name.constData());
+            QNetworkProxyFactory::setApplicationProxyFactory(nullptr);
+            QNetworkProxyFactory::setUseSystemConfiguration(system);
+        }
+    } restore;
+    for (const char* name : variables)
+        restore.before.push_back({name, qEnvironmentVariableIsSet(name) ? std::optional<QByteArray>(qgetenv(name)) : std::nullopt});
+    for (const char* name : variables) qputenv(name, "http://127.0.0.1:" + QByteArray::number(proxy.port()));
+    struct FromVariables : QNetworkProxyFactory {
+        QList<QNetworkProxy> queryProxy(const QNetworkProxyQuery& query) override {
+            const QUrl named(qEnvironmentVariable(query.protocolTag() == QLatin1String("https") ? "HTTPS_PROXY" : "HTTP_PROXY"));
+            return {QNetworkProxy(QNetworkProxy::HttpProxy, named.host(), static_cast<quint16>(named.port()))};
+        }
+    };
+    QNetworkProxyFactory::setApplicationProxyFactory(new FromVariables);
+    {   // the control: a client without our rule asks that proxy for an approved LAN server
+        const QUrl lan(QStringLiteral("http://192.168.1.20:1234/v1/models"));
+        const auto chosen = QNetworkProxyFactory::proxyForQuery(QNetworkProxyQuery(lan));
+        QCOMPARE(chosen.size(), 1);  // checked before the request, which would otherwise go to the network
+        QCOMPARE(chosen.front().hostName(), QString("127.0.0.1"));
+        QCOMPARE(chosen.front().port(), proxy.port());
+        QNetworkAccessManager plain;
+        QScopedPointer<QNetworkReply> reply(plain.get(QNetworkRequest(lan)));
+        QTRY_VERIFY(reply->isFinished());
+        QVERIFY(proxy.connections >= 1);
+        QVERIFY2(proxy.lastRequest.contains("192.168.1.20:1234"), proxy.lastRequest.constData());
+    }
+    const int before = proxy.connections;
+    srv.body = kLocalOk;
+    const auto r = OpenAiCompatibleProvider(localFor(srv)).send(req());
+    QVERIFY2(r.ok, r.failure.message.c_str());
+    QCOMPARE(srv.requests.size(), 1);
+    std::atomic<bool> cancel{false};
+    (void)listCompatibleModels(localFor(srv, ""), cancel);
+    QCOMPARE(srv.requests.size(), 2);
+    GuardedHttpRequest own;  // the transport's own word on its connection, for the chat request and for the model list
+    own.url = srv.url() + QStringLiteral("/chat/completions");
+    own.network.mode = NetworkMode::LocalOnly;
+    own.timeoutMs = 5000;
+    own.body = "{}";
+    const auto chat = guardedPostJson(own, cancel);
+    QCOMPARE(chat.status, 200);
+    QVERIFY2(chat.withoutProxy, "the request to this computer kept the proxy settings of this computer");
+    own.method = "GET";
+    own.url = srv.url() + QStringLiteral("/models");
+    const auto list = guardedPostJson(own, cancel);
+    QCOMPARE(list.status, 200);
+    QVERIFY(list.withoutProxy);
+    QTest::qWait(50);
     QCOMPARE(proxy.connections, before);
 }
 

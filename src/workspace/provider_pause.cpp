@@ -2,6 +2,7 @@
 #include "midigenesis/workspace/provider_pause.h"
 
 #include <algorithm>
+#include <optional>
 #include <set>
 
 #include "midigenesis/core/json.h"
@@ -103,6 +104,19 @@ Result<std::vector<PendingPause>> ProviderPauseLog::pending() {
     return std::move(s.value().pending);
 }
 
+namespace {
+// MG-5239: what a request may cost at the prices of today: its old token estimate, each input token at the dearer of the ordinary
+// price and the price of stored input. Nothing without a full price of the model.
+std::optional<std::int64_t> costToday(const ProviderAttemptRecord& a, const mg::ai::PriceTable& prices) {
+    mg::ai::TokenUsage plain, stored;
+    plain.inputTokens = stored.cacheCreationInputTokens = a.reservedInputTokens;
+    plain.outputTokens = stored.outputTokens = a.reservedOutputTokens;
+    auto cost = costToMicros(mg::ai::estimateCost(plain, prices, a.model), true);
+    if (const auto more = costToMicros(mg::ai::estimateCost(stored, prices, a.model), true); cost && more) cost = std::max(*cost, *more);
+    return cost;
+}
+}  // namespace
+
 Result<PauseOutcome> ProviderPauseLog::resolve(const ProviderAttemptId& attempt, const PauseResolution& res, const Actor& caller) {
     using R = Result<PauseOutcome>;
     if (caller.kind != ActorKind::User) return R::fail("ws.pause.not_authorized", "only the musician can resolve a paused request");
@@ -152,7 +166,12 @@ Result<PauseOutcome> ProviderPauseLog::resolve(const ProviderAttemptId& attempt,
         rq.model = original.model;
         rq.inputTokens = original.reservedInputTokens;
         rq.outputTokens = original.reservedOutputTokens;
-        rq.costMicros = original.reservedCostMicros;
+        rq.retainedContextTokens = original.retainedContextTokens;
+        if (original.reservedCostMicros) {  // MG-5239: a request that never had a price stays without one
+            const auto today = costToday(original, res.prices);
+            if (!today) return R::fail("ws.pause.price", "the price of this model isn't known now, so the request can't be reserved; the pause stays open");
+            rq.costMicros = std::max(*original.reservedCostMicros, *today);
+        }
         auto fresh = ProviderBudgetLedger(*store_, *ids_, clock_).reserve(rq);
         if (!fresh.ok()) return fresh.error();
         out.newAttempt = fresh.value();

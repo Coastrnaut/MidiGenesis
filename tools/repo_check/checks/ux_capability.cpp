@@ -30,6 +30,16 @@ const std::vector<std::string> kWorkspaces = {"Compose", "Edit", "Arrange", "Ana
 const std::set<std::string> kWorkspaceValues = {"Compose", "Edit", "Arrange", "Analyze", "History", "Global"};
 const std::set<std::string> kLevels = {"AI-first", "Professional", "Both"};
 const std::vector<std::string> kRoutes = {"view", "menu", "level switch", "command search", "ctrl+"};
+// A route counts as whole words only: "Preview" is not the View menu (MG-309, FR-006).
+bool namesRoute(const std::string& lowPath, const std::string& route) {
+    const auto letter = [](char ch) { return ch >= 'a' && ch <= 'z'; };
+    for (std::size_t at = lowPath.find(route); at != std::string::npos; at = lowPath.find(route, at + 1)) {
+        const std::size_t end = at + route.size();
+        if ((at == 0 || !letter(lowPath[at - 1])) && (!letter(route.back()) || end == lowPath.size() || !letter(lowPath[end])))
+            return true;
+    }
+    return false;
+}
 const std::vector<std::string> kHeaderElements = {"Song and version", "Durable revision", "Save state",
                                                   "Draft or accepted", "Provider and task status", "Transport",
                                                   "Tempo, key and meter"};
@@ -232,7 +242,7 @@ Result check(const fs::path& root, const std::string& mapText, const std::string
             errs.push_back("ERROR field " + o + ": steps '" + r.steps + "' must be an integer 0..3");
         const std::string lowPath = pyLower(r.path);
         if (r.level == "Professional" &&
-            std::none_of(kRoutes.begin(), kRoutes.end(), [&](const std::string& k) { return lowPath.find(k) != std::string::npos; }))
+            std::none_of(kRoutes.begin(), kRoutes.end(), [&](const std::string& k) { return namesRoute(lowPath, k); }))
             errs.push_back("ERROR reach " + o + ": Professional-only row needs an AI-first route (" + join(kRoutes, ", ") +
                            ") in its path");
         if (r.steps == "0" &&
@@ -402,6 +412,8 @@ const std::vector<Plant>& plants() {
         {"empty_path", setCells("actionUndo", {{6, "  "}}), 1, "ERROR field actionUndo: empty discovery path", ""},
         {"professional_without_route",
          setCells("wbOps", {{5, " Professional "}, {6, " Composer panel, Operations tab "}}), 1, "ERROR reach wbOps", ""},
+        {"preview_is_not_the_view_menu",
+         setCells("wbOps", {{5, " Professional "}, {6, " Composer panel, Preview tab "}}), 1, "ERROR reach wbOps", ""},
         {"provider_surface_visible_by_default", setCells("studioMaxCost", {{7, " 0 "}}), 1, "ERROR reach studioMaxCost", ""},
         {"wrong_kind", rowEdit("dockTracks", [](const std::string& r) { return replaceAll(r, "| dock |", "| action |"); }), 1,
          "ERROR field dockTracks: kind", ""},

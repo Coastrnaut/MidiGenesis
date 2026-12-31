@@ -141,7 +141,7 @@ Result<CandidateBrowser> browseCandidates(ws::WorkspaceService& song, SessionSer
             if (!seen.insert(hash).second) continue;
             auto bytes = rd.value()->blobs().get(hash, ws::BlobKind::Candidate);
             if (!bytes.ok()) return bytes.error();
-            auto j = Json::parse(bytes.value());
+            auto j = Json::parse(bytes.value(), Json::ownTextLimits(ws::kMaxBlobBytes));
             if (!j.ok()) return R::fail("cand.record", "a candidate record is not JSON");
             auto rec = candidateRecordFromJson(j.value());
             if (!rec.ok()) return rec.error();

@@ -12,7 +12,9 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <atomic>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -20,6 +22,7 @@
 
 #include "ai_verb_transport.h"
 #include "copy_notice.h"
+#include "wait_notice.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 
@@ -39,17 +42,41 @@ class AiVerbPreview;
 class NetworkModeButton;
 class ProofEPanel;
 
+// MG-5231 FR-017: a stored answer is shown in one AI verbs panel per opening; the window releases the claims at each opening.
+bool claimKeptAnswer(const QString& file);
+void releaseKeptAnswerClaims();
+// MG-5284 (T027, F6): a panel's claim ends when that panel lets the answer go (a new answer, Cancel, Put aside, the panel closing),
+// not at each opening, so a panel made later never offers an answer another panel still holds.
+void releaseKeptAnswerClaim(const QString& file);
+// MG-5284 (FR-002, plan item 3): whether the song holds a stored answer already: a candidate of any of its branches, a discarded one
+// too, names its request (call and request sha256 equal), or, for a Create, a version on the recorded branch holds its chart byte
+// for byte. Reads only.
+bool answerHeldInSong(ws::WorkspaceService& song, const ai::apiroute::UnusedAnswer& answer, chart::Dialect createDialect);
+// MG-5284 (FR-002, FR-005, T021): at an opening, before the offer. A held answer is marked used (a taken one settled) and gets its
+// `in_song` line, and is left out; a taken one that isn't held is given back under FR-009's rule (giveBackFoundTaken). A read-only
+// window renames and writes nothing: held ones are only left out. Returns the rest, in the same order.
+std::vector<ai::apiroute::UnusedAnswer> resolveKeptAnswers(ws::WorkspaceService& song, std::vector<ai::apiroute::UnusedAnswer> answers,
+                                                           chart::Dialect createDialect);
+
 class AiVerbPanel : public QWidget {
     Q_OBJECT
 public:
     AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
     ~AiVerbPanel() override;
 
+protected:
+    void closeEvent(QCloseEvent* event) override;  // MG-5284 (T027): a closed panel lets its claim go, even before it is deleted
+
+public:
     void setTransport(std::shared_ptr<VerbTransport> transport);
+    // The connection this panel sends through: its own when one was set, else the studio's.
+    std::shared_ptr<VerbTransport> sendingTransport() const { return transport_ ? transport_ : currentVerbTransport(); }
     // MG-3449: asks the person whether they may send imported material (the question text); true = Yes. Called on the
     // GUI thread when Send is pressed for an imported song. Empty: the default modal box (No is the default and Escape).
     using RightsRunner = std::function<bool(const QString& question)>;
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
+    // MG-4740, tests only: the last question before a send takes the song as unchanged, so that the question about the locks stands alone.
+    void takeSongAsUnchangedForTest() { takenAsUnchanged_ = true; }
     // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
     // box, No is the default and Escape.
     using ReplyQuestionRunner = std::function<bool(const QString& question)>;
@@ -57,9 +84,11 @@ public:
     // Whether the window may close now. A paid answer that nothing holds is asked about. While a paid request runs the
     // person chooses: stop it (then false until readyToClose) or keep the window open (false).
     bool mayLoseReply();
+    void answersLetGo();  // MG-4803: the window does close now, so what mayLoseReply let go is gone
     using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
     void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
     bool closesWhenStopped() const { return closeWhenStopped_; }
+    std::string songId() const { return song_->info().id.str(); }  // MG-5231: only an answer of this song is brought back here
     bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
     QString keptReplyFile() const;
@@ -101,6 +130,7 @@ public:
     // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
     bool releaseResult();
     // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
+    void answerAppliedAgain(bool ofVerb);  // MG-5250: the applied song is about to be saved once more; ofVerb: this panel's, else the brief part's
     QString answerNotStored(const QString& reason);
     // The host stored the applied song in a folder: the answers it came from are safe. briefToo: its brief is stored there, too.
     void answerStored(bool briefToo);
@@ -110,6 +140,23 @@ public:
     // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
     void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
+    // MG-5231: puts a stored answer of an earlier Claude API request that wasn't used back into the answer area, as not used.
+    void showKeptAnswer(const QString& text, const QString& file, const QString& callId);
+    // MG-5231 ruling 467: once, when a transport is first known, the newest stored answer of this song that wasn't used.
+    void offerKeptAnswer();
+    // The same for an answer the window found; false when it can't be read or another panel shows it already (FR-017).
+    bool showKeptAnswer(const ai::apiroute::UnusedAnswer& answer);
+    // MG-5284 (FR-007): of these answers, after the check, the first that can be applied goes into the panel (then one whose facts
+    // are unknown, then one that can't be applied, with the reason). False when none was put in. The New song window's offer.
+    bool offerAnswers(const std::vector<ai::apiroute::UnusedAnswer>& answers);
+    // MG-5284: the record key of the brought-back answer in this run, empty for a fresh answer (the New song window's mark)
+    std::string broughtBackKey() const { return answerKey_; }
+    // The route folder of that answer's own file (reader's last look, point 3: not the connection of now, which may have changed).
+    std::filesystem::path broughtBackFolder() const { return keptFolder_; }
+    // MG-5284 (reader's finding 1): an earlier answer that can be applied is shown; a Create of the simple page then only fills in
+    // the sentence and prepares nothing, so the offer and its Apply stay
+    bool holdsBroughtBack() const { return brought_.has_value(); }
+    static QString usedElsewhereText();  // MG-5231 FR-017
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
     void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
@@ -122,6 +169,9 @@ public:
     QString backendText() const;
     // MG-3603 (proof E): sentence to song through an editable brief (Brief, Write, each send previewed, the person's Apply).
     ProofEPanel* proofE() const { return proofE_; }
+    // Ruling 450: false for the new-song window's song, which has no stored folder; its sends are marked so that every
+    // opening of any song lists them while they stay open. The brief part follows.
+    void setSongStored(bool stored);
 
 signals:
     void barRequested(int bar);
@@ -136,6 +186,9 @@ private:
     bool paidRequestRuns() const;
     bool mayStopRequest();
     void requestEnded();
+    std::string lockInTheWay(ai::verbs::Verb verb, const ai::verbs::VerbScope& scope) const;  // MG-4740: in the song as it is now
+    bool stopBeforeSend();  // MG-4740: the song changed or a lock is in the way; said on the status line
+    void notSent(const std::string& code, const std::string& why);  // the status line for a send that was refused at the last question
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);
@@ -146,10 +199,27 @@ private:
     // inPreview: the reason also takes the place of the preview.
     void notUsed(const QString& reason, bool inPreview = true);
     void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
+    // MG-5284 (FR-003, FR-007, T016): what a brought-back answer is at this opening, from its recorded facts and the song at its base
+    // revision, with no sentence and no question; reads only (nothing kept, taken, written or sent). rank: 0 can be applied, 1 facts
+    // unknown, 2 can't be applied (the check, the branch, a changed song; `status` says why), 3 only shown (MG-5231's words).
+    struct KeptLook {
+        int rank = 3;
+        QString status;
+        std::optional<ai::verbs::VerbRequest> request;
+        std::optional<Composition> base;
+        std::optional<ai::verbs::VerbCheck> check;
+        QString note;  // kind, place and time, and what wasn't checked (N7)
+    };
+    KeptLook lookAtKept(const ai::apiroute::UnusedAnswer& answer) const;
+    bool keepBroughtBack();  // T016: Apply of a brought-back edit keeps its candidate first, named by the opening line (N7)
+    std::string broughtBackLabel() const;  // "Answer <call> brought back"
 
     ws::WorkspaceService* song_;
+    bool songStored_ = true;  // ruling 450
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
+    std::shared_ptr<VerbTransport> sentBy_, answeredBy_;  // MG-4803: of the last send, and of the answer in the box
+    bool songInMemory_ = false;
     std::function<QString()> beforeWrite_;
     ai::verbs::VerbInput input_;
     ai::verbs::VerbScope selection_;
@@ -162,10 +232,17 @@ private:
     bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    std::string answerKey_;  // MG-5284 (M5): the record of the brought-back answer in the box; empty for a fresh send
+    bool keptLinesOff_ = false;  // reader's finding 8a: a brought-back file that doesn't match its answer line gets no kept line
+    std::optional<ai::apiroute::UnusedAnswer> brought_;  // MG-5284: the brought-back answer that Apply would use, else none
+    std::filesystem::path keptFolder_;  // MG-5284: the route's folder of the brought-back answer in the box (its kept lines go there)
+    QString claimed_;                   // MG-5284 (T027): the stored answer this panel claimed; released when it lets it go
+    void releaseClaim();
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
     std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
     std::string modelAsked_;
     QLabel* modelNote_ = nullptr;
+    bool takenAsUnchanged_ = false;  // takeSongAsUnchangedForTest
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
@@ -201,12 +278,16 @@ private:
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;
     CopyNotice* copyNotice_ = nullptr;
+    bool keptOffered_ = false;  // MG-5231: offerKeptAnswer ran with a transport
     QString notStored_;  // answerNotStored's reason while applyResult() runs
     StopQuestionRunner stopQuestion_;
     bool closeWhenStopped_ = false;
     bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
+    std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);  // MG-4740: see window_thread.h
+    std::shared_ptr<std::atomic<bool>> stopAsked_;  // MG-4805: the person cancelled the running send
+    std::unique_ptr<WaitNotice> waitNotice_;  // MG-4822
     bool awaitingReply_ = false;  // from Send until reply() has handled the result
 };
 

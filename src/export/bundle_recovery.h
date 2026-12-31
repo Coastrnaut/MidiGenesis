@@ -8,6 +8,7 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/result.h"
@@ -27,6 +28,12 @@ Result<BundleTarget> bundleTarget(const std::string& parentDir, const std::strin
 ExistingBundle existingBundle(const std::filesystem::path& folder);
 // The refusal for ExistingBundle::Other.
 Error notABundleError(const BundleTarget& target);
+
+// MG-4876: what is in a bundle folder besides its manifest, the files the manifest names and the files the system makes
+// (".DS_Store", "Thumbs.db", "desktop.ini", and MG-5346: a Mac's hidden "._NAME" beside one of the bundle's files NAME), by its
+// place in the folder, sorted. Links are not followed.
+std::vector<std::string> otherFiles(const std::filesystem::path& folder);
+Error otherFilesError(const BundleTarget& target, const std::vector<std::string>& files);
 
 // The lock every replace in one parent folder holds over its two moves. Its holder may move bundles there; nobody else
 // may decide that a replace was interrupted. The system releases it when its holder ends.

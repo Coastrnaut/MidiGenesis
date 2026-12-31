@@ -25,12 +25,17 @@ struct LockDelta {
     std::vector<std::string> exempt() const;
 };
 LockDelta lockDelta(const Composition& before, const Composition& after);
+std::set<std::string> lockNames(const Composition& song);  // MG-4749: the locks of one song, without the identity keys
+std::string lockNamesText(const std::set<std::string>& locks);  // for a person: "LEAD, section B, 2 notes"
 
 enum class LockStep {
     Edit,         // the locks stay as they are
     LockChange,   // the person sets or clears locks, and nothing else of the locked music changes
     PlanCompile,  // as Edit; the advice speaks of the plan, which keeps no controllers of the song
-    GoingBack     // undo, redo, restore: may change locks; not asked how locked bars are heard
+    GoingBack,    // undo, redo, restore: may change locks, never the content of material locked now (MG-4688); not
+                  // asked how locked bars are heard
+    GoingBackOverride  // MG-1226: a command line going back with --allow-lock-override may clear a lock and change the
+                       // formerly locked material (recorded with the override author)
 };
 
 // Whether a locked track may still be muted, played solo or grouped. These are listening aids, not music. Allowed for the

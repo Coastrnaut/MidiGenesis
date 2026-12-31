@@ -75,7 +75,10 @@ struct Rig {
 int undoSteps(gui::StudioDocument& doc) {
     int n = 0;
     while (doc.canUndo()) {
+        const QString at = doc.displayToken();
+        const std::string before = toJson(doc.comp()).dump();
         doc.undo();
+        if (doc.displayToken() == at && toJson(doc.comp()).dump() == before) break;  // MG-4688: refused, it would change locked notes
         ++n;
     }
     for (int i = 0; i < n; ++i) doc.redo();
@@ -103,6 +106,7 @@ private slots:
     void lockedRefusalAddsNoUndoStep();
     void clickResizeMatchesSnappedDrag();
     void activeTrackChangeRefusesDrag();
+    void invalidEditsLeaveSongAndHistory();
 };
 
 void TestLayeredRollMove::shiftConstrainsToDominantAxis() {
@@ -482,6 +486,49 @@ void TestLayeredRollMove::activeTrackChangeRefusesDrag() {
     QVERIFY(r.view.gesture().marqueeActive() && r.view.gesture().selectedIds().empty());
     QTest::keyClick(&r.view, Qt::Key_Escape);
     QCOMPARE(r.view.gesture().selectedIds(), std::vector<StableId>{r.n1});
+}
+
+// MG-2662 FR-001: the three invalid edits of the fixed set through the roll's own way into a song project. Each is refused, and
+// the open song, its stored version and the undo steps stay as they were.
+void TestLayeredRollMove::invalidEditsLeaveSongAndHistory() {
+    enum class Bad { Range, Missing, LockedTrack };
+    for (const Bad bad : {Bad::Range, Bad::Missing, Bad::LockedTrack}) {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        Rig r(false, false, dir.path());
+        QVERIFY(r.doc.attached());
+        if (bad == Bad::LockedTrack) {
+            Composition locked = r.doc.comp();
+            locked.tracks[0].locked = true;
+            r.doc.setComposition(locked, QStringLiteral("locked"));
+        }
+        const std::string before = toJson(r.doc.comp()).dump();
+        const int steps = undoSteps(r.doc);  // undoes and redoes, which stores versions: the version is read after it
+        const QString version = r.doc.revisionToken();
+        NoteEdit edit;
+        edit.kind = bad == Bad::Missing ? EditKind::Delete : EditKind::Move;
+        edit.targets = {{bad == Bad::Missing ? StableId(99999) : r.n0, r.A}};
+        if (edit.kind == EditKind::Move) edit.deltaPitch = bad == Bad::Range ? 127 : 1;
+        const EditScope scope = r.editor->currentScope();
+        edit.scopeToken = scope.token();
+        const Status st = r.editor->submit(edit, scope);
+        QVERIFY(!st.ok());
+        if (bad == Bad::Range) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.edit_out_of_range"));
+        if (bad == Bad::Missing) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.note_missing"));
+        if (bad == Bad::LockedTrack) QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("pianoroll.track_locked"));  // MG-5334
+        QCOMPARE(toJson(r.doc.comp()).dump(), before);
+        QCOMPARE(r.doc.revisionToken(), version);
+        QCOMPARE(undoSteps(r.doc), steps);
+        // The same way takes a valid edit, so the refusals above are about the edits.
+        if (bad == Bad::LockedTrack) continue;
+        edit.kind = EditKind::Move;
+        edit.targets = {{r.n0, r.A}};
+        edit.deltaPitch = 1;
+        const Status good = r.editor->submit(edit, scope);
+        QVERIFY2(good.ok(), good.ok() ? "" : good.error().message.c_str());
+        QCOMPARE(r.note(r.n0)->pitch, 65);
+        QVERIFY(r.doc.revisionToken() != version);
+    }
 }
 
 MG_QTEST_MAIN(test_layered_roll_move, TestLayeredRollMove)

@@ -58,6 +58,17 @@ MG_TEST_MAIN(nollm_check) {
         }
         CK(e["edits"].size() <= 5);
     }
+    // FR-003: the smallest and the largest of each bounded value (charts 1 to 6 write the smallest, 7 to 12 the largest), and the special takes.
+    std::string all;
+    for (const auto& chart : a.value().charts) all += "\n" + chart.text;
+    for (const char* line : {"\nTEMPO 20\n", "\nTEMPO 400\n", "\nTEMPO 1 20\n", "\nTEMPO 1 400\n", "\nSWING 45\n", "\nSWING 75\n", " swing=45\n", " swing=75\n",
+                             " late=-50\n", " late=50\n", "\nPUMP 0\n", "\nPUMP 127\n", "\nBARS 1\n", "\nBARS 64\n", "\nSECTION \"S1\" bars=1\n",
+                             "\nSECTION \"S1\" bars=200\n", "\nN 1:2:C2:1 5:2:E2:90\n", "\nN 1:2:C2:127 5:2:E2:90\n", "\nTAKE SNARE preserve order 1 ",
+                             "\nTAKE SNARE preserve order 128 ", " preserve empty\n", "\nTAKE TOMS 0 480 45 90 240 480 45 90\n"})
+        if (all.find(line) == std::string::npos) {
+            std::fprintf(stderr, "nollm_check: FAIL no chart has the boundary line%s\n", line);
+            return 1;
+        }
     CK(used == catalogueIds);
     CK(pairs.size() == 6 && offCatalogue >= 12);
     CK(!findForbiddenKey(a.value().manifest));

@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 217
+Catalog version: mg.studio.catalog/1 minor 218
 
-Commands: 217. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 218. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -2324,6 +2324,95 @@ Output schema (`result`):
 }
 ```
 
+## studio consent withdraw
+
+take back every consent of this consent place, the same as Revoke all in the window: AI providers, mock and replay, the songs' consents for the AI verbs and for Claude Code, and every approved song batch; asks nothing, needs no song and contacts nobody
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 8 (consent_required)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio consent withdraw --dry-run --json` -> exit 0: show what would be withdrawn; without --dry-run it is withdrawn
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {},
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "kinds": {
+      "items": {
+        "properties": {
+          "count": {
+            "description": "missing where it can't be known",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "provider",
+              "mock_replay",
+              "ai_verbs",
+              "claude_code",
+              "song_batch"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "not_stored": {
+      "items": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "what",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "text": {
+      "type": "string"
+    },
+    "withdrawn": {
+      "description": "true only when the withdrawal is safely stored",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "withdrawn",
+    "kinds",
+    "not_stored",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio budget show
 
 budget sessions of the song with limits, usage and attempts by state
@@ -3069,6 +3158,57 @@ Output schema (`result`):
     "active": {
       "type": "string"
     },
+    "carryovers": {
+      "description": "MG-1377: requests a key refused for credit, one row each; absent when none",
+      "items": {
+        "properties": {
+          "charged_usd": {
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "refused_at": {
+            "type": "string"
+          },
+          "released_usd": {
+            "type": "number"
+          },
+          "reserved_usd": {
+            "type": "number"
+          },
+          "state": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "used_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "state",
+          "refused_at",
+          "used_at",
+          "released_usd",
+          "reserved_usd",
+          "charged_usd",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "combined_cap_usd": {
       "type": "number"
     },
@@ -3425,6 +3565,10 @@ Parameter schema:
       "maxItems": 1,
       "minItems": 1,
       "type": "array"
+    },
+    "confirm_delete": {
+      "description": "remove an entry from an older version although its key is deleted for every ring on this computer",
+      "type": "boolean"
     },
     "ledger": {
       "description": "key-ring ledger file (default: the studio ledger)",
@@ -3926,6 +4070,41 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "call_limit": {
+      "description": "not in a dry run: requests counted at the provider against the run's own count, the reserved requests and the limit (max turns plus one final request without tools); reasons holds a code for each mismatch, and a failed check changes nothing else",
+      "properties": {
+        "at_provider": {
+          "type": "integer"
+        },
+        "counted": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reserved": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "limit",
+        "at_provider",
+        "counted",
+        "reserved",
+        "reasons"
+      ],
+      "type": "object"
+    },
     "content_scope": {
       "enum": [
         "literal_notes",
@@ -4877,8 +5056,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -4908,6 +5093,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -4986,6 +5177,9 @@ Output schema (`result`):
             "type": "string"
           },
           "role": {
+            "type": "string"
+          },
+          "role_answer": {
             "type": "string"
           },
           "state": {
@@ -5125,8 +5319,14 @@ Output schema (`result`):
     "role": {
       "type": "string"
     },
+    "role_answer": {
+      "type": "string"
+    },
     "schema": {
       "type": "string"
+    },
+    "spoke": {
+      "type": "boolean"
     },
     "state": {
       "enum": [
@@ -5156,6 +5356,12 @@ Output schema (`result`):
         "metrics"
       ],
       "type": "object"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "why_not": {
+      "type": "string"
     }
   },
   "required": [
@@ -8644,6 +8850,12 @@ Parameter schema:
     },
     "overwrite": {
       "type": "boolean"
+    },
+    "replace_changed": {
+      "description": "comma-separated album file names changed since the last export that --overwrite may replace",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "required": [
@@ -9923,7 +10135,7 @@ Parameter schema:
       "type": "string"
     },
     "overwrite": {
-      "description": "replace an existing variants.tsv",
+      "description": "replace an existing variants.tsv, and variant files with other content",
       "type": "boolean"
     },
     "seeds": {
@@ -14464,7 +14676,7 @@ Output schema (`result`):
       "type": "string"
     },
     "revision": {
-      "description": "the new version; absent on a dry run, as are the next four",
+      "description": "the new version; absent on a dry run, as are token and sequence",
       "type": "string"
     },
     "score_hash": {
@@ -19894,6 +20106,10 @@ Output schema (`result`):
       "description": "with --plan-prompt: the prompt version of the plan request",
       "type": "integer"
     },
+    "plan_run_note": {
+      "description": "only when the song is made and the note that its plan's generation has run could not be stored: why, and that --resume stores it",
+      "type": "string"
+    },
     "prerequisites": {
       "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",
       "items": {
@@ -25317,6 +25533,10 @@ Parameter schema:
     },
     "of_record": {
       "description": "refuse anything but an owner-run sheet",
+      "type": "boolean"
+    },
+    "overwrite": {
+      "description": "replace earlier results.csv and counts.json with other content",
       "type": "boolean"
     },
     "packet_id": {

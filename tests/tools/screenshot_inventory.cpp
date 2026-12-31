@@ -698,6 +698,7 @@ struct Round4 {
             auto models = std::make_shared<R4FailingModels>();
             conn->setModelsPortFactory([models] { return models; });
             conn->setDetectRunner(runner);
+            conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
         } else {
             fail(QStringLiteral("studio AI connection missing (mock seams not installed)"));
         }

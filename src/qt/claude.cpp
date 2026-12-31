@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstdint>
 
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/qt/credentials.h"
@@ -100,6 +101,23 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
                                        {"input", toQJson(c.input)}});
         messages.append(QJsonObject{{"role", QString::fromStdString(t.role)}, {"content", content}});
     }
+    // MG-1368: with caching on and a declared song-context turn, that turn's last block is a cache breakpoint too (a text,
+    // tool_result or tool_use block; a thinking block is never marked). No later turn is marked.
+    if (req.cachePrefix && req.stableContextTurn && *req.stableContextTurn < static_cast<std::size_t>(messages.size())) {
+        const auto n = static_cast<qsizetype>(*req.stableContextTurn);
+        QJsonObject msg = messages[n].toObject();
+        QJsonArray content = msg["content"].toArray();
+        if (!content.isEmpty()) {
+            QJsonObject last = content.last().toObject();
+            const QString type = last["type"].toString();
+            if (type == "text" || type == "tool_result" || type == "tool_use") {
+                last["cache_control"] = QJsonObject{{"type", "ephemeral"}};
+                content[content.size() - 1] = last;
+                msg["content"] = content;
+                messages[n] = msg;
+            }
+        }
+    }
     QJsonObject body{{"model", model}, {"max_tokens", req.maxTokens}, {"messages", messages}};
     // MG-1330: with cachePrefix the stable prefix (system, tools) carries an ephemeral cache breakpoint; without it the
     // body keeps its earlier bytes.
@@ -132,21 +150,71 @@ QByteArray buildMessagesBody(const mg::ai::StructuredRequest& req, const QString
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
+namespace {
+// The counts of an answer or of an error (MG-5240). Reported only when every count is an integer of 0 or more and the question has
+// a token, new or from the cache; otherwise the cost is unknown (MG-1134 FR-027, as in the streamed answer). A cache count left out
+// or null is 0: nothing was cached.
+mg::ai::TokenUsage usageOf(const QJsonObject& root) {
+    mg::ai::TokenUsage usage;
+    if (!root["usage"].isObject()) return usage;
+    const auto u = root["usage"].toObject();
+    bool whole = true;
+    const auto count = [&whole](const QJsonValue& value, bool cache) -> std::int64_t {
+        if (cache && (value.isUndefined() || value.isNull())) return 0;
+        const std::int64_t n = value.toInteger(-1);
+        if (n < 0) whole = false;
+        return std::max<std::int64_t>(0, n);
+    };
+    usage.inputTokens = count(u["input_tokens"], false);
+    usage.outputTokens = count(u["output_tokens"], false);
+    usage.cacheCreationInputTokens = count(u["cache_creation_input_tokens"], true);
+    usage.cacheReadInputTokens = count(u["cache_read_input_tokens"], true);
+    const QJsonValue detail = u["cache_creation"];
+    usage.cacheCreation1hInputTokens = count(detail.isObject() ? detail.toObject()["ephemeral_1h_input_tokens"] : detail, true);
+    usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
+    usage.reported = whole && (usage.inputTokens > 0 || usage.cacheCreationInputTokens > 0 || usage.cacheReadInputTokens > 0);
+    return usage;
+}
+}  // namespace
+
+// MG-5293 FR-007a: the words of a message that isn't used, as far as they can be read: its text, then its tool calls. Private
+// reasoning is left out.
+static std::string wordsOf(const QJsonArray& content) {
+    std::string out;
+    for (const auto& v : content)
+        if (v.toObject()["type"].toString() == "text") out += v.toObject()["text"].toString().toStdString();
+    for (const auto& v : content) {
+        const auto b = v.toObject();
+        if (b["type"].toString() != "tool_use") continue;
+        std::string input = b["input"].toString().toStdString();  // an input that is no object is a text at most
+        if (b["input"].isObject())
+            if (const auto read = objectToJson(b["input"].toObject())) input = read.value().dump();
+        mg::ai::addToolCallWords(out, b["name"].toString().toStdString(), input);
+    }
+    return out;
+}
+
 mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     mg::ai::StructuredResponse out;
+    std::string words;
     auto malformed = [&](const std::string& m) {
         out.ok = false;
         out.text.clear();
         out.toolCalls.clear();
         out.contentBlocks.clear();
+        out.usage.reported = false;  // MG-5240: its counts stay: the higher of them and the worst case is booked
         out.failure = makeFailure(FailureKind::MalformedResponse, "response.malformed", m, 200);
+        out.refusedText = words;
         return out;
     };
     QJsonParseError pe;
     const auto doc = QJsonDocument::fromJson(data, &pe);
     if (pe.error != QJsonParseError::NoError || !doc.isObject()) return malformed("invalid JSON response");
     const auto root = doc.object();
+    out.usage = usageOf(root);
+    out.model = root["model"].toString().toStdString();  // MG-5239 FR-030: before the checks; a refused answer costs its model's price too
     if (root["type"].toString() != "message" || !root["content"].isArray()) return malformed("response is not a message with content");
+    words = wordsOf(root["content"].toArray());
     std::string text;
     std::vector<Json> blocks;  // MG-1214: thinking, redacted_thinking, text and tool_use blocks in order
     bool thinking = false;
@@ -174,26 +242,6 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
     out.text = text;
     out.stopReasonRaw = root["stop_reason"].toString().toStdString();
     out.stopReason = mg::ai::parseStopReason(out.stopReasonRaw);
-    if (root["usage"].isObject()) {
-        const auto u = root["usage"].toObject();
-        // Reported only when every count is an integer of 0 or more; otherwise the cost is unknown (MG-1134 FR-027, as in
-        // the streamed answer). A cache count left out or null is 0: nothing was cached.
-        out.usage.reported = true;
-        const auto count = [&out](const QJsonValue& value, bool cache) -> std::int64_t {
-            if (cache && (value.isUndefined() || value.isNull())) return 0;
-            const std::int64_t n = value.toInteger(-1);
-            if (n < 0) out.usage.reported = false;
-            return std::max<std::int64_t>(0, n);
-        };
-        out.usage.inputTokens = count(u["input_tokens"], false);
-        out.usage.outputTokens = count(u["output_tokens"], false);
-        out.usage.cacheCreationInputTokens = count(u["cache_creation_input_tokens"], true);
-        out.usage.cacheReadInputTokens = count(u["cache_read_input_tokens"], true);
-        const QJsonValue detail = u["cache_creation"];
-        out.usage.cacheCreation1hInputTokens = count(detail.isObject() ? detail.toObject()["ephemeral_1h_input_tokens"] : detail, true);
-        out.usage.serviceTier = mg::ai::knownServiceTier(u["service_tier"].toString().toStdString());
-    }
-    out.model = root["model"].toString().toStdString();
     out.requestId = root["request_id"].toString().toStdString();
     if (out.stopReason == mg::ai::StopReason::Refusal) {
         const auto d = root["stop_details"].toObject();
@@ -202,6 +250,7 @@ mg::ai::StructuredResponse parseMessagesResponse(const QByteArray& data) {
         out.toolCalls.clear();
         out.contentBlocks.clear();
         out.ok = false;
+        out.refusedText = words;
         out.failure = makeFailure(FailureKind::Refusal, "claude.refusal",
                                   cat.isEmpty() ? std::string("the model declined the request") : "the model declined the request (category: " + clip(cat, 64) + ")");
         return out;
@@ -250,7 +299,20 @@ mg::ai::ProviderFailure parseMessagesError(int status, const QByteArray& body, c
         if (sr == "false") f.retryable = false;
         else if (sr == "true") f.retryable = true;
     }
+    // MG-5240: Claude's own errors name no usage; another address can. It never lowers what is booked, so it doesn't count as given.
+    f.usage = usageOf(doc.object());
+    f.usage.reported = false;
     return f;
+}
+
+bool isClaudeAddress(const QString& url) {
+    const QUrl u(url.trimmed(), QUrl::StrictMode);
+    return u.isValid() && u.scheme() == "https" && u.userInfo().isEmpty() && u.port(443) == 443 &&
+           mg::ai::classifyHttpRoute(u.host().toStdString()) == mg::ai::LiveRoute::ClaudeApi;
+}
+
+void markKnownFree(mg::ai::ProviderFailure& failure, const QString& url) {
+    failure.knownFree = failure.httpStatus == 400 && (isClaudeAddress(url) || mg::ai::namesContextLimit(failure.message));
 }
 
 mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::StructuredRequest& req) {
@@ -330,8 +392,11 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     const std::string secret = key->trimmed().toStdString();
     key.reset();
     bool handedOver = false;
-    auto scrub = [&secret, &afterKeyRead, &handedOver, this](StructuredResponse r) {
+    std::optional<std::int64_t> connectMs, firstByteMs;  // MG-1357: the transport's timing, once it ran
+    auto scrub = [&secret, &afterKeyRead, &handedOver, &connectMs, &firstByteMs, this](StructuredResponse r) {
         r = afterKeyRead(std::move(r));  // MG-1356: every result after the key read carries the lookup time
+        r.transportConnectMs = connectMs;  // MG-1357
+        r.transportFirstByteMs = firstByteMs;
         r.sentEffort = handedOver ? cfg_.effort.toStdString() : std::string();  // MG-2620
         auto wipe = [&secret](std::string& s) {  // MG-169: explicit key plus key-like tokens and auth header forms
             s = redactSecrets(QString::fromStdString(s), {QString::fromStdString(secret)}).toStdString();
@@ -349,6 +414,8 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         }
     const auto res = guardedPostJson(hr, cancelled_);
     hr.headers.clear();
+    connectMs = res.connectMs;  // MG-1357
+    firstByteMs = res.firstByteMs;
     handedOver = true;  // MG-2620: from here every result reports the effort the body carried
     std::string headerRequestId;
     if (auto it = res.headers.find("request-id"); it != res.headers.end()) headerRequestId = it->second.toStdString();
@@ -371,12 +438,14 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (auto f = transportFailure(res)) {
         auto r = failedResponse(*this, *f);
         r.requestId = headerRequestId;
+        r.model = accumulator.model();  // MG-5239 FR-030: a stream names it first; empty otherwise
         r.refusedText = accumulator.arrivedText();  // MG-4260 FR-033: a stream that broke, stalled or was stopped
         // MG-4260 FR-007 (lead, 2026-12-23): without streaming, the body as far as it came (a broken connection, a
         // timeout, a cancel, a body over the size limit) is handed over to be shown, marked as not complete; it is never
         // used or stored by itself. An error status is not an answer.
         if (!cfg_.stream && !res.body.isEmpty() && (res.status == 0 || (res.status >= 200 && res.status < 300))) {
             r.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+            r.refusedRaw = true;
             r.failure.message += res.tooLarge ? "; the answer is shown as far as it was read (" + std::to_string(res.body.size()) +
                                                     " bytes); the rest was not read, and it is not complete"
                                               : "; the answer is shown as far as it came, and it is not complete";
@@ -387,6 +456,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     if (res.status >= 400) {
         std::string bodyRequestId;
         auto r = failedResponse(*this, parseMessagesError(res.status, res.body, header("retry-after"), header("x-should-retry"), &bodyRequestId));
+        markKnownFree(r.failure, url);
         r.requestId = headerRequestId.empty() ? bodyRequestId : headerRequestId;
         return scrub(std::move(r));
     }
@@ -396,6 +466,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
     // and marked as not complete, never used.
     if (!cfg_.stream && !out.ok && out.text.empty() && out.refusedText.empty() && out.failure.code == "response.malformed" && !res.body.isEmpty()) {
         out.refusedText = std::string(res.body.constData(), static_cast<std::size_t>(res.body.size()));
+        out.refusedRaw = true;
         out.failure.message += "; the answer is shown as it came, and it could not be read";
     }
     if (cfg_.stream && !accumulator.complete()) out.usage.reported = false;  // MG-176: partial stream usage is not final

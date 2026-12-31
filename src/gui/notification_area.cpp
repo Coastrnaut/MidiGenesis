@@ -74,7 +74,12 @@ void NotificationHub::runAction(const QString& id, std::uint64_t notice) {
     } else if (id == QLatin1String("openJobs")) {
         w_->showPanel(QStringLiteral("dockJobs"));
     } else if (id == QLatin1String("useComposedSong")) {  // MG-3935
-        (void)w_->useComposedSong();
+        std::optional<int> job;  // MG-4499: two can be kept, each with its notice
+        for (const auto& n : center_.notices())
+            if (n.id == notice && n.key.rfind("job:", 0) == 0) job = std::stoi(n.key.substr(4));
+        (void)w_->useComposedSong(job);
+    } else if (id == QLatin1String("showKeptPlans")) {  // MG-4802
+        w_->showKeptPlans();
     } else if (id == QLatin1String("details")) {
         w_->showPanel(QStringLiteral("dockNotifications"));
         emit detailsRequested(notice);

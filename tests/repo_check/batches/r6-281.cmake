@@ -47,3 +47,13 @@ add_test(NAME backlog.cap_0270.ac05_packaged_start_smoke
         -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/cap0270-packaged-start-smoke.cmake")
 set_tests_properties(backlog.cap_0270.ac05_packaged_start_smoke PROPERTIES PASS_REGULAR_EXPRESSION "packaged start smoke: OK"
     TIMEOUT 300)
+# MG-3785: a program that Windows can't start or that crashes is reported with its status, and the caller's variables stay.
+add_test(NAME build.package_check_loader_status
+    COMMAND ${CMAKE_COMMAND}
+        "-DMG_ROOT=${PROJECT_SOURCE_DIR}"
+        "-DMG_TOOL=$<TARGET_FILE:mg_repo_check>"
+        "-DMG_STANDIN=$<TARGET_FILE:mg_package_standin>"
+        "-DMG_WORK=${CMAKE_BINARY_DIR}/repo_check/build.package_check_loader_status"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/package-check-loader-status.cmake")
+set_tests_properties(build.package_check_loader_status PROPERTIES PASS_REGULAR_EXPRESSION "package check loader status: OK"
+    TIMEOUT 300)

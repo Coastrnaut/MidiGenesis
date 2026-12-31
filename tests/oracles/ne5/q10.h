@@ -46,6 +46,7 @@ struct Window {
     std::int64_t start = 0;
     std::int64_t end = 0;
     std::string route;  // provider | offline
+    std::string role;   // the one track of the window, or "" = every track
 };
 
 struct RoleOut {
@@ -73,6 +74,7 @@ struct Answer {
     std::string requestId, bytesFile, sha, source;
     int attempt = 0;
     bool accepted = false;
+    int fromCheck = 0;  // source "check": order of the tool call that held the draft
 };
 
 struct Wire {
@@ -85,6 +87,7 @@ struct Receipt {
     std::string resultId, tool, songId, arm, draftState;
     bool deliveredBefore = false;
     std::vector<Note> notes;
+    int window = 0;
 };
 
 struct Native {
@@ -167,6 +170,10 @@ struct ReadResult {
 ReadResult readAnswer(const std::string& text, const std::string& requestId, const Song& song,
                       const std::vector<Receipt>& receipts);
 
+// q10_role_result.cpp: the same for an answer that is a role-result document; false when the text isn't one.
+bool readRoleResult(const std::string& text, const Answer& answer, const Song& song, const std::vector<Receipt>& receipts,
+                    ReadResult& out);
+
 // q10_rebuild.cpp, q10_sidecar.cpp, q10_classify.cpp
 struct Entry {
     Tuple t;
@@ -188,7 +195,7 @@ std::vector<Failure> recordCheck(const Case& c, std::set<int>& setAside);
 std::vector<Failure> sidecarCheck(const Case& c, const std::vector<std::pair<Entry, int>>& exported,
                                   const std::set<int>& checkedWindows);
 void classify(SongResult& r);
-int windowOf(const Song& s, std::int64_t tick);
+int windowOf(const Song& s, const std::string& role, std::int64_t tick);
 
 // q10_version.cpp
 struct Version {

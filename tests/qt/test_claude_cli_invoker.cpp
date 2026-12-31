@@ -13,6 +13,7 @@
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
 
 using namespace mg;
@@ -252,6 +253,26 @@ private slots:
         const auto afterCancelMs = std::chrono::duration_cast<std::chrono::milliseconds>(returnedAt - cancelledAt).count();
         QVERIFY2(afterCancelMs < 1000, QByteArray::number(qint64(afterCancelMs)).constData());
     }
+    // MG-4936: a Stop after the call was counted, while the program starts: it is ended without the text. Planted fault: the look
+    // before the text is written is gone.
+    void cancelDuringTheStartWritesNothing() {
+        QTemporaryDir tmp;
+        const QString rec = tmp.filePath("r.json");
+        ClaudeCliConfig c = fakeConfig(rec, "two_lines.jsonl", "silent_hang");
+        std::atomic<bool> cancel{false};
+        int counted = 0;
+        c.beforeStart = [&](const std::vector<std::string>&, const std::string&) {
+            ++counted;
+            cancel = true;
+            return ProviderFailure{};
+        };
+        const CliRunResult r = runClaudeCli(c, basicInvocation(), "the paid prompt", &cancel);
+        QCOMPARE(counted, 1);
+        QVERIFY(r.started && r.end == CliRunEnd::Cancelled && r.out.empty());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.message), QString("the CLI run was cancelled before the text was handed over"));
+        QVERIFY(!QFile::exists(rec) || readJson(rec)["stdin_bytes"].asInt() == 0);  // the stand-in may be ended before it writes its record
+    }
     void slowWithinLimitsCompletes() {
         QTemporaryDir tmp;
         ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "two_lines.jsonl", "slow:300");
@@ -333,6 +354,35 @@ private slots:
         rep.rows = {{"--max-turns", CliFlagClass::Optional, false, ""}, {"--effort", CliFlagClass::Optional, true, ""}};
         const CliOptionalSupport s = cliOptionalSupport(rep);
         QVERIFY(!s.maxTurns && s.effort);
+    }
+    // MG-4848: the person ends the run just as Claude Code ends by itself, with exit code 0. Only a whole answer is a result.
+    void endedAsItEnds_data() {
+        QTest::addColumn<QString>("answer");
+        QTest::addColumn<bool>("whole");
+        QTest::newRow("no result line") << "net_break_no_result.jsonl" << false;
+        QTest::newRow("a whole answer") << "success.jsonl" << true;
+    }
+    void endedAsItEnds() {
+        QFETCH(QString, answer);
+        QFETCH(bool, whole);
+        QTemporaryDir tmp;
+        const QString go = tmp.filePath("go");
+        std::atomic<bool> stop{false};
+        platform::StopKey key(stop, "", "");
+        ClaudeCliConfig cfg = fakeConfig(tmp.filePath("r.json"), qPrintable(answer));
+        cfg.extraEnv["FAKE_CLAUDE_WAIT_FOR"] = go.toStdString();
+        cfg.noOutputMs = 200;
+        cfg.onNoOutput = [&](bool spoke) {
+            if (spoke) return platform::StopKey::pressed(platform::StopKey::Press::End);
+            QFile f(go);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.close();
+            std::this_thread::sleep_for(std::chrono::seconds(3));  // meanwhile the fake answers and ends
+        };
+        const CliRunResult r = runClaudeCli(cfg, basicInvocation(), "x");
+        QVERIFY(platform::StopKey::endNow());
+        QCOMPARE(QString::fromStdString(cliRunEndName(r.end)), whole ? QString("exited") : QString("cancelled"));
+        QCOMPARE(QString::fromStdString(r.failure.code), whole ? QString() : QString("cli.ended_now"));
     }
     void credentialNameRule() {
         for (const char* n : {"ANTHROPIC_API_KEY", "anthropic_base_url", "AWS_PROFILE", "OPENAI_API_KEY", "GITHUB_TOKEN_SECRET",

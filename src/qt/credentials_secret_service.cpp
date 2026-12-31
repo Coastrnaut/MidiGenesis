@@ -5,6 +5,8 @@
 
 #include <utility>
 
+#include "midigenesis/ai/credential_guard.h"
+
 namespace mg::qt {
 
 namespace {
@@ -29,7 +31,7 @@ std::string detailOf(const SecretReply& r, const QStringList& secrets) {
 SecretServiceCredentialStore::SecretServiceCredentialStore(std::shared_ptr<SecretServiceBackend> backend) : backend_(std::move(backend)) {}
 
 std::optional<QString> SecretServiceCredentialStore::read(const QString& target) const {
-    if (!backend_) return std::nullopt;
+    if (!backend_ || mg::ai::credentialRefusal(target.toStdString())) return std::nullopt;
     SecretReply r = backend_->lookup(target);
     std::optional<QString> out;
     if (r.status == SecretStatus::Ok && !r.secret.isEmpty()) out = QString::fromUtf8(r.secret);
@@ -37,9 +39,22 @@ std::optional<QString> SecretServiceCredentialStore::read(const QString& target)
     return out;
 }
 
+Result<bool> SecretServiceCredentialStore::holds(const QString& target) const {
+    if (mg::ai::credentialRefusal(target.toStdString())) return false;  // MG-4741: as for a read, "nothing stored"
+    if (!backend_) return Result<bool>::fail("cred.secret_service_unavailable", "the desktop keyring could not be reached");
+    SecretReply r = backend_->lookup(target);
+    wipe(r.secret);
+    if (r.status == SecretStatus::Ok) return true;
+    if (r.status == SecretStatus::NotFound) return false;
+    if (r.status == SecretStatus::Unavailable) return Result<bool>::fail("cred.read_failed", "no desktop keyring can be reached; start or install one");
+    if (r.status == SecretStatus::Locked) return Result<bool>::fail("cred.read_failed", "the desktop keyring is locked; unlock it");
+    return Result<bool>::fail("cred.read_failed", "the desktop keyring could not say whether a key is stored");
+}
+
 Result<bool> SecretServiceCredentialStore::write(const QString& target, const QString& secret) {
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (!backend_) return Result<bool>::fail("cred.secret_service_unavailable", unavailableMessage());
     QByteArray blob = v.value().toUtf8();
     SecretReply r = backend_->store(target, blob);
@@ -56,6 +71,7 @@ Result<bool> SecretServiceCredentialStore::write(const QString& target, const QS
 }
 
 Result<bool> SecretServiceCredentialStore::remove(const QString& target) {
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
     if (!backend_) return false;
     SecretReply r = backend_->clear(target);
     wipe(r.secret);

@@ -80,6 +80,12 @@ target_link_libraries(workspace_lock_override_actor_check PRIVATE mg_core)
 mg_apply_flags(workspace_lock_override_actor_check)
 add_test(NAME core.workspace_lock_override_actor COMMAND mg_core_tests workspace_lock_override_actor_check)
 set_tests_properties(core.workspace_lock_override_actor PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_override_actor_check: OK")
+# MG-4688: going back by the person never changes material locked at the head (Qt-free).
+mg_test_program(mg_core_tests workspace_lock_going_back_check core_standalone/workspace_lock_going_back_check.cpp)
+target_link_libraries(workspace_lock_going_back_check PRIVATE mg_core)
+mg_apply_flags(workspace_lock_going_back_check)
+add_test(NAME core.workspace_lock_going_back COMMAND mg_core_tests workspace_lock_going_back_check)
+set_tests_properties(core.workspace_lock_going_back PROPERTIES PASS_REGULAR_EXPRESSION "workspace_lock_going_back_check: OK")
 # MG-1236: Qt-free check that a compiled version records the model label and audit id of the exchange that wrote its plan.
 mg_test_program(mg_core_tests workspace_plan_origin_check core_standalone/workspace_plan_origin_check.cpp)
 target_link_libraries(workspace_plan_origin_check PRIVATE mg_core)
@@ -370,6 +376,9 @@ target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+# MG-4362 US6: a stopped replay names the setting that differs, with the recorded and the present value.
+add_test(NAME backlog.mg_4362.replay_names_setting COMMAND mg_core_tests provider_ops_check replay_settings)
+set_tests_properties(backlog.mg_4362.replay_names_setting PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK replay_settings")
 # MG-2357: the run setup of an audit, and two runs compared only under one task contract (scripted providers).
 mg_test_program(mg_core_tests run_setup_compare_check core_standalone/run_setup_compare_check.cpp)
 target_link_libraries(run_setup_compare_check PRIVATE mg_core)
@@ -411,6 +420,16 @@ target_link_libraries(parallel_context_check PRIVATE mg_core)
 mg_apply_flags(parallel_context_check)
 add_test(NAME core.parallel_role_context_stale COMMAND mg_core_tests parallel_context_check)
 set_tests_properties(core.parallel_role_context_stale PROPERTIES PASS_REGULAR_EXPRESSION "context_stale_check: OK" TIMEOUT 300)
+
+# MG-5362: finished parts are kept as candidates when a group ends without a stored joined draft (a write fails, the draft can't
+# be read, the draft moved), and a compose whose draft moved isn't called complete. Qt-free, local work functions only.
+mg_test_program(mg_core_tests results_kept_check workspace/parallel_context/results_kept_check.cpp)
+target_link_libraries(results_kept_check PRIVATE mg_core)
+mg_apply_flags(results_kept_check)
+add_test(NAME core.parallel_results_kept COMMAND mg_core_tests results_kept_check batch)
+set_tests_properties(core.parallel_results_kept PROPERTIES PASS_REGULAR_EXPRESSION "results_kept_check batch: OK" TIMEOUT 300)
+add_test(NAME core.full_song_moved_draft COMMAND mg_core_tests results_kept_check compose)
+set_tests_properties(core.full_song_moved_draft PROPERTIES PASS_REGULAR_EXPRESSION "results_kept_check compose: OK" TIMEOUT 300)
 
 # MG-1240: draft promotion lists harmonic interference (ac1 bars 3-4 with both chord lists, planted check-off, ac2 no
 # false flags). Qt-free.

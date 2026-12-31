@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] User scenarios cover primary flows (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests) -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, 002, 004 shown (#2847, #3954, #565, #1561); test missing for SC-005: a filled row through the AI tool chart.morph and through `studio chart check` (FR-006); SC-003 is a comparison with an earlier build
+- [ ] Feature meets measurable outcomes defined in Success Criteria (right as a text, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md; open until the joint run shows its SC tests) -> undecidable, reader UU (C:/GIT/MidiGenesis-tmp/big-gate-1223/reader-uu-verdicts.tsv): SC-001, 002, 004 shown (#2847, #3954, #565, #1561); test missing for SC-005: a filled row through the AI tool chart.morph and through `studio chart check` (FR-006); SC-003 is a comparison with an earlier build 2026-12-30: `studio chart check` has its test (T030). The case for the AI tool chart.morph is written in tests/mcp/chart_cli_parity_check.cpp (a filled row is named, a full one isn't); syntax checked, not built. The line stays open until a gate has run it and a reader has judged SC-003 and SC-005
 - [x] No implementation details leak into specification (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 
 ## Notes

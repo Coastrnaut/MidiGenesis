@@ -31,7 +31,9 @@
 
 #include "accessible_naming.h"
 #include "ai_connection_flow.h"
+#include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/shell/start_screen.h"
 #include "midigenesis/shell/switcher.h"
@@ -373,6 +375,7 @@ void TestStartScreen::notShownWithSongOrSmoke() {
 void TestStartScreen::recentSongs() {
     QTemporaryDir d, songDir, gone;
     const QString missing = gone.filePath("deleted-song");
+    QVERIFY(StudioDocument::writeSongFolder(songDir.path(), "Recent", [](ws::WorkspaceService&) { return okStatus(); }).ok());
     {
         auto s = settingsOf(d);
         shell::RecentSongs r;

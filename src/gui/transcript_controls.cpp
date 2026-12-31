@@ -252,7 +252,9 @@ void TranscriptControlsDialog::deleteSelected() {
 
 void TranscriptControlsDialog::deleteAll() {
     if (readOnly_ || table_->rowCount() == 0) return;
-    if (!confirm_(tr("Delete all %1 transcripts? The music, its history, candidates and the audit records are kept.")
+    // gate 12 list, A31 (decision 476): the words approved for the Provider studio's same question
+    if (!confirm_(tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the "
+                     "audit records are kept.")
                       .arg(table_->rowCount()))) {
         setStatus(tr("Nothing was deleted."));
         return;
@@ -266,13 +268,15 @@ void TranscriptControlsDialog::deleteRecords() {
     if (readOnly_ || recordCount_ == 0) return;
     const int transcripts = table_->rowCount();
     if (!confirm_(tr("Delete all %1 records of AI exchanges and all %2 transcripts? The music, its history, candidates and what was "
-                     "spent are kept. The song then no longer tells which AI exchange an accepted score came from.")
+                     "spent are kept. The song then no longer tells which AI exchange an accepted score came from. The stored answers of the "
+                     "Claude API for this song are deleted too, also those you didn't use.")
                       .arg(qulonglong(recordCount_))
                       .arg(transcripts))) {
         setStatus(tr("Nothing was deleted."));
         return;
     }
     auto r = port_.removeRecords();
+    if (r.ok() && recordsDeleted_) recordsDeleted_();
     setStatus(r.ok() ? tr("%1 records and %2 transcripts were deleted.").arg(r.value()).arg(transcripts)
                      : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
     refresh();

@@ -15,8 +15,9 @@ and a request whose outcome is uncertain is never resent by itself. The status b
 folder, and a role's model change is named before its send.
 
 **Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
-stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
-still be found when you look for it.
+stopped (a request that had already been sent is shown as possibly charged and is never resent). AI settings then
+doesn't look for a model on this computer either, and says so. Only Connect AI and Compose with AI can still look for one, and
+they ask you first.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
@@ -46,9 +47,12 @@ the keyboard alone.
   key sends nothing. MidiGenesis lists the models the key can use, picks the newest Opus model (or the model you
   pinned in AI settings), stores the key in Windows Credential Manager, records your consent and shows
   "Connected: <model>". If storing fails, everything is rolled back. Errors never repeat the key.
-- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. After you accept AI on the start
-  screen, or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
+- **A local model (LM Studio).** Start the LM Studio server with a chat model loaded. **File > Connect AI...** and
+  the start screen first ask whether to look for a local model; nothing is contacted until you choose **Allow**. After that,
+  or when you open **AI settings**, MidiGenesis looks for LM Studio on this computer only (`127.0.0.1`, port
   1234 or your configured local port) and offers "Use local model <name>" with its context length and derived limits.
+  In Offline, AI settings says instead: "The network mode is Offline, so nothing was
+  contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect."
   Detection sends nothing to the model, and nothing changes until you confirm. A server on this computer needs no
   consent and no key.
 - **Parameters.** Context window, output limit, timeout and similar values are derived for you from what the provider
@@ -153,7 +157,9 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **When you are asked:** before the first request to Claude or any server on another computer, and to a local server
   if you ticked **Ask before contacting model servers on this computer**.
 - **What you allow:** one destination and one model, for this session or persistently. The dialog defaults to deny.
-- **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work.
+- **Revoking** cancels this window's request in flight and its queued ones. A request already on its way in another MidiGenesis
+  program is not stopped. Granting again does not restart refused work, but your next request works at once. **Revoke all**
+  covers every kind of consent (see [Withdrawing a consent](privacy-security.md#withdrawing-a-consent)).
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
@@ -171,15 +177,16 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Reserve before sending.** In a workspace project the **Create** page and the composer session first reserve the
   estimate of every attempt in one save. If a limit could be crossed, or the reservation cannot be saved, nothing is
   sent. After the answer, the reported usage replaces the reservation.
-- ***Generate > Compose...* uses the same limits.** It counts all its requests since you opened the studio, separately for
-  Claude and for a local model. When a limit is reached, nothing more is sent, the song is made offline and a message says why.
+- **All pages share one limit.** Everything the window sends counts together, on whichever page: a limit of 50 requests
+  is 50 for all of them. When it is reached, nothing more is sent, and the message names the limit, what is used and where to change it.
+  *Generate > Compose...* then makes the song offline (more under "Where the limits hold" below).
   With an open song workspace, each request is entered in the song's cost record before it is sent.
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
 - **Cost and token view** lists every attempt, except those of Claude Code and of the
-  test batch, and the remaining caps per session, role and provider. Restarting or
-  switching provider does not reset it; only an explicit renewal opens a new period.
+  test batch, and the remaining caps per session, role and provider. Each time you open the
+  studio a new period begins; the earlier ones stay in the song.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ## What is saved and when
@@ -203,14 +210,20 @@ In a song session of a workspace project:
 - **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
   window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
   If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
+- **An answer that can't be stored** stays in the action's window with its text. **Store the answer** tries again and sends nothing;
+  you can also copy the text or save a copy to a file. Of a reply that was cut off, the song stores only the reason, so copy its text first. Until the answer is stored or discarded the window sends no new request.
+  Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
+  A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
-  version, refused if the song changed meanwhile or a lock is touched.
+  version, refused if the song changed meanwhile or a lock is touched. A rejected change is kept: in **Candidate decisions**
+  you can restore it, wherever you rejected it, once its version was stored. Restoring opens it for a decision again and
+  changes neither the song nor its notes; nothing is sent.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, records the open tasks and closes the studio.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans, and in your application data folder every answer of Claude Code and of the Claude API in the tab **AI verbs**. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -223,14 +236,35 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   writes it to a file you choose. Nothing is sent again.
   Above that button the panel says whether it found e-mail addresses, file paths or keys in the answer. The file holds
   them too.
-- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
-  closing the window and closing the studio ask first while a paid answer is unsaved, also an answer to a question. If the program crashes or the power
-  fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
+- **Claude API:** the answer is stored in a file on this computer before it is shown, and the panel names that file. Only
+  when that file can't be written is the answer only in this window; then **Cancel result**, the next **Send**, closing the
+  window and closing the studio ask first.
+  When you open that song again, a notice names, once, each request whose answer could not be stored and has no record that it
+  was kept, with its time, model and cost. It says where to look first: the answer may be in the song all the same.
+  For a new song that had no folder yet, the studio names such a request at its next start or when you next make a New song with AI window, whichever comes first, and says where to look. Nothing is sent again.
   If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
-  still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
+  still asks about an answer that is only in this window. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
   open song. A line above **Send** says so in every case and names the song.
+- If the song can't store an answer of a composer session or a plan of Compose with AI, that tab shows the answer, or
+  lists the changes made from it. The studio writes a shown answer to no file; only a transcript, if you switched
+  transcripts on, may hold a copy with private data removed. Otherwise it is only in the window until you save it. The
+  next request to a model in that tab and closing the studio ask first. If the program crashes or the power fails, the
+  answer is lost, also when you paid for it.
+- An answer of a role that couldn't be used is shown in the Session tab, with the role's name. The studio itself writes
+  it to no file; but the song's record of the run can hold it, and a transcript, if you switched
+  transcripts on, a copy with private data removed. The next session or resume with a model and closing the studio ask
+  before it goes.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
 - An answer that was not used can be hidden, copied, and deleted together with its file.
+- **An earlier answer comes back (Claude API).** When you open the song again, the AI panel offers an answer you didn't use,
+  one that still fits first. The studio checks it against the song first. If it still fits, you can review it and press **Apply**,
+  as if it had just come. If the song changed, the panel says so and you can only show, copy, save or delete it. An answer that is
+  already in the song isn't offered. Nothing is sent again. An answer to a question is shown this once.
+- **Put an answer aside.** **Cancel result**, or **Put aside** in the answer area, puts a stored answer aside without asking:
+  it isn't offered again, and the panel says which file still holds it. A new **Send**, closing the window or closing the
+  studio doesn't put it aside; it is offered again next time.
+- **A new song you didn't save.** When the Claude API is the chosen AI, the next **New song with AI** window offers its answer, says how
+  many there are and names their folder. Once you store the song, that song's AI panel offers its other unused answers instead.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
@@ -252,8 +286,16 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 
 ## Interrupted work
 
-When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
+When you reopen a project with unfinished provider work, nothing is sent. The Session tab says what the interrupted run
+had sent before: how many requests were answered (the Claude API charges them; another server may), and how many have no saved answer and may have been sent and charged. It says
+"nothing was sent" only when the song's own records show it. The resume overview lists:
 
+- **Requests of the tab AI verbs whose record wasn't closed** (Claude API): shown once each time the song opens, with
+  time, model, key label and amount, grouped by what the song's spending record knows about them. The studio does not send
+  them again; see [details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api).
+- **Claude Code calls without a known end**: calls that were started and whose end was never recorded, for example because the
+  studio was stopped while Claude Code worked. Each is named once, with time, call number, model and kind. The studio does not
+  start them again.
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
@@ -357,7 +399,8 @@ You choose a mode for each song session. The run policy panel shows, before you 
 - **Autonomous.** Nothing happens before your explicit start, which records the limits (requests, elapsed time and cost)
   and what happens to results (place valid results on the draft, or hold everything for you). Before every provider
   request the limits are checked; when one is reached, no further task starts. Results go to the draft branch only.
-  Main changes only when you promote the draft.
+  Main changes only when you promote the draft. If main has changed since the window last showed it,
+  **Promote draft** names what changed and asks first; No is the default answer.
 
 In every mode locks always apply, agents never write main, and nothing is sent without consent where consent is
 required. Changing the run policy applies to future tasks only: tasks already running, waiting for review or uncertain
@@ -367,6 +410,37 @@ The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
 not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
+
+While the composer's run is going, Run controls name it, whichever session the tab showed before, and the buttons act on that run.
+**Pause** lets the request already sent finish and keeps its answer; no new request starts until **Resume**. **Cancel run** stops the
+request under way once; it may still be charged. "Run cancelled." appears once nothing is under way. Before each request the run also
+reads its saved session: when the session is cancelled, closed or can't be read, nothing more is sent. A cancelled run isn't offered by
+**Resume interrupted run**. Showing another song or branch stops the run; a paused run waits while you look at another branch. Answers that arrive after that are stored with their own song and branch. Go back there to approve them or to choose **Resume interrupted run**. While the plan of a run waits for your decision, also on another branch, **Resume interrupted run** isn't possible: approve or reject the plan first, or cancel that run.
+
+**Resume** goes on only while the song still holds the music that the run was made from; changed locks don't matter. Otherwise the run
+stays paused and Run controls say why. If you close the studio while a run is paused, the studio waits until the run has stopped and its
+answers are saved. A run with tools can go on later with **Resume interrupted run** in the Session tab: requests that were answered aren't
+sent again without asking you. When a request was sent and its answer got lost, you decide. When another model is chosen than the one the
+run worked with, the studio names both and asks first. An answer can be used again only while its request would be the same. When the tools,
+the output limit or what the model can do is not as it was, the studio names the roles that would be asked again, says whether that can cost
+money and waits for your answer. When the model can't be used, a resumed run stops there and is kept; nothing is made offline in its place.
+The same holds for a request that was sent and got no answer, because it may have been charged. The requests that were made for a role before
+count towards its call limit for the run. If none is left, the studio says so and sends nothing.
+
+A run that can cost money does not start while the records of an earlier AI run in the song can't be read. The message names the file. You
+can still start offline.
+
+If part of a song's records can't be read, MidiGenesis starts or resumes no AI run and asks for no plan in this song, because it can't tell
+which requests were already sent and may have been billed. You can still cancel or pause a run, edit, undo, save and export, and generate
+offline. What you can do: try again after a moment; close other programs that use the song's folder, such as a cloud program; if it stays,
+restore a backup as a new workspace (**File > Restore Backup as New Workspace**).
+
+If MidiGenesis says that a cancelled run could not be saved as cancelled, look at it again after a restart: when the song's records can be
+read again, **Resume** may be offered for that run. Nothing is sent by itself. Cancel the run once more if you don't want it.
+
+MidiGenesis can't notice when another program puts an older copy of a song file back. The song then doesn't know the requests that were
+sent after that copy, and **Resume** could send them again. If a cloud program keeps your songs in step, close the song before the program
+restores or replaces files.
 
 ### Routing roles to providers
 
@@ -445,6 +519,8 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 
 This table is the plan of a song session. "Compose with AI steps" adopts the plan and then runs its own list of 13 roles, in
 which the harmony, percussion, counterpoint and expression specialists are not included (MG-3517). Its last message names them.
+The approval keeps the roles that you ticked. If the generation starts later with **Start generation**, also after a restart, it uses those roles. For
+a plan whose approval names no roles, the page shows the boxes and asks you first. The lead composer then takes genre and length from the Brief tab.
 
 ### Consent
 
@@ -453,8 +529,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   as requests too.
 - **What you allow:** one destination and one model, for this session (forgotten when MidiGenesis closes) or
   persistently. The consent dialog defaults to deny.
-- **Revoking:** the request in flight is cancelled and queued requests never start. Granting again does not restart the
-  refused work; you start it again yourself.
+- **Revoking:** this window's request in flight is cancelled and its queued ones never start. A request already on its way in
+  another MidiGenesis program is not stopped. Granting again does not restart the refused work; you start it again yourself.
 - **Never on your behalf:** reopening a project, resuming a task, switching a task to another provider or choosing
   "retry" never grants consent. Only your answer in the consent dialog does. A request chain for a provider that
   needs consent but has no way to ask is refused before anything is sent (`factory.consent_missing`).
@@ -477,10 +553,40 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   the length of the text (about one token per two characters, not a count from the provider), the full output limit
   and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
   in the recorded MG-286 Claude run), so a limit can be passed by that much.
-- **Where the limits hold.** The Create page, the composer session and *Generate > Compose...* use the limits of the provider
-  studio and the reservations below. The composer session and *Generate > Compose...* count all runs since you opened the
-  studio, separately for Claude and for a local model; a changed limit does not start the count again. The connection test of
-  the Models panel follows the limits too. The tab **AI verbs** has its own count, and Claude Code its own usage limits.
+- **Where the limits hold.** Every page follows the limits of the provider studio and the request and token limits of the
+  [advanced parameters](#automatic-parameters-mg-588); the smaller value holds. All pages count together: the
+  Create page with *Vary*, *Regenerate* and edits of a selection, the tab **AI verbs**, the composer session with resumed runs, *Generate >
+  Compose...*, the connection test, the status check and the test batch. A request that is still on its way counts at its estimate, so
+  two pages never pass a limit together; the second one is refused, not kept waiting.
+  With a connected Claude model you have a limit without setting one: 50 requests and 2,000,000 tokens for all pages together.
+  Raise them in the advanced parameters if a long composer run needs more.
+  The window's count begins when you open the studio, and again when you press Start a new count. A changed limit, price,
+  account, model or song does not start it again; a composer run that is going keeps the limits it started with. A second
+  window has a count of its own, and so has a local model.
+  A paid request in a song with a song folder also counts what the song used in its earlier studio windows since the studio
+  first checked this limit, the last renewal or the last time you pressed Start a new count beside the limits, whichever is
+  latest, so closing and opening the studio makes no room (see Cost and token view below). Changing a limit never starts a new
+  count; raising one gives room. Start a new count counts the open song and this window (finished test batches included) from 0
+  again; what was spent stays spent, a request still on its way counts until its answer is there, a test batch until you get
+  its results, and the other counts stay. If the open song has no song folder, it counts all songs without one from 0 again.
+  If the studio keeps saying that the cost record for songs without a song folder can't be opened, also after a restart of the
+  computer, move that file to another place; then Start a new count works.
+  If this computer's clock was wrong, set it right; if the studio still refuses, Start a new count counts the song from 0 again.
+  When this window has the song read-only (another studio window or another program, such as the MCP server, has it open,
+  you chose Open read-only, or its file is damaged), it doesn't send the song to a model that charges per request: if another
+  window or program has the song open, send from that window, or close the window or program; then close this window too,
+  start the studio again and open the song. A damaged song stays read-only: restore a backup as a new workspace (File >
+  Restore Backup as New Workspace). Check status, the test batch, a model on this computer and Claude Code are not affected.
+  With a cost limit, a request without a known price blocks the later ones, also after you enter a price: remove the cost limit.
+  A test batch that is still open counts until you get its results, also after you open the studio and its song again.
+  When the advanced parameters cannot be read, nothing paid is sent until you connect the model again.
+  Claude Code has its own usage limits.
+- **When a limit stops a composer run**, the remaining roles work offline. The session says how many, which ones and why
+  before you approve anything, also after you close and open the studio, and the changes made offline are marked in the list.
+  Nothing is asked again by itself. A run that you continued with
+  **Resume interrupted run** stops at the limit instead: nothing is made offline, the session says so, and you can resume it again
+  when the limit allows requests. Answers that the song already holds are used even when the run has no calls left. If a role needs
+  another request then, the run stops there and names the role. If a request got no answer, Resume asks you first whether to send it again.
 - **Reserve before sending.** With a workspace project, every other attempt first reserves its preflight estimate (one
   request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
   If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
@@ -491,8 +597,14 @@ which the harmony, percussion, counterpoint and expression specialists are not i
   of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
-  include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
-  explicit renewal opens a new period, and the old period stays listed.
+  include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your
+  limits: a paid request counts what the song used in all its studio windows since the studio first checked this limit, the
+  last renewal or the last Start a new count, whichever is latest. Requests to Claude and to a local model are counted apart. Songs without a song folder share one count,
+  which goes on after a restart. A song folder that you make later starts its own count at 0. The test batches of the Provider studio keep their own count. Only an
+  explicit renewal opens a new period, and the old period stays listed; the studio itself has no renewal action, so in the
+  studio the way to count again from 0 is Start a new count. A copy of the song folder carries what the song had used and then
+  counts on its own, so each copy has the remaining room again; restoring an older backup of the song brings back its older
+  count, without the requests made after the backup.
 - **Estimates only.** Your provider's own console is the authoritative bill.
 
 ### What is saved and when
@@ -504,7 +616,7 @@ This is the actual behaviour of a song session in a workspace project.
 | You assign a task to a role and provider | The assignment, in the task's assignment history | The task with its provider profile |
 | Before a request is sent | The request intent, its budget reservation and a journal entry, in one save; if saving fails, new requests pause (`ws.journal.persistence`) | Nothing is sent until this save succeeds |
 | The request is sent | A dispatch mark, saved before the request leaves | The task is running |
-| An AI verb request (Create, Ask, Section edit, Global change) is sent | On the Claude API route: its budget reservation and dispatch mark in the song's provider ledger, saved before it leaves. On the Claude Code route: one line in the song's `calls.jsonl`. Neither keeps a journal entry (MG-4610) | The send's outcome in the AI panel |
+| An AI verb request (Create, Ask, Section edit, Global change) is sent | On the Claude API route: its budget reservation and dispatch mark in the song's provider ledger, saved before it leaves. On the Claude Code route: one line in the song's `started.jsonl` before Claude Code starts, and one in its `calls.jsonl` when the call ends. If either route can't save the record of a finished call, the panel says so and sends nothing more until it is saved. Neither keeps a journal entry (MG-4610) | The send's outcome in the AI panel |
 | A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
 | A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
 | An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |
@@ -517,7 +629,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
 project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
-briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of refused and unfinished plans are kept in the song, and every answer of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -605,6 +717,7 @@ Each row names where the statement is implemented and a test that covers it (che
 | Autonomous mode records limits at an explicit start | `include/midigenesis/orchestration/autonomous_mode.h` | `AutonomyLimits` | `core.autonomous_mode` | `orch.auto.not_started`, `orch.auto.limit` |
 | Autonomous result handling: stage valid or hold all | `include/midigenesis/orchestration/autonomous_mode.h` | `AcceptancePolicy` | `test_autonomous_sqlite` | - |
 | Run policy changes apply to future tasks only | `include/midigenesis/orchestration/run_policy.h` | `class RunPolicyService` | `tests/gui/test_run_policy_panel.cpp::boundariesMilestonesFutureOnlyReopen` | - |
+| Run controls stop the run that is sending; its saved session is checked before each request | `include/midigenesis/orchestration/run_send_gate.h` | `class RunSendGate` | `tests/gui/test_run_controls_stop_sends.cpp::cancelInTheFirstRequest` | - |
 | Session controls and save & close | `include/midigenesis/orchestration/session_controls.h` | `saveAndClose` | `tests/gui/test_session_controls_bar.cpp::lifecycleCloseReopen` | - |
 | Routing precedence task > role > default | `include/midigenesis/orchestration/routing.h` | `enum class RouteSource { Default, Role, Task }` | `tests/unit/test_role_routing.cpp::precedenceAndSources` | - |
 | Offline-only roles cannot be routed to a provider | `src/orchestration/routing.cpp` | `mayUseProvider` | `tests/unit/test_role_routing.cpp::defaultAppliesOnlyToProviderRoles` | `routing.role_offline_only` |
@@ -742,9 +855,10 @@ Status checks and model lists are not exempt, because they contact the server to
 Composing asks you with the consent dialog. A check or model list that has no consent is refused, and the reason is
 shown.
 
-When you revoke consent, the request in flight is cancelled and queued requests never start. Granting consent again
-does not reopen work that was already refused. That work starts again only when you start it. A "this session"
-answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
+Revoking cancels this window's request in flight and its queued ones. A request already on its way in another MidiGenesis
+program is not stopped; a running Claude Code request of this window is stopped too. A line below the buttons says what was
+taken back, and why if it could not be stored. Granting consent again does not reopen work that was already refused. That work starts again only
+when you start it, and it works at once, without a restart. A "this session" answer is forgotten when MidiGenesis closes. Reopening a project or resuming a task never grants consent on your
 behalf. Only your answer in the consent dialog does, which the architecture check enforces (rule
 `consent-grant-user-sites-only`).
 
@@ -792,9 +906,14 @@ Errors are typed, and none of them repeats the key:
 | cancelled | You stopped the check. Nothing was stored. |
 | pinned model unavailable | The pinned model is not listed for the key, or retired. Nothing was stored; pin another model or clear the pin. |
 
-With a pinned model, an answer is kept only when it names exactly that model. An answer from another model
-(`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not kept;
+With a pinned model, an answer is used only when it names exactly that model. An answer from another model
+(`connect.served_model_mismatch`) and an answer that names no model (`connect.served_model_not_reported`) are not used;
 the window then sends nothing more until you connect again. The tokens of that answer still count, because it was billed.
+When the model that answered has no price in your price table, or gave no name, the highest possible cost of the request counts.
+This also holds for a batch. The chosen model's name with a date behind it costs the chosen model's price.
+The answer is kept: under "Refused AI answers" in AI activity, behind "Show refused plan", in "Kept AI plans", or in the
+window that asked. The message names both models; the list "Kept AI plans" shows only the date and time. Nothing of the answer
+reaches the song unless you use it.
 Two routes do not have this check yet: a batch of requests and Claude Code.
 
 Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
@@ -829,8 +948,8 @@ profiles keeps its name and means declared capabilities.
 | Effort | medium, when the model offers it | not sent |
 | Structured output, tool use | from the model list; on | the server's flags; on |
 | Timeout | 120 s | 60 s plus the output limit at 40 tokens per second, 300 to 900 s |
-| Requests per session | 50 | no limit |
-| Tokens per session | 2,000,000 | no limit |
+| Request limit (window and song) | 50 | no limit |
+| Token limit (window and song) | 2,000,000 | no limit |
 
 Why the local output limit is larger: a local reasoning model spends most of its output on reasoning before it answers.
 In the measured MG-375 runs the owner's local model at a 66,048-token context often filled an 8,192-token limit, so a
@@ -933,7 +1052,12 @@ wrapped around any provider:
   `limit_exceeded` (`budget.requests`, `budget.cost`, ...).
 - **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
   provider reported (input, cache creation, cache read and output), priced with your prices. Only
-  when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".
+  when the provider reports no usage is the preflight estimate counted, labeled "usage not reported".
+  A compatible server's usage counts only when it has both numbers, input and output; if one is missing,
+  the estimate is counted, or that number when it is higher.
+- **A limit isn't exact.** What is held for a request before it is sent, and what is counted when no
+  usage comes back, are estimates. A request can cost more than was held for it; the next one is then
+  measured against the higher amount.
 - **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
   prices from your provider's pricing page (for Claude: the official pricing page) for the exact
   model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
@@ -948,8 +1072,16 @@ wrapped around any provider:
   count as this approval. Loopback servers (LM Studio) and scripted mocks are not billable.
 - **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the preflight estimate,
   labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
-  Error responses with no usage are counted as requests and assumed not billed. The ledger holds
-  counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
+  An error response with no usage is counted as a request. Some errors cost nothing, because the service
+  refused the request before it ran:
+  - HTTP 401, 402, 403, 404, 413 and 429;
+  - HTTP 400 from Claude's own address;
+  - HTTP 400 from another address, when it names a spend limit or the context length.
+
+  Claude also doesn't bill a failed request of a batch, so it costs nothing at Claude's own address. After every
+  other error (500, 529, a lost connection, an error inside a started answer) the estimate is counted, because
+  nobody knows the cost. When an error names tokens, the estimate is counted, or the tokens when they cost more.
+  The ledger holds counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
   is the authoritative bill.
 - **Rate limits (HTTP 429).** A retryable rate limit is retried at most `maxRateLimitRetries` times
   (default 2, maximum 5), after the provider's `retry-after` (or 1 s when none is given), only while the
@@ -957,7 +1089,9 @@ wrapped around any provider:
   attempt: no retry is hidden. A spend-limit 429 (`enforced_spend_limit_reached`, no `retry-after`)
   and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
   within about 10 ms. **The studio sets the number of repeats to 0:** after a rate limit the request fails with its reason,
-  and you start it again.
+  and you start it again. When the provider named a wait, your next request on this connection leaves only when that time has
+  passed. Until then the page (AI song, composer session, AI verbs, or the window of an AI action) says how many seconds it still waits and that the request has not been sent; Cancel then costs nothing. A wait longer than `maxRetryWaitMs` is not sat out: the request is refused with the seconds
+  left, nothing is sent, and you can choose Retry this step again.
 
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
 limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
@@ -1097,8 +1231,8 @@ under its own license; MidiGenesis neither ships nor downloads models.
    (`reasoning_tokens`) is shown in the budget ledger because it is part of the output. Give such models a
    generous output limit: if the limit is used up before any answer, the result is a typed
    `response.truncated` failure telling you to raise it.
-7. If you enabled **Require Authentication** in LM Studio, store the token in the provider settings.
-   It is kept in the Windows Credential Manager under `MidiGenesis/compatible-token/<host>:<port>`,
+7. If you enabled **Require Authentication** in LM Studio, its token is read from the Windows Credential Manager;
+   the studio has no field for it yet. It is kept there under `MidiGenesis/compatible-token/<host>:<port>`,
    sent as `Authorization: Bearer`, and removed from every error text. Without it the server's 401
    becomes an `authentication` failure telling you to add the token.
 
@@ -1109,8 +1243,12 @@ Studio's model list (`/api/v1/models`, then `/api/v0/models`, then `/v1/models`)
 embedding models, and offers "Use local model <name>" for the first loaded chat model together with its loaded
 context length and derived limits (for example `qwen/qwen3.8-27b` loaded with 66048 tokens: context 66048, output
 limit 16384, timeout 5 minutes). Nothing is sent to the model by detection and nothing changes until you confirm the
-offer; then the values above become your local provider settings and stay editable. If the server needs a token,
-lists several models without a loaded state, or answers in an unexpected way, the AI settings say so.
+offer; then the values above become your local provider settings and stay editable. This look never sends a
+stored token. If a server needs one, the AI settings name its address; when a token is stored for exactly that
+address, *Use detected model* asks that server again with it. If a server lists several models without a loaded
+state, or answers in an unexpected way, the AI settings say so. In Offline,
+AI settings says: "The network mode is Offline, so nothing was
+contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect."
 
 A server on this computer needs no consent and no API key. A server elsewhere is used only when you
 choose it explicitly: an approved private-network profile (LM Studio's "Serve on Local Network") or
@@ -1133,12 +1271,15 @@ reasoning token count is.
 1. Load the model of your choice in LM Studio and start the server. Check that it is listed:
    `curl -s http://127.0.0.1:1234/v1/models`.
 2. Build (`cmake --build --preset windows-msvc-release --target hybrid_run`) and run with the Qt `bin`
-   directory on `PATH`:
+   directory on `PATH`. A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`, so set it for
+   this run and clear it afterwards:
 
    ```powershell
+   $env:MG_NO_LIVE_CALLS = '0'
    build\windows-msvc\Release\mg_qt_tests.exe hybrid_run --model qwen/qwen3.8-27b `
      --endpoint http://127.0.0.1:1234/v1 --out-root .autonomy\evidence\MG-128\real-run `
      --revision (git rev-parse HEAD)
+   Remove-Item Env:MG_NO_LIVE_CALLS
    ```
 
    Options: `--max-tokens` (default 4096, the structured plan request cap), `--timeout-s` (default 900),
@@ -1164,6 +1305,11 @@ side by side. It spends the owner's tokens: run it once, only inside an approval
 
 Hard limits, enforced in code and covered by `test_provider_smoke` on loopback mocks:
 
+- Approval: `--authorization FILE` names an approval record (`mg.auth/1`) for the command `provider-smoke`, the model used and
+  the share given with `--share`, with a cap of at least 0.50 USD. A record is good for one start: the tool writes
+  `<authorization_id>.used` into the folder `used-approvals` of the user's MidiGenesis Studio data and refuses the record, or a
+  copy of it, the next time. Without a fitting record the tool stops with exit code 3
+  before it reads the key file, and nothing is sent.
 - Claude endpoint: HTTPS, exactly `api.anthropic.com`, port 443, approved-remote network mode with only that
   host allowlisted. Anything else is refused before any connection.
 - Key: the first account of the key file given with `--key-file`, loaded only through the app's key-file
@@ -1171,16 +1317,21 @@ Hard limits, enforced in code and covered by `test_provider_smoke` on loopback m
   addresses never reach the console, logs or evidence (the evidence says "account 1").
 - Requests: one model listing (`GET /v1/models?limit=100`), then at most two plan requests (the plan and
   one repair turn), each capped at 2048 output tokens with reasoning effort `low`. Nothing is sent after
-  that. Only `claude-opus-5-5` (or a dated snapshot of it) is accepted; if it is not listed, the run stops
+  that. Only `claude-opus-5-5`, the model of the approval record, is used; if it is not listed, the run stops
   before any plan request.
 - Consent is granted for this session only, for exactly that host, provider and model. The budget has no
   automatic retries. A failure (authentication, rate or spend limit, 4xx) is recorded as the typed failure and
   the section stops.
 - Local model: loopback only, `qwen/qwen3.8-27b`, MG-128 settings (4096 output tokens, 900 s timeout).
+- A test runner refuses real models unless `MG_NO_LIVE_CALLS` is exactly `0`. Set it for this run only: `0` also lets the run use
+  your stored keys.
 
 ```powershell
-build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --key-file C:\path\to\claude-api.txt `
+$env:MG_NO_LIVE_CALLS = '0'
+build\windows-msvc\Release\mg_qt_tests.exe provider_smoke --authorization C:\path\to\approval.json --share engineering `
+  --key-file C:\path\to\claude-api.txt `
   --out-root .autonomy\evidence\MG-181\real-smoke --revision (git rev-parse HEAD)
+Remove-Item Env:MG_NO_LIVE_CALLS
 ```
 
 Results go to `<out-root>/<UTC timestamp>/`. `evidence.json` and `summary.md` hold the listed model ids,
@@ -1188,7 +1339,7 @@ the response model, request ids, usage (input, output, cache write and read, rea
 timings, outcome (accepted, repaired or fallback), plan and MIDI SHA-256, and the cost. The cost reads
 "price not configured" unless prices were entered. The run directory also holds conformance next to the
 algorithmic baseline, the owner approvals, a plain audit per provider (no transcript) with an offline replay
-check, and the key-material scan result. Exit codes: 0 completed, 3 a section blocked, 4 tool error.
+check, and the key-material scan result. Exit codes: 0 completed, 3 no fitting approval or a section blocked, 4 tool error.
 
 ### Privacy and retention (MG-179)
 
@@ -1237,7 +1388,7 @@ signatures and binary bytes are refused (`privacy.raw_media`) before anything is
 
 **Response isolation (MG-489).** Everything a model returns is untrusted data. A layer of every provider chain, just inside
 the two record layers (MG-4612), checks each response before any musical code sees it, and denies it with a typed,
-non-retryable failure. The records keep the denial (its code, usage, model and request id) but none of its words:
+non-retryable failure. The records of the song keep the denial (its code, usage, model and request id) but none of its words:
 
 | Code | When |
 |---|---|
@@ -1248,7 +1399,9 @@ non-retryable failure. The records keep the denial (its code, usage, model and r
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used or sent on. In the AI panel you still see it as plain text, because you paid for it. An answer
+of the Claude API is also kept as a file in the folder `claude-api`, like every paid answer of that route; a denied answer of Claude
+Code is in no file, so its words are gone when you close the panel. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
@@ -1284,7 +1437,7 @@ depend on your own agreement: check the source. A local server keeps data on thi
 own settings; for another approved server MidiGenesis cannot know its retention.
 
 **What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
+and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused and unfinished plans are kept in the song all the same, and the answers of Claude Code and of the Claude API in the tab **AI verbs** in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
@@ -1380,7 +1533,8 @@ number, exchange, saved and expiry times (UTC) and encrypted size. The text is n
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
 dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
-there are; **Delete all records...** removes them all together with every transcript. A portable archive leaves both out
+there are; **Delete all records...** removes them all together with every transcript. The stored answers of the Claude API for
+this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song. A portable archive leaves the records and the transcripts out
 by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
@@ -1432,11 +1586,15 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   stores it in the Windows Credential Manager (the field is cleared afterwards). *Test key* checks the stored key with
   Claude through the one-step connect check (MG-587); until that check is available the page says the key is stored but
   untested and sends nothing. *Remove key* deletes the Credential Manager entry and reads it back: the page says
-  "deleted" only when the entry is really gone, otherwise it reports the failure.
+  "deleted" only when the entry is really gone, otherwise it reports the failure. If you chose a key file, Claude can still
+  use its account after that; the page names the file and offers *Stop using the key file*. That forgets the file's path and
+  account in MidiGenesis; the file itself, with its keys, stays where it is.
 - **Local model on this computer.** Address (127.0.0.1, ::1 or localhost only), model id and context length; *Detect*
-  looks for a running LM Studio (MG-589, also once when the page opens) and *Use local model <name>* applies the
+  looks for a running LM Studio (MG-589, also once when the page opens; in Offline the page says instead: "The network mode is Offline, so nothing was
+  contacted. To look for a local model, choose another mode in Models > Network mode, then press Detect.") and *Use local model <name>* applies the
   detected model and its parameters; *Remove local connection* clears these settings and deletes the server's optional
-  token. Removing one connection never touches the other.
+  token. If the token can't be deleted, the page says that it is still stored, the connection is switched off and the
+  address stays, so that you can try again. Removing one connection never touches the other.
 - **What is sent and to whom.** Generated from the payload policy actually used for requests: who receives them
   (nobody when offline; Anthropic for Claude; the local server, which stays on this computer), what is sent (a musical
   summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
@@ -1540,16 +1698,31 @@ The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more 
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
 checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
-does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
-the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
+(or a key that differs from one you gave) does not replace it. The status names both values, and each has a box "Use the plan's
+...", which is off at first. Type the plan's value in the Plan editor and the box goes on; type the brief's and it goes off; a click
+on the box decides again. A value of your own that is neither of the two is always used, whatever the box says. The line above
+**Approve plan and generate** names each of these values and whose it is, and the approval record keeps it. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
 You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
 and nothing is stored or generated.
 
+**Which plan Approve uses.** A line on the Compose with AI page says it before you press. It is what the Plan editor shows, saved
+or not, as long as it comes from the AI's plan that waits for your review. A plan that you save there stays linked to the AI's
+plan: when you open the song again and choose Compose with AI, the plan that you saved last for it is back in the editor.
+If the editor holds another plan (**New plan**, a plan from the brief, another plan of the list, or one saved by an older version), or
+if you rejected your saved plan, approval stops, says why, and nothing is started or sent. **File > Compose with AI** brings the
+AI's plan back with your saved edits; an unsaved plan in the editor is replaced. **Edit plan** in the Plan card opens the AI's own plan
+when your saved one can't be used.
+
+Not every field of the Plan editor changes this song. The name, the key, the tempo, the metre and the sections (name, bars, order)
+do. The prompt, genre, mood, target duration, instruments, constraints and the boxes of **Work to plan** don't: the AI has already
+written its plan. If you change one of them, a line on the Compose with AI page names it before you press Approve. To have such a
+change used, change the brief and ask for a new plan.
+
 The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
-`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays; where your key and the plan's differ, the box decides. Any other text,
 such as `E and dark`, is refused.
 
 A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:
@@ -1592,7 +1765,8 @@ length against the loop and the section, bar sums and bar-line crossings, theme 
 chords, duplicate names and the MIDI channel budget. Each finding has a fix hint. Lint errors exit 5; warnings alone
 exit 0; the lint never changes the plan. Each problem is listed once, and the run ends with one summary line whose
 counts cover the validation and lint lines above it. A directive that cannot change the notes (for example
-`ENERGY a TO a`) is reported as `lint.directive.no_effect`.
+`ENERGY a TO a`) is reported as `lint.directive.no_effect`, and a `CADENCE` that no track realises as
+`lint.harmony.cadence_not_realised`.
 
 ```console mg-verify host=windows,linux,macos
 $ midigenesis mgl validate examples/morning_canon.mgl --lint

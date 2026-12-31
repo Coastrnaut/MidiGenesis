@@ -39,6 +39,7 @@ if(TARGET mg_evidence)
     target_link_libraries(run_all_skips PRIVATE mg_core mg_test_harness hb_test_support)  # mg_core: reproduce_track.h includes its JSON
     mg_apply_flags(run_all_skips)
     foreach(_mg_r6x IN ITEMS "skips_sealed sealed" "skips_paid paid" "named_sealed_refused named"
+                             "left_out_recorded recorded"
                              "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts"
                              "reproduce_nothing_compared nothing")
         separate_arguments(_mg_r6x)
@@ -57,6 +58,38 @@ if(TARGET mg_evidence)
     add_test(NAME evidence.run_all_resume_rerun_all COMMAND mg_core_tests run_all_resume rerun_all ${_mg_hb_args})
     set_tests_properties(evidence.run_all_resume_rerun_all PROPERTIES LABELS evidence TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "run_all_resume_rerun_all: OK")
+    # MG-5366: a --dev-bin resume of a registered run's folder, or of one whose kind can't be told, is refused and changes no file.
+    add_test(NAME evidence.run_all_resume_kind COMMAND mg_core_tests run_all_resume kind ${_mg_hb_args})
+    set_tests_properties(evidence.run_all_resume_kind PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "run_all_resume_kind: OK")
+    # MG-5367: a --bin-root resume of a folder that holds results of a development run is refused and changes no file.
+    add_test(NAME evidence.run_all_resume_registered COMMAND mg_core_tests run_all_resume registered ${_mg_hb_args})
+    set_tests_properties(evidence.run_all_resume_registered PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "run_all_resume_registered: OK")
+    # MG-5368: a run is ended by force at every point that the program names (before each journal record, inside each record, in each
+    # file and while an entry works) and resumed: nothing finished is lost or started again. The entries are this program itself.
+    mg_test_program(mg_core_tests run_all_stops "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_stops/run_all_stops.cpp")
+    target_link_libraries(run_all_stops PRIVATE mg_test_harness hb_test_support)
+    target_include_directories(run_all_stops PRIVATE "${PROJECT_SOURCE_DIR}/tests/r6/pipeline/resume")  # journal_common.h
+    mg_apply_flags(run_all_stops)
+    foreach(_mg_stop IN ITEMS "between_records between" "in_record record" "in_file file")
+        separate_arguments(_mg_stop)
+        list(GET _mg_stop 0 _mg_stop_name)
+        list(GET _mg_stop 1 _mg_stop_mode)
+        add_test(NAME evidence.run_all_stopped_${_mg_stop_name}
+                 COMMAND mg_core_tests run_all_stops ${_mg_stop_mode} --mg-evidence "$<TARGET_FILE:mg_evidence>"
+                         --midigenesis "$<TARGET_FILE:midigenesis>" --source "${PROJECT_SOURCE_DIR}" --stand-in "$<TARGET_FILE:mg_core_tests>")
+        set_tests_properties(evidence.run_all_stopped_${_mg_stop_name} PROPERTIES LABELS evidence TIMEOUT 600
+                             PASS_REGULAR_EXPRESSION "run_all_stops_${_mg_stop_mode}: OK")
+    endforeach()
+    # MG-5369: a self-check with development programs, or without any, keeps a registered run's record and only prints its result
+    mg_test_program(mg_core_tests selfcheck_keeps "${PROJECT_SOURCE_DIR}/tests/evidence/selfcheck_keeps/selfcheck_keeps.cpp")
+    target_link_libraries(selfcheck_keeps PRIVATE mg_test_harness hb_test_support)
+    mg_apply_flags(selfcheck_keeps)
+    add_test(NAME evidence.selfcheck_keeps_record
+             COMMAND mg_core_tests selfcheck_keeps --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --source "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(evidence.selfcheck_keeps_record PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "selfcheck_keeps: OK")
     # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
     # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
     mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
@@ -222,13 +255,12 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 endif()
 
 # MG-791: hashed evidence bundle (evidence.py bundle/verify), MG-789: crash-resumable journal
-# (run-all --resume; the kill-point census kills the orchestrator's process tree at 60 seeded points), MG-790:
+# (run-all --resume), MG-790:
 # pipeline self-check (evidence.py selfcheck; preflight probe polls the studio CLI's endpoints). Planted roots and the
 # slot binaries only; offline, never of record.
 # Tests: governance.r6_bundle_canonical, governance.r6_bundle_verify, governance.r6_bundle_volatile_split,
-# governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
-# governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
-# below) and governance.r6_journal_kill_points.
+# (the programs r6_selfcheck_preflight, _postflight and _planted are no longer registered as tests; the self-check's are
+# evidence.r7_selfcheck and evidence.selfcheck_keeps_record). The journal's stop-and-resume tests are evidence.run_all_stopped_* above (MG-5368; the governance.r6_journal_* ones were retired).
 # MG-970: the bundle and self-check harnesses are C++ programs running `mg_evidence bundle write|verify`, `run-all` and
 # `selfcheck` as subprocesses (converted from tests/r6/pipeline/{bundle,selfcheck}/test_<name>.py; zips read and written
 # with the test-only tests/r6/hb/hb_zip); same names, labels, timeouts and pass patterns.

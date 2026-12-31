@@ -58,6 +58,13 @@ mg_apply_flags(mg4400_earlier_answers_check)
 add_test(NAME backlog.mg4400.ac01_answers_listed_core COMMAND mg_core_tests mg4400_earlier_answers_check)
 set_tests_properties(backlog.mg4400.ac01_answers_listed_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4400_earlier_answers_check: OK" TIMEOUT 300)
 
+# MG-4448: an answer that could not be stored is handed over and stored later, once, on the version it was made for.
+mg_test_program(mg_core_tests mg4448_unstored_answer_check core_standalone/mg4448_unstored_answer_check.cpp)
+target_link_libraries(mg4448_unstored_answer_check PRIVATE mg_core)
+mg_apply_flags(mg4448_unstored_answer_check)
+add_test(NAME core.mg4448_unstored_answer COMMAND mg_core_tests mg4448_unstored_answer_check)
+set_tests_properties(core.mg4448_unstored_answer PROPERTIES PASS_REGULAR_EXPRESSION "mg4448_unstored_answer_check: OK" TIMEOUT 300)
+
 # MG-4131: an AI answer is judged with the tuning of its song (tuned_answer_check); a refused answer that was received says why
 # in words and is kept (refused_answer_check). Scripted MOCK answers only.
 foreach(_ta_program tuned_answer_check refused_answer_check)
@@ -78,6 +85,10 @@ foreach(_ta "ac01_every_route;tuned_answer_check;routes" "ac02_ranges_as_before;
     set_tests_properties(backlog.mg_4131.${_ta_name} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_ta_program} ${_ta_mode}: OK" TIMEOUT 300)
 endforeach()
+
+# MG-4969: the answer of another model than the pinned one is kept as a refused answer.
+add_test(NAME backlog.mg_4969.other_model_notes_kept COMMAND mg_core_tests refused_answer_check other_model)
+set_tests_properties(backlog.mg_4969.other_model_notes_kept PROPERTIES PASS_REGULAR_EXPRESSION "refused_answer_check other_model: OK" TIMEOUT 300)
 
 # MG-4148: a steered Regenerate or Vary stays in the range of the instrument, and a preview in which nothing changes says why.
 mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)

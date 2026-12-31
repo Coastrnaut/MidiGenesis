@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] User scenarios cover primary flows (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: SC-001 "every route's record names 2 repeats": the studio's cell record is only tested with 0 (test_claude_cli_provider.cpp:101-104), and the panel test plants its note itself (test_ai_verbs_gui.cpp:115), so a cell recor)
+- [x] Feature meets measurable outcomes defined in Success Criteria (independent reader, 2026-12-30: yes, with its limit, the plants ran at 51bfb0a541 and not on today's code: C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d, after C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md; before that: wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: SC-001 "every route's record names 2 repeats": the studio's cell record is only tested with 0 (test_claude_cli_provider.cpp:101-104), and the panel test plants its note itself (test_ai_verbs_gui.cpp:115), so a cell recor)
 - [x] No implementation details leak into specification (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 
 ## Notes

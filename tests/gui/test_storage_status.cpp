@@ -69,9 +69,11 @@ private slots:
         QCOMPARE(warned.count(), 1);
         label.refresh();
         QCOMPARE(warned.count(), 1);
+        QCOMPARE(label.property("mgStatusStepsAsideRank").toInt(), -1);  // MG-5359: a warning never makes room for a notice
         space = ws::kDefaultMinFreeBytes;  // at the margin: no warning
         label.refresh();
         QVERIFY(!label.low());
+        QCOMPARE(label.property("mgStatusStepsAsideRank").toInt(), 1);
         QVERIFY(label.text().startsWith("Space: "));
         space = 1000ull;
         label.refresh();

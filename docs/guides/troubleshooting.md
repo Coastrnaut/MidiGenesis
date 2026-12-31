@@ -65,16 +65,74 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Each studio window writes a journal of its own. A second window uses `recovery-2.mgj`, the next one `recovery-3.mgj`, and so
+  on up to 99. No window offers, writes or deletes the journal of a window that is still open.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
+  as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
   the discarded song is deleted once the other song is open. After **Cancel** it stays.
+
+**A plan that Claude had already sent** is not lost when the studio stops, when you cancel late or when the song could not be
+made. **Generate > Kept AI plans...** lists it. **Make the song from this plan** sends nothing.
+
+**Compose puts its song only in the place of the song it was made for.** When you opened another song, switched the branch or
+changed the song meanwhile, or a lock is in the way, the open song stays as it is. **Generate > Use the composed song** puts the
+composed one in place. It is kept until you compose again or close the studio. While a recording runs or waits for your decision, a
+composed song is kept in the same way and a second one isn't composed; the notice says where the first one is.
+
+## "Another program has it open"
+
+OneDrive, a virus scanner or a backup program opens a new file for a moment. On Windows that stops every other program from replacing the file.
+MidiGenesis therefore tries again: for up to 2.5 seconds in a batch and for a quarter of a second in a window. If the file is still
+held, the message names it. The old file stays as it was. Close the other program, or wait until it is done, and save again.
+
+A song batch waits longer. When it can't check or renew its `runner.lock`, no new song starts, and the songs under way go on. After 120
+seconds the batch stops and says why. The songs so far are saved; start the run again when the file is free. If the message says that the
+file is damaged and can't be read, no other program holds it: check that no other batch runs in this folder, delete `runner.lock`,
+then start the run again.
+
+A folder that isn't synced avoids these holds.
+
+## An older version of MidiGenesis doesn't open my song any more
+
+The song was upgraded by a newer version. The studio asks **Upgrade this song?** before it does that; a command that writes to the song or
+makes a backup or an archive of it upgrades without a question and says so in one line. An upgraded song can't be changed back.
+Before the upgrade, a copy of the song file is kept in the song's folder, in `migration-backups`, in a folder of its own. That folder's
+name begins with both version numbers, for example `pre-v11-to-v12-`, and it holds two files. MidiGenesis never deletes it.
+
+To go on in the older version, make a new song from that copy **with the older version**. The new folder must lie outside the song's
+folder. Leave the copy's folder as it is, with both of its files.
+
+This needs an older version from 22 December 2026 or later. An earlier one says `unknown backup manifest schema` and makes nothing; keep
+the copy and the upgraded song as they are.
+
+- In its studio: **File > Restore Backup as New Workspace...**, then the folder of the copy and a new folder for the song. If it shows a
+  list first, choose *A backup folder that I choose*.
+- Or with its command line, where `COPY` is the folder of the copy and `NEWDIR` is a folder that doesn't exist yet:
+
+  ```powershell
+  midigenesis_ws restore COPY --into NEWDIR
+  ```
+
+Don't use the newer version for this: the song that it makes from the copy is upgraded too.
+
+What the copy doesn't hold: everything that you changed after the upgrade, and the other files of the song's folder, such as its `backups`
+and `kept-edits`. The upgraded song keeps all of that and stays as it is, so you can still open it in the newer version.
+The library may list both songs, because they have the same identity; step 7 of the
+[restore procedure](../architecture/README.md#restore-procedure) says how to choose one.
 
 ## Library database
 
@@ -91,11 +149,14 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 ## Provider call log
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
+- Three routes keep a file of the same name of their own: Claude Code in its data folder (`claude-cli`), a song batch in its run
+  folder, and the command-line critic (`studio critique`) in the settings folder, next to `consent-store.json`.
 - Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
   model. It holds no prompt, answer, key or file path, and no server address: only the kind of provider is named.
 - The file can be moved, renamed or copied while the studio is closed. The studio starts a new file on the next request.
 - The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
   is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
+  A song batch then stops (`factory.call_log_unwritable`); the songs it had not started stay unstarted.
 - A damaged line does no harm: the other lines stay readable and new ones are added after it.
 
 ## Layout and settings
@@ -218,13 +279,22 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
-- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
-  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Each studio window writes a journal of its own. A second window uses `recovery-2.mgj`, the next one `recovery-3.mgj`, and so
+  on up to 99. No window offers, writes or deletes the journal of a window that is still open.
+- While the document has unsaved changes, the studio saves a snapshot every 60 s, unless the song is the same as in the last
+  one. Each record carries a SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- Above 64 MiB the journal is cut down to the last two snapshots.
+- If the studio finds a journal that gives no song, the status bar names the file and the reason. The file is moved aside, unchanged,
+  as `recovery.unreadable-<date and time>.mgj` beside it, and the studio goes on with a new journal, so a later crash is still offered.
+  Delete the moved file if you don't need it. If another program has the journal open, it stays where it is and the next start tries it
+  again.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
   state?* **Yes** (the default) restores the newest valid snapshot and the status bar says so. **No** (also
   Escape or closing the prompt) keeps the journal exactly as it is and offers it again at the next
   start. **Discard** asks once more and deletes the journal only when you confirm (tested by `test_studio` and
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
+  If there are several journals (`recovery-<number>.mgj` beside the usual one), the studio offers the one written last. The others
+  stay, the status bar names them, and a later start offers them.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
 - When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of

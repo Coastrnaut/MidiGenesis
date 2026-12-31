@@ -3,17 +3,21 @@
 // MG-3838: full_flush <work> (the macOS full flush and its planted fsync-only case) | cut_off <work> (a write stopped by a
 // file size limit).
 //   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work> | midi_digest <work>
+#include <algorithm>
 #include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <string>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/fs.h"
@@ -28,6 +32,15 @@
 #if !defined(_WIN32)
 #include <csignal>
 #include <sys/resource.h>
+#include <unistd.h>
+#else
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #endif
 
 namespace {
@@ -63,7 +76,7 @@ std::string readFile(const fs::path& p) {
     return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
 
-// Temporary files of `target` left in its folder (".<name>.<pid>-<n>.tmp").
+// Temporary files of `target` left in its folder (".<name>.<mark>.<pid>-<n>.tmp", MG-4970; the prefix match covers both forms).
 std::vector<fs::path> leftovers(const fs::path& target) {
     std::vector<fs::path> out;
     const std::string prefix = "." + mg::pathToUtf8(target.filename()) + ".";
@@ -74,6 +87,14 @@ std::vector<fs::path> leftovers(const fs::path& target) {
     }
     return out;
 }
+
+// As if the file had been written so many hours ago.
+void makeOld(const fs::path& p, int hours) {
+    std::error_code ec;
+    fs::last_write_time(p, fs::file_time_type::clock::now() - std::chrono::hours(hours), ec);
+    expect(!ec, "the age of a file is set: " + ec.message());  // without its name, which can be a damaged one (MG-4970)
+}
+constexpr int kDay = 24;
 
 void faultsCase(const fs::path& dir) {
     const fs::path target = dir / "song.mgproj";
@@ -113,6 +134,37 @@ void faultsCase(const fs::path& dir) {
     expect(leftovers(target).empty(), "no temporary file after success");
     st = pf::saveAtomic(target, "again", {});
     expect(st.ok() && readFile(target) == "again" && readFile(bak) == kOld, "no backup unless asked");
+
+    // MG-4759: the older backup is replaced by a whole copy, never written into: a second name of it keeps the older bytes, and a
+    // link of the backup's name is replaced, not followed.
+    std::error_code le;
+    for (const bool symbolic : {false, true}) {
+        const fs::path other = dir / "second name of the backup";
+        fs::remove(bak, le);
+        fs::remove(other, le);
+        writeFile(target, kOld);
+        writeFile(other, "an older backup");
+        if (symbolic) fs::create_symlink(other, bak, le);
+        else fs::create_hard_link(other, bak, le);
+        const std::string kind = symbolic ? "symbolic link" : "hard link";
+        if (le) {
+            std::cout << "backup, " << kind << ": not shown, links can't be made here\n";
+            continue;
+        }
+        st = pf::saveAtomic(target, "newer contents\n", {true});
+        expect(st.ok() && readFile(bak) == kOld && !fs::is_symlink(bak), "the backup is a whole copy: " + kind);
+        expect(readFile(other) == "an older backup", "the older backup was not written into: " + kind);
+        expect(leftovers(target).empty() && leftovers(bak).empty(), "no temporary file of the backup: " + kind);
+        fs::remove(other, le);
+    }
+    // A backup that can't be replaced: nothing is changed and nothing is left.
+    fs::remove_all(bak, le);
+    fs::create_directories(bak / "inner", le);
+    writeFile(target, kOld);
+    st = pf::saveAtomic(target, "newer contents\n", {true});
+    expect(!st.ok() && st.error().code == "io.backup" && readFile(target) == kOld && fs::is_directory(bak / "inner"), "a folder with the backup's name");
+    expect(leftovers(target).empty() && leftovers(bak).empty(), "a folder with the backup's name: nothing is left");
+    fs::remove_all(bak, le);
 
     // MG-1282: only the folder flush fails: its own code, the new file is in place.
     pf::SaveOptions folderFlush;
@@ -193,7 +245,140 @@ void killCase(const fs::path& dir, const fs::path& runner, bool replace = false)
     const auto left = leftovers(target);
     expect(left.size() == 1, "the killed child's temporary file is left beside the target");
     expect(pf::saveAtomic(target, "after\n", {}).ok() && readFile(target) == "after\n", "next save succeeds");
+    // MG-4970 FR-002: the killed child's file may hold the only copy of what it was saving, so for 7 days it stays with its bytes.
+    if (!replace) expect(leftovers(target) == left && !left.empty() && readFile(left[0]) == "child contents that must never land\n",
+                         "MG-4970: the next save keeps the killed child's file, which is younger than 7 days");
+    // FR-005 (a): when it is older, the next save removes it. A file that another part of the program prepared under a name of
+    // its own is not the saver's and stays (FR-003).
+    for (const auto& p : leftovers(target)) makeOld(p, 8 * kDay);
+    expect(pf::saveAtomic(target, "after that\n", {}).ok(), "a later save succeeds");
+    expect(leftovers(target).empty() != replace, replace ? "MG-4970: the next save left the prepared file of another name alone"
+                                                         : "MG-4970: the next save removed the killed child's temporary file");
     for (const auto& p : left) fs::remove(p, ec);
+}
+
+// MG-4970 FR-005 (b)-(d): only the saver's own name pattern, only of a process known gone, and never at the save's cost.
+void leftoversCase(const fs::path& dir, const fs::path& runner) {
+    std::error_code ec;
+    {
+        // (b2) A process that runs now, whoever it is: the child waits in a save of another folder, so the file here only bears its
+        // number, as after a restart when another program has taken it. It stays while that process runs, and goes after its end.
+        fs::remove_all(dir / "taken", ec);
+        fs::create_directories(dir / "taken" / "child", ec);
+        writeFile(dir / "taken" / "child" / "k.txt", kOld);
+        mgh::RunSpec spec;
+        spec.program = mg::pathToUtf8(runner);
+        spec.args = {"util_file_io_check", "kill_child", mg::pathToUtf8(dir / "taken" / "child")};
+        spec.timeoutSeconds = 60.0;
+        const fs::path song = dir / "taken" / "clip.mid";
+        fs::path left;
+        {
+            mgh::Session child(spec);
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+            while (leftovers(dir / "taken" / "child" / "k.txt").empty() && std::chrono::steady_clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            const auto writing = leftovers(dir / "taken" / "child" / "k.txt");
+            expect(writing.size() == 1, "MG-4970: the child waits in its save");
+            if (writing.empty()) return;
+            const std::string name = mg::pathToUtf8(writing[0].filename());  // .k.txt.<mark>.<pid>-<n>.tmp
+            left = dir / "taken" / (".clip.mid" + name.substr(std::string(".k.txt").size()));
+            writeFile(left, "half");
+            makeOld(left, 8 * kDay);
+            expect(pf::saveAtomic(song, "new\n", {}).ok() && fs::exists(left), "MG-4970: the file of a process that runs is kept");
+            (void)child.wait(0.1);  // times out and ends the child
+        }
+        expect(pf::saveAtomic(song, "newer\n", {}).ok() && !fs::exists(left), "MG-4970: it is removed once that process has ended");
+        fs::remove_all(dir / "taken", ec);
+    }
+    fs::remove_all(dir / "lo", ec);
+    fs::create_directories(dir / "lo", ec);
+    const fs::path target = dir / "lo" / "clip.mid";
+    long long gone = 0;
+    for (long long id = 999999937; id < 999999999 && !gone; ++id)
+        if (pf::processKnownGone(id)) gone = id;
+    expect(gone != 0, "MG-4970: an unused process id is known gone");
+    expect(!pf::processKnownGone(pf::currentProcessId()), "MG-4970: this process is not gone");
+    expect(!pf::processKnownGone(0) && !pf::processKnownGone(-5), "MG-4970: ids <= 0 are not gone");
+    const std::string mark = pf::computerMark();
+    expect(mark.size() == 16 && mark.find_first_not_of("0123456789abcdef") == std::string::npos && mark == pf::computerMark(),
+           "MG-4970: this computer has a stable 16-hex mark: " + mark);
+    // Two computers of the same name, and one whose installation or name cannot be read.
+    expect(pf::computerMark("pc", "a1") != pf::computerMark("pc", "b2") && pf::computerMark("pc", "a1") == pf::computerMark("PC", "A1"),
+           "MG-4970: two computers of the same name have two marks");
+    expect(pf::computerMark("pc", "").empty() && pf::computerMark("", "a1").empty(), "MG-4970: no mark when the computer cannot be told");
+    // MG-1026: marks stand in the names of files on disk, so the value itself is fixed: FNV-1a 64 from the project basis over "pc\na1".
+    expect(pf::computerMark("PC", "a1") == "4d8d88436a6f2e22", "MG-1026: the mark of a known computer keeps its value: " + pf::computerMark("PC", "a1"));
+    const std::string other = mark == "0123456789abcdef" ? "fedcba9876543210" : "0123456789abcdef";
+    const std::string g = std::to_string(gone), self = std::to_string(pf::currentProcessId());
+    const fs::path stale = dir / "lo" / (".clip.mid." + mark + "." + g + "-3.tmp");
+    const fs::path mine = dir / "lo" / (".clip.mid." + mark + "." + self + "-999.tmp");
+    // (c2) another computer's file in a network or synced folder, and one written before marks: both kept.
+    const fs::path otherComputer = dir / "lo" / (".clip.mid." + other + "." + g + "-2.tmp");
+    const fs::path unmarked = dir / "lo" / (".clip.mid." + g + "-2.tmp");
+    writeFile(otherComputer, "another computer's save");
+    writeFile(unmarked, "an older save");
+    // (e) FR-002: whatever its size, a file younger than 7 days may be the only copy of the newest bytes. Also one of tomorrow, whose
+    // clock was wrong.
+    const std::pair<const char*, int> youngOnes[] = {{"-20.tmp", 0}, {"-21.tmp", 7 * kDay - 1}, {"-22.tmp", -kDay}};
+    for (const auto& [end, hours] : youngOnes) {
+        const fs::path p = dir / "lo" / (".clip.mid." + mark + "." + g + end);
+        writeFile(p, "the newest bytes");
+        makeOld(p, hours);
+    }
+    const std::vector<fs::path> lookAlikes = {
+        dir / "lo" / ("clip.mid." + mark + "." + g + "-1.tmp"),  dir / "lo" / (".clip.mid." + mark + ".abc-1.tmp"),
+        dir / "lo" / (".clip.mid." + mark + "." + g + "-x.tmp"), dir / "lo" / (".clip.mid." + mark + "." + g + "-1.tmp.bak"),
+        dir / "lo" / (".other.mid." + mark + "." + g + "-1.tmp"), dir / "lo" / (".clip.mid." + mark + "." + g + "1.tmp"),
+        dir / "lo" / (".clip.mid." + mark + ".-1.tmp"),           dir / "lo" / ("x.clip.mid." + mark + "." + g + "-1.tmp"),
+        dir / "lo" / (".clip.mid." + mark.substr(0, 15) + "." + g + "-1.tmp")};
+    for (const auto& p : lookAlikes) writeFile(p, "theirs");
+    writeFile(stale, "half");
+    writeFile(mine, "mine");
+    for (const auto& p : lookAlikes) makeOld(p, 8 * kDay);  // so that the name alone keeps them
+    for (const auto& p : {stale, mine, otherComputer, unmarked}) makeOld(p, 8 * kDay);
+    // (c) a link of the pattern's name is kept, and so is what it points to. Where links can't be made this is not shown.
+    const fs::path linkLike = dir / "lo" / (".clip.mid." + mark + "." + g + "-5.tmp");
+    writeFile(dir / "lo" / "theirs.txt", "theirs");
+    makeOld(dir / "lo" / "theirs.txt", 8 * kDay);
+    std::error_code noLink;
+    fs::create_symlink(dir / "lo" / "theirs.txt", linkLike, noLink);
+    if (noLink) std::cout << "a link of the pattern's name: not shown, links can't be made here\n";
+    const fs::path folderLike = dir / "lo" / (".clip.mid." + mark + "." + g + "-4.tmp");
+    fs::create_directories(folderLike / "inner", ec);
+    expect(pf::saveAtomic(target, "new\n", {}).ok() && readFile(target) == "new\n", "MG-4970: the save succeeds");
+    expect(!fs::exists(stale), "MG-4970: a stopped save's temporary file of a gone process is removed");
+    expect(fs::exists(mine) && readFile(mine) == "mine", "MG-4970: this process's own temporary file is kept");
+    for (const auto& p : lookAlikes) expect(fs::exists(p) && readFile(p) == "theirs", "MG-4970: kept " + mg::pathToUtf8(p.filename()));
+    expect(fs::is_directory(folderLike / "inner"), "MG-4970: a folder of the pattern's name is kept");
+    if (!noLink) expect(fs::is_symlink(linkLike) && readFile(dir / "lo" / "theirs.txt") == "theirs", "MG-4970: a link of the pattern's name is kept");
+    for (const auto& [end, hours] : youngOnes)
+        expect(readFile(dir / "lo" / (".clip.mid." + mark + "." + g + end)) == "the newest bytes",
+               "MG-4970: a file younger than 7 days is kept: " + std::to_string(hours) + " hours");
+    expect(fs::exists(otherComputer) && readFile(otherComputer) == "another computer's save",
+           "MG-4970: another computer's temporary file is kept although its id is not running here");
+    expect(fs::exists(unmarked) && readFile(unmarked) == "an older save", "MG-4970: an unmarked temporary file is kept");
+    // (d) a leftover that cannot be removed stays and the save still succeeds.
+    const fs::path stuck = dir / "lo" / (".clip.mid." + mark + "." + g + "-7.tmp");
+    writeFile(stuck, "stuck");
+    makeOld(stuck, 8 * kDay);
+#ifdef _WIN32
+    HANDLE held = CreateFileW(stuck.wstring().c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    expect(held != INVALID_HANDLE_VALUE, "MG-4970: the leftover is held open");
+#else
+    fs::permissions(dir / "lo", fs::perms::owner_write, fs::perm_options::remove, ec);
+#endif
+#ifdef _WIN32
+    const bool saved = pf::saveAtomic(target, "again\n", {}).ok();
+    expect(saved && readFile(target) == "again\n" && fs::exists(stuck), "MG-4970: a held leftover stays and the save succeeds");
+    CloseHandle(held);
+#else
+    // Without write access to the folder the save cannot write either: only the leftover's survival is checked, and only
+    // when the folder's mode binds this user (not root).
+    (void)pf::saveAtomic(target, "again\n", {});
+    if (geteuid() != 0) expect(fs::exists(stuck), "MG-4970: a leftover in a folder that cannot be changed stays");
+    fs::permissions(dir / "lo", fs::perms::owner_write, fs::perm_options::add, ec);
+#endif
+    fs::remove_all(dir / "lo", ec);
 }
 
 // MG-1282: replaceFile leaves the old target and the prepared file on a fault, and replaces in one step otherwise.
@@ -228,6 +413,7 @@ void placeCase(const fs::path& dir) {
     const fs::path target = dir / "song.mgarchive";
     const fs::path tmp = preparedFile(target);
     std::error_code ec;
+    for (const auto& p : leftovers(target)) fs::remove(p, ec);  // of an earlier run that failed: the folder stays between runs
     for (const bool byLink : {false, true}) {
         const std::string what = byLink ? " (hard link)" : " (rename)";
         pf::SaveOptions o;
@@ -265,6 +451,15 @@ void placeCase(const fs::path& dir) {
     expect(!check.ok() && check.error().code == "io.no_exclusive_rename", "neither step: found by the check");
     expect(!fs::exists(dir / ".p1") && !fs::exists(dir / ".p2"), "the check leaves nothing");
     expect(pf::checkPlaceNewFile(dir / "no-such-folder" / ".p1", dir / "no-such-folder" / ".p2").ok(), "a folder that refuses files is not judged");
+
+    // MG-4757, MG-4755: a new file on such a disk is made under its own name, never by a rename that could replace one made meanwhile.
+    fs::remove(tmp, ec);
+    expect(pf::saveNew(target, "new contents\n", neither).ok() && readFile(target) == "new contents\n" && leftovers(target).empty(), "saveNew, neither step");
+    fs::remove(target, ec);
+    neither.beforePublish = [&] { writeFile(target, kOld); };
+    const auto meanwhile = pf::saveNew(target, "new contents\n", neither);
+    expect(!meanwhile.ok() && meanwhile.error().code == "io.exists" && mg::sha256Hex(readFile(target)) == kOldSha && leftovers(target).empty(),
+           "saveNew, neither step: a file made meanwhile stays");
 
     // Only these errors of a folder flush mean "not supported"; a real failure or a missing right never does.
     for (const int e : {EINVAL, ENOTSUP, EOPNOTSUPP, ENOSYS}) expect(pf::folderFlushUnsupported(e), "unsupported errno " + std::to_string(e));
@@ -400,6 +595,58 @@ void pathsCase(const fs::path& base) {
         expect(!mg::isInsideDir(base / "home" / "l" / "f.txt", base / "home", CaseRule::Exact),
                "a link inside the folder pointing outside is outside");
     }
+    // MG-4721: overlapsDir is true both ways (a is b, a inside b, a holds b), never for a sibling with a shared prefix.
+    fs::create_directories(base / "ov" / "ws" / "inner", ec);
+    fs::create_directories(base / "ov" / "ws2", ec);
+    const fs::path ovWs = base / "ov" / "ws";
+    expect(mg::overlapsDir(ovWs, ovWs), "overlapsDir: the folder itself");
+    expect(mg::overlapsDir(ovWs / "inner", ovWs), "overlapsDir: a folder inside");
+    expect(mg::overlapsDir(base / "ov", ovWs), "overlapsDir: the parent holds the folder");
+    expect(mg::overlapsDir(base, ovWs), "overlapsDir: a grandparent holds the folder");
+    expect(!mg::overlapsDir(base / "ov" / "ws2", ovWs), "overlapsDir: ws2 is a sibling of ws, not inside or holding it");
+    expect(!mg::overlapsDir(ovWs, base / "ov" / "ws2"), "overlapsDir: ws does not hold ws2");
+    fs::path ovTrailing = base / "ov";
+    ovTrailing += fs::path::preferred_separator;
+    expect(mg::overlapsDir(ovTrailing, ovWs), "overlapsDir: a trailing separator on the holder");
+    if constexpr (mg::platform::kCaseInsensitiveFileNames) {
+        expect(mg::overlapsDir(base / "OV", ovWs), "overlapsDir: the parent in other letter case holds the folder (Windows)");
+        expect(mg::overlapsDir(base / "ov" / "WS", ovWs), "overlapsDir: the folder in other letter case (Windows)");
+    }
+    // MG-4721: holdsByIdentity compares folder identity both ways. Same-spelling rows (coverage only: a path-part check
+    // passes them too); the second-path rows below are the identity proof.
+    expect(!mg::holdsByIdentity(base / "ov" / "missing", ovWs), "holdsByIdentity: a missing target holds nothing");
+    expect(mg::holdsByIdentity(ovWs, ovWs), "holdsByIdentity: the folder itself");
+    expect(mg::holdsByIdentity(base / "ov", ovWs), "holdsByIdentity: the parent");
+    expect(mg::holdsByIdentity(base, ovWs), "holdsByIdentity: a grandparent");
+    expect(mg::holdsByIdentity(ovWs / "inner", ovWs), "holdsByIdentity: a folder inside");
+    expect(mg::holdsByIdentity(ovWs / "inner" / "new", ovWs), "holdsByIdentity: a new name inside (nearest existing folder)");
+    expect(!mg::holdsByIdentity(base / "ov" / "ws2", ovWs), "holdsByIdentity: a sibling");
+#ifdef _WIN32
+    {
+        // Second paths through the admin share (\\localhost\C$\...), which compare differently by path parts.
+        const auto share = [](const fs::path& p) -> fs::path {
+            const std::wstring s = fs::absolute(p).make_preferred().wstring();
+            if (s.size() < 3 || s[1] != L':' || s[2] != L'\\') {
+                return {};
+            }
+            return fs::path(L"\\\\localhost\\" + s.substr(0, 1) + L"$" + s.substr(2));
+        };
+        const fs::path parent2 = share(base / "ov"), inner2 = share(ovWs / "inner"), sib2 = share(base / "ov" / "ws2");
+        if (parent2.empty() || !fs::exists(parent2, ec)) {
+            std::cout << "note: the admin share cannot be opened here; second-path rows skipped\n";
+        } else {
+            std::error_code eq;
+            const bool same = fs::equivalent(parent2, base / "ov", eq);
+            expect(!eq && same, "holdsByIdentity: the file system answers identity for the second path (no answer fails)");
+            expect(mg::holdsByIdentity(parent2, ovWs), "holdsByIdentity: a second path to the parent");
+            expect(mg::holdsByIdentity(inner2, ovWs), "holdsByIdentity: a second path to a folder inside");
+            expect(mg::holdsByIdentity(inner2 / "new", ovWs), "holdsByIdentity: a new name under a second path inside");
+            expect(!mg::holdsByIdentity(sib2, ovWs), "holdsByIdentity: a second path to a sibling");
+        }
+    }
+#else
+    std::cout << "note: second-path rows need the Windows admin share; skipped here\n";
+#endif
     expect(mg::pathToGenericUtf8(fs::path("a") / "b" / "c.mid") == "a/b/c.mid", "pathToGenericUtf8 uses /");
 
     // Repository-root finder.
@@ -562,7 +809,179 @@ void cutOffCase(const fs::path& dir) {
 #endif
 }
 
+// MG-4970 FR-006: the computer's mark makes the temporary name 17 characters longer. Where only the name without it fits (260
+// characters of a path on Windows, 255 bytes of a name elsewhere), the save still works, and leaves nothing.
+void longNameCase(const fs::path& dir) {
+    std::error_code ec;
+#ifdef _WIN32
+    const std::size_t before = fs::absolute(dir, ec).native().size() + 1;
+    const std::size_t size = before < 200 ? 240 - before : 0;
+    expect(size > 20, "MG-4970: the test's folder leaves room for a long name");
+#else
+    const std::size_t size = 232;
+#endif
+    if (size < 21) return;
+    const fs::path target = dir / (std::string(size - 4, 'n') + ".mid");
+    writeFile(target, kOld);
+    const auto st = pf::saveAtomic(target, "new\n", {true});
+    expect(st.ok() && readFile(target) == "new\n", "MG-4970: a save near the length limit works: " + (st.ok() ? std::string() : st.error().message));
+    expect(leftovers(target).empty(), "MG-4970: and leaves no temporary file");
+}
+
+// A name without a UTF-8 form, as after a program cut a long name inside an emoji: half a character pair, or on Linux a single byte.
+fs::path damagedName() {
+#ifdef _WIN32
+    return fs::path(std::wstring(1, static_cast<wchar_t>(0xD800)));
+#else
+    return fs::path(std::string(1, static_cast<char>(0xFF)));
+#endif
+}
+
+// MG-4970 FR-004: a file with a damaged name lies beside the target.
+void damagedNameCase(const fs::path& dir) {
+    std::error_code ec;
+    const fs::path folder = dir / "damaged";
+    fs::remove_all(folder, ec);
+    fs::create_directories(folder, ec);
+    const fs::path half = damagedName();
+    long long gone = 0;
+    for (long long id = 999999937; id < 999999999 && !gone; ++id)
+        if (pf::processKnownGone(id)) gone = id;
+    const std::string start = ".clip.mid." + pf::computerMark() + "." + std::to_string(gone);
+    fs::path like = start + "-3";  // like a leftover's name, up to the damage
+    like += half;
+    like += ".tmp";
+    const std::vector<fs::path> theirs = {folder / half, folder / like};
+    for (const auto& p : theirs) {
+        writeFile(p, "theirs");
+        if (!fs::exists(p, ec)) {
+            std::cout << "MG-4970: not shown, this disk takes no damaged names\n";
+            return;
+        }
+        makeOld(p, 8 * kDay);
+    }
+    const fs::path stale = folder / (start + "-3.tmp"), target = folder / "clip.mid";
+    writeFile(stale, "half");
+    makeOld(stale, 8 * kDay);
+    std::string said;
+    try {
+        const auto st = pf::saveAtomic(target, "new\n", {});
+        if (!st.ok()) said = st.error().message;
+    } catch (const std::exception& e) {
+        said = std::string("thrown: ") + e.what();
+    }
+    expect(said.empty() && readFile(target) == "new\n", "MG-4970: a save beside a file with a damaged name works: " + said);
+    for (const auto& p : theirs) expect(readFile(p) == "theirs", "MG-4970: a file with a damaged name is kept");
+    expect(!fs::exists(stale, ec), "MG-4970: an old leftover in the same folder is still removed");
+    fs::remove_all(folder, ec);  // no such name stays in the build folder
+}
+
+// MG-4970 FR-007 (ruling 492): the target itself, or the file that keeps a folder from its new name, has a damaged name. Nothing is
+// thrown, and the message shows the name with U+FFFD for the damaged part.
+void damagedTargetCase(const fs::path& dir) {
+    std::error_code ec;
+    const fs::path folder = dir / "target";
+    fs::remove_all(folder, ec);
+    fs::create_directories(folder, ec);
+    fs::path name(u"\U0001F600");  // a whole pair stays as it is
+    name += damagedName();
+    name += ".mid";
+    writeFile(folder / name, kOld);
+    if (!fs::exists(folder / name, ec)) {
+        std::cout << "MG-4970: not shown, this disk takes no damaged names\n";
+        return;
+    }
+    const auto said = [](const std::function<mg::Status()>& step) {
+        try {
+            const auto st = step();
+            return st.ok() ? std::string() : st.error().code + " " + st.error().message;
+        } catch (const std::exception& e) {
+            return std::string("thrown: ") + e.what();
+        }
+    };
+    std::string text = said([&] { return pf::saveAtomic(folder / name, "new\n", {}); });
+    expect(text.empty() && readFile(folder / name) == "new\n", "MG-4970: a save to a damaged name works: " + text);
+    pf::SaveOptions fails;
+    fails.failAt = pf::SaveStep::Write;
+    text = said([&] { return pf::saveAtomic(folder / name, "lost\n", fails); });
+    expect(text.rfind("io.write ", 0) == 0 && readFile(folder / name) == "new\n", "MG-4970: a save to it that fails says so: " + text);
+#ifdef _WIN32
+    const std::string shown = "\xF0\x9F\x98\x80\xEF\xBF\xBD.mid";
+    expect(text.find(shown) != std::string::npos, "MG-4970: the message shows the name as far as it goes: " + text);
+    const HANDLE held = CreateFileW((folder / name).c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    expect(held != INVALID_HANDLE_VALUE, "MG-4970: the file is held open");
+    text = said([&] { return pf::renameFolder(folder, dir / "renamed"); });
+    if (held != INVALID_HANDLE_VALUE) CloseHandle(held);
+    expect(text == "io.rename another program has " + shown + " open", "MG-4970: a folder that can't be renamed names the held file: " + text);
+    expect(fs::exists(folder / name, ec), "MG-4970: that folder stays where it is");
+    fs::remove_all(dir / "renamed", ec);
+#endif
+    fs::remove_all(folder, ec);  // no such name stays in the build folder
+}
+
+// MG-4970 SC-003, by hand and in no test: what the look into the folder costs one save.
+void timingCase(const fs::path& dir) {
+    using Clock = std::chrono::steady_clock;
+    std::error_code ec;
+    const auto median = [&](const fs::path& target) {
+        std::vector<double> ms;
+        for (int i = 0; i < 101; ++i) {
+            const auto t = Clock::now();
+            expect(pf::saveAtomic(target, "some bytes\n", {}).ok(), "the timed save works");
+            ms.push_back(std::chrono::duration<double, std::milli>(Clock::now() - t).count());
+        }
+        std::sort(ms.begin(), ms.end());
+        return ms[50];
+    };
+    for (int files : {0, 1000, 10000}) {
+        const fs::path d = dir / ("beside-" + std::to_string(files));
+        fs::remove_all(d, ec);
+        fs::create_directories(d, ec);
+        for (int i = 0; i < files; ++i) writeFile(d / ("clip-" + std::to_string(i) + ".mid"), "x");
+        std::cout << "one save beside " << files << " files: median " << median(d / "song.mid") << " ms of 101\n";
+        fs::remove_all(d, ec);
+    }
+}
+
 }  // namespace
+
+// MG-4721 FR-012 (Mac run at 723199c306, ALB-084): the removal call given a link written with a trailing separator ("link/", and
+// "link\" on Windows) refuses it like "link"; the folder behind the link keeps its file.
+void removeFolderLinkCase(const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir / "real", ec);
+    writeFile(dir / "real" / "keep.txt", "kept\n");
+    const fs::path link = dir / "link";
+    fs::create_directory_symlink(dir / "real", link, ec);
+#ifdef _WIN32
+    if (ec) {  // without the right to make symbolic links: a junction
+        const char* comspec = std::getenv("ComSpec");
+        mgh::RunSpec spec;
+        spec.program = comspec ? comspec : "C:\\Windows\\System32\\cmd.exe";
+        spec.args = {"/c", "mklink", "/J", mg::pathToUtf8(fs::path(link).make_preferred()), mg::pathToUtf8(fs::path(dir / "real").make_preferred())};
+        spec.timeoutSeconds = 60;
+        (void)mgh::run(spec);
+    }
+#endif
+    if (!fs::is_regular_file(link / "keep.txt", ec)) {
+        std::cout << "ALB-084 skipped: directory links cannot be made here\n";
+        return;
+    }
+    std::vector<fs::path> spellings = {link / "", fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('/')))};
+#ifdef _WIN32
+    spellings.push_back(fs::path(link.native() + fs::path::string_type(1, fs::path::value_type('\\'))));
+#endif
+    for (const auto& p : spellings) {
+        const mg::platform::FolderRemoval r = mg::platform::removeFolderWhole(p);
+        expect(!r.folderGone && r.removed.empty() && r.reason.find("never followed") != std::string::npos,
+               "ALB-084 '" + mg::pathToUtf8(p) + "' is refused as a link (reason: " + r.reason + ", removed " + std::to_string(r.removed.size()) + ")");
+        expect(fs::is_regular_file(dir / "real" / "keep.txt", ec) &&
+                   fs::exists(link, ec),
+               "ALB-084 after '" + mg::pathToUtf8(p) + "' the link and the file behind it are kept");
+    }
+    fs::remove(link, ec);  // the link only
+}
 
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
@@ -593,8 +1012,21 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         fullFlushCase(dir);
     else if (mode == "cut_off")
         cutOffCase(dir);
+    else if (mode == "leftovers") {
+        std::error_code ec;
+        leftoversCase(dir, fs::absolute(fs::path(argv[0]), ec));
+    } else if (mode == "long_name")
+        longNameCase(dir);
+    else if (mode == "damaged_name")
+        damagedNameCase(dir);
+    else if (mode == "damaged_target")
+        damagedTargetCase(dir);
+    else if (mode == "timing")
+        timingCase(dir);
+    else if (mode == "remove_folder_link")
+        removeFolderLinkCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off|leftovers|long_name|damaged_name|damaged_target|timing|remove_folder_link <work>\n";
         return 2;
     }
     if (g_failures) return 1;

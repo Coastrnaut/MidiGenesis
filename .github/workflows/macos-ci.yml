@@ -61,6 +61,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
 
 env:
+  # MG-4742: every step, also one that starts a test program directly, runs without real models and stored keys.
+  MG_NO_LIVE_CALLS: '1'
   HOMEBREW_NO_AUTO_UPDATE: '1'
   HOMEBREW_NO_INSTALL_CLEANUP: '1'
   HOMEBREW_NO_ANALYTICS: '1'

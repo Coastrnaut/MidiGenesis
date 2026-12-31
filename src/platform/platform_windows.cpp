@@ -2,6 +2,7 @@
 // the behaviour of the inline Windows code it replaces (campaign.cpp, tools/ledger/process.cpp, mg_job_run).
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/checked_replace.h"
+#include "midigenesis/core/fs.h"
 
 #include <atomic>
 #include <chrono>
@@ -166,6 +167,118 @@ std::tm utcCalendar(std::time_t t) {
 // Moved from src/cli_ws/ws_cli.cpp isLinkOrJunction (chore C45); file_type::junction is an MSVC extension.
 bool isLinkOrReparsePoint(const std::filesystem::file_status& status) {
     return std::filesystem::is_symlink(status) || status.type() == std::filesystem::file_type::junction;
+}
+
+namespace {
+// MG-4721 FR-015: the entries directly in `folder`, or false when one is not a regular file or the folder cannot be read.
+bool regularFilesIn(const std::filesystem::path& folder, std::vector<std::filesystem::path>& files, std::string& reason) {
+    std::error_code ec;
+    std::filesystem::directory_iterator it(folder, ec);
+    for (; !ec && it != std::filesystem::directory_iterator(); it.increment(ec)) {
+        std::error_code sec;
+        const auto st = std::filesystem::symlink_status(it->path(), sec);
+        if (sec || !std::filesystem::is_regular_file(st)) {
+            reason = "it holds '" + mg::pathToUtf8(it->path().filename()) + "', which is not a plain file";
+            return false;
+        }
+        files.push_back(it->path());
+    }
+    if (ec) {
+        reason = "it cannot be read: " + ec.message();
+        return false;
+    }
+    std::sort(files.begin(), files.end());
+    return true;
+}
+std::vector<std::string> fileNames(const std::vector<std::filesystem::path>& files) {
+    std::vector<std::string> names;
+    for (const auto& f : files) names.push_back(mg::pathToUtf8(f.filename()));
+    return names;
+}
+}  // namespace
+
+// MG-4721 FR-015 (research R11): every file is opened for deletion and marked before any is removed; any failure clears the
+// marks, so nothing is removed. Closing the handles removes the marked files; then the folder.
+FolderRemoval removeFolderWhole(const std::filesystem::path& given) {
+    // Mac run at 723199c306 (FR-012): a trailing separator is cut first, so "link/" is refused like "link" and never followed.
+    std::filesystem::path folder = given;
+    while (!folder.has_filename() && folder.has_relative_path() && folder.parent_path() != folder) folder = folder.parent_path();
+    FolderRemoval r;
+    // Outside reading finding 2 (FR-012): a folder that is itself a link or junction is never followed. The folder is held
+    // open without share-delete while its files are checked and marked, so it cannot be renamed or swapped meanwhile.
+    std::error_code sec;
+    if (isLinkOrReparsePoint(std::filesystem::symlink_status(folder, sec)) || sec) {
+        r.reason = sec ? "it cannot be read: " + sec.message() : "it is a link or junction, which is never followed";
+        return r;
+    }
+    HANDLE dir = ::CreateFileW(folder.c_str(), FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+                               FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (dir == INVALID_HANDLE_VALUE) {
+        r.reason = "it cannot be opened: " + std::system_category().message(static_cast<int>(::GetLastError()));
+        return r;
+    }
+    FILE_ATTRIBUTE_TAG_INFO tag{};
+    if (!::GetFileInformationByHandleEx(dir, FileAttributeTagInfo, &tag, sizeof tag) ||
+        ((tag.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && (tag.ReparseTag == IO_REPARSE_TAG_MOUNT_POINT || tag.ReparseTag == IO_REPARSE_TAG_SYMLINK))) {
+        ::CloseHandle(dir);
+        r.reason = "it is a link or junction, which is never followed";
+        return r;
+    }
+    struct Held {
+        HANDLE& h;
+        ~Held() {
+            if (h != INVALID_HANDLE_VALUE) ::CloseHandle(h);
+        }
+    } held{dir};
+    std::vector<std::filesystem::path> files;
+    if (!regularFilesIn(folder, files, r.reason)) {
+        r.kept = fileNames(files);
+        return r;
+    }
+    std::vector<HANDLE> marked;
+    bool failed = false;
+    for (const auto& f : files) {
+        HANDLE h = ::CreateFileW(f.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+        if (h == INVALID_HANDLE_VALUE) {
+            r.reason = "'" + mg::pathToUtf8(f.filename()) + "' cannot be opened for removal: " +
+                       std::system_category().message(static_cast<int>(::GetLastError()));
+            failed = true;
+            break;
+        }
+        FILE_DISPOSITION_INFO mark{};
+        mark.DeleteFile = TRUE;
+        if (!::SetFileInformationByHandle(h, FileDispositionInfo, &mark, sizeof mark)) {
+            r.reason = "'" + mg::pathToUtf8(f.filename()) + "' cannot be marked for removal: " +
+                       std::system_category().message(static_cast<int>(::GetLastError()));
+            ::CloseHandle(h);
+            failed = true;
+            break;
+        }
+        marked.push_back(h);
+    }
+    if (failed) {
+        for (HANDLE h : marked) {
+            FILE_DISPOSITION_INFO unmark{};
+            unmark.DeleteFile = FALSE;
+            ::SetFileInformationByHandle(h, FileDispositionInfo, &unmark, sizeof unmark);
+            ::CloseHandle(h);
+        }
+        r.kept = fileNames(files);
+        return r;
+    }
+    for (HANDLE h : marked) ::CloseHandle(h);
+    ::CloseHandle(dir);  // RemoveDirectoryW needs it closed; a link put there now is only unlinked, never followed
+    dir = INVALID_HANDLE_VALUE;
+    // A file another program had open with share-delete goes only when that program closes it: name what is still there.
+    for (const auto& f : files) {
+        std::error_code ec;
+        (std::filesystem::symlink_status(f, ec).type() == std::filesystem::file_type::not_found ? r.removed : r.kept)
+            .push_back(mg::pathToUtf8(f.filename()));
+    }
+    if (::RemoveDirectoryW(folder.c_str())) r.folderGone = true;
+    else if (r.reason.empty()) r.reason = std::system_category().message(static_cast<int>(::GetLastError()));
+    return r;
 }
 
 std::filesystem::path noFollowTempDirectory(std::error_code& ec) { return std::filesystem::temp_directory_path(ec); }
@@ -349,6 +462,24 @@ namespace detail {
 
 unsigned long currentProcessId() { return static_cast<unsigned long>(GetCurrentProcessId()); }
 
+// MG-4970: the computer's full DNS name, "" when it cannot be read.
+std::string computerName() {
+    wchar_t buf[512];
+    DWORD n = 512;
+    if (!GetComputerNameExW(ComputerNamePhysicalDnsFullyQualified, buf, &n) || n == 0) return {};
+    return narrow(std::wstring_view(buf, n));
+}
+
+// MG-4970: the id that Windows gave this installation, "" when it cannot be read.
+std::string installationId() {
+    wchar_t buf[128];
+    DWORD bytes = sizeof buf;
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", L"MachineGuid", RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY, nullptr,
+                     buf, &bytes) != ERROR_SUCCESS)
+        return {};
+    return narrow(std::wstring_view(buf));
+}
+
 int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
     const auto lastError = [&sys]() { sys = std::system_category().message(static_cast<int>(GetLastError())); };
     if (failAt == SaveStep::Create) return 1;
@@ -384,7 +515,7 @@ int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes
     return 0;
 }
 
-int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys) {
+int appendFileDurably(const std::filesystem::path& path, std::string_view bytes, AppendFault failAt, bool flush, std::string& sys, AppendReport& report) {
     DWORD err = 0;
     const auto lastError = [&sys, &err]() {
         err = GetLastError();
@@ -394,18 +525,15 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
     if (failAt == AppendFault::Open) return 1;
     // A durable append writes through the cache (FILE_FLAG_WRITE_THROUGH: WriteFile returns once the bytes and the
     // file size are on the device), cheaper than FlushFileBuffers on the whole file (MG-1079 amendment 003, SC-007).
-    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+    // MG-4774: append access only (no FILE_WRITE_DATA), so the file system places each write at the end the file has then.
+    // With GENERIC_WRITE and a seek, two programs could look up the same end and the second wrote over the first one's line.
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA | SYNCHRONIZE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL | (flush ? FILE_FLAG_WRITE_THROUGH : 0), nullptr);
     if (h == INVALID_HANDLE_VALUE) {
         lastError();
         return 1;
     }
-    LARGE_INTEGER zero{};
-    if (!SetFilePointerEx(h, zero, nullptr, FILE_END)) {
-        lastError();
-        CloseHandle(h);
-        return 2;
-    }
+    report.created = GetLastError() != ERROR_ALREADY_EXISTS;  // OPEN_ALWAYS says so when the file was there
     if (failAt == AppendFault::DiskFull || failAt == AppendFault::Write) {
         CloseHandle(h);
         return failAt == AppendFault::DiskFull ? 4 : 2;
@@ -421,6 +549,7 @@ int appendFileDurably(const std::filesystem::path& path, std::string_view bytes,
             return full() ? 4 : 2;
         }
         done += written;
+        report.written = done;
     }
     if (failAt == AppendFault::ShortWrite) {
         FlushFileBuffers(h);
@@ -459,18 +588,39 @@ int flushFileDurably(const std::filesystem::path& path, std::string& sys) {
 
 int flushNaming(const std::filesystem::path& target, std::string& sys) { return flushFileDurably(target, sys) == 0 ? 0 : 2; }
 
+enum class Standing { Missing, Refused, Free, Held };  // as in platform.cpp
+Standing standingOf(const std::filesystem::path& path) {
+    const DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return Standing::Missing;
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return heldFile(path).empty() ? Standing::Free : Standing::Held;
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Standing::Refused;
+    const HANDLE h = CreateFileW(path.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                 FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION ? Standing::Held : Standing::Refused;
+    CloseHandle(h);  // a holder that shares everything looks like this, too
+    return Standing::Held;
+}
+
+namespace {
+bool explainedByHold(DWORD error) { return error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION; }
+std::string reasonFor(DWORD error, const std::filesystem::path& file) {
+    return explainedByHold(error) && !heldFile(file).empty() ? std::string(kHeldText)
+                                                             : std::system_category().message(static_cast<int>(error));
+}
+}  // namespace
+
+// MG-5245: the same atomic step again while the old or the new file is held. The old file is never removed first.
 int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
-    // A transient open handle can block replacement during successive saves.
-    // Retry the same atomic operation only. Never unlink the destination first.
-    for (DWORD delay = 1;; delay *= 2) {
-        if (MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 0;
-        const DWORD error = GetLastError();
-        if (delay > 16 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)) {
-            sys = std::system_category().message(static_cast<int>(error));
-            return 1;
-        }
-        Sleep(delay);
-    }
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    const bool folder = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    DWORD error = 0;
+    (void)tryWhileHeld({tmp, target}, [&] {
+        error = MoveFileExW(tmp.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : GetLastError();
+        return folder || !explainedByHold(error);
+    });
+    if (error == 0) return 0;
+    sys = folder ? std::system_category().message(static_cast<int>(error)) : reasonFor(error, heldFile(tmp).empty() ? target : tmp);
+    return 1;
 }
 
 int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
@@ -483,6 +633,21 @@ int renameExclusive(const std::filesystem::path& tmp, const std::filesystem::pat
 
 }  // namespace detail
 
+std::filesystem::path heldFile(const std::filesystem::path& fileOrFolder) {
+    // Opened without sharing: that fails while anybody else has the file open.
+    const auto inUse = [](const std::filesystem::path& file) {
+        const HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_SHARING_VIOLATION;
+        CloseHandle(h);
+        return false;
+    };
+    std::error_code ec;
+    if (!std::filesystem::is_directory(fileOrFolder, ec)) return inUse(fileOrFolder) ? fileOrFolder : std::filesystem::path();
+    for (std::filesystem::recursive_directory_iterator it(fileOrFolder, ec), end; !ec && it != end; it.increment(ec))
+        if (std::error_code none; !it->is_directory(none) && inUse(it->path())) return it->path();
+    return {};
+}
+
 Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::path& target,
                       const std::function<void()>& check) {
     std::string sys;
@@ -494,17 +659,35 @@ Status checkedReplace(const std::filesystem::path& tmp, const std::filesystem::p
             HANDLE handle;
             ~Target() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle); }
         };
-        const Target held{CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)};
-        if (held.handle == INVALID_HANDLE_VALUE) {
-            const DWORD error = GetLastError();
-            if (error != ERROR_FILE_NOT_FOUND)
-                return Status::fail("io.rename", std::system_category().message(static_cast<int>(error)));
-        }
+        Target held{INVALID_HANDLE_VALUE};
+        DWORD error = 0;
+        (void)tryWhileHeld({target}, [&] {
+            held.handle = CreateFileW(target.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                                      nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            error = held.handle == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+            return !detail::explainedByHold(error);
+        });
+        if (error != 0 && error != ERROR_FILE_NOT_FOUND) return Status::fail("io.rename", detail::reasonFor(error, target));
         if (check) check();
     }
     if (detail::replaceDurably(tmp, target, sys) != 0) return Status::fail("io.rename", sys);
     return okStatus();
+}
+
+Status checkReplaceable(const std::filesystem::path& target) {
+    const DWORD attributes = GetFileAttributesW(target.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES) return okStatus();  // no such file
+    if (attributes & FILE_ATTRIBUTE_DIRECTORY) return Status::fail("io.rename", "it is a folder");
+    if (attributes & FILE_ATTRIBUTE_READONLY) return Status::fail("io.rename", "it is read-only");
+    DWORD error = 0;  // the replacing rename needs the right to delete
+    (void)tryWhileHeld({target}, [&] {
+        const HANDLE h = CreateFileW(target.c_str(), DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
+                                     FILE_ATTRIBUTE_NORMAL, nullptr);
+        error = h == INVALID_HANDLE_VALUE ? GetLastError() : 0;
+        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+        return !detail::explainedByHold(error);
+    });
+    return error == 0 || error == ERROR_FILE_NOT_FOUND ? okStatus() : Status::fail("io.rename", detail::reasonFor(error, target));
 }
 
 // ---- bounded child run (MG-1027) -----------------------------------------------------------------------------------
@@ -823,6 +1006,16 @@ std::optional<std::string> processStartTime(long long pid) {
     return out;
 }
 
+bool processKnownGone(long long pid) {
+    if (pid <= 0 || pid > static_cast<long long>(MAXDWORD)) return false;
+    HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (!h) return GetLastError() == ERROR_INVALID_PARAMETER;
+    DWORD code = 0;
+    const bool gone = GetExitCodeProcess(h, &code) && code != STILL_ACTIVE;
+    CloseHandle(h);
+    return gone;
+}
+
 StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     if (pid <= 0) return StopOutcome::not_alive;
     HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE | SYNCHRONIZE, FALSE, static_cast<DWORD>(pid));
@@ -842,6 +1035,37 @@ StopOutcome stopRecordedProcess(long long pid, const std::string& startTime) {
     }
     CloseHandle(h);
     return result;
+}
+
+// MG-4848: the console calls this in a thread of its own. After the closing of the window the program is ended as soon as this
+// returns, so it waits until the work has recorded what happened.
+static BOOL WINAPI onConsoleEvent(DWORD event) {
+    const bool closing = event == CTRL_CLOSE_EVENT || event == CTRL_LOGOFF_EVENT || event == CTRL_SHUTDOWN_EVENT;
+    StopKey::pressed(closing ? StopKey::Press::Close : event == CTRL_BREAK_EVENT ? StopKey::Press::End : StopKey::Press::Key);
+    for (int i = 0; closing && i < 80 && StopKey::endNow(); ++i) Sleep(50);
+    return TRUE;
+}
+
+void StopKey::listen(bool on) {
+    if (on) SetConsoleCtrlHandler(nullptr, FALSE);  // a caller that ignores Ctrl+C passes that on
+    SetConsoleCtrlHandler(onConsoleEvent, on ? TRUE : FALSE);
+}
+
+void StopKey::say(const char* text, std::size_t size) {
+    DWORD written = 0;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, static_cast<DWORD>(size), &written, nullptr);
+}
+
+void StopKey::quitLater() {
+    std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        timeIsUp();
+    }).detach();
+}
+
+void StopKey::quit() {
+    TerminateProcess(GetCurrentProcess(), 5);  // the job objects of the started programs close with it (MG-3668)
+    std::abort();                              // not reached
 }
 
 }  // namespace mg::platform

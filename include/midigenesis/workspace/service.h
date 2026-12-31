@@ -131,6 +131,9 @@ struct ChangeRequest {
     std::optional<DecisionInput> decision;  // MG-338
     std::optional<ProviderRef> provider;      // MG-378: agent_patch and approval only (ws.service.provider); MG-2547: also a merge with a promote decision
     std::optional<RevisionId> restoreTarget;  // MG-378: restore kinds only; content must equal it (ws.service.restore)
+    // MG-4704: a partial (one-parent) promotion of a draft: the draft head, checked for a rejected candidate (MG-2011) in the
+    // same save. Only with a promote decision (else ws.service.merge).
+    std::optional<RevisionId> promotedFrom;
     TransactionHook alsoInTransaction;        // MG-561: optional same-transaction writes (empty: unchanged behaviour)
     // MG-655 (R6-029): the notes the change says it touches (scope_check.h). Set: refused with ws.service.scope when
     // malformed and ws.service.out_of_scope when a note outside it changes. Absent: whole song (unchanged behaviour).
@@ -205,7 +208,8 @@ struct RevisionMetadata {
     std::optional<ProviderRef> provider;
     std::optional<PlanOrigin> planOrigin;  // MG-1236: compiled versions whose plan a provider wrote
     std::optional<DraftSource> draftSource;  // MG-2887: approvals that name their draft
-    bool editedBeforeApproval = false;       // MG-2887: the approved content differs from the named draft
+    bool editedBeforeApproval = false;       // MG-2887, MG-4319: the approved music differs from the named draft's; locks don't count
+    bool editedKnown = true;                 // MG-4319: false: they differ in something and one of the two can't be read
     std::optional<RecallRecord> recall;      // MG-3053: compiles that named their source
     Toolchain build;  // MG-2609: of the build that saved the version; "unknown" where not recorded
     UtcTime createdAt;
@@ -334,6 +338,12 @@ public:
     // and of commit. Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md.
     Result<CommitResult> commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
                                            const Actor& caller);
+    // MG-4256: createBranch (as `creator`) and the ordered `requests` on that new branch (as `caller`) in one transaction, for a
+    // change that is stored as several versions: everything is stored, or nothing. The first base token is checked against
+    // `from`, later requests build on the version before them, as in commitSequence. Errors: those of both.
+    Result<std::vector<CommitResult>> commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
+                                                                std::vector<ChangeRequest> requests, const Actor& creator,
+                                                                const Actor& caller);
     // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
     // record and an event: no head, version, name or stored content changes, and the source content is verified first.
     // Errors: createBranch errors, ws.version.unknown, ws.version.content.
@@ -418,6 +428,8 @@ private:
     Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
+    // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
+    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller);

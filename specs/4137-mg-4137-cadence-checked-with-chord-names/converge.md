@@ -26,3 +26,25 @@ AC-4 base side recorded: tests/fixtures/mgl/mg4137/base-hashes.tsv, made with th
 by a numeral mismatch (iv -> V7/V under HALF) and stay refused. cli.mg4137_cadence_names compares exit and MIDI sha256
 for all 21; ac04 expects exactly those two numeral findings and 19 compiles. Run waits for the combined build.
 Registry: `mgl.harm.cadence_mismatch` row stays severity error (its census seed uses numerals); the named form warns.
+
+## 2026-12-30, today's lines and the run
+
+Commit read: b40115a3d4, by an agent that built none of this feature. Log: gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log: cli.mg4137_cadence_names,
+mgl.mg4137_cadence_names.ac01 to ac04, core.mgl_tension_cadence and test_mgl_harmony Passed. "Not yet built or run" above no longer holds.
+
+| Item | Code today | Assertion today |
+|---|---|---|
+| FR-001 | src/mgl/harmony.cpp:192 readCadence, :296 with keyAt(goal bar); src/theory/harmony.cpp:115 romanOfChord | mg4137_cadence_names_check.cpp:130 ac02, planted :144; CLI AC-2 |
+| FR-002 | src/mgl/harmony.cpp:299-307: one message (cadencePairText :188), `named` gives a warning, else an error | ac01 :93, planted :114; CLI AC-1 compares the two messages |
+| FR-003 | src/mgl/direction_effects.cpp:316 `confirmed` needs goal "met"; text :397 | ac01 planted :119, ac03 planted :175; CLI AC-1 and AC-3 planted |
+| FR-004 | src/mgl/harmony.cpp:297 skips an unread chord; direction_effects.cpp:309 reason | ac03 :160; CLI AC-3 |
+| FR-005 | src/mgl/compiler.cpp:1704 planKey, only read by effects | CLI AC-4: exit and MIDI hash of 21 plans |
+| FR-006 | src/theory/harmony.cpp:99 hands over to :105; src/mgl/harmony.cpp:306 keeps the error | ac01, ac02; test_mgl_harmony |
+| FR-007 | direction_effects.cpp:398 text, :465 goal_reason | namesGoal in ac01 and ac03; CLI AC-3 JSON |
+| FR-008 | direction_effects.cpp:305-306 | ac03, third case |
+| SC-001 to SC-004 | as FR-002, FR-001, FR-004/008, FR-005 | ac01, ac02, ac03, ac04 and CLI AC-1 to AC-4 |
+
+No gap found. The 8 checklist boxes that were open here have been judged and ticked since.
+
+At 25f1369be9 (2026-12-30) the source files of this section's table are unchanged. The seven tests Passed again: gate MG-1807 run 20261230T185651Z,
+C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef.

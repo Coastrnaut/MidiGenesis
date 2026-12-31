@@ -31,6 +31,11 @@ add_test(NAME docs.command_line_batches COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJE
          -P "${PROJECT_SOURCE_DIR}/tests/docs/command_line_batches/command_line_batches.cmake")
 set_tests_properties(docs.command_line_batches PROPERTIES PASS_REGULAR_EXPRESSION "command_line_batches: OK" TIMEOUT 60)
 
+# MG-4437 T013: the privacy guide says that a changed text of the AI verbs' question asks again.
+add_test(NAME docs.ai_verbs_consent COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+         -P "${PROJECT_SOURCE_DIR}/tests/docs/ai_verbs_consent/ai_verbs_consent.cmake")
+set_tests_properties(docs.ai_verbs_consent PROPERTIES PASS_REGULAR_EXPRESSION "ai_verbs_consent: OK" TIMEOUT 60)
+
 # MG-3986 FR-008/FR-013, MG-4291 FR-013: the guides' key texts, section-edit table and critique place rules stand once each.
 add_test(NAME docs.plan_and_critique_texts COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${PROJECT_SOURCE_DIR}/tests/docs/plan_and_critique_texts/plan_and_critique_texts.cmake")

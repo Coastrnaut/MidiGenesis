@@ -12,6 +12,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/workspace/lock_rule.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
@@ -661,7 +662,24 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     const bool ownStep = caller.kind == ActorKind::User && !caller.nonInteractive &&
                          (req.kind == ChangeKind::ManualEdit || req.kind == ChangeKind::LockChange || isRestoreKind(req.kind));
     const ListeningAids aids = ownStep ? req.listeningAids : ListeningAids::Strict;
-    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step, aids); !st.ok()) return st.error();
+    // MG-4688: only a command line going back with the override keeps the MG-1226 exemption for formerly locked material.
+    const LockStep checked = step == LockStep::GoingBack && lockOverrideUsed ? LockStep::GoingBackOverride : step;
+    if (auto st = checkLockRule(base->score, req.proposed.score, locks, checked, aids); !st.ok()) {
+        // MG-4688 (research recheck): "unlock it first" helps a restore only. An unlock is a new step, so Undo would only take
+        // the unlock back and Redo would lose its list; for those the way on is Restore version (owner wording, draft).
+        Error e = st.error();
+        static const std::string generic = "; unlock it first, then go back; nothing was stored";
+        if (checked == LockStep::GoingBack && e.code == "ws.service.locked")
+            if (const auto at = e.message.rfind(generic); at != std::string::npos && at + generic.size() == e.message.size()) {
+                const char* tail = req.kind == ChangeKind::Undo   ? "; this step cannot be undone while it is locked; to go further back, unlock it and "
+                                                                    "restore the version you want (Edit > Restore version...); nothing was stored"
+                                   : req.kind == ChangeKind::Redo ? "; this step cannot be redone while it is locked; unlock it and restore the "
+                                                                    "version you want (Edit > Restore version...); nothing was stored"
+                                                                  : "; unlock it first, then restore again; nothing was stored";
+                e.message = e.message.substr(0, at) + tail;
+            }
+        return e;
+    }
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
         if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
@@ -683,6 +701,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (req.decision && req.decision->kind == DecisionKind::Promote)
             if (auto st = refuseRejectedCandidate(rd, p); !st.ok()) return st.error();
         parents.push_back(*r.value());
+    }
+    if (req.promotedFrom) {  // MG-4704 (FR-008)
+        if (!req.decision || req.decision->kind != DecisionKind::Promote)
+            return R::fail("ws.service.merge", "promotedFrom needs a promote decision");
+        if (auto st = refuseRejectedCandidate(rd, *req.promotedFrom); !st.ok()) return st.error();
     }
     if (req.restoreTarget) {
         auto t = rd.revision(*req.restoreTarget);
@@ -713,6 +736,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         auto d = rd.revision(*req.draftSource);
         if (!d.ok()) return d.error();
         if (!d.value()) return R::fail("ws.service.draft_source", "no draft version " + req.draftSource->str());
+        // MG-2900: approving a stored draft is a door into the song too; a draft that is rejected now is refused as at promotion.
+        if (auto st = refuseRejectedCandidate(rd, *req.draftSource); !st.ok()) return st.error();
         draftHash = d.value()->envelopeHash;
     }
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
@@ -784,6 +809,14 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
         return tx.error();
     }
     auto& w = *tx.value();
+    auto out = writeSequence(w, requests, caller);
+    if (!out.ok()) return out.error();
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
+}
+
+Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller) {
+    using R = Result<std::vector<CommitResult>>;
     std::vector<CommitResult> out;
     out.reserve(requests.size());
     std::string base = requests.front().baseToken;
@@ -798,7 +831,6 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
         out.push_back(std::move(c).take());
     }
     if (out.empty()) return R::fail("ws.service.noop", "the change does not alter the version");
-    if (auto s = w.commit(); !s.ok()) return s.error();
     return out;
 }
 
@@ -997,6 +1029,28 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
     return c;
 }
 
+// MG-4256: as commitOnNewBranch, for a change that is stored as several versions.
+Result<std::vector<CommitResult>> WorkspaceService::commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
+                                                                              std::vector<ChangeRequest> requests, const Actor& creator,
+                                                                              const Actor& caller) {
+    using R = Result<std::vector<CommitResult>>;
+    if (requests.empty()) return R::fail("ws.service.sequence", "no change to store");
+    if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
+    auto tx = store_->write();
+    if (!tx.ok()) {
+        if (tx.error().code == "ws.store.read_only") return R::fail("ws.service.read_only", tx.error().message);
+        return tx.error();
+    }
+    auto& w = *tx.value();
+    auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, creator);
+    if (!rec.ok()) return rec.error();
+    for (auto& r : requests) r.branch = rec->name;
+    auto out = writeSequence(w, requests, caller);
+    if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
+    if (auto s = w.commit(); !s.ok()) return s.error();
+    return out;
+}
+
 // The checks and writes of one new branch inside an open write transaction (no store commit).
 Result<BranchRecord> WorkspaceService::writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                                    const std::optional<NamedVersion>& version, const Actor& caller) {
@@ -1147,6 +1201,14 @@ Result<RevisionGraph> WorkspaceService::graph() {
     return RevisionGraph::load(*rd.value());
 }
 
+namespace {
+// MG-4050 T016 (judge): errors that say the store can't be read right now (busy, locked, a read that failed, no
+// permission), not that a record is damaged; the check passes them on as "can't be checked now".
+bool checkNotNow(const std::string& c) {
+    return c == "ws.store.busy" || c == "ws.store.io" || c == "ws.store.locked" || c == "ws.store.permission";
+}
+}  // namespace
+
 Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     std::vector<RevisionId> ids;
     Result<GraphReport> report = [&]() -> Result<GraphReport> {
@@ -1157,8 +1219,18 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
         if (!rep.ok() || !content) return rep;
         if (auto g = RevisionGraph::load(reader); g.ok())
             for (const auto& r : g->records()) ids.push_back(r.id);
+        else if (checkNotNow(g.error().code))  // judge: a busy store is not damage; can't be checked now
+            return g.error();
+        else  // MG-4050 T016 (research R305): a graph that can't be loaded is never passed as sound
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
         // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
-        if (auto events = reader.eventsFor(info_.id.str()); events.ok()) {
+        auto events = reader.eventsFor(info_.id.str());
+        if (!events.ok()) {  // MG-4050 T016: an unreadable creation record is reported, not dropped
+            const std::string& c = events.error().code;
+            if (checkNotNow(c)) return events.error();  // not now
+            rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
+        }
+        if (events.ok()) {
             int created = 0;
             bool intact = true;
             for (const auto& e : events.value()) {
@@ -1189,11 +1261,16 @@ Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
     // Chore F6-9 (MG-564 gap): with `content`, every version's commit record (the revision.committed event, which no
     // hash covers) is cross-checked against the version record, as revisionMetadata does for display; a changed byte in
     // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
-    // parents, target, provider) or in the undo record is reported instead of passing silently.
+    // parents, target, provider) or in the undo record is reported instead of passing silently. MG-4050 T016 (research
+    // R305): every error is reported, not only ws.service.metadata, so a version whose records can't be read or don't
+    // agree never passes as sound (a changed event id: revisionMetadata compares it with the version's id).
+    // Judge 2026-12-26: a store that is busy or can't be read right now is not damage; that error is passed on, so the
+    // check says it can't be done now instead of naming a version.
     for (const auto& id : ids) {
         auto meta = revisionMetadata(id.str());
-        if (!meta.ok() && meta.error().code == "ws.service.metadata")
-            report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
+        if (meta.ok()) continue;
+        if (checkNotNow(meta.error().code)) return meta.error();
+        report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
     }
     return report;
 }
@@ -1255,6 +1332,11 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         }
         return m;
     }
+    // MG-4050 T016: nothing else names the record's own id. writeCommit takes both ids one right after the other from one
+    // generator whose ids only rise, also when the clock is set back, so the record's id comes after the version's and
+    // carries the same time; a minute is far more than the two calls need.
+    const Uuid& recordId = commits.front()->id.uuid();
+    if (!(r.id.uuid() < recordId) || recordId.unixMillis() - r.id.uuid().unixMillis() > 60000) return mismatch("record id differs");
     auto j = Json::parse(commits.front()->payload);
     if (!j.ok() || !j->isObject()) return mismatch("unreadable commit record");
     const Json& p = j.value();
@@ -1357,7 +1439,13 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         if (!d.ok()) return d.error();
         if (d.value() && d.value()->envelopeHash != o["hash"].asString()) return mismatch("draft source hash differs");
         m.draftSource = DraftSource{draftId.value(), o["hash"].asString()};
-        m.editedBeforeApproval = m.draftSource->hash != m.resultHash;
+        // MG-4319: edited means that the music differs. The hash also differs for a lock or the song's copy of the plan text.
+        if (m.draftSource->hash != m.resultHash) {
+            auto draft = d.value() ? loadEnvelope(reader, *d.value()) : Result<RevisionEnvelope>::fail("ws.service.revision", "no such draft");
+            auto approved = loadEnvelope(reader, r);
+            m.editedKnown = draft.ok() && approved.ok();
+            m.editedBeforeApproval = m.editedKnown && !sameMusic(draft.value().score, approved.value().score);
+        }
     }
     return m;
 }
@@ -1544,7 +1632,7 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
     if (req.recordHash) {
         auto bytes = w.blobs().get(*req.recordHash, BlobKind::Candidate);
         if (!bytes.ok()) return R::fail("ws.promote.record", "the candidate record cannot be read (" + bytes.error().code + ")");
-        auto j = Json::parse(bytes.value());
+        auto j = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));
         if (!j.ok() || !j->isObject() || j.value()["candidateRevision"].asString() != c.id.str() ||
             j.value()["candidateHash"].asString() != c.envelopeHash)
             return R::fail("ws.promote.record", "the candidate record names another version or content");

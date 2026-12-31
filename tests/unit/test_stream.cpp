@@ -64,6 +64,7 @@ private slots:
     void toolInputJsonIsParsedAtBlockStop();
     void usageIsCumulative();
     void usageNeedsBothCounts();
+    void aRefusedAnswerKeepsItsCounts();
     void incompleteStreamHasNoResult();
     void errorEventEndsStream();
     void unknownEventsAndDeltasAreIgnored();
@@ -203,7 +204,12 @@ void TestStream::usageNeedsBothCounts() {
                           {"{\"input_tokens\":25,\"cache_read_input_tokens\":-4}", "{\"output_tokens\":15}", false},
                           {"{\"input_tokens\":25,\"cache_creation\":{\"ephemeral_1h_input_tokens\":1.5}}", "{\"output_tokens\":15}", false},
                           {"{\"input_tokens\":25,\"cache_creation\":7}", "{\"output_tokens\":15}", false},
-                          {"{\"input_tokens\":25}", "{\"output_tokens\":15,\"cache_read_input_tokens\":\"4\"}", false}};
+                          {"{\"input_tokens\":25}", "{\"output_tokens\":15,\"cache_read_input_tokens\":\"4\"}", false},
+                          // MG-5240: a question has at least one input token, new or from the cache; without one the usage isn't given
+                          {"{\"input_tokens\":0,\"output_tokens\":0}", "{\"output_tokens\":0}", false},
+                          {"{\"input_tokens\":0,\"cache_read_input_tokens\":0}", "{\"output_tokens\":15}", false},
+                          {"{\"input_tokens\":0,\"cache_read_input_tokens\":25}", "{\"output_tokens\":15}", true},
+                          {"{\"input_tokens\":0,\"cache_creation_input_tokens\":25}", "{\"output_tokens\":15}", true}};
     for (const auto& c : cases) {
         std::string s = textStream();
         const auto swap = [&s](const std::string& from, const std::string& to) {
@@ -216,8 +222,33 @@ void TestStream::usageNeedsBothCounts() {
         const auto r = runAll(s, 11);
         QVERIFY2(r.ok, r.failure.message.c_str());
         QVERIFY2(r.usage.reported == c.reported, (std::string(c.start) + " " + c.delta).c_str());
-        if (c.reported) QVERIFY(r.usage.inputTokens == 25 && r.usage.outputTokens == 15);
+        if (c.reported)
+            QVERIFY(r.usage.inputTokens + r.usage.cacheReadInputTokens + r.usage.cacheCreationInputTokens == 25 && r.usage.outputTokens == 15);
     }
+}
+
+// MG-5240 FR-015: a whole answer that this program refuses still says what it cost. Its counts are kept for the limits, but not as
+// a given usage, so that the higher of them and the worst case is booked. An answer that broke off names none.
+void TestStream::aRefusedAnswerKeepsItsCounts() {
+    std::string broken = toolStream();
+    broken.replace(broken.find(" 3}"), 3, " 3,");
+    std::string nameless = toolStream();
+    nameless.replace(nameless.find("suggest_chord"), 13, "");
+    const auto whole = runAll(toolStream(), 64);
+    QVERIFY(whole.ok && !whole.model.empty());
+    for (const std::string& s : {broken, nameless}) {
+        const auto r = runAll(s, s.size());
+        QVERIFY(!r.ok && r.toolCalls.empty() && r.failure.kind == FailureKind::MalformedResponse);
+        QVERIFY2(!r.usage.reported && r.usage.inputTokens == 472 && r.usage.outputTokens == 89, r.failure.code.c_str());
+        QCOMPARE(r.model, whole.model);  // MG-5239 FR-030: paid at the price of the model that it names
+    }
+    const auto cut = runAll(broken.substr(0, broken.find("event: message_stop")), 64);
+    QVERIFY(!cut.ok && !cut.usage.reported && cut.usage.inputTokens == 0 && cut.usage.outputTokens == 0);
+    // MG-5239 FR-030: the name came with the first event, so every end after it keeps it; before it there is none.
+    QCOMPARE(cut.model, whole.model);
+    const auto stopped = runAll(textStream().substr(0, textStream().find("event: message_delta")) + "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"no\"}}\n\n", 64);
+    QVERIFY(!stopped.ok && !stopped.model.empty());
+    QVERIFY(runAll("event: ping\ndata: {\"type\": \"ping\"}\n\n", 64).model.empty());
 }
 
 void TestStream::unknownEventsAndDeltasAreIgnored() {

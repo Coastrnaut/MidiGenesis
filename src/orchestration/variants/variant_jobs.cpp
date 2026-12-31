@@ -525,13 +525,14 @@ Result<ws::TaskId> VariantJobService::taskOfJob(const ws::EventId& job) {
     return fail("orch.variant.unknown_job", "no variant job " + job.str());
 }
 
-Result<VariantJobView> VariantJobService::load(const ws::EventId& job) {
+Result<VariantJobView> VariantJobService::load(const ws::EventId& job, Status* whole) {
     auto task = taskOfJob(job);
     if (!task.ok()) return task.error();
     auto reader = song_->store().read();
     if (!reader.ok()) return reader.error();
     auto evs = reader.value()->eventsFor(task.value().str());
     if (!evs.ok()) return evs.error();
+    if (whole) *whole = reader.value()->whole();
     auto v = buildView(job, evs.value());
     reader.value().reset();  // no reader stays open while candidates are loaded
     if (!v.ok()) return v.error();
@@ -583,10 +584,12 @@ Status VariantJobService::cancelRemaining(const ws::EventId& job, const TaskActo
 Result<std::optional<VariantWork>> VariantJobService::next(const ws::EventId& job, const TaskActor& actor, const VariantRunOptions& options) {
     using R = Result<std::optional<VariantWork>>;
     if (actor.kind != TaskActorKind::User) return fail("orch.variant.not_permitted", "only the person runs variants");
-    auto v = load(job);
+    Status whole = okStatus();
+    auto v = load(job, &whole);
     if (!v.ok()) return v.error();
     const auto& view = v.value();
     if (auto s = checkAllowed(view.spec.task); !s.ok()) return s.error();
+    if (!whole.ok() && view.spec.providerBacked()) return whole.error();  // MG-5313: a variant that was sent may stand there
     const VariantRow* pick = nullptr;
     for (const auto& row : view.rows) {
         if (row.result) continue;

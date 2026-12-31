@@ -26,6 +26,11 @@ std::mutex& fileMutex() {
     return m;
 }
 
+std::mutex& lockMutex() {  // runner.lock only, so that its waits hold up no log line; only takeRunnerLock may wait for a held file with it (up to 2.5 s)
+    static std::mutex m;
+    return m;
+}
+
 std::optional<Json> loadJson(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
     if (!t.ok()) return std::nullopt;
@@ -88,6 +93,103 @@ std::int64_t lastProgress(const fs::path& run, const std::vector<CellState>& cel
     return last;
 }
 
+bool saysHeld(const Error& e) { return e.message.find(platform::kHeldText) != std::string::npos; }
+
+// The codes of checkRunnerLock for a lock that can't be read.
+Result<Json> readLock(const fs::path& run) {
+    using R = Result<Json>;
+    const fs::path p = run / "runner.lock";
+    auto t = platform::readLimited(p, std::size_t{1} << 20);
+    if (!t.ok()) {
+        std::error_code ec;
+        if (t.error().code == "io.not_found" && !fs::exists(p, ec) && !ec) return R::fail("factory.runner_lost", "runner.lock is gone");
+        return R::fail(saysHeld(t.error()) ? "factory.lock_held" : "factory.lock_unreadable", t.error().message);
+    }
+    auto j = Json::parse(t.value());
+    return j.ok() && j.value().isObject() ? std::move(j) : R::fail("factory.lock_unreadable", "runner.lock is damaged");
+}
+
+Status lockIsOurs(const Result<Json>& lock, const std::string& owner) {
+    if (!lock.ok()) return Status(lock.error());
+    if (owner.empty())
+        return lock.value()["pid"].asInt() == platform::currentProcessId() ? okStatus() : Status::fail("factory.runner_lost", "the lock is not ours");
+    return lock.value()["owner"].asString() == owner
+               ? okStatus()
+               : Status::fail("factory.runner_superseded", "another runner took the lock over; this runner sends nothing more");
+}
+
+bool removeWhenFree(const fs::path& p) {
+    std::error_code ec;
+    return platform::tryWhileHeld({p}, [&] {
+        fs::remove(p, ec);
+        return !ec;
+    });
+}
+
+// runner.lock.claim: a folder made in one step while the lock is checked and written. It holds an empty file with its maker's token as
+// the name, so nobody gives back the claim of another one. MG-3675 FR-001: one left behind is taken by renaming it to a name of its own;
+// only one rename of the same path succeeds, so two runners can never both remove it and make their own.
+class Claim {
+public:
+    Claim(const fs::path& run, const std::string& token) : folder_(run / "runner.lock.claim"), mark_(folder_ / token) {
+        std::error_code ec;
+        bool made = fs::create_directory(folder_, ec);
+        if (!made) {
+            const auto age = fs::last_write_time(folder_, ec);
+            if (ec || fs::file_time_type::clock::now() - age <= std::chrono::seconds(kTakeoverSeconds)) return;
+            const fs::path old = run / ("runner.lock.claim.stale-" + token);
+            fs::rename(folder_, old, ec);
+            if (ec) return;
+            made = fs::create_directory(folder_, ec);
+            fs::remove_all(old, ec);
+        }
+        if (!made) return;
+        mine_ = static_cast<bool>(std::ofstream(mark_));
+        if (!mine_) fs::remove(folder_, ec);
+    }
+    Claim(const Claim&) = delete;
+    Claim& operator=(const Claim&) = delete;
+    ~Claim() {
+        const platform::HeldFileWait brief(std::chrono::milliseconds(500));
+        if (mine_ && ours() && removeWhenFree(mark_)) (void)removeWhenFree(folder_);  // another one's isn't empty
+    }
+    bool ours() const {
+        std::error_code ec;
+        return mine_ && fs::exists(mark_, ec);
+    }
+
+private:
+    fs::path folder_, mark_;
+    bool mine_ = false;
+};
+
+Status busyWith(const fs::path& run, const Result<Json>& lock) {
+    if (!lock.ok() && lock.error().code == "factory.lock_held")
+        return Status::fail("factory.runner_busy", pathToUtf8((run / "runner.lock").make_preferred()) +
+                                                       " can't be opened now, because another program has it open; nothing was sent. Start the run again when the file is free.");
+    if (!lock.ok()) return Status::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
+    return Status::fail("factory.runner_busy", "runner " + std::to_string(lock.value()["pid"].asInt()) + " on " + lock.value()["host"].asString() +
+                                                   " holds this run; nothing was sent");
+}
+
+// One try, without any wait.
+Status renewOnce(const fs::path& run, std::int64_t now, const std::string& owner, std::int64_t age) {
+    std::lock_guard<std::mutex> lock(lockMutex());
+    const platform::HeldFileWait noWait(std::chrono::milliseconds(0));
+    auto l = readLock(run);
+    if (auto s = lockIsOurs(l, owner); !s.ok()) return s;
+    std::optional<Claim> claim;
+    if (const std::int64_t known = now - l.value()["heartbeat_at"].asInt(0); age >= kLockStartSeconds || known >= kLockStartSeconds || known < 0) {
+        claim.emplace(run, owner.empty() ? std::to_string(platform::currentProcessId()) : owner);
+        if (claim->ours()) l = readLock(run);
+        if (auto s = lockIsOurs(l, owner); !s.ok()) return s;
+        if (!claim->ours()) return Status::fail("factory.lock_claimed", "another runner is taking this run folder's lock now");
+    }
+    l.value()["heartbeat_at"] = Json(now);
+    const Status s = saveJson(run / "runner.lock", l.value());
+    return s.ok() || !saysHeld(s.error()) ? s : Status::fail("factory.lock_held", s.error().message);
+}
+
 bool needsPerson(const std::string& state) {
     return state == "held" || state == "uncertain" || state == "refused" || state == "failed" || state == "incomplete";  // MG-3386
 }
@@ -95,42 +197,24 @@ bool needsPerson(const std::string& state) {
 }  // namespace
 
 Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Liveness& live, std::string* ownerOut) {
-    std::lock_guard<std::mutex> lock(fileMutex());
+    std::lock_guard<std::mutex> lock(lockMutex());
     const fs::path p = runDir / "runner.lock";
-    const fs::path claim = runDir / "runner.lock.claim";  // created exclusively while the lock is checked and written
     const long long pid = platform::currentProcessId();
     static std::atomic<std::uint64_t> takes{0};
     const std::string owner = std::to_string(pid) + "-" +
                               std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + "-" +
                               std::to_string(++takes);
-    std::error_code ec;
-    if (!fs::create_directory(claim, ec)) {
-        const auto age = fs::last_write_time(claim, ec);
-        const bool stale = !ec && fs::file_time_type::clock::now() - age > std::chrono::seconds(kTakeoverSeconds);
-        // MG-3675 FR-001: a stale claim is taken by renaming it to a name unique to this take; only one rename of the same
-        // path succeeds, so two runners can never both remove it and create their own.
-        std::error_code rn;
-        if (stale) fs::rename(claim, runDir / ("runner.lock.claim.stale-" + owner), rn);
-        if (!stale || rn || !fs::create_directory(claim, ec))
-            return Result<Json>::fail("factory.runner_busy", "another runner is taking this run folder's lock now; nothing was sent");
-        fs::remove(runDir / ("runner.lock.claim.stale-" + owner), rn);
-    }
-    struct Unclaim {
-        fs::path p;
-        ~Unclaim() { std::error_code e; fs::remove(p, e); }
-    } unclaim{claim};
+    const Claim claim(runDir, owner);
+    if (!claim.ours())
+        return Result<Json>::fail("factory.runner_busy", "another runner is taking this run folder's lock now; nothing was sent");
     Json takeover;
     std::int64_t epoch = 0;
-    if (fs::exists(p)) {
-        auto old = loadJson(p);
-        if (!old)
-            return Result<Json>::fail("factory.runner_busy", "runner.lock cannot be read; check that no runner is alive, then remove it");
-        if (holderAlive(*old, now, live))
-            return Result<Json>::fail("factory.runner_busy", "runner " + std::to_string((*old)["pid"].asInt()) + " on " +
-                                                                 (*old)["host"].asString() + " holds this run; nothing was sent");
-        const bool fresh = now - (*old)["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
-        epoch = (*old)["epoch"].asInt(0);
-        takeover = Json(JsonObject{{"old_pid", (*old)["pid"]}, {"old_host", (*old)["host"]}, {"old_epoch", Json(epoch)},
+    if (const auto old = readLock(runDir); old.ok() || old.error().code != "factory.runner_lost") {
+        if (!old.ok() || holderAlive(old.value(), now, live)) return Result<Json>(busyWith(runDir, old).error());
+        const Json& before = old.value();
+        const bool fresh = now - before["heartbeat_at"].asInt(0) <= kTakeoverSeconds;
+        epoch = before["epoch"].asInt(0);
+        takeover = Json(JsonObject{{"old_pid", before["pid"]}, {"old_host", before["host"]}, {"old_epoch", Json(epoch)},
                                    {"reason", Json(fresh ? "not_alive" : "heartbeat_old")}});
     } else if (auto last = loadJson(runDir / "runner.epoch")) {
         epoch = (*last)["epoch"].asInt(0);  // the lock was released: epochs still only rise
@@ -151,35 +235,40 @@ Result<Json> takeRunnerLock(const fs::path& runDir, std::int64_t now, const Live
     return takeover;
 }
 
-bool ownsRunnerLock(const fs::path& runDir, const std::string& owner) {
-    std::lock_guard<std::mutex> lock(fileMutex());
-    auto l = loadJson(runDir / "runner.lock");
-    return l && (*l)["owner"].asString() == owner;
-}
+Status checkRunnerLock(const fs::path& runDir, const std::string& owner) { return lockIsOurs(readLock(runDir), owner); }
 
-Status heartbeatRunnerLock(const fs::path& runDir, std::int64_t now, const std::string& owner) {
-    std::lock_guard<std::mutex> lock(fileMutex());
-    auto l = loadJson(runDir / "runner.lock");
-    if (!l || (*l)["pid"].asInt() != platform::currentProcessId()) return Status::fail("factory.runner_lost", "the lock is not ours");
-    if (!owner.empty() && (*l)["owner"].asString() != owner)
-        return Status::fail("factory.runner_superseded", "another runner took the lock over; this runner sends nothing more");
-    (*l)["heartbeat_at"] = Json(now);
-    return saveJson(runDir / "runner.lock", *l);
+Status heartbeatRunnerLock(const fs::path& runDir, std::int64_t now, const std::string& owner, std::int64_t age) {
+    Status s = okStatus();
+    (void)platform::tryWhileHeld({runDir / "runner.lock"}, [&] {
+        s = renewOnce(runDir, now, owner, age);
+        return s.ok() || s.error().code != "factory.lock_held";
+    });
+    return s;
 }
 
 void releaseRunnerLock(const fs::path& runDir, const std::string& owner) {
-    std::lock_guard<std::mutex> lock(fileMutex());
-    auto l = loadJson(runDir / "runner.lock");
-    std::error_code ec;
-    if (l && (*l)["pid"].asInt() == platform::currentProcessId() && (owner.empty() || (*l)["owner"].asString() == owner))
-        fs::remove(runDir / "runner.lock", ec);
+    const fs::path p = runDir / "runner.lock";
+    (void)platform::tryWhileHeld({p}, [&] {  // the name is read again before every try: after a wait the lock can be another runner's
+        std::lock_guard<std::mutex> lock(lockMutex());
+        const platform::HeldFileWait noWait(std::chrono::milliseconds(0));
+        const auto s = lockIsOurs(readLock(runDir), owner);
+        if (!s.ok()) return s.error().code != "factory.lock_held";
+        std::error_code ec;
+        fs::remove(p, ec);
+        return !ec;
+    });
+}
+
+Status runnerBusy(const fs::path& runDir, std::int64_t now, const Liveness& live) {
+    const auto l = readLock(runDir);
+    if (l.ok() ? !holderAlive(l.value(), now, live) : l.error().code == "factory.runner_lost") return okStatus();
+    return busyWith(runDir, l);
 }
 
 std::optional<bool> runnerAlive(const fs::path& runDir, std::int64_t now, const Liveness& live) {
-    if (!fs::exists(runDir / "runner.lock")) return std::nullopt;
-    auto l = loadJson(runDir / "runner.lock");
-    if (!l) return true;  // unreadable: treated as held, never silently freed
-    return holderAlive(*l, now, live);
+    const auto l = readLock(runDir);
+    if (!l.ok() && l.error().code == "factory.runner_lost") return std::nullopt;
+    return !l.ok() || holderAlive(l.value(), now, live);  // unreadable: treated as held, never silently freed
 }
 
 std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
@@ -210,6 +299,34 @@ std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, 
     return std::string();
 }
 
+fs::path storedReply(const fs::path& runDir, int cell) {
+    const int k = lastStartedAttempt(runDir, cell);
+    if (k == 0) return {};
+    const fs::path dir = attemptDir(runDir, cell, k);
+    const auto r = loadJson(dir / "record.json");
+    if (!r || (*r)["state"].asString() != "sending") return {};
+    if (const auto v = loadJson(dir / "recovery.json"); v || fs::exists(dir / "recovery.json")) {
+        if (!v || (*v)["code"].asString() != "factory.recovered_from_disk") return {};
+        const auto bytes = platform::readLimited(dir / "reply.txt", std::size_t{64} << 20);
+        if (!bytes.ok() || sha256Hex(bytes.value()) != (*v)["reply_sha256"].asString()) return {};
+    } else if (!replyReceiptMismatch(runDir, cell, k, *r).empty()) {
+        return {};
+    }
+    return dir / "reply.txt";
+}
+
+std::string storedAnswerHint(const fs::path& attemptDir) {
+    std::error_code ec;
+    const fs::path dir = fs::absolute(attemptDir, ec);
+    if (ec || fs::exists(dir / "recovery.json", ec)) return {};  // a kept answer is read as it is
+    const auto r = loadJson(dir / "record.json");
+    if (!r) return {};
+    const int cell = static_cast<int>((*r)["cell"].asInt());
+    const fs::path stored = cell > 0 ? storedReply(dir.parent_path().parent_path().parent_path(), cell) : fs::path();
+    if (stored.empty() || stored.parent_path().filename() != dir.filename()) return {};  // without one, that rerun sends and pays
+    return ". `factory rerun --cell " + std::to_string(cell) + "` first looks for a stored answer and sends nothing if there is one";
+}
+
 std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
     std::vector<int> marked;
     auto cells = cellStates(runDir);
@@ -225,7 +342,7 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                             {"code", Json("factory.runner_gone")}, {"recovered_at", Json(now)}, {"recovered_at_utc", Json(iso(now))},
                             {"runner_pid", Json(static_cast<std::int64_t>(platform::currentProcessId()))},
                             {"epoch", Json(lockNow ? (*lockNow)["epoch"].asInt(0) : 0)},
-                            {"next_action", Json("the runner ended before an outcome; check the account, then factory rerun --cell " +
+                            {"next_action", Json("the runner ended before an outcome, so this song may have been charged; check the account, then factory rerun --cell " +
                                                  std::to_string(c.number))}});
         // MG-1373 FR-005: the record's budget was never settled, so the spend stays counted at the worst case.
         rec["spend"] = Json("unknown_at_bound");
@@ -245,6 +362,26 @@ std::vector<int> recoverSending(const fs::path& runDir, std::int64_t now) {
                 rec["receipt_refused"] = Json(refused);
             }
         }
+        // MG-5006: the stored output shows a wrong or unproven login, another model or an unknown failure. The song failed as it would have
+        // live, its text is kept, and the run that is starting stops for it before its first send.
+        if (event == "uncertain")
+            if (const auto fault = storedStreamFault(runDir, c.number, c.attempt)) {
+                JsonArray files;
+                for (std::size_t i = 0; i < fault->files.size(); ++i) {
+                    std::error_code none;
+                    if (!fs::exists(dir / fault->files[i], none)) (void)platform::saveAtomic(dir / fault->files[i], fault->texts[i]);
+                    files.push_back(Json(fault->files[i]));
+                }
+                rec["state"] = Json("failed");
+                rec["class"] = Json("other");
+                rec["code"] = Json(fault->code);
+                rec["failure"] = Json(JsonObject{{"code", Json(fault->code)}, {"message", Json(fault->found)}});
+                rec["auth_source"] = Json(fault->keyToo ? "api_key_source" : "");  // that there was one, never its name
+                if (fault->unreadable) rec["output_unreadable"] = Json(true);
+                if (!files.empty()) rec["stopped_text"] = Json(JsonObject{{"files", Json(std::move(files))}});
+                rec["next_action"] = Json(fault->nextAction);
+                event = "recovered";
+            }
         if (saveJson(dir / "recovery.json", rec).ok()) {
             marked.push_back(c.number);
             appendEvent(runDir, now, event, c.number, c.attempt, rec["state"].asString(), rec["code"].asString());
@@ -262,11 +399,20 @@ Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live
 
 bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
-    std::lock_guard<std::mutex> lock(fileMutex());
-    std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
-    out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
-    out.flush();
-    return static_cast<bool>(out);  // false: the entry is not there (MG-4200)
+    // Ruling 349: a new log never hides that the earlier one is lost. A run's first line comes just after runner.epoch.
+    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir) && !appendEvent(runDir, now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"))
+        return false;
+    bool written = false;  // false: the entry is not there (MG-4200)
+    (void)platform::tryWhileHeld({runDir / "events.log"}, [&] {  // MG-5245
+        std::lock_guard<std::mutex> lock(fileMutex());
+        std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
+        if (!out) return false;
+        out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
+        out.flush();
+        written = static_cast<bool>(out);
+        return true;
+    });
+    return written;
 }
 
 Status writeStatusTsv(const fs::path& runDir, bool runnerLive) {
@@ -286,6 +432,7 @@ Status writeStatusTsv(const fs::path& runDir, bool runnerLive) {
              clean(c.nextAction) + '\n';
     }
     std::lock_guard<std::mutex> lock(fileMutex());
+    const platform::HeldFileWait brief(std::chrono::milliseconds(250));  // MG-5245: a person may have the table open for hours; it is written often
     return platform::saveAtomic(runDir / "status.tsv", t);
 }
 
@@ -431,7 +578,11 @@ Result<Json> attention(const fs::path& runDir, std::int64_t now, std::int64_t st
             add("usage", 0, "no fresh usage reading (each CLI send needs one)", "factory usage " + dir + " --five-hour P --weekly P");
     }
     const int pilot = static_cast<int>((*pin)["pilot"].asInt(0));
-    if (pilot > 0 && !fs::exists(runDir / "release.json")) {
+    for (const LostRecord& l : undecidedRecords(runDir, planSha256(*pin)))  // MG-4833
+        add("record", l.cell, l.sentence, "put back a copy of the file, or read the plan and factory consent " + dir + " --plan-sha256 " + planSha256(*pin));
+    const auto released = pilot > 0 ? releasedBy(runDir) : Result<std::string>(std::string());
+    if (!released.ok()) add("release", 0, released.error().message, "read the pilot, then factory release " + dir + " --author NAME");
+    if (pilot > 0 && released.ok() && released.value().empty()) {
         bool pilotDone = true;
         for (std::size_t i = 0; i < cells.value().size() && static_cast<int>(i) < pilot; ++i)
             if (cells.value()[i].attempt == 0) pilotDone = false;

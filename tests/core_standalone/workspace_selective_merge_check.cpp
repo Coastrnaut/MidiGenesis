@@ -276,6 +276,31 @@ int checkCommitPath() {
     CHECK(main.edit(m3, "moved on").ok());
     CHECK(CODE(commitMerge(main, bass.value(), "stale"), "ws.service.stale"));
     CHECK(CODE(stageMerge(svc, "main", "nothing", {}), "ws.merge.unknown"));
+
+    // SC-003: a staged merge that was altered after the review so that it moves a locked note is refused by the service.
+    MemoryWorkspaceStore lockedStore;
+    auto lockedSvc = WorkspaceService::create(lockedStore, "tampered").take();
+    auto person = DocumentBridge::attach(lockedSvc).take();
+    CHECK(person.edit(song(), "seed").ok());
+    Composition withLock = person.score();
+    note(withLock, 1, 0).locked = true;
+    CHECK(person.edit(withLock, "lock a note").ok());
+    CHECK(lockedSvc.createBranch("alt", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto other = DocumentBridge::attach(lockedSvc, "alt").take();
+    Composition otherSong = other.score();
+    otherSong.tracks[0].notes[2].pitch = 29;
+    CHECK(other.edit(otherSong, "alt bass").ok());
+    const auto reviewed = stageMerge(lockedSvc, "main", "alt", {});
+    CHECK(reviewed.ok() && reviewed->clean());
+    StagedMerge tampered = reviewed.value();
+    note(tampered.proposed.score, 1, 0).pitch += 1;
+    const std::size_t stored = lockedSvc.graph().take().size();
+    // The altered note no longer fits its chord (MG-745), so the person approves that finding; the lock still refuses.
+    MergeCommitOptions approved;
+    approved.acceptSemantic = true;
+    CHECK(CODE(commitMerge(person, tampered, "tampered", approved), "ws.service.locked"));
+    CHECK(lockedSvc.graph().take().size() == stored);
+    CHECK(commitMerge(person, reviewed.value(), "as reviewed").ok());  // only the altered note was in the way
     return 0;
 }
 
@@ -647,6 +672,10 @@ int checkKeepingATrack() {
     CHECK(outTake->proposed.score.tracks.size() == 1 && outTake->proposed.score.tracks[0] == emptier.tracks[0]);
     CHECK(outBase->proposed.score.tracks[0] == emptier.tracks[0] && trackIn(outBase.value(), id)->notes.size() == 8);
     CHECK(outBase->renumbered.size() == 1 && outBase->renumbered[0].first == note(base, 1, 2).id);
+    const std::string copyText = newNumbersText(outBase.value());  // MG-5351: a copy that an answer brought
+    const std::string copyPair = ": " + std::to_string(outBase->renumbered[0].first) + " is now " + std::to_string(outBase->renumbered[0].second);
+    CHECK(copyText.rfind("1 note in track " + std::to_string(id) + " (", 0) == 0 && copyText.size() > copyPair.size() &&
+          copyText.substr(copyText.size() - copyPair.size()) == copyPair);
 
     // A locked note: the person can only keep the track.
     Composition locked = base;
@@ -1360,6 +1389,29 @@ int checkAddedTrackOfAPartialMerge() {
     return 0;
 }
 
+// MG-5351: the pairs of old and new number as a text for the person.
+int checkNewNumbersText() {
+    const Composition base = song(2);
+    Composition here = base, there = base;
+    addTrack(here, "Strings", 8, 48, 4);
+    const mg::Track organ = addTrack(there, "Organ", 6, 60, 5);
+    const StagedMerge many = mergeOf(base, here, there);
+    const auto pairOf = [](const StagedMerge& s, StableId old) { return std::to_string(old) + " is now " + std::to_string(newNumber(s, old)); };
+    const std::string track = "track " + std::to_string(newNumber(many, organ.id));
+    std::string want = "track " + std::to_string(organ.id) + " (Organ) is now " + track + "; 6 notes in " + track + " (Organ), bars 1-2: ";
+    for (int i = 0; i < 5; ++i) want += pairOf(many, organ.notes[static_cast<std::size_t>(i)].id) + ", ";
+    CHECK(many.renumbered.size() == 7 && newNumbersText(many) == want + "and 1 more");
+
+    Composition one = base, two = base;
+    addTrack(one, "Strings", 8, 48, 4);
+    const mg::Track plain = addTrack(two, "", 1, 60, 5);
+    const StagedMerge few = mergeOf(base, one, two);
+    const std::string number = "track " + std::to_string(newNumber(few, plain.id));
+    CHECK(newNumbersText(few) == "track " + std::to_string(plain.id) + " is now " + number + "; 1 note in " + number + ", bar 1: " + pairOf(few, plain.notes[0].id));
+    CHECK(newNumbersText(mergeOf(base, base, there)).empty());
+    return 0;
+}
+
 int checkSameTrackInBoth() {
     Composition base = song(2);
     addTrack(base, "Organ", 6, 60, 5);
@@ -1639,7 +1691,7 @@ MG_TEST_MAIN(workspace_selective_merge_core_check) {
     if (checkNewNumbersAreFollowed() || checkRememberedNumbersText() || checkRememberedNumbersThatCannotBeRight()) return 1;
     if (checkLeftOutNumberIsNotGivenAway()) return 1;
     if (checkBothAddedATrack() || checkTrackMeetsNote() || checkChannelsOfAddedTracks() || checkOneSidedAdditionsStayAsTheyWere()) return 1;
-    if (checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
+    if (checkNewNumbersText() || checkAddedTrackOfAPartialMerge() || checkSameTrackInBoth() || checkAdditionsAgainstOracle()) return 1;
     if (checkMergeAgain() || checkChosenTrackAfterTwoMerges() || checkLeftOutTrackThenThirdVersion() || checkUnreadableNumbers()) return 1;
     std::puts("workspace_selective_merge_check: OK");
     return 0;

@@ -16,6 +16,7 @@
 
 #include "album_motif_fixture.h"
 #include "midigenesis/analysis/album_motif_map.h"
+#include "midigenesis/analysis/album_motif_order_links.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
@@ -116,6 +117,18 @@ MG_TEST_MAIN_ARGS(album_motif_map_check, int argc, char** argv) {
     // Not measured and not searchable.
     CHECK(!hook.cells[2].measured);
     CHECK(r->motifs[1].status == "not_searchable" && !r->motifs[1].coverage.reason.empty());
+
+    // ---- MG-5339 (FR-004a of MG-1415): the order links of a motif that was not searched are its status and no pairs ----
+    {
+        const auto links = albumMotifOrderLinks(r.value());
+        CHECK(links.motifs.size() == 2 && links.motifs[0].shuffled && links.motifs[1].shuffled);
+        CHECK(links.motifs[0].status == "searched" && links.motifs[0].album.pairs.size() == 2 && links.motifs[0].shuffled->pairs.size() == 2);
+        CHECK(links.motifs[1].status == "not_searchable");
+        CHECK_MSG(links.motifs[1].album.pairs.empty() && links.motifs[1].shuffled->pairs.empty(),
+                  std::to_string(links.motifs[1].album.pairs.size()) + " pairs for a motif that was not searched");
+        CHECK(albumMotifOrderLinksJson(links)["motifs"].asArray()[1].dump() ==
+              R"({"album":{"linked":0,"pairs":[]},"name":"TINY","shuffled":{"linked":0,"pairs":[]},"status":"not_searchable"})");
+    }
 
     // ---- JSON: rerun identical, golden ----
     const std::string text = albumMotifMapJson(r.value()).dump(2) + "\n";

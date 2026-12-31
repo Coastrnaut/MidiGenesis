@@ -12,6 +12,7 @@
 // Part of mg_core: no Qt, no network.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -106,6 +107,9 @@ struct CandidateStoreOptions {
     // Refuse a task without a durable MG-359 task row (cand.task) and a provenance role other than the row's role
     // (cand.provenance). Session-driven storing sets it; core tests of free-standing results may leave it off.
     bool requireTaskRow = false;
+    // MG-5278: stored in the same commit as a new candidate's record and event (the argument is the record hash). When it
+    // fails, nothing of that commit is stored. Not called for a candidate that exists already.
+    std::function<Status(ws::StoreTransaction&, const std::string& recordHash)> alsoInTransaction;
 };
 
 // Errors: cand.not_accepted, cand.task, cand.provenance, cand.base, ws.service.*, ws.store.*, ws.blob.*.

@@ -14,10 +14,12 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/candidate_export.h"
 #include "midigenesis/orchestration/reimport_candidate.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/legacy_import.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -195,6 +197,26 @@ MG_TEST_MAIN(reimport_candidate_check) {
     const auto lockedHeads = heads(svc.value());
     CHECK(CODE(reimportAsCandidate(svc.value(), mg::pathToUtf8(file), std::string("main"), Actor::user()), "cand.reimport.locked"));
     CHECK(heads(svc.value()) == lockedHeads);
+
+    // MG-4053 SC-003: a candidate read back into a song made from a plan leaves the plan detached, with the reason, and the
+    // song holds no plan text that doesn't match its music.
+    const fs::path plan = temp.path() / "plan.mgl";
+    std::ofstream(plan, std::ios::binary) << mg::mgl::modelExamples().front().text;
+    const auto planned = readLegacy(mg::pathToUtf8(plan), LegacyFormat::Mgl);
+    CHECK(planned.ok());
+    MemoryWorkspaceStore planStore;
+    auto planSvc = WorkspaceService::create(planStore, "From a plan");
+    CHECK(planSvc.ok());
+    CHECK(importLegacy(planSvc.value(), planned.value(), std::nullopt, Actor::user()).ok());
+    const auto made = planSvc->snapshot("main");
+    CHECK(made.ok() && made->envelope.planState == PlanState::Attached);
+    const auto fromPlan = reimportAsCandidate(planSvc.value(), mg::pathToUtf8(file), made->revision.id.str(), Actor::user());
+    CHECK(fromPlan.ok());
+    const auto read = planSvc->snapshot(fromPlan->branch.name);
+    CHECK(read.ok() && read->envelope.planState == PlanState::Detached && read->envelope.plan.has_value());
+    CHECK(read->envelope.detachReason.find("reimport midi take.mid") == 0);
+    CHECK(read->envelope.score.metadata.count(mg::orch::wb::kPlanMetadataKey) == 0);
+    CHECK(planSvc->snapshot("main")->envelope.planState == PlanState::Attached);  // the song itself keeps its plan
 
     std::printf("reimport_candidate_check: OK\n");
     return 0;

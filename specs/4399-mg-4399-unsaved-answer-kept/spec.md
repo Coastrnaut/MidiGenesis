@@ -133,6 +133,8 @@ refused with the reason, or, without a song folder, asked about first (FR-006). 
 - A plan that the person approved or rejected isn't unsaved any more while the run goes on.
 - The song itself can't be saved either: the question about the answer comes first, then today's question about the song.
 - Several unsaved changes: one question for all of them; the question names their number.
+- A session with more than 64 changes: all of them are in the song's record and listed when the song is opened again. Only the size of a
+  stored draft (1 MiB) bounds the list; a record that is too big isn't written, so its changes count as unsaved and the status says so.
 - Resuming an interrupted run isn't a new session: it goes on from the run's own records and isn't refused.
 - The stored answer was made for an older version of the song: approving it is refused as today, with the reason.
 - Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370), then

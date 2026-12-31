@@ -26,3 +26,38 @@ stays open by instruction. Runtime risks for T015: the two-pattern BASS fixture 
 overlapping pattern notes (chart_noop_receipt.cmake:86-104); the MCP stdio line length of a full chart source.
 
 The analysis (findings and coverage) that held this table moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4141/analysis.md.
+
+## Converge: 2026-12-24 (group 11 builder, first look, on 8d6b3e0d23)
+
+Outcome: converged by the builder's first look. T015 ran: `cli.cli_faults_bytes` and the quickstart tests pass in slot 3
+(C:/GIT/MidiGenesis-tmp/group-logs/g11/t1.log). The converge that counts is run by another agent on the joined commit.
+
+Entry points: `midigenesis chart-write` / `chart-morph` = src/cli/main.cpp:3852-3853 -> :2602 cmdChartWrite -> :2692
+chart::writeChartEdit / morphChartEdit (src/mgl/chart_writer.cpp:1448, :1451) -> writeChartImpl with keepParent (:777,
+:1122-1126 `unchanged`) -> withOverlaps (:1437-1446); main.cpp:2695-2696 prints the overlaps. MCP `chart.write` /
+`chart.morph` = src/mcp/tools/mgl_tools.cpp:909, :955 (writeChartEdit), :962 (morph). Tests: label tier_gate.
+
+| Item | Test (ctest name) | Product plant (C:/GIT/MidiGenesis-tmp/spec-handover) |
+|---|---|---|
+| FR-001 no-op returns the parent's text on four routes | cli.chart_noop_receipt, cli.write_noop_overlap, mcp.chart_noop | planted-4141-noop-writes-take.patch: all three red (and cli.cli_faults_bytes) |
+| FR-002 receipt hashes the parent | cli.chart_noop_receipt | noop-writes-take |
+| FR-003 checks on the written text (near-limit no-op passes) | cli.chart_noop_receipt | noop-writes-take |
+| FR-004 register_overlaps for an edit that changes notes | cli.write_noop_overlap, mcp.chart_noop | planted-4141-no-overlap-list.patch: both red |
+| FR-005 old bytes | cli.cli_faults_bytes | noop-writes-take turns it red too |
+| FR-006 grammar and schemas unchanged | by diff (no grammar or schema line) | none (nothing to plant) |
+| SC-001..SC-003, AC-1..AC-4 | as the FR rows | as above |
+
+Acceptance on the person's way: PATH `midigenesis chart-write --base song.mgchart --out new.mgchart` with an edit that
+adds and removes the same notes. SEES the receipt with `unchanged: true`. STORED new.mgchart byte-equal to the parent.
+KILL not applicable (one file write). NOT no TAKE line, no overlap list on a no-op. TEST cli.chart_noop_receipt.
+
+## 2026-12-30, second look at the joined text
+
+Read at b40115a3d4 on 2026-12-30 by an agent that built none of this feature. The section above comes from bb2e37a49d. Lines that moved since: src/cli/main.cpp
+:4065-4066 -> :2756 cmdChartWrite -> :2846; overlaps printed :2849; src/mcp/tools/mgl_tools.cpp:947 (chart.write) and :1001 (chart.morph).
+Unmoved: src/mgl/chart_writer.cpp:777 and :1122 (keepParent), :1437 (withOverlaps), :1448 and :1451 (the two entry points).
+cli.chart_noop_receipt, cli.write_noop_overlap, mcp.chart_noop and cli.cli_faults_bytes Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log.
+No gap found. The 21 checklist boxes that were open here have been judged and ticked since (closeout/reads-g22-c.md).
+
+At 25f1369be9 (2026-12-30) the three source files of this section are unchanged. The four tests Passed again: gate MG-1807 run 20261230T185651Z,
+C:/GIT/MidiGenesis-tmp/evidence-backup-g29/test-product.log, sha256 53407c28ef.

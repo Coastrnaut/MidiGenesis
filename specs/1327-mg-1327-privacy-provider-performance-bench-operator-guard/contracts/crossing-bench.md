@@ -6,7 +6,8 @@
 explicit ProductFrameRenderer(const Scene& scene, const ProposalDiff* overlay = nullptr);  // overlay appended per frame
 
 struct HatchedFrameTimes { /* see data-model.md */ };
-HatchedFrameTimes measureHatchedFrames(FrameRenderer& renderer, const Viewport& vp, std::string name, int warmFrames = 20);
+HatchedFrameTimes measureHatchedFrames(FrameRenderer& renderer, const Viewport& vp, std::string name, int warmFrames = 20,
+                                       bool enforceTarget = false);  // only an optimized build enforces it
 std::string hatchedFramesLine(const HatchedFrameTimes& t);
 
 std::vector<Viewport> crossingWindows(const Scene& scene, std::size_t count = 16, int zoomFactor = 16);
@@ -27,7 +28,7 @@ MG-1296's existing declarations keep their signatures and results.
 ## Output lines
 
 ```
-hatched <name> notes=<n> view=WxH overlay=<marks> added=<n> removed=<n> changed=<n> cold=<ms> p50=<ms> p95=<ms> max=<ms> frames=<n> 33ms=<met|missed>
+hatched <name> notes=<n> view=WxH overlay=<marks> added=<n> removed=<n> changed=<n> cold=<ms> p50=<ms> p95=<ms> max=<ms> frames=<n> 33ms=<met|missed>[(not enforced)][ fail: <codes>]
 crossing <view> expected=<n> drawn=<n> marks=<n>/<n> crossing=<n> <pass|fail: codes>
   missing <note|mark> t<track> n<id> <start>..<end>
 ```

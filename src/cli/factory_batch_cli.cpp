@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_songs.h"
+#include "midigenesis/workspace/consent_store.h"
 
 #include "option_table.h"
 
@@ -50,6 +51,7 @@ const char* kUsage =
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
+    "            [--pay-again]   (MG-1373: also when the answer to this song is already stored; without it the rerun says so and stops)\n"
     "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
     "        of the plan covers it; --cap-cells counts the sends of this start only)\n"
     "       factory release --run DIR --author NAME\n"
@@ -64,6 +66,8 @@ const char* kUsage =
     "       factory cells --run DIR | --check FILE [--json]   (MG-3526: each cell's charge, estimate, settings and state;\n"
     "       MG-4164: answers after a safety stop are their own group; --json also lists the group's cells)\n"
     "       factory models [--claude PATH] [--json]   (MG-3909: the model ids in the installed CLI package; no send, no start)\n"
+    "       factory song-usage --run DIR [--json]   (MG-1378: reported tokens per song and each value's origin; missing is never 0)\n"
+    "       factory endcheck --run DIR [--out FILE]   (MG-1333: the end check of a finished block; hashes only, writes nothing in DIR)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and interleave take --wait-for-reset [--reset-poll-minutes 5..120 (default 10)]\n"
@@ -83,6 +87,14 @@ const char* kUsage =
 // MG-3909: the plan line of an alias arm (fixed-id arms print nothing new).
 std::string aliasLine(const fac::Arm& a) {
     return "model: alias: " + a.modelAlias + " (the CLI resolves it at send time; each cell records the model that answered)\n";
+}
+
+// MG-5323: the planned use per song switches the first song alone off, so the person sees it before the approval ("" when the arm has none).
+std::string plannedUseLine(const fac::Arm& a) {
+    if (!a.usagePointsPerSong) return "";
+    const mg::Json& arm = a.json;  // the number as it is written in the plan
+    return "planned use of one song: " + arm["usage_points_per_song"].dump() + "% of the five-hour window; songs go side by side from the start by this number\n" +
+           (*a.usagePointsPerSong < 1 ? "note: that is less than 1%. If a song takes more, the songs made at once can pass the limit; they are then cut off, and paid for.\n" : "");
 }
 
 std::optional<long long> number(const std::string& s) {
@@ -147,7 +159,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         << "\n";
     out << "arm " << a.route << " " << a.model << " sheet " << a.sheet << " label " << a.label << "\n";
     if (!a.modelAlias.empty()) out << aliasLine(a);  // MG-3909
-    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n";
+    out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n" << plannedUseLine(a);
     if (a.route == "cli")
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
@@ -194,6 +206,38 @@ std::string readResetWait(const std::string& sub, const std::map<std::string, st
     return "";
 }
 
+// MG-4848: Ctrl+C while songs are sent. The first press is the Stop that a window of the studio gives (MG-4852).
+struct RunStopKey {
+    std::shared_ptr<fac::RunControl> control = std::make_shared<fac::RunControl>();
+    platform::StopKey key{control->stop,
+                          "Stopping: no further song starts. Songs under way are finished and stored. Press Ctrl+C again to end at once; "
+                          "a song under way may then have been charged and is lost.",
+                          "Ending now. If a song is under way and its whole answer has not come, it is recorded as uncertain: it may have been "
+                          "charged, and only factory rerun sends it again."};
+};
+
+void sayHowToStop(std::ostream& err, const std::string& run) {
+    err << "To stop: press Ctrl+C once. Songs under way are finished and stored, and no further song starts. Press it twice to end at "
+           "once; a song under way may then have been charged and is lost.\n";
+    if (!run.empty()) err << "From another window: factory stop --run " << run << "\n";
+    err << std::flush;
+}
+
+void sayStopped(std::ostream& err, const std::string& code, bool rerun = false) {
+    if (code != "factory.stop_asked") return;
+    if (rerun) err << "Stopped by Ctrl+C. factory status shows what became of the song. The same command sends it again, which may be charged again.\n";
+    else err << "Stopped by Ctrl+C. The same command goes on with the songs that have no attempt yet. A song that is uncertain or refused is "
+                "sent only by factory rerun; factory status names them.\n";
+}
+
+// A route that was not ready when the person ended the run: a stop, not an error.
+int refuseOrStopped(std::ostream& err, const Error& e, bool rerun = false) {
+    if (e.code != "cli.ended_now") return refuse(err, e.code, e.message);
+    err << e.message << "\n";
+    sayStopped(err, "factory.stop_asked", rerun);
+    return 5;
+}
+
 // MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
 int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes,
                       const UsageReaderMaker& usageReader) {
@@ -213,6 +257,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         io.capCells = static_cast<int>(*c);
     }
     io.base.attended = !opt.count("--unattended");
+    io.base.consentStore = ws::resolveConsentStorePath();  // MG-4365
     // MG-3690 amendment 001: purpose and study hashes, pinned in every run as factory plan pins them.
     if (opt.count("--purpose")) {
         io.base.purpose = opt["--purpose"];
@@ -231,14 +276,19 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
-    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
+    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply, &io.base.usageFull);  // MG-3769: one usage log in --out
     (void)readResetWait("interleave", opt, io.base);  // MG-3910: checked by runFactoryCommand
     std::set<std::string> warned;
+    bool toldStop = io.dryRun;  // MG-4848
     const fac::RunLoader loader = [&](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
         auto arm = fac::readArm(r.arm);
         if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
         l.arm = std::move(arm.value());
+        if (!toldStop && l.arm.route != "mock") {
+            toldStop = true;
+            sayHowToStop(err, std::string());
+        }
         auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
         l.planVersion = mg::factory::poolPlanVersion(r.pool);  // MG-4574: a pool from before hashes as before
@@ -247,8 +297,11 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         return l;
     };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    std::optional<RunStopKey> stopKey;
+    if (!io.dryRun) io.base.control = stopKey.emplace().control;
     auto res = fac::runInterleave(plan.value(), loader, resolver, io);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    stopKey.reset();
+    if (!res.ok()) return refuseOrStopped(err, res.error());
     const auto& r = res.value();
     out << "order sha256 " << r.orderSha256 << " (" << r.positions << " positions, seed " << plan.value().orderSeed << ")\n";
     for (const auto& [name, label, sha, cells] : r.plans)
@@ -260,6 +313,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     }
     out << "interleave " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message)
         << ": positions handled " << r.handled << " of " << r.positions << " (sends " << r.sends << ")\n";
+    sayStopped(err, r.code);
     return r.exitCode;
 }
 
@@ -284,9 +338,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                                                  "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--fake-extra-arg", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
-                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
+                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds",
+                                                 "--fake-job-fail", "--fake-job-fail-after-exit"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
-                                               "--auto-usage", "--wait-for-reset"};
+                                               "--auto-usage", "--wait-for-reset", "--pay-again"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
@@ -302,6 +357,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
     fac::RunOptions resetWait;  // MG-3910: refused here, before anything is read or written
     if (const std::string wrong = readResetWait(sub, opt, resetWait); !wrong.empty()) return refuse(err, "cli.usage", wrong + "; nothing was sent");
+    if (has("--pay-again") && sub != "rerun") return refuse(err, "cli.usage", "--pay-again belongs to factory rerun; nothing was sent");
     if (has("--gate-ref")) {  // MG-3771: the gate record of this build, recorded in every attempt's build block
         const std::string& g = opt["--gate-ref"];
         if (g.empty() || g.size() > 200 || g.find_first_of("\r\n") != std::string::npos)
@@ -326,9 +382,50 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         out << c.value().dump() << "\n";
         return 0;
     }
+    if (sub == "song-usage" || sub == "endcheck") {  // MG-1378, MG-1333: read only; their own options only
+        const std::set<std::string> allowed = sub == "song-usage" ? std::set<std::string>{"--run", "--json"} : std::set<std::string>{"--run", "--out"};
+        for (const auto& given : opt)
+            if (!allowed.count(given.first)) return refuse(err, "cli.usage", "factory " + sub + " does not take " + given.first + "\n" + kUsage);
+    }
     if (!has("--run")) return refuse(err, "cli.usage", std::string("--run DIR is required\n") + kUsage);
     const fs::path run = pathFromUtf8(opt["--run"]);
     const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
+
+    if (sub == "song-usage") {  // MG-1378: reported tokens per song; reads the run folder only
+        auto songs = fac::songTokenUsage(run);
+        if (!songs.ok()) {
+            (void)refuse(err, songs.error().code, songs.error().message);
+            return 3;
+        }
+        if (has("--json")) {
+            out << fac::songTokenUsageJson(songs.value(), pathToUtf8(run.filename().empty() ? run.parent_path().filename() : run.filename())).dump(1) << "\n";
+        } else {
+            for (const auto& s : songs.value()) out << fac::songTokenUsageLine(s) << "\n";
+        }
+        return out.good() ? 0 : 3;
+    }
+    if (sub == "endcheck") {  // MG-1333: the end check of a finished block; reads the run folder only, takes no lock
+        fs::path target;
+        if (has("--out")) {
+            std::error_code ec;
+            const fs::path file = fs::weakly_canonical(fs::absolute(pathFromUtf8(opt["--out"]), ec), ec);
+            const fs::path dir = fs::weakly_canonical(fs::absolute(run, ec), ec);
+            const auto rel = file.lexically_relative(dir);
+            const std::string r = pathToUtf8(rel);
+            if (!rel.empty() && r != ".." && r.rfind("../", 0) != 0 && r.rfind("..\\", 0) != 0)
+                return refuse(err, "factory.endcheck_out", "--out FILE lies inside the run folder; the end check writes nothing there");
+            target = pathFromUtf8(opt["--out"]);
+        }
+        auto report = fac::blockEndCheck(run, now);
+        if (!report.ok()) return refuse(err, report.error().code, report.error().message);
+        const std::string line = report.value().dump();
+        out << line << "\n";
+        if (!target.empty()) {
+            auto saved = platform::saveAtomic(target, line + "\n");
+            if (!saved.ok()) return refuse(err, saved.error().code, saved.error().message);
+        }
+        return report.value()["pass"].asBool(false) ? 0 : 5;
+    }
 
     if (sub == "ask") return askCommand(opt, run, now, out, err);
     if (sub == "usage") {
@@ -341,11 +438,16 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     if (sub == "consent") {
         const Json boundaries = fac::pendingModelBoundaries(run);  // MG-3909: accepted by this consent
-        auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()));
+        const std::string modelRecord = fac::modelRecordProblem(run);
+        auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()), ws::resolveConsentStorePath());
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
         for (const auto& b : boundaries.asArray())
             out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
                 << b["cell"].asInt() << "\n";
+        if (!modelRecord.empty()) out << modelRecord << "; it was made again from the records of the cells\n";
+        const Json lost = fac::lostRecordsAccepted(run);  // MG-4833: accepted by this consent
+        for (const auto& l : lost.asArray())
+            out << "goes on without a record: " << l["why"].asString() << "; a cost that can't be read counts at the planned worst case\n";
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine << joinChecksLine(planned.value()["arm"]);
@@ -550,6 +652,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     ro.dialect = dialect;
     ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
+    ro.consentStore = ws::resolveConsentStorePath();                   // MG-4365: a withdrawal anywhere ends the run before its next song
     if (has("--gate-ref")) ro.gateRef = opt["--gate-ref"];  // MG-3771
     if (has("--consent-max-age-hours")) {
         auto h = number(opt["--consent-max-age-hours"]);
@@ -570,8 +673,11 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto c = number(opt["--cell"]);
         if (!c) return refuse(err, "cli.usage", "rerun needs --cell N");
         ro.rerunCell = static_cast<int>(*c);
+        ro.payAgain = has("--pay-again");
     }
-    if (has("--detach") && !ro.dryRun) {  // MG-3669: the runner continues on its own; this command returns at once
+    // MG-1373: a rerun that will only say that the answer is stored says it here, not in the log of a detached runner.
+    const bool onlySays = ro.rerunCell && !ro.payAgain && !fac::storedReply(run, *ro.rerunCell).empty();
+    if (has("--detach") && !ro.dryRun && !onlySays) {  // MG-3669: the runner continues on its own; this command returns at once
         if (!detach)
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
@@ -589,17 +695,26 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     ro.attended = !has("--unattended");
-    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply);  // MG-3769: before and after every send; the guard is unchanged
+    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply, &ro.usageFull);  // MG-3769: before and after every send; the guard is unchanged
     (void)readResetWait(sub, opt, ro);  // MG-3910: checked above
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
+    std::optional<RunStopKey> stopKey;
+    if (!ro.dryRun) {
+        ro.control = stopKey.emplace().control;
+        if (arm.value().route != "mock") sayHowToStop(err, opt["--run"]);
+    }
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);
-    if (!res.ok()) return refuse(err, res.error().code, res.error().message);
+    stopKey.reset();
+    if (!res.ok() && res.error().code == "factory.reply_stored")
+        return refuse(err, res.error().code, res.error().message + " To send the song again and pay again, add --pay-again.");
+    if (!res.ok()) return refuseOrStopped(err, res.error(), sub == "rerun");
     const auto& r = res.value();
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
+        out << plannedUseLine(arm.value());
         out << fac::kRestartCostText << "\n";
         if (arm.value().allowContinuation) out << kContinuationLine << joinChecksLine(arm.value().json);
         warnContinuation(err, arm.value());
@@ -643,6 +758,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     out << "run " << r.state << (r.code.empty() ? "" : " " + r.code) << (r.message.empty() ? "" : ": " + r.message) << " (sends "
         << r.sends << ")\n";
     if (auto c = fac::completion(run); c.ok()) out << fac::completionLine(c.value()) << "\n";
+    sayStopped(err, r.code, sub == "rerun");
     return r.exitCode;
 }
 
@@ -650,7 +766,8 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join", "accept-retry",
-                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models",
+                                                 "song-usage", "endcheck"};
     return kBatch.count(sub) > 0;
 }
 

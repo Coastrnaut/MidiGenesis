@@ -56,6 +56,8 @@ struct StructuredOptions {
     std::size_t maxNodes = 100000;
     std::size_t repairExcerptChars = 2000;
     SongContent content;  // MG-4338: what a plan prompt holds of a song (requestPlanStructured); not said: refused by the shared chain
+    // MG-4802: gets every response as soon as it is there, before it is checked. False: no further request follows it.
+    std::function<bool(const StructuredResponse&)> received;
 };
 // constrained: the whole reply must be exactly one JSON value; otherwise the first JSON object in the text is used.
 // Codes: structured.too_large, structured.no_json, structured.parse.
@@ -86,6 +88,8 @@ Json planOutputSchema(const std::string& prompt = "");
 StructuredRequest structuredPlanRequest(const std::string& prompt, int providerMaxOutputTokens, bool constrained);
 Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts = {},
                                        StructuredResult* report = nullptr);
+// MG-4802: the plan of an answer that was stored as text, after the same checks as a new answer. Sends nothing.
+Result<SongPlan> planFromKeptText(const std::string& text);
 // On any failure the offline planner is used (never another remote provider); the report note names the failure.
 Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::string& prompt, std::uint64_t seed, FallbackReport* report = nullptr,
                                             const StructuredOptions& opts = {});

@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "mgl_editor.h"
@@ -41,6 +42,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "mock_http_server.h"
+#include "make_song_folder.h"
 #include "panels.h"
 #include "provider_studio.h"
 
@@ -90,6 +92,7 @@ struct MockRequests {
     std::atomic<bool> rejectKeys{false};  // answers every request like a provider that does not accept the key (401)
     std::atomic<bool> rateLimited{false};  // answers every request with "too many requests" (429)
     std::function<void()> onSend;   // runs on the sending thread while the request is "on its way"
+    std::function<void(const mg::ai::StructuredRequest&, mg::ai::StructuredResponse&)> shape;  // MG-4735: changes an accepted answer
     QStringList list() {
         std::lock_guard<std::mutex> l(m);
         return owners;
@@ -136,6 +139,7 @@ struct MockRequests {
             r.usage.reported = true;
             r.usage.inputTokens = 1000;
             r.usage.outputTokens = 200;
+            if (requests.shape) requests.shape(req, r);
             return r;
         }
         MockRequests& requests;
@@ -169,6 +173,10 @@ struct Start {
     bool paidAddress = false;       // Claude at its own address (MG-4379): never reached, the MOCK answers
     QString lostLine;               // MG-4379: a stored line that is gone when the window opens
     std::optional<QDateTime> startedAt;  // the window's start time; empty = now
+    QString song = QStringLiteral("song");  // MG-4650: the song folder (<song>.mgworkspace) under the same install
+    QString install;                // MG-5309: the folder of the settings and the library, shared with another process; empty = its own
+    enum class Launch { No, Person, SmokeTest } launch = Launch::No;  // MG-5309: MainWindow::launch, as the program starts
+    QString shell = QStringLiteral("studio2");  // MG-4286: "classic" = the classic window
 };
 
 struct StudioWindow {
@@ -179,9 +187,12 @@ struct StudioWindow {
     std::shared_ptr<AccountStore> keys = std::make_shared<AccountStore>();
     std::unique_ptr<mg::gui::MainWindow> w;
 
-    QString ini() const { return d.filePath("settings.ini"); }
-    QString keyFile() const { return d.filePath("my-accounts.txt"); }
-    QString database() const { return d.filePath("song.mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
+    QString install;
+    QString at(const QString& name) const { return install.isEmpty() ? d.filePath(name) : QDir(install).filePath(name); }
+    QString ini() const { return at("settings.ini"); }
+    QString keyFile() const { return at("my-accounts.txt"); }
+    QString songName = QStringLiteral("song");
+    QString database() const { return at(songName + ".mgworkspace") + "/" + QString::fromLatin1(mg::ws::kDatabaseFileName); }
     mg::qt::ProviderSettings stored() const {
         QSettings s(ini(), QSettings::IniFormat);
         return mg::qt::loadProviderSettings(s);
@@ -201,6 +212,7 @@ struct StudioWindow {
         s.sync();
     }
     void open(const Start& how) {
+        install = how.install;
         if (how.file == KeyFile::TwoAccounts) {
             QFile f(keyFile());
             QVERIFY(f.open(QIODevice::WriteOnly));
@@ -236,16 +248,21 @@ struct StudioWindow {
         if (how.storedKey) keys->items[QString::fromLatin1(mg::qt::kClaudeCredentialTarget)] = keyOf(kStored);
         mg::gui::MainWindow::Options o;
         o.settingsFile = ini();
-        o.journalPath = d.filePath("recovery.mgj");
-        o.libraryPath = d.filePath("library.sqlite");
-        o.extensionDir = d.filePath("extensions");
+        o.journalPath = at("recovery.mgj");
+        o.libraryPath = at("library.sqlite");
+        o.extensionDir = at("extensions");
         o.autosaveMs = 0;
         o.audioDevice = false;
-        o.shell = QStringLiteral("studio2");
-        if (how.workspace) o.workspaceDir = d.filePath("song.mgworkspace");
+        o.shell = how.shell;
+        songName = how.song;
+        if (how.workspace) o.workspaceDir = at(songName + ".mgworkspace");
+        // launch() opens the folder and never makes a song (MG-4856).
+        if (how.workspace && how.launch != Start::Launch::No && !QFileInfo::exists(o.workspaceDir)) QVERIFY(mgtest::newSongFolder(o.workspaceDir));
         o.credentialStore = keys;
         o.startedAt = how.startedAt;
-        w = std::make_unique<mg::gui::MainWindow>(o);
+        // What launch() shows comes from its timer, so after the adapter below is in place.
+        w = how.launch == Start::Launch::No ? std::make_unique<mg::gui::MainWindow>(o)
+                                            : mg::gui::MainWindow::launch(o, how.launch == Start::Launch::SmokeTest);
         w->providerFactory().setAdapterBuilder([this](const mg::qt::AdapterSpec& s) -> std::unique_ptr<mg::ai::ModelProvider> {
             return std::make_unique<MockRequests::Adapter>(requests, s);
         });
@@ -283,6 +300,7 @@ struct StudioWindow {
             "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n"));
         session->providerCheck()->setChecked(true);
         session->callsBox()->setValue(providerCalls);
+        session->answerBox()->setQuestionRunner([](const QString&) { return true; });  // MG-5293: the unused answer of the run before may go
         QVERIFY2(session->startFromPlan(), qPrintable(session->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(!session->isRunning(), 60000);
         for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();

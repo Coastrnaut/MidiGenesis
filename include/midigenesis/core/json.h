@@ -78,6 +78,14 @@ public:
         bool strictIntegers = false;
         bool strictUtf8 = false;
     };
+    // MG-4922: for text that this program wrote and that is at most `bytes` long: the size is the only limit. A value needs one
+    // character and a separator, or it is a list and brings two brackets, so no such text has more values than this.
+    static Limits ownTextLimits(std::size_t bytes) {
+        Limits lim;
+        lim.maxBytes = bytes;
+        lim.maxElements = bytes / 2 + 1;
+        return lim;
+    }
     static Result<Json> parse(std::string_view text, const Limits& limits);
     static Result<Json> parse(std::string_view text) { return parse(text, Limits{}); }
     // MG-1024: default limits with strictIntegers and strictUtf8 on.

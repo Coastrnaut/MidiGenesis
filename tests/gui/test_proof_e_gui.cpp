@@ -33,8 +33,14 @@
 #include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/generators/song.h"
+#include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/shell/fallback_notice.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -76,7 +82,7 @@ public:
     VerbSendResult send(const ai::verbs::VerbRequest&) override {
         ++calls;
         VerbSendResult r;
-        r.cancelled = true;
+        r.cancelled = r.requestLeft = true;
         return r;
     }
     void cancel() override {}
@@ -92,7 +98,7 @@ public:
         started = true;
         for (int i = 0; i < 500 && !stop; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         VerbSendResult r;
-        r.cancelled = stop.load();
+        r.cancelled = r.requestLeft = stop.load();
         r.failureCode = r.cancelled ? "" : "test.timeout";
         return r;
     }
@@ -114,6 +120,7 @@ public:
         const Answer a = answers_.at(static_cast<std::size_t>(calls++));
         VerbSendResult r;
         r.cancelled = a.cancelled;
+        r.requestLeft = a.cancelled && left;
         r.ok = a.ok && !a.cancelled;
         r.reply = a.text;
         if (!r.ok) r.failureCode = "test.failed";
@@ -129,12 +136,18 @@ public:
     QString folder() const { return folder_; }
     QString file(int n) const { return folder_ + QStringLiteral("/call-%1.txt").arg(n); }
     int calls = 0;
+    bool left = false;  // MG-4784: a cancelled request had gone out
 
 private:
     QString folder_;
     std::vector<Answer> answers_;
 };
 using Answers = std::vector<SavingTransport::Answer>;
+
+// MG-5256: the sentences that the owner approved on 2026-12-27, word for word.
+const QString kCancelledAfterSend = QStringLiteral("Cancelled. The request had already been sent, so it may still be charged. It is never sent again. "
+                                                   "Press \"Close the open send\" when you have checked it.");
+const QString kStoppedBefore = QStringLiteral("Stopped before anything was sent. The song is unchanged.");
 
 // MG-4369: the scripted replies, with Claude Code's own repeats named on the calls in `on` (as CliRouteVerbTransport
 // names them from the call record).
@@ -232,6 +245,142 @@ class TestProofEGui : public QObject {
 private slots:
     void initTestCase() { verbTransportSourceSlot() = nullptr; }
 
+    // MG-4740: in the studio window, with a lock that the person has just set and that is not stored yet.
+    void lockedSongIsNotPaidFor() {
+        const auto lock = [](Studio& st, bool on) {
+            return st.w->document()->apply(QStringLiteral("lock"), [on](Composition& c) {
+                c.tracks[0].locked = on;
+                return okStatus();
+            });
+        };
+        const auto named = [](const ProofEPanel* panel) {
+            const QString text = panel->statusText();
+            qInfo("%s", qPrintable(text));
+            return text.contains("track 'Lead'") && text.contains("Nothing was sent") && text.contains("Unlock it and ask again");
+        };
+        const auto sentRecords = [](Studio& st) {
+            auto read = st.song().store().read();
+            int n = 0;
+            for (const auto& e : read.value()->events(100000).value()) n += e.kind.find("sent") != std::string::npos;
+            return n;
+        };
+        for (const bool afterPreview : {false, true}) {
+            Studio st;
+            QVERIFY(st.open());
+            ProofEPanel* panel = st.verbs->proofE();
+            auto provider = std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), [] {
+                ai::StructuredResponse r;
+                r.ok = true;
+                r.text = fixture("write_funk_clean.txt");
+                r.stopReason = ai::StopReason::EndTurn;
+                return std::vector<ai::StructuredResponse>{r};
+            }());
+            st.verbs->setTransport(std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024));
+            panel->setSentence(kFunk);
+            QVERIFY(panel->localBrief());
+            if (afterPreview) QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+            QVERIFY(lock(st, true));
+            QVERIFY(st.w->document()->hasPendingEdits());
+            if (afterPreview) {
+                QVERIFY(!panel->confirmSend());
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+            } else {
+                QVERIFY(!panel->write());
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+                QVERIFY(!panel->prepareAiBrief());  // the brief is not paid for either
+                QVERIFY2(named(panel), qPrintable(panel->statusText()));
+            }
+            QCOMPARE(provider->calls(), 0);
+            QCOMPARE(sentRecords(st), 0);
+            // Unlocked, the person asks again: one request.
+            QVERIFY(lock(st, false));
+            QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+            QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+            QCOMPARE(provider->calls(), 1);
+            QVERIFY(sentRecords(st) > 0);
+        }
+    }
+
+    // MG-4740: the lock is set while the backend asks its own question, after the preview and Send. The record says not sent, the window's
+    // whole text doesn't say that nothing was sent when the Write was, and an earlier paid answer stays when Send is refused.
+    void lockAtTheLastQuestion() {
+        class Asks : public VerbTransport {
+        public:
+            Asks(std::shared_ptr<VerbTransport> inner, std::function<void(int)> f) : inner_(std::move(inner)), f_(std::move(f)) {}
+            QString label() const override { return inner_->label(); }
+            bool isMock() const override { return true; }
+            VerbSendResult send(const ai::verbs::VerbRequest& r) override {
+                QMetaObject::invokeMethod(qApp, [this] { f_(++asked); }, Qt::BlockingQueuedConnection);
+                return inner_->send(r);
+            }
+            void cancel() override { inner_->cancel(); }
+            int asked = 0;
+
+        private:
+            std::shared_ptr<VerbTransport> inner_;
+            std::function<void(int)> f_;
+        };
+        const auto lock = [](Studio& st, bool on) {
+            QVERIFY(st.w->document()->apply(QStringLiteral("lock"), [on](Composition& c) {
+                c.tracks[0].locked = on;
+                return okStatus();
+            }));
+        };
+        const auto scriptedProvider = [](const std::vector<std::string>& texts) {
+            std::vector<ai::StructuredResponse> script;
+            for (const auto& t : texts) {
+                ai::StructuredResponse r;
+                r.ok = true;
+                r.text = t;
+                r.stopReason = ai::StopReason::EndTurn;
+                script.push_back(r);
+            }
+            return std::make_shared<ai::ScriptedModelProvider>("proof-e-mock", ai::localCompatibleCapabilities(false), script);
+        };
+        for (const int lockedAt : {1, 2}) {  // at the Write, at its repair
+            Studio st;
+            QVERIFY(st.open());
+            ProofEPanel* panel = st.verbs->proofE();
+            auto provider = scriptedProvider({fixture("write_industrial_error.txt"), fixture("repair_industrial.txt")});
+            st.verbs->setTransport(std::make_shared<Asks>(
+                std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024), [&](int n) {
+                    if (n == lockedAt) lock(st, true);
+                }));
+            panel->setRepairConfirm([](const QString&) { return true; });
+            panel->setSentence(kMetal);
+            QVERIFY2(panel->localBrief() && panel->write(), qPrintable(panel->statusText()));
+            QVERIFY(!panel->confirmSend());
+            QCOMPARE(provider->calls(), lockedAt - 1);
+            const QString text = panel->statusText() + QLatin1Char('\n') + panel->resultText();
+            qInfo("%s", qPrintable(text));
+            QVERIFY2(text.contains("track 'Lead'") && text.contains("Unlock it and ask again"), qPrintable(text));
+            QCOMPARE(text.contains("Nothing was sent"), lockedAt == 1);
+            QCOMPARE(text.contains("The repair request was not sent"), lockedAt == 2);
+            QCOMPARE(panel->run()->sends, lockedAt - 1);
+            QVERIFY(orch::sentence::openSongSends(st.song()).value().empty());
+        }
+        Studio st;
+        QVERIFY(st.open());
+        ProofEPanel* panel = st.verbs->proofE();
+        auto provider = scriptedProvider({"This is no chart.", fixture("write_funk_clean.txt")});
+        st.verbs->setTransport(std::make_shared<ModelProviderVerbTransport>(provider, QStringLiteral("Captured replies"), 1024));
+        int questions = 0;
+        panel->setReplyQuestionRunner([&](const QString&) { return ++questions > 0; });
+        panel->setSentence(kFunk);
+        QVERIFY(panel->localBrief() && panel->write() && !panel->confirmSend());
+        QVERIFY(panel->findChild<AiAnswerBox*>("proofEAnswerBox1"));
+        QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+        lock(st, true);
+        QVERIFY(!panel->confirmSend());
+        QVERIFY2(panel->statusText().contains("track 'Lead'"), qPrintable(panel->statusText()));
+        QVERIFY(panel->findChild<AiAnswerBox*>("proofEAnswerBox1"));  // the paid answer is still there
+        QCOMPARE(questions, 0);
+        QCOMPARE(provider->calls(), 1);
+        lock(st, false);
+        QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));  // the same preview goes out
+        QCOMPARE(provider->calls(), 2);
+    }
+
     void editorKeyboardAndMarks() {
         Song s;
         ProofEPanel panel(*s.svc);
@@ -291,6 +440,57 @@ private slots:
         auto head = s.svc->snapshot("main");
         QCOMPARE(ws::chartproj::chartSourceOf(head.value().envelope.score).value(), chart);
         QVERIFY(!panel.applyButton()->isEnabled());
+    }
+
+    // MG-1365 FR-003, the person's way in the studio window: Ask the AI for the brief, then Send once. The preview writes
+    // nothing; the send writes one mg.local_share/1 line, before the record of the send, with counts and no words.
+    // Planted faults: the local reading left out (the send is refused), the line left out.
+    void localReadingIsLoggedBeforeTheBriefSend() {
+        Studio st;
+        QVERIFY(st.open());
+        ProofEPanel* panel = st.verbs->proofE();
+        QVERIFY(panel);
+        st.verbs->setTransport(scripted({fixture("brief_funk.json")}));
+        panel->setSentence(kFunk);
+        // The stored events, newest first: how many local-share lines and sends, and where the first of each is.
+        struct Seen {
+            int lines = 0, sends = 0;
+            std::size_t lineAt = 0, sendAt = 0;
+            std::string line;
+        };
+        const auto seen = [&st] {
+            Seen out;
+            auto reader = st.song().store().read();
+            const auto events = reader.value()->events(100000).value();
+            for (std::size_t i = 0; i < events.size(); ++i) {
+                if (events[i].kind == orch::sentence::kLocalShareEvent) ++out.lines, out.lineAt = i, out.line = events[i].payload;
+                if (events[i].kind == orch::chartpatch::kRepairSentEvent) ++out.sends, out.sendAt = i;
+            }
+            return out;
+        };
+        auto* ask = panel->findChild<QPushButton*>("proofEAiBrief");
+        QVERIFY(ask && ask->isEnabled());
+        ask->click();
+        QVERIFY2(panel->sendButton()->isEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(seen().lines, 0);  // the preview alone sends and writes nothing
+        QCOMPARE(seen().sends, 0);
+        panel->sendButton()->click();
+        QVERIFY2(panel->editor()->hasBrief(), qPrintable(panel->statusText()));
+        const Seen after = seen();
+        QCOMPARE(after.lines, 1);
+        QCOMPARE(after.sends, 1);
+        QVERIFY(after.lineAt > after.sendAt);  // newest first: the line is the older of the two
+        const auto line = Json::parse(after.line);
+        QVERIFY(line.ok());
+        const auto local = br::localBrief(kFunk.toStdString());
+        QVERIFY(local.ok() && !local.value().explicitFields.empty());
+        QCOMPARE(line.value()["schema"].asString(), std::string(orch::sentence::kLocalShareSchema));
+        QCOMPARE(line.value()["run"].asString(), panel->run()->id);
+        QCOMPARE(line.value()["explicit_fields"].asInt(), static_cast<std::int64_t>(local.value().explicitFields.size()));
+        QCOMPARE(line.value()["total_fields"].asInt(), static_cast<std::int64_t>(br::briefFields().size()));
+        QCOMPARE(line.value()["sentence_chars"].asInt(), static_cast<std::int64_t>(kFunk.size()));
+        QVERIFY(line.value()["share"].asDouble() > 0.0 && line.value()["share"].asDouble() < 1.0);
+        for (const char* word : {"funk", "slap", "bass", "horn"}) QVERIFY2(after.line.find(word) == std::string::npos, word);
     }
 
     // MG-4253: the window names a drum row that was filled with rests before the person decides to keep the song.
@@ -482,8 +682,9 @@ private slots:
         QVERIFY(!panel.write());  // a new run is refused
         QVERIFY(panel.statusText().contains("proof_e.open_send"));
         QCOMPARE(t->calls, 1);  // nothing resent
+        QCOMPARE(panel.closeSendButton()->text(), QStringLiteral("Close the open send"));  // MG-5256: as the sentence after Stop names it
         QTest::mouseClick(panel.closeSendButton(), Qt::LeftButton);
-        QVERIFY(panel.statusText().contains("uncertain_closed"));
+        QVERIFY(panel.statusText().startsWith("Closed 1 send whose outcome is not known. "));
         QVERIFY(!panel.closeSendButton()->isEnabled());
         QVERIFY(panel.write());  // the person starts a new run
         QCOMPARE(t->calls, 1);
@@ -562,9 +763,88 @@ private slots:
                 else QVERIFY(panel.prepareAiBrief());
                 QVERIFY(!panel.confirmSend());
                 QVERIFY2(panel.statusText().contains(cancelled ? "proof_e.send_cancelled" : "proof_e.send_failed"), qPrintable(panel.statusText()));
+                // A30: a cancelled brief says once that it is never sent again
+                if (cancelled && !write) QVERIFY2(!panel.statusText().contains("It is not resent"), qPrintable(panel.statusText()));
                 QVERIFY2(panel.statusText().endsWith(' ' + savedIn(t->file(1))), qPrintable(panel.statusText()));
                 QVERIFY(!panel.replyFolderButton()->isHidden());
                 QCOMPARE(t->calls, 1);
+            }
+    }
+
+    // MG-5256: a reply had arrived before the Stop: the approved sentence, then where the reply is.
+    void stoppedAfterTheReplyArrived() {
+        for (const bool write : {false, true}) {
+            QTemporaryDir tmp;
+            Song s;
+            ProofEPanel panel(*s.svc);
+            auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"half a reply", false, true}});
+            t->left = true;
+            panel.setTransport(t);
+            panel.setSentence(kFunk);
+            if (write) QVERIFY(panel.localBrief() && panel.write());
+            else QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(panel.statusText(), kCancelledAfterSend + ' ' + savedIn(t->file(1)));
+        }
+    }
+
+    // MG-5256: one and several; "they had been sent" only when that is known of all of them.
+    void closedSendsWords() {
+        const auto text = [](int closed, int left) { return QString::fromStdString(orch::sentence::closedSendsText(closed, left)); };
+        const QString end = QStringLiteral("Nothing was sent again; you can start a new run.");
+        QCOMPARE(text(1, 1), "Closed 1 send whose outcome is not known. It had already been sent, so it may still be charged. " + end);
+        QCOMPARE(text(1, 0), "Closed 1 send whose outcome is not known. " + end);
+        QCOMPARE(text(3, 3), "Closed 3 sends whose outcome is not known. They had already been sent, so they may still be charged. " + end);
+        QCOMPARE(text(3, 0), "Closed 3 sends whose outcome is not known. " + end);
+        QCOMPARE(text(3, 1), "Closed 3 sends whose outcome is not known. A request had already been sent, so it may still be charged. " + end);
+    }
+
+    // MG-4784: the brief, the Write or the repair is stopped; the song is opened again and the send is closed. A possible charge is
+    // named only when the request had left. Planted faults: the words of before; the record doesn't hold that the request had left.
+    void stopNamesTheCharge() {
+        const QString charged = QStringLiteral("A request had already been sent, so it may still be charged.");
+        const QString unsent = QStringLiteral("you stopped it before it left");  // MG-4805: recorded as not sent, not counted, nothing to close
+        const SavingTransport::Answer stopped{"", false, true};
+        enum class Step { Brief, Write, Repair };
+        for (const bool left : {false, true})
+            for (const Step step : {Step::Brief, Step::Write, Step::Repair}) {
+                QTemporaryDir tmp;
+                Song s;
+                {
+                    ProofEPanel panel(*s.svc);
+                    Answers answers{stopped};
+                    if (step == Step::Repair) answers = {{fixture("brief_industrial.json")}, {fixture("write_industrial_error.txt")}, stopped};
+                    auto t = std::make_shared<SavingTransport>(tmp.path(), answers);
+                    t->left = left;
+                    panel.setTransport(t);
+                    panel.setRepairConfirm([](const QString&) { return true; });
+                    panel.setSentence(step == Step::Repair ? kMetal : kFunk);
+                    if (step == Step::Write) {
+                        QVERIFY(panel.localBrief() && panel.write());
+                    } else {
+                        QVERIFY(panel.prepareAiBrief());
+                        if (step == Step::Repair) QVERIFY(panel.confirmSend() && panel.write());
+                    }
+                    QVERIFY(!panel.confirmSend());
+                    QCOMPARE(t->calls, static_cast<int>(answers.size()));
+                    const QString text = panel.statusText();
+                    QCOMPARE(panel.run()->sends, static_cast<int>(answers.size()) - (left ? 0 : 1));
+                    if (step == Step::Repair) {
+                        QCOMPARE(text.contains("Cancelled. " + charged), left);
+                        QCOMPARE(text.contains(unsent) && text.contains("ai.verb.stopped"), !left);
+                        QCOMPARE(text.contains("proof_e.repair_cancelled"), left);
+                        QCOMPARE(panel.resultText().contains("Cancelled. " + charged), left);
+                    } else {
+                        QCOMPARE(text, left ? kCancelledAfterSend : kStoppedBefore);  // MG-5256
+                        QCOMPARE(panel.run()->code, std::string(left ? "proof_e.send_cancelled" : "ai.verb.stopped"));
+                    }
+                }
+                auto again = ws::WorkspaceService::open(s.store);
+                QVERIFY(again.ok());
+                ProofEPanel panel(again.value());
+                QCOMPARE(panel.closeOpenSends(), left);
+                if (left) QCOMPARE(panel.statusText(), QStringLiteral("Closed 1 send whose outcome is not known. It had already been sent, so it may still be charged. "
+                                                                      "Nothing was sent again; you can start a new run."));  // MG-5256
             }
     }
 
@@ -676,9 +956,32 @@ private slots:
             panel.setSentence(kFunk);
             QVERIFY(panel.prepareAiBrief());
             QVERIFY(!panel.confirmSend());
-            QVERIFY2(panel.statusText().startsWith("The AI brief did not arrive (") && panel.statusText().endsWith("It is not resent."), qPrintable(panel.statusText()));
+            if (cancelled) QCOMPARE(panel.statusText(), kStoppedBefore);  // MG-5256
+            else QVERIFY2(panel.statusText().startsWith("The AI brief did not arrive (") && panel.statusText().endsWith("It is not resent."), qPrintable(panel.statusText()));
             QVERIFY(panel.replyFolderButton()->isHidden());
         }
+    }
+
+    // MG-4310: a metre that the text names but does not give stops the offline Write too, until the person sets it.
+    void offlineWriteWaitsForTheMetre() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence("funk in seven at 104 BPM");
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.editor()->markText("metre_map").contains("\"in seven\" in the text is not read as a metre"));
+        QVERIFY(!panel.write());
+        QVERIFY(!panel.offlineResult());
+        QVERIFY2(panel.statusText().contains("brief.unresolved") && panel.statusText().contains("in seven"), qPrintable(panel.statusText()));
+        auto* metre = panel.editor()->metreEdit();
+        metre->selectAll();
+        QTest::keyClicks(metre, "waltz");  // no metre: never composed in the old one
+        QVERIFY(!panel.write());
+        QVERIFY2(panel.statusText().contains("cannot read the metre"), qPrintable(panel.statusText()));
+        metre->selectAll();
+        QTest::keyClicks(metre, "4/4");  // the value that was shown: it answers the open row
+        QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+        QVERIFY(panel.offlineResult());
+        QVERIFY(panel.run() == nullptr);
     }
 
     void offlineWriteAnnounced() {
@@ -699,6 +1002,34 @@ private slots:
         auto head = s.svc->snapshot("main");
         QCOMPARE(head.value().envelope.score.metadata.at("proof_e.route"), std::string("offline"));
         QVERIFY(!head.value().envelope.score.tracks.empty());
+    }
+
+    // MG-1696 FR-004, FR-005: an engine that can't write a section is named in the offline result, and the song holds no word of it.
+    // The funk preset's guitar engine needs two bars, so a section of one bar goes to another engine.
+    void offlineWriteNamesTheEnginesThatStoodIn() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        br::Brief b = panel.editor()->brief();
+        b.sections = {{"intro", 4}, {"turn", 1}, {"verse", 8}};
+        panel.editor()->setBrief(b);
+        const auto plan = br::offlineRequest(panel.editor()->brief());
+        QVERIFY2(plan.ok(), plan.ok() ? "" : plan.error().message.c_str());
+        gen::ComposeReport report;
+        QVERIFY(gen::composeSong(plan.value().request, &report).ok());
+        QVERIFY(!report.fallbacks.empty());
+        QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+        const QStringList lines = panel.resultText().split(QLatin1Char('\n'));
+        for (const auto& f : report.fallbacks) {
+            QCOMPARE(QString::fromStdString(f.section), QStringLiteral("turn"));
+            const QString line = QString::fromStdString(shell::fallbackNoticeLine(f));
+            QVERIFY2(line.contains(" was asked for") && lines.count(line) == 1, qPrintable(line + "\n---\n" + panel.resultText()));
+        }
+        QVERIFY(panel.apply());
+        const auto head = s.svc->snapshot("main");
+        QVERIFY(head.ok());
+        for (const auto& [key, value] : head.value().envelope.score.metadata) QVERIFY2(value.find("was asked for") == std::string::npos, key.c_str());
     }
 };
 

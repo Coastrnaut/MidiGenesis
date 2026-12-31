@@ -60,6 +60,7 @@ hb::EvidenceRun pyFreeze(const Ctx& c, const fs::path& root, const Strings& args
     s.args.push_back("--root");
     s.args.push_back(root.string());
     s.timeoutSeconds = 300;
+    s.env.emplace_back("MG_EVIDENCE", c.bins.mgEvidence.string());  // MG-4730: mg_repo_check lies beside it
     auto e = hb::runJson(s);
     documentPrefix(e);
     return e;

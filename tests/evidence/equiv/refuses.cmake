@@ -80,6 +80,9 @@ dump("manifest.json", {"scripts_r6_sha256": hashlib.sha256((root / "scripts/expe
                        "started_utc": opt["--clock"], "songs": {"folder": None}})
 print("outcome: support")
 ]=])
+# MG-4730: the run asks the root's own check before it removes its worktrees
+get_filename_component(SOURCE "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+file(COPY "${SOURCE}/cmake/worktree_cleanup.cmake" "${SOURCE}/cmake/song_folders.cmake" DESTINATION "${R}/cmake")
 file(WRITE "${R}/tests/fixtures/r6/manifest.json" "{\"run_seeds\": [20261203, 20261204]}\n")
 # MG-3810: the sealed guard fails closed without the dated list; E77 is sealed only by this planted copy
 set(LIST "${R}/docs/lab/engineering/rounds/round6/results/sealed-entries-2026-12-20.json")

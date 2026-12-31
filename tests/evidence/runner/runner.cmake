@@ -273,9 +273,30 @@ endfunction()
 
 # ---- preflight ----
 if("preflight" IN_LIST CASES)
-    foreach(case p_dry_census p_dry_devbin p_freeze_byte p_registry_edit p_analysis_missing p_method_refused p_fallback
-                 p_fallback_unvalidated p_mock p_registered_pass p_rules p_record_missing p_version_mismatch p_not_json
-                 p_cli_missing p_cfg_missing p_two_cfgs p_fixture p_dirty)
+    set(preflight_cases p_dry_census p_dry_devbin p_freeze_byte p_registry_edit p_analysis_missing p_method_refused p_fallback
+        p_fallback_unvalidated p_mock p_registered_pass p_rules p_record_missing p_version_mismatch p_not_json
+        p_cli_missing p_cfg_missing p_two_cfgs p_fixture p_dirty)
+    if(DEFINED SHARD)  # -DSHARD=K/N: every Nth case from the Kth on, so that the parts together run each case once
+        if(NOT SHARD MATCHES "^([1-9][0-9]*)/([1-9][0-9]*)$")
+            message(FATAL_ERROR "r7_runner: -DSHARD=K/N, not '${SHARD}'")
+        endif()
+        set(shard_at ${CMAKE_MATCH_1})
+        set(shard_of ${CMAKE_MATCH_2})
+        set(shard_cases "")
+        set(i 0)
+        foreach(case IN LISTS preflight_cases)
+            math(EXPR k "${i} % ${shard_of} + 1")
+            if(k EQUAL shard_at)
+                list(APPEND shard_cases ${case})
+            endif()
+            math(EXPR i "${i} + 1")
+        endforeach()
+        if(NOT shard_cases)
+            message(FATAL_ERROR "r7_runner: part ${SHARD} holds no case")
+        endif()
+        set(preflight_cases ${shard_cases})
+    endif()
+    foreach(case IN LISTS preflight_cases)
         plant_preflight(${case} "${WORK}/${case}.cpp" "${WORK}/${case}.cpp.bin" args)
         set(tool "${EXE}")  # a registered preflight runs the frozen folder's copy (MG-769 amendment 001, FZ-01 F3)
         if(EXISTS "${WORK}/${case}.cpp.bin/release/mg_evidence${_standin_ext}")

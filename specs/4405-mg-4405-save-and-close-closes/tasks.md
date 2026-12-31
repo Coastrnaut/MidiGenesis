@@ -31,11 +31,11 @@
 
 ## Phase 5: Finish
 
-- [ ] T008 [P] Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
+- [x] T008 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
 - [X] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp (own-3.log)
 - [X] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do (own-3.log)
 - [X] T011 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt)
-- [ ] T012 Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
+- [x] T012 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: test_session_controls_bar no. 2094, test_pause_resume no. 1425, core.pause_resume no. 1219, test_studio_shutdown no. 2129, test_studio_recovery no. 2127, test_mg4350_recovery_every_door no. 1940, test_unsaved_answer_kept no. 2147, docs.guide_ai_composer no. 3668, governance.interface_index no. 877 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d) Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
 
 ## Dependencies
 
@@ -52,4 +52,4 @@ US1 and US2 go in together: closing without US2 leaves the false record when the
 ## Phase 6: Convergence
 
 - [ ] T013 In src/gui/studio_shell.cpp and src/gui/session_controls_bar.cpp, when the window's close only waits for a stopped AI request (MainWindow::mayStopSessionRequest), make Run controls say that the studio closes when the request has ended instead of "stayed open", and add a case to tests/gui/test_save_and_close_closes.cpp with a mock request under way per FR-005 (contradicts)
-- [ ] T014 Add a registered tier_gate docs test that fails when docs/guides/ai-composer.md no longer says that Save & close closes the studio and what happens when it can't per FR-008, SC-005 (missing)
+- [ ] T014 Add a registered tier_gate docs test that fails when docs/guides/ai-composer.md no longer says that Save & close closes the studio and what happens when it can't per FR-008, SC-005 (missing) (Written 2026-12-30: docs.mg_4405_save_and_close_text in tests/docs/ai_guide_promises/ai_guide_promises.cmake, on the gate's list in tests/gate_scope.cmake. The script passes by hand on the page, and refuses a copy without each sentence. Open until a gate has run it.)

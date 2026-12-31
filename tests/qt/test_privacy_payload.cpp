@@ -19,7 +19,9 @@
 
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/sent_names.h"
 #include "midigenesis/qt/claude.h"
+#include "midigenesis/qt/claude_batch.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transcripts.h"
@@ -95,6 +97,7 @@ private slots:
     void noSeededStringReachesTheServer();
     void claudePreviewEqualsSentBody();
     void compatiblePreviewEqualsSentBody();
+    void previewsTakeTheSongsTracks();  // MG-4717 FR-011
     void previewDestinations();
     void localOnlyRefusesRemoteWithZeroConnections();
     void defaultPolicyAddsUserAndComputer();
@@ -160,6 +163,58 @@ void TestPrivacyPayload::compatiblePreviewEqualsSentBody() {
     QVERIFY(filtered.send(req).ok);
     QCOMPARE(preview.body, srv.lastBody());
     for (const auto& [n, v] : preview.headers) QVERIFY(!v.contains("local-token-test"));
+}
+
+// MG-4717 FR-011: a request that carries its song's tracks shows, in each of the three previews, the names that are sent: the safe
+// form of a cut name when names are shared, "<role> <n>" when they are withheld. Without the tracks the same request keeps the
+// fragment, so the assertion notices tracks that a preview drops.
+void TestPrivacyPayload::previewsTakeTheSongsTracks() {
+    Composition song;
+    Track lead;
+    lead.id = 7;
+    lead.role = TrackRole::Lead;
+    lead.name = std::string(55, 'a') + " Alexandra zzzzz";  // the cut keeps "Alexa" of the personal term
+    song.tracks.push_back(lead);
+    const std::string sentName = SentTrackNames(song).at(0);
+    QVERIFY2(sentName.find("Alexa") != std::string::npos && sentName.find("Alexandra") == std::string::npos, sentName.c_str());
+    StructuredRequest bare;
+    bare.model = "test-model";
+    bare.system = "You help with music.";
+    bare.turns = {{"user", "Make the track " + sentName + " softer.", {}, {}}};
+    bare.maxTokens = 64;
+    StructuredRequest withTracks = bare;
+    withTracks.songTracks = songTrackAliases(song);
+
+    for (const bool shared : {true, false}) {
+        PrivacyPolicy policy = testPolicy();
+        policy.shareTrackNames = shared;
+        MockHttpServer claudeSrv, localSrv;
+        claudeSrv.body = kClaudeOk;
+        localSrv.body = kLocalOk;
+        const auto claudeCfg = claudeFor(claudeSrv);
+        const auto localCfg = localFor(localSrv);
+        const auto bodies = [&](const StructuredRequest& r) {
+            return std::vector<QByteArray>{previewClaudePayload(claudeCfg, r, policy).body, previewClaudeBatchPayload(claudeCfg, {{"one", r}}, policy).body,
+                                           previewCompatiblePayload(localCfg, r, policy).body};
+        };
+        for (const QByteArray& body : bodies(bare)) QVERIFY2(body.contains("Alexa"), body.constData());
+        const auto shown = bodies(withTracks);
+        for (const QByteArray& body : shown) {
+            QVERIFY2(!body.contains("Alexa"), body.constData());
+            QVERIFY2(shared ? body.contains(std::string(55, 'a').c_str()) && body.contains(" #7 softer.") : body.contains("lead 1 softer."), body.constData());
+        }
+        // ... and they are the bytes that the window route's own chain sends: the tracks come from SongScopedProvider there.
+        const auto none = [] { return PrivateMarks{}; };
+        ClaudeMessagesProvider claude(claudeCfg);
+        PrivacyFilteredProvider claudeFiltered(claude, policy);
+        QVERIFY(SongScopedProvider(claudeFiltered, song, none).send(bare).ok);
+        QCOMPARE(shown[0], claudeSrv.lastBody());
+        OpenAiCompatibleProvider local(localCfg);
+        PrivacyFilteredProvider localFiltered(local, policy);
+        QVERIFY(SongScopedProvider(localFiltered, song, none).send(bare).ok);
+        QCOMPARE(shown[2], localSrv.lastBody());
+        QCOMPARE(shown[1], buildBatchBody({{"one", sanitizeRequest(withTracks, policy)}}, claudeCfg));
+    }
 }
 
 void TestPrivacyPayload::previewDestinations() {

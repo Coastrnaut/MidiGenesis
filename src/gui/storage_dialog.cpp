@@ -106,7 +106,7 @@ StorageDialog::StorageDialog(StudioDocument* doc, QWidget* parent) : QDialog(par
     preview_ = new QPushButton(tr("&Preview removal"), this);
     preview_->setObjectName("storagePreview");
     preview_->setAccessibleName(tr("Preview what would be removed (nothing is removed)"));
-    remove_ = new QPushButton(tr("&Remove previewed permanently"), this);
+    remove_ = new QPushButton(tr("Remove pre&viewed permanently"), this);
     remove_->setObjectName("storageRemove");
     remove_->setAccessibleName(tr("Remove exactly the previewed candidates permanently"));
     remove_->setEnabled(false);
@@ -272,7 +272,8 @@ bool StorageDialog::removeNow(bool askConfirmation, bool loseLeftOver) {
     if (askConfirmation &&
         QMessageBox::question(this, tr("Remove candidates"),
                               tr("Remove %1 candidate(s) and free %2? This cannot be undone. Earlier backups may still contain them.")
-                                  .arg(plan_->revisions.size()).arg(byteText(plan_->freedBytes))) != QMessageBox::Yes)
+                                  .arg(plan_->revisions.size()).arg(byteText(plan_->freedBytes)),
+                              QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)  // MG-4864
         return false;
     // MG-4263: changes that only these drafts hold: their own question, answered No unless the person says Yes.
     if (!plan_->losses.empty() && !loseLeftOver && askConfirmation)

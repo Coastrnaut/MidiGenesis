@@ -12,13 +12,22 @@
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
 //   FAKE_CLAUDE_SECOND_REPLY  MG-3912: after a line marked isSynthetic the fake waits 3 s and then appends a line to
 //                        this file before it goes on, so a test can see whether it was ended in time
+//   FAKE_CLAUDE_WAIT_FOR MG-4848: a file; the answer is written once it exists (at most two minutes later)
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
+//   FAKE_CLAUDE_MODE=exit_now:N  MG-4698: exits with N (0..255) right after the FAKE_CLAUDE_COUNT line, before it reads
+//                        standard input, and writes no record (a program that ended by itself; a usage read is answered
+//                        as before; amendment 002 of specs/1205)
+//   FAKE_CLAUDE_REQUESTS MG-4698: file that gets "start" for each start (before exit_now and before standard input is
+//                        read) and "request <sha256>" each time standard input has been read to its end, before any
+//                        record or reply, so a test sees whether a started program got a request (amendment 002 of specs/1205)
 //   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
 //                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report ("MS@N": only the Nth start counted
 //                        in FAKE_CLAUDE_COUNT, MG-4562).
+//                        MG-5223: FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N: the Nth start counted in FAKE_CLAUDE_COUNT
+//                        answers only when PATH exists; after 60 s without it: an error (exit 5), no report.
 //   FAKE_CLAUDE_FIXTURE_SEQ  MG-3909: fixture paths separated by ';' with FAKE_CLAUDE_SEQ_COUNTER (a counter file): the
 //                        Nth replay start replays the Nth fixture (the last one repeats); usage calls do not count.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
@@ -40,8 +49,10 @@
 #include <thread>
 #include <vector>
 
+#include "cli_bridge/claude_stand_in.h"
 #include "mg_test_main.h"
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 
@@ -259,6 +270,7 @@ void startSilentChild() {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
+    if (mg::clibridge::printsStandInMark(argc, argv)) return 0;
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
@@ -278,7 +290,8 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             << args[0] << " " << (repeats ? std::string(repeats) : std::string("unset")) << " credentials=" << credentials << "\n";
     }
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
-        if (plantedHelp() == "hang") sleepForever();  // MG-4116
+        if (plantedHelp() == "hang_tree") startSilentChild();  // MG-4848
+        if (plantedHelp().rfind("hang", 0) == 0) sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
         return plantedHelp() == "fail" || helpFailedThisTime() ? 3 : 0;
     }
@@ -321,8 +334,15 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         std::ofstream(countPath, std::ios::binary | std::ios::app) << line << "\n";
     }
     const std::string mode = envOr("FAKE_CLAUDE_MODE", "replay");
+    const std::string requests = envOr("FAKE_CLAUDE_REQUESTS");  // MG-4698
+    if (!requests.empty()) std::ofstream(requests, std::ios::binary | std::ios::app) << "start\n";
+    // MG-4698: ends before reading the request (a usage read, `-p /usage`, is answered as before)
+    if (mode.rfind("exit_now:", 0) == 0 && std::find(args.begin(), args.end(), "/usage") == args.end())
+        return toInt(mode.substr(9), 0, 255, 0);
     const std::string fixture = envOr("FAKE_CLAUDE_FIXTURE");
     const std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
+    if (!requests.empty())  // MG-4698: a request reached the fake
+        std::ofstream(requests, std::ios::binary | std::ios::app) << "request " << mg::sha256Hex(stdinText) << "\n";
 
     // The record is written before any output, so a fake killed during a hang still leaves it.
     if (const std::string recordPath = envOr("FAKE_CLAUDE_RECORD"); !recordPath.empty()) {
@@ -360,7 +380,10 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
     // MG-3662: the usage report. Prints the planted report named by FAKE_CLAUDE_FIXTURE and exits with
     // FAKE_CLAUDE_USAGE_EXIT (default 0); "usage_hang" never answers.
-    if (mode == "usage_hang") sleepForever();
+    if (mode == "usage_hang") {
+        if (!envOr("FAKE_CLAUDE_CHILD_PID").empty()) startSilentChild();  // MG-4848
+        sleepForever();
+    }
     // In any mode, `-p /usage` with FAKE_CLAUDE_USAGE_FIXTURE set prints that report (a send and its reading in one rig).
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
@@ -379,6 +402,26 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         }
         if (const int d = toInt(delay, 0, 600000, 0); d > 0)
             std::this_thread::sleep_for(std::chrono::milliseconds(d));
+        // MG-5223: FAKE_CLAUDE_USAGE_WAIT_FILE=PATH@N: the Nth counted start answers when PATH exists, so a test decides by a
+        // signal, not by a time, what happens during the reading. The limit of 60 s only ends a broken test.
+        if (const std::string wait = envOr("FAKE_CLAUDE_USAGE_WAIT_FILE"); wait.rfind('@') != std::string::npos) {
+            const auto at = wait.rfind('@');
+            const std::filesystem::path signal = mg::pathFromUtf8(wait.substr(0, at));
+            std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
+            int starts = 0;
+            for (std::string l; std::getline(counted, l);) ++starts;
+            if (starts == toInt(wait.substr(at + 1), 1, 100000, 0)) {
+                const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+                std::error_code ec;
+                while (!std::filesystem::exists(signal, ec)) {
+                    if (std::chrono::steady_clock::now() >= until) {
+                        std::cerr << "fake_claude_cli: the file of FAKE_CLAUDE_USAGE_WAIT_FILE did not come\n";
+                        return 5;
+                    }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                }
+            }
+        }
         // MG-3929: FAKE_CLAUDE_USAGE_HANG_FIRST=N: the first N starts counted in FAKE_CLAUDE_COUNT never answer.
         if (const int n = toInt(envOr("FAKE_CLAUDE_USAGE_HANG_FIRST"), 0, 1000, 0); n > 0) {
             std::ifstream counted(envOr("FAKE_CLAUDE_COUNT"), std::ios::binary);
@@ -422,6 +465,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     int exitCode = 0;
     if (mode.rfind("slow:", 0) == 0) delayMs = toInt(mode.substr(5), 0, 60000, 0);
     if (mode.rfind("exit:", 0) == 0) exitCode = toInt(mode.substr(5), 0, 255, 0);
+
+    // MG-4848: FAKE_CLAUDE_WAIT_FOR names a file; the answer comes once it exists (at most two minutes later). With
+    // FAKE_CLAUDE_CHILD_PID it starts a silent copy of itself first, as hang_tree does.
+    if (const std::string waitFor = envOr("FAKE_CLAUDE_WAIT_FOR"); !waitFor.empty()) {
+        if (!envOr("FAKE_CLAUDE_CHILD_PID").empty() && !std::filesystem::exists(waitFor)) startSilentChild();
+        for (int i = 0; i < 2400 && !std::filesystem::exists(waitFor); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
 
     std::string replay = fixture;
     if (const std::string seq = envOr("FAKE_CLAUDE_FIXTURE_SEQ"); !seq.empty()) {  // MG-3909: one fixture per start

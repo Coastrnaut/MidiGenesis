@@ -165,12 +165,12 @@ int checkCombinedClearAndEdit() {
     CHECK(count("main") == mainBefore && count("draft") == draftBefore);
     CHECK(svc.snapshot("main").value().revision.id == locked.revision.id && svc.snapshot("draft").value().revision.id == lockedDraft.revision.id);
 
-    // Permitted: the person in the studio, and the command line with the flag (recorded with its real driver).
-    auto byPerson = svc.restore("main", locked.token.str(), other.revision.id.str(), ChangeKind::Restore, "person restore", Actor::user());
-    CHECK(byPerson.ok());
-    auto restored = svc.snapshot("main").value();
-    CHECK(restored.envelope.locks.notes.empty() && restored.revision.author == "user");
-    CHECK(restored.envelope.score.tracks[0].notes[1].pitch == other.envelope.score.tracks[0].notes[1].pitch);
+    // MG-4688 (supersedes MG-1226 FR-007 for interactive callers): the person in the studio going back over locked material
+    // is refused like any other change of it; they unlock first. Nothing is stored.
+    CHECK(CODE(svc.restore("main", locked.token.str(), other.revision.id.str(), ChangeKind::Restore, "person restore", Actor::user()),
+               "ws.service.locked"));
+    CHECK(count("main") == mainBefore && svc.snapshot("main").value().revision.id == locked.revision.id);
+    // Permitted: the command line with the flag (recorded with its real driver).
     auto byScript = svc.restore("draft", lockedDraft.token.str(), other.revision.id.str(), ChangeKind::Restore, "script restore",
                                 Actor::cli(true, CliDriver::Script));
     CHECK(byScript.ok());

@@ -2,6 +2,7 @@
 #include "agent_overlay_panel.h"
 
 #include "midigenesis/arrange/accessible_arrangement.h"
+#include "midigenesis/timeline/status_words.h"
 
 #include "accessible_naming.h"
 
@@ -162,7 +163,7 @@ void AgentOverlayPanel::showCell(int row, int column) {
         if (it.revision) line += tr(", candidate revision %1").arg(q(it.revision->str()));
         if (!it.branch.empty()) line += tr(", branch %1").arg(q(it.branch));
         if (it.kind != arrange::OverlayItemKind::Task) line += tr(", notes +%1 -%2 ~%3").arg(it.added).arg(it.removed).arg(it.changed);
-        if (it.stale) line += tr(" (prepared against an older version)");
+        if (it.stale) line += q(std::string(tl::kOlderVersionWords));
         detail_->addItem(line);
     }
 }

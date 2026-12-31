@@ -446,7 +446,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, reviewer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Group Create and AI composer
-- **Keys:** Alt+M makes the plan, Alt+R approves it, Alt+B starts, Alt+S pauses, Alt+O stops
+- **Keys:** Alt+M makes the plan, Alt+W approves it, Alt+B starts, Alt+S pauses, Alt+O stops
 - **Help line:** Runs many songs from a pool of briefs with the same runner as the factory commands. Nothing is sent until you approve the plan you read.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
@@ -498,7 +498,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: create; for composer, producer
 - **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+A approves, Alt+R releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
+- **Keys:** Alt+A approves, Alt+E releases, Alt+P pauses, Alt+T stops, Alt+O opens a song
 - **Help line:** Nothing is sent until you approve the plan shown here; the pilot songs come first and the rest wait for Release.
 - **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
 - **Moved by:** MG-596
@@ -526,19 +526,6 @@ Every panel has one anchor group in the Panels tab.
 - **In the Panels tab:** Not anchored in the Panels tab
 - **Keys:** Alt+W in the Song factory tab
 - **Help line:** The folder that holds one batch run and its songs.
-- **Today:** AI composer > Song factory
-- **Moved by:** MG-596
-
-<a id="ref-dialog-qmessagebox-a-factory-run-is-going"></a>
-### A factory run is going
-
-- **Id:** `dialog:QMessageBox:A factory run is going` (window or dialog)
-- **What it does:** Asked when the studio closes during a factory run.
-- **When you need it:** Rarely; task: create; for composer, reviewer
-- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
-- **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Enter or Esc
-- **Help line:** Closing stops the run after the songs being sent; nothing is resent.
 - **Today:** AI composer > Song factory
 - **Moved by:** MG-596
 
@@ -1401,7 +1388,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, M
+- **Keys:** Alt+F, K
 - **Help line:** Give the backup a name you will recognise.
 - **Today:** File > Create Named Backup
 - **Moved by:** MG-600
@@ -1453,7 +1440,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for composer
 - **On the Studio tab:** The Review page (Ctrl+4); region: history
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, S
+- **Keys:** Alt+F, T
 - **Help line:** When and where the song was last backed up.
 - **Today:** File > Backup Status
 - **Moved by:** MG-600
@@ -1733,6 +1720,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Export MIDI file... > Save as
 - **Moved by:** MG-598
 
+<a id="ref-dialog-keptplanswindow"></a>
+### Kept AI plans
+
+- **Id:** `dialog:KeptPlansWindow` (window or dialog)
+- **What it does:** Read, copy, save or delete a kept plan, or make its song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+G, K
+- **Help line:** Choose a plan to read it. Make the song from this plan sends nothing. Undo brings the earlier song back.
+- **Today:** Generate > Kept AI plans
+- **Moved by:** MG-596
+
 <a id="ref-dialog-privatemarksdialog"></a>
 ### Private parts
 
@@ -1793,7 +1793,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for new user, composer
 - **On the Studio tab:** The studio header, on every page; region: save state
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+E, C
+- **Keys:** Alt+E, Y
 - **Help line:** Choose a folder for the recovery copy.
 - **Today:** Edit > Save Recovery Copy
 - **Moved by:** MG-596
@@ -2254,7 +2254,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: song; for producer
 - **On the Studio tab:** Not on a Studio page: find it with the command palette or its menu
 - **In the Panels tab:** Not anchored in the Panels tab
-- **Keys:** Alt+F, P
+- **Keys:** Alt+F, M
 - **Help line:** Choose the folder for the production MIDI files.
 - **Today:** File > Export production MIDI
 - **Moved by:** MG-598

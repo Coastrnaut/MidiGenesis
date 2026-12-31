@@ -4,6 +4,8 @@
 #include <QLineEdit>
 #include <memory>
 
+#include "typed_limit.h"
+
 namespace mg::gui {
 
 // Calls store(number) when the person ends typing the number that `box` (a QSpinBox or QDoubleSpinBox) shows already. A different
@@ -19,6 +21,9 @@ void onTypedAgain(Box* box, Store store) {
     auto state = std::make_shared<State>();
     auto* text = box->template findChild<QLineEdit*>();
     if (!text) return;
+    // MG-4692: a refused text is not a number typed again.
+    if (auto* guard = dynamic_cast<NoLimitField*>(box->template findChild<QObject*>(QStringLiteral("mgNoLimitField"), Qt::FindDirectChildrenOnly)))
+        guard->onRefused.push_back([state] { state->typed = false; });
     QObject::connect(text, &QLineEdit::textEdited, box, [box, state] {
         if (!state->typed) state->shown = box->value();
         state->typed = box->hasAcceptableInput();

@@ -19,6 +19,7 @@
 
 #include "midigenesis/analysis/metric_cards.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/platform.h"
 
 namespace mg::studio {
 
@@ -57,7 +58,7 @@ Result<analysis::CardResults> loadResults(const Json& param) {
 }
 
 // --markdown: every page is checked before any is written, so a refusal writes nothing.
-Result<Json> writePages(const std::string& folder, bool overwrite, const analysis::CardResults& results) {
+Result<Json> writePages(Invocation& inv, const std::string& folder, bool overwrite, const analysis::CardResults& results) {
     std::error_code ec;
     if (!fs::is_directory(fs::path(folder), ec)) return Result<Json>::fail("studio.io.output", "the markdown folder does not exist; create it first");
     std::vector<std::pair<fs::path, std::string>> pages;
@@ -69,9 +70,10 @@ Result<Json> writePages(const std::string& folder, bool overwrite, const analysi
             if (fs::exists(p, ec))
                 return Result<Json>::fail("studio.output.exists", "the page " + p.filename().generic_string() + " exists; give --overwrite to replace the pages");
     for (const auto& [p, text] : pages) {
-        std::ofstream f(p, std::ios::binary | std::ios::trunc);
-        f << text;
-        if (!f) return Result<Json>::fail("studio.io.output", "cannot write the page " + p.filename().generic_string());
+        // MG-4760: written only when the whole page is on the disk; an older page stays when it fails
+        const Status st = platform::saveAtomic(p, text);
+        if (!st && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);
+        else if (!st) return Result<Json>::fail("studio.io.output", "cannot write the page " + p.filename().generic_string());
     }
     Json j = Json::object();
     j["folder"] = folder;
@@ -102,7 +104,7 @@ Result<Json> cmdMetricCard(Invocation& inv) {
         j["count"] = Json(static_cast<std::uint64_t>(cards.size()));
         j["cards"] = cards;
         if (markdown) {
-            auto pages = writePages(inv.params["markdown"].asString(), inv.params["overwrite"].asBool(), results.value());
+            auto pages = writePages(inv, inv.params["markdown"].asString(), inv.params["overwrite"].asBool(), results.value());
             if (!pages.ok()) return pages;
             j["pages"] = pages.value();
         }

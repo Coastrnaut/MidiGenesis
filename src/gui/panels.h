@@ -67,7 +67,12 @@ public:
     // model-planned ways build their own request, so MainWindow::composeFromWizard passes it on.
     QCheckBox* drumsFollowPartsCheck() const { return drumsFollowParts_; }
 
+protected:
+    // MG-5007 (ruling 299): Enter doesn't start a composition that asks an AI for the plan.
+    void keyPressEvent(QKeyEvent* event) override;
+
 private:
+    QPushButton* ok_;
     QCheckBox* llm_;
     QCheckBox* drumsFollowParts_;
     QPlainTextEdit* prompt_;
@@ -130,7 +135,11 @@ private:
 };
 
 // ---------------- MG-116 ----------------
-struct JobContext { std::atomic<bool>* cancel; std::atomic<int>* progress; };
+struct JobContext {
+    std::atomic<bool>* cancel;
+    std::atomic<int>* progress;
+    std::function<bool(const ai::StructuredResponse&)> received = {};  // MG-4802: stores an answer of a paid AI (Compose jobs)
+};
 // MG-547: jobs run on a bounded mg::jobs::JobScheduler (fixed workers, bounded waiting queue, normal priority) instead of
 // the process-wide pool: "queued" until a worker starts the job, a queued job cancelled never runs, a refused start
 // (too many waiting, list closed) is shown as failed with the reason, and the destructor cancels and joins everything.
@@ -216,6 +225,7 @@ public:
     bool saveApiKey(const QString& key);             // MG-169 store only; never settings, logs or labels
     void removeApiKey();
     bool hasApiKey() const;
+    QString keyStoreProblem() const;  // MG-4855: the key store can't be read, so no one is asked to enter a key; else empty
     QString storedKeyProblem() const;  // MG-4060: why a stored value is not a usable Claude key; empty when none is stored or it is usable
     bool addLocalProfile(const QString& host, int port, const QString& label);  // MG-170 private-network approval
     void removeLocalProfile(int index);
@@ -295,6 +305,7 @@ private:
     QSpinBox* maxTokens_ = nullptr;
     QSpinBox* timeout_ = nullptr;
     QSpinBox* maxRequests_ = nullptr;
+    QLabel* limitsRefused_ = nullptr;  // MG-4692: N1 for Max requests (MG-4650: the words "per session" are no longer true)
     QLabel* capabilities_ = nullptr;
     QLabel* providerStatus_ = nullptr;
     QLineEdit* workspace_ = nullptr;
@@ -312,7 +323,7 @@ private:
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
     SongRecord songRecord_;
-    std::shared_ptr<mg::ai::BudgetSession> testSpend_ = std::make_shared<mg::ai::BudgetSession>();  // MG-4287: all connection tests
+    std::shared_ptr<mg::ai::SpendCount> testSpend_ = std::make_shared<mg::ai::SpendCount>();  // MG-4287: all connection tests, without a window
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
     enum class ClaudeKeyChoice { CredentialManager, KeyFile, Unusable };
     // MG-4281: shared with the key sources, which read it on the requests' threads.

@@ -44,10 +44,15 @@ public:
     ~ComposerServicesProvider() override;
     // Services of the currently attached workspace (rebuilt when it changed), or null without one.
     ComposerServices* services();
+    // MG-4707 FR-003: the open song's save status; the services' request journal refuses a new paid intent
+    // (ws.journal.persistence) while it reports a failure. Set before the first services() call.
+    using TrackerSource = std::function<const ws::SaveTracker*()>;
+    void setSaveTrackerSource(TrackerSource source) { trackerSource_ = std::move(source); }
     int generation() const { return generation_; }
 
 private:
     WorkspaceSource source_;
+    TrackerSource trackerSource_;  // MG-4707
     ws::WorkspaceService* for_ = nullptr;
     std::unique_ptr<ComposerServices> services_;
     int generation_ = 0;

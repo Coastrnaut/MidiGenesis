@@ -11,6 +11,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -18,6 +19,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/ai/spend_record.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 
@@ -38,6 +40,7 @@ public:
     Result<bool> set(ModelPrice p);  // budget.price_invalid on an empty model id or a negative/non-finite price
     std::optional<ModelPrice> find(const std::string& model) const;  // exact match
     bool empty() const { return prices_.empty(); }
+    const std::map<std::string, ModelPrice>& all() const { return prices_; }
 
 private:
     std::map<std::string, ModelPrice> prices_;
@@ -50,6 +53,9 @@ struct CostEstimate {
     std::string reason;  // why unknown, or how the estimate was made
 };
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+// MG-4969: the model whose price an answer costs: the one that answered. `asked` when the answer names no model, or names the asked
+// one with its date behind it (claude-x-20261201) and that dated name has no price of its own.
+std::string billedModel(const PriceTable& prices, const std::string& asked, const std::string& served);
 std::string formatCost(const CostEstimate& c);  // "0.033000 USD (estimate from user prices)" | "unknown (<reason>)"
 
 // Input-token estimate before sending: ceil(chars / 2) + 16 per turn, system prompt, tool definitions and output schema
@@ -76,6 +82,38 @@ struct PreflightEstimate {
     std::string label = kPreflightEstimateLabel;
 };
 PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model);
+// MG-5240: the worst case of a request whose answer gave no complete usage (`counts` holds what could be read; 0 = no good count).
+// A count above its part of `worst` takes that part's place, and the cost is never below `worst`. It is still an estimate.
+PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& counts, const PriceTable& prices, const std::string& model);
+
+// MG-5268: the worst case of an answer without a full usage, for the studio's limits: the higher of the sums at the prices of the model
+// asked for and of the one that answered (`served`; empty when the answer named none). Never below `held`. When the answering model has
+// no known price, the sum at the asked price stays and `priceUnknown` is set. Contract: specs/5268-mg-5268-unusable-answer-higher-price.
+struct AnswerWorstCase {
+    PreflightEstimate estimate;
+    std::string model;          // whose price counts
+    bool higher = false;        // that of the model that answered
+    bool priceUnknown = false;  // another model answered, without a known price
+};
+AnswerWorstCase worstCaseOfAnswer(const PreflightEstimate& held, const TokenUsage& counts, const PriceTable& prices, const std::string& asked,
+                                  const std::string& served);
+// The reason beside such an amount; `before` is the reason of the estimate.
+std::string worstCaseReason(const AnswerWorstCase& worst, const std::string& served, const std::string& before);
+
+// MG-5239 FR-001: what is booked for an answer, or for an error that isn't free, when `asked` was asked for and reserved with `reserved`.
+// `served` is the name that the answer gave; `nameMissing` says that it should have given one. Whoever calls this has already asked
+// whether the request was refused for free or never sent.
+//  - All counts, known price: the usage at that price.
+//  - All counts, no known price: the reservation, or the usage at the highest known price when that is more.
+//  - Otherwise the worst case with the counts that could be read, at the higher price of the two models (at the highest known price
+//    when the answering model has none).
+struct AnswerBooking {
+    CostEstimate cost;          // unknown only when the reservation had no known cost and nothing else is known
+    bool priceUnknown = false;  // no known price for the model that answered, or no name
+    bool dearer = false;        // another model answered, and one of its prices at least is higher than the asked model's
+};
+AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& usage, const PriceTable& prices, const std::string& asked,
+                         const std::string& served, bool nameMissing);
 
 // RP-179 C12-R1: admission of a billable request without a configured price. A request is billable when it goes to a
 // real (non-mock) provider at a destination other than this machine. When no complete price (input and output) is
@@ -108,8 +146,26 @@ struct BudgetLimits {
     // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
     // "no limit". The provider factory clears it for a destination that is not paid per request.
     std::string unconfirmed;
+    // MG-4650 (ruling 483): non-empty when the song is open read-only in this window: a request that would send it to a model paid
+    // per request is refused with kSongReadOnlyCode and this sentence before anything is held. The provider factory clears it for a
+    // destination that is not paid per request (a model on this computer, the Claude Code subscription).
+    std::string songReadOnly;
+    // MG-4735: where the person set each limit, in plain words. With a place a refusal reads as limitReachedText.
+    std::string requestsPlace, totalTokensPlace, costPlace;
 };
 inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+inline constexpr const char* kSongReadOnlyCode = "budget.song_read_only";  // MG-4650 (ruling 483)
+std::string songReadOnlyText();  // the sentence for BudgetLimits::songReadOnly: why nothing was sent, and the way out
+// MG-4650 (finding 8): the text with the path of the song count file replaced by "song-limit-count.txt beside the studio settings",
+// for every text that is kept with the song (the path holds the person's user name).
+std::string withoutCountFilePath(const std::string& text);
+// MG-4735: BudgetLimits::unconfirmed when the parameters page cannot be read.
+// MG-4735: OverCapRequest::reason when a cost limit cannot be checked.
+inline constexpr const char* kThisCostUnknown = "cost unknown: this model has no price";
+inline constexpr const char* kOpenBatchCostUnknown = "cost unknown: an open batch has no price";
+inline constexpr const char* kEarlierCostUnknown = "cost unknown: earlier attempts in this session have no price";
+inline constexpr const char* kBatchStillOpen = "a batch that is still open";
+inline constexpr const char* kParametersUnreadable = "the limits in AI settings (Provider parameters)";
 std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
 // MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
@@ -131,6 +187,10 @@ struct OverCapRequest {
 };
 // Returns true to allow this one attempt. An empty approver means "never" (fail closed).
 using OverCapApprover = std::function<bool(const OverCapRequest&)>;
+
+// MG-4822: the wait a provider asked for with a rate limit is longer than the connection's longest retry wait: refused before sending
+// (kind LimitExceeded; retryAfterMs = what is left of the wait).
+inline constexpr const char* kRateLimitWaitCode = "budget.rate_limit_wait";
 
 // ---------------- clock ----------------
 class BudgetClock {
@@ -161,7 +221,17 @@ struct AttemptRecord {
     // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
     // any sent attempt; a cancel before sending is not a late cancel.
     bool lateCancel = false;
+    // MG-1363: the wait the arm takes after a 429 that was not retried (the retry-after value; 0 with no header), set only
+    // under RetryPolicy::holdNextAfterRateLimit. -1 = not set. Separate from waitBeforeMs (pace or retry wait).
+    std::int64_t armWaitMs = -1;
+    bool armWaitGiven = false;  // true: the provider named the wait (a named 0 too); false with armWaitMs 0: no header
+    std::string limitText;  // MG-4735: the refusal's message when a limit stopped this attempt; not stored
 };
+
+// MG-4735: the sentence every page of the studio shows for a limit that stopped a request: which limit, its value, what is used,
+// that nothing was sent and where the limit is set. `including` names what else is held ("a request that is still on its way"). "" when `limits` names no place for this limit (the command line).
+// Short: the Composer session's log keeps 300 bytes a line.
+std::string limitReachedText(const BudgetLimits& limits, const OverCapRequest& over, const std::string& including = {}, const std::string& currency = {});
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
 struct AccountUsage {
@@ -211,6 +281,7 @@ public:
     const std::vector<AttemptRecord>& attempts() const { return attempts_; }
     std::string summary() const;  // counts and codes only; never prompt text or secrets
     void record(AttemptRecord a);
+    void markArmWait(std::int64_t ms, bool given);  // MG-1363: sets armWaitMs and armWaitGiven of the last attempt (none: nothing)
     std::map<std::string, AccountUsage> perAccount() const;
     // MG-678: cap-hit counters, call class -> dimension name -> counts.
     void recordCapHit(const std::string& callClass, BudgetDimension d, bool approved);
@@ -292,12 +363,34 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
 // The first failing code in order share (kPlanOverShareCode), steps, wait; the message names every failing check.
 Status planPrecheckGate(const PlanPrecheck& p);
 
-// MG-4280: what a run of providers used so far, so that limits hold over all of them. The holder of `turn` starts its
-// provider from `used`, sends, and stores the provider's ledger back; nobody reads or writes `used` without `turn`.
-struct BudgetSession {
-    std::timed_mutex turn;
-    BudgetLedger used;
+// MG-4354, MG-4735: what was used on one way since the window opened. Several providers may book into it, also at the same time:
+// each looks and reserves its worst case under one lock, sends without the lock and settles afterwards.
+class SpendCount {
+public:
+    BudgetTotals totals() const;  // booked, reserved by requests that are running, and batches
+    // MG-4735: batches keep their own books (BatchSender). Holds the worst case of a batch that is about to be sent, in one
+    // step with the look; returns the limit it could go past, and then holds nothing.
+    std::optional<OverCapRequest> holdBatch(const BudgetLimits& limits, const BudgetTotals& worst);
+    void setBatches(const BudgetTotals& used, const BudgetTotals& open);  // in place of everything held or set for batches before
+    BudgetLedger booked() const;  // without batches
+    std::string including() const;  // what is held of other work, for limitReachedText(); "" = nothing
+    BudgetTotals totalsWithoutBatches() const;
+    // MG-4650 (rulings 480, 485): the person chose Start a new count. What was booked and what finished test batches used are
+    // forgotten (setBatches counts only what the batches use after it); requests that are running and open batches stay held.
+    // The song's count in its ledger starts again at the same place (ProviderBudgetLedger::startNewSongCount).
+    void startNewCount();
+
+private:
+    friend class BudgetedProvider;
+    BudgetTotals totalsLocked() const;
+    std::string includingLocked() const;
+    mutable std::mutex m_;
+    BudgetLedger booked_;
+    BudgetTotals reserved_;
+    BudgetTotals batchesUsed_, batchesOpen_;
+    BudgetTotals batchesUsedBefore_;  // MG-4650 (ruling 485): what finished batches had used at the newest Start a new count
 };
+void addTotals(BudgetTotals& to, const BudgetTotals& more);
 
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
@@ -312,21 +405,37 @@ public:
     // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
     void cancel() override;
     void resetCancel() override;
+    std::int64_t waitBeforeSendMs() const override;  // MG-4822
+    std::int64_t pauseBeforeNextMs() const override;
     const BudgetLedger& ledger() const { return ledger_; }
-    // MG-4280: count what an earlier provider of the same session used. Call before the first send.
-    void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
+    // MG-4354: the limits are checked against this count, and every attempt is booked there too. Call before the first send.
+    void shareCount(std::shared_ptr<SpendCount> count) { count_ = std::move(count); }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model
     // from their configuration). Fallback order: request model, this default, the last model the provider
     // reported in this session.
     void setDefaultModel(std::string model) { defaultModel_ = std::move(model); }
+    // MG-4969: true when each answer of this connection names its model (the Claude API; a pinned model). An answer without a name then
+    // keeps its worst case booked. Without this call the connection is expected to name its model once it has done so.
+    void expectNamedModel(bool named) { expectName_ = named; }
     // MG-177: the retry policy of the single retry loop (default: rateLimitOnlyPolicy(limits) = MG-176 behaviour).
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
+    // MG-1337: called once per attempt at the end of recordResult with what it decided (request, model, retry index, answer,
+    // sent, the worst case under the fixed-point tariff of the prices). It only observes: no cost, total or send changes.
+    // When it returns an error, every later send of this provider is refused with spend_records.write_failed, nothing sent.
+    void setSpendRecorder(SpendRecorder r) { spendRecorder_ = std::move(r); }
     // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
     void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
+    // MG-4765: the refusal that every request for `model` (empty: the default one) gets because it has no price. Sends nothing.
+    std::optional<ProviderFailure> priceRefusal(const std::string& model = {}) const;
+    // MG-4650 (ruling 483): the refusal every request of this layer gets because the song is open read-only. Sends nothing.
+    std::optional<ProviderFailure> readOnlyRefusal() const;
+    // MG-4650 (finding 12): asked again before every request, so a connection kept from before the song shown became read-only
+    // here (no song open, or a song that could be written) is refused as well, whatever connection is used.
+    void setSongReadOnlyNow(std::function<bool()> now) { readOnlyNow_ = std::move(now); }
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
@@ -336,12 +445,16 @@ public:
 private:
     UnpricedAdmission unpriced_;
     std::function<std::string()> accountLabel_;
+    SpendRecorder spendRecorder_;     // MG-1337
+    std::string spendRecordFailure_;  // MG-1337: the code of a failed record write; not empty: nothing more is sent
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
     std::string learnedModel_;
+    bool expectName_ = false;  // MG-4969
     std::string pricingModel(const StructuredRequest& req, const StructuredResponse* r) const;
     ModelProvider& inner_;
     BudgetLimits limits_;
+    std::function<bool()> readOnlyNow_;  // MG-4650 (finding 12)
     PriceTable prices_;
     OverCapApprover approver_;
     BudgetClock& clock_;
@@ -349,7 +462,12 @@ private:
     std::atomic<bool> cancelled_{false};
     std::deque<std::int64_t> sendTimes_;
     BudgetLedger ledger_;
+    std::atomic<std::int64_t> holdUntilMs_{-1};  // MG-1363: the next send waits until this clock time (-1 = no hold)
+    std::atomic<std::int64_t> waitingUntilMs_{-1};  // MG-4822: set only while a send waits out that hold
+    std::shared_ptr<SpendCount> count_;        // MG-4354
+    std::optional<BudgetTotals> reservation_;  // of the attempt that is running, in count_
 
+    void releaseReservationLocked();  // count_->m_ is held
     StructuredResponse sendOnce(const StructuredRequest& req);
     std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
                                              bool* approvedUnpriced);
@@ -361,6 +479,11 @@ private:
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
 // validation, budget, cancellation before sending). Conservative: anything else counts as sent.
 bool failedBeforeSending(const ProviderFailure& f);
+// MG-4765: the model could not be asked or refused to work at all (no price, no key, not offered, a limit, no connection), so there
+// is no answer of it. False for a stop by the person, for an answer that can't be used and for a text that is too long to send.
+bool noAnswerFromModel(const ProviderFailure& f);
+// MG-4765: of those that left: the provider refused the request itself, so it didn't work on it and nothing was charged. False: unknown.
+bool refusedByProvider(const ProviderFailure& f);
 
 // MG-1079: a request's own deadline against the run's campaign end, both as UTC milliseconds. budget.campaign_ended when
 // now >= end (every dispatch stops); budget.deadline_after_end when now + requestTimeoutMs > end (the request could

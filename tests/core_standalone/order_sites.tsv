@@ -34,7 +34,6 @@ src/analysis/critique_set.cpp	1	values	names or ids (text)	std::sort(fs.begin(),
 src/analysis/density_report.cpp	1	values	(start, end) tick pairs	std::sort(spans.begin(), spans.end());
 src/analysis/diversity.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::sort(others.begin(), others.end());
 src/analysis/factory_extra.cpp	1	values	the tuple holds every field (onset, lane, indices)	std::sort(found.begin(), found.end());
-src/analysis/factory_judge.cpp	1	values	the comparison covers every JNote field	std::sort(all.begin(), all.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.dur, a.pitch, a.vel) < std::tie(b.start, b.dur, b.pitch, b.vel); });
 src/analysis/factory_judge.cpp	1	values	whole numbers	std::sort(bass.begin(), bass.end());
 src/analysis/factory_judge.cpp	1	values	the tuple holds every field (lane, step, pitch)	std::sort(key.begin(), key.end());
 src/analysis/factory_judge.cpp	1	values	the comparison covers every JNote field	std::sort(ns.begin(), ns.end(), [](const JNote& a, const JNote& b) { return std::tie(a.start, a.pitch, a.dur, a.vel) < std::tie(b.start, b.pitch, b.dur, b.vel); });
@@ -101,6 +100,7 @@ src/analysis/section_boundaries.cpp	1	values	compares every member of the pair	s
 src/analysis/smf_view.cpp	1	values	compares every member of the metre	std::sort(ms.begin(), ms.end());
 src/analysis/smf_view.cpp	1	values	compares every member of the note	std::sort(v.notes.begin(), v.notes.end());
 src/analysis/song_context.cpp	1	values	whole numbers (velocities)	std::sort(v.begin(), v.end());
+src/analysis/song_silence.cpp	1	values	the comparison covers both fields	std::sort(notes.begin(), notes.end(), [](const SoundSpan& a, const SoundSpan& b) { return std::tie(a.start, a.end) < std::tie(b.start, b.end); });
 src/analysis/stats/experiment_stats_association.cpp	2	values	names or ids (text)	std::sort(merged.begin(), merged.end());
 src/analysis/stats/experiment_stats_association.cpp	1	values	names or ids (text)	std::sort(next.begin(), next.end());
 src/analysis/stats/experiment_stats_association.cpp	1	values	names or ids (text)	std::sort(sorted.begin(), sorted.end());
@@ -131,6 +131,7 @@ src/core/private_marks_follow.cpp	1	values	track ids	std::sort(next.tracks.begin
 src/core/private_marks_follow.cpp	1	not-output	start, pitch and length decide; only these three are read from the sorted notes	std::sort(notes.begin(), notes.end(), [](const Note* a, const Note* b) { return std::tie(a->start, a->pitch, a->duration) < std::tie(b->start, b->pitch, b->duration); });
 src/core/region_locks.cpp	1	total	the number in the lock id is unique; a duplicate id is refused	std::sort(locks.begin(), locks.end(), [](const RegionLock& a, const RegionLock& b) {
 src/core/validate.cpp	1	values	whole numbers	std::sort(all.begin(), all.end());
+src/core/written_folder.cpp	1	total	a path below the folder; each entry and each folder that can't be read is named once	std::sort(found.begin(), found.end(), [](const NotAsWritten& a, const NotAsWritten& b) { return a.name < b.name; });
 src/evolution/diversity_search.cpp	1	values	numbers; 0.0 and -0.0 count as one value	std::partial_sort(dist.begin(), dist.begin() + static_cast<std::ptrdiff_t>(k), dist.end());
 src/evolution/melody_guards.cpp	1	values	whole numbers	std::sort(p.begin(), p.end());
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.addedNotes.begin(), rep.addedNotes.end());
@@ -138,6 +139,7 @@ src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.changedN
 src/evolution/mutation_catalog.cpp	1	values	whole numbers	std::sort(rep.removedNotes.begin(), rep.removedNotes.end());
 src/evolution/mutation_catalog.cpp	1	not-output	looked up by note id only, never walked	std::unordered_map<StableId, const Note*> now;
 src/export/ai_provenance.cpp	1	values	names or ids (text)	std::sort(items.begin(), items.end());
+src/export/bundle_recovery.cpp	1	values	names of files (text)	std::sort(others.begin(), others.end());
 src/export/bundle_recovery.cpp	1	values	names or ids (text)	std::sort(tokens.begin(), tokens.end());
 src/export/channel_plan.cpp	1	values	MG-3582: control events ordered by every field, so equal ones are the same value	std::sort(v.begin(), v.end(), [](const ControlEvent& x, const ControlEvent& y) {
 src/export/channel_plan.cpp	1	values	MG-3582: sounding notes ordered by key, start and end, every field they hold	std::sort(v.begin(), v.end(), [](const Sounding& x, const Sounding& y) {
@@ -148,6 +150,7 @@ src/export/package.cpp	1	values	whole numbers	std::nth_element(pitches.begin(), 
 src/export/package.cpp	1	total	the time map holds one tempo change per tick	std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
 src/export/package.cpp	1	values	pairs of whole numbers (pitch, attack): equal pairs are equal values	std::sort(pa.begin(), pa.end());
 src/export/package.cpp	1	values	the two members left out follow the others: the name follows the track, the disposition the kind and detail	std::sort(r.items.begin(), r.items.end(), byPlace);
+src/export/part_clip.cpp	1	values	sentences (text)	std::sort(out.begin(), out.end());
 src/generators/catalog_metadata.cpp	1	total	strategy ids are unique in the registry	std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
 src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.disabled.begin(), c.disabled.end());
 src/generators/counterpoint_expansion.cpp	2	values	pairs compared by both members	std::sort(cands.begin(), cands.end());

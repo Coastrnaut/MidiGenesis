@@ -35,6 +35,12 @@
 - [X] T011 Review fix: in tests/core_standalone/full_song_check.cpp check that every part of the composed draft is complete (lead included) and that each lead window reads the merged harmony of its bars (written, not run)
 - [X] T012 (2026-12-24, group-logs/g4/test-fullsong-1.log: core.full_song_standalone and 41 other full-song tests passed, fullsong.fsc_qualify_local skipped as it needs a local model) Run `core.full_song_standalone` and the other full-song tests (run deferred to the final test run)
 
+## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
+
+- [x] T013 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: core.parallel_role_context_stale no. 974 Passed, caseMergedDraft) Add a case to tests/workspace/parallel_context/context_stale_check.cpp in which a disjoint result does not apply on the combined draft, and assert conflictKind == "merged_draft" (FR-005) (written 2026-12-25: caseMergedDraft, on a song without sections whose last note one result takes away; not built)
+- [x] T014 (the same log and test, no. 974, caseDigest) Pin the digest of one batch with no context_stale job, computed with contextCheck = true and with contextCheck = false, and assert both are equal (FR-006) (written 2026-12-25: caseDigest, which also compares with a test copy of the digest from before the feature; not built)
+- [x] T015 (the same log and test, no. 974, caseMergedDraft with storeJobCandidates off) Store a merged_draft result as its own candidate also when merged results are not stored on their own, as parallel_roles.h promises for every conflict ("never lost"); caseMergedDraft asserts it with storeJobCandidates off (written 2026-12-25; not built)
+
 ## Dependencies
 
 T001, T002 -> T003 -> T004 -> T005, T006, T007 -> T008, T009. US1 and US2 share one test file (sequential).

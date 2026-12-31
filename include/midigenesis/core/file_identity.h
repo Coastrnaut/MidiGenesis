@@ -17,7 +17,8 @@ namespace mg::platform {
 // a known creation time set it true. Nothing when the file cannot be opened or is not a regular file.
 std::optional<std::string> fileIdentity(const std::filesystem::path& path, bool* complete = nullptr);
 // A path's comparable text: absolute and lexically normal, '/' separators; on Windows (case-insensitive names) in lower
-// case. Never resolves links; empty for an empty path.
+// case, with short names (D:/LONGNA~1) written in full as far as the path exists. Never resolves links; empty for an
+// empty path.
 std::string comparablePath(const std::filesystem::path& path);
 
 }  // namespace mg::platform

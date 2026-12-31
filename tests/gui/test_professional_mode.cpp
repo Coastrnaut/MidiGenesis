@@ -105,9 +105,15 @@ void TestProfessionalMode::levelSwitchKeepsTheSameProject() {
     StudioShell* s = w.studioShell();
     w.document()->setComposition(song(), "seed");
     QVERIFY(w.document()->apply("edit", [](Composition& c) { c.tracks[0].notes[0].pitch += 2; return okStatus(); }));
+    QVERIFY(w.document()->apply("second edit", [](Composition& c) { c.tracks[0].notes[0].pitch += 2; return okStatus(); }));
+    w.document()->undo();
+    QVERIFY(w.document()->canUndo() && w.document()->canRedo());
     QVERIFY(s->selection().selectTrack(w.document()->comp().tracks[0].id));
     w.findChild<QAction*>("actionPlay")->trigger();
     QVERIFY(w.transport()->isPlaying());
+    w.transport()->seek(1.0);  // without an audio device the position moves only when it is set
+    const double position = w.transport()->snapshot().position;
+    QVERIFY(position > 0.0);
     StudioDocument* doc = w.document();
     const QString rev = doc->revisionToken();
     const std::string text = toJson(doc->comp()).dump();
@@ -128,9 +134,11 @@ void TestProfessionalMode::levelSwitchKeepsTheSameProject() {
             QCOMPARE(doc->revisionToken(), rev);
             QCOMPARE(toJson(doc->comp()).dump(), text);
             QVERIFY(doc->canUndo());
+            QVERIFY(doc->canRedo());
             QCOMPARE(doc->dirty(), dirty);
             QCOMPARE(s->selection().serial(), selSerial);
             QVERIFY(w.transport()->isPlaying());
+            QCOMPARE(w.transport()->snapshot().position, position);
         }
     }
     QCOMPARE(switches, 10);

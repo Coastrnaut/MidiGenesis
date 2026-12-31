@@ -48,7 +48,9 @@ Each request then passes these layers, outermost first:
    raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
    refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
-5. **Consent.** Revoking cancels the request in flight and queued ones.
+5. **Consent.** Revoking cancels this window's request in flight and its queued ones. A request already on its way in another
+   MidiGenesis program is not stopped. The studio looks at your withdrawals before each request
+   (see [Withdrawing a consent](#withdrawing-a-consent)).
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists. When the connection
    check in the provider window is refused this way, it shows the reason and what to do in plain words with the
@@ -166,11 +168,13 @@ the text without saying so.
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
-| Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
+| The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
+| The folder `compose-plans` in your application data folder | Only with **Generate > Compose** and Claude: every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Generate > Kept AI plans...** shows and deletes the answers |
+| The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You: delete the file |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -208,7 +212,9 @@ the command line, MidiGenesis refuses the removal when it can tell that an assis
 **What a mark does not do.**
 
 - It does not encrypt the file. A person who gets the song's folder, an archive or an export can open everything.
-- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record.
+- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record,
+  also those to Claude Code from the AI panel. A song that was made in the New song window with an earlier version may have no link to
+  the requests made there, so the dialog may not list them. It can then say "No earlier send of this song is recorded."
 - A request that already runs is not stopped. Claude Code can continue by itself inside a request that was started before the
   mark was set.
 - An assistant that can read files on your computer, such as Claude Code in a terminal, can open the song's files without
@@ -226,12 +232,23 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 - **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
   the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
   entry; the song does not change.
-- **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
-  **Show refused plan**.
+- **Refused and unfinished plans.** When the AI's answer to a plan request can't be used, because it was refused, cut
+  off or holds no plan, its text is kept in the song so that you can read and repair it with **Show refused plan**. At
+  most the first 64 KiB are kept. An answer that a safety check refused, or a server's reply that can't be read, isn't
+  kept. After a repair that brought no usable plan, the plan that came first is the one that is kept.
 - **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
+- **Answers of a session that can be resumed.** The song's record of the run holds the answers that arrived, except one
+  that broke off or that a safety check refused, so that Resume doesn't ask for them again.
+- **Answers of the AI roles.** When a run of the **Session** tab in a song folder asks a model that can cost money, the song keeps every answer of
+  the roles, and what the roles read from the song with their tools. An interrupted run can then go on without asking again for these answers.
+  With a model on your own computer the song keeps them only in some runs, for example in a resumed one or in one from an AI plan with tools.
+  They stay in the song after the run has ended, without a time limit. No command deletes them, **Delete all records...** neither.
+  They are in every archive (also a portable one), every backup and every copy of the song folder, but not in an exported `.mgproj` file.
 - **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
   in the song; see the next section.
+- **The Claude API in the tab AI verbs.** Every answer is kept as a file in your application data folder; see
+  [the tab AI verbs with the Claude API](#the-tab-ai-verbs-with-the-claude-api).
 
 
 ### Claude Code (subscription)
@@ -257,7 +274,7 @@ Code. Its own tools are switched off for these calls, and it is told not to save
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
 Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
 are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
-again. **Withdraw consent** in AI settings withdraws it for all songs.
+again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
 
@@ -291,10 +308,14 @@ song made in the window **New song with AI** it is the id of that window's tempo
 | File | Holds |
 |---|---|
 | `replies/call-N.txt` | The answer of call N, as plain text |
-| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call |
-| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text |
+| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call. An answer that a check denied is not kept here: its words are only in the AI panel's window |
+| `started.jsonl` | One line per call before Claude Code starts: time, call number, model, version, kind of request and a fingerprint; no text. Later lines say that a call was not started, that you were told about it, or which song a call of the New song window went into (its number, no title) |
+| `calls.jsonl` | One line per call at its end: time, model, version, options, usage and fingerprints; no text. For a denied answer also the reason, its size, its fingerprint and its tokens |
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
+
+One file is for all songs: `claude-cli\provider-calls.jsonl` in the same application data folder. It gets one line per call before the call starts:
+model, settings and what is known about the server, no text. If the line can't be written, nothing is sent.
 
 They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
 they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
@@ -324,6 +345,33 @@ again, only songs that were not tried yet are sent. A rerun of one song sends it
 The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
 approve.
 
+### Withdrawing a consent
+
+A withdrawn consent never comes back by itself. Each withdrawal is kept in the folder `consent-withdrawals`, beside the file with
+your consents (`consent-store.json` in your application data folder). It is a small file with a number: what you took back, whether
+in the studio or on the command line, and when. It names no key, no account, no song and no folder. No program changes or removes
+these files.
+
+- **Revoke all** in the Provider studio takes everything back: AI providers, AI verbs, Claude Code and approved song batches. It also
+  works while you are Offline. **Revoke consent** takes back the consent for the provider and model shown, and what builds on it: the AI
+  verbs with that model. **Withdraw consent** in AI settings takes back Claude Code, for songs and song batches.
+- A line below the buttons says what happened. When the withdrawal can't be stored, it says why. The studio
+  then tries to remove the consents from its own files, and in that window nothing is sent without a new yes. An approved song
+  batch, or another MidiGenesis program that is open, may still use the old consent, also after a restart: press the button again when
+  the cause is gone.
+- A request that is running in this window is stopped, also one of Claude Code. It may be charged, and it is not sent again. An answer
+  of Claude Code that had arrived whole is kept. A song batch ends before its next song.
+- A new yes works at once, without a restart. What was refused or stopped doesn't start by itself, and your limits go on counting.
+- A paid batch that is still with the provider stays in the list. **Get the batch results** and **Stop the batch** ask for your
+  consent first.
+- Before each request every open window and program looks there. A consent counts only if no later withdrawal covers it.
+- If a withdrawal is damaged or missing, the studio can't know what it took back. Then your earlier consents don't count, and you are
+  asked again. If the folder can't be read at all, nothing is sent.
+- On the command line `studio consent withdraw` takes everything back at once, the same as **Revoke all**.
+- A studio started with `--profile <folder>` keeps its own consents and its own withdrawals in that folder. **Revoke all** there takes
+  nothing back in your usual studio, and the other way round.
+- A request that is already on its way in another program is not stopped. An older version of MidiGenesis doesn't know the folder.
+
 ### The tab AI verbs with the Claude API
 
 This tab has its own consent and its own cost limit.
@@ -331,14 +379,36 @@ This tab has its own consent and its own cost limit.
 - **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
   this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
   of the question. It does not come again when you change the account or the key: the question calls every key "studio".
-- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
+- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Cost limit, this window and the open song (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
   Anthropic refused a request because of spending.
-- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
-  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
-- **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
-  it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent, the song's title, one record per call and
+  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests. The AI's answers are
+  in it as plain text. `song-stored` and `stored-songs.jsonl`: which songs were stored from the requests of a New song window
+  (their numbers, no title).
+  Each song has its own spending record (`claude-api/projects/<song>/budget-journal.jsonl`); the older shared record
+  `claude-api/budget-journal.jsonl` is kept and only read. The cost limit counts all of them together, so it is the same limit
+  for every song. When one of them can't be read, nothing is sent.
+  The record of requests also holds which action asked, the branch, the version, the bars, the lanes, what was allowed to
+  change and the chart's format. It holds no text.
+- **Requests whose record wasn't closed.** When you open a song, the studio lists the requests of this song that were sent
+  but whose record was never closed, for example because the studio stopped during the send. It names the time, the model,
+  the key label and the amount set aside, and says for each group what is known: started, with nothing that shows how they
+  ended (the studio may have stopped, they may still be running in this or another window, or their end couldn't be saved), ended with no known outcome, not in the spending
+  record, spending record can't be read, answered and booked, or ended without a charge. Nothing is sent again by itself;
+  the box has only **OK**. Requests of other songs are not shown, except a request sent for a new song that wasn't stored:
+  it is shown at every opening, marked as such, until it is settled.
+- **An answer from the Claude API** is saved as plain text (not encrypted) before it is shown. It is in
+  `claude-api/projects/<song>/replies/` in your application data folder, outside the song. The file holds the answer as it
+  came, also personal data that it repeats; the program adds no key and no request to it. It stays until you delete it: with
+  Delete in the answer area, or by deleting the song's AI exchanges, which deletes used and unused answers. Once the window is
+  closed, answers of the window **New song with AI**, of songs without a song folder and of deleted songs can only be deleted by
+  hand in that folder. The file is in no song archive and no song backup. When you open the song again, the AI verbs panel shows the newest answer you didn't use,
+  and you can show or copy it there; the status line says how many wait, and where. An incomplete or refused answer is shown
+  once. For a song without a song folder, only the folder is named. If the folder can't be written, nothing is sent. If saving
+  fails after the answer came (a full disk), the answer is only in the window, and the studio asks before it is lost. It is lost
+  only if the program crashes or the power fails first.
 
 ## What providers say they keep
 
@@ -368,7 +438,8 @@ Both transcript mechanisms are **off by default**.
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
 - **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
-  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
+  of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -380,7 +451,8 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 ## Archives, backups and exports
 
-- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. A **protected**
+- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. It does carry the answers of the AI roles, see
+  [Text that is kept without transcripts](#text-that-is-kept-without-transcripts). A **protected**
   archive keeps both; its transcripts are ciphertext that opens only for the same Windows account. Archives made before
   this rule can hold the records (never their text) and still open.
 - **Backups** exclude transcripts unless you include them and keep the records without text. **Project exports** never include them.
@@ -407,7 +479,7 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 **Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
 is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in
-`calls.jsonl` in your application data folder (see [Claude Code](#claude-code-subscription)).
+`started.jsonl` before the start and one in `calls.jsonl` at the end, in your application data folder (see [Claude Code](#claude-code-subscription)).
 
 When it is switched on, every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
@@ -427,7 +499,7 @@ JSON fields written, checked against the code. Other files of the song do hold t
 | List | Fields | Stored |
 |---|---|---|
 | `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `request_hash_version`, `request_hash_v1`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage`, `selection`, `pinned_model`, `pin_held`, `capability_probe`, `provider_class`, `runtime`, `weight_format`, `quantisation`, `capability_fingerprint`, `effort_sent` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `request_hash_version` says how `request_hash` was made: 2 (written now) also covers the tool calls and tool results of each turn, so a replay notices a different tool result, and 1 (audits written before it, which have no such field) covers each turn's role and text only; `request_hash_v1` keeps the version-1 value beside a version-2 one, so a stopped replay can say that only a tool call or tool result differs; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. `selection` says why the run's model was chosen (`pinned`, `newest`, `best_available` or `none`), `pinned_model` is the pinned id, `pin_held` is false only when a pinned run requested or was served another model (such a request is refused before it is sent), and `capability_probe` is always `not_probed`: MidiGenesis sends no probe request. `provider_class` is `mock`, `replay`, `local`, `cloud` or `offline`; `runtime`, `weight_format` and `quantisation` are the local-model configuration the run declared (redacted, at most 64 characters) on `local` records, `unknown` when a local run declared none and `not_applicable` for every other class; they are never probed. `capability_fingerprint` is `mg.capfp/1:` and the SHA-256 of the provider's and model's capability facts the request was checked against (`none` for the offline provider, `unknown` in older audits); a request asking for a setting those facts mark unsupported or unknown is refused before it is sent (`capability.unsupported`, `capability.unknown`). `effort_sent` is the effort setting the call carried when it was handed to the network (Claude `low` to `max`; a local model `off`, `low`, `medium` or `high`), at most 16 characters, and `null` when none was sent; read it beside the served `model`. `studio audit export` writes a content-free JSON-lines copy (counts, codes and identities only; see [the studio command line](../cli/README.md)). |
-| `kAuditRecordOptionalFields` | `requested_model`, `previous_capability_fingerprint`, `model_reported`, `effort_accepted` | Session audit record, only when they apply: `requested_model` when the provider served a different model id than the one requested or pinned (the requested id, kept beside the served `model`); `previous_capability_fingerprint` on a `capability.changed` refusal, the run's first provider-and-model fingerprint (then `capability_fingerprint` holds the changed one, also without the tool schemas); `model_reported` is written only as false, when an accepted answer named no model (then `model` is the model that was asked for).; `effort_accepted` only on a call to a local server that was handed a reasoning setting: `honoured`, `ignored` or `unknown`, read from the server's own reasoning report (no extra request; an effort level is never marked ignored). |
+| `kAuditRecordOptionalFields` | `requested_model`, `previous_capability_fingerprint`, `model_reported`, `effort_accepted`, `cache`, `connect_ms`, `first_byte_ms` | Session audit record, only when they apply: `requested_model` when the provider served a different model id than the one requested or pinned (the requested id, kept beside the served `model`); `previous_capability_fingerprint` on a `capability.changed` refusal, the run's first provider-and-model fingerprint (then `capability_fingerprint` holds the changed one, also without the tool schemas); `model_reported` is written only as false, when an accepted answer named no model (then `model` is the model that was asked for).; `effort_accepted` only on a call to a local server that was handed a reasoning setting: `honoured`, `ignored` or `unknown`, read from the server's own reasoning report (no extra request; an effort level is never marked ignored); `cache` only on a Claude call made with prompt caching on: `prefix` true, `kind` `ephemeral` and the `marked` places (`system`, `tools`, `turn:<n>`, the song-context turn); `connect_ms` and `first_byte_ms` only when the request reached the network: milliseconds from the start of the transport to the connection taking the request and to the first byte of the answer, never more than `latency_ms` and never part of a hash. |
 | `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
 | `kRunSetupFields` | `prompt_format`, `system_hash`, `brief_hash`, `tools`, `tool_schema_hash`, `output_schema_hash`, `budget`, `model_requested`, `effort`, `temperature`, `max_output_tokens`, `provider_class`, `mock`, `contract_changed`, `contract_fingerprint` | Once per session audit, in a `run_setup` object, from the first request that was handed to the provider. No text: the system prompt, the brief, the tools and the output schema are SHA-256 fingerprints of the redacted texts, and `tools` holds tool names. `prompt_format` and `budget` are `null` when the app declared none, `effort` and `temperature` when none was sent. `contract_changed` is true when a later request of the same run used another system prompt, brief, tool set or output schema. `contract_fingerprint` is one fingerprint over the prompt format, prompt, brief, tools, output schema and budget caps. `studio audit compare` puts two runs side by side only when these agree, names every field that differs, and ranks nothing. Audits written before this object read as setup unknown. |
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
@@ -562,7 +634,8 @@ outermost first, built by one provider factory:
    (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
-   model; revoking cancels the request in flight and queued ones (`consent.revoked`).
+   model; revoking cancels this window's request in flight and its queued ones (`consent.revoked`). A request already on its way
+   in another MidiGenesis program is not stopped.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected (HTTP 401 or 403).
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any
    connection exists.
@@ -589,10 +662,12 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused and unfinished plans, as a local draft, also with transcripts off and not in a portable archive; the answers of the AI roles in the **Session** tab; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers; the answer itself is only in the AI panel's window until you save it as a file | You |
+| The files `recovery.mgj`, `recovery-<number>.mgj` and `recovery.unreadable-<date and time>.mgj` in your application data folder | Songs without a song folder, as plain text, for the time after a crash. The one that the window uses goes when you save the song or close the studio normally. One that you keep for later, that can't be opened, or that was moved aside because it couldn't be read stays | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and for each call one record line before the start and one at the end. Of an answer that a check denied only the record lines are kept, without its words. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent, one record per call without the request's text, and every answer as plain text. The folder is not in the song and stays when you delete the song | You: **Delete** in the answer area, or deleting the song's AI exchanges |
+| The folder `compose-calls` in your application data folder | Only with **Generate > Compose** and Claude, for songs without a song folder: one record per request (model, time, tokens, cost), without the text of requests or answers. A damaged record that you replaced, and the safety copy of an update, stay there too | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
@@ -615,7 +690,8 @@ There are two transcript mechanisms. Both are **off by default**.
   runs with secure delete on. It never touches the music, versions, candidates, history or the audit record.
 - The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
-  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
+  of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
@@ -640,7 +716,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
   transcripts and no records of AI exchanges: the transcript tables, the transcript settings and the audit rows are
-  removed from the copy. A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
+  removed from the copy. It does carry the answers of the AI roles, see
+  [Text that is kept without transcripts](#text-that-is-kept-without-transcripts). A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
   for the same Windows account. Archives made before this rule can hold the rows (never their text) and still open.
 - **Backups** follow the same rule: transcripts are excluded unless you include them for that backup. A backup stays with
   you and keeps the audit rows, so that restoring it loses nothing.
@@ -664,12 +741,15 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 - **Masked and redacted.** Keys are shown as `sk-ant-…` plus the last four characters. Every loaded key is registered
   for redaction, so diagnostics, audit records and transcripts show a placeholder instead.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings. A start-up migration
-  moves any key found in old provider settings into Credential Manager and erases it from the settings file.
+  moves any key found in old provider settings into Credential Manager and erases it from the settings file. If the key store
+  can't be read, refuses the key or holds something that isn't a usable key, a usable key stays in the settings file until a
+  later start can move it or finds a usable stored key; the Models panel says so. Nothing stored is overwritten.
 
 ### Audit records
 
 - **Not switched on yet.** The studio and the command lines do not fill the project's audit table. A request leaves its
-  budget rows, and with Claude Code one line in `calls.jsonl` in your application data folder. The points below describe the table.
+  budget rows, and with Claude Code one line in `started.jsonl` before the start and one in `calls.jsonl` at the end, in your
+  application data folder. The points below describe the table.
 - Every exchange through a project chain adds one row: provider, model, profile id, mock flag, fingerprints (SHA-256)
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.

@@ -2,6 +2,7 @@
 // Each target must return a value or a typed error without crashing, hanging or accepting out-of-range data.
 #include "mg_test_main.h"
 #include <QElapsedTimer>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -60,13 +61,16 @@ private slots:
         std::string seed = readText(path).value();
         RandomStream r(1250);
         int rejected = 0;
-        for (int i = 0; i < 300; ++i) {
-            std::string m = mutate(seed, r);
-            std::string mp = d.filePath(QString("m%1.mgproj").arg(i)).toStdString();
-            QVERIFY(writeTextAtomic(mp, m, false).ok());
-            if (!loadProject(mp)) ++rejected;
+        const QString mp = d.filePath("m.mgproj");
+        for (int i = 0; i < kIters; ++i) {  // MG-125 SC-001: 3000 per parser; a plain write, the atomic one is not under test here
+            const std::string m = mutate(seed, r);
+            QFile f(mp);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            QCOMPARE(f.write(m.data(), static_cast<qint64>(m.size())), static_cast<qint64>(m.size()));
+            f.close();
+            if (!loadProject(mp.toStdString())) ++rejected;
         }
-        QVERIFY(rejected > 250);  // content hash makes almost every mutation detectable
+        QVERIFY(rejected > kIters * 5 / 6);  // content hash makes almost every mutation detectable
     }
     void requestAndPlanFuzz() {
         std::string rseed = exporter::requestToJson(req()).dump();

@@ -10,6 +10,7 @@
 #include <map>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -42,8 +43,9 @@ struct Bench {
     std::unique_ptr<MainWindow> window;
     ProviderStudio* studio = nullptr;
     std::vector<ai::BatchRecord> saved;
+    bool attached = false;
 
-    Bench() {
+    explicit Bench(bool withFolder = true) {
         MainWindow::Options o;
         o.settingsFile = dir.filePath("settings.ini");
         o.journalPath = dir.filePath("recovery.mgj");
@@ -53,6 +55,7 @@ struct Bench {
         o.credentialStore = std::make_shared<MemoryStore>();
         o.credentialTarget = "MidiGenesis/test-mg3801-memory";
         window = std::make_unique<MainWindow>(o);
+        attached = withFolder && window->document()->attachWorkspace(dir.filePath("song"), "Song").ok();  // MG-4707 ruling 369: a Claude request needs a song with a folder
         studio = window->providerStudio();
         studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
         studio->setBatchSave([this](const ai::BatchRecord& r) {
@@ -63,6 +66,7 @@ struct Bench {
     QString address() const { return QString("http://127.0.0.1:%1").arg(server.port()); }
     // Claude at the stand-in, priced, opted in, with consent from one status check (1000 + 100 tokens, 0.0045 USD).
     void ready() {
+        QVERIFY(attached);
         auto* m = window->models();
         m->setProvider(qt::ProviderChoice::Claude);
         QVERIFY(m->setProviderModel("test-model"));
@@ -140,7 +144,7 @@ private slots:
         QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
         // A refused offer.
         QVERIFY(b.studio->setBudget(1, 0, 0));  // one request is already used
-        QVERIFY2(b.press("studioBatchOffer").contains("requests cap"), qPrintable(b.note()));
+        QVERIFY2(b.press("studioBatchOffer").contains("your request limit"), qPrintable(b.note()));
         QVERIFY(!b.canSend() && b.studio->sendBatch().contains("Nothing was sent"));
         QCOMPARE(b.server.connections, 0);
 
@@ -280,6 +284,7 @@ private slots:
         b.studio->setInspectPayload(false);
 
         b.studio->setBatchSave({});
+        b.studio->setSongFolder({}, false);  // no song folder to keep it in
         b.press("studioBatchOffer");
         QVERIFY2(b.press("studioBatchSend").contains("no place to keep the batch record"), qPrintable(b.note()));
         b.studio->setBatchSave([](const ai::BatchRecord&) { return Status::fail("test.disk", "disk full"); });
@@ -296,6 +301,78 @@ private slots:
         QVERIFY(b.studio->costText() != before);
         QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
         QCOMPARE(b.server.requests.size(), 2);
+    }
+
+    // MG-4707 FR-008 (T020): while saving the song fails, accepting the batch offer sends nothing and keeps no batch record;
+    // after saving works again nothing is sent by itself, and the person's next acceptance sends the batch once.
+    void batchSendWaitsWhileSavingFails() {
+        Bench b;
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        QVERIFY(b.window->document()->saveTracker());
+        b.window->document()->saveTracker()->failed(Error{"ws.store.io", "planted save failure"});
+        (void)b.press("studioBatchOffer");
+        const QString paused = b.studio->sendBatch();
+        QVERIFY2(paused.contains("saving the song is failing"), qPrintable(paused));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+        b.window->document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(b.server.connections, 0);  // nothing resent by itself
+        (void)b.press("studioBatchOffer");
+        const QString sent = b.press("studioBatchSend");
+        QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+        QCOMPARE(b.server.requests.size(), 1);
+    }
+
+    // MG-4707 FR-002, FR-008: saving starts to fail while the consent window of a batch is open: nothing is sent or recorded.
+    void savingFailsDuringTheBatchConsent() {
+        Bench b;
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        qt::ConsentRequest elsewhere;  // another recipient was used last, so the batch asks
+        elsewhere.providerName = "local";
+        elsewhere.destination = "http://127.0.0.1:1";
+        elsewhere.model = "other-model";
+        b.window->consentStore().noteRecipient(elsewhere);
+        int asked = 0;
+        b.studio->setConsentPrompter([&](const qt::ConsentRequest&) {
+            ++asked;
+            b.window->document()->saveTracker()->failed(Error{"ws.store.io", "planted: fails while the window is open"});
+            return qt::ConsentScope::Session;
+        });
+        (void)b.press("studioBatchOffer");
+        const QString paused = b.press("studioBatchSend");
+        QCOMPARE(asked, 1);
+        QVERIFY2(paused.contains("saving the song is failing"), qPrintable(paused));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
+        b.window->document()->saveTracker()->clearFailure();
+        QTest::qWait(50);
+        QCOMPARE(b.server.connections, 0);
+    }
+
+    // MG-4707 FR-010 (ruling 369): a batch of a song without a folder is never sent, although a place for its record is given here.
+    void batchWithoutAFolderSendsNothing() {
+        Bench b(false);
+        auto* m = b.window->models();
+        m->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel("test-model"));
+        m->setProviderEndpoint(b.address());
+        m->setNetworkMode(qt::NetworkMode::LocalOnly);
+        QVERIFY(m->saveApiKey("test-key-not-real-0000-batch-control"));
+        QVERIFY(b.studio->setPrices("test-model", "3", "15", "USD"));
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        m->setBatchOptIn(true);
+        b.studio->refresh();
+        QVERIFY(!b.window->document()->attached());
+        const QString offer = b.press("studioBatchOffer");
+        const QString said = b.studio->sendBatch();
+        qInfo("offer: %s | send: %s", qPrintable(offer), qPrintable(said));
+        QVERIFY2(said.startsWith("Not sent: this song has no folder") || said.startsWith("Nothing was sent"), qPrintable(said));
+        QVERIFY2(!b.canSend() || said.contains("has no folder"), qPrintable(said));
+        QCOMPARE(b.server.connections, 0);
+        QVERIFY(b.saved.empty());
     }
 };
 

@@ -269,6 +269,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (std::size_t r = 0; r < runs.size(); ++r)  // MG-3911: every run, before the first send of any
         if (auto s = checkConfigDir(plan.runs[r].run, runs[r].arm); !s.ok())
             return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+    const auto stopAsked = [&] { return opt.base.control && opt.base.control->stop; };  // MG-4848: Ctrl+C
     // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first
     // position, so a refused arm stops the interleave before any cell of any run is sent.
     for (std::size_t r = 0; r < runs.size(); ++r) {
@@ -279,6 +280,7 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
                 break;
             }
         if (!open) continue;
+        if (stopAsked()) break;
         auto checked = resolve(runs[r].arm, plan.runs[r].run);
         if (!checked.ok()) return R::fail(checked.error().code, "run " + plan.runs[r].name + ": " + checked.error().message);
     }
@@ -288,11 +290,56 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     int limitedPositions = 0;
     const std::int64_t startedAt = opt.base.clock ? opt.base.clock() : static_cast<std::int64_t>(std::time(nullptr));
     std::string lastErrorKey;
+    int songsSent = 0;  // MG-4810: since this start, across the runs
     std::int64_t holdUntil = 0;  // the runs share one login: a session limit that one of them met holds all
     for (const auto& r : plan.runs) holdUntil = std::max(holdUntil, sessionLimitUntil(r.run, startedAt));
+    const auto optionsOf = [&](std::size_t r) {
+        RunOptions ro = opt.base;
+        ro.runDir = plan.runs[r].run;
+        ro.jobs = 1;
+        ro.capCells.reset();
+        ro.songsSentBefore = songsSent;
+        ro.rerunCell.reset();
+        ro.dryRun = false;
+        ro.pilot = 0;
+        ro.holdUntil = holdUntil;
+        ro.lastErrorKey = lastErrorKey;
+        ro.interleave = pins[r];
+        ro.poolSchema = runs[r].poolSchema;
+        ro.planVersion = runs[r].planVersion;  // MG-4574
+        ro.dialect = runs[r].dialect;
+        return ro;
+    };
+    // MG-5006: the program ended between an answer with a wrong login (or another fault of that kind) and the stop. Every run is asked
+    // before the first position, so no song of another run is sent first.
+    for (std::size_t r = 0; r < runs.size() && !stopAsked(); ++r) {
+        if (untoldFaults(plan.runs[r].run).empty()) continue;
+        RunOptions ro = optionsOf(r);
+        ro.faultsOnly = true;
+        auto one = runFactory(runs[r].arm, runs[r].cells, runs[r].poolSha256, resolve, ro);
+        if (!one.ok()) return R::fail(one.error().code, "run " + plan.runs[r].name + ": " + one.error().message);
+        if (one.value().exitCode != 4 && one.value().exitCode != 5) continue;
+        const std::string said = "run " + plan.runs[r].name + ": " + one.value().message;
+        if (halt.empty()) {
+            res.state = halt = one.value().state;
+            res.code = one.value().code;
+            res.message = said;
+            res.exitCode = one.value().exitCode;
+        } else {
+            res.message += " Also " + said;
+        }
+    }
     for (const auto& p : order) {
+        if (!halt.empty()) break;
         const std::size_t r = static_cast<std::size_t>(p.run);
         if (attempted(r, p.cell).first) continue;  // handled earlier: never sent again (resume, rerun, uncertain)
+        if (stopAsked()) {
+            res.state = halt = "stopped";
+            res.code = "factory.stop_asked";
+            res.message = "Stop was asked before position " + std::to_string(p.position);
+            res.exitCode = 5;
+            break;
+        }
         std::string model = runs[r].arm.model;
         std::transform(model.begin(), model.end(), model.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
         if (std::any_of(limitedModels.begin(), limitedModels.end(), [&](const std::string& m) { return model.find(m) != std::string::npos; })) {
@@ -307,20 +354,8 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
             halt = res.state;
             break;
         }
-        RunOptions ro = opt.base;
-        ro.runDir = plan.runs[r].run;
-        ro.jobs = 1;
-        ro.capCells.reset();
-        ro.rerunCell.reset();
-        ro.dryRun = false;
-        ro.pilot = 0;
+        RunOptions ro = optionsOf(r);
         ro.onlyCell = p.cell;
-        ro.holdUntil = holdUntil;
-        ro.lastErrorKey = lastErrorKey;
-        ro.interleave = pins[r];
-        ro.poolSchema = runs[r].poolSchema;
-        ro.planVersion = runs[r].planVersion;  // MG-4574
-        ro.dialect = runs[r].dialect;
         auto one = runFactory(runs[r].arm, runs[r].cells, runs[r].poolSha256, resolve, ro);
         const auto [done, cs] = attempted(r, p.cell);
         const std::string line = std::to_string(p.position) + "\t" + plan.runs[r].name + "\t" + std::to_string(p.cell) + "\t" +
@@ -329,8 +364,9 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         appendLine(opt.outDir / "progress.tsv", line);
         if (!one.ok())
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
-                                                 std::to_string(p.cell) + "): " + one.error().message);
+                                                 std::to_string(p.cell) + "): " + withSongsSent(one.error().message, songsSent));
         res.sends += one.value().sends;
+        songsSent += one.value().songsSent;
         lastErrorKey = one.value().errorKey;
         if (one.value().code == "factory.model_limit") {
             limitedModels.insert(one.value().modelLimit);

@@ -16,6 +16,7 @@
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/engine_swap.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -260,6 +261,25 @@ inline Json withHeard(Json answerSchema) {
     return answerSchema;
 }
 
+// MG-4889: what the pad and bass guard repaired; in the answer only when it repaired something.
+inline void notePadBassRepairs(Json& answer, const std::vector<gen::PadBassRepair>& repairs) {
+    if (!repairs.empty()) answer["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
+}
+inline Json withPadBassRepairs(Json answerSchema) {
+    answerSchema["properties"]["pad_bass_repairs"] = parse(R"({"type":"array","maxItems":4096,"description":"pad or bass lines of the plan that stayed on one pitch or one held note and were repaired, as for a new song; tell the person",
+        "items":{"type":"object","required":["track","section","engine","start_bar","bars","reasons"],"properties":{
+        "track":{"type":"string"},"section":{"type":"string"},"engine":{"type":"string"},"start_bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":1},
+        "reasons":{"type":"array","items":{"type":"string"}},"left":{"type":"array","items":{"type":"string"},"description":"what could not be repaired"}}}})");
+    return answerSchema;
+}
+
+// MG-4887: the registry adds the text when the plan file of the call is another one now, or gone (WorkspaceSessions::planFileNews).
+inline Json withPlanNotice(Json answerSchema) {
+    answerSchema["properties"]["plan_notice"] =
+        parse(R"({"type":"string","description":"only when the plan on disk changed or is gone: what differs, and which music this answer is about; tell the person"})");
+    return answerSchema;
+}
+
 // MG-4274: which engine really played, in every answer of a tool that compiles or edits. Without a swap the number is 0 and there is no list.
 inline constexpr std::size_t kMostEngineSwaps = 200;
 inline void noteEngineSwaps(Json& answer, const std::vector<gen::EngineSwap>& swaps) { gen::addEngineSwaps(answer, swaps, kMostEngineSwaps); }
@@ -271,6 +291,33 @@ inline Json withEngineSwaps(Json answerSchema) {
         "played":{"type":"string","description":"absent when silent"},"silent":{"type":"boolean"},"code":{"type":"string"},
         "reason":{"type":"string"},"message":{"type":"string"}}}})");
     answerSchema["properties"]["engine_swap_count"] = parse(R"({"type":"integer","minimum":0,"description":"how many such parts there are; 0: every asked engine played; absent: not looked for"})");
+    return answerSchema;
+}
+
+// MG-5352: the new notes that an edit left out because a note that stays has the same pitch at that time; nothing when there is none.
+inline constexpr std::size_t kMostDroppedNotes = 200;
+inline void noteDroppedNotes(Json& answer, const std::vector<mgl::DroppedNote>& dropped) {
+    if (dropped.empty()) return;
+    JsonArray list;
+    for (const auto& d : dropped) {
+        if (list.size() == kMostDroppedNotes) break;
+        Json e = Json::object();
+        e["track"] = Json(d.track);
+        e["bar"] = Json(d.bar);
+        e["beat"] = Json(d.beat);
+        e["pitch"] = Json(d.pitch);
+        e["reason"] = Json(d.reason);
+        list.push_back(std::move(e));
+    }
+    answer["dropped_notes"] = Json(std::move(list));
+    answer["dropped_note_count"] = Json(static_cast<std::int64_t>(dropped.size()));
+}
+inline Json withDroppedNotes(Json answerSchema) {
+    answerSchema["properties"]["dropped_notes"] = parse(R"({"type":"array","maxItems":200,
+        "description":"new notes that were left out because a note that stays, such as a locked one, has the same pitch at that time; tell the person","items":{"type":"object",
+        "required":["track","bar","beat","pitch","reason"],"properties":{"track":{"type":"string"},"bar":{"type":"integer","minimum":1},
+        "beat":{"type":"integer","minimum":1},"pitch":{"type":"integer","minimum":0,"maximum":127},"reason":{"type":"string"}}}})");
+    answerSchema["properties"]["dropped_note_count"] = parse(R"({"type":"integer","minimum":1,"description":"how many notes were left out; absent when none was"})");
     return answerSchema;
 }
 

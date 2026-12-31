@@ -91,6 +91,22 @@ int run(const std::string& dir) {
         std::printf("sidecar: %s\n", sa["counts"].dump().c_str());
     }
 
+    // SC-003 on the other synthetic chart: each note of the export is in the sidecar once.
+    if (const auto other = readText(dir + "/industrial-035.mgchart")) {
+        const auto built = chart::compileChart(other.value(), chart::Dialect::Industrial);
+        const auto sidecar = built ? chart::occurrenceSidecar(built.value(), other.value(), chart::Dialect::Industrial) : Result<Json>(built.error());
+        if (!sidecar) fail("industrial sidecar refused " + sidecar.error().message);
+        else {
+            const auto notes = midi::noteEvents(built->smf);
+            std::set<std::string> on;
+            for (const auto& row : sidecar.value()["rows"].asArray()) on.insert(row["note_on"].asString());
+            if (!notes || notes.value().empty() || on.size() != notes.value().size() || sidecar.value()["rows"].size() != notes.value().size())
+                fail("industrial sidecar: rows " + std::to_string(sidecar.value()["rows"].size()));
+        }
+    } else {
+        fail("fixture unreadable");
+    }
+
     // lineage through a chart-write on CLAV section 2.
     Json query = JsonObject{{"source", source.value()}, {"dialect", "funk"}, {"lane", "CLAV"}, {"section", 2}, {"boundary_policy", "preserve"}};
     auto part = chart::extractChart(query);
@@ -174,6 +190,11 @@ int run(const std::string& dir) {
         auto r = sidecarOf(source.value(), lineageOf(sa, missing));
         if (r || r.error().code != "occurrences.lineage_missing") fail("refuse: missing note not refused");
         const auto& rows = sa["rows"].asArray();
+        // Known before, unknown in the new export: refused for the after side.
+        missing["occurrences"].mutArray()[0]["ids"]["midi_before"] = rows[0]["midi_id"];
+        r = sidecarOf(source.value(), lineageOf(sa, missing));
+        if (r || r.error().code != "occurrences.lineage_missing" || r.error().message.find("this export has no note") == std::string::npos)
+            fail("refuse: a note missing from the new export not refused");
         Json twice = Json::parse(R"({"schema":"mg.edit.trace/1","occurrences":[]})").value();
         JsonArray occ;
         for (int k = 0; k < 2; ++k) {

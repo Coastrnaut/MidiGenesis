@@ -6,6 +6,7 @@
 #include <map>
 
 #include "../support/mock_http_server.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/providersettings.h"
@@ -48,6 +49,7 @@ QString statusAfter(const QByteArray& served, bool pinned) {
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg3798-memory";
     MainWindow window(o);
+    if (!window.document()->attachWorkspace(dir.filePath("song"), "Song").ok()) return "no song folder";  // MG-4707 ruling 369: a Claude request needs a song with a folder
     auto* m = window.models();
     auto* studio = window.providerStudio();
     studio->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
@@ -71,8 +73,8 @@ private slots:
         QTest::addColumn<bool>("pinned");
         QTest::addColumn<QString>("wanted");
         QTest::newRow("the pinned model answered") << QByteArray("model-a") << true << "served model 'model-a', pinned model 'model-a',";
-        QTest::newRow("another model answered") << QByteArray("model-b") << true << "pinned to model-a; the answer came from model-b and was not kept";  // MG-1329
-        QTest::newRow("no name in the answer") << QByteArray() << true << "pinned to model-a; the answer did not name its model and was not kept";
+        QTest::newRow("another model answered") << QByteArray("model-b") << true << "pinned to model-a; the answer came from model-b and was not used";  // MG-1329
+        QTest::newRow("no name in the answer") << QByteArray() << true << "pinned to model-a; the answer did not name its model and was not used";
         QTest::newRow("nothing pinned") << QByteArray("model-b") << false << "served model 'model-b', requested model 'model-a': they differ,";
     }
     void text() {

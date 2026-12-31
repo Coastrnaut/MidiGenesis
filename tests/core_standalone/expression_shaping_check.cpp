@@ -172,6 +172,14 @@ MG_TEST_MAIN(expression_shaping_check) {
         RandomStream rz(1);
         auto z = ex::shapeExpression("ex_phrase_crescendo", {}, none, rz);
         CHECK(!z.ok() && z.error().code == "expr.infeasible");
+        // One bar of 1/4 among the four: fewer than two beats in that bar is refused for every rule.
+        StrategyInput oneBeat = in;
+        oneBeat.ctx.timeMap.setMeter(2, 1, 4);
+        for (const auto& id : kIds) {
+            RandomStream seeded(1);
+            const auto refused = ex::shapeExpression(id, {}, oneBeat, seeded);
+            CHECK(!refused.ok() && refused.error().code == "expr.infeasible");
+        }
     }
 
     // 5. tempo map, sustain pedal and expression controller.

@@ -201,14 +201,12 @@ private slots:
 
     // MG-3931: what a lock forbids is not offered as a choice.
     void refusedWithoutAQuestion() {
-        StudioDocument classic, folder;
-        QTemporaryDir dir;
-        QVERIFY(folder.attachWorkspace(dir.path(), "Tempo").ok());
-        for (StudioDocument* doc : {&classic, &folder})
+        for (const bool inFolder : {false, true})
             for (const Composition& locked : {song(true), withRegion(song(false)), withLockedBass(withRegion(song(false)))}) {
-                StudioDocument other;  // each song in a new document; the folder takes it as another song
-                StudioDocument* shown = doc == &classic ? &other : doc;
-                if (shown == &folder) while (shown->canUndo()) shown->undo();
+                QTemporaryDir dir;
+                StudioDocument other;  // each song in a new document, in a folder of its own (Undo doesn't go back over a lock, MG-4688)
+                StudioDocument* shown = &other;
+                if (inFolder) QVERIFY(other.attachWorkspace(dir.path(), "Tempo").ok());
                 shown->loadSong(locked, "load");
                 QCOMPARE(dump(shown->comp()), dump(locked));
                 int asked = 0;

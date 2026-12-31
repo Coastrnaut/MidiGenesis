@@ -6,7 +6,9 @@
 #include "midigenesis/workspace/revision_provenance.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <functional>
+#include <limits>
 #include <map>
 #include <set>
 
@@ -209,7 +211,7 @@ public:
     MapBlobStore(const BlobMap* readMap, BlobMap* writable) : read_(readMap), write_(writable) {}
     Result<PutResult> put(BlobKind kind, std::string_view bytes) override {
         if (!write_) return Result<PutResult>::fail("ws.store.read_only", "blob writes need a write transaction");
-        if (bytes.size() > kMaxBlobBytes) return Result<PutResult>::fail("ws.blob.too_large", "blob exceeds 64 MiB");
+        if (bytes.size() > kMaxBlobBytes) return tooLargeToStore(kind, bytes.size()).error();
         const std::string h = contentHash(kind, bytes);
         BlobRef ref{h, kind, bytes.size()};
         if (auto it = write_->find(h); it != write_->end()) {
@@ -509,6 +511,7 @@ public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
     MG_MEMORY_SESSION_READ_METHODS
+    Status whole() override { return okStatus(); }  // MG-5313
     explicit MemoryReader(std::shared_ptr<const State> s) : s_(std::move(s)), blobs_(&s_->blobs, nullptr) {}
     // MG-347
     Result<SnapshotInventory> inventory() override {
@@ -588,6 +591,7 @@ public:
     MG_MEMORY_READ_METHODS
     MG_MEMORY_PROVIDER_READ_METHODS
     MG_MEMORY_SESSION_READ_METHODS
+    Status whole() override { return okStatus(); }  // MG-5313
     MemoryTransaction(MemoryWorkspaceStore& owner, std::unique_lock<std::timed_mutex> lock, const State& base)
         : owner_(owner), lock_(std::move(lock)), s_(base), blobs_(nullptr, &s_.blobs) {}
     const BlobStore& blobs() override { return blobs_; }
@@ -1183,8 +1187,8 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
 }
 
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
-    constexpr std::size_t kAllEvents = 1000000;
-    auto events = reader.events(kAllEvents);
+    // MG-5341: all events, as songLabel (song_origin.cpp). An event left out would give a later run the ids of an earlier one.
+    auto events = reader.events(static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));
     if (!events.ok()) return events.error();
     std::uint64_t n = 0;
     for (const auto& e : events.value())

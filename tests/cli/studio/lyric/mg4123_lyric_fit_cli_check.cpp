@@ -17,6 +17,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/generators/lyric_prosody.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -46,7 +47,7 @@ const std::string kWords = "'ev-ery 'night I 'call";
 // ---------------- fixtures ----------------
 // Lead: quarter notes from bar 1 (8 or 4 of them, or 4,097 sixteenths), Bass: one whole note per bar for 2 bars,
 // Pad: no notes. 4/4 at 480 ticks per quarter; one section and one chord, so a change to either would show.
-enum class Fixture { Eight, Four, LeadLocked, Many };
+enum class Fixture { Eight, Four, LeadLocked, Many, Fitted };  // Fitted: Eight with kWords fitted already (MG-5347)
 
 mg::Composition song(Fixture f) {
     mg::Composition c;
@@ -98,6 +99,7 @@ mg::Composition song(Fixture f) {
     pad.role = mg::TrackRole::Pad;
     pad.channel = 2;
     c.tracks.push_back(pad);
+    if (f == Fixture::Fitted) EXPECT(mg::gen::fitLyricToTrack(c, c.tracks[0].id, kWords).ok(), "fixture: words fitted");
     return c;
 }
 
@@ -271,6 +273,23 @@ void ac3DryRun() {
     auto r = fit("dry", {"--track", std::to_string(leadId("dry")), "--lyrics", kWords, "--dry-run"});
     EXPECT(r.code == 0 && text(r).find("3 of 3") != std::string::npos && !r.result().contains("revision"), "AC3: the dry run reports" + why(r));
     EXPECT(stateOf("dry") == s0 && !mg::midi::lyricEntryOf(headOf("dry").envelope.score, leadId("dry")), "AC3: the dry run stores nothing");
+    // MG-5347: the dry run names the hashes that the real run stores, in the result and in the frame, and no version.
+    const std::string base = headOf("dry").revision.id.str(), old = headOf("dry").revision.envelopeHash;
+    const std::string content = r.result()["content_hash"].asString(), score = r.result()["score_hash"].asString();
+    EXPECT(!content.empty() && content != old && r.env["content_hash"].asString() == content, "MG-5347: the dry run names the new content hash" + why(r));
+    EXPECT(!r.result().contains("token") && !r.result().contains("sequence"), "MG-5347: a dry run names no version" + why(r));
+    auto real = fit("dry", {"--track", std::to_string(leadId("dry")), "--lyrics", kWords, "--base-revision", base});
+    const Snapshot stored = headOf("dry");
+    EXPECT(real.code == 0 && stored.revision.envelopeHash == content && stored.revision.scoreHash == score && real.result()["content_hash"].asString() == content,
+           "MG-5347: the real run stores the version that the dry run named" + why(real));
+    EXPECT(text(real) == text(r), "MG-5347: the same report" + why(real));
+    // The part has these words already: the dry run is refused as the real run is.
+    project("fitted", Fixture::Fitted);
+    const std::string id = std::to_string(leadId("fitted")), f0 = stateOf("fitted");
+    auto tried = fit("fitted", {"--track", id, "--lyrics", kWords, "--dry-run"});
+    auto again = fit("fitted", {"--track", id, "--lyrics", kWords, "--base-revision", headOf("fitted").revision.id.str()});
+    EXPECT(code(again) == "ws.service.noop" && code(tried) == code(again) && tried.code == again.code, "MG-5347: the same refusal" + why(tried) + why(again));
+    EXPECT(stateOf("fitted") == f0, "MG-5347: the refusals write nothing");
 }
 
 void ac4NoMarks() {

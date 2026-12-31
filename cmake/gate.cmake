@@ -97,6 +97,8 @@ endif()
 # about 24 idle nodes with a console each, which used up the desktop heap and made later process starts fail with
 # 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
 set(ENV{MSBUILDDISABLENODEREUSE} 1)
+# MG-4831: the mark of a gate run; only with it (or on GitHub Actions) does the test of the real Windows key store start.
+set(ENV{MG_GATE_RUN} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-governance test-product)
 # GATE_EXTENDED=ON (MG_GATE_EXTENDED in the workflow driver): the extended tier runs too, right after test-product.
 set(_gate_extended_value "${GATE_EXTENDED}")
@@ -432,7 +434,11 @@ function(_gate_known_flaky run_dir)
     list(FILTER logs EXCLUDE REGEX "-attempt-[0-9]+[.]log$")  # earlier attempts of a resumed step are not this run's
     list(SORT logs)
     foreach(log IN LISTS logs)
-        file(STRINGS "${log}" lines)
+        # CMake doesn't split a list at ";" after an unclosed "[". CTest cuts a long "Regex=[..." message, and each result
+        # line after such a message was missed (gate 8, 2026-12-26).
+        file(READ "${log}" text)
+        string(REGEX REPLACE "[][;\\]" " " text "${text}")
+        string(REGEX REPLACE "\r?\n" ";" lines "${text}")
         set(failed "")
         foreach(l IN LISTS lines)
             if(l MATCHES "^ *[0-9]+/[0-9]+ +Test +#([0-9]+): +([^ ]+) .*[*][*][*]")
@@ -748,7 +754,7 @@ function(_gate_prune_temp)
 endfunction()
 
 # Test steps, and build steps since 2026-12-21, run through mg_job_run (tools/job_run, lead 2026-12-06): the runner sets an error mode without modal
-# boxes as its first statement and ctest plus every test inherit it, so a test that fails to start under load
+# boxes for itself and for every program it sees start, so a test that fails to start under load
 # (0xC0000142) ends with its status instead of an "Application Error" dialog; the runner also ends leftovers (chore
 # C6). The gate takes no build token: the runner runs from a copy job-run-gate.exe in the token folder (or in place
 # when the copy fails). Lookup: GATE_JOB_RUNNER (OFF: run ctest directly), MG_JOB_RUNNER, then the Release build trees
@@ -2269,8 +2275,12 @@ if(GATE_ACTION STREQUAL "probe")
     endif()
     if(GATE_PROBE_CTEST)
         # Planted ctest --repeat until-pass:2 output (format of CMake 3.31/4.x): demo.flaky fails its counted run with
-        # a wrapped PASS_REGULAR_EXPRESSION message and passes on the rerun (listed); demo.broken fails both (not listed).
-        message("    Start 1: demo.flaky
+        # a wrapped PASS_REGULAR_EXPRESSION message and passes on the rerun (listed); demo.broken and demo.cut fail both
+        # (not listed). demo.cut comes first: its message is cut, so its "[" is never closed.
+        message("    Start 4: demo.cut
+4/4 Test #4: demo.cut .........................***Failed  Required regular expression not found. Regex=[demo_c
+    Test #4: demo.cut .........................***Failed  Required regular expression not found. Regex=[demo_c
+    Start 1: demo.flaky
 1/3 Test #1: demo.flaky .......................***Failed  Required regular expression not found. Regex=[demo: OK
 
 ]  0.02 sec

@@ -96,6 +96,7 @@ QString detectStateName(DetectState s) {
         case DetectState::NoChatModel: return QStringLiteral("no_chat_model");
         case DetectState::SeveralModels: return QStringLiteral("several_models");
         case DetectState::Found: return QStringLiteral("found");
+        case DetectState::Offline: return QStringLiteral("offline");
     }
     return QStringLiteral("no_server");
 }
@@ -106,13 +107,16 @@ QString detectStateText(DetectState s) {
         case DetectState::ConsentRequired: return QStringLiteral("Allow servers on this computer in the AI settings first; nothing was contacted.");
         case DetectState::Cancelled: return QStringLiteral("Local model detection was cancelled.");
         case DetectState::NoServer: return QStringLiteral("No local model server was found on this computer. Start LM Studio's server or continue offline.");
-        case DetectState::TokenRequired: return QStringLiteral("The local server requires a token. Add it in the AI settings.");
+        case DetectState::TokenRequired: return QStringLiteral("The local server requires a token.");
         case DetectState::Malformed: return QStringLiteral("A program answered on the local port, but not as an LM Studio compatible server.");
         case DetectState::NoChatModel: return QStringLiteral("The local server has no chat model loaded. Load one in LM Studio and detect again.");
         case DetectState::SeveralModels:
             return QStringLiteral("The local server lists several chat models. Choose one in the AI settings. ") +
                    QString::fromStdString(mg::ai::localServerLogNotice());
         case DetectState::Found: return QStringLiteral("A local model was found on this computer. ") + QString::fromStdString(mg::ai::localServerLogNotice());
+        case DetectState::Offline:
+            return QStringLiteral("The network mode is Offline, so nothing was contacted. To look for a local model, choose another mode in "
+                                  "Models > Network mode, then press Detect.");
     }
     return {};
 }
@@ -281,7 +285,15 @@ std::optional<LocalModelOffer> chooseOffer(const std::vector<LocalModelFacts>& m
 
 namespace {
 
-enum class PortOutcome { Unreachable, Token, Malformed, Listed };
+enum class PortOutcome { Unreachable, Token, Malformed, Listed, Offline };
+
+// MG-5361: why the person's network mode forbids a look now; empty when it does not.
+QString offlineReason(const LocalDetectOptions& o) {
+    if (!o.liveNetwork) return {};
+    const auto now = o.liveNetwork();
+    if (!now || now->modeLost) return QStringLiteral("Nothing was contacted: %1.").arg(networkModeLostText());
+    return now->mode == NetworkMode::Offline ? detectStateText(DetectState::Offline) : QString();
+}
 
 struct Probe {
     const LocalDetectOptions& o;
@@ -294,6 +306,7 @@ struct Probe {
         hr.url = url;
         hr.method = "GET";
         hr.network.mode = NetworkMode::LocalOnly;
+        hr.liveNetwork = o.liveNetwork;  // MG-5361: Offline chosen while the request runs ends it
         hr.timeoutMs = timeoutMs;
         hr.maxResponseBytes = kDetectMaxResponseBytes;
         if (token) hr.headers.push_back({"authorization", "Bearer " + token->toUtf8()});
@@ -307,8 +320,9 @@ struct Probe {
     PortOutcome port(int p, std::vector<LocalModelFacts>& models) {
         const QString origin = QStringLiteral("http://%1:%2").arg(QLatin1String(kDetectHost)).arg(p);
         const QString base = detectBaseUrl(p);
+        if (!offlineReason(o).isEmpty()) return PortOutcome::Offline;  // before the key is read
         std::optional<QString> token;
-        if (o.tokenFor) {
+        if (o.tokenFor && !o.pickedServer.isEmpty() && o.pickedServer == base) {  // MG-4734: never in a first look
             if (auto src = o.tokenFor(base)) {
                 if (auto t = src(); t && !t->trimmed().isEmpty()) token = t->trimmed();
             }
@@ -322,13 +336,16 @@ struct Probe {
         bool sawMalformed = false;
         for (const auto& [path, parse] : endpoints) {
             if (cancel.load()) return PortOutcome::Unreachable;
+            if (!offlineReason(o).isEmpty()) return PortOutcome::Offline;
             const auto res = get(origin + QLatin1String(path), token);
+            if (res.liveRefusal || res.decision.code == QLatin1String("net.offline")) return PortOutcome::Offline;
             if (!res.decision.allowed) return PortOutcome::Unreachable;  // never expected: loopback in local-only mode
             // An HTTP status means a server answered (Qt also flags 4xx/5xx as network errors); none means unreachable.
             if (res.timedOut || res.cancelled || res.status == 0) return PortOutcome::Unreachable;
             if (res.status == 401 || res.status == 403) {
                 r.detail = redactSecrets(QStringLiteral("the server at %1 answered %2").arg(origin).arg(res.status),
                                          token ? QStringList{*token} : QStringList{});
+                r.keyNeeded.push_back(base);
                 return PortOutcome::Token;
             }
             if (res.status >= 200 && res.status < 300 && !res.tooLarge) {
@@ -360,6 +377,11 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
     };
     // 1. The gate (MG-585 seam): nothing at a plain launch, nothing before acceptance.
     if (!probeAllowed(o.trigger, o.accepted)) return done(DetectState::NotAllowed);
+    // MG-5361: Offline means no connection, not even to this computer.
+    if (const QString why = offlineReason(o); !why.isEmpty()) {
+        r.detail = why;
+        return done(DetectState::Offline);
+    }
     // 2. MG-486: model listing is a status action with no exemption; loopback needs consent only under "require".
     if (mg::ai::consentRequired(mg::ai::ProviderKind::LocalCompatible, false, o.consentPolicy, mg::ai::ProviderAction::ModelList) &&
         (!o.consent || !o.consent()))
@@ -367,6 +389,11 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
     if (cancel.load()) return done(DetectState::Cancelled);
 
     std::vector<int> ports = o.ports.empty() ? detectPorts(o.configuredEndpoint) : o.ports;
+    if (!o.pickedServer.isEmpty()) {  // MG-4734: the picked server only, and only in the form a first look reports
+        const int p = QUrl(o.pickedServer).port(-1);
+        if (p <= 0 || p > 65535 || o.pickedServer != detectBaseUrl(p)) return done(DetectState::NotAllowed);
+        ports = {p};
+    }
     std::vector<int> unique;
     for (int p : ports)
         if (p > 0 && p <= 65535 && std::find(unique.begin(), unique.end(), p) == unique.end()) unique.push_back(p);
@@ -380,6 +407,10 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
             case PortOutcome::Token: token = true; break;
             case PortOutcome::Malformed: bad = true; break;
             case PortOutcome::Listed: listed = true; break;
+            case PortOutcome::Offline:
+                r.keyNeeded.clear();  // no server can be picked now
+                r.detail = r.requests > 0 ? QStringLiteral("The network mode is now Offline, so the look for a local model was stopped.") : offlineReason(o);
+                return done(DetectState::Offline);
         }
         r.models.insert(r.models.end(), models.begin(), models.end());
         if (auto offer = chooseOffer(r.models, o.deriver); offer && (offer->model.loadedKnown)) {
@@ -427,11 +458,13 @@ LocalDetectService::~LocalDetectService() {
 
 bool LocalDetectService::start(const LocalDetectOptions& o) {
     if (running()) return false;
-    if (!probeAllowed(o.trigger, o.accepted)) {
+    const bool allowed = probeAllowed(o.trigger, o.accepted);
+    const QString offline = allowed ? offlineReason(o) : QString();  // MG-5361
+    if (!allowed || !offline.isEmpty()) {
         LocalDetectResult r;
-        r.state = DetectState::NotAllowed;
+        r.state = allowed ? DetectState::Offline : DetectState::NotAllowed;
         r.trigger = o.trigger;
-        r.detail = detectStateText(r.state);
+        r.detail = allowed ? offline : detectStateText(r.state);
         last_ = r;
         emit finished(r);
         return false;

@@ -1,5 +1,5 @@
 // MG-2645: midigenesis_ws check-archive and what it stands on. Modes, each with a work folder: takes (AC-2), members (AC-3),
-// losses (AC-4), versions (AC-5). `make FILE`: writes the song of the kept archive takes-01.mgarchive (used once, see
+// losses (AC-4), versions (AC-5), big_song (MG-4922), sound_rules (MG-5322). `make FILE`: writes the song of the kept archive takes-01.mgarchive (used once, see
 // tests/fixtures/r6/archive/README.md). `edit IN OUT MEMBER TEXT`: used by check_archive_cli.cmake.
 #include <QCoreApplication>
 
@@ -74,6 +74,36 @@ TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
     p.score = *compiled.composition;
     const ChangeRequest r{"main", svc.snapshot("main").value().token.str(), envelopeFromProject(p).value(), ChangeKind::MglCompile, "compiled", "song", {}};
     return svc.commit(r, Actor::user()).ok();
+}
+
+// MG-5322: a version made with sound rules 3 from a section with an ENERGY and a TENSION. `louder`: one note is stored one step
+// louder (or softer, at the top) than the plan makes it. Returns the version, or "" when something failed.
+std::string commitTense(WorkspaceService& svc, int tempo, bool louder) {
+    const auto parsed = mg::mgl::parseText("MGL 1\nCOMPOSITION \"Tense\"\nKEY C_MAJOR\nTEMPO " + std::to_string(tempo) + R"(
+METER 4/4
+SECTION VERSE 4 BARS { TYPE VERSE; ENERGY 0.6; TENSION 0.9 }
+HARMONY main { C | G | Am | F }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
+)");
+    if (!parsed.ok()) return {};
+    mg::mgl::Project p;
+    p.plan = *parsed.document;
+    mg::mgl::CompileOptions options;
+    options.seed = 7;
+    options.soundRules = 3;
+    const auto compiled = mg::mgl::compile(p.plan, options);
+    if (!compiled.ok()) return {};
+    p.score = *compiled.composition;
+    const auto mark = p.score.metadata.find(mg::mgl::kSoundRulesMetadata);
+    if (mark == p.score.metadata.end() || mark->second != "3") return {};  // otherwise rules 3 changed nothing here
+    if (louder) {
+        int& velocity = p.score.tracks.at(1).notes.at(2).velocity;
+        velocity += velocity < 127 ? 1 : -1;
+    }
+    const ChangeRequest r{"main", svc.snapshot("main").value().token.str(), envelopeFromProject(p).value(), ChangeKind::MglCompile, "compiled", "song", {}};
+    const auto done = svc.commit(r, Actor::user());
+    return done.ok() ? done->revision.str() : std::string();
 }
 
 // Three takes: "main" (a compiled plan, then scoreA), "ideas" (scoreB) and "every kind". Five versions with the empty first one.
@@ -375,6 +405,86 @@ int versions(const fs::path& work) {
     R6A_CHECK(pack(bad, later, all, true) && refused("ws.restore.schema", {"9999", "reads up to " + std::to_string(m.schemaVersion)}, true));
     return 0;
 }
+// MG-4922: the most events that a song folder accepts, 2,000,000, are more than 10,000,000 values. What is saved is read on every route.
+int bigSong(const fs::path& work) {
+    std::error_code ec;
+    fs::create_directories(work / "song", ec);
+    mg::Composition song;
+    song.title = "Pedals";
+    mg::Track track;
+    track.id = song.allocateId();
+    track.name = "Pedals";
+    constexpr int kPoints = 2000000;
+    track.controls.reserve(kPoints);
+    for (int i = 0; i < kPoints; ++i) track.controls.push_back({i, mg::ControlType::ControlChange, 64, i % 128});
+    song.tracks.push_back(std::move(track));
+    const std::string file = mg::pathToUtf8(work / "song" / "song.db");
+    {
+        auto store = SqliteWorkspaceStore::open(file);
+        R6A_CHECK(store.ok());
+        auto svc = WorkspaceService::create(*store.value(), "Pedals");
+        R6A_CHECK(svc.ok() && r6a::commitScore(svc.value(), "main", song));
+    }
+    const auto same = [&song](const std::string& path) {
+        auto store = SqliteWorkspaceStore::open(path);
+        if (!store.ok()) return false;
+        auto svc = WorkspaceService::open(*store.value());
+        if (!svc.ok()) return false;
+        const auto head = svc->snapshot("main");
+        if (!head.ok()) std::fprintf(stderr, "%s: %s\n", head.error().code.c_str(), head.error().message.c_str());
+        return head.ok() && head->envelope.score.tracks == song.tracks;
+    };
+    R6A_CHECK(same(file));
+    ArchiveRequest request;
+    request.target = mg::pathToUtf8(work / "song.mgarchive");
+    {
+        auto store = SqliteWorkspaceStore::open(file);
+        R6A_CHECK(store.ok());
+        const auto made = exportArchive(*store.value(), request, sqliteStoreOpener());
+        if (!made.ok()) std::fprintf(stderr, "export: %s\n", made.error().message.c_str());
+        R6A_CHECK(made.ok());
+        // A part of a version above 64 MiB: the refusal of the store on disk names size and limit.
+        auto tx = store.value()->write();
+        R6A_CHECK(tx.ok());
+        const auto put = tx.value()->writeBlobs().put(BlobKind::Score, std::string(kMaxBlobBytes + 1, ' '));
+        R6A_CHECK(!put.ok() && put.error().code == "ws.blob.too_large" && put.error().message == tooLargeToStore(BlobKind::Score, kMaxBlobBytes + 1).error().message);
+    }
+    const auto report = check(work / "song.mgarchive", work);
+    if (!report.ok()) std::fprintf(stderr, "check: %s\n", report.error().message.c_str());
+    R6A_CHECK(report.ok() && report.value()["ok"].asBool());
+    R6A_CHECK(importArchiveAsNewWorkspace(request.target, mg::pathToUtf8(work / "back"), "song.db", sqliteStoreOpener()).ok());
+    R6A_CHECK(same(mg::pathToUtf8(work / "back" / "song.db")));
+    return 0;
+}
+
+// MG-5322: an unchanged version made with sound rules 3 is made again as it was; one changed note is still found, in its version.
+int soundRules(const fs::path& work) {
+    for (const bool changed : {false, true}) {
+        const fs::path folder = work / (changed ? "b" : "a"), archive = folder / "song.mgarchive";  // short: SQLite refuses long paths
+        std::error_code ec;
+        fs::create_directories(folder, ec);
+        std::string second;
+        {
+            auto store = SqliteWorkspaceStore::open(mg::pathToUtf8(folder / "song.db"));
+            R6A_CHECK(store.ok());
+            auto svc = WorkspaceService::create(*store.value(), "Tense");
+            R6A_CHECK(svc.ok() && !commitTense(svc.value(), 120, false).empty());
+            second = commitTense(svc.value(), 100, changed);
+            R6A_CHECK(!second.empty());
+            ArchiveRequest request;
+            request.target = mg::pathToUtf8(archive);
+            R6A_CHECK(exportArchive(*store.value(), request, sqliteStoreOpener()).ok());
+        }
+        const auto report = check(archive, folder);
+        R6A_CHECK(report.ok() && report.value()["replay"].size() == 1);
+        const Json& replay = report.value()["replay"].asArray()[0];
+        const Json& first = replay["first_difference"];
+        if (replay["reproduced"].asInt() != (changed ? 1 : 2) || replay["differs"].asInt() != (changed ? 1 : 0)) std::fprintf(stderr, "%s\n", replay.dump().c_str());
+        R6A_CHECK(replay["reproduced"].asInt() == (changed ? 1 : 2) && replay["differs"].asInt() == (changed ? 1 : 0) && replay["failed"].asInt() == 0);
+        R6A_CHECK(changed ? first["revision"].asString() == second && first["state"].asString() == "differs" : first.isNull());
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(archive_check_check, int argc, char** argv) {
@@ -397,7 +507,7 @@ MG_TEST_MAIN_ARGS(archive_check_check, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);
-    const int rc = mode == "takes" ? takes(work) : mode == "members" ? members(work) : mode == "losses" ? losses(work) : mode == "versions" ? versions(work) : 2;
+    const int rc = mode == "takes" ? takes(work) : mode == "members" ? members(work) : mode == "losses" ? losses(work) : mode == "versions" ? versions(work) : mode == "sound_rules" ? soundRules(work) : mode == "big_song" ? bigSong(work) : 2;
     if (rc == 0) std::printf("archive_check_check: OK %s\n", mode.c_str());
     return rc;
 }

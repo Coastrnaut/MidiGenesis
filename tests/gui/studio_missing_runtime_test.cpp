@@ -28,10 +28,11 @@ struct Start {
     bool started() const { return finished && !crashed && exitCode == 0; }
 };
 
-Start runStudio(const QString& program, const QProcessEnvironment& env) {
+// The profile is a folder of this test (MG-5234): a start that succeeds never reaches the person's settings or keys.
+Start runStudio(const QString& program, const QProcessEnvironment& env, const QString& profile) {
     QProcess p;
     p.setProcessEnvironment(env);
-    p.start(program, {"--smoke-test"});
+    p.start(program, {"--smoke-test", "--profile", profile});
     Start s;
     if (!p.waitForStarted(kBoundMs)) {
         s.finished = true;  // CreateProcess itself refused: the program did not start
@@ -91,7 +92,7 @@ private slots:
         QProcessEnvironment env = baseEnv();
         env.insert("PATH", withoutQt(env.value("PATH")));
         env.remove("QT_PLUGIN_PATH");
-        const Start s = runStudio(exe, env);
+        const Start s = runStudio(exe, env, tmp_.filePath("profile"));
         const QString why = doesNotStart(s);
         qInfo("W7-118 missing Qt DLL: exit 0x%x, %s", static_cast<unsigned>(s.exitCode), qPrintable(why.isEmpty() ? QStringLiteral("did not start, as expected") : why));
         QVERIFY2(why.isEmpty(), qPrintable(why));
@@ -109,7 +110,7 @@ private slots:
         QProcessEnvironment env = baseEnv();
         env.remove("QT_PLUGIN_PATH");
         env.remove("QT_QPA_PLATFORM_PLUGIN_PATH");
-        const Start s = runStudio(exe, env);
+        const Start s = runStudio(exe, env, tmp_.filePath("profile"));
         // A Windows GUI program stops at its fatal-error message box after Qt names the missing plugin (the abort
         // message of a GUI-subsystem program): that is "does not start and says why" too, so a run still waiting there
         // when the bound ends counts as not started once its error output names the plugin; this test then ends it.
@@ -139,7 +140,7 @@ private slots:
     // Planted fault: nothing is missing. The does-not-start check must report the start, else it proves nothing.
     void completeProgramStarts() {
         QProcessEnvironment env = baseEnv();
-        const Start s = runStudio(QStringLiteral(MG_STUDIO_EXE), env);
+        const Start s = runStudio(QStringLiteral(MG_STUDIO_EXE), env, tmp_.filePath("profile"));
         const QString why = doesNotStart(s);
         qInfo("W7-118 planted complete program: %s", qPrintable(why));
         QCOMPARE(why, QStringLiteral("studio started"));

@@ -9,11 +9,14 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -29,6 +32,19 @@ QString usd(std::int64_t micros) { return QString::fromStdString(mg::ai::formatM
 void wipe(std::string& s) {
     std::fill(s.begin(), s.end(), 'x');
     s.clear();
+}
+
+// `start` says what did not happen. A busy file and a lock that can't be made have their own sentence (MG-5239), and a change that is
+// in place but not confirmed by the disk is told as it is.
+QString notDone(const QString& start, const mg::Error& e) {
+    const QString why = QString::fromStdString(e.message);
+    const bool alone = e.code == "keyring.ledger_busy" || e.code == "keyring.lock_failed" || e.code == "keyring.ledger_unconfirmed";
+    return alone ? why : start.arg(why);
+}
+mg::ai::KeyRingUpdateOptions windowWait() {
+    mg::ai::KeyRingUpdateOptions o;
+    o.lockWait = mg::kWindowRecordWait;  // the window stands still meanwhile
+    return o;
 }
 }  // namespace
 
@@ -110,8 +126,10 @@ void KeysPanel::refresh() {
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     table_->setRowCount(0);
     log_->clear();
+    const QString studio = QLatin1Char(' ') +
+                           tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget"));
     if (!l.ok()) {
-        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)));
+        combined_->setText(tr("The key-ring ledger cannot be read (%1); nothing was changed.").arg(QString::fromStdString(l.error().code)) + studio);
         return;
     }
     const auto& led = l.value();
@@ -120,7 +138,16 @@ void KeysPanel::refresh() {
         table_->insertRow(r);
         const bool active = !k.removed && k.label == led.active;
         QString state = k.removed ? tr("removed") : k.exhausted ? tr("credit exhausted") : tr("usable");
-        if (!k.removed && vault_ && !vault_->has(k.label)) state += tr(", credential missing");
+        if (vault_) {
+            const auto there = vault_->stored(k.label);
+            const bool shared = std::any_of(led.keys.begin(), led.keys.end(), [&](const auto& o) {  // "K1" may use the key stored as "k1"
+                return !o.removed && QString::fromStdString(o.label).compare(QString::fromStdString(k.label), Qt::CaseInsensitive) == 0;
+            });
+            if (!there.ok()) state += tr(", the key store could not say whether its key is stored");
+            else if (k.removed && there.value() && !shared) state += tr(", key still stored");
+            else if (!k.removed && !vault_->has(k.label)) state += tr(", credential missing");
+            else if (!k.removed && !k.mark.empty() && vault_->holdsMarked(k.label, k.mark) == std::optional<bool>(false)) state += tr(", another program's key is stored under this label");
+        }
         const QStringList cells{QString::fromStdString(k.label), active ? tr("active") : QString(), usd(k.spentMicros),
                                 usd(std::max<std::int64_t>(0, k.remainingMicros())), usd(k.capMicros), state};
         for (int c = 0; c < cells.size(); ++c) {
@@ -141,61 +168,104 @@ void KeysPanel::refresh() {
                                             led.active.empty() ? tr("none") : QString::fromStdString(led.active),
                                             g.stopped ? tr("Paid dispatch through the ring stopped since %1.").arg(stop)
                                                       : tr("Paid dispatch through the ring stops at %1.").arg(stop));
-    combined_->setText(ring + QLatin1Char(' ') +
-                       tr("The studio's own sends use the Claude account key and the budget in %1.").arg(tr("Provider studio > Cost and budget")));
+    combined_->setText(ring + studio);
     for (const auto& r : led.rollovers) log_->addItem(QString::fromStdString(r.at + "  " + mg::ai::rolloverNoticeText(r)));
 }
 
+bool KeysPanel::recordNamed() {
+    if (!ledgerPath_.isEmpty()) return true;
+    setStatus(tr("There is no key-ring record to change (a test run gets none); nothing was changed."));
+    return false;
+}
+
 void KeysPanel::addFromClipboard() {
+    if (!recordNamed()) return;
     const std::string label = label_->text().trimmed().toStdString();
     if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    auto next = l.value();
+    auto next = l.value();  // a first look; addKeyToRing decides on the file as it is then
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
-    if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
-    std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
-    auto put = vault_->put(label, secret);
-    wipe(secret);
-    if (!put.ok()) return setStatus(tr("The key was not added: %1").arg(QString::fromStdString(put.error().message)));
-    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok()) {
-        (void)vault_->remove(label);
-        return setStatus(tr("The ledger could not be written; the key was not added."));
+    if (auto s = mg::ai::addKey(next, label, cap); !s.ok()) {
+        refresh();
+        return setStatus(QString::fromStdString(s.error().message));
     }
+    std::string secret = clipboard_ ? clipboard_().toStdString() : std::string();
+    const auto saved = mg::ai::addKeyToRing(ledgerPath_.toStdString(), *vault_, label, secret, cap, false, windowWait());
+    wipe(secret);
+    refresh();  // MG-4756: what is on disk now, also after a refusal
+    if (!saved.ok()) return setStatus(notDone(tr("The key was not added: %1"), saved.error()));
     label_->clear();
-    refresh();
-    setStatus(tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap)));
+    QString text = tr("Key %1 added with a cap of %2.").arg(QString::fromStdString(label), usd(cap));
+    if (saved.value().alreadyStored) text += " " + QString::fromStdString(mg::ai::alreadyStoredNotice(label));
+    setStatus(text);
+}
+
+// MG-4864: the Delete key alone never removes a key and its stored secret. MG-4683 adds what happens to the stored key: `why` for an
+// entry that can't tell whose key it is (removalQuestion), else the usual sentence.
+bool KeysPanel::askRemove(const QString& label, const std::string& why) {
+    const QString text = QString::fromStdString(why);
+    const QString stored = text.isEmpty() ? tr("This deletes the stored key from this computer, also for any other key ring that uses it, and it can't be "
+                                               "brought back. The stored key is kept if this ring didn't add it or if another entry uses it.")
+                                          : text.left(1).toUpper() + text.mid(1) + QLatin1Char('.');
+    const QString question = tr("Remove key %1 and its stored secret? Its spend stays in the ledger.").arg(label) + QStringLiteral("\n\n") + stored;
+    if (confirm_) return confirm_(question);
+    QMessageBox box(QMessageBox::Warning, tr("Remove key"), question, QMessageBox::NoButton, this);
+    box.setObjectName(QStringLiteral("keysRemoveBox"));
+    box.setAccessibleName(tr("Remove key"));
+    QPushButton* remove = box.addButton(tr("Remove the key"), QMessageBox::DestructiveRole);
+    QPushButton* keep = box.addButton(tr("Keep the key"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    return box.clickedButton() == remove;
 }
 
 void KeysPanel::removeSelected() {
+    if (!recordNamed()) return;
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to remove."));
     if (!vault_) return setStatus(tr("No secure key store is available."));
     auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
     if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    const std::string path = ledgerPath_.toStdString();
-    mg::ai::KeyRingSession session(l.value(), [path](const mg::ai::KeyRingLedger& x) { return mg::ai::saveKeyRingLedger(path, x); });
+    auto options = removalSave_;
+    options.lockWait = mg::kWindowRecordWait;  // the window stands still meanwhile; nothing is locked while the question is open
+    mg::ai::KeyRingSession session(l.value(), mg::ai::keyRingStore(ledgerPath_.toStdString(), options));
     auto vault = vault_;
     session.setCredentialCheck([vault](const std::string& s) { return vault->has(s); });
-    if (auto s = session.removeKey(label.toStdString(), *vault_); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
+    std::string told;  // MG-4683: whether the stored key was deleted or kept
+    const auto kept = [&] {
+        refresh();
+        setStatus(tr("Key %1 was not removed.").arg(label));
+    };
+    // A deleted key can't be brought back, so every removal asks first.
+    const mg::ai::RingKey* entry = l.value().find(label.toStdString());
+    const std::string why = mg::ai::removalQuestion(l.value(), label.toStdString());
+    if (entry && !entry->removed && !askRemove(label, why)) return kept();
+    auto removed = session.removeKey(label.toStdString(), *vault_, &told, !why.empty());
+    if (!removed.ok() && removed.error().code == "keyring.confirm_delete") {  // the ring changed meanwhile: now the key would go for every ring
+        if (!askRemove(label, removed.error().message)) return kept();
+        removed = session.removeKey(label.toStdString(), *vault_, &told, true);
+    }
     refresh();
+    if (!removed.ok()) return setStatus(notDone(tr("The key was not removed: %1"), removed.error()));
     QString text = tr("Key %1 removed; its spend stays in the ledger.").arg(label);
+    if (!told.empty()) text += QStringLiteral(" ") + QString::fromStdString(told) + QLatin1Char('.');
     for (const auto& n : session.notices()) text += " " + QString::fromStdString(n.text);
     setStatus(text);
 }
 
 void KeysPanel::setCapSelected() {
+    if (!recordNamed()) return;
     const QString label = selectedLabel();
     if (label.isEmpty()) return setStatus(tr("Select a key to set its cap."));
-    auto l = mg::ai::loadKeyRingLedger(ledgerPath_.toStdString());
-    if (!l.ok()) return setStatus(tr("The key-ring ledger cannot be read (%1).").arg(QString::fromStdString(l.error().code)));
-    auto next = l.value();
     const auto cap = static_cast<std::int64_t>(std::llround(cap_->value() * 1e6));
-    if (auto s = mg::ai::setCap(next, label.toStdString(), cap); !s.ok()) return setStatus(QString::fromStdString(s.error().message));
-    if (auto s = mg::ai::saveKeyRingLedger(ledgerPath_.toStdString(), next); !s.ok())
-        return setStatus(tr("The ledger could not be written; nothing was changed."));
+    mg::ai::KeyRingChange change;
+    change.apply = [&](mg::ai::KeyRingLedger& l) { return mg::ai::setCap(l, label.toStdString(), cap); };
+    const auto saved = mg::ai::updateKeyRingLedger(ledgerPath_.toStdString(), change, windowWait());
     refresh();
+    if (!saved.ok()) return setStatus(notDone(tr("The cap was not changed: %1"), saved.error()));
     setStatus(tr("Key %1 cap set to %2.").arg(label, usd(cap)));
 }
 

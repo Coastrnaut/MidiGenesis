@@ -29,6 +29,7 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -42,9 +43,12 @@
 #include <QVBoxLayout>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -136,6 +140,14 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     form->addRow(QString(), llm_);
     form_ = form;
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    ok_ = buttons->button(QDialogButtonBox::Ok);
+    connect(llm_, &QCheckBox::toggled, this, [this](bool asksAi) {
+        ok_->setAutoDefault(!asksAi);
+        ok_->setDefault(!asksAi);
+        const QString keys = asksAi ? tr("Press Space to start it. Enter doesn't start it.") : QString();
+        ok_->setToolTip(keys);
+        ok_->setAccessibleDescription(keys);
+    });
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* lay = new QVBoxLayout(this);
@@ -145,6 +157,11 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     updateEstimate();
     FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
     exposeLabelTextTree(this);              // MG-529: status labels speak their live text
+}
+
+void CompositionWizard::keyPressEvent(QKeyEvent* event) {
+    if (planWithLlm() && (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)) return;
+    QDialog::keyPressEvent(event);
 }
 
 void CompositionWizard::showPrivateLine(std::function<PrivateMarks()> marks) { form_->addRow(QString(), new PrivateLine(std::move(marks), this)); }
@@ -566,8 +583,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4227: what Offline means, also for work that is already running. MG-4438: and what neither mode stops.
     const QString goesOn = QLatin1Char(' ') + tr("A song batch that was started from the command line goes on sending to Anthropic; to stop "
                                                  "it, run factory stop with its run folder.");
-    mode_->setItemData(0, tr("The studio sends nothing, and work that is already running in it is stopped. A model on this "
-                             "computer can still be found when you look for it.") + goesOn, Qt::ToolTipRole);
+    mode_->setItemData(0, tr("The studio sends nothing, and work that is already running in it is stopped. Only Connect AI "
+                             "and Compose with AI can still look for a model on this computer, and they ask you first.") + goesOn, Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
     mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
@@ -691,8 +708,20 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     };
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
-    maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
-    for (auto* sb : {maxTokens_, timeout_, maxRequests_}) storeWhenTyped(sb);  // MG-4396
+    maxRequests_ = spin("providerMaxRequests", tr("Maximum requests, this window and the open song (0 = no limit)"), tr("Max requests"), 0, 10000);
+    for (auto* sb : {maxTokens_, timeout_}) storeWhenTyped(sb);  // MG-4396 (their minimum is 1: no "no limit")
+    // MG-4692: 0 means no limit here, so only a finished number is taken; N1 under the row otherwise.
+    limitsRefused_ = new QLabel(this);
+    limitsRefused_->setObjectName("providerLimitsRefused");
+    limitsRefused_->setAccessibleName(tr("Typed limits that were not taken"));
+    limitsRefused_->setWordWrap(true);
+    limitsRefused_->setTextFormat(Qt::PlainText);
+    limitsRefused_->setVisible(false);
+    storeWhenTypedNoLimit(maxRequests_, tr("Max requests"), [this](QAbstractSpinBox*, const QString& text) {
+        limitsRefused_->setText(text);
+        limitsRefused_->setAccessibleDescription(text);
+        limitsRefused_->setVisible(!text.isEmpty());
+    });
     const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
         onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
     };
@@ -739,10 +768,10 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     apiKey_->setObjectName("apiKeyField");
     apiKey_->setAccessibleName(tr("Claude API key"));
     apiKey_->setEchoMode(QLineEdit::Password);
-    apiKey_->setPlaceholderText(tr("paste your API key; it is stored only in Windows Credential Manager"));
+    apiKey_->setPlaceholderText(qt::keyStoreWords(tr("paste your API key; it is stored only in Windows Credential Manager")));
     auto* saveKey = new QPushButton(tr("Save key"), this);
     saveKey->setObjectName("saveApiKey");
-    saveKey->setAccessibleName(tr("Save the API key to Windows Credential Manager"));
+    saveKey->setAccessibleName(qt::keyStoreWords(tr("Save the API key to Windows Credential Manager")));
     connect(saveKey, &QPushButton::clicked, this, [this] { saveApiKey(apiKey_->text()); });
     auto* removeKey = new QPushButton(tr("Remove key"), this);
     removeKey->setObjectName("removeApiKey");
@@ -820,9 +849,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     saveToFile->setObjectName("saveAccountToKeyFile");
     saveToFile->setAccessibleName(tr("Save the account to the key file"));
     connect(saveToFile, &QPushButton::clicked, this, [this] { saveAccountToKeyFile(accountEmail_->text(), accountKey_->text()); });
-    auto* saveToCm = new QPushButton(tr("Save to Credential Manager"), this);
+    auto* saveToCm = new QPushButton(qt::keyStoreWords(tr("Save to Credential Manager")), this);
     saveToCm->setObjectName("saveAccountToCredentialManager");
-    saveToCm->setAccessibleName(tr("Save the account key to Windows Credential Manager"));
+    saveToCm->setAccessibleName(qt::keyStoreWords(tr("Save the account key to Windows Credential Manager")));
     connect(saveToCm, &QPushButton::clicked, this, [this] { saveAccountToCredentialManager(accountKey_->text()); });
     auto* editRow = new QHBoxLayout();
     editRow->addWidget(accountEmail_);
@@ -865,6 +894,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     lay->addWidget(providerModel_);
     lay->addWidget(providerEndpoint_);
     lay->addLayout(limitRow);
+    lay->addWidget(limitsRefused_);  // MG-4692
     lay->addWidget(capabilities_);
     lay->addWidget(workspace_);
     lay->addWidget(streaming_);
@@ -1027,14 +1057,11 @@ QString ModelManager::testConnection() {
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
-        o.budget = qt::studioChainLimits(sp, std::nullopt);  // MG-4287: the person's limits, counted over all tests
+        o.budget = qt::studioChainLimits(sp, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::LocalCompatible));  // MG-4287, MG-4735
     }
-    o.budgetSession = testSpend_;
-    if (songRecord_) songRecord_(o, "connection_test");
-    std::unique_lock<std::timed_mutex> turn(testSpend_->turn);
+    o.spendCount = testSpend_;
+    if (songRecord_) songRecord_(o, "connection_test");  // MG-4735: in the studio this is the window's count
     auto built = factory_->build(std::move(o));
-    const std::size_t before = testSpend_->used.attempts().size();
-    turn.unlock();
     if (!built) {
         testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
         return testResult_->text();
@@ -1049,14 +1076,12 @@ QString ModelManager::testConnection() {
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
     else {
         const auto& all = p.budgetLedger().attempts();
-        const std::string code = all.size() > before ? all.back().failureCode : std::string();
+        const std::string code = !all.empty() ? all.back().failureCode : std::string();
         if (code.rfind("budget.persistent", 0) == 0)
             testResult_->setText(tr("Not contacted: the request could not be entered in the song's cost record; nothing was sent."));
         else if (code.rfind("budget.", 0) == 0) testResult_->setText(tr("Not contacted: %1").arg(QString::fromStdString(r.error)));
         else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
     }
-    turn.lock();
-    testSpend_->used = p.budgetLedger();
     return testResult_->text();
 }
 
@@ -1142,10 +1167,23 @@ void ModelManager::refreshProvider() {
         loopbackConsent_->setChecked(loopbackConsentRequired());
     }
     capabilities_->setText(qt::describeCapabilities(qt::capabilitiesFor(prov_)));
-    const QString bad = storedKeyProblem();
-    apiKeyStatus_->setText(hasApiKey()     ? tr("API key stored in %1").arg(store_->backendName())
+    const QString bad = storedKeyProblem(), unread = keyStoreProblem();
+    apiKeyStatus_->setText(!unread.isEmpty() ? unread.left(1).toUpper() + unread.mid(1)
+                           : hasApiKey()   ? tr("API key stored in %1").arg(store_->backendName())
                            : bad.isEmpty() ? tr("No API key stored")
                                            : tr("The stored value is not a usable Claude key and is never sent: %1").arg(bad));
+    if (migration_.secretsKept > 0 && !hasApiKey() && qt::keptKeyInFile(*qt::openUserSettings(settingsFile_), migration_))  // MG-4962
+        apiKeyStatus_->setText(apiKeyStatus_->text() + "\n" +
+                               (bad.isEmpty() && unread.isEmpty() && !migration_.storeRefused  // the store works by now and holds nothing
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it "
+                                         "when MidiGenesis started. Start MidiGenesis again, or save a key here. The next start then removes it from the file.")
+                                : bad.isEmpty()
+                                    ? tr("A Claude key from older settings is still in the settings file as plain text, because the key store could not take it. "
+                                         "Make the key store work again (for example, unlock it) and start MidiGenesis again, or save a key here. The next start "
+                                         "then removes it from the file.")
+                                    : tr("A Claude key from older settings is still in the settings file as plain text, because the stored value was not "
+                                         "overwritten. Save a key here, or remove the stored value, and start MidiGenesis again. That start then removes it from "
+                                         "the file.")));
     refreshAccounts();
     const QString why = providerGateReason();
     const QString limit = qt::localLimitProblem(prov_);  // MG-4430
@@ -1237,8 +1275,12 @@ bool ModelManager::hasApiKey() const {
 }
 QString ModelManager::storedKeyProblem() const {
     const auto k = qt::readClaudeKey(*store_, credentialTarget_);
-    if (k.ok() || k.error().code == "cred.none") return {};
+    if (k.ok() || k.error().code == "cred.none" || k.error().code == qt::kKeyStoreUnreadableCode) return {};
     return QString::fromStdString(k.error().message);
+}
+QString ModelManager::keyStoreProblem() const {
+    const auto k = qt::readClaudeKey(*store_, credentialTarget_);
+    return !k.ok() && k.error().code == qt::kKeyStoreUnreadableCode ? QString::fromStdString(k.error().message) : QString();
 }
 bool ModelManager::saveApiKey(const QString& key) {
     auto r = qt::writeClaudeKey(*store_, credentialTarget_, key);  // MG-4060: checks first; the old key stays on a refusal
@@ -1252,9 +1294,17 @@ bool ModelManager::saveApiKey(const QString& key) {
     return true;
 }
 void ModelManager::removeApiKey() {
-    (void)store_->remove(credentialTarget_);
+    const auto removed = store_->remove(credentialTarget_);
+    const bool left = store_->read(credentialTarget_).has_value();
     applyKeySelection();
     refreshProvider();
+    if (removed.ok() && !left) return;  // the line now says that no key is stored
+    // MG-4362: the reason is the delete's own; a read before it can't tell "no key" from a store that doesn't answer.
+    const QString reason = removed.ok() ? tr("the stored key is still present after the delete")
+                                        : qt::redactSecrets(QString::fromStdString(removed.error().message));
+    QString text = tr("The key could not be removed: %1").arg(reason);
+    if (left) text += (reason.endsWith(QLatin1Char('.')) ? QStringLiteral(" ") : QStringLiteral(". ")) + apiKeyStatus_->text();  // "API key stored in ..."
+    apiKeyStatus_->setText(text);
 }
 bool ModelManager::addLocalProfile(const QString& host, int port, const QString& label) {
     const QString h = host.trimmed().toLower();
@@ -1287,6 +1337,7 @@ QString ModelManager::providerGateReason() const {
         case qt::ProviderChoice::Claude: break;
     }
     if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (const QString held = qt::savedModelHold(prov_); !held.isEmpty()) return held;  // MG-2576 (T011): never used silently
     if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
@@ -1298,9 +1349,10 @@ QString ModelManager::providerGateReason() const {
     if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (const QString unread = hasUsableKey() ? QString() : keyStoreProblem(); !unread.isEmpty()) return unread;  // MG-4855
     if (!hasUsableKey() && pool_->size() > 0)
-        return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
-                  "was used. Store the key again or choose an account of the key file there");
+        return qt::keyStoreWords(tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
+                  "was used. Store the key again or choose an account of the key file there"));
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
@@ -1320,7 +1372,7 @@ void ModelManager::applyKeySelection() {
     std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
     for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
     const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
-    keySelectionNote_ = QString::fromStdString(sel.note);
+    keySelectionNote_ = qt::keyStoreWords(QString::fromStdString(sel.note));
     // MG-4281: what the person chose, without the fall-through of the rule above.
     const QString& chosen = prov_.selectedAccount;
     if (chosen == QLatin1String(mg::ai::kCredentialManagerAccount) || (chosen.isEmpty() && prov_.keyFilePath.isEmpty()))
@@ -1421,7 +1473,7 @@ bool ModelManager::switchAccount(const QString& selection) {
     prov_.selectedAccount = sel;  // the e-mail (or the Credential Manager token), never the key
     persistProvider();
     applyKeySelection();
-    notices_ << tr("Switched to %1 by your choice.").arg(cm ? tr("the Credential Manager key") : sel);
+    notices_ << tr("Switched to %1 by your choice.").arg(cm ? qt::keyStoreWords(tr("the Credential Manager key")) : sel);
     if (accountNotice_) accountNotice_->setText(notices_.back());
     refreshProvider();
     return true;
@@ -1472,7 +1524,7 @@ void ModelManager::refreshAccounts() {
             if (pool_->isUnusable(static_cast<int>(i))) label += tr("  [rejected this session]");
             accounts_->addItem(label, QString::fromStdString(emails[i]));
         }
-        if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (hasApiKey()) accounts_->addItem(qt::keyStoreWords(tr("Credential Manager key")), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool_->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
         else accounts_->setCurrentIndex(credentialManagerChosen() && hasApiKey() ? accounts_->count() - 1 : -1);
@@ -1528,7 +1580,8 @@ LibraryPanel::LibraryPanel(qt::LibraryDb* db, QWidget* parent) : QWidget(parent)
     lay->addWidget(table_);
     lay->addWidget(open);
     confirm_ = [this](const QString& id) {
-        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id)) == QMessageBox::Yes;
+        return QMessageBox::question(this, tr("Delete composition"), tr("Permanently remove '%1' from the library index?").arg(id),
+                                     QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;  // MG-4864
     };
     search(QString());
 }
@@ -1599,6 +1652,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     auto* rescanBtn = new QPushButton(tr("Rescan"), this);
     rescanBtn->setObjectName("extensionRescan");
     rescanBtn->setAccessibleName(tr("Rescan extensions folder"));
+    for (QPushButton* b : {enable, disable, rescanBtn}) b->setAutoDefault(false);  // MG-5007: Enter never turns an extension on
     message_ = new QLabel(this);
     message_->setObjectName("extensionMessage");
     message_->setAccessibleName(tr("Extension status message"));
@@ -1607,6 +1661,7 @@ ExtensionsDialog::ExtensionsDialog(qt::ExtensionHost* host, QString dir, QWidget
     connect(disable, &QPushButton::clicked, this, [this] { if (table_->currentRow() >= 0) disableRow(table_->currentRow()); });
     connect(rescanBtn, &QPushButton::clicked, this, &ExtensionsDialog::rescan);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    buttons->button(QDialogButtonBox::Close)->setAutoDefault(false);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     auto* row = new QHBoxLayout;
     row->addWidget(enable);

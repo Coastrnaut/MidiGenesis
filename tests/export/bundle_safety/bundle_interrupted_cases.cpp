@@ -43,6 +43,9 @@ void writeAll(const fs::path& p, const std::string& text) {
     out << text;
 }
 
+// What macOS writes beside a file on a volume without its file rights: the mark of the AppleDouble format, its version, the rest.
+const std::string kMacHiddenFile = std::string("\x00\x05\x16\x07\x00\x02\x00\x00", 8) + "Mac OS X        ";
+
 Files tree(const fs::path& dir) {
     Files files;
     std::error_code ec;
@@ -376,6 +379,93 @@ void runCases(const std::string& runner, const fs::path& root, std::vector<std::
         const auto kept = marked(p, ".previous-");
         got.push_back("replace_changed_after_move " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
                       (kept.size() == 1 && tree(kept.front()) == moved ? " kept_unchanged" : " lost") +
+                      (kept.size() == 1 && has(allNotes(r), "was kept; it is in '" + pathToUtf8(kept.front().filename()) + "'") ? " names_it" : " silent"));
+    }
+    // MG-4876: files of the person in the bundle folder. Refused before anything is written, named, nothing changed.
+    {
+        const auto refused = [&](const std::string& label, const std::vector<std::string>& mine, const std::string& says,
+                                 const std::string& content = "my recordings") {
+            const fs::path p = folderWith(root, label.c_str(), &first);
+            for (const auto& rel : mine) {
+                fs::create_directories((p / "song" / rel).parent_path());
+                writeAll(p / "song" / rel, content);
+            }
+            const Files before = tree(p);
+            const auto with = exportSong(p, second, true);
+            const auto without = exportSong(p, second, false);
+            got.push_back(label + " " + codeOf(with) + " " + codeOf(without) + (tree(p) == before ? " nothing_changed" : " changed") + (has(allNotes(with), says) ? " names_them" : " silent"));
+        };
+        refused("replace_keeps_own_file", {"mine.txt"}, "did not make: 'mine.txt'; nothing was changed");
+        refused("replace_keeps_own_deep_files", {"tracks/mine.mid", "takes/one.wav", "composition.json.bak"}, ": 'composition.json.bak', 'takes', 'tracks/mine.mid'; ");
+        std::vector<std::string> many;
+        for (int i = 10; i < 22; ++i) many.push_back("take" + std::to_string(i) + ".wav");
+        refused("replace_keeps_many_files", many, "'take19.wav' and 2 more; ");
+        // MG-5346: a Mac's hidden file belongs to the file whose name it carries. These belong to no file of the bundle's list, or aren't a Mac's.
+        refused("replace_mac_foreign_files", {"._mine.txt", "._tracks", "tracks/._take.mid"}, ": '._mine.txt', '._tracks', 'tracks/._take.mid'; ", kMacHiddenFile);
+        refused("replace_mac_name_own_content", {"._manifest.json"}, ": '._manifest.json'; ");
+        refused("replace_mac_name_folder", {"._composition.json/take.wav"}, ": '._composition.json'; ", kMacHiddenFile);
+    }
+    // MG-5346: a link with such a name isn't a Mac's hidden file, whatever it leads to. It has no line of its own in expected.txt, because Windows
+    // may refuse to make links; a wrong result adds one.
+    {
+        const fs::path p = folderWith(root, "replace_mac_name_link", &first);
+        const fs::path target = root / "replace_mac_name_link_target";
+        const fs::path link = p / "song" / "._manifest.json";
+        writeAll(target, kMacHiddenFile);
+        std::error_code ec;
+        fs::create_symlink(target, link, ec);
+        if (ec) {
+            std::cerr << "replace_mac_name_link: not checked, no link could be made here (" << ec.message() << ")\n";
+        } else {
+            const Files before = tree(p);
+            const auto r = exportSong(p, second, true);
+            const bool kept = tree(p) == before && fs::is_symlink(link) && readAll(target) == kMacHiddenFile;
+            if (codeOf(r) != "bundle.other_files" || !kept || !has(allNotes(r), "'._manifest.json'"))
+                got.push_back("replace_mac_name_link " + codeOf(r) + (kept ? " nothing_changed" : " changed"));
+        }
+    }
+    // MG-5346: on a stick without Mac file rights every file of the bundle has such a hidden file beside it. They go with the old bundle.
+    {
+        const fs::path p = folderWith(root, "replace_mac_files", &first);
+        for (const auto& [name, hash] : oldFiles) {
+            const fs::path file = p / "song" / pathFromUtf8(name);
+            if (fs::is_regular_file(file)) writeAll(file.parent_path() / ("._" + file.filename().string()), kMacHiddenFile);
+        }
+        const bool beside = fs::exists(p / "song" / "._manifest.json") && marked(p / "song" / "tracks", "._").size() > 1;
+        const auto r = exportSong(p, second, true);
+        got.push_back("replace_mac_files " + codeOf(r) + (beside && tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
+                      (marked(p, ".previous-").empty() ? " no_previous" : " previous_left"));
+    }
+    {
+        const fs::path p = folderWith(root, "replace_system_files", &first);
+        writeAll(p / "song" / ".DS_Store", "x");
+        writeAll(p / "song" / "tracks" / "Thumbs.db", "x");
+        writeAll(p / "song" / "desktop.ini", "x");
+        const auto r = exportSong(p, second, true);
+        got.push_back("replace_system_files " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new"));
+    }
+    // A file arrives while the export writes: the check right before the moves sees it. After the moves: the old folder is kept.
+    {
+        const fs::path p = folderWith(root, "own_file_meanwhile", &first);
+        PlantsFolder backend(p / "song");
+        auto bo = options(true);
+        bo.renderAudio = true;
+        bo.audioBackend = &backend;
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        Files now = tree(p / "song");
+        const bool there = now.erase("mine.txt") == 1;
+        got.push_back("own_file_meanwhile " + codeOf(r) + (there && now == oldFiles ? " nothing_changed" : " changed") + (marked(p, ".partial-").empty() ? " no_helpers" : " helpers_left"));
+    }
+    {
+        const fs::path p = folderWith(root, "own_file_after_move", &first);
+        auto bo = options(true);
+        bo.onSwapStep = [&](const char* at) {
+            if (std::string(at) == "after_moves") writeAll(marked(p, ".previous-").at(0) / "mine.txt", "my recordings");
+        };
+        const auto r = exporter::exportBundle(second, nullptr, pathToUtf8(p), "song", bo);
+        const auto kept = marked(p, ".previous-");
+        got.push_back("own_file_after_move " + codeOf(r) + (tree(p / "song") == newFiles ? " new_at_target" : " not_new") +
+                      (kept.size() == 1 && readAll(kept.front() / "mine.txt") == "my recordings" ? " kept" : " lost") +
                       (kept.size() == 1 && has(allNotes(r), "was kept; it is in '" + pathToUtf8(kept.front().filename()) + "'") ? " names_it" : " silent"));
     }
     // One revision (FR-012): after a replace every file is the second revision's, and none of the first one is left.

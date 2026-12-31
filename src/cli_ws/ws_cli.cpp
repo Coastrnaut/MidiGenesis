@@ -1,5 +1,6 @@
 // midigenesis_ws (MG-332). See ws_cli.h and specs/332-mg-332-cli-bridge/contracts/ws-cli.md.
 #include "ws_cli.h"
+#include "ws_cli_test_hook.h"
 
 #include <algorithm>
 #include <vector>
@@ -18,6 +19,9 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <random>
+#include <chrono>
+#include <thread>
 #include <tuple>
 
 #include "midigenesis/workspace/private_present.h"
@@ -29,8 +33,10 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/written_folder.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
@@ -256,6 +262,7 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (use create for a new one)");
     SqliteOptions o;
     o.readOnly = true;
+    if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
     auto s = SqliteWorkspaceStore::open(dbPathOf(dir), o);
     if (!s.ok()) {
         Error e = s.error();
@@ -263,6 +270,46 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& di
         return e;
     }
     return s;
+}
+
+// MG-4909: what the read-only open of `validate` and `health` found. An older format is checked as it is: nothing is
+// upgraded or written. When another window upgrades the song between the opens or during the check, it is opened once more.
+struct SongForCheck {
+    std::unique_ptr<SqliteWorkspaceStore> store;           // this program's format
+    std::optional<SqliteWorkspaceStore::OlderFormat> older;  // else an older format, with what is damaged in it
+    Error error;                                           // else why neither
+};
+
+SongForCheck openForCheck(const std::string& dir) {
+    SongForCheck out;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto store = openReadOnly(dir);
+        if (store.ok()) {
+            out.store = std::move(store).take();
+            return out;
+        }
+        out.error = store.error();
+        if (out.error.code != "ws.store.read_only") return out;
+        SqliteOptions o;
+        o.readOnly = true;
+        o.integrityCheckOnly = true;
+        if (readOnlyOpenHookForTest()) readOnlyOpenHookForTest()(o);
+        auto asItIs = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+        if (!asItIs.ok()) {
+            out.error = asItIs.error();
+            return out;
+        }
+        if (!asItIs.value()->schemaPending()) continue;  // upgraded meanwhile
+        auto older = asItIs.value()->olderFormat();
+        if (older.ok()) {
+            out.older = std::move(older).take();
+            return out;
+        }
+        out.error = older.error();
+        if (out.error.code != "ws.store.invalid") return out;  // else upgraded meanwhile
+    }
+    out.error = {"ws.store.busy", "another window changed the song while it was read"};
+    return out;
 }
 
 std::string holderText(const LockHolder& h) { return h.app + " " + h.appVersion + ", started " + formatUtc(h.startedAt); }
@@ -541,32 +588,49 @@ int cmdTakeHistory(Ctx& c, const Args& a) {
 // ---------------- validate ----------------
 int cmdValidate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
-    auto store = openReadOnly(a.positional[0]);
-    if (!store.ok()) {
+    const SongForCheck song = openForCheck(a.positional[0]);
+    const auto& store = song.store;
+    if (!store) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
-        const std::string& code = store.error().code;
-        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, store.error());
-        const std::string problem = code + ": " + store.error().message;
+        const std::string& code = song.error.code;
+        if (!song.older && (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer")) return refuse(c, song.error);
+        const bool unchecked = !song.older && songCouldNotBeRead(code);
+        // MG-4909: an older format is not damage; what is damaged in such a file is named.
+        const auto& older = song.older;
+        const std::vector<std::string> found = older ? older->problems : std::vector<std::string>{code + ": " + song.error.message};
         if (c.json) {
             Json j = Json::object();
-            j["ok"] = false;
+            j["ok"] = found.empty();
             j["branches"] = 0;
             j["versionsChecked"] = 0;
             Json ps = Json::array();
-            ps.push(problem);
+            for (const auto& p : found) ps.push(p);
             j["problems"] = ps;
+            Json chain = Json::object();
+            chain["status"] = "not_checked";
+            j["auditChain"] = chain;
+            if (found.empty()) j["olderFormat"] = olderFormatJson(older->schema);
+            if (unchecked) j["couldNotCheck"] = true;
             c.out << j.dump(1) << "\n";
+        } else if (found.empty()) {
+            c.out << olderFormatText(older->schema) << "\n" << olderFormatChecked() << "\nnothing was changed\n";
+        } else if (unchecked) {
+            c.out << "the song could not be checked: " << found.front()
+                  << "\nnothing was changed. Close other programs that use the song, check that you may read its folder, and run validate again\n";
         } else {
-            c.out << "problem: " << problem << "\n"
-                  << "the workspace database could not be opened for checking; nothing was changed. Keep it as it is and "
+            for (const auto& p : found) c.out << "problem: " << p << "\n";
+            c.out << (older ? "the song file is damaged; " : "the workspace database could not be opened for checking; ")
+                  << "nothing was changed. Keep it as it is and "
                      "recover into a new workspace: midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR, or in the "
                      "studio File > Restore Backup as New Workspace (backups are in this workspace's backups folder) or "
-                     "File > Import Portable Archive as New Workspace\n";
+                     "File > Import Portable Archive as New Workspace"
+                  << (older ? olderExportAdvice(found) : std::string()) << "\n";
         }
+        if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;
     }
     std::vector<std::string> problems;
-    auto integrity = store.value()->integrityProblems();
+    auto integrity = store->integrityProblems();
     if (!integrity.ok()) problems.push_back(integrity.error().code + ": " + integrity.error().message);
     else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
@@ -574,7 +638,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     Result<AuditBuilds> builds = AuditBuilds{};
     Result<std::vector<ProviderAuditRecord>> audits = std::vector<ProviderAuditRecord>{};
     {
-        auto reader = store.value()->read();  // released at once: the checks after this one open their own transaction
+        auto reader = store->read();  // released at once: the checks after this one open their own transaction
         if (reader.ok()) builds = auditBuilds(*reader.value());  // MG-2609
         audits = reader.ok() ? reader.value()->providerAuditEntries(static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
                              : Result<std::vector<ProviderAuditRecord>>(reader.error());
@@ -601,9 +665,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         }
     }
     std::size_t branchCount = 0, versions = 0;
-    auto svc = WorkspaceService::open(*store.value());
+    auto svc = WorkspaceService::open(*store);
     if (!svc.ok()) {
-        problems.push_back(svc.error().code + ": " + svc.error().message);
+        problems.push_back(unreadableHistory(svc.error()));
     } else {
         auto branches = svc->branches();
         if (!branches.ok()) {
@@ -628,7 +692,7 @@ int cmdValidate(Ctx& c, const Args& a) {
     }
     if (svc.ok())  // MG-4050: damage in the history graph and the commit records
         for (auto& p : historyProblems(svc.value())) problems.push_back(std::move(p));
-    nameDamageLines(*store.value(), problems);  // MG-4114
+    nameDamageLines(*store, problems);  // MG-4114
     const bool clean = problems.empty();
     if (c.json) {
         Json j = Json::object();
@@ -679,20 +743,142 @@ int cmdValidate(Ctx& c, const Args& a) {
 }
 
 // ---------------- export ----------------
-bool insideDir(const fs::path& target, const fs::path& dir) {
+// One way: `target` is `dir` or lies inside it (import and restore, which never replace a folder, and the first export
+// check). MG-4721: the shared mg::isInsideDir with the case rule of mg::overlapsDir (links resolved, case ignored on
+// Windows and wherever the drive ignores it or cannot tell).
+bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::overlapCaseRule(target, dir)); }
+
+// MG-4721: an export target that holds the workspace (DIR lies inside it) is refused like one inside it.
+bool holdsDir(const fs::path& target, const fs::path& dir) { return mg::overlapsDir(target, dir) && !insideDir(target, dir); }
+
+// MG-4721 (FR-002, J4721b N1): the same two relations by folder identity, so a second path to the workspace, to a folder
+// above it or to a folder inside it (a UNC or admin-share path, a mapped drive, a bind mount) is refused too.
+bool insideById(const fs::path& target, const fs::path& dir) { return mg::detail::identityInside(target, dir); }
+bool holdsById(const fs::path& target, const fs::path& dir) { return mg::detail::identityHolds(target, dir); }
+
+// MG-4721 (FR-002, R7): the album target made absolute and normal, without a trailing separator, so every name derived
+// from it sits beside it. Empty for the root of a drive (it names no folder).
+// MG-4721 FR-013 (lead decision after Music's review): with --overwrite an existing album target is replaced only when it is
+// an unchanged earlier export: every entry at any depth is a top-level file listed in its manifest.json (schema
+// mg.album.export/1, each track's mgl and mid with their sha256) with a matching hash; manifest.json and a .DS_Store,
+// Thumbs.db or desktop.ini are the only other entries. Returns the refusal text (owner wording), or empty when the folder may be replaced. The run's own temporary and
+// set-aside folders sit beside the target, never inside it, so they never appear here.
+// The files an album folder's manifest.json lists (file name -> sha256); nullopt when it has no readable manifest.
+std::optional<std::map<std::string, std::string>> albumListedFiles(const fs::path& folder) {
+    auto text = readText(pathToUtf8(folder / "manifest.json"), 64u * 1024u * 1024u);
+    if (!text.ok()) return std::nullopt;
+    auto parsed = Json::parse(text.value());
+    if (!parsed.ok() || !parsed.value().isObject() || parsed.value()["schema"].asString() != "mg.album.export/1" ||
+        !parsed.value()["tracks"].isArray())
+        return std::nullopt;
+    std::map<std::string, std::string> listed;
+    for (const auto& tr : parsed.value()["tracks"].asArray()) {
+        for (const char* kind : {"mgl", "mid"}) {
+            const std::string name = tr[kind].asString();
+            if (!name.empty()) listed[name] = tr[std::string(kind) + "_sha256"].asString();
+        }
+    }
+    return listed;
+}
+
+std::string notAnUnchangedExport(const fs::path& target) {
+    const std::string noManifest = "the target folder has no readable album manifest (manifest.json), so it is not an earlier export; an export "
+                                   "replaces only an unchanged earlier export. Nothing was changed";
+    const auto read = albumListedFiles(target);
+    if (!read) return noManifest;
+    const std::map<std::string, std::string>& listed = *read;  // file name -> sha256
+    // MG-4915's shared rule (written_folder.h); `false`: a .DS_Store, Thumbs.db or desktop.ini does not count (J4721d).
+    std::vector<std::string> offenders;
+    for (const auto& n : mg::notAsWritten(target, listed, {"manifest.json"}, false)) {
+        if (n.name == ".") return noManifest;  // the folder cannot be read
+        offenders.push_back(n.name);
+    }
+    if (offenders.empty()) return {};
+    std::sort(offenders.begin(), offenders.end());
+    std::string names;
+    for (std::size_t i = 0; i < offenders.size() && i < 3; ++i) names += (i ? ", '" : "'") + offenders[i] + "'";
+    if (offenders.size() > 3) names += " and " + std::to_string(offenders.size() - 3) + " more";
+    return "the target folder is not an unchanged album export: " + names +
+           " are not files it wrote, or were changed since; an export replaces only an unchanged earlier export. Nothing was changed";
+}
+
+// MG-4721 FR-014: the test-only pause before the replace step (research R9), read only when MG_TEST_ALBUM_EXPORT_GATE is set:
+// writes <file>.waiting, then waits up to 30 s for <file>.
+// MG-4721 FR-015: the same pause just before the final removal of the set-aside copy (MG_TEST_ALBUM_EXPORT_REMOVE_GATE).
+void testPause(const char* variable) {
+    const char* gate = std::getenv(variable);
+    if (gate == nullptr || *gate == '\0') return;
+    const fs::path g = pathFromUtf8(gate);
     std::error_code ec;
-    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
-    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
-    auto ti = t.begin();
-    for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
-        if (di->empty()) continue;
-        if (ti == t.end()) return false;
-        std::wstring a = di->wstring(), b = ti->wstring();
-        std::transform(a.begin(), a.end(), a.begin(), ::towlower);
-        std::transform(b.begin(), b.end(), b.begin(), ::towlower);
-        if (a != b) return false;
+    (void)writeTextAtomic(pathToUtf8(g) + ".waiting", "waiting\n", false);
+    for (int i = 0; i < 300 && !fs::exists(g, ec); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+}
+
+// MG-4458 FR-003 (research R1): one lock per parent folder, named like MG-1041's swap lock but its own prefix.
+bool takeAlbumExportLock(std::unique_ptr<platform::NamedProcessLock>& lock, const fs::path& parent) {
+    std::error_code ec;
+    fs::path folder = fs::canonical(parent, ec);
+    if (ec) folder = fs::absolute(parent, ec);
+    const auto user = platform::getEnv(platform::kWindows ? "USERNAME" : "USER");
+    lock = std::make_unique<platform::NamedProcessLock>("album-" + sha256Hex(pathToGenericUtf8(folder) + "\n" + user.value_or("")).substr(0, 32));
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!lock->acquire(false)) {
+        if (lock->createFailed() || std::chrono::steady_clock::now() >= end) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
     return true;
+}
+
+// MG-4458 FR-001 (research R2): folders beside T named exactly <T name>.mgold-<16 hex> or <T name>.mgtmp-<16 hex>, sorted.
+// Outside reading finding 5b: the name in other letter case counts too where the drive ignores case (the FR-002 rule).
+std::vector<fs::path> albumLeftovers(const fs::path& target) {
+    std::vector<fs::path> found;
+    const bool anyCase = mg::overlapCaseRule(target.parent_path(), target.parent_path()) == mg::CaseRule::Insensitive;
+    const auto folded = [anyCase](std::string s) {
+        if (anyCase)
+            for (auto& ch : s)
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+        return s;
+    };
+    const std::string base = folded(pathToUtf8(target.filename()));
+    std::error_code ec;
+    for (fs::directory_iterator it(target.parent_path(), ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+        const std::string name = pathToUtf8(it->path().filename());
+        const std::string head = folded(name.substr(0, std::min(name.size(), base.size())));
+        for (const char* tag : {".mgold-", ".mgtmp-"}) {
+            const std::string prefix = base + tag;
+            if (name.size() != prefix.size() + 16 || head != base || name.compare(base.size(), prefix.size() - base.size(), tag) != 0) continue;
+            if (std::all_of(name.begin() + static_cast<std::ptrdiff_t>(prefix.size()), name.end(),
+                            [](char ch) { return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f'); }))
+                found.push_back(it->path());
+        }
+    }
+    std::sort(found.begin(), found.end());
+    return found;
+}
+
+fs::path albumTarget(const std::string& out) {
+    std::error_code ec;
+    fs::path p = fs::absolute(pathFromUtf8(out), ec);
+    if (ec) p = pathFromUtf8(out);
+    p = p.lexically_normal();
+    while (p.has_relative_path() && p.filename().empty()) p = p.parent_path();
+    return p.has_relative_path() ? p : fs::path{};
+}
+
+// MG-4721 FR-012: a symbolic link or (Windows) a junction, never followed (the platform seam decides).
+bool isLinkOrJunction(const fs::path& p) {
+    std::error_code ec;
+    const fs::file_status st = fs::symlink_status(p, ec);
+    return !ec && mg::platform::isLinkOrReparsePoint(st);
+}
+
+// MG-4721: 16 lower-case hex digits for a run-owned folder name.
+std::string randomHex16() {
+    std::random_device rd;
+    char buf[17];
+    std::snprintf(buf, sizeof buf, "%08x%08x", static_cast<unsigned>(rd()), static_cast<unsigned>(rd()));
+    return std::string(buf, 16);
 }
 
 std::string lowerExt(const fs::path& p) {
@@ -755,15 +941,28 @@ int cmdExport(Ctx& c, const Args& a) {
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",
                           "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
+        return refuse(c, {"ws.cli.inside_workspace",
+                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+        return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     const fs::path parent = fs::absolute(target, ec).parent_path();
     if (!fs::is_directory(parent, ec)) return refuse(c, {"ws.cli.io", "the target folder does not exist; create it first"});
     if (format == "archive") return exportWholeSong(c, dir, target, a.has("overwrite"), a.has("compact"));
 
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return refuse(c, store.error());
-    auto svc = WorkspaceService::open(*store.value());
+    std::shared_ptr<WorkspaceStore> store;
+    if (auto asItIs = openReadOnly(dir); asItIs.ok()) {
+        store = std::move(asItIs).take();
+    } else if (asItIs.error().code != "ws.store.read_only") {
+        return refuse(c, asItIs.error());
+    } else {  // MG-4961: an older format; a damaged song is not upgraded, but what it still holds can be taken out
+        auto copy = openUpgradedCopy(dir);
+        if (!copy.ok()) return refuse(c, copy.error());
+        store = copy.value();
+    }
+    auto svc = WorkspaceService::open(*store);
     if (!svc.ok()) return refuse(c, svc.error());
     auto snap = a.has("revision") ? svc->snapshotAt(a.get("revision")) : svc->snapshot(a.get("branch", "main"));
     if (!snap.ok()) return refuse(c, snap.error());
@@ -775,6 +974,7 @@ int cmdExport(Ctx& c, const Args& a) {
     midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid export (stderr and --json)
     if (format == "mgproj") {
         bytes = projectText(score);
+        if (auto st = checkProjectText(bytes); !st.ok()) return refuse(c, st.error(), kExitExport);  // MG-4922
     } else if (format == "json") {
         bytes = toJson(score).dump();  // the canonical score bytes of the version (hash = its score hash)
     } else {
@@ -814,7 +1014,8 @@ int cmdExport(Ctx& c, const Args& a) {
 }
 
 // ---------------- writable open (lock first) ----------------
-Result<OpenedWorkspace> openForWrite(const std::string& dir) {
+// MG-5235: an opening that upgraded an older song says so in one line on `err`.
+Result<OpenedWorkspace> openForWrite(const std::string& dir, std::ostream& err) {
     using R = Result<OpenedWorkspace>;
     auto opened = openWorkspaceDirectory(dir, kAppVersion);
     if (!opened.ok()) return opened.error();
@@ -823,13 +1024,14 @@ Result<OpenedWorkspace> openForWrite(const std::string& dir) {
         return R::fail("ws.cli.in_use", "the workspace is open in " + who +
                                             "; nothing was written. Close it there (or wait until it is closed) and run the command again");
     }
+    if (const auto& copy = opened->store->migrationBackup()) err << songUpgradeLine(copy->manifest, copy->directory) << "\n";
     return opened;
 }
 
 // MG-878: write commands other than create and import never start a workspace. They refuse a missing folder or a
 // folder without the workspace database file (kDatabaseFileName) before the writable open (which takes the lock
 // and creates the database).
-Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
+Result<OpenedWorkspace> openExistingForWrite(const std::string& dir, std::ostream& err) {
     using R = Result<OpenedWorkspace>;
     std::error_code ec;
     const fs::path p = pathFromUtf8(dir);
@@ -837,7 +1039,8 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
         return R::fail("ws.cli.not_found", "'" + dir + "' is not a song workspace directory; nothing was created (run create first for a new workspace)");
     if (!fs::is_regular_file(p / kDatabaseFileName, ec))
         return R::fail("ws.cli.not_workspace", "'" + dir + "' holds no song workspace; nothing was created (run create first for a new workspace)");
-    return openForWrite(dir);
+    if (auto song = requireSong(dir); !song.ok()) return R::fail("ws.cli.not_workspace", song.error().message);  // MG-4856: empty or unfinished
+    return openForWrite(dir, err);
 }
 
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
@@ -874,7 +1077,7 @@ int refuseCopy(Ctx& c, const Error& e) {
 int cmdBackup(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     const std::string dir = a.positional[0];
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     BackupRequest request;
     request.root = a.get("into", pathToUtf8(pathFromUtf8(dir) / kBackupDirectoryName));
@@ -900,7 +1103,7 @@ int cmdBackup(Ctx& c, const Args& a) {
 }
 
 int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact) {
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     ArchiveRequest request;
     request.target = pathToUtf8(target);
@@ -1061,7 +1264,7 @@ int cmdCreate(Ctx& c, const Args& a) {
     } else if (!fs::create_directories(p, ec) || ec) {
         return refuse(c, {"ws.cli.io", "cannot create the directory: " + ec.message()}, kExitIo);
     }
-    auto opened = openForWrite(dir);
+    auto opened = openForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto svc = WorkspaceService::create(*opened->store, a.get("title"));
     if (!svc.ok()) return refuse(c, svc.error());
@@ -1138,16 +1341,23 @@ int cmdHealth(Ctx& c, const Args& a) {
     HealthFacts facts;
     facts.minFreeBytes = minFree.value();
     facts.freeBytes = freeBytesAt(dir);
-    auto store = openReadOnly(dir);
-    if (!store.ok()) {
-        const std::string& code = store.error().code;
-        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace") return refuse(c, store.error());
-        facts.integrity = IntegrityState::Problems;  // the file exists but cannot be opened: damaged
-        facts.problems.push_back(code + ": " + store.error().message);
+    const SongForCheck song = openForCheck(dir);
+    const auto& store = song.store;
+    if (song.older) {  // MG-4909: an older format is not damage
+        facts.integrity = song.older->problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+        facts.problems = song.older->problems;
+        facts.olderSchema = song.older->schema;
+    } else if (!store) {
+        const std::string& code = song.error.code;
+        // A newer format is refused as validate refuses it.
+        if (code == "ws.cli.not_found" || code == "ws.cli.not_workspace" || code == "ws.schema.newer") return refuse(c, song.error);
+        // The file exists but cannot be opened: damaged, unless it only could not be read now.
+        facts.integrity = songCouldNotBeRead(code) ? IntegrityState::Unknown : IntegrityState::Problems;
+        facts.problems.push_back(code + ": " + song.error.message);
     }
     std::optional<WorkspaceService> svc;
-    if (store.ok()) {
-        auto p = store.value()->integrityProblems();
+    if (store) {
+        auto p = store->integrityProblems();
         if (!p.ok()) {
             facts.integrity = IntegrityState::Unknown;
             facts.problems.push_back(p.error().code + ": " + p.error().message);
@@ -1155,12 +1365,12 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.integrity = p->empty() ? IntegrityState::Ok : IntegrityState::Problems;
             facts.problems = p.value();
         }
-        auto s = WorkspaceService::open(*store.value());
+        auto s = WorkspaceService::open(*store);
         if (s.ok()) {
             svc.emplace(std::move(s).take());
         } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
             facts.integrity = IntegrityState::Problems;
-            facts.problems.push_back("history: " + s.error().code + ": the history cannot be read (" + s.error().message + ")");
+            facts.problems.push_back(unreadableHistory(s.error()));
         }
     }
     if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
@@ -1170,7 +1380,7 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.problems.insert(facts.problems.end(), history.begin(), history.end());
         }
     }
-    if (store.ok()) nameDamageLines(*store.value(), facts.problems);  // MG-4114
+    if (store) nameDamageLines(*store, facts.problems);  // MG-4114
     auto probe = probeLock(dir);
     std::error_code ec;
     const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
@@ -1301,7 +1511,7 @@ int cmdImport(Ctx& c, const Args& a) {
     std::string workspaceId;
     std::optional<ImportOutcome> outcome;
     {
-        auto opened = openForWrite(dir);
+        auto opened = openForWrite(dir, c.err);
         if (!opened.ok()) {
             failure = opened.error();
         } else {
@@ -1413,6 +1623,11 @@ int cmdCandidateExport(Ctx& c, const Args& a) {
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (insideById(target, pathFromUtf8(dir)))  // MG-4721 FR-006: inside through another path
+        return refuse(c, {"ws.cli.inside_workspace",
+                          "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-006 (owner wording)
+        return refuse(c, {"ws.cli.inside_workspace", "the target holds the workspace; choose a path outside it. Nothing was written"});
     if (fs::exists(target, ec) && !a.has("overwrite"))
         return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
     auto store = openReadOnly(dir);
@@ -1452,11 +1667,11 @@ int cmdCandidate(Ctx& c, const Args& a) {
     const std::string parent = a.get("id"), branch = a.get("branch", "main");
     auto text = readText(a.get("from"), 64u * 1024u * 1024u);
     if (!text.ok()) return refuse(c, {"ws.cli.usage", "the score file cannot be read: " + text.error().message + "; nothing was kept"}, kExitUsage);
-    auto parsed = Json::parse(text.value());
+    auto parsed = Json::parse(text.value(), Json::ownTextLimits(kMaxBlobBytes));
     if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (write one with midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE); nothing was kept"}, kExitUsage);
     auto score = compositionFromJson(parsed.value());
     if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1505,7 +1720,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     const std::string dir = a.positional[0], file = a.positional[1];
     if (sameOrInside(pathFromUtf8(file), pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace", "the MIDI file lies inside the song's folder; save it elsewhere. Nothing was changed"});
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1593,7 +1808,7 @@ int cmdReference(Ctx& c, const Args& a) {
             return refuse(c, {"ws.cli.usage", std::string("--add needs --base, --reference, --licence, --declared-by, --url and --date (missing --") + k + "); nothing was written"},
                           kExitUsage);
     const LicenceDeclaration d{a.get("reference"), a.get("licence"), a.get("declared-by"), a.get("url"), a.get("date")};
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -1633,12 +1848,42 @@ std::string canonicalText(const fs::path& p) {
 }
 
 // Read-only sighting of one workspace directory (MG-332 read path plus the non-writing lock probe).
+// MG-4946: a song of an older format is a song like any other; it is read without the upgrade.
+Result<WorkspaceSighting> sightSong(const std::string& dir) {
+    Error why;
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        auto store = openReadOnly(dir);
+        if (store.ok()) {
+            auto svc = WorkspaceService::open(*store.value());
+            if (!svc.ok()) return svc.error();
+            return sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+        }
+        why = store.error();
+        if (why.code != "ws.store.read_only") return why;
+        SqliteOptions o;
+        o.readOnly = true;
+        o.integrityCheckOnly = true;
+        auto asItIs = SqliteWorkspaceStore::open(dbPathOf(dir), o);
+        if (!asItIs.ok()) return asItIs.error();
+        auto older = asItIs.value()->olderSong();
+        if (older.ok()) {
+            WorkspaceSighting s;
+            s.path = canonicalText(pathFromUtf8(dir));
+            s.id = older->id;
+            s.title = older->title;
+            s.headSequence = older->headSequence;
+            s.versions = older->versions;
+            s.branches = older->branches;
+            s.lastCommit = older->lastCommit;
+            return s;
+        }
+        if (older.error().code != "ws.store.invalid") return older.error();  // else upgraded meanwhile: once more
+    }
+    return why;
+}
+
 Result<WorkspaceSighting> sightAt(const std::string& dir) {
-    auto store = openReadOnly(dir);
-    if (!store.ok()) return store.error();
-    auto svc = WorkspaceService::open(*store.value());
-    if (!svc.ok()) return svc.error();
-    auto s = sightWorkspace(svc.value(), canonicalText(pathFromUtf8(dir)));
+    auto s = sightSong(dir);
     if (!s.ok()) return s.error();
     auto probe = probeLock(dir);
     if (probe.ok() && !probe->held && probe->holder && !probe->holder->released) {
@@ -1874,6 +2119,10 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
         scanAll(seen, bad, absent, depth);
         IdAtPath at = [](const std::string& p) -> std::optional<WorkspaceId> {
             auto store = openReadOnly(p);
+            if (!store.ok() && store.error().code == "ws.store.read_only") {  // MG-4946: older, and still this song
+                auto older = sightSong(p);
+                return older.ok() ? std::optional<WorkspaceId>(older->id) : std::nullopt;
+            }
             if (!store.ok()) return std::nullopt;
             auto svc = WorkspaceService::open(*store.value());
             if (!svc.ok()) return std::nullopt;
@@ -1944,11 +2193,11 @@ struct AlbumSession {
     std::optional<WorkspaceService> service;
 };
 
-Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, bool write, const Args& a) {
+Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, bool write, const Args& a, std::ostream& err) {
     auto s = std::make_unique<AlbumSession>();
     WorkspaceStore* target = nullptr;
     if (write) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, err);
         if (!o.ok()) return o.error();
         s->opened = std::move(o).take();
         s->store = s->opened.store;
@@ -2008,20 +2257,80 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "metrics" && verb != "history" &&
         verb != "export")
         return albumUsage(c.err);
+    std::unique_ptr<platform::NamedProcessLock> exportLock;  // MG-4458: held to the end of the command
+    std::vector<fs::path> leftovers;                         // MG-4458 FR-001
+    std::string restored;                                    // MG-4458 FR-002
     if (verb == "export") {  // refuse a bad target before opening anything
         if (!a.has("out")) return albumUsage(c.err);
-        const fs::path target = pathFromUtf8(a.get("out"));
+        const fs::path target = albumTarget(a.get("out"));
         std::error_code ec;
-        if (insideDir(target, pathFromUtf8(dir)))
+        if (target.empty())  // MG-4721 FR-002 (owner wording)
+            return refuse(c, {"ws.cli.usage", "the target must name a folder, not the root of a drive; nothing was changed"}, kExitUsage);
+        if (insideDir(target, pathFromUtf8(dir)) || insideById(target, pathFromUtf8(dir)))
             return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a folder outside it"});
+        if (holdsDir(target, pathFromUtf8(dir)) || holdsById(target, pathFromUtf8(dir)))  // MG-4721 FR-001 (owner wording)
+            return refuse(c, {"ws.cli.inside_workspace", "the target folder holds the workspace; an export never replaces the folder of the song it "
+                                                         "exports, so choose a folder outside it. Nothing was changed"});
+        if (!takeAlbumExportLock(exportLock, target.parent_path()))  // MG-4458 FR-003 (owner wording)
+            return refuse(c, {"ws.cli.busy", "another album export to this folder is running; try again when it has finished. Nothing was changed"},
+                          kExitRefused);  // the exit code of ws.cli.exists (7)
+        leftovers = albumLeftovers(target);
+        // Owner wording (MG-4458): named in every outcome, never removed; also when the put-back below is refused (finding 5a).
+        const auto noteLeftovers = [&c](const std::vector<fs::path>& left) {
+            if (left.empty()) return;
+            std::string names;
+            for (std::size_t i = 0; i < left.size() && i < 3; ++i) names += (i ? ", '" : "'") + pathToUtf8(left[i]) + "'";
+            if (left.size() > 3) names += " and " + std::to_string(left.size() - 3) + " more";
+            c.err << "note: folders left by an earlier export that did not finish are kept: " << names << "\n";
+        };
+        std::vector<fs::path> setAside;
+        for (const auto& l : leftovers)
+            if (pathToUtf8(l.filename()).find(".mgold-", pathToUtf8(target.filename()).size()) != std::string::npos) setAside.push_back(l);
+        std::error_code probe;
+        // MG-4721 FR-017 (Mac run at 723199c306): the copy goes back only when it holds every file its manifest.json lists;
+        // a copy whose removal stopped part way (or a power cut) is kept where it is and named (owner wording).
+        bool whole = false;
+        if (fs::symlink_status(target, probe).type() == fs::file_type::not_found && setAside.size() == 1) {
+            const std::string where = "note: the earlier album set aside as '" + pathToUtf8(setAside[0]) + "' is not put back: ";
+            if (const auto listed = albumListedFiles(setAside[0]); !listed) {
+                c.err << where << "it has no readable manifest.json, so it is not known to be whole; it is kept where it is\n";
+            } else {
+                std::size_t missing = 0;
+                for (const auto& [name, sha] : *listed)
+                    if (fs::symlink_status(setAside[0] / pathFromUtf8(name), probe).type() == fs::file_type::not_found) ++missing;
+                if (missing != 0)
+                    c.err << where << missing << " of the " << listed->size()
+                          << " files its manifest.json lists are missing, so it is kept where it is\n";
+                whole = missing == 0;
+            }
+        }
+        if (whole && notAnUnchangedExport(setAside[0]).empty()) {  // MG-4458 FR-002: a stopped export's only old copy goes back first
+            fs::rename(setAside[0], target, ec);
+            if (ec) {  // owner wording (MG-4458)
+                noteLeftovers(leftovers);
+                return refuse(c, {"ws.cli.io", "the earlier album set aside as '" + pathToUtf8(setAside[0]) + "' could not be put back as '" +
+                                                   pathToUtf8(target) + "': " + ec.message() + ". Nothing was changed"},
+                              kExitIo);
+            }
+            restored = pathToUtf8(setAside[0]);
+            leftovers.erase(std::find(leftovers.begin(), leftovers.end(), setAside[0]));
+            c.err << "the earlier album '" << pathToUtf8(target) << "' was found set aside as '" << restored
+                  << "' after a stopped export and is put back\n";  // owner wording (MG-4458)
+        }
+        noteLeftovers(leftovers);
         if (fs::exists(target, ec) && !a.has("overwrite"))
             return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
+        if (a.has("overwrite") && isLinkOrJunction(target))  // MG-4721 FR-012 (owner wording)
+            return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
+                                               "real folder or a new name. Nothing was changed"});
         if (fs::exists(target, ec) && !fs::is_directory(target, ec))
             return refuse(c, {"ws.cli.exists", "the target exists and is not a folder; nothing was changed"});
+        if (fs::exists(target, ec))  // MG-4721 FR-013 (owner wording): only an unchanged earlier export is replaced
+            if (const std::string why = notAnUnchangedExport(target); !why.empty()) return refuse(c, {"ws.cli.exists", why});
         if (!fs::is_directory(fs::absolute(target, ec).parent_path(), ec))
             return refuse(c, {"ws.cli.io", "the folder that should hold the export does not exist; create it first"}, kExitIo);
     }
-    auto session = openAlbumSession(dir, write, a);
+    auto session = openAlbumSession(dir, write, a, c.err);
     if (!session.ok()) return refuse(c, session.error());
     WorkspaceService& svc = *session.value()->service;
     AlbumService albums(svc);
@@ -2266,38 +2575,95 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (!inputs.ok()) return refuse(c, inputs.error());
     auto bundle = album::exportBundle(al, current->token(), inputs.value(), report);
     if (!bundle.ok()) return refuse(c, bundle.error());
-    const fs::path target = fs::absolute(pathFromUtf8(a.get("out")));
-    // Write a temporary sibling folder, then move it into place: the target never holds a partial album.
+    const fs::path target = albumTarget(a.get("out"));  // MG-4721: normalized and checked above
+    // Write a temporary sibling folder, then move it into place: the target never holds a partial album. MG-4721: only
+    // folders this run created under fresh names (<T>.mgtmp-<16 hex>, <T>.mgold-<16 hex>) are ever removed; a folder that
+    // existed before the run (an older .mgold or .mgtmpN included) is never removed or renamed, and the old target is put
+    // back when the new album cannot be moved into place.
     std::error_code ec;
+    const auto sibling = [&](const char* tag) { return target.parent_path() / pathFromUtf8(pathToUtf8(target.filename()) + tag + randomHex16()); };
     fs::path tmp;
-    for (int i = 0; i < 100; ++i) {
-        tmp = target.parent_path() / (target.filename().wstring() + L".mgtmp" + std::to_wstring(i));
-        if (!fs::exists(tmp, ec)) break;
+    for (int i = 0; i < 8 && tmp.empty(); ++i) {
+        const fs::path name = sibling(".mgtmp-");
+        if (fs::create_directory(name, ec)) tmp = name;  // false without an error: the name is taken, try another
+        else if (ec) return refuse(c, {"ws.cli.io", "cannot create a temporary export folder: " + ec.message()}, kExitIo);
     }
-    if (!fs::create_directory(tmp, ec) || ec) return refuse(c, {"ws.cli.io", "cannot create a temporary export folder: " + ec.message()}, kExitIo);
+    if (tmp.empty())  // owner wording (MG-4721)
+        return refuse(c, {"ws.cli.io", "no free name for a temporary export folder next to the target; nothing was changed"}, kExitIo);
     for (const auto& f : bundle.value()) {
         if (auto s = writeTextAtomic(pathToUtf8(tmp / pathFromUtf8(f.name)), f.bytes, false); !s.ok()) {
             removeTree(tmp);
             return refuse(c, {"ws.cli.io", s.error().message + "; nothing was exported"}, kExitIo);
         }
     }
+    testPause("MG_TEST_ALBUM_EXPORT_GATE");
     fs::path old;
+    if (fs::exists(target, ec) && !a.has("overwrite")) {  // MG-4721 FR-014: it appeared after the first check
+        removeTree(tmp);
+        return refuse(c, {"ws.cli.exists", "the target folder already exists and was not changed; pass --overwrite to replace it"});
+    }
     if (fs::exists(target, ec)) {
-        old = target.parent_path() / (target.filename().wstring() + L".mgold");
-        removeTree(old);
+        if (const std::string why = notAnUnchangedExport(target); !why.empty()) {  // FR-013 again, just before T is set aside
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.exists", why});
+        }
+        for (int i = 0; i < 8 && old.empty(); ++i) {
+            const fs::path name = sibling(".mgold-");
+            std::error_code probe;
+            if (fs::symlink_status(name, probe).type() == fs::file_type::not_found) old = name;
+        }
+        if (old.empty()) {
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.io", "cannot replace the existing folder: no free name to set it aside; nothing was changed"}, kExitIo);
+        }
+        if (isLinkOrJunction(target)) {  // MG-4721 FR-012 again, right before the rename (outside reading finding 2; owner wording)
+            removeTree(tmp);
+            return refuse(c, {"ws.cli.exists", "the target is a link; an export never replaces a link or the folder it points to, so choose a "
+                                               "real folder or a new name. Nothing was changed"});
+        }
         fs::rename(target, old, ec);
         if (ec) {
             removeTree(tmp);
             return refuse(c, {"ws.cli.io", "cannot replace the existing folder: " + ec.message() + "; nothing was changed"}, kExitIo);
         }
     }
+    if (!old.empty()) testPause("MG_TEST_ALBUM_EXPORT_MOVE_GATE");  // MG-4458 FR-005: between the two moves
     fs::rename(tmp, target, ec);
     if (ec) {
-        if (!old.empty()) fs::rename(old, target, ec);
+        if (!old.empty()) {
+            std::error_code back;
+            fs::rename(old, target, back);
+            if (back)  // owner wording (MG-4721): nothing is removed, both folders are named
+                return refuse(c, {"ws.cli.io", "cannot move the export into place, and the old folder could not be put back: it is now '" +
+                                                   pathToUtf8(old) + "' and the new album is in '" + pathToUtf8(tmp) + "'; nothing was deleted"},
+                              kExitIo);
+        }
         removeTree(tmp);
         return refuse(c, {"ws.cli.io", "cannot move the export into place; nothing was changed"}, kExitIo);
     }
-    if (!old.empty()) removeTree(old);
+    std::string oldKept;  // MG-4721 FR-005: a set-aside copy that could not be removed is named, never hidden
+    std::vector<std::string> oldRemoved;
+    if (!old.empty()) {
+        testPause("MG_TEST_ALBUM_EXPORT_REMOVE_GATE");
+        // FR-003 re-check (both ways, folder identity); S1: the FR-013 check once more on the set-aside copy itself (a file
+        // added or changed after the second check keeps it whole); then FR-015: all or nothing through the platform seam.
+        if (!mg::holdsByIdentity(old, pathFromUtf8(dir)) && notAnUnchangedExport(old).empty())
+            oldRemoved = mg::platform::removeFolderWhole(old).removed;
+        std::error_code probe;
+        if (fs::symlink_status(old, probe).type() != fs::file_type::not_found) oldKept = pathToUtf8(old);
+    }
+    if (!oldKept.empty() && oldRemoved.empty())  // owner wording (MG-4721)
+        c.err << "warning: the album is exported; the old folder could not be removed and is kept as '" << oldKept << "'\n";
+    else if (!oldKept.empty()) {  // owner wording (MG-4721 J4721d): a part-removed copy is never called simply kept
+        std::size_t keptCount = 0;
+        std::error_code lec;
+        for (fs::directory_iterator it(pathFromUtf8(oldKept), lec); !lec && it != fs::directory_iterator(); it.increment(lec)) ++keptCount;
+        std::string names;
+        for (std::size_t i = 0; i < oldRemoved.size() && i < 3; ++i) names += (i ? ", '" : "'") + oldRemoved[i] + "'";
+        if (oldRemoved.size() > 3) names += " and " + std::to_string(oldRemoved.size() - 3) + " more";
+        c.err << "warning: the album is exported; the old folder could not be removed whole and is kept as '" << oldKept << "': "
+              << oldRemoved.size() << " of its files were removed (" << names << ") and " << keptCount << " are kept\n";
+    }
     // MG-830: one export report block per .mid file of the album (stderr; nothing for a file without changes).
     for (const auto& f : bundle.value()) exporter::printMidiExportReport(c.err, f.name, f.midiReport);
     // MG-4292: each muted part of each track's song, in the words of `studio album export` (nothing in manifest.json).
@@ -2311,6 +2677,18 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         j["files"] = static_cast<std::uint64_t>(bundle->size());
         j["revision"] = current->token();
         j["pass"] = report.pass;
+        if (!oldKept.empty()) j["old_folder_kept"] = oldKept;  // MG-4721
+        if (!restored.empty()) j["restored_folder"] = restored;  // MG-4458
+        if (!leftovers.empty()) {                               // MG-4458
+            Json left = Json::array();
+            for (const auto& l : leftovers) left.push(pathToUtf8(l));
+            j["leftover_folders"] = left;
+        }
+        if (!oldKept.empty() && !oldRemoved.empty()) {        // MG-4721 J4721d: exactly which old files are gone
+            Json gone = Json::array();
+            for (const auto& n : oldRemoved) gone.push(n);
+            j["old_files_removed"] = gone;
+        }
         if (!muted.empty()) {
             Json m = Json::array();
             for (const auto& line : muted) m.push(line);
@@ -2453,7 +2831,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
     if (custom) o.request = req;
     const std::string dir = a.positional[0];
-    auto opened = openExistingForWrite(dir);
+    auto opened = openExistingForWrite(dir, c.err);
     if (!opened.ok()) return refuse(c, opened.error());
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
@@ -2584,7 +2962,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (apply) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, c.err);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;
@@ -2700,7 +3078,7 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     std::unique_ptr<HealthGuardedStore> guard;
     WorkspaceStore* target = nullptr;
     if (isWriteCommand(name)) {
-        auto o = openExistingForWrite(dir);
+        auto o = openExistingForWrite(dir, c.err);
         if (!o.ok()) return refuse(c, o.error());
         opened = std::move(o).take();
         store = opened.store;
@@ -2739,8 +3117,13 @@ Status recheckForStudioWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& st
 }
 
 // MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
-// workspace codes keep the numbers they always had).
+// workspace codes keep the numbers they always had, except ws.schema.newer: 7 since MG-4909, 3 before).
 int exitCodeFor(const std::string& code) { return studio::exitCodeFor(code); }
+
+std::function<void(ws::SqliteOptions&)>& readOnlyOpenHookForTest() {
+    static std::function<void(ws::SqliteOptions&)> hook;
+    return hook;
+}
 
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);

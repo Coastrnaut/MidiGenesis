@@ -343,6 +343,11 @@ bool SimpleComposePage::createOffline() {
         return false;
     }
     const int id = w_->composeAsync(req.value());
+    if (id < 0) {  // MG-4499: the status bar names the reason
+        const QString why = w_->statusText();
+        showRefusal(mg::shell::RecoveryMessage{"compose.refused", why.toStdString(), "Then press Create again."}, why);
+        return false;
+    }
     if (auto st = flow_.start(id); !st) {
         showRefusal(mg::shell::recoveryMessage(st.error().code), QString::fromStdString(st.error().message));
         return false;

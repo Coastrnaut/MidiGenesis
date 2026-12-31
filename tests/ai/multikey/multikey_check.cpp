@@ -5,14 +5,18 @@
 //   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
 //   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-12 23:59 EST, injected clock)
 //   r6_multikey_check failure_costs <scratch dir>   core.r6_multikey_failure_costs (amendment 001: what a failed request costs)
+//   r6_multikey_check own_key   <scratch dir>   core.r6_multikey_own_key (MG-4882: another ring's key is never used)
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -331,7 +335,7 @@ int caps(const fs::path& dir) {
             bool has(const std::string& l) const override { return labels.count(l) > 0; }
         } vault;
         Rig rig(dir, "remove", ring({{"a", 5'000'000}, {"b", 1'000'000}}));
-        CHECK(rig.session->removeKey("a", vault).ok());
+        CHECK(rig.session->removeKey("a", vault, nullptr, true).ok());
         CHECK(!vault.has("a"));
         auto l2 = rig.session->snapshot();
         CHECK(l2.find("a")->removed && l2.find("a")->spentMicros == 5'000'000);
@@ -445,7 +449,9 @@ int hardStop(const fs::path& dir) {
     {
         Rig rig(dir, "before", ring({{"k1", 0}}));
         rig.now = "2026-12-13T04:58:59.999Z";
-        Double d(*rig.session, {okReply(10)}, false);
+        auto named = okReply(10);
+        named.model = kModel;  // MG-4969: a real connection names the model that answered
+        Double d(*rig.session, {named}, false);
         ai::KeyRolloverProvider p(d, *rig.session, prices());
         CHECK(p.send(request(100)).ok);
         CHECK(d.calls == 1);
@@ -573,13 +579,14 @@ int failureCosts(const fs::path& dir) {
         K kind;
         int http;
         C refused, noStatus;
+        bool knownFree = false;  // MG-5240
     };
     const std::vector<Row> table = {
         {K::None, 200, C::ChargeWorst, C::ChargeWorst},       {K::Refusal, 200, C::ChargeWorst, C::ChargeWorst},
-        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release},
+        {K::SpendLimit, 402, C::Release, C::KeepReserved},    {K::InvalidRequest, 400, C::Release, C::Release, true},
         {K::Authentication, 401, C::Release, C::KeepReserved}, {K::Permission, 403, C::Release, C::KeepReserved},
         {K::NotFound, 404, C::Release, C::KeepReserved},      {K::RateLimited, 429, C::Release, C::KeepReserved},
-        {K::ContextExhausted, 400, C::Release, C::KeepReserved}, {K::Offline, 200, C::KeepReserved, C::Release},
+        {K::ContextExhausted, 400, C::Release, C::KeepReserved, true}, {K::Offline, 200, C::KeepReserved, C::Release},
         {K::PolicyRefused, 200, C::KeepReserved, C::Release}, {K::ConsentRequired, 200, C::KeepReserved, C::Release},
         {K::CredentialMissing, 200, C::KeepReserved, C::Release}, {K::Unsupported, 200, C::KeepReserved, C::Release},
         {K::RemoteFallbackRefused, 200, C::KeepReserved, C::Release}, {K::LimitExceeded, 200, C::KeepReserved, C::Release},
@@ -589,10 +596,19 @@ int failureCosts(const fs::path& dir) {
     std::set<K> kinds;
     for (const auto& row : table) {
         kinds.insert(row.kind);
-        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "", row.http)) == row.refused);
+        auto refused = ai::makeFailure(row.kind, "test.code", "", row.http);
+        refused.knownFree = row.knownFree;
+        CHECK(ai::keyRingCostWithoutUsage(refused) == row.refused);
         CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(row.kind, "test.code", "")) == row.noStatus);
     }
     CHECK(kinds.size() == static_cast<std::size_t>(K::ContextExhausted) + 1);  // the last kind of the list
+    // MG-5240, ruling 457: a refusal costs nothing only with a status of the closed list. A 400 that nobody marked, and every other
+    // status, keeps the worst case, whatever the error calls itself.
+    for (const K kind : {K::InvalidRequest, K::Authentication, K::Permission, K::NotFound, K::RateLimited, K::ContextExhausted, K::SpendLimit}) {
+        for (const int http : {401, 402, 403, 404, 413, 429}) CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", http)) == C::Release);
+        for (const int http : {200, 405, 408, 409, 422, 424, 498, 499, 500, 503, 529}) CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", http)) == C::KeepReserved);
+        CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(kind, "test.code", "", 400)) == (kind == K::SpendLimit ? C::Release : C::KeepReserved));
+    }
     // An error inside a started answer, and an answer refused by the checks after it arrived.
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::InvalidRequest, "claude.invalid_request_error", "")) == C::KeepReserved);
     CHECK(ai::keyRingCostWithoutUsage(ai::makeFailure(K::LimitExceeded, "response.oversized", "")) == C::KeepReserved);
@@ -604,6 +620,16 @@ int failureCosts(const fs::path& dir) {
         CHECK(!p.send(request(1000)).ok);
         const auto l = rig.session->snapshot();
         CHECK(l.find("a")->reservedMicros == 1000 && l.find("a")->spentMicros == 0 && l.find("a")->exhausted && l.active == "b");
+    }
+    // MG-5240: a billing error with a server's status isn't confirmed as not run, so no carry-over is stored and its cost stays.
+    for (const int http : {500, 402}) {
+        Rig rig(dir, "billing-status", ring({{"a", 0}, {"b", 0}}));
+        Double d(*rig.session, {failReply(K::SpendLimit, http), okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(!p.send(request(1000)).ok);
+        const auto l = rig.session->snapshot();
+        CHECK(l.find("a")->reservedMicros == (http == 500 ? 1000 : 0) && l.find("a")->exhausted);
+        CHECK(std::any_of(l.carryovers.begin(), l.carryovers.end(), [](const auto& c) { return c.state == "open"; }) == (http == 402));
     }
     std::printf("r6_multikey_check: OK failure_costs\n");
     return 0;
@@ -684,9 +710,67 @@ int terms(const fs::path& dir) {
     return 0;
 }
 
+// ---------------- core.r6_multikey_own_key (MG-4882) ----------------
+struct MapVault : ai::KeyVault {
+    std::map<std::string, std::string> items;
+    mg::Status put(const std::string& label, const std::string& secret) override {
+        items[label] = secret;
+        return mg::okStatus();
+    }
+    mg::Result<bool> remove(const std::string& label) override { return items.erase(label) > 0; }
+    bool has(const std::string& label) const override { return items.count(label) > 0; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const auto it = items.find(label);
+        if (it == items.end()) return std::nullopt;
+        return ai::keyHasMark(it->second, mark);
+    }
+};
+
+int ownKey(const fs::path& dir) {
+    const std::string mine = "sk-ant-test-FAKE-own-0123456789abcdefghij", other = "sk-ant-test-FAKE-other-0123456789abcdefgh";
+    const auto refused = [&](const std::string& name, ai::KeyRingLedger l, const std::string& label, int worst) -> int {
+        auto vault = std::make_shared<MapVault>();
+        vault->items = {{"k1", mine}, {"k2", mine}};
+        for (auto& k : l.keys) k.mark = ai::makeKeyMark(mine);
+        vault->items[label] = other;  // another ring stored its key under this label
+        Rig rig(dir, name, l);
+        rig.session->setKeyStore(vault);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        const auto r = p.send(request(worst));
+        CHECK(!r.ok && r.failure.code == "keyring.other_key" && r.failure.kind == ai::FailureKind::PolicyRefused && d.calls == 0);
+        CHECK(r.failure.message.find("stored under \"" + label + "\"") != std::string::npos);
+        CHECK(r.failure.message.find("isn't the one this ring added.") != std::string::npos);
+        CHECK(r.failure.message.find("sk-ant") == std::string::npos);
+        const auto s = rig.session->snapshot();
+        CHECK(s.active == "k1" && s.combinedReservedMicros() == 0 && s.rollovers.empty() && rig.journalCount() == 0 && rig.notices.empty());
+        vault->items[label] = mine;  // with the ring's own key the same request goes out
+        CHECK(p.send(request(worst)).ok && d.calls == 1);
+        return 0;
+    };
+    // The key in use, and the key a full one would hand over to.
+    if (refused("own-stay", ring({{"k1", 0}, {"k2", 0}}), "k1", 1000)) return 1;
+    if (refused("own-roll", ring({{"k1", 199'990'000}, {"k2", 0}}), "k2", 50'000)) return 1;
+    // An entry from before the check value cannot tell and works as before; a key that is gone keeps its own answer.
+    {
+        auto vault = std::make_shared<MapVault>();
+        vault->items = {{"k1", other}};
+        Rig rig(dir, "own-old", ring({{"k1", 0}}));
+        rig.session->setKeyStore(vault);
+        Double d(*rig.session, {okReply(10)});
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(1000)).ok && d.calls == 1);
+        vault->items.clear();
+        const auto r = p.send(request(1000));
+        CHECK(!r.ok && r.failure.code == "keyring.all_keys_exhausted" && d.calls == 1);
+    }
+    std::printf("r6_multikey_check: OK own_key\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs|terms <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop|failure_costs|terms|own_key <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -699,6 +783,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (mode == "hard_stop") return hardStop(dir);
     if (mode == "failure_costs") return failureCosts(dir);
     if (mode == "terms") return terms(dir);
+    if (mode == "own_key") return ownKey(dir);
     std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
     return 2;
 }

@@ -56,10 +56,14 @@ TakeReviewDialog::TakeReviewDialog(MidiRecorder* recorder, QWidget* parent) : QD
     keep_->setObjectName("takeKeep");
     keepQuantized_ = new QPushButton(tr("Keep &quantized"), this);
     keepQuantized_->setObjectName("takeKeepQuantized");
+    useArmed_ = new QPushButton(tr("&Use the armed track"), this);  // MG-5279: only when the take's own track isn't there
+    useArmed_->setObjectName("takeUseArmed");
+    useArmed_->setAutoDefault(false);
     discard_ = new QPushButton(tr("&Discard recording"), this);
     discard_->setObjectName("takeDiscard");
     buttons->addWidget(keep_);
     buttons->addWidget(keepQuantized_);
+    buttons->addWidget(useArmed_);
     buttons->addWidget(discard_);
     root->addLayout(buttons);
     keep_->setDefault(true);
@@ -68,6 +72,13 @@ TakeReviewDialog::TakeReviewDialog(MidiRecorder* recorder, QWidget* parent) : QD
     connect(strength_, &QSpinBox::valueChanged, this, &TakeReviewDialog::refresh);
     connect(keep_, &QPushButton::clicked, this, [this] { keep(false); });
     connect(keepQuantized_, &QPushButton::clicked, this, [this] { keep(true); });
+    connect(useArmed_, &QPushButton::clicked, this, [this] {
+        QString why;
+        const bool done = recorder_->useArmedTrack(&why);
+        refresh();
+        summary_->setText(done ? recorder_->statusText() : why);
+    });
+    connect(recorder_, &MidiRecorder::songChangedUnderTake, this, &TakeReviewDialog::offerArmedTrack);
     connect(discard_, &QPushButton::clicked, this, [this] {
         recorder_->discard();
         close();
@@ -101,11 +112,15 @@ void TakeReviewDialog::refresh() {
     preview_->setPlainText(lines.join('\n'));
     keep_->setEnabled(!raw.empty());
     keepQuantized_->setEnabled(!raw.empty());
+    offerArmedTrack();
 }
+
+void TakeReviewDialog::offerArmedTrack() { useArmed_->setVisible(recorder_->hasPendingTake() && !recorder_->takeTrackIsHere()); }
 
 void TakeReviewDialog::keep(bool quantized) {
     QString err;
     if (!recorder_->keep(quantized, grid(), strength(), &err)) {
+        offerArmedTrack();
         summary_->setText(tr("The recording was not kept: %1").arg(err));  // inline, so nothing modal interrupts the review
         return;
     }

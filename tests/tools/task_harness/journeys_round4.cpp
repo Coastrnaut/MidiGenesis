@@ -282,10 +282,22 @@ QString mainToken(Harness& h) {
     return snap.ok() ? QString::fromStdString(snap.value().token.str()) : QString();
 }
 
+// MG-2576: before the look for a local model the studio asks; the person presses Allow (one more click).
+bool allowLocalLook(Harness& h, QWidget*& question) {
+    if (!h.waitFor([&question] { return question != nullptr; }, 5000, QStringLiteral("the question before the look"))) return false;
+    auto* allow = question->findChild<QPushButton*>(QStringLiteral("localLookAllow"));
+    if (!allow) return h.error(QStringLiteral("another dialog instead of the question before the look")), false;
+    h.ok(QStringLiteral("asked before the look for a local model"));
+    h.step("allow_look", "click", true);
+    h.click(allow);
+    return true;
+}
+
 // Untimed: Compose with AI from the start screen through the MOCK flow (as the timed connection journeys do).
 bool connectUntimed(Harness& h, bool claude) {
     gui::StartScreenDialog* s = shellOf(h)->openStartScreen();
     if (!s) return h.setupFailed(QStringLiteral("no start screen")), false;
+    gui::findStudioAiConnection(h.studio())->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look
     s->composeAiButton()->click();
     if (claude) {
         if (!h.waitFor([&h] { return visibleChild<gui::ConnectClaudeDialog>(h.studio()) != nullptr; }, 10000, QStringLiteral("Connect Claude")))
@@ -358,18 +370,22 @@ void claudeSetup(Harness& h) {
 void claudeRun(Harness& h) {
     Ctx& c = *gClaude;
     gui::ConnectClaudeDialog* dlg = nullptr;
-    h.expectDialog([](QWidget*) {});  // the start screen
+    QWidget* question = nullptr;
+    h.ownDialog(QStringLiteral("startScreen"));
     gui::StartScreenDialog* start = nullptr;
     {
         h.step("start_screen", "menu", false);
-        h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); });
+        h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
+        h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); }, QStringLiteral("connectClaudeDialog"));
         (void)h.menu("actionStartScreen");
         if (!h.waitFor([&h] { return shellOf(h)->startScreen() && shellOf(h)->startScreen()->isVisible(); }, 5000, QStringLiteral("the start screen")))
             return;
         start = shellOf(h)->startScreen();
+        h.ownDialog(start);
         h.ok(QStringLiteral("File > Start screen..."));
         h.step("compose_ai", "click", true);
         h.click(start->composeAiButton());
+        if (!allowLocalLook(h, question)) return;
         if (!h.waitFor([&dlg] { return dlg != nullptr; }, 10000, QStringLiteral("Connect Claude (the MOCK loopback port has no model)"))) return;
         h.ok(QStringLiteral("Compose with AI: loopback probe found no model; Connect Claude opened"));
     }
@@ -415,15 +431,19 @@ void localSetup(Harness& h) {
 void localRun(Harness& h) {
     Ctx& c = *gLocal;
     gui::LocalModelOfferDialog* offer = nullptr;
-    h.expectDialog([](QWidget*) {});  // start screen
-    h.expectDialog([&offer](QWidget* w) { offer = qobject_cast<gui::LocalModelOfferDialog*>(w); });
+    QWidget* question = nullptr;
+    h.ownDialog(QStringLiteral("startScreen"));
+    h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
+    h.expectDialog([&offer](QWidget* w) { offer = qobject_cast<gui::LocalModelOfferDialog*>(w); }, QStringLiteral("localModelOfferDialog"));
     h.step("start_screen", "menu", false);
     (void)h.menu("actionStartScreen");
     if (!h.waitFor([&h] { return shellOf(h)->startScreen() && shellOf(h)->startScreen()->isVisible(); }, 5000, QStringLiteral("the start screen"))) return;
     gui::StartScreenDialog* start = shellOf(h)->startScreen();
+    h.ownDialog(start);
     h.ok(QStringLiteral("File > Start screen..."));
     h.step("compose_ai", "click", true);
     h.click(start->composeAiButton());
+    if (!allowLocalLook(h, question)) return;
     if (!h.waitFor([&offer] { return offer != nullptr; }, 10000, QStringLiteral("the local model offer"))) return;
     if (offer->useButton()->text().contains(QStringLiteral("Mock Local 27B"))) h.ok(QStringLiteral("the loaded MOCK model is offered by name"));
     else h.error(QStringLiteral("offer does not name the model: %1").arg(offer->useButton()->text()));
@@ -459,15 +479,19 @@ void fallbackSetup(Harness& h) {
 void fallbackRun(Harness& h) {
     Ctx& c = *gFallback;
     gui::ConnectClaudeDialog* dlg = nullptr;
-    h.expectDialog([](QWidget*) {});  // start screen
-    h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); });
+    QWidget* question = nullptr;
+    h.ownDialog(QStringLiteral("startScreen"));
+    h.expectDialog([&question](QWidget* w) { question = w; }, QStringLiteral("localLookQuestion"));  // MG-2576: may it look for a local model?
+    h.expectDialog([&dlg](QWidget* w) { dlg = qobject_cast<gui::ConnectClaudeDialog*>(w); }, QStringLiteral("connectClaudeDialog"));
     h.step("start_screen", "menu", false);
     (void)h.menu("actionStartScreen");
     if (!h.waitFor([&h] { return shellOf(h)->startScreen() && shellOf(h)->startScreen()->isVisible(); }, 5000, QStringLiteral("the start screen"))) return;
     gui::StartScreenDialog* start = shellOf(h)->startScreen();
+    h.ownDialog(start);
     h.ok(QStringLiteral("File > Start screen..."));
     h.step("compose_ai", "click", true);
     h.click(start->composeAiButton());
+    if (!allowLocalLook(h, question)) return;
     if (!h.waitFor([&dlg] { return dlg != nullptr; }, 10000, QStringLiteral("Connect Claude"))) return;
     h.ok(QStringLiteral("Connect Claude opened"));
     h.step("paste_key", "keys", false);

@@ -49,7 +49,9 @@ std::vector<Failure> sidecarCheck(const Case& c, const std::vector<std::pair<Ent
         std::set<std::string> seen{cur->noteId};
         const SideRecord* at = cur;
         int steps = 0;
-        while (!at->parent.empty() && steps++ <= kMaxDepth) {
+        while (!at->parent.empty()) {
+            if (++steps > kMaxDepth)  // FR-011
+                throw Q10Refusal("ne5.bounds", "more than 32 sidecar parents in a row in " + c.song.id);
             auto p = byId.find(at->parent);
             if (p == byId.end()) {
                 fail("missing_parent", e.window, e.noteId, "parent " + at->parent + " not found");

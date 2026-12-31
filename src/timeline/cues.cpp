@@ -3,9 +3,11 @@
 
 #include <algorithm>
 #include <map>
+#include <utility>
 
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/lanes.h"
+#include "midigenesis/timeline/status_words.h"
 
 namespace mg::tl {
 
@@ -70,10 +72,14 @@ std::vector<CueState> cueCatalog(const roll::TrackPalette& p, roll::Theme t) {
     out.push_back({CueCategory::Layer, "timeline.lane_selection", "unselected", Outline::None, FillPattern::Solid, ""});
     out.push_back({CueCategory::Layer, "timeline.lane_selection", "selected", Outline::Thin, FillPattern::Solid, ""});
     out.push_back({CueCategory::Layer, "timeline.lane_selection", "active", Outline::Thick, FillPattern::Solid, ""});
-    // MG-444 overlay statuses: the stored words themselves.
-    for (const char* w : {"queued", "running", "waiting_review", "staged", "approved", "rejected", "interrupted", "uncertain", "candidate"})
-        out.push_back({CueCategory::Proposal, "overlay.status", w, Outline::None, FillPattern::Solid, w});
-    out.push_back({CueCategory::Proposal, "overlay.status", "stale", Outline::None, FillPattern::Solid, "stale: staged"});
+    // MG-444 overlay statuses (the stored words themselves) and, since MG-5345, the approvals list.
+    auto words = [&](const char* surface, std::string state, std::string text) {
+        out.push_back({CueCategory::Proposal, surface, std::move(state), Outline::None, FillPattern::Solid, std::move(text)});
+    };
+    for (const std::string_view w : kOverlayStatusWords) words("overlay.status", std::string(w), std::string(w));
+    words("overlay.status", "stale", "staged" + std::string(kOlderVersionWords));  // last in its row: the longest text
+    words("approvals.status", "waiting", std::string(kApprovalWaitingWords));
+    words("approvals.status", "stale", std::string(kApprovalStaleWords));
     return out;
 }
 

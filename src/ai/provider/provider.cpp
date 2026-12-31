@@ -7,6 +7,12 @@
 
 namespace mg::ai {
 
+std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req) {
+    if (const Status st = req.lastCheck ? req.lastCheck() : okStatus(); !st.ok())
+        return makeFailure(FailureKind::PolicyRefused, st.error().code, st.error().message);
+    return std::nullopt;
+}
+
 std::string providerKindName(ProviderKind k) {
     switch (k) {
         case ProviderKind::LocalCompatible: return "local-compatible";
@@ -39,6 +45,22 @@ ProviderCapabilities claudeCapabilities() {
     c.requiresCredential = true;
     c.requiresConsent = true;
     return c;
+}
+
+bool mayCharge(const ModelProvider& p) {
+    const auto c = p.capabilities();
+    return !p.isMock() && (c.remote || c.requiresCredential || c.kind == ProviderKind::Claude);
+}
+
+std::string answerForThePerson(const StructuredResponse& r) {
+    std::string out = r.text.empty() ? r.refusedText : r.text;
+    for (const auto& call : r.toolCalls) addToolCallWords(out, call.name, call.input.dump());
+    return out;
+}
+
+void addToolCallWords(std::string& words, std::string_view name, std::string_view input) {
+    if (!words.empty()) words += "\n\n";
+    words.append(name).append("\n").append(input);
 }
 
 StopReason parseStopReason(std::string_view v) {
@@ -211,6 +233,7 @@ StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f) {
     r.providerName = p.name();
     r.providerKind = p.capabilities().kind;
     r.isMock = p.isMock();
+    r.usage = f.usage;
     r.failure = std::move(f);
     return r;
 }
@@ -262,6 +285,8 @@ std::optional<Error> privateWords(const StructuredRequest& req) {
 StructuredResponse PrivateGateProvider::send(const StructuredRequest& req) {
     if (auto no = privateFailure(req.content)) return failedResponse(*this, std::move(*no));
     if (auto no = privateWords(req)) return failedResponse(*this, makeFailure(FailureKind::PolicyRefused, no->code, no->message));
+    if (last_)
+        if (auto no = refusedAtLast(req)) return failedResponse(*this, std::move(*no));
     return inner_.send(req);
 }
 
@@ -287,6 +312,10 @@ ProviderResponse ModelPlanProvider::complete(const std::string& system, const st
     out.model = r.model.empty() ? model_ : r.model;
     out.error = r.ok ? std::string() : describeFailure(r.failure);
     out.sent = r.ok || !failedBeforeSending(r.failure);  // MG-4051
+    if (endsPlanWithoutFallback(r.failure.code)) {  // MG-4883, MG-4707
+        out.locked = r.failure.message;
+        out.lockedCode = r.failure.code;
+    }
     return out;
 }
 

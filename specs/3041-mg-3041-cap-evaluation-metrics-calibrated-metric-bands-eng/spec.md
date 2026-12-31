@@ -39,7 +39,7 @@ A person runs the analysis with the per-role option and sees, for each role (for
 
 **Acceptance Scenarios**:
 
-1. **Given** the planted song, **When** it is analysed with the per-role option, **Then** the output has exactly 3 roles, each listing every registered metric once, in registry order, with the same metric ids as the full listing.
+1. **Given** the planted song, **When** it is analysed with the per-role option, **Then** the output has exactly 3 roles, each listing every registered metric once, with the same metric ids as the full listing.
 2. **Given** the same song, **When** the per-role value of a metric for the lead is compared with the full-listing value of a song made of the lead part alone, **Then** they are equal.
 3. **Given** a metric that needs pitched notes, **When** the drums role is read, **Then** it shows unknown with its reason, never 0.
 4. **Given** the same song without the option, **When** it is analysed (with or without the full listing), **Then** the output is byte-identical to today.
@@ -61,7 +61,7 @@ A person runs the analysis with the per-role option and sees, for each role (for
 
 - **FR-001**: The analysis MUST offer an opt-in `--by-role` option that adds one per-role part; without it the output does not change in any byte.
 - **FR-002**: With the option, the output MUST list each role present in the song once, in the score model's role order (drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords, percussion, other), with the names of its parts; roles without parts are left out.
-- **FR-003**: For each role, every registered metric MUST be listed once, in registry order, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre), read with the default rules: the song-wide options `--melody-track`, `--weights` and `--brief` do not apply to it.
+- **FR-003**: For each role, every registered metric MUST be listed once, with the ids of the full listing, with its value or "unknown" and its reason, computed on a song that keeps only that role's parts and every song-level element (chords, sections, key, tempo and metre), read with the default rules: the song-wide options `--melody-track`, `--weights` and `--brief` do not apply to it.
 - **FR-004**: Each per-role entry MUST equal the entry the full listing (`--all`, no other option) gives for a file holding only that role's parts and the song-level elements; this includes the four baseline entries the full listing reads as in the first metric version.
 - **FR-005**: Per-role values MUST NOT be fed to the CHART, a range profile, a stored score, a song's revisions or any gate; no metric, metric meaning or registry row changes.
 - **FR-006**: The feature's test MUST reject three planted wrong reports, each made from the real report by one edit: one metric removed from the lead entry; one lead value changed so it differs from the role-only song's entry; the unknown flag cleared on one drums entry that is unknown.

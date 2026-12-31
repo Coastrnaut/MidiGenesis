@@ -182,6 +182,66 @@ int run() {
         CHECK(get(d / "again.mid") == get(d / "attempt-1" / "song.mid") && checkRecord(d.string()).problems.empty());
     }
 
+    // MG-3657 FR-017: a post-step with any path into the closed evidence folder is refused before anything is read or written.
+    // The name is put together here; nothing at that place is made or read.
+    const fs::path guarded = root / "guarded";
+    const std::string closed = (guarded / "out" / (std::string("r6-") + "hold" + "out") / "x.txt").string();
+    using Post = mg::orch::factory::PostOptions;
+    const std::vector<std::pair<const char*, void (*)(Post&, const std::string&)>> places = {
+        {"reply", [](Post& p, const std::string& c) { p.reply = c; }},
+        {"song folder", [](Post& p, const std::string& c) { p.songDir = c; }},
+        {"catalogue", [](Post& p, const std::string& c) { p.catalogues = {c}; }},
+        {"parent chart", [](Post& p, const std::string& c) { p.parentChart = c; }},
+        {"binding", [](Post& p, const std::string& c) { p.parentChart = p.reply; p.binding = c; }},
+        {"coverage receipt", [](Post& p, const std::string& c) { p.parentChart = p.reply; p.coverage = c; }},
+        {"pin", [](Post& p, const std::string& c) { p.pins = {{"extra", c}}; }}};
+    put(root / "reply.txt", chartText);
+    for (const auto& [place, set] : places) {
+        const fs::path d = root / "guard-song";
+        fs::remove_all(d);
+        CHECK(writeHeader(d.string(), header()));
+        before = snapshot(d);
+        Post post;
+        post.reply = (root / "reply.txt").string();
+        post.songDir = d.string();
+        post.dialect = chart::Dialect::Funk;
+        set(post, closed);
+        const auto refused = mg::orch::factory::postReply(post);
+        if (refused || refused.error().code != "factory.holdout_path" || snapshot(d) != before || fs::exists(guarded)) {
+            std::printf("factory_rebuild_check: FAIL the %s is not guarded: %s\n", place, refused ? "posted" : refused.error().code.c_str());
+            return 1;
+        }
+    }
+    // MG-3657 FR-018: a likeness exemption clears the hold up to a riff likeness of 0.90 and not above it, and stays listed.
+    {
+        const fs::path d = root / "likeness";
+        CHECK(writeHeader(d.string(), header()));
+        Post post;
+        post.reply = (root / "reply.txt").string();
+        post.songDir = d.string();
+        post.dialect = chart::Dialect::Funk;
+        CHECK(mg::orch::factory::postReply(post));
+        EventInput exempt = who("override", {}, "the pair is meant to be alike");
+        exempt.data["rule"] = "factory.likeness.riff";
+        exempt.data["attempt"] = 1;
+        CHECK(appendEvent(d.string(), exempt));
+        Json record = Json::parse(get(d / "attempt-1" / "post.json")).value();
+        for (const double likeness : {0.90, 0.91}) {
+            Json reason = Json::object();
+            reason["code"] = "factory.likeness.riff";
+            reason["value"] = likeness;
+            Json reasons = Json::array();
+            reasons.push(reason);
+            record["reasons"] = reasons;
+            put(d / "attempt-1" / "post.json", record.dump(1));
+            const auto state = mg::orch::factory::songState(d.string());
+            CHECK(state && state.value()["overrides"].asArray().size() == 1);
+            const bool cleared = likeness <= 0.90;
+            CHECK(state.value()["reasons"].asArray().size() == (cleared ? 0u : 1u));
+            CHECK(state.value()["state"].asString() == (cleared ? "ready" : "held"));
+        }
+    }
+
     // Run decisions (US3).
     const fs::path run = root / "run";
     EventInput d1 = who("decision", {}, "owner set the likeness guard");

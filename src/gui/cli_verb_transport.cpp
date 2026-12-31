@@ -3,15 +3,16 @@
 
 #include <QApplication>
 #include <QDir>
-#include <QFile>
 #include <QMetaObject>
 #include <QThread>
 
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/record_append.h"
 
 namespace mg::gui {
 
@@ -28,6 +29,11 @@ void CliRouteVerbTransport::setProject(const std::string& projectId, const QStri
     projectDir_ = projectDir;
 }
 
+void CliRouteVerbTransport::setSongStored(bool stored) {
+    std::lock_guard lock(m_);
+    songStored_ = stored;
+}
+
 std::string CliRouteVerbTransport::projectId() const {
     std::lock_guard lock(m_);
     return projectId_.empty() ? std::string("studio-song") : projectId_;
@@ -42,6 +48,16 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    bool newSong = false;  // ruling 488: read with the project, at the start of this send
+    {
+        std::lock_guard lock(m_);
+        newSong = !songStored_;
+    }
+    if (const auto held = qt::cliAnswerHold(projectDir(), newSong)) {  // MG-4707 FR-002: before the record of rights and the preview
+        out.failureCode = held->code;
+        out.failureText = held->message;
+        return out;
+    }
     if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before the record of rights and the preview
         out.failureCode = no->code;
         out.failureText = no->message;
@@ -55,12 +71,18 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (request.material.imported()) {
         // MG-3449: the person's Yes is recorded with this request in the project folder, before the preview opens.
         const std::filesystem::path dir(projectDir().toStdWString());
-        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString()); !s.ok()) {
+        if (auto s = ai::sendrights::appendRecord(dir, request.material, *request.rights, label().toStdString(), kWindowRecordWait); !s.ok()) {
             out.failureCode = s.error().code;
             out.failureText = s.error().message;
             return out;
         }
     }
+    if (request.lastCheck)  // MG-4805: a Cancel before this window opened, or a song that changed: no preview for a send that cannot go
+        if (const Status look = request.lastCheck(); !look.ok()) {
+            out.failureCode = look.error().code;
+            out.failureText = look.error().message;
+            return out;
+        }
     // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
     auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text,
                              request.content);
@@ -71,19 +93,26 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     std::optional<qt::CliSendOutcome> o;
     std::string refused, refusedText;
+    p.value().lastCheck = request.lastCheck;  // MG-4805
+    p.value().answerKeptBesideSongs = newSong;
     {
-        CliSendPreviewDialog dialog(*route_, p.value(), QApplication::activeWindow());
-        dialog_ = &dialog;
+        // MG-4936: the window has a parent, which may go first and take it along; so it isn't on the stack, and its outcome is
+        // read from what it shares.
+        dialog_ = new CliSendPreviewDialog(*route_, p.value(), asking_ ? asking_.data() : QApplication::activeWindow());
+        const auto shared = dialog_->sharedOutcome();
+        dialog_->setLastCheck(request.lastCheck);  // MG-4740
         if (runner_) {
-            o = runner_(dialog);
+            o = runner_(*dialog_);
         } else {
-            QObject::connect(&dialog, &CliSendPreviewDialog::sendFinished, &dialog, &QDialog::accept);
-            dialog.exec();
-            o = dialog.outcome();
+            QObject::connect(dialog_, &CliSendPreviewDialog::sendFinished, dialog_, &QDialog::accept);
+            dialog_->exec();
         }
-        refused = dialog.refusedCode().toStdString();
-        refusedText = dialog.statusText().toStdString();
-        dialog_ = nullptr;
+        if (dialog_) {
+            refused = dialog_->refusedCode().toStdString();
+            refusedText = dialog_->statusText().toStdString();
+            delete dialog_.data();
+        }
+        if (!runner_) o = *shared;  // a send that had begun is here, however the window went
     }
     if (!o && !refused.empty()) {  // closed after the guard refused Send: the refusal is the outcome; nothing started
         out.failureCode = refused;
@@ -92,12 +121,24 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     if (!o) {  // closed without sending: nothing started
         out.cancelled = true;
+        out.callNote = QObject::tr("The window was closed before Send, so this request was not sent.").toStdString();  // MG-4865
         return out;
     }
     const auto& r = *o;
+    if (r.decision.code == "cli.settings.unreadable") (void)route_->load();  // MG-4793: from now on the window shows it as off
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
+    if (r.callRecordLost) {  // MG-4774: said beside the result; the answer stays
+        const bool answer = !r.response.text.empty() || !r.keptReply.empty();
+        out.repeatsNote += std::string(out.repeatsNote.empty() ? "" : " ") +
+                           (answer ? "The answer is here, but the record of this call couldn't be saved." : "The record of this call couldn't be saved.");
+    }
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
+    if (!r.started && r.decision.code == qt::kCliStoppedBeforeStart) {  // MG-4805: the person's Stop
+        out.cancelled = true;
+        out.callNote = QObject::tr("The send was stopped before Claude Code started, so this request was not sent.").toStdString();  // MG-4936
+        return out;
+    }
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
         out.failureText = r.decision.message;
@@ -106,6 +147,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.requestLeft = true;  // MG-4784: the program ran; whether it had sent by then can't be seen here
         // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
         if (const auto hold = route_->networkHold(); hold) {
             out.failureCode = "route.cli.stopped_by_settings";
@@ -116,10 +158,15 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();
+        QString note = QObject::tr("Call %1 was started with Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
+        if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
+            note += QLatin1Char(' ') + QObject::tr("What Claude Code had written so far is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
+        out.callNote = note.toStdString();
         return out;
     }
     out.ok = r.response.ok;
-    out.reply = r.response.text;
+    // MG-4612: no file holds the words of a denied answer, so the panel shows them, as for the Claude API; never used
+    out.reply = r.response.isolationDenied ? r.response.refusedText : r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
     out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
@@ -152,8 +199,8 @@ VerbSendResult CliRouteVerbTransport::send(const ai::verbs::VerbRequest& request
 }
 
 void CliRouteVerbTransport::cancel() {
-    if (dialog_ && QThread::currentThread() == qApp->thread()) {
-        if (route_->sending()) dialog_->pressStop();
+    if (QThread::currentThread() == qApp->thread() && dialog_) {
+        if (dialog_->sendRuns()) dialog_->pressStop();  // MG-4936: also before Claude Code has started
         else dialog_->reject();
         return;
     }
@@ -174,11 +221,9 @@ void CliRouteVerbTransport::recordOutcome(const ai::verbs::VerbOutcome& o) {
     j["scope_leak"] = o.code == "regen.outside_scope";
     const QString folder = qt::CliStudioRoute::providerFolder(projectDir());
     QDir().mkpath(folder);
-    QFile f(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")));
-    if (f.open(QIODevice::Append)) {
-        const std::string line = j.dump() + "\n";
-        f.write(line.data(), static_cast<qint64>(line.size()));
-    }
+    RecordAppendOptions wait;
+    wait.lockWait = std::chrono::seconds(2);  // this runs in the window's own thread
+    (void)appendRecordLine(std::filesystem::path(QDir(folder).filePath(QStringLiteral("outcomes.jsonl")).toStdWString()), j.dump(), wait);  // MG-4774
 }
 
 void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString dataDir, CliRouteVerbTransport::PreviewRunner runner) {
@@ -188,7 +233,7 @@ void installCliVerbTransport(std::shared_ptr<qt::CliStudioRoute> route, QString 
     VerbRoute r;
     r.chosen = [weak] {
         auto rt = weak.lock();
-        return rt && rt->state().chosen;
+        return rt && rt->chosenOrUnknown();  // MG-4793: with an unreadable settings file the API does not take its place
     };
     r.transport = [weak, dataDir, runner]() -> std::shared_ptr<VerbTransport> {
         auto rt = weak.lock();

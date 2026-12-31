@@ -208,11 +208,55 @@ MG_TEST_MAIN(refused_plan_check) {
         auto view = planner.attempt(refused).take();
         DurableSessionConfig cfg;
         cfg.branch = "main";
-        auto adopted = planner.adoptAndStart(refused, *view->draft, cfg, sessions, TaskActor::user());
+        auto adopted = planner.adoptAndStart(refused, *view->draft, cfg, sessions, TaskActor::user(), true);
         RP_CHECK(adopted.ok());
         RP_CHECK(!adopted.value().provenance.edited && adopted.value().provenance.personRepaired);
         auto pv = planner.provenanceOf(adopted.value().start.record.id).take();
         RP_CHECK(pv && pv->personRepaired && pv->draftHash == repairedHash);
+        ++scenarios;
+    }
+
+    // ---- MG-5293 "5293 repair": a failed attempt with a kept text takes the person's repair ----
+    {
+        ws::MemoryWorkspaceStore st;
+        auto own = ws::WorkspaceService::create(st, "failed-plan", ids).take();
+        SongSessionPlanner pl(own, ids, StepClock{});
+        const std::string half = good.substr(0, good.size() / 2);
+        const auto run = [&](bool keep) -> std::string {  // one request that breaks off after half of the plan
+            pl.setKeepUnusedText(keep);
+            auto ask = pl.begin(base, "brief-hash", PlanProviderLabel{"scripted-planner", "claude", "m", true});
+            if (!ask.ok()) return {};
+            ai::StructuredResponse r;
+            r.failure = ai::makeFailure(ai::FailureKind::Network, "transport.closed", "scripted failure");
+            r.refusedText = half;
+            const auto step = pl.receive(ask.value(), r);
+            return step.ok() && step.value().status == LlmPlanStatus::ProviderFailed ? ask.value().attempt : std::string();
+        };
+        const std::string without = run(false), kept = run(true);
+        RP_CHECK(!without.empty() && !kept.empty());
+        auto no = pl.repairRefused(without, good, base, TaskActor::user());
+        RP_CHECK(!no.ok() && no.error().code == "orch.llmplan.not_refused");
+        auto agent = pl.repairRefused(kept, good, base, TaskActor::agent("lead_composer"));
+        RP_CHECK(!agent.ok() && agent.error().code == "orch.llmplan.not_permitted");
+        {  // stored as a local draft that the result event names, which is what a portable archive leaves out
+            RP_CHECK(pl.attempt(kept).take()->refusedMglHash == ws::contentHash(ws::BlobKind::Draft, half));
+            auto rd = std::move(st.read()).take();
+            int named = 0;
+            for (const auto& e : rd->events(100000).value())
+                if (e.kind == kLlmPlanResultEvent && e.payload.find(std::string("\"") + kLocalOnlyDraftField + "\":\"" + ws::contentHash(ws::BlobKind::Draft, half)) != std::string::npos) ++named;
+            RP_CHECK(named == 1);
+        }
+        const std::string edit = "MGL 1\nCOMPOSITION \"Broken\"\nTEMPO 100\nSECTION A EIGHT\n";
+        auto still = pl.repairRefused(kept, edit, base, TaskActor::user());
+        RP_CHECK(still.ok() && still.value().status == LlmPlanStatus::ProviderFailed && still.value().failureCode == "transport.closed" && !still.value().reasons.empty());
+        auto h = pl.attempt(kept).take();
+        RP_CHECK(h && h->status == LlmPlanStatus::ProviderFailed && h->failureCode == "transport.closed" && h->refusedMgl == edit && h->repairs == 1);
+        RP_CHECK(h->reasons == still.value().reasons && planTextCanBeRepaired(*h));
+        auto done = pl.repairRefused(kept, good, base, TaskActor::user());
+        RP_CHECK(done.ok() && done.value().status == LlmPlanStatus::Proposed && done.value().provenance.personRepaired);
+        h = pl.attempt(kept).take();
+        RP_CHECK(h && h->status == LlmPlanStatus::Proposed && h->mgl == good && h->repairs == 2 && !planTextCanBeRepaired(*h));
+        RP_CHECK(countEvents(st, kLlmPlanRequestEvent) == 2);  // nothing more was asked
         ++scenarios;
     }
 

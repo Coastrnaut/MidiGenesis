@@ -5,6 +5,7 @@
 // budgets in the workspace provider budget ledger (MG-485). Exit codes from the one R6-061 table.
 #include "studio_provider.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <optional>
 #include <ostream>
@@ -16,6 +17,7 @@
 #include "studio_audit_file.h"
 #include "studio_proposal_records.h"
 
+#include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
@@ -675,13 +677,14 @@ R cmdProviderSend(Invocation& inv) {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
     };
+    const auto whyNot = [&](const Error& e) { return save.cause ? save.cause->message : e.message; };  // the file is named beside it
     if (!d.ok()) {
         // MG-4363 FR-007: when a reply arrived (cut or prose), a run file that could not be written wins: the error names
         // the file and the reason and ends with exit 3; the reply is still shown and the provider's error follows.
         const bool replyArrived = inv.arrived && !inv.arrived->replies.empty();
         std::optional<Error> runFileFailed;
         if (auto w = writeManifest(manifestOnError); !w.ok()) {
-            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message + "); "};
+            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + whyNot(w.error()) + "); "};
             else inv.warnings.push_back("the run manifest was not written: " + w.error().code);
         }
         const auto failWith = [&](const std::string& note) {
@@ -708,7 +711,7 @@ R cmdProviderSend(Invocation& inv) {
     if (j["sent"].asBool()) j["reply"] = d->reply;
     auto w = writeManifest(d->manifest);
     if (!w.ok())  // MG-4363: the reply is not in a result yet, so the runner returns it with this error
-        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message +
+        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + whyNot(w.error()) +
                                            "); the reply is returned with this error and nothing was resent"});
     if (j["sent"].asBool() && inv.arrived) inv.arrived->markInResult();
     if (out.isString()) j["output"] = w.value();
@@ -836,6 +839,103 @@ R cmdConsentRecord(Invocation& inv) {
     j["flag"] = "--i-agree";
     j["actor"] = "cli";
     j["recorded_at"] = ws::formatUtc(at);
+    return j;
+}
+
+using WhenHeld = ws::ConsentStoreFile::WhenHeld;
+
+// MG-4365: what `studio consent withdraw` found of one kind; count: nothing when it can't be known.
+struct WithdrawnKind {
+    const char* kind;
+    std::optional<int> count;
+    std::string words;  // for the sentence, with its number when known
+};
+
+std::string songsFor(std::optional<int> n, const char* what) {
+    if (!n) return std::string("the songs for ") + what;
+    return std::to_string(*n) + (*n == 1 ? " song for " : " songs for ") + what;
+}
+
+// The kinds of consents that count in this consent place, before a withdrawal. The approvals of song batches lie in the
+// folders of the batches and can't be counted from here.
+std::vector<WithdrawnKind> consentsThatCount(const ws::ConsentStoreFile& store, WhenHeld held) {
+    std::optional<int> providers, songs;
+    if (const auto s = store.load(held); s.ok()) {
+        providers = songs = 0;
+        for (const auto& g : s.value().grants) ++*(g.kind == "provider" ? providers : songs);
+    }
+    std::optional<int> verbs = 0, code = 0;
+    const auto add = [](std::optional<int>& sum, std::optional<int> n) { sum = sum && n ? std::optional<int>(*sum + *n) : std::nullopt; };
+    std::set<std::filesystem::path> folders{store.path().parent_path().lexically_normal()};
+    if (!ws::consentPlaceIsGiven()) folders.insert(ws::studioDataFolder().lexically_normal());  // a given place stands alone
+    for (const auto& f : folders) {
+        add(verbs, ai::apiroute::countConsents(f / "claude-api", store.path()));
+        add(code, ws::countClaudeCodeConsents(f / "claude-cli" / "cli-route.json", store.path()));
+    }
+    const auto number = [](std::optional<int> n) { return n ? std::to_string(*n) + " " : std::string("those "); };
+    std::vector<WithdrawnKind> all{{"provider", providers, number(providers) + "for AI providers"},
+                                   {"mock_replay", songs, number(songs) + "for mock and replay"},
+                                   {"ai_verbs", verbs, songsFor(verbs, "the AI verbs")},
+                                   {"claude_code", code, songsFor(code, "Claude Code")}};
+    std::erase_if(all, [](const WithdrawnKind& k) { return k.count == 0; });
+    return all;
+}
+
+R cmdConsentWithdraw(Invocation& inv) {
+    ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+    // Counting comes first, so it doesn't wait: another program that has the file in use must not delay the withdrawal.
+    const auto kinds = consentsThatCount(store, inv.dryRun ? WhenHeld::Wait : WhenHeld::GiveUp);
+    ws::ConsentStoreFile::Withdrawn done;
+    if (!inv.dryRun) done = store.withdraw(ws::Withdrawal::all("cli"));
+    if (!done.stored.ok())
+        return failJ("studio.consent.withdrawal_not_stored",
+                     "The withdrawal was not stored: " + done.stored.error().message +
+                         (done.cleared.ok() ? ". The consents for AI providers and for mock and replay were removed; those for the AI verbs, for Claude "
+                                              "Code and for song batches still count."
+                                            : ". Your consents still count.") +
+                         " When the cause is gone, run the command again.");
+    std::string list;
+    Json found = Json::array();
+    for (const auto& k : kinds) {
+        list += k.words + ", ";
+        Json e = Json::object();
+        e["kind"] = k.kind;
+        if (k.count) e["count"] = Json(static_cast<std::int64_t>(*k.count));
+        found.push(e);
+    }
+    Json batch = Json::object();
+    batch["kind"] = "song_batch";
+    found.push(batch);
+    std::string text;
+    if (inv.dryRun)
+        text = "Nothing was withdrawn (dry run). The command would take back: " + list + "and every approved song batch.";
+    else if (kinds.empty())
+        text = "There was no consent to withdraw. Approvals of song batches, if there are any, no longer count.";
+    else
+        text = "All consents were withdrawn: " + list + "and every approved song batch. The next request asks again. A request that is already on "
+               "its way in another program is not stopped.";
+    Json notStored = Json::array();
+    if (!done.cleared.ok()) {
+        const std::string reason = std::string(ws::kConsentStoreFileName) + ": " + done.cleared.error().message;
+        const auto stayed = store.loadWithoutWithdrawals(WhenHeld::GiveUp);
+        const auto has = [&](const char* kind) {
+            return !stayed.ok() || std::any_of(stayed.value().grants.begin(), stayed.value().grants.end(), [&](const ws::ConsentGrant& g) { return g.kind == kind; });
+        };
+        for (const auto& [kind, what, words] : {std::tuple("provider", "provider", "AI providers"), std::tuple("song", "mock_replay", "mock and replay")}) {
+            if (!has(kind)) continue;
+            Json e = Json::object();
+            e["what"] = what;
+            e["reason"] = reason;
+            notStored.push(e);
+            text += std::string(" Old entries for ") + words + " could not be removed: " + reason +
+                    ". This version no longer uses them; an older version of MidiGenesis might.";
+        }
+    }
+    Json j = Json::object();
+    j["withdrawn"] = !inv.dryRun;
+    j["kinds"] = found;
+    j["not_stored"] = notStored;
+    j["text"] = text;
     return j;
 }
 
@@ -1315,6 +1415,23 @@ void addProviderCommands(Registry& r) {
                      "a song of your own has no rights question (studio.rights.not_imported)"},
                     {{"studio", "consent", "rights", "--project", "{project}", "--json"}, 2, "without --answer or --clear nothing is recorded"}},
                    {"recorded", "cleared"})));
+    CommandRow withdraw = row("consent withdraw", "take back every consent of this consent place, the same as Revoke all in the window: AI providers, mock and replay, "
+              "the songs' consents for the AI verbs and for Claude Code, and every approved song batch; asks nothing, needs no song and contacts nobody", false, false,
+              {0, 1, 2, 8}, cmdConsentWithdraw,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
+                   R"({"type": "object", "required": ["withdrawn", "kinds", "not_stored", "text"], "properties": {
+                       "withdrawn": {"type": "boolean", "description": "true only when the withdrawal is safely stored"},
+                       "kinds": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {
+                         "kind": {"type": "string", "enum": ["provider", "mock_replay", "ai_verbs", "claude_code", "song_batch"]},
+                         "count": {"type": "integer", "description": "missing where it can't be known"}}}},
+                       "not_stored": {"type": "array", "items": {"type": "object", "required": ["what", "reason"], "properties": {
+                         "what": {"type": "string"}, "reason": {"type": "string"}}}},
+                       "text": {"type": "string"}}})",
+                   "write", {{{"studio", "consent", "withdraw", "--dry-run", "--json"}, 0, "show what would be withdrawn; without --dry-run it is withdrawn"}}), true);
+    withdraw.printsText = true;
+    withdraw.details = "A window that was started with a settings file of its own has its own consent place; use Revoke all in that window. The approvals of song "
+                       "batches can't be counted from here. A request that is already on its way in another program is not stopped.";
+    r.add(std::move(withdraw));
     r.add(row("budget show", "budget sessions of the song with limits, usage and attempts by state", false, false, {0, 1, 2, 3, 4, 5, 7, 9},
               cmdBudgetShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {

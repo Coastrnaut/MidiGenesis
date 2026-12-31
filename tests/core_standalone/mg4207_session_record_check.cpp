@@ -9,6 +9,7 @@
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/transcripts.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -295,6 +296,52 @@ int removingRecordsTakesBothKindsAndNoMusic() {
 
 }  // namespace
 
+// MG-4704 (FR-006, FR-007): a proposal's author round-trips; a record saved before it loads with no author; a malformed
+// author refuses with ws.session.field.
+int proposalAuthorKeptAndOldRecordsLoad() {
+    SessionRecord r;
+    r.origin = "brief";
+    SessionProposalRecord p;
+    p.id = "p1";
+    p.role = "bass_specialist";
+    p.status = "staged";
+    p.author = SessionAuthor{"offline_engine", "", "", false};
+    r.proposals.push_back(p);
+    p.id = "p2";
+    p.author = SessionAuthor{"provider", "claude", "opus", true};
+    r.proposals.push_back(p);
+    p.id = "p3";
+    p.author.reset();
+    r.proposals.push_back(p);
+    mg::Json j = sessionRecordToJson(r);
+    CHECK(!j["proposals"].asArray()[2].contains("author"));  // written only when known
+    auto back = sessionRecordFromJson(mg::Json::parse(j.dump()).value());
+    CHECK(back.ok() && back->proposals.size() == 3);
+    CHECK(back->proposals[0].author == r.proposals[0].author && back->proposals[1].author == r.proposals[1].author);
+    CHECK(!back->proposals[2].author);
+    const auto replaced = [&](const std::string& from, const std::string& to) {
+        std::string text = j.dump();
+        const auto at = text.find(from);
+        if (at == std::string::npos) return std::string();
+        return text.replace(at, from.size(), to);
+    };
+    for (const auto& [from, to] : {std::pair<std::string, std::string>{"\"offline_engine\"", "\"robot\""}, {"true", "\"yes\""}}) {
+        const std::string text = replaced(from, to);
+        CHECK(!text.empty());
+        auto refused = sessionRecordFromJson(mg::Json::parse(text).value());
+        CHECK(!refused.ok() && refused.error().code == "ws.session.field");
+    }
+    // Judge 2026-12-26: a model name above 128 bytes is cut when written, at a whole character; the record still loads.
+    SessionRecord longName = r;
+    std::string model(126, 'm');
+    model += "\xC3\xA9\xC3\xA9";  // two 2-byte characters across the limit
+    longName.proposals[1].author = SessionAuthor{"provider", std::string(200, 'p'), model, false};
+    auto loaded = sessionRecordFromJson(mg::Json::parse(sessionRecordToJson(longName).dump()).value());
+    CHECK(loaded.ok() && loaded->proposals.size() == 3 && loaded->proposals[1].author);
+    CHECK(loaded->proposals[1].author->model == std::string(126, 'm') + "\xC3\xA9" && loaded->proposals[1].author->provider.size() == 128);
+    return 0;
+}
+
 MG_TEST_MAIN(mg4207_session_record_check) {
     try {
         if (keptTextIsRedactedAndAnswerHasToolLines()) return 1;
@@ -303,6 +350,7 @@ MG_TEST_MAIN(mg4207_session_record_check) {
         if (authorCarriesItsOwnExchangeOnly()) return 1;
         if (openOnUsePortsOpenPerCall()) return 1;
         if (removingRecordsTakesBothKindsAndNoMusic()) return 1;
+        if (proposalAuthorKeptAndOldRecordsLoad()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         return 1;

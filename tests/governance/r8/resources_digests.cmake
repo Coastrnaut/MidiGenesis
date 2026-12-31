@@ -57,6 +57,22 @@
 # Re-pinned for MG-4341: Edit > Private parts (action:actionPrivateParts, Alt+E, I) and its dialog (dialog:PrivateMarksDialog).
 # with the other rows that came to main and to gate 2 since then. Earlier value of resources/ux/ia-catalogue.json:
 #   f0830c6df6456c88336b66c08b473ddc9fd765f358accbce857fcb9781922f4a
+# Re-pinned for MG-4802: Generate > Kept AI plans (action:actionKeptPlans, Alt+G, K) and its window (dialog:KeptPlansWindow).
+# Earlier value of resources/ux/ia-catalogue.json:
+#   e87500d61da9a981c655af44323f920a367be8719784d943862b3b7542c1e0e7
+# Re-pinned for MG-4843: Generate > Use the composed song (action:actionUseComposedSong, Alt+G, U). Earlier value:
+#   b20a7044fa24f4979d856752fb9c8242f6b5f516e7e70bfe7d988b071fd371d1
+# Re-pinned for MG-2422, MG-4850 and MG-4866: menu and window letters as the windows have them; the closing question "A factory run is
+# going" is gone. Earlier value:
+#   285205fb9ea1879f7ce3f075b2006e8fd8aa2fccb42db54d20ca3307f77c4429
+# Re-pinned: the settings window covers the window that chooses the folder for new songs (Settings > Advanced, MG-5250). Earlier value of resources/ux/ia-catalogue.json:
+#   46ad58783ff88e5406726b4d5be9f0a3eb9e2ea24186c7868b683b4ea58c935d
+# Re-pinned: AI setup covers the question "Start a new count" and Compose covers the notice "Compose with Claude" (MG-5309). Earlier value of resources/ux/ia-catalogue.json:
+#   db85eacb705cb15c0d54ba31a0aea7ab6ef48cb90a805c7f0e4825facba6e47f
+# Re-pinned: the Compose with AI tab covers its question "Start generation" (MG-4871). Earlier value of resources/ux/ia-catalogue.json:
+#   c68ea6ee8f39868920d28a76b075c3f1071840edd2b53e09bec9c0c98780d548
+# Re-pinned: the window Merge from branch covers its question of the same name (MG-5350). Earlier value of resources/ux/ia-catalogue.json:
+#   9cc7616c74064593c5d3e669993c1fd3f51f8dc4216661979b0be27b28fe94ef
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -83,7 +99,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=e87500d61da9a981c655af44323f920a367be8719784d943862b3b7542c1e0e7")
+    "resources/ux/ia-catalogue.json=d53f54e80c73f7a6c1f42a36a7888c0017c5973e764ad7391fd03a0b8a513ff3")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

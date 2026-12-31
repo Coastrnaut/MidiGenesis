@@ -1,7 +1,24 @@
 {
-  "errors": 0,
-  "findings": [],
-  "ok": true,
+  "errors": 1,
+  "findings": [
+    {
+      "column": 16,
+      "hint": "use a quality from the theory library, e.g. m, 7, maj7, m7b5, sus4, dim",
+      "line": 3,
+      "message": "chord 'Dzz' is not a known chord quality",
+      "path": "/harmonies/0/bars/1/0",
+      "place": {
+        "bar_reason": "plan_has_errors",
+        "scope": "construct"
+      },
+      "rule": "mgl.sem.unknown_chord",
+      "section": "",
+      "severity": "error",
+      "theme": "",
+      "track": ""
+    }
+  ],
+  "ok": false,
   "rulesRun": [
     "lint.names.duplicate",
     "lint.channels.budget",
@@ -41,6 +58,10 @@
       "line": 3,
       "message": "chord 'Dzz' is not a known chord quality",
       "path": "/harmonies/0/bars/1/0",
+      "place": {
+        "bar_reason": "plan_has_errors",
+        "scope": "construct"
+      },
       "quote": "Dzz",
       "severity": "error"
     }

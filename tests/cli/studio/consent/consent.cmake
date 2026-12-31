@@ -13,6 +13,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport)
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store" 12)
     set_tests_properties(backlog.mg4201.ac01_programs_share_one_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
                          RUN_SERIAL TRUE TIMEOUT 900)
+    # The same with the wait that the studio and the command line use (the default options), not 20 seconds.
+    add_test(NAME backlog.mg4201.ac01_programs_share_one_store_studio_wait COMMAND mg_qt_tests r6_consent_single_store many
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store_studio_wait" 12 studio-wait)
+    set_tests_properties(backlog.mg4201.ac01_programs_share_one_store_studio_wait PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
+                         RUN_SERIAL TRUE TIMEOUT 900)
     # MG-1290: the rights answer of imported material, apart from the send consent (scratch store, in-memory songs).
     mg_test_program(mg_qt_tests rights_answer_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/rights_answer_check.cpp")
     target_link_libraries(rights_answer_check PRIVATE mg_studio_cli mg_core)
@@ -35,4 +40,25 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/consent_place" ${_mg4218_writer})
     set_tests_properties(cli.consent_place PROPERTIES PASS_REGULAR_EXPRESSION "consent_place_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-4365: `studio consent withdraw` of the built program on a consent place of its own; no song, no provider, no question.
+if(TARGET midigenesis_ws)
+    foreach(_case command_withdraws_all command_names_what_was_not_stored given_place_is_never_left many_old_entries held_file_delays_nothing)
+        add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case}
+                 "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "$<TARGET_FILE:midigenesis_ws>")
+        set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+
+# MG-4365: the built command line on a consent place of its own, after a withdrawal made by another program; mock only.
+if(TARGET midigenesis_ws)
+    foreach(_case command_line_obeys)
+        add_test(NAME backlog.mg_4365.${_case} COMMAND mg_core_tests mg4365_withdrawal_check ${_case}
+                 "${CMAKE_CURRENT_BINARY_DIR}/mg4365_withdrawal_work" "$<TARGET_FILE:midigenesis_ws>"
+                 "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures/ok.mock.json")
+        set_tests_properties(backlog.mg_4365.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4365_withdrawal_check: OK ${_case}" TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()

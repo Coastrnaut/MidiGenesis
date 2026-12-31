@@ -13,15 +13,20 @@
 // a revoked grant from coming back. A damaged store yields no grant (fail closed) and is never overwritten. Writes
 // replace the file atomically under a lock file with a bounded wait. The store holds no credentials, keys, prompts or
 // personal paths. Part of mg_core: no Qt, no network.
+// MG-4365: a withdrawal is an entry of its own beside this file (consent_withdrawals.h). A stored grant counts only while
+// no later withdrawal covers it, whatever an older state of this file says.
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::ws {
@@ -73,7 +78,11 @@ struct ConsentGrant {
     std::string actor;       // cli | studio
     std::string recordedAt;  // UTC text
     std::string source;      // recorded | imported
+    // MG-4365: the last withdrawal known when the grant was stored; written only when above 0. A new yes carries
+    // kAfterAtStoring until update() stores it. An imported grant keeps 0: given before every withdrawal.
+    std::int64_t after = 0;
 };
+inline constexpr std::int64_t kAfterAtStoring = -1;
 
 struct ConsentImportMarker {
     std::string item;  // song:<project>:<scope>:<16 hex> | settings:<legacy key>
@@ -104,13 +113,28 @@ struct ConsentStoreOptions {
     std::chrono::milliseconds lockWait{5000};
     std::chrono::milliseconds lockStep{25};
     std::chrono::seconds staleLock{60};
+    // Tests only (MG-4642): called when this writer has found a lock too old, first (false) before its second look, then (true)
+    // between that look and the removal, while no other program may take a lock away.
+    std::function<void(bool looked)> atTakeover{};
 };
 
 // Store location: consent-store.json beside an explicit settings file of the studio window (tests and portable setups);
 // else MIDIGENESIS_CONSENT_STORE when set; else <APPDATA>/MidiGenesis/consent-store.json (LOCALAPPDATA, then HOME, as fallbacks).
 std::filesystem::path resolveConsentStorePath(const std::string& settingsFileUtf8 = {});
+// Without a settings file: was that place given (by a profile or by MIDIGENESIS_CONSENT_STORE), so that it is not the user's own?
+bool consentPlaceIsGiven();
 // The per-user settings folder of MidiGenesis (<APPDATA>/MidiGenesis, with the fallbacks above); also holds the name list (MG-4149).
 std::filesystem::path userSettingsFolder();
+// MG-5234: from now on that is this folder, and the environment variables of the consent record and the name list are not
+// asked (the studio with a profile of its own). Called once at the start; empty = as above.
+void setUserSettingsFolder(std::optional<std::filesystem::path> folder);
+bool userSettingsFolderIsSet();
+// MG-4365: the studio's own data folder of this user (Qt's AppDataLocation), where the songs' consents for the AI verbs
+// (claude-api) and for Claude Code (claude-cli) lie. A window with a settings file of its own keeps them beside that file.
+std::filesystem::path studioDataFolder();
+// The songs whose consent in `cliRouteFile` (claude-cli/cli-route.json) nothing took back; nullopt: the file can't be read. For
+// counting only: whether such a consent fits today's text, version and model is the studio's question.
+std::optional<int> countClaudeCodeConsents(const std::filesystem::path& cliRouteFile, const std::filesystem::path& consentStoreFile);
 // An environment setting as a path; not set or empty = no value.
 std::optional<std::filesystem::path> environmentPath(const char* name);
 
@@ -119,26 +143,65 @@ public:
     explicit ConsentStoreFile(std::filesystem::path path, ConsentStoreOptions options = {});
     const std::filesystem::path& path() const { return path_; }
 
-    // A missing file is an empty store. Errors: ws.consent.store_damaged, ws.consent.store_io.
-    Result<ConsentSnapshot> load() const;
-    // Runs `change` on a fresh snapshot under the lock and replaces the file atomically when it returns ok.
-    // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy, ws.consent.store_io, or change's error.
-    Status update(const std::function<Status(ConsentSnapshot&)>& change);
+    // The grants that count now, the import markers and the rights answers. A missing file is an empty store. Errors:
+    // ws.consent.store_damaged, ws.consent.store_io, ws.consent.withdrawals_unreadable (no consent counts then).
+    // `held`: another program has the file in use. Wait: tried again for up to lockWait. GiveUp: ws.consent.store_io at once;
+    // for what is read before a withdrawal, because nothing may delay that.
+    enum class WhenHeld { Wait, GiveUp };
+    Result<ConsentSnapshot> load(WhenHeld held = WhenHeld::Wait) const;
+    // The whole file, without asking whether a grant still counts. Only for the rights answers and the import markers,
+    // which no withdrawal covers, and for counting what a withdrawal takes back. Never a consent.
+    Result<ConsentSnapshot> loadWithoutWithdrawals(WhenHeld held = WhenHeld::Wait) const;
+    // Runs `change` on a fresh snapshot (the grants that count) under the lock and replaces the file atomically when it
+    // returns ok. A grant that was taken back leaves the file; one in doubt stays in it and still does not count.
+    // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy (also: the lock was taken over while this
+    // program stood still), ws.consent.store_io, ws.consent.withdrawals_unreadable and ws.consent.withdrawal_not_stored
+    // (a new grant can't be stored), or change's error.
+    // `yes` (MG-5303): when the person said yes to the new grants; without it, now, before any wait.
+    Status update(const std::function<Status(ConsentSnapshot&)>& change, const std::optional<YesMoment>& yes = std::nullopt);
+
+    // MG-4365: takes back what `w` covers. `stored`: the entry in the record of withdrawals; no lock is needed for it, and
+    // only with it the person may be told that the consent was withdrawn. `cleared`: whether the old grants left this file
+    // too; with a stored entry they do not count any more in any case. When `stored` failed, only leaving the file ends them
+    // for other programs and after a restart. `inForce` is called between the two: the withdrawal holds in this program in any
+    // case, and in every other one when it was stored; clearing the file can still wait for another program.
+    struct Withdrawn {
+        Status stored = okStatus();
+        Status cleared = okStatus();
+    };
+    Withdrawn withdraw(const Withdrawal& w, const std::function<void()>& inForce = {});
+    // The highest note of the grants in the file, read once without waiting; 0 when it can't be read. For the numbers of
+    // the record of withdrawals.
+    std::int64_t highestNote() const;
+    // The record of withdrawals of this consent place, one object for the whole program.
+    ConsentWithdrawals& withdrawals() const { return *withdrawals_; }
 
     // Provider grants (studio window). A grant given under an older consent text than `textVersion` is not found.
     Result<std::optional<ConsentGrant>> findProvider(std::string_view provider, std::string_view destination, std::string_view model,
-                                                     int textVersion = kConsentTextVersion) const;
+                                                     int textVersion = kConsentTextVersion, WhenHeld held = WhenHeld::Wait) const;
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
                           UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
-                          int textVersion = kConsentTextVersion, std::string_view rights = {});
-    Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model);
-    Status revokeAll();  // every grant; markers stay
+                          int textVersion = kConsentTextVersion, std::string_view rights = {}, const std::optional<YesMoment>& yes = std::nullopt);
+    // withdraw() for one provider grant and for everything; the first error of the two steps. Markers and answers stay.
+    Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor = "studio");
+    Status revokeAll(std::string_view actor = "studio");
+    // The undo of a grant that this program has just stored (connecting failed half-way). No withdrawal by the person: it
+    // writes no entry and touches no other grant. `recordedAt`: only the grant of that moment, not a later one of another window.
+    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view recordedAt = {});
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
 
 private:
+    Result<ConsentSnapshot> readFile(WhenHeld held) const;
+    // update(), and the grants that `remove` covers leave the file whatever the record of withdrawals says.
+    Status rewrite(const std::function<Status(ConsentSnapshot&)>& change, const Withdrawal* remove, const std::optional<YesMoment>& yes = std::nullopt);
+
     std::filesystem::path path_;
     ConsentStoreOptions options_;
+    std::shared_ptr<ConsentWithdrawals> withdrawals_;
 };
+
+// MG-4365: what a stored grant lets out, for the rule of consent_withdrawals.h.
+ConsentSubject subjectOf(const ConsentGrant& grant);
 
 // MG-2530: does this grant cover the request's material? The person's own material: any grant. Imported or third-party
 // material: only a grant carrying the current rights statement (an unknown or older statement does not cover it).
@@ -161,6 +224,10 @@ void setSongFileIdentityForTest(SongFileIdentityForTest fn);
 using SongFileStatusForTest = std::function<std::filesystem::file_status(const std::filesystem::path& db, std::error_code& ec)>;
 void setSongFileStatusForTest(SongFileStatusForTest fn);
 inline constexpr const char* kSongDatabaseFileName = "workspace.sqlite";  // the same name as ws::kDatabaseFileName (Qt side)
+// MG-4855 test hook: asked after a change has replaced the store's file; its error is reported as the change's, although the change
+// is in the file (null = no fault). Tests only.
+using ConsentSavedForTest = std::function<Status()>;
+void setConsentSavedForTest(ConsentSavedForTest fn);
 // An empty folder text, or a folder without the database file: an empty place. A database file whose identity cannot
 // be read, or any file system error other than "not there": ws.consent.place (callers treat it as no consent).
 Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName = kSongDatabaseFileName);

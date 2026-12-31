@@ -74,7 +74,7 @@ description: "Task list for MG-2468 Extends MG-367 Guided mode"
 ## Phase 8: Polish
 
 - [X] T022 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if a schema literal or studio action is added (MODE=write then MODE=check: 0 defects) (reader tick00, 2026-12-24: governance.interface_index Passed in gate 2)
-- [ ] T023 Run the feature CTest regex above through the test token; record results in quickstart.md
+- [X] T023 Run the feature CTest regex above through the test token; record results in quickstart.md (2026-12-30: gate run 20261230T071838Z at 28eb1d3d34, test-product.log: all 14 tests of the regex Passed; results in quickstart.md)
 
 ## Dependencies
 

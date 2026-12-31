@@ -12,9 +12,11 @@
 # `..` member is refused before anything is extracted; exactly one top-level folder) and the clean-PATH launch checks
 # (only when the static checks pass): every program of `check-package --launch-plan` runs with PATH = package bin,
 # System32 and SystemRoot, the Qt variables and CMAKE_PREFIX_PATH unset, working directory = package root, empty
-# stdin and a 120 s timeout; exit codes and stderr go to a results file read by `check-package --launch-results`.
+# stdin and a 120 s timeout (cmake/start_clean.cmake); exit codes, or the status of an end by Windows as a number (MG-3785), and
+# stderr go to a results file read by `check-package --launch-results`.
 # Exit 0 when every check passes, 1 otherwise (the exit code of check-package), 2 usage.
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/start_clean.cmake")
 
 function(_mg_pkg_exit code)
     if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
@@ -125,19 +127,6 @@ if(MG_PKG_LAUNCH)
     execute_process(COMMAND "${MG_PKG_TOOL}" check-package "${_mg_root}" --launch-plan ${_mg_gui_args}
                     OUTPUT_VARIABLE _mg_plan RESULT_VARIABLE _mg_plan_rc)
     if(_mg_plan_rc EQUAL 0)
-        if(DEFINED ENV{SystemRoot} AND NOT "$ENV{SystemRoot}" STREQUAL "")
-            file(TO_CMAKE_PATH "$ENV{SystemRoot}" _mg_sysroot)
-        else()
-            set(_mg_sysroot "C:/Windows")
-        endif()
-        if(CMAKE_HOST_WIN32)
-            set(_mg_sep ";")
-        else()
-            set(_mg_sep ":")
-        endif()
-        file(TO_NATIVE_PATH "${_mg_root}/bin" _mg_bin_native)
-        file(TO_NATIVE_PATH "${_mg_sysroot}/System32" _mg_sys32_native)
-        file(TO_NATIVE_PATH "${_mg_sysroot}" _mg_sysroot_native)
         if(DEFINED MG_PKG_RESULTS AND NOT "${MG_PKG_RESULTS}" STREQUAL "")
             set(_mg_results "${MG_PKG_RESULTS}")
         else()
@@ -155,17 +144,12 @@ if(MG_PKG_LAUNCH)
             endif()
             string(REPLACE "\t" ";" _mg_fields "${_mg_line}")
             list(POP_FRONT _mg_fields _mg_expected _mg_exe)
-            execute_process(
-                COMMAND "${CMAKE_COMMAND}" -E env --unset=QT_QPA_PLATFORM --unset=QTDIR --unset=QT_PLUGIN_PATH
-                        --unset=QT_QPA_PLATFORM_PLUGIN_PATH --unset=CMAKE_PREFIX_PATH
-                        "PATH=${_mg_bin_native}${_mg_sep}${_mg_sys32_native}${_mg_sep}${_mg_sysroot_native}"
-                        "${_mg_root}/bin/${_mg_exe}" ${_mg_fields}
-                WORKING_DIRECTORY "${_mg_root}"
-                INPUT_FILE "${_mg_stdin}"
-                TIMEOUT 120
-                RESULT_VARIABLE _mg_rc
-                OUTPUT_VARIABLE _mg_out
-                ERROR_VARIABLE _mg_err)
+            set(_mg_own "")
+            if(_mg_exe MATCHES "^midigenesis_studio")  # MG-5234: never the settings, songs and keys of the person
+                set(_mg_profile "${_mg_results}.profile")
+                set(_mg_own --profile "${_mg_profile}")
+            endif()
+            mg_start_clean(_mg_rc _mg_out _mg_err "${_mg_root}/bin" "${_mg_root}" "${_mg_stdin}" "${_mg_root}/bin/${_mg_exe}" ${_mg_fields} ${_mg_own})
             string(REPLACE ";" "\t" _mg_argline "${_mg_fields}")
             if(_mg_argline STREQUAL "")
                 file(APPEND "${_mg_results}" "L\t${_mg_rc}\t${_mg_exe}\n")
@@ -178,6 +162,9 @@ if(MG_PKG_LAUNCH)
             string(REPLACE "\t" "\\t" _mg_err "${_mg_err}")
             file(APPEND "${_mg_results}" "E\t${_mg_err}\n")
         endforeach()
+        if(DEFINED _mg_profile)
+            file(REMOVE_RECURSE "${_mg_profile}")
+        endif()
         list(APPEND _mg_args --launch-results "${_mg_results}")
     endif()
 endif()

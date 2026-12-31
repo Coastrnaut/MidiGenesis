@@ -227,6 +227,7 @@ Result<Folded> foldPlans(ws::StoreReader& rd, const std::string& subject) {
                     r.sourcePlan = p["source"]["plan"].asString();
                     r.sourceHash = p["source"]["hash"].asString();
                 }
+                if (p["aiPlan"].isString()) r.aiPlan = p["aiPlan"].asString();  // MG-3985
                 index[plan] = f.plans.size();
                 f.plans.push_back(std::move(r));
                 pos = index.find(plan);
@@ -630,7 +631,7 @@ namespace {
 // Appends one revision in an open transaction. `plan` empty = new plan (its id is the event id).
 Result<std::string> appendRevision(ws::StoreTransaction& w, ws::IdGenerator& ids, const std::string& subject, const std::string& plan,
                                    const PlanDraft& draft, const std::optional<std::string>& parent,
-                                   const std::optional<std::pair<std::string, std::string>>& source, ws::UtcTime at) {
+                                   const std::optional<std::pair<std::string, std::string>>& source, const std::string& aiPlan, ws::UtcTime at) {
     const std::string bytes = planDraftToJson(draft).dump();
     auto put = w.writeBlobs().put(ws::BlobKind::Brief, bytes);
     if (!put.ok()) return put.error();
@@ -649,6 +650,7 @@ Result<std::string> appendRevision(ws::StoreTransaction& w, ws::IdGenerator& ids
         s["hash"] = Json(source->second);
         p["source"] = s;
     }
+    if (plan.empty() && !aiPlan.empty()) p["aiPlan"] = Json(aiPlan);  // MG-3985: other plans keep their bytes
     if (auto st = w.appendEvent(ws::EventRecord{eid.value(), kPlanRevisionEvent, subject, p.dump(), at}); !st.ok()) return st.error();
     return plan.empty() ? eid.value().str() : plan;
 }
@@ -689,7 +691,31 @@ Status checkHead(const PlanRecord& r, std::string_view expectedHead) {
 
 }  // namespace
 
-Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor) {
+Result<PlanEditor::SavedIn> PlanEditor::saveIn(ws::StoreTransaction& w, const PlanDraft& draft, const TaskActor& actor) {
+    if (auto s = writable(*song_, actor); !s.ok()) return s.error();
+    auto text = planTextProblems(draft);
+    if (!text.empty()) return fail("orch.plan.invalid_text", text.front().field + ": " + text.front().message);
+    const std::string subject = song_->info().id.str();
+    auto f = foldPlans(w, subject);  // MG-4169: an unreadable history stores nothing
+    if (!f.ok() && f.error().code == "orch.plan.history_unreadable") return f.error();
+    auto id = appendRevision(w, *ids_, subject, "", draft, std::nullopt, std::nullopt, "", now());
+    if (!id.ok()) return id.error();
+    return SavedIn{id.value(), planDraftHash(draft)};
+}
+
+Status PlanEditor::recordStartIn(ws::StoreTransaction& w, std::string_view plan, std::string_view expectedHead, const ws::SessionId& session) {
+    const std::string subject = song_->info().id.str();
+    auto f = foldPlans(w, subject);
+    if (!f.ok()) return f.error();
+    auto r = findPlan(f.value(), plan);
+    if (!r.ok()) return r.error();
+    if (auto s = checkHead(*r.value(), expectedHead); !s.ok()) return s;
+    if (r.value()->status == PlanStatus::Rejected) return Status::fail("orch.plan.rejected", "the plan is rejected; edit and save it before starting");
+    return appendDecision(w, *ids_, subject, r.value()->id, "start", r.value()->headHash, "", session, now());
+}
+
+Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draft, std::string_view expectedHead, const TaskActor& actor,
+                                    std::string_view aiPlan) {
     if (auto s = writable(*song_, actor); !s.ok()) return s.error();
     auto text = planTextProblems(draft);
     if (!text.empty()) return fail("orch.plan.invalid_text", text.front().field + ": " + text.front().message);
@@ -712,7 +738,7 @@ Result<PlanRecord> PlanEditor::save(std::string_view plan, const PlanDraft& draf
         if (auto s = checkHead(*r.value(), expectedHead); !s.ok()) return s.error();
         parent = r.value()->headHash;
     }
-    auto id = appendRevision(w, *ids_, subject, std::string(plan), draft, parent, std::nullopt, at);
+    auto id = appendRevision(w, *ids_, subject, std::string(plan), draft, parent, std::nullopt, std::string(aiPlan), at);
     if (!id.ok()) return id.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     tx.value().reset();  // MG-592 follow-up: a store has one transaction at a time (SQLite); release it before reading
@@ -759,7 +785,7 @@ Result<PlanRecord> PlanEditor::createAlternative(std::string_view plan, std::str
     copy.name = std::move(name);
     auto text = planTextProblems(copy);
     if (!text.empty()) return fail("orch.plan.invalid_text", text.front().field + ": " + text.front().message);
-    auto id = appendRevision(w, *ids_, subject, "", copy, std::nullopt, std::make_pair(r.value()->id, r.value()->headHash), at);
+    auto id = appendRevision(w, *ids_, subject, "", copy, std::nullopt, std::make_pair(r.value()->id, r.value()->headHash), r.value()->aiPlan, at);
     if (!id.ok()) return id.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     tx.value().reset();  // MG-592 follow-up: a store has one transaction at a time (SQLite); release it before reading

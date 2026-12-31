@@ -76,6 +76,25 @@ if(NOT _rc EQUAL 0 OR _text MATCHES "\\[1/4\\]" OR NOT _lines MATCHES "\\[4/4\\]
     fail("text answer: exit ${_rc}\n${_text}\n${_lines}")
 endif()
 
+# MG-1631 FR-008: with --time-limit the exit code, the JSON flag, its record and the text agree. The longest limit is never
+# reached. One second may or may not be enough for the song on this machine: either it is whole (exit 0, no flag) or it
+# stopped (exit 9, flag, record with the remaining parts); no mixture.
+foreach(_limit 604800 1)
+    execute_process(COMMAND "${WS}" import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${WORK}/limit${_limit}" --json
+        OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND "${WS}" compose "${WORK}/limit${_limit}" --rounds 3 --time-limit ${_limit} --json
+        OUTPUT_VARIABLE _o ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    string(JSON _flag ERROR_VARIABLE _e GET "${_o}" time_stop)
+    string(JSON _left ERROR_VARIABLE _e2 LENGTH "${_o}" report time_stop remaining)
+    if(_rc EQUAL 0 AND _e AND _e2)
+        message(STATUS "time limit ${_limit} s: not reached")
+    elseif(_limit EQUAL 1 AND _rc EQUAL 9 AND _flag AND NOT _e2)
+        message(STATUS "time limit ${_limit} s: stopped, ${_left} parts remain")
+    else()
+        fail("time limit ${_limit} s: exit ${_rc}, time_stop '${_flag}', record '${_e2}'\n${_err}")
+    endif()
+endforeach()
+
 if(_failures GREATER 0)
     message(FATAL_ERROR "compose_progress: ${_failures} failure(s)")
 endif()

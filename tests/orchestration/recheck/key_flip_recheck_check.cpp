@@ -381,9 +381,84 @@ MG_TEST_MAIN(mg4237_key_flip_recheck_check) {
         KF_CHECK(!keyRecheckRuleFromFlag("estimate_v1") && !keyRecheckRuleFromFlag(""));
     }
 
+    // FR-008 (amendment 001): one round of the critique iteration takes the rule through IterationOptions::keyRecheck. The
+    // round's candidate is planted (the iteration's test hook); applying, measuring, re-checking and deciding are the real
+    // ones. LEAD holds the one G of the second half, KEYS the other notes, so moving LEAD up two semitones is the flip edit.
+    // The critic measures velocity only: bar 1 stands out before and after, so the finding load is equal and the key
+    // re-check alone decides. A round that ignores keyRecheck fails one of the two rules below.
+    {
+        const auto parsed = mgl::parseText(
+            "MGL 1\nCOMPOSITION \"Key Flip Round\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 6 BARS\n"
+            "THEME T { MOTIF C5 E5 G5 A5 C5 E5 G5 A5 D5 F5 B4 R }\n"
+            "TRACK KEYS { ROLE PIANO; THEME T }\nTRACK LEAD { ROLE PIANO; THEME T }\n");
+        KF_CHECK(parsed.ok());
+        const auto realised = mgl::compile(*parsed.document, mgl::CompileOptions{});
+        KF_CHECK(realised.ok());
+        mgl::Project start{*parsed.document, *realised.composition};
+        start.score.key = KeySignature{0, "major"};
+        start.score.keyDeclared = true;
+        const std::vector<int> pitches = basePitches();
+        const Tick q = start.score.timeMap.ppq();
+        for (auto& t : start.score.tracks) {
+            t.notes.clear();
+            for (std::size_t i = 0; i < pitches.size(); ++i) {
+                if ((i == kOneG) != (t.name == "LEAD")) continue;
+                Note n;
+                n.id = start.score.nextId++;
+                n.start = static_cast<Tick>(i) * q;
+                n.duration = q;
+                n.pitch = pitches[i];
+                n.velocity = i < 4 ? 50 + 20 * static_cast<int>(i) : 90;
+                t.notes.push_back(n);
+            }
+        }
+        const Snapshot snap = buildSnapshot(start, {}, 1, 0);
+        auto options = [] {
+            IterationOptions o;
+            o.maxRounds = 1;
+            o.margin = 0.0;
+            o.critic.metrics = {"expression.velocity_range"};
+            o.brief = brief();
+            o.candidateHook = [](RevisionResult& rev) {
+                RevisionCandidate cand;
+                cand.id = "planted";
+                cand.track = "LEAD";
+                cand.bar = 4;
+                mgl::TxOp up;
+                up.kind = mgl::TxOpKind::AdjustTrack;
+                up.track = "LEAD";
+                up.transpose = 2;
+                cand.transaction.ops.push_back(up);
+                rev = RevisionResult{};
+                rev.candidates.push_back(cand);
+            };
+            return o;
+        };
+        IterationOptions o2 = options(), o1 = options();
+        o2.keyRecheck = KeyRecheckRule::ScaleShareV2;
+        o1.keyRecheck = KeyRecheckRule::EstimateV1;
+        const IterationResult v2 = iterateCritique(snap, o2), v1 = iterateCritique(snap, o1), byDefault = iterateCritique(snap, options());
+        KF_CHECK(v2.ok() && v1.ok() && byDefault.ok());
+        std::printf("critique iteration stops: %s, %s\n", v2.stopDetail.c_str(), v1.stopDetail.c_str());
+        KF_CHECK(v2.rounds.size() == 1 && v1.rounds.size() == 1);
+        std::printf("critique round, scale_share_v2: %s\n", v2.rounds[0].reason.c_str());
+        std::printf("critique round, estimate_v1: %s\n", v1.rounds[0].reason.c_str());
+        KF_CHECK(v2.rounds[0].accepted && v2.acceptedRounds == std::vector<int>{1});
+        const Json recorded2 = iterationResultToJson(v2)["rounds"].asArray()[0]["recheck"];
+        KF_CHECK(recorded2["key_check"]["rule"].asString() == "scale_share_v2");
+        KF_CHECK(recorded2["key_check"]["outcome"].asString() == "warning");
+        KF_CHECK(recorded2["warnings"].isArray() && recorded2["warnings"].size() == 1);
+        KF_CHECK(!v1.rounds[0].accepted && v1.acceptedRounds.empty());
+        KF_CHECK(v1.rounds[0].reason == "rejected, rolled back: recheck: breaks key");
+        const std::string recorded1 = iterationResultToJson(v1).dump();
+        KF_CHECK(recorded1.find("key_check") == std::string::npos && recorded1.find("warnings") == std::string::npos);
+        KF_CHECK(iterationResultToJson(byDefault).dump() == recorded1);
+    }
+
     // Every option defaults to today's rule; the new one is named.
     {
         IterationOptions o;
+        KF_CHECK(!o.candidateHook);  // no program sets it
         KF_CHECK(o.keyRecheck == KeyRecheckRule::EstimateV1);
         KF_CHECK(keyRecheckRuleName(KeyRecheckRule::EstimateV1) == "estimate_v1");
         KF_CHECK(keyRecheckRuleName(KeyRecheckRule::ScaleShareV2) == "scale_share_v2");

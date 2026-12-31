@@ -148,12 +148,26 @@ int checkFolder() {
     return 0;
 }
 
+// MG-5235: the line of a command that upgraded a song, with the full path of the copy.
+int checkUpgradeLine() {
+    MigrationBackupManifest m;
+    m.fromVersion = 11;
+    m.toVersion = 12;
+    const fs::path copy = fs::current_path() / "song" / "migration-backups" / "pre-v11-to-v12-x";
+    const std::string expected = "note: this song's file was upgraded from version 11 to version 12; older versions of MidiGenesis can't open it any "
+                                 "more. A copy from before the upgrade is in " + mg::pathToUtf8(copy);
+    CHECK(songUpgradeLine(m, mg::pathToUtf8(copy)) == expected);
+    CHECK(songUpgradeLine(m, "song/migration-backups/pre-v11-to-v12-x") == expected);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_migration_safety_core_check) {
     if (checkClassify()) return 1;
     if (checkManifest()) return 1;
     if (checkFolder()) return 1;
+    if (checkUpgradeLine()) return 1;
     std::puts("workspace_migration_safety_check: OK");
     return 0;
 }

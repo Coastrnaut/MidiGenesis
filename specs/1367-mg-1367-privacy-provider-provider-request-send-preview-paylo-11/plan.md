@@ -7,7 +7,7 @@
 Five criteria, one of them existing:
 
 - **AC-1 (test only)**: an offscreen studio walk of the eight offline states, reading `mg::qt::transportCounters()`
-  (`include/midigenesis/qt/transport_counters.h`, MG-292) and the new egress events before and after each state, in the
+  (`include/midigenesis/qt/transport_counters.h`, MG-292) before and after each state, in the
   pattern of `TestProviderStudio::offlineIsTheDefaultAndStartupIsSilent` (`tests/gui/test_provider_studio.cpp:143-160`,
   `opts()` at :62). The planted fault is a test-only guarded request in one state.
 - **AC-2**: new Qt-free `include/midigenesis/ai/timing_terms.h` + `src/ai/consent/timing_terms.cpp`:
@@ -25,7 +25,7 @@ Five criteria, one of them existing:
   code, failure_status = httpStatus, no request text, no key). The key is passed through `redactSecrets` as today and
   is never part of the entry. `StudioAiConnection::keyTester` (`src/gui/ai_connection.cpp:489-509`) fills
   `httpStatus` where its connect error carries one (GUI split).
-- **AC-4**: new Qt-free `include/midigenesis/ai/egress_events.h` + `src/ai/consent/egress_events.cpp`: `EgressEvent`
+- **AC-4 (moved to MG-4764)**: new Qt-free `include/midigenesis/ai/egress_events.h` + `src/ai/consent/egress_events.cpp`: `EgressEvent`
   and a thread-safe bounded `EgressEventLog` (1000, drop-oldest with a dropped count). `src/qt/transport_counters.cpp`
   holds the process-wide log (`egressEvents()` accessor in `transport_counters.h`). `guardedPostJson`
   (`src/qt/llm.cpp:310-429`) records `open` right after `detail::countNetworkObject()` (:337) and `end` at each return
@@ -37,13 +37,14 @@ Five criteria, one of them existing:
 Old projects, songs and audits replay unchanged: no record format changes; key-check audits are new sessions; egress
 events are in-process only.
 
-## Proposed split (about 5 h total)
+## Split (lead decision 2026-12-25)
 
-- **MG-1367a** AC-1 + AC-4 (egress events and the offline walk), about 2.5 h.
-- **MG-1367b** AC-2 (timing terms), about 1 h.
-- **MG-1367c** AC-3 (key-check audit) + GUI split for the page's "not saved" text (`src/gui/ai_settings_page.cpp:225-249`)
+- **MG-4764** AC-4 (egress events), built on the per-call log of MG-1228. The AC-4 design above, and the egress files listed
+  below, are its starting point; nothing of them is built here.
+- **Here** AC-1 (the offline walk, over the transport counters) and AC-2 (timing terms).
+- **Here** AC-3 (key-check audit) + GUI split for the page's "not saved" text (`src/gui/ai_settings_page.cpp:225-249`)
   and `httpStatus` in `src/gui/ai_connection.cpp`, about 1.5 h. Coordinate with R7-G018 (agent-spec-3, provider keys).
-- AC-5: alias only, in any of them.
+- AC-5: alias only.
 
 ## Technical Context
 
@@ -56,7 +57,7 @@ network census (`tests/governance/network_census/network_census.cmake`) still pa
 ## Constitution Check
 
 - Qt-free core: timing_terms and egress_events in mg_core, no Qt. PASS.
-- Offline default and no silent contact: AC-1 proves it across states; AC-4 records every contact. PASS.
+- Offline default and no silent contact: AC-1 proves it across states; AC-4 (MG-4764) records every contact. PASS.
 - No secrets: key-check entry holds no key; events hold host:port only (no path, query or credentials; a user-info part
   of a URL is dropped). PASS.
 - No metric rows; mocks never real models. PASS.

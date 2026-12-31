@@ -124,7 +124,26 @@ for byte.
 ### Commands
 
 The file options of these commands (`--out`, `--project`, `--source-map`, `--out-plan`, `--out-project`) replace an existing
-file without asking.
+file without asking. A command refuses an output that is a file it reads, and two outputs that are one file (exit 2, nothing
+written; MG-4755). Three commands may edit in place: `patch` and `fill` over the plan and the project they read, and
+`compile` over its base song (`--project` naming the `--base` file). A note then names the backup of the project (`.bak`).
+`patch` and `fill` keep the plan that they replace, too, for example as `song.mgl.bak`, and name it (MG-5326). They write the changed plan in
+the standard form, without your comments; the backup still has them. There is one backup of each file: the next change replaces
+it, so copy a plan with comments that you want to keep. If the text of the plan stays the same, its backup stays, too.
+`compile`, `import`, `patch` and `fill` write their files together: if one cannot be written, all stay as they were (MG-4759).
+
+`mgl patch` and `mgl fill` save the plan and the project together. If one of them can't be saved, both files are as before, unless the
+message says which one is new. If the program is stopped between the two (a power cut, a closed window), a file with the rest of the
+save lies beside the project: for `song.mgproj` that is `.song.mgproj.unfinished-save`. The next `mgl patch` or `mgl fill` with the
+same two files then finishes the save and says so; `mgl revision` and `--dry-run` work with the finished state and write nothing. A
+file that you changed in the meantime is never overwritten; the project of the stopped save is then kept as `song.stopped-save.mgproj`
+(or `song.stopped-save-2.mgproj` and so on). As long as one of the files can't be read, these commands stop and change nothing. The
+plan can't be the project, its `.bak` or that file, and the project can't be the plan's `.bak`. After a failed save older `.bak` files are as before, too.
+
+**Before you delete `.song.mgproj.unfinished-save`:** it holds the rest of a stopped save. If you delete it before the next `mgl patch`
+or `mgl fill` has finished that save, what the save changed in the project can be lost, and the plan and the project may not belong
+together any more. Never delete it while a save is running. It holds a whole copy of the song, so delete it, too, when you don't need
+the song any more.
 
 ```text
 midigenesis mgl validate PLAN [--lint] [--json] [--value-ranges] [--brief BRIEF.json]
@@ -178,6 +197,9 @@ midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj
 midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 ```
 
+**The length with `--base`.** The sections of the plan set the length of the song, not those of the base: a `PATCH` after the last bar of the
+plan is refused (`mgl.patch.beyond_song`), even when the base has that bar.
+
 **The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
 than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
 `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
@@ -216,9 +238,11 @@ Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation
 `validate --lint` (MG-619) also runs the plan lint before any compile: role gate ranges and engine register minimums
 against REGISTERs, one sustained harmony part per band per section, theme length against the harmony loop and the
 section, bar sums and bar-line crossings, theme strong beats against the plan's chords, duplicate names and the MIDI
-channel budget. Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
+channel budget. It also compiles the plan once with seed 1 and names each `CADENCE` that no track realises
+(`lint.harmony.cadence_not_realised`, MG-4837). Each finding prints its rule id, severity, line and a fix hint; each problem is listed once (MG-1723), and the run
 ends with one line `lint PLAN errors=E warnings=W notes=N` counting the validation and lint lines above it; `--json`
-prints the structured report.
+prints the structured report. Its `ok` covers both the lint and the check of the plan: it is false for every plan that `mgl validate`
+refuses, and each error of that check stands in `findings` too (MG-5331).
 Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rules and severities:
 `specs/619-mg-619-mgl-plan-lint/contracts/lint.md`.
 
@@ -344,7 +368,9 @@ is regrouped into the section's meter (above). `midigenesis midi-export` and `st
 ### Genre (MG-1396)
 
 `GENRE POP` at the top level says which genre the plan is meant to be; use an id from `midigenesis presets`. An unknown
-id is `mgl.sem.unknown_genre`. The statement changes no note. A project saved by `mgl compile --project` keeps it, and
+id is `mgl.sem.unknown_genre`. A track that states no `ENGINE`, `THEME` or `PATCH` takes the engine that the preset has for its role, and
+a track without `INSTRUMENT` or `PROGRAM` the preset's instrument; the note `mgl.compile.genre_default` names each one (MG-3763). What
+the plan states itself stays as it is. A project saved by `mgl compile --project` keeps the genre, and
 `midigenesis analyze song.mgproj --brief brief.json` reports the stated genre, the genre the brief asks for and whether
 they match. `GENRE` is not a reserved word.
 
@@ -455,6 +481,9 @@ built-in sketch sound plays the notes with the sound of each track and no contro
   `mgl.compile.density_strong_beats`. When a cell's own `DENSITY` (or the `ARRANGE ENERGY` thinning) leaves an ENGINE cell
   without any note, the note `mgl.compile.setting_silences` names the track, the section and the setting; `DENSITY 0` is
   named by `mgl validate` as well. A muted, rested or unplayed section is not named.
+- `ARTICULATION STACCATO`, `LEGATO`, `ACCENT`, `TENUTO` and `MARCATO` in a `PATCH` are marks for the score (MusicXML) and for
+  instruments with key switches (`midi-export --articulations`). They don't change length or velocity, and the first one in a
+  plan gives the note `mgl.compile.mark_only`. For a short note write a shorter `LENGTH`, for an accent a higher `VELOCITY`.
 
 ### Section tension and cadences
 

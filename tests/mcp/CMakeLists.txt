@@ -246,6 +246,14 @@ set_tests_properties(backlog.r8_096.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "val
 add_test(NAME backlog.r8_096.ac02 COMMAND mg_core_tests validate_page_parity_check paging)
 set_tests_properties(backlog.r8_096.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "validate_page_parity_check: OK paging" TIMEOUT 300)
 
+# MG-4024: the place of a warning is the same from the command line and from mgl.validate, mgl.lint and mgl.format.
+mg_test_program(mg_core_tests mg4024_place_same_check mcp/mg4024_place_same_check.cpp)
+target_link_libraries(mg4024_place_same_check PRIVATE mg_mcp)
+mg_apply_flags(mg4024_place_same_check)
+add_test(NAME mgl.validate.place_same_in_cli_and_mcp COMMAND mg_core_tests mg4024_place_same_check $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mg4024_place_same")
+set_tests_properties(mgl.validate.place_same_in_cli_and_mcp PROPERTIES PASS_REGULAR_EXPRESSION "mg4024_place_same_check: OK" TIMEOUT 300)
+
 # MG-3634 (F25): CLI and MCP parity of the MG Chart commands (map coverage, equal outcomes, refusals, size caps, client
 # path refusal, budget cancellation). tests/mcp/chart_cli_parity.cmake runs the CLI, chart_cli_parity_check the tools.
 mg_test_program(mg_core_tests chart_cli_parity_check mcp/chart_cli_parity_check.cpp)
@@ -372,6 +380,15 @@ foreach(_mg4121_case IN ITEMS named fixtures valid)
     set_tests_properties(mcp.mg4121_lint_validate.${_mg4121_case} PROPERTIES TIMEOUT 600
         PASS_REGULAR_EXPRESSION "mgl_lint_validate_check ${_mg4121_case}: OK")
 endforeach()
+# MG-5331: `midigenesis mgl validate --lint --json` answers ok false for each plan that the plan check refuses, as mgl.lint does.
+mg_test_program(mg_core_tests mgl_lint_cli_check "${CMAKE_CURRENT_SOURCE_DIR}/mcp/mgl_lint_cli_check.cpp")
+target_link_libraries(mgl_lint_cli_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_cli_check)
+add_test(NAME backlog.mg_5331.ac01_refused_plans COMMAND mg_core_tests mgl_lint_cli_check refused $<TARGET_FILE:midigenesis>
+         "${CMAKE_CURRENT_BINARY_DIR}/mg5331_refused")
+set_tests_properties(backlog.mg_5331.ac01_refused_plans PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mgl_lint_cli_check refused: OK")
+add_test(NAME backlog.mg_5331.ac02_listed_once COMMAND mg_core_tests mgl_lint_cli_check once)
+set_tests_properties(backlog.mg_5331.ac02_listed_once PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "mgl_lint_cli_check once: OK")
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)

@@ -45,16 +45,20 @@
 #include "reasoning_verdict_text.h"
 #include "typed_again.h"
 #include "typed_limit.h"
+#include "withdrawal_message.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
+#include "midigenesis/qt/paid_work_gate.h"  // MG-4707
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/key_ring_vault.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
@@ -187,6 +191,11 @@ void ProviderStudio::build() {
     consentButtons->addWidget(revoke_);
     consentButtons->addWidget(revokeAll_);
     consentLayout->addLayout(consentButtons);
+    revoked_ = named(new QLabel(consentBox), "studioRevoked", tr("Result of taking a consent back"));
+    revoked_->setWordWrap(true);
+    revoked_->setTextFormat(Qt::PlainText);
+    revoked_->setVisible(false);
+    consentLayout->addWidget(revoked_);
     root->addWidget(consentBox);
 
     auto* credBox = new QGroupBox(tr("Credentials and accounts"), this);
@@ -248,18 +257,43 @@ void ProviderStudio::build() {
     pricesNote_->setWordWrap(true);
     pricesNote_->setVisible(false);
     costForm->addRow(pricesNote_);
-    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
+    maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Request limit, this window and the open song (0 = unlimited)"));
     maxRequests_->setRange(0, qt::kMaxStudioRequests);
-    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
+    maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Token limit, this window and the open song (0 = unlimited)"));
     maxTokens_->setRange(0, static_cast<int>(qt::kMaxStudioTokens));
-    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
+    maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Cost limit, this window and the open song (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
-    for (QSpinBox* limit : {maxRequests_, maxTokens_}) storeWhenTyped(limit);  // MG-4396
-    storeWhenTyped(maxCost_);
+    // MG-4396 and MG-4692: a typed limit counts when the typing ends, and only as a finished number (N1 otherwise).
+    const auto report = [this](QAbstractSpinBox* field, const QString& text) { showLimitRefusal(field, text); };
+    limitGuards_ = {storeWhenTypedNoLimit(maxRequests_, tr("Max requests"), report), storeWhenTypedNoLimit(maxTokens_, tr("Max tokens"), report),
+                    storeWhenTypedNoLimit(maxCost_, tr("Max cost"), report)};
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    auto* scope = named(new QLabel(qt::limitScopeText(settingsFile_), costBox), "studioLimitScope", tr("What the limits count"));  // MG-4735
+    capLabelName(scope, tr("What the limits count"));  // MG-2787: a long text keeps a short spoken name
+    scope->setWordWrap(true);
+    costForm->addRow(scope);
+    // MG-4650 (FR-016, rulings 480 and 481): a person content with the limits goes on without inventing another number; the
+    // sentence of what it does stands beside it before it is pressed. It acts on the song open in this window only.
+    auto* newCount = named(new QPushButton(tr("Start a new count"), costBox), "studioNewCount", tr("Start a new count for the open song, or for all songs without a song folder"));
+    auto* newCountSays = named(new QLabel(tr("The counts for this song and this window start again at 0; what was spent stays spent. For a song without a "
+                                               "song folder this is the count of all such songs."), costBox), "studioNewCountSays",
+                               tr("What Start a new count does"));
+    newCountSays->setWordWrap(true);
+    costForm->addRow(newCount, newCountSays);
+    connect(newCount, &QPushButton::clicked, this, [this, scope, newCountSays] {
+        newCountSays->setText(newSongCount_ ? newSongCount_()
+                                            : tr("No song with a stored record is open in this window, so there is no song count to start again. Nothing was changed."));
+        scope->setText(qt::limitScopeText(settingsFile_));
+        capLabelName(scope, tr("What the limits count"));
+    });
+    limitsRefused_ = named(new QLabel(costBox), "studioLimitsRefused", tr("Typed limits that were not taken"));  // MG-4692
+    limitsRefused_->setWordWrap(true);
+    limitsRefused_->setTextFormat(Qt::PlainText);
+    limitsRefused_->setVisible(false);
+    costForm->addRow(limitsRefused_);
     limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
     limitsLost_->setWordWrap(true);
     costForm->addRow(limitsLost_);
@@ -359,7 +393,7 @@ void ProviderStudio::build() {
     // MG-4396: a click does not leave the limit's field on every system, so the number in it is taken first.
     const auto batchButton = [this](QPushButton* button, QString (ProviderStudio::*act)()) {
         connect(button, &QPushButton::clicked, this, [this, act] {
-            takeTypedLimits();
+            if (!takeTypedLimits()) return;  // MG-4692: nothing is offered, sent or collected; N1 names the field
             batchNote_->setText((this->*act)());
         });
     };
@@ -464,8 +498,8 @@ QString ProviderStudio::credentialText() const {
     const Mode m = mode();
     if (m == Mode::Offline || m == Mode::Mock) return tr("No credentials are used in this mode.");
     if (m == Mode::Local)
-        return tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default.");
-    QString s = tr("Credential source: %1.").arg(QString::fromStdString(mg::ai::keySourceName(models_->keySource())));
+        return qt::keyStoreWords(tr("Local server: an optional bearer token is read from the Windows Credential Manager when configured; LM Studio needs none by default."));
+    QString s = tr("Credential source: %1.").arg(qt::keyStoreWords(QString::fromStdString(mg::ai::keySourceName(models_->keySource()))));
     const auto pool = models_->accountPool();
     const int idx = pool->activeIndex();
     if (idx >= 0) {
@@ -473,7 +507,7 @@ QString ProviderStudio::credentialText() const {
         const QString mask = idx < static_cast<int>(masks.size()) ? QString::fromStdString(masks[static_cast<std::size_t>(idx)]) : QString();
         s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
     } else if (models_->hasUsableKey()) {
-        s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+        s += qt::keyStoreWords(tr(" Active key: Windows Credential Manager (stored there; never shown)."));
     } else if (const QString why = models_->chosenAccountProblem(); !why.isEmpty() && !pool->exhausted()) {
         s += tr(" Not usable: %1.").arg(why);  // MG-4286
     } else {
@@ -497,24 +531,31 @@ QString ProviderStudio::costText() const {
             "the provider reports, priced with your prices.");
     if (!prefs_.allowUnpricedBillable)
         s += tr(" A request to a billable model without a price is refused (budget.price_missing) unless you tick \"Send to a billable model without a price\".");
-    s += tr(" Session: %1 requests sent, %2 tokens, known cost %3 %4%5.")
-             .arg(usedRequests_)
-             .arg(usedTokens_)
-             .arg(QString::number(usedCost_, 'f', 6), prefs_.currency,
-                  unknownCostAttempts_ > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(unknownCostAttempts_) : QString());
+    // MG-4735: of all pages, as the limits count them; an open batch is named below. Only a model on this computer has a count of its
+    // own: what Claude used is shown with the studio offline too.
+    const auto way = mode() == Mode::Local ? mg::ai::ProviderKind::LocalCompatible : mg::ai::ProviderKind::Claude;
+    mg::ai::BudgetTotals used = countOf(way)->totalsWithoutBatches();
+    if (way == mg::ai::ProviderKind::Claude) mg::ai::addTotals(used, batchUsed_);
+    s += tr(" Used since this window opened or since its newest new count, on all pages: %1 requests sent, %2 tokens, known cost %3 %4%5.")
+             .arg(used.requestsSent)
+             .arg(used.inputTokens + used.outputTokens)
+             .arg(QString::number(used.knownCost, 'f', 6), prefs_.currency,
+                  used.unknownCostAttempts > 0 ? tr(" (lower bound: %1 attempts without a price)").arg(used.unknownCostAttempts) : QString());
     // MG-1330: what the session would have cost without a cache, against the cost limit.
-    const QString counted = QString::number(uncached_.amount, 'f', 6), uncounted = QString::number(uncached_.notCounted);
+    const auto uncached = uncachedInAll();
+    const QString counted = QString::number(uncached.amount, 'f', 6), uncounted = QString::number(uncached.notCounted);
     s += prefs_.budgetMaxCost > 0
              ? tr(" Counted as if nothing were cached: %1 %3 of %2 %3 allowed").arg(counted, QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency)
              : tr(" Counted as if nothing were cached: %1 %2 (no cost limit)").arg(counted, prefs_.currency);
-    s += uncached_.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
+    s += uncached.notCounted > 0 ? tr(" (%1 requests not counted: no price).").arg(uncounted) : QStringLiteral(".");
     if (const auto waiting = openBatchWorst(); waiting.requestsSent > 0)
         s += tr(" An open batch counts as up to %1 requests and %2 %3 until its results are booked.")
                  .arg(waiting.requestsSent)
                  .arg(QString::number(waiting.knownCost, 'f', 6), prefs_.currency);
+    const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));  // MG-4735: the ones that hold, from both pages
     s += tr(" Limits: %1 requests, %2 tokens, %3 %4 (0 = unlimited). Prices are yours; none are built in.")
-             .arg(prefs_.budgetMaxRequests)
-             .arg(prefs_.budgetMaxTotalTokens)
+             .arg(lim.maxRequests)
+             .arg(lim.maxTotalTokens)
              .arg(QString::number(prefs_.budgetMaxCost, 'f', 4), prefs_.currency);
     return s;
 }
@@ -533,6 +574,7 @@ struct ProviderStudio::Batch {
     // What the window shows, read after each use of the sender: a request may be running on another thread meanwhile.
     std::vector<std::string> open;
     mg::ai::BudgetTotals openWorst;
+    mg::ai::BudgetTotals offered;  // MG-4735: the worst case of the offer on screen
     bool busy = false;
     // MG-3802: the songs of this session. A record stays with the song it came from.
     using Store = std::shared_ptr<mg::ws::BatchStore>;
@@ -555,12 +597,12 @@ ProviderStudio::Batch& ProviderStudio::batch() {
                 c.optedIn = models_->providerSettings().batchOptIn;
                 const auto consent = currentConsentRequest();
                 c.consentRecorded = consent && qt::consentCheckFor(*consent_, *consent)();
-                c.limits = qt::budgetLimitsFor(prefs_);
-                c.spent.requestsSent = usedRequests_;
-                c.spent.inputTokens = usedTokens_;  // the session keeps one token total; only the total limit is set here
-                c.spent.knownCost = usedCost_;
-                c.spent.unknownCostAttempts = unknownCostAttempts_;
-                c.uncached = uncached_;
+                c.limits = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));  // MG-4735
+                // holdBatch() in sendBatch() decides about the limit. What it holds is left out here, and the sender adds the open
+                // batches itself, so that each batch is in the sender's own look once.
+                c.spent = countOf(mg::ai::ProviderKind::Claude)->totalsWithoutBatches();
+                mg::ai::addTotals(c.spent, batchUsed_);
+                c.uncached = uncachedInAll();
                 return c;
             },
             [this](const mg::ai::BatchRecord& r) { return keepBatch(r); });
@@ -572,6 +614,7 @@ std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     if (mode() != Mode::Claude) return std::nullopt;
     auto c = models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
     if (c) c->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: the batch leaves this computer
+    if (c) c->cancelRequested = [stop = stopBatchRequest_] { return stop->load(); };  // MG-4353
     return c;
 }
 
@@ -594,6 +637,13 @@ QString ProviderStudio::batchStateText() const {
             said << tr("These batch records in the song's folder \"batches\" cannot be read: %1. No batch is offered while they are there.").arg(batch_->damaged.join(", "));
     }
     return said.isEmpty() ? tr("Nothing is sent until you have seen the offer and sent it.") : said.join(QLatin1Char(' '));
+}
+
+mg::ai::UncachedEquivalent ProviderStudio::uncachedInAll() const {
+    auto all = mg::ai::uncachedEquivalentOf(countOf(mg::ai::ProviderKind::Claude)->booked(), qt::priceTableFor(prefs_));
+    all.amount += batchUncached_.amount;
+    all.notCounted += batchUncached_.notCounted;
+    return all;
 }
 
 mg::ai::BudgetTotals ProviderStudio::openBatchWorst() const { return batch_ ? batch_->openWorst : mg::ai::BudgetTotals{}; }
@@ -651,15 +701,13 @@ void ProviderStudio::bookBatches() {
     mg::ai::BudgetLedger added;
     for (; batch_->bookedAttempts < attempts.size(); ++batch_->bookedAttempts) added.record(attempts[batch_->bookedAttempts]);
     const mg::ai::BudgetTotals& t = added.totals();
-    usedRequests_ += t.requestsSent;
-    usedTokens_ += t.inputTokens + t.outputTokens;
-    usedCost_ += t.knownCost;
-    unknownCostAttempts_ += t.unknownCostAttempts;
+    mg::ai::addTotals(batchUsed_, t);
     const auto uncached = mg::ai::uncachedEquivalentOf(added, qt::priceTableFor(prefs_));
-    uncached_.amount += uncached.amount;
-    uncached_.notCounted += uncached.notCounted;
+    batchUncached_.amount += uncached.amount;
+    batchUncached_.notCounted += uncached.notCounted;
     batch_->open = batch_->sender.openBatches();
     batch_->openWorst = batch_->sender.openWorst();
+    countOf(mg::ai::ProviderKind::Claude)->setBatches(batchUsed_, batch_->openWorst);  // MG-4735
 }
 
 QString ProviderStudio::offerBatch() {
@@ -683,6 +731,12 @@ QString ProviderStudio::offerBatch() {
     b.destination = b.route.destination();
     const mg::ai::BatchOffer o = b.sender.offer(b.items);
     b.offerId = o.id;
+    b.offered = {};
+    b.offered.requestsSent = o.checked.requests;
+    b.offered.inputTokens = o.checked.estimate.inputTokens;
+    b.offered.outputTokens = o.checked.estimate.outputTokens;
+    if (o.checked.estimate.cost.known) b.offered.knownCost = o.checked.estimate.cost.amount;
+    else b.offered.unknownCostAttempts = o.checked.requests;
     batchSend_->setEnabled(o.allowed);
     return QString::fromStdString(o.text()) + (o.allowed ? tr(" Nothing is sent until you press \"Accept and send this batch\".") : QString());
 }
@@ -696,6 +750,7 @@ QString ProviderStudio::sendBatch() {
         return text;
     };
     if (!canKeepBatch()) return say(tr("Nothing was sent: there is no place to keep the batch record. Open a song workspace first."));
+    if (const auto paused = qt::paidRequestPause()) return say(QString::fromStdString(*paused));  // MG-4707 FR-008: before consent
     auto cfg = batchConfig();
     if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
         return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
@@ -711,8 +766,15 @@ QString ProviderStudio::sendBatch() {
             return say(tr("Nothing was sent: %1.").arg(QString::fromStdString(a.error().message)));
         cfg->payloadGate = qt::payloadGateFor(approval);
     }
+    // MG-4707 FR-008 (research recheck): asked again after the last question, directly before the batch leaves.
+    if (const auto paused = qt::paidRequestPause()) return say(QString::fromStdString(*paused));
     b.route.setConfig(*cfg);
+    // MG-4735: held in the window's count before it leaves; bookBatches() below puts in place what became of it.
+    const auto lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, mg::ai::ProviderKind::Claude));
+    if (const auto over = countOf(mg::ai::ProviderKind::Claude)->holdBatch(lim, b.offered))
+        return say(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(mg::ai::ProviderKind::Claude)->including(), prefs_.currency.toStdString()))));
     b.sender.accept(offer);
+    *stopBatchRequest_ = false;
     b.busy = true;
     const mg::ai::BatchSendResult r = runOffUiThread<mg::ai::BatchSendResult>([&b, offer] { return b.sender.send(offer, b.items); });
     b.busy = false;
@@ -728,11 +790,15 @@ QString ProviderStudio::sendBatch() {
 QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
-    const auto cfg = batchConfig();
+    if (!batchConfig()) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
+    if (!mayAskAboutBatch(tr("the results of an open batch"))) return tr("Nothing was contacted: you did not allow it. The batch stays open.");
+    const auto cfg = batchConfig();  // read after the question: the person may have changed something meanwhile
     if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
+    if (b.busy || b.open.empty()) return tr("There is no open batch.");
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
+    *stopBatchRequest_ = false;
     b.busy = true;
     for (const std::string& id : open) {
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.collect(id); });
@@ -764,11 +830,16 @@ QString ProviderStudio::collectBatches() {
 QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
+    if (!batchConfig()) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
+    if (!mayAskAboutBatch(tr("stopping an open batch")))
+        return tr("Nothing was contacted: you did not allow it. The batch stays open: Claude may still be working on it, and that costs.");
     const auto cfg = batchConfig();
     if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
+    if (b.busy || b.open.empty()) return tr("There is no open batch.");
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
+    *stopBatchRequest_ = false;
     b.busy = true;
     for (const std::string& id : open) {
         const mg::ai::BatchCollected c = runOffUiThread<mg::ai::BatchCollected>([&b, &id] { return b.sender.cancel(id); });
@@ -841,7 +912,7 @@ void ProviderStudio::refresh() {
             const QString e = QString::fromStdString(emails[i]);
             accounts_->addItem(QString("%1 (%2)").arg(e, i < masks.size() ? QString::fromStdString(masks[i]) : QString()), e);
         }
-        if (models_->hasApiKey()) accounts_->addItem(tr("Windows Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
+        if (models_->hasApiKey()) accounts_->addItem(qt::keyStoreWords(tr("Windows Credential Manager key")), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
     }
@@ -987,15 +1058,7 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         // unconfirmed setting remain) says first what it deletes, and deletes only after the person agrees.
         const auto plan = qt::TranscriptStore(transcriptDir_, days, qt::defaultPrivacyPolicy()).planExpiry(clock_());
         if (plan.filesDeleted > 0 || plan.filesShortened > 0 || plan.entriesRemoved > 0) {
-            const QString question =
-                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
-                   "dated %6 to %7. Musical work is not touched. Delete them?")
-                    .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
-                    .arg(plan.filesDeleted)
-                    .arg(plan.filesShortened)
-                    .arg(plan.entriesRemoved)
-                    .arg(QDir::toNativeSeparators(transcriptDir_))
-                    .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+            const QString question = retentionQuestion(days, plan);
             asking_ = true;  // while this box is open, the hourly check neither deletes nor asks
             const bool agreed = confirmDelete_ && confirmDelete_(question);
             asking_ = false;
@@ -1110,12 +1173,31 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
-void ProviderStudio::takeTypedLimits() {
+bool ProviderStudio::takeTypedLimits() {
+    bool refused = false;  // every field is checked, so each unfinished one gets its own N1 line
+    for (NoLimitField* guard : limitGuards_) {
+        const bool now = guard->refuse(), clicked = guard->takeClickRefusal();  // both are asked every time
+        refused = refused || now || clicked;
+    }
+    if (refused) return false;
     for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+    return true;
+}
+
+void ProviderStudio::showLimitRefusal(QAbstractSpinBox* field, const QString& text) {
+    if (!limitsRefused_) return;
+    if (text.isEmpty()) limitRefusals_.remove(field);
+    else limitRefusals_[field] = text;
+    QStringList lines;
+    for (QAbstractSpinBox* f : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_})
+        if (limitRefusals_.contains(f)) lines << limitRefusals_.value(f);
+    limitsRefused_->setText(lines.join('\n'));
+    limitsRefused_->setAccessibleDescription(limitsRefused_->text());  // read by screen readers
+    limitsRefused_->setVisible(!lines.isEmpty());
 }
 
 void ProviderStudio::confirmLimits() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return;  // MG-4692: nothing is confirmed; a lost limit stays unconfirmed
     edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
         p.budgetMaxRequests = shown.budgetMaxRequests;
         p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
@@ -1145,10 +1227,65 @@ void ProviderStudio::setTranscriptDirectory(const QString& dir) {
     expireTranscripts();  // refreshes
 }
 
+bool ProviderStudio::agreedToDelete(const std::function<QString()>& question) {
+    if (asking_) return false;  // the open question decides first
+    for (QString asked = question(); !asked.isEmpty();) {  // empty: nothing would go
+        asking_ = true;
+        const bool yes = confirmDelete_ && confirmDelete_(asked);
+        asking_ = false;
+        if (!yes) {
+            expiryNote_ = tr("Nothing was deleted.");
+            refresh();
+            return false;
+        }
+        // A reply can have written a transcript while the box was open: a yes counts only for what the box named.
+        const QString now = question();
+        if (now == asked) break;
+        asked = now;
+    }
+    return true;
+}
+
+QString ProviderStudio::retentionQuestion(int days, const qt::TranscriptExpiry& plan) const {
+    return tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
+              "dated %6 to %7. Musical work is not touched. Delete them?")
+        .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
+        .arg(plan.filesDeleted)
+        .arg(plan.filesShortened)
+        .arg(plan.entriesRemoved)
+        .arg(QDir::toNativeSeparators(transcriptDir_))
+        .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
+}
+
+QString ProviderStudio::deletionQuestion(bool all, int retentionDays) const {
+    const auto plan = qt::TranscriptStore(transcriptDir_, all ? 0 : retentionDays, qt::defaultPrivacyPolicy())  // 0 days: every entry counts
+                          .planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (plan.filesDeleted + plan.filesShortened == 0) return {};
+    if (all)
+        return tr("Delete all %1 stored transcripts? MidiGenesis can't bring them back. The music, its history, candidates and the audit "
+                  "records are kept.").arg(plan.entriesRemoved);
+    const QString folder = QDir::toNativeSeparators(transcriptDir_);
+    const auto files = [](int n) { return n == 1 ? tr("1 file") : tr("%1 files").arg(n); };
+    const auto are = [](int n) { return n == 1 ? tr("is") : tr("are"); };
+    const bool one = plan.entriesRemoved == 1;
+    const QString first = localDate(plan.oldestRemoved), last = localDate(plan.newestRemoved);
+    QString text = one ? tr("Delete 1 kept transcript entry now? ") : tr("Delete %1 kept transcript entries now? ").arg(plan.entriesRemoved);
+    if (plan.filesDeleted == 0) {
+        text += tr("%1 in %2 %3 shortened. ").arg(files(plan.filesShortened), folder, are(plan.filesShortened));
+    } else {
+        text += tr("%1 in %2 %3 deleted").arg(files(plan.filesDeleted), folder, are(plan.filesDeleted));
+        if (plan.filesShortened > 0) text += tr(" and %1 %2 shortened").arg(plan.filesShortened).arg(are(plan.filesShortened));
+        text += tr(". ");
+    }
+    text += (one ? tr("The entry is") : tr("The entries are")) + (first == last ? tr(" dated %1. ").arg(first) : tr(" dated %1 to %2. ").arg(first, last));
+    return text + (one ? tr("MidiGenesis can't bring it back. ") : tr("MidiGenesis can't bring them back. ")) + tr("Musical work is not touched.");
+}
+
 qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
     // The person's own action on the kept entries: the setting counts as confirmed, and they expire as it says.
     const auto stored = readRetention();
     if (!stored.stored() || heldEntries_ <= 0) return {};
+    if (!agreedToDelete([this, days = stored.days] { return deletionQuestion(false, days); })) return {};
     {
         auto st = openSettings(settingsFile_);
         qt::saveRetentionAnswer(*st, stored.days, true);
@@ -1157,13 +1294,16 @@ qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
 }
 
 int ProviderStudio::deleteAllTranscripts() {
+    if (!agreedToDelete([this] { return deletionQuestion(true, 0); })) return 0;
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
     // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
-    QString note = tr("%1 transcript file(s) deleted.").arg(n);
+    // gate 12 list, A32 (decision 476); the files are counted, which can differ from the transcripts the question counted
+    QString note = n == 1 ? tr("Deleted: 1 transcript file.") : tr("Deleted: %1 transcript files.").arg(n);
     QStringList stuck;
     for (const auto& id : store.sessions()) stuck << id + ".json";
     const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (stuck.isEmpty()) heldEntries_ = 0;  // MG-4965: the kept ones went too
     stuck << rest.failed;  // files that could not even be read
     if (!stuck.isEmpty()) note += " " + tr("Could not be deleted: %1.").arg(stuck.join(", "));
     if (!rest.foreign.isEmpty()) note += " " + tr("Not studio transcripts, left in place: %1.").arg(rest.foreign.join(", "));
@@ -1174,12 +1314,54 @@ int ProviderStudio::deleteAllTranscripts() {
 
 // ---------------- consent and credentials ----------------
 void ProviderStudio::revokeConsent() {
-    if (auto req = currentConsentRequest()) consent_->revoke(*req);
-    refresh();
+    const auto req = currentConsentRequest();
+    if (!req) return refresh();
+    const QString model = mode() == Mode::Claude ? req->model : QString();  // the AI verbs build on the Claude consent of their model
+    const bool other = !model.isEmpty() && otherWays_.hasConsent && otherWays_.hasConsent(model);
+    const auto r = consent_->revoke(*req);
+    const QString taken = model.isEmpty()  // a local server: the AI verbs have no consent there
+                              ? tr("The consent for %1 (model '%2') was taken back. The next request asks again.")
+                              : tr("The consent for %1 (model '%2') was taken back, also for the AI verbs with this model. The next request asks again.");
+    sayRevoked(r, taken.arg(req->providerName, req->model), model, other, false);
 }
+
 void ProviderStudio::revokeAllConsent() {
-    consent_->revokeAll();
+    const SongBatches batches = songBatchesHere();
+    const bool other = (otherWays_.hasConsent && otherWays_.hasConsent({})) || batches.approved;
+    const auto r = consent_->revokeAll();
+    sayRevoked(r, tr("All consents were taken back: AI providers, AI verbs, Claude Code and approved song batches. The next request asks again."), {},
+               other, true);
+}
+
+void ProviderStudio::sayRevoked(const qt::WithdrawalResult& r, const QString& taken, const QString& model, bool hadOther, bool all) {
+    OtherWays::Done done;
+    if (otherWays_.obey && (all || !model.isEmpty())) done = otherWays_.obey(model);
+    WithdrawalSaid s;
+    s.button = (all ? revokeAll_ : revoke_)->text();
+    s.taken = taken;
+    if (r.notStored) s.notStored = QString::fromStdString(r.notStored->message);
+    s.hadConsent = r.hadConsent || hadOther;
+    if (!r.leftover.isEmpty()) s.leftovers << r.leftover;
+    s.leftovers << done.leftovers;
+    s.stopped = r.stopped || done.stopped;
+    // This page's own request about a batch. It goes to Claude, so only a withdrawal for Claude, or of everything, stops it.
+    const bool claude = all || !model.isEmpty();
+    if (claude && batch_ && batch_->busy) {
+        *stopBatchRequest_ = true;
+        s.stopped = true;
+    }
+    s.songBatchRuns = all && songBatchesHere().running;  // in the studio a song batch runs over Claude Code only
+    s.batchAtProvider = claude && batch_ && !batch_->open.empty();
+    withdrawalOpen_ = s.notStored.has_value();
     refresh();
+    sayOn(revoked_, withdrawalText(s));
+}
+
+QString ProviderStudio::revokedText() const { return revoked_->text(); }
+
+bool ProviderStudio::mayAskAboutBatch(const QString& feature) {
+    const auto request = currentConsentRequest();
+    return request && ensureConsent(*request, feature);
 }
 
 bool ProviderStudio::loadKeyFile(const QString& path) {
@@ -1198,6 +1380,7 @@ bool ProviderStudio::switchAccount(const QString& selection) {
 }
 
 bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QString& feature) {
+    if (!withdrawalOpen_) sayOn(revoked_, {});  // the next action on this page: the line has done its work; one about a withdrawal that failed stays
     const auto ask = [this](const qt::ConsentRequest& r) {
         ++prompts_;
         if (prompter_) return prompter_(r);
@@ -1210,7 +1393,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QStr
 
 // ---------------- the one provider action ----------------
 ProviderStudio::Outcome ProviderStudio::checkStatus() {
-    takeTypedLimits();
+    if (!takeTypedLimits()) return Outcome::Gated;  // MG-4692: nothing is sent; N1 names the field
     const Mode m = mode();
     if (m == Mode::Offline) {
         setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));
@@ -1221,6 +1404,12 @@ ProviderStudio::Outcome ProviderStudio::checkStatus() {
     if (!why.isEmpty()) {
         setLastCheck(tr("Not sent: %1.").arg(why));
         return Outcome::Gated;
+    }
+    // MG-4707 FR-008: a real test call waits before consent; the mock one runs. MG-4650 ruling 483: two fixed sentences, not the song,
+    // so a read-only song doesn't hold it.
+    if (const auto paused = qt::pauseUnlessReadOnly(false)) {
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Failed;
     }
     const qt::ConsentRequest request = qt::consentRequestFor(models_->providerSettings());
     if (!ensureConsent(request, tr("checking the connection"))) {
@@ -1248,14 +1437,21 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
 }
 
 ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
+    // MG-4707 ruling 369: a Claude call also waits while the song has no folder; a local one asks only about saving.
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {  // FR-008: before payload approval and consent
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Failed;
+    }
     const auto& ps = models_->providerSettings();
     // Session budget: a used-up dimension needs an explicit approval for this one attempt (fail closed without one).
-    // MG-3801: a batch that is not booked yet counts at its worst case.
-    const mg::ai::BudgetTotals waiting = openBatchWorst();
-    const int spentRequests = usedRequests_ + waiting.requestsSent;
-    const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
-    const double spentCost = usedCost_ + waiting.knownCost;
-    const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    // MG-4735: with what the window's other pages and the batches used (MG-3801: an open batch at its worst case); the chain
+    // below holds the check in the same count before it is sent.
+    const auto way = m == Mode::Claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    const mg::ai::BudgetTotals all = countOf(way)->totals();
+    const int spentRequests = all.requestsSent;
+    const qint64 spentTokens = all.inputTokens + all.outputTokens;
+    const double spentCost = all.knownCost;
+    const mg::ai::BudgetLimits lim = qt::studioChainLimits(prefs_, qt::parameterLimits(settingsFile_, way));
     // MG-4379: a lost limit stops a paid check before anything is shown or built. The budget layer refuses it once more.
     if (!lim.unconfirmed.empty() && !qt::endpointIsLoopback(m == Mode::Claude ? ps.claudeEndpoint : ps.localEndpoint)) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitsUnconfirmedText(lim.unconfirmed))));
@@ -1271,17 +1467,19 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Cost, lim.maxCost, spentCost, 0, 0, "session cost limit reached"};
     const bool approvedOver = over && approver_ && approver_(*over);
     if (over && !approvedOver) {
-        setLastCheck(tr("Not sent: the session budget (%1) is used up; raise the limit or approve the request.")
-                         .arg(QString::fromStdString(mg::ai::budgetDimensionName(over->dimension))));
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitReachedText(lim, *over, countOf(way)->including(), prefs_.currency.toStdString()))));
         return Outcome::Failed;
     }
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
     call.unconfirmed = lim.unconfirmed;  // MG-4379
     if (!approvedOver) {
-        call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
-        call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;
-        call.maxCost = lim.maxCost > 0 ? lim.maxCost - spentCost : 0;
+        call.maxRequests = lim.maxRequests;
+        call.maxTotalTokens = lim.maxTotalTokens;
+        call.maxCost = lim.maxCost;
+        call.requestsPlace = lim.requestsPlace;
+        call.totalTokensPlace = lim.totalTokensPlace;
+        call.costPlace = lim.costPlace;
     }
 
     auto policy = qt::defaultPrivacyPolicy();
@@ -1334,6 +1532,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         o.payloadApproval = approval;
     }
     if (songRecord_) songRecord_(o, "status_check");  // MG-4287: entered before it is sent
+    o.spendCount = countOf(way);
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
@@ -1355,19 +1554,17 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
             return Outcome::Gated;
         }
     }
+    // MG-4707 FR-008 (research recheck): asked again after the consent and payload windows, directly before the call leaves.
+    if (const auto paused = qt::pauseUnlessReadOnly(m == Mode::Claude)) {
+        setLastCheck(QString::fromStdString(*paused));
+        return Outcome::Gated;
+    }
     // MG-547: the request runs on a worker thread while this thread keeps painting (input excluded until it returns).
     const mg::ai::StructuredResponse r = runOffUiThread<mg::ai::StructuredResponse>([&chain, &req] { return chain.send(req); });
     // MG-3943: this call's own audit record (written by the audit layer, success or failure); no request is made here.
     if (!chain.audit().records.empty()) reasoningVerdict_->setText(reasoningVerdictLine(chain.audit().records.back()));
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
-    usedRequests_ += totals.requestsSent;
-    usedTokens_ += totals.inputTokens + totals.outputTokens;
-    usedCost_ += totals.knownCost;
-    unknownCostAttempts_ += totals.unknownCostAttempts;
-    const auto uncached = mg::ai::uncachedEquivalentOf(chain.budgetLedger(), qt::priceTableFor(prefs_));  // MG-1330
-    uncached_.amount += uncached.amount;
-    uncached_.notCounted += uncached.notCounted;
 
     const QString name = QString::fromStdString(providerName);
     if (!r.ok) {

@@ -724,6 +724,25 @@ foreach(_mg4160 IN ITEMS fill rest rename same)
              "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg4160} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg4160_part_edits.cmake")
     set_tests_properties(cli.mg4160.${_mg4160} PROPERTIES PASS_REGULAR_EXPRESSION "mg4160 ${_mg4160}: OK" TIMEOUT 600)
 endforeach()
+# MG-5271: patch and fill save the plan and the project together: a failed save leaves both as before (specs/5271-*), and so that
+# a stop between the two can be made good, the real command is stopped as soon as the plan is new.
+foreach(_mg5271 IN ITEMS project plan same whole)
+    add_test(NAME cli.mg5271.${_mg5271} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg5271"
+             "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg5271} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg5271_failed_save.cmake")
+    set_tests_properties(cli.mg5271.${_mg5271} PROPERTIES TIMEOUT 600)
+endforeach()
+mg_test_program(mg_core_tests mg5271_pair_check core_standalone/mg5271_pair_check.cpp)
+target_link_libraries(mg5271_pair_check PRIVATE mg_core)
+target_include_directories(mg5271_pair_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mg5271_pair_check)
+add_test(NAME core.mg5271_pair COMMAND mg_core_tests mg5271_pair_check run $<TARGET_FILE:mg_core_tests> "${MG_MGL_OUT}/mg5271_pair")
+set_tests_properties(core.mg5271_pair PROPERTIES PASS_REGULAR_EXPRESSION "mg5271_pair_check: OK" TIMEOUT 600)
+mg_test_program(mg_core_tests mg5271_killed_check core_standalone/mg5271_killed_check.cpp)
+target_link_libraries(mg5271_killed_check PRIVATE mg_core)
+mg_apply_flags(mg5271_killed_check)
+add_test(NAME core.mg5271_killed_command COMMAND mg_core_tests mg5271_killed_check $<TARGET_FILE:midigenesis> "${MG_MGL_FX}/compile/reference.mgl"
+         "${MG_MGL_OUT}/mg5271_killed")
+set_tests_properties(core.mg5271_killed_command PROPERTIES PASS_REGULAR_EXPRESSION "mg5271_killed_check: OK" TIMEOUT 600)
 mg_test_program(mg_core_tests mg4160_mcp_rest_check core_standalone/mg4160_mcp_rest_check.cpp)
 target_link_libraries(mg4160_mcp_rest_check PRIVATE mg_mcp mg_core)
 target_include_directories(mg4160_mcp_rest_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
@@ -785,6 +804,22 @@ endforeach()
 add_test(NAME cli.mg4137_cadence_names COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4137_cadence_names" "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4137_cadence_names.cmake")
 set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names: OK" TIMEOUT 600)
+# MG-4839: a mark in a PATCH changes no length and no velocity, and the texts say so (specs/4839-mg-4839-marks-are-for-the-score).
+mg_test_program(mg_core_tests mg4839_marks_check core_standalone/mg4839_marks_check.cpp)
+target_link_libraries(mg4839_marks_check PRIVATE mg_core)
+mg_apply_flags(mg4839_marks_check)
+foreach(_mg4839_case IN ITEMS sound note texts)
+    add_test(NAME mgl.mg4839_marks.${_mg4839_case} COMMAND mg_core_tests mg4839_marks_check ${_mg4839_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(mgl.mg4839_marks.${_mg4839_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4839_marks_check ${_mg4839_case}: OK" TIMEOUT 120)
+endforeach()
+# MG-4837: the example plans and texts of the guides are true, and lint names a CADENCE no track realises (specs/4837-mg-4837-examples-and-guides-are-true).
+mg_test_program(mg_core_tests mg4837_true_guides_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/mg4837_true_guides_check.cpp")
+target_link_libraries(mg4837_true_guides_check PRIVATE mg_core)
+mg_apply_flags(mg4837_true_guides_check)
+foreach(_mg4837_case IN ITEMS guides lint texts)
+    add_test(NAME mgl.mg4837_true_guides.${_mg4837_case} COMMAND mg_core_tests mg4837_true_guides_check ${_mg4837_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(mgl.mg4837_true_guides.${_mg4837_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4837_true_guides_check ${_mg4837_case}: OK" TIMEOUT 120)
+endforeach()
 # MG-4139: the range check judges an instrument by its own range in every role (specs/4139-mg-4139-range-check-knows-the-instrument).
 mg_test_program(mg_core_tests mg4139_range_check_check core_standalone/mg4139_range_check_check.cpp)
 target_link_libraries(mg4139_range_check_check PRIVATE mg_core)
@@ -932,7 +967,7 @@ mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--
 mg_test_program(mg_core_tests name_validation_check "${CMAKE_CURRENT_LIST_DIR}/name_validation_check.cpp")
 target_link_libraries(name_validation_check PRIVATE mg_core)
 mg_apply_flags(name_validation_check)
-add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970")
+add_test(NAME mgl.name_validation COMMAND mg_core_tests name_validation_check "${MG_MGL_FX}/mg1970" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions-v3")
 set_tests_properties(mgl.name_validation PROPERTIES PASS_REGULAR_EXPRESSION "name_validation_check: OK" TIMEOUT 300)
 # MG-1971 (specs/1971-mg-1971-mgl-plan-and-diagnostics-system-guard-part-2-of--part-5): a fraction for a whole-number
 # parameter is refused on every path; the audit finds parameters an engine rounds down without a catalogue mark.

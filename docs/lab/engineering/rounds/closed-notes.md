@@ -2042,7 +2042,10 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
 - `mg_ledger note --from-tsv FILE [--apply]` reads rows of id and note. Each row does what `mg_ledger set ID <its
   current state> --note NOTE` does today: it appends the note, fills `started_utc` from the bind when it is empty and
   sets `updated_utc`. Passed ids are allowed. The state and every other field stay as they are.
-- Without `--apply`, all three commands are dry runs and write nothing.
+- `mg_ledger respec --from-tsv FILE [--apply]` (added 2026-12-27) reads rows of id, new spec_path and note. It corrects
+  the `spec_path` of a feature whose record names a folder that never existed; `validate` refuses the pass of such a
+  feature. The note is added to the record's notes, with the old and the new path after it.
+- Without `--apply`, all four commands are dry runs and write nothing.
 
 ### Rules
 
@@ -2070,6 +2073,11 @@ whole ledger (about 6 MB), checks it twice and writes it again. Run one by one, 
 - **Passed features stay closed.** `amend-acceptance` refuses a passed id and any id recorded on a gate (evidence or
   source_revision set), because a change to a passed feature is a new id (cycle-time rule 8). It never changes the
   state. It changes only the record's `acceptance` and `notes`. Allocated plan entries are never edited, so the record's notes say where an acceptance text came from.
+- **A new spec_path names a complete folder.** `respec` refuses an unknown id, an id named twice, a passed or archived
+  feature and an empty note. The path must be `specs/<name>`, relative to the repository, without `..` or a backslash,
+  and `<name>` must start with the number of the id and a hyphen. The folder must exist (upper and lower case count) and
+  hold `spec.md`, `plan.md`, `tasks.md` and `checklists/requirements.md`. No other feature may have the path, and it must
+  differ from the old one. Only `spec_path` and `notes` change in the record.
 
 ### Tests
 
@@ -2084,6 +2092,8 @@ ledger and plan:
   `set ID <state> --note` calls. The passed id keeps its state. An unknown id refuses the batch with nothing written.
 - `amend-acceptance` refuses a passed id, a gate-recorded id and an unknown id. One bad row leaves the good rows
   unwritten. A good batch changes only `acceptance` and `notes`.
+- `respec` runs on a small repository in the test's scratch folder. Each rule has one refused case that writes nothing.
+  A good batch changes only the paths and notes of its rows, and `validate` then accepts a pass it refused before.
 - A 500-row allocate and a 500-row amend are timed and the times are written to `timing.log` in the test's scratch
   folder. The target is under 30 s each; the test logs the times and does not fail on them.
 

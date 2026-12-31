@@ -80,7 +80,7 @@ MetricSpec pitchSpec(std::string id, MetricKind kind, std::string formula, std::
     s.confidence = std::move(confidence);
     s.unknownWhen = std::move(unknownWhen);
     s.overlap = std::move(overlap);
-    s.fixture = "tests/unit/test_metric_pitch.cpp analytic fixtures; reference fixtures; oracle tests/oracles/metric_family_oracle.py";
+    s.fixture = "tests/unit/test_metric_pitch.cpp analytic fixtures; reference fixtures; oracle tests/oracles/metric_family";
     return s;
 }
 const std::string kPitched = "all pitched notes (every non-drum track)";

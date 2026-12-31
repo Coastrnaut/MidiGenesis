@@ -190,6 +190,8 @@ before a crash can be lost.
 **File > Back Up Now**, **File > Create Named Backup...** and scheduled backups (by default every 24 hours, keep 7)
 each write a verified copy under the song's `backups/` folder; **File > Backup Status...** shows the last success, any
 failure and when the next backup is due. Manual and named backups are never removed.
+Name the folder for new songs in **Settings > Advanced > Folder for new songs**. When it is in a synced folder such as OneDrive, the page suggests
+one that isn't. Songs made before stay where they are.
 **File > Export Portable Archive...** writes one `.mgarchive` file to move a song; keep the song folder itself on a local drive, not a network
 share or cloud-sync folder.
 
@@ -294,7 +296,7 @@ the reason and never run.
 `oracle.export_bundle` (the C++ oracle `mg_oracle_bundle`, tests/oracles/fileformat, MG-861) parses each exported
 bundle with an SMF parser written independently of the product reader (standard library only, no product code) and checks: type 1, PPQ, initial tempo, identical end-of-track tick on all
 tracks (synchronization), balanced note on/off per track (no stuck notes), note count vs manifest,
-per-track files carrying the same tempo map, WAV format/duration, and every manifest SHA-256.
+per-track files with the same opening tempo as the song (later tempo changes in them are not compared), WAV format/duration, and every manifest SHA-256.
 
 ### Observed DAW imports
 | DAW | Installed on reference host | Import observed | Result |
@@ -622,6 +624,7 @@ Open the **Instrument preview** dock (bottom area, next to Quality/Variations/Jo
 | Preview mode | *Short phrase* (two bars around the track's median pitch; drum tracks play their own most used keys) or *Track excerpt* (the track's first four bars) |
 | Preview instrument / Stop | Render the preview with the active backend and play it |
 | Apply program to track | Writes the chosen program to the track as one undo step (refused for locked tracks) |
+| Check sound device | Plays a short sound on the computer's output device and reports below the button whether the device was found and took the sound. Whether you heard it is for you to judge. It isn't done while something plays |
 
 The preview uses exactly the same backend, MIDI channel, bank and program as a full render, so the instrument
 you hear in preview is the instrument of the export ("same instrument": identity
@@ -895,6 +898,20 @@ test notes (channel 16) to the output and counts what comes back on the input: r
 the input first (a cable or a virtual loopback port). The check refuses while the output plays or a recording runs,
 opens no other device and never changes the song (MG-2554; tested on mock ports by `test_midi_loopback_check`).
 
+**Transport > Record arm active track** says which track the next recording is for; **Transport > Record**
+(<kbd>Ctrl+Shift+R</kbd>) starts and ends it. A recording then waits in its own window until you keep or discard it. **Keep
+recording** always writes into the track that was armed when the recording started, also when you switched the arm off or armed
+another track meanwhile. When that track is gone or locked, or another song is open, nothing is written and the recording
+waits. If the track or the song doesn't come back, arm another track and press **Use the armed track**; then Keep recording
+writes there, on the same beats.
+Closing the studio asks about a recording that waits.
+
+A recording belongs to its song. Before another song is opened, imported or started, the studio asks about a recording that waits or runs:
+keep it in the present song, discard it, or go back. When another song is shown, record arm is switched off, so arm a track of that song first.
+A song that Compose finishes meanwhile doesn't replace the one you record for. In a song folder it is stored on a branch of its own. If that
+isn't possible, it is only in the window; the message says which. **Use the composed song** puts it in place once you have decided about the recording.
+Another branch counts as another song when it shows one.
+
 ### Piano roll
 
 The Edit workspace shows the layered piano roll with a piano keyboard strip on its left. It draws the notes of every
@@ -1057,6 +1074,13 @@ range), then Prepare merge. Where both branches changed the same thing, a table 
 values and you choose Keep current, Take incoming, Take base or a manual value before Merge. The result is one version
 with both branches as parents; locks are respected.
 
+If another program changed the current branch after the window last showed it, Merge names the changed places and asks first.
+No is the default answer and stores nothing. If the change brings other conflicts, the merge is prepared again and you look at it before you press Merge again.
+
+When both branches added a track or a note, the merged song has both, without a question. If the number that MidiGenesis gave to the
+new track or note is already in use, the one from the other branch gets a new number. After Prepare and after Merge
+the text names these tracks with old and new number, and their notes by bars.
+
 When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
 as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other
 branch changes it. Undo on the current branch also takes back what the song remembers of that merge, so its changes are
@@ -1095,7 +1119,8 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 
 **Edit > Promote candidate...** takes a stored candidate either as a named alternative (a new branch you name) or
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
-to Merge from branch.
+to Merge from branch. If another program changed the active branch after the window last showed it, the confirmation names the changed places.
+**Accept the candidate...** on the A/B page and **Accept part** in the Candidate decisions window name them and ask in the same way.
 
 A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
 reason. It stays stored, but it can't be applied or discarded; the others work as usual.

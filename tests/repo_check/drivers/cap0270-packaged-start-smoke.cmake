@@ -10,8 +10,7 @@ cmake_minimum_required(VERSION 3.25)
 #      caller; the stand-in's start log shows each start once with PATH = package bin plus the two system folders;
 #   3. a planted loader error (the studio stand-in exits 0xC0000135, "DLL not found") and a planted CLI --version
 #      failure each make the check exit 1 with a FAIL line naming the start.
-#      The check starts each program through `cmake -E env`, which reports an abnormal end such as 0xC0000135 as exit 1,
-#      so the FAIL line carries 1 (or the status itself if the launcher ever passes it through) and the program's stderr.
+#      The FAIL line carries the status as a number and in words (MG-3785), and the program's stderr.
 # The real package start stays in the gate's zip-check step, linux-ci and tests/macos/bundle_smoke.cmake. Offline; no
 # real program starts and no window opens; everything is written under MG_WORK.
 #
@@ -128,10 +127,11 @@ if(CMAKE_HOST_WIN32)
 else()
     set(_launch_sep ":")
 endif()
-foreach(_start "midigenesis\t--version" "midigenesis_studio\t--smoke-test")
+# The studio's start has a profile of its own (MG-5234), so it is counted only with one.
+foreach(_start "midigenesis\t--version\t" "midigenesis_studio\t--smoke-test --profile ")
     set(_seen 0)
     foreach(_entry IN LISTS _log)
-        string(FIND "${_entry}" "${_start}\t" _at)
+        string(FIND "${_entry}" "${_start}" _at)
         if(NOT _at EQUAL 0)
             continue()
         endif()
@@ -166,7 +166,7 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG_PKG_TOOL=${MG_TOOL}" "-DMG_PKG_
                         "-DMG_PKG_WORK=${MG_WORK}/zipx" -DMG_PKG_LAUNCH=ON -P "${MG_ROOT}/cmake/check_package.cmake"
                 WORKING_DIRECTORY "${MG_WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out)
 message("planted loader error: exit ${_rc}\n${_out}")
-if(NOT _rc EQUAL 1 OR NOT _out MATCHES "FAIL: midigenesis_studio\\.exe --smoke-test exited (1|3221225781): standin failure")
+if(NOT _rc EQUAL 1 OR NOT _out MATCHES "FAIL: midigenesis_studio\\.exe --smoke-test exited 3221225781: standin failure \\[status 0xC0000135: a DLL it needs was not found\\]")
     problem("a loader error on the studio start was not reported (exit ${_rc})")
 endif()
 set(ENV{MG_STANDIN_FAIL} "midigenesis")

@@ -1,0 +1,43 @@
+# MG-5365 R-14: exported SMF, format 1, division 480; conductor, Piano (ch 0), Bass (ch 1)
+4D 54 68 64 00 00 00 06 00 01 00 03 01 E0  # MThd format 1, 3 tracks, division 480
+4D 54 72 6B 00 00 00 0B  # MTrk length 11
+00 FF 51 03 07 A1 20  # t0 tempo 500000
+00 FF 2F 00  # end of track
+4D 54 72 6B 00 00 00 86  # MTrk length 134
+00 FF 03 05 50 69 61 6E 6F  # t0 name "Piano"
+00 90 3C 5A  # t0 note-on ch0 60 vel 90
+00 90 40 50  # t0 note-on ch0 64 vel 80
+00 90 48 3C  # t0 note-on ch0 72 vel 60
+01 80 40 40  # t1 note-off ch0 64 vel 64
+00 80 48 40  # t1 note-off ch0 72 vel 64
+01 90 40 51  # t2 note-on ch0 64 vel 81
+00 90 48 3D  # t2 note-on ch0 72 vel 61
+01 80 48 40  # t3 note-off ch0 72 vel 64
+01 90 48 3E  # t4 note-on ch0 72 vel 62
+81 6B 80 3C 40  # t239 note-off ch0 60 vel 64
+01 80 40 40  # t240 note-off ch0 64 vel 64
+00 90 3C 5B  # t240 note-on ch0 60 vel 91
+81 70 80 48 40  # t480 note-off ch0 72 vel 64
+00 90 4C 32  # t480 note-on ch0 76 vel 50
+81 70 80 3C 40  # t720 note-off ch0 60 vel 64
+81 70 80 4C 40  # t960 note-off ch0 76 vel 64
+00 90 43 46  # t960 note-on ch0 67 vel 70
+00 90 4C 33  # t960 note-on ch0 76 vel 51
+81 6F 80 43 40  # t1199 note-off ch0 67 vel 64
+01 90 43 47  # t1200 note-on ch0 67 vel 71
+81 6F 80 43 40  # t1439 note-off ch0 67 vel 64
+01 80 4C 40  # t1440 note-off ch0 76 vel 64
+00 90 43 48  # t1440 note-on ch0 67 vel 72
+81 70 80 43 40  # t1680 note-off ch0 67 vel 64
+00 90 3E 28  # t1680 note-on ch0 62 vel 40
+81 6F 80 3E 40  # t1919 note-off ch0 62 vel 64
+01 90 3E 46  # t1920 note-on ch0 62 vel 70
+83 60 80 3E 40  # t2400 note-off ch0 62 vel 64
+00 FF 2F 00  # end of track
+4D 54 72 6B 00 00 00 1D  # MTrk length 29
+00 FF 03 04 42 61 73 73  # t0 name "Bass"
+00 91 24 64  # t0 note-on ch1 36 vel 100
+00 91 3C 63  # t0 note-on ch1 60 vel 99
+87 40 81 24 40  # t960 note-off ch1 36 vel 64
+00 81 3C 40  # t960 note-off ch1 60 vel 64
+00 FF 2F 00  # end of track

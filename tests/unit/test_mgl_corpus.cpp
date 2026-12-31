@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/calibration.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
@@ -122,6 +123,7 @@ private slots:
     void everyPlanCompilesAndReproducesItsPin();
     void originalityGuards();
     void everyPlanPassesGateAndLeadsStayInTwoOctaves();
+    void repairedLeadsMoveByStepsAndLeaps();  // MG-616 SC-003
     void preRepairPopCopyIsPinned();
     void changedPinsRecordOldHashAndReason();
     void themeRecurrenceIsMeasured();  // MG-615
@@ -293,6 +295,44 @@ void TestMglCorpus::everyPlanPassesGateAndLeadsStayInTwoOctaves() {
         }
     }
     QVERIFY(plans >= 20);
+    QVERIFY(leads >= 9);
+}
+
+// MG-616 SC-003: a repaired lead is no two-pitch line, and its share of steps (1 or 2 semitones) among its moves lies between
+// 0.3 and 0.95 over the whole track. Repaired: the plans whose pin MG-616 changed. The melody metric reads one lead at a time.
+void TestMglCorpus::repairedLeadsMoveByStepsAndLeaps() {
+    Json root;
+    const auto plans = manifest(&root);
+    std::set<std::string> repaired;
+    for (const auto& e : root["entries"].asArray())
+        if (e["pin_change"].asString().rfind("MG-616 ", 0) == 0) repaired.insert(e["file"].asString());
+    std::size_t leads = 0;
+    QStringList wrong;
+    for (const auto& e : plans) {
+        if (!repaired.count(e.file)) continue;
+        auto p = mgl::parseText(e.text);
+        QVERIFY2(p.ok(), e.file.c_str());
+        mgl::CompileOptions o;
+        o.seed = e.seed;
+        auto c = mgl::compile(*p.document, o);
+        QVERIFY2(c.ok(), e.file.c_str());
+        for (const auto& t : c.composition->tracks) {
+            if (t.role != TrackRole::Lead || t.notes.empty()) continue;
+            ++leads;
+            Composition alone = *c.composition;
+            alone.tracks = {t};
+            std::set<int> pitches;
+            for (const auto& n : t.notes) pitches.insert(n.pitch);
+            double steps = -1;
+            for (const auto& m : analysis::computeSymbolicMetrics(alone))
+                if (m.id == "melody.stepwise_ratio" && !m.unknown) steps = m.value;
+            const QString line = QStringLiteral("%1 %2: %3 pitches, share of steps %4")
+                                     .arg(QString::fromStdString(e.file), QString::fromStdString(t.name)).arg(pitches.size()).arg(steps, 0, 'f', 3);
+            qInfo("%s", qPrintable(line));
+            if (pitches.size() <= 2 || steps < 0.3 || steps > 0.95) wrong << line;
+        }
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join("; ")));
     QVERIFY(leads >= 9);
 }
 

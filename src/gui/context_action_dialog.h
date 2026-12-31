@@ -6,6 +6,7 @@
 // the request and candidates that wait for approval; the song itself never changes here. Fully keyboard operable.
 // MG-4443: while a model is asked the window shows which alternative it makes and the time, and offers Cancel; the rest of the
 // studio stays usable. Closing it asks first when the request is a paid one.
+// MG-4448: an answer that the song can't take stays in this window with its text, until it is stored or the person discards it.
 #include <QDialog>
 #include <QElapsedTimer>
 #include <QString>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "wait_notice.h"
 
 class QComboBox;
 class QLabel;
@@ -47,6 +49,8 @@ public:
     // MG-4443: a model is asked by this window (from Create candidate until its last answer is stored); a real one, not stopped.
     bool requestRuns() const { return asking_; }
     bool paidRequestRuns() const;
+    // MG-4866: every candidate of the last action is stored and waits in Approvals.
+    bool candidatesStored() const { return candidatesStored_; }
     // Ends the request under way and sends no further one. What has arrived is stored; requestEnded() follows.
     void cancelRequest();
     QString previewText() const;
@@ -58,12 +62,20 @@ public:
     // MG-4036: the send-rights question for an imported song (test hook; default: a Yes/No box, No by default) and the
     // folder of its record line (default: the studio's per-user data folder).
     using RightsRunner = std::function<bool(const QString& question)>;
+    // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
+    void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
+    // MG-4448: an answer is only in this window. storeAnswer() tries once more to store it; false: it is still only here.
+    bool answerWaits() const { return unfinished_ && !unfinished_->unstored.empty(); }
+    bool storeAnswer();
+    bool mayLoseAnswer();  // tries once more to store it, then asks; false: "Go back"
+    using FileChooser = std::function<QString()>;  // test hook; default: the save dialog
+    void setFileChooser(FileChooser f) { fileChooser_ = std::move(f); }
 
 signals:
-    void created(const QString& actionId);
+    void created(const QString& actionId);  // the action ended and is recorded; candidatesStored() says with what
     void approvalsRequested();
     void requestEnded(bool answersKept);  // MG-4443: false: an answer that arrived could not be stored
 
@@ -72,6 +84,7 @@ public slots:
 
 private:
     bool storeCandidates(const orch::ContextProviderSeam& seam);
+    bool sayResult(bool stored);
     void startAsking();
     void stopAsking();
     void showElapsed();
@@ -80,9 +93,12 @@ private:
     bool asking_ = false;
     bool stopped_ = false;           // the person cancelled: no further request
     bool closesWhenEnded_ = false;   // and wants the window closed
+    bool candidatesStored_ = false;  // MG-4866
     bool answersKept_ = true;        // no answer of the last action is missing in the song
     int asked_ = 0;                  // requests this action has started
     std::function<void()> stopRequest_;
+    std::function<std::int64_t()> waitMs_;    // MG-4822: how long the request is still held back
+    std::unique_ptr<WaitNotice> waitNotice_;
     std::vector<QWidget*> offMeanwhile_;  // the controls that were on before
     QElapsedTimer since_;
     QTimer* tick_ = nullptr;
@@ -97,6 +113,7 @@ private:
     QString branch_;
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
+    std::function<void()> beforeRead_;
     std::optional<orch::ContextActionPreview> preview_;
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;
@@ -105,6 +122,17 @@ private:
     bool listUnfinished();  // tries it (again); false: the status says why it is still not listed
     void showUnfinished();
     void openApprovals();
+    void showAnswers();  // MG-4448: the box with the unstored answers, or none; Create and Preview again are off meanwhile
+    QString waitingText(int n) const;
+    QString refusedText() const;
+    void saveAnswerToFile();
+    void answersGone();  // stored or discarded: the window can ask again
+    FileChooser fileChooser_;
+    QWidget* answerRow_ = nullptr;
+    QPlainTextEdit* answerBox_ = nullptr;
+    QPushButton* storeAnswer_ = nullptr;
+    QPushButton *copyAnswer_ = nullptr, *saveAnswer_ = nullptr;
+    QLabel* answerNote_ = nullptr;  // what storing keeps of a reply that could not be read
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;

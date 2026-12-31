@@ -178,6 +178,7 @@ Result<Json> cmdTaxonomy(Invocation& inv) {
     }
     Json written = Json::array();
     // Every refusal before any write: an existing file without --overwrite refuses the whole command.
+    if (auto kept = inv.keepInputs({jsonOut, md}); !kept.ok()) return R(kept.error());  // MG-4917
     for (const auto& [path, text] : files) {
         std::error_code ec;
         if (!path.empty() && std::filesystem::exists(pathFromUtf8(path), ec) && !inv.params["overwrite"].asBool())

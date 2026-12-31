@@ -31,8 +31,8 @@
 ## Phase 5: Polish
 
 - [x] T009 Compile mg_core and the touched test programs; record it in evidence/build.txt
-- [ ] T010 Run `core.literature_section_repeat`, `mcp.literature_metrics` and the registry tests (run deferred to the final test run)
-- [ ] T011 Regenerate the generated catalogs, cards and tables that list every metric (handed to the lead; list in evidence/build.txt)
+- [X] T010 (2026-12-26, .autonomy/evidence/MG-1807/20261226T010817Z/test-product.log (gate 6 at c4f3744e99): core.literature_section_repeat #73, mcp.literature_metrics #3324, test_metric_registry #1228 and test_mcp_registry #1209 Passed) Run `core.literature_section_repeat`, `mcp.literature_metrics` and the registry tests (run deferred to the final test run)
+- [X] T011 (2026-12-26, .autonomy/evidence/MG-1807/20261226T010817Z/test-product.log (gate 6 at c4f3744e99): the checks of the committed generated lists Passed: core.r6_metric_relation_declarations #486, core.r6_metric_cards #487, core.r6_metric_validity #5078, test_metric_catalog #1220, core.metric_catalog_target #2925) Regenerate the generated catalogs, cards and tables that list every metric (handed to the lead; list in evidence/build.txt)
 
 ## Dependencies
 
@@ -45,3 +45,5 @@ Test files and core files are different files and can be written side by side.
 ## Implementation strategy
 
 User story 1 alone is a usable first version; the later stories add cases to the same files.
+
+Note 2026-12-30: spec.md and the ticks T010 and T011 come from 25941c3a56 (2026-12-26), which had not reached main. All nine tests named there also Passed in gate MG-1807 run 20261230T071838Z at 28eb1d3d34, test-product.log.

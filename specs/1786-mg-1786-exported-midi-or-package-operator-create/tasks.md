@@ -28,18 +28,18 @@ the studio CLI suite (`^cli\.studio\.`), and `^governance\.(interface_index|r6_t
 - [X] T004 [US1] Add mode `window_production WORKSPACE REVISION PARENT` to tests/core_standalone/export_guard_check.cpp: read-only open, `snapshotAt(REVISION)`, `exportProductionMidi(score, PARENT, defaultProductionOptions("song", ppq))`
 - [X] T005 [US1] Finish tests/cli/export_cli_production_revision.cmake: headless `midigenesis_ws studio export <ws> --format production --revision R1 --out A`, the test mode into B, compare sorted relative paths and sha256 of A/song and B/song, check with `mg_oracle_smf` that track 1 of song.mid holds the tempo and meter metas, then the planted conductor drop on a copy of A must fail naming song.mid; print `export_cli_production_revision: OK`
 - [X] T006 [US1] Register `backlog.cap_0299.ac02_cli_production_midi_equals_studio` in tests/cli/CMakeLists.txt beside `backlog.cap_0172.ac01_studio_export_production_midi` (PASS_REGULAR_EXPRESSION `export_cli_production_revision: OK`, TIMEOUT 300)
-- [ ] T007 [US1] Split MG-1786b (studio window slot): `MainWindow::exportProductionMidiTo` in src/gui/mainwindow.cpp (~2235) builds its options with `defaultProductionOptions(name, doc_->comp().timeMap.ppq())` plus `failAfterFile`
+- [x] T007 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: governance.r6_cli_parity no. 4598 Passed; it checks that src/gui/mainwindow.cpp makes this call, now at :3680) [US1] Split MG-1786b (studio window slot): `MainWindow::exportProductionMidiTo` in src/gui/mainwindow.cpp (~2235) builds its options with `defaultProductionOptions(name, doc_->comp().timeMap.ppq())` plus `failAfterFile`
 
 ## Phase 4: User Story 2 - The parity map tells the truth (P2)
 
 - [X] T008 [US2] In tests/cli/studio/parity/parity-map.json, entries `action:actionExportProductionMidi` and `dialog:QFileDialog:Export production MIDI into`: replace the reason "the CLI export has no production-MIDI format" with the plan's reason (format-level pair; `export`'s seam is exporter::exportBundle; known gap, never counted as parity, MG-1786)
 - [X] T009 [US2] Search tests/resources/generated/reference/cli/parity-report.md and tests/cli/studio/parity/parity-map.json for "no production-MIDI format" after T008 and require 0 hits (SC-003); record the count in the commit
 - [X] T010 [US2] Regenerate tests/resources/generated/reference/cli/parity-report.md with `mg_core_tests r6_cli_parity_check map <root> --write`
-- [ ] T011 [US2] Split MG-1786b (studio window slot): add `exporter::defaultProductionOptions(` to the two entries' `gui[].calls` (file src/gui/mainwindow.cpp) in tests/cli/studio/parity/parity-map.json, keep `kind: divergent`, regenerate the report
+- [x] T011 (the same log and test, no. 4598; it also refuses a report that is out of date) [US2] Split MG-1786b (studio window slot): add `exporter::defaultProductionOptions(` to the two entries' `gui[].calls` (file src/gui/mainwindow.cpp) in tests/cli/studio/parity/parity-map.json, keep `kind: divergent`, regenerate the report
 
 ## Phase 5: Polish
 
-- [ ] T012 Byte check: `cli.studio_export_production` and `backlog.cap_0172.ac01_studio_export_production_midi` pass unchanged (the defaults equal today's options); name any golden that changes (none expected)
+- [x] T012 (the same log, cli.studio_export_production no. 4191 and backlog.cap_0172.ac01_studio_export_production_midi no. 4192 Passed) Byte check: `cli.studio_export_production` and `backlog.cap_0172.ac01_studio_export_production_midi` pass unchanged (the defaults equal today's options); name any golden that changes (none expected)
 - [ ] T013 Run the feature regex and touched-area tests through the test token; add rows for new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; add an honesty-reasons entry if the new script needs one
 
 ## Dependencies

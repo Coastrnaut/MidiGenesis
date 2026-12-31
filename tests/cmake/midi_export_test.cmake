@@ -66,4 +66,43 @@ execute_process(COMMAND "${CLI}" midi-export "${WORK}/piece.mgproj" --dir "${WOR
 if(NOT _rc EQUAL 3 OR NOT _e MATCHES "production\\.exists")
     message(FATAL_ERROR "existing destination not refused (${_rc}): ${_e}")
 endif()
+# MG-1391 (FR-007): the checklist text may change, the exported bytes may not. The song file, both stems and stems.json
+# of a small written-out song are pinned; daw_import_checklist.md is not. The values come from the build of fc642405e1
+# (2026-12-24). A new value here means that songs exported earlier would differ: that needs a new SMF export version.
+file(WRITE "${WORK}/small.mgl" [[MGL 1
+COMPOSITION "Pinned Export"
+KEY C_MAJOR
+TEMPO 100
+METER 4/4
+SECTION A 2 BARS { TYPE VERSE; HARMONY plain }
+HARMONY plain { C | F }
+THEME TOP { MOTIF E5 F5; RHYTHM 1/1 1/1 }
+THEME LOW { MOTIF C3 F2; RHYTHM 1/1 1/1 }
+TRACK LEAD { ROLE LEAD; THEME TOP }
+TRACK BASS { ROLE BASS; THEME LOW }
+]])
+file(MAKE_DIRECTORY "${WORK}/small")
+execute_process(COMMAND "${CLI}" mgl compile "${WORK}/small.mgl" --seed 1 --out "${WORK}/small.mid" --project "${WORK}/small.mgproj"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "compile of the pinned song failed (${_rc}):\n${_o}\n${_e}")
+endif()
+execute_process(COMMAND "${CLI}" midi-export "${WORK}/small.mgproj" --dir "${WORK}/small" --name pin
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "midi-export of the pinned song failed (${_rc}):\n${_o}\n${_e}")
+endif()
+foreach(_pin IN ITEMS
+        "pin.mid=426985bc271d11890340cc16a71b78394e1832ad5d76692cdf913d08dbe33031"
+        "stems/01-LEAD.mid=fb7e3b35d60e50bd93f98990bbd35a1abfd777c9335f7140e28459ebf0567364"
+        "stems/02-BASS.mid=7c6993e6da40c1516d19f74e093da6a450cd7b356934fabe593ff06af2e80e41"
+        "stems.json=d67a5950d40c040a2d10879702cd72f591d781999d6a8fb221bfb72b245662ee")
+    string(REPLACE "=" ";" _pin "${_pin}")
+    list(GET _pin 0 _f)
+    list(GET _pin 1 _want)
+    file(SHA256 "${WORK}/small/pin/${_f}" _have)
+    if(NOT _have STREQUAL _want)
+        message(FATAL_ERROR "the exported bytes of ${_f} changed: ${_have}, pinned ${_want}")
+    endif()
+endforeach()
 message("${_out_ref}")

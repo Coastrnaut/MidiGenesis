@@ -66,6 +66,8 @@
         "action:actionCompose",
         "action:actionRegenerate",
         "action:actionMakeVariations",
+        "action:actionKeptPlans",
+        "action:actionUseComposedSong",
         "action:actionPadBassGuard"
       ]
     },
@@ -572,6 +574,30 @@
       "shortcut_native": "",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionKeptPlans",
+      "menu": "menu:Generate",
+      "text": "Kept AI plans...",
+      "objectName": "actionKeptPlans",
+      "mnemonic": "K",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Read the AI's plans that were paid for, and make a song from one without asking the AI again",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionUseComposedSong",
+      "menu": "menu:Generate",
+      "text": "Use the composed song",
+      "objectName": "actionUseComposedSong",
+      "mnemonic": "U",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "No composed song is kept",
       "shows_dock": ""
     },
     {
@@ -1586,6 +1612,12 @@
         "control:dockComposerSession/sessionProposals",
         "control:dockComposerSession/sessionFindings",
         "control:dockComposerSession/sessionLog",
+        "control:dockComposerSession/aiVerbReplyShow",
+        "control:dockComposerSession/aiVerbReplyCopy",
+        "control:dockComposerSession/aiVerbReplyDelete",
+        "control:dockComposerSession/aiAnswerPutAside",
+        "control:dockComposerSession/aiVerbReplyText",
+        "control:dockComposerSession/aiAnswerSave",
         "control:dockComposerSession/sessionStartOfferedPlan"
       ]
     },
@@ -1629,6 +1661,7 @@
         "control:dockProviderStudio/studioMaxRequests",
         "control:dockProviderStudio/studioMaxTokens",
         "control:dockProviderStudio/studioMaxCost",
+        "control:dockProviderStudio/studioNewCount",
         "control:dockProviderStudio/studioConfirmLimits",
         "control:dockProviderStudio/studioAllowUnpriced",
         "control:dockProviderStudio/studioBatchOptIn",
@@ -1671,6 +1704,7 @@
         "control:instrumentPreviewDock/previewPlay",
         "control:instrumentPreviewDock/previewStop",
         "control:instrumentPreviewDock/previewApplyProgram",
+        "control:instrumentPreviewDock/soundDeviceCheck",
         "control:instrumentPreviewDock/instrumentSource",
         "control:instrumentPreviewDock/fluidLibraryPath",
         "control:instrumentPreviewDock/fluidLibraryBrowse",
@@ -1846,20 +1880,6 @@
   ],
   "dialogs": [
     {
-      "id": "dialog:CliSendPreviewDialog",
-      "kind": "source-scan",
-      "class": "CliSendPreviewDialog",
-      "title": "",
-      "modal": true,
-      "entries": [
-        "function:CliRouteVerbTransport::runPreview"
-      ],
-      "files": [
-        "src/gui/cli_verb_transport.cpp"
-      ],
-      "controls": []
-    },
-    {
       "id": "dialog:CompositionWizard",
       "kind": "live",
       "class": "mg::gui::CompositionWizard",
@@ -1981,6 +2001,28 @@
         "src/gui/mainwindow.cpp"
       ],
       "controls": []
+    },
+    {
+      "id": "dialog:KeptPlansWindow",
+      "kind": "live",
+      "class": "mg::gui::KeptPlansWindow",
+      "title": "Kept AI plans",
+      "modal": false,
+      "entries": [
+        "action:actionKeptPlans"
+      ],
+      "files": [],
+      "controls": [
+        "control:KeptPlansWindow/keptPlansList",
+        "control:KeptPlansWindow/aiVerbReplyShow",
+        "control:KeptPlansWindow/aiVerbReplyCopy",
+        "control:KeptPlansWindow/aiVerbReplyDelete",
+        "control:KeptPlansWindow/aiAnswerPutAside",
+        "control:KeptPlansWindow/aiVerbReplyText",
+        "control:KeptPlansWindow/aiAnswerSave",
+        "control:KeptPlansWindow/keptPlansMake",
+        "control:KeptPlansWindow/QPushButton:Close"
+      ]
     },
     {
       "id": "dialog:KeyboardReferenceDialog",
@@ -2295,6 +2337,20 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Folder for new songs",
+      "kind": "source-scan",
+      "class": "QFileDialog",
+      "title": "Folder for new songs",
+      "modal": true,
+      "entries": [
+        "function:NewSongFolderPage::NewSongFolderPage"
+      ],
+      "files": [
+        "src/gui/new_song_folder.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Folder for the new song",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2431,10 +2487,12 @@
       "title": "Save the AI's answer",
       "modal": true,
       "entries": [
-        "function:AiAnswerBox::save"
+        "function:AiAnswerBox::save",
+        "function:ContextActionDialog::saveAnswerToFile"
       ],
       "files": [
-        "src/gui/ai_answer_box.cpp"
+        "src/gui/ai_answer_box.cpp",
+        "src/gui/context_action_dialog.cpp"
       ],
       "controls": []
     },
@@ -2593,16 +2651,22 @@
         "function:CliSendPreviewDialog::pressSend",
         "function:ComposerSessionService::confirmSendRights",
         "function:ContextActionDialog::confirmRights",
+        "function:ContextActionDialog::mayLoseAnswer",
         "function:ContextActionDialog::mayStopRequest",
         "function:ExportAssistantDialog::askReplace",
+        "function:FactoryBatchNotice::open",
+        "function:KeysPanel::askRemove",
         "function:MainWindow::askAboutPrivateParts",
+        "function:MainWindow::askAboutRecordedTake",
         "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::askToStopRequests",
         "function:MainWindow::build",
+        "function:MainWindow::confirmReplace",
         "function:MainWindow::exportBundleTo",
         "function:MainWindow::importMidiFile",
         "function:MainWindow::installRecoveryQuestion",
+        "function:MainWindow::installUpgradeQuestion",
         "function:MainWindow::mayLoseSessionAnswer",
         "function:MainWindow::newSongCommand",
         "function:PrivateMarksDialog::removeChosen",
@@ -2610,37 +2674,30 @@
         "function:ProofEPanel::reviewPersonal",
         "function:StudioAiConnection::offeredCloudRoute",
         "function:TrackManagerPanel::confirmRemoval",
+        "function:askBatchClose",
         "function:askKeptEdit",
+        "function:askWaitingBatchClose",
         "function:confirmJournalDiscard",
-        "function:confirmKeptEditDiscard"
+        "function:confirmKeptEditDiscard",
+        "function:showOpenCallsNotice"
       ],
       "files": [
         "src/gui/ai_answer_box.cpp",
         "src/gui/ai_connection.cpp",
         "src/gui/ai_verb_panel.cpp",
+        "src/gui/api_verb_transport.cpp",
         "src/gui/brief_editor.cpp",
         "src/gui/cli_send_preview.cpp",
         "src/gui/composer_session.cpp",
         "src/gui/context_action_dialog.cpp",
         "src/gui/export_assistant_dialog.cpp",
+        "src/gui/factory_batch_close.cpp",
+        "src/gui/factory_batch_notice.cpp",
+        "src/gui/keys_panel.cpp",
         "src/gui/mainwindow.cpp",
         "src/gui/private_marks_panel.cpp",
         "src/gui/recovery_prompt.cpp",
         "src/gui/track_manager_panel.cpp"
-      ],
-      "controls": []
-    },
-    {
-      "id": "dialog:QMessageBox:A factory run is going",
-      "kind": "source-scan",
-      "class": "QMessageBox",
-      "title": "A factory run is going",
-      "modal": true,
-      "entries": [
-        "function:FactoryRunPage::eventFilter"
-      ],
-      "files": [
-        "src/gui/factory_run_page.cpp"
       ],
       "controls": []
     },
@@ -2683,6 +2740,20 @@
       ],
       "files": [
         "src/gui/session_controls_bar.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Compose with Claude",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Compose with Claude",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::showComposeRecordAtStart"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
       ],
       "controls": []
     },
@@ -2769,6 +2840,20 @@
       ],
       "files": [
         "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Merge from branch",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Merge from branch",
+      "modal": true,
+      "entries": [
+        "function:MergeDialog::askChangedBranch"
+      ],
+      "files": [
+        "src/gui/merge_dialog.cpp"
       ],
       "controls": []
     },
@@ -2925,6 +3010,34 @@
       ],
       "files": [
         "src/gui/composer_session.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Start a new count",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Start a new count",
+      "modal": true,
+      "entries": [
+        "function:MainWindow::startNewComposeCount"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
+      "id": "dialog:QMessageBox:Start generation",
+      "kind": "source-scan",
+      "class": "QMessageBox",
+      "title": "Start generation",
+      "modal": true,
+      "entries": [
+        "function:AiSongFlowPanel::AiSongFlowPanel"
+      ],
+      "files": [
+        "src/gui/ai_song_flow.cpp"
       ],
       "controls": []
     },
@@ -3357,8 +3470,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Maximum requests per session (0 = no limit)",
-      "spoken_name": "Maximum requests per session (0 = no limit)",
+      "accessible_name": "Maximum requests, this window and the open song (0 = no limit)",
+      "spoken_name": "Maximum requests, this window and the open song (0 = no limit)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -4420,7 +4533,7 @@
       "owner": "dock:dockGenerators",
       "type": "QPushButton",
       "kind": "button",
-      "text": "Reset parameters (Alt+R)",
+      "text": "Reset parameters (Alt+Z)",
       "tool_tip": "",
       "accessible_name": "Reset parameters to defaults",
       "spoken_name": "Reset parameters to defaults",
@@ -4661,7 +4774,7 @@
       "type": "QPushButton",
       "kind": "button",
       "text": "Resume interrupted run",
-      "tool_tip": "Continues the interrupted AI run from its saved records; answered turns are not sent again.",
+      "tool_tip": "Continues the interrupted AI run from its saved records; answers that the song holds are not asked for again without asking you.",
       "accessible_name": "Resume the interrupted AI run",
       "spoken_name": "Resume the interrupted AI run",
       "has_object_name": true,
@@ -4713,6 +4826,96 @@
       "has_accessible_name": true,
       "enabled": true,
       "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiVerbReplyShow",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Show the reply",
+      "tool_tip": "",
+      "accessible_name": "Show or hide the full reply that was not used",
+      "spoken_name": "Show or hide the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiVerbReplyCopy",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Copy the reply",
+      "tool_tip": "",
+      "accessible_name": "Copy the full reply that was not used",
+      "spoken_name": "Copy the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiVerbReplyDelete",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the reply...",
+      "tool_tip": "",
+      "accessible_name": "Delete the reply that was not used, and its file",
+      "spoken_name": "Delete the reply that was not used, and its file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiAnswerPutAside",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Put aside",
+      "tool_tip": "Put this answer aside. It won't be offered again; its file stays until you delete it.",
+      "accessible_name": "Put this answer aside",
+      "spoken_name": "Put this answer aside",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiVerbReplyText",
+      "owner": "dock:dockComposerSession",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "The whole answer of the AI",
+      "spoken_name": "The whole answer of the AI",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:dockComposerSession/aiAnswerSave",
+      "owner": "dock:dockComposerSession",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save the answer as a file...",
+      "tool_tip": "",
+      "accessible_name": "Save the AI's answer as a file",
+      "spoken_name": "Save the AI's answer as a file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
       "focusable": true
     },
     {
@@ -4977,8 +5180,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session request limit (0 = unlimited)",
-      "spoken_name": "Session request limit (0 = unlimited)",
+      "accessible_name": "Request limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Request limit, this window and the open song (0 = unlimited)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -4992,8 +5195,8 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session token limit (0 = unlimited)",
-      "spoken_name": "Session token limit (0 = unlimited)",
+      "accessible_name": "Token limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Token limit, this window and the open song (0 = unlimited)",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -5007,8 +5210,23 @@
       "kind": "spin",
       "text": "",
       "tool_tip": "",
-      "accessible_name": "Session cost limit (0 = unlimited)",
-      "spoken_name": "Session cost limit (0 = unlimited)",
+      "accessible_name": "Cost limit, this window and the open song (0 = unlimited)",
+      "spoken_name": "Cost limit, this window and the open song (0 = unlimited)",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:dockProviderStudio/studioNewCount",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Start a new count",
+      "tool_tip": "",
+      "accessible_name": "Start a new count for the open song, or for all songs without a song folder",
+      "spoken_name": "Start a new count for the open song, or for all songs without a song folder",
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": true,
@@ -5297,6 +5515,21 @@
       "has_object_name": true,
       "has_accessible_name": true,
       "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:instrumentPreviewDock/soundDeviceCheck",
+      "owner": "dock:instrumentPreviewDock",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Check sound device",
+      "tool_tip": "",
+      "accessible_name": "Check sound device",
+      "spoken_name": "Check sound device",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
       "hidden": false,
       "focusable": true
     },
@@ -6786,6 +7019,141 @@
       "focusable": true
     },
     {
+      "id": "control:KeptPlansWindow/keptPlansList",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QListWidget",
+      "kind": "view",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "Kept answers of the AI, the newest first",
+      "spoken_name": "Kept answers of the AI, the newest first",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyShow",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Show the reply",
+      "tool_tip": "",
+      "accessible_name": "Show or hide the full reply that was not used",
+      "spoken_name": "Show or hide the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyCopy",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Copy the reply",
+      "tool_tip": "",
+      "accessible_name": "Copy the full reply that was not used",
+      "spoken_name": "Copy the full reply that was not used",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyDelete",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Delete the reply...",
+      "tool_tip": "",
+      "accessible_name": "Delete the reply that was not used, and its file",
+      "spoken_name": "Delete the reply that was not used, and its file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiAnswerPutAside",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Put aside",
+      "tool_tip": "Put this answer aside. It won't be offered again; its file stays until you delete it.",
+      "accessible_name": "Put this answer aside",
+      "spoken_name": "Put this answer aside",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiVerbReplyText",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPlainTextEdit",
+      "kind": "text",
+      "text": "",
+      "tool_tip": "",
+      "accessible_name": "The whole answer of the AI",
+      "spoken_name": "The whole answer of the AI",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/aiAnswerSave",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Save the answer as a file...",
+      "tool_tip": "",
+      "accessible_name": "Save the AI's answer as a file",
+      "spoken_name": "Save the AI's answer as a file",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": true,
+      "hidden": true,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/keptPlansMake",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Make the song from this plan",
+      "tool_tip": "",
+      "accessible_name": "Make the song from this plan without asking the AI again",
+      "spoken_name": "Make the song from this plan without asking the AI again",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
+      "id": "control:KeptPlansWindow/QPushButton:Close",
+      "owner": "dialog:KeptPlansWindow",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Close",
+      "tool_tip": "",
+      "accessible_name": "",
+      "spoken_name": "Close",
+      "has_object_name": false,
+      "has_accessible_name": false,
+      "enabled": true,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:ExtensionsDialog/extensionsTable",
       "owner": "dialog:ExtensionsDialog",
       "type": "QTableWidget",
@@ -7173,11 +7541,11 @@
       "context": "widget-with-children"
     },
     {
-      "id": "shortcut:dock:dockGenerators/Alt+R",
+      "id": "shortcut:dock:dockGenerators/Alt+Z",
       "owner": "dock:dockGenerators",
       "kind": "QShortcut",
-      "sequence": "Alt+R",
-      "sequence_native": "Alt+R",
+      "sequence": "Alt+Z",
+      "sequence_native": "Alt+Z",
       "context": "widget-with-children"
     },
     {
@@ -7261,12 +7629,6 @@
       ]
     },
     {
-      "sequence": "Alt+R",
-      "ids": [
-        "shortcut:dock:dockGenerators/Alt+R"
-      ]
-    },
-    {
       "sequence": "Alt+W",
       "ids": [
         "shortcut:dock:dockProviderStudio/Alt+W"
@@ -7276,6 +7638,12 @@
       "sequence": "Alt+X",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+X"
+      ]
+    },
+    {
+      "sequence": "Alt+Z",
+      "ids": [
+        "shortcut:dock:dockGenerators/Alt+Z"
       ]
     },
     {
@@ -7461,6 +7829,8 @@
       "action:actionFitLyric",
       "action:actionPrivateParts",
       "action:actionMakeVariations",
+      "action:actionKeptPlans",
+      "action:actionUseComposedSong",
       "action:actionPadBassGuard",
       "action:actionExtensions",
       "action:actionTranscriptControls",
@@ -7537,6 +7907,7 @@
       "control:CompositionWizard/QPushButton:Apply prompt",
       "control:CompositionWizard/QPushButton:OK",
       "control:CompositionWizard/QPushButton:Cancel",
+      "control:KeptPlansWindow/QPushButton:Close",
       "control:ExtensionsDialog/QPushButton:Close",
       "control:KeyboardShortcutsDialog/QLineEdit:Press shortcut",
       "control:KeyboardShortcutsDialog/QPushButton:Close",
@@ -7555,7 +7926,6 @@
     "duplicate_mnemonics": [],
     "local_shortcuts_shadowing_menu_mnemonics": [],
     "modal_dialog_sites": [
-      "dialog:CliSendPreviewDialog",
       "dialog:ConsentDialog",
       "dialog:HistorySearchDialog",
       "dialog:ImportPreviewDialog",
@@ -7569,6 +7939,7 @@
       "dialog:QFileDialog:Export preview as MIDI",
       "dialog:QFileDialog:Export song",
       "dialog:QFileDialog:FluidSynth library",
+      "dialog:QFileDialog:Folder for new songs",
       "dialog:QFileDialog:Folder for the new song",
       "dialog:QFileDialog:Load key file",
       "dialog:QFileDialog:New song workspace folder",
@@ -7584,13 +7955,14 @@
       "dialog:QInputDialog:Set velocity",
       "dialog:QInputDialog:Switch branch",
       "dialog:QMessageBox",
-      "dialog:QMessageBox:A factory run is going",
       "dialog:QMessageBox:Cancel run",
+      "dialog:QMessageBox:Compose with Claude",
       "dialog:QMessageBox:Consent needed",
       "dialog:QMessageBox:Delete composition",
       "dialog:QMessageBox:Delete this request?",
       "dialog:QMessageBox:Delete transcripts",
       "dialog:QMessageBox:Import portable archive",
+      "dialog:QMessageBox:Merge from branch",
       "dialog:QMessageBox:Promote candidate",
       "dialog:QMessageBox:Promote draft",
       "dialog:QMessageBox:Recover",
@@ -7602,6 +7974,8 @@
       "dialog:QMessageBox:Send again",
       "dialog:QMessageBox:Settings file damaged",
       "dialog:QMessageBox:Start a new composer session",
+      "dialog:QMessageBox:Start a new count",
+      "dialog:QMessageBox:Start generation",
       "dialog:QMessageBox:Unsaved changes",
       "dialog:ResumeChoiceDialog",
       "dialog:StorageDialog",
@@ -7610,9 +7984,9 @@
   },
   "counts": {
     "menus": 10,
-    "actions": 92,
+    "actions": 94,
     "docks": 16,
-    "controls": 275,
-    "dialogs": 74
+    "controls": 292,
+    "dialogs": 78
   }
 }

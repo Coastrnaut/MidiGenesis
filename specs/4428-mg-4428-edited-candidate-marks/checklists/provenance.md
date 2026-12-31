@@ -35,7 +35,7 @@
 - [x] CHK013 - Are undo, redo, restore, a new opening and a discarded parent covered? [Coverage, Spec §FR-007] (outside reader, gate 4c review 2026-12-25: met: FR-007 and Edge Cases)
 - [x] CHK014 - Are a damaged and a malformed record each covered? [Edge Case, Spec §FR-006, §FR-011] (outside reader, gate 4c review 2026-12-25: met: FR-006 (cannot be read) and FR-011 (malformed or false numbers))
 - [x] CHK015 - Is a chain of several edits covered? [Coverage, Spec §Clarifications, Story 1] (outside reader, gate 4c review 2026-12-25: met: US1 AS2 and Clarifications Q2)
-- [ ] CHK016 - Is it covered what an earlier build shows for a song written by this one? [Coverage, Spec §FR-010, Contract] (outside reader, gate 4c review 2026-12-25: not met: FR-010 covers the version record, but what an earlier build shows for a kept child that carries the new edit note (an unknown field) is not stated in spec.md or contracts/edited-candidate.md; open)
+- [x] CHK016 - Is it covered what an earlier build shows for a song written by this one? [Coverage, Spec §FR-010, Contract] (independent reader, C:/GIT/MidiGenesis-tmp/closeout/reads-g31.md, sha256 236ff62cc7, read at 786db0593f: spec.md FR-010 and contracts/edited-candidate.md now say it. Earlier: outside reader, gate 4c review 2026-12-25: not met: FR-010 covers the version record, but what an earlier build shows for a kept child that carries the new edit note (an unknown field) is not stated in spec.md or contracts/edited-candidate.md)
 
 ## Dependencies & Assumptions
 

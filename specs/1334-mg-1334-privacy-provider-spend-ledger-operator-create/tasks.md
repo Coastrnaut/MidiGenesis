@@ -71,9 +71,9 @@ MVP: US1 + US2 (streams exist and the shared-ledger planted failure is refused);
 
 ## Phase 7: Convergence
 
-- [ ] T021 Add a run-all case on a planted stream: the lock is held from before the first entry to the end, a second run on the stream is refused stream_busy meanwhile, per FR-007 (missing)
-- [ ] T022 Show over_stream_cap and stream_key_mismatch in a test that runs in the gate's product step (or record that evidence.run_preflight_selftest's registered_run scope is the accepted proof) per FR-006 (partial)
-- [ ] T023 Same for the old route note stream_unregistered per FR-008 and SC-005 (partial)
+- [X] T021 (gate 30 on 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log (run 20261230T205951Z), sha256 cd67b8a57e: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg no. 5071 Passed, case run_all_holds included) Add a run-all case on a planted stream: the lock is held from before the first entry to the end, a second run on the stream is refused stream_busy meanwhile, per FR-007 (missing) First half written 2026-12-30 (case run_all_busy: a run-all is refused stream_busy while the stream is held, and nothing is written). Second half written the same day (case run_all_holds): a whole run-all of three planted entries; while each entry runs, a second run-all on the stream is refused stream_busy and writes nothing, and the entry itself starts only because the run-all holds the lock; afterwards the lock is free. Passed by hand with older programs (C:/GIT/MidiGenesis-tmp/closeout/g30-1334-t021-by-hand.log) before the gate ran it.
+- [X] T022 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg no. 5071 Passed) Show over_stream_cap and stream_key_mismatch in a test that runs in the gate's product step (or record that evidence.run_preflight_selftest's registered_run scope is the accepted proof) per FR-006 (partial) Written 2026-12-30 as case refusals of tests/evidence/spend_stream/spend_stream.cmake, which runs in the gate; open until a gate has run it.
+- [X] T023 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: backlog.cap_0048.ac01_run_concurrent_spend_stream_own_ledg no. 5071 Passed) Same for the old route note stream_unregistered per FR-008 and SC-005 (partial) Written 2026-12-30 in the same case; open until a gate has run it.
 
 ## Gate 4c review (2026-12-25)
 

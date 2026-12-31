@@ -48,6 +48,9 @@ struct PostOptions {
     // with an unknown note, sound is pending (never pass); requireSound then holds it (factory.sound_pending).
     std::string keymap;
     bool requireSound = false;
+    // MG-4847: name the rule that finds a track's lane in the key map (sound.lane_rules). Off in a re-proof of a record that has no
+    // such mark, so that the mark itself is no difference.
+    bool laneRulesMark = true;
     // MG-3688: take the key map from the pinned genre table for this dialect's genre (not with keymap). The record carries
     // selection {genre, table_version, dialect, weights, weights_version, judge_profile, keymap, keymap_sha256}; a genre
     // without a pinned key map (funk) is refused (factory.genre_no_keymap), never posted with another genre's map.
@@ -69,6 +72,9 @@ struct PostOptions {
     // MG-4221: check and read as before it (chart::CheckOptions::hits, chart::ReadOptions::hitsLine), as the check rules /3 to
     // /15 did. Set by a re-proof of a record made under those rules.
     bool checkHits = true;
+    // MG-4577: write the places of the judge's findings and their mark (judge::kPlacesRules). Off in a re-proof of a record that
+    // has no mark, so a song from before that feature shows no difference.
+    bool judgePlaces = true;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;
@@ -124,6 +130,7 @@ struct DeliverResult {
     std::string state;   // delivered | unchanged
     std::string folder;  // the album folder
     Json record;         // mg.factory.delivery/1 (the existing one when unchanged)
+    std::vector<std::string> putBack;  // MG-4777, unchanged only: "print", "index row", "delivered event" that were missing
 };
 // Errors: factory.deliver.held, factory.record_mismatch, factory.event_chain_broken, factory.folder_foreign,
 // factory.prints.duplicate, factory.index.bad, factory.io, factory.holdout_path, factory.usage, factory.busy.

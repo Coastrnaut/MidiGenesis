@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/workspace/blob_store.h"
 #include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
 
 namespace mg::ws {
@@ -183,7 +184,8 @@ Result<RevisionEnvelope> decodeEnvelope(std::string_view envelopeBytes, const Bl
 
     std::string bytes;
     if (auto s = fetch("score", BlobKind::Score, bytes); !s.ok()) return s.error();
-    auto sj = Json::parse(bytes);
+    const Json::Limits limits = Json::ownTextLimits(kMaxBlobBytes);  // MG-4922: what the store accepts can be read
+    auto sj = Json::parse(bytes, limits);
     if (!sj.ok()) return failR<RevisionEnvelope>("ws.envelope.format", "score is not JSON");
     auto score = compositionFromJson(sj.value());
     if (!score.ok()) return score.error();
@@ -191,7 +193,7 @@ Result<RevisionEnvelope> decodeEnvelope(std::string_view envelopeBytes, const Bl
 
     if (e.planState != PlanState::None) {
         if (auto s = fetch("plan", BlobKind::Plan, bytes); !s.ok()) return s.error();
-        auto pj = Json::parse(bytes);
+        auto pj = Json::parse(bytes, limits);
         if (!pj.ok()) return failR<RevisionEnvelope>("ws.envelope.format", "plan is not JSON");
         auto lr = mgl::fromJson(pj.value());
         if (!lr.ok()) return failR<RevisionEnvelope>("ws.envelope.plan", "stored plan does not load");
@@ -201,7 +203,7 @@ Result<RevisionEnvelope> decodeEnvelope(std::string_view envelopeBytes, const Bl
     }
 
     if (auto s = fetch("constraints", BlobKind::Constraints, bytes); !s.ok()) return s.error();
-    auto cj = Json::parse(bytes);
+    auto cj = Json::parse(bytes, limits);
     if (!cj.ok() || !cj->isArray()) return failR<RevisionEnvelope>("ws.envelope.format", "constraints are not a JSON array");
     for (std::size_t i = 0; i < cj->size(); ++i) {
         auto c = orch::constraintFromJson(cj->asArray()[i]);

@@ -18,6 +18,7 @@
 #include "midigenesis/mgl/name_rules.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/plan_values.h"
+#include "midigenesis/mgl/warning_place.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::mgl {
@@ -380,6 +381,7 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
     auto l = loadPlanSource(text);
     out.diagnostics = std::move(l.diagnostics);
     out.document = std::move(l.document);
+    PlanPlaces places(out.document ? &*out.document : nullptr, text);  // MG-4024: bar and tick, or the reason why there is none
     if (out.document) {
         PreviewOptions o;
         o.base = base;
@@ -402,9 +404,11 @@ PlanCheck checkPlan(std::string_view text, const Composition* base) {
         for (auto& d : registerFits) out.preview->diagnostics.push_back(std::move(d));
         // MG-1970: invisible code points in the title and reserved names, as warnings (ok and exit codes unchanged).
         for (auto& d : nameDiagnostics(nameFindings(*out.document))) out.preview->diagnostics.push_back(std::move(d));
+        places.apply(out.preview->diagnostics);
         out.diagnostics.insert(out.diagnostics.end(), out.preview->diagnostics.begin(), out.preview->diagnostics.end());
     }
     boundDiagnostics(out.diagnostics);  // MG-166: bounded and sanitized like the CLI
+    places.apply(out.diagnostics);      // after the cut, so that the closing line says that the list was cut
     // MG-750: offered fixes (never applied) on the bounded list and on the preview's own copy the CLI lint path prints.
     attachFixes(out.diagnostics, text);
     if (out.preview) attachFixes(out.preview->diagnostics, text);

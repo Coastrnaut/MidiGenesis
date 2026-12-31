@@ -24,6 +24,7 @@
 //   (system, "prerequisites met"). Nothing is dispatched.
 // - history() folds the events: a request without a result is uncertain and is never resent automatically.
 // Raw replies are never stored (only hashes, the validated MGL and checker reasons). Part of mg_core: no Qt, no network.
+// MG-5293: with setKeepUnusedText the words of a cut-off, failed or unreadable reply are kept like the text of a refused plan.
 // MG-624 (refused plan retention, contract specs/624-mg-624-refused-plan-retention/contracts/refused-plan.md): a refused
 // attempt keeps the extracted MGL text of its last reply (never the raw reply) as a `draft` blob written in the same
 // transaction as its result event, which names it in `localOnlyDraft` (portable archives leave such drafts out by
@@ -57,10 +58,15 @@ inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
 inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+inline constexpr const char* kLlmPlanRunEvent = "plan.llm.run";        // MG-4871: a generation of the approved plan has started
 // MG-1961: the announced fix of a refused attempt, staged for the person's review (the attempt stays refused).
 inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
 inline constexpr const char* kLocalOnlyDraftField = "localOnlyDraft";
+// MG-5293: beside it, when the kept text isn't the whole last answer: the first 64 KiB, or the plan that came before a repair.
+inline constexpr const char* kKeptPartField = "keptPart";
+inline constexpr const char* kKeptBeginning = "beginning";
+inline constexpr const char* kKeptEarlierPlan = "earlier_plan";
 inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
 inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
@@ -76,6 +82,9 @@ inline constexpr const char* kPlanStopMaxTokens = "provider.max_tokens";
 inline constexpr const char* kPlanStopRefusal = "provider.refusal";
 inline constexpr const char* kPlanStopPauseTurn = "provider.pause_turn";
 inline constexpr const char* kPlanStopContextWindow = "provider.context_window_exceeded";
+// MG-4740: a plan request that was recorded and then not sent, because a lock is in the way. As the answer to a repair request it
+// leaves the first answer refused with its reasons and its text.
+inline constexpr const char* kPlanLocked = "plan.locked";
 inline constexpr const char* kPlanStopReserve = "budget.tokens";
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -186,7 +195,7 @@ std::string divergenceText(const PlanDivergence& d, const std::vector<PlanPart>&
 // The person's explicit choice of the plan's value: the draft with that field set to `d.plan`. A malformed value or an
 // unknown field leaves the draft unchanged.
 PlanDraft adoptPlanValue(const PlanDraft& draft, const PlanDivergence& d);
-// Whether `draft` carries the plan's value of `d` (used for the adoption record).
+// Whether `draft` carries the plan's value of `d` (used for the adoption record). Keys are compared as keys: "Gm" is "G minor".
 bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 
 // MG-674 (R6-017): the explicit, scriptable approval of plan values. `acceptPlanValue` lists the conflict fields whose
@@ -197,23 +206,27 @@ bool usesPlanValue(const PlanDraft& draft, const PlanDivergence& d);
 inline constexpr const char* kAcceptPlanValueFieldCode = "orch.llmplan.accept_field";
 inline constexpr const char* kDecisionBriefKept = "brief_kept";
 inline constexpr const char* kDecisionPlanAccepted = "plan_accepted";
+inline constexpr const char* kDecisionEditorValue = "editor_value";  // MG-3988: a value of the person's own, neither the brief's nor the plan's
 inline constexpr const char* kDecisionSourceDefault = "default";
 inline constexpr const char* kDecisionSourceAccept = "accept_plan_value";
 inline constexpr const char* kDecisionSourceInvalid = "invalid_plan_value";
+inline constexpr const char* kDecisionSourceEditor = "plan_editor";
 const std::vector<std::string>& acceptPlanValueFields();  // tempo, meter, key (MG-1966)
 struct PlanValueDecision {
     std::string field, brief, plan;
-    std::string decision;  // brief_kept | plan_accepted
-    std::string source;    // default | accept_plan_value | invalid_plan_value
+    std::string decision;  // brief_kept | plan_accepted | editor_value
+    std::string source;    // default | accept_plan_value | invalid_plan_value | plan_editor
+    std::string value{};   // the used value of editor_value; empty (and not written) otherwise
     bool operator==(const PlanValueDecision&) const = default;
 };
 // One decision per divergence (in order). Errors: orch.llmplan.accept_field (a name that is not a conflict field).
 // Duplicate names count once.
 Result<std::vector<PlanValueDecision>> planValueDecisions(const std::vector<PlanDivergence>& divergences, const std::vector<std::string>& acceptPlanValue);
-// The draft with every plan_accepted value adopted; a plan value that cannot be adopted (malformed) turns its decision
-// into brief_kept / invalid_plan_value.
+// The draft with the value that each field gets. MG-3988: a value in `draft` that is neither the brief's nor the plan's stays, whatever
+// was accepted, and its decision becomes editor_value. Otherwise the decision gives the plan's or the brief's value; a plan value
+// that cannot be adopted (malformed) turns its decision into brief_kept / invalid_plan_value. An empty key is no value.
 PlanDraft applyPlanValueDecisions(const PlanDraft& draft, const std::vector<PlanDivergence>& divergences, std::vector<PlanValueDecision>& decisions);
-Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions);  // [{field, brief, plan, decision, source}]
+Json planValueDecisionsJson(const std::vector<PlanValueDecision>& decisions);  // [{field, brief, plan, decision, source}], and value for editor_value
 std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a);
 
 enum class LlmPlanStatus { Proposed, NeedsRepair, Refused, ProviderFailed, OfflineFallback, Uncertain };
@@ -326,10 +339,15 @@ struct PlanAsk {
     bool finished = false;
     // MG-1982: the refused first answer and why, for the repair report.
     std::string rejectedMgl;
+    std::string rejectedText;  // MG-4740: the text that the reasons point into
     std::vector<PlanReason> rejectedReasons;
+    int rejectedDropped = 0;  // MG-4740: reasons beyond kMaxLlmPlanReasons
     // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
     // holds when receive() fails or throws because the song cannot be written.
     bool replyRefused = false;
+    // MG-5292: the words of the answers (ai::answerForThePerson) that the song doesn't hold, in their order. Also right when receive()
+    // fails or throws. After a stored result: empty; with setKeepUnusedText (MG-5293) what the kept text doesn't cover.
+    std::string unstoredText;
 };
 
 struct LlmPlanOutcome {
@@ -341,7 +359,9 @@ struct LlmPlanOutcome {
     int droppedReasons = 0;  // MG-1980, refused: reason codes beyond kMaxLlmPlanReasons that were left out
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
-    std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
+    std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none); MG-5293: failed too
+    std::string keptPart;    // MG-5293: kKeptBeginning, kKeptEarlierPlan or ""
+    bool partRefused = false;  // MG-5293: the checks of partMayBeKept refused the words, so they aren't kept; not stored
     std::vector<PlanDivergence> divergences;  // item 11b, proposed: stored with the result before it is shown
     // MG-1978: set only when the brief states a length and the plan does not fit
     std::optional<mgl::PlanLengthFit> lengthFit;
@@ -378,6 +398,14 @@ struct PlanRejectedTurn {
     std::string availability;  // present | not_in_copy | no_plan
 };
 
+// MG-3985: what the person chose for the generation when approving, so that Start generation uses it later, also after a restart.
+struct ApprovedRun {
+    std::vector<std::string> roles;         // the chosen roles as the page showed them (role profile ids)
+    std::optional<std::string> leadGenre;   // what the lead composer is told, when it was chosen
+    std::optional<double> leadSeconds;
+    bool operator==(const ApprovedRun&) const = default;
+};
+
 struct PlanAttemptView {
     std::string attempt;
     LlmPlanStatus status = LlmPlanStatus::Uncertain;
@@ -389,11 +417,15 @@ struct PlanAttemptView {
     std::string failureKind, failureCode;
     std::optional<std::string> adoptedPlan;
     std::optional<ws::SessionId> session;
+    bool runsNoted = false;   // MG-4871 (ruling 502): approved by a version that notes every run; without it nobody can tell from a missing note
+    bool runStarted = false;  // MG-4871: a generation of the approved plan has started (offline ones leave no other record)
+    std::optional<ApprovedRun> approvedRun;  // MG-3985: absent in approvals of earlier versions and of the command line: the person is asked
     ws::UtcTime at;  // newest event of the attempt
     // MG-624: the newest kept text of a refused attempt (the refused reply's MGL or the person's latest edit).
     std::string refusedMgl;
     std::string refusedMglHash;
     bool refusedMglMissing = false;  // recorded but not in this copy (e.g. a portable archive left it out)
+    std::string keptPart;            // MG-5293: kKeptBeginning, kKeptEarlierPlan or "" (also after the person's repair)
     int repairs = 0;                 // person repairs stored for this attempt
     std::vector<PlanDivergence> divergences;  // item 11b: of the stored proposal
     // MG-1978: set only when the brief states a length and the plan does not fit
@@ -425,6 +457,14 @@ struct PlanContinuationOptions {
 // or a provider failure without a stop reason, which keeps its own code).
 std::string planStopCode(const ai::StructuredResponse& reply);
 
+// MG-4822: the attempt ended rate limited, or was held back because the provider's wait was still running (nothing sent). The
+// person may retry either.
+bool planAttemptRateLimited(const PlanAttemptView& attempt);
+
+// MG-5293: the person can read and repair its text: a refused plan, or a failed attempt whose text the song keeps (also when this copy
+// lacks it).
+bool planTextCanBeRepaired(const PlanAttemptView& attempt);
+
 class SongSessionPlanner {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -450,20 +490,33 @@ public:
     // Errors: orch.llmplan.fallback_not_shown, orch.llmplan.offline (the built-in planner failed), ws.service.read_only,
     // ws.store.*. Never contacts a provider.
     Result<LlmPlanOutcome> planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement);
+    // MG-4871: one store transaction: the plan, its session, the start decision, the link to the proposal, the plan
+    // approval (guided) and the first ready tasks are stored together or not at all; nothing is sent.
     // Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_proposed, orch.llmplan.adopted,
-    // orch.llmplan.adopt_record (session started but the link could not be stored; the message names it),
-    // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.*.
+    // MG-452 / MG-359 / MG-367 errors, ws.service.read_only, ws.store.* (after any of them nothing is stored).
+    // MG-5313: `asksModel`: will the generation ask a model? Then ws.store.part_read when the song's entries can be read only in part, because
+    // an earlier approval may stand in the rest.
+    // MG-3985: `run` is stored with the approval; without it the studio asks which roles work on the song before it starts them.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, DurableSessionConfig config, SessionService& sessions,
-                                       const TaskActor& actor);
+                                       const TaskActor& actor, bool asksModel, const std::optional<ApprovedRun>& run = std::nullopt);
     // MG-674: adoption with the scriptable approval: the stored proposal's divergences are resolved against
     // `acceptPlanValue` (planValueDecisions), the resolved draft is adopted as above and the decisions are recorded in the
     // adoption event. Errors: orch.llmplan.accept_field, then as adoptAndStart. Nothing waits for a person.
     Result<PlanAdoption> adoptAndStart(std::string_view attempt, const PlanDraft& reviewed, const std::vector<std::string>& acceptPlanValue,
-                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor);
-    // MG-624: the person's local repair of a refused attempt. `base` carries the person's brief fields (as for a model
+                                       DurableSessionConfig config, SessionService& sessions, const TaskActor& actor, bool asksModel,
+                                       const std::optional<ApprovedRun>& run = std::nullopt);
+    // MG-4871 FR-009: records that a generation of the approved plan has started, with a model or offline. A second call writes
+    // nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, ws.service.read_only, ws.store.*.
+    Status noteRunStarted(std::string_view attempt);
+    // MG-4871: the stored adoption of an approved plan whose session has no run yet (no recorded start of a generation, no
+    // task past ready, no stored request attempt and no recorded tool turn), for "Start generation" and a repeated
+    // approval on the command line. Writes nothing, sends nothing. Errors: orch.llmplan.unknown, orch.llmplan.not_adopted, orch.llmplan.has_run, orch.session.*, ws.store.*.
+    // MG-5313: `asksModel` as in adoptAndStart; a generation that did begin is found first.
+    Result<PlanAdoption> resumeApproved(std::string_view attempt, SessionService& sessions, bool asksModel);
+    // MG-624: the person's local repair of a refused attempt, or of a failed one with a kept text (MG-5293). `base` carries the person's brief fields (as for a model
     // reply). Errors: orch.llmplan.not_permitted, orch.llmplan.unknown, orch.llmplan.not_refused,
     // orch.llmplan.repair_text (empty or over kMaxLlmPlanReplyBytes), ws.service.read_only, ws.store.*. Returns status
-    // refused (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
+    // refused or, for a failed attempt, provider_failed (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
     // it is returned. Never contacts a provider.
     Result<LlmPlanOutcome> repairRefused(std::string_view attempt, std::string_view text, const PlanDraft& base, const TaskActor& actor);
     // MG-1961: stages the announced fix of a refused attempt: the first offered MGL fix (MG-750) of the first error
@@ -475,14 +528,20 @@ public:
     Result<StagedPlanFix> stageRefusedFix(std::string_view attempt, const PlanDraft& base);
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
+    static Result<std::vector<PlanAttemptView>> historyFrom(ws::StoreReader& reader);  // MG-5313: the same through a reader of the caller
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
     // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
     void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }
     const PlanPromptOptions& promptOptions() const { return options_; }
     // MG-1128: the bounded continuation (default off: the studio and the GUI flow keep their behaviour).
     void setContinuation(PlanContinuationOptions options) { continuation_ = std::move(options); }
+    // MG-4740: asked by receive() before a further request of an attempt (repair or continuation) is recorded. False: no further request;
+    // the attempt ends with the answer it has: refused with its reasons and its kept text, or as a reply that was cut off.
+    void setNextRequestCheck(std::function<bool()> mayAskAgain) { mayAskAgain_ = std::move(mayAskAgain); }
     // MG-1977: the deny list every plan check of this planner uses (first replies and repair replies).
     void setArtistDenyList(std::vector<std::string> list) { artistDenyList_ = std::move(list); }
+    // MG-5293: the words of a reply that ends the attempt without a usable plan are kept in the song (default off: the command line).
+    void setKeepUnusedText(bool on) { keepUnusedText_ = on; }
 
 private:
     ws::UtcTime now() const;
@@ -492,8 +551,13 @@ private:
     Clock clock_;
     PlanPromptOptions options_;
     PlanContinuationOptions continuation_;
+    std::function<bool()> mayAskAgain_;
+    bool keepUnusedText_ = false;  // MG-5293
     std::vector<std::string> artistDenyList_;  // MG-1977
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
+
+// The code of the fault that an orch.llmplan.stored_unread refusal names in its brackets: the plan is stored, only the reading back failed.
+std::string storedUnreadCode(const Error& e);
 
 }  // namespace mg::orch

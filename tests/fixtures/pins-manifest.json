@@ -7435,7 +7435,7 @@
         "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd",
         "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819"
       ],
-      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept; re-pinned again for MG-3591 (gate 2 fix): items of the Export MIDI file save and choices dialogs, earlier values kept; re-pinned for the proof D merge (MG-3588, MG-3589/3590 with MG-3591): the AI verbs and Kept candidates tabs and the Claude Code send preview item (a new-user item, shown at Simple like Consent), earlier values kept"
+      "why": "MG-1018 canonical resources tree: SHA-256 (CRLF folded to LF) of each resource file taken before the move; the moved files under resources/ must keep these bytes, a value never changes in place; re-pinned in the first gate-prep fix (PM ruling 2026-12-14): resources/ux/ia-catalogue.json gained MG-3549's Edit > Tuning menu action, the earlier value is kept beside the new one; re-pinned again in fix round 2 (2026-12-14): items of the Tuning, Add a drum row and Set velocity dialogs (MG-3549, MG-1503, MG-1556), earlier values kept; re-pinned for MG-3591: the catalogue gained File > Export MIDI file, earlier values kept; re-pinned again for MG-3591 (gate 2 fix): items of the Export MIDI file save and choices dialogs, earlier values kept; re-pinned for the proof D merge (MG-3588, MG-3589/3590 with MG-3591): the AI verbs and Kept candidates tabs and the Claude Code send preview item (a new-user item, shown at Simple like Consent), earlier values kept; later re-pins of resources/ux/ia-catalogue.json, a hand-written list that names each new window, menu action or key, are noted with an earlier value in the comments of tests/governance/r8/resources_digests.cmake (values that stood only on a branch in between are in Git alone); the last ones, 2026-12-28 for the question \"Start generation\" of the Compose with AI tab (MG-4871), 2026-12-29 for the question \"Start a new count\" and the notice \"Compose with Claude\" (MG-5309) and 2026-12-30 for the question \"Merge from branch\" (MG-5350)"
     },
     {
       "path": "tests/governance/repo_structure/python_exceptions.tsv",
@@ -17064,15 +17064,32 @@
     {
       "path": "tests/r7/linux_qt/host-pins.txt",
       "class": "determinism",
-      "count": 5,
+      "count": 23,
       "values": [
+        "012d0d88cc3bf2ce4de27d2108c7efb5cc4cefbe6ef453e054498b04bdbe28ae",
+        "019882a171768e5613094a313329f623967f05b83e908d3520e5dd2bff8f0611",
         "038ba65c8606637c975c1ffa12d6bd3c2e6095a6c0af4444d2f4ed3a31c773a5",
+        "0682bd209e40e61888530b82c56796345b084a1e221263d0e6f225a11d8fae41",
+        "0c79b2e6058075fcbad70510a2b011f4d42b73ce097f359faaa2ed95d629a22e",
+        "18a83ff05e5679207327f7ad0f5b5121d4c2486a5bf7eb05b601a60b387aa197",
+        "1cd88fbf4c1cdec9c85d7f5b70dab774298c9abd9fa7066f25130f9ee2084a9b",
         "20a402266f5250165ed71f3259588fe6a1e9db120c94d7901c7bc8500241bd9e",
+        "29d0e700166854d909bfd9267c8fb339ea651ad6335ed996c4d90660ce9bbf10",
+        "4e34ccb62bfa2a139601a7ba06bc5442d7408e1cb7858a2e416343b541323663",
+        "50fb1768441ee3b66537615a35ca8dde9c394be0d0aa54a7b38329f4e6d61cec",
+        "55931b953256eaff07c6effaf7e64f227b3ad0d45cb5b3f3579ef9941692f0b1",
         "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e",
+        "651d15728e5798649aa9efd7bf8d5b87ad86bf1de6a52e69a3f9942abb605dd9",
         "846d62353bc6ac9260a13072e43d0c00fa9059592d7065d774611d0d77f28b7c",
-        "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27"
+        "a895c674325d8dfb40393e97a24a719b18ec629a1c565b8717caef7d66110c27",
+        "b62f2eb3b65c56f046e00644f828ac9644e71b8485c360311bb2602e9ebe26b6",
+        "b7e7dfc861dff9d73435e347ebb3eda4147e98b290825eb47c2611ee60ce70b3",
+        "ba98ee3ae4d75bd2c64a6f07a4b451a9bb0ffa023c01a9c795f743b5d59b7632",
+        "d915f62baf335b86a5169b9ea10c571235f6bde185a89f3680bcb99570f95a3c",
+        "eccfc5aeecec57b5a07d720a04b2cc7e4db49a4f9e26524e13fbe1980cfa2137",
+        "f5123abea58bdb6d063fc14e6551ac9624bdb8fa27d2664fadf58f9c81175f45"
       ],
-      "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches; must stay byte-exact on Windows (cli.r7_linux_hosts)"
+      "why": "MG-991: Windows standard-output bytes of `midigenesis mgl grammar --json`, `mgl grammar` (EBNF) and `mgl validate` of r6/main/songs/main-01.mgl, recorded from the Windows build before the Linux host branches, with later grammar revisions added, and outputs of midigenesis_ws, midigenesis_studio_core and midigenesis_mcp recorded 2026-12-29; must stay byte-exact on Windows (cli.r7_linux_hosts)"
     },
     {
       "path": "tests/r7/validity_sets/fixtures/mg929/goldens.json",

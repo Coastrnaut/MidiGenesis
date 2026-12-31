@@ -82,8 +82,8 @@ MVP is US1 + US2 (the billing and the held difference); US3 and US4 complete the
 
 ## Phase 8: Convergence
 
-- [ ] T028 Bring the refusal of an unregistered policy (exit 7, no report) and the sealed-path refusal of evidence.spend_reconcile_cli into the gate per FR-016 and FR-011 (partial)
-- [ ] T029 Bring the "no input path in the report" check into the gate per FR-013 (partial)
+- [X] T028 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: evidence.spend_reconcile_cli no. 5076 Passed) Bring the refusal of an unregistered policy (exit 7, no report) and the sealed-path refusal of evidence.spend_reconcile_cli into the gate per FR-016 and FR-011 (partial) Done 2026-12-30 by taking evidence.spend_reconcile_cli into the gate (tests/gate_scope.cmake; green by hand in 0.2 s); open until a gate has run it.
+- [X] T029 (gate 29 on 25f1369be9, .autonomy/evidence/MG-1807/20261230T185651Z/test-product.log: evidence.spend_reconcile_cli no. 5076 Passed) Bring the "no input path in the report" check into the gate per FR-013 (partial) Done 2026-12-30 by the same line in tests/gate_scope.cmake; open until a gate has run it.
 
 ## Gate 4c review (2026-12-25)
 

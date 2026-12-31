@@ -13,6 +13,8 @@
 #include <QListWidget>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QAudioDevice>
+#include <QStatusBar>
 #include <QtTest>
 
 #include "instrument_preview.h"
@@ -66,7 +68,7 @@ private slots:
         const QStringList names = {"previewTrack", "previewProgram", "previewMode", "previewPlay", "previewStop",
                                    "previewApplyProgram", "fluidLibraryPath", "fluidLibraryBrowse", "soundFontPath",
                                    "soundFontBrowse", "soundFontLicense", "soundFontApprover", "soundFontApprove",
-                                   "backendApply", "backendStatus"};
+                                   "backendApply", "backendStatus", "soundDeviceCheck", "soundDeviceReport"};  // the last two: MG-5336
         for (const auto& n : names) {
             auto* wdg = p->findChild<QWidget*>(n);
             QVERIFY2(wdg, qPrintable(n));
@@ -108,6 +110,81 @@ private slots:
         }
         p->stop();
         QVERIFY(!w.player()->isPlaying());
+    }
+
+    // MG-5336: the check of the sound device is offered, never starts by itself, and says why it wasn't done.
+    void soundDeviceCheckSaysWhyItWasNotDone() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));  // plays without an audio device
+        auto* p = w.instrumentPreview();
+        auto* check = p->findChild<QAbstractButton*>("soundDeviceCheck");
+        auto* report = p->findChild<QLabel*>("soundDeviceReport");
+        QVERIFY(check && report);
+        QVERIFY(report->text().isEmpty());
+        QVERIFY(check->focusPolicy() & Qt::TabFocus);
+        w.document()->setComposition(piece(), "test");
+        const std::string before = toJson(w.document()->comp()).dump();
+        const bool undo = w.document()->canUndo();
+        check->click();
+        QCOMPARE(report->text(), QString("Sound device check: not done, because this window plays without an audio device."));
+        QVERIFY(check->isEnabled());
+        QVERIFY(p->preview());
+        QVERIFY(w.transport()->isPlaying());
+        check->click();
+        QCOMPARE(report->text(), QString("Sound device check: not done, because something is playing. Stop it, then check again."));
+        QVERIFY(w.transport()->isPlaying());  // left alone
+        p->stop();
+        QCOMPARE(toJson(w.document()->comp()).dump(), before);
+        QCOMPARE(w.document()->canUndo(), undo);
+    }
+
+    // Planted: a computer without a sound device. The window would use one (audioDevice stays true); none is opened.
+    void soundDeviceCheckReportsAMissingDevice() {
+        QTemporaryDir d;
+        auto o = opts(d);
+        o.audioDevice = true;
+        MainWindow w(o);
+        int asked = 0;
+        w.player()->setDeviceSource([&asked] { ++asked; return QAudioDevice(); });
+        auto* p = w.instrumentPreview();
+        QCOMPARE(asked, 0);
+        p->findChild<QAbstractButton*>("soundDeviceCheck")->click();
+        QCOMPARE(asked, 1);
+        QCOMPARE(p->findChild<QLabel*>("soundDeviceReport")->text(),
+                 QString("Sound device check: no audio output device was found. Connect or turn on an audio output, then check again."));
+        QVERIFY(!p->findChild<QLabel*>("soundDeviceReport")->isHidden());
+        QVERIFY(p->findChild<QAbstractButton*>("soundDeviceCheck")->isEnabled());
+        QVERIFY(!w.transport()->isPlaying());
+    }
+
+    // Planted results: the words of each one. None of them says that the sound was heard.
+    void soundDeviceReportWords() {
+        qt::DeviceSmoke r;
+        r.deviceFound = true;
+        r.deviceName = "Desk speakers";
+        r.started = true;
+        QCOMPARE(soundDeviceReport(r), QString("Sound device check: Desk speakers took the sound. If you heard nothing, check its volume and whether it is the device you listen to."));
+        r.started = false;
+        QCOMPARE(soundDeviceReport(r), QString("Sound device check: Desk speakers was found, but it took no sound. Check that it is on and that no other program holds it."));
+        r.error = "audio output could not start";
+        QCOMPARE(soundDeviceReport(r), QString("Sound device check: Desk speakers was found, but it took no sound (audio output could not start). Check that it is on and that no other program holds it."));
+    }
+
+    // MG-5336: Play and Preview instrument without a device still give the reason.
+    void playWithoutADeviceSaysSo() {
+        QTemporaryDir d;
+        auto o = opts(d);
+        o.audioDevice = true;
+        MainWindow w(o);
+        w.player()->setDeviceSource([] { return QAudioDevice(); });
+        w.document()->setComposition(piece(), "test");
+        w.findChild<QAction*>("actionPlay")->trigger();
+        QCOMPARE(w.statusBar()->currentMessage(), QString("no audio output device"));
+        QVERIFY(!w.transport()->isPlaying());
+        auto* p = w.instrumentPreview();
+        p->findChild<QAbstractButton*>("previewPlay")->click();
+        QCOMPARE(p->statusText(), QString("Preview rendered; playback unavailable: no audio output device"));
+        QVERIFY(!w.transport()->isPlaying());
     }
 
     void applyProgramIsOneUndoStepAndRespectsLocks() {

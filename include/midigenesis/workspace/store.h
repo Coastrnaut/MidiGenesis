@@ -374,6 +374,8 @@ struct SnapshotInventory {
     std::size_t events = 0, candidates = 0, proposals = 0, decisions = 0, sessions = 0, tasks = 0;
 };
 
+inline constexpr const char* kPartReadCode = "ws.store.part_read";  // MG-5313: see StoreReader::whole
+
 class StoreReader {
 public:
     virtual ~StoreReader() = default;
@@ -436,6 +438,12 @@ public:
     virtual Result<std::vector<TaskRecord>> tasks(const SessionId& session) = 0;
     virtual Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) = 0;
     virtual Result<std::vector<EventRecord>> eventsFor(std::string_view subject) = 0;
+
+    // MG-5313: was every list of this read or write so far read to its last row? No: kPartReadCode with the first reason (branches,
+    // sessions, tasks and their order, attempts, events; a list of budgets or booked requests that breaks off is an error itself). It reads
+    // and writes nothing. Whatever lets something go on (a request to a model, a start, a Resume) asks after its last read and before it
+    // decides; views and stops don't. No default, so that no kind of store forgets it.
+    virtual Status whole() = 0;
 
     // MG-404 view preferences (table view_preferences): a person's view of a song (never music). Default: unsupported,
     // so wrapping stores in tests keep compiling; the memory and SQLite stores implement it.
@@ -580,8 +588,9 @@ struct JournalCheckpointResult {
     std::int64_t walBytesBefore = 0, walBytesAfter = 0;
 };
 
-// MG-883: the pinned run ordinal: the number of stored events created at `clock` (to the millisecond). A pinned studio
-// run on a project derives its identifier stream from it (pinnedRunSeed in ids.h).
+// MG-883: the pinned run ordinal: the number of stored events created at `clock` (to the millisecond), among all events of
+// the song however many there are (MG-5341). A pinned studio run on a project derives its identifier stream from it
+// (pinnedRunSeed in ids.h).
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock);
 
 class WorkspaceStore {

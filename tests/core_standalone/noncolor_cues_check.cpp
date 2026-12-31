@@ -8,6 +8,7 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/timeline/cues.h"
 #include "midigenesis/timeline/hierarchy.h"
 #include "midigenesis/timeline/lanes.h"
@@ -29,7 +30,7 @@ MG_TEST_MAIN(noncolor_cues_check) {
             CHECK(keys.insert(s.surface + "/" + s.state).second);  // (surface, state) unique
         }
         CHECK(categories == (std::set<std::string>{"lock", "proposal", "layer"}));
-        for (const char* need : {"roll.note", "roll.layer", "timeline.lane_header", "timeline.clip", "timeline.marker", "timeline.lane_selection", "overlay.status"})
+        for (const char* need : {"roll.note", "roll.layer", "timeline.lane_header", "timeline.clip", "timeline.marker", "timeline.lane_selection", "overlay.status", "approvals.status"})
             CHECK(surfaces.count(need) == 1);
         const auto defects = cueDefects(cat);
         for (const auto& d : defects) std::fprintf(stderr, "defect %s: %s vs %s (%s)\n", d.surface.c_str(), d.a.c_str(), d.b.c_str(), d.reason.c_str());
@@ -40,6 +41,21 @@ MG_TEST_MAIN(noncolor_cues_check) {
         dup.state = "planted";
         planted.push_back(dup);
         CHECK(cueDefects(planted).size() == 1);
+        // MG-5345: every status that a stored proposal can have is judged, by the words that the views show.
+        using PS = orch::ProposalStatus;
+        for (PS s : {PS::NotStaged, PS::Staged, PS::Restaged, PS::Withdrawn, PS::Applied, PS::Rejected})
+            CHECK(keys.count("overlay.status/" + orch::proposalStatusName(s)) == 1);
+        for (const char* s : {"done", "failed", "skipped", "unreadable"}) CHECK(keys.count(std::string("overlay.status/") + s) == 1);
+        auto alike = cat;
+        CueState *waiting = nullptr, *stale = nullptr;
+        for (auto& s : alike) {
+            if (s.surface == "overlay.status" && s.state == "stale") CHECK(s.text == "staged (prepared against an older version)");
+            if (s.surface == "approvals.status") (s.state == "waiting" ? waiting : stale) = &s;
+        }
+        CHECK(waiting && stale && waiting->text == "waiting" && stale->text == "stale: the song changed");
+        stale->text = waiting->text;  // planted: the approvals list tells the two apart by colour only
+        const auto found = cueDefects(alike);
+        CHECK(found.size() == 1 && found[0].surface == "approvals.status");
         // Board: one tile per state, inside the list, no overlap.
         const CueBoard board = cueBoard(cat, pal, th);
         CHECK(board.tiles.size() == cat.size());

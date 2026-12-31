@@ -41,7 +41,7 @@ MVP: both stories (small). Lands with part M on one gate.
 
 ## Phase 6: Outside converge (2026-12-25, outside reader, research; 76397bbd15): GAPS
 
-- [ ] T014 [US1] keys_panel.cpp refresh(): with an unreadable ledger, still add the studio-sends sentence (account key, Provider studio > Cost and budget); add the unreadable state to keysPanelSaysWhatGoverns (FR-001)
+- [x] T014 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: backlog.mg_4535.ac01 no. 2441 Passed; src/gui/keys_panel.cpp:130-132) [US1] keys_panel.cpp refresh(): with an unreadable ledger, still add the studio-sends sentence (account key, Provider studio > Cost and budget); add the unreadable state to keysPanelSaysWhatGoverns (FR-001)
 
 ## Gate 4c review (2026-12-25)
 

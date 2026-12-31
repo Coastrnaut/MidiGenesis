@@ -1,4 +1,8 @@
 #include "session_controls_bar.h"
+#include "changed_branch.h"
+
+#include "composer_session.h"
+#include "midigenesis/orchestration/collaborative_mode.h"  // kPromotedUnrecordedCode
 
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -30,7 +34,7 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
     pause_ = new QPushButton(tr("&Pause"), this);
     pause_->setObjectName(QStringLiteral("sessionPause"));
     name(pause_, tr("Pause run"), tr("No new task starts; running tasks finish their current step"));
-    resume_ = new QPushButton(tr("&Resume"), this);
+    resume_ = new QPushButton(tr("Res&ume"), this);
     resume_->setObjectName(QStringLiteral("sessionResume"));
     name(resume_, tr("Resume run"), tr("Continue from the saved records; finished work is never run again"));
     cancel_ = new QPushButton(tr("&Cancel run"), this);
@@ -79,18 +83,89 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
 
 void SessionControlsBar::setSession(const mg::ws::SessionId& session) {
     session_ = session;
+    stoppedRun_.clear();
     refresh();
 }
 
+void SessionControlsBar::setRun(ComposerSessionService* run, std::function<bool()> songOpen) {
+    run_ = run;
+    songOpen_ = std::move(songOpen);
+    if (run_) connect(run_, &ComposerSessionService::updated, this, &SessionControlsBar::runUpdated);
+    runUpdated();
+}
+
+void SessionControlsBar::runUpdated() {
+    if (runGoing() || !shownRun_.isEmpty()) refresh();
+}
+
+bool SessionControlsBar::runGoing() const { return run_ && run_->runGoing(); }
+
+void SessionControlsBar::allow(QPushButton* b, const QString& unavailable) {
+    const QString why = unavailable.isEmpty() ? QString() : tr("Not available: %1").arg(unavailable);
+    b->setEnabled(why.isEmpty());
+    b->setToolTip(why);
+    b->setProperty("unavailableReason", why);
+}
+
+// MG-4749: the run that is going, whichever session this tab showed before.
+void SessionControlsBar::showRun() {
+    shownRun_ = run_->runId();
+    runSession_.reset();
+    if (const auto sid = run_->runSession()) {
+        if (auto s = controls_.state(*sid); s.ok()) {
+            session_ = runSession_ = sid;
+            showState(s.value());
+        }
+    }
+    if (!runSession_) {
+        counts_->clear();
+        allow(promote_, tr("this run has no saved session"));
+    }
+    const bool stopped = stoppedRun_ == shownRun_;
+    const QString stopping = stopped ? tr("the run was cancelled") : QString();
+    const bool paused = run_->isPaused();
+    allow(start_, tr("the run is already working"));
+    allow(pause_, stopped ? stopping : paused ? tr("the run is paused") : QString());
+    allow(resume_, stopped ? stopping : paused ? QString() : tr("the run is not paused"));
+    allow(cancel_, stopping);
+    allow(close_, {});
+    // Cancelled is said only once nothing is under way; until then the run's own text says what it waits for.
+    const QString text = stopped && !run_->requestInFlight() ? tr("Run cancelled.") : run_->statusText();
+    setStatus(tr("This run is working now: %1.").arg(run_->runName()) + QLatin1Char(' ') + text + storeNote_);
+    emit stateChanged();
+}
+
+bool SessionControlsBar::leftSong() {
+    if (!songOpen_ || songOpen_()) return false;
+    shownRun_.clear();
+    for (QPushButton* b : {start_, pause_, resume_, cancel_, close_, promote_}) allow(b, tr("another song is open"));
+    setStatus(tr("Another song is open. Choose this tab again to see its session."));
+    return true;
+}
+
 void SessionControlsBar::refresh() {
-    if (!session_) return;
+    if (leftSong()) return;
+    if (runGoing()) return showRun();
+    if (run_ && run_->endNotToldYet()) return;  // its text still speaks of the run; updated() comes next
+    QString ended;  // the run that this bar showed is over
+    if (run_ && !stoppedRun_.isEmpty() && stoppedRun_ == run_->runId())
+        ended = tr("Run cancelled.") + QLatin1Char(' ') + run_->statusText() + storeNote_ + QLatin1Char(' ');
+    else if (run_ && !shownRun_.isEmpty())
+        ended = run_->statusText() + storeNote_ + QLatin1Char(' ');
+    if (!shownRun_.isEmpty() && !session_)
+        for (QPushButton* b : {start_, pause_, resume_, cancel_, close_, promote_}) allow(b, tr("no session is chosen"));
+    shownRun_.clear();
+    if (!session_) {
+        if (!ended.isEmpty()) setStatus(ended.trimmed());
+        return;
+    }
     auto s = controls_.state(*session_);
     if (!s.ok()) {
         setStatus(tr("The session could not be read: %1").arg(QString::fromStdString(s.error().message)));
         return;
     }
     showState(s.value());
-    setStatus(QString::fromStdString(mg::orch::sessionStatusText(s.value())));
+    setStatus(ended + QString::fromStdString(mg::orch::sessionStatusText(s.value())));
 }
 
 void SessionControlsBar::showState(const mg::orch::SessionControlState& s) {
@@ -104,10 +179,7 @@ void SessionControlsBar::showState(const mg::orch::SessionControlState& s) {
                                                                     {mg::orch::SessionControl::SaveClose, close_}};
     for (const auto& [c, b] : map) {
         const auto& a = s.control(c);
-        b->setEnabled(a.available);
-        const QString why = a.available ? QString() : tr("Not available: %1").arg(QString::fromStdString(a.reason));
-        b->setToolTip(why);
-        b->setProperty("unavailableReason", why);
+        allow(b, a.available ? QString() : QString::fromStdString(a.reason));
     }
     // The person may promote while the session is open; a closed session's draft is merged with Edit > Merge from
     // branch (the mode authority refuses a closed session and the reason is shown).
@@ -120,10 +192,11 @@ void SessionControlsBar::setStatus(const QString& text) {
     status_->setAccessibleDescription(text);
 }
 
-bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done) {
+bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done, const QString& unread) {
     if (!r.ok()) {
         refresh();  // first: it writes the state's own sentence
-        setStatus(tr("Not done: %1").arg(QString::fromStdString(r.error().message)));
+        const QString why = tr("Not done: %1").arg(QString::fromStdString(r.error().message));
+        setStatus(r.error().code == mg::ws::kPartReadCode && !unread.isEmpty() ? why + QStringLiteral(". ") + unread : why);
         return false;
     }
     showState(r.value());
@@ -137,7 +210,102 @@ void SessionControlsBar::setPromoter(Promoter p) {
     promote_->setEnabled(promoter_ != nullptr && session_.has_value());
 }
 
+// MG-4749: the saved session is marked paused too, so that nothing goes on after a restart.
+QString SessionControlsBar::storeRunPause(const mg::ws::SessionId& session) {
+    const auto actor = mg::orch::TaskActor::user();
+    auto s = controls_.noteRun(session, actor);
+    if (s.ok()) s = controls_.pause(session, actor);
+    return s.ok() ? QString() : QString::fromStdString(s.error().message);
+}
+
+bool SessionControlsBar::pauseRun() {
+    storeNote_.clear();
+    if (!run_->holdSends()) {
+        refresh();
+        return false;
+    }
+    if (runSession_)
+        if (const QString why = storeRunPause(*runSession_); !why.isEmpty())
+            storeNote_ = QLatin1Char(' ') + tr("The pause could not be saved: %1.").arg(why);
+    (void)run_->pause();  // shown only now: the pause is stored, or the text says that it is not
+    refresh();
+    return true;
+}
+
+bool SessionControlsBar::resumeRun() {
+    storeNote_.clear();
+    if (const QString why = run_->resumeRefusal(); !why.isEmpty()) {
+        refresh();
+        setStatus(why);
+        return false;
+    }
+    if (runSession_) {  // the stored pause first: while it stands the run may send nothing
+        const bool asksModel = run_->asksModel();
+        auto s = controls_.state(*runSession_);
+        if (s.ok() && s.value().control(mg::orch::SessionControl::Resume).available) s = controls_.resume(*runSession_, mg::orch::TaskActor::user(), asksModel);
+        else if (s.ok() && asksModel)  // MG-5313: the stored pause itself may stand in the part that can't be read
+            if (const auto whole = controls_.readWhole(*runSession_); !whole.ok()) s = whole.error();
+        if (!s.ok()) {
+            refresh();
+            const QString why = tr("Not done: %1").arg(QString::fromStdString(s.error().message));
+            setStatus(s.error().code == mg::ws::kPartReadCode ? why + tr(". The run stays paused. Nothing more was sent.") : why);  // MG-5313 (owner wording, draft)
+            return false;
+        }
+    }
+    const bool resumed = run_->resumePaused();
+    refresh();
+    return resumed;
+}
+
+bool SessionControlsBar::cancelRun() {
+    const QString run = run_->runId();
+    if (confirm_ && !confirm_(tr("Cancel %1, which is working now? Finished results and candidates are kept. Answers of a role that is not finished are lost, and this run can't be resumed.")
+                                  .arg(run_->runName())))
+        return false;
+    if (leftSong()) return false;
+    if (!runGoing() || run_->runId() != run) {  // the question was open for a while
+        refresh();
+        setStatus(tr("Nothing was cancelled: that run had ended."));
+        return false;
+    }
+    stoppedRun_ = run;
+    storeNote_.clear();
+    const auto session = runSession_;
+    run_->cancel();  // the run first: a song file that cannot be written never lets it go on
+    if (session) {
+        auto s = controls_.state(*session);
+        if (s.ok() && s.value().control(mg::orch::SessionControl::Cancel).available) s = controls_.cancel(*session, mg::orch::TaskActor::user());
+        if (!s.ok())
+            storeNote_ = QLatin1Char(' ') + tr("Nothing more is sent, but the saved session could not be marked cancelled: %1.")
+                                                .arg(QString::fromStdString(s.error().message));
+    }
+    refresh();
+    return true;
+}
+
+bool SessionControlsBar::closeWithRun() {
+    storeNote_.clear();
+    (void)run_->holdSends();  // false: it is being stopped already
+    if (runSession_) {
+        const auto r = controls_.saveAndClose(*runSession_, mg::orch::TaskActor::user());
+        (void)run_->pause();
+        refresh();
+        if (!r.ok()) {
+            setStatus(tr("Not closed: %1").arg(QString::fromStdString(r.error().message)) + QLatin1Char(' ') + tr("The run is paused; Resume goes on."));
+            return false;
+        }
+        setStatus(tr("Saved. The studio closes now."));
+    } else {
+        (void)run_->pause();
+        refresh();
+        setStatus(tr("The studio saves the song and closes now."));
+    }
+    emit closeRequested();
+    return true;
+}
+
 bool SessionControlsBar::promote() {
+    if (leftSong()) return false;
     if (!session_ || !promoter_) {
         setStatus(tr("Not promoted: no session chosen."));
         return false;
@@ -152,7 +320,13 @@ bool SessionControlsBar::promote() {
     auto r = promoter_(*session_);
     if (!r.ok()) {
         refresh();
-        setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
+        // Research sweep AC-1 (owner wording, draft): "unchanged" only when nothing was committed.
+        if (r.error().code == mg::orch::kPromotedUnrecordedCode)
+            setStatus(tr("Promoted, but not recorded: %1.").arg(QString::fromStdString(r.error().message)));
+        else if (r.error().code == kMainChanged)  // "Main is unchanged" would contradict the question
+            setStatus(tr("Not promoted: %1").arg(QString::fromStdString(r.error().message)));
+        else
+            setStatus(tr("Not promoted: %1. Main is unchanged.").arg(QString::fromStdString(r.error().message)));
         return false;
     }
     refresh();
@@ -160,17 +334,44 @@ bool SessionControlsBar::promote() {
     return true;
 }
 
+// Owner wording, draft (MG-5308).
+bool SessionControlsBar::askMainChanged(const QStringList& places) {
+    const QString what = places.isEmpty() ? tr("Main changed since this window last showed it. What changed can't be named.")
+                                          : tr("Main changed since this window last showed it:\n\n%1").arg(firstPlaces(places).join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(what + QStringLiteral("\n\n") +
+                                              tr("The draft is merged into main as it is now; conflicting changes still stop the promotion. "
+                                                 "Your yes is for this version of main only.\n\nPromote the draft anyway?"));
+}
+
+// Owner wording, draft (MG-4704 FR-011).
+bool SessionControlsBar::askFindings(const QStringList& findings) {
+    const QStringList shown = firstPlaces(findings);
+    const QString q = tr("With this draft, main gets %1 place(s) that may sound wrong and that it does not have now:\n\n%2\n\n"
+                         "If you say yes, they go into main as they are. Nothing checks how they sound, and a later promotion does not name "
+                         "them again. Your yes is for these places in this version of the draft only.\n\nPromote the draft anyway?")
+                          .arg(findings.size())
+                          .arg(shown.join(QLatin1Char('\n')));
+    return promoteConfirm_ && promoteConfirm_(q);
+}
+
 bool SessionControlsBar::start() {
+    if (leftSong()) return false;
+    if (runGoing()) return false;
     if (!session_) return false;
-    return finish(controls_.start(*session_, mg::orch::TaskActor::user()), tr("Run started."));
+    stoppedRun_.clear();
+    return finish(controls_.start(*session_, mg::orch::TaskActor::user()), tr("Run started."), tr("Nothing was sent."));
 }
 
 bool SessionControlsBar::pause() {
+    if (leftSong()) return false;
+    if (runGoing()) return pauseRun();
     if (!session_) return false;
     return finish(controls_.pause(*session_, mg::orch::TaskActor::user()), tr("Pause requested."));
 }
 
 bool SessionControlsBar::resume() {
+    if (leftSong()) return false;
+    if (runGoing()) return resumeRun();
     if (!session_) return false;
     // MG-3940: the resume choice. Not now changes nothing (no controls call); Resume runs the existing path only.
     if (items_) {
@@ -194,10 +395,15 @@ bool SessionControlsBar::resume() {
             return false;
         }
     }
-    return finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."));
+    if (!finish(controls_.resume(*session_, mg::orch::TaskActor::user(), !run_ || run_->savedRunAsksModel(QString::fromStdString(session_->str()))), tr("Resumed from the saved records."), tr("Nothing more was sent."))) return false;
+    if (run_ && run_->resumeInfo().available && run_->resumeInfo().session == QString::fromStdString(session_->str()))  // MG-4749
+        setStatus(statusText() + QLatin1Char(' ') + tr("No AI request is sent yet: choose Resume interrupted run in the Session tab."));
+    return true;
 }
 
 bool SessionControlsBar::cancel() {
+    if (leftSong()) return false;
+    if (runGoing()) return cancelRun();
     if (!session_) return false;
     if (confirm_ && !confirm_(tr("Cancel the run? Finished results and candidates are kept; unfinished tasks are cancelled.")))
         return false;
@@ -205,6 +411,8 @@ bool SessionControlsBar::cancel() {
 }
 
 bool SessionControlsBar::saveAndClose() {
+    if (leftSong()) return false;
+    if (runGoing()) return closeWithRun();
     if (!session_) return false;
     auto r = controls_.saveAndClose(*session_, mg::orch::TaskActor::user());
     if (!r.ok()) {
@@ -226,8 +434,12 @@ bool SessionControlsBar::saveAndClose() {
 void SessionControlsBar::closeRefused() {
     refresh();
     QString text = tr("Saved, but the studio stayed open.");
-    if (state_ && state_->status == mg::ws::SessionStatus::Paused) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
+    if ((runGoing() && run_->isPaused()) || (state_ && state_->status == mg::ws::SessionStatus::Paused)) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
     setStatus(text);
+}
+
+void SessionControlsBar::openedAgain() {
+    if (session_ && !runGoing() && state_ && state_->started && state_->count(mg::orch::TaskState::Running) == 0) (void)reopen();
 }
 
 bool SessionControlsBar::reopen() {

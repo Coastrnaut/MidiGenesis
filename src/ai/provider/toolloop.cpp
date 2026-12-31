@@ -7,6 +7,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/ai/response_isolation.h"
 #include "midigenesis/ai/structured.h"
 
 namespace mg::ai {
@@ -21,6 +22,11 @@ std::string clipUtf8(const std::string& s, std::size_t n) {
 std::string nextCorrelationId() {
     static std::atomic<unsigned long long> counter{0};
     return "toolloop-" + std::to_string(++counter);
+}
+// MG-5240: what an answer that goes back with its thinking counts in the next input estimate.
+std::int64_t answerTokensOf(const StructuredResponse& r, int outputLimit) {
+    if (r.contentBlocks.empty()) return 0;
+    return r.usage.reported ? r.usage.outputTokens : std::max<std::int64_t>(outputLimit, r.usage.outputTokens);
 }
 bool isLimitStop(StopReason s) { return s == StopReason::MaxTokens || s == StopReason::ContextWindowExceeded; }
 }  // namespace
@@ -65,6 +71,9 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
     }
     req = toolLoopRequest(std::move(req), tools);
+    // MG-1368: the turns given are the song context; everything the conversation adds comes after it. A caller's own
+    // declaration is kept. Off unless the caller asks (see ToolLoopOptions::cacheSongContext).
+    if (opts.cacheSongContext && !req.stableContextTurn && !req.turns.empty()) req.stableContextTurn = req.turns.size() - 1;
     if (req.outputSchema) {
         const auto rep = checkProviderSchema(*req.outputSchema);
         optional += rep.optionalParameters;
@@ -91,8 +100,16 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         std::optional<StructuredResponse> saved = opts.journal ? opts.journal->savedResponse(iteration) : std::nullopt;
         if (saved) {
             r = std::move(*saved);
+            out.lastAnswer = unusedAnswerOf(r);
+            out.lastAnswer.held = r.ok;
             ++out.replayedTurns;
+            out.answeredBy = r.answeredBy;
+            if (opts.onAnswer) opts.onAnswer(r.answeredBy);
             return Call::Done;
+        }
+        if (opts.mayTakeTurn && !opts.mayTakeTurn()) {  // MG-4749
+            out.failure = makeFailure(FailureKind::Cancelled, "budget.cancelled", "the run was stopped before this turn; nothing was sent");
+            return Call::Refused;
         }
         if (opts.journal) {
             if (auto f = opts.journal->beforeSend(iteration, request)) {
@@ -101,12 +118,18 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             }
         }
         r = provider.send(request);
+        out.lastAnswer = unusedAnswerOf(r);
         ++out.providerCalls;
+        out.answeredBy.reset();
+        if (opts.onAnswer) opts.onAnswer(std::nullopt);
         if (opts.journal) {
             if (auto f = opts.journal->afterResponse(iteration, r)) {
                 out.failure = *f;
+                // MG-4708: the paid answer is kept in memory, never sent again. MG-5292: the words of a refused or cut-off one too.
+                if (r.ok || !answerForThePerson(r).empty()) out.unrecordedAnswer = r;
                 return Call::Failed;
             }
+            out.lastAnswer.held = r.ok;
         }
         return Call::Done;
     };
@@ -145,20 +168,31 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     };
     for (int iteration = 1; iteration <= maxIterations; ++iteration) {
         out.iterations = iteration;
+        out.lastAnswer = {};
         StructuredResponse r;
         StructuredRequest budgetReq;
         bool toolsOffered = true;
-        if (!budgeted(iteration, req, budgetReq, toolsOffered)) return exhausted();
-        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
+        const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
+        const bool withheldBefore = out.toolsWithheld;
+        if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
+        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) {
+            if (out.unrecordedAnswer && out.unrecordedAnswer->ok) addUsage(*out.unrecordedAnswer);  // MG-4708: its tokens are counted
+            return out;
+        }
         if (!r.ok) {
             out.failure = r.failure;
             return out;
+        }
+        if (held && !r.toolCalls.empty()) {  // it was asked with the tools, whatever the budget is now
+            toolsOffered = !req.tools.empty();
+            out.toolsWithheld = withheldBefore;
         }
         out.stopReason = r.stopReason;
         out.stopReasonRaw = r.stopReasonRaw;
         addUsage(r);
         ChatTurn assistant{"assistant", r.text, r.toolCalls, {}};
         assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
+        assistant.answerTokens = answerTokensOf(r, req.maxTokens);
         switch (r.stopReason) {
             case StopReason::EndTurn:
             case StopReason::None:  // MG-4619 FR-011: Claude Code reported no stop reason; read as an ended turn, never guessed as end_turn
@@ -220,6 +254,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             } else {
                 if (opts.journal) {
                     if (auto f = opts.journal->beforeTool(iteration, c)) {
+                        out.lastAnswer = {};
                         out.failure = *f;
                         return out;
                     }
@@ -227,6 +262,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                 res = tool.handler(c.input);
                 if (opts.journal) {
                     if (auto f = opts.journal->afterTool(iteration, c, res)) {
+                        out.lastAnswer = {};
                         out.failure = *f;
                         return out;
                     }
@@ -251,17 +287,27 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});
         }
+        // MG-1371: the counts of the next request, on its newest user turn (only when the caller asked and a call is left).
+        if (opts.budgetNotice && !stopNow && maxIterations - iteration >= 1) {
+            BudgetNoticeCounts n;
+            n.callsLeft = maxIterations - iteration;
+            n.callLimit = maxIterations;
+            if (opts.outputBudgetTokens > 0) n.tokensLeft = usageComplete ? opts.outputBudgetTokens - out.usage.outputTokens : -1LL;
+            results.text = opts.budgetNotice(n);
+        }
         req.turns.push_back(assistant);
         req.turns.push_back(results);
         out.transcript.push_back(assistant);
         out.transcript.push_back(results);
         if (stopNow) {  // MG-1953: the turn's results are recorded; nothing more is sent
+            out.lastAnswer = {};
             out.stoppedByTool = true;
             out.ok = true;
             return out;
         }
     }
     out.limitReached = true;
+    out.lastAnswer = {};
     if (!opts.finalTurnWithoutTools) {
         out.finalTurn = FinalTurn::NotSent;
         return fail(FailureKind::LimitExceeded, "tool.loop_limit", "the tool loop reached " + std::to_string(maxIterations) + " provider calls");
@@ -310,6 +356,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     }
     ChatTurn last{"assistant", r.text, {}, {}};
     last.contentBlocks = r.contentBlocks;  // MG-1214
+    last.answerTokens = answerTokensOf(r, req.maxTokens);
     out.transcript.push_back(std::move(last));
     out.text = r.text;
     out.finalTurn = FinalTurn::Answered;

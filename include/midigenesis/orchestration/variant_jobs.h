@@ -233,7 +233,7 @@ public:
     // The person's cancel: not_run(cancelled) for every row without a result. Errors: orch.variant.not_permitted, ...
     Status cancelRemaining(const ws::EventId& job, const TaskActor& actor);
     // From records only; never runs anything. Errors: orch.variant.unknown_job, orch.variant.record, ws.store.*.
-    Result<VariantJobView> load(const ws::EventId& job);
+    Result<VariantJobView> load(const ws::EventId& job, Status* whole = nullptr);  // MG-5313: `whole`: was everything read to its end?
     Result<std::vector<VariantJobView>> list(const ws::TaskId& task);  // oldest first
     // MG-1072: the person's reject-all of the undecided candidates (no current rejection, no patch decision; a stale
     // candidate counts as undecided) of `job` when given, else of the task, in one transaction. Never writes a version,

@@ -17,10 +17,11 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 - [X] T001 [P] Create tests/fixtures/mgl/mg1979/ with at least 8 LF plans with planted diagnostics: a lexer error
   (unterminated string), a parser error (unclosed block, which offers a fix), a missing header (offers a fix), a semantic
   error, a semantic warning, a lint error, a lint warning, a diagnostic on the last line without a line ending (reader tick02, 2026-12-24: tests/fixtures/mgl/mg1979/, 9 plans)
-- [ ] T002 Create tests/core_standalone/mgl_crlf_compile_equal_check.cpp skeleton: forms LF, CRLF ("every `\n` -> `\r\n`"),
+- [x] T002 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: mgl.crlf_compile_equal no. 5392 Passed;
+  independent reader: yes once an amendment says that no honesty entry is needed, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; amendments/001.md says it since f7918d674d) Create tests/core_standalone/mgl_crlf_compile_equal_check.cpp skeleton: forms LF, CRLF ("every `\n` -> `\r\n`"),
   CR ("every `\n` -> `\r`"), mixed ("line i ends with `\n`, `\r\n`, `\r` in turn (i mod 3)"); register
   `mgl.crlf_compile_equal` in tests/mgl/CMakeLists.txt (args: tests/fixtures/mgl/compile, valid, mg1979 and
-  tests/r6/mgl/versions-v3; PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK", TIMEOUT 600) and add its
+  tests/r6/mgl/versions/docs, whose songs tests/r6/mgl/versions-v3/manifest.json lists; PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK", TIMEOUT 600) and add its
   honesty entry to tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 2: Foundational

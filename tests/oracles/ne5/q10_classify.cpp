@@ -8,6 +8,18 @@
 
 namespace ne5::q10 {
 
+namespace {
+
+// The records show the check that the answer was taken from (specs/5365-.../contracts/role-result-folder.md).
+bool checkSeen(const Case& c, const Answer& a) {
+    if (a.fromCheck < 1 || c.song.arm == "P+") return false;
+    for (const Receipt& r : c.receipts)
+        if (r.tool == "window_check_draft" && r.window == a.window && r.draftState == "current") return true;
+    return false;
+}
+
+}  // namespace
+
 std::vector<Failure> recordCheck(const Case& c, std::set<int>& setAside) {
     std::vector<Failure> out;
     const Song& s = c.song;
@@ -89,7 +101,9 @@ std::vector<Failure> recordCheck(const Case& c, std::set<int>& setAside) {
             continue;
         }
         const std::string actual = oracle::sha256Hex(bytes->second.second);
-        if (actual != a.sha || a.sha != x.sha || !x.success)
+        // MG-5365: a check-built answer is the draft of a tool call; the wire record holds the hash of the last reply.
+        const bool linked = a.source == "check" ? proves && checkSeen(c, a) : a.sha == x.sha;
+        if (actual != a.sha || !linked || !x.success)
             fail("wire_mismatch", "answer bytes, answer record and wire record disagree for " + a.requestId, proves);
     }
     return out;

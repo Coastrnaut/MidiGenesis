@@ -101,12 +101,16 @@ bool isChartPatchCandidate(const FlowCandidate& c);
 Status recheckApply(ws::WorkspaceService& service, const CandidateFlow& flow, const std::string& candidateId);
 
 // ---------------- the repair loop (F2) ----------------
-enum class DispatchStatus { Ok, Uncertain, Failed, Cancelled };
-const char* dispatchStatusName(DispatchStatus s);  // ok | uncertain | failed | cancelled
+// NotSent (MG-4740): the last question before the send refused it (a lock, for example); nothing left this computer.
+enum class DispatchStatus { Ok, Uncertain, Failed, Cancelled, NotSent };
+const char* dispatchStatusName(DispatchStatus s);  // ok | uncertain | failed | cancelled | not_sent
 struct Dispatch {
     DispatchStatus status = DispatchStatus::Ok;
-    std::string reply;  // the reply text when ok
+    std::string reply;  // the reply text when ok; NotSent: why, without a full stop
     bool stopReported = true;  // MG-4619: false when the reply came with no stop reason
+    std::string code = {};     // NotSent: the code of the refusal
+    bool requestLeft = false;  // MG-4784: Cancelled: the request had gone out; kept in the outcome event as request_left
+    std::string failureCode = {};  // MG-4374: Failed: why, for the send's entry only; the person's words don't change with it
 };
 // Sends one request and says what became of it; the loop calls it at most twice and never with the same request twice.
 using RepairTransport = std::function<Dispatch(const std::string& request)>;
@@ -141,7 +145,9 @@ Json repairChart(ws::WorkspaceService& service, CandidateFlow& flow, const Repai
 // MG-3597 FR-002/FR-003: the run events of the branch are written before each send (sent), after it (outcome) and at the
 // end (ended); a run refuses chart.repair.open_send while a sent event has no outcome. openRepairSends lists the open
 // ones as "run/attempt"; closeOpenSend (the person only) records uncertain_closed and the end for `run`, never sends.
-Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch);
+Result<std::vector<std::string>> openRepairSends(ws::WorkspaceService& service, const std::string& branch,
+                                                 std::vector<std::string>* requestLeft = nullptr,  // MG-4784: those that are known to have left
+                                                 Status* whole = nullptr);  // MG-5313: was everything read to its end? The side that sends asks
 Result<Json> closeOpenSend(ws::WorkspaceService& service, const std::string& branch, const std::string& run, const ws::Actor& person);
 // The request text of revision attempt 1: the instruction, the named blocks and the lane table, no errors.
 std::string revisionRequestText(std::string_view text, chart::Dialect dialect, const Composition& score, const Revision& revision);

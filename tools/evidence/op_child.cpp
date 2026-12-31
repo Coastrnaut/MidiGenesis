@@ -7,6 +7,7 @@
 #include "experiments.h"
 #include "proc.h"
 #include "run.h"
+#include "secret.h"
 
 #include "midigenesis/core/platform.h"
 
@@ -118,6 +119,7 @@ std::optional<std::string> qtBin(const fs::path& bin) {
 
 struct Started {
     bool started = false;
+    std::string missing;  // not started: the program that is not there, when that is known to be the launcher
     std::optional<long long> exit;
     std::string out, err;
 };
@@ -135,6 +137,11 @@ fs::path launchFolder() {
 
 Started startChild(const std::vector<std::string>& argv, const fs::path& cwd, const std::optional<std::string>& qt) {
     Started r;
+    const fs::path launcher = exePath(programDir(), "mg_evidence_poll");
+    if (!programDir().empty() && !isFile(launcher)) {  // a bare name is looked up on PATH
+        r.missing = pathToUtf8(launcher.filename());
+        return r;
+    }
     const fs::path tmp = launchFolder();
     mg::Json spec = mg::Json::object();
     mg::Json args = mg::Json::array();
@@ -156,7 +163,7 @@ Started startChild(const std::vector<std::string>& argv, const fs::path& cwd, co
     spec["timeout"] = mg::Json(kChildTimeout);
     writeBytes(tmp / "launch.json", dumps(spec, Form::Pretty));
     std::error_code ec;
-    const ProcResult p = runProgram(pathToUtf8(exePath(programDir(), "mg_evidence_poll")),
+    const ProcResult p = runProgram(pathToUtf8(launcher),
                                     {"exec", "--spec", pathToUtf8(tmp / "launch.json")}, fs::current_path(ec));
     const auto report = p.rc == 0 ? parseJson(p.out) : std::nullopt;
     if (report && report->isObject()) {
@@ -219,6 +226,7 @@ std::vector<std::string> fill(const std::string& id, const Values& values) {
 }
 
 void keepBlob(const Session& s, const std::string& data) {
+    if (keyShapedText(data)) return;  // MG-5348: the record keeps hash and size; keep_blob in studio.py decides alike
     const fs::path blob = s.dir / "blobs" / sha256(data);
     if (isFile(blob)) return;
     std::error_code ec;
@@ -259,7 +267,7 @@ Child runChild(Session& s, const std::string& verb, const std::string& tmpl, con
     const Started st = startChild(argv, cwd, qt);
     if (!st.started)
         throw OpError("io", "op.io.no_binary",
-                      "cannot start " + baseName(argv.empty() ? std::string() : argv[0]) + ": " +
+                      "cannot start " + (st.missing.empty() ? baseName(argv.empty() ? std::string() : argv[0]) : st.missing) + ": " +
                           (mg::platform::kWindows ? "The system cannot find the file specified" : "No such file or directory"));
     const FileState after = filesIn(cwd);
     mg::Json files = mg::Json::array();

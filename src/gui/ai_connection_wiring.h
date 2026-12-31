@@ -49,6 +49,8 @@ public:
     void setLocalChecker(Checker c) { localChecker_ = std::move(c); }
     // Applies one factory outcome (normally queued from the observer); public for tests.
     void apply(const qt::ChainOutcome& o);
+    // MG-4866: whether the cost limit of the Claude API had no room for the last request of the AI panel.
+    void panelLimitReached(bool reached);
     int checksStarted() const { return checks_; }
     // MG-4558: reads the open song folder's requests with no known outcome (uncertain attempts of every budget period,
     // never resent) and shows their count in the status. Run at folder open, at each connection status change and
@@ -72,6 +74,8 @@ public:
     std::shared_ptr<qt::CliStudioRoute> cliRoute();
     // Also installs the verb panel's backend over this route (MG-3589 T016 join).
     void setCliRoute(std::shared_ptr<qt::CliStudioRoute> r);
+    // MG-5228: tries the kept call record of the Claude Code route once more; makes no route.
+    void saveKeptCliRecord();
     // Announces the route in the status when it is chosen and its program is known; returns the announcement.
     QString announceCliRoute();
 

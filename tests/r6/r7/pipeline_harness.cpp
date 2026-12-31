@@ -415,6 +415,10 @@ int caseCleanroom(const Bins& bins) {
                 if (e.path().extension() == ".py")
                     fs::copy_file(e.path(), root / "scripts" / "experiments" / e.path().filename(),
                                   fs::copy_options::overwrite_existing, ec);
+            // MG-4730: the clean room asks the root's own check before it removes its worktree
+            fs::create_directories(root / "cmake", ec);
+            for (const char* f : {"worktree_cleanup.cmake", "song_folders.cmake"})
+                fs::copy_file(bins.source / "cmake" / f, root / "cmake" / f, fs::copy_options::overwrite_existing, ec);
             p.commit();
             const fs::path refrun = tmp / "life" / "run";
             const auto r = runProg(bins.python.string(),

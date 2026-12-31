@@ -1,10 +1,18 @@
 // MG-588 automatic provider parameters, service layer: settings persistence and application to the provider settings.
 #include "midigenesis/qt/provider_parameters.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
 #include <QSettings>
 #include <algorithm>
+#include <map>
+#include <mutex>
+#include <vector>
 
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/studio_profile.h"
 #include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
@@ -187,5 +195,123 @@ Result<mg::ai::DerivedParameters> ProviderParameterStore::applyChanges(ProviderK
 }
 
 Result<mg::ai::DerivedParameters> ProviderParameterStore::reset(ProviderKind k) { return applyOverrides(k, {}); }
+
+QString limitScopeText(const QString& settingsFile) {
+    // Finding 9 (outside reading of 12-28): the start of the count of the way that is selected.
+    const auto s = openUserSettings(settingsFile);
+    const ProviderKind way = loadProviderSettings(*s).provider == ProviderChoice::LocalCompatible ? ProviderKind::LocalCompatible : ProviderKind::Claude;
+    const QString since = songCountSinceText(settingsFile, way);
+    const QString song = since.isEmpty() ? QStringLiteral("since its first paid request after this update")
+                         : since.startsWith(QLatin1Char('(')) ? since
+                                                                : QStringLiteral("since ") + since;
+    return QStringLiteral("The limits count what all pages of this window used since this window opened or since its newest new count, and, for a model paid per request, what the open song "
+                          "used in all its studio windows %1, or since its newest new count if that is later. Songs without a song folder share one count; "
+                          "each song folder has its own, which starts at 0 when you make the folder. Changing a limit never starts a new "
+                          "count; raising one gives room. A composer "
+                          "run that is going keeps the limits it started with. Claude Code is not counted here; it has its own usage limits.")
+        .arg(song);
+}
+
+// ---------------- MG-4650: the start of the song's count ----------------
+
+QString songCountFile(const QString& settingsFile) {
+    const QString dir = settingsFile.isEmpty() ? studioAppDataFolder()  // the profile in use, else the person's app data
+                                               : QFileInfo(settingsFile).absolutePath();
+    return QDir(dir).filePath(QStringLiteral("song-limit-count.txt"));
+}
+
+namespace {
+struct CountLine {
+    mg::ws::UtcTime from;
+};
+// The file's lines "<way> <time>"; nullopt = no file; an error = the cause.
+Result<std::optional<std::map<QString, CountLine>>> readCountFile(const QString& path) {
+    QFile f(path);
+    if (!f.exists()) return std::optional<std::map<QString, CountLine>>{};
+    const auto damaged = [&path](const QString& why) {
+        return Result<std::optional<std::map<QString, CountLine>>>::fail(
+            "params.song_count", (QStringLiteral("the start of their count in %1 ").arg(QDir::toNativeSeparators(path)) + why).toStdString());
+    };
+    if (!f.open(QIODevice::ReadOnly)) return damaged(QStringLiteral("cannot be read (%1)").arg(f.errorString()));
+    if (f.size() > 4096) return damaged(QStringLiteral("is damaged (too long)"));
+    std::map<QString, CountLine> lines;
+    for (const QString& raw : QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+        const QStringList w = raw.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        if (w.isEmpty()) continue;
+        const auto t = w.size() == 2 ? mg::ws::parseUtc(w[1].toStdString()) : Result<mg::ws::UtcTime>::fail("x", "x");
+        if (w.size() != 2 || (w[0] != QLatin1String("claude") && w[0] != QLatin1String("local_compatible")) || !t.ok())
+            return damaged(QStringLiteral("is damaged"));
+        lines[w[0]] = CountLine{t.value()};
+    }
+    return std::optional<std::map<QString, CountLine>>(std::move(lines));
+}
+// A40: mostly there is no file yet; the way out (named by the refusal) is a folder MidiGenesis can write to.
+Status unwritable(const QString& path, const QString& why) {
+    return Status::fail("params.song_count_unwritable",
+                        QStringLiteral("the start of their count cannot be written to %1 (%2)").arg(QDir::toNativeSeparators(path), why).toStdString());
+}
+Status writeCountFile(const QString& path, const std::map<QString, CountLine>& lines) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return unwritable(path, f.errorString());
+    QByteArray text;
+    for (const auto& [way, line] : lines) text += (way + QLatin1Char(' ')).toUtf8() + mg::ws::formatUtc(line.from).c_str() + '\n';
+    f.write(text);
+    if (!f.commit()) return unwritable(path, f.errorString());
+    return okStatus();
+}
+QString wayName(ProviderKind k) { return QString::fromStdString(mg::ai::providerKindName(k)); }
+}  // namespace
+
+Result<std::optional<mg::ws::UtcTime>> songCountFrom(const QString& settingsFile, ProviderKind k) {
+    const QString path = songCountFile(settingsFile);
+    auto read = readCountFile(path);
+    if (!read.ok()) return read.error();
+    std::map<QString, CountLine> lines = read.value().value_or(std::map<QString, CountLine>{});
+    const QString way = wayName(k);
+    if (const auto it = lines.find(way); it != lines.end()) return std::optional<mg::ws::UtcTime>(it->second.from);
+    const mg::ws::UtcTime from = mg::ws::utcNow();  // the first check: nothing from before it counts
+    lines[way] = CountLine{from};
+    if (auto w = writeCountFile(path, lines); !w.ok()) return w.error();  // a moment that isn't kept would make room at every check
+    return std::optional<mg::ws::UtcTime>(from);
+}
+
+QString songCountSinceText(const QString& settingsFile, ProviderKind k) {
+    auto read = readCountFile(songCountFile(settingsFile));
+    if (!read.ok()) return QStringLiteral("(") + QString::fromStdString(read.error().message) + QStringLiteral(")");
+    if (!read.value()) return {};
+    const auto it = read.value()->find(wayName(k));
+    if (it == read.value()->end()) return {};
+    const std::string t = mg::ws::formatUtc(it->second.from);  // 2026-12-28T09:00:00.000Z
+    return QString::fromStdString(t.substr(0, 10) + " " + t.substr(11, 5) + " UTC");
+}
+
+std::optional<mg::ai::BudgetLimits> parameterLimits(const QString& settingsFile, mg::ai::ProviderKind k) {
+    const ProviderParameterStore store(settingsFile);
+    const auto p = store.current(k);
+    std::optional<mg::ai::BudgetLimits> l;
+    if (p) l = mg::ai::budgetLimitsFrom(*p);
+    // What is stored and cannot be read is not "no limit": a paid request is refused until the person connects again.
+    const auto s = qt::openUserSettings(settingsFile);
+    const auto readable = [&s, k](const char* name, auto read) {
+        if (!s->contains(key(k, name))) return true;
+        const auto j = readJson(*s, key(k, name));
+        return j && read(*j).ok();
+    };
+    if ((!p && (s->contains(key(k, "metadata")) || s->contains(key(k, "derived")))) || !readable("overrides", mg::ai::overridesFromJson)) {
+        if (!l) l.emplace();
+        l->unconfirmed = mg::ai::kParametersUnreadable;
+    }
+    return l;
+}
+
+QString parameterLimitsKey(const QString& settingsFile) {
+    QString key;
+    for (const auto k : {ProviderKind::Claude, ProviderKind::LocalCompatible})
+        if (const auto l = parameterLimits(settingsFile, k))
+            key += QStringLiteral("%1 %2 %3;").arg(l->maxRequests).arg(l->maxTotalTokens).arg(QString::fromStdString(l->unconfirmed));
+        else key += QLatin1Char(';');
+    return key;
+}
 
 }  // namespace mg::qt

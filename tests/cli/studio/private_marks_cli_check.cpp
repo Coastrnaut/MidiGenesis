@@ -3,6 +3,8 @@
 // Cases: person assistant.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -11,6 +13,7 @@
 #include "../../core_standalone/private_canary.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/cli_driver.h"
+#include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/service.h"
@@ -74,18 +77,27 @@ struct Yard {
 int person() {
     const Composition song = pc::song();
     const std::string lead = std::to_string(song.tracks[0].id), bass = std::to_string(song.tracks[1].id), bird = std::to_string(song.tracks[2].id);
+    CHECK(ws::environmentPath("MIDIGENESIS_STUDIO_SETTINGS").has_value());  // set by the test: a folder of its own, not the person's
     Yard y(song);
     auto r = y.run({"list"});
     SAYS(r.code == 0 && r.result()["state"].asString() == "none" && r.result()["marks"].size() == 0, r);
     SAYS(r.result()["ai"].asString() == "No part of this song is marked private.", r);
 
-    // One mark of each kind; the answer says what the mark does and that nothing was sent before.
+    // One mark of each kind; the answer says what the mark does and which records it can't know (MG-5354: never "no earlier send").
     r = y.run({"add", "--kind", "track", "--tracks", bird});
     SAYS(r.code == 0 && r.result()["mark"].asString() == "pm1" && r.result()["state"].asString() == "parts", r);
     SAYS(r.result()["notice"].asString().find("isn't encrypted") != std::string::npos, r);
-    SAYS(r.result()["notice"].asString().find("No earlier send of this song is recorded.") != std::string::npos, r);
+    SAYS(r.result()["notice"].asString().ends_with("The records of a studio that was started with --profile aren't read here, so sends may be missing here."), r);
+    SAYS(r.result()["notice"].asString().find("No earlier send") == std::string::npos, r);
+    // MG-5354: a call that the studio's AI panel recorded in its data folder is an earlier send of this song too.
+    const std::filesystem::path calls = ws::studioDataFolder() / "claude-cli" / "projects" / ws::WorkspaceService::open(*y.store).value().info().id.str() / "provider" / "claude-cli";
+    std::filesystem::create_directories(calls);
+    std::ofstream(calls / "calls.jsonl", std::ios::binary)
+        << "{\"schema\":\"mg.studio_cli_call/1\",\"model\":\"model-panel\",\"started_at\":\"2026-12-01T10:00:00Z\",\"mock\":false}\n";
     r = y.run({"add", "--kind", "bars", "--start-bar", "8", "--end-bar", "12", "--tracks", lead + "," + bass});
     SAYS(r.code == 0 && r.result()["mark"].asString() == "pm2", r);
+    SAYS(r.result()["notice"].asString().find("Sent earlier: 2026-12-01T10:00:00Z to Claude Code model-panel.") != std::string::npos, r);
+    std::filesystem::remove(calls / "calls.jsonl");
     r = y.run({"add", "--kind", "bars", "--start-bar", "2", "--end-bar", "3"});
     SAYS(r.code == 0 && r.result()["mark"].asString() == "pm3", r);
     r = y.run({"add", "--kind", "section", "--section", "Chorus"});

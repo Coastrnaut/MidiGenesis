@@ -208,9 +208,19 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             std::string body = nl == std::string::npos ? std::string() : s.substr(nl + 1);
             if (!body.empty() && body.back() == '\n') body.pop_back();
             auto original = Json::parse(body, projectJsonLimits());  // the loader's bounds (MG-551 follow-up)
-            if (original.ok())
-                for (const auto& p : droppedJsonPaths(original.value(), toJson(score.value())))
-                    r.dropped.push_back({p, "field not read by the v1 score model; not imported"});
+            if (original.ok()) {
+                // MG-4911: a file of song version 0 keeps its tempo and ticks per quarter in "bpm" and "ppq"; without a
+                // "time" they are read (migrateCompositionJson), so only a value that is no number is named.
+                const Json& o = original.value();
+                const bool versionZero = o["schemaVersion"].isInt() && o["schemaVersion"].asInt() == 0 && !o.contains("time");
+                for (const auto& p : droppedJsonPaths(o, toJson(score.value()))) {
+                    const bool bpm = versionZero && p == "/bpm", ppq = versionZero && p == "/ppq";
+                    if ((bpm && o["bpm"].isNumber()) || (ppq && o["ppq"].isNumber())) continue;
+                    r.dropped.push_back({p, bpm   ? "the tempo is not a number; 120 BPM is used instead"
+                                            : ppq ? "the ticks per quarter note are not a number; 480 is used instead"
+                                                  : "field not read by the v1 score model; not imported"});
+                }
+            }
             return finish(std::move(r), std::move(score).take(), path);
         }
         case LegacyFormat::Midi: {
@@ -277,8 +287,14 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
         }
         case LegacyFormat::Journal: {
             auto text = readText(path);
-            if (!text.ok()) return readFail<LegacyRead>(text.error());
-            r.sourceSha256 = sha256Hex(text.value());
+            if (text.ok()) {
+                r.sourceSha256 = sha256Hex(text.value());
+            } else {  // MG-4496: a journal above the reading limit still gives its newest song
+                if (text.error().code != "io.too_large") return readFail<LegacyRead>(text.error());
+                auto digest = sha256File(path);
+                if (!digest.ok()) return readFail<LegacyRead>(digest.error());
+                r.sourceSha256 = digest.value().first;
+            }
             auto score = RecoveryJournal(path).recoverLatest();
             if (!score.ok())
                 return R::fail("ws.import.journal", "the recovery journal holds no complete snapshot (" + score.error().message + ")");
@@ -303,12 +319,11 @@ Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<Le
     if (!initial.ok()) return initial.error();
     const std::string initialLocks = lockHashOf(initial->envelope);
 
-    auto commitOn = [&](const std::string& branch, const LegacyRead& src) -> Result<CommitResult> {
-        auto head = svc.snapshot(branch);
-        if (!head.ok()) return head.error();
+    // Both changes start from the initial version: main holds nothing else yet, and the recovered draft forks from it.
+    auto changeOf = [&](const LegacyRead& src) {
         ChangeRequest req;
-        req.branch = branch;
-        req.baseToken = head->token.str();
+        req.branch = "main";
+        req.baseToken = initial->token.str();
         req.proposed = src.envelope;
         if (lockHashOf(src.envelope) != initialLocks) req.kind = ChangeKind::LockChange;  // required for any lock change
         else if (src.format == LegacyFormat::Mgl) req.kind = ChangeKind::MglCompile;
@@ -316,18 +331,17 @@ Result<ImportOutcome> importLegacy(WorkspaceService& svc, const std::optional<Le
         req.reason = "import " + kindLabel(src.format) + " " + src.fileName;
         if (req.reason.size() > kMaxReasonBytes) req.reason.resize(kMaxReasonBytes);
         req.scope = importScope(src);
-        return svc.commit(req, caller);
+        return req;
     };
 
     ImportOutcome out;
     const LegacyRead& mainSrc = primary ? *primary : *journal;
-    auto m = commitOn("main", mainSrc);
+    auto m = svc.commit(changeOf(mainSrc), caller);
     if (!m.ok()) return m.error();
     out.main = m.value();
     if (primary && journal) {
-        auto b = svc.createBranch(kRecoveredBranchName, BranchKind::Draft, initial->revision.id.str(), caller);
-        if (!b.ok()) return b.error();
-        auto rc = commitOn(kRecoveredBranchName, *journal);
+        // MG-4256: the recovered draft and its version in one step, or no draft
+        auto rc = svc.commitOnNewBranch(kRecoveredBranchName, BranchKind::Draft, initial->revision.id.str(), changeOf(*journal), caller);
         if (!rc.ok()) return rc.error();
         out.recovered = rc.value();
     }

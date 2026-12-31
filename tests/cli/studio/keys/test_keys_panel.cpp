@@ -10,16 +10,25 @@
 #include <QDir>
 #include <QLabel>
 #include <QDoubleSpinBox>
+#include <QElapsedTimer>
+#include <QFile>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QTableWidget>
+#include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
+#include <thread>
 
+#include "../../../support/key_ring_writer.h"
 #include "keys_panel.h"
 #include "midigenesis/ai/key_ring.h"
 
@@ -38,6 +47,10 @@ public:
     }
     mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
     bool has(const std::string& label) const override { return keys.count(label) > 0; }
+    std::optional<bool> holdsMarked(const std::string& label, const std::string& mark) const override {
+        const auto it = keys.find(label);
+        return it == keys.end() ? std::nullopt : std::optional<bool>(ai::keyHasMark(it->second, mark));
+    }
     std::map<std::string, std::string> keys;
 };
 
@@ -66,8 +79,94 @@ QString allText(QWidget* root) {
 class TestKeysPanel : public QObject {
     Q_OBJECT
 private slots:
+    void withoutARecordNothingIsTouched();
     void rolloverAmountsAndKeyboard();
+    void whileAnotherProgramHoldsTheFile();
+    void deleteAsksAndEnterKeepsTheKey();
+    void anotherProgramChangesTheRing();
 };
+
+// MG-4741: a test run has no default key-ring record, so the window gets an empty path. Each action says so before it reads the
+// clipboard, stores a key or writes a file. The working folder is a planted one: an unnamed record would be written there.
+void TestKeysPanel::withoutARecordNothingIsTouched() {
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const QString before = QDir::currentPath();
+    const auto back = qScopeGuard([&] { QDir::setCurrent(before); });
+    QVERIFY(QDir::setCurrent(folder.path()));
+    auto vault = std::make_shared<FakeVault>();
+    int clipboardReads = 0;
+    using Panel = mg::gui::KeysPanel;
+    for (const auto action : {&Panel::addFromClipboard, &Panel::removeSelected, &Panel::setCapSelected}) {
+        Panel panel(vault, QString(), [&] {
+            ++clipboardReads;
+            return QString("sk-ant-api03-FAKE-pretend-key-k1-000000");
+        });
+        panel.findChild<QLineEdit*>("keysLabel")->setText("k1");
+        (panel.*action)();
+        QVERIFY2(panel.statusText().contains("no key-ring record") && panel.statusText().contains("nothing was changed"),
+                 qPrintable(panel.statusText()));
+    }
+    QCOMPARE(clipboardReads, 0);
+    QVERIFY(vault->keys.empty());
+    QVERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+}
+
+// MG-5239 (FR-006, FR-008, FR-010, FR-011): each action changes the file as it is now, not as the panel last showed it. While another
+// program holds the file, an action changes nothing, leaves no secret behind and says so; the list can still be shown.
+void TestKeysPanel::whileAnotherProgramHoldsTheFile() {
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    const std::string ledger = folder.filePath("ring.json").toStdString();
+    auto vault = std::make_shared<FakeVault>();
+    ai::KeyRingLedger l;
+    for (const char* label : {"k1", "k2"}) {
+        QVERIFY(vault->put(label, std::string("sk-ant-FAKE-panel-000000000000000-") + label).ok());
+        QVERIFY(ai::addKey(l, label).ok());
+    }
+    QVERIFY(ai::saveKeyRingLedger(ledger, l).ok());
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(ledger), [] { return QString("sk-ant-FAKE-clipboard-secret-0123456789"); });
+    panel.setConfirm([](const QString&) { return true; });
+    auto* t = panel.table();
+    const auto bytes = [&] {
+        QFile f(QString::fromStdString(ledger));
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    {
+        const auto held = ai::holdKeyRing(ledger);
+        QVERIFY(held.ok());
+        const QByteArray before = bytes();
+        QElapsedTimer shown;
+        shown.start();
+        panel.refresh();
+        QVERIFY(shown.elapsed() < 1500);
+        QCOMPARE(t->rowCount(), 2);
+        panel.findChild<QLineEdit*>("keysLabel")->setText("k3");
+        for (const auto action : {&mg::gui::KeysPanel::addFromClipboard, &mg::gui::KeysPanel::removeSelected, &mg::gui::KeysPanel::setCapSelected}) {
+            t->selectRow(rowOf(t, "k2"));
+            (panel.*action)();
+            QCOMPARE(panel.statusText(), QString("another program is using the key list; nothing was changed. Try again"));
+            QCOMPARE(bytes(), before);
+            QCOMPARE(vault->keys.size(), std::size_t{2});
+        }
+    }
+    // Another program books an amount and adds a key while the panel shows the old list.
+    QVERIFY(ai::addKey(l, "k4").ok());
+    l.find("k1")->spentMicros = 777;
+    QVERIFY(ai::saveKeyRingLedger(ledger, l).ok());
+    t->selectRow(rowOf(t, "k2"));
+    panel.findChild<QDoubleSpinBox*>("keysCap")->setValue(10.0);
+    panel.setCapSelected();
+    t->selectRow(rowOf(t, "k2"));
+    panel.removeSelected();
+    panel.addFromClipboard();
+    const auto after = ai::loadKeyRingLedger(ledger);
+    QVERIFY(after.ok());
+    QCOMPARE(after.value().keys.size(), std::size_t{4});
+    QCOMPARE(after.value().find("k1")->spentMicros, std::int64_t{777});
+    QVERIFY(after.value().find("k2")->removed && after.value().find("k2")->capMicros == 10'000'000);
+    QVERIFY(after.value().find("k3") != nullptr && vault->has("k3") && !vault->has("k2"));
+}
 
 void TestKeysPanel::rolloverAmountsAndKeyboard() {
     std::error_code ec;
@@ -144,6 +243,7 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     panel.setCapSelected();
     QCOMPARE(t->item(rowOf(t, "k3"), 4)->text(), QString("10.000000 USD"));
     t->selectRow(rowOf(t, "k3"));
+    panel.setConfirm([](const QString&) { return true; });  // MG-4864: the question itself is in test_safe_questions
     panel.removeSelected();
     QVERIFY(!vault->has("k3"));
     QVERIFY(t->item(rowOf(t, "k3"), 5)->text().contains("removed"));
@@ -154,6 +254,227 @@ void TestKeysPanel::rolloverAmountsAndKeyboard() {
     panel.addFromClipboard();
     QVERIFY(!vault->has("k4"));
     QVERIFY(!panel.statusText().contains("not a key"));
+}
+
+// MG-4683: Delete never removes a key at once. The window's own question names the label, and Enter keeps the key.
+void TestKeysPanel::deleteAsksAndEnterKeepsTheKey() {
+    const std::string record = (g_dir + "/asks/ring.json").toStdString();
+    std::error_code ec;
+    std::filesystem::remove_all((g_dir + "/asks").toStdString(), ec);
+    auto vault = std::make_shared<mgtest::MemoryVault>();
+    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-FAKE-pretend-key-") + label + "-000000").ok());
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(record), [] { return QString(); });
+    panel.show();
+    panel.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&panel));
+    enum Way { Enter, Esc, Close, Yes } way = Enter;
+    int asked = 0;
+    bool keepIsDefault = false;
+    QString question;
+    QTimer answer;
+    connect(&answer, &QTimer::timeout, &panel, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || !box->isVisible()) return;
+        answer.stop();  // once for each question: on macOS Escape animates the button (100 ms), and each new Escape starts that again
+        ++asked;
+        question = box->text();
+        keepIsDefault = box->defaultButton() && box->defaultButton()->text() == "Keep the key";
+        if (way == Yes) {
+            for (auto* b : box->buttons())
+                if (b->text() == "Remove the key") b->click();
+        }
+        else if (way == Close) box->close();
+        else QTest::keyClick(box, way == Esc ? Qt::Key_Escape : Qt::Key_Enter);
+    });
+    const auto pressDelete = [&] {
+        answer.start(20);
+        panel.activateWindow();  // the question took the focus
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        panel.table()->selectRow(rowOf(panel.table(), "k1"));
+        QTest::keyClick(&panel, Qt::Key_Delete);
+    };
+    int before = 0;
+    for (const Way no : {Enter, Esc, Close}) {
+        way = no;
+        panel.setCapSelected();  // another status text, so that the next one is new
+        QVERIFY(panel.statusText() != "Key k1 was not removed.");
+        pressDelete();
+        QTRY_COMPARE(panel.statusText(), QString("Key k1 was not removed."));
+        QVERIFY2(asked == ++before && keepIsDefault && question.contains("k1") && question.contains("can't be brought back"), qPrintable(question));
+        QVERIFY(vault->has("k1") && !ai::loadKeyRingLedger(record).value().find("k1")->removed);
+    }
+    // Yes removes this key and no other.
+    way = Yes;
+    pressDelete();
+    QTRY_VERIFY(!vault->has("k1"));
+    QVERIFY(asked == 4 && ai::loadKeyRingLedger(record).value().find("k1")->removed && vault->has("k2"));
+}
+
+// MG-4756: the panel is open while another program changes the ring. Both changes stay and the table shows what is on disk.
+void TestKeysPanel::anotherProgramChangesTheRing() {
+    const std::string record = (g_dir + "/shared/ring.json").toStdString();
+    std::error_code ec;
+    std::filesystem::remove_all((g_dir + "/shared").toStdString(), ec);
+    auto vault = std::make_shared<mgtest::MemoryVault>();
+    for (const char* label : {"k1", "k2"}) QVERIFY(ai::addKeyToRing(record, *vault, label, std::string("sk-ant-api03-FAKE-pretend-key-") + label + "-000000").ok());
+    const auto capTo = [](std::string label, std::int64_t cap) {
+        ai::KeyRingChange c;
+        c.apply = [=](ai::KeyRingLedger& l) { return ai::setCap(l, label, cap); };
+        return c;
+    };
+    const auto now = [&] { return ai::loadKeyRingLedger(record).value(); };
+    std::function<void()> meanwhile;
+    mg::gui::KeysPanel panel(vault, QString::fromStdString(record), [&] {
+        if (meanwhile) meanwhile();
+        return QString("sk-ant-api03-FAKE-pretend-key-k9-000000");
+    });
+    panel.setConfirm([](const QString&) { return true; });
+    auto* t = panel.table();
+    auto* cap = panel.findChild<QDoubleSpinBox*>("keysCap");
+    auto* label = panel.findChild<QLineEdit*>("keysLabel");
+
+    // Add: another program saves between the panel's first look and its change, then while it changes.
+    meanwhile = [&] { QVERIFY(ai::updateKeyRingLedger(record, capTo("k1", 50'000'000)).ok()); };
+    label->setText("k3");
+    panel.addFromClipboard();
+    meanwhile = nullptr;
+    QCOMPARE(now().find("k1")->capMicros, std::int64_t{50'000'000});
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("50.000000 USD"));
+    QVERIFY(rowOf(t, "k3") >= 0 && vault->has("k3"));
+    label->setText("k4");
+    QVERIFY(mgtest::whileAnotherProgramChanges(record, capTo("k1", 40'000'000), [&] { panel.addFromClipboard(); }));
+    QVERIFY(now().find("k4") && now().find("k1")->capMicros == 40'000'000);
+    QVERIFY(rowOf(t, "k4") >= 0);
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("40.000000 USD"));
+
+    // Set the cap and remove, each while another program changes k1.
+    t->selectRow(rowOf(t, "k2"));
+    cap->setValue(12.0);
+    QVERIFY(mgtest::whileAnotherProgramChanges(record, capTo("k1", 30'000'000), [&] { panel.setCapSelected(); }));
+    QVERIFY(now().find("k2")->capMicros == 12'000'000 && now().find("k1")->capMicros == 30'000'000);
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("30.000000 USD"));
+    t->selectRow(rowOf(t, "k4"));
+    QVERIFY(mgtest::whileAnotherProgramChanges(record, capTo("k1", 20'000'000), [&] { panel.removeSelected(); }));
+    QVERIFY(now().find("k4")->removed && !vault->has("k4") && now().find("k1")->capMicros == 20'000'000);
+    QVERIFY(t->item(rowOf(t, "k4"), 5)->text().contains("removed"));
+    QCOMPARE(t->item(rowOf(t, "k1"), 4)->text(), QString("20.000000 USD"));
+
+    // The table still offers a key that another program removed: refused with the reason, and the table is fresh.
+    t->selectRow(rowOf(t, "k2"));
+    {
+        ai::KeyRingSession other(now(), ai::keyRingStore(record));
+        QVERIFY(other.removeKey("k2", *vault).ok());
+    }
+    QVERIFY(!t->item(rowOf(t, "k2"), 5)->text().contains("removed"));
+    panel.setCapSelected();
+    QVERIFY2(panel.statusText().startsWith("The cap was not changed: "), qPrintable(panel.statusText()));
+    QVERIFY(t->item(rowOf(t, "k2"), 5)->text().contains("removed"));
+
+    // A label that was taken while the clipboard was read: the first one keeps its credential.
+    meanwhile = [&] { QVERIFY(ai::addKeyToRing(record, *vault, "k5", "sk-ant-api03-FAKE-pretend-key-k5-000000").ok()); };
+    label->setText("k5");
+    panel.addFromClipboard();
+    QVERIFY2(panel.statusText().startsWith("The key was not added: "), qPrintable(panel.statusText()));
+    QCOMPARE(vault->text("k5"), std::string("sk-ant-api03-FAKE-pretend-key-k5-000000"));
+    QVERIFY(rowOf(t, "k5") >= 0);
+    // Taken before the click: refused at the first look, and the table is fresh too.
+    meanwhile = nullptr;
+    QVERIFY(ai::addKeyToRing(record, *vault, "k6", "sk-ant-api03-FAKE-pretend-key-k6-000000").ok());
+    QVERIFY(rowOf(t, "k6") < 0);
+    label->setText("k6");
+    panel.addFromClipboard();
+    QVERIFY(rowOf(t, "k6") >= 0);
+    QVERIFY(vault->labels() == mgtest::liveLabels(record));
+
+    // MG-4683: a key is stored under a label this ring does not know. Another key is refused; the same key is used.
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k7-000000");
+    label->setText("k7");
+    panel.addFromClipboard();
+    QVERIFY2(panel.statusText().contains("another key is already stored under \"k7\""), qPrintable(panel.statusText()));
+    QVERIFY(vault->text("k7") == "sk-ant-api03-FAKE-pretend-key-k7-000000" && !now().find("k7"));
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k9-000000");
+    panel.addFromClipboard();
+    QVERIFY2(now().find("k7") && panel.statusText().contains("was already stored under"), qPrintable(panel.statusText()));
+    // Something is still stored under a removed entry, a damaged value included.
+    QVERIFY(now().find("k2")->removed);
+    vault->place("k2", "damaged");
+    panel.refresh();
+    QCOMPARE(t->item(rowOf(t, "k2"), 5)->text(), QString("removed, key still stored"));
+    // The key under k7 is replaced by another ring's: the table says so, and removing the entry keeps that key.
+    vault->place("k7", "sk-ant-api03-FAKE-pretend-key-k7-000000");
+    panel.refresh();
+    QVERIFY(t->item(rowOf(t, "k7"), 5)->text().contains("another program's key is stored under this label"));
+    t->selectRow(rowOf(t, "k7"));
+    panel.removeSelected();
+    QVERIFY2(panel.statusText().contains("was kept"), qPrintable(panel.statusText()));
+    QVERIFY(vault->text("k7") == "sk-ant-api03-FAKE-pretend-key-k7-000000" && now().find("k7")->removed);
+    // An entry from an older version: the panel says that the key is deleted for every ring, and keeping it changes nothing.
+    {
+        auto l = now();
+        l.find("k3")->mark.clear();
+        QVERIFY(ai::saveKeyRingLedger(record, l).ok());
+    }
+    QString question;
+    bool yes = false;
+    panel.setConfirm([&](const QString& q) { question = q; return yes; });
+    panel.refresh();
+    t->selectRow(rowOf(t, "k3"));
+    panel.removeSelected();
+    QVERIFY2(question.contains("also for any other key ring that uses it") && question.contains("k3"), qPrintable(question));
+    QVERIFY(vault->has("k3") && !now().find("k3")->removed && panel.statusText() == "Key k3 was not removed.");
+    yes = true;
+    t->selectRow(rowOf(t, "k3"));
+    panel.removeSelected();
+    QVERIFY(!vault->has("k3") && now().find("k3")->removed);
+    // Only the short question is asked while "K8A" shares the key of "k8a". Another program removes "K8A" while the panel waits for the lock:
+    // the panel asks again then, with the ring unlocked, and keeping the key changes nothing.
+    label->setText("k8a");
+    panel.addFromClipboard();
+    {
+        auto l = now();
+        QVERIFY(l.find("k8a"));
+        l.find("k8a")->mark.clear();
+        ai::RingKey twin;
+        twin.label = "K8A";
+        l.keys.push_back(twin);
+        QVERIFY(ai::saveKeyRingLedger(record, l).ok());
+    }
+    QVERIFY(ai::removalQuestion(now(), "k8a").empty());
+    question.clear();
+    bool unlocked = false;
+    panel.setConfirm([&](const QString& q) {
+        if (!q.contains("comes from an older version")) return true;  // the question that every removal asks
+        question = q;
+        std::thread([&] { unlocked = ai::updateKeyRingLedger(record, capTo("k1", 21'000'000)).ok(); }).join();
+        return false;
+    });
+    panel.refresh();
+    t->selectRow(rowOf(t, "k8a"));
+    ai::KeyRingChange twinGone;
+    twinGone.apply = [](ai::KeyRingLedger& l) {
+        l.find("K8A")->removed = true;
+        return mg::okStatus();
+    };
+    QVERIFY(mgtest::whileAnotherProgramChanges(record, twinGone, [&] { panel.removeSelected(); }));
+    QVERIFY2(question.contains("also for any other key ring that uses it") && unlocked, qPrintable(question));
+    QVERIFY(vault->has("k8a") && !now().find("k8a")->removed && panel.statusText() == "Key k8a was not removed.");
+    // The disk does not confirm the record: the panel still says that the key is deleted, and does not say "not removed".
+    label->setText("k8");
+    panel.addFromClipboard();
+    QVERIFY(vault->has("k8") && rowOf(t, "k8") >= 0);
+    ai::KeyRingUpdateOptions unconfirmed;
+    unconfirmed.save.failAt = mg::platform::SaveStep::FolderFlush;
+    panel.setRemovalSave(unconfirmed);
+    t->selectRow(rowOf(t, "k8"));
+    panel.removeSelected();
+    panel.setRemovalSave({});
+    QVERIFY(!vault->has("k8") && now().find("k8")->removed);
+    QVERIFY2(panel.statusText().contains("is deleted for every ring on this computer") && !panel.statusText().contains("was not removed"), qPrintable(panel.statusText()));
+    // The store cannot say: the table does not pretend that the key is missing.
+    vault->silent = true;
+    panel.refresh();
+    QVERIFY(t->item(rowOf(t, "k1"), 5)->text().contains("could not say") && !t->item(rowOf(t, "k1"), 5)->text().contains("missing"));
+    vault->silent = false;
 }
 
 MG_TEST_MAIN_ARGS(test_r6_keys_panel, int argc, char** argv) {

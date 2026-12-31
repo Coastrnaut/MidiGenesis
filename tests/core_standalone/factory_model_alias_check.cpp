@@ -3,10 +3,13 @@
 // reads planted files only. Cases: the arm parser pins model_alias (fixed ids byte-identical); buildCliArgs accepts
 // opus, sonnet and haiku only with the factory opt-in; the stream parser's family and one-model-per-cell rules; a run whose
 // resolved model changes records a boundary, pauses with factory.model.resolved_changed, refuses every later start and
-// resumes only after a new consent, with no resend; and the package scan, its likely ids and its version sources.
+// resumes only after a new consent, with no resend; the change counts as accepted only when consent.json stands for it, and a
+// model-resolved.json that can't be read or is gone stops every send until a new consent; and the package scan, its likely ids and its version sources.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -18,6 +21,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/guard_file.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 
@@ -64,25 +68,62 @@ Arm cliArm(const fs::path& dir, const std::string& model) {
 // A planted subscription route named cli: the model of each answer comes from `modelOf(cell)`. Never a program.
 struct Planted {
     int sends = 0;
+    int swapCell = 0;  // this cell is answered by a model outside the family; 0: none
     std::map<int, int> sendsPerCell;
     std::function<std::string(int)> modelOf;
+    std::function<void(int)> beforeStart;  // MG-4562: as the check of the program; then the runner's last look is asked
+    int refusedLate = 0;
     std::map<std::string, int> numberByText;
     std::mutex m;
+};
+// MG-4562: something that happened once; the other side waits for it (bounded, so a fault ends as a red test).
+class Signal {
+public:
+    void set() {
+        { std::lock_guard<std::mutex> g(m_); on_ = true; }
+        cv_.notify_all();
+    }
+    bool wait() {
+        std::unique_lock<std::mutex> lk(m_);
+        return cv_.wait_for(lk, std::chrono::seconds(60), [&] { return on_; });
+    }
+
+private:
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool on_ = false;
 };
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
     SendOutcome send(const StructuredRequest& req, const fs::path&) override {
-        std::lock_guard<std::mutex> lock(p_.m);
         const int cell = p_.numberByText.at(req.turns.front().text);
-        ++p_.sends;
-        ++p_.sendsPerCell[cell];
+        if (p_.beforeStart) {
+            p_.beforeStart(cell);
+            if (const auto told = lastLook ? lastLook() : std::nullopt) {
+                std::lock_guard<std::mutex> lock(p_.m);
+                ++p_.refusedLate;
+                SendOutcome no;
+                no.response.failure = makeFailure(FailureKind::PolicyRefused, told->code, told->message);
+                no.reachedModel = false;
+                return no;
+            }
+        }
+        {
+            std::lock_guard<std::mutex> lock(p_.m);
+            ++p_.sends;
+            ++p_.sendsPerCell[cell];
+        }
         SendOutcome o;
         o.response.ok = true;
         o.response.text = "SONG \"x\"\nEND OF SONG\n";
         o.response.isMock = true;
         o.response.model = p_.modelOf(cell);
         o.reachedModel = true;
+        if (p_.swapCell == cell) {  // an answer that the plan does not allow, as the stream reader refuses it
+            o.response.ok = false;
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, "cli.model_swap", "planted: a model outside the family");
+        }
         return o;
     }
 
@@ -106,6 +147,7 @@ struct Runner {
     fs::path run;
     Planted planted;
     std::int64_t clock = 1800000000;
+    std::function<void(RunOptions&)> adjust;  // MG-4562
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, bool dry = false, std::optional<int> rerun = std::nullopt) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         RunOptions o;
@@ -126,9 +168,25 @@ struct Runner {
         RouteResolver res = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
             return std::unique_ptr<Route>(new PlantedRoute(planted));
         };
+        if (adjust) adjust(o);
         return runFactory(arm, cells, "pool-sha", res, o);
     }
 };
+
+// Three songs with the alias opus: song 1 answered by 5-5, song 2 by 5-6. The run is paused and the change waits; 2 sends.
+std::string waitForPerson(Runner& r, const fs::path& run, const Arm& arm) {
+    r.run = run;
+    r.planted.modelOf = [](int cell) { return cell == 1 ? std::string("claude-opus-5-5") : std::string("claude-opus-5-6"); };
+    auto planned = r.go(arm, pool(3), true);
+    const std::string sha = planned.ok() ? planned.value().planSha256 : std::string();
+    check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok(), "setup: first consent");
+    auto first = r.go(arm, pool(3));
+    check(first.ok() && first.value().code == kModelChangedCode && r.planted.sends == 2, "setup: the change waits after two sends");
+    r.clock += 5;
+    return sha;
+}
+bool stops(const Result<RunResult>& r, const char* code) { return r.ok() && r.value().code == code && r.value().state != "done"; }
+bool names(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
 std::string stream(const std::string& initModel, const std::vector<std::string>& assistantModels) {
     std::string s = R"({"type":"system","subtype":"init","session_id":"s","model":")" + initModel +
@@ -256,6 +314,286 @@ MG_TEST_MAIN(factory_model_alias_check) {
         check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok() &&
                   !readJson(r.run / "consent.json").contains("model_boundaries_accepted"),
               "a consent with nothing pending writes no boundary field");
+    }
+
+    // --- MG-4562: two jobs; song 1 is answered by another model while the other job reads the usage before song 3 (it holds the start
+    // lock). Usage reads: #1 and #2 before songs 1 and 2, #3 after song 2, #4 before song 3. Song 3 is never sent.
+    {
+        Runner r;
+        r.run = root / "boundary-during-read";
+        Arm arm = cliArm(root, "opus");
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
+        Signal gateReads, stopKnown;
+        std::atomic<bool> sawRead{false}, sawStop{false};
+        std::atomic<int> reads{0};
+        r.planted.modelOf = [&](int cell) {
+            if (cell != 1) return std::string("claude-opus-5-5");
+            sawRead = gateReads.wait();
+            return std::string("claude-opus-5-6");
+        };
+        auto planned = r.go(arm, pool(4), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.jobs = 2;
+            o.onStopComing = [&](const std::string& why) {
+                if (why == "model") stopKnown.set();
+            };
+            o.usage = [&, usual = o.usage] {
+                if (++reads == 4) {
+                    gateReads.set();
+                    sawStop = stopKnown.wait();
+                }
+                return usual();
+            };
+        };
+        auto res = r.go(arm, pool(4));
+        check(sawRead && sawStop, "MG-4562: the reading before song 3 was held until the other model was known");
+        check(res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562: a model change during the reading: 2 sends, song 3 never booked (sends " + std::to_string(r.planted.sends) + ", " +
+                  (res.ok() ? res.value().code : std::string("error")) + ")");
+    }
+    // The model changes while song 3 is booked and its program is being checked: song 3 never starts.
+    {
+        Runner r;
+        r.run = root / "boundary-before-start";
+        Arm arm = cliArm(root, "opus");
+        arm.usagePointsPerSong = 0.1;  // MG-5323: planned, so that songs go side by side from the start
+        Signal checking, stopKnown;
+        std::atomic<bool> sawCheck{false}, sawStop{false};
+        r.planted.modelOf = [&](int cell) {
+            if (cell != 1) return std::string("claude-opus-5-5");
+            sawCheck = checking.wait();
+            return std::string("claude-opus-5-6");
+        };
+        r.planted.beforeStart = [&](int cell) {
+            if (cell != 3) return;
+            checking.set();
+            sawStop = stopKnown.wait();
+        };
+        auto planned = r.go(arm, pool(4), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.jobs = 2;
+            o.onStopComing = [&](const std::string& why) {
+                if (why == "model") stopKnown.set();
+            };
+        };
+        auto res = r.go(arm, pool(4));
+        check(sawCheck && sawStop && res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && r.planted.refusedLate == 1 &&
+                  !fs::exists(r.run / "cells" / "004" / "attempt-1"),
+              "MG-4562: a model change during the check of the program: song 3 never starts (sends " + std::to_string(r.planted.sends) + ")");
+    }
+    // The model changes in the song that also ends at the five-hour limit's reading; the run may wait for the reset, but song 2 is
+    // never sent under the other model.
+    {
+        Runner r;
+        r.run = root / "boundary-and-wait";
+        const Arm arm = cliArm(root, "opus");
+        std::atomic<int> reads{0};
+        r.planted.modelOf = [&](int cell) { return std::string(cell == 1 ? "claude-opus-5-5" : "claude-opus-5-6"); };
+        auto planned = r.go(arm, pool(3), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4562: consent for the alias plan");
+        r.adjust = [&](RunOptions& o) {
+            o.waitForReset = true;
+            o.resetTickMs = 1;
+            o.clock = [&] { return r.clock += 5; };
+            o.usage = [&, usual = o.usage] {  // reads 1 and 2 before and after song 1, 3 and 4 before and after song 2
+                auto u = usual();
+                if (++reads == 4) u->fiveHourPercent = 100;
+                return u;
+            };
+        };
+        auto res = r.go(arm, pool(3));
+        check(res.ok() && res.value().code == kModelChangedCode && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "MG-4562: another model and a reached limit in one song: song 3 is not sent, wait or not (sends " + std::to_string(r.planted.sends) + ", " +
+                  (res.ok() ? res.value().code : std::string("error")) + ")");
+    }
+
+    // --- X-5: a consent that could not be stored accepts nothing
+    {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        const std::string sha = waitForPerson(r, root / "unsaved_consent", arm);
+        const std::string before = readFile(r.run / kModelResolvedFile);
+        fs::rename(r.run / "consent.json", r.run / "consent.kept");
+        writeFile(r.run / "consent.json" / "in-the-way", "x");  // a folder in its place: the consent can't be written
+        check(!writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok(), "a consent that can't be stored is refused");
+        check(readFile(r.run / kModelResolvedFile) == before, "the refused consent marked nothing accepted");
+        fs::remove_all(r.run / "consent.json");
+        fs::rename(r.run / "consent.kept", r.run / "consent.json");
+        check(pendingModelBoundaries(r.run).size() == 1 && stops(r.go(arm, pool(3)), kModelChangedCode) && r.planted.sends == 2,
+              "after a refused consent the change still waits and nothing is sent");
+
+        // A folder in which an earlier version left the mark and no consent.
+        Json marked = readJson(r.run / kModelResolvedFile);
+        JsonArray bs = marked["boundaries"].asArray();
+        bs[0]["accepted_at"] = Json(r.clock);
+        marked["boundaries"] = Json(bs);
+        marked["model"] = Json("claude-opus-5-6");
+        writeFile(r.run / kModelResolvedFile, marked.dump(1));
+        check(pendingModelBoundaries(r.run).size() == 1 && stops(r.go(arm, pool(3)), kModelChangedCode) && r.planted.sends == 2,
+              "a mark later than the consent accepts nothing");
+        r.clock += 5;
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok() && readJson(r.run / "consent.json")["model_boundaries_accepted"].size() == 1,
+              "the new consent names the change");
+        auto on = r.go(arm, pool(3));
+        check(on.ok() && on.value().state == "done" && r.planted.sends == 3 && r.planted.sendsPerCell[3] == 1, "then song 3 is sent, once");
+    }
+
+    // --- X-5: the consent names the change, but the mark in model-resolved.json could not be written
+    {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        const std::string sha = waitForPerson(r, root / "unsaved_mark", arm);
+        const std::string before = readFile(r.run / kModelResolvedFile);
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok(), "mark: consent");
+        writeFile(r.run / kModelResolvedFile, before);
+        check(pendingModelBoundaries(r.run).size() == 0, "the consent alone settles the change");
+        r.clock += 5;
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok() && readJson(r.run / "consent.json")["model_boundaries_accepted"].size() == 1,
+              "the next consent still names the change");
+        writeFile(r.run / kModelResolvedFile, before);
+        auto on = r.go(arm, pool(3));
+        check(on.ok() && on.value().state == "done" && r.planted.sends == 3, "the run goes on with song 3");
+    }
+
+    // --- MG-5006 owns cli.model_swap: such an answer sets no model and draws no boundary, and a change that waits goes on waiting
+    {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        waitForPerson(r, root / "swap", arm);
+        const std::string before = readFile(r.run / kModelResolvedFile);
+        const Json swap(JsonObject{{"schema", Json(kAttemptSchema)}, {"cell", Json(3)}, {"attempt", Json(1)}, {"state", Json("failed")}, {"code", Json("cli.model_swap")},
+                                   {"model_alias", Json("opus")}, {"model_resolved", Json("claude-sonnet-5-6")}, {"ended_at", Json(r.clock)}});
+        writeFile(r.run / "cells" / "003" / "attempt-1" / "record.json", swap.dump(1));
+        writeFile(r.run / "events.log", readFile(r.run / "events.log") + "2027-01-15T08:00:00Z\tstart\t3\t1\tsending\t\n");  // as the runner writes it (MG-4833)
+        check(pendingModelBoundaries(r.run).size() == 1 && modelRecordProblem(r.run).empty(), "a refused model adds no boundary");
+        check(stops(r.go(arm, pool(3), false, 1), kModelChangedCode), "the change still waits");
+        check(r.planted.sends == 2 && readFile(r.run / kModelResolvedFile) == before, "nothing is sent and the record stays");
+
+        Runner first;
+        first.run = root / "swap_first";
+        first.planted.swapCell = 1;
+        first.planted.modelOf = [](int cell) { return cell == 1 ? std::string("claude-sonnet-5-6") : std::string("claude-opus-5-6"); };
+        auto planned = first.go(arm, pool(1), true);
+        check(planned.ok() && writeConsent(first.run, planned.value().planSha256, first.clock, kTestProgramSha256).ok(), "swap: consent");
+        (void)first.go(arm, pool(1));
+        check(first.planted.sends == 1 && !fs::exists(first.run / kModelResolvedFile) && modelRecordProblem(first.run).empty(),
+              "a refused model is not counted as the first model");
+    }
+
+    // --- X-5: a change that stands only in the song's record still waits
+    {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        waitForPerson(r, root / "only_in_record", arm);
+        Json state = readJson(r.run / kModelResolvedFile);
+        state["boundaries"] = Json(JsonArray{});
+        writeFile(r.run / kModelResolvedFile, state.dump(1));
+        check(pendingModelBoundaries(r.run).size() == 1 && stops(r.go(arm, pool(3)), kModelChangedCode) && r.planted.sends == 2,
+              "a change missing in model-resolved.json is taken from the record");
+    }
+
+    // --- MG-1373: the runner ended before song 2's record, and the change stands only in the receipt of the stored answer: it still waits
+    {
+        Runner r;
+        r.run = root / "only_in_receipt";
+        const Arm arm = cliArm(root, "opus");
+        r.planted.modelOf = [](int cell) { return cell == 1 ? std::string("claude-opus-5-5") : std::string("claude-opus-5-6"); };
+        auto planned = r.go(arm, pool(3), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "receipt: consent");
+        r.adjust = [](RunOptions& o) { o.failWriteAt = 4; };  // songs 1 and 2 write two records each
+        (void)r.go(arm, pool(3));
+        check(r.planted.sends == 2 && readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "sending",
+              "receipt: song 2's record still says sending");
+        r.adjust = nullptr;
+        Json state = readJson(r.run / kModelResolvedFile);
+        state["boundaries"] = Json(JsonArray{});
+        writeFile(r.run / kModelResolvedFile, state.dump(1));
+        r.clock += 5;
+        check(stops(r.go(arm, pool(3)), kModelChangedCode) && r.planted.sends == 2 && pendingModelBoundaries(r.run).size() == 1,
+              "a change that stands only in the receipt still waits and nothing is sent");
+    }
+
+    // --- ruling 294: a model-resolved.json that can't be read, is damaged or is gone stops every send and is named
+    for (const std::string& kind : std::vector<std::string>{"cut", "wrong", "folder", "gone"}) {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        const std::string sha = waitForPerson(r, root / ("record_" + kind), arm);
+        const fs::path file = r.run / kModelResolvedFile;
+        fs::remove(file);
+        if (kind == "cut") writeFile(file, "{\"schema\":\"mg.fac");
+        if (kind == "wrong") writeFile(file, "[]");
+        if (kind == "folder") writeFile(file / "in-the-way", "x");
+        auto stopped = r.go(arm, pool(3));
+        check(stops(stopped, kModelRecordUnreadableCode) && names(stopped.value().message, kModelResolvedFile) && r.planted.sends == 2 &&
+                  names(stopped.value().message, "a damaged file is kept under another name. If a folder has this name, move it away first"),
+              kind + ": the run stops, names the file and sends nothing");
+        auto rerun = r.go(arm, pool(3), false, 1);
+        check(stops(rerun, kModelRecordUnreadableCode) && r.planted.sends == 2, kind + ": a rerun sends nothing either");
+        check(kind == "cut" ? readFile(file) == "{\"schema\":\"mg.fac" : kind == "wrong" ? readFile(file) == "[]" : kind == "folder" ? fs::is_directory(file) : !fs::exists(file),
+              kind + ": the run leaves the file as it is");
+        if (kind == "folder") fs::remove_all(file);  // the person clears it away
+        check(!modelRecordProblem(r.run).empty(), kind + ": the problem is reported before the consent");
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok(), kind + ": consent");
+        const Json consent = readJson(r.run / "consent.json");
+        check(consent["model_boundaries_accepted"].size() == 1 && names(consent["model_record_rebuilt"].asString(), kModelResolvedFile),
+              kind + ": the consent names the change and the file made again");
+        check(modelRecordProblem(r.run).empty() && readJson(file)["model"].asString() == "claude-opus-5-6", kind + ": the record is made again");
+        check(names(readFile(guard::decisionsFile(file)), "rebuild_from_cells"), kind + ": the decision is on record");
+        if (kind == "cut") check(readFile(r.run / (std::string(kModelResolvedFile) + ".unreadable-1")) == "{\"schema\":\"mg.fac", "the damaged file is kept");
+        auto on = r.go(arm, pool(3));
+        check(on.ok() && on.value().state == "done" && r.planted.sends == 3 && r.planted.sendsPerCell[3] == 1, kind + ": then song 3 is sent, once");
+    }
+
+    // --- outside reading W2: the consent is stored, and then the damaged file can't be kept or made again. The words say what stands.
+    for (const std::string& kind : std::vector<std::string>{"decision", "folder"}) {
+        Runner r;
+        const Arm arm = cliArm(root, "opus");
+        const std::string sha = waitForPerson(r, root / ("half_" + kind), arm);
+        const fs::path file = r.run / kModelResolvedFile;
+        fs::remove(file);
+        if (kind == "decision") {
+            writeFile(file, "[]");
+            writeFile(guard::decisionsFile(file) / "in-the-way", "x");
+        } else {
+            writeFile(file / "in-the-way", "x");
+        }
+        const Status half = writeConsent(r.run, sha, r.clock, kTestProgramSha256);
+        const std::string said = half.ok() ? std::string() : half.error().message;
+#ifndef _WIN32
+        if (kind == "folder" && half.ok()) continue;  // here a folder can be kept under another name as well
+#endif
+        check(!half.ok() && names(said, "your approval is stored") && names(said, kModelResolvedFile) && names(said, "approve again") &&
+                  !names(said, "nothing was changed"),
+              kind + ": the consent says that the approval is stored and what is missing: " + said);
+        check(readJson(r.run / "consent.json")["model_boundaries_accepted"].size() == 1, kind + ": the approval is stored");
+        check(stops(r.go(arm, pool(3)), kModelRecordUnreadableCode) && r.planted.sends == 2, kind + ": nothing is sent while the record can't be read");
+        fs::remove_all(kind == "decision" ? guard::decisionsFile(file) : file);
+        r.clock += 5;
+        check(writeConsent(r.run, sha, r.clock, kTestProgramSha256).ok() && modelRecordProblem(r.run).empty(), kind + ": the next approval makes the record");
+        auto on = r.go(arm, pool(3));
+        check(on.ok() && on.value().state == "done" && r.planted.sends == 3, kind + ": then song 3 is sent, once");
+    }
+
+    // --- X-5: the record can't be written while songs are made: the run stops after the song under way
+    {
+        Runner r;
+        r.run = root / "unsaved_record";
+        const Arm arm = cliArm(root, "opus");
+        r.planted.modelOf = [&](int cell) {
+            if (cell == 1) writeFile(r.run / kModelResolvedFile / "in-the-way", "x");
+            return std::string("claude-opus-5-5");
+        };
+        auto planned = r.go(arm, pool(3), true);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "unsaved record: consent");
+        auto first = r.go(arm, pool(3));
+        check(stops(first, kModelRecordUnsavedCode) && names(first.value().message, kModelResolvedFile) && r.planted.sends == 1,
+              "an unwritten model record stops the run after one song and names the file");
+        check(readJson(r.run / "cells" / "001" / "attempt-1" / "record.json")["state"].asString() == "replied", "the song that came back is kept");
+        fs::remove_all(r.run / kModelResolvedFile);
+        r.clock += 5;
+        check(stops(r.go(arm, pool(3)), kModelRecordUnreadableCode) && r.planted.sends == 1, "a missing record is no first start once a song was answered");
     }
 
     // --- a fixed-id run writes no model state and no alias fields

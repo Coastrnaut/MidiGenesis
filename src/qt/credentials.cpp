@@ -5,12 +5,16 @@
 #include <QtGlobal>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/credential_guard.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/secret_scan.h"
+#include "midigenesis/qt/studio_profile.h"
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -51,8 +55,19 @@ Result<bool> writeClaudeKey(CredentialStore& store, const QString& target, const
     return true;
 }
 
+std::string keyStoreUnreadableText(const std::string& reason) {
+    return "this computer's key store can't be read right now, so it is not known whether a Claude key is stored; "
+           "unlock the key store if it is locked, and try again (" + reason + ")";
+}
+
 Result<QString> readClaudeKey(const CredentialStore& store, const QString& target) {
     const auto stored = store.read(target);
+    if (!stored) {  // MG-4855: only "not found" means that there is no key
+        const auto there = store.holds(target);
+        if (!there.ok() && there.error().code != "cred.unsupported")
+            return Result<QString>::fail(kKeyStoreUnreadableCode, keyStoreUnreadableText(there.error().message));
+        if (there.ok() && there.value()) return Result<QString>::fail("cred.unreadable", "the stored value is empty or can't be read");
+    }
     if (!stored || stored->isEmpty()) return Result<QString>::fail("cred.none", "no Claude key is stored");
     auto v = validateClaudeApiKey(*stored);
     if (v) mg::ai::registerSessionSecret(v.value().toStdString());
@@ -60,50 +75,135 @@ Result<QString> readClaudeKey(const CredentialStore& store, const QString& targe
 }
 
 #ifdef _WIN32
+namespace {
+class SystemCredentialApi final : public WindowsCredentialApi {
+public:
+    std::optional<QString> read(const QString& target) override {
+        PCREDENTIALW cred = nullptr;
+        if (!CredReadW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0, &cred)) return std::nullopt;
+        std::optional<QString> out;
+        if (cred->CredentialBlobSize > 0 && cred->CredentialBlob)
+            out = QString::fromUtf8(reinterpret_cast<const char*>(cred->CredentialBlob), static_cast<qsizetype>(cred->CredentialBlobSize));
+        if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+        CredFree(cred);
+        return out;
+    }
+    unsigned long write(const QString& target, const QString& key) override {
+        QByteArray blob = key.toUtf8();
+        const QString user = QStringLiteral("MidiGenesis");
+        CREDENTIALW c{};
+        c.Type = CRED_TYPE_GENERIC;
+        c.TargetName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(target.utf16()));
+        c.CredentialBlobSize = static_cast<DWORD>(blob.size());
+        c.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
+        c.Persist = CRED_PERSIST_LOCAL_MACHINE;
+        c.UserName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(user.utf16()));
+        const BOOL ok = CredWriteW(&c, 0);
+        const DWORD err = ok ? 0 : GetLastError();
+        SecureZeroMemory(blob.data(), static_cast<SIZE_T>(blob.size()));
+        return ok ? 0 : (err ? err : ERROR_GEN_FAILURE);
+    }
+    unsigned long find(const QString& target) override {  // MG-4683: a damaged or empty value counts as found
+        PCREDENTIALW cred = nullptr;
+        if (CredReadW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0, &cred)) {
+            if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
+            CredFree(cred);
+            return 0;
+        }
+        const DWORD err = GetLastError();
+        return err ? err : ERROR_GEN_FAILURE;
+    }
+    unsigned long remove(const QString& target) override {
+        if (CredDeleteW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0)) return 0;
+        const DWORD err = GetLastError();
+        return err ? err : ERROR_GEN_FAILURE;
+    }
+};
+}  // namespace
+std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi() { return std::make_shared<SystemCredentialApi>(); }
+#else
+std::shared_ptr<WindowsCredentialApi> makeWindowsCredentialApi() { return nullptr; }
+#endif
+
+namespace {
+constexpr unsigned long kNotFound = 1168;  // ERROR_NOT_FOUND
+}
+
+WindowsCredentialStore::WindowsCredentialStore(std::shared_ptr<WindowsCredentialApi> api) : api_(std::move(api)) {}
+
 std::optional<QString> WindowsCredentialStore::read(const QString& target) const {
-    PCREDENTIALW cred = nullptr;
-    if (!CredReadW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0, &cred)) return std::nullopt;
-    std::optional<QString> out;
-    if (cred->CredentialBlobSize > 0 && cred->CredentialBlob)
-        out = QString::fromUtf8(reinterpret_cast<const char*>(cred->CredentialBlob), static_cast<qsizetype>(cred->CredentialBlobSize));
-    if (cred->CredentialBlob && cred->CredentialBlobSize) SecureZeroMemory(cred->CredentialBlob, cred->CredentialBlobSize);
-    CredFree(cred);
-    return out;
+    if (!api_ || mg::ai::credentialRefusal(target.toStdString())) return std::nullopt;
+    return api_->read(target);
+}
+
+Result<bool> WindowsCredentialStore::holds(const QString& target) const {
+    if (!api_) return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows");
+    if (mg::ai::credentialRefusal(target.toStdString())) return false;  // MG-4741: as for a read, "nothing stored"
+    const unsigned long err = api_->find(target);
+    if (err == 0) return true;
+    if (err == kNotFound) return false;
+    return Result<bool>::fail("cred.read_failed", "the Windows Credential Manager could not be asked (error " + std::to_string(err) + ")");
 }
 
 Result<bool> WindowsCredentialStore::write(const QString& target, const QString& secret) {
+    if (!api_) return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows");
     auto v = validateApiKey(secret);
     if (!v) return Result<bool>::fail(v.error().code, v.error().message);
-    QByteArray blob = v.value().toUtf8();
-    const QString user = QStringLiteral("MidiGenesis");
-    CREDENTIALW c{};
-    c.Type = CRED_TYPE_GENERIC;
-    c.TargetName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(target.utf16()));
-    c.CredentialBlobSize = static_cast<DWORD>(blob.size());
-    c.CredentialBlob = reinterpret_cast<LPBYTE>(blob.data());
-    c.Persist = CRED_PERSIST_LOCAL_MACHINE;
-    c.UserName = const_cast<LPWSTR>(reinterpret_cast<LPCWSTR>(user.utf16()));
-    const BOOL ok = CredWriteW(&c, 0);
-    const DWORD err = ok ? 0 : GetLastError();
-    SecureZeroMemory(blob.data(), static_cast<SIZE_T>(blob.size()));
-    if (!ok) return Result<bool>::fail("cred.write_failed", "the Windows Credential Manager refused to store the key (error " + std::to_string(err) + ")");
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
+    if (const unsigned long err = api_->write(target, v.value()))
+        return Result<bool>::fail("cred.write_failed", "the Windows Credential Manager refused to store the key (error " + std::to_string(err) + ")");
     return true;
 }
 
 Result<bool> WindowsCredentialStore::remove(const QString& target) {
-    if (CredDeleteW(reinterpret_cast<LPCWSTR>(target.utf16()), CRED_TYPE_GENERIC, 0)) return true;
-    const DWORD err = GetLastError();
-    if (err == ERROR_NOT_FOUND) return false;
+    if (!api_) return false;
+    if (const auto refused = mg::ai::credentialRefusal(target.toStdString())) return *refused;
+    const unsigned long err = api_->remove(target);
+    if (err == 0) return true;
+    if (err == kNotFound) return false;
     return Result<bool>::fail("cred.delete_failed", "the Windows Credential Manager could not delete the key (error " + std::to_string(err) + ")");
 }
-#else
-std::optional<QString> WindowsCredentialStore::read(const QString&) const { return std::nullopt; }
-Result<bool> WindowsCredentialStore::write(const QString&, const QString&) { return Result<bool>::fail("cred.unsupported", "secure credential storage is only available on Windows"); }
-Result<bool> WindowsCredentialStore::remove(const QString&) { return false; }
+
+namespace {
+using MakeStore = std::function<std::shared_ptr<CredentialStore>()>;
+MakeStore& platformStoreForTests() {
+    static MakeStore make;
+    return make;
+}
+MakeStore& computersStoreForTests() {
+    static MakeStore make;
+    return make;
+}
+
+#ifdef _WIN32
+// MG-4831: holds nothing and keeps nothing; Windows is not asked.
+class ClosedCredentialApi final : public WindowsCredentialApi {
+public:
+    std::optional<QString> read(const QString&) override { return std::nullopt; }
+    unsigned long write(const QString&, const QString&) override { return ERROR_NOT_SUPPORTED; }
+    unsigned long remove(const QString&) override { return kNotFound; }
+};
 #endif
+
+std::shared_ptr<CredentialStore> closedStore() {
+#ifdef _WIN32
+    return std::make_shared<WindowsCredentialStore>(std::make_shared<ClosedCredentialApi>());
+#elif defined(__APPLE__)
+    return std::make_shared<KeychainCredentialStore>(nullptr);
+#else
+    return std::make_shared<SecretServiceCredentialStore>(nullptr);
+#endif
+}
+}  // namespace
+void setPlatformCredentialStoreForTests(MakeStore make) { platformStoreForTests() = std::move(make); }
+void setComputersCredentialStoreForTests(MakeStore make) { computersStoreForTests() = std::move(make); }
 
 // MG-989: the one place that picks the platform's credential store.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore() {
+    if (const StudioProfile* own = studioProfile()) return own->keys;  // MG-5234: never the computer's
+    if (const auto& make = platformStoreForTests()) return make();
+    if (mg::ai::noLiveCalls()) return closedStore();  // MG-4831: a test run gets no real store, also not for a test name
+    if (const auto& make = computersStoreForTests()) return make();
 #ifdef _WIN32
     return std::make_shared<WindowsCredentialStore>();
 #elif defined(__APPLE__)
