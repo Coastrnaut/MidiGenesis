@@ -16,3 +16,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 By hand: `studio album create --file tests/fixtures/album_stage/planted/album.json`, then
 `studio album add-track --mgl tests/fixtures/album_stage/planted/two-4-bpm-fast.mgl --id two --json` shows
 `plan.differs = ["tempo"]`, planned 110, song 114.
+
+Result, gate 32 at cd0451833d (run 20261230T231236Z): every test matching album or catalog Passed, among them
+cli.studio.album_planned_cases, _old_album, _help and _together (817 to 820) and governance.r6_studio_catalog_docs (4473),
+so the catalog pages are current.
