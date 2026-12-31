@@ -71,4 +71,8 @@ See [contracts/save.md](contracts/save.md).
 
 ## Results
 
-Nothing built or run yet.
+**Built and tested in gate 32**: run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4.
+`cli.mgl_pair_together` no. 4414, `cli.mg5271.project`, `.plan`, `.same` and `.whole` no. 5309 to 5312, `core.mg5271_pair` no. 5313 and `cli.output_never_input` no. 4412
+Passed, and so did every other `cli.` test of that run.
+
+**Not run yet**: the planted faults of SC-001 and SC-002. The run by hand of quickstart.md has no log.
