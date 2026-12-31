@@ -176,7 +176,9 @@ private:
 // offer.limit_exceeded) and reaches nobody. Thread safe.
 class OneRequestProvider : public ModelProvider {
 public:
-    OneRequestProvider(std::shared_ptr<ModelProvider> inner, int maxOutputTokens) : inner_(std::move(inner)), maxOutputTokens_(maxOutputTokens) {}
+    // MG-5429: `keyCheck` is StructuredRequest::keyCheck for the account that the offer named.
+    OneRequestProvider(std::shared_ptr<ModelProvider> inner, int maxOutputTokens, std::function<Status(const std::string& key)> keyCheck = {})
+        : inner_(std::move(inner)), maxOutputTokens_(maxOutputTokens), keyCheck_(std::move(keyCheck)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -188,6 +190,7 @@ public:
 private:
     std::shared_ptr<ModelProvider> inner_;
     int maxOutputTokens_;
+    std::function<Status(const std::string& key)> keyCheck_;
     std::atomic<bool> used_{false};
 };
 

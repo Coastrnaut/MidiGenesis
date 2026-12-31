@@ -195,6 +195,10 @@ int checkCompileRefusalsAndUndo() {
     CHECK(CODE(bad, "ws.plan.invalid") && bad.error().message.find("not compiled") != std::string::npos);
     CHECK(CODE(compilePlan(b, {std::string(kMaxDraftTextBytes + 1, 'x'), 1, tHand, "big"}), "ws.plan.too_large"));
     CHECK(CODE(compilePlan(b, {kPlan, 1, "", "no token"}), "ws.bridge.token"));
+    // MG-5023: a source with a (made-up) access key makes no version.
+    CHECK(CODE(compilePlan(b, {std::string(kPlan) + "\n# sk-ant-fake0123456789\n", 1, tHand, "key"}), "ws.plan.key_text"));
+    CHECK(CODE(compilePlan(b, {std::string(kPlan) + "\n# one\\nsk-0123456789abcdef\n", 1, tHand, "key"}), "ws.plan.key_text"));  // behind a written-out escape
+    CHECK(b.token() == tHand && canonical(b.score()) == handScore);
     // Explicit compile over the detached plan: a new version, attached; undo restores the hand-edited version exactly.
     CHECK(compilePlan(b, {kPlan, 5, tHand, "recompile"}).ok());
     CHECK(b.head().envelope.planState == PlanState::Attached);

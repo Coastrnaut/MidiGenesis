@@ -323,6 +323,10 @@ public:
     QLabel* branchBadgeLabel() { return branchBadge_; }  // MG-382
     // MG-382: asks for the branch (accessible list dialog) and switches the document to it; `chosen` skips the dialog.
     bool switchBranchInteractive(const QString& chosen = {});
+    // MG-4942, for the Brief tab: keeps an unreadable stored brief in a file and says where (empty: not kept); and a text typed before
+    // the song was open, which gives way to the song's own.
+    QString keepUnreadableBrief(const QString& text);
+    void textGaveWay(const QString& key, const QString& text);
     // MG-386: list of versions -> preview summary -> restore; `chosen` (revision id or name) skips the dialogs.
     bool restoreVersionInteractive(const QString& chosen = {});
     // MG-388: list of assistants' candidates -> keep as named alternative (names) or stage into the active branch
@@ -434,6 +438,7 @@ public:
     // Tools > Transcripts: the controls dialog for the open song (read-only for a song opened read-only here; MG-4207),
     // or a status message when no song workspace is open.
     void openTranscriptControls();
+    void openCliKeptReplies();  // MG-4903
     // MG-4207: removes the open song's expired transcripts now (also at song open and hourly, workspaceTranscriptExpiryTimer)
     // and says how many on the status line; returns the count. Nothing when no writable song is open.
     int expireWorkspaceTranscripts();
@@ -506,6 +511,13 @@ private:
     void showUnreadableDrafts(bool opening);  // MG-4743: at the opening of a song, and when another branch is shown
     std::set<std::string> warnedDrafts_;      // the records that a warning of this opening has named
     std::set<std::string> warnedUnchecked_;   // the branches whose drafts a warning of this opening has called not checked
+    // MG-4942: {draft key, text} of each typed text that no song has, and what happens to it.
+    QList<std::pair<QString, QString>> textsOnlyHere() const;
+    QString keepTextInFile(const QString& key, const QString& text, const QString& why);  // a new file in the song folder; its name, or empty
+    QStringList keepTexts(const QList<std::pair<QString, QString>>& texts, QStringList& said);  // returns a sentence for each that has no file
+    bool mayCloseWithTexts();
+    QString textName(const QString& key) const;
+    QMap<QStringList, QString> keptTextFiles_;  // {why, key, text} -> the path
     void announceExportFailure();  // MG-4350
     void announceReopenedDraft(bool typedTextStays = false);  // MG-1638; true: the editor kept a typed text instead of the draft
     void endReopenedDraftNotice();

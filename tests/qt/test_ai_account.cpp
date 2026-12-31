@@ -2,6 +2,9 @@
 // the Windows calls (MG-4831) with a fake key, and proves the entry is gone afterwards; other slots use an in-memory
 // store. No network: key testing goes through an injected tester.
 #include "mg_test_main.h"
+#include <QFile>
+#include <QSettings>
+#include <QTemporaryDir>
 #include <QUuid>
 #include <QtTest>
 #include <map>
@@ -37,7 +40,12 @@ public:
         auto it = items.find(t);
         return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
     }
-    Result<bool> write(const QString& t, const QString& s) override { items[t] = s; return true; }
+    Result<bool> write(const QString& t, const QString& s) override {
+        const auto v = validateStoredSecret(t, s);  // MG-4613: the check of the real stores
+        if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
+        items[t] = v.value();
+        return true;
+    }
     Result<bool> remove(const QString& t) override {
         if (failRemove) return Result<bool>::fail("cred.delete", "denied");
         if (lostAtRemove) unreadable = true;
@@ -62,6 +70,8 @@ private slots:
     void aRemovalSaysWhatTheStoreHoldsAfterwards();
     void localConnectionUpdateAndRemove();
     void privacyInputFollowsSettings();
+    void localTokenStored();         // MG-4613 FR-002, FR-003 (T004, T007)
+    void localTokenAddressChange();  // MG-4613 FR-004 (T006)
 };
 
 void TestAiAccount::removalDeletesTheCredentialManagerEntry() {
@@ -235,6 +245,93 @@ void TestAiAccount::privacyInputFollowsSettings() {
     in = privacyInputFor(s, policy);
     QVERIFY(!in.remote);
     QCOMPARE(QString::fromStdString(in.destination), QString("127.0.0.1:1234"));
+}
+
+// MG-4613: a token given with the local connection is stored, trimmed, under the server's target and never in the settings
+// file; an empty token keeps it; a refused token saves the other fields; an address off this computer stores nothing.
+void TestAiAccount::localTokenStored() {
+    auto store = std::make_shared<MemoryStore>();
+    AiAccountService svc(store, "t");
+    ProviderSettings s;
+    s.limits.maxOutputTokens = 16384;
+    const QString token = QStringLiteral("lm-token-4613-fake-0000");
+    const QString target = QStringLiteral("MidiGenesis/compatible-token/127.0.0.1:1234");
+    auto r = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", 66048, QString("  " + token + " "));
+    QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+    QVERIFY(r.value().tokenStored);
+    QVERIFY(r.value().tokenRefusal.empty());
+    QCOMPARE(store->items.count(target), std::size_t(1));
+    QCOMPARE(store->items[target], token);
+    QVERIFY(svc.hasLocalToken(r.value().settings));
+    {  // the settings file never holds it
+        QTemporaryDir d;
+        const QString file = d.filePath("settings.ini");
+        {
+            QSettings q(file, QSettings::IniFormat);
+            saveProviderSettings(q, r.value().settings);
+            q.sync();
+        }
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QByteArray bytes = f.readAll();
+        QVERIFY(bytes.contains("127.0.0.1"));
+        QCOMPARE(bytes.count(token.toUtf8()), qsizetype(0));
+    }
+    s = r.value().settings;
+    auto again = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", 66048, QString());
+    QVERIFY(again.ok());
+    QVERIFY(!again.value().tokenStored);
+    QCOMPARE(store->items[target], token);  // an empty field keeps the stored token
+    auto absent = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", 66048, std::nullopt);
+    QVERIFY(absent.ok());
+    QCOMPARE(store->items[target], token);
+    // T007 (a): an invalid token is refused alone; the address, model and context are saved and the old token kept.
+    auto bad = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "other/model-2", 32768, QString("two\nlines-of-token"));
+    QVERIFY(bad.ok());
+    QCOMPARE(QString::fromStdString(bad.value().tokenRefusal), QString("cred.token_invalid"));
+    QVERIFY(!bad.value().tokenStored);
+    QCOMPARE(bad.value().settings.localModel, QString("other/model-2"));
+    QCOMPARE(bad.value().settings.local.contextTokens, 32768);
+    QCOMPARE(store->items[target], token);
+    // T007 (b): an address off this computer is refused as today, before the token is looked at; nothing is stored.
+    const auto before = store->items;
+    auto far = svc.updateLocalConnection(s, "http://192.168.1.20:1234/v1", "qwen/qwen3.8-27b", 66048, QString("lm-token-4613-far-0000"));
+    QVERIFY(!far.ok());
+    QCOMPARE(QString::fromStdString(far.error().code), QString("local.endpoint"));
+    QVERIFY(store->items == before);
+}
+
+// MG-4613: moving to another port removes the old server's token and gives the new one none; another path on the same
+// server keeps it; Remove local connection removes it (unchanged).
+void TestAiAccount::localTokenAddressChange() {
+    auto store = std::make_shared<MemoryStore>();
+    AiAccountService svc(store, "t");
+    ProviderSettings s;
+    s.limits.maxOutputTokens = 16384;
+    const QString oldTarget = QStringLiteral("MidiGenesis/compatible-token/127.0.0.1:1234");
+    const QString newTarget = QStringLiteral("MidiGenesis/compatible-token/127.0.0.1:8080");
+    auto first = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", 66048, QString("lm-token-4613-move-0000"));
+    QVERIFY(first.ok() && first.value().tokenStored);
+    s = first.value().settings;
+    auto moved = svc.updateLocalConnection(s, "http://127.0.0.1:8080/v1", "qwen/qwen3.8-27b", 66048, QString());
+    QVERIFY(moved.ok());
+    QCOMPARE(store->items.count(oldTarget), std::size_t(0));
+    QCOMPARE(store->items.count(newTarget), std::size_t(0));
+    QCOMPARE(moved.value().tokenRemovedFor, oldTarget);
+    QVERIFY(!svc.hasLocalToken(moved.value().settings));
+    // Another path on the same server keeps the token.
+    auto again = svc.updateLocalConnection(s, "http://127.0.0.1:1234/v1", "qwen/qwen3.8-27b", 66048, QString("lm-token-4613-move-0000"));
+    QVERIFY(again.ok());
+    s = again.value().settings;
+    auto path = svc.updateLocalConnection(s, "http://127.0.0.1:1234/other", "qwen/qwen3.8-27b", 66048, QString());
+    QVERIFY(path.ok());
+    QVERIFY(path.value().tokenRemovedFor.isEmpty());
+    QCOMPARE(store->items.count(oldTarget), std::size_t(1));
+    s = path.value().settings;
+    TokenRemoval token = TokenRemoval::None;
+    (void)svc.removeLocalConnection(s, &token);
+    QVERIFY(token == TokenRemoval::Deleted);
+    QCOMPARE(store->items.count(oldTarget), std::size_t(0));
 }
 
 MG_QTEST_GUILESS_MAIN(test_ai_account, TestAiAccount)

@@ -93,10 +93,11 @@ mg::cli::HostRoutes factoryHostRoutes() {
             }
         } else {
             auto given = opt.find("--claude");
-            auto prog = CliStudioRoute::findProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
+            auto prog = CliStudioRoute::lookForProgram(given == opt.end() ? QString() : QString::fromStdString(given->second));
             if (platform::StopKey::endNow()) return R::fail("cli.ended_now", kCliEndedBeforeStart);  // MG-4848
-            if (!prog) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
-            f.program = *prog;
+            if (!prog.ok() && prog.error().code == "cli.private_folder") return R::fail(prog.error().code, prog.error().message);  // MG-4816
+            if (!prog.ok()) return R::fail("factory.cli_missing", "Claude Code was not found or did not answer --version; nothing was sent");
+            f.program = prog.value();
         }
         // MG-4462 FR-004: the login's stored usage hold, read by the studio route's own reader (the usage state and its notes in the
         // login's share folder; no credential is read), asked before each song and again right before the program starts.
@@ -179,7 +180,9 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 r->resolved = true;
                 if (!fake) {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
-                    r->route->setProgram(CliStudioRoute::findProgram(given ? QString::fromStdString(*given) : QString()));
+                    auto found = CliStudioRoute::lookForProgram(given ? QString::fromStdString(*given) : QString());
+                    if (found.ok()) r->route->setProgram(found.value());
+                    else r->route->setProgram(std::nullopt, found.error().message);
                 }
             }
             // FR-005/FR-006 (MG-3908: exactly `-p /usage`, no other argument) with the route's child environment; only its

@@ -111,7 +111,8 @@ QAction* ContextAiActions::toolbarAction(ContextActionKind kind) const {
 }
 
 void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable) {
-    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable)};
+    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable), {}, {}, {}};
+    bindAgain_ = {};
 }
 
 void ContextAiActions::post(const QString& text) {
@@ -205,9 +206,10 @@ ContextActionDialog* ContextAiActions::openAction(QWidget* editor, ContextAction
     context.surface = a->surface;
     ContextActionRequest r = contextActionRequest(context, action, target, static_cast<std::uint64_t>(QDateTime::currentMSecsSinceEpoch() % 1000000));
     const QString branch = branch_ ? branch_() : QStringLiteral("main");
-    auto* dlg = new ContextActionDialog(*svc, branch, r, provider_, dialogParent_ ? dialogParent_.data() : editor);
+    auto* dlg = new ContextActionDialog(*svc, branch, r, provider(), dialogParent_ ? dialogParent_.data() : editor);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setBeforeRead(flush_);
+    dlg->setProviderReader([self = QPointer<ContextAiActions>(this)] { return self ? self->provider() : ContextProviderInfo{}; });  // MG-4844
     connect(dlg, &ContextActionDialog::created, this, [this, dlg](const QString& id) {
         emit actionCreated(id);
         if (dlg->candidatesStored()) post(tr("AI action stored; its candidates wait in Approvals."));  // MG-4866: else the window says why not

@@ -44,6 +44,10 @@ bool settingsTextDamaged(const QSettings& s);
 // Are these the settings of this run only, in place of a damaged file that could not be written anew? The next start won't have them.
 bool settingsForThisRunOnly(const QSettings& s);
 
+// These settings are the temporary file of a damaged one that could not be written: its name; empty otherwise. What is taken out
+// of these settings is still in that file.
+QString damagedFileBehind(const QSettings& s);
+
 // What was ever stored, by name. A record that cannot be read names everything. Call these outside a settings group.
 QStringList storedRecord(const QSettings& s);
 void recordStored(QSettings& s, const QStringList& names);      // adds names; does nothing in a smoke test

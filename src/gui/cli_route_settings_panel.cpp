@@ -26,7 +26,7 @@
 namespace mg::gui {
 
 CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute> route, Finder finder, QWidget* parent)
-    : QWidget(parent), route_(std::move(route)), finder_(finder ? std::move(finder) : Finder(&qt::CliStudioRoute::findProgram)) {
+    : QWidget(parent), route_(std::move(route)), finder_(std::move(finder)) {
     setObjectName(QStringLiteral("cliRouteSettings"));
     auto* column = new QVBoxLayout(this);
     column->setContentsMargins(0, 0, 0, 0);
@@ -207,13 +207,18 @@ QString CliRouteSettingsPanel::findProgram() {
     const QPointer<CliRouteSettingsPanel> self(this);
     const QPointer<QWidget> focused(focusWidget());
     setEnabled(false);
-    QFuture<std::optional<qt::CliProgram>> search = QtConcurrent::run([finder = finder_, given = program_->text()] { return finder(given); });
+    struct Found { std::optional<qt::CliProgram> program; std::string whyNone; };  // MG-4816: with the reason
+    QFuture<Found> search = QtConcurrent::run([finder = finder_, given = program_->text()]() -> Found {
+        if (finder) return {finder(given), {}};
+        auto r = qt::CliStudioRoute::lookForProgram(given);
+        return r.ok() ? Found{r.value(), {}} : Found{std::nullopt, r.error().message};
+    });
     {
         // Not a dialog, so not exec() (the inventory's source scan counts that as one): Find Claude Code in Settings > AI > Claude Code
         // waits here for the search. It cannot reopen anything: this panel is off meanwhile and finding_ refuses a second
         // search, and it opens no window; the rest of the studio keeps working (MG-4116).
         QEventLoop wait;
-        QFutureWatcher<std::optional<qt::CliProgram>> watcher;
+        QFutureWatcher<Found> watcher;
         connect(&watcher, &QFutureWatcherBase::finished, &wait, &QEventLoop::quit);
         watcher.setFuture(search);
         if (!search.isFinished()) wait.exec(QEventLoop::AllEvents);  // AllEvents is exec()'s default
@@ -223,10 +228,11 @@ QString CliRouteSettingsPanel::findProgram() {
     setEnabled(true);
     if (focused) focused->setFocus();
     if (!search.isFinished()) return status_->text();  // the program is ending
-    auto prog = search.result();
+    const Found found = search.result();
+    const auto& prog = found.program;
     // The person may have chosen Offline or turned Claude Code off while it searched; the found program is only kept, not used.
-    route_->setProgram(prog);
-    if (!prog) return show(QString::fromUtf8(qt::kCliNotConnectedText));
+    route_->setProgram(prog, found.whyNone);
+    if (!prog) return show(found.whyNone.empty() ? QString::fromUtf8(qt::kCliNotConnectedText) : QString::fromStdString(found.whyNone));
     return show(tr("Found Claude Code %1.").arg(QString::fromStdString(prog->cliVersion)));
 }
 

@@ -128,7 +128,10 @@ struct StoredDrafts {
     // Newest first: those newer than `record`, and those under it when `bundle` has no typed text (MG-4743).
     std::vector<UnreadableDraft> unreadable;
     bool underStartMark = false;               // MG-5220: a newer record has a bundle without typed text
+    bool keysRemoved = false;                  // MG-5023: a text of the stored bundle held an access key
 };
+// MG-5023: in a draft that an earlier version stored with a key, kKeyMark (core/key_text.h) stands in the key's place in every reading
+// of this file; the rest stays.
 // Errors: service/store errors, except those about the content of one checkpoint.
 Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view branch);
 // MG-2454: for each key of `stored.bundle` the record that stored that text first: the oldest of the unbroken row of records
@@ -150,8 +153,14 @@ Result<RestoredTexts> restoredTexts(WorkspaceService& service, std::string_view 
 // The bundle of storedDrafts (empty when there is none).
 Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
 // For whoever writes a new text from the one it reads: the same bundle, but an error (ws.blob.*) while a newer draft is damaged,
-// so that nobody takes the new text for the whole of what was there.
-Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch);
+// so that nobody takes the new text for the whole of what was there. `keysRemoved`, when given, is that of StoredDrafts.
+Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch, bool* keysRemoved = nullptr);
+// MG-5023: the drafts with a text of the person: the plan text, the song brief and the plan of an interrupted run.
+// Refused with ws.draft.key_text when such a text looks like it holds an access key; it is stored nowhere.
+Status draftHoldsNoKey(std::string_view key, std::string_view text);
+// A checkpoint's draft bytes with kKeyMark in place of each key: in those three texts of a draft bundle, or in the whole text when
+// it isn't a bundle. WorkspaceService::checkpoint stores only this, so no writer can carry an old key on.
+std::string checkpointDraftWithoutKeys(std::string draft);
 // Sets one draft key in the latest bundle and records a checkpoint (reason manual or close) by the person.
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
                                    CheckpointReason reason = CheckpointReason::Manual);

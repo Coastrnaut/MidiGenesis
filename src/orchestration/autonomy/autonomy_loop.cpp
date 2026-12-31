@@ -12,6 +12,7 @@
 
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/seam_metrics.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/reference_licence.h"
@@ -165,6 +166,7 @@ Json seamValues(const Composition& c) {
 }  // namespace
 
 std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass) {
+    if (planTextHoldsKey(text)) return PlanTextError{0, "ws.plan.key_text", keyIssueText("plan text")};  // MG-5023: a version would keep it
     Realised r = realise(text, seed, {guardPadBass, {}});
     if (r.project && r.project->score.tracks.empty()) {
         PlanTextError none;

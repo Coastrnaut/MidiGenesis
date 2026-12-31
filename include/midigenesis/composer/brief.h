@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/lead_composer.h"
 #include "midigenesis/orchestration/plan_editing.h"
@@ -99,6 +100,13 @@ struct BriefIssue {
 std::vector<BriefIssue> briefIssues(const SongBrief& b);
 // The first issue as an error; ok when there is none.
 Status validateBrief(const SongBrief& b);
+// MG-4498: true when any free text of the brief, of any length, has the shape of an API key. Such a brief is never stored as a draft.
+bool briefHoldsKey(const SongBrief& b);
+// Which text it is, in the words of briefIssues, also when briefIssues names something else about that text; empty without a key.
+std::string briefKeyIssue(const SongBrief& b);
+// The rule behind it, for one text, and its message (core/key_text.h).
+using mg::keyIssueText;
+using mg::looksLikeKey;
 // The phrase that asks to imitate an artist or a work (MG-249 detector) in the prompt, mood or constraints.
 std::optional<std::string> briefArtistReference(const SongBrief& b);
 // Field-by-field conversion for the offline lead composer (MG-203): prompt -> text, genre, mood, tempo, meter,

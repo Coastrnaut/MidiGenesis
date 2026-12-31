@@ -73,6 +73,26 @@ Result<std::string> upsertKeyFileAccount(std::string_view text, std::string_view
 // Overwrites the characters of a string before releasing it (best effort; the optimiser may not elide it).
 void wipeString(std::string& s);
 
+// MG-4337: who pays for a request: the name under which the window shows the account, and the key that goes with it. Kept for one
+// send only; the key is overwritten when the object goes.
+struct PayingAccount {
+    std::string name;
+    std::string key;
+    ~PayingAccount() { wipeString(key); }
+    bool operator==(const PayingAccount&) const = default;
+};
+
+// MG-4337: "salt:sum" over name and key, by which the same account and key is recognised later. The key hides the name in the sum, and a new
+// salt each time keeps two songs from showing that the same account pays for them.
+std::string accountMark(const PayingAccount& a);
+// MG-5429: the paying account as a page names it. No key; an empty mark: it can't be determined.
+struct ShownAccount {
+    std::string name, mark;
+};
+ShownAccount shownAccount(const PayingAccount& a);
+// An account that can't be determined, then or now, is never the same.
+bool sameAccount(const std::string& mark, const PayingAccount& now);
+
 // ---------------- key source precedence ----------------
 inline constexpr const char* kCredentialManagerAccount = "credential-manager";  // persisted selection token
 enum class KeySource { None, ExplicitSelection, KeyFileFirst, CredentialManager, KeyRing };
@@ -120,6 +140,8 @@ public:
     std::string activeEmail() const;           // empty when no key-file account is active
     std::optional<std::string> activeKey() const;
     std::optional<std::string> keyFor(std::string_view email) const;  // MG-4316: of a named account; the choice stays
+    std::optional<PayingAccount> activeAccount() const;  // MG-4337: name and key of the same moment
+    std::string nameOf(const std::string& mark) const;   // MG-5429: the account with this accountMark(); empty: none of these
     bool isUnusable(int index) const;
     // Marks the active account unusable for this session and activates the next usable one in file order
     // (wrapping around). Returns the new index, or nullopt when no usable account is left (active becomes none).

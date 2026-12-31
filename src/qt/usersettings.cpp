@@ -185,6 +185,14 @@ QString SettingsDamage::text() const {
                                             "until then), and check \"Show the payload before sending\" and the transcript retention.");
 }
 
+QString damagedFileBehind(const QSettings& s) {
+    Shared& all = shared();
+    const std::lock_guard lock(all.m);
+    for (const auto& [file, temporary] : all.standIns)
+        if (QFileInfo(temporary) == QFileInfo(s.fileName())) return file;
+    return {};
+}
+
 bool settingsTextDamaged(const QSettings& s) {
     if (!keptAsText(s)) return lastResort(s);
     const QFileInfo file(s.fileName());

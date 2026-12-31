@@ -133,11 +133,15 @@ struct StructuredRequest {
     // (MG-4740: the locks). An error ends this request only, with its code and message; nothing was sent. Asked again after each
     // Resume, on the sending thread. Empty = no question. Never serialised or hashed.
     std::function<Status()> lastCheck;
+    // MG-5429: asked by the adapter with the very key that it is about to send, so nothing can change in between. An error sends nothing.
+    // Empty = no question. Never serialised or hashed.
+    std::function<Status(const std::string& key)> keyCheck;
     // MG-4749: the song already holds a record of this request, where its answer goes. Never serialised or hashed.
     bool recorded = false;
 };
 struct ProviderFailure;
 std::optional<ProviderFailure> refusedAtLast(const StructuredRequest& req);  // MG-4749: the answer of lastCheck; nothing = send it
+std::optional<ProviderFailure> refusedKey(const StructuredRequest& req, const std::string& key);  // MG-5429: the answer of keyCheck
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
 enum class StopReason { None, EndTurn, MaxTokens, StopSequence, ToolUse, PauseTurn, Refusal, ContextWindowExceeded, Unknown };

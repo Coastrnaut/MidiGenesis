@@ -10,6 +10,7 @@
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStringListModel>
@@ -21,6 +22,7 @@
 #include <sstream>
 #include <tuple>
 
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/reference_licence.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
@@ -290,13 +292,24 @@ void MglEditorPanel::refreshPlanState() {
 }
 
 void MglEditorPanel::offerDraft() {
-    if (filling_ || !doc_->attached() || doc_->workspaceReadOnly()) return;
+    if (filling_) return;
+    if (!doc_->attached() || doc_->workspaceReadOnly()) {
+        unstored_ = !showing_;
+        return;
+    }
     const auto taken = doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
+    unstored_ = !taken.ok();
     QString refusal = taken.ok() ? QString() : QString::fromStdString(taken.error().message);
     if (refusal.endsWith(QLatin1Char('.'))) refusal.chop(1);  // the sentence around it has its own
     if (refusal == refusal_) return;
-    refusal_ = refusal;  // MG-5018: said at once, and as long as it is true
+    refusal_ = refusal;  // said at once, and as long as it is true
     refreshPlanState();
+}
+
+std::optional<QString> MglEditorPanel::textOnlyHere() const {
+    const QString text = planText();
+    if (!unstored_ || text.trimmed().isEmpty() || text.trimmed() == doc_->planStatus().planText.trimmed()) return std::nullopt;
+    return text;
 }
 
 bool MglEditorPanel::saveDraft() {
@@ -306,10 +319,14 @@ bool MglEditorPanel::saveDraft() {
         return false;
     }
     setStatus(tr("Draft saved in the song workspace (not compiled; the accepted plan is unchanged)."));
+    unstored_ = false;
     return true;
 }
 
-void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+void MglEditorPanel::setPlanText(const QString& text) {
+    const QScopedValueRollback showing(showing_, true);
+    text_->setPlainText(text);
+}
 void MglEditorPanel::setAppliedText(const QString& text) {
     appliedText_ = text.trimmed();
     refreshPlanState();
@@ -321,6 +338,7 @@ void MglEditorPanel::showStored(const QString& text, bool keepShown) {
     // A text that waits already has no other place, so nothing takes its place here.
     if (const QString shown = planText(); keepShown && aside_.isEmpty() && !shown.trimmed().isEmpty()) aside_ = shown;
     refusal_.clear();  // MG-5018: the song has this text
+    unstored_ = false;
     filling_ = true;
     text_->setPlainText(text);  // this also empties the editor's own undo steps
     filling_ = false;
@@ -353,7 +371,7 @@ void MglEditorPanel::showAside() {
 void MglEditorPanel::useAside() {
     const QString chosen = aside_, replaced = planText();
     aside_ = replaced.trimmed().isEmpty() ? QString() : replaced;
-    setPlanText(chosen);  // the way of typing: the song takes it
+    text_->setPlainText(chosen);  // the way of typing: the song takes it, or it counts as typed (MG-4942)
     showAside();
 }
 
@@ -616,6 +634,10 @@ bool MglEditorPanel::previewPlan() {
 
 bool MglEditorPanel::applyPlan() {
     debounce_->stop();
+    if (planTextHoldsKey(planText().toStdString())) {  // MG-5023: also without a song folder, where the recovery file keeps the plan
+        refuse("mgl.editor.key_text", "apply refused: " + keyIssueText("plan text"));
+        return false;
+    }
     const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
     showDiagnostics(c.diagnostics);
     lastOk_ = c.ok();

@@ -320,7 +320,7 @@ MG_TEST_MAIN(llm_song_plan_check) {
         DurableSessionConfig cfg;
         cfg.branch = "main";
         // MG-3985 FR-013: the approval keeps the chosen roles, and what the lead composer is told.
-        const ApprovedRun run{{"percussion_specialist", "lead_composer"}, "jazz", 90.0};
+        const ApprovedRun run{{"percussion_specialist", "lead_composer"}, "jazz", 90.0, ApprovedRun::NamedAi{"claude|model", "Claude API, model", "salt:sum"}};  // MG-5429: with the mark
         auto a = planner.adoptAndStart(offlineAttempt, edited, cfg, sessions, TaskActor::user(), true, run);
         LP_CHECK(a.ok());
         LP_CHECK(planner.attempt(offlineAttempt).take()->approvedRun == run);

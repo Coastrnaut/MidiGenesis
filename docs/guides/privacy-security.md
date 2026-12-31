@@ -284,8 +284,8 @@ writes nothing for 5 minutes, the window says so; the call goes on until it ends
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
-Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
-are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
+Code and this model, also after a restart. When you apply a song in the window **New song with AI**, the consent you gave there goes
+with that song. The next song from the same window asks again. When an update of the studio changes the text of the question, you are asked
 again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
@@ -332,6 +332,9 @@ model, settings and what is known about the server, no text. If the line can't b
 They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
 they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
 (`.mgarchive`), a backup and a copy of the song folder do not hold these files.
+
+**Tools > Claude Code replies...** lists the kept answers for all songs, also after a restart, and shows and copies their text. It changes, deletes and
+sends nothing.
 
 **What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
 
@@ -388,9 +391,14 @@ these files.
 
 This tab has its own consent and its own cost limit.
 
-- **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
-  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
-  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
+- **Consent.** You are asked once for each song. A consent given in the window **New song with AI** goes with the first song you
+  apply there. The question names the model, the account that pays, the cost limit and the
+  highest possible cost of this request. The account has the name you see in the provider studio: its e-mail address from
+  the key file, or "Windows Credential Manager key". The question comes again when you change the model, the limit, the
+  account or the key, and when an update of the studio changes the text of the question. A new key for the same address
+  counts as another account. Each song keeps one consent: after you allow a second account, the question comes again for the
+  first one. The cost limit counts for all accounts together. The stored consent recognises the account by a checksum; it
+  holds neither the account's name nor any part of the key.
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Cost limit, this window and the open song (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
@@ -452,6 +460,8 @@ Both transcript mechanisms are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -709,6 +719,8 @@ There are two transcript mechanisms. Both are **off by default**.
   every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
   history and what was spent stay; the song then no longer tells which exchange an accepted score came from. The stored answers
   of the Claude API for this song are deleted too, also those you didn't use. The answers of the AI roles stay in the song.
+  Records outside the song stay: its folder in `claude-api` (your consent and one record per request, none of the words; the cost
+  limit needs it) and its folder in `claude-cli` (Claude Code's answers as plain text; you can delete them yourself). The window names both folders.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.

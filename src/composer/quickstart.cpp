@@ -52,6 +52,31 @@ bool QuickStartDraft::operator==(const QuickStartDraft& o) const {
     return title == o.title && brief == o.brief && sameRef(provider, o.provider) && parent == o.parent && planNow == o.planNow;
 }
 
+std::string quickStartKeyIssue(const QuickStartDraft& d) {
+    if (looksLikeKey(d.title)) return keyIssueText("title");
+    if (looksLikeKey(d.parent)) return keyIssueText("location");
+    return briefKeyIssue(d.brief);
+}
+
+bool quickStartHoldsKey(const QuickStartDraft& d) { return !quickStartKeyIssue(d).empty(); }
+
+QuickStartDraft withoutKeys(QuickStartDraft d) {
+    d.title = mg::withoutKeys(d.title);
+    d.parent = mg::withoutKeys(d.parent);
+    SongBrief& b = d.brief;
+    b.prompt = mg::withoutKeys(b.prompt);
+    if (b.genre && looksLikeKey(*b.genre)) b.genre.reset();  // a genre is a name of the program's list, so nothing of it is left
+    for (auto* text : {&b.mood, &b.lyrics})
+        if (*text) *text = mg::withoutKeys(**text);
+    for (auto* list : {&b.instruments, &b.constraints})
+        for (auto& item : *list) item = mg::withoutKeys(item);
+    return d;
+}
+
+bool unreadableDraftHoldsKey(std::string_view text) { return unreadableDraftWithoutKeys(text) != text; }
+
+std::string unreadableDraftWithoutKeys(std::string_view text) { return jsonTextWithoutKeys(text); }
+
 std::string quickStartToText(const QuickStartDraft& d) {
     Json j = Json::object();
     j["schema"] = kQuickStartSchema;
@@ -238,6 +263,8 @@ Status QuickStartFlow::next(const QuickStartDraft& d, const ai::ProviderProfileR
             bool badTitle = d.title.size() > kMaxTitleBytes || !mgl::isValidUtf8(d.title);
             for (unsigned char c : d.title) badTitle = badTitle || c < 0x20 || c == 0x7F;
             if (badTitle) return Status::fail("composer.quickstart.title", "The title must be at most 128 characters without control characters.");
+            if (looksLikeKey(d.title))  // MG-4498: the title also becomes the name of the song's folder
+                return Status::fail("composer.quickstart.title_key", keyIssueText("title"));
             if (briefIsEmpty(d.brief)) return Status::fail("composer.brief.empty", "Describe the song or set at least one musical field first.");
             if (auto st = validateBrief(d.brief); !st.ok()) return st;
             step_ = QuickStartStep::Provider;
@@ -250,6 +277,7 @@ Status QuickStartFlow::next(const QuickStartDraft& d, const ai::ProviderProfileR
             return okStatus();
         }
         case QuickStartStep::Location: {
+            if (looksLikeKey(d.parent)) return Status::fail("composer.quickstart.location_key", keyIssueText("location"));  // MG-4498
             const auto c = checkLocation(d.parent, proposeFolderName(d.title), facts);
             if (!c.ok()) return Status::fail(c.problems.front().code, c.problems.front().message);
             step_ = QuickStartStep::Review;

@@ -12,9 +12,11 @@
 #include <QString>
 
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
+#include "account_in_use.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "wait_notice.h"
 
@@ -33,6 +35,10 @@ struct ContextProviderInfo {
     QString profile, model;
     bool mock = false;
     QString unavailable;  // MG-4165: why no model can be used (empty when there is a seam, or when not known)
+    QString goesTo;       // MG-4844: the route in words, "Goes to: Claude API, MODEL (paid)"; empty = "Connected model: ..."
+    // MG-5429: the account that the window has named, or the one that got a Yes since; shared with the seam. Empty: not known here.
+    std::shared_ptr<AccountInUse> account;
+    QString note;         // MG-4844: shown under the route: a chosen Claude Code isn't used for this action
 };
 
 class ContextActionDialog : public QDialog {
@@ -64,6 +70,8 @@ public:
     using RightsRunner = std::function<bool(const QString& question)>;
     // MG-4740: stores the edits that are not in the song yet; called before each preview, Create and request.
     void setBeforeRead(std::function<void()> store) { beforeRead_ = std::move(store); }
+    // MG-4844: the model that is connected now; asked at Create, so that only the model this window names is asked.
+    void setProviderReader(std::function<ContextProviderInfo()> now) { providerNow_ = std::move(now); }
     void setRightsRunner(RightsRunner runner) { rightsRunner_ = std::move(runner); }
     void setRightsRecordDir(QString dir) { rightsDir_ = std::move(dir); }
     QPlainTextEdit* wordsBox() const { return words_; }
@@ -78,6 +86,7 @@ public:
 signals:
     void created(const QString& actionId);  // the action ended and is recorded; candidatesStored() says with what
     void approvalsRequested();
+    void providerShown();  // MG-4844: the window names the provider anew
     void requestEnded(bool answersKept);  // MG-4443: false: an answer that arrived could not be stored
 
 public slots:
@@ -109,6 +118,10 @@ private:
     QLabel* elapsed_ = nullptr;
     QPushButton* cancel_ = nullptr;
     QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
+    QString providerLabel() const;
+    void showProviderName();
+    bool adoptProviderNow();  // MG-4844: names the model that is connected now; true: it is another one
+    bool takeOverNewModel();  // MG-4844: true when another model is connected now; the window then shows it and says so
     QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
     QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known
     ws::WorkspaceService* song_;
@@ -116,6 +129,7 @@ private:
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
     std::function<void()> beforeRead_;
+    std::function<ContextProviderInfo()> providerNow_;  // MG-4844
     std::optional<orch::ContextActionPreview> preview_;
     RightsRunner rightsRunner_;  // MG-4036
     QString rightsDir_;
@@ -151,6 +165,9 @@ private:
     QPushButton* create_ = nullptr;
     QPushButton* approvals_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* routeNote_ = nullptr;  // MG-4844
+    bool createWaits_ = false;     // MG-4844: Create comes on again when the new name could be read
+    QString notRecorded_;          // why the last action is not in the song at all; empty when it is
 };
 
 }  // namespace mg::gui

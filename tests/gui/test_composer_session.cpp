@@ -81,6 +81,7 @@ public:
     // MG-4044: what the person does in the window while the n-th request (from 1) is under way; `says`: it names locks.
     std::function<void(int request, bool says)> during;
     std::vector<bool> told;  // by request; read it when the run has ended
+    std::string answer = R"({"commentary":"Symbolic findings summarized."})";
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -99,7 +100,7 @@ public:
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
-        r.text = R"({"commentary":"Symbolic findings summarized."})";
+        r.text = answer;
         r.stopReason = ai::StopReason::EndTurn;
         r.usage.reported = true;
         r.usage.outputTokens = 8;
@@ -289,6 +290,7 @@ class TestComposerSession : public QObject {
     Q_OBJECT
 private slots:
     void accessibleNames();
+    void sessionNamesItsAi();
     void offlineJourneyFromPlan();
     void briefJourney();
     void sessionFromABriefHasNoFile();
@@ -1493,6 +1495,62 @@ void TestComposerSession::rejectAndCancel() {
     ComposerSessionPanel p3(&doc2);
     QVERIFY(!p3.startFromPlan());
     QVERIFY(p3.statusText().contains("no MGL plan"));
+}
+
+// MG-4844 amendment 001: the Session tab names the AI when its use is ticked. An AI chosen since then, also while the question about an
+// unused answer is open, is not asked before the page has named it.
+void TestComposerSession::sessionNamesItsAi() {
+    QTemporaryDir dir;
+    qt::ConsentStore store(dir.filePath("consent.ini"));
+    StudioDocument doc;
+    ComposerSessionPanel p(&doc);
+    auto mock = std::make_shared<MockRemote>();
+    mock->answer = "OK";  // no usable answer, so it waits in the box and the next start asks whether it may go
+    int built = 0, asked = 0;
+    ComposerSessionService::NamedAi now{"a", "Claude API, model-a (paid)", {}};
+    p.setNamedAiSource([&now] { return now; });
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p.setProviderSupplier([&] { return ++built, ComposerSessionPanel::ProviderAccess{mock, consentRequest(), {}}; });
+    p.setConsent(&store, [&](const qt::ConsentRequest&) { return ++asked, qt::ConsentScope::Session; });
+    auto* line = p.findChild<QLabel*>("sessionGoesTo");
+    QVERIFY(line && !line->isVisibleTo(&p));
+    p.providerCheck()->setChecked(true);
+    QVERIFY(line->isVisibleTo(&p));
+    QCOMPARE(line->text(), QString("Goes to: Claude API, model-a (paid)."));
+
+    const std::vector<std::function<bool()>> starts{[&] { return p.startFromPlan(); }, [&] { return p.startFromBrief(); }};
+    for (const auto& start : starts) {
+        now.key += "x";
+        now.who = "Claude API, model-" + now.key + " (paid)";
+        QVERIFY(!start());
+        QVERIFY2(p.statusText().startsWith("Nothing was started or sent: ") && p.statusText().contains(now.who), qPrintable(p.statusText()));
+        QCOMPARE(line->text(), "Goes to: " + now.who + ".");
+        QCOMPARE(built + asked + mock->requests->load(), 0);
+    }
+    p.callsBox()->setValue(2);
+    QVERIFY2(p.startFromPlan(), qPrintable(p.statusText()));  // unchanged since
+    WAIT_IDLE(p);
+    QVERIFY(built == 1 && asked == 1 && mock->requests->load() >= 1);
+
+    // The AI changes while the start asks its own question.
+    QVERIFY(p.service()->unstoredAnswer());
+    const int sent = mock->requests->load();
+    int questions = 0;
+    p.answerBox()->setQuestionRunner([&](const QString&) {
+        now = {"q", "Claude API, model-q (paid)", {}};
+        return ++questions, true;
+    });
+    QVERIFY(!p.startFromPlan());
+    QCOMPARE(questions, 1);
+    QVERIFY2(p.statusText().startsWith("Nothing was started or sent: ") && p.statusText().contains("model-q (paid)"), qPrintable(p.statusText()));
+    QCOMPARE(line->text(), QString("Goes to: Claude API, model-q (paid)."));
+    QVERIFY(built == 1 && asked == 1 && mock->requests->load() == sent);
+
+    now = {{}, {}, "networking is off"};
+    p.providerCheck()->setChecked(false);
+    QVERIFY(!line->isVisibleTo(&p));
+    p.providerCheck()->setChecked(true);
+    QCOMPARE(line->text(), QString("No AI can be used (networking is off), so the roles run offline."));
 }
 
 void TestComposerSession::mockRemoteConsentDenied() {

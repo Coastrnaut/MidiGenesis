@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -15,25 +16,6 @@ namespace mg::orch {
 namespace {
 
 Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
-
-bool hasKeyShape(std::string_view s) {
-    for (std::size_t i = 0; i + 3 <= s.size(); ++i) {
-        if (i > 0) {
-            const unsigned char p = static_cast<unsigned char>(s[i - 1]);
-            if (std::isalnum(p) || p == '-' || p == '_') continue;
-        }
-        if (std::tolower(static_cast<unsigned char>(s[i])) != 's' || std::tolower(static_cast<unsigned char>(s[i + 1])) != 'k' || s[i + 2] != '-')
-            continue;
-        std::size_t n = 0;
-        for (std::size_t j = i + 3; j < s.size(); ++j) {
-            const unsigned char c = static_cast<unsigned char>(s[j]);
-            if (std::isalnum(c) || c == '-' || c == '_') ++n;
-            else break;
-        }
-        if (n >= 8) return true;
-    }
-    return false;
-}
 
 Json contentJson(const AnnotationContent& c) {
     Json j = Json::object();
@@ -124,7 +106,7 @@ Status validatePersonText(std::string_view text, std::size_t maxBytes, bool allo
             return Status::fail(code, "the text contains a control character");
         }
     }
-    if (hasKeyShape(text)) return Status::fail(code, "the text contains something that looks like an access key; remove it");
+    if (looksLikeKey(text)) return Status::fail(code, "the text contains something that looks like an access key; remove it");
     return okStatus();
 }
 

@@ -64,6 +64,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -200,8 +201,11 @@ public:
     // MG-4740: `locks` is the last question before each request.
     // MG-4969: `keep` stores the paid answer of another model, which the run doesn't use.
     using KeepOther = std::function<Status(const std::string& role, const ai::StructuredResponse&)>;
-    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep)
-        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)) {}
+    // MG-5429: `keyCheck` is StructuredRequest::keyCheck of every request.
+    using KeyCheck = std::function<Status(const std::string& key)>;
+    RunProviderGate(std::shared_ptr<ai::ModelProvider> inner, std::shared_ptr<orch::RunSendGate> gate, std::function<Status()> locks, KeepOther keep,
+                    KeyCheck keyCheck)
+        : inner_(std::move(inner)), gate_(std::move(gate)), locks_(std::move(locks)), keep_(std::move(keep)), keyCheck_(std::move(keyCheck)) {}
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
@@ -217,6 +221,7 @@ public:
             return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
                                                              "the session was cancelled before request; nothing was sent"));
         ai::StructuredRequest asked = req;
+        asked.keyCheck = keyCheck_;
         asked.lastCheck = [locks = locks_, own = req.lastCheck]() -> Status {
             if (Status st = locks ? locks() : okStatus(); !st.ok()) return st;
             return own ? own() : okStatus();
@@ -246,6 +251,7 @@ private:
     std::shared_ptr<orch::RunSendGate> gate_;
     std::function<Status()> locks_;
     KeepOther keep_;
+    KeyCheck keyCheck_;
     std::atomic<bool> stoppedInFlight_{false};
 };
 
@@ -646,6 +652,11 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         emit updated();
         return false;
     }
+    if (planTextHoldsKey(text.toStdString())) {  // MG-5023: the run's record and its versions would keep it
+        setStatus(tr("Cannot start: %1").arg(q(keyIssueText("plan text"))));
+        emit updated();
+        return false;
+    }
     auto compiled = compilePlan(text, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}), doc_->comp());
     auto& project = compiled.project;
     if (!project) {
@@ -769,11 +780,23 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
             innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
         }
     }
-    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, [this, mark = doc_->shownMark()] { return lockBeforeSend(*mark); },  // MG-832
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_, sendGate_, 
+                                                 [this, mark = doc_->shownMark(), account = params_.account, other = otherAccount_]() -> Status {
+                                                     if (Status st = account.still(); !st.ok()) {  // MG-5429
+                                                         *other = true;
+                                                         return st;
+                                                     }
+                                                     return lockBeforeSend(*mark);
+                                                 },  // MG-832
                                                  [this, folder = doc_->workspaceFolder(), lost = notRecorded_](const std::string& role, const ai::StructuredResponse& r) {
                                                      Status kept = keepOtherModelAnswer(r, folder);
                                                      if (!kept.ok()) lost->lost({role, ai::answerForThePerson(r)});  // MG-5292
                                                      return kept;
+                                                 },
+                                                 [check = params_.account.keyCheck(), other = otherAccount_](const std::string& key) {
+                                                     const Status st = check ? check(key) : okStatus();
+                                                     if (!st.ok()) *other = true;
+                                                     return st;
                                                  });
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
@@ -1241,6 +1264,29 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             if (!someoneAsks) nextAccess_.reset();
         }
     }
+    if (params_.useProvider && someoneAsks && !resuming_ && !overrideProvider_ && shownAi_)  // MG-4844: a question may have been open since the press
+        if (const auto now = namedAi(); now && now->key != shownAi_->key) {
+            nextAccess_.reset();
+            setRefusal(tr("Nothing was started or sent: the AI has changed since this page named it. Before: %1 Now: %2 Start again to go on with it.")
+                           .arg(shownAi_->text(), now->text()));
+            emit updated();
+            return false;
+        }
+    // MG-5429: another account than the one shown, approved or stored with the run pays only after a yes; the run compares again before
+    // each request. MG-1313: a run whose roles are all offline pays nothing, so nobody is asked and its record keeps the account it has.
+    if (params_.useProvider && someoneAsks && !overrideProvider_)
+        if (const auto now = namedAi()) {
+            if (resuming_) params_.account = now->account.agreedWith(params_.account.mark());
+            else params_.account = shownAi_ ? shownAi_->account : now->account;
+        }
+    if (QString why; params_.useProvider && someoneAsks && !params_.account.agreed(&why, tr("the account that this run went on with"))) {
+        nextAccess_.reset();
+        setRefusal(tr("Nothing was started or sent: %1.").arg(why));
+        emit updated();
+        return false;
+    }
+    if (shownAi_ && someoneAsks) shownAi_->account = params_.account;
+    otherAccount_ = std::make_shared<std::atomic<bool>>(false);  // for every run: the flag of an earlier one would stop this one
     setStatus(tr("Starting offline."));
     openSendGate();
     cfg.mayGoOn = [gate = sendGate_] { return gate->admit().ok(); };
@@ -1298,7 +1344,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
             cfg.storedRequest = orch::storedRequests(*records);
         }
     noteStoredRoles(cfg);  // MG-1313
-    cfg.mustStop = [again = askAgain_, what = notRecorded_] { return !again->stoppedAt.isEmpty() || what->unreadNow(); };
+    cfg.mustStop = [again = askAgain_, what = notRecorded_, other = otherAccount_] { return !again->stoppedAt.isEmpty() || what->unreadNow() || *other; };
     const bool durable = ((cfg.tools && cfg.tools->runner) || cfg.recorder) && origin_ == QStringLiteral("plan") && durableSession_;
     // MG-4103: every answer's proposals are stored before the next request is sent. MG-4749: also in a run that can be resumed.
     if (cfg.provider)
@@ -2884,6 +2930,7 @@ std::string ComposerSessionService::resumeRecordText(const ResumeRecord& record)
         }
         j["earlier_models"] = earlier;
     }
+    if (!record.params.account.mark().empty()) j["account"] = record.params.account.mark();  // MG-5429: absent in older records
     if (record.padBassGuard) j["pad_bass_guard"] = *record.padBassGuard;  // MG-1544: absent in older records
     if (!record.toolsOffWhy.empty()) j["tools_off_why"] = record.toolsOffWhy;  // MG-1375: absent when the settings were read
     if (record.toolsOffSinceResume) j["tools_off_since_resume"] = true;
@@ -2957,6 +3004,7 @@ void ComposerSessionService::loadResumeRecord() {
     r.model = {v["model"].asString(), v["provider"].asString()};
     if (v["earlier_models"].isArray())
         for (const auto& m : v["earlier_models"].asArray()) r.earlierModels.push_back({m["model"].asString(), m["provider"].asString()});
+    r.params.account = AccountInUse::stored(v["account"].asString());
     if (v["pad_bass_guard"].isBool()) r.padBassGuard = v["pad_bass_guard"].asBool();
     r.toolsOffWhy = v["tools_off_why"].asString();
     r.toolsOffSinceResume = v["tools_off_since_resume"].asBool(false);
@@ -3021,6 +3069,7 @@ QString ComposerSessionService::withoutAnswerText() const {
                   "and the run is kept.").arg(askAgain_->stoppedAt);
     if (!askAgain_->stoppedAt.isEmpty())
         return tr("Stopped before %1 was asked again. Nothing more was sent and the run is kept.").arg(askAgain_->stoppedAt);
+    if (*otherAccount_) return tr("Stopped: another Claude account would have paid than the one you agreed to. Nothing more was sent, and what arrived is kept.");
     const auto no = coordinator_->noAnswer();
     if (!no) return {};
     const QString at = roleTitle(coordinator_->stoppedAt());
@@ -3396,6 +3445,13 @@ void ComposerSessionPanel::build() {
     bform->addRow(tr("Role steps"), steps_);
     bform->addRow(tr("Provider calls"), calls_);
     bform->addRow(useProvider_);
+    goesTo_ = new QLabel(budgetBox);
+    goesTo_->setObjectName("sessionGoesTo");
+    goesTo_->setAccessibleName(tr("The AI that the roles ask"));
+    goesTo_->setTextFormat(Qt::PlainText);
+    goesTo_->setWordWrap(true);
+    bform->addRow(goesTo_);
+    connect(useProvider_, &QCheckBox::toggled, this, [this] { nameAi(true); });
     // MG-611: tools on by default; only used with a provider that reports tool use.
     useTools_ = new QCheckBox(tr("Let the AI use musical tools (%1)").arg(ComposerSessionService::toolCostNote()), budgetBox);
     useTools_->setObjectName("sessionUseTools");
@@ -3586,9 +3642,38 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
     return p;
 }
 
-bool ComposerSessionPanel::startFromBrief() { return svc_->startFromBrief(params()); }
-bool ComposerSessionPanel::startOfferedPlan() { return svc_->startOfferedPlan(params()); }
-bool ComposerSessionPanel::startFromPlan() { return svc_->startFromPlan(params()); }
+bool ComposerSessionPanel::startFromBrief() { return startNamed([this] { return svc_->startFromBrief(params()); }); }
+bool ComposerSessionPanel::startOfferedPlan() { return startNamed([this] { return svc_->startOfferedPlan(params()); }); }
+bool ComposerSessionPanel::startFromPlan() { return startNamed([this] { return svc_->startFromPlan(params()); }); }
+
+// MG-4765 compares the model with the run's and asks; the line names the AI before the press.
+bool ComposerSessionPanel::resumeRun() {
+    const bool resumed = svc_->resumeRun();
+    nameAi(true);
+    return resumed;
+}
+
+// MG-4844: the AI is named when its use is chosen and after each press, so that the person sees a change at a refused press.
+void ComposerSessionPanel::nameAi(bool again) {
+    const bool chosen = useProvider_->isChecked(), resume = !chosen && svc_->resumableAsksAi();
+    if (!chosen && !resume) named_.reset();
+    else if (again || resume || !named_) named_ = svc_->namedAi();
+    goesTo_->setText(!named_ ? QString() : resume ? tr("Resume interrupted run: %1").arg(named_->text()) : named_->text());
+    goesTo_->setVisible(named_.has_value());
+}
+
+bool ComposerSessionPanel::startNamed(const std::function<bool()>& start) {
+    svc_->setShownAi(useProvider_->isChecked() ? named_ : std::nullopt);
+    const bool started = start();
+    const auto before = svc_->shownAi();
+    svc_->setShownAi(std::nullopt);
+    nameAi(true);
+    if (!started && before && named_ && named_->key == before->key) {  // MG-5429: the next press asks about another account, unless it got a Yes
+        named_->account = before->account;
+        goesTo_->setText(named_->text());
+    }
+    return started;
+}
 
 void ComposerSessionPanel::refreshViews() {
     const bool running = svc_->isRunning();
@@ -3612,6 +3697,7 @@ void ComposerSessionPanel::refreshViews() {
         startOffered_->setAccessibleName(text);
     }
     startOffered_->setVisible(!offered.isEmpty());
+    if (!running) nameAi(false);
     proposals_->setRowCount(static_cast<int>(rows.size()));
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const auto& r = rows[static_cast<std::size_t>(i)];

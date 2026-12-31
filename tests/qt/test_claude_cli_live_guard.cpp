@@ -20,6 +20,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/private_work_folder.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "mock_http_server.h"
 
@@ -264,6 +265,34 @@ private slots:
         QVERIFY(found);
         QCOMPARE(QString::fromStdString(found->cliVersion), QString("9.9.9"));
         QVERIFY(plantedStarted(tmp));
+    }
+
+    // MG-4816: no private folder: Claude Code is found but not started for --version, and the reason comes back instead of
+    // "not found"; the studio's own look (ensureProgram) shows it too. Planted fault: 4816-reason-dropped.
+    void noFolderIsNotReportedAsNotFound() {
+        Switch off(false);
+        RouteRig rig;
+        const QString path = plantedProgram(rig.tmp), place = QFileInfo(rig.tmp.path()).canonicalFilePath() + "/common";
+        QVERIFY(QDir().mkpath(place + "/.claude"));
+        PrivateWorkFolder::setCommonPlaceForTest(place);
+        const auto realPlaceAgain = qScopeGuard([] { PrivateWorkFolder::setCommonPlaceForTest({}); });
+        const auto found = CliStudioRoute::lookForProgram(path);
+        QVERIFY(!found.ok());
+        QCOMPARE(QString::fromStdString(found.error().code), QString("cli.private_folder"));
+        const QString said = QString::fromStdString(found.error().message);
+        QVERIFY2(said.startsWith("Claude Code was found but not started: ") && said.contains(".claude"), qPrintable(said));
+        QVERIFY(!CliStudioRoute::findProgram(path) && !plantedStarted(rig.tmp));
+        CliProgram gone;  // the path is kept, the program is not: as after a restart
+        gone.program = path;
+        rig.open(gone);
+        rig.route->setProgram(std::nullopt);
+        QVERIFY(!rig.route->ensureProgram() && !plantedStarted(rig.tmp));
+        QCOMPARE(rig.route->announcement(), said);
+        const auto usage = rig.route->readUsage();
+        QVERIFY(!usage.ok());
+        QCOMPARE(QString::fromStdString(usage.error().message), said);
+        const auto missing = CliStudioRoute::lookForProgram(rig.tmp.filePath("no-such-program"));
+        QCOMPARE(QString::fromStdString(missing.error().message), QString::fromUtf8(kCliNotConnectedText));
     }
 
     // MG-3915 FR-001 (re-check G2): findProgram itself fills the effort support from the program's --help (the real

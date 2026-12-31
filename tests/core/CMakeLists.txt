@@ -2762,6 +2762,12 @@ target_link_libraries(second_writers_check PRIVATE mg_core)
 mg_apply_flags(second_writers_check)
 add_test(NAME core.second_writers COMMAND mg_core_tests second_writers_check run $<TARGET_FILE:mg_core_tests> "${CMAKE_CURRENT_BINARY_DIR}/second_writers")
 set_tests_properties(core.second_writers PROPERTIES PASS_REGULAR_EXPRESSION "second_writers_check: OK" TIMEOUT 600)
+# MG-4903: which kept answers of Claude Code are listed, and what each is called; synthetic folders only.
+mg_test_program(mg_core_tests cli_kept_replies_check core_standalone/cli_kept_replies_check.cpp)
+target_link_libraries(cli_kept_replies_check PRIVATE mg_core)
+mg_apply_flags(cli_kept_replies_check)
+add_test(NAME core.cli_kept_replies COMMAND mg_core_tests cli_kept_replies_check "${CMAKE_CURRENT_BINARY_DIR}/cli_kept_replies")
+set_tests_properties(core.cli_kept_replies PROPERTIES PASS_REGULAR_EXPRESSION "cli_kept_replies_check: OK" TIMEOUT 120)
 # MG-3655: the Claude API route for the AI verbs (scripted mock only, 0 network): consent, journal reservation, open and
 # closed call records, pinned key (a key ring refused), spend refusal stops, no resend, busy, never pooled with the CLI.
 # MG-5240: what is booked for a request without a complete usage, in the window limit, the verb limit, the key limit and the
@@ -3431,6 +3437,17 @@ set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_
 # MG-1338 (CAP-0052 AC-1): every cost cell equals the answer key and a mock run costs 0 USD; MG-3080's check under the name of the ledger.
 add_test(NAME backlog.cap_0052.ac01_show_cost_accepted_output COMMAND mg_core_tests mg3080_audit_cost_check ac1)
 set_tests_properties(backlog.cap_0052.ac01_show_cost_accepted_output PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
+# MG-4842: a long Claude Haiku 5.5 request has no known cost, and an answer under the dated name of the chosen model costs the same in the
+# song's record, the session's counter, the audit export and the cost review (stand-in provider, no network).
+mg_test_program(mg_core_tests mg4842_true_costs_check core_standalone/mg4842_true_costs_check.cpp)
+target_link_libraries(mg4842_true_costs_check PRIVATE mg_core)
+mg_apply_flags(mg4842_true_costs_check)
+foreach(_tc "ac03_long_haiku;haiku" "ac04_one_cost;served")
+  list(GET _tc 0 _tc_name)
+  list(GET _tc 1 _tc_part)
+  add_test(NAME backlog.mg4842.${_tc_name} COMMAND mg_core_tests mg4842_true_costs_check ${_tc_part})
+  set_tests_properties(backlog.mg4842.${_tc_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4842_true_costs_check ${_tc_part}: OK")
+endforeach()
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")

@@ -791,6 +791,9 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_2901_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4337_account_consent")  # MG-4337: each case opens a window
+            set_tests_properties(${n} PROPERTIES TIMEOUT 900)
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
@@ -810,7 +813,7 @@ if(MIDIGENESIS_BUILD_QT)
             target_compile_definitions(${n} PRIVATE MG_SRC_DIR="${PROJECT_SOURCE_DIR}/src")
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced|mg1320_consent_windows|mg5228_send_records|mg5354_earlier_sends)$")
+        if(n MATCHES "^test_(cli_send_preview|mg4353_revoke|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|claude_cli_other_model|mg4805_last_look|mg4379_lost_settings_window|private_routes|safe_questions|ai_results_announced|mg1320_consent_windows|mg5228_send_records|mg5354_earlier_sends|cli_kept_replies)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -954,6 +957,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0044.ac09_studio_control_uses_live_route COMMAND mg_studio_tests test_batch_control)
     set_tests_properties(backlog.cap_0044.ac09_studio_control_uses_live_route PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4337: a song's consent for the Claude API belongs to one account and key (invented keys, MOCK behind the real chain; offscreen).
+    foreach(_mg4337 IN ITEMS "another_account_asks|anotherAccountAsks" "compared_key_is_the_sent_key|changedWhileAsked|changedDuringTheSend"
+                             "question_names_the_account|questionNamesTheAccount" "no_key_and_no_name_stored|noKeyAndNoNameStored"
+                             "same_account_not_asked|sameAccountNotAsked")
+        string(REPLACE "|" ";" _mg4337 "${_mg4337}")
+        list(POP_FRONT _mg4337 _name)
+        add_test(NAME backlog.mg_4337.${_name} COMMAND mg_studio_tests test_mg4337_account_consent ${_mg4337})
+        set_tests_properties(backlog.mg_4337.${_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4353: a person takes consents back in the window (scripted MOCK, loopback stand-in, planted Claude Code; offscreen).
     foreach(_mg4353 IN ITEMS "revoke_all_means_all|revokeAllMeansAll" "revoke_one_takes_what_builds_on_it|revokeOneTakesWhatBuildsOnIt"
                              "running_requests_stop|runningRequestsStop|planningJobStops|songBatchStops" "not_stored_is_said|notStoredIsSaid"
@@ -2949,6 +2962,51 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ar 1 _ar_slot)
         add_test(NAME ${_ar_name} COMMAND mg_studio_tests test_mg4443_actions_reach_the_model ${_ar_slot})
         set_tests_properties(${_ar_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4844: a window sends only to the model it names (offscreen; stand-ins answer, nothing leaves the computer).
+    foreach(_nm "backlog.mg4844.ac01_action_window;test_mg4443_actions_reach_the_model;namedModelIsAsked"
+                "backlog.mg4844.ac02_window_states;test_context_ai_actions;changedModelIsShownFirst"
+                "backlog.mg4844.ac03_connection;test_ai_connection_e2e;actionGoesOnlyToItsModel"
+                "backlog.mg4844.ac04_write_panel;test_proof_e_gui;sendsOnlyToTheNamedAi"
+                "backlog.mg4844.ac05_compose_with_ai;test_ai_song_flow;rolesAskOnlyTheNamedAi"
+                "backlog.mg4844.ac06_models_panel;test_mg4443_actions_reach_the_model;modelsPanelRenamesTheRoute"
+                "backlog.mg4844.ac07_claude_code_search;test_verb_api_route_follows_limits;searchForClaudeCodeSendsNothingToTheApi"
+                "backlog.mg4844.ac08_paid_route;test_mg4443_actions_reach_the_model;paidRouteIsNamed"
+                "backlog.mg4844.ac09_switched_off;test_mg4443_actions_reach_the_model;switchedOffAsksNoMore"
+                "backlog.mg4844.ac10_start_generation;test_ai_song_flow;startGenerationNamesItsAi"
+                "backlog.mg4844.ac11_start_after_restart;test_mg4443_actions_reach_the_model;startGenerationAfterARestart"
+                "backlog.mg4844.ac12_older_approval;test_ai_song_flow;olderApprovalNamesThePlansModel"
+                "backlog.mg4844.ac13_session_tab;test_composer_session;sessionNamesItsAi"
+                "backlog.mg4844.ac14_plan_request;test_ai_song_flow;planRequestNamesItsAi")
+        list(GET _nm 0 _nm_name)
+        list(GET _nm 1 _nm_test)
+        list(GET _nm 2 _nm_slot)
+        add_test(NAME ${_nm_name} COMMAND mg_studio_tests ${_nm_test} ${_nm_slot})
+        set_tests_properties(${_nm_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-5429: another account or key of the same AI is named and asks before it pays (offscreen; invented keys, a MOCK behind the real chain).
+    foreach(_oa "ac01_plan_request;planAsksForAnotherAccount" "ac01_start_generation;startGenerationAsksForAnotherAccount" "ac02_older_approval;olderApprovalAsks"
+                "ac01_session_tab;sessionAsksForAnotherAccount" "ac03_run_and_resume;runStopsAtAnotherAccount" "ac03_offline_run;offlineRunAsksAboutNoAccount" "ac01_region_actions;regionActionAsksForAnotherAccount"
+                "ac01_region_window;regionWindowNamesTheAccountThatPays" "ac01_approve;approveAsksForAnotherAccount" "ac01_retry;retryAsksForAnotherAccount" "ac01_failed_start;yesOutlivesAFailedStart" "ac03_plan_repair;repairIsNotPaidByAnotherAccount" "ac01_unknown_account;approvalOfAnUnknownAccount" "ac01_coming_back;comingBackIsNoYes" "ac03_compared_key;onlyTheComparedKeyIsSent" "ac01_region_record;regionQuestionComesBeforeTheRecord")
+        list(GET _oa 0 _oa_name)
+        list(GET _oa 1 _oa_slot)
+        add_test(NAME backlog.mg5429.${_oa_name} COMMAND mg_studio_tests test_mg5429_other_account ${_oa_slot})
+        set_tests_properties(backlog.mg5429.${_oa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg5429_other_account)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg5429_other_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+    # MG-4842: the cost that is shown and booked is the true one (offscreen; stand-ins and a loopback mock server only).
+    foreach(_tc "backlog.mg4842.ac02_plan_step_amount;test_mg4280_compose_limits;planStepShowsWhatIsSetAside"
+                "backlog.mg4842.ac02_plan_step_unknown;test_mg4280_compose_limits;planStepWithoutAKnownCost")
+        list(GET _tc 0 _tc_name)
+        list(GET _tc 1 _tc_test)
+        list(GET _tc 2 _tc_slot)
+        add_test(NAME ${_tc_name} COMMAND mg_studio_tests ${_tc_test} ${_tc_slot})
+        set_tests_properties(${_tc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4740: a request whose every answer the locks refuse is not sent, in the four places of the studio that ask for a change

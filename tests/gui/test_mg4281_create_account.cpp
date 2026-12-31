@@ -224,8 +224,11 @@ struct Studio {
         QVERIFY(!said.contains("sk-ant") && !said.contains(d.path()) && !said.contains(QDir::toNativeSeparators(d.path())));
     }
 };
-orch::ContextProviderCall regionCall() {
+orch::ContextProviderCall regionCall(StudioAiConnection& connection) {
     orch::ContextProviderCall call;
+    const auto connected = connection.peek(qt::ProviderEntryPoint::StudioComposeClaude);  // MG-4844: the model it is made for
+    call.providerProfile = connected.profileId.toStdString();
+    call.model = connected.model.toStdString();
     call.content = mg::ai::SongContent::noSong();
     call.action = "revise";
     call.role = "melody";
@@ -287,6 +290,7 @@ void TestMg4281CreateAccount::switchHoldsForNextRequest() {
     Studio s;
     s.open(KeyFile::TwoAccounts, kAna, true, 3);
     if (QTest::currentTestFailed()) return;
+    s.w->models()->setAccountAsk([](const QString&) { return true; });  // MG-5429: the person agrees to each new account
     s.ask();
     QVERIFY(s.w->models()->switchAccount(kBob));
     s.ask();
@@ -303,7 +307,7 @@ void TestMg4281CreateAccount::regionActionUsesChosenAccount() {
     Studio s;
     s.open(KeyFile::TwoAccounts, kBob);
     if (QTest::currentTestFailed()) return;
-    (void)s.conn->contextReply(regionCall());  // the MOCK's answer is no role result; only whose key was used counts here
+    (void)s.conn->contextReply(regionCall(*s.conn));  // the MOCK's answer is no role result; only whose key was used counts here
     QCOMPARE(s.requests.list(), QStringList{kBob});
 }
 
@@ -349,11 +353,11 @@ void TestMg4281CreateAccount::accountNotInFileRefused() {
     // Vary, Regenerate and Revise with AI say it too, and work again once a usable account is chosen.
     auto* actions = s.w->findChild<ContextAiActions*>("contextAiActions");
     QVERIFY(actions && actions->providerAvailable());
-    const auto refused = s.conn->contextReply(regionCall());
+    const auto refused = s.conn->contextReply(regionCall(*s.conn));
     QVERIFY(!refused.ok() && QString::fromStdString(refused.error().message).contains("carol@example.com"));
     QCOMPARE(s.requests.list(), QStringList());
     QVERIFY(s.w->models()->switchAccount(kAna));
-    (void)s.conn->contextReply(regionCall());
+    (void)s.conn->contextReply(regionCall(*s.conn));
     QCOMPARE(s.requests.list(), QStringList{kAna});
 }
 

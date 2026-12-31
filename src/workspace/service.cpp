@@ -1260,7 +1260,7 @@ Result<CheckpointRecord> WorkspaceService::writeCheckpoint(std::string_view bran
     if (!h.ok()) return h.error();
     CheckpointRecord rec{id.value(), b->id, h->id, std::move(session), std::nullopt, reason, now()};  // MG-2181 origin
     if (draft) {
-        auto put = w.writeBlobs().put(BlobKind::Draft, *draft);
+        auto put = w.writeBlobs().put(BlobKind::Draft, checkpointDraftWithoutKeys(std::move(*draft)));  // MG-5023: whoever writes it
         if (!put.ok()) return put.error();
         rec.draftHash = put->ref.hash;
     } else if (keepDraft) {  // MG-4387: only its name; the text isn't read, so damaged text can't stop the record

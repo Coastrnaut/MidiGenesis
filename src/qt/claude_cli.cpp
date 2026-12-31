@@ -4,6 +4,7 @@
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/qt/private_work_folder.h"
 #include "stop_key_child.h"
 
 #include <QCryptographicHash>
@@ -17,7 +18,6 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QStandardPaths>
-#include <QTemporaryDir>
 
 #include <map>
 #ifdef _WIN32
@@ -137,6 +137,10 @@ bool insideGitRepository(const QString& path) {
     return false;
 }
 
+std::string privateFolderText(const QString& problem) {
+    return "no private working folder without your user name in its path could be made for Claude Code: " + problem.toStdString() + "; nothing was started";
+}
+
 CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::string message) {
     r.end = CliRunEnd::Refused;
     r.failure = makeFailure(kind, std::move(code), std::move(message));
@@ -192,14 +196,14 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     }
     r.authMode = pre.authMode;
 
-    const QString root = cfg.workRoot.isEmpty() ? QDir::tempPath() : cfg.workRoot;
+    const QString root = cfg.workRoot.isEmpty() ? PrivateWorkFolder::defaultParent() : cfg.workRoot;
     if (insideGitRepository(root))
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",
                        "the CLI cell folder would lie inside a git repository; nothing was started");
-    QDir().mkpath(root);
-    QTemporaryDir cell(QDir(root).filePath(QStringLiteral("mg-claude-cli-XXXXXX")));
-    if (!cell.isValid())
-        return refused(std::move(r), FailureKind::Unsupported, "cli.start_failed", "the CLI cell folder could not be created");
+    // MG-4816: Claude Code's own instructions can name this folder, so its path holds no user name; never the temporary folder instead.
+    PrivateWorkFolder cell(cfg.workRoot);
+    if (!cell.valid())
+        return refused(std::move(r), FailureKind::Unsupported, "cli.private_folder", privateFolderText(cell.problem()));
     r.cellFolder = cell.path();
     if (insideGitRepository(cell.path()))
         return refused(std::move(r), FailureKind::PolicyRefused, "cli.cwd_in_repo",

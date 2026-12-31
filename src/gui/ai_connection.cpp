@@ -23,6 +23,7 @@
 #include "accessible_alerts.h"
 #include "accessible_naming.h"
 #include "ai_verb_panel.h"
+#include "brief_editor.h"
 #include "connect_claude_dialog.h"
 #include "connection_status_indicator.h"
 #include "consentdialog.h"
@@ -42,6 +43,7 @@
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
 #include "midigenesis/workspace/consent_store.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
@@ -441,7 +443,19 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
             return r;
         }
         const qt::CredentialSource stored = qt::makeCredentialSource(store_, {});
-        o.claude = qt::claudeConfigFrom(ps, net, accounts ? accounts->chosenAccountKey(stored) : stored, qt::consentCheckFor(w->consentStore(), req));
+        qt::CredentialSource keySource = accounts ? accounts->chosenAccountKey(stored) : stored;
+        if (verb) {  // MG-4337: the AI verbs compare the account with the song's consent, and only that key is used
+            r.account = accounts ? accounts->chosenAccount(stored) : [stored]() -> mg::ai::PayingAccount {
+                const auto k = stored();
+                return k ? mg::ai::PayingAccount{ModelManager::storedKeyName().toStdString(), k->trimmed().toStdString()} : mg::ai::PayingAccount{};
+            };
+            r.sendKey = std::make_shared<mg::ai::apiroute::SendKey>();
+            keySource = [held = r.sendKey]() -> std::optional<QString> {
+                const auto k = held->key();
+                return k ? std::optional<QString>(QString::fromStdString(*k)) : std::nullopt;
+            };
+        }
+        o.claude = qt::claudeConfigFrom(ps, net, std::move(keySource), qt::consentCheckFor(w->consentStore(), req));
         o.consentStore = &w->consentStore();
         o.consentRequest = req;
     } else {
@@ -514,10 +528,12 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
     const auto offer = policy_->offerCloud(targetForSettings(cloud), feature.toStdString(), std::max(1, cloud.limits.maxOutputTokens));
     if (!offer) return std::nullopt;
     offeredFailure_ = st.sequence;
-    const auto askBox = [w](const mg::ai::CloudOffer& o) {
+    const AccountInUse payer = w && w->models() ? w->models()->accountInUse() : AccountInUse();  // MG-5429
+    const auto askBox = [w, &payer](const mg::ai::CloudOffer& o) {
         QString text = tr("The model on this computer could not be reached.\n\nSend this one request to %1 instead?\n\nDestination: %2\nModel: %3\n")
                            .arg(QString::fromStdString(o.disclosure.provider), QString::fromStdString(o.disclosure.destination),
                                 QString::fromStdString(o.disclosure.model));
+        if (const QString account = payer.text().trimmed(); !account.isEmpty()) text += account + QLatin1Char('\n');
         for (const std::string& line : mg::ai::sendDisclosureLines(o.disclosure)) text += QString::fromStdString(line) + QLatin1Char('\n');
         text += tr("Limit: one request, up to %1 output tokens\n\nNothing goes there unless you choose Yes. Your AI settings stay as they are.")
                     .arg(o.maxOutputTokens);
@@ -527,7 +543,7 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
         box.setEscapeButton(QMessageBox::No);
         return box.exec() == QMessageBox::Yes;
     };
-    if (!(cloudOfferAsk_ ? cloudOfferAsk_(*offer) : askBox(*offer))) {
+    if (!(cloudOfferAsk_ ? cloudOfferAsk_(*offer) : askBox(*offer)) || !payer.same()) {
         (void)policy_->answerCloudOffer(false, false);
         return std::nullopt;  // the person's own AI is tried again; nothing goes to the cloud
     }
@@ -550,7 +566,7 @@ std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(c
     }
     noteClaudeAccepted();
     r = build(cloud, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(cloud.provider));
-    if (r.provider) r.provider = std::make_shared<mg::ai::OneRequestProvider>(r.provider, offer->maxOutputTokens);
+    if (r.provider) r.provider = std::make_shared<mg::ai::OneRequestProvider>(r.provider, offer->maxOutputTokens, payer.keyCheck());
     r.oneRequest = true;
     return r;
 }
@@ -717,16 +733,34 @@ AiSongFlow::Connection StudioAiConnection::songConnection() {
     return c;
 }
 
-QString StudioAiConnection::planLimitsText(int layers) const {
+QString StudioAiConnection::planLimitsText(int layers, mg::ai::StructuredRequest request) const {
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline)
         return QString::fromStdString(orch::songLayersLimitText(layers, 0)) + QLatin1Char(' ') +
                tr("No AI model is connected; the built-in planner makes its own smaller number of layers.");
     const int limit = std::max(1, ps.limits.maxOutputTokens);
-    const QString model = ps.provider == qt::ProviderChoice::LocalCompatible ? ps.localModel : ps.claudeModel;
+    const bool local = ps.provider == qt::ProviderChoice::LocalCompatible;
+    const std::string model = (local ? ps.localModel : ps.claudeModel).trimmed().toStdString();
     auto s = openSettings(settingsFile_);
+    const mg::ai::PriceTable prices = qt::priceTableFor(qt::loadStudioProviderPrefs(*s));
+    request.model = model;
+    request.maxTokens = limit;
+    request.cachePrefix = !local && ps.cachePrompts;
+    // MG-4842: worked out and rounded as the song's cost record does it when the request is set aside.
+    const mg::ai::CostEstimate cost = mg::ai::preflightEstimate(request, prices, model).cost;
+    const auto micros = mg::ws::costToMicros(cost, true);
+    const auto price = prices.find(model);
+    QString words;
+    if (micros)
+        words = tr("Set aside for one request: %1 %2 (estimated input and the longest possible answer).")
+                    .arg(QString::number(static_cast<double>(*micros) / 1e6, 'f', 6), QString::fromStdString(cost.currency));
+    else if (model.empty() || (price && price->inputPerMTok && price->outputPerMTok))
+        words = tr("The cost of one request is unknown: %1.").arg(QString::fromStdString(cost.reason));
+    else if (!local || !qt::endpointIsLoopback(ps.localEndpoint))
+        words = tr("There is no price for %1 yet, so the cost is unknown.").arg(QString::fromStdString(model));
+    if (!words.isEmpty()) words += QLatin1Char(' ');
     return QString::fromStdString(orch::songLayersLimitText(layers, limit)) + QLatin1Char(' ') +
-           tr("Cost of one request at most: %1. One repair request may follow.").arg(qt::worstCaseCostText(qt::loadStudioProviderPrefs(*s), model, limit));
+           words + tr("One repair request may follow.");
 }
 
 namespace {
@@ -774,8 +808,23 @@ bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextP
 }
 }  // namespace
 
-Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
+Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call, std::shared_ptr<AccountInUse> shown) {
     if (auto no = mg::ai::privateRefusal(call.content)) return *no;  // MG-4338: before the consent question
+    // MG-4844: the music goes only to the model the person was shown. The settings can have changed since, also from another window.
+    // An accepted cloud offer (MG-1291) changes the route of one request, not the settings, and its own question names the model.
+    if (const Route now = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+        now.kind != mg::ai::ProviderKind::Offline && (now.profileId.toStdString() != call.providerProfile || now.model.toStdString() != call.model)) {
+        if (actions_) bindContextActions(actions_);  // the window shows the new model next
+        return Error{orch::kContextModelChanged, "the AI has changed: this action was made for " + (call.model.empty() ? std::string("another model") : call.model) +
+                                                     ", and now " + (now.model.isEmpty() ? std::string("another model") : now.model.toStdString()) + " is connected; nothing was sent"};
+    }
+    // MG-5429: the window has asked about another account before it recorded the action; a change since then sends nothing. An account
+    // that can't be used at all is told by route().
+    if (const Route now = peek(qt::ProviderEntryPoint::StudioComposeClaude); now.provider) {
+        if (!shown) shown = std::make_shared<AccountInUse>(accountOf(now));
+        if (const Status st = shown->still(); !st.ok()) return Error{orch::kContextModelChanged, st.error().message};
+    }
+    const AccountInUse account = shown ? *shown : AccountInUse();
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
@@ -786,6 +835,14 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     bool tokensKnown = true;
     const int n = r.oneRequest ? 1 : std::clamp(call.count, 1, 8);  // MG-1291: an accepted offer is one request
     reply.planned = n;
+    // MG-4740: a lock set since the preview or since the last answer. MG-4844: and AI switched off since then.
+    const std::function<Status()> stillAllowed = [self = QPointer<StudioAiConnection>(this), &call, account]() -> Status {
+        if (!self) return Status::fail(orch::kContextCancelled, "the window was closed");
+        if (Status st = account.still(); !st.ok()) return st;
+        if (self->providerSettings().provider == qt::ProviderChoice::Offline)
+            return Status::fail("ctx.provider_unavailable", "AI was switched off; the rest was not asked for");
+        return call.stillAllowed ? call.stillAllowed() : okStatus();
+    };
     for (int i = 0; i < n; ++i) {
         mg::ai::StructuredRequest req;
         req.model = r.model.toStdString();
@@ -800,21 +857,21 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         // imported song the person has not confirmed (ContextActionDialog asks first). Never sent.
         if (call.material.imported()) req.material = call.material;
         req.songTracks = call.songTracks;  // MG-611: the chain withholds the track names. Never sent.
-        if (call.stillAllowed)  // MG-4740: a lock set since the preview or since the last answer
-            if (auto st = call.stillAllowed(); !st.ok()) {
-                reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
-                break;
-            }
+        if (auto st = stillAllowed(); !st.ok()) {
+            reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+            break;
+        }
         if (call.waitSource) call.waitSource(waitOf(model));  // MG-4822
         // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
         if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
             reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
             break;
         }
-        if (call.stillAllowed)  // MG-4740: again when its turn has come. This function waits for the answer with a live window.
-            req.lastCheck = [&call, closing = std::make_shared<std::atomic<bool>>(false)] {
-                return inWindowThread<Status>(closing, call.stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
-            };
+        // MG-4740: again when its turn has come. This function waits for the answer with a live window.
+        req.lastCheck = [stillAllowed, closing = std::make_shared<std::atomic<bool>>(false)] {
+            return inWindowThread<Status>(closing, stillAllowed, Status::fail(orch::kContextCancelled, "the window was closed"));
+        };
+        req.keyCheck = account.keyCheck();
         const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).
@@ -841,21 +898,59 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
 
 void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     actions_ = actions;
+    boundTo_ = storedChoiceKey();
     if (!actions_) return;
     const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    QPointer<StudioAiConnection> self(this);
+    const auto bindAgain = [self] {  // MG-4844
+        if (self && self->actions_) self->bindContextActions(self->actions_);
+    };
     // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
     // once the key file is loaded).
     if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
         actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
+        actions_->setRouteWords({}, {}, bindAgain);
         return;
     }
-    QPointer<StudioAiConnection> self(this);
+    const auto shown = std::make_shared<AccountInUse>(accountOf(r));
     actions_->setProviderSeam(
-        [self](const orch::ContextProviderCall& c) -> Result<orch::ContextProviderReply> {
+        [self, shown](const orch::ContextProviderCall& c) -> Result<orch::ContextProviderReply> {
             if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
-            return self->contextReply(c);
+            return self->contextReply(c, shown);
         },
         r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
+    // Ruling 317: these actions use the stored connection also when Claude Code is chosen for the AI verbs (MG-4926).
+    actions_->setRouteWords(goesTo(r), chosenVerbRoute() == "cli" ? tr("Claude Code isn't used for this action.") : QString(), bindAgain, shown);
+}
+
+QString recipientWords(bool claude, const QString& address, const QString& model, bool mayCharge) {
+    if (claude) return StudioAiConnection::tr("Claude API, %1 (paid)").arg(model);
+    const QString words = qt::endpointIsLoopback(address) ? StudioAiConnection::tr("LM Studio on this computer, %1").arg(model)
+                                                          : StudioAiConnection::tr("%1, %2").arg(QUrl(address).host(), model);
+    return mayCharge ? StudioAiConnection::tr("%1 (may be charged)").arg(words) : words;
+}
+
+QString StudioAiConnection::whoGets(const Route& r) const {
+    return recipientWords(r.kind == mg::ai::ProviderKind::Claude, providerSettings().localEndpoint, r.model, r.provider && mg::ai::mayCharge(*r.provider));
+}
+
+QString StudioAiConnection::goesTo(const Route& r) const { return tr("Goes to: %1").arg(whoGets(r)); }
+
+AccountInUse StudioAiConnection::accountOf(const Route& r) const {
+    const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    return r.kind == mg::ai::ProviderKind::Claude && accounts ? accounts->accountInUse() : AccountInUse();
+}
+
+AiSongFlow::NamedAi StudioAiConnection::namedNow() {
+    const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
+    if (!r.provider) return {QString(), QString(), r.unavailable, {}};
+    return {r.profileId + QLatin1Char('|') + r.model, goesTo(r), {}, whoGets(r), accountOf(r)};
+}
+
+QString StudioAiConnection::storedChoiceKey() const {
+    const qt::ProviderSettings ps = providerSettings();
+    const bool claude = ps.provider == qt::ProviderChoice::Claude;
+    return QStringLiteral("%1|%2|%3").arg(int(ps.provider)).arg(claude ? ps.claudeModel : ps.localModel, claude ? ps.claudeEndpoint : ps.localEndpoint);
 }
 
 AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
@@ -956,8 +1051,21 @@ void StudioAiConnection::networkSettingsChanged() {
     // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
     // Proof E run still holding the session can never send through it again.
     if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) stale = true;
-    if (stale) configurationChanged();
-    else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+    if (stale) {
+        configurationChanged();
+        return;
+    }
+    stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+    if (boundTo_ != storedChoiceKey()) {  // MG-4844: another AI, model or address, or none
+        bindContextActions(actions_);
+        refreshNames();
+    }
+}
+
+void StudioAiConnection::refreshNames() {
+    if (!window_) return;
+    for (AiSongFlowPanel* page : window_->findChildren<AiSongFlowPanel*>()) page->showConnection();
+    for (AiVerbPanel* panel : window_->findChildren<AiVerbPanel*>()) panel->proofE()->showConnection();
 }
 
 void StudioAiConnection::showPanelLimit(bool reached) {
@@ -1047,6 +1155,7 @@ void StudioAiConnection::configurationChanged() {
     if (MainWindow* w = window_.data())
         if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
     if (actions_) bindContextActions(actions_);
+    refreshNames();
     emit connectionChanged();
 }
 
@@ -1501,7 +1610,9 @@ QString StudioAiConnection::buildVerbApiRoute() {
         return verbApiProblem_ = QString::fromStdString(mg::ai::limitsUnconfirmedText(qt::lostLimitsText(prefs).toStdString()));
     mg::ai::apiroute::Options o;
     o.model = r.model.toStdString();
-    o.keyLabel = "studio";  // the studio's chosen Claude account (MG-4281); the key itself is never written
+    o.keyLabel = "studio";  // what records hold in place of an account's name; the key itself is never written
+    o.account = r.account;  // MG-4337: the chosen Claude account (MG-4281), read at each send
+    o.sendKey = r.sendKey;
     o.capMicros = prefs.budgetMaxCost > 0 ? static_cast<std::int64_t>(prefs.budgetMaxCost * 1e6) : 0;
     o.maxOutputTokens = ps.limits.maxOutputTokens > 0 ? ps.limits.maxOutputTokens : 8192;
     o.prices = qt::priceTableFor(prefs);

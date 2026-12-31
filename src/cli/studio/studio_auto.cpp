@@ -28,6 +28,7 @@
 #include "midigenesis/composer/album_bible_arm.h"
 #include "midigenesis/composer/album_loop_view.h"
 #include "midigenesis/composer/autonomous_album.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/reference_licence.h"
 #include "midigenesis/mgl/ast.h"
@@ -337,10 +338,12 @@ R cmdAutoRun(Invocation& inv) {
         auto t = readInput(strParam(p, "plan"), "plan");
         if (!t.ok()) return R(t.error());
         planText = t.value();
+        if (planTextHoldsKey(planText)) return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: the run makes versions from it
         if (briefId.empty()) briefId = sha256Hex(t.value());
     } else {
         auto t = readInput(strParam(p, "mock_script"), "mock_script");
         if (!t.ok()) return R(t.error());
+        if (planTextHoldsKey(t.value())) return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // its answers are plan texts
         if (briefId.empty()) briefId = sha256Hex(t.value());
         auto j = Json::parse(t.value());
         if (!j.ok()) return R::fail("studio.parse.mock_script", "the mock script is not valid JSON: " + j.error().message);

@@ -1278,6 +1278,8 @@ void StudioShell::consolidateDocks() {
         if (w_->composerSession())
             connect(w_->composerSession()->answerBox(), &AiAnswerBox::aboutToAsk, this, [this] { showComposerTab("session"); });
         auto* brief = new BriefPanel(w_->document(), composer);
+        brief->setUnreadableKeeper([this](const QString& text) { return w_->keepUnreadableBrief(text); });  // MG-4942
+        connect(brief, &BriefPanel::typedGaveWay, w_, [this](const QString& text) { w_->textGaveWay(QString::fromLatin1(composer::kBriefDraftKey), text); });
         addTab(brief, "brief", tr("Brief"));
         addTab(new TemplatePanel(brief, composer), "templates", tr("Templates"));
         addTab(new PromptHistoryPanel(w_->document(), brief, composer), "history", tr("History"));
@@ -1333,9 +1335,9 @@ void StudioShell::consolidateDocks() {
         // the plan editor's form. A stored proposal is shown in the plan card and opened in the plan editor.
         flow->setBriefSource([brief] { return brief->brief(); });
         flow->setLayersControl([brief](int layers) { brief->setLayers(layers); },
-                               [w = w_](int layers) {
+                               [w = w_](int layers, const ai::StructuredRequest& request) {
                                    const StudioAiConnection* c = findStudioAiConnection(w);
-                                   return c ? c->planLimitsText(layers) : QString();
+                                   return c ? c->planLimitsText(layers, request) : QString();
                                });
         flow->setProviderSource([w = w_]() -> AiSongFlow::Connection {
             // Round 4 integration: the studio's connection (the configured Claude or local profile through the MG-482
@@ -1346,6 +1348,10 @@ void StudioShell::consolidateDocks() {
         flow->setConnectedSource([w = w_] {  // MG-5313: reads the settings and builds the connection; asks nothing and counts nothing
             StudioAiConnection* c = findStudioAiConnection(w);
             return c && c->peek(qt::ProviderEntryPoint::StudioComposeClaude).provider != nullptr;
+        });
+        flow->setNamedAiSource([w = w_] {  // MG-4844
+            StudioAiConnection* c = findStudioAiConnection(w);
+            return c ? c->namedNow() : AiSongFlow::NamedAi{{}, {}, QObject::tr("no AI connection is set up"), {}};
         });
         flow->setSessionsSource([provider]() -> orch::SessionService* {
             auto* s = provider->services();

@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -224,6 +225,8 @@ ToolOutcome compileCandidate(const Json& a, ToolContext& ctx) {
     if (a.contains("reason") && !song) return fail("mcp.compile.target", "reason is only used with base_revision");
     if (a.contains("made_from") && !song) return fail("mcp.compile.target", "made_from is only used with base_revision");
     const std::string source = a["source"].asString();
+    // MG-5023: the song's candidate would keep it, and song.propose can bring a session's candidate into the song.
+    if (planTextHoldsKey(source)) return fail("ws.plan.key_text", keyIssueText("plan text"));
     const auto seed = static_cast<std::uint64_t>(a["seed"].asInt(1));
     return session ? compileSession(a, ctx, source, seed) : compileSong(a, ctx, source, seed);
 }

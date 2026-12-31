@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 
+#include "account_in_use.h"
 #include "document.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/evolution/evolution.h"
@@ -279,6 +280,13 @@ public:
     // `key`, the one of the credential store, but no key at all once heldSessionKeyNumber() is another than `number`.
     qt::CredentialSource onlyWithKey(std::uint64_t number, qt::CredentialSource key) const;
     QString keyInUseText(const QString& account) const;  // for the person: the key that a request with this account would use now
+    // MG-4337: the same choice with the name that the window shows, read in one go; callable from the thread that sends. Without a
+    // usable key the key is empty.
+    std::function<mg::ai::PayingAccount()> chosenAccount(qt::CredentialSource credentialManager) const;
+    // MG-5429: the same account, with the question that comes before another one pays.
+    AccountInUse accountInUse() const;
+    void setAccountAsk(AccountInUse::Ask ask) { accountAsk_ = std::move(ask); }  // in place of the question box
+    static QString storedKeyName();  // the name of the one key that is stored on this computer
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }
@@ -315,6 +323,7 @@ private:
     qt::ProviderMigrationReport migration_;
     std::shared_ptr<qt::CredentialStore> store_;
     QString credentialTarget_;
+    AccountInUse::Ask accountAsk_;  // MG-5429
     QComboBox* providerKind_ = nullptr;
     QLineEdit* providerModel_ = nullptr;
     QLineEdit* providerEndpoint_ = nullptr;

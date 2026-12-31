@@ -117,6 +117,8 @@ void TestMg4287EverySendBooked::sessionLimitOverRuns() {
         if (way == Way::Local) continue;
         s.w->models()->setProvider(qt::ProviderChoice::LocalCompatible);
         s.setLimits(start(Way::Local, 1));
+        s.sessionNoticesTheNewAi();
+        if (QTest::currentTestFailed()) return;
         s.runSession();
         s.runSession();
         if (QTest::currentTestFailed()) return;

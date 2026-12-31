@@ -381,15 +381,20 @@ StructuredRequest requestFor(const Options& o, const std::string& text, const So
     return req;
 }
 
-std::string usd(std::int64_t micros) {
+std::string usd(std::int64_t micros, const std::string& currency = "USD") {
     std::ostringstream s;
     s.imbue(std::locale::classic());
-    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " USD";
+    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " " << currency;
     return s.str();
 }
 
+std::string currencyOf(const Options& o) {  // MG-4842
+    const auto p = o.prices.find(o.model);
+    return p && !p->currency.empty() ? p->currency : std::string("USD");
+}
+
 // MG-4437: the fingerprint of the question for this model, key and cost limit.
-std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
+std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros, {}, currencyOf(o)}, {})); }
 
 fs::path consentPlaceOf(const fs::path& folder, const fs::path& given) { return given.empty() ? folder.parent_path() / "consent-store.json" : given; }
 
@@ -408,6 +413,16 @@ std::optional<Json> readConsent(const fs::path& file) {
     auto j = Json::parse(ss.str());
     if (!j.ok() || !j.value().isObject() || j.value()["schema"].asString() != kConsentSchema) return std::nullopt;
     return j.value();
+}
+
+constexpr const char* kAccountChanged = "route.api.account_changed";
+constexpr const char* kAccountChangedText = "the Claude account changed; nothing was sent; prepare the change again";
+
+// A stand-in without a key has no account; for a real key both fields have to be there and fit.
+bool accountFits(const Json& consent, const Payer& payer) {
+    if (!payer) return consent["account_salt"].isNull() && consent["account_sha256"].isNull();
+    const std::string salt = consent["account_salt"].asString();
+    return salt.size() == 32 && sameAccount(salt + ":" + consent["account_sha256"].asString(), *payer);
 }
 
 // Nothing took this consent back. `song`: the folder name of the song.
@@ -459,8 +474,8 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
 }
 
 std::string consentText(const Preview& p, const std::string& song) {
-    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + p.keyLabel + "\nCost limit: " + usd(p.capMicros) +
-           "\nWorst case of this request: " + usd(p.worstMicros) +
+    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + (p.accountName.empty() ? p.keyLabel : p.accountName) + "\nCost limit: " + usd(p.capMicros, p.currency) +
+           "\nWorst case of this request: " + usd(p.worstMicros, p.currency) +
            "\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
 }
 
@@ -1178,7 +1193,7 @@ Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
     const CostEstimate c = estimateCost(worst, o_.prices, o_.model);
     const std::int64_t micros = c.known ? ceilMicros(c.amount) : -1;
     if (micros < 0) return bad("route.api.unpriced", "the model " + o_.model + " has no complete price, so the worst case cannot be reserved; nothing was sent");
-    return Preview{o_.model, o_.keyLabel, armLabel(), micros, o_.capMicros};
+    return Preview{o_.model, o_.keyLabel, armLabel(), micros, o_.capMicros, {}, currencyOf(o_)};
 }
 
 namespace {
@@ -1202,12 +1217,74 @@ std::string unreadableRecordText(const fs::path& project, bool own, const std::s
 
 fs::path ApiVerbRoute::projectDir(const std::string& projectId) const { return o_.folder / "projects" / projectKey(projectId); }
 
+bool SendKey::hold(const std::string& key) {
+    std::lock_guard<std::mutex> l(m_);
+    if (!key_.empty()) return false;
+    key_ = key;
+    return true;
+}
+void SendKey::clear() {
+    std::lock_guard<std::mutex> l(m_);
+    wipeString(key_);
+}
+std::optional<std::string> SendKey::key() const {
+    std::lock_guard<std::mutex> l(m_);
+    return key_.empty() ? std::nullopt : std::optional<std::string>(key_);
+}
+
+Result<Payer> ApiVerbRoute::payerNow() const {
+    if (!o_.account) return Payer{};
+    PayingAccount a = o_.account();
+    if (a.key.empty()) return bad("claude.credential_missing", "no Claude API key is available; nothing was sent");
+    return Payer{std::move(a)};
+}
+
+std::optional<ProviderFailure> ApiVerbRoute::payerProblem(const Payer& payer) const {
+    const auto now = payerNow();
+    if (!now.ok()) return makeFailure(FailureKind::CredentialMissing, now.error().code, now.error().message);
+    if (now.value() == payer) return std::nullopt;
+    return makeFailure(FailureKind::ConsentRequired, kAccountChanged, kAccountChangedText);
+}
+
 bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
-    const auto stored = readConsent(projectDir(projectId) / "consent.json");
-    if (!stored) return false;
+    const auto now = payerNow();
+    return now.ok() && consentCovers(projectId, now.value());
+}
+
+namespace {
+// MG-4440: consents that were moved away while their file could not be removed. They don't count in this program any more, for no route,
+// until the person says yes anew. The song of a window has its number in that window only, so no later start meets such a file.
+class EndedConsents {
+public:
+    void add(const fs::path& file) { change(file, true); }
+    void remove(const fs::path& file) { change(file, false); }
+    bool has(const fs::path& file) {
+        const std::lock_guard<std::mutex> l(m_);
+        return files_.count(file.lexically_normal()) != 0;
+    }
+
+private:
+    void change(const fs::path& file, bool in) {
+        const std::lock_guard<std::mutex> l(m_);
+        if (in) files_.insert(file.lexically_normal());
+        else files_.erase(file.lexically_normal());
+    }
+    std::mutex m_;
+    std::set<fs::path> files_;
+};
+EndedConsents& endedConsents() {
+    static EndedConsents all;
+    return all;
+}
+}  // namespace
+
+bool ApiVerbRoute::consentCovers(const std::string& projectId, const Payer& payer) const {
+    const fs::path file = projectDir(projectId) / "consent.json";
+    const auto stored = readConsent(file);
+    if (!stored || endedConsents().has(file)) return false;
     const Json& c = *stored;
     return c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros && c["key_label"].asString() == o_.keyLabel &&
-           c["wording_sha256"].asString() == wordingOf(o_) && stillStands(o_.consentStore, c, projectKey(projectId));
+           c["wording_sha256"].asString() == wordingOf(o_) && accountFits(c, payer) && stillStands(o_.consentStore, c, projectKey(projectId));
 }
 
 std::optional<int> countConsents(const fs::path& folder, const fs::path& consentStore, const std::string& model) {
@@ -1215,7 +1292,7 @@ std::optional<int> countConsents(const fs::path& folder, const fs::path& consent
     if (!consentFiles(folder, files)) return std::nullopt;
     int n = 0;
     for (const auto& f : files)
-        if (const auto c = readConsent(f); c && (model.empty() || (*c)["model"].asString() == model) &&
+        if (const auto c = readConsent(f); c && !endedConsents().has(f) && (model.empty() || (*c)["model"].asString() == model) &&
                                            stillStands(consentPlaceOf(folder, consentStore), *c, f.parent_path().filename().string()))
             ++n;
     return n;
@@ -1234,7 +1311,32 @@ Status removeConsents(const fs::path& folder, const std::string& model) {
     return first;
 }
 
+Status moveConsent(const fs::path& folder, const fs::path& consentStore, const std::string& from, const std::string& to) {
+    if (from.empty() || to.empty() || from == to) return okStatus();
+    const fs::path old = folder / "projects" / projectKey(from) / "consent.json", next = folder / "projects" / projectKey(to) / "consent.json";
+    std::error_code ec, gone;
+    if (!fs::exists(old, ec)) {
+        if (!ec) return okStatus();
+        endedConsents().add(old);
+        return bad("io.read", "the consent of the new song can't be read");
+    }
+    const auto c = readConsent(old);
+    if (c && stillStands(consentPlaceOf(folder, consentStore), *c, projectKey(from)) && !fs::exists(next, ec) && !ec) {
+        fs::create_directories(next.parent_path(), ec);
+        if (!ec) fs::rename(old, next, ec);  // one step: never a consent for both songs
+        if (!ec) return okStatus();
+    }
+    fs::remove(old, gone);
+    if (gone) endedConsents().add(old);
+    return ec || gone ? bad("io.write", "the consent of the new song could not be moved") : okStatus();
+}
+
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
+    const auto now = payerNow();
+    return now.ok() ? grantConsent(projectId, now.value()) : Status(now.error());
+}
+
+Status ApiVerbRoute::grantConsent(const std::string& projectId, const Payer& payer) {
     const fs::path file = projectDir(projectId) / "consent.json";
     const auto before = readConsent(file);
     const auto record = ws::ConsentWithdrawals::at(o_.consentStore);
@@ -1248,9 +1350,15 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["cap_micros"] = Json(o_.capMicros);
     c["key_label"] = o_.keyLabel;
     c["wording_sha256"] = wordingOf(o_);
+    if (payer) {  // MG-4337: how the same account is recognised; neither its name nor its key
+        const std::string mark = accountMark(*payer);
+        c["account_salt"] = mark.substr(0, 32);
+        c["account_sha256"] = mark.substr(33);
+    }
     c["at"] = Json(nowMs());
     if (note.value() > 0) c["after"] = Json(note.value());  // without a withdrawal the bytes stay as before
     auto s = writeTextAtomic(pathToUtf8(file), c.dump() + "\n", false);  // UTF-8 (MG-5231 second look a)
+    if (s.ok()) endedConsents().remove(file);
     if (s.ok()) record->rememberYes(ws::ConsentSubject::claudeApi(o_.model, projectKey(projectId)));
     return s;
 }
@@ -2354,6 +2462,11 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck), &facts);
 }
 
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content, const Payer& asked, bool songStored,
+                               std::function<Status()> lastCheck, const RequestFacts& facts) {
+    return sendImpl(projectId, text, content, nullptr, songStored, std::move(lastCheck), &facts, &asked);
+}
+
 SendOutcome ApiVerbRoute::resend(const std::string& projectId, const std::string& callId, const std::string& resendKey,
                                  const std::string& text, const SongContent& content) {
     const Resend r{callId, resendKey};
@@ -2457,7 +2570,7 @@ std::optional<std::pair<std::string, std::string>> resendRefusal(const fs::path&
 }  // namespace
 
 SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::string& text, const SongContent& content, const Resend* resend,
-                                   bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts) {
+                                   bool songStored, std::function<Status()> lastCheck, const RequestFacts* facts, const Payer* askedPayer) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -2499,7 +2612,11 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
     // MG-4314: a text that is too long is refused before the consent, the reservation and the call record.
     if (const auto refusal = refusalBeforeSend(text)) return refuse(refusal->code, refusal->message);
-    if (!consentCovers(projectId))
+    // MG-4337: read once. This account's consent is compared, and only its key goes to the provider.
+    const auto payer = payerNow();
+    if (!payer.ok()) return refuse(payer.error().code, payer.error().message);
+    if (askedPayer && payer.value() != *askedPayer) return refuse(kAccountChanged, kAccountChangedText);
+    if (!consentCovers(projectId, payer.value()))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
     if (!pv.ok()) return refuse(pv.error().code, pv.error().message);
@@ -2515,6 +2632,17 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             return st;
         };
     if (const auto no = refusedAtLast(req)) return refuse(no->code, no->message);  // MG-4740; after the reset above, so its Cancel counts
+    if (const auto changed = payerProblem(payer.value())) return refuse(changed->code, changed->message);
+    struct KeyOfThisSend {
+        std::shared_ptr<SendKey> held;
+        ~KeyOfThisSend() {
+            if (held) held->clear();
+        }
+    } keyOfThisSend;
+    if (payer.value() && o_.sendKey) {
+        if (!o_.sendKey->hold(payer.value()->key)) return refuse("route.api.busy", "another send of the Claude API route is running; nothing was sent");
+        keyOfThisSend.held = o_.sendKey;
+    }
 
     // The budget reservation (MG-1079): header caps are wide; the current cap applies through potCapMicros.
     // MG-4716: each project books in its own journal; the shared journal of earlier versions is only read. The cost limit stays
@@ -2625,10 +2753,13 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const bool unnamed = r.model.empty() && (!provider_->isMock() || answeredByOtherModel(r));
         const CostEstimate c = estimateCost(r.usage, o_.prices, unnamed ? std::string() : billedModel(o_.prices, o_.model, r.model));
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
-        // Not known: the reservation counts, or the usage at the price asked for when that is more.
-        const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
-        if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
-        else booked = out.costMicros;
+        // Not known: the reservation counts, or what the counts cost when that is more: at the price asked for or the one of the answer.
+        booked = out.costMicros;
+        if (!booked)
+            for (const std::string& name : {o_.model, billedModel(o_.prices, o_.model, r.model)})
+                if (const CostEstimate counts = bookedCostOf(r.usage, o_.prices, name);
+                    counts.known && ceilMicros(counts.amount) > std::max(pv.value().worstMicros, booked.value_or(0)))
+                    booked = ceilMicros(counts.amount);
     } else if (const CostEstimate more = worstCaseOfAnswer(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model, r.model).estimate.cost;
                more.known && ceilMicros(more.amount) > pv.value().worstMicros) {
         booked = ceilMicros(more.amount);  // MG-5240, MG-5268: a count that could be read, or a dearer model's price, is above the reservation
@@ -2684,8 +2815,9 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const bool spendRefused = r.failure.kind == FailureKind::SpendLimit;  // MG-5240: stops the verbs, also when its cost stays held
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
         // charged when its cost is known, not as uncertain.
-        // MG-4969: and so was the answer of another model.
-        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r)) && booked) {
+        // MG-4969: and so was the answer of another model. MG-4842: and one that the AI declined, with its use.
+        const bool declined = r.failure.kind == FailureKind::Refusal && r.usage.reported;
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed" || answeredByOtherModel(r) || declined) && booked) {
             settle = SettleOutcome::Charged;
             charge = *booked;
         }

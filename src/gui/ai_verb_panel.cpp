@@ -1387,6 +1387,7 @@ bool AiVerbPanel::confirmSend() {
     }
     t->setAskingWindow(window());
     sentBy_ = t;  // MG-4803
+    if (auto m = t->consentMover(); m.move) consentMovers_[m.place] = std::move(m);  // MG-4440
     repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     // MG-4805: after the question about the locks: is the song still the one of the preview, and did the person cancel meanwhile?
     auto stop = stopAsked_ = std::make_shared<std::atomic<bool>>(false);  // a Cancel counts from here on, whatever the route resets

@@ -197,6 +197,8 @@ struct ContextProviderCall {
     std::vector<ai::TrackAlias> songTracks;
 };
 inline constexpr const char* kContextCancelled = "ctx.cancelled";  // MG-4443: not asked for, because the person had cancelled
+// MG-4844: the action was made for another model than the one that is connected now; nothing was sent.
+inline constexpr const char* kContextModelChanged = "ctx.model_changed";
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.
 inline constexpr const char* kContextReplyCutOff = "ctx.reply_cut_off";
 inline constexpr const char* kContextReplyMalformed = "ctx.reply_malformed";

@@ -24,6 +24,7 @@
 #include "brief_panel.h"
 #include "midigenesis/shell/recovery.h"
 #include "midigenesis/composer/prompt_history.h"
+#include "midigenesis/qt/usersettings.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -121,6 +122,10 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
     l4->addWidget(planNow_);
     pages_->addWidget(p4);
 
+    keyNote_ = new QLabel(this);  // MG-4498
+    keyNote_->setObjectName(QStringLiteral("quickStartKeyNote"));
+    keyNote_->setWordWrap(true);
+    root->addWidget(keyNote_);
     status_ = new QLabel(this);
     status_->setObjectName(QStringLiteral("quickStartStatus"));
     status_->setWordWrap(true);
@@ -148,8 +153,16 @@ QuickStartWizard::QuickStartWizard(StudioDocument* doc, QSettings& settings, mg:
         if (!d.isEmpty()) parent_->setText(nativeDir(d));
     });
     connect(suggest_, &QPushButton::clicked, this, [this] { parent_->setText(suggestedSongFolder(parent_->text().trimmed())); });
-    connect(parent_, &QLineEdit::textChanged, this, [this] { refreshLocation(); });
-    connect(title_, &QLineEdit::textChanged, this, [this] { refreshLocation(); });
+    connect(parent_, &QLineEdit::textChanged, this, [this] {
+        refreshLocation();
+        refreshKeyNote();
+    });
+    connect(title_, &QLineEdit::textChanged, this, [this] {
+        refreshLocation();
+        refreshKeyNote();
+    });
+    connect(brief_, &BriefPanel::briefEdited, this, [this] { refreshKeyNote(); });
+    refreshKeyNote();
 
     loadKeptDraft();
     filled_ = newSongFolder(settings_).path;
@@ -268,7 +281,9 @@ void QuickStartWizard::back() {
 
 void QuickStartWizard::keepDraft() {
     if (done_) return;
-    const std::string text = composer::quickStartToText(draft());
+    const auto d = draft();
+    if (composer::quickStartHoldsKey(d)) return;  // MG-4498: a pasted key never reaches the settings; the last draft without one stays
+    const std::string text = composer::quickStartToText(d);
     if (keptUnread_ && text == openedText_) return;  // MG-4932: nothing typed, so the draft that could not be read stays
     keptUnread_ = false;
     settings_.setValue(settingsKey(), qs(text));
@@ -276,13 +291,36 @@ void QuickStartWizard::keepDraft() {
     settings_.sync();
 }
 
+void QuickStartWizard::refreshKeyNote() {
+    const QString issue = qs(composer::quickStartKeyIssue(draft()));
+    keyNote_->setText(issue.isEmpty() ? QString() : tr("The brief cannot be kept: %1").arg(issue));
+    keyNote_->setVisible(!issue.isEmpty());
+}
+
 void QuickStartWizard::loadKeptDraft() {
     if (!settings_.contains(settingsKey())) return;
+    const std::string text = settings_.value(settingsKey()).toString().toStdString();
     std::vector<Error> overLimit;
-    auto d = composer::parseKeptQuickStart(settings_.value(settingsKey()).toString().toStdString(), overLimit);
+    auto d = composer::parseKeptQuickStart(text, overLimit);  // MG-4932: a text over its limit is read whole
+    // MG-4498: a key that an earlier version kept here is taken out, also of a draft that can't be read; the rest stays kept.
+    const std::string clean = d.ok() ? composer::quickStartToText(composer::withoutKeys(d.value())) : composer::unreadableDraftWithoutKeys(text);
+    const bool heldKey = d.ok() ? composer::quickStartHoldsKey(d.value()) : composer::unreadableDraftHoldsKey(text);
+    QString stays;
+    if (heldKey) {
+        settings_.setValue(settingsKey(), qs(clean));
+        settings_.sync();
+        // Read again: a store can keep the old value without an error, and a temporary file stands in for a damaged one that
+        // can't be written. The person reads where the key still is.
+        const QString behind = mg::qt::damagedFileBehind(settings_);
+        if (settings_.status() != QSettings::NoError || settings_.value(settingsKey()).toString() != qs(clean) || !behind.isEmpty())
+            stays = tr("The key could not be removed: %1").arg(QDir::toNativeSeparators(behind.isEmpty() ? settings_.fileName() : behind));
+        overLimit.clear();
+        d = composer::parseKeptQuickStart(clean, overLimit);  // the limit is judged without the key
+    }
+    const auto say = [&](const QString& more) { status_->setText(stays.isEmpty() || more.isEmpty() ? stays + more : stays + QLatin1Char('\n') + more); };
     if (!d.ok()) {
-        keptUnread_ = true;
-        status_->setText(tr("The kept new-song draft could not be read (%1); starting empty.").arg(qs(d.error().code)));
+        keptUnread_ = true;  // MG-4932
+        say(tr("The kept new-song draft could not be read (%1); starting empty.").arg(qs(d.error().code)));
         return;
     }
     const auto& k = d.value();
@@ -294,12 +332,14 @@ void QuickStartWizard::loadKeptDraft() {
     planNow_->setChecked(k.planNow);
     for (int i = 0; i < providers_->count(); ++i)
         if (providers_->item(i)->data(Qt::UserRole).toString() == qs(k.provider.id)) providers_->setCurrentRow(i);
-    // MG-4932: a text over its limit is back whole; the catalogue's words ask to shorten it.
-    if (!overLimit.empty()) showRefusal(qs(mg::shell::recoveryText(mg::shell::recoveryMessage(overLimit.front().code))), overLimit.front());
-    if (!registry_.find(k.provider.id) && k.provider.id != mg::ai::offlineProviderProfile().id) {
-        const QString missing = qs(mg::ai::describeMissingProfile(k.provider));
-        status_->setText(status_->text().isEmpty() ? missing : status_->text() + QLatin1Char(' ') + missing);
+    QString more;
+    if (!overLimit.empty()) {  // MG-4932: a text over its limit is back whole; the catalogue's words ask to shorten it
+        showRefusal(qs(mg::shell::recoveryText(mg::shell::recoveryMessage(overLimit.front().code))), overLimit.front());  // also sets the tooltip
+        more = status_->text();
     }
+    if (!registry_.find(k.provider.id) && k.provider.id != mg::ai::offlineProviderProfile().id)
+        more += (more.isEmpty() ? QString() : QStringLiteral(" ")) + qs(mg::ai::describeMissingProfile(k.provider));
+    say(more);  // a key that could not be removed stands first, on a line of its own
 }
 
 bool QuickStartWizard::createSong() {
@@ -308,6 +348,10 @@ bool QuickStartWizard::createSong() {
         return false;
     }
     const auto d = draft();
+    if (const auto key = composer::quickStartKeyIssue(d); !key.empty()) {  // MG-4498: also the folder's name comes from the title
+        status_->setText(qs(key) + tr(" Nothing was created."));
+        return false;
+    }
     const std::string folder = composer::proposeFolderName(d.title);
     const auto pre = composer::checkLocation(d.parent, folder, {});
     const auto check = composer::checkLocation(d.parent, folder, facts(qs(pre.path)));

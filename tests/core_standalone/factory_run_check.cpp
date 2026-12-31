@@ -673,6 +673,29 @@ MG_TEST_MAIN(factory_run_check) {
     noStop(root, arm);
     stopFromAnotherReply(root, arm);
     stopDuringReading(root, arm);
+    {  // MG-4816: no private folder for Claude Code: the same for every song, so the batch stops at the first one. Planted fault: 4816-batch-goes-on.
+        Runner a;
+        a.run = root / "private-folder";
+        a.planted.answer = [](int) {
+            return failed(FailureKind::Unsupported, "cli.private_folder", "no private folder; nothing was started");
+        };
+        RunOptions one;
+        one.jobs = 1;
+        const auto ar = a.go(arm, pool(3), one);
+        check(ar.ok() && ar.value().code == "factory.claude_check" && ar.value().state == "stopped" && a.planted.sends == 1,
+              "MG-4816: a batch without a private folder stops at its first song (" + (ar.ok() ? ar.value().code : std::string("error")) + ")");
+        check(ar.ok() && ar.value().message.find("no private folder") != std::string::npos, "MG-4816: the batch names the reason");
+    }
+    {  // MG-4816: a code repository above the common place is there for every song too. Planted fault: 4816-repository-goes-on.
+        Runner a;
+        a.run = root / "in-repository";
+        a.planted.answer = [](int) { return failed(FailureKind::PolicyRefused, "cli.cwd_in_repo", "inside a git repository; nothing was started"); };
+        RunOptions one;
+        one.jobs = 1;
+        const auto ar = a.go(arm, pool(3), one);
+        check(ar.ok() && ar.value().code == "factory.claude_check" && ar.value().state == "stopped" && a.planted.sends == 1,
+              "MG-4816: a batch below a code repository stops at its first song (" + (ar.ok() ? ar.value().code : std::string("error")) + ")");
+    }
 
     // --- arm and pool readers
     {

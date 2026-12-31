@@ -26,7 +26,7 @@ struct ClaudeCliConfig {
     std::string cliVersion;           // MG-1209: `claude --version` text from the lane (recorded, never run here)
     QString program;                  // the claude executable (or the fake's test runner)
     QStringList programPrefixArgs;    // test seam: e.g. {"fake_claude_cli"} for `mg_core_tests fake_claude_cli ...`
-    QString workRoot;                 // parent of the cell folder; empty = the system temporary folder
+    QString workRoot;                 // parent of the cell folder; empty = the private place of private_work_folder.h (MG-4816)
     int timeoutMs = 600000;           // wall clock per run
     int idleTimeoutMs = 120000;       // no output for this long stops the run
     // MG-3668: when true, a stop (time limit, idle limit, output limit, cancel) ends the child and every process it

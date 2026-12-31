@@ -9,6 +9,7 @@
 #include <set>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
@@ -123,6 +124,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     using R = Result<CommitResult>;
     if (req.engineSwaps) req.engineSwaps->clear();
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
+    if (planTextHoldsKey(req.source)) return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: a version can't be changed later
     // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
     std::optional<PlanOrigin> origin;
     if (req.planAuditId) {
@@ -310,6 +312,39 @@ std::optional<std::string> DraftBundle::get(std::string_view key) const {
     return it->second;
 }
 
+namespace {
+constexpr std::string_view kPlanTextDraftKey = "mgl.source";
+constexpr std::string_view kTextDraftKeys[] = {kPlanTextDraftKey, "composer.brief", "composer.resume"};  // the last two are JSON texts
+
+std::string draftWithoutKeys(std::string_view key, std::string_view text) { return key == kPlanTextDraftKey ? planTextWithoutKeys(text) : jsonTextWithoutKeys(text); }
+
+// True when a text of the bundle held a key.
+Result<bool> takeKeysOut(DraftBundle& bundle) {
+    bool removed = false;
+    for (const std::string_view key : kTextDraftKeys) {
+        const auto text = bundle.get(key);
+        if (!text) continue;
+        std::string clean = draftWithoutKeys(key, *text);
+        if (clean == *text) continue;
+        if (auto st = bundle.set(std::string(key), std::move(clean)); !st.ok()) return st.error();  // never longer: a key has more characters than the mark
+        removed = true;
+    }
+    return removed;
+}
+}  // namespace
+
+std::string checkpointDraftWithoutKeys(std::string draft) {
+    auto b = DraftBundle::parse(draft);
+    if (!b.ok()) return planTextWithoutKeys(draft);
+    const auto removed = takeKeysOut(b.value());
+    return removed.ok() && removed.value() ? b->dump() : draft;
+}
+
+Status draftHoldsNoKey(std::string_view key, std::string_view text) {
+    if (std::find(std::begin(kTextDraftKeys), std::end(kTextDraftKeys), key) == std::end(kTextDraftKeys) || draftWithoutKeys(key, text) == text) return okStatus();
+    return Status::fail("ws.draft.key_text", keyIssueText(key == "composer.brief" ? "song brief" : "plan text"));
+}
+
 bool typedText(const DraftBundle& bundle) {
     return std::any_of(bundle.all().begin(), bundle.all().end(), [](const auto& t) { return t.first != "session.view"; });
 }
@@ -339,6 +374,9 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
                 out.unreadable.push_back({r, bundle.error()});
                 continue;
             }
+            const auto removed = takeKeysOut(bundle.value());  // MG-5023
+            if (!removed.ok()) return removed.error();
+            out.keysRemoved = removed.value();
             out.bundle = std::move(bundle).take();
             out.record = r;
             out.first = r;
@@ -387,6 +425,8 @@ Result<std::map<std::string, CheckpointRecord>> firstRecords(WorkspaceService& s
                     blank = r.draftHash;
                     continue;
                 }
+                // MG-5023: `stored` was read without its keys. A record with the key still in its place holds the same text.
+                if (const auto removed = takeKeysOut(bundle.value()); !removed.ok()) return removed.error();
                 hash = r.draftHash;
                 for (auto key = open.begin(); key != open.end();)
                     key = bundle->get(*key) == stored.bundle.get(*key) ? std::next(key) : open.erase(key);
@@ -476,11 +516,13 @@ Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view bra
     return std::move(s.value().bundle);
 }
 
-Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch) {
+Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch, bool* keysRemoved) {
+    if (keysRemoved) *keysRemoved = false;
     auto s = storedDrafts(service, branch);
     if (!s.ok()) return s.error();
     for (const auto& u : s->unreadable)
         if (isDamageCode(u.why.code)) return u.why;
+    if (keysRemoved) *keysRemoved = s->keysRemoved;
     return std::move(s.value().bundle);
 }
 
@@ -488,6 +530,7 @@ Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view b
                                    CheckpointReason reason) {
     auto b = draftsToExtend(service, branch);
     if (!b.ok()) return b.error();
+    if (auto s = draftHoldsNoKey(key, text); !s.ok()) return s.error();
     if (auto s = b->set(std::move(key), std::move(text)); !s.ok()) return s.error();
     return service.checkpoint(branch, reason, b->dump(), Actor::user());
 }

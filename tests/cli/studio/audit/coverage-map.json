@@ -23,6 +23,7 @@
     "mcp_mgl": "MGL text tool over source text (format or register proposal); the legacy midigenesis mgl command has the file form",
     "mcp_meta": "MCP session, permission or guide tool; no counterpart outside MCP",
     "claude_code_send": "the send preview of the studio's opt-in Claude Code (subscription) route; headless runs have no Claude Code route, and proof-d record reads the route's records",
+    "claude_code_replies": "lists the answer files of the studio's opt-in Claude Code route; headless runs have no such route, and the files are plain text at the place named in docs/guides/privacy-security.md",
     "registers": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply",
     "legacy_experiment": "experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records",
     "mcp_memory": "reads the server's own title memory (MG-3609); the person uses midigenesis memory"
@@ -108,6 +109,7 @@
     "action:actionThemeLight": "none:view",
     "action:actionThemeSystem": "none:view",
     "action:actionTranscriptControls": "none:transcripts",
+    "action:actionCliKeptReplies": "none:claude_code_replies",
     "action:actionTransportLoop": "none:playback",
     "action:actionTransportToStart": "none:playback",
     "action:actionUndo": "studio:revision restore",
@@ -193,6 +195,7 @@
     "dialog:SettingsWindow": "none:settings",
     "dialog:StorageDialog": "studio:storage cleanup",
     "dialog:TakeReviewDialog": "none:playback",
+    "dialog:CliKeptRepliesDialog": "none:claude_code_replies",
     "dialog:TranscriptControlsDialog": "none:transcripts"
   },
   "legacy": {

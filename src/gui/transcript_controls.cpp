@@ -3,6 +3,7 @@
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -12,6 +13,8 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QVBoxLayout>
+
+#include "midigenesis/ai/api_verb_route.h"
 
 namespace mg::gui {
 
@@ -23,7 +26,41 @@ void describe(QWidget* w, const QString& accessibleName, const QString& descript
     w->setAccessibleName(accessibleName);
     w->setAccessibleDescription(description);
 }
+
+// Of the Claude API's folder: the title and the stored answers, which "Delete all records" does delete (MG-4776, MG-5231).
+bool goesWithTheRecords(const std::filesystem::path& file) {
+    const auto name = file.filename().native();
+    const auto starts = [&](const std::filesystem::path& s) { return name.compare(0, s.native().size(), s.native()) == 0; };
+    return name == std::filesystem::path("song.json").native() ||
+           (file.parent_path().filename() == "replies" && (starts("api-call-") || starts(".write-check")));
+}
+
+// true: a file is there, or it can't be told.
+bool holdsFile(const std::filesystem::path& folder, bool leaveOutDeleted = false) {
+    std::error_code ec;
+    if (!std::filesystem::exists(folder, ec)) return bool(ec);
+    std::filesystem::recursive_directory_iterator it(folder, ec), end;
+    for (; !ec && it != end; it.increment(ec)) {
+        const bool isFile = it->is_regular_file(ec);
+        if (ec || (isFile && !(leaveOutDeleted && goesWithTheRecords(it->path())))) return true;
+    }
+    return bool(ec);
+}
+
+QString shownPath(const std::filesystem::path& p) { return QDir::toNativeSeparators(QString::fromStdWString(p.wstring())); }
 }  // namespace
+
+RecordsOutside recordsOutsideSong(const std::filesystem::path& apiFolder, const std::filesystem::path& cliFolder, const std::string& songId) {
+    RecordsOutside out;
+    if (songId.empty()) return out;
+    const auto api = apiFolder / "projects" / mg::ai::apiroute::projectKey(songId), cli = cliFolder / "projects" / songId;
+    if (holdsFile(api, true)) out.apiFolder = shownPath(api);
+    if (holdsFile(cli)) {
+        out.cliFolder = shownPath(cli);
+        out.cliAnswers = holdsFile(cli / "provider" / "claude-cli" / "replies");
+    }
+    return out;
+}
 
 TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port, QWidget* parent) : QDialog(parent), port_(port) {
     setObjectName(QStringLiteral("transcriptControlsDialog"));
@@ -86,6 +123,13 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     records_->setAccessibleName(tr("Records of AI exchanges without text"));
     records_->setWordWrap(true);
     layout->addWidget(records_);
+    outside_ = new QLabel(this);  // MG-5040: what "Delete all records" leaves
+    outside_->setObjectName(QStringLiteral("transcriptOutsideLabel"));
+    outside_->setAccessibleName(tr("Records outside the song"));
+    outside_->setWordWrap(true);
+    outside_->setTextFormat(Qt::PlainText);
+    outside_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    layout->addWidget(outside_);
 
     auto* buttons = new QHBoxLayout();
     deleteOne_ = new QPushButton(tr("&Delete selected"), this);
@@ -103,7 +147,7 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     deleteRecords_ = new QPushButton(tr("Delete all re&cords..."), this);
     deleteRecords_->setObjectName(QStringLiteral("transcriptDeleteRecordsButton"));
     describe(deleteRecords_, tr("Delete all records of AI exchanges"),
-             tr("Asks first; removes every record and every transcript; keeps music, history, candidates and what was spent"));
+             tr("Asks first; removes every record and every transcript in the song; keeps music, history, candidates and what was spent"));
     buttons->addWidget(deleteRecords_);
     buttons->addStretch(1);
     layout->addLayout(buttons);
@@ -202,9 +246,29 @@ void TranscriptControlsDialog::refresh() {
     auto records = port_.exchangeRecords();
     recordCount_ = records.ok() ? records.value() : 0;
     records_->setText(records.ok() ? recordsText() : tr("Could not count the records of AI exchanges (%1).").arg(qs(records.error().code)));
+    const RecordsOutside o = outsideOf_ ? outsideOf_() : RecordsOutside{};
+    QStringList stay;
+    if (o.any()) stay << tr("Records outside the song stay on this computer. \"Delete all records\" does not delete them.");
+    if (!o.apiFolder.isEmpty())
+        stay << tr("Claude API: ") + o.apiFolder
+             << tr("What stays there is your consent and one record per request: time, model, cost, the place in the song and "
+                   "fingerprints, none of the words. The cost limit and the check for requests with no known end need it.");
+    if (!o.cliFolder.isEmpty())
+        stay << tr("Claude Code: ") + o.cliFolder
+             << tr("It holds one record per request.") +
+                    (o.cliAnswers ? tr(" Claude's answers are in its folder provider/claude-cli/replies as plain text. You can delete "
+                                       "that folder yourself; the song does not change.")
+                                  : QString());
+    outside_->setText(stay.join(QLatin1Char('\n')));
+    outside_->setVisible(o.any());
     empty_->setText(emptyReasonText());
     empty_->setVisible(!empty_->text().isEmpty());
     updateEnabled();
+}
+
+void TranscriptControlsDialog::setRecordsOutside(std::function<RecordsOutside()> look) {
+    outsideOf_ = std::move(look);
+    refresh();
 }
 
 void TranscriptControlsDialog::setEncryptionAvailable(bool available) {
@@ -271,17 +335,20 @@ void TranscriptControlsDialog::deleteAll() {
 void TranscriptControlsDialog::deleteRecords() {
     if (readOnly_ || recordCount_ == 0) return;
     const int transcripts = table_->rowCount();
+    const bool stay = outsideOf_ && outsideOf_().any();  // MG-5040
     if (!confirm_(tr("Delete all %1 records of AI exchanges and all %2 transcripts? The music, its history, candidates and what was "
                      "spent are kept. The song then no longer tells which AI exchange an accepted score came from. The stored answers of the "
                      "Claude API for this song are deleted too, also those you didn't use.")
                       .arg(qulonglong(recordCount_))
-                      .arg(transcripts))) {
+                      .arg(transcripts) +
+                  (stay ? tr(" The records outside the song stay; this window names their folders.") : QString()))) {
         setStatus(tr("Nothing was deleted."));
         return;
     }
     auto r = port_.removeRecords();
     if (r.ok() && recordsDeleted_) recordsDeleted_();
-    setStatus(r.ok() ? tr("%1 records and %2 transcripts were deleted.").arg(r.value()).arg(transcripts)
+    setStatus(r.ok() ? tr("%1 records and %2 transcripts were deleted.").arg(r.value()).arg(transcripts) +
+                                (stay ? tr(" The records outside the song are still there.") : QString())
                      : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
     refresh();
 }

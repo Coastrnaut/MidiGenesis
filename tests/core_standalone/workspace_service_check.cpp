@@ -366,6 +366,13 @@ int checkCommandContract() {
     CHECK(cc["ok"].asBool());
     auto cl = executeCommand(svc, makeCommand("checkpoint.latest", mg::Json(mg::JsonObject{{"branch", "main"}})), hostActor(Host::Gui));
     CHECK(cl["ok"].asBool() && cl["result"]["draft"].asString() == "MGL 1\n");
+    // MG-5023: a draft with an access key is refused, the last one stays.
+    for (const std::string& draft : {std::string("MGL 1\n# sk-ant-fake0123456789\n"), std::string(R"({"schema":"mg.studio.drafts/1","drafts":{"mgl.source":"sk-ant-fake0123456789"}})")}) {
+        auto keyed = executeCommand(svc, makeCommand("checkpoint.create", mg::Json(mg::JsonObject{{"branch", "main"}, {"reason", "timer"}, {"draft", draft}})),
+                                    hostActor(Host::Cli));
+        CHECK(!keyed["ok"].asBool() && keyed["error"]["code"].asString() == "ws.draft.key_text" && keyed.dump().find("fake0123456789") == std::string::npos);
+    }
+    CHECK(svc.latestCheckpoint("main").value()->draft == std::string("MGL 1\n"));
     // Malformed requests.
     auto noSchema = executeCommand(svc, mg::Json(mg::JsonObject{{"command", "workspace.info"}}), hostActor(Host::Cli));
     CHECK(noSchema["error"]["code"].asString() == "ws.command.schema");

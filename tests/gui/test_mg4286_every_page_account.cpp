@@ -552,6 +552,8 @@ void TestMg4286EveryPageAccount::chosenAccountUsed() {
     StudioWindow s;
     s.open(twoAccounts(kBob));
     if (QTest::currentTestFailed()) return;
+    int questions = 0;
+    s.w->models()->setAccountAsk([&questions](const QString&) { return ++questions > 0; });  // MG-5429: the person agrees to the new account
     for (const QString& who : {kBob, kAna, kStored}) {
         if (who != kBob) QVERIFY(s.w->models()->switchAccount(who == kStored ? kCredentialManager : who));
         s.requests.owners.clear();
@@ -565,6 +567,7 @@ void TestMg4286EveryPageAccount::chosenAccountUsed() {
         QVERIFY(composed > 0 && ran > composed && s.requests.count() > ran);  // each page sent
         QVERIFY2(onlyOwner(s.requests.list(), who), qPrintable(who + " chosen, billed: " + s.requests.list().join(", ")));
     }
+    QCOMPARE(questions, 2);  // one for each switch
 }
 
 MG_QTEST_MAIN(test_mg4286_every_page_account, TestMg4286EveryPageAccount)
