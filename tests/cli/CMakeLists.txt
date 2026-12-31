@@ -2476,6 +2476,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
                 "ac09_records_are_checked;recordsAreChecked" "mg_4911.ac01_upgrade_is_named;upgradeIsNamed"
                 "mg_4947.ac01_altered_steps_change_nothing;alteredStepsChangeNothing"
                 "mg_4946.ac01_library_finds_older_song;libraryFindsOlderSong"
+                "mg_5015.ac01_damage_that_stops_a_check;damageThatStopsACheck"
                 "mg_4961.ac01_damaged_not_upgraded;damagedIsNotUpgraded" "mg_4961.ac02_export_copy_removed;exportCopyIsRemoved"
                 "mg_4961.ac03_journal_stays;damagedKeepsJournal" "mg_4947.ac03_journal_stays;alteredKeepsJournal"
                 "mg_4961.ac04_export_around_damage;exportReadsAroundDamage" "mg_4961.ac05_rollback_journal_healed;leftRollbackJournalIsHealed"
