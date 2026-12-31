@@ -495,11 +495,11 @@ Status checkTakeOverStands(const fs::path& runDir, const std::vector<int>& songs
     const TakenOver note = takenOver(old);
     if (note.unreadable) return lost(shownPath(old / kTakenOverFile) + " can't be read, so it isn't known whether that folder sends the same songs", putBack(old));
     const std::string sha = planSha256(pin.value());
-    const auto mine = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& p) { return p.planSha256 == sha && isPlanOf(p, runDir); });
+    const auto mine = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& p) { return p.planSha256 == sha && isPlanOf(p, runDir) && isPlace(p.run, runDir); });
     if (mine == note.plans.end()) {
         const auto id = Json::parse(guard::look(runDir / kRunIdFile, kMaxRecordBytes).text);
         for (const auto& p : note.plans)
-            if (id.ok() && !p.runId.empty() && p.runId == id.value()["run_id"].asString() && p.planSha256 == sha)
+            if (id.ok() && !p.runId.empty() && p.runId == id.value()["run_id"].asString() && !isPlace(p.run, runDir))
                 return lost("the songs of this plan belong to the folder " + p.run + ", and this folder is a copy of it", ". Go on in that folder");
         return lost(shown + " doesn't name this plan any more, so it could send the same songs", ". Approve this plan again; then they are taken over again");
     }

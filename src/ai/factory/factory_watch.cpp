@@ -327,12 +327,13 @@ Status takeOver(const fs::path& newRun, const Json& pin, bool approvedBefore, st
     const std::string runId = id ? (*id)["run_id"].asString() : std::string();
     const std::string here = fullPlace(newRun), sha = planSha256(pin);
     if (here.empty()) return no("the full path of the new run folder can't be read" + kNotApproved);
-    const auto isMine = [&](const TakenOver::Plan& p) { return p.planSha256 == sha && isPlanOf(p, newRun); };
+    // Known by the folder, not by the plan's check sum: that one changes with the cap (`factory plan --cap-usd-eq`).
+    const auto isMine = [&](const TakenOver::Plan& p) { return isPlanOf(p, newRun); };
     // All in place already: nothing is written, not even the claim, so a folder that can only be read doesn't stop a renewal.
     std::error_code there;
     if (const TakenOver now_ = takenOver(old); !now_.unreadable && loadJson(old / kTakenOverCopy) == std::optional<Json>(now_.note) && !fs::exists(old / "consent.json", there) && !there) {
         const auto p = std::find_if(now_.plans.begin(), now_.plans.end(), isMine);
-        const std::vector<int> taken = p == now_.plans.end() || p->run != here ? std::vector<int>() : songGroupsNow(old, false).taken;
+        const std::vector<int> taken = p == now_.plans.end() || p->run != here || p->planSha256 != sha ? std::vector<int>() : songGroupsNow(old, false).taken;
         const auto wanted = from["songs"].asArray();
         if (!taken.empty() && std::all_of(wanted.begin(), wanted.end(), [&](const Json& x) { return std::count(taken.begin(), taken.end(), static_cast<int>(x.asInt())) > 0; })) return okStatus();
     }
@@ -369,8 +370,11 @@ Status takeOver(const fs::path& newRun, const Json& pin, bool approvedBefore, st
         return no(named(gone) + " of " + shown + (gone.size() == 1 ? " isn't" : " aren't") + " surely unsent any more" + kNotApproved + ". Make a new plan in a new run folder");
     // Built from what was read above, never from a second look: a note that doesn't read now must not be replaced by a new one.
     JsonArray plans = note.note["plans"].asArray();
-    if (mine) plans[static_cast<std::size_t>(entry - note.plans.begin())]["run"] = Json(here);  // it may have been moved
-    else
+    if (mine) {  // it may have been moved, or its plan has another cap
+        Json& own = plans[static_cast<std::size_t>(entry - note.plans.begin())];
+        own["run"] = Json(here);
+        own["plan_sha256"] = Json(sha);
+    } else
         plans.push_back(Json(JsonObject{{"run", Json(here)}, {"run_id", Json(runId)}, {"plan_sha256", Json(sha)}, {"songs", from["songs"]},
                                         {"at", Json(now)}, {"at_utc", Json(iso(now))}}));
     Json all = note.note.isObject() ? note.note : Json(JsonObject{{"schema", Json(kTakenOverSchema)}});
