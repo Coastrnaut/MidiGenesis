@@ -85,7 +85,8 @@ double speed), transformed (timing shifted), and counts exact 2, transformed 4.
 - A return with a rest after every note, so that every gap is twice as long: half speed fits it exactly, so it is half speed with changed
   durations, not timing shifted (FR-003).
 - A reference gap or length that can't be halved or quartered in whole ticks (481 ticks at double speed: 240.5): both ticks beside the
-  exact value count as equal to it (FR-003).
+  exact value count as equal to it (FR-003). The reason: half a tick can't be played, so with full equality no return of such a
+  reference could ever be plain double speed.
 
 ## Requirements *(mandatory)*
 
