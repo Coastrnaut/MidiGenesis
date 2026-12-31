@@ -93,7 +93,11 @@ CompareDock::CompareDock(WorkspaceSource workspace, qt::TransportService* transp
     addHost("preferences", tr("Preferences"), tr("preference feedback"),
             [](ComposerServices& s, QWidget* p) -> QWidget* { return new PreferenceFeedbackPanel(s.song, p); });
     addHost("revision", tr("Revision"), tr("revision requests"),
-            [](ComposerServices& s, QWidget* p) -> QWidget* { return new RevisionRequestPanel(s.song, p); });
+            [this](ComposerServices& s, QWidget* p) -> QWidget* {
+                auto* r = new RevisionRequestPanel(s.song, p);
+                r->setStoreOpener([this]() -> RevisionRequestPanel::StoreOpener { return workerStore_ ? workerStore_() : WorkerStore{}; });
+                return r;
+            });
     addHost("ranking", tr("Ranking"), tr("variant ranking"),
             [](ComposerServices& s, QWidget* p) -> QWidget* { return new VariantRankingPanel(s.song, p); });
 

@@ -21,6 +21,9 @@
 #include <QString>
 #include <QWidget>
 #include <functional>
+#include <memory>
+
+#include "midigenesis/core/result.h"
 
 class QComboBox;
 class QLabel;
@@ -36,6 +39,7 @@ class TransportService;
 namespace mg::ws {
 class DocumentBridge;
 class WorkspaceService;
+class WorkspaceStore;
 }
 
 namespace mg::gui {
@@ -54,6 +58,10 @@ public:
     using WorkspaceSource = std::function<ws::WorkspaceService*()>;
     CompareDock(WorkspaceSource workspace, qt::TransportService* transport, qt::MidiOutputService* midi, QWidget* parent = nullptr);
 
+    // MG-4956: how a send in the Revision tab opens the song's store on its own thread, so that its answer is stored when
+    // this dock or the song is closed first. Asked for before each send.
+    using WorkerStore = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
+    void setWorkerStore(std::function<WorkerStore()> source) { workerStore_ = std::move(source); }
     QTabWidget* tabs() const { return tabs_; }
     AbAuditionController* abController() const { return ab_; }
     // Re-reads the stored candidates (called when the dock is shown).
@@ -99,6 +107,7 @@ private:
     void setStatus(const QString& text);
 
     WorkspaceSource workspace_;
+    std::function<WorkerStore()> workerStore_;
     ComposerServicesProvider* provider_ = nullptr;
     AbAuditionController* ab_ = nullptr;
     QTabWidget* tabs_ = nullptr;
