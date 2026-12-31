@@ -107700,13 +107700,46 @@
       "spec_path": "specs/1154-mg-1154-untrusted-musical-text-and-tool-output-boundary",
       "scope": "Model text and tool output are typed allowed data only; no instruction execution or side effects; separate from MG-1080 redaction (IDEA-15, B2 band)",
       "acceptance": "`ai.untrusted_text_boundary`: planted instruction-bearing MGL comment, tool result and lyric field change no state and trigger no call; typed fields pass | Adjacent tool defenses exist; exact storage-plus-authority end-to-end test missing | instruction-bearing text in every data-only position (incl. tool results) is planted and counted; a hidden-reference-material case is not a separate planted class",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": "2026-12-11T01:26:43+00:00",
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:11:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^ai\\.untrusted_text_boundary$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -107716,7 +107749,8 @@
         "full review 2026-12-12: full review a RR18-0009 (codex-handoff-2-review:229): partial; residual to cover: Adjacent tool defenses exist; exact storage-plus-authority end-to-end test missing.; MG pending (not gated or recorded pass) || full review a RR22-0019 (codex-handoff-3-review:18): partial; residual to cover: MG pending (not gated or recorded pass) || full review research_a R-IDEA-10244 (research-a-review-12:51): partial; residual to cover: instruction-bearing text in every data-only position (incl. tool results) is planted and counted; a hidden-reference-material case is not a separate planted class",
         "Lead note 2026-12-23: The boundary test also runs the three requests Ask, Section edit and Global change (built with MG-4315): instruction-bearing track, section and MIDI names and chart comments change no state and trigger no call.",
         "Lead note 2026-12-23: Wider by research (what-each-mcp-tool-gives.md proposal 5): the server's introduction says that song text is data, and answers with song text have the field song_text_is_data. Planted: today's introduction.",
-        "The field song_text_is_data moved to MG-5371. Ask, Section edit and Global change in the boundary test moved to MG-4315 AC-10. The sentence in the introduction is on main (MG-4283). closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "The field song_text_is_data moved to MG-5371. Ask, Section edit and Global change in the boundary test moved to MG-4315 AC-10. The sentence in the introduction is on main (MG-4283). closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Two lead notes moved to MG-5371 and MG-4315 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116306,13 +116340,46 @@
       "spec_path": "specs/1283-mg-1283-same-deep-path-archive-failure-code-from-client-and-cli",
       "scope": "The same deep-path archive failure gives the same code and message class from the client and the CLI. Source group PG-60 (product, workspace archive); source keys: G-R8-10 shard2 diagnosis (cand/g-r8-10-fix a9ca8b445). Nearest: MG-355 (pass); MG-662 envelope codes. Start: owner-start",
       "acceptance": "AC-1: The planted deep-path failure gives the same code from the client and the CLI. [pass: planted deep project run through both / fail: client ws.store.permission vs CLI ws.archive.io (today)] | AC-2: The message names the path-length cause in both. [pass: same run / fail: permission wording for a path-length failure]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": "2026-12-12T17:34:26+00:00",
-      "updated_utc": "2026-12-26T06:24:20+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:11:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^cli\\.(studio_client_archive_deep_path|archive_deep_path)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -116320,7 +116387,8 @@
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 2 open boxes in checklists/tasks.md.",
         "held 2026-12-25: requirements.md has items that an outside reader found not met; the spec text is being repaired. Gate 6 (c4f3744e99, MG-1807 run 20261226T010817Z): test-product attempt 1 red (three load failures), attempt 2 on the same binaries with the agents' builds paused passed 4859/4859; not recorded from it.",
-        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate."
+        "Research 2026-12-26: record MG-3345 together with MG-1283 on one gate.",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. The four parity shards passed in windows-ci 52902340646 (2f0b813928)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -189728,13 +189796,46 @@
       "spec_path": "specs/3154-mg-3154-research-a-r-idea-41733",
       "scope": "partial residual; source research-current.tsv:1935; entry -; start -",
       "acceptance": "never-overwrite/never-delete of earlier runs and the arm/unit/seed/model index columns are not asserted",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:12:00+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(test_real_validation_connect|backlog\\.mg_3154\\..*)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -189744,7 +189845,8 @@
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): An evidence run makes its songs folder when it starts, in one step that fails if the folder is there, and takes the next number then; two runs started in the same second have two folders [planted: the folder is looked up but not made].",
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): An index row that can't be written ends the run with an error that names the song; the song file stays [planted: full disk at the index].",
         "Research 2026-12-25 (outside read, group OO, READY AFTER THESE SENTENCES): See OO.md, MG-3154, Sentences (AC-1 to AC-3, SC-002, SC-003, edge case).",
-        "The two research sentences on the product moved: same-second folder to MG-2110 AC-3 (mg_evidence) and MG-5372 AC-3 (real_validation); index failure to MG-5372 AC-1 and AC-2. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "The two research sentences on the product moved: same-second folder to MG-2110 AC-3 (mg_evidence) and MG-5372 AC-3 (real_validation); index failure to MG-5372 AC-1 and AC-2. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Two research sentences moved to MG-2110 and MG-5372 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -234801,13 +234903,46 @@
       "spec_path": "specs/4160-mg-4160-part-edits-small-faults",
       "scope": "mgl fill is refused on 4 plans whose drums have a PARAM that its engine lacks (fill.cpp:66-82); replace_motif accepts a rest only as r while plans write R, and calls it a pitch out of range (semantic.cpp:365); renaming a part changes the notes of 56 of 90 engine-made parts, because the stable mode of MG-1271 is reached only by its test (compiler.h:58)",
       "acceptance": "AC-1: fill works on those plans or names the PARAM it leaves out [planted] | AC-2: r and R are both a rest [planted] | AC-3: renaming a part keeps its notes, or the person is told before that they change and can choose the stable mode | AC-4: no committed plan changes its MIDI",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "68740bde79f5ea474f77ff8effdd6f0e89c309de",
       "started_utc": null,
-      "updated_utc": "2026-12-31T04:05:53+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T12:12:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/configure.log",
+          "log_sha256": "a08dd148b43c54962606c6124ba7713855174cdfc809b5ae2b1070d953f7a34c",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/build-release.log",
+          "log_sha256": "857f629c94084c78674d23555a04195524b4cf26477324ac187e87c3c4bc74e0",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T091106Z/test-product.log",
+          "log_sha256": "78a706ac24e7bb106cf59c5bfc4cf88332c1c16806681798432f1389d08a662d",
+          "kind": "native-windows",
+          "run_id": "20261231T091106Z",
+          "tests": "^(cli|mcp)\\.mg4160\\."
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T091106Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -234818,7 +234953,8 @@
         "Research 2026-12-25 (outside read, group XJJ, READY AFTER THESE SENTENCES): Add to help and warning: 'It keeps notes when a part is renamed, not when parts are added in front, removed or moved.'",
         "Research 2026-12-25 (outside read, group XJJ, READY AFTER THESE SENTENCES): Join 8708d2d90c, then the outside converge.",
         "Research 2026-12-25: small steps to record.",
-        "Studio: MG-5374. False warning when parts are only added, removed or moved, and the help sentence: MG-5373. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572"
+        "Studio: MG-5374. False warning when parts are only added, removed or moved, and the help sentence: MG-5373. closeout/alloc-next.md (reader a7b4), 2026-12-30, ruling 572",
+        "Recorded 2026-12-31 from gate 37 (20261231T091106Z, 68740bde79) after an independent reading: closeout/reads-low-1.md. Studio warning and help sentence moved to MG-5374 and MG-5373 (ruling 572)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273099,7 +273235,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T11:09:29+00:00",
+  "updated_utc": "2026-12-31T12:12:21+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
