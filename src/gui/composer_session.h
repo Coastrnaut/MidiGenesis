@@ -141,8 +141,9 @@ public:
     void setReplacePrompter(ReplacePrompter f) { replacePrompter_ = std::move(f); }
     // MG-611: roles whose tools the person switched off (the Roles panel's per-role tools setting).
     void setRoleToolsDisabled(std::function<std::set<std::string>()> f) { toolsDisabled_ = std::move(f); }
-    // MG-1375: the saved input limit of each role's tool loop, read at each start and resume.
-    void setRoleInputMultiples(std::function<std::map<std::string, int>()> f) { inputMultiples_ = std::move(f); }
+    // MG-1375: the saved input limit of each role's tool loop, read at each start and resume. When it can't be read, it can't be kept:
+    // no role gets a tool loop in that run, and the status says so.
+    void setRoleInputMultiples(std::function<Result<std::map<std::string, int>>()> f) { inputMultiples_ = std::move(f); }
     // MG-611: the AI song flow's adopted durable session; a role's tool loop is recorded durably on that session's task
     // of the same role (own store connection on the run's thread). Unset: loops run in memory, labelled not durable.
     void setDurableLoopSession(std::optional<ws::SessionId> s) { durableSession_ = std::move(s); }
@@ -485,7 +486,9 @@ private:
     std::shared_ptr<std::atomic<bool>> closing_ = std::make_shared<std::atomic<bool>>(false);                // MG-4103: set when the session closes; a waiting hook gives up
     // MG-611 tool use
     std::function<std::set<std::string>()> toolsDisabled_;
-    std::function<std::map<std::string, int>()> inputMultiples_;
+    std::function<Result<std::map<std::string, int>>()> inputMultiples_;
+    QString roleSettingsUnread_;  // MG-1375: said with the outcome of this run; empty = the settings were read
+    QString offlineAndToolsText() const;  // what a limit or unreadable role settings changed in this run
     // MG-327, MG-4044: other music than the run was made from; locks don't count. `token`: the version shown when it is known to
     // the caller. Without it an edit that waits counts as a change and is not stored for this question.
     bool songChangedSinceStart(const QString& token = {}) const;

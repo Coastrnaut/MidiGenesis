@@ -22,7 +22,7 @@
 - [ ] T004 [US1] In `runToolLoop` (src/ai/provider/toolloop.cpp), beside `budgeted()`: track `first` and `sent` (reported input + cache creation + cache read per turn, or `estimateInputTokensUpperBound` of that turn's request when not reported; replayed turns at their saved usage); before every send after the first, `sent + estimate(next) > maxInputMultiple * first` returns `kInputGrowthCode` (FailureKind::LimitExceeded, not retryable) with the message of data-model.md, before the journal or the provider; the MG-1101 final turn goes through the same check; set `out.inputSentTokens`
 - [ ] T005 [US1] Role configuration: validate `budget.maxLoopInputMultiple` "0 or 1..64, else `orch.roleconfig.invalid`; offline roles must keep 0"; JSON writes the key only when non-zero and accepts it when absent (keysOk list) in src/orchestration/roles/role_configuration.cpp; `roleProviderBudget` copies it
 - [ ] T006 [US1] Pass `budget.maxLoopInputMultiple` to `opts.maxInputMultiple` in `askProvider`'s tool path (src/orchestration/roles/role.cpp, where `opts.maxIterations` is set)
-- [ ] T007 [US1] Case `ac01` in tests/core_standalone/spend_guards_check.cpp: scripted mock provider (reports input 1,000, 1,000, 1,100, 1,200 ... and keeps asking for a tool), multiple 4: exactly 3 sends, failure `tool.input_growth_exceeded`, 0 sends after; no multiple: old behaviour (iteration limit); unreported usage counts at the estimate; multiple 1 sends one request; a role configuration JSON without the key round-trips byte-identically and one with 65 is refused; planted guard comparing only each turn's input with the multiple must be caught
+- [ ] T007 [US1] Case `ac01` in tests/core_standalone/spend_guards_check.cpp: scripted mock provider (reports input 1,000, 1,000, 1,100, 1,200 ... and keeps asking for a tool), multiple 4: exactly 3 sends, failure `tool.input_growth_exceeded`, 0 sends after; no multiple: old behaviour (iteration limit); unreported usage counts at the estimate; multiple 1 sends one request; a role configuration JSON without the key round-trips byte-identically and one with 65 is refused (planted, as a patch: a guard comparing only each turn's input with the multiple)
 
 ## Phase 4: User Story 2 - notes outside the request verified unchanged by content (P1)
 
@@ -36,7 +36,7 @@
 
 - [ ] T009 [P] [US3] Create include/midigenesis/workspace/estimate_overrun.h and src/workspace/estimate_overrun.cpp: `OverrunStats`, `OverrunReport`, pure `estimateOverruns(attempts)` ("comparable: dispatched && usageKnown && (Completed || FailedSent)"; excess = reported - reserved when > 0; sizes ascending; median and p95 by nearest rank ceil(p x n); mean also kept) and `estimateOverruns(ledger, sessionLabel)` (`ws.budget.no_session`); read-only; `overrunReportJson` writing `mg.budget.overruns/1`; re-run `cmake --preset windows-msvc-ninja` (sources are globbed)
 - [ ] T010 [US3] Read row `budget overruns` (`--input`, `--session`, `--json`; usage errors `studio.usage`) in src/cli/studio/studio_provider.cpp beside `budget show`, per contracts/spend-guards.md
-- [ ] T011 [US3] Case `ac03` in tests/core_standalone/spend_guards_check.cpp: planted attempt list (10 comparable, input excesses 50, 200, 1,000; output excesses chosen apart; plus open, uncertain, refused and unknown-usage attempts) equals the hand values for both dimensions; empty list gives frequency none; ledger read leaves rows byte-identical; planted mean-only report must fail the comparison
+- [ ] T011 [US3] Case `ac03` in tests/core_standalone/spend_guards_check.cpp: planted attempt list (10 comparable, input excesses 50, 200, 1,000; output excesses chosen apart; plus open, uncertain, refused and unknown-usage attempts) equals the hand values for both dimensions; empty list gives frequency none; ledger read leaves rows byte-identical (planted, as a patch: the mean in place of the median)
 - [ ] T012 [US3] CLI test tests/cli/studio/budget_overruns/ (`cli.cap_0089_budget_overruns`) on a planted workspace with mock attempts only: exit 0 JSON as expected; unknown session exit 2 `ws.budget.no_session`
 
 ## Phase 6: Polish
@@ -49,6 +49,7 @@
 - [ ] T018 [US1] Fallback code, role, sum and limit in src/orchestration/roles/role.cpp (FR-010)
 - [ ] T019 [US1] Tests from the saved configuration: `role_tool_use_check`, `savedInputLimit` in tests/cli/studio/roles/roles_check.cpp, `savedInputLimitHoldsAfterResume` in tests/gui/test_mg4765_resume_model.cpp (planted, as a patch: `roleProviderBudget` without a caller)
 - [ ] T020 [US1] The role panel keeps a saved multiple when another setting is saved (src/gui/role_config_panel.cpp)
+- [ ] T021 [US1] Mends of the outside read (2026-12-31): unreadable role settings are said (src/gui/composer_session.cpp, FR-011; `unreadableRoleSettingsAreSaid`); the sentence about the roles done offline is read in `savedInputLimitHoldsAfterResume`; the copies of wrong guards are out of spend_guards_check.cpp; written while builds were paused, not run yet
 
 ## Dependencies
 

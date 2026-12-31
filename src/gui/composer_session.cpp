@@ -879,7 +879,13 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
     auto resolve = mcp::registryToolResolver(*registry);
     policy->registryTool = [registry, resolve](const orch::RoleToolEntry& e) { return resolve(e); };
     if (toolsDisabled_) policy->disabledRoles = toolsDisabled_();
-    if (inputMultiples_) policy->inputMultiples = inputMultiples_();
+    if (inputMultiples_) {  // MG-1375
+        if (auto limits = inputMultiples_(); limits.ok()) policy->inputMultiples = std::move(limits).take();
+        else {
+            for (const auto& r : orch::builtinRoleProfiles()) policy->disabledRoles.insert(r.id);
+            roleSettingsUnread_ = tr("The saved settings of the roles could not be read: %1. So no role used musical tools in this run.").arg(q(limits.error().message));
+        }
+    }
     policy->runner = recordingRunner();  // start() gives the same one to the requests without tools, so attempts are counted once
     if (policy->runner)
         policy->loopLabel = "durably on the AI song session's task of the role, run " + runId_ +
@@ -1115,6 +1121,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         return false;
     }
     toolPolicy_.reset();
+    roleSettingsUnread_.clear();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     askAgain_ = std::make_shared<AskAgain>();
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
@@ -1442,7 +1449,7 @@ void ComposerSessionService::cancel() {
     if (!isRunning()) {
         coordinator_->run();  // records the cancellation
         finishRefresh();
-        const QString offline = offlineRolesText(offlineRoles());  // MG-4735: it stays beside changes that can still be approved
+        const QString offline = offlineAndToolsText();  // MG-4735: it stays beside changes that can still be approved
         setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them.") +
                   (offline.isEmpty() ? QString() : QLatin1Char(' ') + offline));
         persist();  // MG-1590: after the status, so a failed save is appended instead of hidden
@@ -1861,6 +1868,12 @@ QString ComposerSessionService::offlineRolesText(const std::vector<ws::SessionOf
            (same ? QString() : tr(" The log has the reason of each role.")) + tr(" It is not asked again.");
 }
 
+QString ComposerSessionService::offlineAndToolsText() const {
+    QString said = offlineRolesText(offlineRoles());
+    if (!roleSettingsUnread_.isEmpty()) said += (said.isEmpty() ? QString() : QStringLiteral(" ")) + roleSettingsUnread_;
+    return said;
+}
+
 namespace {
 QString offlineMark(bool offlineByLimit) {
     return offlineByLimit ? ComposerSessionService::tr(" | made offline: a limit stopped the request") : QString();
@@ -2005,7 +2018,7 @@ void ComposerSessionService::finishRefresh() {
     } else if (c.status() != orch::SessionStatus::Idle && notRecorded_->request) {
         setStatus(tr("The song could not record a step of the run, so nothing more was sent. ") + status_);
     }
-    if (const QString said = offlineRolesText(offlineRoles()); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
+    if (const QString said = offlineAndToolsText(); !said.isEmpty()) setStatus(status_ + QLatin1Char(' ') + said);  // MG-4735
     if (!note_.isEmpty()) {  // keep the outcome of the last decision visible
         setStatus(note_ + QLatin1Char(' ') + status_);
         note_.clear();

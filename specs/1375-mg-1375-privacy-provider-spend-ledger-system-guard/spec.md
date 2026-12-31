@@ -62,7 +62,7 @@ approvals.
   rows are not rewritten and the report is computed anew from them. (The ledger's mark needs a new id; it is unchanged here.)
 - Q: Which is the median of two sizes? → A: The lower one.
 - Q: What if the saved role settings can't be read? → A: A limit that can't be read can't be kept: in the window no role gets a
-  tool loop, each asks once; `studio role run` stops before it sends. (Decision of the engineering agent, reversible.)
+  tool loop, each asks once, and the outcome of the run says so; `studio role run` stops before it sends. (Decision of the engineering agent, reversible.)
 - Q: What does a resume do at the limit? → A: The role's stored answers are used and counted, nothing more is sent for it, and the
   role is finished by the offline engine with the reason; the run goes on. A higher multiple saved before the resume counts.
 
@@ -172,6 +172,8 @@ frequencies and size statistics match values computed by hand.
   every tool loop of the role: `studio role run`, the window's run and its resume. Saving another setting of the role keeps it.
 - **FR-010**: When the limit stops a role in a run, its record MUST carry the fallback code `budget` and name role, sum and limit,
   and the window MUST announce the offline part with that reason (MG-4735). Paid answers MUST stay in the record.
+- **FR-011**: When the saved role settings can't be read, no role MUST get a tool loop in the window's run, and the outcome of the run MUST
+  say so with the reason.
 - **FR-005**: The AC-2 guarantee MUST be checked under the ledger's test name on the existing declared-scope rule, with a
   planted count-only comparison proven to miss a content change.
 - **FR-006**: The overrun report MUST give, for input and output tokens separately: comparable attempts, overrun count,
@@ -198,7 +200,8 @@ frequencies and size statistics match values computed by hand.
   misses at least one of them.
 - **SC-003**: The overrun report's counts, frequencies, largest, median and p95 equal the hand-computed values on the
   planted ledger, for input and output.
-- **SC-004**: Each of the three planted faults makes its check fail.
+- **SC-004**: Each of the three planted faults makes its check fail. The per-turn guard and the mean-only report are kept as patches of the
+  product (plants-night.md) and were not run yet: a copy of a wrong guard inside the test proves nothing about the product.
 - **SC-005**: The checks contact no provider and spend 0 USD.
 
 ## Assumptions
