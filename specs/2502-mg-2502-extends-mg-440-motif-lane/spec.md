@@ -52,15 +52,15 @@ song order with those statuses.
 **Acceptance Scenarios**:
 
 1. **Given** the four-theme song, **When** the motif check is requested in the diagnose output, **Then** each theme appears once with status and count or reason as above.
-2. **Given** a theme whose every occurrence has an unknown relation, **Then** it is "checked" with 0 known and the unknown reasons counted by reason.
-3. **Given** a song with no stored motifs and no tags, **Then** the motif check is present and empty with the note "No stored motifs".
-4. **Given** a diagnose request without the motif check, **Then** the output is byte-identical to today's.
+2. **Given** a theme whose every occurrence has an unknown relation, **When** the motif check is requested, **Then** it is "checked" with 0 known and the unknown reasons counted by reason.
+3. **Given** a song with no stored motifs and no tags, **When** the motif check is requested, **Then** the motif check is present and empty with the note "No stored motifs".
+4. **Given** any song, **When** the diagnose output is requested without the motif check, **Then** the output is byte-identical to today's.
 5. **Given** two stored themes with the id "A", the later one with the notes of the first, and one tagged placement of "A", **When** the
    motif check is requested, **Then** both are listed in song order: the first is "checked" with 1 occurrence, the second is "skipped" with
    "an earlier theme has this id" and derived from "A" as "original" (backlog.r8_229.ac01).
 6. **Given** a four-note theme and three later themes that hold its first note, its first two notes and its first three notes, **When** the
    motif check is requested, **Then** only the three-note one is derived, as "fragment (first 3 of 4 notes)". **Given** a two-note theme that
-   moves an earlier two-note theme along the scale, **Then** it is derived from that one (backlog.r8_229.ac01).
+   moves an earlier two-note theme along the scale, **When** the motif check is requested, **Then** it is derived from that one (backlog.r8_229.ac01).
 7. **Given** a song with stored themes and tagged notes, **When** the motif check is made, **Then** the song's stored themes and notes are
    equal before and after, and nothing is stored (backlog.r8_229.ac01).
 

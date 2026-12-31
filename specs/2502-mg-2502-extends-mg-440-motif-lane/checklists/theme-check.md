@@ -12,7 +12,7 @@
 
 - [ ] **text changed 12-31, to be read again** CHK001 Are all entry fields (status, counts, skip reason, derived flag, source, relation, lineage) listed? [Completeness, Spec §FR-002, §FR-003]
 - [ ] **text changed 12-31, to be read again** CHK002 Is the full list of skip reasons closed and named? [Completeness, Spec §FR-002]
-- [x] CHK003 Is the empty-song result defined? [Completeness, Spec §US1]
+- [ ] **text changed 12-31, to be read again** CHK003 Is the empty-song result defined? [Completeness, Spec §US1]
 
 ## Requirement Clarity
 
@@ -33,7 +33,7 @@
 ## Edge Cases and Boundaries
 
 - [ ] **text changed 12-31, to be read again** CHK011 Are multiple-source matches and exact duplicates covered? [Edge Case, Spec §Edge Cases]
-- [x] CHK012 Is the all-unknown-relations theme covered? [Edge Case, Spec §US1 scenario 2]
+- [ ] **text changed 12-31, to be read again** CHK012 Is the all-unknown-relations theme covered? [Edge Case, Spec §US1 scenario 2]
 - [x] CHK013 Is replay of stored songs saved before the feature defined? [Coverage, Spec §FR-006]
 - [x] CHK014 Is it stated that the CHART, metric values and registry are untouched? [Dependency, Spec §FR-005]
 - [x] CHK015 Is the studio display marked as a split? [Scope, Spec §FR-007]
