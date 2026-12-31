@@ -171,7 +171,7 @@ fails with the fix removed (Clarifications, J4717 revision: planted names do not
    from the name, and the words are "track at position N (counted from 0)"; in chain (a) the same. (A unique such name already
    gets its cleaned sent name today, so only the duplicate discriminates.)
 5. **Given** a song with exactly one track of that name, plain names of 3 or more characters and no private mark, **When**
-   the repair turn is sent, **Then** the lines and the `track` field are unchanged from today (the sent name), so existing golden
+   the repair turn is sent, **Then** the lines and the `track` field are unchanged from today (the sent name), apart from a personal word joined with `_` (FR-012), so existing golden
    lines for that case stay as they are; only the `task` field changes (`track<i>@...`).
 6. **Given** a unique multi-word track "Song for Greta" and a window on it, **When** every attempt is sent with names withheld,
    **Then** neither `song_for_greta` nor `greta` is in the bytes in any form, and the `task` field is `track<i>@<from>-<to>`;
@@ -239,7 +239,7 @@ form maps back to the track.
 1. **Given** the planted name and policy, **When** any request naming that track is sent, **Then** the outbound bytes contain
    no prefix of 3 or more characters of the term at the cut.
 2. **Given** a listed secret that crosses the cut (byte 64 less the ` #<id>` ending), **When** the request is sent, **Then** no part of the secret is in the bytes.
-3. **Given** a name of at most 64 bytes, or no personal terms, **When** a request is sent, **Then** the bytes are unchanged
+3. **Given** a name that isn't cut, or no personal terms, **When** a request is sent, **Then** the bytes are unchanged
    from today, apart from a personal word joined with `_` (FR-012).
 4. **Given** names shared, the personal term "Greta" and a unique track named "Song_for_Greta", **When** any request naming it
    is sent, **Then** no `greta` is in the bytes by either check, and the term's placeholder stands in its place (FR-012).
@@ -399,8 +399,7 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   ("song_for_max") in free text, a title or a section label can't be told from a program word and stays. The other way round, in a
   request of a song that shares a track called exactly like the user in small letters, the program's own JSON key of that name
   (`"max":`) can't be told from the track either and is replaced; the answer gets the name back.
-- **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain,
-  apart from a personal word joined with `_` (FR-012).
+- **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent beyond FR-001 to FR-003, FR-011 and FR-012.
 
 ### Key Entities
 
@@ -421,7 +420,7 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   the scenario forbids it; each plant fails with the fix removed.
 - **SC-002**: The private-marked song gives 0 requests to the provider.
 - **SC-003**: For a song with unique plain names of 3 or more characters and no private mark, the repair lines and the
-  window request's `track` field are byte-identical to today's; the `task` field is `track<i>@<from>-<to>` for every window.
+  window request's `track` field, as the route builds them before the privacy layer, are byte-identical to today's; the `task` field is `track<i>@<from>-<to>` for every window.
 - **SC-005**: With the planted cut names (id 7, cut at 61 bytes: 70 bytes with the term at byte 56 and at
   byte 58; 62 bytes after cleaning with a control character and the term at byte 54), and with "Song_for_Greta" shared (FR-012),
   0 fragments (prefixes of 3+ characters of the term, by both checks, `_` splitting words) in the outbound bytes; the same for a listed secret across the cut; 1 of 1 model answers naming each sent form maps back to its
