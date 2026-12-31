@@ -25,6 +25,8 @@
 - After a failed scheduled tick at T, ticks before T + 1 h return "not due"; `status().nextDue` >= T + 1 h.
 - An unreadable folder named `yyyymmddThhmmssmmmZ-xxxxxxxx` with time T, newer than the newest readable scheduled backup,
   holds the next due time to T + 1 h at the earliest.
+- A date later than the tick's time holds nothing, in a folder name or in a readable manifest; the clean-up ranks such
+  backups after all others. A failed attempt's wait that ends more than 1 h after the tick's time is dropped.
 - The space rule removes a readable scheduled backup only when the readable backups' bytes are over the limit;
   unreadable folders are never removed.
 - Status sentence: "N unreadable backup folder(s) (S MB) are kept untouched." and, after a backup without history,
@@ -42,6 +44,7 @@
 | ac01 | 20 kB limit, 100 versions: written without history, says so, listed, verified, restored; 2 kB limit: refused `ws.backup.manifest`, 0 folders | no size check |
 | ac01b | read-back runs: a manifest changed at the "written" step (one byte of its label made a control character) is refused, 0 folders | no read-back |
 | ac01c_clock | failing opener + unreadable folder: 10 ticks 1 min apart, at most 1 attempt | today's due time |
+| ac01c_ahead | damaged folder, readable scheduled backup and failed attempt, each dated a year ahead: 1 backup at the next tick, 0 in the 10 after it, kept with keep = 1 | dates ahead count as recent |
 | ac01c_space | 2 readable + 1 large unreadable over the limit: both readable stay; status names the size | today's sum |
 | ac02 | 70 MiB padded manifest: listed, verified, restore-checked | only the file limit raised |
 | staging_kill | child ended at "copied": only `.staging-` left, not listed | listing dot folders |

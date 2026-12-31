@@ -128,6 +128,8 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
 - An unreadable folder whose name is not a backup name (no time in it): it never delays the schedule, but it is still
   never removed and its size is still named.
 - A later successful backup clears the one-hour wait at once; the next due time is again interval-based.
+- A folder or a readable backup is dated ahead of the clock (the clock was wrong once, or is wrong now): it doesn't hold
+  the schedule. This replaces MG-348's edge case "the clock goes backwards: no extra backup": one extra backup is made.
 - Manual and named backups made by the person are not delayed by the wait; only the schedule is.
 - Older programs reading a new backup without history: they verify it as before (the history part is optional).
 
@@ -153,6 +155,12 @@ a backup whose copy cannot be written (full disk, injected) is refused and its s
   delays the person's own backups. The wait lives in the running scheduler; after a restart FR-006 still applies.
 - **FR-006**: An unreadable folder whose name carries a backup time T MUST hold the next scheduled attempt until T + 1 hour
   at the earliest when no readable scheduled backup is newer than T.
+  A folder dated ahead of the clock holds nothing (FR-013).
+- **FR-013**: A date ahead of the clock MUST NOT count as recent: neither an unreadable folder nor a readable scheduled
+  backup with such a date may hold the next scheduled backup, nor may a wait from a failed attempt that is longer than
+  1 hour from now. The clean-up MUST treat such backups as older than all others, so that it never removes the backup
+  just made in favour of one of them; the rule that no version is lost stays. The status names the newest backup that is
+  not dated ahead, when there is one.
 - **FR-007**: The clean-up MUST never remove an unreadable folder, and the space-limit rule MUST count only readable
   backups' bytes when deciding to remove a readable backup.
 - **FR-008**: The status MUST name unreadable folders with their count and total size ("N unreadable backup folder(s)

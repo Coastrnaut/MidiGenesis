@@ -23,6 +23,13 @@ std::int64_t floorDiv(std::int64_t a, std::int64_t b) { return a / b - ((a % b !
 
 bool isScheduled(const BackupListing& l) { return l.manifest && l.manifest->reason == BackupReason::Scheduled; }
 
+// MG-4084: a date ahead of the clock was written while the clock was wrong, so it counts as older than any other date.
+bool isAhead(UtcTime t, UtcTime now) { return t.ms > now.ms; }
+bool isNewer(UtcTime a, UtcTime b, UtcTime now) {
+    if (isAhead(a, now) != isAhead(b, now)) return isAhead(b, now);
+    return a.ms > b.ms;
+}
+
 std::uint64_t folderSize(const fs::path& dir) {
     std::uint64_t n = 0;
     std::error_code ec;
@@ -84,12 +91,13 @@ RotationPlan planRotation(const RotationInput& in) {
         auto it = in.folderBytes.find(l.directory);
         return it == in.folderBytes.end() ? std::uint64_t{0} : it->second;
     };
-    // Scheduled backups with readable manifests, newest first.
+    // Scheduled backups with readable manifests, newest first; dates ahead of the clock last, so that the backup just made
+    // is never the one that goes for them (it would be made and removed again at every check).
     std::vector<const BackupListing*> scheduled;
     for (const auto& l : in.backups)
         if (isScheduled(l)) scheduled.push_back(&l);
-    std::sort(scheduled.begin(), scheduled.end(), [](const BackupListing* a, const BackupListing* b) {
-        if (a->manifest->createdAt.ms != b->manifest->createdAt.ms) return a->manifest->createdAt.ms > b->manifest->createdAt.ms;
+    std::sort(scheduled.begin(), scheduled.end(), [&](const BackupListing* a, const BackupListing* b) {
+        if (a->manifest->createdAt.ms != b->manifest->createdAt.ms) return isNewer(a->manifest->createdAt, b->manifest->createdAt, in.now);
         return a->directory > b->directory;
     });
     std::set<std::string> removed;
@@ -245,15 +253,16 @@ Status BackupScheduler::refresh(UtcTime now) {
         if (!l.manifest) {
             ++status_.invalid;
             status_.invalidBytes += bytes;
-            if (auto t = timeFromFolderName(pathToUtf8(pathFromUtf8(l.directory).filename())); t && (!newestUnreadable || t->ms > newestUnreadable->ms))
+            if (auto t = timeFromFolderName(pathToUtf8(pathFromUtf8(l.directory).filename())); t && !isAhead(*t, now) && (!newestUnreadable || t->ms > newestUnreadable->ms))
                 newestUnreadable = t;
             continue;
         }
-        if (!newestAny || l.manifest->createdAt.ms > newestAny->ms) {
+        if (!newestAny || isNewer(l.manifest->createdAt, *newestAny, now)) {
             newestAny = l.manifest->createdAt;
             newestAnyId = l.manifest->backupId;
         }
-        if (l.manifest->reason == BackupReason::Scheduled && (!newestScheduled_ || l.manifest->createdAt.ms > newestScheduled_->ms))
+        if (l.manifest->reason == BackupReason::Scheduled && !isAhead(l.manifest->createdAt, now) &&
+            (!newestScheduled_ || l.manifest->createdAt.ms > newestScheduled_->ms))
             newestScheduled_ = l.manifest->createdAt;
     }
     if (!status_.lastSuccessAt && newestAny) {
@@ -266,7 +275,8 @@ Status BackupScheduler::refresh(UtcTime now) {
     else {
         UtcTime due = newestScheduled_ ? UtcTime{newestScheduled_->ms + policy_.intervalHours * kHourMs} : now;
         // MG-4084: a failed attempt, or an unreadable folder newer than the newest readable scheduled backup, holds the
-        // next attempt for kBackupRetryHours (not the next 60-second check).
+        // next attempt for kBackupRetryHours (not the next 60-second check). A wait longer than that: the clock was set back.
+        if (retryNotBefore_ && retryNotBefore_->ms > now.ms + kBackupRetryHours * kHourMs) retryNotBefore_.reset();
         if (retryNotBefore_ && retryNotBefore_->ms > due.ms) due = *retryNotBefore_;
         if (newestUnreadable && (!newestScheduled_ || newestUnreadable->ms > newestScheduled_->ms)) {
             const UtcTime held{newestUnreadable->ms + kBackupRetryHours * kHourMs};

@@ -269,7 +269,7 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(mg4084_backup_manifest PRIVATE mg_core mg_workspace_qt Qt6::Core)
     mg_apply_flags(mg4084_backup_manifest)
     target_compile_definitions(mg4084_backup_manifest PRIVATE MG4084_PROBE="$<TARGET_FILE:mg_qt_tests>")
-    foreach(_mg_case ac01 ac01b ac01c_clock ac01c_space ac02 staging_kill disk_full)
+    foreach(_mg_case ac01 ac01b ac01c_clock ac01c_ahead ac01c_space ac02 staging_kill disk_full)
         add_test(NAME backlog.mg4084.${_mg_case} COMMAND mg_qt_tests mg4084_backup_manifest ${_mg_case})
         set_tests_properties(backlog.mg4084.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4084_backup_manifest ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

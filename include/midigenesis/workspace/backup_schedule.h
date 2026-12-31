@@ -60,7 +60,7 @@ struct RotationInput {
     std::map<std::string, std::uint64_t> folderBytes;  // by directory
     std::set<std::string> liveRevisions;               // version ids of the live song
     BackupPolicy policy;
-    UtcTime now;  // MG-2180: planning time for tier ages (the scheduler's tick time); unused without tiers
+    UtcTime now;  // MG-2180: planning time for tier ages (the scheduler's tick time); MG-4084: dates ahead of it count as the oldest
 };
 struct RotationPlan {
     std::vector<std::string> remove;  // directories, oldest first

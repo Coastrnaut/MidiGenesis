@@ -8,6 +8,9 @@
 // ac01c_clock: a failing scheduled backup next to an unreadable folder: 10 checks one minute apart make at most 1
 //              attempt, and the next due time is 1 hour later; an unreadable folder named a minute ago holds the
 //              schedule for an hour.
+// ac01c_ahead: a damaged folder and a readable scheduled backup, each dated a year ahead of the clock: the next check makes
+//              a backup, it stays (also with keep = 1), the ten checks after it make none; a failed try from the time when
+//              the clock was ahead doesn't hold the next one.
 // ac01c_space: two readable scheduled backups and one large unreadable folder, together over the space limit: both
 //              readable backups stay; the status names the unreadable folders with their size.
 // ac02:        a valid backup manifest of 70 MiB is listed, verified and checked for restore; one over 256 MiB is
@@ -28,6 +31,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/fs.h"
@@ -253,6 +257,92 @@ int caseAc01cClock(const QString& tmp) {
     return 0;
 }
 
+int caseAc01cAhead(const QString& tmp) {
+    auto store = songWith(utf8(tmp + "/song.sqlite"), 2);
+    CHECK_OK(store);
+    const UtcTime t0{1798761600000};  // 2027-01-01 00:00 UTC
+    const UtcTime ahead{t0.ms + 365 * 24 * kHourMs};
+    BackupPolicy policy;
+    policy.keepScheduled = 1;
+    // One backup at the first check, none in the ten checks after it, and the one made is still there.
+    const auto oneBackup = [&]() -> int {
+        auto sched = BackupScheduler::create(*store.value(), sqliteStoreOpener(), policy);
+        CHECK_OK(sched);
+        auto first = sched->tick(t0);
+        CHECK_OK(first);
+        CHECK(first.value().has_value());
+        for (int i = 1; i <= 10; ++i) {
+            auto r = sched->tick(UtcTime{t0.ms + i * kMinuteMs});
+            CHECK_OK(r);
+            CHECK(!r.value().has_value());
+        }
+        CHECK(!sched->status().lastFailure);
+        CHECK(sched->status().nextDue && sched->status().nextDue->ms == t0.ms + 24 * kHourMs);
+        auto listed = listBackups(policy.root);
+        CHECK_OK(listed);
+        bool there = false;
+        for (const auto& l : listed.value()) there = there || (l.manifest && l.manifest->backupId == first.value()->manifest.backupId);
+        CHECK(there);
+        // After a restart the status names the backup just made, not the one dated a year ahead.
+        auto again = BackupScheduler::create(*store.value(), sqliteStoreOpener(), policy);
+        CHECK_OK(again);
+        CHECK_OK(again->refresh(UtcTime{t0.ms + kHourMs}));
+        CHECK(again->status().lastSuccessAt && again->status().lastSuccessAt->ms == t0.ms);
+        return 0;
+    };
+
+    policy.root = utf8(tmp + "/damaged");
+    const std::string damaged = policy.root + "/" + backupFolderName(ahead, 0xdeadbeefu);
+    CHECK(QDir().mkpath(QString::fromStdString(damaged)));
+    CHECK(writeFile(manifestPath(damaged), "{ not a manifest"));
+    if (oneBackup() != 0) return 1;
+    CHECK(fs::exists(mg::pathFromUtf8(damaged)));  // never removed
+
+    policy.root = utf8(tmp + "/readable");
+    {
+        auto then = BackupScheduler::create(*store.value(), sqliteStoreOpener(), policy);
+        CHECK_OK(then);
+        auto r = then->tick(ahead);  // made while the clock was a year ahead
+        CHECK_OK(r);
+        CHECK(r.value().has_value());
+    }
+    if (oneBackup() != 0) return 1;
+
+    // The same with retention tiers: both dates fall into one interval, and the backup just made stays.
+    RotationInput in;
+    in.policy.tiers = {{48, 48}};
+    in.now = UtcTime{(t0.ms / (48 * kHourMs)) * 48 * kHourMs + kHourMs};
+    in.liveRevisions = {"v1"};
+    for (const auto& [dir, ms] : {std::pair{"r/now", in.now.ms}, std::pair{"r/ahead", in.now.ms + kHourMs}}) {
+        BackupListing l;
+        l.directory = dir;
+        l.manifest.emplace();
+        l.manifest->createdAt = UtcTime{ms};
+        l.manifest->reason = BackupReason::Scheduled;
+        l.manifest->snapshot.revisions = {"v1"};
+        in.backups.push_back(l);
+    }
+    CHECK(planRotation(in).remove == std::vector<std::string>{"r/ahead"});
+
+    // A try that failed while the clock was ahead, then the clock is set right in the same program.
+    policy.root = utf8(tmp + "/failed");
+    bool fail = true;
+    StoreOpener opener = [&](const std::string& path, bool readOnly) -> mg::Result<std::unique_ptr<WorkspaceStore>> {
+        if (fail) return mg::Result<std::unique_ptr<WorkspaceStore>>::fail("ws.store.io", "test: the copy cannot be opened");
+        return sqliteStoreOpener()(path, readOnly);
+    };
+    auto sched = BackupScheduler::create(*store.value(), opener, policy);
+    CHECK_OK(sched);
+    CHECK(!sched->tick(ahead).ok());
+    fail = false;
+    auto right = sched->tick(t0);
+    CHECK_OK(right);
+    CHECK(right.value().has_value());
+    std::printf("mg4084_backup_manifest ac01c_ahead: OK dated a year ahead, damaged and readable: 1 backup at the next check, "
+                "0 in the 10 checks after it, kept with keep = 1; a failed try from that time holds nothing\n");
+    return 0;
+}
+
 BackupListing readableScheduled(const std::string& dir, std::int64_t ms, const std::string& rev) {
     BackupListing l;
     l.directory = dir;
@@ -413,7 +503,7 @@ int caseDiskFull(const QString& tmp) {
 MG_TEST_MAIN_ARGS(mg4084_backup_manifest, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 2) {
-        std::fprintf(stderr, "usage: mg4084_backup_manifest ac01|ac01b|ac01c_clock|ac01c_space|ac02|staging_kill|disk_full\n");
+        std::fprintf(stderr, "usage: mg4084_backup_manifest ac01|ac01b|ac01c_clock|ac01c_ahead|ac01c_space|ac02|staging_kill|disk_full\n");
         return 2;
     }
     const std::string c = argv[1];
@@ -423,6 +513,7 @@ MG_TEST_MAIN_ARGS(mg4084_backup_manifest, int argc, char** argv) {
     if (c == "ac01") return caseAc01(dir.path());
     if (c == "ac01b") return caseAc01b(dir.path());
     if (c == "ac01c_clock") return caseAc01cClock(dir.path());
+    if (c == "ac01c_ahead") return caseAc01cAhead(dir.path());
     if (c == "ac01c_space") return caseAc01cSpace(dir.path());
     if (c == "ac02") return caseAc02(dir.path());
     if (c == "staging_kill") return caseStagingKill(dir.path());
