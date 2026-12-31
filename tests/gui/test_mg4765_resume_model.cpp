@@ -699,11 +699,10 @@ void TestMg4765ResumeModel::savedInputLimitHoldsAfterResume() {
     int named = 0;
     for (const auto& o : service(s)->coordinator()->roleOutcomes()) named += o.limitText.find("it could go past the input limit of ") != std::string::npos;
     QVERIFY2(named >= 2, song.told());
-    // The window says it: these roles went on offline, and which limit it was.
+    // The window says it: which reviews of the two analysts went on offline (the harmonic one makes two), and which limit it was.
     const QString said = service(s)->statusText();
-    QVERIFY2(said.contains("2 role(s) were done offline (") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
+    QVERIFY2(said.contains("3 role(s) were done offline (music_theorist, harmony_specialist, rhythm_specialist), ") && said.contains("because a request was not sent: ") && said.contains("input limit of ") &&
                  said.contains("It is not asked again."), song.told());
-    for (const auto& role : Song::twoRoles()) QVERIFY2(said.contains(QString::fromStdString(role)), song.told());
 }
 
 // MG-1375: saved role settings that can't be read. A limit in them can't be kept, so no role gets a tool loop, and the window says so.

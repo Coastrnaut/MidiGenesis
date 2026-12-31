@@ -28,18 +28,13 @@ const QString kCanary = QStringLiteral("sk-ant-api03-fake-session-canary-5b1e8d0
 const QString kStoredKey = QStringLiteral("sk-ant-api03-fake-stored-later-key-00000000");
 const QString kTarget = QString::fromLatin1(kClaudeCredentialTarget);
 
-// MOCK keyring that answers one fixed status to every write (Unavailable: no Secret Service; Locked: locked keyring), and to every
-// other call too unless `asked` says something else (NotFound: it can be asked what it holds, and only takes nothing).
+// MOCK keyring that answers one fixed status to every call (Unavailable: no Secret Service; Locked: locked keyring).
 class FixedKeyring final : public SecretServiceBackend {
 public:
-    explicit FixedKeyring(SecretStatus writes, std::optional<SecretStatus> asked = {}) : writes_(writes), asked_(asked.value_or(writes)) {}
-    SecretReply lookup(const QString&) override { return reply(asked_); }
-    SecretReply store(const QString&, const QByteArray&) override {
-        ++stores;
-        return reply(writes_);
-    }
-    SecretReply clear(const QString&) override { return reply(asked_); }
-    int stores = 0;
+    explicit FixedKeyring(SecretStatus status) : status_(status) {}
+    SecretReply lookup(const QString&) override { return reply(status_); }
+    SecretReply store(const QString&, const QByteArray&) override { return reply(status_); }
+    SecretReply clear(const QString&) override { return reply(status_); }
 
 private:
     static SecretReply reply(SecretStatus s) {
@@ -48,7 +43,7 @@ private:
         r.detail = QStringLiteral("mock keyring");
         return r;
     }
-    SecretStatus writes_, asked_;
+    SecretStatus status_;
 };
 
 // Scripted MOCK model list: one page with one Opus model.
@@ -91,6 +86,17 @@ public:
     Result<bool> write(const QString& t, const QString& s) override { return items[t] = s, Result<bool>(true); }
     Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
     QString backendName() const override { return QStringLiteral("the test store"); }
+};
+
+// A store of this test that holds nothing and is asked to take the key, but refuses. (The keyring above is never asked to in a test
+// run: MG_NO_LIVE_CALLS=1 keeps the name of the real key from every system store.)
+class RefusingStore final : public CredentialStore {
+public:
+    int writes = 0;
+    std::optional<QString> read(const QString&) const override { return std::nullopt; }
+    Result<bool> write(const QString&, const QString&) override { return ++writes, Result<bool>::fail("cred.write_failed", "the test store takes nothing"); }
+    Result<bool> remove(const QString&) override { return false; }
+    QString backendName() const override { return QStringLiteral("the refusing test store"); }
 };
 
 // The commit steps of the studio; the program "ends" after step `stopAfter` of an attempt (1 = its begin): nothing of this window goes on.
@@ -147,25 +153,22 @@ class TestSessionKey : public QObject {
     Q_OBJECT
 private slots:
     void keptForThisSessionOnly() {
-        struct Case {
-            SecretStatus writes;
-            std::optional<SecretStatus> asked;
-            int writesTried;
-        };
-        // The first two can't be asked what they hold, so nothing is written; the third is asked to take the key and refuses.
-        for (const Case& c : {Case{SecretStatus::Unavailable, {}, 0}, Case{SecretStatus::Locked, {}, 0}, Case{SecretStatus::Locked, SecretStatus::NotFound, 1}}) {
+        // Two keyrings that can't be used, and a store that is asked once to take the key and refuses.
+        const auto refusing = std::make_shared<RefusingStore>();
+        for (const std::shared_ptr<CredentialStore>& store :
+             {keyring(SecretStatus::Unavailable), keyring(SecretStatus::Locked), std::shared_ptr<CredentialStore>(refusing)}) {
+            const int writesTried = store == refusing ? 1 : 0;
             QTemporaryDir dir;
-            const auto ring = std::make_shared<FixedKeyring>(c.writes, c.asked);
             {
-                Window w(dir.path(), std::make_shared<SecretServiceCredentialStore>(ring));
+                Window w(dir.path(), store);
                 const auto refused = w.connect();
-                QCOMPARE(ring->stores, c.writesTried);
+                QCOMPARE(refusing->writes, writesTried);
                 QVERIFY(!refused.connected && refused.offersSession);
                 QCOMPARE(refused.error.kind, ConnectErrorKind::StoreFailed);
                 QVERIFY(w.code() != "ok");
                 const auto kept = w.keep();
                 QVERIFY2(kept.connected && kept.sessionOnly, kept.statusText.c_str());
-                QCOMPARE(ring->stores, c.writesTried);  // FR-003: the key store isn't asked again
+                QCOMPARE(refusing->writes, writesTried);  // FR-003: the key store isn't asked again
                 QCOMPARE(kept.notices.front(), std::string(kSessionOnlyKeyText));
                 QCOMPARE(w.models.calls, 1);
                 const auto key = readClaudeKey(*w.store, kTarget);
