@@ -347,7 +347,14 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
                                                                 dlg.exec();
                                                                 return dlg.chosenScope();
                                                             }))
+    {
         setConnectionFlow(makeStudioConnectionFlow(ai));
+        // MG-2576 (T015): the settings AI section starts the same connect flow as File > Connect AI.
+        if (auto* wiring = w_->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly))
+            wiring->setConnectAi([self = QPointer<StudioShell>(this)] {
+                if (self) (void)self->connectAi(mg::ai::ConnectEntry::SettingsAiSection);
+            });
+    }
     // MG-402: automatic folding follows the window size (debounced: one check after a resize settles).
     fitTimer_ = new QTimer(this);
     fitTimer_->setSingleShot(true);
@@ -2270,11 +2277,14 @@ QString StudioShell::newSongFolder() const {
     return mg::gui::newSongFolder(*settings()).path;
 }
 
-bool StudioShell::connectAi() {
+bool StudioShell::connectAi(mg::ai::ConnectEntry entry) {
     if (!flow_) return false;
+    const bool refused = flow_->running();  // MG-2576: the running flow keeps the name of the button that started it
+    if (StudioAiConnection* ai = aiConnection(); ai && !refused) ai->setConnectEntry(entry);
     QPointer<StudioShell> self(this);
-    flow_->start(w_, *offer_, [self](const ConnectionOutcome& o) {
+    flow_->start(w_, *offer_, [self, refused](const ConnectionOutcome& o) {
         if (!self) return;
+        if (StudioAiConnection* ai = self->aiConnection(); ai && !refused) ai->setConnectEntry(mg::ai::ConnectEntry::FileConnectAi);  // for the start screen
         auto& p = *self->offer_;
         auto post = [self](const QString& text, bool assertive) {
             self->w_->statusBar()->showMessage(text);

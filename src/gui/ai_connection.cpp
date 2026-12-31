@@ -275,7 +275,7 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
 }
 
 mg::ai::ConnectFlow StudioAiConnection::planConnectFlow(const std::optional<mg::ai::DetectedLocal>& detected) {
-    lastConnectFlow_ = mg::ai::connectFlowSteps(mg::ai::ConnectEntry::FileConnectAi, detected);
+    lastConnectFlow_ = mg::ai::connectFlowSteps(connectEntry_, detected);
     return lastConnectFlow_;
 }
 
@@ -1150,6 +1150,7 @@ class StudioConnectionFlow final : public QObject, public AiConnectionFlow {
 public:
     explicit StudioConnectionFlow(StudioAiConnection* c) : c_(c) {}
     QString name() const override { return QStringLiteral("studio"); }
+    bool running() const override { return done_ != nullptr; }
 
     void start(QWidget* parent, mg::ai::OnlineOfferPolicy& policy, std::function<void(const ConnectionOutcome&)> done) override {
         if (done_ || !c_) {  // one connection at a time; a second start reports Cancelled at once

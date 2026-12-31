@@ -214,7 +214,8 @@ ws::ProviderBudgetLedger ledgerFor(Invocation& inv) {
     return inv.ids ? ws::ProviderBudgetLedger(inv.service.store(), *inv.ids, clock) : ws::ProviderBudgetLedger(inv.service.store());
 }
 
-ws::ReservationRequest reservationFor(const ai::StructuredRequest& req, const std::string& session, const std::string& cls) {
+// `retained`: the tokens of the context that the provider keeps for this conversation (--retained-tokens, MG-2529).
+ws::ReservationRequest reservationFor(const ai::StructuredRequest& req, const std::string& session, const std::string& cls, std::int64_t retained) {
     ws::ReservationRequest r;
     r.sessionLabel = session;
     r.role = "studio";
@@ -222,6 +223,7 @@ ws::ReservationRequest reservationFor(const ai::StructuredRequest& req, const st
     r.model = req.model.substr(0, 128);
     r.inputTokens = ai::estimateInputTokensUpperBound(req);
     r.outputTokens = req.maxTokens;
+    r.retainedContextTokens = retained;
     r.costMicros = 0;  // mock and replay: 0 USD
     return r;
 }
@@ -477,7 +479,7 @@ std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p,
                            "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
     // 2. budget admission (read-only: the ledger's own rule)
     auto ledger = ledgerFor(inv);
-    auto adm = admission(ledger, reservationFor(req, session, p.providerClass));
+    auto adm = admission(ledger, reservationFor(req, session, p.providerClass, 0));
     if (!adm.ok()) return refused("budget_refused", adm.error().code, adm.error().message);
     if (adm->outcome == "no_session") return refused("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
     if (adm->outcome == "refused") return refused("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
@@ -485,7 +487,8 @@ std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p,
 }
 
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
-                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
+                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError,
+                                        std::int64_t retainedTokens) {
     using RD = Result<DispatchResult>;
     DispatchResult out;
     Json& m = out.manifest;
@@ -494,6 +497,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["network_objects"] = 0;
     m["transport_source"] = kTransportSource;
     if (p.provider) {
+        if (retainedTokens > 0) m["retained_context_tokens"] = retainedTokens;
         Json declared = Json::array();
         for (const auto& d : declaredCategories) declared.push(Json(d));
         m["declared_categories"] = declared;
@@ -514,7 +518,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     // 1. consent for the class scope, 2. budget admission (MG-1379: one read-only check, shared with studio song create)
     if (auto no = launchRefusal(inv, p, req, session)) return fail(no->outcome.c_str(), no->error.code, no->error.message);
     auto ledger = ledgerFor(inv);
-    const auto reservation = reservationFor(req, session, p.providerClass);
+    const auto reservation = reservationFor(req, session, p.providerClass, retainedTokens);
     if (inv.dryRun) {
         m["outcome"] = "would_send";
         return out;
@@ -687,7 +691,8 @@ R cmdProviderSend(Invocation& inv) {
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
     std::string received;
-    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
+    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received,
+                              inv.params["retained_tokens"].asInt(0));
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
@@ -1121,7 +1126,7 @@ R cmdBudgetCheck(Invocation& inv) {
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
     const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
-    const auto reservation = reservationFor(req, session, cls);
+    const auto reservation = reservationFor(req, session, cls, inv.params["retained_tokens"].asInt(0));
     auto ledger = ledgerFor(inv);
     const int calls = inv.params["calls"].isInt() ? static_cast<int>(inv.params["calls"].asInt()) : 1;
     if (calls < 1 || calls > ws::kMaxPlanCalls) return failJ("studio.usage.limits", "--calls must be between 1 and 10000");
@@ -1132,6 +1137,7 @@ R cmdBudgetCheck(Invocation& inv) {
     j["session"] = session;
     Json res = Json::object();
     res["input_tokens"] = Json(reservation.inputTokens);
+    if (reservation.retainedContextTokens > 0) res["retained_context_tokens"] = Json(reservation.retainedContextTokens);
     res["output_tokens"] = Json(reservation.outputTokens);
     res["cost_usd"] = 0;
     j["reservation"] = res;
@@ -1344,7 +1350,8 @@ const char* kManifestProps = R"js("format": {"type": "string"}, "version": {"typ
     "cut": {"type": "boolean", "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)"},
     "fence_removed": {"type": "boolean", "description": "MG-4205: one code fence around the JSON object was taken off"},
     "received_bytes": {"type": "integer", "minimum": 0, "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)"},
-    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"})js";
+    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"},
+    "retained_context_tokens": {"type": "integer", "minimum": 1, "description": "the kept context that was counted as input; only with --retained-tokens"})js";
 
 CatalogInfo info(const char* params, const std::string& output, const char* side, std::vector<CatalogExample> examples,
                  std::vector<std::string> outcomes = {}) {
@@ -1422,6 +1429,7 @@ void addProviderCommands(Registry& r) {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
                        "model": {"type": "string", "minLength": 1, "maxLength": 128, "description": "model label of the request, default studio-cli"},
                        "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096, "description": "maximum output tokens, default 256"},
+                       "retained_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000, "description": "tokens of the conversation that the provider keeps; they count as input, default 0"},
                        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "run manifest file outside the project"},
                        "overwrite": {"type": "boolean", "description": "replace an existing manifest file"}}})",
                              std::string(R"({"type": "object", "required": ["format", "version", "provider_class", "provider", "is_mock", "live",
@@ -1545,7 +1553,8 @@ void addProviderCommands(Registry& r) {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
                        "model": {"type": "string", "minLength": 1, "maxLength": 128},
                        "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096},
-                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1; read-only eligibility"}}})",
+                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1; read-only eligibility"},
+                       "retained_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000, "description": "tokens of the conversation that the provider keeps; they count as input, default 0"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
                        "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
                        "reservation": {"type": "object"},

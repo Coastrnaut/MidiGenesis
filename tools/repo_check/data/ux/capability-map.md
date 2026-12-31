@@ -1664,6 +1664,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliPreviewStop` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: stops a running send (the attempt still counts) |
 | `cliPreviewCancel` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: closes without sending (default button) |
 | `aiPrivacySummary` | control | AI settings window, what is sent and to whom group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: read-only summary text (recipient, sent, not sent, limits, retention) |
+| `aiConnectAi` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-2576: the same connection flow as File > Connect AI... (asks before it looks for a local model on this computer) |
 | `aiKeyReplace` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: stores the pasted key after the shape check |
 | `aiKeyTest` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: checks the stored key through the MG-587 key check; says "untested" without one |
 | `aiKeyRemove` | control | AI settings window, Claude API key group | Global | Both | Status bar > AI settings, then Tab | 1 | MG-591: deletes the credential and confirms it is gone |

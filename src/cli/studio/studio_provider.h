@@ -91,7 +91,8 @@ std::string cutReplyNote(const Json& received);
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& provider, const ai::StructuredRequest& req,
                                         const std::string& sessionLabel, Json* manifestOnError,
                                         const std::vector<std::string>& declaredCategories = {"system", "user_text"},
-                                        std::string* receivedOnError = nullptr);
+                                        std::string* receivedOnError = nullptr,
+                                        std::int64_t retainedTokens = 0);  // MG-2529: context that the provider keeps
 
 // MG-1281: the content categories of a request, in request order, as [{category, text}]: system, user_text,
 // tool_results, assistant_text, tool_calls, tool_definitions, output_schema. Empty texts add no entry.

@@ -73,7 +73,7 @@ endforeach()
 mg_test_program(mg_core_tests budget_uncertainty_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_uncertainty/budget_uncertainty_check.cpp")
 target_link_libraries(budget_uncertainty_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(budget_uncertainty_check)
-add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check)
+add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check "${_mg685_fx}/ok.mock.json")
 set_tests_properties(cli.r8_256_budget_uncertainty PROPERTIES PASS_REGULAR_EXPRESSION "budget_uncertainty_check: OK" TIMEOUT 300)
 
 # MG-1375 (CAP-0089 AC-3): budget overruns reads the estimate overruns of a session (reads only, sends nothing).
