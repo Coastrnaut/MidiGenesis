@@ -15,6 +15,8 @@ ticked by hand from the implementer's own logs.
   this case, before and after. No other command returns the code: the MCP host writes it to its log and ends with 2, the window shows it.
   Not built yet.
 
+## Phase 2: User Story 1 - The record is kept before the send (P1)
+
 - [x] T002 [US1] Extend case 9 of tests/cli/studio/critique/critique_local_ws_check.cpp: with `--send-rights-confirmed`, the folder of (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4616-plants-run-2026-12-24/)
   the scratch `MIDIGENESIS_CONSENT_STORE` holds send-rights.jsonl with one new line naming this song (`song_key`) and route
   `local:qwen`. "Before" is measured when the request arrives: a slot on the stand-in's `QTcpServer::newConnection`
