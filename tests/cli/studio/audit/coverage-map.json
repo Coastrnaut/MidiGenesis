@@ -281,6 +281,7 @@
     "midigenesis presets": "legacy:legacy_info",
     "midigenesis preview": "legacy:legacy_file",
     "midigenesis render": "planned:MG-3783",
+    "midigenesis replies": "legacy:legacy_lab",
     "midigenesis reproduce": "legacy:legacy_file",
     "midigenesis restyle": "legacy:legacy_file",
     "midigenesis review-stdio check": "legacy:legacy_lab",
