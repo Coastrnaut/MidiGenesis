@@ -19,6 +19,10 @@ all others are MG-1338 part 1. AC-4 tasks start only once MG-1336's `journalRequ
 **Interface changes**: `studio budget show` gains `diagnostics`; `real_validation spend-total` gains held lists and
 ring attribution fields; split: new `factory song-cost` (`mg.factory.song_cost/1`).
 
+**2026-12-31**: T002 and T003 swap their checks (spec.md, session 2026-12-31): `ac01` runs `ac1`, registered beside `backlog.rr19_0014.ac01` in
+tests/core/CMakeLists.txt; `ac05` runs `host`, registered in tests/cli/CMakeLists.txt. T010 and T011: the test runs in `mg_qt_tests`. T012 to
+T015 are MG-4019. The boxes stay open until a reader or a test log answers for them.
+
 ## Phase 1: Setup
 
 - [ ] T001 Confirm on main: MG-3080's `mg3080_audit_cost_check` (tests/core/CMakeLists.txt:2525-2529, sub-cases `ac1` and `host`) and MG-1336's `journalRequestDetails` in include/midigenesis/ai/budget_journal.h; if MG-1336 is missing, do part 1 without Phase 4 (US3) and report it
