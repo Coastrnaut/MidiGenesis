@@ -15,7 +15,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Playable and missing
 
-- [x] CHK005 - Is "last playable section" defined by a stated completeness rule and its absence case? [Clarity, Spec §FR-003, US1]
+- [ ] CHK005 - Is "last playable section" defined by a stated completeness rule and its absence case? [Clarity, Spec §FR-003, US1] (opened on 2026-12-31: story 1 and the edge case about an earlier section with a gap were changed)
 - [ ] CHK006 - Is "missing coverage" defined (which parts, which fields, which order)? [Clarity, Spec §FR-003, Clarifications] (opened on 2026-12-31: a part with nothing to write is now excluded, and so are parts not asked for after a declined request)
 - [ ] CHK007 - Is it stated how parts refused for other reasons are treated? [Consistency, Clarifications] (opened on 2026-12-31: the case of a declined request was added to FR-003)
 
@@ -23,7 +23,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 - [x] CHK008 - Is byte-identity required for reports without a cancel, time stops included? [Completeness, Spec §FR-005]
 - [ ] CHK009 - Is "nothing is resent" and "main never changes" stated? [Completeness, Spec §FR-004, Edge Cases] (opened on 2026-12-31: FR-004 was changed, and the rule for repairs of a sent part is newer than the tick)
-- [x] CHK010 - Is the review-skip note after a cancel defined? [Clarity, Spec §FR-004]
+- [ ] CHK010 - Is the review-skip note after a cancel defined? [Clarity, Spec §FR-004] (opened on 2026-12-31: FR-004 was changed: a cancel during the review has a note of its own)
 
 ## Acceptance criteria
 

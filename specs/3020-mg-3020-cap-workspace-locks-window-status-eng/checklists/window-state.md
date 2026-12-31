@@ -8,7 +8,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## State rule
 
-- [x] CHK001 - Are the three states defined so that every window gets exactly one? [Completeness, Spec §FR-001, §FR-002]
+- [ ] CHK001 - Are the three states defined so that every window gets exactly one? [Completeness, Spec §FR-001, §FR-002] (opened on 2026-12-31: there is a fourth state now, unknown, and FR-001 and FR-002 were changed)
 - [ ] CHK002 - Is "never attempted" defined from recorded facts only (no request reached the transport)? [Clarity, Spec §FR-002, Clarifications] (opened on 2026-12-31: FR-002 was changed, and what is not known now reads as unknown)
 - [ ] CHK003 - Are offline-engine windows covered, both merged and not merged? [Coverage, Spec US1 scenario 4, §FR-003] (opened on 2026-12-31: an engine window whose turn never came is now never attempted (FR-003))
 - [x] CHK004 - Are uncertain, conflicting and time-stopped-after-sending windows assigned a state? [Edge Case, Spec §Edge Cases]

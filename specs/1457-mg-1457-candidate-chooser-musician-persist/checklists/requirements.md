@@ -15,16 +15,16 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
-- [x] Success criteria are measurable
+- [ ] Success criteria are measurable (opened on 2026-12-31: SC-004 is newer than the tick)
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
-- [x] Scope is clearly bounded
+- [ ] Scope is clearly bounded (opened on 2026-12-31: the scope was rewritten: parts B, C and D are open parts of this feature and no longer splits)
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria
+- [ ] All functional requirements have clear acceptance criteria (opened on 2026-12-31: FR-006 is newer than the tick)
 - [x] User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria (opened on 2026-12-31: AC-1, AC-2 and AC-4 are open)
 - [x] No implementation details leak into specification

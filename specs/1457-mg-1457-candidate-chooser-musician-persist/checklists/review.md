@@ -28,7 +28,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 
 ## Scope and Splits
 
-- [ ] CHK009 Are the three studio-window acceptance tests assigned to named splits with their core dependencies? [Scope, Spec §Scope of this feature] (opened on 2026-12-31: the three tests are no longer splits but open parts of this feature; AC-1, AC-2 and AC-4 are not built)
+- [ ] CHK009 Are the three studio-window acceptance tests assigned to named splits with their core dependencies? [Scope, Spec §Scope of this feature] (opened on 2026-12-31: the scope now assigns the three tests to open parts of this feature, not to splits, and that text is newer than the tick)
 
 ## Non-Functional and Safety
 

@@ -17,7 +17,7 @@
 - [ ] Requirements are testable and unambiguous (opened on 2026-12-31: FR-006 and an edge case contradicted each other on a cancel during the review; the new texts need a reader)
 - [ ] Success criteria are measurable (opened on 2026-12-31: SC-001, SC-002 and SC-005 were changed and SC-006 is new)
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [x] All acceptance scenarios are defined
+- [ ] All acceptance scenarios are defined (opened on 2026-12-31: the scenarios for a cancel during the review and for the answers of the command and the tool are new)
 - [ ] Edge cases are identified (opened on 2026-12-31: the cancel during the review and the last playable section with an earlier gap are new)
 - [ ] Scope is clearly bounded (opened on 2026-12-31: the command and the tool came into this feature with ruling 580)
 - [x] Dependencies and assumptions identified
