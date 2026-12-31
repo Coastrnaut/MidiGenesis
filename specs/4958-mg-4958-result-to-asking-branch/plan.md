@@ -24,7 +24,8 @@ that branch until the result has ended, and offers Apply only while that branch 
 
 **Project Type**: desktop app
 
-**Performance Goals**: a change without a switch adds one comparison of two short strings per tab
+**Performance Goals**: a change without a switch adds one comparison of two short strings per tab, and a change in the AI verbs tab one
+read of the list of branches
 
 **Constraints**: no new shown words; no request more than today; a request on the main line is byte for byte as before
 

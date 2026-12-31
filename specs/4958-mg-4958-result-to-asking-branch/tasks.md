@@ -60,7 +60,7 @@ A box is ticked only from a reviewer's written report or a test log that names i
 
 ## Dependencies & Execution Order
 
-T001 and the test tasks come first, then T002. Story 2 needs T006. Stories 3 and 4 need only T002. T016 to T019 come last.
+T001 and the test tasks come first, then T002. T021 needs T006. Story 2 needs T006. Stories 3 and 4 need only T002. T016 to T019 come last.
 
 ## Parallel Example
 

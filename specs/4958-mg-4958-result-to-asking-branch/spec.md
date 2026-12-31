@@ -27,6 +27,10 @@ No other commit of the earlier branch belongs to MG-4958.
 
 ### Acceptance that stays open here
 
+- After a mere switch of branch the tab says "the song changed after this preview" (W1). Nothing is sent, but the sentence isn't
+  quite true. A better one is proposed to the owner and isn't built.
+- No test has two studio windows on one song.
+
 These parts stay with the earlier branch. The feature is not finished by this branch alone.
 
 - Region instruction still works on the main line (story 4 of the earlier spec). It sends nothing: no caller sends a saved
@@ -163,14 +167,15 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **FR-007**: The list of kept candidates MUST close an unconfirmed Apply on a switch, and an open edit window MUST keep its
   edit on the branch of its candidate.
 - **FR-008**: The plan editor's branch field MUST keep a name that the person typed.
+- **FR-009**: The feature MUST NOT add shown words, requests, or stored record fields, and MUST NOT send again by itself.
 - **FR-010**: In a song with more than one branch the tab MUST name the branch of the request before it is sent, in the
   existing words "Branch: X".
-- **FR-009**: The feature MUST NOT add shown words, requests, or stored record fields, and MUST NOT send again by itself.
 
 ### Key Entities
 
 - **Branch in front**: the branch whose song the window shows.
-- **Branch of a request**: fixed at Prepare; it ends when the result is applied, cancelled, refused or replaced.
+- **Branch of a request**: fixed at Prepare; for a stored answer that comes back after a restart it is the branch recorded with
+  the answer. It ends when the result is applied, cancelled, refused or replaced.
 
 ## Success Criteria *(mandatory)*
 
