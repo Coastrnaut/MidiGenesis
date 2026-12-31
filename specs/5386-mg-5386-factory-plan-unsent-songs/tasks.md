@@ -53,6 +53,14 @@
 - [ ] T021 Refuse a mock plan that takes from a real one (FR-016), and count a song as sent when the route doesn't know (factory_run.cpp)
 - [ ] T022 The limits in the same words in the output, the guide and the spec (FR-017); the refusals in contracts/command.md
 
+## Phase 8: Mends after the second outside read (closeout/reads-night-2.md, section 19)
+
+- [ ] T023 Test each mend first in tests/core_standalone/factory_take_over_check.cpp and tests/core_standalone/factory_unsent_check.cpp
+- [ ] T024 Store the approval of a taken-over folder under a name of its own, and ask `approvalFile` in every reader (FR-013) in src/ai/factory/factory_guards.cpp, src/ai/factory/factory_run.cpp and src/ai/factory/factory_watch.cpp
+- [ ] T025 Bind the new approval to its place (FR-014) in src/ai/factory/factory_run.cpp and src/ai/factory/factory_guards.cpp
+- [ ] T026 Write only what changes, and move the approval on a disk without exclusive rename, in src/ai/factory/factory_watch.cpp
+- [ ] T027 `factory status` reads the note once; the next step says "not known" when the route doesn't know; the texts of the table in section 19
+
 ## Dependencies
 
 T001 to T003 come first. US1 before US3 (a plan is needed to approve), US3 before US2 (a note is needed to refuse). T014 needs all three. T015 and T016 can go beside each other.

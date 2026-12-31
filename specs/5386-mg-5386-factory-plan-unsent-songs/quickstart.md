@@ -24,7 +24,14 @@ Planted faults. Each takes out one rule alone. Kept as patches in this folder an
 | `planted-old-folder-begins.patch` | old folder: the look before the run | `backlog.mg_5386.old_folder`, "the run doesn't even begin" |
 | `planted-old-folder-books.patch` | old folder: the look before a booking | `backlog.mg_5386.old_folder`, "song 4 isn't even booked" |
 | `planted-old-folder-last-look.patch` | old folder: the look right before the start | `backlog.mg_5386.old_folder`, "after song 3 was booked" |
-| `planted-new-folder-trusts.patch` | the new folder looks before its run | `backlog.mg_5386.new_folder`, "the note is gone" |
+| `planted-new-folder-begins.patch` | the new folder looks before its run | `backlog.mg_5386.new_folder`, "the run doesn't even begin" |
+| `planted-new-folder-goes-on.patch` | the new folder looks before each further song | `backlog.mg_5386.new_folder`, "while song 3 runs" |
+| `planted-interleave-begins.patch` | an interleave asks the new folder's look first | `backlog.mg_5386.new_folder`, "no song of any run is sent" |
+| `planted-approval-old-name.patch` | the old folder's new approval has a name of its own | `backlog.mg_5386.approval`, "older programs don't read" |
+| `planted-place-not-asked.patch` | the approval holds only in its place | `backlog.mg_5386.new_folder`, "moved after its approval" |
+| `planted-old-gone-ignored.patch` | the old folder is where the approval says | `backlog.mg_5386.new_folder`, "isn't where the approval says" |
+| `planted-note-always-written.patch` | only what changes is written | `backlog.mg_5386.approval`, "only what is missing is written" |
+| `planted-songs-before-lock.patch` | the songs are looked at again with the lock held | `backlog.mg_5386.old_folder`, "with the lock held" |
 | `planted-mock-takes-real.patch` | a mock plan takes nothing from a real one | `backlog.mg_5386.plan`, "a plan with mock answers" |
 
 The single reading of the note (no second look before it is written) has no patch: no test switch lies between two readings. It shows in the code, where `takeOver` calls `takenOver` once.

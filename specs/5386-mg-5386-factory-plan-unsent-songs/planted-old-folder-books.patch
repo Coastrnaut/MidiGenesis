@@ -4,7 +4,7 @@ Red: backlog.mg_5386.old_folder, "song 4 isn't even booked"
 
 --- a/src/ai/factory/factory_run.cpp
 +++ b/src/ai/factory/factory_run.cpp
-@@ -2137,7 +2137,7 @@
+@@ -2148,7 +2148,7 @@
              quietWaiting = false;
              appendEvent(run, now(), "quiet_end", 0, 0, "running", estTime(now()));
          }

@@ -533,7 +533,8 @@ struct SongGroups {
     std::vector<int> unsent, uncertain, sent;
     bool inUse = false;  // another run holds the folder, or that can't be told: no list
     std::vector<int> taken;  // MG-5386: another plan has them now. A taken song that was started here all the same is in sent or uncertain
-    std::string takenText;   // "songs 2-3 are in the plan ... now", and which of them were sent from here all the same
+    std::string takenText;   // "songs 2-3 are in the plan ... now"
+    std::string takenStarted;  // "; song 3 was sent from this folder all the same; its answer is in ...", "" when there is none
     bool noteUnreadable = false;
 };
 // Reads the records only; the caller sees to it that no other run starts meanwhile. ownRun: asked by the run that is going, whose end
@@ -554,7 +555,18 @@ inline constexpr const char* kTakenOverSchema = "mg.factory.taken_over/1";
 inline constexpr const char* kTakeOverLimits =
     "Only the old run folder was looked at; songs that were sent from another one can't be seen here. "
     "Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. "
-    "Don't lose the new folder: the old one never sends these songs again.";
+    "Don't lose the new folder: the old one never sends these songs again. "
+    "End every run of the old folder first, also one that hangs: it could still send its next song. "
+    "Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.";
+// The approval of a folder with a note: a name that programs from before the note don't read, so none of them can send with it.
+inline constexpr const char* kApprovalAfterTakeOver = "consent-after-take-over.json";
+// Where this folder's approval is stored: consent.json, or the name above while the note or its copy is there. Every reader asks this.
+std::filesystem::path approvalFile(const std::filesystem::path& runDir);
+std::string fullPlace(const std::filesystem::path& runDir);  // the full path as notes and approvals name it
+bool isPlace(const std::string& named, const std::filesystem::path& runDir);
+// Moves the old approval to the first free consent.before-taken-over-N.json. On a disk that can't rename without replacing (oldDisk: as if on
+// one, for tests) it is copied, the copy is read again, and only then the old one is removed. The caller keeps other runs out.
+Status moveApprovalAside(const std::filesystem::path& runDir, bool oldDisk = false);
 struct TakenOver {
     struct Plan {
         std::string run, runId, planSha256;
@@ -572,8 +584,8 @@ bool isPlanOf(const TakenOver::Plan& plan, const std::filesystem::path& runDir);
 std::string planHint(const TakenOver::Plan& plan);
 // May this folder send these songs? factory.songs_taken_over or factory.taken_over_unreadable, with `ending` behind the reason.
 Status checkTakenOver(const std::filesystem::path& runDir, const std::vector<int>& songs, const std::string& ending = "; nothing was sent");
-// The other side: a folder whose plan took songs over sends them only while the old folder, if it exists, names this plan and hasn't started
-// them itself. factory.take_over_lost.
+// The other side: a folder whose plan took songs over sends them only in the place that its approval names, and only while the old folder lies
+// where the approval says, names this plan and hasn't started them itself. factory.take_over_lost.
 Status checkTakeOverStands(const std::filesystem::path& runDir, const std::vector<int>& songs, const std::string& ending = "; nothing was sent");
 struct UnsentPlan {
     Json takenFrom;  // for RunOptions::takenFrom

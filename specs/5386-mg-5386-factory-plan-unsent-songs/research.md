@@ -25,7 +25,7 @@
 
 ## Programs that don't know the note
 
-- Decision: the old folder's `consent.json` is moved aside after the note and before the copy of the note. The copy marks the step as done, so a later approval that a person gives the old folder isn't taken away again.
+- Decision: the old folder's `consent.json` is moved aside after the note and before the copy of the note. A later approval of the old folder goes into a file of another name, so an older program doesn't find it.
 - Shown from the code of gate 34 (fa8b25def2, src/ai/factory/factory_run.cpp): without a readable `consent.json` a run on the `cli` route is refused before its first start (lines 1604 to 1611, `consent.required`), and the same file is read again before each start (lines 1929 to 1936). The `cli` route is the only one of a factory arm that sends for real. The older program itself wasn't run.
 
 ## What the new folder looks at

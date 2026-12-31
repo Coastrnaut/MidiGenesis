@@ -9,6 +9,8 @@
 | `plan_sha256` | check sum of the old plan |
 | `songs` | numbers of the taken songs, rising |
 
+In the new folder's `consent.json` also `taken_over`: `run` (the full place where it was approved) and `old_gone` (the old folder wasn't there at that approval).
+
 Absent in every plan made without the option. The plan's `cells` are exactly these songs.
 
 ## `taken-over.json` in the old folder
@@ -20,7 +22,8 @@ Absent in every plan made without the option. The plan's `cells` are exactly the
 
 - Missing: no song is taken, unless `taken-over.copy.json` is there. Then the note was lost, and the folder sends nothing. Unreadable, of another schema or with a wrong shape: nobody knows, so the folder sends nothing and lists nothing as unsent.
 - An entry is never removed. Only its `run` changes, when the new folder was moved and its plan is approved again.
-- `taken-over.copy.json` holds the same bytes and is written last. A plan in it shows that the old approval was withdrawn for that plan.
+- `taken-over.copy.json` holds the same bytes and is written last.
+- `consent-after-take-over.json` is the old folder's approval while the note or its copy is there; `consent.json` stays away.
 - `consent.before-taken-over-N.json` is the old folder's withdrawn approval, unchanged.
 
 ## States of a taken song
@@ -31,7 +34,7 @@ Absent in every plan made without the option. The plan's `cells` are exactly the
 | note stored | no | no (not approved) |
 | old approval withdrawn | no, older programs too | no (not approved) |
 | copy of the note stored | no | no (not approved) |
-| approval stored | no | yes, while the old folder names this plan |
+| approval stored | no | yes, in the approved place and while the old folder names this plan |
 
 There is no row in which both may.
 

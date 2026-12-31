@@ -321,7 +321,7 @@ Json settledByConsent(Json state, const std::optional<Json>& consent) {
 }  // namespace
 
 Json pendingModelBoundaries(const fs::path& runDir) {
-    return pendingOf(settledByConsent(readModelRecord(runDir, "").state, loadJson(runDir / "consent.json")));
+    return pendingOf(settledByConsent(readModelRecord(runDir, "").state, loadJson(approvalFile(runDir))));
 }
 
 std::string modelRecordProblem(const fs::path& runDir) { return readModelRecord(runDir, "").problem; }
@@ -1155,13 +1155,13 @@ Result<std::string> cliConfigDir() {
 }
 
 std::string consentConfigDir(const fs::path& runDir) {
-    auto c = loadJson(runDir / "consent.json");
+    auto c = loadJson(approvalFile(runDir));
     return c ? (*c)["claude_config_dir"].asString() : std::string();
 }
 
 // MG-5245 FR-020: an approval that another program holds is no missing one.
 static std::optional<Json> readApproval(const fs::path& run, std::optional<Error>& held) {
-    fs::path file = run / "consent.json";
+    fs::path file = approvalFile(run);
     auto text = platform::readLimited(file, std::size_t{1} << 20);
     if (!text.ok() && text.error().message.find(platform::kHeldText) != std::string::npos)
         held = Error{"consent.unreadable", pathToUtf8(file.make_preferred()) + " can't be opened now, because " + std::string(platform::kHeldText) +
@@ -1189,7 +1189,7 @@ Status checkConfigDir(const fs::path& runDir, const Arm& arm) {
     if (arm.route != "cli") return okStatus();
     auto dir = cliConfigDir();
     if (!dir.ok()) return Status(dir.error());
-    auto c = loadJson(runDir / "consent.json");
+    auto c = loadJson(approvalFile(runDir));
     if (!c) return okStatus();
     const std::string why = configDirDiffers(*c, dir.value());
     return why.empty() ? okStatus() : Status::fail("factory.config_dir_changed", why);
@@ -1215,7 +1215,7 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
         if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
     }
     // MG-4365: the last withdrawal known now; written only when there was one, so that the bytes are otherwise unchanged.
-    const auto before = loadJson(runDir / "consent.json");
+    const auto before = loadJson(approvalFile(runDir));
     const auto record = ws::ConsentWithdrawals::at(consentPlaceOf(consentStore));
     const auto note = record->noteForNewConsent(before ? afterOf(*before) : 0);
     if (!note.ok()) return Status(note.error());
@@ -1252,11 +1252,22 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
     // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
     if (pin->contains("taken_from")) {
         const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+        const std::string first = again ? (*before)["taken_over"]["run"].asString() : std::string();
+        std::error_code ec;
+        if (!first.empty() && !isPlace(first, runDir) && (fs::exists(pathFromUtf8(first), ec) || ec))
+            return Status::fail("factory.unsent_from", "this plan was approved in " + first + " already, and that folder is still there, so this one is a copy; this plan is not approved here. Go on in that folder");
         if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+        const bool gone = !fs::exists(pathFromUtf8((*pin)["taken_from"]["run"].asString()), ec) && !ec;
+        consent["taken_over"] = Json(JsonObject{{"run", Json(fullPlace(runDir))}, {"old_gone", Json(gone)}});
         consent["taken_from"] = (*pin)["taken_from"];
     }
     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
-    if (auto saved = saveJson(runDir / "consent.json", consent); !saved.ok()) return saved;
+    const fs::path file = approvalFile(runDir);
+    if (auto saved = saveJson(file, consent); !saved.ok()) return saved;
+    if (approvalFile(runDir) != file) {  // MG-5386: songs of this folder were taken over in this very moment; an older program must not find this
+        if (auto s = moveApprovalAside(runDir); !s.ok()) return s;
+        return Status::fail("consent.mismatch", "another plan took songs of this folder over in this moment, so it is not approved; approve it again");
+    }
     record->rememberYes(batchSubject(consent, runDir));
     const fs::path modelFile = runDir / kModelResolvedFile;
     if (!models.problem.empty()) {  // ruling 294: the person has decided; the file that does not read is kept under another name
@@ -1870,7 +1881,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                {"binary_sha256", Json(opt.programSha256)}, {"gated", Json(!opt.gateRef.empty())}});
     if (!opt.gateRef.empty()) buildBlock["gate_ref"] = Json(opt.gateRef);
     std::string consentReceipt = "none";  // §3: consent.receipt_id = sha256 of the consent.json bytes the run checked
-    if (auto c = platform::readLimited(run / "consent.json", std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
+    if (auto c = platform::readLimited(approvalFile(run), std::size_t{1} << 20); c.ok()) consentReceipt = "consent:" + sha256Hex(c.value());
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
     std::optional<Error> gateHold;  // MG-4462: the stored hold the gate found for the song it lets through (under m); refused unsent
     const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
@@ -1887,7 +1898,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     // MG-3909: an alias arm keeps the folder's resolved model and its boundaries (model-resolved.json, under m).
     const bool aliasArm = !arm.modelAlias.empty();
     const ModelRecord modelRecord = aliasArm ? readModelRecord(run, arm.modelAlias) : ModelRecord{};
-    Json modelState = aliasArm ? settledByConsent(modelRecord.state, loadJson(run / "consent.json")) : Json();
+    Json modelState = aliasArm ? settledByConsent(modelRecord.state, loadJson(approvalFile(run))) : Json();
     const auto saveModelState = [&] {  // under m; without this record a later change could go unseen, so no further song starts
         if (saveJson(run / kModelResolvedFile, modelState).ok()) return;
         tellStop(kModelResolvedFile);
@@ -2624,7 +2635,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                             "; read reply.txt, then accept it with factory accept-retry --cell " + std::to_string(cell->number) +
                                             " --author NAME --reply-sha256 SHA, or leave the song out";
             const bool reachedModel = out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported);  // MG-3526, MG-3719
-            const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
+            Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
                                : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
                                : retryLimit
                                    ? Outcome{"safety_retry_limit_reached", "held", "",
@@ -2637,6 +2648,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
                                    : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel, facts.stopReasonInferred);
+            if (const std::string no = "nothing was sent"; !out.reachedModel && !reachedModel && !resp.ok && (oc.cls == "offline" || oc.cls == "ended_now" || oc.cls == "other") &&
+                                                          oc.nextAction.rfind(no, 0) == 0)
+                oc.nextAction = "it isn't known whether the song was sent" + oc.nextAction.substr(std::min(oc.nextAction.find(';'), oc.nextAction.size()));  // the route doesn't say so
             if (!oc.runEffect.empty()) tellStop(resp.failure.code);  // MG-4562: the halt follows below, under the lock
             // MG-5006: no other job starts a song while this one's reading and record are still to come. The message is written below.
             if (oc.cls == "other" && oc.runEffect == "stop") {
@@ -3188,7 +3202,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                                  : std::to_string(opt.resetPollSeconds) + " seconds";
         std::string message = "; nothing is sent while the run waits for the reset. The usage report is read every " + every + " until " +
                               iso(until) + " at the latest";
-        if (auto c = loadJson(run / "consent.json")) {  // FR-012
+        if (auto c = loadJson(approvalFile(run))) {  // FR-012
             const std::int64_t ends = (*c)["accepted_at"].asInt(0) + opt.consentMaxAgeSeconds;
             if (ends < until)
                 message += ". The consent holds until " + iso(ends) + "; approve the same plan again with `factory consent` if the "
@@ -3290,7 +3304,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");  // MG-3911
                         return end("paused", "factory.config_dir_changed", "usage has reset, but " + other);
                     }
-                    if (auto bytes = platform::readLimited(run / "consent.json", std::size_t{1} << 20); bytes.ok())
+                    if (auto bytes = platform::readLimited(approvalFile(run), std::size_t{1} << 20); bytes.ok())
                         consentReceipt = "consent:" + sha256Hex(bytes.value());  // FR-012: possibly approved again during the wait
                     appendEvent(run, now(), "reset_resume", 0, 0, "running",
                                 "since=" + iso(since) + " before: " + before + " after: " + figures(*last));

@@ -13,7 +13,7 @@ factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR
 ```text
 taken from {old}: songs {numbers}. Approving this plan stops {old} from sending them.
 not taken, because it isn't known whether they were sent: {numbers}. Look at your account before you make them again.
-Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again.
+Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song. Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken.
 ```
 
 ## Refusals of the plan and of the approval (`factory.unsent_from`; nothing is written)
@@ -29,12 +29,16 @@ Only the old run folder was looked at; songs that were sent from another one can
 | nothing unsent | `no song of {old} is surely unsent; nothing was planned` + the text about uncertain songs |
 | at the approval: a song isn't unsent any more | `song {numbers} of {old} isn't surely unsent any more; this plan is not approved. Make a new plan in a new run folder` |
 | at the approval: taken by another folder | `songs {numbers} of {old} are in the plan {other} already; this plan is not approved` + the hint about that plan (below) |
-| at the approval: the note can't be written | `{file} could not be written ({why}), so the plan is not approved; nothing was sent` |
+| at the approval: the note can't be written | `{file} could not be written ({why}), so the plan is not approved; nothing was sent{closed}` |
 | at the approval: the note can't be read | `{file} can't be read; this plan is not approved. Put back its copy, {copy}` |
-| at the approval: the old approval can't be moved | `the approval of {old} could not be withdrawn ({why}), so this plan is not approved; nothing was sent. Approve it again when the file is free` |
+| at the approval: the old approval can't be moved | `the approval of {old} could not be withdrawn ({why}), so this plan is not approved; nothing was sent{closed}` |
+| at the approval: the place can't be told | `the full path of the new run folder can't be read; this plan is not approved` |
+| at the approval: this folder is a copy | `this plan was approved in {new} already, and that folder is still there, so this one is a copy; this plan is not approved here. Go on in that folder` |
 | at the approval: another folder is at that place | `{old} isn't the run folder that these songs were taken from, or it is gone; this plan is not approved` |
 
 An approval of such a plan also says `{old} doesn't send songs {numbers} any more. For its other songs it needs a new approval`.
+
+`{closed}`: `. Perhaps neither folder sends these songs until this plan is approved`
 
 The hint about a plan, at the end of a refusal that names it:
 
@@ -49,7 +53,9 @@ Before the first start with `; nothing was sent`, later with `; no further song 
 {old} doesn't name this plan any more, so it could send the same songs{ending}. Approve this plan again; then they are taken over again
 {file} can't be read, so it isn't known whether that folder sends the same songs{ending}. Put back its copy, {copy}, under the name taken-over.json
 the songs of this plan belong to the folder {new}, and this folder is a copy of it{ending}. Go on in that folder
-songs {numbers} may have been sent from {old} all the same{ending}. Look at `factory status` of that folder. Plan the other songs with a song list without them
+songs {numbers} may have been sent from {old} all the same{ending}. Look at `factory status` of that folder for the answer
+this plan was approved in {new}, and now it is in {here}, so both could send the same songs{ending}. If this folder is a copy, go on in the other one. If you moved it, approve this plan again
+the old folder {old} isn't there any more, so it isn't known whether it sends the same songs{ending}. Approve this plan again to go on without it
 {old} can't be looked at ({why}), so it isn't known whether it sends the same songs{ending}
 ```
 
@@ -74,7 +80,13 @@ songs {numbers} are in the plan {new} now, so this folder doesn't send them any 
 ## The way on of MG-5375 (replaces its second and third sentence)
 
 ```text
-Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, make a song list without them instead, and don't run this folder again.
+Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan, because it would send them again.
+```
+
+With a note that can't be read, added:
+
+```text
+taken-over.json can't be read, so it isn't known which songs are in another plan. Put back its copy, taken-over.copy.json, under the name taken-over.json.
 ```
 
 With taken songs, added:
@@ -84,3 +96,7 @@ Songs {numbers} are in the plan {new} now.
 ```
 
 The next step of the refused song: `nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from and approve that plan (the run's message lists them)`
+
+## Next step of a song when the route doesn't say whether its program started
+
+`it isn't known whether the song was sent; ...` in place of `nothing was sent; ...` (network mode, ended by the person, other failures).

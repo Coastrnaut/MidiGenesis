@@ -4,7 +4,7 @@ Red: backlog.mg_5386.old_folder, "a note that comes after song 3 was booked"
 
 --- a/src/ai/factory/factory_run.cpp
 +++ b/src/ai/factory/factory_run.cpp
-@@ -2005,10 +2005,6 @@
+@@ -2016,10 +2016,6 @@
          bool wait = false;
          if (auto stop = toldToStop(&wait, b.waited)) {
              if (stop->code == "factory.lock_held" || stop->code == "factory.runner_lost") b.end = std::move(stop);

@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the old folder is where the approval says (FR-014)
+Red: backlog.mg_5386.new_folder, "the old folder isn't where the approval says"
+
+--- a/src/ai/factory/factory_guards.cpp
++++ b/src/ai/factory/factory_guards.cpp
+@@ -486,7 +486,7 @@
+     std::error_code ec;
+     if (!fs::exists(old, ec)) {
+         if (ec) return lost(shown + " can't be looked at (" + ec.message() + "), so it isn't known whether it sends the same songs", "");
+-        if (approved && yes.value()["taken_over"]["old_gone"].asBool(false)) return okStatus();  // the person knew it at the last approval
++        if (true) return okStatus();  // the person knew it at the last approval
+         return lost("the old folder " + shown + " isn't there any more, so it isn't known whether it sends the same songs", ". Approve this plan again to go on without it");
+     }
+     const TakenOver note = takenOver(old);

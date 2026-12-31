@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the songs are looked at again with the lock held (FR-005)
+Red: backlog.mg_5386.old_folder, "with the lock held"
+
+--- a/src/ai/factory/factory_run.cpp
++++ b/src/ai/factory/factory_run.cpp
+@@ -1992,7 +1992,7 @@
+     };
+     auto takenAway = [&]() -> std::optional<Stop> {  // MG-5386: another plan took this run's songs over since it started, or the old folder doesn't name this one any more
+         const std::string ending = "; no further song was started, and the songs so far are saved";
+-        Status s = checkTakenOver(run, workSongs, ending);
++        Status s = checkTakenOver(run, firstSongs, ending);
+         if (s.ok()) s = checkTakeOverStands(run, workSongs, ending);
+         return s.ok() ? std::nullopt : std::optional<Stop>(Stop{"paused", s.error().code, s.error().message, "", ""});
+     };

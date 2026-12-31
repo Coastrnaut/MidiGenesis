@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: an approval of a taken-over folder has a name that older programs don't read (FR-013)
+Red: backlog.mg_5386.approval, "a name that older programs don't read"
+
+--- a/src/ai/factory/factory_guards.cpp
++++ b/src/ai/factory/factory_guards.cpp
+@@ -410,7 +410,7 @@
+ fs::path approvalFile(const fs::path& runDir) {
+     for (const char* note : {kTakenOverFile, kTakenOverCopy}) {
+         std::error_code ec;
+-        if (fs::exists(runDir / note, ec) || ec) return runDir / kApprovalAfterTakeOver;
++        if (fs::exists(runDir / note, ec) || ec) return runDir / "consent.json";
+     }
+     return runDir / "consent.json";
+ }

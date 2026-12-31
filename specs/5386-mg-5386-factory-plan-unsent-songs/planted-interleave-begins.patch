@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: an interleave asks every run before its first start (FR-014)
+Red: backlog.mg_5386.new_folder, "no song of any run is sent"
+
+--- a/src/ai/factory/factory_interleave.cpp
++++ b/src/ai/factory/factory_interleave.cpp
+@@ -273,7 +273,7 @@
+         std::vector<int> open;
+         for (const auto& p : order)
+             if (static_cast<std::size_t>(p.run) == r && !attempted(r, p.cell).first) open.push_back(p.cell);
+-        for (const Status& s : {checkTakenOver(plan.runs[r].run, open), checkTakeOverStands(plan.runs[r].run, open)})
++        for (const Status& s : {checkTakenOver(plan.runs[r].run, open)})
+             if (!s.ok()) return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+     }
+     const auto stopAsked = [&] { return opt.base.control && opt.base.control->stop; };  // MG-4848: Ctrl+C

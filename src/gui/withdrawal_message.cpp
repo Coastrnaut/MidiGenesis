@@ -51,7 +51,8 @@ SongBatches songBatchesHere() {
     SongBatches found;
     const auto look = [&found](bool running, const QString& runFolder) {
         found.running = found.running || running;
-        found.approved = found.approved || running || (!runFolder.isEmpty() && QFileInfo::exists(runFolder + QStringLiteral("/consent.json")));
+        found.approved = found.approved || running ||
+                         (!runFolder.isEmpty() && (QFileInfo::exists(runFolder + QStringLiteral("/consent.json")) || QFileInfo::exists(runFolder + QStringLiteral("/consent-after-take-over.json"))));
     };
     const auto all = QApplication::allWidgets();
     for (QWidget* w : all) {

@@ -4,7 +4,7 @@ Red: backlog.mg_5386.approval, "another plan in the old place"
 
 --- a/src/ai/factory/factory_watch.cpp
 +++ b/src/ai/factory/factory_watch.cpp
-@@ -323,7 +323,7 @@
+@@ -350,7 +350,7 @@
      const bool mine = entry != note.plans.end();
      const auto oldId = loadJson(old / kRunIdFile);
      const std::string fromId = from["run_id"].asString();

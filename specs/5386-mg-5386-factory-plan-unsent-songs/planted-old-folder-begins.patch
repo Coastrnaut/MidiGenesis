@@ -4,7 +4,7 @@ Red: backlog.mg_5386.old_folder, "the run doesn't even begin"
 
 --- a/src/ai/factory/factory_run.cpp
 +++ b/src/ai/factory/factory_run.cpp
-@@ -1613,7 +1613,6 @@
+@@ -1624,7 +1624,6 @@
      if (!first.ok()) return lostOrBusy(first.error());
      std::vector<int> firstSongs;  // MG-5386: none of them may be in another plan, now and right before each start
      for (const Cell* c : first.value()) firstSongs.push_back(c->number);

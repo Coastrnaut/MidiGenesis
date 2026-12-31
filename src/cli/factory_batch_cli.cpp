@@ -583,7 +583,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             marks["totals"] = total;
             status["ignored_marks"] = marks;
         }
-        const fac::TakenOver taken = fac::takenOver(run);  // MG-5386; without a note the status is unchanged
+        const fac::TakenOver taken = fac::takenOver(run);  // MG-5386; without a note the status is unchanged. Read once
         if (!taken.plans.empty()) {
             Json plans = Json::array();
             for (const auto& p : taken.plans) {
@@ -629,7 +629,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 else
                     out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
             }
-            if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more" << fac::songGroupsNow(run, false).takenText.substr(fac::takenText(taken).size()) << "\n";
+            if (!taken.plans.empty()) out << fac::takenText(taken) << "; this folder doesn't send them any more" << fac::songGroupsNow(run, false).takenStarted << "\n";
             if (taken.unreadable) out << fac::checkTakenOver(run, {1}, "; nothing is sent from it").error().message << "\n";
         }
         return 0;

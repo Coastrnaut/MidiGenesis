@@ -1,0 +1,15 @@
+Planted fault of MG-5386, not built (needs the owner's yes).
+Rule taken out: the approval holds only in the place that it names (FR-014)
+Red: backlog.mg_5386.new_folder, "the new folder was moved after its approval"
+
+--- a/src/ai/factory/factory_guards.cpp
++++ b/src/ai/factory/factory_guards.cpp
+@@ -480,7 +480,7 @@
+     const auto yes = Json::parse(guard::look(approvalFile(runDir), kMaxRecordBytes).text);  // without one the run is refused for that
+     const bool approved = yes.ok() && yes.value().contains("taken_from");
+     const std::string place = approved ? yes.value()["taken_over"]["run"].asString() : std::string();
+-    if (approved && !isPlace(place, runDir))
++    if (false)
+         return lost("this plan was approved in " + (place.empty() ? std::string("another place") : place) + ", and now it is in " + fullPlace(runDir) + ", so both could send the same songs",
+                     ". If this folder is a copy, go on in the other one. If you moved it, approve this plan again");
+     std::error_code ec;

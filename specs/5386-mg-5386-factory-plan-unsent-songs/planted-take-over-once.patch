@@ -4,12 +4,12 @@ Red: backlog.mg_5386.new_folder, "approving again writes the note again"
 
 --- a/src/ai/factory/factory_run.cpp
 +++ b/src/ai/factory/factory_run.cpp
-@@ -1252,7 +1252,7 @@
-     // MG-5386: the old folder is closed for these songs before this approval exists, and looked at again at every later one.
-     if (pin->contains("taken_from")) {
-         const bool again = before && before->contains("taken_from") && (*before)["taken_from"] == (*pin)["taken_from"];
+@@ -1256,7 +1256,7 @@
+         std::error_code ec;
+         if (!first.empty() && !isPlace(first, runDir) && (fs::exists(pathFromUtf8(first), ec) || ec))
+             return Status::fail("factory.unsent_from", "this plan was approved in " + first + " already, and that folder is still there, so this one is a copy; this plan is not approved here. Go on in that folder");
 -        if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
 +        if (!again) if (auto s = takeOver(runDir, *pin, again, now); !s.ok()) return s;
+         const bool gone = !fs::exists(pathFromUtf8((*pin)["taken_from"]["run"].asString()), ec) && !ec;
+         consent["taken_over"] = Json(JsonObject{{"run", Json(fullPlace(runDir))}, {"old_gone", Json(gone)}});
          consent["taken_from"] = (*pin)["taken_from"];
-     }
-     // MG-3909 amendment 001: the consent first. If it can't be stored, the change still waits; if only the mark can't, the consent names it.
