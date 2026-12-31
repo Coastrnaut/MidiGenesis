@@ -94,8 +94,10 @@ bool windowAccepted(const WindowReport& w);
 // MG-3020 (contracts/window-state.md of specs/3020-...): whether a window was accepted, attempted or never attempted. It was
 // attempted as soon as one request of it was sent, in this process or an earlier one, also when a later one was refused.
 // Why a never-attempted window was not sent, the first that fits: time_stop, budget (the shared budget), cancel, halt (the
-// run's own stops, a song that stopped, a window whose turn never came), before_sending. Offline windows are accepted or
-// attempted.
+// run's own stops, a song that stopped, a window whose turn never came), before_sending. The offline engine sends nothing:
+// its window was attempted when its turn came.
+// An engine window for bars in which its track has nothing to play. It is no part of the song: never missing, never listed.
+bool nothingPlanned(const WindowReport& w);
 enum class WindowAttemptState { Accepted, Attempted, NeverAttempted };
 std::string_view windowAttemptStateName(WindowAttemptState s);  // accepted | attempted | never_attempted
 struct WindowState {
@@ -107,7 +109,7 @@ WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestR
 // attempt_state and, never attempted, not_sent_reason. Accepted and attempted windows have source_response: a provider
 // window's request ({"source": "provider", "recorded": true, request_id, text_sha256, stop_reason, failure_code}: the one
 // whose answer was merged, else the last one sent; {"source": "provider", "recorded": false} when `requests` has none), an
-// offline window {"source": "offline_engine"}.
+// offline window {"source": "offline_engine"}. nothing_planned: true only when it holds.
 Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vector<RequestRecord>& requests = {},
                         const TimeStop* timeStop = nullptr);
 

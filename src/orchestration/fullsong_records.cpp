@@ -275,13 +275,18 @@ std::string_view windowAttemptStateName(WindowAttemptState s) {
     return "attempted";
 }
 
+bool nothingPlanned(const WindowReport& w) {
+    return w.outcome == JobOutcome::Analysis && !w.provider && w.attempts.empty() && w.patch.add.empty();
+}
+
 WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestRecord>& requests, const TimeStop* timeStop) {
     WindowState s;
     if (windowAccepted(w)) {
         s.state = WindowAttemptState::Accepted;
         return s;
     }
-    if (!w.provider) return s;
+    // The offline engine sends nothing: its window was tried unless the run ended before its turn.
+    if (!w.provider && w.outcome != JobOutcome::BudgetExhausted && w.outcome != JobOutcome::Cancelled) return s;
     // Anything that left counts, whatever came after it: a recorded request, an answer, a tool call, a failure on the wire,
     // or a request that an earlier process sent and never got an answer to.
     const auto sent = [](const WindowAttempt& a) {
@@ -324,6 +329,7 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vec
         for (const auto& a : w.attempts) limited += a.stoppedAtToolLimit ? 1 : 0;
         j["stopped_at_tool_limit"] = limited;
         j["notes_added"] = windowAccepted(w) ? static_cast<std::int64_t>(w.patch.add.size()) : std::int64_t(0);
+        if (nothingPlanned(w)) j["nothing_planned"] = true;
         const WindowState st = windowAttemptState(w, requests, timeStop);  // MG-3020
         j["attempt_state"] = std::string(windowAttemptStateName(st.state));
         if (st.state == WindowAttemptState::NeverAttempted) {

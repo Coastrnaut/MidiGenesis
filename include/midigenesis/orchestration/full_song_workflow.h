@@ -351,6 +351,9 @@ std::string_view songOutcomeName(SongOutcome outcome);  // complete | incomplete
 std::string songOutcomeSentence(const FullSongReport& report);
 std::vector<std::string> missingPartLines(const FullSongReport& report);
 std::vector<std::string> leftEmptyLines(const FullSongReport& report);
+// MG-3020: first the counts (accepted, attempted, never attempted), then one line for each part that is not accepted, with its
+// reason. The states are those of windowOutcomesJson.
+std::vector<std::string> windowStateLines(const FullSongReport& report);
 // The missing parts in two lists without a common range: stopped by a limit or the person, and everything else.
 bool isPausedReason(const std::string& reason);  // budget | cancelled
 std::vector<MissingPart> pausedParts(const FullSongReport& report);
