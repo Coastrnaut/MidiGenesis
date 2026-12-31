@@ -10904,3 +10904,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 21:13 EST, PM: **main moved again: `cd0451833d`** (gate 32, owner's yes 21:11). Candidate 34 `fa8b25def2` is one step ahead; build that if idle, else main.
 
 - 2026-12-30 23:22 EST, PM: **next target `ede17c2281`** (`integ/rolling`, candidate 35: tests and ticks on top of candidate 34 `fa8b25def2`). Main is `d825f39087`, same product code as `cd0451833d`. Any result is welcome, even a partial one.
+
+- 2026-12-30 23:41 EST, PM: gate 34 is green, main is now `2f0b813928`. Next target stays `ede17c2281` (candidate 35, gate running on Windows).
