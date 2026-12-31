@@ -250,6 +250,14 @@ mg_apply_flags(workspace_durability_core_check)
 add_test(NAME core.workspace_durability_standalone COMMAND mg_core_tests workspace_durability_core_check)
 set_tests_properties(core.workspace_durability_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_durability_check: OK")
 
+# MG-1309 (CAP-0023 AC-1): a song in a synced cloud folder has the warning sync_folder in its durability record (Qt-free, every
+# preset; on real files: backlog.cap_0023.ac01_record in tests/qt/CMakeLists.txt).
+mg_test_program(mg_core_tests sync_folder_record_check core_standalone/sync_folder_record_check.cpp)
+target_link_libraries(sync_folder_record_check PRIVATE mg_core)
+mg_apply_flags(sync_folder_record_check)
+add_test(NAME backlog.cap_0023.ac01_warn_project_synced_cloud_folder COMMAND mg_core_tests sync_folder_record_check)
+set_tests_properties(backlog.cap_0023.ac01_warn_project_synced_cloud_folder PROPERTIES PASS_REGULAR_EXPRESSION "sync_folder_record_check: OK" TIMEOUT 300)
+
 # MG-338: Qt-free atomic revision commit check (decision trail, proposal rules, refusals store nothing), every preset.
 mg_test_program(mg_core_tests workspace_atomic_core_check core_standalone/workspace_atomic_check.cpp)
 target_link_libraries(workspace_atomic_core_check PRIVATE mg_core)

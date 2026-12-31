@@ -188,6 +188,12 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-337: durability policy on real files (recorded modes, refusal, explicit fallback, statement hook at COMMIT).
     mg_add_qtest(mg_qt_tests test_workspace_durability workspace_qt/test_workspace_durability.cpp)
     target_link_libraries(test_workspace_durability PRIVATE mg_workspace_qt)
+    # MG-1309 (CAP-0023 AC-1): the durability record of a song in a synced cloud folder, on real files.
+    mg_add_qtest(mg_qt_tests test_sync_folder_record workspace_qt/test_sync_folder_record.cpp)
+    target_link_libraries(test_sync_folder_record PRIVATE mg_workspace_qt)
+    add_test(NAME backlog.cap_0023.ac01_record COMMAND mg_qt_tests test_sync_folder_record)
+    set_tests_properties(backlog.cap_0023.ac01_record PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
     mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
