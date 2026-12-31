@@ -51,10 +51,14 @@
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
 #include "pianoroll_raster.h"
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -750,6 +754,23 @@ void TestPrivateRoutes::files_window() {
     QCOMPARE(closed.size(), 4);
     for (const auto& line : closed) QVERIFY2(line.contains("marked private"), qPrintable(line));
 
+    // MG-4303 AC-1: the archive, opened as a song of its own, and a backup hold every mark of the song.
+    const PrivateMarks present = s.w->document()->presentPrivateMarks();
+    QCOMPARE(present.marks.size(), std::size_t(3));
+    const auto marksIn = [](const std::string& database) {
+        auto copy = ws::openBackupCopy(database, ws::sqliteStoreOpener());
+        if (!copy.ok()) return PrivateMarks{};
+        auto song = ws::WorkspaceService::open(*copy->store);
+        return song.ok() ? song->presentPrivateMarks().marks : PrivateMarks{};
+    };
+    const std::string again = s.d.filePath("again").toStdString();
+    const auto imported = ws::importArchiveAsNewWorkspace(s.d.filePath("closed.mgarchive").toStdString(), again, ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    QVERIFY2(imported.ok(), imported.ok() ? "" : imported.error().message.c_str());
+    QVERIFY(marksIn(again + "/" + ws::kDatabaseFileName).marks == present.marks);
+    const auto backup = s.w->document()->backupNow(ws::BackupReason::Named, QStringLiteral("marked"));
+    QVERIFY2(backup.ok(), backup.ok() ? "" : backup.error().message.c_str());
+    QVERIFY(marksIn(backup->directory + "/" + ws::kBackupDatabaseFile).marks == present.marks);
+
     const QString file = s.d.filePath("open.mid");
     const QString before = s.w->document()->revisionToken();
     const int asked = s.questions;
@@ -772,9 +793,42 @@ void TestPrivateRoutes::files_window() {
 }
 
 // After a crash: the export of the recovery question, and the copy of edits that could not be saved. Both are made from music
-// without marks, while another branch of the song has them.
+// without marks, while another branch of the song has them. First a song file without a song folder: its mark stays through an
+// edit that knows nothing of it, undo over the setting of the mark, redo, the recovery copy, and save and open.
 void TestPrivateRoutes::rescued_window() {
     QTemporaryDir d;
+    {
+        const Composition song = pc::song();
+        StudioDocument plain;
+        QVERIFY(plain.setJournalPath(d.filePath("plain.mgj")));
+        QVERIFY(plain.setComposition(song, "work"));
+        ws::PrivateMarksChange add;
+        add.add = pc::trackMark(song, 2, "");
+        QString why;
+        QVERIFY2(plain.changePrivateMarks(add, &why), qPrintable(why));
+        const auto marks = privateMarksOf(plain.comp()).marks;
+        QCOMPARE(marks.size(), std::size_t(1));
+        Composition edited = song;
+        edited.tracks[0].notes[0].pitch += 1;
+        QVERIFY(plain.setComposition(edited, "edit"));
+        QVERIFY(privateMarksOf(plain.comp()).marks == marks);
+        for (int i = 0; i < 2; ++i) {  // the edit, then the setting of the mark: the notes go back, the mark stays
+            plain.undo();
+            QCOMPARE(plain.comp().tracks[0].notes[0].pitch, song.tracks[0].notes[0].pitch);
+            QVERIFY(privateMarksOf(plain.comp()).marks == marks);
+        }
+        plain.redo();
+        plain.redo();
+        QCOMPARE(plain.comp().tracks[0].notes[0].pitch, edited.tracks[0].notes[0].pitch);
+        QVERIFY(privateMarksOf(plain.comp()).marks == marks);
+        QVERIFY(plain.autosave().ok());
+        const auto found = StudioDocument::lookAtRecovery(plain.journalPath());
+        QVERIFY(found.song && privateMarksOf(*found.song).marks == marks);
+        QVERIFY(plain.save(d.filePath("plain.mgproj")).ok());
+        StudioDocument next;
+        QVERIFY(next.load(d.filePath("plain.mgproj")).ok());
+        QVERIFY(next.presentPrivateMarks().marks == marks);
+    }
     const QString folder = d.filePath("song.mgworkspace"), exported = d.filePath("export.mgproj");
     ws::KeptEdit edit;
     {
