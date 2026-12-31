@@ -259832,13 +259832,46 @@
       "spec_path": "specs/4883-mg-4883-compose-locks-each-request",
       "scope": "Generate > Compose with Claude doesn't ask the locks before each of its paid requests (judge of MG-4740)",
       "acceptance": "AC-1: before each paid request of a compose the locks are checked, and a request that would change locked material is not sent [planted]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-28T23:49:28+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T18:20:54+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg4883\\.ac0[1-7]_.*|test_mg4883_compose_asks_locks|backlog\\.mg_4802\\.lock_in_the_classic_window)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg4883\\.ac0[1-7]_.*|test_mg4883_compose_asks_locks|backlog\\.mg_4802\\.lock_in_the_classic_window)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(backlog\\.mg4883\\.ac0[1-7]_.*|test_mg4883_compose_asks_locks|backlog\\.mg_4802\\.lock_in_the_classic_window)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -275837,7 +275870,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T16:54:58+00:00",
+  "updated_utc": "2026-12-31T18:21:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
