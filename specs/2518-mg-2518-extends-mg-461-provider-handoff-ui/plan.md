@@ -155,3 +155,8 @@ Gaps to carry (new ids): the studio continuation calling launchAssignedTask (GUI
 Prepared T015 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, regenerate the command catalog, CLI reference and interface index for the handoff show `results` field (MODE=write, then MODE=check), then run
 `^(backlog\.r8_245\.ac0[12]|cli\.r8_245_handoff_show|core\.provider_handoff|backlog\.cap_0003\.ac01_fail_middle_role_handoff_offline|governance\.(interface_index|r6_test_honesty))$`,
 fill the counts here, then converge again.
+
+## Results
+
+T015: the named tests passed in gate 32 (cd0451833d): backlog.r8_245.ac01 (no. 6219), backlog.r8_245.ac02 (6220) and
+cli.r8_245_handoff_show (4490). "Pending run" in the table above means these runs.
