@@ -2,7 +2,8 @@
 
 ## What the AI verbs book for a failed answer
 
-The first row that fits counts.
+The first row that fits counts. Since MG-5240 (on main before this feature) the shared cost rule decides the second and the fourth row: an error inside an answer has no
+error status, so its amount stays set aside. `answerStarted` was therefore not taken over.
 
 | Answer | Booked |
 |---|---|
@@ -41,6 +42,7 @@ Before a send:
 
 The AI verbs over the Claude API, for the same reason (`route.api.unpriced`):
 
-5. "the cost of this request is unknown ({reason}; this request is estimated at 100001 tokens); nothing was sent. Make the request shorter, or choose another model"
+5. **Waits for the owner, not built** (until then the existing text stands: "the model {model} has no complete price, so the worst case cannot be reserved; nothing was sent"):
+   "the cost of this request is unknown ({reason}; this request is estimated at 100001 tokens); nothing was sent. Make the request shorter, or choose another model"
 
 The question about the Claude API: unchanged, with the currency of the price in place of "USD".

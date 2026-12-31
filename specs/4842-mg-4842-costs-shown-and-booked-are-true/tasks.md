@@ -72,3 +72,10 @@ T004, T005, T010 and T012 touch different files (T010 and T012 share one and fol
 ## Implementation strategy
 
 US1 closes the only case that is counted too low and can join alone. US2 corrects what the person sees; US3 to US5 follow.
+
+## Taken over on the state of 2026-12-31
+
+- T002, T004, T005 and T006 are delivered by MG-5240 (`settleFor` uses the shared cost rule; test `costWithoutUsageCase` in tests/ai/budget/api_verb_route_check.cpp). `answerStarted` is not needed.
+- T003: main already has `billedModel` (MG-4969) with the same rule, so `isDatedVersionOf` and `estimateServedCost` were not added. Eight digits count as a date, whatever they are.
+- T021: a long Haiku 5.5 request is refused by the AI verbs; the words with the reason (wording 5 of the contract) wait for the owner.
+- [ ] T022 [US3] An answer whose prompt turned out longer than 100,000 tokens keeps the held amount in the session's counter and in a batch (src/ai/keys/budget.cpp, src/ai/provider/batch_send.cpp), with a test in mg4842_true_costs_check part `haiku`
