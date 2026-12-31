@@ -610,12 +610,17 @@ Status sameOperators(const StagedCheckpoint& cp) {
 Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& given, const std::string& dir, const StagedOptions& opt) {
     if (auto st = validateStagedCampaign(given); !st) return st.error();
     StagedCampaignConfig cfg = given;
-    if (!cfg.earlyNotes) {  // MG-5404: the folder's campaign names the rule; a new campaign gets today's
-        const auto stored = readJsonFile(join(dir, "campaign.json"));
-        const auto other = stored ? stagedCampaignFromJson(stored.value()) : Result<StagedCampaignConfig>(stored.error());
-        cfg.earlyNotes = other ? other.value().earlyNotes : std::optional<int>(kEarlyNotesRule);
-    }
     std::error_code ec;
+    if (fs::exists(pathFromUtf8(join(dir, "campaign.json")), ec) || ec) {  // MG-5404: the folder's campaign names the rule
+        const auto json = readJsonFile(join(dir, "campaign.json"));
+        const auto stored = json ? stagedCampaignFromJson(json.value()) : Result<StagedCampaignConfig>(json.error());
+        if (!stored) return unreadCampaign(dir, stored.error());
+        if (!cfg.earlyNotes) cfg.earlyNotes = stored.value().earlyNotes;
+        if (cfg.earlyNotes.value_or(0) != stored.value().earlyNotes.value_or(0))
+            return Result<StagedReport>::fail("campaign.config_mismatch", "the campaign in '" + dir + "' goes by another rule for early first notes; use a new directory");
+    } else if (!cfg.earlyNotes) {
+        cfg.earlyNotes = kEarlyNotesRule;  // a new campaign gets today's
+    }
     fs::create_directories(pathFromUtf8(dir), ec);
     const std::string sha = stagedCampaignSha256(cfg);
     StagedCheckpoint cp;
