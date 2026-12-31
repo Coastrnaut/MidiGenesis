@@ -25,7 +25,7 @@
 ## Feature Readiness
 
 - [ ] All functional requirements have clear acceptance criteria -- **text changed 12-31, to be read again**
-- [x] User scenarios cover primary flows
+- [ ] **text changed 12-31, to be read again** User scenarios cover primary flows
 - [ ] Feature meets measurable outcomes defined in Success Criteria -- **text changed 12-31, to be read again**
 - [ ] No implementation details leak into specification -- **text changed 12-31, to be read again**
 

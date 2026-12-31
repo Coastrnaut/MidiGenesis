@@ -134,6 +134,19 @@ if(NOT _rc EQUAL 0 OR NOT _vs STREQUAL "sep/1")
     fail("--voice-separation sep/1: exit ${_rc}, voice_separation '${_vs}'")
 endif()
 
+# every new option at once, twice: the same bytes (US1 scenario 6)
+foreach(_i 1 2)
+    run_studio(_again${_i} _rc theory check --input "${_perf}" --rules cad.type --cadence-definitions 2 --preprocessing pre/1
+               --voice-separation sep/1 --audition --json)
+    string(JSON _res${_i} ERROR_VARIABLE _e GET "${_again${_i}}" result)
+    if(NOT _rc EQUAL 0 OR _e)
+        fail("every new option, run ${_i}: exit ${_rc}")
+    endif()
+endforeach()
+if(NOT _res1 STREQUAL _res2)
+    fail("two runs with every new option give different bytes")
+endif()
+
 # 5. refusals
 check_error("--preprocessing without version 2" 2 studio.usage.cadence_options theory check --input "${SONG}" --rules cad.type --preprocessing pre/1 --json)
 check_error("--audition without cad.type" 2 studio.usage.cadence_options theory check --input "${SONG}" --rules vl.range --audition --json)
