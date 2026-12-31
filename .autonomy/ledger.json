@@ -271532,9 +271532,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5385",
+      "name": "The studio offers Salvage restore for a damaged song and shows what was lost",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1641"
+      ],
+      "slug": "mg-5385-window-salvage-restore",
+      "spec_path": "specs/5385-mg-5385-window-salvage-restore",
+      "scope": "The window part of MG-1641. What the person does: opens or restores a song that is refused because a version is damaged, and chooses Salvage restore; the strict restore stays the first choice. What they see: before it, that a new song is made from the versions that can still be read and that the damaged song isn't changed; after it, the report: how many versions were saved, were the same as the one before or were lost, each lost version with number, branch, time and reason, the branches that start elsewhere, and what isn't carried. The report can be opened again later from the song (storedSalvageReport)",
+      "acceptance": "AC-1: a restore refused because of damage offers Salvage restore beside the refusal; Enter and Esc salvage nothing [planted: salvage without the question]; AC-2: after a salvage the window lists every lost version and the counts add up to the versions of the damaged song; offscreen test that reads the text the person sees [planted: the lost versions left out]; AC-3: after closing and opening the new song the same report can be shown again; AC-4: the damaged song's file is byte for byte as before; a refused salvage says why and leaves no folder; AC-5: the text can be read by keyboard and assistive technology and shows no path of the program's own files",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the group 2 builder: MG-1641 is recorded as a library part; research QUO asks for this id before it is recorded; new texts, owner reads them"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5386",
+      "name": "factory plan takes the unsent songs of an old run folder itself",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-5375"
+      ],
+      "slug": "mg-5386-factory-plan-unsent-songs",
+      "spec_path": "specs/5386-mg-5386-factory-plan-unsent-songs",
+      "scope": "When the planned command line of a song batch has changed, MG-5375 names the unsent songs and the person makes the new song list by hand. A wrong number there is a song that is missing or paid for twice. This row adds an option of factory plan that names the old run folder and takes its surely unsent songs into the plan of a new run folder. It also closes the old folder for those songs. It is a new command on the money path, so it is not part of MG-5375 (its first clarification, confirmed by the lead on 2026-12-30)",
+      "acceptance": "AC-1: the new plan holds exactly the songs that MG-5375's rule calls surely unsent, over all their attempts and with the same lock, with their briefs unchanged [planted: a song is judged by its last attempt only]; AC-2: uncertain songs are named and never taken; without a surely unsent song no plan is made; AC-3: a folder that another run holds, or whose lock can't be read, is refused and nothing is written; AC-4: planning sends nothing, and the new plan needs its own approval; a study still needs its own protocol record; AC-5: after the new plan is approved, the old folder refuses to send the songs that were taken over, in factory run, rerun and interleave, so that nobody can pay for them twice [planted: the old folder sends one of them]; AC-6: the refusal is stored in the old folder before the approval counts; when it can't be stored, the approval is refused, and a program that ends between the two steps leaves no state in which both folders can send a song; AC-7: tested with the stand-in program only; every song of the old plan is started at most once in all",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:19:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-30 from MG-5375 (clarification 1; the lead's addition is AC-5; AC-6 is the helper's proposal for the case of a crash between the two folders); needs new texts, so the owner's yes"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T05:16:01+00:00",
+  "updated_utc": "2026-12-31T05:22:23+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -271948,7 +272004,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4098,
+    "count": 4100,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
