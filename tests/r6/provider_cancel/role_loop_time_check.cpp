@@ -302,13 +302,16 @@ int replayOnlyNeverRefused() {
     LT_CHECK(!l.prov.failure);
     return 0;
 }
-// FR-008: a clock that jumps far back gives no time and no overflow in the subtraction.
+// FR-008: a clock that goes back further than 64 bits can count gives no time: the loop is not refused.
 int clockBack() {
     Loop l;
     LT_CHECK(l.make());
     l.now = 5000000000000000000LL;
     l.budget.maxLoopMillis = 150000;
-    l.run(tools(2), {-9000000000000000000LL, 1000});  // after turn 1 the clock reads -4e18
+    // The clock reads 5e18 at the first request, -4e18 after turn 1 and -5e18 after turn 2 (then 1 s forward). Each step fits in
+    // 64 bits. From the first request to the third it is -1e19, which doesn't fit (the least is about -9.2e18), so elapsedMs
+    // must answer 0 before it subtracts. One jump of -9e18 would fit, and a plain subtraction would pass here unnoticed.
+    l.run(tools(2), {-9000000000000000000LL, -1000000000000000000LL, 1000});
     LT_CHECK(l.answer.ok);
     LT_CHECK(l.providerSent == 3);
     LT_CHECK(!l.prov.failure);
