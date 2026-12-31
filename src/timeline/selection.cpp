@@ -68,9 +68,11 @@ bool SharedSelection::setRange(RangeScope r) {
     return renewRange(std::move(r));
 }
 
-bool SharedSelection::chooseRange(RangeScope r) {
-    std::vector<StableId> notes = r.notes;
-    return setRange(std::move(r)) || setNotes(std::move(notes));
+void SharedSelection::chooseRange(RangeScope r) {
+    ++rangeChoice_;
+    notes_.clear();
+    range_ = std::move(r);
+    changed();
 }
 
 bool SharedSelection::renewRange(RangeScope r) {

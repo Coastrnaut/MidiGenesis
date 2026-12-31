@@ -93,6 +93,7 @@ void LayeredRollEditor::setSharedSelection(mg::tl::SharedSelection* sel) {
     sharedToken_ = shared_->subscribe([this](const mg::tl::SharedSelection& s) { adoptShared(s); });
     connect(view_, &LayeredRollWidget::selectionChanged, this, &LayeredRollEditor::publishSelection, Qt::UniqueConnection);
     lastRangeChoice_ = shared_->rangeChoice();
+    hadRange_ = shared_->range().has_value();
     publishSelection();
 }
 
@@ -100,23 +101,26 @@ void LayeredRollEditor::publishSelection() {
     if (!shared_ || adopting_) return;
     publishing_ = true;
     shared_->setNotes(view_->gesture().selectedIds());
+    lastNotes_ = shared_->notes();
     publishing_ = false;
 }
 
 void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
     if (publishing_) return;
-    std::vector<StableId> want = s.notes();
     // A newly chosen timeline range selects its notes (MG-435 range scope). MG-2888: the same range worked out again
-    // after an edit, an undo or a redo is no new choice.
+    // after an edit, an undo or a redo is no new choice, and other news (a selected track) does not touch the notes.
     const bool chosen = s.range() && s.rangeChoice() != lastRangeChoice_;
+    const bool rangeGone = hadRange_ && !s.range();  // what it selected goes with it
+    const bool otherNotes = s.notes() != lastNotes_;
     lastRangeChoice_ = s.rangeChoice();
-    if (chosen) want = s.range()->notes;
-    if (want != view_->gesture().selectedIds()) {
-        adopting_ = true;
-        view_->adoptSelection(want);
-        adopting_ = false;
-    }
-    if (chosen) publishSelection();  // the next change of any view must not bring back the notes selected before
+    hadRange_ = s.range().has_value();
+    lastNotes_ = s.notes();
+    if (!chosen && !rangeGone && !otherNotes) return;
+    const std::vector<StableId> want = chosen ? s.range()->notes : s.notes();
+    if (want == view_->gesture().selectedIds()) return;
+    adopting_ = true;
+    view_->adoptSelection(want);
+    adopting_ = false;
 }
 
 void LayeredRollEditor::setLayers(const TrackLayerModel& layers) {
