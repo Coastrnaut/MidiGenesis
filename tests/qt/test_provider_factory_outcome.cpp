@@ -4,9 +4,11 @@
 #include "mg_test_main.h"
 #include <QtTest>
 #include <memory>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/store.h"
@@ -123,6 +125,32 @@ private slots:
         QCOMPARE(second.failure.code, std::string("budget.persistent_unsettled"));
         QCOMPARE(ledger.attempts("outcome-test")->size(), std::size_t(1));  // the second send reserved and sent nothing
         QCOMPARE(chain.value()->settlePending().error().code, std::string("budget.persistent_unsettled"));
+    }
+
+    // MG-2354 FR-006: a failure after which the request may have been charged reaches the caller and the window's status with
+    // the sentence that it is held; it is sent once. A rate limit was refused before any work, so it doesn't get the sentence.
+    void aHeldFailureSaysSoThroughTheChain() {
+        for (const auto& [kind, status, held] : {std::tuple{FailureKind::ServerError, 500, true}, std::tuple{FailureKind::Overloaded, 529, true},
+                                                 std::tuple{FailureKind::Timeout, 504, true}, std::tuple{FailureKind::RateLimited, 429, false}}) {
+            ProviderFactory f;
+            installMock(f, {failResponse(kind, status), okResponse()});
+            std::vector<ChainOutcome> seen;
+            f.setOutcomeObserver([&seen](const ChainOutcome& o) { seen.push_back(o); });
+            ProviderChainOptions o;
+            o.entry = ProviderEntryPoint::StudioComposeLocal;
+            o.local = loopbackConfig();
+            auto chain = f.build(std::move(o));
+            QVERIFY(chain.ok());
+            const auto r = chain.value()->send(simpleRequest());
+            const QByteArray what = QByteArray::number(status) + ": " + r.failure.message.c_str();
+            QVERIFY2(!r.ok, what);  // the ok answer that waits in the script isn't fetched by a second send
+            QVERIFY2(r.failure.held == held, what);
+            const QString sentence = QString::fromUtf8(kHeldSuffix), said = QString::fromStdString(r.failure.message);
+            QVERIFY2(said.startsWith("scripted failure") && said.count(sentence) == (held ? 1 : 0), what);
+            QCOMPARE(seen.size(), std::size_t(2));
+            QVERIFY2(seen[1].finished && !seen[1].ok, what);
+            QCOMPARE(seen[1].failure.message, r.failure.message);
+        }
     }
 
     void completeIsReportedToo() {
