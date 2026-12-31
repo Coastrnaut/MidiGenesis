@@ -594,7 +594,7 @@ struct ProviderStudio::Batch {
     std::map<std::string, Store> places;   // record -> its song
     std::set<std::string> uncertain;       // records
     std::uint64_t sendingWith = 0;         // MG-1302 amendment 001: number of the session-only key of the batch that leaves now; 0: another key
-    std::map<std::string, std::uint64_t> sessionKeys;  // record -> that number, in this window only
+    std::map<std::string, std::uint64_t> sessionKeys;  // record -> that number, for the batches sent in this window
     QStringList damaged;                   // files of the open song
 };
 
@@ -666,24 +666,32 @@ Status ProviderStudio::keepBatch(const mg::ai::BatchRecord& record) {
     using State = mg::ai::BatchState;
     const qt::SessionOnlyKey* session = models_->sessionKey();
     const QString key = QString::fromStdString(record.key);
-    const bool noted = record.state == State::Saved && batch_->sendingWith != 0;
-    if (noted) {
-        if (const auto n = session->noteBatch(key, true); !n.ok()) return Status::fail(n.error().code, n.error().message);
-        batch_->sessionKeys[record.key] = batch_->sendingWith;
+    using Key = qt::SessionOnlyKey::BatchKey;
+    const bool leaving = record.state == State::Saved;
+    if (leaving && batch_->sendingWith != 0) {
+        if (const auto n = session->noteBatch(key, Key::Session); !n.ok()) return Status::fail(n.error().code, n.error().message);
+    } else if (leaving && session && session->batchKey(key) == Key::Unknown) {
+        (void)session->noteBatch(key, Key::Other);  // notes were lost once: this batch isn't one of those; without the note it is asked about
     }
+    if (leaving) batch_->sessionKeys[record.key] = batch_->sendingWith;
     const Status kept = keepBatchRecord(record);
-    if (session && (noted ? !kept.ok() : record.state != State::Saved && record.state != State::Submitted && kept.ok()) && session->sentBatch(key))
-        (void)session->noteBatch(key, false);
+    const bool over = leaving ? !kept.ok() : record.state != State::Submitted && kept.ok();
+    if (session && over && session->batchKey(key) != Key::None) (void)session->noteBatch(key, Key::None);
     return kept;
 }
 
 QString ProviderStudio::otherKeyReason(const std::string& batchId) const {
     const std::string record = batch_->sender.recordKey(batchId);
     const auto at = batch_->sessionKeys.find(record);
-    const std::uint64_t sent = at == batch_->sessionKeys.end() ? 0 : at->second, now = models_->sessionKeyNumber();
+    const bool here = at != batch_->sessionKeys.end();  // sent in this window: nothing has to be read
+    const std::uint64_t sent = here ? at->second : 0, now = models_->sessionKeyNumber();
     const qt::SessionOnlyKey* session = models_->sessionKey();
     const QString name = QString::fromStdString(batchId);
-    if (sent != 0 || (session && session->sentBatch(QString::fromStdString(record))))
+    using Key = qt::SessionOnlyKey::BatchKey;
+    const Key key = here ? (sent != 0 ? Key::Session : Key::Other) : session ? session->batchKey(QString::fromStdString(record)) : Key::None;
+    if (key == Key::Unknown)
+        return tr("The note about the key of batch %1 is lost, because the settings file was damaged. The batch may have been sent with a Claude key that was kept for one session only.").arg(name);
+    if (key == Key::Session)
         return sent != 0 && sent == now ? QString()
                                         : tr("Batch %1 was sent with a Claude key that was kept for one session only, and that key is no longer in use.").arg(name);
     return now == 0 ? QString() : tr("Batch %1 was not sent with the Claude key that is kept for this session.").arg(name);
