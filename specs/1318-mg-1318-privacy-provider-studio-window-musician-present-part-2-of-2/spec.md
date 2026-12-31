@@ -72,7 +72,7 @@ with a local model, only the local model is asked.
 
 - AC-1 of the entry (feedback about a refused model reply): covered by MG-624; keeping the shown plan after a failed new attempt is MG-4902.
 - AC-3 (choice among local models): covered by MG-828 and MG-4057.
-- AC-4 (retry after an overloaded answer, 529): needs MG-1316 first; to be allocated as an id of its own.
+- AC-4 (retry after an overloaded answer, 529): is MG-5097, after MG-1316.
 - Naming the model and "paid" in the box, and refusing the press after a change of provider by a second program: proposed by research, left out by the lead (2026-12-25).
 
 ## Success Criteria *(mandatory)*
