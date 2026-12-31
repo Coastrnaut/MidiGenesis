@@ -30,6 +30,12 @@
 - [ ] T009 [US2] Mode `request` in tests/cli/studio/reports/diff_locks_check.cpp: request "lead, bars 9-16" took effect with 0 outside; a planted pair with nothing changed inside -> took_effect false and an oracle `requestHeld` rejects it; a pad note changed in bar 3 -> outside 1 named {pad, 3}; bad `--request-bars 16-9` -> studio.usage.request; run through the in-process `studio branch diff` command; print `diff_locks_check: OK request`. Mode `combined` (SC-001): drums and bass locked, request "lead, bars 9-16", only the lead changed: both locks identical, took_effect true, changed_outside 0; print `diff_locks_check: OK combined`
 - [ ] T010 [US2] Register in tests/cli/studio/reports/reports.cmake: `mg_reports_program(diff_locks_check)`; `mg_reports_test(backlog.mg_3017.ac01_requested_changed_locked_identical diff_locks_check combined)`; `mg_reports_test(backlog.mg_3017.ac02_planted_locked_change_rejected diff_locks_check locks)`; `mg_reports_test(backlog.mg_3017.ac03_planted_request_unchanged_rejected diff_locks_check request)`; add MG-3017 to the header comment
 
+## Phase 4b: Research's sentences of 2026-12-25
+
+- [ ] T014 Tests first, in tests/cli/studio/reports/diff_locks_check.cpp: mode `renumbered` (four lead notes made again with new ids: request and locked track, note and section show no change; planted: a comparison by id only), registered as `backlog.mg_3017.ac04_new_ids_same_music`; mode `sections` (two locked sections named Chorus at bars 9 and 25, one changed note in bar 26; planted: a lookup by name), registered as `backlog.mg_3017.ac05_two_sections_one_name`; settings_changed, region_locks_not_checked and other_changes in mode `renumbered` or `sections`
+- [ ] T015 src/workspace/diff_locks.cpp and .h: `noteChanges` with pairing; sections by their own bars; settings_changed; region lock count; other_changes
+- [ ] T016 src/cli/studio/studio_branch.cpp: the new fields in the report and in its schema, with the descriptions of the spec
+
 ## Phase 5: Polish
 
 - [ ] T011 SC-004: in mode `request`, the report of a pair without locks or request equals the old fields byte for byte plus `"locks": []`
@@ -38,7 +44,7 @@
 
 ## Dependencies
 
-T001 -> T002 -> T003 -> T004 -> T005/T006 -> T007 -> T008 -> T009 -> T010 -> T011..T013. US2 shares the source file with US1, so it follows it.
+T001 -> T002 -> T003 -> T004 -> T005/T006 -> T007 -> T008 -> T009 -> T010 -> T014 -> T015 -> T016 -> T011..T013. US2 shares the source file with US1, so it follows it.
 
 ## Parallel opportunities
 

@@ -13,6 +13,11 @@ check per locked item of `before` and, when a request is given, a request check 
 resolves both sides with `resolveVersionRef` as today, calls the function on the two snapshots' scores and adds `locks`
 (always) and `request` (only with `--request-tracks`/`--request-bars`) to its output; every existing field stays.
 
+Added 2026-12-30 (research's sentences): one list of changed notes, `noteChanges(before, after)` in src/workspace/diff_locks.cpp, pairs
+renumbered notes first; the locked tracks, notes, sections and the request all count from it. `changedNoteIds`, `outOfScopeNoteIds` and
+`lockedSectionNoteChanges` of MG-655 aren't used here any more, because the commit path must keep comparing by id. The two versions are read
+once in the command (MG-1789).
+
 ## Technical Context
 
 **Language/Version**: C++20
