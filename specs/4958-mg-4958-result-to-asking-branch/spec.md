@@ -53,7 +53,7 @@ The person could not be asked. Each answer is the default taken and can be rever
 - Q: May a result be applied while another branch is in front? → A: No. The change would be out of sight. The tab names the
   branch the answer was made for, keeps the answer, and offers Apply again as soon as that branch is in front.
 - Q: What happens to a branch name that the person typed in the plan editor? → A: It stays; only an untouched field follows.
-- Q: Which words are shown? → A: Only words the studio has already, from MG-3592, MG-4805 and MG-5284.
+- Q: Which words are shown? → A: Words the studio has already, from MG-3592, MG-4805 and MG-5284, and two new ones, W6 and W7 of the contract.
 - Q: Does the window name the branch before the send? (the lead's point of 2026-12-31) → A: Yes, with an existing text: the
   studio's status bar shows "Branch: X" at all times (MG-382), and the scope line of the AI verbs tab gets the same words,
   beside the text to be sent. In a song with one branch the scope line stays as it was.
@@ -178,7 +178,7 @@ A person on "idea" starts a session from a plan. Today the field "Branch" says m
 - **FR-007**: The list of kept candidates MUST close an unconfirmed Apply on a switch, and an open edit window MUST keep its
   edit on the branch of its candidate.
 - **FR-008**: The plan editor's branch field MUST keep a name that the person typed.
-- **FR-009**: The feature MUST NOT add shown words other than the line of FR-011, nor requests or stored record fields, and MUST
+- **FR-009**: The feature MUST NOT add shown words other than the line of FR-011 and the sentence W7, nor requests or stored record fields, and MUST
   NOT send again by itself.
 - **FR-010**: In a song with more than one branch the tab MUST name the branch of the request before it is sent, in the
   existing words "Branch: X".

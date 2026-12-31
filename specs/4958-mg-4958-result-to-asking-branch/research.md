@@ -20,7 +20,9 @@ Read in the code of 6b36a4bd50; nothing was run for this.
 
 - **Decision**: Apply is off, with the sentence of MG-5284 ("This answer was made for another branch of the song (X), so it can't
   be applied here. ..."). Back on X the result is shown again as before.
-- **Rationale**: no new words, one rule for a fresh and a brought-back answer, and nobody changes a branch out of sight.
+- **Changed later the same day**: a result that waits says W7 instead, because the tab offers no Show, Copy or Delete for it. The rule
+  stays the same.
+- **Rationale**: one rule for a fresh and a brought-back answer, and nobody changes a branch out of sight.
 - **Alternatives considered**: applying to X at once (2221c1f037): needs two new sentences, and the change is not seen.
 
 ## R3a. A request on another branch while a result waits (closeout reading 39, M1)

@@ -27,7 +27,7 @@ that branch until the result has ended, and offers Apply only while that branch 
 **Performance Goals**: a change without a switch adds one comparison of two short strings per tab, and a change in the AI verbs tab one
 read of the list of branches
 
-**Constraints**: one new line of shown words (W6); no request more than today; a request on the main line is byte for byte as before
+**Constraints**: one new line and one new sentence of shown words (W6, W7); no request more than today; a request on the main line is byte for byte as before
 
 **Scale/Scope**: three panels and the shell wiring
 

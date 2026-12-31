@@ -18,7 +18,7 @@ not that the work is done.
 
 - [ ] CHK005 Is the moment that fixes the branch of a request exact? [Clarity, Spec §FR-002]
 - [x] CHK006 Is "gone" defined, and an archived branch told apart from it? [Clarity, Spec §Assumptions] (outside reader: closeout/reads-night-2.md section 23, read at 2252eeba97; Assumptions unchanged since)
-- [x] CHK007 Is each shown sentence given word for word? [Clarity, Contract W1-W4] (outside reader: closeout/reads-night-2.md section 23, read at 2252eeba97; W1 to W4 unchanged since, W5 is newer and not read yet)
+- [ ] CHK007 Is each shown sentence given word for word? [Clarity, Contract W1-W7] (open again: W2 has another place now, W5 to W7 are newer than the reading at 2252eeba97)
 
 ## Requirement Consistency
 

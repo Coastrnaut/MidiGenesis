@@ -39,7 +39,8 @@ A box is ticked only from a reviewer's written report or a test log that names i
 
 - [ ] T023 [US2] Tests in `tests/gui/test_mg4958_answer_waits.cpp`: a request on another branch leaves the waiting answer alone, for an answer in a file and one only in the tab; two answers; closing asks; the branch goes meanwhile. In `tests/gui/test_mg4958_results_follow_branch.cpp`: the same through the window with the route's file, fresh and after a restart (FR-011, SC-008); red on the code before
 - [ ] T024 [US2] In `src/gui/ai_verb_panel.{h,cpp}` and `src/gui/ai_answer_box.{h,cpp}`: the waiting answer is laid aside at Prepare and comes back with its branch (FR-011)
-- [ ] T025 [US1] Test in `tests/gui/test_mg4958_answer_waits.cpp`, then the guard in `src/gui/ai_verb_panel.cpp`: a switch while Send asks something sends nothing (FR-012)
+- [ ] T025 [US1] Test in `tests/gui/test_mg4958_answer_waits.cpp`, then the guard in `src/gui/ai_verb_panel.cpp`: a switch while Send asks something sends nothing (FR-012). Not shown red: the code before compares the branches after the question and probably stops as well, so the test only guards
+- [ ] T026 [US2] Test in `tests/gui/test_mg4958_answer_waits.cpp`, then in `src/gui/ai_verb_panel.cpp`: the sentence names only what the tab offers (W2, W7), and a waiting result whose branch goes can be shown, copied and deleted (W3)
 
 ## Phase 5: User Story 4 - The plan editor starts on the branch the person sees (P1)
 

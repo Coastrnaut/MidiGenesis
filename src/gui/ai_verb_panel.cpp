@@ -415,8 +415,7 @@ bool AiVerbPanel::takeBack(const QString& said) {
     exchange(*a);
     delete a->box;
     if (check_ && check_->canApply() && request_ && !notKept_) {
-        if (gone) refuseForGoneBranch();
-        else offerResultHere();
+        offerResultHere();
     } else if (gone && waiting_) {
         setStatus(otherBranchText(waiting_->facts.branch));
     } else {
@@ -463,9 +462,12 @@ QString AiVerbPanel::scopeLine() const {
     return name.isEmpty() ? scopeText() : scopeText() + QStringLiteral(". ") + tr("Branch: %1").arg(name);
 }
 
-// The sentences of MG-5284: a fresh answer waits for its branch in the same way as one that is brought back.
+// The sentences of MG-5284 for an answer that the box offers as not used: it has the buttons they name. A result that waits has only
+// the one that saves it.
 QString AiVerbPanel::otherBranchText(const std::string& branch) const {
     const QString name = branchName(branch);
+    if (!name.isEmpty() && !answerBox_->unused())
+        return tr("This answer was made for another branch of the song (%1), so it can't be applied here. Go back to that branch to apply it, or save the answer as a file.").arg(name);
     return name.isEmpty() ? tr("This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.")
                           : tr("This answer was made for another branch of the song (%1), so it can't be applied here. You can show, copy, save or delete it.").arg(name);
 }
@@ -481,6 +483,7 @@ bool AiVerbPanel::branchGone(const std::string& branch) const {
 void AiVerbPanel::offerResultHere() {
     const bool applicable = check_ && check_->canApply() && request_ && !notKept_ && (request_->verb == v::Verb::Create || candidate_ || brought_);
     if (!applicable) return;
+    if (branchGone(requestBranch_)) return refuseForGoneBranch();
     if (requestBranch_ != branch_) {
         const QString why = otherBranchText(requestBranch_);
         preview_->show(*check_, why, false);
