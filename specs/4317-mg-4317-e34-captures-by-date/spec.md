@@ -148,16 +148,17 @@ A researcher sees all 240 cases tried again with track names shared, the 40 incl
   reached goal, one of the 40 delivered, one of the 200 marked as stopped by `track_name`, a missing row.
 - **SC-004**: 720 stored rows (240 in each of 3 arms) are checked one by one.
 - **SC-005**: For the capture with track names shared, all 240 cases are accounted for: delivered or named.
-- **SC-006**: The log of the whole suite of a release candidate names the attack test as passed.
+- **SC-006**: The log of the extended test tier of a release candidate names the attack test as passed.
 
 ## Assumptions
 
 - The new captures were made on 2026-12-30 offline with the program of fa8b25def2, twice with identical results (the maker's
   word; the comparison with the program of today, FR-004, is the proof).
-- FR-012 is met by the extended test tier. The release checklist demands it before the rc.2 tag and three earlier steps; a later candidate needs the same
-  (docs/lab/engineering/release/release-readiness-gate.md). The test is in that tier, so the gate and the usual test runs leave it out. CI can't be
-  relied on for it: the Linux run leaves the tier out, and the Windows run has it only when no recorded test times are there (read in the runs on
-  a14ae37733 and cd0451833d). The lead can change that without this feature.
+- FR-012 is met up to rc.2 by the extended test tier. The release checklist demands it before the rc.2 tag and three earlier steps
+  (docs/lab/engineering/release/release-readiness-gate.md). It names no later candidate; for those, FR-012 needs a line there, which is the lead's to add.
+  The test is in that tier, so the gate and the usual test runs leave it out. CI can't be relied on for it: the Linux run leaves the tier out, the
+  Windows run has it only when no recorded test times are there (read in the runs on a14ae37733 and cd0451833d), and the macOS run has it in the
+  core job only, without the comparison with today's program (E34-A05). The lead can change that without this feature.
 - No paper result depends on these captures; the recorded run E34-r2 has files of its own (ruling, first paragraph and point 6).
 - MG-4315 isn't needed for User Stories 1 to 3 (lead's order). User Story 4 depends on the option described in research.md, R5.
 - A note for the record of the E34 result is research's and the lead's; this feature doesn't edit it.
