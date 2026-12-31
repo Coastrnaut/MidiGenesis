@@ -497,8 +497,14 @@ Result<CampaignReport> runCampaign(const CampaignConfig& given, const std::strin
     CampaignConfig cfg = given;
     const auto stored = storedCampaign(dir);
     if (!stored) return stored.error();
-    // MG-5404: the folder's campaign names the rule; a new campaign gets today's
-    if (!cfg.earlyNotes) cfg.earlyNotes = stored.value() ? stored.value()->earlyNotes : std::optional<int>(kEarlyNotesRule);
+    // MG-5404: the folder's campaign names the rule. Without that file its checkpoint tells whether it was started without a number,
+    // so by the old rule. A new campaign gets today's.
+    if (!cfg.earlyNotes && stored.value()) {
+        cfg.earlyNotes = stored.value()->earlyNotes;
+    } else if (!cfg.earlyNotes) {
+        const auto cp = loadCheckpoint(dir);
+        if (!cp || cp.value().configSha256 != campaignConfigSha256(cfg)) cfg.earlyNotes = kEarlyNotesRule;
+    }
     std::error_code ec;
     fs::create_directories(pathFromUtf8(dir), ec);
     if (ec) return R::fail("io.mkdir", "cannot create campaign directory '" + dir + "': " + ec.message());

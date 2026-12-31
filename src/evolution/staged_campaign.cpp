@@ -618,8 +618,9 @@ Result<StagedReport> runStagedCampaign(const StagedCampaignConfig& given, const 
         if (!cfg.earlyNotes) cfg.earlyNotes = stored.value().earlyNotes;
         if (cfg.earlyNotes.value_or(0) != stored.value().earlyNotes.value_or(0))
             return Result<StagedReport>::fail("campaign.config_mismatch", "the campaign in '" + dir + "' goes by another rule for early first notes; use a new directory");
-    } else if (!cfg.earlyNotes) {
-        cfg.earlyNotes = kEarlyNotesRule;  // a new campaign gets today's
+    } else if (!cfg.earlyNotes) {  // a checkpoint alone tells whether it was started without a number; a new campaign gets today's
+        const auto cp = loadStagedCheckpoint(dir);
+        if (!cp || cp->configSha256 != stagedCampaignSha256(cfg)) cfg.earlyNotes = kEarlyNotesRule;
     }
     fs::create_directories(pathFromUtf8(dir), ec);
     const std::string sha = stagedCampaignSha256(cfg);

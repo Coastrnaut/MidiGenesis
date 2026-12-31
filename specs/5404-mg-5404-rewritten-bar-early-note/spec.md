@@ -181,7 +181,8 @@ A song made by the earlier program opens with the same bytes, and its review rou
 - **FR-013**: A waiting proposal MUST keep the rule it was made with, for its place on a newer version, for what counts as a change under it,
   and for its acceptance. A kept candidate MUST store the rule. One that names none MUST go by the start tick and keep its bytes and its id.
   An unknown rule MUST be refused.
-- **FR-014**: A campaign whose stored settings are there but can't be read MUST be refused before anything is run or written.
+- **FR-014**: A campaign whose stored settings are there but can't be read MUST be refused before anything is run or written. When the
+  file with the settings is gone and the checkpoint is there, the same campaign MUST go on by the rule it was started with, as before.
 
 ### Key Entities
 

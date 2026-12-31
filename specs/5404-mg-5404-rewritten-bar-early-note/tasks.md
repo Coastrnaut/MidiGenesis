@@ -68,6 +68,7 @@
 - [ ] T028 [US2] [US5] The number in `ScopedProposal`, `CandidateRecord`, `ProposalContext` and `DeclaredScope`; `edit.cpp`, `candidate_record.cpp`, `candidate_flow.cpp`, `stale_proposal.cpp`, `stale_edit.cpp`, `scope_check.cpp`, `scoped_accept.cpp`, `verb_reply.cpp`
 - [ ] T029 [US5] Tests first: an unread `campaign.json` in case `campaign`, plain and staged (US5 scenario 7, FR-014) [planted: the run goes on with rule 1]; case `campaign_new`: 16 new jobs give the songs of rule 1 and at least one differs from rule 0 (US5 scenario 6, FR-011) [planted: rule 1 stored and rule 0 used]
 - [ ] T030 [US5] The refusal in `src/evolution/campaign.cpp` and `src/evolution/staged_campaign.cpp`
+- [ ] T031 [US5] A folder whose `campaign.json` is gone goes on from its checkpoint by its own rule, plain and staged, test first in case `campaign`; the refusal of T029 compares every file of the folder (FR-014) [planted: a campaign without the file always gets rule 1]
 
 ## Phase 9: Golden values and end
 
