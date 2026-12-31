@@ -23,6 +23,7 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/private_marks.h"
@@ -406,7 +407,13 @@ public:
     // file and offered when the song is opened again.
     // MG-3934: with `stayOpenWhenTakenBack` a close that finds the waiting edits refused stops with
     // "ws.shutdown.taken_back" after editsTakenBack; the next call finds nothing waiting and closes.
-    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false);
+    // MG-5402: with `wait` its writes share that waiting time; the wait for a store on its way counts too.
+    Status shutdown(const std::function<void()>& stopDispatch = {}, QString* summary = nullptr, bool stayOpenWhenTakenBack = false,
+                    ws::WriteWait* wait = nullptr);
+    // MG-5402: true while the window closes. An automatic save runs then only beside an open question: it waits a quarter of a
+    // second, so that the question answers. Returns the value before.
+    bool setClosing(bool closing) { return std::exchange(closing_, closing); }
+    std::unique_ptr<ws::SharedWriteWait> shortTryWhileClosing();  // null: as long as usual
 
     // ---- MG-4370 edits that could not be saved (contract: specs/4370-.../contracts/kept-edits.md) ----
     // While a refused or failed save leaves edits in the window, they also lie in a file of the song folder, or of the second
@@ -703,6 +710,7 @@ private:
     bool keptAtSessionEnd_ = false;
     QString keptSecondFolder_;
     QTimer* keepTimer_ = nullptr;
+    bool closing_ = false;  // MG-5402
     QTimer* saveTimer_ = nullptr;
     QTimer* checkpointTimer_ = nullptr;  // MG-343: 1 s wake-up; the scheduler decides due-ness
     QTimer* journalTimer_ = nullptr;     // MG-344: 30 s maintenance request

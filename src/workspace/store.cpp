@@ -1148,7 +1148,9 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
         return Result<std::unique_ptr<StoreTransaction>>::fail("gen.not_read_only", "a GEN tool call may not write the song workspace");
     if (readOnly_) return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.read_only", "workspace storage is read-only");
     std::unique_lock<std::timed_mutex> lock(writer_, std::defer_lock);
-    if (!lock.try_lock_for(busyTimeout_))
+    const bool mine = withWriteWait(writeWait_, static_cast<int>(busyTimeout_.count()),
+                                    [&](int ms) { return lock.try_lock_for(std::chrono::milliseconds(ms)); });
+    if (!mine)
         return Result<std::unique_ptr<StoreTransaction>>::fail("ws.store.busy", "another writer holds the workspace");
     auto base = current();  // taken after the writer lock: the transaction sees the latest committed state
     return std::unique_ptr<StoreTransaction>(std::make_unique<MemoryTransaction>(*this, std::move(lock), *base));

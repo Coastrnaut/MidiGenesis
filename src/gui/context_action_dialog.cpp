@@ -519,8 +519,13 @@ bool ContextActionDialog::storeAnswer() {
 }
 
 // The question of the other AI windows (MG-4260, MG-4399), after one more try to store the answer.
-bool ContextActionDialog::mayLoseAnswer() {
-    if (!answerWaits() || storeAnswer()) return true;
+bool ContextActionDialog::mayLoseAnswer(ws::WriteWait* wait) {
+    ws::WorkspaceStore* const store = wait ? &song_->store() : nullptr;  // MG-5402: not shared while the question is open
+    const auto stored = [&] {
+        const ws::SharedWriteWait shared(store, wait);
+        return storeAnswer();
+    };
+    if (!answerWaits() || stored()) return true;
     QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
                     tr("An answer of %1 could not be stored in the song: %2. If you close now, it is lost.")
                         .arg(QString::fromStdString(contextActionLabel(base_.action, base_.target)), QString::fromStdString(unfinished_->unstoredReason)),
@@ -537,6 +542,7 @@ bool ContextActionDialog::mayLoseAnswer() {
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
     QString said = tr("You discarded the answer. Nothing was sent again. The song has not changed.") + refusedText();
+    const ws::SharedWriteWait shared(store, wait);
     if (!svc.discardUnstored(*unfinished_).ok())  // it is recovered when the song is opened again
         said += tr(" The end of the action isn't recorded yet: %1.").arg(QString::fromStdString(unfinished_->reason));
     answersGone();

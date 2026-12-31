@@ -385,6 +385,7 @@ void StudioDocument::onSaveTimer() {
         if (!ws_->inflight) armSaveTimer();
         return;
     }
+    const auto brief = shortTryWhileClosing();  // MG-5402
     auto r = ws_->autosave->tick(clock_.elapsed());
     if (r.outcome == ws::FlushOutcome::Nothing) {
         armSaveTimer();
@@ -1221,7 +1222,7 @@ bool StudioDocument::keepJournalForLater() {
     return false;
 }
 
-Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack) {
+Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QString* summary, bool stayOpenWhenTakenBack, ws::WriteWait* wait) {
     if (!ws_) {
         if (stopDispatch) stopDispatch();
         return okStatus();
@@ -1238,7 +1239,13 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
         if (ws_->journal) journalTimer_->start();
         return Status::fail("ws.shutdown.taken_back", "edits that waited were taken back");
     };
+    if (ws_->inflight && wait) {  // MG-5402: the writer's own wait for the song
+        const auto from = wait->now();
+        ws_->inflight->wait();
+        wait->waited(wait->now() - from);
+    }
     if (ws_->inflight && !settleStore(true).takenBack.empty() && stayOpenWhenTakenBack) return stayOpen();
+    const ws::SharedWriteWait shared(wait ? ws_->store.get() : nullptr, wait);
     ws::ShutdownInputs in;
     in.stopWhenTakenBack = stayOpenWhenTakenBack;
     in.service = &*ws_->service;
@@ -1269,6 +1276,11 @@ Status StudioDocument::shutdown(const std::function<void()>& stopDispatch, QStri
         return e;
     }
     return Status::fail("ws.shutdown.incomplete", "the close could not be recorded");
+}
+
+std::unique_ptr<ws::SharedWriteWait> StudioDocument::shortTryWhileClosing() {
+    if (!closing_ || !ws_) return nullptr;
+    return std::make_unique<ws::SharedWriteWait>(ws_->store.get(), 250);
 }
 
 ws::WorkspaceService* StudioDocument::workspaceService() { return ws_ ? &*ws_->service : nullptr; }
@@ -1471,6 +1483,7 @@ std::optional<ws::MaintenanceReport> StudioDocument::journalReport() const {
 
 void StudioDocument::onCheckpointTimer() {
     if (!ws_ || ws_->bridge->readOnly()) return;
+    const auto brief = shortTryWhileClosing();  // MG-5402
     const bool hadError = ws_->checkpoints->view().error.has_value();
     auto r = ws_->checkpoints->tick(clock_.elapsed());
     if (!r.ok() || (r.value() && hadError)) emit saveStateChanged();

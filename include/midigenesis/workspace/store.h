@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -22,6 +23,7 @@
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/workspace/write_wait.h"
 
 namespace mg::ws {
 
@@ -627,6 +629,29 @@ public:
     // can't do that (default).
     using ReadingOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>()>;
     virtual ReadingOpener readingOpener() const { return {}; }
+    // MG-5402: write() waits no longer than `wait` has left (null: as long as usual) and still tries once when nothing is left.
+    // `wait` must outlive its use here. Returns the one before; SharedWriteWait puts it back.
+    virtual WriteWait* shareWriteWait(WriteWait* wait) { return std::exchange(writeWait_, wait); }
+
+protected:
+    WriteWait* writeWait_ = nullptr;
+};
+
+// MG-5402: the writes of one block share a waiting time. Without a store it does nothing.
+class SharedWriteWait {
+public:
+    SharedWriteWait(WorkspaceStore* store, WriteWait* wait) : store_(store), before_(store ? store->shareWriteWait(wait) : nullptr) {}
+    SharedWriteWait(WorkspaceStore* store, int totalMs) : own_(totalMs), store_(store), before_(store ? store->shareWriteWait(&own_) : nullptr) {}
+    ~SharedWriteWait() {
+        if (store_) (void)store_->shareWriteWait(before_);
+    }
+    SharedWriteWait(const SharedWriteWait&) = delete;
+    SharedWriteWait& operator=(const SharedWriteWait&) = delete;
+
+private:
+    WriteWait own_;
+    WorkspaceStore* store_;
+    WriteWait* before_;
 };
 
 // Thread-safe in-memory reference store: copy-on-write state, one writer at a time (timed mutex; ws.store.busy after

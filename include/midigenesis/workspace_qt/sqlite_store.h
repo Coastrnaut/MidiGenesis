@@ -155,6 +155,9 @@ public:
     const std::optional<MigrationBackupInfo>& migrationBackup() const;
     // Test only (see StatementHook). Pass an empty function to remove.
     void setStatementHookForTest(StatementHook hook);
+    // Test only (MG-5402): called after each attempt to take the write lock with how long it was allowed to wait and whether
+    // the write began. Pass an empty function to remove.
+    void watchWritesForTest(std::function<void(int allowedMs, bool began)> watch);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
     Result<std::vector<std::string>> integrityProblems() override;
     // MG-4049: true when this integrity-check-only open found a file that still needs its schema upgrade, or holds no
