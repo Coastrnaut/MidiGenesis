@@ -21,6 +21,20 @@ Read in the code, not reproduced.
 - The inspector shows the old note as the main thing and the bars as a side line.
 - When the chosen notes or bars are locked, the toolbar goes on to the next target, up to the whole track.
 
+## Clarifications
+
+### Session 2026-12-25
+
+Autonomous run: each answer is the builder's careful default, not an answer of the owner. Each can be reversed.
+
+- Q: Which click counts when the person drags a note of the selected bars to another place? → A: The bars stay newest; only a click without a drag, or a new choice, makes the notes
+  newest. Moving a note is an edit, not a choice.
+- Q: The person clicks one of several notes that are shown as selected. What is the target? → A: All the notes shown as selected, because the roll keeps them selected.
+- Q: Does the roll show the old notes again when another lane is chosen while bars are newest? → A: No. What the roll shows stays; only notes that can't be edited any more are dropped.
+- Q: The newest part is locked and an older part isn't. Which one does the toolbar take? → A: Neither. It stops and names the lock, because the older part is not what the person
+  chose last. From the menu the person can still choose each other target.
+- Q: Which bars decide whether a track "has a note starting in it" for a range that starts inside a bar? → A: The whole bars that the action works on.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The action works on what I selected last (Priority: P1)
@@ -81,6 +95,7 @@ A person clicks a note, later selects other bars and starts an AI action. It wor
 
 - **FR-001**: The newest of the two parts of the selection (notes or bars) MUST decide the target. Newest means the person's last selecting gesture (click, drag, key, section
   marker, motif occurrence, task event), also when it selects what was already selected.
+  Moving a note of the selected bars is an edit and doesn't count; a click without a drag does.
 - **FR-002**: Notes or bars that are derived again after a song change, a branch switch or a repaint MUST NOT change what is newest and MUST NOT change what the roll shows as
   selected, except that notes which no longer exist or can't be edited any more are dropped.
 - **FR-003**: Setting a range MUST NOT write the chosen notes. If the newest part becomes empty, the other part is the target; if both are empty, the track as today.
