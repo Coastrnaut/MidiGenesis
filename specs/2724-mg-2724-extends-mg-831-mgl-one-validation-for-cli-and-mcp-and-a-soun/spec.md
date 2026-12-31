@@ -37,6 +37,16 @@ assertion of the hint text. AC-4 has no oracle in the ledger; see Assumptions.
 - Q: In which unit are the pickup ticks given? → A: In the song's ticks (its PPQ), plus the requested length as the plan's
   fraction (for example "1/4").
 
+### Session 2026-12-31 (before the build)
+
+- Q: Where is the first downbeat of a song without a pickup bar? → A: At its start. Taking the end of its first bar would call any song
+  "sounding before the downbeat". A song has a pickup bar when its first bar is shorter than its second one.
+- Q: The plan and the song count ticks with a different PPQ? → A: Every tick is in the song's PPQ; a length that is no whole number of
+  the song's ticks is null, never rounded.
+- Q: Does a drum note count? → A: Yes, and so does a note of a muted track: the report reads the written notes.
+- Q: Does the MCP tool's schema name the part? → A: No. The schema leaves the report's object open, and a changed schema would change
+  what every model is sent. The command's catalogue names it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the pickup sounds (Priority: P1)
@@ -75,8 +85,9 @@ first note sounds before the downbeat.
 
 ### Edge Cases
 
-- A song read from a MIDI file without a pickup bar has its first downbeat at the end of its first full bar; the part
-  still reports it, and the margin shows the difference from the realised pickup.
+- A song without a pickup bar (first bar not shorter than the second), such as a MIDI file that starts with a full bar, has its first
+  downbeat at tick 0: `sounds_before_downbeat` is false.
+- The song's PPQ differs from the plan's: every tick is in the song's PPQ.
 - A pickup at least as long as bar 1 is refused by the plan check today (`mgl.time.pickup_too_long`); the report never
   sees it.
 - A meter change at bar 1 does not move the downbeat tick.
@@ -88,7 +99,7 @@ first note sounds before the downbeat.
 
 - **FR-001**: For a plan with PICKUP, the adherence report MUST carry a pickup part: requested length (fraction and
   ticks), realised pickup ticks of the compiled plan, the song's first note tick (or none), the song's first downbeat
-  tick, the margin (downbeat minus first note) and `sounds_before_downbeat`, which is true only when a first note exists
+  tick (the end of its pickup bar; 0 when its first bar is not shorter than its second), the margin (downbeat minus first note) and `sounds_before_downbeat`, which is true only when a first note exists
   and its tick is less than the downbeat tick.
 - **FR-002**: The pickup part MUST be left out for plans without PICKUP, and the report for those plans MUST be
   byte-identical to today's.
@@ -110,7 +121,8 @@ first note sounds before the downbeat.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For 4 planted plan and song pairs (sounding pickup, silent pickup, no PICKUP, no notes) the pickup part
+- **SC-001**: For 7 planted plan and song pairs (sounding pickup, silent pickup, no PICKUP, no notes, only a drum pickup, a song without a
+  pickup bar, a song with another PPQ) the pickup part
   equals the expected values exactly, and the no-PICKUP report equals today's byte for byte.
 - **SC-002**: The existing adherence checks (`core.r6_adherence_planted`, `mcp.r6_evaluate_adherence`) and the baseline
   check pass unchanged.
@@ -125,6 +137,10 @@ first note sounds before the downbeat.
   seed 1, as the instrument already does.
 
 ## Notes
+
+- Seen while reading, not part of this id: the report's `score_vs_plan.metre` and the brief's meter item read the metre of bar 0, so a
+  song made from a PICKUP plan fails the metre of its own plan (1/4 against 4/4). Drafted as an own row (closeout/ledger-group-4.tsv,
+  metre-of-a-song-with-a-pickup).
 
 - Shared with MG-2348 (validate hints; same output, different diagnostics) and MG-668/MG-2632 (adherence report files).
 - The adherence report is not read by the CHART; no metric registry row; no CHART change; no prompt change; no GUI part.

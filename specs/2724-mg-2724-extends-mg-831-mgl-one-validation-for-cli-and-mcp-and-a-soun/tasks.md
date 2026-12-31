@@ -64,3 +64,13 @@ T001-T002 first; US1 (T003-T005) and US2 (T006-T007) touch different files and c
 ## Implementation strategy
 
 US1 is the new behaviour and the MVP; US2 adds assertions only.
+
+### Added on 2026-12-31, before the build
+
+- [ ] T010 [US1] Cases `no_pickup_bar` (a song that starts with a full bar and a note at tick 0: downbeat 0, margin 0, false) and `other_ppq`
+  (a song at PPQ 96: 96 ticks for 1/4) in tests/core_standalone/adherence_pickup_check.cpp, and the part through the real command
+  (`studio adherence --plan --score --json`) in tests/cli/studio/adherence/r6_studio_adherence.cmake. Wrong programs: the downbeat always
+  at the second bar; the plan's ticks written beside the song's.
+- [ ] T011 `pickup` in the output schema of `studio adherence` (src/cli/studio/studio_adherence.cpp); renew
+  tests/resources/generated/reference/cli/command-catalog.md and cli-reference.md with the branch's other lists.
+- Planted fault F7: the downbeat taken as the second bar's start in every song → `no_pickup_bar` fails.
