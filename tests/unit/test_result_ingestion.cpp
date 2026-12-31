@@ -393,6 +393,71 @@ private slots:
         }
     }
 
+    // MG-5404: the rule goes track by track. An early first note that goes on one track doesn't excuse a change in bar 8 on another, nor
+    // on its own track; also when the run changes the metre or the tempo too (song.propose takes a whole score), so that bar 8 has
+    // other edges after it than before.
+    void toolRunKeepsTracksAndBarsApart() {
+        Workspace w;
+        Composition s = w.svc->snapshot("main").take().envelope.score;
+        for (auto& t : s.tracks) {  // locked bars refuse a change of tempo or metre by themselves
+            t.locked = false;
+            for (auto& n : t.notes) n.locked = false;
+        }
+        for (auto& sec : s.sections) sec.locked = false;
+        const StableId first = noteAt(s, "Bass", 9), bass8 = noteAt(s, "Bass", 8), keys8 = noteAt(s, "Keys", 8), keys9 = noteAt(s, "Keys", 9);
+        for (auto& n : s.tracks[0].notes)
+            if (n.id == first) n.start -= 2;
+        QVERIFY(w.person->edit(s, "a little early, nothing locked").ok());
+        const auto base = w.svc->snapshot("main").take();
+        TaskAssignment a;
+        a.role = "bass_specialist";
+        a.scope.region.song = false;
+        a.scope.region.fromBar = a.scope.region.toBar = 9;
+        a.scope.tracks = {"Bass", "Keys"};
+        const auto change = [](Composition& c, StableId id, const std::function<void(Note&)>& how) {
+            for (auto& t : c.tracks)
+                for (auto& n : t.notes)
+                    if (n.id == id) how(n);
+        };
+        const auto drop = [](Composition& c, StableId id) {
+            for (auto& t : c.tracks) std::erase_if(t.notes, [&](const Note& n) { return n.id == id; });
+        };
+        const auto staccato = [](Note& n) { n.articulation = Articulation::Staccato; };  // a patch doesn't carry it
+        const auto run = [&](const std::function<void(Composition&)>& more) {
+            Composition c = base.envelope.score;
+            drop(c, first);
+            more(c);
+            return ingestToolRun(*w.svc, base, ingestScopeOf(a), {readTool()}, {}, {w.stage(c)});
+        };
+        const auto allowed = run([&](Composition& c) { change(c, keys9, [](Note& n) { n.pitch = 67; }); });
+        QVERIFY2(allowed.outcome == IngestOutcome::Accepted, all(allowed.issues).c_str());
+        const std::vector<std::pair<const char*, std::function<void(Composition&)>>> refused = {
+            {"Keys, bar 8: articulation", [&](Composition& c) { change(c, keys8, staccato); }},
+            {"Keys, bar 8: removed", [&](Composition& c) { drop(c, keys8); }},
+            {"Bass, bar 8: removed", [&](Composition& c) { drop(c, bass8); }},
+            {"bar 7 in 5/4, bar 8 in 3/4", [&](Composition& c) {
+                 c.timeMap.setMeter(6 * kBar, 5, 4);
+                 c.timeMap.setMeter(7 * kBar + 480, 3, 4);
+                 c.timeMap.setMeter(8 * kBar, 4, 4);
+                 change(c, bass8, staccato);
+             }},
+            {"bar 7 in 3/4, bar 8 in 5/4", [&](Composition& c) {
+                 c.timeMap.setMeter(6 * kBar, 3, 4);
+                 c.timeMap.setMeter(7 * kBar - 480, 5, 4);
+                 c.timeMap.setMeter(8 * kBar, 4, 4);
+                 change(c, bass8, staccato);
+             }},
+            {"another tempo from bar 8", [&](Composition& c) {
+                 c.timeMap.setTempo(7 * kBar, 90);
+                 change(c, bass8, staccato);
+             }},
+        };
+        for (const auto& [what, more] : refused) {
+            const auto r = run(more);
+            QVERIFY2(r.outcome == IngestOutcome::Quarantined && hasCode(r.issues, "ingest.scope"), (std::string(what) + ": " + all(r.issues)).c_str());
+        }
+    }
+
     void toolRunStagesOnlyValidCandidates() {
         Workspace w;
         const std::string headsBefore = w.headsDigest();
