@@ -269,6 +269,12 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
     for (std::size_t r = 0; r < runs.size(); ++r)  // MG-3911: every run, before the first send of any
         if (auto s = checkConfigDir(plan.runs[r].run, runs[r].arm); !s.ok())
             return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+    for (std::size_t r = 0; r < runs.size(); ++r) {  // MG-5386: songs that another plan has now, in any run
+        std::vector<int> open;
+        for (const auto& p : order)
+            if (static_cast<std::size_t>(p.run) == r && !attempted(r, p.cell).first) open.push_back(p.cell);
+        if (auto s = checkTakenOver(plan.runs[r].run, open); !s.ok()) return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+    }
     const auto stopAsked = [&] { return opt.base.control && opt.base.control->stop; };  // MG-4848: Ctrl+C
     // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first
     // position, so a refused arm stops the interleave before any cell of any run is sent.

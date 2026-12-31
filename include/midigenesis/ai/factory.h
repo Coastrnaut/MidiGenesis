@@ -422,6 +422,7 @@ struct RunOptions {
     // call may re-pin it (factory plan only).
     Json caps;
     bool replanCaps = false;
+    Json takenFrom;  // MG-5386, factory plan only: UnsentPlan::takenFrom; a planned folder keeps its own
     // MG-3690 amendment 001: the caller named --purpose (an interleaved folder refuses another purpose).
     bool purposeGiven = false;
     // MG-3771: the gate record of the running build (--gate-ref); "" = not gated. Recorded in every attempt's build block.
@@ -470,7 +471,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
                      bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "",
-                     int planVersion = 1);
+                     int planVersion = 1, const Json& takenFrom = Json());
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
@@ -531,6 +532,9 @@ bool startsUnknown(const std::filesystem::path& runDir);
 struct SongGroups {
     std::vector<int> unsent, uncertain, sent;
     bool inUse = false;  // another run holds the folder, or that can't be told: no list
+    std::vector<int> taken;  // MG-5386: another plan has them now, whatever the records say; in no other group
+    std::string takenText;   // "songs 2-3 are in the plan ... now"
+    bool noteUnreadable = false;
 };
 // Reads the records only; the caller sees to it that no other run starts meanwhile. ownRun: asked by the run that is going, whose end
 // isn't in events.log yet.
@@ -541,6 +545,34 @@ SongGroups songGroups(const std::filesystem::path& runDir, std::int64_t now, con
 // The record says that this attempt was refused before the program or the request started, and nothing in it speaks against that.
 bool surelyNeverStarted(const Json& record);
 std::string songRanges(const std::vector<int>& songs);  // "2-4, 7"
+// MG-5386: factory plan --unsent-from. The new plan pins `taken_from` {run, plan_sha256, songs}: where its songs come from. Its approval
+// first writes the note taken-over.json into the old folder and only then stores itself, so at no moment both folders can send a song.
+inline constexpr const char* kTakenOverFile = "taken-over.json";  // {schema, plans [{run, run_id, plan_sha256, songs, at, at_utc}]}
+inline constexpr const char* kTakenOverSchema = "mg.factory.taken_over/1";
+struct TakenOver {
+    struct Plan {
+        std::string run, runId;
+        std::vector<int> songs;
+    };
+    std::vector<Plan> plans;  // empty: no note
+    bool unreadable = false;  // the note is there but doesn't count: nobody knows which songs are taken
+};
+TakenOver takenOver(const std::filesystem::path& runDir);
+std::string takenText(const TakenOver& note);  // "songs 2-3 are in the plan ... now"; "" without a note
+// May this folder send these songs? factory.songs_taken_over or factory.taken_over_unreadable, with `ending` behind the reason.
+Status checkTakenOver(const std::filesystem::path& runDir, const std::vector<int>& songs, const std::string& ending = "; nothing was sent");
+struct UnsentPlan {
+    Json takenFrom;  // for RunOptions::takenFrom
+    std::vector<int> uncertain;
+};
+// The surely unsent songs of oldRun for a new plan in newRun with the same song list. Writes nothing. Errors: factory.unsent_from.
+Result<UnsentPlan> planUnsentFrom(const std::filesystem::path& oldRun, const std::filesystem::path& newRun, const std::string& poolSha256,
+                                  const std::vector<Cell>& cells, std::int64_t now, const Liveness& live = {});
+// The songs of the list that belong to this folder's plan: all, unless the plan (or the one to be made) took them over.
+std::vector<Cell> onlyPlanned(const std::filesystem::path& runDir, const std::vector<Cell>& cells, const Json& takenFrom = Json());
+// Writes the note for the plan in newRun into the old folder, while no run can start there. Called only by writeConsent, right before the
+// approval is stored. An error (factory.unsent_from): this plan may not be approved.
+Status takeOver(const std::filesystem::path& newRun, const Json& pin, std::int64_t now, const Liveness& live = {});
 // What helps when the planned command line has changed: which songs to plan again, and which not.
 std::string wayOnText(const SongGroups& songs, bool study);
 // The lost records that the approval of this plan does not list.

@@ -17,7 +17,6 @@
 #include <QJsonObject>
 #include <QMap>
 #include <QProcess>
-#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QDirIterator>
 #include <cstdio>

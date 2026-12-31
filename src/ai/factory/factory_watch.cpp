@@ -290,6 +290,60 @@ SongGroups songGroups(const fs::path& runDir, std::int64_t now, const Liveness& 
     return claim.ours() ? out : busy;
 }
 
+Status takeOver(const fs::path& newRun, const Json& pin, std::int64_t now, const Liveness& live) {
+    const auto no = [](const std::string& why) { return Status::fail("factory.unsent_from", why); };
+    const Json from = pin["taken_from"];
+    const fs::path old = pathFromUtf8(from["run"].asString()), file = old / kTakenOverFile;
+    const std::string shown = from["run"].asString(), kNotApproved = "; this plan is not approved";
+    const auto was = loadJson(old / "run.json");
+    if (!was || (*was)["pool_sha256"].asString() != pin["pool_sha256"].asString())
+        return no(shown + " isn't the run folder that these songs were taken from, or it is gone" + kNotApproved);
+    const auto id = loadJson(newRun / kRunIdFile);
+    const std::string runId = id ? (*id)["run_id"].asString() : std::string();
+    std::error_code ec;
+    fs::path place = fs::weakly_canonical(fs::absolute(newRun, ec), ec);
+    if (ec) return no("the full path of the new run folder can't be read (" + ec.message() + ")" + kNotApproved);
+    if (!place.has_filename()) place = place.parent_path();
+    const std::string here = pathToUtf8(place.make_preferred());
+
+    std::lock_guard<std::mutex> lock(lockMutex());
+    const std::string busy = shown + " is in use now, or its lock can't be read. Try again when that run has ended; nothing was written" + kNotApproved;
+    const Claim claim(old, "take-" + std::to_string(platform::currentProcessId()) + "-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!claim.ours()) return no(busy);
+    const auto held = readLock(old);
+    if (held.ok() ? holderAlive(held.value(), now, live) : held.error().code != "factory.runner_lost") return no(busy);
+    const TakenOver note = takenOver(old);
+    if (note.unreadable) return no(pathToUtf8(fs::path(file).make_preferred()) + " can't be read" + kNotApproved);
+    const SongGroups groups = songGroupsNow(old, false);
+    std::vector<int> gone, others;
+    std::string other;
+    bool mine = false;
+    for (const auto& s : from["songs"].asArray()) {
+        const int song = static_cast<int>(s.asInt());
+        const auto p = std::find_if(note.plans.begin(), note.plans.end(), [&](const auto& x) { return std::count(x.songs.begin(), x.songs.end(), song) > 0; });
+        if (p == note.plans.end()) {
+            if (!std::count(groups.unsent.begin(), groups.unsent.end(), song)) gone.push_back(song);
+            continue;
+        }
+        std::error_code same;
+        if (p->runId == runId && (p->run == here || (fs::equivalent(pathFromUtf8(p->run), newRun, same) && !same))) mine = true;
+        else others.push_back(song), other = p->run;
+    }
+    const auto named = [](const std::vector<int>& v) { return (v.size() == 1 ? "song " : "songs ") + songRanges(v); };
+    if (!others.empty()) return no(named(others) + " of " + shown + (others.size() == 1 ? " is" : " are") + " in the plan " + other + " already" + kNotApproved);
+    if (!gone.empty())
+        return no(named(gone) + " of " + shown + (gone.size() == 1 ? " isn't" : " aren't") + " surely unsent any more" + kNotApproved + ". Make a new plan in a new run folder");
+    // Written again also when it is there already: the last time the disk may not have confirmed it.
+    Json all = loadJson(file).value_or(Json(JsonObject{{"schema", Json(kTakenOverSchema)}, {"plans", Json(JsonArray{})}}));
+    if (!mine)
+        all["plans"].push(Json(JsonObject{{"run", Json(here)}, {"run_id", Json(runId)}, {"plan_sha256", Json(planSha256(pin))}, {"songs", from["songs"]},
+                                          {"at", Json(now)}, {"at_utc", Json(iso(now))}}));
+    if (!claim.ours()) return no(busy);
+    if (const auto s = saveJson(file, all); !s.ok())
+        return no(pathToUtf8(fs::path(file).make_preferred()) + " could not be written (" + s.error().message + "), so the plan is not approved; nothing was sent");
+    return claim.ours() ? okStatus() : no(busy);  // the note stays: then neither folder sends these songs until this plan is approved
+}
+
 std::string replyReceiptMismatch(const fs::path& runDir, int cell, int attempt, const Json& record) {
     const fs::path dir = attemptDir(runDir, cell, attempt);
     auto receipt = loadJson(dir / kReplyReceiptFile);
