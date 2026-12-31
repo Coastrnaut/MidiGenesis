@@ -17,7 +17,7 @@ red run of their own, only the plants, which wait for the owner's yes.
 ## Phase 1: Setup
 
 - [ ] T001 The owner's yes to U1 to U14 and P2 to P5 (FR-012) in `C:/GIT/MidiGenesis-tmp/closeout/words-5292-g15.md` is noted, with changes taken into `specs/5293-mg-5293-cut-answer-kept/contracts/cut-answer.md`. Until then the code may be written with the drafts, but the part doesn't join.
-- [ ] T002 Outside reader answers `specs/5293-mg-5293-cut-answer-kept/checklists/requirements.md` and `specs/5293-mg-5293-cut-answer-kept/checklists/kept-words.md` item by item; open points go into spec.md or plan.md before T004 begins.
+- [x] T002 (the answers: closeout/converge-5293-g15.md; independent reader of today: yes, its points are in the files, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Outside reader answers `specs/5293-mg-5293-cut-answer-kept/checklists/requirements.md` and `specs/5293-mg-5293-cut-answer-kept/checklists/kept-words.md` item by item; open points go into spec.md or plan.md before T004 begins.
 - [x] T003 (gate 30, run 20261230T205951Z at 1071ab1513, C:/GIT/MidiGenesis-tmp/evidence-backup-g30/test-product.log, sha256 cd67b8a57e: the 27 names backlog.mg5293.<case> no. 3091 to 3117 Passed) Register `tests/gui/test_cut_answer_kept.cpp` in `tests/qt/CMakeLists.txt` beside `test_unstored_paid_answer` (links Qt6::Sql, offscreen, `RESOURCE_LOCK qt-offscreen`, TIMEOUT 300), one CTest name `backlog.mg5293.<case>` per case below.
 
 ## Phase 2: Foundational
@@ -78,7 +78,7 @@ red run of their own, only the plants, which wait for the owner's yes.
 
 ### Implementation
 
-- [ ] T024 [US3] Nothing beyond T004 to T004b, T009, T013 and T020. An outside reader confirms that no other path in `src/orchestration/llm_song_plan.cpp` or `src/gui/composer_session.cpp` stores such a text.
+- [x] T024 [US3] (a reading; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; his limit: a plan joined from two parts would be recorded unchecked if somebody switches the continuation on, as the spec's Edge Cases say; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Nothing beyond T004 to T004b, T009, T013 and T020. An outside reader confirms that no other path in `src/orchestration/llm_song_plan.cpp` or `src/gui/composer_session.cpp` stores such a text.
 
 ## Phase 6: Polish
 
