@@ -147,6 +147,8 @@ void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli
     // MG-4373: the names of the files really written, which need not be call-N.
     if (!out.replyPath.isEmpty()) rec["reply_path"] = ("replies/" + QFileInfo(out.replyPath).fileName()).toStdString();
     if (!out.streamPath.isEmpty()) rec["stream_path"] = ("replies/" + QFileInfo(out.streamPath).fileName()).toStdString();
+    // MG-4610 FR-019: a whole answer came and no file holds it; without this the record reads like that of a call without an answer.
+    if (!denied && out.replyPath.isEmpty() && !(out.response.text.empty() && out.keptReply.empty())) rec["reply_saved"] = Json(false);
     out.callRecord = Json(std::move(rec));
 }
 

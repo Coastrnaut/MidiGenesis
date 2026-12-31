@@ -189,6 +189,7 @@ private slots:
         QVERIFY2(lines.contains("\"reply_saved\":false"), lines.constData());
         QVERIFY(!lines.contains(QByteArray::fromStdString(expected)));
         QVERIFY(QFile::remove(place + "/replies"));
+        d.t += 5;  // a new reading of the usage for the second send
         const auto written = d.route->send(d.prepare(), d.reading());
         QVERIFY(written.started && !written.replyPath.isEmpty() && !written.callRecord.contains("reply_saved"));
         QCOMPARE(d.route->programStarts(), 2);

@@ -2767,6 +2767,9 @@ void TestVerbReplyKept::claudeCodeAnswerNotSaved() {
         QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
     }
     AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.yes = true;  // the second send may ask about the text that is only here
+    person.answers(panel);
     panel.setTransport(code.transport);
     const auto ask = [&] {
         panel.setVerb(v::Verb::Ask);

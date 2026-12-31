@@ -158,6 +158,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();
+        out.replyStoreFailed = !out.reply.empty() && r.replyPath.isEmpty();  // MG-4610 FR-019
         QString note = QObject::tr("Call %1 was started with Claude Code and counts as a call.").arg(r.callNumber);  // MG-4865
         if (r.replyPath.isEmpty() && !r.streamPath.isEmpty())
             note += QLatin1Char(' ') + QObject::tr("What Claude Code had written so far is saved in %1.").arg(QDir::toNativeSeparators(r.streamPath));
@@ -169,6 +170,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     out.reply = r.response.isolationDenied ? r.response.refusedText : r.response.text;
     out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
     out.replyFileComplete = !r.replyPath.isEmpty();
+    // MG-4610 FR-019: its file could not be written. A denied answer is in no file on purpose (MG-4612).
+    out.replyStoreFailed = !out.reply.empty() && r.replyPath.isEmpty() && !r.response.isolationDenied;
     out.stopReasonRaw = r.response.stopReasonRaw;  // MG-4619
     out.stopReasonInferred = r.response.ok && r.response.stopReasonRaw.empty();
     out.modelServed = r.servedModel;
