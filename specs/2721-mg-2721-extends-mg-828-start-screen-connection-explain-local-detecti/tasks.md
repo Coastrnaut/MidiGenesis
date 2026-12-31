@@ -46,3 +46,20 @@ T001 -> T002 -> T003..T009 (in order; they share state) -> T010 -> T011 -> T012.
 Split proposal (spec Notes): MG-2721a = T001-T006 + registration with steps 1-4; MG-2721b = T007-T009 + plants P5-P7;
 MG-2721-gui = studio-window split covering the not-detected sentence and the composer cancel, cost panel and promote
 dialog in one gui journey through the existing gui.r6_* harness.
+
+## Written on 2026-12-31: T001 to T011, not built and not run
+
+Nothing is ticked: the check passes `cl /Zs` only. What differs from the texts above:
+
+- The step validate compares `midigenesis mgl validate --json` with the tool of `midigenesis_ws_mcp`. `midigenesis_ws` has no command
+  that checks a plan, also not in MG-831's own test; it makes the workspace that the MCP host serves. The check's arguments are
+  therefore `WS_MCP WS CLI CORPUS WORK [--plant P]`.
+- The song of the journey is the imported MIDI file itself: two markers, a key change at bar 5 and two parts named Piano. The later
+  steps lock, edit, promote and approve in that song, and the requests of the steps cancel, spend and promote are recorded in it.
+- A plant only counts when its step fails for the expected reason (kPlants in the check), not for any failure. The plants leave out or
+  change the call that the feature brought; no result is turned round. P5 takes back nothing at the provider, P6 sets no limit.
+- `ac01_plants` also runs the check with a program that doesn't exist (FR-008).
+- T012: no row in core-step-dropped-tests.tsv, because the Qt-free build doesn't register these tests (no `midigenesis_ws`).
+- "0 outbound connections" is by construction: the check makes scripted providers only. It doesn't watch the network.
+
+- [ ] T013 Build and run `^backlog\.r8_448\.ac01(_plants)?$` and the predecessors' tests; both have to be green before T001-T012 are read.
