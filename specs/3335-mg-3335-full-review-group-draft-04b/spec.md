@@ -138,6 +138,17 @@ whole-file scope for names and order).
 6. **Given** a key that ends and starts again at one tick and B with the two swapped, or the pedal pressed before instead of after a
    note-off, **When** compared, **Then** the outcome is `sounding` with one change in the notes or the controllers layer.
 7. **Given** two SysEx messages swapped in one tick, **When** compared, **Then** the outcome is `order_unknown` and the place is listed.
+8. **Given** A of format 1 with two tracks that have events of one channel on one tick and conflict there (FR-004b, a to d), and B with the
+   same events in one track, **When** compared, **Then** the outcome is `order_unknown`, `outcome` is `different`, and one place is listed
+   with its channel, bar and beat. **Given** A against itself, **Then** the outcome is `identical` (backlog.mg3335.order_unknown,
+   backlog.mg3335.order_rules, cli.r7_smf).
+9. **Given** A of format 1 with tracks that share a channel and a tick without a conflict (drums split over tracks, the same pedal value in
+   two tracks, equal note-ons), and B with the same events in one track, **When** compared, **Then** the outcome is `identical` and no place
+   is listed (backlog.mg3335.order_no_conflict, backlog.mg3335.order_rules).
+10. **Given** any two files, **When** compared by layers, **Then** the reply lists in `not_compared` exactly `release_velocity`,
+    `end_of_track`, `time_signature_clocks`, `unmatched_note_off` and `note_off_order`. **Given** two files that differ only in the order of a
+    note-off and a note-on of another pitch, **Then** the outcome is `identical` and the same reply names `note_off_order`
+    (backlog.mg3335.edge_marks_sysex, backlog.mg3335.order_in_tick, cli.r7_smf).
 
 ### Edge Cases
 
