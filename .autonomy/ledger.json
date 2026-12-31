@@ -272661,9 +272661,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5393",
+      "name": "A song that starts with an upbeat isn't told that its metre is wrong",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2724"
+      ],
+      "slug": "mg-5393-metre-of-a-song-with-a-pickup",
+      "spec_path": "specs/5393-mg-5393-metre-of-a-song-with-a-pickup",
+      "scope": "Seen on 2026-12-31 while reading for MG-2724 (run on 2026-12-31 with the build of feat/night-group-4: studio adherence of such a song against its own plan says fail, metre requested 4/4, actual 1/4, length 3 bars for 2): adherenceInstrumentJson (src/analysis/adherence/adherence_instrument.cpp) and promptAdherence (src/analysis/analysis.cpp:661) read the metre of bar 0. A plan with PICKUP 1/4 in 4/4 compiles to a bar 0 of 1/4, so the song fails score_vs_plan.metre against its own plan and the brief's meter item, and the length is counted with the pickup bar",
+      "acceptance": "AC-1: a song compiled from a plan with PICKUP 1/4 and METER 4/4 passes score_vs_plan.metre of its own plan and shows 4/4 [planted: the metre of bar 0]; AC-2: the brief's meter item gives the same answer for it; AC-3: a song whose metre is really 3/4 after the pickup still fails 4/4; AC-4: a song without a pickup bar gives today's bytes; AC-5: the length of that song is judged against the plan without the pickup bar: 2 planned bars and a pickup pass, one full bar too many still fails [planted: the pickup bar counted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T08:36:37+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the builder of MG-2724. The brief's items also feed scores in other commands: name them before building. The fault is confirmed by a run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T08:29:03+00:00",
+  "updated_utc": "2026-12-31T08:37:19+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273077,7 +273105,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4106,
+    "count": 4107,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
