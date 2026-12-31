@@ -10,8 +10,10 @@
 #include <iterator>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/outcome_tally.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/factory_song_cost.h"
 
@@ -221,6 +223,67 @@ void times(const fs::path& root) {
           "an end before the start is no time");
 }
 
+std::string failure(const char* kind, const char* code, const std::string& more = "") {
+    return std::string(",\"failure\":{\"kind\":\"") + kind + "\",\"code\":\"" + code + "\",\"message\":\"m\"}" + more;
+}
+const std::string kReached = ",\"bench\":{\"reached_model\":true}", kNotReached = ",\"bench\":{\"reached_model\":false}";
+
+// What became of every planned song (MG-2354's six groups over the plan).
+void outcomes(const fs::path& root) {
+    using G = ai::OutcomeGroup;
+    using Songs = std::vector<std::string>;
+    const fs::path run = root / "outcomes";
+    plan(run, 6);
+    attempt(run, 1, 1, "replied", "0.1", 10);
+    attempt(run, 2, 1, "failed", "0.1", 10, "api", failure("refusal", "provider.refusal", kReached));
+    attempt(run, 3, 1, "failed", "", 10, "api", failure("timeout", "api.timeout", kNotReached));  // reached_model false doesn't prove that nothing was sent
+    attempt(run, 4, 1, "failed", "0", 1, "api", failure("consent_required", "consent.required", kNotReached));
+    attempt(run, 5, 1, "refused", "0", 1, "api", failure("cancelled", "provider.cancelled", kNotReached));
+    auto r = read(run);
+    std::string text = songCostText(r);
+    const auto& units = r.outcomes.units;
+    check(units.at(G::MusicKept) == Songs{"1"} && units.at(G::AnsweredNoMusic) == Songs{"2"} && units.at(G::UncertainHeld) == Songs{"3"} && units.at(G::RefusedBeforeSend) == Songs{"4"} &&
+              units.at(G::Cancelled) == Songs{"5"} && units.at(G::NotAttempted) == Songs{"6"},
+          "one song in each group: " + text);
+    for (const char* line : {"6 songs planned, 1 kept, 1 earlier or last request may have been charged.\n1 of 6 kept\n",
+                             "\nkept: cell 1 (the reply is stored whole; this report does not check its chart)\n",
+                             "\nNo usable music: the provider refused, or its answer had none: cell 2\n", "\nmay have been charged, no answer: cell 3\n", "\nrefused before sending: cell 4\n",
+                             "\ncancelled: cell 5\n", "\nnever tried: cell 6\n", "\ncell 3: timeout (api.timeout)\n"})
+        check(has(text, line), std::string("the line ") + line + " in " + text);
+    const Json j = songCostJson(r, "outcomes")["outcomes"];
+    check(j["planned"].asInt() == 6 && j["groups"]["uncertain_held"].asArray().size() == 1 && j["groups"]["uncertain_held"].asArray()[0].asInt() == 3 && j["groups"]["cancelled"].size() == 1 &&
+              sameAmount(j["kept_share"].asDouble(), 1.0 / 6.0) && j["may_have_been_charged"].asArray()[0]["kind"].asString() == "timeout",
+          "JSON: " + j.dump());
+
+    const fs::path again = root / "again";
+    plan(again, 5);
+    attempt(again, 1, 1, "failed", "", 10, "api", failure("timeout", "api.timeout", kNotReached));  // then an offline retry
+    attempt(again, 1, 2, "failed", "0", 1, "api", failure("offline", "net.offline", kNotReached));
+    attempt(again, 2, 1, "uncertain", "", 10, "cli", failure("offline", "net.offline"));  // stopped by Offline while it ran
+    attempt(again, 3, 1, "replied", "0.1", 10);
+    writeFile(attemptFolder(again, 3, 1) / "record.json", "{damaged");
+    attempt(again, 4, 1, "held", "0.1", 10);
+    attempt(again, 5, 1, "failed", "", 10);  // it doesn't say why
+    r = read(again);
+    text = songCostText(r);
+    check(r.outcomes.units.at(G::RefusedBeforeSend) == Songs{"1"} && has(text, "\ncell 1: timeout (api.timeout)\n"), "the first request of song 1 may have been charged, though its retry was not sent: " + text);
+    check(r.outcomes.units.at(G::UncertainHeld) == Songs{"2", "3", "5"} && r.outcomes.heldFailures.size() == 4 && has(text, "\ncell 2: offline") && has(text, "\ncell 3: unknown") && has(text, "\ncell 5: unknown"),
+          "stopped by Offline while it ran, a damaged record, and a failure without a reason are doubts: " + text);
+    check(r.toRead == 1 && has(text, "\nNo usable music: the provider refused, or its answer had none: cell 4\n1 of these has a reply that waits for you to read it\n") &&
+              songCostJson(r, "again")["outcomes"]["replies_to_read"].asInt() == 1,
+          "a held reply waits for a person: " + text);
+
+    const fs::path mocked = root / "outcomes_mock";
+    plan(mocked, 4);
+    for (int i = 1; i <= 3; ++i) attempt(mocked, i, 1, "replied", "0", 1, "mock");
+    check(has(songCostText(read(mocked)), "\n3 of 4 kept, 3 of them mock\n"), "a mock run says how many of its songs are mock");
+
+    const fs::path twice = root / "twice";
+    writeFile(twice / "run.json", std::string("{\"schema\":\"") + ai::factory::kRunSchema + "\",\"cells\":[{\"number\":1,\"title\":\"A\"},{\"number\":1,\"title\":\"B\"}]}");
+    const auto refused = songCosts(twice, false);
+    check(!refused.ok() && refused.error().code == "outcome.tally_invalid", "a plan with a number twice is refused");
+}
+
 }  // namespace
 
 MG_TEST_MAIN(factory_song_cost_check) {
@@ -230,6 +293,7 @@ MG_TEST_MAIN(factory_song_cost_check) {
     songsAndRun(root);
     honesty(root);
     times(root);
+    outcomes(root);
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_song_cost_check: OK\n");
     return failures == 0 ? 0 : 1;
