@@ -92,7 +92,8 @@ A person exports from the studio window, with `midigenesis_ws export` or with `s
 - An archive of an earlier version lacks the readable copies of `main`: the check names `main`.
 - An archive was made without any readable copies: the check says so in one sentence instead of naming every branch.
 - An asset grows while the export runs: the size that was read into the archive counts.
-- The readable copy of a very large song cannot be made at all: that failure stays as it is (MG-4922).
+- The list of notes of a very large song is too large even for the program to read back, which stopped the export until now: the copy is left out and named like any other above 16 MiB.
+- A copy that is left out for its size takes no place among the 64.
 
 ## Requirements *(mandatory)*
 
@@ -121,7 +122,7 @@ A person exports from the studio window, with `midigenesis_ws export` or with `s
 
 ### Measurable Outcomes
 
-- **SC-001**: In a song with 70 branches, `main` has a readable copy and all 6 branches without one are named on each of the three export routes and by the check.
+- **SC-001**: In a song with 70 branches (`main` and 69 others), `main` has a readable copy and all 6 branches without one are named on each of the three export routes and by the check.
 - **SC-002**: 100% of the archives that an export reports as made pass the check and the import of the same program, also at each limit and one byte above it.
 - **SC-003**: After each refused export the song and an earlier archive have the same bytes, and the folder holds no new file.
 - **SC-004**: All archive tests from before pass; only expected texts and the choice of branches above 64 change, and each change is listed.
@@ -131,5 +132,6 @@ A person exports from the studio window, with `midigenesis_ws export` or with `s
 
 - The number 64 stays: an archive may hold 256 entries, and 64 readable copies with 64 assets use 196 of them.
 - A missing readable copy is no damage. The database holds every version, so the export succeeds.
-- MG-4922 (a note list too large to be read makes the export fail) and MG-4923 (a silent cut in other commands) have their own ids.
+- MG-4922 (an archive of a very large song) keeps its own id for what FR-007 does not solve, such as a song whose stored version is itself too large to read. MG-4923 (a silent cut in other
+  commands) is separate.
 - Local backups have no readable copies; their message is not changed.
