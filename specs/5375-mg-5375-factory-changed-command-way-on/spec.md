@@ -1,0 +1,147 @@
+# Feature Specification: The factory names the true way on when the planned command line has changed
+
+**Feature Branch**: `feat/mg-5371-5375`
+
+**Created**: 2026-12-30
+
+**Status**: Draft (specified only; no code before the coordinator has read it)
+
+**Input**: MG-5375, taken out of MG-4574. A plan of a song batch keeps a check sum of the command line of every song. When the command line would be another one, nothing is sent; that part is right. What is said then is wrong.
+The advice is to approve the plan again, but the old check sum stays in the plan, so the same refusal follows. And after an update of MidiGenesis the run and a new plan in the same folder say that the folder belongs to "another
+factory arm label or pool", which isn't the reason. This feature changes words and one count. It adds no send, no resend and no approval, and it loosens no refusal.
+
+## Clarifications
+
+### Session 2026-12-30
+
+Answered by the building agent with the default that is easiest to change back; no person was asked. The first two are for the coordinator to confirm.
+
+- Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command on the money path and isn't in the approved text of this feature.
+- Q: Which songs count as "not sent"? → A: Only those for which the program surely never started. A song whose start or answer is uncertain is named apart and isn't in the list, because sending it again could pay twice.
+- Q: Are the counts of older run folders made again? → A: No. A record that is already written keeps its count. Only songs refused from now on count 0.
+- Q: What if the new folder refuses for the same reason? → A: Then nothing is sent there either, and the text is the same. The person hasn't lost money, and the run stays paused.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The pause says why and what helps (Priority: P1)
+
+A person runs an approved batch. Before a song starts, its command line turns out to be another one than planned. The run pauses. The message names the song, says that nothing was sent for it, that approving again doesn't help, and what does.
+
+**Why this priority**: today's advice leads round in a circle.
+
+**Independent Test**: with the stand-in program, change the command line after the approval and read every text of the pause.
+
+**Acceptance Scenarios**:
+
+1. **Given** an approved batch of three songs of which the first was sent, **When** the command line of the second differs, **Then** the run pauses with exit 4, the program isn't started, and the message names song 2, the reason, the way on and the
+   unsent songs 2 and 3.
+2. **Given** that pause, **When** the state of the run is asked for, or the song's next step is read, **Then** they say the same, and no text advises to approve again.
+3. **Given** a song whose start is uncertain, **When** the message is given, **Then** that song isn't among the unsent ones and is named apart.
+
+---
+
+### User Story 2 - The advice works and sends nothing twice (Priority: P1)
+
+A person does what the message says: a song list with only the unsent songs, a new plan in a new folder, an approval, a run.
+
+**Why this priority**: a wrong step here pays for songs a second time.
+
+**Independent Test**: follow the message word by word with the stand-in program and count its starts.
+
+**Acceptance Scenarios**:
+
+1. **Given** the pause of User Story 1, **When** the advice is followed, **Then** each unsent song is sent once, and the sent song isn't sent again.
+2. **Given** the new folder, **When** nobody has approved its plan, **Then** nothing is sent, as for every new plan.
+
+---
+
+### User Story 3 - The old folder names the true reason (Priority: P1)
+
+After an update of MidiGenesis that builds other command lines, a person runs the old batch again, or plans in its folder again. The message says that the command line has changed, and names the way on.
+
+**Why this priority**: this is how the case comes up in daily use: the check of the folder comes before the check of the single song.
+
+**Independent Test**: change the kept check sums of the plan as an older version would have written them; run, rerun and plan in that folder.
+
+**Acceptance Scenarios**:
+
+1. **Given** a planned folder whose command lines alone would now be others, **When** it is run, rerun or planned again, **Then** it is refused as today, nothing is written or sent, and the message says that the command lines have changed and names the way on.
+2. **Given** a folder with another arm or another song list, **When** it is run or planned, **Then** today's text and code stay.
+3. **Given** a folder with changed command lines and also another arm or song list, **When** it is run or planned, **Then** today's text and code stay, because a new plan is needed anyway.
+
+---
+
+### User Story 4 - A song that never started costs nothing (Priority: P2)
+
+A person has set a limit in USD-equivalent. A song that was refused before the program started counts 0, so the run doesn't stop too early.
+
+**Why this priority**: today it counts at the worst case. That is safe, but it takes room from songs that could be made.
+
+**Independent Test**: refuse a song before its start and read the counted sum; do the same with a song whose start is uncertain.
+
+**Acceptance Scenarios**:
+
+1. **Given** a limit and a song refused by the check of the command line, **When** the sum is counted, **Then** the song counts 0.
+2. **Given** a song whose start is uncertain, or whose record is missing or unreadable, **When** the sum is counted, **Then** it counts at the worst case, as today.
+
+---
+
+### User Story 5 - The person knows what the approval covers (Priority: P2)
+
+Before approving, a person reads whether the check sum of the plan covers the command lines.
+
+**Why this priority**: the guide says that it always does. For song lists without a plan version it doesn't; there the check before each send protects.
+
+**Independent Test**: plan both kinds of song list and read the text before the approval and the guide.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song list without a plan version, **When** it is planned, **Then** the output says that the check sum of the plan leaves the command lines out and that the check before each send covers them.
+2. **Given** a song list with plan version 2, **When** it is planned, **Then** the output says that the check sum covers them.
+3. **Given** a plan approved before this feature, **When** it is run, **Then** its approval is still valid and its check sum is the same.
+
+### Edge Cases
+
+- The new folder refuses for the same reason: the same message, nothing sent.
+- All songs were sent and only a rerun is refused: the message says that no song is unsent.
+- More unsent songs than fit in a line: ranges ("2-4, 7"), never a cut list, because a missing number would be a missing song and an extra one could be paid twice.
+- A run with several folders in a fixed order (interleave): the message is about the folder of the refused song; the other folders stay as they are.
+- A study: its plan is fixed by a protocol. The message says that a new plan of a study needs its own protocol record, as today for every new study plan.
+- Songs refused before the start for another sure reason (offline, stopped by the person, a usage hold): they never started either, so they count 0 too. Their texts don't change.
+- Two jobs at once: a song that is running when the other is refused is "uncertain or running", not "unsent".
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent for it and that approving again doesn't help, and MUST name the way on: a song list with only the unsent songs, a new plan in a new run folder, and an
+  approval of that plan. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
+- **FR-002**: The message MUST name every song that surely wasn't sent, and MUST name apart those whose sending is uncertain or still running.
+- **FR-003**: When a folder is planned, run or rerun and only its command lines differ from the plan, the refusal MUST say so and MUST name the same way on. Every other difference MUST keep today's text and code.
+- **FR-004**: A song refused before the program started MUST count 0 against the limit. Every song whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
+- **FR-005**: The output of the plan, the output of the approval and the guide MUST say whether the check sum of this plan covers the command lines.
+- **FR-006**: No check sum of an existing plan or approval may change, and every approval given before MUST stay valid.
+- **FR-007**: Nothing may be sent, sent again or approved that isn't today. The comparison of the command line right before each start MUST stay, with its code and its exit code.
+
+### Key Entities
+
+- **Planned command line**: its check sum per song, kept in the plan of the folder.
+- **Unsent song**: a song of the plan for which no start was recorded, or whose last attempt was surely refused before the start.
+- **Uncertain song**: a song whose start was recorded and whose end isn't known, or whose record is missing or unreadable.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In every text about a changed command line, 0 advise to approve the same plan again.
+- **SC-002**: Following the advice with a batch of three songs, one of them sent, gives exactly two more starts of the stand-in program, one for each unsent song.
+- **SC-003**: With a limit, one refused and one uncertain song, the counted sum is one worst case, not two.
+- **SC-004**: The check sums and approvals of the plans kept in the tests are the same before and after.
+- **SC-005**: For each path that starts the program, the number of starts in the existing tests is the same before and after.
+
+## Assumptions
+
+- The text W1 (guide, about what the approval covers) and every other new text on this path needs the owner's yes before the feature joins.
+- No real send is needed to prove any of this; the stand-in program and the mock are enough.
+- The studio's Run page shows the same messages and needs no text of its own.
+- MG-4574 keeps the check itself. This feature only changes what is said about it, and one count.
