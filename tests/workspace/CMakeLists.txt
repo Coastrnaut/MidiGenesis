@@ -44,6 +44,14 @@ mg_apply_flags(broken_draft_reopen_check)
 add_test(NAME backlog.cap_0229.ac03_broken_draft_reopens_as_draft COMMAND mg_core_tests broken_draft_reopen_check)
 set_tests_properties(backlog.cap_0229.ac03_broken_draft_reopens_as_draft PROPERTIES PASS_REGULAR_EXPRESSION "broken_draft_reopen_check: OK" TIMEOUT 300)
 
+# MG-1624 (CAP-0225 AC-6): a one-version export says what stays only in the song workspace (Qt-free, every preset). The command
+# lines are checked by workspace.rescue_procedure, the studio window by the gui test mg1624_window_note.
+mg_test_program(mg_core_tests rescue_note_check core_standalone/rescue_note_check.cpp)
+target_link_libraries(rescue_note_check PRIVATE mg_core)
+mg_apply_flags(rescue_note_check)
+add_test(NAME backlog.cap_0225.ac06_rescue_warns_what_is_lost COMMAND mg_core_tests rescue_note_check)
+set_tests_properties(backlog.cap_0225.ac06_rescue_warns_what_is_lost PROPERTIES PASS_REGULAR_EXPRESSION "rescue_note_check: OK" TIMEOUT 300)
+
 # MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
 mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
 target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)

@@ -244,6 +244,30 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     for (const auto& v : expected) CHECK_MSG(now.scoreHash.count(v) == 1, "the restored history misses " + v);
     CHECK(!now.order.empty() && now.order.front() == backedUp.order.front());
     CHECK(now.scoreHash.at(now.order.front()) == backedUp.scoreHash.at(backedUp.order.front()));
+    // MG-1624: each one-version copy says what stays only in the song folder; the whole-song archive carries no such note.
+    {
+        const auto others = static_cast<std::int64_t>(now.order.size()) - 1;
+        const std::string counted = std::to_string(others) + " other versions stay only in the song workspace";
+        auto notKept = [&](const mg::Json& n) {
+            return n.isObject() && n["other_versions"].asInt() == others && n["other_branches"].asInt() == 0 && n["pending_proposals"].asInt() == 0 &&
+                   n["complete"].asBool() && n["text"].asString().find(counted) != std::string::npos;
+        };
+        for (const char* name : {"copy.mgproj", "copy.mid", "copy.json"}) {
+            const QString file = QDir(tmp).filePath(QString::fromLatin1(name));
+            const Out one = runCli({"export", u8(restored), "--out", u8(file), "--json"});
+            CHECK_MSG(one.code == 0 && notKept(one.json()["not_kept"]), one.all());
+            CHECK_MSG(one.err.find("not_kept: This file holds only this version's music. " + counted) != std::string::npos, one.err);
+        }
+        CHECK(mg::ws::contentHash(mg::ws::BlobKind::Score, bytesOf(QDir(tmp).filePath("copy.json")).toStdString()) == now.scoreHash.at(now.order.front()));
+        const Out studio = runCli({"studio", "snapshot", "--project", u8(restored), "--out", u8(QDir(tmp).filePath("studio.mid")), "--json"});
+        CHECK_MSG(studio.code == 0 && notKept(studio.json()["result"]["output"]["not_kept"]), studio.all());
+        const Out fromFile = runCli({"studio", "snapshot", "--input", u8(QDir(tmp).filePath("copy.mgproj")), "--out", u8(QDir(tmp).filePath("file.mid")), "--json"});
+        CHECK_MSG(fromFile.code == 0 && fromFile.json()["result"]["output"]["not_kept"].isNull(), fromFile.all());
+        const Out whole = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("whole.mgarchive")), "--json"});
+        CHECK_MSG(whole.code == 0 && whole.all().find("not_kept") == std::string::npos, whole.all());
+        const Out refused = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("copy.mid")), "--json"});  // exists already
+        CHECK_MSG(refused.code != 0 && refused.all().find("not_kept") == std::string::npos, refused.all());
+    }
     const auto restoredHashes = folderHashes(restored);
     CHECK_MSG(kept(), "the damaged folder changed");
 
