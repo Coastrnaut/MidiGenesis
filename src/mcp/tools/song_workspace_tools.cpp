@@ -334,6 +334,16 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     std::string note;
     if (orch::songOutcome(rep) != orch::SongOutcome::Complete) {
         note = rep.timeStop ? rep.timeStop->message : orch::songOutcomeSentence(rep);
+        if (rep.cancelStop) {  // MG-3028
+            const auto last = rep.cancelStop->lastCompleteSection;
+            if (last && static_cast<std::size_t>(*last) < rep.sections.size()) {
+                const auto& s = rep.sections[static_cast<std::size_t>(*last)];
+                note += "\nThe last complete section is number " + std::to_string(*last + 1) + ", " + s.label + " (bars " + std::to_string(s.fromBar) + "-" +
+                        std::to_string(s.toBar) + ").";
+            } else {
+                note += "\nNo section is complete yet.";
+            }
+        }
         for (const auto& line : orch::composeDetailLines(rep)) note += "\n" + line;
         note += "\nThe written parts were ";
     } else if (orch::composeCancelled(rep)) {
