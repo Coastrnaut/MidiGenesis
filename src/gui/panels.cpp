@@ -1413,6 +1413,22 @@ QString ModelManager::chosenAccountProblem() const {
         .arg(who, file, why);
 }
 
+std::uint64_t ModelManager::sessionKeyNumber() const { return credentialManagerChosen() && usesSessionKey() ? store_->sessionKey()->number() : 0; }
+
+qt::CredentialSource ModelManager::onlyWithKey(std::uint64_t number, qt::CredentialSource key) const {
+    const bool claudeTarget = credentialTarget_ == QLatin1String(qt::kClaudeCredentialTarget);
+    return [number, key = std::move(key), choice = claudeKeyChoice_, store = store_, claudeTarget]() -> std::optional<QString> {
+        auto k = key ? key() : std::nullopt;  // read first: a number that is still the same then belongs to this key
+        const bool session = claudeTarget && *choice == ClaudeKeyChoice::CredentialManager && store->sessionKey();
+        return (session ? store->sessionKey()->number() : 0) == number ? k : std::nullopt;
+    };
+}
+
+QString ModelManager::keyInUseText() const {
+    if (!credentialManagerChosen()) return tr("the key of %1").arg(activeAccountEmail());
+    return sessionKeyNumber() != 0 ? tr("the key kept for this session") : tr("the stored key");
+}
+
 qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
     return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager)]() -> std::optional<QString> {
         if (*choice == ClaudeKeyChoice::CredentialManager) return credentialManager ? credentialManager() : std::nullopt;

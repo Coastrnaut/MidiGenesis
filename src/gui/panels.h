@@ -264,6 +264,12 @@ public:
     bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
     QString chosenAccountProblem() const;
     qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
+    // MG-1302 amendment 001: the number of the session-only key (SessionOnlyKey::number) when a request would use it now, else 0.
+    std::uint64_t sessionKeyNumber() const;
+    const qt::SessionOnlyKey* sessionKey() const { return store_->sessionKey(); }
+    // `key`, but no key at all once sessionKeyNumber() is another than `number`.
+    qt::CredentialSource onlyWithKey(std::uint64_t number, qt::CredentialSource key) const;
+    QString keyInUseText() const;  // for the person: which key a request would use now
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }
