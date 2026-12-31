@@ -51,6 +51,7 @@ A musician renames one or more parts and compiles over the earlier song. One war
 1. **Given** a song with DRUMS, **When** a plan that has BEATS instead is compiled over it, **Then** one warning names DRUMS and BEATS.
 2. **Given** two renamed parts, **When** compiled, **Then** one warning names both old names and both new names, in the order of the song and of the plan.
 3. **Given** a renamed part that also moved, **When** compiled, **Then** the warning is there all the same.
+4. **Given** a renamed part and an output file that can't be written, **When** compiled, **Then** the warning stands before the error, and the exit code is the one that the same failure has without a renamed part.
 
 ---
 
@@ -85,7 +86,7 @@ A musician reads in the help or in the warning what `--seed-keys position` does,
 - **FR-004**: The warning and the help MUST say of the stable mode that it keeps the notes when a part is renamed, and not when parts are added in front, removed or moved. The warning MUST also say that the mode has to be used
   from the first compile on. The command guide MUST have the words of the help.
 - **FR-005**: The notes of every compile MUST stay as they are, in both modes.
-- **FR-006**: The rule of FR-001 and FR-002 MUST exist once, so that the studio's windows can use the same one (MG-5374).
+- **FR-006**: The rule of FR-001 and FR-002 MUST exist once, so that the studio's windows can use the same one (MG-5374, whose tests read the same names in both windows).
 
 ### Key Entities
 
@@ -98,7 +99,8 @@ A musician reads in the help or in the warning what `--seed-keys position` does,
 - **SC-001**: Adding in front, adding at the end, removing and moving parts give 0 warnings about renamed parts.
 - **SC-002**: One, two and a moved renamed part give exactly 1 warning, which holds every old and new name.
 - **SC-003**: The help, the command guide and the warning hold both halves of the sentence about the stable mode.
-- **SC-004**: Each committed main plan compiles to the same bytes as before, in both modes.
+- **SC-004**: Each of the 24 committed main plans (tests/fixtures/r6/main/songs) compiles with seed 1 to the same MIDI bytes as with the program built from b35c9408ae, the last commit without this feature's code, in both modes. Compared once; the log
+  has both sha256 lists. The test `cli.mg4160.same` stays the lasting check of the default mode.
 
 ## Assumptions
 
