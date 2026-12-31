@@ -34,6 +34,7 @@ void writeRecipesUsage(std::ostream& os) {
                  "  midigenesis recipes show ID [--json]\n"
                  "  midigenesis recipes validate (ID | --file RECIPE.json) [--json]\n"
                  "  midigenesis recipes compose (ID | --file RECIPE.json) [--seed N] [--tempo BPM] [--title T] [--out FILE.mid] [--manifest FILE.json]\n"
+                 "  midigenesis recipes status [--table FILE.json] [--use-case NAME] [--json]\n"
                  "  Recipes are curated combinations of existing strategies (mg.recipe/1). Offline; never contacts a model.\n";
 }
 

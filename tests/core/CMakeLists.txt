@@ -2629,6 +2629,12 @@ target_link_libraries(option_number_check PRIVATE mg_core)
 mg_apply_flags(option_number_check)
 add_test(NAME core.option_number COMMAND mg_core_tests option_number_check)
 set_tests_properties(core.option_number PROPERTIES PASS_REGULAR_EXPRESSION "option_number_check: OK")
+# MG-4144: does a command line ask for help?
+mg_test_program(mg_core_tests help_request_check core_standalone/help_request_check.cpp)
+target_link_libraries(help_request_check PRIVATE mg_core)
+mg_apply_flags(help_request_check)
+add_test(NAME core.help_request COMMAND mg_core_tests help_request_check)
+set_tests_properties(core.help_request PROPERTIES PASS_REGULAR_EXPRESSION "help_request_check: OK")
 # MG-3838: the macOS full flush (with the planted fsync-only save rejected) and a write stopped by a file size limit;
 # Windows prints that each is skipped, Linux checks plain fsync only. The macOS proof needs a Mac run.
 add_test(NAME core.util_save_full_flush COMMAND mg_core_tests util_file_io_check full_flush "${MG_UTIL_FILE_IO_WORK}/full_flush")

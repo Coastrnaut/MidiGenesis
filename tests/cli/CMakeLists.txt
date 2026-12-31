@@ -372,6 +372,35 @@ add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/help_output" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_output.cmake")
 set_tests_properties(cli.help_output PROPERTIES PASS_REGULAR_EXPRESSION "help_output: OK" TIMEOUT 300)
+# MG-4144: --help or -h anywhere in a line prints the help and does nothing else, in every program.
+add_test(NAME cli.help_does_nothing COMMAND ${CMAKE_COMMAND} -DPART=mg "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DSOURCE=${PROJECT_SOURCE_DIR}/src/cli/main.cpp" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+set_tests_properties(cli.help_does_nothing PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "help_does_nothing mg: OK")
+set(_mg4144 "")
+foreach(_program midigenesis_mcp midigenesis_ws_mcp midigenesis_visualhost midigenesis_studio mg_ledger mg_evidence mg_repo_check)
+    if(TARGET ${_program})
+        string(APPEND _mg4144 "${_program}=$<TARGET_FILE:${_program}>,")
+    endif()
+endforeach()
+add_test(NAME cli.help_does_nothing_programs COMMAND ${CMAKE_COMMAND} -DPART=programs "-DPROGRAMS=${_mg4144}"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing_programs" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+set_tests_properties(cli.help_does_nothing_programs PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "help_does_nothing programs: OK")
+if(TARGET midigenesis_ws)
+    foreach(_part ws studio)
+        add_test(NAME cli.help_does_nothing_${_part} COMMAND ${CMAKE_COMMAND} -DPART=${_part} "-DEXE=$<TARGET_FILE:midigenesis_ws>"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/help_does_nothing_${_part}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/help_does_nothing.cmake")
+        set_tests_properties(cli.help_does_nothing_${_part} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "help_does_nothing ${_part}: OK")
+    endforeach()
+    set_tests_properties(cli.help_does_nothing_programs cli.help_does_nothing_ws cli.help_does_nothing_studio PROPERTIES
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-4144: JSON on standard output has no line above 4096 bytes, and the value of the file written with --out.
+add_test(NAME cli.short_json_lines COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+    "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart" "-DIDENTITY=${MG_FIXTURE_DIR}/chart/identity"
+    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/short_json_lines"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/short_json_lines.cmake")
+set_tests_properties(cli.short_json_lines PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "short_json_lines: OK")
 # MG-3751: chart-replace refusals name the field or note and its request line; the --help example runs.
 add_test(NAME cli.replace_errors
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"

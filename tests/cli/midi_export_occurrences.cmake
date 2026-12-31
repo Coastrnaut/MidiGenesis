@@ -64,8 +64,9 @@ foreach(i RANGE ${last})
 endforeach()
 run(0 occurrences join --trace "${DIR}/morph.json" --before "${DIR}/a.json" --after "${DIR}/b.json")
 file(READ "${DIR}/join.json" joinedFile)
-if(NOT out STREQUAL joinedFile)
-    message(FATAL_ERROR "the join is not byte-identical between stdout and --out")
+string(JSON same EQUAL "${out}" "${joinedFile}")
+if(NOT same)
+    message(FATAL_ERROR "the join differs between stdout and --out")
 endif()
 
 # Usage and refusals.
