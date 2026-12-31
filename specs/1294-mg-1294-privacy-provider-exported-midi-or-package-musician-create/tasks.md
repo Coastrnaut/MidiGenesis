@@ -36,8 +36,8 @@ No product source changes. All work is in the new check, its registration and th
 ## Phase 5: Polish & Cross-Cutting
 
 - [ ] T012 Add a reviewed entry (id `realise-offline-mg1294`, programs `realise_offline_check`, reason: in-process studio snapshot with a counted egress probe and two planted sends that must fail) to tests/r6/end_user_paths/honesty-reasons.json; check with `ctest -C Release --show-only=json-v1 > <tmp>/ctest.json` then `mg_repo_check test-honesty --root <slot> --ctest-json <tmp>/ctest.json` ("test honesty: OK")
-- [ ] T013 Confirm no new schema literal, CLI command, MCP tool or studio action was added, so tests/resources/generated/reference/interfaces/interface-index.json is unchanged; run the interface index in `-DMODE=check` ("0 defects")
-- [ ] T014 Build `realise_offline_check` through the build token and run the targeted regex above through the test token; record pass/fail per test in RESUME.md
+- [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: governance.interface_index no. 877 Passed) Confirm no new schema literal, CLI command, MCP tool or studio action was added, so tests/resources/generated/reference/interfaces/interface-index.json is unchanged; run the interface index in `-DMODE=check` ("0 defects")
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: backlog.cap_0008.ac01 no. 4250 Passed; note: that report stands in place of RESUME.md) Build `realise_offline_check` through the build token and run the targeted regex above through the test token; record pass/fail per test in RESUME.md
 - [ ] T015 Planted-failure proof: temporarily expect `plant_send` to pass and confirm the program prints `realise_offline_check: FAIL`; revert
 
 ## Dependencies
