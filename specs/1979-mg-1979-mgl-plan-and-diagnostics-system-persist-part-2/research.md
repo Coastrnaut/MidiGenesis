@@ -11,5 +11,5 @@
 - Decision: compare diagnostics by code, severity, message, line and column, not byte offset. Rationale: offsets differ
   legitimately (one extra byte per line); fixes are compared after applying them and normalising endings.
 
-Planted faults (for tasks.md): F1 the lexer counts `\r` as a column (columns shift on CRLF); F2 `lineStart` back to
+Planted faults (for tasks.md): F1 the lexer counts `\r` as a column (no visible effect: the LF of the same line break sets the column back, see T011); F2 `lineStart` back to
 `\n`-only (CR-only fix lands on line 1); F3 `fixUnclosed` inserts `\n` in a CRLF file (fix result not CRLF).

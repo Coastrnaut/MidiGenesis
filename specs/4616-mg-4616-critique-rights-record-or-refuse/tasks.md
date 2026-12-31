@@ -8,6 +8,10 @@ ticked by hand from the implementer's own logs.
 - [ ] T001 Read how `studio critique` maps an error code to its exit status (src/cli/studio) and note the status
   `send.rights_record_failed` will get; write it here
   Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): `send.rights_record_failed` has no line of its own in `exitCodeFor` (src/cli/studio/studio_core.cpp:166-291), so it ends with 3, a file error.
+  Read again on main 551da37395: still so; the last line, `return kExitIo` (studio_core.cpp:289), gives 3 (include/midigenesis/core/exit_codes.h:16).
+  This differs from spec.md:38-39 and plan.md:33, which expect the status of this command's other consent refusals, 8 for `studio.consent.*`
+  (studio_core.cpp:194). The test asks only for a status other than 0 (tests/cli/studio/critique/critique_local_ws_check.cpp:424). Open for the
+  lead: a line for this code in `exitCodeFor` with a test of the number, or 3 as the wanted status in the spec.
 
 ## Phase 2: User Story 1 - The record is kept before the send (P1)
 
