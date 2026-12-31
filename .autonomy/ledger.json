@@ -272855,9 +272855,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5400",
+      "name": "Reports on a CHART 3 chart name the timing rules it was built with",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4586"
+      ],
+      "slug": "mg-5400-chart-3-report-names-its-timing-rules",
+      "spec_path": "specs/5400-mg-5400-chart-3-report-names-its-timing-rules",
+      "scope": "Seen on 2026-12-31 by the outside reader of feat/chart4 (closeout/reads-night-2.md section 25, by reading): checkJson (src/mgchart/chart_check.cpp:591), the identity report (chart_identity.cpp:681) and the answer of check-corpus (studio_chart.cpp:634) always write mgchart-timing/1, but a CHART 3 chart is built and stored with mgchart-timing/2. CHART 4 names the right rules from its first day (MG-4586)",
+      "acceptance": "AC-1: the three reports on a CHART 3 chart name mgchart-timing/2, the same as the stored song [planted: the fixed name]; AC-2: the reports on CHART 1 and 2 keep today's bytes; AC-3: every recorded report, receipt or comparison that holds the old name for a CHART 3 chart is listed before the change, and an old receipt is still accepted; AC-4: no note and no MIDI hash changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the lead. Changes the bytes of reports: a new version of the report's schema if research asks for it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5401",
+      "name": "The exported grammar says which versions of MGL it describes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4586"
+      ],
+      "slug": "mg-5401-exported-grammar-names-both-versions",
+      "spec_path": "specs/5401-mg-5401-exported-grammar-names-both-versions",
+      "scope": "Seen on 2026-12-31 by the outside reader of feat/chart4 (closeout/reads-night-2.md section 25, by reading): the exported grammar (src/mgl/grammar_export.cpp:321 and :509) writes language: MGL 1, a fixed value in its schema, although the grammar also accepts MGL 2 since MG-4586. AI and new plans keep writing MGL 1 (decision 490)",
+      "acceptance": "AC-1: the export names the versions that its grammar accepts, and its schema allows them [planted: the fixed value]; AC-2: the version of the export's schema goes up, and a reader of the old export is told so; AC-3: what is sent to an AI stays the same byte for byte, shown for every prompt that holds the grammar; AC-4: the files with a recorded hash of the export are named before the change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T09:08:58+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "drafted 2026-12-31 by the lead. The export is a published file, so it isn't changed inside MG-4586"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T09:08:19+00:00",
+  "updated_utc": "2026-12-31T09:09:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -273271,7 +273327,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4113,
+    "count": 4115,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
