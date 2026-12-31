@@ -21,7 +21,7 @@ Answered by the building agent with the default that is easiest to change back; 
 - Q: What if the last attempt was refused before its start, but an earlier one was sent? → A: Then the song was sent. All attempts count, the older ones too, never only the last one.
 - Q: What does "no start was recorded" prove? → A: Something only when the records of the run are complete and readable. Otherwise every song that the gap could concern is uncertain.
 - Q: What if a run is still going in the folder? → A: Then no list is given, and the message says that the folder is in use. The list is made while no other run can start in the folder.
-- Q: Does the list know songs that were sent from another folder? → A: No. It reads one run folder, and it says so each time. The coordinator decided on 2026-12-31 that a sentence is not enough: this feature joins only together with the feature `factory-plan-unsent-songs`, which blocks the taken songs in the old folder.
+- Q: Does the list know songs that were sent from another folder? → A: No. It reads one run folder, and it says so each time. The coordinator decided on 2026-12-31 that a sentence is not enough: this feature joins only together with the feature MG-5386 (`factory-plan-unsent-songs`), which blocks the taken songs in the old folder.
 - Q: What if nobody can say whether the program started? → A: Then the attempt counts at the worst case and its song isn't in the list. 0 counts only an attempt of which it is known that its program never started (the coordinator, 2026-12-31).
 - Q: Are the counts of older run folders made again? → A: No. A record that is already written keeps its count. Only songs refused from now on count 0.
 - Q: What if the installed Claude Code lacks an option that the plan has? → A: That never comes to this refusal. The check of the program before each song refuses it earlier with its own code and text (MG-3915, MG-4116). An earlier draft had a requirement for it (FR-008); it was taken out when the code was read again.
@@ -163,7 +163,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
 
 ## Assumptions
 
-- Joining: only together with `factory-plan-unsent-songs`. Without it, a folder still lists its songs as unsent after another folder has sent them.
+- Joining: only together with MG-5386 (`factory-plan-unsent-songs`). Without it, a folder still lists its songs as unsent after another folder has sent them.
 - The text W1 (guide, about what the approval covers) and every other new text on this path needs the owner's yes before the feature joins.
 - No real send is needed to prove any of this; the stand-in program and the mock are enough.
 - The studio's Run page shows the same messages and needs no text of its own.
