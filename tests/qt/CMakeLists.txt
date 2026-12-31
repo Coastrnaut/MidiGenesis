@@ -511,6 +511,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only).
     target_link_libraries(test_real_validation_role_outcomes PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_role_outcomes PROPERTIES TIMEOUT 600)
+    # MG-4907 AC-2: the diagnosis of each reply in the request log and in result.json (mock adapter only).
+    add_test(NAME backlog.mg4907.ac02 COMMAND mg_qt_tests test_real_validation_role_outcomes replyDiagnosisInTheRecords)
+    set_tests_properties(backlog.mg4907.ac02 PROPERTIES TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081, read
     # only), on a temporary absent mock ledger, in process; never starts mg_real_run.
     target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)

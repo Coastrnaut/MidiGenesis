@@ -13,7 +13,9 @@
 #include <set>
 
 #include "../tools/real_validation.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 #include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 
 using namespace mg;
@@ -50,6 +52,8 @@ private slots:
     void offlineByDesignRule();
     void refusedAndEmptyAnswersAreAnnounced_data();
     void refusedAndEmptyAnswersAreAnnounced();
+    void replyDiagnosisInTheRecords_data();
+    void replyDiagnosisInTheRecords();
 
 private:
     QTemporaryDir dir_;
@@ -253,6 +257,76 @@ void TestRealValidationRoleOutcomes::refusedAndEmptyAnswersAreAnnounced() {
         for (const auto& w : r["warnings"].asArray()) named += w.asString().rfind("offline fallback (announced): role " + role + ": ", 0) == 0 ? 1 : 0;
         QVERIFY2(named >= 1, role.c_str());
     }
+}
+
+// MG-4907 AC-2 (backlog.mg4907.ac02): the log line of each answer and result.json carry MG-2871's diagnosis, the same as the command
+// reads from the folder. Planted fault: a reply cut at the output limit reported as delivered.
+void TestRealValidationRoleOutcomes::replyDiagnosisInTheRecords_data() {
+    QTest::addColumn<QString>("script");
+    QTest::addColumn<QString>("cause");
+    QTest::addColumn<QString>("status");  // empty: not looked at
+    QTest::addColumn<int>("wanted");
+    QTest::newRow("half an answer") << "role_cut" << "output_limit" << "delivered_partial" << 0;
+    QTest::newRow("no word") << "role_cut_empty" << "output_limit" << "no_answer" << 0;
+    QTest::newRow("context window") << "role_context" << "context_exhausted" << "" << 0;
+    QTest::newRow("refused") << "role_refused" << "refusal" << "no_answer" << 3;
+}
+void TestRealValidationRoleOutcomes::replyDiagnosisInTheRecords() {
+    QFETCH(QString, script);
+    QFETCH(QString, cause);
+    QFETCH(QString, status);
+    QFETCH(int, wanted);
+    const QString name = "diagnosis-" + script;
+    QCOMPARE(run(claude(name, script)), wanted);
+    const Json r = result(name);
+    const Json& d = r["reply_diagnosis"];
+    QCOMPARE(d["schema"].asString(), std::string(orch::kReplyDiagnosisSchema));
+    QVERIFY(d["mock"].asBool());
+    QCOMPARE(std::int64_t(d["replies"].asArray().size()), r["wire_log_totals"]["results"].asInt());
+
+    const auto withCause = [&](const Json& replies) {
+        std::vector<Json> out;
+        for (const auto& x : replies.asArray())
+            if (x["cause"].asString() == cause.toStdString()) out.push_back(x);
+        return out;
+    };
+    const auto cut = withCause(d["replies"]);
+    QCOMPARE(cut.size(), std::size_t(1));
+    const std::string id = cut.front()["id"].asString(), role = cut.front()["role"].asString();
+    QVERIFY(!id.empty() && !role.empty() && role != "plan");
+    if (!status.isEmpty()) QCOMPARE(cut.front()["status"].asString(), status.toStdString());
+    QVERIFY(cut.front()["status"].asString() != "delivered");  // the planted fault
+    if (script == "role_cut") QCOMPARE(cut.front()["recoverable_notes"].asString(), std::string("no"));
+    QVERIFY(withCause(clean_["reply_diagnosis"]["replies"]).empty());
+
+    // The log line has the facts and the same diagnosis.
+    QFile log(QDir(path(name)).filePath("wire.jsonl"));
+    QVERIFY(log.open(QIODevice::ReadOnly));
+    int lines = 0;
+    while (!log.atEnd()) {
+        const auto l = Json::parse(log.readLine().trimmed().toStdString());
+        QVERIFY(l.ok());
+        if (l.value()["event"].asString() != "result") continue;
+        QVERIFY(l.value()["visible_chars"].isInt() && l.value()["tools_offered"].isInt() && l.value()["diagnosis"].isObject());
+        if (l.value()["id"].asString() != id) continue;
+        ++lines;
+        QCOMPARE(l.value()["diagnosis"]["cause"].asString(), cause.toStdString());
+        QCOMPARE(l.value()["diagnosis"]["status"].asString(), cut.front()["status"].asString());
+    }
+    QCOMPARE(lines, 1);
+
+    // The spend file keeps its lines: none of the new keys.
+    QFile spend(path(name + "-spend.jsonl"));
+    QVERIFY(spend.open(QIODevice::ReadOnly));
+    const QByteArray booked = spend.readAll();
+    QVERIFY(booked.contains("\"result\""));
+    for (const char* key : {"visible_chars", "notes_parsed", "reasoning_reported", "diagnosis"}) QVERIFY2(!booked.contains(key), key);
+
+    // The command reads the same from the folder, and no word of an answer is in the diagnosis.
+    const auto folder = orch::readRunReplies(pathFromUtf8(path(name).toStdString()));
+    QVERIFY(folder.ok());
+    QCOMPARE(orch::repliesJson({folder.value()}).dump(), d.dump());
+    QVERIFY(d.dump().find("Checked the song") == std::string::npos);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_role_outcomes, TestRealValidationRoleOutcomes)

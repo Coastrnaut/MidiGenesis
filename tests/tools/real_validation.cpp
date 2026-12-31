@@ -164,6 +164,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 #include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/stop_finish.h"  // MG-2519
@@ -1574,11 +1575,13 @@ public:
         }
         o["utc"] = nowUtc();
         stampRequest(o, t_requestKey);  // MG-2775
-        recordLine(s_->wireLog, o);
+        Json logged = o;  // MG-4907: the diagnosis goes into the run's own log only; the spend file keeps its line
+        orch::addReplyFacts(logged, r, static_cast<int>(req.tools.size()));
+        recordLine(s_->wireLog, logged);
         if (s_->provider == "claude") t_answerLine.kept = recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
         if (recorded && !s_->usageFile.empty()) appendUsageRows(s_->usageFile, orch::usageRow(id, s_->usageLane, worstMicros, r.usage));
-        s_->results.push_back(o);
+        s_->results.push_back(logged);
         // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
         // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
         const bool truncated = !r.ok && r.failure.code == "response.truncated";
@@ -1623,6 +1626,18 @@ Json wireSummary(const WireState& s) {
     for (const auto& r : s.results) rs.push(r);
     j["results"] = rs;
     return j;
+}
+
+// MG-4907: MG-2871's diagnosis of the whole request log, the same as `midigenesis replies` gives for this folder. `result`: the finished
+// result file, which knows whether the plan or a role's answer could be used. null: the log can't be read.
+Json replyDiagnosis(const QString& wireLog, const Json& result) {
+    std::string log;
+    if (QFile::exists(wireLog)) {
+        QFile f(wireLog);
+        if (!f.open(QIODevice::ReadOnly)) return Json();
+        log = f.readAll().toStdString();
+    }
+    return orch::repliesJson({orch::repliesOfLog(log, result, QFileInfo(wireLog).absoluteDir().dirName().toStdString())});
 }
 
 // Totals over every line of a wire log (all processes of a resumed run; replayed answers are not sends).
@@ -3557,6 +3572,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         }
         o["utc"] = nowUtc();
         stampRequest(o, cpKey);  // MG-2775
+        // MG-4907: of the tool calls only the number is known here, so their notes stay unknown
+        orch::addReplyFacts(o, r.ok || r.lastAnswer.raw ? r.text : r.lastAnswer.text, nullptr, r.usage.reasoningReported, static_cast<int>(tools.size()));
         recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
@@ -4102,6 +4119,7 @@ int cmdResume(const Args& a) {
     }
     if (const auto u = chain.value()->unsettledAttempt()) out["unsettled_attempt"] = u->id.str() + ": " + u->code;  // FR-030
     out["wire"] = wireSummary(*cb.wire);
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -6961,6 +6979,7 @@ int cmdFullSong(const Args& a) {
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
     if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -7587,6 +7606,7 @@ int cmdBench(const Args& a) {
         out["note"] = kMockNote;
         out["mock_adapter_calls"] = mockState->calls.load();
     }
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     writeFile(QDir(outDir).filePath("result.json"), out.dump());
     std::printf("done: ran %d, skipped %d, stopped '%s'\n", ran, skipped, stopReason.c_str());
     int code = stopReason.empty() ? 0 : 3;
@@ -8198,6 +8218,7 @@ int cmdAiSong(const Args& a) {
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
+        out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
         out["utc"] = nowUtc();
         const std::string text = out.dump();
         writeFile(QDir(outDir).filePath("result.json"), text);
