@@ -83,7 +83,7 @@ const QString kFake = QStringLiteral(MG_FAKE_CLAUDE);
 const char* kNoHelp = "Approving this plan again does not help, because it keeps the old command line.";
 const char* kList = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't "
                     "send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, "
-                    "make a song list without them instead.";
+                    "make a song list without them instead, and don't run this folder again.";
 
 QByteArray pool(const std::vector<int>& songs, const QByteArray& more = {}) {
     QByteArray out = "{\"schema\":\"mg.factory.cells/1\"," + more + "\"cells\":[";
@@ -154,13 +154,17 @@ void modeAdvice(const QString& d) {
     check(m.out.contains(kList), "the message names the command:\n" + m.out.toStdString());
     const Batch rest{d, b.pool, d + "/new"};  // the same song list
     const Out plan = run(rest.args("plan", {"--unsent-from", b.run}));
-    check(plan.code == 0 && plan.out.contains(": songs 2-3. Approving this plan stops ") && !plan.out.contains("cell 1 request_sha256") && plan.out.contains("cell 3 request_sha256"),
+    check(plan.code == 0 && plan.out.contains(": songs 2-3. Approving this plan stops ") && !plan.out.contains("cell 1 request_sha256") && plan.out.contains("cell 3 request_sha256") &&
+              plan.out.contains(mg::ai::factory::kTakeOverLimits),
           "the plan takes songs 2-3:\n" + plan.out.toStdString());
     const Out early = rest.send("run");
     check(early.code != 0 && starts(rest.run) == 0, "nothing is sent before the new plan is approved:\n" + early.out.toStdString());
     const Out yes = run({"factory", "consent", "--run", rest.run, "--plan-sha256", planSha(plan.out)});
     check(yes.code == 0 && yes.out.contains("doesn't send songs 2-3 any more"), "the new plan is approved:\n" + yes.out.toStdString());
-    for (const Out& o : {b.send("run"), b.send("rerun", {"--cell", "2"})})
+    check(!QFile::exists(b.run + "/consent.json") && QFile::exists(b.run + "/consent.before-taken-over-1.json"), "the old approval is withdrawn");
+    for (const Out& o : {b.send("run"), b.send("run", {"--jobs", "2"})})
+        check(o.code != 0 && o.out.contains("factory.songs_taken_over") && starts(b.run) == 1, "the old folder refuses them:\n" + o.out.toStdString());
+    for (const Out& o : {b.send("rerun", {"--cell", "2"})})
         check(o.code != 0 && o.out.contains("factory.songs_taken_over") && starts(b.run) == 1, "the old folder refuses them:\n" + o.out.toStdString());
     const Out st = run({"factory", "status", "--run", b.run});
     check(st.out.contains("songs 2-3 are in the plan ") && st.out.contains("this folder doesn't send them any more"), "its status names the new plan:\n" + st.out.toStdString());

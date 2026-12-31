@@ -235,7 +235,7 @@ void texts() {
     SongGroups g;
     g.unsent = {2, 3};
     const std::string plan = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder "
-                             "doesn't send them any more." + only + " If there are such songs, make a song list without them instead.";
+                             "doesn't send them any more." + only + " If there are such songs, make a song list without them instead, and don't run this folder again.";
     expect("unsent songs", wayOnText(g, false), no + plan);
     g.uncertain = {1};
     check(wayOnText(g, false).find(plan + " Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
@@ -278,6 +278,9 @@ void takenSongs(const fs::path& root) {
         check(wayOnText(songGroups(dir, kNow, kDead), false).find("taken-over.json can't be read") != std::string::npos, "the text says why (" + bad + ")");
     }
     std::error_code ec;
+    const fs::path gone = with("gone", "");
+    fs::rename(gone / kTakenOverFile, gone / kTakenOverCopy, ec);
+    expect("only the copy of a note", groups(gone), "unsent ; uncertain 2-4; sent 1");
     const Folder asFolder = ran(root / "folder", 2, [](Folder& x) { x.sent(1, 1); });
     fs::create_directories(asFolder.dir / kTakenOverFile, ec);
     expect("a folder in the note's place", groups(asFolder.dir), "unsent ; uncertain 2; sent 1");
@@ -316,12 +319,14 @@ void startedAndFailed(const fs::path& root) {
         std::optional<bool> reached;
         const char* want;
         double usdEq;
+        int songsSent;
     };
     for (const Case& c : {
-             Case{"started, then the turn limit", FailureKind::LimitExceeded, "cli.max_turns", true, "unsent 2; uncertain ; sent 1", 7},
-             Case{"started, then the connection broke", FailureKind::Network, "cli.network", true, "unsent 2; uncertain 1; sent ", 7},
-             Case{"the turn limit, and nobody says whether it started", FailureKind::LimitExceeded, "cli.max_turns", std::nullopt, "unsent 2; uncertain 1; sent ", 7},
-             Case{"NOT: known that it never started", FailureKind::PolicyRefused, "factory.argv_mismatch", false, "unsent 1-2; uncertain ; sent ", 0},
+             Case{"started, then the turn limit", FailureKind::LimitExceeded, "cli.max_turns", true, "unsent 2; uncertain ; sent 1", 7, 1},
+             Case{"started, then the connection broke", FailureKind::Network, "cli.network", true, "unsent 2; uncertain 1; sent ", 7, 1},
+             Case{"the turn limit, and nobody says whether it started", FailureKind::LimitExceeded, "cli.max_turns", std::nullopt, "unsent 2; uncertain 1; sent ", 7, 1},
+             Case{"refused, and nobody says whether it started", FailureKind::PolicyRefused, "cli.flags_missing", std::nullopt, "unsent 2; uncertain 1; sent ", 7, 1},
+             Case{"NOT: known that it never started", FailureKind::PolicyRefused, "factory.argv_mismatch", false, "unsent 1-2; uncertain ; sent ", 0, 0},
          }) {
         const fs::path run = root / (std::string(c.code) + (c.reached ? (*c.reached ? "-yes" : "-no") : "-unknown"));
         const auto control = std::make_shared<RunControl>();
@@ -349,7 +354,8 @@ void startedAndFailed(const fs::path& root) {
             check(false, std::string(c.what) + ": the plan");
             continue;
         }
-        (void)go({});
+        const auto ended = go({});
+        check(ended.ok() && ended.value().songsSent == c.songsSent, std::string(c.what) + ": counts as sent: " + (ended.ok() ? std::to_string(ended.value().songsSent) : ended.error().message));
         check(fs::exists(attemptFolder(run, 1, 1) / "record.json") && !fs::exists(attemptFolder(run, 2, 1)), std::string(c.what) + ": song 1 only was tried");
         expect(c.what, groups(run), c.want);
         const double counted = spendSoFar(run, 7).usdEq;

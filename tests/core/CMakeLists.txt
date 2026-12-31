@@ -3007,7 +3007,7 @@ set_tests_properties(backlog.mg_5375.groups PROPERTIES PASS_REGULAR_EXPRESSION "
 mg_test_program(mg_core_tests factory_take_over_check core_standalone/factory_take_over_check.cpp)
 target_link_libraries(factory_take_over_check PRIVATE mg_core)
 mg_apply_flags(factory_take_over_check)
-foreach(_mg5386 IN ITEMS plan approval old_folder stops)
+foreach(_mg5386 IN ITEMS plan approval old_folder new_folder stops)
     add_test(NAME backlog.mg_5386.${_mg5386} COMMAND mg_core_tests factory_take_over_check ${_mg5386})
     set_tests_properties(backlog.mg_5386.${_mg5386} PROPERTIES PASS_REGULAR_EXPRESSION "factory_take_over_check: OK ${_mg5386}" TIMEOUT 300)
 endforeach()
