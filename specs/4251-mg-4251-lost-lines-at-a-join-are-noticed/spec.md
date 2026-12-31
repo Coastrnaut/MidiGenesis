@@ -155,7 +155,8 @@ A person reads the guide or a record and learns what the checks can't see.
 - **SC-004**: 100% of the joins that today's tests take are still taken without the setting, with the same text.
 - **SC-005**: A held song is accepted by a person in one step, and the filed text is byte for byte the text that was shown.
 - **SC-006**: Research repeats its test with the finished build and reports the share of wrong songs with a sign and the needless signs in the 158
-  real joins. This is done outside the repository and stays open until then.
+  real joins. This is done outside the repository and stays open until then. (2026-12-31, lead ruling 582: MG-5384 carries this measurement; MG-4251
+  is complete without it.)
 
 ## Assumptions
 

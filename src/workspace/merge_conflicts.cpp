@@ -27,9 +27,7 @@ std::string_view conflictChoiceName(ConflictChoice c) {
     return "keep_current";
 }
 
-namespace {
-
-std::string reasonText(const std::string& r) {
+std::string conflictReasonText(const std::string& r) {
     if (r == "both_changed") return "Changed differently on both branches since they split.";
     if (r == "delete_modify") return "Removed on one branch and changed on the other.";
     if (r == "add_add") return "Added differently on both branches.";
@@ -39,6 +37,8 @@ std::string reasonText(const std::string& r) {
     if (r == "left_behind_earlier") return "An earlier merge left this behind; keep current leaves it out for good.";
     return r;
 }
+
+namespace {
 
 std::string conflictKey(const MergeConflict& c) { return std::string(mergeItemKindName(c.kind)) + ":" + c.identity; }
 
@@ -106,7 +106,7 @@ std::vector<ConflictRow> conflictRows(const StagedMerge& staged) {
             case MergeItemKind::Plan: r.title = "Plan"; break;
         }
         r.reason = c.reason;
-        r.reasonText = reasonText(c.reason);
+        r.reasonText = conflictReasonText(c.reason);
         r.baseText = describeMergeValue(c.kind, c.base);
         r.currentText = describeMergeValue(c.kind, c.current);
         r.incomingText = describeMergeValue(c.kind, c.incoming);

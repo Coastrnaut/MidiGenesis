@@ -15,6 +15,7 @@
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_cli.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/provider_factory.h"
 using namespace mg;
 using namespace mg::ai;
 
@@ -109,6 +110,7 @@ class TestToolResultAliasRoutes : public QObject {
 private slots:
     void withheldNamesNeverOnTheWire();
     void sharedNamesAreVisible();
+    void chainTellsTheSettingOfItsFilter();
     void cliRouteRefusesToolTurns();
 };
 
@@ -144,6 +146,30 @@ void TestToolResultAliasRoutes::sharedNamesAreVisible() {
         const std::string bytes = lower(body.toStdString());
         QVERIFY2(bytes.find("alexandra") != std::string::npos, body.constData());
         QVERIFY2(bytes.find("marta") != std::string::npos, body.constData());
+    }
+}
+
+// MG-4315: the song tools ask the finished chain whether names are shared, and hear the setting of its privacy layer. Without a
+// setting the names are withheld.
+void TestToolResultAliasRoutes::chainTellsTheSettingOfItsFilter() {
+    for (const auto& [shareTrackNames, set] : {std::pair{false, false}, std::pair{false, true}, std::pair{true, true}}) {
+        mg::qt::ProviderFactory f;
+        f.setAdapterBuilder([](const mg::qt::AdapterSpec&) -> std::unique_ptr<ModelProvider> {
+            return std::make_unique<ScriptedModelProvider>("mock", localCompatibleCapabilities(false), std::vector<StructuredResponse>{});
+        });
+        mg::qt::ProviderChainOptions o;
+        o.local = mg::qt::LlmEndpointConfig{};
+        o.local->baseUrl = "http://127.0.0.1:9/v1";
+        o.local->model = "m";
+        if (set) {
+            o.privacy = PrivacyPolicy{};
+            o.privacy->shareTrackNames = shareTrackNames;
+        }
+        auto chain = f.build(std::move(o));
+        QVERIFY(chain.ok());
+        SongScopedProvider scoped(*chain.value(), privateSong(), [] { return mg::PrivateMarks{}; });
+        QCOMPARE(chain.value()->sharesTrackNames(), shareTrackNames);
+        QCOMPARE(scoped.sharesTrackNames(), shareTrackNames);
     }
 }
 

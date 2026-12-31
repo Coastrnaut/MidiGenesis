@@ -51,8 +51,9 @@ public:
     std::atomic<int> requests{0}, allowed{1 << 30};  // a request after the allowed ones waits, at most a minute
 };
 
+// Until the window has the result too: isRunning() turns false on the run's thread, before the end is told here and the text is set.
 inline void waitIdle(ComposerSessionService& s) {
-    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning() && !s.endNotToldYet(), 60000);
     QCoreApplication::processEvents();
 }
 

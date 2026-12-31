@@ -54,3 +54,8 @@ MVP: US1. 9 tasks (US1 2, US2 2). About 1.5 h; no split.
 - [x] T013 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: mg1371_budget_notice_check.cpp:113-119, the fixed figure; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6390 Passed) Put the fixed-figure fault into the test program, so that every gate repeats it, per SC-003 (partial)
 - [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: mg1371_budget_notice_check.cpp afterAPause :151-175, spec FR-001; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6390 Passed) State and test that a request after `pause_turn` carries no new counts, because nothing may be added to it, per FR-001 (partial)
 - [x] T015 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: spec FR-006, plan.md:7-9 and 46, data-model.md:6, contracts/budget-notice.md:7 all say "function") Bring the spec, plan, data model and contract in line with the code: a function the caller supplies, per plan: option and contract (contradicts)
+
+As built for T005 and T006 (2026-12-31, branch fix/night-holds), in tests/core_standalone/mg1371_budget_notice_check.cpp:
+PF-2, the notice in the system text, is planted and rejected (`fixedPartsStay`); the three words are looked for; a run with the
+notice on that was stopped after two calls goes on with the same requests, and one that counts anew is rejected
+(`resumedWithNotice`). With that every planted fault of T008 is inside the test. T003 and T010 wait for the owner's sentence.

@@ -174,6 +174,37 @@ int checkInterruptedEqualsUninterrupted(const CritiqueLoopState& reference) {
     return 0;
 }
 
+// MG-2672: a loop that is interrupted after a round without a place in the song goes on like one whose first round has a
+// place. The first round is written as the loop writes it: the loop itself can't give one, because it measures the same
+// version twice with the same critic, and every finding has a bar.
+int checkUnlocatedRoundResumes(const CritiqueLoopState& reference) {
+    CritiqueLoopState ends[2];
+    for (const bool located : {true, false}) {
+        World w;
+        CHECK(setup(w));
+        CritiqueRoundRecord first = reference.rounds.front();
+        first.baseToken = w.base.token.str();
+        first.kept = false;
+        first.candidateBranch = first.candidateRevision = first.candidateHash = std::nullopt;
+        if (!located) first.citation = roundCitation(CriticReport{}, first.findingId, first.citation.metric, first.citation.track);
+        CHECK(first.citation.located == located);
+        const std::string written = critiqueRoundToJson(first).dump();
+        {
+            auto tx = w.store.write().take();
+            CHECK(tx->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().take(), kCritiqueRoundEvent, w.task.str(), written, ws::utcNow()}).ok());
+            CHECK(tx->commit().ok());
+        }
+        auto st = DurableCritiqueLoop(*w.svc).run(config(w));
+        CHECK(st.ok() && st.value().stop && st.value().rounds.size() >= 2);
+        CHECK(critiqueRoundToJson(st.value().rounds.front()).dump() == written);
+        ends[located ? 0 : 1] = st.value();
+    }
+    CHECK(ends[0].rounds.size() == ends[1].rounds.size());
+    for (std::size_t i = 1; i < ends[0].rounds.size(); ++i) CHECK(sameContent(ends[0].rounds[i], ends[1].rounds[i]));
+    CHECK(ends[0].stop->stop == ends[1].stop->stop && ends[0].stop->kept == ends[1].stop->kept && ends[0].stop->finalLoad == ends[1].stop->finalLoad);
+    return 0;
+}
+
 int checkNoDuplicateAfterCrash(const CritiqueLoopState& reference) {
     // A crash after a kept round's candidate was stored but before its record: the candidate already exists.
     const CritiqueRoundRecord* firstKept = nullptr;
@@ -289,7 +320,8 @@ int checkTools(const CritiqueLoopState& reference) {
 MG_TEST_MAIN(durable_critique_core_check) {
     try {
         CritiqueLoopState reference;
-        if (checkRecordsAndResume(reference) || checkInterruptedEqualsUninterrupted(reference) || checkNoDuplicateAfterCrash(reference) ||
+        if (checkRecordsAndResume(reference) || checkInterruptedEqualsUninterrupted(reference) || checkUnlocatedRoundResumes(reference) ||
+            checkNoDuplicateAfterCrash(reference) ||
             checkStops() || checkTools(reference))
             return 1;
     } catch (const std::exception& e) {

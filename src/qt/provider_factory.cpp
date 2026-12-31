@@ -31,6 +31,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     StructuredResponse send(const StructuredRequest& req) override {
         if (auto f = validateRequest(req, inner_.capabilities())) return failedResponse(inner_, *f);
         StructuredResponse r = inner_.send(req);

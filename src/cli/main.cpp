@@ -3791,8 +3791,12 @@ static int runExperiment(int argc, char** argv) {
     // MG-3629: a lifecycle plan (mg.experiment.controller/1) runs in the C++ controller: `lifecycle run` with the same
     // arguments (it needs --observations DIR); review plans (mg.experiment/1) keep the offline review runner below.
     if (first < argc) {
-        std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
-        const std::string planText((std::istreambuf_iterator<char>(planFile)), std::istreambuf_iterator<char>());
+        std::error_code ec;
+        std::string planText;  // stays empty for a folder: Linux and macOS open one as a file and throw at the first read
+        if (!fs::is_directory(fs::path(argv[first]), ec)) {
+            std::ifstream planFile(fs::path(argv[first]), std::ios::binary);
+            planText.assign(std::istreambuf_iterator<char>(planFile), std::istreambuf_iterator<char>());
+        }
         const auto plan = Json::parse(planText);
         if (plan && plan.value().isObject() && plan.value()["schema"].asString() == "mg.experiment.controller/1") {
             std::vector<char*> forwarded{argv[0], const_cast<char*>("lifecycle"), const_cast<char*>("run")};

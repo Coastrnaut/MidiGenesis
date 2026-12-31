@@ -165,7 +165,8 @@ public:
     mg::shell::ViewSession captureViewSession() const;
     bool viewResting() const;  // MG-2211: a view was shown and does not count for Alt+Left yet (the rest time runs)
     void applyViewSession(mg::shell::ViewSession v);
-    bool restoreViewSession();  // true when a saved view was applied
+    // True when a saved view was applied. After a switch of branch the page, the level and the inspector shown stay.
+    bool restoreViewSession(bool keepPage = false);
     bool saveViewSession();     // true when a view was stored (false: untitled, read-only or a refused write)
     QString lastViewMessage() const { return viewMessage_; }
 

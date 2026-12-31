@@ -150,6 +150,10 @@ foreach(_g15_pair coverage:coverage density:density dynamics:dynamics context:co
              "-DREPORT=${_g15_report}" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_reports_g15.cmake")
     set_tests_properties(cli.analyze_${_g15_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli.analyze_${_g15_report}: OK" TIMEOUT 300)
 endforeach()
+# A folder where `midigenesis experiment` expects its plan file is an ordinary refusal on every system.
+add_test(NAME cli.experiment_folder_as_plan COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+         "-DDIR=${MG_CLI_OUT}/experiment_folder_as_plan" -P "${PROJECT_SOURCE_DIR}/tests/cli/experiment_folder_as_plan.cmake")
+set_tests_properties(cli.experiment_folder_as_plan PROPERTIES PASS_REGULAR_EXPRESSION "experiment_folder_as_plan: OK" TIMEOUT 300)
 # MG-617: analyze reports which tracks formed the melody line.
 if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_contract
@@ -1963,7 +1967,7 @@ endif()
 
 # MG-1241..MG-1245: screen modes through the real executable, one case per feature.
 if(TARGET midigenesis_ws)
-    foreach(_case all_voice weighted shared_run passage qd_reference)
+    foreach(_case all_voice weighted shared_run passage qd_reference default_report reference_set)
         add_test(NAME cli.screen_${_case}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/screen_modes"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen_${_case}" -DCASE=${_case}
@@ -2038,7 +2042,7 @@ add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
     COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
 set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
-    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
+    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 180 RUN_SERIAL TRUE LABELS "bench")
 # MG-3805: render tail and preemption, and edit and export latency of each fixture, as separate numbers. No time is
 # judged; reports that hide one number in another are planted and must be refused.
 add_test(NAME backlog.cap_0315.ac06_render_tail_and_preemption

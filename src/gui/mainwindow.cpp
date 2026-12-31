@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "brief_panel.h"
 #include "import_preview_dialog.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/analysis/import_preview.h"
@@ -39,6 +40,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
+#include "opening_progress.h"
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 #include "ai_connection_wiring.h"  // MG-5228
 #include "ai_song_flow.h"        // MG-5292: a plan that the song could not store is asked about before the studio closes
@@ -85,7 +87,6 @@
 #include <QMenuBar>
 #include <QAbstractButton>
 #include <QMessageBox>
-#include <QProgressDialog>
 #include <QElapsedTimer>
 #include <QPushButton>
 #include <QSettings>
@@ -2330,13 +2331,13 @@ QString MainWindow::announcePlanFallback(const Composition& song) {
 // MG-4049 (FR-007, SC-003): one wait step of the open's integrity check. After 500 ms the open's progress dialog shows
 // "Checking the song file" with Cancel (none for the check after an upgrade); the person's input is handled in it while
 // it is shown (it is modal to the whole program). Returns true when Cancel was pressed.
-bool MainWindow::songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+bool MainWindow::songCheckWait(std::unique_ptr<OpeningProgress>& progress, const QElapsedTimer& clock,
                                const std::function<void()>& show, bool cancellable) {
     if (!progress && clock.elapsed() >= 500) show();
     if (!progress) return false;
     progress->setLabelText(tr("Checking the song file..."));
     progress->setValue(int(ws::openPhaseFraction(ws::OpenPhase::Database) * 100.0));
-    progress->setCancelButtonText(cancellable ? tr("Cancel") : QString());
+    progress->offerCancel(cancellable ? tr("Cancel") : QString());
     // Reader K: the person's input is handled only while the dialog is shown (it is modal to the whole program); once it
     // is hidden (Escape with no Cancel button) only paint events run, so no other window takes input meanwhile.
     QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
@@ -2403,9 +2404,9 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
     // nothing has been written yet).
     QElapsedTimer openClock;
     openClock.start();
-    std::unique_ptr<QProgressDialog> progress;
+    std::unique_ptr<OpeningProgress> progress;
     auto showProgress = [&] {
-        progress = std::make_unique<QProgressDialog>(this);
+        progress = std::make_unique<OpeningProgress>(this);
         progress->setWindowTitle(tr("Opening song workspace"));
         progress->setAccessibleName(tr("Opening song workspace"));
         progress->setRange(0, 100);
@@ -2426,7 +2427,7 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
             progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
             // MG-4049 (reader K): no Cancel once this open has upgraded the song file (the file was written)
             const bool canCancel = ws::openPhaseCancellable(phase) && doc_->openCancelAllowed();
-            progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
+            progress->offerCancel(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
             QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
             return !(canCancel && progress->wasCanceled());
         }
@@ -4306,16 +4307,32 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
                                        names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
         if (!okPressed || target.isEmpty()) return false;
     }
-    const auto stored = [this] { return doc_->draft(QString::fromLatin1(ws::kSongTextDraftKey)).value_or(QString()); };
-    const bool typedOnlyHere = mgl_ && doc_->workspaceReadOnly() && mgl_->planText() != stored();  // kept nowhere, so it stays
+    // The editor text is a draft of the branch shown: what isn't in that draft yet goes there first, then the editor shows the
+    // other branch's own draft, so that typing never stores one branch's text over another's. A read-only song keeps nothing,
+    // so a text typed there stays in the editor.
+    const QString key = QString::fromLatin1(ws::kSongTextDraftKey);
+    const auto stored = [&] { return doc_->draft(key).value_or(QString()).replace(QLatin1String("\r\n"), QLatin1String("\n")); };
+    const bool notStored = mgl_ && mgl_->planText() != stored();
+    Status kept = okStatus();
+    if (notStored && !doc_->workspaceReadOnly()) kept = doc_->setDraftDirty(key, mgl_->planText());
+    for (auto* brief : findChildren<BriefPanel*>())  // the Brief tab follows the branch by itself
+        if (kept) kept = brief->storeTyped();
+    if (!kept) {
+        statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(QString::fromStdString(kept.error().code), QString::fromStdString(kept.error().message)));
+        return false;
+    }
+    if (shell_) (void)shell_->saveViewSession();  // each branch has its own stored view
+    const auto before = doc_->activeBranchId();
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
-    // MG-1638: this branch's own draft, so that typing never stores the other branch's text over it.
-    if (mgl_ && !typedOnlyHere && mgl_->planText() != stored()) mgl_->setPlanText(stored());
-    announceReopenedDraft();
+    if (shell_) (void)shell_->restoreViewSession(true);
+    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    // Also when both branches hold the same text; not when the branch chosen was in front already.
+    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
+    announceReopenedDraft();  // MG-1638: this branch's own draft
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

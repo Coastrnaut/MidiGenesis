@@ -1,14 +1,180 @@
 // MG-1635 backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy: `midigenesis_ws library rebuild` keeps the bytes of a
 // damaged library file in a new file beside it before it writes the new library.
 #include "mg_test_main.h"
+#include <map>
+#include <set>
 #include <QDir>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "midigenesis/workspace/library_index.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "ws_cli_support.h"
 
 using namespace wstest;
+
+namespace {
+// MG-3116: a song with `n` versions (the creation version, then n - 1 edits on main).
+void makeSong(const QString& dir, const std::string& title, int n) {
+    QVERIFY(QDir().mkpath(dir));
+    auto opened = mg::ws::openWorkspaceDirectory(u8(dir), "test-ws-cli-library");
+    QVERIFY(opened.ok() && !opened->readOnly);
+    auto svc = mg::ws::WorkspaceService::create(*opened->store, title);
+    QVERIFY(svc.ok());
+    for (int i = 1; i < n; ++i) {
+        auto head = svc->snapshot("main");
+        QVERIFY(head.ok());
+        mg::Composition score;
+        mg::Track track;
+        track.id = score.allocateId();
+        track.name = "Lead";
+        mg::Note note;
+        note.id = score.allocateId();
+        note.duration = 480;
+        note.pitch = 60 + i;
+        track.notes.push_back(note);
+        score.tracks.push_back(track);
+        mg::ws::ChangeRequest change;
+        change.branch = "main";
+        change.baseToken = head->token.str();
+        change.proposed = mg::ws::envelopeFromScore(score).value();
+        change.reason = "edit " + std::to_string(i);
+        QVERIFY(svc->commit(change, mg::ws::Actor::user()).ok());
+    }
+}
+
+// One more version on main of an existing song, and a second branch from it.
+void addVersionAndBranch(const QString& dir) {
+    auto opened = mg::ws::openWorkspaceDirectory(u8(dir), "test-ws-cli-library");
+    QVERIFY(opened.ok() && !opened->readOnly);
+    auto svc = mg::ws::WorkspaceService::open(*opened->store);
+    QVERIFY(svc.ok());
+    auto head = svc->snapshot("main");
+    QVERIFY(head.ok());
+    mg::Composition score = head->envelope.score;
+    mg::Track track;
+    track.id = score.allocateId();
+    track.name = "Added";
+    score.tracks.push_back(track);
+    mg::ws::ChangeRequest change;
+    change.branch = "main";
+    change.baseToken = head->token.str();
+    change.proposed = mg::ws::envelopeFromScore(score).value();
+    change.reason = "one more version";
+    QVERIFY(svc->commit(change, mg::ws::Actor::user()).ok());
+    QVERIFY(svc->createBranch("Second idea", mg::ws::BranchKind::Alternative, "main", mg::ws::Actor::user()).ok());
+}
+
+using Counts = std::pair<std::int64_t, std::int64_t>;  // versions, branches
+QString canon(const QString& p) { return QFileInfo(p).canonicalFilePath(); }
+
+// The folder's own counts: versions from `history --json`, branches from the song itself.
+Counts ownCounts(const QString& dir) {
+    const mg::Json history = runCli({"history", u8(dir), "--json"}).json();
+    std::int64_t branches = -1;
+    auto opened = mg::ws::openWorkspaceDirectory(u8(dir), "test-ws-cli-library");
+    if (opened.ok())
+        if (auto svc = mg::ws::WorkspaceService::open(*opened->store); svc.ok())
+            if (auto bs = svc->branches(); bs.ok()) branches = static_cast<std::int64_t>(bs->size());
+    return {static_cast<std::int64_t>(history["revisions"].size()), branches};
+}
+
+// canonical path -> counts, from the library entry of `id`.
+std::map<QString, Counts> placesFromJson(const mg::Json& list, const std::string& id) {
+    std::map<QString, Counts> out;
+    for (const auto& e : list["entries"].asArray())
+        if (e["id"].asString() == id)
+            for (const auto& l : e["locations"].asArray())
+                out[canon(QString::fromStdString(l["path"].asString()))] = {l["versions"].asInt(), l["branches"].asInt()};
+    return out;
+}
+std::string copyLine(const std::string& path, const Counts& c) {
+    return "    copy: " + path + "  versions " + std::to_string(c.first) + ", branches " + std::to_string(c.second) + "\n";
+}
+// MG-3116: the test's one judgement of a library list, in JSON and as printed text: "" when each place of `id` shows its own
+// counts in both, otherwise what is wrong. The program's lists and the planted ones go through the same judgement.
+std::string wrongCounts(const mg::Json& list, const std::string& text, const std::string& id, const std::map<QString, Counts>& own) {
+    if (placesFromJson(list, id) != own) return "json: " + list.dump();
+    for (const auto& e : list["entries"].asArray())
+        if (e["id"].asString() == id)
+            for (const auto& l : e["locations"].asArray()) {
+                const std::string path = l["path"].asString(), line = copyLine(path, own.at(canon(QString::fromStdString(path))));
+                if (text.find(line) == std::string::npos) return "text: " + line + " is not in\n" + text;
+            }
+    return {};
+}
+// The program's JSON list and text with the counts of every place of `id` changed by `change`.
+template <class F>
+std::pair<mg::Json, std::string> withCounts(mg::Json list, std::string text, const std::string& id, F change) {
+    for (auto& e : list["entries"].mutArray())
+        if (e["id"].asString() == id)
+            for (auto& l : e["locations"].mutArray()) {
+                const Counts was{l["versions"].asInt(), l["branches"].asInt()}, now = change(was);
+                const std::string line = copyLine(l["path"].asString(), was);
+                if (const auto at = text.find(line); at != std::string::npos) text.replace(at, line.size(), copyLine(l["path"].asString(), now));
+                l["versions"] = mg::Json(now.first);
+                l["branches"] = mg::Json(now.second);
+            }
+    return {list, text};
+}
+// MG-3116: one song in two places (the original and a restored backup), one of them edited: the library list shows
+// each place's own version and branch counts (4 and 2 in the edited copy, 3 and 1 in the other), in text and JSON. The same
+// judgement refuses the program's list with the newest copy's counts everywhere, and with only its branch count everywhere, in
+// the JSON alone and in the text alone.
+void twoPlacesJourney(const QString& tmpRoot, bool editOriginal) {
+    const QString root = QDir(tmpRoot).filePath(editOriginal ? "j-original" : "j-restored");
+    const QString a = QDir(root).filePath("a"), b = QDir(root).filePath("b"), index = QDir(root).filePath("songs.library.json");
+    const QString song = QDir(a).filePath("S"), copy = QDir(b).filePath("R");
+    QVERIFY(QDir().mkpath(b));
+    makeSong(song, "Two Places", 3);
+    const Out made = runCli({"backup", u8(song), "--json"});
+    QVERIFY2(made.code == 0, made.out.c_str());
+    const Out restored = runCli({"restore", made.json()["backup"].asString(), "--into", u8(copy), "--json"});
+    QVERIFY2(restored.code == 0, restored.out.c_str());
+    const std::string id = runCli({"info", u8(song), "--json"}).json()["workspace"]["id"].asString();
+    QVERIFY(!id.empty());
+    QCOMPARE(runCli({"info", u8(copy), "--json"}).json()["workspace"]["id"].asString(), id);
+    auto listJson = [&] {
+        const Out r = runCli({"library", "rebuild", "--index", u8(index), "--root", u8(a), "--root", u8(b), "--json"});
+        if (r.code != 0) qWarning("%s", r.out.c_str());
+        return runCli({"library", "list", "--index", u8(index), "--json"}).json();
+    };
+    // Before any edit both places have 3 versions and 1 branch.
+    const auto before = placesFromJson(listJson(), id);
+    QCOMPARE(before.size(), std::size_t(2));
+    for (const auto& [path, counts] : before) QVERIFY((counts == Counts{3, 1}));
+
+    addVersionAndBranch(editOriginal ? song : copy);
+    const mg::Json list = listJson();
+    const Out text = runCli({"library", "list", "--index", u8(index)});
+    QCOMPARE(text.code, 0);
+    std::size_t entries = 0;
+    for (const auto& e : list["entries"].asArray())
+        if (e["id"].asString() == id) {
+            ++entries;
+            QCOMPARE(e["state"].asString(), std::string("ambiguous"));
+            std::set<QString> others;
+            for (const auto& p : e["otherPaths"].asArray()) others.insert(canon(QString::fromStdString(p.asString())));
+            QVERIFY2(others == (std::set<QString>{canon(song), canon(copy)}), list.dump().c_str());
+        }
+    QCOMPARE(entries, std::size_t(1));
+    const std::map<QString, Counts> own = {{canon(song), ownCounts(song)}, {canon(copy), ownCounts(copy)}};
+    QVERIFY((own.at(canon(editOriginal ? song : copy)) == Counts{4, 2}));
+    QVERIFY((own.at(canon(editOriginal ? copy : song)) == Counts{3, 1}));
+    const std::string wrong = wrongCounts(list, text.out, id, own);
+    QVERIFY2(wrong.empty(), wrong.c_str());
+    // planted-newest-everywhere: every place shows the edited copy's counts; planted-newest-branches: its own versions, but
+    // the edited copy's branch count.
+    const Counts newest = own.at(canon(editOriginal ? song : copy));
+    const auto everywhere = withCounts(list, text.out, id, [&](Counts) { return newest; });
+    const auto branches = withCounts(list, text.out, id, [&](Counts c) { return Counts{c.first, newest.second}; });
+    for (const auto& [plantedList, plantedText] : {everywhere, branches}) {
+        QVERIFY2(wrongCounts(plantedList, text.out, id, own).rfind("json: ", 0) == 0, "a JSON list with the newest copy's counts is accepted");
+        QVERIFY2(wrongCounts(list, plantedText, id, own).rfind("text: ", 0) == 0, "a text list with the newest copy's counts is accepted");
+    }
+}
+}  // namespace
 
 class TestWsCliLibrary : public QObject {
     Q_OBJECT
@@ -127,6 +293,8 @@ private slots:
 #endif
     }
 
+    void editedOriginalShowsEachPlacesCounts() { twoPlacesJourney(tmp_.path(), true); }
+    void editedRestoredShowsEachPlacesCounts() { twoPlacesJourney(tmp_.path(), false); }
     // MG-2214 (T010): `library list` shows each copy's own facts when the library kept them; an older ambiguous entry
     // without them prints as before.
     void libraryListShowsLocations() {

@@ -10,11 +10,14 @@ set_tests_properties(backlog.mg_4054.ac01_import_continues_without_journal PROPE
 mg_add_qtest(mg_qt_tests test_ws_cli_library workspace_qt/test_ws_cli_library.cpp)
 target_link_libraries(test_ws_cli_library PRIVATE mg_ws_cli)
 add_test(NAME backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy COMMAND mg_qt_tests test_ws_cli_library damagedLibraryIsReportedAndKept)
+# MG-3116: one song in two places (original and restored backup), one edited: the library list shows each place's counts.
+add_test(NAME backlog.mg3116.ac01 COMMAND mg_qt_tests test_ws_cli_library editedOriginalShowsEachPlacesCounts)
+add_test(NAME backlog.mg3116.ac02 COMMAND mg_qt_tests test_ws_cli_library editedRestoredShowsEachPlacesCounts)
 # MG-1644: back up, archive and restore a song from the command line. Written and compiled, not run.
 mg_add_qtest(mg_qt_tests test_ws_cli_backup workspace_qt/test_ws_cli_backup.cpp)
 target_link_libraries(test_ws_cli_backup PRIVATE mg_ws_cli)
 add_test(NAME backlog.cap_0232.ac01_ws_cli_backup_restore_as_new COMMAND mg_qt_tests test_ws_cli_backup backupRestoredAsNewSong)
-set_tests_properties(backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy backlog.cap_0232.ac01_ws_cli_backup_restore_as_new
+set_tests_properties(backlog.cap_0228.ac07_library_rebuild_keeps_corrupt_copy backlog.cap_0232.ac01_ws_cli_backup_restore_as_new backlog.mg3116.ac01 backlog.mg3116.ac02
     PROPERTIES TIMEOUT 300 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-4113: the studio command line's write check does not grow with the song's history; a damaged older version is
