@@ -1,6 +1,6 @@
 # Feature Specification: MG-3496 Rhythm guide: downbeat delay, kick budget and swing by region
 
-**Feature**: `3496-mg-3496-rhythm-guide-clauses` · **Created**: 2026-12-13 · **Status**: Implemented, standalone points (tests written, not run)
+**Feature**: `3496-mg-3496-rhythm-guide-clauses` · **Created**: 2026-12-13 · **Status**: built and tested on main (gate 4c); research's sentences of 2026-12-25 added on 2026-12-31, not built yet
 **Input**: ledger AC-1..AC-6 of MG-3496 (clauses of MG-1063 its work did not cover); lead 2026-12-12 22:57 EST ("split; build the standalone points first").
 
 ## User Scenarios & Testing
@@ -14,13 +14,16 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 
 ### User Story 2 (Priority: P1) A bass budget that says what it dropped
 
-1. **Given** `generate --kick-bass --bass-budget 4`, **When** a section needs more bass notes than 4, **Then** a report line names each kick whose bass note was dropped, by bar and beat (AC-2).
+1. **Given** `generate --kick-bass --bass-budget 4`, **When** a section needs more bass notes than 4, **Then** a report line names each kick whose bass note was dropped, by bar and beat, and the drum part is the same with and without the budget (AC-2).
 
 ### User Story 3 (Priority: P2) Scoped merge in range, swing by region, constant lag
 
-1. **Given** a scoped merge into a part with a stated range, **Then** every incoming note lands in the range and notes outside the span and locked notes stay (AC-3).
-2. **Given** regions with their own swing, **Then** each region is marked done or not done with a reason (AC-5).
-3. **Given** a bass late by a constant amount, **Then** `bass-lag` reports that amount in ticks and ms (AC-6).
+1. **Given** a scoped merge into a part with a stated range, **Then** every incoming note lands in the range and notes outside the span and locked notes stay (AC-3; belongs to MG-3969 since 2026-12-22, not a claim of this feature).
+2. **Given** regions with their own swing, **Then** each region is marked done or not done with a reason, and its line counts the locked notes it left alone (AC-5).
+3. **Given** a bass late by a constant amount, **Then** `bass-lag` reports that amount in ticks and ms (AC-6). Three cases: an
+   eighth-note bass 24 ticks late with the kick on 1 and 3 at 120 BPM: 24 ticks, 25.0 ms; the same 24 ticks over 120 and then 60 BPM:
+   24 ticks, 25.0 to 50.0 ms; a bass 30 ms late over 120 and then 60 BPM: 30 ms, 14 to 29 ticks.
+4. **Given** a bass that plays before the kick, **Then** `bass-lag` says that the lag isn't measured, never that there is none.
 
 ### Edge Cases
 
@@ -33,10 +36,17 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 ## Requirements
 
 - **FR-001**: The beat feel delays notes on the chosen beats by milliseconds at the tempo there and swings off-beat eighths; no note is both (AC-1, AC-4).
-- **FR-002**: With a bass budget the kick-bass guide drops complementary notes first, then non-accented, then accented kick notes (latest first), and its report names each dropped kick by bar and beat (AC-2).
-- **FR-003**: A scoped merge replaces the span and folds incoming notes by octaves into the stated range (AC-3).
-- **FR-004**: Swing by region marks each region done or not done with a reason (AC-5).
-- **FR-005**: bass-lag reports a constant lag in ticks and ms (AC-6).
+- **FR-002**: With a bass budget the kick-bass guide drops complementary notes first, then non-accented, then accented kick notes (latest first), and its report names each dropped kick by bar and beat (AC-2). When the note
+  budget drops the bass note on a kick, the report names that kick by bar and beat; the drum part itself never changes.
+- **FR-003**: A scoped merge replaces the span and folds incoming notes by octaves into the stated range (AC-3). AC-3 (User Story 3 no. 1, FR-003 and
+  the merge part of SC-001) belongs to MG-3969 since 22 December and is not a claim of this feature.
+- **FR-004**: Swing by region marks each region done or not done with a reason (AC-5). A region line also counts the locked notes it
+  left alone; a region in which every off-beat eighth is locked says so.
+- **FR-005**: bass-lag reports a constant lag in ticks and ms (AC-6). A lag is constant when at least two bass notes start within a
+  quarter beat after a kick, these are at least half of the bass notes or stand at at least half of the kicks, and their distances
+  differ by at most 1 tick from the median, or by at most the length of 1 tick from the median in milliseconds. The line gives how
+  many of the bass notes were matched. If the tempo changes between matched notes, the line gives the smallest and largest value of
+  the measure that is not constant. A bass before the kick is reported as not measured, never as no lag.
 - **FR-006**: Reach: `midigenesis beat-feel`, `midigenesis bass-lag`, `generate --kick-bass [--bass-budget N]` (package keys `kickBass`, `kickBassBudget`, written only when on).
 
 ## Success Criteria
@@ -55,3 +65,13 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 ### Session 2026-12-23
 
 - Q: Should the requirements name the code that does the work? → A: (reader acac, requirements.md #1) no; FR-001..FR-005 say what a person gets, and the function and type names move to plan.md.
+
+### Session 2026-12-31
+
+Research's sentences of 2026-12-25 (group YOO) are taken over into FR-002, FR-003, FR-004 and FR-005.
+
+- Q: When does a bass play before the kick? → A: a kick has no bass note within a quarter beat after it and one less than a quarter beat
+  before it. If the lag isn't constant and there is such a kick, the line says "not measured" and counts these kicks.
+- Q: Which ms value stands for a lag that is constant in ms? → A: the middle of the smallest and the largest distance, in whole
+  milliseconds; single ticks at two tempos can't show more.
+- Q: And without a kick in the drum part? → A: not measured too, because nothing was compared.
