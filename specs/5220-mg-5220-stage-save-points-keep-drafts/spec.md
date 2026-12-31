@@ -18,6 +18,17 @@ This feature stands on MG-4387 (`specs/4387-mg-4387-drafts-survive-a-stop-after-
 - a text that was applied already isn't called a draft;
 - a song that today's program has already reopened, so that a start mark without text lies on top.
 
+## Clarifications
+
+### Session 2026-12-31
+
+Nobody was asked. Each answer is the careful one and can be taken back.
+
+- Q: Which content of a record counts as typed text? → A: Everything except the window's own view (which track is shown). A record with only the view, or with nothing, comes from a window that found no text.
+- Q: Is an older text that comes back shown at once, or only offered with a button? → A: Shown at once, as a text is restored after any stop, and named with its time. Nothing is applied by itself.
+- Q: Does an applied plan leave the editor? → A: No. It stays, as after a normal close; only the word "draft" is wrong for it.
+- Q: How is "a version was made from this text" judged? → A: By the plan that the version stores, not by its notes, over the versions of the branch from the one on which the text was first recorded up to the newest one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An AI session saves a stage, and nothing typed is lost (Priority: P1)
@@ -78,7 +89,7 @@ The older program had hidden a typed plan and was opened once more, with an empt
 
 **Acceptance Scenarios**:
 
-1. **Given** such a song, **When** it is opened, **Then** the text is shown, and the window says that it is an older text, with the time at which it was last saved.
+1. **Given** such a song, **When** it is opened, **Then** the text is shown, and the window says that it is an older text, with the time at which it was saved.
 2. **Given** the next opening after that, **Then** the text is there and nothing is said again.
 3. **Given** that the person had emptied the text, **Then** nothing older comes back, and nothing is said.
 4. **Given** that the older text had been applied, **Then** nothing is said about it.
@@ -90,7 +101,7 @@ The older program had hidden a typed plan and was opened once more, with an empt
 - The same branch is in front: the window's own next record follows as today.
 - The song has never had a typed text: nothing is shown, nothing is said, and the opening takes no noticeable time longer.
 - A song that is opened read-only: the text is shown and named, and nothing is written.
-- An applied plan whose version is damaged: that version isn't counted, so the text is called a draft. Saying "draft" once too often is better than hiding one.
+- When it can't be told whether a text was applied (more versions than the bound of FR-011, or a text that marks the song as private while the song isn't), it is called a draft. Saying "draft" once too often is better than hiding one.
 - The pad and bass guard changed the plan when it was applied: the stored plan is another text, so the typed one is called a draft, as today.
 
 ## Requirements *(mandatory)*
@@ -104,10 +115,10 @@ The older program had hidden a typed plan and was opened once more, with an empt
 - **FR-005** (AC-5): A text that can't be read MUST be named again by the record, and its bytes MUST stay the same.
 - **FR-006** (AC-5): After an opening or a change of the branch, the window MUST NOT call the restored plan text a draft when a version of that branch was made from it since the text was first recorded. It MUST say that an earlier version was made from it.
 - **FR-007** (AC-5): A text that was recorded anew after a later version MUST be called a draft again.
-- **FR-008**: A record that holds only the window's view and no typed text MUST NOT hide an older text. An emptied text is a typed text.
-- **FR-009**: When FR-008 brings back a text, the window MUST say so once, with the time at which that text was last saved. It MUST NOT show it without these words. An applied plan alone needs no words.
+- **FR-008**: A record that holds no typed text (nothing, or only the window's view) MUST NOT hide an older text. An emptied text is a typed text.
+- **FR-009**: When FR-008 brings back a text, the window MUST say so once, with the branch, the time at which that text was saved, and what it is (song text, brief, provider, composer session). It MUST NOT show it without these words. An applied plan alone, or texts that are all empty, need no words. A song that is opened read-only keeps no record of the opening, so there the words come at each opening.
 - **FR-010**: Nothing may be sent to an AI and no run may start because of this feature.
-- **FR-011**: Reading the older records MUST be bounded: at most 512 different texts of a branch are read for one answer. Beyond the bound the program behaves as if no older text were there, and nothing in the file changes.
+- **FR-011**: Reading the older records MUST be bounded: at most 512 different texts and 4096 versions of a branch are looked at for one answer. Beyond the bound the program behaves as if no older text were there, and nothing in the file changes.
 
 ### Which test shows each requirement as broken
 
@@ -141,5 +152,6 @@ FR-010 is covered by MG-4387's `backlog.mg_4387.ac01_nothing_sent`; this feature
 
 - **Why "never typed" and "emptied" can be told apart**: the window never removes a text from its set. When the person empties the editor or the brief, an empty text stays in the set under its name. Read in the code of 31 December 2026: nothing outside the tests removes one. A set without any typed text can therefore only come from a window that found none.
 - **Known limit**: once a brief, a provider, a composer session or a plan was recorded on top, the older text stays hidden. Mixing an old plan with a newer brief, or an old paid run's resume record with a newer session, could offer work that the person has left behind. The older bytes stay in the song's file.
+- **Second known limit**: an older program that went from a branch with a plan to one whose plan was hidden emptied the editor and recorded that as an emptied text. This can't be told apart from a person who emptied it, so the older text stays hidden there, too.
 - **Words**: MG-1638 (group 3, not on this branch) names an unsaved draft at an opening. When both are on one branch, its question "was it applied?" and its reading of the newest record go through this feature's rule; tasks.md names the two places.
 - **Neighbours**: MG-4387 owns the way of writing and reading; MG-4743 names damaged drafts; MG-2454 owns the age of a text; MG-4405 owns the closing of the window; MG-4942 owns what the Brief tab shows.
