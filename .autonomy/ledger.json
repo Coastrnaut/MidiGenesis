@@ -144353,13 +144353,46 @@
       "spec_path": "specs/1979-mg-1979-mgl-plan-and-diagnostics-system-persist-part-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact MGL plan and diagnostics; class product; drafted by research. Source CAP-0414; source units: R-IDEA-31015; R-IDEA-41418:res1; R-IDEA-7798:res1; R-IDEA-10215; R-IDEA-6590; R-IDEA-30120. Nearest: MG-211; MG-813; MG-664; MG-286; MG-439. Start: owner-start; split from CAP-0414 by the full review; artifact MGL compile line endings [feature: test CRLF input]",
       "acceptance": "AC-2: LF and CRLF versions of one MGL file compile to identical songs, with a test. Test mgl.crlf_compile_equal [fail: A CRLF file gives a different song or line numbers.]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T13:05:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(mgl\\.crlf_compile_equal|mgl\\.fix_.*|cli\\.r6_mgl_validate_fix_json|core\\.r6_mgl_version_corpus)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(mgl\\.crlf_compile_equal|mgl\\.fix_.*|cli\\.r6_mgl_validate_fix_json|core\\.r6_mgl_version_corpus)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(mgl\\.crlf_compile_equal|mgl\\.fix_.*|cli\\.r6_mgl_validate_fix_json|core\\.r6_mgl_version_corpus)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -144370,7 +144403,8 @@
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge clean on fc642405e1 (batch 00, 2026-12-24); records from gate 3 once its boxes are judged",
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
-        "Research 2026-12-26: built but pending."
+        "Research 2026-12-26: built but pending.",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-6.fixed-705ae3b724.md). The planted faults F2 and F3 were noticed (closeout/plants-results.md); F1 has no visible effect in any text. Not shown: that the diagnostics case notices a wrong column after a lone CR."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -199523,13 +199557,46 @@
       "spec_path": "specs/3445-mg-3445-research-rules-source-note-lint",
       "scope": "docs/lab/paper/rules/*.md check",
       "acceptance": "AC-1: a check lints the source: RP-NNN note form in docs/lab/paper/rules files (form, and the RP id exists in docs/lab/paper/ledger.json). | AC-2: passes on main; fails on a planted rules file with a malformed or unknown source note",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-26T06:01:00+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T13:06:42+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.cap_0517\\.ac01_add_checker_research_ledger$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.cap_0517\\.ac01_add_checker_research_ledger$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^backlog\\.cap_0517\\.ac01_add_checker_research_ledger$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -199539,7 +199606,8 @@
         "Research 2026-12-25 (outside read, group YRR, READY AFTER THESE SENTENCES): A-003 in YRR.md",
         "Research 2026-12-25 (outside read, group YRR, READY AFTER THESE SENTENCES): Tick T002 from the gate 4c log; keep the hand run open",
         "Research 2026-12-25 (outside read, group YRR, READY AFTER THESE SENTENCES): Remove these rows in one edit for all four ids",
-        "Research 2026-12-25 (outside read, group YRR, READY AFTER THESE SENTENCES): A-005 in YRR.md"
+        "Research 2026-12-25 (outside read, group YRR, READY AFTER THESE SENTENCES): A-005 in YRR.md",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-6.fixed-705ae3b724.md). AC-2 'passes on main' is shown by a run by hand (closeout/mg3445-rules-main-20261231.log, exit 0, 113 source notes), because no gate runs that check."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -239282,13 +239350,46 @@
       "spec_path": "specs/4262-mg-4262-auto-album-names-only-songs-that-exist",
       "scope": "A track whose song text doesn't compile gives exit 0 and 'satisfied' without a warning, and the album names the one-bar starting song (research, trials nokey and nokey2; the decision log says plan_malformed, produced false)",
       "acceptance": "AC-1: all song texts are compiled before the first track; one that doesn't compile refuses the run with the compiler's message and the track's name, nothing is written [planted: today's reply] | AC-2: a track that later produces nothing is never named as a song in the album; the outcome isn't 'satisfied', the message names it and the other tracks stay [planted: today's reply] | AC-3: a run in which every text compiles gives the same as before apart from engine_swap_count in midigenesis_ws album add-track, which is given also when it is 0; song files are byte for byte the same | AC-4: compiler warnings (a part no engine can write, 0 notes) are passed on by album add-track, studio album add-track, auto run and auto album [planted: warnings dropped]",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-24T17:24:24+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T13:06:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.album_names_real_songs|core\\.r6_album_missing_track|core\\.note_warnings|test_album_loop_panel|backlog\\.cap_0218\\.ac03_album_loop_panel_live)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.album_names_real_songs|core\\.r6_album_missing_track|core\\.note_warnings|test_album_loop_panel|backlog\\.cap_0218\\.ac03_album_loop_panel_live)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.album_names_real_songs|core\\.r6_album_missing_track|core\\.note_warnings|test_album_loop_panel|backlog\\.cap_0218\\.ac03_album_loop_panel_live)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -239296,12 +239397,22 @@
         "Lead note 2026-12-23: AC-3 gets one named exception (ruling of research, accepted by the lead). studio auto run, studio auto album and studio album add-track give the list only when there is a swap, because E29, E31 and E32 read their answers.",
         "built and gated at fc642405e1 (gate 2), waits for converge (decision 446)",
         "outside converge on fc642405e1, 2026-12-24: 4 gaps (report-00.tsv); records after its gaps are closed",
-        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)"
+        "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-6.fixed-705ae3b724.md). AC-3 is shown by a comparison by hand of 2026-12-30 (closeout/mg4262-t014-compare.log), not by the gate. Ruling 591 for T017."
       ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "bind feature and execute actual SpecKit workflow"
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "wording_note": {
+        "note": "SC-003 now says that the panel's test can't be shown red on the program of before (ruling 591); its fault is shown by the planted faults of T016. No FR, no id and no acceptance text changed; nothing in the program changed.",
+        "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
+        "blobs": {
+          "spec.md": "98a6f5e3005ebc993ca20b237ad8796a8b5896d8",
+          "plan.md": "5e131f7df410d98f36c8ed8d4f5ac893aa434ed3"
+        },
+        "utc": "2026-12-31T13:06:28+00:00"
+      }
     },
     {
       "id": "MG-4263",
@@ -269629,18 +269740,52 @@
       "spec_path": "specs/5271-mg-5271-plan-and-project-together",
       "scope": "mgl patch writes the plan before the project; a failed project write leaves a new plan beside an old project (mgl_cli.cpp). MG-4635 doesn't touch it",
       "acceptance": "AC-1: after a planted failed project write, mgl patch leaves the plan and the project as they were, or names the mismatch | AC-2: a successful patch writes both | AC-3: a planted fault that writes the plan first again turns the test red",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-28T06:55:08+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T13:06:56+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.mg5271\\.(project|plan|same|whole)|core\\.mg5271_(pair|killed_command))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.mg5271\\.(project|plan|same|whole)|core\\.mg5271_(pair|killed_command))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.mg5271\\.(project|plan|same|whole)|core\\.mg5271_(pair|killed_command))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
         "reserved 2026-12-28 from the count of the serious rows at 6ce317f03b (row 161), lost work",
-        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5271-mg-5271-mgl-patch-plan-and-project-together to specs/5271-mg-5271-plan-and-project-together)"
+        "spec_path set to the folder that main holds since gate 16 (cb17e15153); the old path named a folder that main never had (spec_path changed from specs/5271-mg-5271-mgl-patch-plan-and-project-together to specs/5271-mg-5271-plan-and-project-together)",
+        "Recorded 2026-12-31 from gate 38 (20261231T112840Z, 61ca852466) after an independent reading (closeout/reads-low-6.fixed-705ae3b724.md). AC-3's red side is red-f1f396e88e.txt in the spec folder. On macOS all six tests passed; the red tests of those runs belong to other subjects."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -273809,7 +273954,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T12:46:38+00:00",
+  "updated_utc": "2026-12-31T13:07:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
