@@ -50,7 +50,7 @@ None. The two stories share only the file of T004.
   - `storeJobCandidates` on and the draft's write fails: as many candidates as parts, none twice.
 - [x] T003 [US2] (Red log, green log) Red first in the same file: a work function moves the draft (a person's edit through `DocumentBridge`): `baseMoved`, no joined draft, the moved head is unchanged, every
   finished part is `merged` and names a candidate that can be loaded; `digest()` is equal for `storeJobCandidates` on and off.
-- [x] T004 [US1] (Green log; the comments: reads-5362.md, third reading, "right, may be ticked") The helper and the ways out (a), (b) and (d) of plan.md, Design 1 to 3, in `src/orchestration/parallel_roles.cpp`; W1; the comments on `ParallelOptions::storeJobCandidates` and
+- [x] T004 [US1] (Code: `core.parallel_results_kept` no. 970 Passed in the green log, C:/GIT/MidiGenesis-tmp/closeout/mg5362-green-d428291a87.log, sha256 bfe76b0222. Comments: independent reader, C:/GIT/MidiGenesis-tmp/closeout/reads-5362.md, sha256 1c4d6bb626, third reading at 12e7f3d7a5: "right, may be ticked") The helper and the ways out (a), (b) and (d) of plan.md, Design 1 to 3, in `src/orchestration/parallel_roles.cpp`; W1; the comments on `ParallelOptions::storeJobCandidates` and
   `runParallelBatch` in `include/midigenesis/orchestration/parallel_roles.h` say what is kept.
 
 ## Phase 4: User Story 2 - A draft that moved doesn't cost the finished parts (P1)
@@ -66,7 +66,7 @@ None. The two stories share only the file of T004.
 - [x] T006 [US2] Way out (c) of plan.md, Design 3, in `src/orchestration/parallel_roles.cpp`: keep, fill in `candidateRecordHash`, go on with the report. (Red log, green log)
 - [x] T007 [US2] (Red log, green log) `missing::kDraftMoved`, `FullSongReport::draftMoved` in `include/midigenesis/orchestration/full_song_workflow.h`; the counts, the end of the stages, the fresh draft and the review
   (plan.md, Design 5 to 7) in `src/orchestration/full_song_workflow.cpp`.
-- [x] T008 [US2] (Green log; the guide's line: reads-5362.md, third reading, "right, may be ticked") `missingReasonFor` and W2 in `src/orchestration/song_outcome.cpp`; one line with the new reason in `docs/cli/README.md`, in the list after "A song with a missing part is never called complete".
+- [x] T008 [US2] (Code: `core.full_song_moved_draft` no. 971 Passed in the green log, C:/GIT/MidiGenesis-tmp/closeout/mg5362-green-d428291a87.log, sha256 bfe76b0222. The guide's line: independent reader, C:/GIT/MidiGenesis-tmp/closeout/reads-5362.md, sha256 1c4d6bb626, third reading at 12e7f3d7a5: "right, may be ticked") `missingReasonFor` and W2 in `src/orchestration/song_outcome.cpp`; one line with the new reason in `docs/cli/README.md`, in the list after "A song with a missing part is never called complete".
 
 ## Phase 5: User Story 3 - A normal compose stays as it is (P2)
 
@@ -104,7 +104,7 @@ From closeout/converge-5362.md (outside reading of 12e7f3d7a5, findings F1 to F3
 
 - [x] T013 (Tip log, before log: the line is the same in both, final hash 7f340b6bfacf..., report b864d245a49e...) Print the final hash and the sha256 of the report of the compose without a fault in `tests/workspace/parallel_context/results_kept_check.cpp`, run it with the program of 6b10a8a7ae and with the
   tip's, compare them and name both logs per SC-003 (partial). The line is printed since the commit after 6c8dc87a56; the two runs (`quickstart.md`, "The same song as before") are done
-- [x] T014 (reads-5362.md, fourth reading: "right as text, may be ticked") Say in `specs/5362-mg-5362-keep-merged-results/spec.md`, Edge Cases, that a move in a group without a fitting part is noticed at the next group that has one per FR-005 (partial)
+- [x] T014 (independent reader, C:/GIT/MidiGenesis-tmp/closeout/reads-5362.md, sha256 1c4d6bb626, fourth reading at 33e6e4fded: "right as text, may be ticked") Say in `specs/5362-mg-5362-keep-merged-results/spec.md`, Edge Cases, that a move in a group without a fitting part is noticed at the next group that has one per FR-005 (partial)
 - [x] T015 (Tip log) A case with a moved draft and a reached time limit in the same group in `tests/workspace/parallel_context/results_kept_check.cpp`: each range has its own reason and no review runs per Edge Cases (partial).
   Written: `checkDraftMovedAndTimeUp` (`batch`, with W1) and `checkComposeMovedAndTimeUp` (`compose`, with W2)
 - [x] T016 (Before log: the missing parts are the first failed checks, the compose's error is printed; tip log) In `tests/workspace/parallel_context/results_kept_check.cpp`, count the stored parts before the sentence W1 in every case with a failed write, and print the error when the compose with a moved draft
