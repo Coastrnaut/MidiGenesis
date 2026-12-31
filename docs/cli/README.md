@@ -2959,14 +2959,15 @@ near match, the one you probably meant. Every failure prints `error: <message>` 
 
 **Numbers.** A number is read whole or refused with exit 2, before a file is read or written; the message names the option and the text
 you typed. Decimals take a point: `--tempo 120.5`, not `120,5`. A seed, a count or a limit takes digits only: `--seed 1500`, not `1,500`,
-`-1` or `1e3`. Both programs keep to this (MG-4870).
+`-1` or `1e3`; a plus sign and blanks around it are fine. `campaign --max-jobs -1` runs all jobs that remain. Both programs keep to this (MG-4870).
 
 **Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
 `generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only two kinds of files
 leave a backup copy: a replaced project file (`FILE.mgproj.bak`) and a plan that `mgl patch` or `mgl fill` replaces
 (`FILE.mgl.bak`, MG-5326). A command stops with exit 2 and writes nothing when an output is a file it reads,
 or when two of its outputs are one file, also under another spelling, through a link or by a network path (MG-4755, MG-4870). It also stops when the
-system cannot say whether two existing names are one file; the message says so. A command that writes a MIDI file to
+system cannot say whether two existing names are one file; the message says so and asks for another name. `--overwrite` of the `studio` commands and `--replace` of
+`lanes copy` don't change this: the input stays. A command that writes a MIDI file to
 `--out` stops with exit 2, too, when the name ends in `.mgproj`, `.mgl` or `.mgchart`, or when the file there is a MidiGenesis project under
 any name (MG-5327). A link or a short Windows name (`OTHER~1.MGC`) that leads to such a file counts, too. Give a name that ends in `.mid`. `--project` of `generate` and `mgl compile` saves a project; `shape`, `beat-feel`, `kick-lock`,
 `harmonize`, `restyle` and `song-from-source` save one when `--out` ends in `.mgproj`, and `kick-lock` writes a chart when it ends in `.mgchart`. `mgl compile --base FILE
