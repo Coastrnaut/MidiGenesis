@@ -17,7 +17,7 @@ the plan is the one the song has, and whether its first note really sounds befor
 instrument (`midigenesis studio adherence`, MCP `evaluate.adherence` with a plan) already compares a song with its plan
 field by field; it has no pickup field.
 
-AC-2 is already checked on main: `core.mgl_guide_examples_lint` (tests/mgl/guide_examples_lint_check.cpp:46-57) fails
+AC-2 is already checked on main: the check of the guide examples (`core.mgl_guide_examples_lint`) fails
 on any finding of the guide examples other than its frozen list, and that list holds no `lint.theme.bar_sum` for the
 pickup example; the current model reference must be lint-clean.
 
@@ -29,10 +29,10 @@ assertion of the hint text. AC-4 has no oracle in the ledger; see Assumptions.
 ### Session 2026-12-22
 
 - Q: Which hints count as "hints containing statements" for AC-4? → A: The hints that tell the writer which header
-  statement to write: those of `mgl.parse.missing_header` and of the version diagnostics of the header (parser.cpp:50-66).
+  statement to write: those of `mgl.parse.missing_header` and of the version diagnostics of the header.
   Each must name the header exactly as `MGL 1`. A planted plan without a header and one with `MGL 2` make sure the
   check is never vacuous. This is the smallest testable reading; a wider reading needs a research or owner ruling.
-- Q: Which unknown-engine hints are asserted? → A: Both forms in semantic.cpp:384-385: "did you mean bass_octave?" for a
+- Q: Which unknown-engine hints are asserted? → A: Both forms: "did you mean bass_octave?" for a
   near name, and "list registered strategies with `midigenesis catalog`" for an engine with no near name.
 - Q: In which unit are the pickup ticks given? → A: In the song's ticks (its PPQ), plus the requested length as the plan's
   fraction (for example "1/4").
@@ -41,6 +41,9 @@ assertion of the hint text. AC-4 has no oracle in the ledger; see Assumptions.
 
 - Q: Where is the first downbeat of a song without a pickup bar? → A: At its start. Taking the end of its first bar would call any song
   "sounding before the downbeat". A song has a pickup bar when its first bar is shorter than its second one.
+- Q: And a song of one bar, or one whose metre changes at bar 1? → A: The metre goes on behind the end of a song, so the only bar of a
+  one-bar song isn't shorter than the next: no pickup bar. A song whose first bar is a full bar of a shorter metre (3/4, then 4/4 from bar
+  1 on) can't be told from one with a pickup of three quarters, because a pickup is stored in the same way. It counts as a pickup bar.
 - Q: The plan and the song count ticks with a different PPQ? → A: Every tick is in the song's PPQ; a length that is no whole number of
   the song's ticks is null, never rounded.
 - Q: Does a drum note count? → A: Yes, and so does a note of a muted track: the report reads the written notes.
@@ -66,6 +69,11 @@ first note sounds before the downbeat.
    gives first note at 480 and `sounds_before_downbeat` false.
 3. **Given** a plan without PICKUP, **Then** the report has no pickup part and is byte-identical to today's.
 4. **Given** a song with no notes, **Then** the part gives no first note and `sounds_before_downbeat` false.
+5. **Given** a plan with PICKUP and a song whose pickup bar is silent, **When** the report is made with and without the pickup part, **Then**
+   the outcome, the failed fields and the baseline attainment are the same, the schema name stays `midigenesis.adherence_instrument/1`, and
+   the part is the only difference (backlog.r8_451.ac01).
+6. **Given** one plan and the song compiled from it, **When** the MCP tool makes the report and the core does, **Then** both give the same
+   pickup part (backlog.r8_451.ac01); the command prints the same part (cli.r6_studio_adherence).
 
 ### User Story 2 - Hint tests that say what they guard (Priority: P2)
 
@@ -90,7 +98,9 @@ first note sounds before the downbeat.
 - The song's PPQ differs from the plan's: every tick is in the song's PPQ.
 - A pickup at least as long as bar 1 is refused by the plan check today (`mgl.time.pickup_too_long`); the report never
   sees it.
-- A meter change at bar 1 does not move the downbeat tick.
+- A change of metre at bar 1 to a shorter bar (4/4, then 3/4) makes no pickup bar: the downbeat stays at tick 0. A change to a longer bar
+  (3/4, then 4/4) looks like a pickup bar and counts as one.
+- A song of one bar has no pickup bar: its downbeat is at tick 0.
 - The pickup part never changes the existing pass and fail lists of the report or the baseline attainment (MG-2632).
 
 ## Requirements *(mandatory)*
@@ -106,8 +116,8 @@ first note sounds before the downbeat.
 - **FR-003**: The pickup part MUST NOT be counted in the report's failed list, its `plan_vs_brief` and `score_vs_plan`
   parts or the baseline attainment; those keep their meaning.
 - **FR-004**: The command line and the MCP tool MUST show the same pickup part (one report builder).
-- **FR-008**: The report keeps its schema name `midigenesis.adherence_instrument/1`; the pickup part is optional and
-  added after the existing parts.
+- **FR-008**: The report keeps its schema name `midigenesis.adherence_instrument/1`; the pickup part is optional, and every other field
+  keeps its place and value.
 - **FR-005**: A test MUST assert the exact hint text of `mgl.sem.unknown_engine` in both its forms (near name, no near
   name), in the command line and MCP outputs.
 - **FR-006**: A test MUST assert that the hints of the header diagnostics (missing header, wrong version) name the header
@@ -121,8 +131,8 @@ first note sounds before the downbeat.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For 7 planted plan and song pairs (sounding pickup, silent pickup, no PICKUP, no notes, only a drum pickup, a song without a
-  pickup bar, a song with another PPQ) the pickup part
+- **SC-001**: For 10 planted plan and song pairs (sounding pickup, silent pickup, no PICKUP, no notes, only a drum pickup, a song without a
+  pickup bar, a song with another PPQ, a song of one bar, a change to a shorter and to a longer bar at bar 1) the pickup part
   equals the expected values exactly, and the no-PICKUP report equals today's byte for byte.
 - **SC-002**: The existing adherence checks (`core.r6_adherence_planted`, `mcp.r6_evaluate_adherence`) and the baseline
   check pass unchanged.
@@ -139,8 +149,8 @@ first note sounds before the downbeat.
 ## Notes
 
 - Seen while reading, not part of this id: the report's `score_vs_plan.metre` and the brief's meter item read the metre of bar 0, so a
-  song made from a PICKUP plan fails the metre of its own plan (1/4 against 4/4). Drafted as an own row (closeout/ledger-group-4.tsv,
-  metre-of-a-song-with-a-pickup).
+  song made from a PICKUP plan fails the metre of its own plan (1/4 against 4/4). Drafted as an own ledger row,
+  metre-of-a-song-with-a-pickup.
 
 - Shared with MG-2348 (validate hints; same output, different diagnostics) and MG-668/MG-2632 (adherence report files).
 - The adherence report is not read by the CHART; no metric registry row; no CHART change; no prompt change; no GUI part.

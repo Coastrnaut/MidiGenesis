@@ -12,7 +12,7 @@
 - [x] CHK001 - Is the report for plans without PICKUP required to be byte-identical? [Completeness, Spec Â§FR-002] (Met: FR-002 and US1 scenario 3.)
 - [x] CHK002 - Is it stated that the pickup part is kept out of the failed list and the existing parts? [Consistency, Spec Â§FR-003] (Met: FR-003.)
 - [x] CHK003 - Is it stated that the baseline attainment keeps its meaning? [Consistency, Spec Â§FR-003] (Met: FR-003 names the baseline attainment (MG-2632).)
-- [x] CHK004 - Is it stated whether the report's schema name changes? [Gap] (Met: FR-008 now keeps the schema name and states the part is optional.)
+- [ ] **text changed 12-31, to be read again** CHK004 - Is it stated whether the report's schema name changes? [Gap] (Met: FR-008 now keeps the schema name and states the part is optional.)
 
 ## Pickup part
 - [ ] **text changed 12-31, to be read again** CHK005 - Is every field of the pickup part defined, with its unit? [Clarity, Spec Â§FR-001, Clarifications] (Met: FR-001 lists the fields; Clarifications give ticks and the fraction.)
@@ -25,10 +25,10 @@
 - [x] CHK010 - Are the command line and MCP outputs required to be the same? [Consistency, Spec Â§FR-004] (Met: FR-004.)
 
 ## Hint assertions
-- [x] CHK011 - Are both unknown-engine hint forms given as exact text? [Clarity, Spec Â§Clarifications] (Met: Clarifications give both texts.)
-- [x] CHK012 - Are the header hints and their planted plans named, so the check cannot pass vacuously? [Measurability, Spec Â§Clarifications] (Met: Clarifications name the two planted header plans.)
+- [ ] **text changed 12-31, to be read again** CHK011 - Are both unknown-engine hint forms given as exact text? [Clarity, Spec Â§Clarifications] (Met: Clarifications give both texts.)
+- [ ] **text changed 12-31, to be read again** CHK012 - Are the header hints and their planted plans named, so the check cannot pass vacuously? [Measurability, Spec Â§Clarifications] (Met: Clarifications name the two planted header plans.)
 - [x] CHK013 - Is the AC-4 reading marked as needing a ruling, with the wider reading named? [Assumption, Spec Â§Assumptions] (Met: Assumptions mark the ruling and name the wider reading.)
-- [x] CHK014 - Is AC-2 named as covered, with its test? [Completeness, Spec Â§Context, FR-007] (Met: Context and FR-007 name core.mgl_guide_examples_lint.)
+- [ ] **text changed 12-31, to be read again** CHK014 - Is AC-2 named as covered, with its test? [Completeness, Spec Â§Context, FR-007] (Met: Context and FR-007 name core.mgl_guide_examples_lint.)
 
 ## Scope
 - [ ] **text changed 12-31, to be read again** CHK015 - Are CHART, metric rows, prompts, GUI and stored data stated as unchanged? [Completeness, Spec Â§Notes] (Met: Notes.)

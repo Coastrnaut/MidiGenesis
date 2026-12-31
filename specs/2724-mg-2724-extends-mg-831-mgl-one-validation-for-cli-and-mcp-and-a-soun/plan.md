@@ -37,13 +37,13 @@ hints and the header hints. AC-2 is the existing guide example lint check.
 
 ## Design
 
-1. brief_adherence.h: `struct PickupTarget {std::string length; Tick ticks;}`; `InstrumentPlan::pickup`
-   (`std::optional<PickupTarget>`), set in `instrumentPlanFromMgl` when `doc.pickup` is set (length as written, ticks =
-   `realised.timeMap.barToTick(1)`).
-2. adherence_instrument.cpp: when `plan.pickup`, add `out["pickup"] = {requested {length, ticks}, realised_ticks
-   (realised.timeMap.barToTick(1)), downbeat_tick (score.timeMap.barToTick(1)), first_note_tick (earliest note start
-   over all tracks, or null), margin_ticks (downbeat - first note, or null), sounds_before_downbeat}`. Not added to
-   `failed`; key order fixed; written after the existing parts.
+1. brief_adherence.h: `struct PickupTarget {std::string length; Rational quarters;}`; `InstrumentPlan::pickup`
+   (`std::optional<PickupTarget>`), set in `instrumentPlanFromMgl` when `doc.pickup` is set (length as written, quarters exact).
+2. adherence_instrument.cpp: when `plan.pickup`, add `out["pickup"] = {requested {length, ticks}, realised_ticks, downbeat_tick,
+   first_note_tick (earliest note start over all tracks, or null), margin_ticks (downbeat - first note, or null),
+   sounds_before_downbeat}`. Every tick is in the song's PPQ: the requested length and the compiled plan's pickup are converted from quarter
+   notes, null when that gives no whole tick. The downbeat is the end of the song's first bar when that bar is shorter than the second,
+   else 0. Not added to `failed`.
 3. Tests: `tests/core_standalone/adherence_pickup_check.cpp` (mg_core) as `backlog.r8_451.ac01` in tests/adherence.cmake;
    `tests/r6/mgl_parity/hint_text_check.cpp` (mg_core; runs the `midigenesis` and `midigenesis_mcp` executables like
    parity_check) as `backlog.r8_451.ac03` (engine hints) and

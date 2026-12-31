@@ -1,6 +1,6 @@
 // MG-2724: the pickup part of the adherence report (midigenesis.adherence_instrument/1). Every case sets a song against a plan with
 // PICKUP 1/4 and compares the whole part with written values: sounding, on_downbeat (the pickup bar is silent), drum_pickup, no_notes,
-// no_pickup_bar (a song that starts with a full bar), other_ppq, no_pickup (a plan without PICKUP: today's bytes), failed_unchanged,
+// no_pickup_bar (a song that starts with a full bar), other_ppq, one_bar, shorter_bar and longer_bar (the metre changes at bar 1), no_pickup (a plan without PICKUP: today's bytes), failed_unchanged,
 // baseline, and mcp (evaluate.adherence gives the same part). Usage: adherence_pickup_check; prints "adherence_pickup_check: OK".
 #include "mg_test_main.h"
 
@@ -96,6 +96,23 @@ int run() {
     coarse.tracks[0].notes = {up};
     CHECK(part(plan, coarse) == expected("96", "96", "48", "48", "true"));
 
+    // one_bar: a song of one 4/4 bar has no pickup bar. shorter_bar: 4/4, then 3/4. longer_bar: 3/4, then 4/4, which can't be told
+    // from a pickup of three quarters.
+    Composition oneBar;
+    oneBar.timeMap = TimeMap(96);
+    oneBar.timeMap.setMeter(0, 4, 4);
+    oneBar.tracks.resize(1);
+    auto first = up;
+    first.start = 0;
+    oneBar.tracks[0].notes = {first};
+    CHECK(part(plan, oneBar) == expected("96", "0", "0", "0", "false"));
+    Composition shorterBar = oneBar, longerBar = oneBar;
+    shorterBar.timeMap.setMeter(1, 3, 4);
+    CHECK(part(plan, shorterBar) == expected("96", "0", "0", "0", "false"));
+    longerBar.timeMap.setMeter(0, 3, 4);
+    longerBar.timeMap.setMeter(1, 4, 4);
+    CHECK(part(plan, longerBar) == expected("96", "288", "0", "288", "true"));
+
     // no_pickup: no part, and the bytes of the report without it.
     const auto none = analysis::adherenceInstrumentJson(nullptr, full.value(), full.value().realised);
     CHECK(none.ok() && !none.value().contains("pickup"));
@@ -106,6 +123,7 @@ int run() {
     Json cut = with.value();
     cut.mutObject().erase("pickup");
     CHECK(cut.dump() == without.value().dump());
+    CHECK(with.value()["schema"].asString() == "midigenesis.adherence_instrument/1");
 
     // failed_unchanged and baseline: a pickup that doesn't sound fails nothing.
     CHECK(with.value()["failed_fields"].dump() == without.value()["failed_fields"].dump());
