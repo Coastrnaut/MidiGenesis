@@ -145,6 +145,8 @@ struct CountedPlace {
 };
 
 struct MetricReport {
+    // MG-5031: a parallel that only shows when the notes are paired by part has "by_part" in its witness; the version-1
+    // formula does not count it, so (findings without by_part + counted) / observations equals each raw value.
     std::vector<MetricFinding> findings;
     std::vector<CountedPlace> counted;                // MG-4190; JSON "counted" only when non-empty
     std::map<std::string, std::size_t> observations;  // the four rate metric ids

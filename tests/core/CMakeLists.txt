@@ -523,6 +523,9 @@ foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_tr
     add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
     set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
 endforeach()
+# MG-5031: a true parallel is found when a third part crosses the two parts.
+add_test(NAME backlog.mg_5031.third_part_crosses COMMAND mg_core_tests mg4190_findings_check third)
+set_tests_properties(backlog.mg_5031.third_part_crosses PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK third" TIMEOUT 120)
 # MG-4191: the chord checker names vi7, I7, IV7 and i7 in every key, keeps today's names and ties and judges no cadence on them.
 mg_test_program(mg_core_tests mg4191_seventh_names_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg4191_seventh_names_check.cpp)
 target_link_libraries(mg4191_seventh_names_check PRIVATE mg_core)

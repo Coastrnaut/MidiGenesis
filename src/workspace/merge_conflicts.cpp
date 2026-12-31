@@ -375,6 +375,7 @@ std::map<std::string, SemanticFinding> voiceFindings(const Composition& c) {
     for (const auto& m : theory::checkVoiceLeadingMetric(c).findings) {
         const std::string kind = semanticKind(m.ruleId);
         if (kind.empty()) continue;
+        if (m.witness["by_part"].asBool(false)) continue;  // MG-5031: reported by the theory check only; MG-5107 waits for the owner
         SemanticFinding f;
         f.kind = kind;
         f.rule = m.ruleId;
