@@ -64,3 +64,9 @@ MVP: US1 and US2 together (one acceptance sentence), then the planted oracle, th
 ## Phase 8: Convergence
 
 - [ ] T018 Say in the first line of the text of `midigenesis_ws compose` that the compose was cancelled also when only the review was cancelled (src/cli_ws/ws_cli.cpp), with a test in `cancelBeforeTheReview` of tests/workspace_qt/test_ws_cli_compose_stops.cpp [red: the text begins as for a finished compose] per FR-006 (partial)
+
+## Phase 9: After the outside reading of 2026-12-31
+
+- [ ] T019 A cancel after the review has begun (FR-004, FR-006, SC-006): `CritiqueLoopConfig::cancelRequested` in src/orchestration/durable_critique.cpp, `kCancelDuringCritique` in src/orchestration/full_song_workflow.cpp, `composeCancelled` in src/orchestration/song_outcome.cpp; tests first: mode `review` of tests/core_standalone/cancel_stop_check.cpp and `cancelDuringTheReview` of tests/workspace_qt/test_ws_cli_compose_stops.cpp
+- [ ] T020 The tool names the last complete section in its text and returns `cancel_stop` (FR-006): src/mcp/tools/song_workspace_tools.cpp; test first in tests/core_standalone/compose_stop_tool_check.cpp
+- [ ] T021 A part with nothing to write is never missing (FR-003, SC-002): the two stop checks in src/orchestration/full_song_workflow.cpp; test first: mode `nothing` of tests/core_standalone/cancel_stop_check.cpp

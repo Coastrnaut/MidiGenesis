@@ -42,7 +42,11 @@ Decided with documented defaults under the standing rule for autonomous work (no
   the full-song workflow, which only the command and the song tool run (checked on 2026-12-31).
 - Q: What is a window of the offline engine whose turn never came? → A: Never attempted, with the reason, as any other (FR-002).
 - Q: And one for bars in which its track has nothing to play? → A: It stays in the list, marked `nothing_planned`; the text counts
-  it apart and gives it no line.
+  it apart and gives it no line. No stop makes it missing (MG-3028 FR-003).
+- Q: The answers of the command and the tool have no request log. Can a sent request read as not sent there? → A: It must not. The compose
+  counts for each attempt how many requests left. When even that isn't known, the state is unknown, and the text says so (FR-001, FR-002).
+- Q: The class of a window that was sent and then stopped was `not_sent`. → A: It is now `stopped_after_sending`: the state and the
+  class of one window may not contradict each other (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,12 +101,12 @@ number of windows.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted.
-- **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport, whatever refused a later one; it is accepted only when its result was merged; otherwise attempted.
+- **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted. Only where neither a request log nor the count of the attempt can tell whether a request left, the state is unknown; the records of a run always have the log.
+- **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport, whatever refused a later one; it is accepted only when its result was merged; otherwise attempted. A sent request MUST never read as not sent, in the state, the class or the text; what isn't known reads as unknown, with neither a reason nor a source.
 - **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded". A window composed by the offline engine names the source "offline engine" and no provider response; it is accepted when merged, never_attempted when the run ended before its turn, and attempted otherwise.
 - **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`, the first that fits in that order) and no response.
 - **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states, or of a run that ended with an error and lists no window, it MUST keep the old counts and show the new ones as not recorded.
-- **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
+- **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields and one correction: the class of a window whose request left before a stop refused the next one is `stopped_after_sending`, no longer `not_sent`; writing them contacts no provider.
 - **FR-007** (AC-1..AC-5): `midigenesis_ws compose --json` and the song tool MUST return the state of every window with its source or, when not sent, the reason, made by the function that writes the record. The song tool MUST take the command's time limit (`time_limit_seconds`, 1 to 604800), so that both can be stopped by it.
 - **FR-008** (AC-1..AC-5): The plain text of the command MUST give the three counts and one line with the reason for each window that is not accepted; accepted windows only as a count. The parts that a stop left out are listed once, under the stop.
 
@@ -121,6 +125,7 @@ number of windows.
 - **SC-003**: The summary of a planted two-cell batch gives counts that sum to each cell's window count, and an old-format cell keeps its old counts (test `backlog.mg_3020.ac03_summary_counts`).
 - **SC-005**: In an offline compose stopped by its time limit, exactly the windows of the time stop's list are never attempted, in the list and in the lines (test `backlog.mg_3020.ac01_time_stop_names_unwritten_parts`).
 - **SC-006**: The real command and the song tool, stopped by the time limit, show this to a person; the test reads the text. An unsent window shown as attempted makes it fail.
+- **SC-007**: In a compose whose budget ends after one request, the window of that request is attempted and every other one never attempted, without a request log (test `backlog.mg_3020.sent_parts_never_read_as_unsent`); a planted window of which nothing is known reads unknown in the list and in the text (test `backlog.mg_3020.ac01_window_states_with_response`).
 
 ## Assumptions
 

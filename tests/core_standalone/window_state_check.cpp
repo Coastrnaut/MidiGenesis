@@ -416,6 +416,6 @@ MG_TEST_MAIN_ARGS(window_state_check, int argc, char** argv) {
     if (mode == "workflow") return workflow();
     if (mode == "counted") return counted();
     if (mode == "shown") return shown();
-    std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow|shown\n");
+    std::fprintf(stderr, "usage: window_state_check states|planted|summary|workflow|counted|shown\n");
     return 2;
 }

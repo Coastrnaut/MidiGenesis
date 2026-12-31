@@ -11,7 +11,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 In include/midigenesis/orchestration/fullsong_records.h declare per contracts/window-state.md: `WindowAttemptState { Accepted, Attempted, NeverAttempted }`, `windowAttemptStateName` ("accepted | attempted | never_attempted"), `WindowState {state, notSentReason}`, `windowAttemptState(const WindowReport&, const std::vector<RequestRecord>& = {}, const TimeStop* = nullptr)`, and change `windowOutcomesJson(windows, const std::vector<RequestRecord>& requests = {}, const TimeStop* timeStop = nullptr)`
-- [ ] T003 Implement `windowAttemptState` in src/orchestration/fullsong_records.cpp: Accepted when `windowAccepted(w)`; offline windows are Accepted or Attempted; Attempted as soon as one request was sent (a request record of the window, or an attempt with an answer, a tool call or a failure on the wire, or `real.uncertain`), whatever refused a later one; else NeverAttempted with the first reason that fits: `time_stop` (key in `timeStop->remaining`, or `orch.parallel.budget_time`), `budget` (BudgetExhausted), `cancel` (Cancelled, but not the song's stop), `halt` (codes `real.*` and `budget.*`, the song's stop, or no code because its turn never came), `before_sending`
+- [ ] T003 Implement `windowAttemptState` in src/orchestration/fullsong_records.cpp: Accepted when `windowAccepted(w)`; offline windows are Accepted, Attempted, or NeverAttempted when their turn never came (T015); Attempted as soon as one request was sent (a request record of the window, or an attempt with an answer, a tool call or a failure on the wire, or `real.uncertain`), whatever refused a later one; else NeverAttempted with the first reason that fits: `time_stop` (key in `timeStop->remaining`, or `orch.parallel.budget_time`), `budget` (BudgetExhausted), `cancel` (Cancelled, but not the song's stop), `halt` (codes `real.*` and `budget.*`, the song's stop, or no code because its turn never came), `before_sending`
 
 ## Phase 3: User Story 1 - which windows were tried and what came back (P1)
 
@@ -55,3 +55,7 @@ T006 (test file) beside T004/T005.
 ## Implementation strategy
 
 MVP: US1. Then the summary (US2), then the answers of the command and the tool: without them no person sees a state, and the feature is not recorded.
+
+## Phase 6: After the outside reading of 2026-12-31
+
+- [ ] T019 A sent request never reads as not sent (FR-001, FR-002, FR-006, SC-007): `requestsSent` counted in src/orchestration/full_song_workflow.cpp, the state `unknown` and the class `stopped_after_sending` in src/orchestration/fullsong_records.cpp, the text in src/orchestration/song_outcome.cpp; tests first in tests/core_standalone/window_state_check.cpp (`states`, mode `counted`) and tests/core_standalone/fullsong_records_check.cpp

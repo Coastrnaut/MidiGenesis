@@ -18,7 +18,7 @@ Set only when at least one window is Cancelled. JSON `cancel_stop` (same keys as
 ## The answer of `midigenesis_ws compose --json` and of `song.compose_draft`
 | Field | Rule |
 |---|---|
-| cancelled | true only after a cancel, also when only the review was cancelled |
+| cancelled | true only after a cancel, also when only the review was cancelled, before or after it began |
 | time_stop | true only after the time limit |
 | ok (command) | false after a cancel |
 | report.cancel_stop (command) | the record above |
