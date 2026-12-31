@@ -6,6 +6,7 @@
 // implementation in offline_probe_os_windows.cpp uses the same system calls the former scripts/offline_probe.py made
 // through ctypes; the POSIX implementation in offline_probe_os_posix.cpp (MG-988) reads /proc on Linux, and reports the
 // observer unavailable (exit 2) when the /proc tables cannot be read.
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -36,6 +37,16 @@ struct Row {
 // A process start time in the host's own unit; empty when it cannot be read (the process has ended or is protected).
 using StartTime = std::optional<unsigned long long>;
 
+// The machine's processes as (pid, parent pid); one reading is empty when the host gave no whole table.
+using Parents = std::vector<std::pair<unsigned long, unsigned long>>;
+using ReadParents = std::function<std::optional<Parents>()>;
+constexpr int kTableTries = 10;                        // together with the pause about one regular interval of the walks
+constexpr std::chrono::milliseconds kTablePause{5};
+
+inline Parents parentsOf(const ReadParents& readOnce, const std::function<void()>& /*pause*/) {
+    return readOnce().value_or(Parents{});
+}
+
 struct Walk {
     std::set<unsigned long> pids;     // the root and every descendant taken in
     std::set<unsigned long> skipped;  // may belong to the tree: the start times leave a doubt about it or about one above it
@@ -48,7 +59,7 @@ struct Walk {
 //   - every other one is in doubt and goes to skipped, and what is below it is judged by the same three rules.
 // earlier is what former walks found: a process of it that has ended is no longer in the table, but what it started still
 // names it, and is in doubt too. Pure, so the self-test can plant any table.
-inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<std::pair<unsigned long, unsigned long>>& parents,
+inline Walk walkTree(unsigned long root, StartTime rootTime, const Parents& parents,
                      const std::function<StartTime(unsigned long)>& startOf, const Walk& earlier = {}) {
     Walk w;
     w.pids.insert(root);
@@ -74,16 +85,18 @@ inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<s
 
 class Observer {
 public:
-    Observer();  // throws Unavailable
+    explicit Observer(ReadParents planted = {});  // planted (self-test) stands for the host's process table; throws Unavailable
     ~Observer();
     Observer(const Observer&) = delete;
     Observer& operator=(const Observer&) = delete;
     std::vector<Row> rows();                            // every TCP/UDP row on the machine; throws Unavailable
     // root and its live descendants by walkTree; rootTime is Child::startTime of the watched program, earlier is what the
-    // walks before this one found
+    // walks before this one found; throws Unavailable
     Walk descendants(unsigned long root, StartTime rootTime, const Walk& earlier);
 
 private:
+    Parents parents() const;  // parentsOf over the planted table or the host's
+    ReadParents planted_;
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

@@ -330,50 +330,16 @@ namespace {
 // process counts as started at the same moment, which walkTree takes in. Only a child read just before its parent ended names
 // an ended one; walkTree puts it into skipped.
 StartTime sameMoment(unsigned long /*pid*/) { return 0ULL; }
-}  // namespace
 
+std::optional<Parents> readParentsOnce() {
+    Parents parents;
 #if defined(__APPLE__)
-Observer::Observer() : impl_(std::make_unique<Impl>()) {
-    if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
-}
-Observer::~Observer() = default;
-
-std::vector<Row> Observer::rows() {
-    const auto pids = allPids();
-    if (pids.empty()) throw Unavailable("libproc lists no processes");
-    std::vector<Row> out;
-    for (pid_t pid : pids)
-        if (pid > 0) socketsOf(pid, out);
-    return out;
-}
-
-Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
-    std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     for (pid_t pid : allPids()) {
         proc_bsdinfo bi{};
         if (pid <= 0 || proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bi, sizeof bi) != static_cast<int>(sizeof bi)) continue;
-        parent.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
+        parents.emplace_back(static_cast<unsigned long>(pid), static_cast<unsigned long>(bi.pbi_ppid));
     }
-    return walkTree(root, sameMoment(root), parent, sameMoment, earlier);
-}
 #else
-Observer::Observer() : impl_(std::make_unique<Impl>()) {
-    if (access("/proc/net/tcp", R_OK) != 0) throw Unavailable("cannot read /proc/net/tcp");
-}
-Observer::~Observer() = default;
-
-std::vector<Row> Observer::rows() {
-    const auto owners = socketOwners();
-    std::vector<Row> out;
-    readTable("/proc/net/tcp", "tcp4", true, false, owners, out);
-    readTable("/proc/net/tcp6", "tcp6", true, true, owners, out);
-    readTable("/proc/net/udp", "udp4", false, false, owners, out);
-    readTable("/proc/net/udp6", "udp6", false, true, owners, out);
-    return out;
-}
-
-Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
-    std::vector<std::pair<unsigned long, unsigned long>> parent;  // (pid, parent pid)
     std::error_code ec;
     for (fs::directory_iterator it("/proc", ec), end; !ec && it != end; it.increment(ec)) {
         const std::string name = it->path().filename().string();
@@ -387,9 +353,50 @@ Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Wal
         std::string state;
         unsigned long ppid = 0;
         if (!(ss >> state >> ppid)) continue;
-        parent.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
+        parents.emplace_back(std::strtoul(name.c_str(), nullptr, 10), ppid);
     }
-    return walkTree(root, sameMoment(root), parent, sameMoment, earlier);
+    if (ec) return std::nullopt;
+#endif
+    return parents;
+}
+}  // namespace
+
+Parents Observer::parents() const {
+    return parentsOf(planted_ ? planted_ : ReadParents(readParentsOnce), [] { std::this_thread::sleep_for(kTablePause); });
+}
+
+Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Walk& earlier) {
+    return walkTree(root, sameMoment(root), parents(), sameMoment, earlier);
+}
+
+#if defined(__APPLE__)
+Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {
+    if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");
+}
+Observer::~Observer() = default;
+
+std::vector<Row> Observer::rows() {
+    const auto pids = allPids();
+    if (pids.empty()) throw Unavailable("libproc lists no processes");
+    std::vector<Row> out;
+    for (pid_t pid : pids)
+        if (pid > 0) socketsOf(pid, out);
+    return out;
+}
+#else
+Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {
+    if (access("/proc/net/tcp", R_OK) != 0) throw Unavailable("cannot read /proc/net/tcp");
+}
+Observer::~Observer() = default;
+
+std::vector<Row> Observer::rows() {
+    const auto owners = socketOwners();
+    std::vector<Row> out;
+    readTable("/proc/net/tcp", "tcp4", true, false, owners, out);
+    readTable("/proc/net/tcp6", "tcp6", true, true, owners, out);
+    readTable("/proc/net/udp", "udp4", false, false, owners, out);
+    readTable("/proc/net/udp6", "udp6", false, true, owners, out);
+    return out;
 }
 #endif
 

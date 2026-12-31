@@ -321,8 +321,9 @@ std::vector<std::string> pySplitlines(const std::string& s) { return splitLines(
 
 // ---- watcher -------------------------------------------------------------------------------------------------------
 Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long expectExit, double timeout,
-            const std::optional<off::Env>& env = std::nullopt, const fs::path& cwd = {}, bool denyListeners = false) {
-    off::Observer tables;
+            const std::optional<off::Env>& env = std::nullopt, const fs::path& cwd = {}, bool denyListeners = false,
+            const off::ReadParents& plantedParents = {}) {
+    off::Observer tables(plantedParents);
     tables.rows();  // fail early (Unavailable) before starting the program
     const auto t0 = std::chrono::steady_clock::now();
     off::Child proc(argv, env, cwd);
@@ -820,6 +821,11 @@ int selftest(const Context& ctx) {
     const Value quiet = watch(childArgs(ctx, {"child", "quiet"}), false, 0, 30);
     if (!quiet["ok"].boolean() || !quiet["endpoints"].items().empty())
         problems.push_back("quiet control not clean: " + py::str(quiet["endpoints"]));
+    // The same quiet child, but the process table can never be read: its children would go unseen, so the record is not clean.
+    const Value blind = watch(childArgs(ctx, {"child", "quiet"}), false, 0, 30, std::nullopt, {}, false,
+                              [] { return std::optional<off::Parents>(); });
+    if (blind["ok"].boolean() || !blind["observer_error"].isStr())
+        problems.push_back("a process table that can never be read gave a clean record");
     {
         off::ProxySink sink;
         off::connectOnce(sink.port(), 5);
@@ -1048,6 +1054,34 @@ void selfTest(Cases& c, const Context&) {
         found("listener-under-the-rule-is-undecided", {row(201, "LISTEN", "loopback")}, true, {0, 0, 1}, true);
         found("external-is-undecided", {row(201, "ESTABLISHED", "external")}, false, {0, 0, 1}, true);
         found("own-violation-stays-its-own", {row(100, "LISTEN", "loopback"), row(201, "ESTABLISHED", "loopback")}, true, {1, 1, 1}, false);
+    }
+    // A process table that cannot be read is asked for again; when it stays unreadable the observer is unavailable.
+    {
+        const auto ask = [](int failures, const std::optional<off::Parents>& failed) {
+            int reads = 0, pauses = 0;
+            std::string end;
+            try {
+                const auto p = off::parentsOf(
+                    [&]() -> std::optional<off::Parents> {
+                        if (reads++ < failures) return failed;
+                        return off::Parents{{101, 100}};
+                    },
+                    [&] { ++pauses; });
+                end = std::to_string(p.size()) + " process(es)";
+            } catch (const off::Unavailable&) {
+                end = "unavailable";
+            }
+            return end + ", " + std::to_string(reads) + " reads, " + std::to_string(pauses) + " pauses";
+        };
+        const auto table = [&](const char* name, const std::string& got, const std::string& want) {
+            c.expect(std::string("process-table/") + name, got == want, "got " + got + ", want " + want);
+        };
+        const std::string tries = std::to_string(off::kTableTries), fewer = std::to_string(off::kTableTries - 1);
+        table("read-at-once", ask(0, std::nullopt), "1 process(es), 1 reads, 0 pauses");
+        table("read-at-the-third-try", ask(2, std::nullopt), "1 process(es), 3 reads, 2 pauses");
+        table("read-at-the-last-try", ask(off::kTableTries - 1, std::nullopt), "1 process(es), " + tries + " reads, " + fewer + " pauses");
+        table("empty-is-unread", ask(1, off::Parents{}), "1 process(es), 2 reads, 1 pauses");
+        table("never-read", ask(1000, std::nullopt), "unavailable, " + tries + " reads, " + fewer + " pauses");
     }
     // The tree is walked again at once when a sample shows an unknown process, and not again for the same one.
     {
