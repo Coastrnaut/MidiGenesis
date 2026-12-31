@@ -55,6 +55,7 @@ endfunction()
 mg_private_file_test(private.marks.other_song private_marks_edits_check other "${CMAKE_CURRENT_BINARY_DIR}/private_other_song")
 mg_private_file_test(private.export.text private_export_check text "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl"
     "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/chart/industrial-035.mgchart")
+mg_private_file_test(private.export.album private_export_check album "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
 mg_private_file_test(private.export.import private_export_check import "${CMAKE_CURRENT_BINARY_DIR}/private_import")
 # The built midigenesis program too: its export of a marked song warns (src/cli/main.cpp main -> sayPrivateParts).
 if(TARGET midigenesis)

@@ -1,6 +1,7 @@
 // MG-4340: what leaves a song with private parts says so, and comes back private. One case for each argument.
 //   text    plan and chart text carry the line, keep it, and make the song private that is written from them
 //   import  a MIDI file over a song with private parts needs an answer
+//   album   every plan that an album export writes from a song with private parts carries the line
 #include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
@@ -8,12 +9,14 @@
 #include <iterator>
 #include <string>
 
+#include "midigenesis/composer/album.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/midi_reimport.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -115,11 +118,70 @@ int importFile(const std::string& folder) {
     }
     return 0;
 }
+
+int albumFiles(const std::string& planPath) {
+    const auto plan = mgl::parseText(fileText(planPath)).document;
+    CHECK(plan);
+    const auto song = mgl::compile(*plan, {});
+    CHECK(song.ok());
+    std::string openText;
+    for (const int state : {0, 1, 2, 3}) {  // no mark, a mark here, a mark only on another branch, marks that can't be read
+        Composition c = *song.composition;
+        PrivateMark mark;
+        mark.id = "pm1";
+        if (state == 1) CHECK(setPrivateMarks(c, {mark}).ok());
+        if (state == 3) c.metadata[kPrivateMarksKey] = "unreadable";
+        MemoryWorkspaceStore store;
+        auto s = WorkspaceService::create(store, "Yard");
+        CHECK(s.ok());
+        auto head = s->snapshot("main");
+        ChangeRequest r;
+        r.branch = "main";
+        r.baseToken = head->token.str();
+        r.proposed = compiledEnvelope(head->envelope, *plan, c).value();
+        r.reason = "test";
+        CHECK(s->commit(r, Actor::user()).ok());
+        const std::string main = s->snapshot("main")->branch.id.str();
+        if (state == 2) {
+            CHECK(s->createBranch("other", BranchKind::Alternative, s->snapshot("main")->revision.id.str(), Actor::user()).ok());
+            head = s->snapshot("other");
+            r.branch = "other";
+            r.baseToken = head->token.str();
+            r.proposed = head->envelope;
+            CHECK(setPrivateMarks(r.proposed.score, {mark}).ok());
+            CHECK(s->commit(r, Actor::user()).ok());
+        }
+        album::Album a;
+        for (const char* id : {"first", "second"}) {
+            album::Track t;
+            t.id = id;
+            t.title = id;
+            t.branch = main;
+            a.tracks.push_back(t);
+        }
+        AlbumService albums(s.value());
+        const auto inputs = albums.exportInputs(a);
+        CHECK(inputs.ok());
+        const auto files = album::exportBundle(a, "1", inputs.value(), album::ArcReport{});
+        CHECK(files.ok());
+        int plans = 0;
+        for (const auto& f : files.value()) {
+            if (!f.name.ends_with(".mgl")) continue;
+            ++plans;
+            CHECK(isPrivateText(f.bytes) == (state != 0));  // the file tool server hides exactly the files with the line (private.route.r12_files)
+            if (state == 0) openText = f.bytes;
+            CHECK(withoutPrivateLine(f.bytes) == openText);
+        }
+        CHECK(plans == 2);
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(private_export_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
-    const int rc = which == "text" && argc > 3 ? exportedText(argv[2], argv[3]) : which == "import" && argc > 2 ? importFile(argv[2]) : 2;
+    const int rc = which == "text" && argc > 3 ? exportedText(argv[2], argv[3]) : which == "import" && argc > 2 ? importFile(argv[2])
+                   : which == "album" && argc > 2 ? albumFiles(argv[2]) : 2;
     if (rc == 0) std::printf("private_export_check %s: OK\n", which.c_str());
     return rc;
 }
