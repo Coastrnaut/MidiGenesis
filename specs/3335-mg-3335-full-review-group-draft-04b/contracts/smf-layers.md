@@ -21,4 +21,5 @@ Rules:
   among themselves and against a note-on of another pitch; the second can be heard on a sound that plays one voice (mono).
 - A note that never ends has the value `[channel, pitch, start, null, velocity]`.
 - A changed order within a tick is one `changed` entry of the programs layer (when a program or bank in force differs), the notes
-  layer (a note-off and a note-on of one key changed places) or the controllers layer (every other value); `a` and `b` are the events of that track, channel and tick in file order.
+  layer (a note-off and a note-on of one key changed places) or the controllers layer (every other value); `a` and `b` are the events of that channel and tick that both files have, in
+  file order; with several tracks on the channel, all of them in the order of the tracks, and `track` is the first that differs.

@@ -132,6 +132,9 @@ whole-file scope for names and order).
    lists that note with length null.
 5. **Given** A at 480 ticks per quarter with a note at tick 1920 and B at 960 with the same note at tick 3841, **When** compared
    as A against B and as B against A, **Then** both outcomes are `sounding`, with lost and added exchanged.
+6. **Given** a key that ends and starts again at one tick and B with the two swapped, or the pedal pressed before instead of after a
+   note-off, **When** compared, **Then** the outcome is `sounding` with one change in the notes or the controllers layer.
+7. **Given** two SysEx messages swapped in one tick, **When** compared, **Then** the outcome is `order_unknown` and the place is listed.
 
 ### Edge Cases
 

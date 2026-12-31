@@ -49,3 +49,9 @@ II PASS (deterministic, counts derived from the table's rows); V PASS (planted m
 ## Complexity Tracking
 
 None.
+
+## Change of 2026-12-31
+
+Where this differs from the text above, this holds: the report is written before the table (59eda7c72e); `metricsBatchCoverageText` also
+takes the table's text and writes `# table_sha256 <hex>`; reasons are tallied with their numbers taken out and shown as the smallest text
+of the group; new cases `coverage-time` in metrics_batch_check.cpp and B11 and B12 in metrics_batch_cli.cmake.
