@@ -4,13 +4,19 @@
 **Input**: MG-1622 (CAP-0225 AC-4): an agent, even one with shell access, cannot change a lock without the person's confirmation. Test
 `backlog.cap_0225.ac04_agent_cannot_change_lock` [fail: a lock change from an agent identity commits].
 
-**Already on main**: an agent acting through the musical tools (MCP, in-app roles) is refused any lock change (`ws.service.not_permitted`,
-src/workspace/service.cpp:610-612). The gap is the command line: an agent that runs the command-line tools in its own shell is classified as
-an agent session (MG-1226, include/midigenesis/workspace/cli_driver.h) but still acts as the person; with `--allow-lock-override` its lock
-clear commits (recorded with the agent-session author), and it may set new locks with no flag at all. Test of today's behaviour:
-`core.workspace_lock_override_actor` (tests/core_standalone/workspace_lock_override_actor_check.cpp).
+**Already on main**: an agent acting through the musical tools (MCP, in-app roles) is refused any lock change (`ws.service.not_permitted`). A
+command line clears a lock only with `--allow-lock-override`, and the version then names the real driver: `user:`, `script:` or
+`agent-session:lock-override` (MG-1226, owner PG-02). This feature adds the test that an agent session can't clear a lock quietly; it changes no code.
+
+**Moved to MG-4632** (PM ruling 2026-12-24, waits for a yes): refusing an agent session's lock changes even with the flag. Until then an agent session that
+passes the flag does clear a lock, and it can set a new lock without the flag, as any command line can.
 
 ## Clarifications
+
+### Session 2026-12-30
+
+- Q: Which part is built here? → A: The former FR-001 and FR-002 (refusal with the flag, and its message) are dropped; they belong to MG-4632. What
+  stays is today's rule under test. The answers of 2026-12-22 about the refusal's code and message apply to MG-4632 only.
 
 ### Session 2026-12-22
 
@@ -25,41 +31,38 @@ Answered with documented, reversible defaults (no owner question needed).
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Locks stay the person's, whoever holds the shell (Priority: P1)
+### User Story 1 - An assistant in a shell can't quietly unlock my music (Priority: P1)
 
-A musician locks the chorus melody and lets a coding agent work on the song from its own shell. The agent tries to unlock the chorus with
-the command line's override flag, and to lock the bass. Both are refused with a message that the person must make lock changes themselves
-(in the studio, or by running the command in their own terminal). The musician's own lock changes keep working.
+A musician locks a note and lets a coding agent work on the song from its own shell. The agent tries to unlock it, and to go back to the version before
+the lock. Both are refused, name the override flag, and store nothing. If the flag is given, the version says that an agent session used it.
 
-**Why this priority**: a lock is the person's promise to themselves; an agent that can lift it silently makes every lock meaningless.
+**Why this priority**: a lock is the person's promise to themselves; it must not disappear without a trace.
 
-**Independent Test**: a workspace song with a locked track; an agent-session command-line caller tries to clear it (with and without the
-override flag) and to set a new lock; each is refused and nothing is stored; the person's command-line caller with the flag still clears it.
+**Independent Test**: a workspace song with a locked note; an agent-session command-line caller clears it and restores the version before it, both
+without the flag; each is refused and nothing is stored.
 
 **Acceptance Scenarios**:
 
-1. **Given** a locked track, **When** an agent-session command-line caller clears it with the override flag, **Then** it is refused, the
-   message says lock changes need the person, and nothing is stored.
-2. **Given** an unlocked track, **When** an agent-session caller locks it, **Then** it is refused the same way.
+1. **Given** a locked note, **When** an agent session clears it without the flag, **Then** it is refused with
+   `ws.service.lock_override_required` and nothing is stored.
+2. **Given** the same song, **When** an agent session restores the version before the lock without the flag, **Then** it is refused the same way.
 3. **Given** the same song, **When** an agent through the musical tools changes a lock, **Then** it is refused as today.
-4. **Given** the same song, **When** the person at a terminal clears the lock with the override flag, **Then** it is stored and recorded as
-   today.
-5. **Given** an agent-session caller, **When** it edits unlocked material, **Then** the edit is stored as today.
+4. **Given** the same song, **When** a person, a script or an agent session clears the lock with the flag, **Then** it is stored and the version names
+   which of the three it was.
+5. **Given** an agent session, **When** it edits unlocked material, **Then** the edit is stored as today.
 
 ### Edge Cases
 
-- Undo, redo or restore of an earlier lock change by an agent session counts as a lock change and is refused.
-- A script (no terminal, no agent marker) keeps today's rules: a lock clear needs the override flag and is recorded as a script.
-- An agent can hide its session markers; the rule then falls back to the script rules (override flag needed, recorded as a script). This is a
-  stated limit, not a guarantee (see Assumptions).
+- A script (no terminal, no agent marker) keeps today's rules.
+- An agent can hide its session markers; it is then treated and recorded as a script. This is a stated limit, not a guarantee.
+- A song text that declares a lock, compiled by an agent session, is not a lock change.
+- Tests run in an agent's own terminal see no agent marker unless they set one, so they give the same result everywhere.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: A lock change (setting or clearing a track, chord, note, section or region lock) from an agent-session command-line caller
-  MUST be refused, with or without the override flag, and MUST store nothing.
-- **FR-002**: The refusal message MUST say that lock changes need the person and where the person can make them.
+- **FR-001**, **FR-002**: moved to MG-4632.
 - **FR-003**: Lock changes by the person (studio, or their own terminal) and by scripts MUST keep today's rules and records.
 - **FR-004**: Edits of unlocked material by any caller MUST be unchanged.
 - **FR-005**: Stored versions, including earlier agent-session override records, replay unchanged.
@@ -71,18 +74,14 @@ override flag) and to set a new lock; each is refused and nothing is stored; the
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: 0 of 3 agent-session lock attempts (clear with flag, clear without, set) store anything.
-- **SC-002**: The person's and the script's lock changes give the same result and record as before (3 of 3 cases).
-- **SC-003**: Planted faults (agent session treated as the person; override flag accepted from an agent session; set-lock not checked) make
-  the test fail.
+- **SC-001**: 0 of 2 agent-session attempts without the flag (clear, restore) store anything.
+- **SC-002**: The person's, the script's and the agent session's flagged clears are each recorded under their own name (3 of 3).
+- **SC-003**: A planted service that ignores the missing flag, or that records an agent session as a script, makes the test fail.
 
 ## Assumptions
 
 - **Song kinds**: workspace songs (every command-line path that reaches the workspace service). Classic .mgproj files edited by hand or by a
   command-line tool outside the workspace skipped region locks until MG-3928 (slot 8); this feature covers them only once MG-3928 routes
   those edits through the same lock check, and says so in its test.
-- Detection of an agent session is by MG-1226's environment markers; an agent that removes them is treated as a script. Stronger proof of a
-  person (for example a typed confirmation at a real terminal) needs an owner ruling.
-- This narrows MG-1226 (owner PG-02 "Record the real actor"): agent-session lock clears were recorded, now they are refused. Chosen as the
-  conservative reading of a security rule; reversible; reported as a ruling to confirm.
+- Detection of an agent session is by MG-1226's environment markers; an agent that removes them is treated as a script.
 - Offline; no provider calls or spend; no metric registry rows; no GUI change.
