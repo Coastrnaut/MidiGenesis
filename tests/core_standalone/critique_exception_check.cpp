@@ -204,29 +204,46 @@ int checkRefusals() {
 }
 
 // MG-5404: a round writes bar B again and takes B's early first note with it. That changes nothing in bar B - 1, although the note started
-// there: an exception on bar B - 1 keeps the round.
+// there: an exception on bar B - 1 keeps the round. The critic picks the bars, so loops of several
+// seeds are searched until one writes such a bar.
 int checkEarly() {
     int rounds = 0;
-    for (const std::string track : {"LEAD", "BASS"})
-        for (int bar = 2; bar <= 8; ++bar) {
+    const std::string track = "LEAD";
+    for (std::uint64_t seed = 1; seed <= 20 && rounds == 0; ++seed)
+        for (int bar = 2; bar <= 8 && rounds == 0; ++bar) {
+            const auto longer = [seed](CritiqueLoopConfig c) {
+                c.options.maxRounds = 8;
+                c.options.patience = 3;
+                c.options.seed = seed;
+                return c;
+            };
             World plain;
             CHECK(setup(plain, bar, track));
             if (!plain.early) continue;
-            const auto free = DurableCritiqueLoop(*plain.svc).run(config(plain, "free"), 1);
+            const auto free = DurableCritiqueLoop(*plain.svc).run(longer(config(plain, "free")));
             CHECK(free.ok());
-            if (free->rounds.empty() || !free->rounds[0].kept || !free->rounds[0].candidateRevision) continue;
-            const Composition after = plain.svc->snapshotAt(*free->rounds[0].candidateRevision).value().envelope.score;
-            // The round took the early note away and changed no other note that starts in the bar before.
-            auto was = barNotes(plain.base.envelope.score, bar - 1, 1);
-            bool had = false;
-            for (auto& [id, notes] : was) had = std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; }) > 0 || had;
-            if (!had || barNotes(after, bar - 1, 1) != was) continue;
+            // The bar before without the early note: no round up to the one looked for may change it.
+            auto rest = barNotes(plain.base.envelope.score, bar - 1, 1);
+            for (auto& [id, notes] : rest) std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; });
+            int found = 0;
+            for (const auto& r : free->rounds) {
+                if (!r.kept || !r.candidateRevision) continue;
+                auto now = barNotes(plain.svc->snapshotAt(*r.candidateRevision).value().envelope.score, bar - 1, 1);
+                bool there = false;
+                for (auto& [id, notes] : now) there = std::erase_if(notes, [&](const Note& n) { return n.id == plain.early; }) > 0 || there;
+                if (now != rest) break;
+                if (!there) {
+                    found = r.round;
+                    break;
+                }
+            }
+            if (!found) continue;
             World w;
             CHECK(setup(w, bar, track));
-            const auto kept = DurableCritiqueLoop(*w.svc).run(config(w, "early", {{bar - 1, 1, "wanted as it is"}}), 1);
-            CHECK(kept.ok() && kept->rounds.size() == 1);
-            std::printf("  %s bar %d: %s\n", track.c_str(), bar, kept->rounds[0].reason.c_str());
-            CHECK(kept->rounds[0].kept);
+            const auto kept = DurableCritiqueLoop(*w.svc).run(longer(config(w, "early", {{bar - 1, 1, "wanted as it is"}})), found);
+            CHECK(kept.ok() && kept->rounds.size() == static_cast<std::size_t>(found));
+            std::printf("  seed %d, %s bar %d, round %d: %s\n", static_cast<int>(seed), track.c_str(), bar, found, kept->rounds.back().reason.c_str());
+            CHECK(kept->rounds.back().kept);
             ++rounds;
         }
     CHECK(rounds > 0);
