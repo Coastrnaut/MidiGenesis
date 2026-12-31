@@ -615,6 +615,12 @@ add_test(NAME cli.cap_0090_factory_accepted_cost
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_accepted_cost"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_accepted_cost.cmake")
 set_tests_properties(cli.cap_0090_factory_accepted_cost PROPERTIES TIMEOUT 300)
+# MG-4019: the cost per attempted and per accepted song of a factory run folder (specs/4019-*).
+add_test(NAME cli.cap_0052_factory_song_cost
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_song_cost"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_song_cost.cmake")
+set_tests_properties(cli.cap_0052_factory_song_cost PROPERTIES TIMEOUT 300)
 # MG-1378: reported tokens per song of a factory run folder (specs/1378-*).
 add_test(NAME cli.factory_song_usage
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
