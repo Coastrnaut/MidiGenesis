@@ -2837,6 +2837,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_kr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4469: the MGL editor shows the plan text of the song and branch in the window (tests/gui/test_mgl_follows_branch.cpp,
+    # offscreen; song folders in a temporary directory; no model, no network).
+    foreach(_mb "ac01_each_branch_its_text;eachBranchItsText" "ac02_showing_writes_nothing;showingWritesNothing"
+                "ac03_text_before_the_change;textBeforeTheChange" "ac04_apply_needs_a_new_check;applyNeedsANewCheck"
+                "ac05_same_branch_not_refilled;sameBranchNotRefilled" "ac06_text_without_a_place;textWithoutASong"
+                "ac07_session_takes_this_branch;sessionTakesThisBranch")
+        list(GET _mb 0 _mb_name)
+        list(GET _mb 1 _mb_slot)
+        add_test(NAME backlog.mg_4469.${_mb_name} COMMAND mg_studio_tests test_mgl_follows_branch ${_mb_slot})
+        set_tests_properties(backlog.mg_4469.${_mb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song

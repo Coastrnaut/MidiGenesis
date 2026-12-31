@@ -2447,7 +2447,7 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
 // its own messages; an attach that did not come through it (the New Song ways) reaches it through workspaceAttached().
 void MainWindow::afterSongAttached() {
     if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
-        if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+        if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->showStored(*d, true);  // MG-4469: a text typed before is offered
     if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
     if (!doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
         const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
@@ -4273,9 +4273,10 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
         return false;
     }
     if (shell_) (void)shell_->restoreViewSession(true);
-    if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
-    // Also when both branches hold the same text; not when the branch chosen was in front already.
-    if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
+    if (mgl_ && doc_->activeBranchId() != before) {  // not when the branch chosen was in front already
+        if (notStored && doc_->workspaceReadOnly()) mgl_->forgetTextUndo();
+        else mgl_->showStored(stored());  // MG-4469: also when both branches hold the same text; writes nothing
+    }
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

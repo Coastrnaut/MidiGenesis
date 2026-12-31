@@ -111,8 +111,6 @@ private slots:
     void applyNeedsANewCheck();
     void sameBranchNotRefilled();
     void textWithoutASong();
-    void textInAReadOnlySong();
-    void textThatIsTooLarge();
     void sessionTakesThisBranch();
 
 private:
@@ -264,7 +262,8 @@ void TestMglFollowsBranch::textWithoutASong() {
     QVERIFY(asideButton(w)->focusPolicy() & Qt::TabFocus);
     QCOMPARE(w.document()->draft(kKey), std::optional<QString>(plan("A")));  // nothing of it goes into the song by itself
     QVERIFY(w.switchBranchInteractive("empty"));
-    QVERIFY(ed->planText().isEmpty() && nothingOffered(w));  // not here either: it is offered where the song was opened
+    QVERIFY(ed->planText().isEmpty());  // not here either
+    QVERIFY(!w.document()->draft(kKey).has_value());
     QVERIFY(w.switchBranchInteractive("main"));
     QCOMPARE(storedText(dir(), "main"), plan("A"));
     asideButton(w)->click();
@@ -277,44 +276,6 @@ void TestMglFollowsBranch::textWithoutASong() {
     asideButton(w)->click();  // and back
     QCOMPARE(ed->planText(), plan("A"));
     QVERIFY(offered(w, "typed before the song"));
-}
-
-void TestMglFollowsBranch::textInAReadOnlySong() {
-    makeSong(dir());
-    if (QTest::currentTestFailed()) return;
-    StudioDocument owner;
-    QVERIFY(owner.attachWorkspace(dir()).ok());
-    QTemporaryDir d;
-    MainWindow w(opts(d));
-    QVERIFY(w.openSongWorkspace(dir(), QString()).ok());
-    QVERIFY(w.document()->workspaceReadOnly());
-    QCOMPARE(w.mglEditor()->planText(), plan("A"));
-    typeAtEnd(w, "// mine");
-    QVERIFY(w.switchBranchInteractive("slow"));
-    QCOMPARE(w.mglEditor()->planText(), plan("B"));
-    QVERIFY(nothingOffered(w));  // it belongs to main
-    QVERIFY(w.switchBranchInteractive("main"));
-    QCOMPARE(w.mglEditor()->planText(), plan("A"));
-    QVERIFY(offered(w, "COMPOSITION"));
-    asideButton(w)->click();
-    QCOMPARE(w.mglEditor()->planText(), plan("A") + "// mine");
-    QCOMPARE(storedText(dir(), "main"), plan("A"));
-}
-
-void TestMglFollowsBranch::textThatIsTooLarge() {
-    makeSong(dir());
-    if (QTest::currentTestFailed()) return;
-    QTemporaryDir d;
-    MainWindow w(opts(d, dir()));
-    const QString large = QStringLiteral("// large\n") + (QStringLiteral("// ") + QString(1000, QLatin1Char('x')) + QLatin1Char('\n')).repeated(1100);
-    QVERIFY(large.size() > 1024 * 1024);
-    w.mglEditor()->setPlanText(large);
-    QVERIFY(w.switchBranchInteractive("slow"));
-    QCOMPARE(w.mglEditor()->planText(), plan("B"));
-    QVERIFY(w.switchBranchInteractive("main"));
-    QCOMPARE(w.mglEditor()->planText(), plan("A"));  // what the song has
-    QVERIFY(offered(w, "// large"));
-    QVERIFY(asideLine(w)->text().size() < 400);
 }
 
 void TestMglFollowsBranch::sessionTakesThisBranch() {

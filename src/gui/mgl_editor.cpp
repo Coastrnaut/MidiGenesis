@@ -215,6 +215,17 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     planState_->setObjectName("mglPlanState");
     planState_->setAccessibleName(tr("Plan state"));
     lay->addWidget(planState_);
+    asideText_ = new QLabel(this);  // MG-4469
+    asideText_->setObjectName("mglAside");
+    asideText_->setWordWrap(true);
+    asideText_->setTextFormat(Qt::PlainText);
+    lay->addWidget(asideText_);
+    asideUse_ = new QPushButton(tr("Use that text here"), this);
+    asideUse_->setObjectName("mglAsideUse");
+    asideUse_->setAccessibleName(tr("Use that text here"));
+    asideUse_->setAccessibleDescription(tr("Makes it the plan text of this branch; the text shown now is offered in its place"));
+    lay->addWidget(asideUse_);
+    showAside();
 
     highlighter_ = new MglHighlighter(text_->document());
     completionModel_ = new QStringListModel(this);
@@ -237,6 +248,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(applyBtn_, &QPushButton::clicked, this, [this] { applyPlan(); });
     connect(completeBtn_, &QPushButton::clicked, this, [this] { completeAtCursor(); });
     connect(saveDraftBtn_, &QPushButton::clicked, this, [this] { saveDraft(); });
+    connect(asideUse_, &QPushButton::clicked, this, &MglEditorPanel::useAside);
     connect(doc_, &StudioDocument::changed, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, [this] { armedKey_.clear(); });  // MG-464: an edit needs a new confirmation
@@ -276,7 +288,7 @@ void MglEditorPanel::refreshPlanState() {
 }
 
 void MglEditorPanel::offerDraft() {
-    if (!doc_->attached() || doc_->workspaceReadOnly()) return;
+    if (filling_ || !doc_->attached() || doc_->workspaceReadOnly()) return;
     const auto taken = doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
     QString refusal = taken.ok() ? QString() : QString::fromStdString(taken.error().message);
     if (refusal.endsWith(QLatin1Char('.'))) refusal.chop(1);  // the sentence around it has its own
@@ -296,6 +308,48 @@ bool MglEditorPanel::saveDraft() {
 }
 
 void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+
+// ---------------- MG-4469 the text of the branch in the window ----------------
+
+void MglEditorPanel::showStored(const QString& text, bool keepShown) {
+    if (const QString shown = planText(); keepShown && !shown.trimmed().isEmpty()) aside_ = shown;
+    refusal_.clear();  // MG-5018: the song has this text
+    filling_ = true;
+    text_->setPlainText(text);  // this also empties the editor's own undo steps
+    filling_ = false;
+    previewRevision_.clear();
+    previewToken_.clear();
+    armedKey_.clear();
+    lastOk_ = false;
+    completer_->popup()->hide();
+    completionModel_->setStringList({});
+    preview_->clear();
+    showDiagnostics({});
+    applyBtn_->setEnabled(false);
+    setStatus(tr("No plan checked yet."));
+    if (text.isEmpty()) debounce_->stop();  // else the check after the short pause runs, as after typing
+    refreshPlanState();
+    showAside();
+}
+
+void MglEditorPanel::showAside() {
+    if (aside_ == planText()) aside_.clear();
+    asideText_->setVisible(!aside_.isEmpty());
+    asideUse_->setVisible(!aside_.isEmpty());
+    if (aside_.isEmpty()) return asideText_->clear();
+    const QString line = aside_.left(1000).simplified();
+    asideText_->setText(tr("Not in this song: \"%1\". This plan text was typed before the song was opened, or another text took its place. "
+                           "It is kept until this window is closed.")
+                            .arg(line.left(60) + (line.size() > 60 ? QStringLiteral("...") : QString())));
+}
+
+void MglEditorPanel::useAside() {
+    const QString chosen = aside_, replaced = planText();
+    aside_ = replaced.trimmed().isEmpty() ? QString() : replaced;
+    setPlanText(chosen);  // the way of typing: the song takes it
+    showAside();
+}
+
 void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
