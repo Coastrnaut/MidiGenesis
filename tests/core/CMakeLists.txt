@@ -280,6 +280,12 @@ set_tests_properties(backlog.r8_110.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 
 # MG-2363 (backlog.r8_090.ac01/ac02, extends MG-192): evaluate.diagnose one-region exemption and one honesty check per
 # evaluation route over the real MCP server (Qt-free; links mg_mcp).
+# MG-2502: every theme of a song is listed as checked or skipped (evaluate.diagnose with motif_check).
+mg_test_program(mg_core_tests mg2502_theme_check_check core_standalone/mg2502_theme_check_check.cpp)
+target_link_libraries(mg2502_theme_check_check PRIVATE mg_mcp)
+mg_apply_flags(mg2502_theme_check_check)
+add_test(NAME backlog.r8_229.ac01 COMMAND mg_core_tests mg2502_theme_check_check)
+set_tests_properties(backlog.r8_229.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2502_theme_check_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)
 target_link_libraries(mg2363_evaluation_routes_check PRIVATE mg_mcp)
 mg_apply_flags(mg2363_evaluation_routes_check)
