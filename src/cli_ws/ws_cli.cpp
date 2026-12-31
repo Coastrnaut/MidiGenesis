@@ -2886,20 +2886,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
         c.out << j.dump(1) << "\n";
     } else {
-        if (rep.timeStop) {  // MG-1631: the limit message, then the remaining parts as their own list
-            const auto& ts = *rep.timeStop;
-            c.out << "time limit: " << ts.message << "\n";
-            std::string sections;
-            for (int s : ts.completeSections) sections += (sections.empty() ? "" : ", ") + std::to_string(s + 1);
-            c.out << "complete sections: " << (sections.empty() ? std::string("none") : sections);
-            if (ts.lastCompleteSection) c.out << " (last complete: " << (*ts.lastCompleteSection + 1) << ")";
-            c.out << "\nremaining parts (" << ts.remaining.size() << "):\n";
-            for (const auto& part : ts.remaining)
-                c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
-        }
-        if (!complete && !rep.timeStop) c.out << orch::songOutcomeSentence(rep) << "\n";
-        for (const auto& line : orch::songOutcomeDetails(rep))
-            if (!rep.timeStop || line.rfind("missing: ", 0) == 0) c.out << "  " << line << "\n";  // after a time stop the unwritten parts are listed above
+        c.out << orch::songOutcomeText(rep);
         c.out << (complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped

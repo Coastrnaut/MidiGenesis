@@ -54,6 +54,35 @@ int caseBudget() {
     return 0;
 }
 
+// What `midigenesis_ws compose` prints, also after a time stop: the limit first, then paused, not failed, and each section.
+int caseComposeText() {
+    const Song song;
+    Run run(song, {});
+    run.options.budget.maxCalls = 4;
+    auto r = run.go();
+    CHECK(r.ok());
+    std::string rest = songOutcomeSentence(r.value()) + "\n";
+    for (const auto& line : songOutcomeDetails(r.value())) rest += "  " + line + "\n";
+    FullSongReport stopped = r.value();
+    stopped.timeStop.reset();
+    CHECK(songOutcomeText(stopped) == rest);
+    TimeStop time;
+    time.message = "the time limit of 1 s was reached";
+    time.completeSections = {0};
+    time.lastCompleteSection = 0;
+    time.remaining.resize(1);
+    time.remaining[0].section = 1;
+    time.remaining[0].track = "Lead";
+    time.remaining[0].fromBar = 17;
+    time.remaining[0].toBar = 24;
+    time.remaining[0].stage = "melody";
+    stopped.timeStop = time;
+    const std::string text = songOutcomeText(stopped);
+    CHECK(text == "time limit: the time limit of 1 s was reached\ncomplete sections: 1 (last complete: 1)\nremaining parts (1):\n  section 2, Lead, bars 17-24 (melody)\n" + rest);
+    CHECK(holds(text, "\nThe song is paused: ") && holds(text, "\n  paused: ") && holds(text, "\n  section: ") && !holds(text, "failed") && !holds(text, "missing: "));
+    return 0;
+}
+
 int caseNothingWritten() {
     const Song song;
     Run run(song, {});
@@ -148,7 +177,7 @@ int caseWaitingSections() {
 }  // namespace
 
 MG_TEST_MAIN(paused_or_failed_check) {
-    if (caseBudget() || caseNothingWritten() || caseMixed() || caseFailedOnly() || caseRefused() || caseWaitingSections()) return 1;
+    if (caseBudget() || caseComposeText() || caseNothingWritten() || caseMixed() || caseFailedOnly() || caseRefused() || caseWaitingSections()) return 1;
     std::printf("paused_or_failed_check: OK (paused and failed work never mixed; counts per section add up)\n");
     return 0;
 }
