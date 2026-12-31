@@ -762,11 +762,18 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
 
     SongStop songStop;  // MG-1370
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
-    int clipped = 0;
-    for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
     // MG-1134: one record per window; each job writes only its own entry, so the workers need no lock.
     std::map<std::string, WindowReport> records;
-    for (const auto& w : windows) records[w.key].window = w;
+    int clipped = 0;
+    for (const auto& w : windows) {
+        const bool nothingPlanned = windowPatch(reference, w, &clipped).add.empty();
+        WindowReport& r = records[w.key];
+        r.window = w;
+        // MG-3020: until its turn comes, a window was not asked for. It keeps this when the song stops before it.
+        r.provider = options.variant != WorkflowVariant::Offline && (!options.providerWindows || options.providerWindows(w));
+        r.outcome = !r.provider && nothingPlanned ? JobOutcome::Analysis : JobOutcome::Cancelled;
+        if (r.outcome == JobOutcome::Cancelled) r.errorCode = kSongStoppedCode;
+    }
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
     // MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
@@ -824,7 +831,6 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     } else {
                         job.providerProfile = report.mock ? "mock" : "provider";
                         job.model = report.mock ? "scripted-mock" : "provider";
-                        record->provider = true;
                         const IngestScope scope = job.scope;
                         job.work = [&options, &toolCalls, &repairs, &songStop, &privateMarks, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                             std::unique_ptr<ai::ModelProvider> provider = options.providers();
