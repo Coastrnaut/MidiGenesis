@@ -34,7 +34,7 @@ file(WRITE "${R}/clean.txt" "a clean line\nanother clean line\n")
 file(WRITE "${R}/key.txt" "notes\ntoken: ${KEY}\n{\"password\": \"${PASS}\"}\n")
 file(WRITE "${R}/reqid.txt" "id ${REQ}\n")
 file(WRITE "${R}/path.txt" "saved to C:/Users/planted/x\n")
-file(WRITE "${R}/mail.txt" "write to ${MAIL}\n${LISTED} was here\n")
+file(WRITE "${R}/mail.txt" "write to ${MAIL}\n${LISTED} was here\nWrite to ${MAIL}.\nask ${MAIL}... thanks\nor ${MAIL}- soon\nno address: a@b. and c@.org.\n")
 file(WRITE "${R}/acct.txt" "made by plantedacct today\nbuilt on PLANTEDHOST\n")
 string(REPEAT "ab12" 16 HEX64)
 string(REPEAT "cd34" 10 HEX40)
@@ -58,6 +58,9 @@ set(EXPECTED
     "key.txt:3: key"
     "mail.txt:1: personal"
     "mail.txt:2: personal"
+    "mail.txt:3: personal"
+    "mail.txt:4: personal"
+    "mail.txt:5: personal"
     "nested/deep/leak.txt:3: absolute_path"
     "path.txt:1: absolute_path"
     "reqid.txt:1: request_id"
@@ -93,14 +96,14 @@ endfunction()
 scan("${R}" --personal "${WORK}/personal.txt" ${NAMES})
 check_hits("${text}" "${EXPECTED}")
 check_quiet("${text}")
-if(NOT rc STREQUAL "5" OR bad OR leak OR NOT text MATCHES "record scan: 11 files, 11 hits \\(key 2, request_id 2, absolute_path 3, personal 4\\)")
+if(NOT rc STREQUAL "5" OR bad OR leak OR NOT text MATCHES "record scan: 11 files, 14 hits \\(key 2, request_id 2, absolute_path 3, personal 7\\)")
     fail("text scan: exit ${rc} ${bad} ${leak}: ${text}")
 endif()
 
 # 2: the same with --json: exit 5, the result object, no planted string.
 scan("${R}" --personal "${WORK}/personal.txt" ${NAMES} --json)
 check_quiet("${text}")
-if(NOT rc STREQUAL "5" OR leak OR NOT text MATCHES "\"schema\": *\"mg.evidence.record_scan/1\"" OR NOT text MATCHES "\"hits\": *11"
+if(NOT rc STREQUAL "5" OR leak OR NOT text MATCHES "\"schema\": *\"mg.evidence.record_scan/1\"" OR NOT text MATCHES "\"hits\": *14"
    OR NOT text MATCHES "\"account_name\": *\"checked\"" OR NOT text MATCHES "\"personal_list\": *1"
    OR NOT text MATCHES "\"file\": *\"stored.zip!cells/c1.json\",[ \n]*\"kind\": *\"absolute_path\",[ \n]*\"line\": *3")
     fail("json scan: exit ${rc} ${leak}: ${text}")
