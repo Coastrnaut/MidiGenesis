@@ -20,7 +20,7 @@
 
 **Independent test**: `core.early_note.draft`, `cli.compose_early_first_note`
 
-- [ ] T005 [P] [US1] Case `draft`: synthwave A:8,B:8 seed 7 against `gen::composeSong` of the same request: the six early first notes keep start, length, pitch and loudness, the pad's 52 at 15359 lasts 3883 ticks, each is there once, no part is missing and no stage has a conflict (AC-1, SC-001) [planted: today's `windowPatch`]
+- [ ] T005 [P] [US1] Case `draft`: synthwave A:8,B:8 seed 7 against `gen::composeSong` of the same request: the six early first notes keep start, length, pitch and loudness, the pad's 52 at 15359 lasts 3883 ticks, each is there once, every track has as many notes as before the change (SC-002), no part is missing and no stage has a conflict (AC-1, SC-001) [planted: today's `windowPatch`]
 - [ ] T006 [P] [US1] Case `check`: `checkNotePatch` with a reach accepts a note 20 ticks early that sounds past the line; refuses one 21 ticks early, one that ends on the line, and any early note without a reach; the footprint has no cell in the bar before (FR-005, FR-006) [planted: every note of the bar before accepted; planted: the cell of the bar before left in the footprint]
 - [ ] T007 [P] [US1] User path in `tests/cli/compose_early_first_note.cmake`: create, compose, export through the real program; `clipped_notes` 5 and the pad's four notes with their lengths (AC-1, AC-2)
 - [ ] T008 [US1] `IngestScope::earlyTicks` in `include/midigenesis/orchestration/result_ingestion.h`; span check and footprint in `src/orchestration/result_ingestion.cpp`
@@ -30,7 +30,7 @@
 
 **Independent test**: `core.early_note.parts`
 
-- [ ] T010 [P] [US2] Case `parts` on a small song made by hand: a long note of A is shortened and counted; 21 ticks early stays with A and is shortened; a grace note stays with A; an early note at the end of the song stays; same start and pitch: only B writes, the longer one; an early first note over the end of B is shortened and counted; a part boundary inside a section is as today; every note is written once (AC-2, FR-002, FR-003) [planted: no note shortened; planted: the early note at the end of the song given to nobody]
+- [ ] T010 [P] [US2] Case `parts` on a small song made by hand: a long note of A is shortened and counted; 21 ticks early stays with A and is shortened; a grace note stays with A; an early note at the end of the song stays; same start and pitch: only B writes, the longer one; an early first note over the end of B is shortened and counted; a part boundary inside a section is as today and its check has no reach; every note is written once (AC-2, FR-002, FR-003) [planted: no note shortened; planted: the early note at the end of the song given to nobody]
 - [ ] T011 [US2] `notesOutsideSection` in `src/orchestration/full_song_workflow.cpp` counts an early first note with its own section (FR-011); proven by `core.full_song_standalone` (`notesOutsideSection == 0`)
 
 ## Phase 5: User Story 3 - The first note does not depend on the part before (P2)
@@ -45,7 +45,7 @@
 **Independent test**: `core.early_note.again` and the unchanged tests named in T015
 
 - [ ] T014 [P] [US4] Case `again`: a compose stopped by its time limit, then a whole one in the same song: the final hash equals that of a compose in a new song, and the drafts of the stopped one keep their hashes (FR-010) [planted: the second compose starts from the draft of the first]
-- [ ] T015 [US4] Read the diff: no file that reads, exports or replays stored songs is changed; `core.engine_that_played.draft_review`, the journeys' `a-reproduce` line and the MG-374 replay tests stay green without a new value (FR-009)
+- [ ] T015 [US4] Read the diff: no file that reads, exports or replays stored songs is changed (FR-009), no text shown to a person and no request text is new (FR-010, FR-012); `core.engine_that_played.draft_review`, the journeys' `a-reproduce` line and the MG-374 replay tests stay green without a new value (FR-009)
 
 ## Phase 7: Golden values and end
 
