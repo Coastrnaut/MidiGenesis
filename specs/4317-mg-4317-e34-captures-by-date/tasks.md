@@ -3,8 +3,8 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/captures.md, quickstart.md
 **Tests**: this feature is a test; its planted cases are changed copies of the stored data. Boxes are ticked from a test log or an
 independent reader's report, named beside them.
-**Reader's report**: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2: second read at bec18147dc, third read at
-e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a green run.
+**Reader's report**: closeout/reads-4317.md, sha256 76c8a6be936f156471ef46528d5e9c8b8914332e35eb04ed997de3d235498d14: second read at bec18147dc, seventh read at
+a6480077de, eighth read at 7e3ddf7c02. The code of T003 to T009 and T012 is written and read; the boxes wait for a green run.
 
 ## Phase 1: Setup
 
@@ -40,10 +40,10 @@ e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a g
 
 **Independent test**: `core.short_track_names` of the contract
 
-- [ ] T010 (reader: yes, third read; R5 has changed since) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
-- [ ] T011 [US4] Research answers the question of R5 (ruling 451 of 2026-12-30, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
+- [x] T010 (reader: yes, eighth read) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
+- [x] T011 (reader: yes, seventh read) [US4] Research answers the question of R5 (ruling 451 of 2026-12-30, ebd2f29c1b on research/paper); the answer is in specs/4317-mg-4317-e34-captures-by-date/research.md, R5 and R6
 - [ ] T012 [US4] The short names with twins and planted faults in tests/cli/studio/toolsafety/short_track_names_check.cpp, registered as `core.short_track_names` in tests/cli/studio/toolsafety/toolsafety.cmake (FR-011, FR-013, SC-005)
-- [ ] T013 [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014, SC-007)
+- [x] T013 (reader: yes, seventh read) [US4] The note in docs/lab/engineering/rounds/round6/results/E-34/deviations.md, outside its generated part (FR-014, SC-007)
 
 ## Phase 7: Polish
 
