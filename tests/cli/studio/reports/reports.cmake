@@ -35,6 +35,7 @@ mg_reports_test(backlog.mg_3048.ac02_false_lineage_refused song_lineage_check li
 mg_reports_test(backlog.mg_3050.ac01_proposal_states stale_parts_check proposals)
 mg_reports_test(backlog.mg_3050.ac02_conflicting_stale_refused stale_parts_check accept)
 mg_reports_test(backlog.mg_3050.ac03_merge_flags_dependent_parts stale_parts_check merge_flags)
+mg_reports_test(cli.mg4967.accept stale_parts_check moved_section)
 # MG-4737: a promotion names what changed in the song since the draft.
 foreach(_changed IN ITEMS mcp_promote branch_promote proposals_accept quiet)
     mg_reports_test(cli.mg4737.${_changed} changed_since_draft_check ${_changed})

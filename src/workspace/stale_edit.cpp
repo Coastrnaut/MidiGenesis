@@ -67,6 +67,12 @@ std::string describeForPerson(const std::vector<ContextFinding>& findings, const
     std::string out;
     for (const auto& f : findings) {
         if (!out.empty()) out += "; ";
+        std::string moved;  // MG-4967
+        for (const std::string& m : f.moved) moved += (moved.empty() ? "" : "; ") + m;
+        if (f.onlyMoved) {
+            out += moved;
+            continue;
+        }
         const Track* t = f.tracks.empty() ? nullptr : trackOf(base, f.tracks.front());
         if (t) out += "track \"" + t->name + "\"";
         else if (f.kind == ContextKind::Form) out += "sections";
@@ -75,6 +81,7 @@ std::string describeForPerson(const std::vector<ContextFinding>& findings, const
         out += " bars ";
         const auto ranges = barRanges(f.bars);
         for (std::size_t i = 0; i < ranges.size(); ++i) out += (i ? ", " : "") + ranges[i];
+        if (!moved.empty()) out += "; " + moved;
     }
     return out;
 }

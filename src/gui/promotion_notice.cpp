@@ -70,6 +70,11 @@ QString changedSinceDraftText(const ws::ChangedSinceDraft& changed) {
     if (!changed.chords.empty())
         lines << PromotionNotice::tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
                      .arg(interferencePlacesText(changed.chords));
+    if (!changed.sections.empty()) {  // MG-4967
+        QStringList places;
+        for (const auto& place : changed.sections) places << QString::fromStdString(place);
+        lines << PromotionNotice::tr("Other sections stand where this draft writes: %1.").arg(shortened(places, QStringLiteral("; ")));
+    }
     if (!changed.parts.empty()) {
         QStringList parts;
         for (const auto& p : changed.parts) parts << QString::fromStdString(ws::describeStaleParts({p}));

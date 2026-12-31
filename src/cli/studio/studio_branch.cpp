@@ -593,6 +593,7 @@ const char* kMergeReportOutput = R"({"type": "object", "required": ["operation",
         "kind": {"type": "string"}, "identity": {"type": "string"}, "reason": {"type": "string"}}}},
     "renumbered": {"type": "array", "items": {"type": "object", "properties": {"from": {"type": "integer"}, "to": {"type": "integer"}}}},
     "interference": {"type": "array", "description": "MG-1240, promotions, only when there are any: parts written over chords that have changed since", "items": {"type": "object"}},
+    "moved_sections": {"type": "array", "description": "MG-4967, promotions, only when there are any: the bars the draft writes in where another section stands now", "items": {"type": "string"}},
     "plan_changes": {"type": "array", "description": "MG-4737, promotions, only when there are any: what changed in the song's plan since the draft", "items": {"type": "string"}},
     "newer_notes": {"type": "object", "description": "MG-4737 (promotions), MG-4929 (merges), only when there are any: newer notes of the song that the draft or the merge takes out", "required": ["since_version", "since_revision", "parts"], "properties": {
         "since_version": {"type": "integer"}, "since_revision": {"type": "string"}, "parts": {"type": "array", "items": {"type": "object"}}}},

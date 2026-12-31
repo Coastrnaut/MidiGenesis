@@ -7,6 +7,7 @@
 
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/moved_section.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
@@ -20,6 +21,20 @@ Composition mergedPartOf(const StagedMerge& merge) {
     Composition out = merge.incoming.score;
     for (auto& t : out.tracks)
         std::erase_if(t.notes, [&](const Note& n) { return !applied.count("note:" + std::to_string(n.id)); });
+    return out;
+}
+
+// MG-4967: the bars the merge writes in, and what stands there now. Sections that the draft moves itself count as they are in the draft and in
+// the result.
+std::vector<std::string> movedUnderTheDraft(const StagedMerge& merge, const Composition& taken) {
+    std::set<int> bars;
+    for (const Track& t : taken.tracks)
+        for (const Note& n : t.notes) bars.insert(taken.timeMap.tickToBar(n.start).bar);
+    Composition older = merge.base.score, newer = merge.current.score;
+    older.sections = merge.incoming.score.sections;
+    newer.sections = merge.proposed.score.sections;
+    std::vector<std::string> out;
+    for (const MovedSection& m : movedSections(older, newer, bars)) out.push_back(describeMovedSection(m));
     return out;
 }
 
@@ -133,7 +148,9 @@ ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge
     ChangedSinceDraft out;
     findNewerNotes(service, merge, out);
     if (merge.baseRevision == merge.currentRevision) return out;  // the song is as it was
-    out.chords = harmonicInterference(merge.base.score, merge.current.score, mergedPartOf(merge));
+    const Composition taken = mergedPartOf(merge);
+    out.chords = harmonicInterference(merge.base.score, merge.current.score, taken);
+    out.sections = movedUnderTheDraft(merge, taken);
     for (StalePart& part : stalePartsSinceDraft(merge)) {
         const bool named = std::any_of(out.chords.begin(), out.chords.end(), [&](const HarmonicInterference& f) { return f.track == part.track; });
         if (named && part.kinds == std::vector<std::string>{"chords"}) continue;
@@ -166,6 +183,11 @@ std::vector<std::string> changedSinceDraftSentences(const ChangedSinceDraft& cha
     if (!changed.chords.empty())
         out.push_back("The song's chords have changed since this draft was written; its notes may not fit in: " +
                       harmonicInterferencePlaces(changed.chords) + ".");
+    if (!changed.sections.empty()) {
+        std::string places;
+        for (const std::string& place : changed.sections) places += (places.empty() ? "" : "; ") + place;
+        out.push_back("Other sections stand where this draft writes: " + places + ".");
+    }
     if (!changed.parts.empty()) out.push_back("Look at these parts again: " + describeStaleParts(changed.parts) + ".");
     if (!changed.plan.empty()) {
         std::string names;
@@ -183,6 +205,11 @@ void addChangedSinceDraft(Json& report, const ChangedSinceDraft& changed) {
         report["interference"] = list;
     }
     if (!changed.parts.empty()) report["stale_parts"] = stalePartsJson(changed.parts);
+    if (!changed.sections.empty()) {
+        Json list = Json::array();
+        for (const std::string& place : changed.sections) list.push(Json(place));
+        report["moved_sections"] = list;
+    }
     if (!changed.plan.empty()) {
         Json list = Json::array();
         for (const std::string& name : changed.plan) list.push(Json(name));

@@ -30,7 +30,7 @@ struct Folder {
         auto opened = ws::openWorkspaceDirectory(dir, "test-mg4737").take();  // closes again at the end of this block
         auto s = ws::WorkspaceService::create(*opened.store, "Changed song").take();
         version = changed_song::before(s, which);
-        draft = ws::saveCandidate(s, s.snapshot("main").value(), "assistant/bass", changed_song::draft(), "bass_specialist", "another bass").value();
+        draft = ws::saveCandidate(s, s.snapshot("main").value(), "assistant/bass", changed_song::draft(which), "bass_specialist", "another bass").value();
         changed_song::after(s, which);
         token = s.snapshot("main").value().token.str();
     }
@@ -90,6 +90,7 @@ private slots:
             const std::string got = json ? Json::parse(out).value()["changed_since_draft"].asString() : out;
             return json ? got == words : got.find(words + "\n") != std::string::npos;
         };
+        QVERIFY(told(Case::Moved, [](const Folder&) { return changed_song::kMoved; }));  // MG-4967
         QVERIFY(told(Case::Changed, [](const Folder&) { return changed_song::kChords + " " + changed_song::kPlan; }));
         for (const Case which : {Case::NewerNotes, Case::ChangedBack}) QVERIFY(told(which, [](const Folder& f) { return changed_song::newerNotes(f.version); }));
         const std::string quiet = Folder(Case::Unchanged).promote(json, apply);

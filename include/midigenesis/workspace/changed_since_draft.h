@@ -27,13 +27,14 @@ struct NewerNotesGone {
 struct ChangedSinceDraft {
     std::vector<HarmonicInterference> chords;  // MG-1240: parts written over chords that changed
     std::vector<StalePart> parts;              // MG-3050: the draft's parts over another key or metre, or over chords and not in `chords`
+    std::vector<std::string> sections;         // MG-4967: "sections bars 9-12: was C, is B", where the draft writes
     std::vector<std::string> plan;             // "tempo", "section Chorus", "track Bass (removed)", "plan added"
     std::optional<NewerNotesGone> newer;
     bool incomplete = false;                   // MG-4930: an older version could not be read, so newer notes may not be named
     std::vector<std::uint64_t> unread;         // the numbers of those versions, ascending
     bool unnumbered = false;                   // and one whose number is unknown, because its record is lost too
     bool merge = false;                        // MG-4929: found for a merge; the sentence speaks of what the merge brings, not of a draft
-    bool empty() const { return chords.empty() && parts.empty() && plan.empty() && !newer && !incomplete; }
+    bool empty() const { return chords.empty() && parts.empty() && sections.empty() && plan.empty() && !newer && !incomplete; }
 };
 
 // What differs between the plans of two versions: "tempo", "section Chorus", "track Bass (removed)", "plan added". Also used by MG-4772.
@@ -45,7 +46,7 @@ ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge
 ChangedSinceDraft newerNotesOfMerge(WorkspaceService& service, const StagedMerge& merge);
 // The contract's sentences, newer notes first; none when nothing was found.
 std::vector<std::string> changedSinceDraftSentences(const ChangedSinceDraft& changed);
-// Adds interference, stale_parts, plan_changes, newer_notes, unread_versions and changed_since_draft to the report, each only when it has content.
+// Adds interference, stale_parts, moved_sections, plan_changes, newer_notes, unread_versions and changed_since_draft to the report, each only when it has content.
 void addChangedSinceDraft(Json& report, const ChangedSinceDraft& changed);
 
 }  // namespace mg::ws

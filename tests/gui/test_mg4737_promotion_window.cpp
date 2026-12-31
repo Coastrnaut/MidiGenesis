@@ -57,7 +57,7 @@ struct Studio {
         version = changed_song::before(s, which);
         if (session) {
             if (!s.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok()) throw std::runtime_error("no draft branch");
-            changed_song::save(s, "draft-auto", changed_song::draft(), "the session's bass");
+            changed_song::save(s, "draft-auto", changed_song::draft(which), "the session's bass");
             orch::SessionService sessions(s.store());
             if (!mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto").ok()) throw std::runtime_error("no session");
         } else {
@@ -94,7 +94,7 @@ struct Seen {
 
 // `use` promotes the draft and returns what the person read. One line or several: the words are the same.
 void eachCase(bool session, const std::function<Seen(Studio&)>& use) {
-    for (const Case which : {Case::Changed, Case::NewerNotes, Case::ChangedBack, Case::Undone, Case::Unchanged}) {
+    for (const Case which : {Case::Changed, Case::NewerNotes, Case::ChangedBack, Case::Undone, Case::Moved, Case::Unchanged}) {
         Studio studio(which, session);
         const std::string head = studio.head();
         const Seen seen = use(studio);
@@ -104,6 +104,7 @@ void eachCase(bool session, const std::function<Seen(Studio&)>& use) {
             const std::string text = raw.simplified().toStdString();
             const auto has = [&](const std::string& words) { return text.find(words) != std::string::npos; };
             if (which == Case::Changed) QVERIFY2(has(changed_song::kChords + " " + changed_song::kPlan), text.c_str());
+            if (which == Case::Moved) QVERIFY2(has(changed_song::kMoved), text.c_str());  // MG-4967
             if (changed_song::oldScore(which)) QVERIFY2(has(changed_song::newerNotes(studio.version)), text.c_str());
             if (which == Case::Unchanged) QVERIFY2(changed_song::silent(text), text.c_str());
         }

@@ -521,6 +521,7 @@ void registerSongMergeTools(ToolRegistry& r) {
     out["properties"]["changed_since_draft"] = parse(R"J({"type":"string"})J");
     Json promoteOut = out;  // MG-4737: only a promotion also says what else changed in the song since the draft, and only when something did
     promoteOut["properties"]["interference"] = parse(R"J({"type":"array","items":{"type":"object"}})J");
+    promoteOut["properties"]["moved_sections"] = parse(R"J({"type":"array","items":{"type":"string"}})J");  // MG-4967
     promoteOut["properties"]["plan_changes"] = parse(R"J({"type":"array","items":{"type":"string"}})J");
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "

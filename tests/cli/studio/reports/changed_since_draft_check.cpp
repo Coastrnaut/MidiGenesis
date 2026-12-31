@@ -40,7 +40,7 @@ struct Planted {
         version = changed_song::before(s, which);
         const auto now = s.snapshot("main").value();
         base = now.revision.id.str();
-        draft = ws::saveCandidate(s, now, "assistant/bass", changed_song::draft(), "bass_specialist", "another bass").value();
+        draft = ws::saveCandidate(s, now, "assistant/bass", changed_song::draft(which), "bass_specialist", "another bass").value();
         st::ProposalRecord r;
         r.id = draft.revision.str();
         r.role = "bass_specialist";
@@ -131,6 +131,13 @@ void route(Json (*promote)(Planted&, bool), bool dryRunApplies = false) {
             EXPECT(r["plan_changes"].dump() == "[\"section Chorus\",\"tempo\"]", "the plan" + when + ": " + r["plan_changes"].dump());
             EXPECT(!r.contains("newer_notes") && r["applied"].asBool() == applied, "nothing else is said" + when);
             EXPECT((p.head() != before) == apply, "the draft is promoted all the same, and never by a preview" + when);
+        }
+        {   // MG-4967
+            Planted p(Case::Moved);
+            const Json r = promote(p, apply);
+            EXPECT(r["changed_since_draft"].asString() == changed_song::kMoved, "the moved section" + when + ": " + r.dump().substr(0, 900));
+            EXPECT(r["moved_sections"].dump() == "[\"sections bars 3-4: was Chorus, is Verse\"]", "its bars" + when + ": " + r["moved_sections"].dump());
+            EXPECT(r["applied"].asBool() == apply, "it is still possible" + when);
         }
         for (const Case which : {Case::NewerNotes, Case::ChangedBack, Case::Undone}) {
             Planted p(which);
