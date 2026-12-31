@@ -132,6 +132,8 @@ private:
     void setStatus(const QString& s);
     void insertCompletion(const QString& text);
     void refreshPlanState();
+    void offerDraft();    // MG-5018: gives the typed text to the drafts of the song; a refusal is shown with the plan state
+    QString refusal_;     // why the song did not take the text, as it is now; empty = it did
     const mgl::Fix* textFixOf(int row) const;  // MG-1397: the row's fix when every edit is a text edit
     void refreshFixButton();
     std::pair<int, int> barsAtCaret() const;  // MG-2708: first and last bar of the section at the caret, or 0 and 0

@@ -1064,6 +1064,8 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
 work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
+The unfinished texts of one branch can take 4 MiB together as they are stored, where a quote or a line break counts twice. A plan text that has
+no room any more stays only in the window, and the plan panel says so.
 
 Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalone`.
 
