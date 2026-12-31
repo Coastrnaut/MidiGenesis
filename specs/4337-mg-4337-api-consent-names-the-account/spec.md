@@ -36,6 +36,16 @@ No person was asked by this session. Each answer is the careful and reversible d
   lead, 2026-12-23), the general consent for the Claude API: "Always allow" and "Allow for this session only" name the account and end with it (FR-012
   to FR-015, Assumptions).
 
+### Session 2026-12-31 (taken over onto today's main)
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: What is built now? → A: Stories 1 to 3. Story 4 with FR-012 to FR-015, SC-006 to SC-008 and tasks T016 to T021 isn't built: its added line
+  stands in a question whose text is the owner's. It waits for the owner's yes and doesn't hold the rest. Until then "Always allow" for the Claude API
+  counts for every account on the ways that ask for no song's consent (Compose, roles, connection check); the AI verbs ask for each song and account.
+- Q: The name of the stored key where the studio keeps keys in memory only? → A: As in the Provider studio's list there; one function gives both.
+- Q: Which record of costs must stay unchanged after a refusal? → A: The song's own (since MG-4716), and the shared one of older versions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Another account asks again (Priority: P1)

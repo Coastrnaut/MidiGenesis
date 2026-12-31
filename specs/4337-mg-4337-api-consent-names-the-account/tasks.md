@@ -55,6 +55,8 @@
 
 **Default until the owner answers (the lead, 2026-12-23). When the owner says no, T016 to T021 fall away.**
 
+**2026-12-31: not built. T016 to T021 wait for the owner's yes to the added line (spec, session 2026-12-31).**
+
 - [ ] T016 [US4] Test `always_allow_ends_with_the_account`: "Always allow" and "this session", each of the five ways of SC-001, then composing and the connection check: the question comes and names the account in use, no call before it; a no leaves the first yes; back on the first account, also after a restart, no question; a grant of an older version asks once more (FR-012, FR-013, SC-006), tests/gui/test_mg4337_account_consent.cpp
 - [ ] T017 [US4] Test `no_change_to_an_account_without_consent`: the first key is rejected: with a consent for the second account it goes on as today, without one no call with the second key and `consent.account_required` (FR-014, SC-007), tests/gui/test_mg4337_account_consent.cpp
 - [ ] T018 [US4] Test `other_providers_as_before`: question and stored grant of a server on this computer and of another server are the same bytes; the Claude question differs only by its one line; no key and no name in `consent-store.json`; a reader without an account gets no Claude consent (FR-006, FR-012, FR-013, FR-015, SC-008), tests/qt/test_consent.cpp
