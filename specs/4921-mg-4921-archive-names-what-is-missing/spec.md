@@ -103,8 +103,9 @@ A person exports from the studio window, with `midigenesis_ws export` or with `s
 - **FR-002**: The export MUST report every branch whose newest version has no readable copy, with the reason: more than 64 versions, or a copy larger than 16 MiB.
 - **FR-003**: `midigenesis_ws export`, `studio export --format archive` and the studio MUST name these branches, in text at most 10 names and the number of the others, in
   JSON all of them, and MUST say that a restore returns them.
-- **FR-004**: `midigenesis_ws check-archive` MUST name the same branches for an archive of any age and MUST NOT say "the archive is the whole song" then.
+- **FR-004**: `midigenesis_ws check-archive` MUST name the same branches for an archive of any age that it can check and MUST NOT say "the archive is the whole song" then.
   Its first line says that the archive holds the whole song and which branches can only be read with this program. The exit code stays 0: no music is lost.
+  One kind of archive is still refused as before: one that an earlier version wrote with a readable copy above 16 MiB (see Assumptions).
 - **FR-005**: The three export routes MUST name the stored AI transcripts, the records of AI exchanges and the AI drafts that were refused or not accepted.
 - **FR-006**: The export MUST refuse an archive that the import of this program refuses for any reason (size, number of entries, name, compression), before the archive gets its name, and
   MUST name the part, its size and the limit. An archive with that name and the song MUST stay unchanged, and no temporary file may remain.
