@@ -17,6 +17,7 @@
 #   --coverage gives the same table as B2; the time with and without is reported (SC-003, under 5% extra on 100 songs,
 #   is measured by backlog.mg_2998.sc03_time). B11: with --part drums --window-bars the unit is windows and the counts are
 #   those of the window rows; when one of the two files cannot be written, neither is left; one file for both is refused.
+#   B12: the report's table_sha256 is the hash of its table, and a report beside another run's table is told apart.
 #   cmake -DANALYZE=<midigenesis> -DSTUDIO=<midigenesis_studio_core> -DRUNNER=<mg_core_tests> -DREPO=<repo> -DWORK=<dir>
 #         -P metrics_batch_cli.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -525,6 +526,34 @@ endforeach()
 studio(_rc _out --list list.tsv --all --out same.tsv --coverage ./same.tsv)
 if(NOT _rc EQUAL 2 OR EXISTS "${WORK}/same.tsv")
     fail("B11 one file for the table and the report: exit ${_rc} (want 2): ${_out}")
+endif()
+
+# B12 (MG-2998 FR-004): the report names the bytes of its own table.
+function(pair_check out report table)
+    file(STRINGS "${WORK}/${report}" _head LIMIT_COUNT 4)
+    list(GET _head 3 _line)
+    file(SHA256 "${WORK}/${table}" _h)
+    if(_line STREQUAL "# table_sha256 ${_h}")
+        set(${out} "same run" PARENT_SCOPE)
+    else()
+        set(${out} "another run" PARENT_SCOPE)
+    endif()
+endfunction()
+file(WRITE "${WORK}/one.tsv" "songs/layered.mid\n")
+studio(_rc _out --list list.tsv --all --out p12a.tsv --coverage c12a.tsv)
+studio(_rc2 _out2 --list one.tsv --all --out p12b.tsv --coverage c12b.tsv)
+if(NOT _rc EQUAL 0 OR NOT _rc2 EQUAL 0)
+    fail("B12 the two batches exited ${_rc} and ${_rc2}: ${_out}${_out2}")
+else()
+    foreach(_case "c12a;p12a;same run" "c12b;p12b;same run" "pcov;p5;same run" "c12b;p12a;another run" "c12a;p12b;another run")
+        list(GET _case 0 _report)
+        list(GET _case 1 _table)
+        list(GET _case 2 _want)
+        pair_check(_got ${_report}.tsv ${_table}.tsv)
+        if(NOT _got STREQUAL _want)
+            fail("B12 ${_report}.tsv beside ${_table}.tsv: ${_got}, want ${_want}")
+        endif()
+    endforeach()
 endif()
 
 if(_failures GREATER 0)

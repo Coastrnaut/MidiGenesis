@@ -529,14 +529,36 @@ void coverageUnits(const std::string& dir) {
     }
     EXPECT(seen, "harmony.chord_tone_duration is registered");
     EXPECT(validateCoverage(lines, ptrs).ok(), "the real report is valid");
-    const std::string text = metricsBatchCoverageText(lines, "abc", 5, "songs");
+    const std::string text = metricsBatchCoverageText(lines, "abc", 5, "songs", "the table");
     EXPECT(text.rfind("# mg.metrics_batch.coverage/1\n# scorer_sha256 abc\n# rows 5 songs\n"
+                      "# table_sha256 " + sha256Hex("the table") + "\n"
                       "metric\teligible\tmissing\tnot_scored\tfailure_condition\ttop_reason\ttop_reason_count\n", 0) == 0,
            "the report's header lines");
     std::size_t lineCount = 0;
     for (char ch : text) lineCount += ch == '\n';
-    EXPECT(lineCount == 4 + registry.size(), "one text line per metric");
+    EXPECT(lineCount == 5 + registry.size(), "one text line per metric");
     std::printf("coverage-units: %zu metrics\n", lines.size());
+
+    // Reasons that differ only in their numbers are one reason. Six songs with too few eighth pairs against three with one other
+    // reason: counted as raw text, the three would win.
+    const auto topOf = [&](const std::vector<std::string>& reasons) {
+        std::vector<BatchRow> songs(reasons.size());
+        for (std::size_t i = 0; i < reasons.size(); ++i) {
+            songs[i].status = "ok";
+            songs[i].statuses.assign(registry.size(), reasons[i]);
+        }
+        const auto all = metricsBatchCoverage(pointers(songs));
+        return std::pair(all[0].topReason, all[0].topReasonCount);
+    };
+    const auto pairs = [](const char* n) { return std::string(n) + " eighth pair(s), at least 4 needed"; };
+    const auto six = topOf({"no notes", pairs("3"), pairs("1"), pairs("0"), "no notes", pairs("1"), pairs("2"), pairs("0"), "no notes"});
+    EXPECT(six.first == pairs("0") && six.second == 6, "six songs, one reason: '" + six.first + "' x" + std::to_string(six.second));
+    const auto decimal = topOf({"covers 12.5 of 16 bars", "covers 3 of 128 bars"});
+    EXPECT(decimal.first == "covers 12.5 of 16 bars" && decimal.second == 2, "decimals: '" + decimal.first + "' x" + std::to_string(decimal.second));
+    const auto words = topOf({"3 bars", "3 beats", "2 beats"});  // the words still tell reasons apart
+    EXPECT(words.first == "2 beats" && words.second == 2, "words: '" + words.first + "' x" + std::to_string(words.second));
+    const auto tie = topOf({"9 beats", "8 bars", "9 bars", "7 beats"});
+    EXPECT(tie.first == "7 beats" && tie.second == 2, "a tie goes to the smaller text: '" + tie.first + "'");
 }
 
 void coveragePlanted(const std::string& dir) {
@@ -587,7 +609,7 @@ void coverageTime(const std::string& dir) {
     std::string text;
     for (int round = 0; round < 5; ++round) {  // the fastest of five: load from other programs only adds time
         const auto t1 = std::chrono::steady_clock::now();
-        text = metricsBatchCoverageText(metricsBatchCoverage(ptrs), "abc", ptrs.size(), "songs");
+        text = metricsBatchCoverageText(metricsBatchCoverage(ptrs), "abc", ptrs.size(), "songs", table);
         report = std::min(report, ms(t1));
     }
     EXPECT(text.find("# rows 100 songs\n") != std::string::npos, "the report covers 100 songs");
