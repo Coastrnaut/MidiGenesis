@@ -172,13 +172,29 @@ void checkRanges(Issues& is, const std::string& path, std::optional<int> pitch, 
     if (duration && (*duration < 1 || *duration > kMaxPatchTick)) is.add("ingest.range", path + "/duration", "duration must be >= 1 tick");
 }
 
-// MG-5403: a footprint names the bar a note starts in. After every operation of a patch passed the scope check, only notes that belong to
-// the scope's first bar start in the bar before it; they are counted in the first bar.
-void countEarlyInFirstBar(const IngestScope& scope, Footprint& fp) {
-    if (scope.wholeSong || scope.earlyTicks <= 0) return;
+// MG-5403: a footprint names the bar a note starts in. A changed note that starts early for the scope's first bar is counted there. A
+// track where another note of the bar before changed too keeps its cell, also when a patch doesn't carry that change (articulation,
+// motif, release velocity).
+void countEarlyInFirstBar(const IngestScope& scope, const Composition& before, const Composition& after, Footprint& fp) {
+    if (scope.wholeSong || scope.earlyTicks <= 0 || scope.fromBar <= 1) return;
+    const Tick line = before.timeMap.barToTick(scope.fromBar - 1);
+    std::set<std::string> others;
+    const auto look = [&](const Composition& from, const Composition& to) {
+        std::map<std::pair<std::string, StableId>, const Note*> there;
+        for (const auto& t : to.tracks)
+            for (const auto& n : t.notes) there[{t.name, n.id}] = &n;
+        for (const auto& t : from.tracks)
+            for (const auto& n : t.notes) {
+                if (barOf(from, n.start) != scope.fromBar - 1 || startsEarlyFor(n.start, n.end(), line, scope.earlyTicks)) continue;
+                const auto it = there.find({t.name, n.id});
+                if (it == there.end() || !(*it->second == n)) others.insert(t.name);
+            }
+    };
+    look(before, after);
+    look(after, before);
     std::set<std::string> tracks;
     for (const auto& [track, bar] : fp.cells)
-        if (bar == scope.fromBar - 1) tracks.insert(track);
+        if (bar == scope.fromBar - 1 && !others.count(track)) tracks.insert(track);
     for (const auto& track : tracks) {
         fp.cells.erase(std::pair<std::string, int>(track, scope.fromBar - 1));
         fp.cells.emplace(track, scope.fromBar);
@@ -684,7 +700,7 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 
     IngestResult r;
     r.footprint = footprintOfScores(base, cand);
-    countEarlyInFirstBar(scope, r.footprint);
+    countEarlyInFirstBar(scope, base, cand, r.footprint);
     sc.footprint(is, r.footprint);
     for (const auto& v : lockViolations(base, cand)) is.add("ingest.lock", "lock:" + v, "the change alters locked material");
     if (!is.empty()) {
@@ -923,7 +939,7 @@ ToolRunVerdict ingestToolRun(ws::WorkspaceService& song, const ws::Snapshot& bas
         Issues local;
         IngestResult pr = checkNotePatch(base.envelope.score, scope, c.patch);
         for (auto& i : pr.issues) local.add(i.code, path + i.path, i.message);
-        if (pr.issues.empty()) countEarlyInFirstBar(scope, c.footprint);  // MG-5404: the same change, already checked note by note
+        if (pr.issues.empty()) countEarlyInFirstBar(scope, base.envelope.score, cand, c.footprint);  // MG-5404
         ScopeCheck(base.envelope.score, scope).footprint(local, c.footprint);
         for (const auto& lv : lockViolations(base.envelope.score, cand)) local.add("ingest.lock", path + "/lock:" + lv, "the change alters locked material");
         for (const auto& lv : heardOtherwiseKeys(base.envelope.score, cand))  // MG-3561
