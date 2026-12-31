@@ -6,6 +6,7 @@
 // the number of songs going: the job whose song has ended takes the next song at once, and the number is the same again.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -459,14 +460,28 @@ void figureComesLater(const fs::path& root, bool slow) {
             if (!delayed && fs::exists(r.attempt(3)) && !delayed.exchange(true)) r.t += 95;  // more than a lock may be old at a start
             return ++r.t;
         };
-    const auto comes = [&] { return fs::exists(r.attempt(3)); };  // songs 2 and 3 are booked
+    // The figure is there once songs 2 and 3 are booked, but not for a job whose own song is booked and not yet sent: that song's last look
+    // would find it beside another song, and the run would pause (MG-5245). Song 4's first look finds it, also before song 3 is sent.
+    std::mutex jobs;
+    std::map<int, std::thread::id> looked;  // which job looked last before this song was booked: the job that has it
+    std::array<std::atomic<bool>, 6> sent{};
+    const auto comes = [&] {
+        std::lock_guard<std::mutex> lock(jobs);
+        const auto me = std::this_thread::get_id();
+        int next = 1;
+        for (; next <= 5 && fs::exists(r.attempt(next)); ++next)
+            if (const auto l = looked.find(next); l != looked.end() && l->second == me && !sent[static_cast<std::size_t>(next)]) return false;
+        looked[next] = me;
+        return next > 3;
+    };
     r.o.usageFull = [&](std::int64_t) { return std::optional<UsageReading>(comes() ? r.now() : r.weeklyOnly(false)); };
     r.figures = [&](int) { return comes() ? r.now() : r.weeklyOnly(true); };
     std::atomic<bool> oneEnds{false};
     r.answer = [&](int n) {
+        sent[static_cast<std::size_t>(n)] = true;
         if (n == 1) r.untilNextWaits(only(2));
         if (n == 2 || n == 3) {
-            r.until([&] { return r.said(several(4, 2)) || r.sends > 3; });
+            r.until([&] { return (r.said(several(4, 2)) && r.peak >= 2) || r.sends > 3; });  // song 4 may wait before song 3 is sent
             if (oneEnds.exchange(true)) {  // one after the other: song 4 looks again and waits for the second one too
                 r.until([&] { return countOf(r.events(), "\tend\t") >= 2; });
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
