@@ -805,6 +805,10 @@ a rejected rate-limit event, else `text`, the words of the error:
 | one model family, for example Opus | `cli.model_limit` | stops, exit 5; an interleave goes on with the arms of other models | `factory.model_limit` |
 | a limit with an unknown name | `cli.usage_limit` | stops, exit 5 | `factory.spend_refusal` |
 
+Each start of Claude Code gets a private working folder without your user name in its path, removed afterwards. If it can't be made, this song is not
+sent and the run stops (`cli.private_folder`, `factory.claude_check`, exit 5). When that is so before the first song, the run
+does not begin (`cli.private_folder`, exit 2).
+
 Two other endings also end the run: a login that has ended or is refused stops it (`cli.login`, `factory.login`, exit 5), and
 servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error result of Claude
 Code whose words no rule knows fails its cell and the run goes on; when the next cell ends with the same words, the run stops
