@@ -32,6 +32,8 @@
 
 - [ ] T013 Research's case (FR-002, SC-004): a sent request whose repair the budget refused is attempted with its response, with and without the request log; the stop codes of a real run; an error run without windows is not recorded (FR-005); in the modes `states` and `summary`
 
+- [ ] T014 In src/orchestration/full_song_workflow.cpp a window knows from the start whether the AI service or the offline engine writes it, and that it was not asked for until its turn comes (FR-002); mode `workflow`, a compose whose first request is declined
+
 ## Phase 5: Polish
 
 - [ ] T011 Add the three tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; add an honesty entry for the new driver in tests/r6/end_user_paths/honesty-reasons.json (PASS_REGULAR_EXPRESSION with a new program)

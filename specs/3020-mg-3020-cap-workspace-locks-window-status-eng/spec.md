@@ -27,6 +27,8 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Which stops read as `halt`? → A: Every stop of the run itself (codes `real.*` and `budget.*`), a song that stopped because
   the AI service declined a request, and a window whose turn never came. `budget` is the shared budget of the compose (FR-004).
 - Q: A run ended with an error and lists no window: what does the summary say? → A: Not recorded, never 0/0/0 (FR-005).
+- Q: The AI service declines a part and the song stops: what are the parts whose turn never came? → A: Parts of the AI service
+  that were never attempted (`halt`), not parts of the offline engine (FR-002; test `backlog.mg_3020.ac01_declined_song_names_every_part`).
 - Q: Does an offline run name its source? → A: Always (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
