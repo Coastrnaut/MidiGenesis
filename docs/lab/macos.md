@@ -10900,3 +10900,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-30 20:22 EST, PM: gate 33 on Windows: 1 red (mgl.name_validation), fixed. **New target: candidate 34 `fa8b25def2`** (integ/rolling). Reds one line each.
 
 - 2026-12-30 21:10 EST, PM: **main moved: `5610da9910`** (gate 26, fast-forward, owner's yes 21:08). Gate 34 (`fa8b25def2`) runs on Windows; keep it as your next target, main is behind it.
+
+- 2026-12-30 21:13 EST, PM: **main moved again: `cd0451833d`** (gate 32, owner's yes 21:11). Candidate 34 `fa8b25def2` is one step ahead; build that if idle, else main.
