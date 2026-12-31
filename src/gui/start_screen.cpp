@@ -15,6 +15,7 @@
 #include <QStatusBar>
 #include <QVBoxLayout>
 
+#include "accessible_alerts.h"
 #include "ai_connection_flow.h"
 #include "mainwindow.h"
 #include "midigenesis/shell/guided_tour.h"
@@ -245,7 +246,7 @@ void StartScreenDialog::onOutcome(const ConnectionOutcome& o) {
             const auto& all = p.announcements();
             const QString text = a ? qs(a->message + " " + a->retryHint)
                                    : (all.empty() ? tr("AI could not be used; the studio continues offline.") : qs(all.back().message + " " + all.back().retryHint));
-            showAnnouncement(text);
+            showAnnouncement(text, AlertLevel::Assertive);  // MG-2587: a failed connection is an error
             refresh();
             offline_->setFocus(Qt::OtherFocusReason);
             return;
@@ -258,7 +259,7 @@ void StartScreenDialog::onOutcome(const ConnectionOutcome& o) {
     if (!p.target() || !mg::ai::sameTarget(*p.target(), o.target)) (void)p.accept(o.target);
     if (!p.connected().ok()) {
         const auto a = p.fallback(mg::ai::FallbackReason::ConnectionFailed);
-        if (a) showAnnouncement(qs(a->message + " " + a->retryHint));
+        if (a) showAnnouncement(qs(a->message + " " + a->retryHint), AlertLevel::Assertive);  // MG-2587
         refresh();
         offline_->setFocus(Qt::OtherFocusReason);
         return;
@@ -283,6 +284,9 @@ void StartScreenDialog::composeOffline() {
     // Always announced (MG-585): the new announcement, or the one that already made the studio offline.
     const QString text = a ? qs(a->message) : (all.empty() ? tr("Composing offline.") : qs(all.back().message));
     w_->statusBar()->showMessage(text);
+    // MG-2587: heard too. The alert centre stays quiet on a repeated text; choosing offline again is a new event.
+    AlertCenter* alerts = w_->alertCenter();
+    if (!alerts || !alerts->post(AlertKind::Provider, AlertLevel::Polite, text)) announce(w_, AlertLevel::Polite, text);
     reachComposing();
 }
 
@@ -309,9 +313,10 @@ bool StartScreenDialog::openSelectedRecent() {
     return true;
 }
 
-void StartScreenDialog::showAnnouncement(const QString& text) {
+void StartScreenDialog::showAnnouncement(const QString& text, AlertLevel level) {
     announcement_->setText(text);
     announcement_->setVisible(true);
+    announce(announcement_, level, text);  // MG-2587: assistive technology hears it; focus stays where it is
 }
 
 void StartScreenDialog::reachComposing() {
