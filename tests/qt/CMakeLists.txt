@@ -2838,6 +2838,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4743: a song with a draft that can't be read opens at its accepted version and names the draft (offscreen; real song files that
+    # the test damages in a temporary folder).
+    target_link_libraries(test_damaged_draft_opens PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_dd "ac01_damaged_draft_opens;damagedNewestDraftOpens" "ac02_other_branch;damagedDraftOnAnotherBranch"
+                "many_under_newer_records;manyUnderNewerRecords" "no_draft_opens_writable;noDraftAtAllOpensWritable"
+                "whole_newest_draft;songWithoutDamageSaysNothing")
+        list(GET _dd 0 _dd_name)
+        list(GET _dd 1 _dd_slot)
+        add_test(NAME backlog.mg_4743.${_dd_name} COMMAND mg_studio_tests test_damaged_draft_opens ${_dd_slot})
+        set_tests_properties(backlog.mg_4743.${_dd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-5308: Promote draft names a main that changed after the window last showed it, and asks first (offscreen; no model).
     foreach(_cm "names_the_change;namesTheChangeAndMerges" "no_keeps_main;noKeepsMain" "window_on_the_draft;windowOnTheDraft"
                 "main_changes_while_asked;mainChangesWhileAsked" "main_changes_during_the_places;mainChangesDuringThePlaces"

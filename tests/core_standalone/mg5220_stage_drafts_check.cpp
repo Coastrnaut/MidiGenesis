@@ -278,6 +278,14 @@ int startMark() {
     const auto found = ws::storedDrafts(song, "damaged");
     CHECK(found.ok() && found->bundle.dump() == typed && found->unreadable.size() == 1 && !ws::draftsToExtend(song, "damaged").ok());
 
+    // MG-4743: also when there is no older one: the start mark is the answer, and the damaged text is not forgotten.
+    CHECK(song.createBranch("lost", ws::BranchKind::Draft, "main", Actor::user()).ok());
+    const auto lost = song.checkpoint("lost", CheckpointReason::Timer, setOf({{kPlanKey, "the only one"}}), Actor::user());
+    CHECK(lost.ok() && store.corruptBlobForTest(*lost.value().draftHash, "damaged bytes") && record(song, "lost", view));
+    const auto left = ws::storedDrafts(song, "lost");
+    CHECK(left.ok() && left->bundle.dump() == view && left->unreadable.size() == 1 && left->unreadable.front().record.id == lost.value().id);
+    CHECK(!ws::draftsToExtend(song, "lost").ok() && !ws::saveDraft(song, "lost", kPlanKey, "over it").ok());
+
     // The bound: records with the same content are read once; more different ones than the limit end the search.
     CHECK(song.createBranch("many", ws::BranchKind::Draft, "main", Actor::user()).ok() && record(song, "many", typed));
     for (std::size_t i = 0; i < ws::kTextRowLimit + 10; ++i) CHECK(record(song, "many", view));
