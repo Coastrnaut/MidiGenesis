@@ -9,7 +9,9 @@ audition, ac03 = US3 closure and the key in effect); targeted with `^core\.r6_th
 **State 2026-12-31**: written anew on today's code with research's sentences (spec, sessions 2026-12-25 and 2026-12-26), from the
 version of 2026-12-23 that was taken out of gate 2 (plan, "The 79 of gate 2"). Syntax checked only: not built, no test run and no
 planted fault run. First build and run the same day: the checker gave what the spec says; three expectations of the tests were wrong and
-are corrected (the unplayed original, the voice family, the half cadence example read in G). Every task stays open until a build, the runs and an outside reader.
+are corrected (the unplayed original, the voice family, the half cadence example read in G). The second run: `write-grid` had left the
+note ends off the grid, so the "quantised original" was itself unquantised and version 1 missed five of its six cadences; it now has its
+ends on the grid too, and the test checks that. Every task stays open until a build, the runs and an outside reader.
 
 **Planted faults** (each must turn a test red):
 - PF-1: version 2 run with `CheckInput::Score` for a recorded song -> ac01: no `preprocessing`, `theory.preprocessing_missing` absent.

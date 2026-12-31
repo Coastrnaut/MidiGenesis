@@ -10,9 +10,9 @@
 //  ac01_starts (US1): off_grid_notes_after_pre1 counts note starts: an end off the grid counts nothing, a start 35 ticks after a
 //    beat counts once per track and tick and keeps the reading diagnostic.
 //  ac01_subtypes (US1): a chorale with a PAC and an HC, played off the grid, gives the same subtypes under version 2 with pre/1.
-//  write-grid SONG OUT: compiles SONG (seed 20261203), puts every pitched note start on the nearest grid point (a sixteenth or a
-//    sextuplet) and writes a MIDI file: the quantised original.
-//  write-performed SONG OUT: the same, then moves every pitched note by +10, -15, +15 ticks in turn (never before tick 0). At PPQ 480
+//  write-grid SONG OUT: compiles SONG (seed 20261203), puts the start and the end of every pitched note on the nearest grid point (a
+//    sixteenth or a sextuplet) and writes a MIDI file: the quantised original.
+//  write-performed SONG OUT: puts the starts on the grid, keeps the compiled lengths, then moves every pitched note by +10, -15, +15 ticks in turn (never before tick 0). At PPQ 480
 //    the grid points are at least 40 ticks apart, so each stays nearest to its own.
 //  write-late SONG OUT: the same, and the first pitched note that starts on a beat starts 35 ticks after it (no grid point within 30).
 //    All three are used by tests/r6/theory/cli/theory_mg2710_cli.cmake (ac01); no binary is committed.
@@ -337,8 +337,12 @@ int writePerformed(const std::string& songPath, const std::string& out, const st
         if (t.channel == 9 || t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
         std::size_t k = 0;
         for (auto& n : t.notes) {
+            const Tick end = nearestGrid(n.end());
             n.start = nearestGrid(n.start);
-            if (mode == "write-grid") continue;
+            if (mode == "write-grid") {
+                n.duration = std::max<Tick>(80, end - n.start);
+                continue;
+            }
             const bool first = late && n.start % 480 == 0;
             if (first) late = false;
             n.start = std::max<Tick>(0, n.start + (first ? 35 : kShift[k % 3]));
