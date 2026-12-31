@@ -129,7 +129,7 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
 - **FR-006**: The refused row MUST be kept as attempt 1 with zero reported tokens and no automatic attempt 2; a rerun is
   only the same cell on a later approved key, started by the operator.
 - **FR-007**: A 429 rate limit MUST NOT be treated as a spend refusal and MUST NOT switch keys; a non-spend 400 keeps the
-  existing failure handling (since MG-5006: the run stops under its own name, `factory.unknown_failure`).
+  existing failure handling (MG-5006 FR-003: the run stops under its own name, `factory.unknown_failure`).
 - **FR-008**: The acceptance test for AC-2 MUST use the real HTTP provider against a loopback mock server and count the
   server's requests; zero outbound connections beyond loopback, and mock results never count as real model results.
 - **FR-009**: Reservation before send, no automatic resend and no silent switch of provider or key stay unchanged; the
@@ -167,8 +167,10 @@ exactly two requests; rows 3 and 4 never start; row 2's record is refused with z
 
 The sentences of research's outside read of 2026-12-25 (ledger notes, group LL) are in FR-005, the tasks and the assumptions.
 
-- Q: Research's sentence for the case plain_400 says 4 requests, cells 1, 3 and 4 replied. Does it still hold? → A: No. MG-5006 (ruling 360) came after it: a failure that no rule names stops the batch, because the next row would
-  meet the same. The case expects 2 requests, row 2 failed, and the stop `factory.unknown_failure`, never a spend refusal. The product isn't changed: that would loosen a stop.
+- Q: Research's sentence for the case plain_400 said 4 requests. Does it still hold? → A: No, research has withdrawn it. MG-5006 FR-003 says that after any other failure the batch must not start another song, unless a rule names
+  that failure. Research's sentence now: "Case plain_400: 2 requests; cell 1 is replied, cell 2 is other/failed, cells 3 and 4 are not sent, and the halt does not name a spend refusal." The product isn't changed: that would loosen a stop.
+- Q: plain_400 and spend_400 both give 2 requests and a stop. What tells them apart? → A: The class and the state of cell 2 (other/failed against spend/refused) and the words of the stop. The case all_good (4 requests, 4 replied cells)
+  is the only one that shows that the run doesn't always stop after two requests.
 - Q: How does the test count entry starts? → A: It plants its own runner script, passed with --runner and --python; its first act is one line in `starts.txt` in the case folder.
 
 ## Assumptions

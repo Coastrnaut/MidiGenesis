@@ -144,10 +144,12 @@ struct Case {
         return ok;
     }
     fs::path attempt(int row, int n) const { return w.run / "cells" / ("00" + std::to_string(row)) / ("attempt-" + std::to_string(n)); }
-    std::string stateOf(int row) const {
+    std::string field(int row, const char* name) const {
         const auto j = Json::parse(readFile(attempt(row, 1) / "record.json"));
-        return j.ok() ? j.value()["state"].asString() : std::string();
+        return j.ok() ? j.value()[name].asString() : std::string();
     }
+    std::string stateOf(int row) const { return field(row, "state"); }
+    std::string classOf(int row) const { return field(row, "class"); }
     std::string code() const { return result.ok() ? result.value().code : result.error().code; }
     void noAttempt(int row) const { said(!fs::exists(attempt(row, 1)), "row " + std::to_string(row) + " has no attempt"); }
     // In every case: no second attempt, no key in any file, as many sends as the servers saw.
@@ -176,6 +178,7 @@ void spendRefusal(const fs::path& root, const char* name, const char* message) {
            "stops with factory.spend_refusal and exit 5, got " + c.code());
     c.said(c.result.ok() && c.result.value().message.find("cell 2") != std::string::npos, "the stop is announced with its row");
     c.said(c.stateOf(1) == "replied" && c.stateOf(2) == "refused", "row 1 replied, row 2 refused");
+    c.said(c.classOf(2) == "spend", "row 2 is a spend refusal, got " + c.classOf(2));
     const auto rec = Json::parse(readFile(c.attempt(2, 1) / "record.json"));
     c.said(rec.ok() && !rec.value()["usage"]["reported"].asBool(true) && rec.value()["usage"]["input_tokens"].asInt() == 0 &&
                rec.value()["usage"]["output_tokens"].asInt() == 0,
@@ -212,6 +215,7 @@ MG_TEST_MAIN_ARGS(spend_stop_http_check, int argc, char** argv) {
     fs::create_directories(root);
     std::ofstream(root / "mock.json", std::ios::binary) << R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})";
     {
+        // The only case that shows that the run does not always stop after two requests.
         Case c(root, "all_good");
         fourRows(c, song(), 4);
         c.said(c.result.ok() && c.result.value().state == "done" && c.result.value().exitCode == 0, "the run is done, got " + c.code());
@@ -226,12 +230,16 @@ MG_TEST_MAIN_ARGS(spend_stop_http_check, int argc, char** argv) {
         c.noAttempt(3);
     }
     {
-        // MG-5006 (ruling 360): a failure that no rule names would meet the next row too, so it stops the run, under its own name.
+        // MG-5006 FR-003: any other failure stops the batch too. The number of requests is that of spend_400, so the class, the
+        // state and the words of the stop tell the two apart.
         Case c(root, "plain_400");
         fourRows(c, refusal(400, "invalid_request_error", "messages: field required"), 2);
         c.said(c.code() == "factory.unknown_failure" && c.result.ok() && c.result.value().state == "stopped", "stops as an unknown failure, got " + c.code());
+        c.said(c.result.ok() && c.result.value().message.find("spend") == std::string::npos, "the stop names no spend refusal");
         c.said(c.stateOf(1) == "replied" && c.stateOf(2) == "failed", "row 1 replied, row 2 failed");
+        c.said(c.classOf(2) == "other", "row 2 is no spend refusal, got " + c.classOf(2));
         c.noAttempt(3);
+        c.noAttempt(4);
     }
     twoJobs(root);
     std::error_code ec;
