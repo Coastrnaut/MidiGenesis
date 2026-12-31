@@ -290,8 +290,10 @@ All three are on by default, change no compiled output and can be turned off at 
   (default off, the cache variable and the environment variable, absent program, Visual Studio). It also checks that
   the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
   CI is the only place that downloads sccache. It uses the `windows-msvc-ci-ninja` presets (Ninja Multi-Config,
-  configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
-  Actions cache; see [Regression and CI](#regression-and-ci). The same presets work locally from a Developer
+  configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache. Its
+  cache folder travels from run to run as an artifact (`cmake/ci_compiler_cache.cmake`). A Windows run is estimated
+  at about 2 h 45 min without that cache and 1 h 25 min to 2 h with it; no run has shown this yet. See
+  [Regression and CI](#regression-and-ci). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns `AUTOMOC` and `AUTOUIC` on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects

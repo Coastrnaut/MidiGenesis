@@ -134,7 +134,7 @@ if(EXISTS "${workflow}")
                         "Get-FileHash -Algorithm SHA256"
                         "-ne [$]env:SCCACHE_ZIP_SHA256"
                         "MIDIGENESIS_SCCACHE: 'ON'"
-                        "SCCACHE_GHA_ENABLED: 'true'"
+                        "SCCACHE_DIR: "
                         "--preset windows-msvc-ci-ninja")
         if(NOT wf MATCHES "${re}")
             _mg_fail("sccache_optin: CI workflow lacks '${re}'")
