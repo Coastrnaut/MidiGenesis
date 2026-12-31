@@ -64,3 +64,8 @@ Story 1: T004 and T005. Story 2: T008 and T010.
 ## Implementation strategy
 
 First delivery: phases 1 to 4. Story 3 follows in the same part.
+
+## Phase 7: Convergence
+
+- [ ] T017 Test in tests/core_standalone/factory_interleave_check.cpp that the closing message of an interleave with a model limit names `factory status` and no rerun command, per FR-006 (partial)
+- [ ] T018 Test in tests/gui/test_factory_panel.cpp that the Run page shows the note and the new advice for an old record, and that no byte of the folder changes, per US3/AC1 and SC-003 (partial)
