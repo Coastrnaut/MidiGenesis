@@ -4354,9 +4354,14 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut, const QString&
     if (folder.isEmpty()) return false;
     QString written;
     const Status st = keptEditId.isEmpty() ? doc_->saveRecoveryCopy(folder, &written) : doc_->saveKeptEditCopy(keptEditId, folder, &written);
-    statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName()) + privateFileLine()
-                                : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
-    if (!st) return false;
+    if (!st) {
+        statusBar()->showMessage(tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+        return false;
+    }
+    QString said = tr("Recovery copy written: %1").arg(QFileInfo(written).fileName());
+    // MG-1624. Not for a kept edit: the note counts the versions beside the one shown, and that file holds another song.
+    if (const QString left = keptEditId.isEmpty() ? doc_->rescueNoteText() : QString(); !left.isEmpty()) said += QStringLiteral(". ") + left;
+    statusBar()->showMessage(said + privateFileLine());
     if (writtenOut) *writtenOut = written;
     return true;
 }
