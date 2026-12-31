@@ -2223,6 +2223,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4737: `midigenesis_ws promote` names what changed in the song since the draft (in process, folders in a temporary directory).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests test_mg4737_ws_promote workspace_qt/test_mg4737_ws_promote.cpp)
+    target_link_libraries(test_mg4737_ws_promote PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(test_mg4737_ws_promote PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_mg4737_ws_promote)
+    add_test(NAME cli.mg4737.ws_promote COMMAND mg_qt_tests test_mg4737_ws_promote)
+    set_tests_properties(cli.mg4737.ws_promote PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-690 (R6-068) cli.r6_studio_branch: `midigenesis_ws studio branch|revision|history` on real workspace directories
 # against `midigenesis_ws merge|promote` and the studio path on byte-identical copies, plus the real executable
 # for the stale-base exit code; writes the evidence transcript r6_studio_branch_transcript.txt (Qt builds only).

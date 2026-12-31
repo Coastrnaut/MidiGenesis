@@ -4167,6 +4167,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     // MG-5350: another writer's changes since the person saw the branch are named in the question. A yes counts for the version that
     // it was asked about only: when a newer one is there at the store, nothing is stored and the newer change is asked.
     SeenVersion seen = shownVersion(*doc_->bridge());
+    QString changed;  // MG-1240, MG-4737: what changed in the song since the draft, for the question and the answer
     for (bool ask = mode.isEmpty();; ask = false) {
         auto staged = doc_->stagePromotion(chosen.revision, chosen.hash, &why);
         if (!staged) {
@@ -4179,14 +4180,13 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
             return false;
         }
         const QStringList places = doc_->workspaceService()->readOnly() ? QStringList() : changedSince(seen, staged->merge);
+        changed = changedSinceDraftText(staged->changed);
         if (ask || !places.isEmpty()) {
             QString text;
             if (!places.isEmpty())  // owner wording, draft
                 text = changedBranchText(doc_->activeBranch(), places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
             text += tr("Changes taken from the candidate: %1.").arg(staged->merge.applied.size());
-            if (!staged->interference.empty())  // MG-1240
-                text += "\n" + tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
-                                   .arg(interferencePlacesText(staged->interference));
+            if (!changed.isEmpty()) text += "\n" + changed;
             text += "\n\n" + tr("Accept them into branch %1?").arg(doc_->activeBranch());
             if (QMessageBox::question(this, tr("Promote candidate"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {  // MG-4864
                 if (places.isEmpty()) return false;
@@ -4202,6 +4202,7 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
     }
     QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
     if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)
+    if (!changed.isEmpty()) done += " " + changed.replace('\n', ' ');
     statusBar()->showMessage(done);
     return true;
 }

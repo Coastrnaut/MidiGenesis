@@ -99,6 +99,7 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         if (const auto stale = staleParts(s); !stale.empty()) j["stale_parts"] = stalePartsJson(stale);  // MG-3050: a warning, never a refusal
     }
     if (promotion) {
+        addChangedSinceDraft(j, promotion->changed);  // MG-4737: advice, never a refusal
         Json cand = Json::object();
         cand["revision"] = Json(promotion->candidate.str());
         cand["hash"] = Json(promotion->candidateHash);

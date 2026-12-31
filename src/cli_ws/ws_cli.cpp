@@ -2927,6 +2927,11 @@ int cmdCompose(Ctx& c, const Args& a) {
 // the person reviewed (--base), so the service's single compare-and-commit refuses a moved target (ws.service.stale) and
 // locked material (ws.service.locked). Conflicts (locked material and plan changes included) are reported and refused.
 // Contract: specs/654-mg-654-cli-and-mcp-promote-and-merge/contracts/cli-promote-merge.md.
+// MG-4737: what a person should know about the song since the draft; nothing when the report has none.
+void printChangedSinceDraft(std::ostream& o, const Json& r) {
+    if (r.contains("changed_since_draft")) o << r["changed_since_draft"].asString() << "\n";
+}
+
 // Plain-text form of the shared action's report (merge_action.h).
 void printStaged(std::ostream& o, const Json& r) {
     const Json& t = r["target"];
@@ -2939,6 +2944,7 @@ void printStaged(std::ostream& o, const Json& r) {
         o << "  left out " << l["part"].asString() << ": " << l["reason"].asString() << "\n";
     for (const auto& x : r["answered"].asArray())  // MG-3564
         o << "  answered " << x.asString() << "\n";
+    printChangedSinceDraft(o, r);
 }
 
 bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
@@ -3042,6 +3048,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     else
         c.out << (promote ? "promoted candidate " : "merged ") << (promote ? report["candidate"]["revision"].asString() : a.get("from")) << " into "
               << into << " as version #" << act.committed->sequence << " " << act.committed->revision.str() << "\n";
+    if (!c.json) printChangedSinceDraft(c.out, report);
     return kExitOk;
 }
 

@@ -31,6 +31,8 @@ struct StalePart {
     bool operator==(const StalePart&) const = default;
 };
 std::vector<StalePart> staleParts(const StagedMerge& merge);
+// MG-4737: only the draft's parts, and only for what the song changed since the common version.
+std::vector<StalePart> stalePartsSinceDraft(const StagedMerge& merge);
 Json stalePartsJson(const std::vector<StalePart>& parts);
 // "Bass, bars 5-6 (chords); Lead, bar 9 (key)"; empty for none.
 std::string describeStaleParts(const std::vector<StalePart>& parts);

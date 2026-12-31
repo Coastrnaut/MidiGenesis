@@ -99,7 +99,7 @@ public:
                                      DecisionChoice choice, const TaskActor& actor, std::string rationale);
     Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
                                  PromotionSummary* summary = nullptr,  // MG-834: merge, see promoteDraft
-                                 const AcceptedFindings& accepted = {});
+                                 const AcceptedFindings& accepted = {}, const PromotionShown* shown = nullptr);
     Result<AutonomousStatus> status(const ws::SessionId& session);
 
 private:
