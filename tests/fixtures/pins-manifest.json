@@ -9618,8 +9618,26 @@
     {
       "path": "tests/r6/e34/fixtures/MANIFEST.json",
       "class": "input",
-      "count": 5,
+      "count": 10,
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0002.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0003.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/call-0004.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
       "path": "tests/r6/e34/fixtures/recorded/real/call-0002.json",

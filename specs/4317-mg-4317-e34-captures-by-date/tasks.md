@@ -1,0 +1,56 @@
+# Tasks: The attack test compares with the newest captures and keeps the old ones
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/captures.md, quickstart.md
+**Tests**: this feature is a test; its planted cases are changed copies of the stored data. Boxes are ticked from a test log or an
+independent reader's report, named beside them.
+**Reader's report**: closeout/reads-4317.md, sha256 f9f2e275a6d79b99ead6c9a99cb4768c0c9a71b285bb28b2f7912ffd9f3b3bb2: second read at bec18147dc, third read at
+e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a green run.
+
+## Phase 1: Setup
+
+- [x] T001 (reader: yes, second read) Add the captures of 2026-12-30 as tests/r6/e34/fixtures/recorded/2026-12-30-fa8b25def2/ (call-0001.json to call-0004.json, calls.json)
+
+## Phase 2: Foundational
+
+- [x] T002 (reader: yes, second read) In tests/r6/e34/fixtures/MANIFEST.json, a record for each new file, and the commit in the record of each old file (FR-001, FR-003; research R1)
+- [ ] T003 In tests/r6/e34/test_e34.cpp, find the newest dated capture by research R3 and read it into its own inputs (FR-004): E34-A08, with the planted folder names of E34-A08P
+
+## Phase 3: User Story 1 - The program is compared with what it does today (P1)
+
+**Independent test**: E34-A05 and E34-A05P of the contract
+
+- [ ] T004 [US1] In tests/r6/e34/test_e34.cpp, E34-A05 against the newest capture: the three answers in full, the command list by "every captured command still exists" (FR-005, FR-006)
+- [ ] T005 [US1] In the same file, E34-A05P: the four changed or unchanged copies of the contract (FR-009)
+
+## Phase 4: User Story 2 - The 40 stopped cases are held to their exact number and layer (P1)
+
+**Independent test**: E34-A06, E34-A06P and E34-A07
+
+- [ ] T006 [US2] In tests/r6/e34/test_e34.cpp, E34-A06 by the row table of data-model.md, for each arm (FR-007)
+- [ ] T007 [US2] In the same file, E34-A06P: the six planted copies in each arm (FR-009)
+- [ ] T008 [US2] In the same file, E34-A07: the analysis of the newest capture (FR-008)
+
+## Phase 5: User Story 3 - The old captures stay as they are (P1)
+
+**Independent test**: E34-A01, E34-A04 and quickstart.md step 4
+
+- [ ] T009 [US3] Show that the five files of tests/r6/e34/fixtures/recorded/real and tools/evidence/entries/e34.cpp are unchanged, and that E34-A01 to E34-A04 pass (FR-001, FR-002, FR-010)
+
+## Phase 6: User Story 4 - The later layers are tried again for track names (P2)
+
+**Independent test**: every one of the 240 cases is counted in a capture with track names shared
+
+- [x] T010 (reader: yes, third read) [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
+- [ ] T011 [US4] Research answers the question of R5: which path counts as "track names shared"
+- [ ] T012 [US4] The option in src/cli/studio/studio_toolsafety_inject.cpp with its checks and generated pages, by the answer to T011 (FR-011)
+- [ ] T013 [US4] The capture with track names shared in tests/r6/e34/fixtures/recorded-shared/<date>-<commit>/ (research R3), its counts reported as found, and its check in tests/r6/e34/test_e34.cpp (FR-011, SC-005)
+
+## Phase 7: Polish
+
+- [x] T014 (reader: yes, second read) The new files' rows in tests/fixtures/pins-manifest.json
+- [ ] T015 A build, and quickstart.md steps 1 to 3 green, log named here (SC-001; FR-012: the extended test tier before a release candidate)
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005; T003 → T006 → T007, T008; T009 after T008; T010 → T011 → T012 → T013; T014 after T002; T015 last.
+Nothing runs in parallel: the checks are in one file. Smallest useful part: phases 1 to 5 with T014 and T015. T011 to T013 wait for research.
