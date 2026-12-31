@@ -40,6 +40,12 @@ Autonomous run: each answer is a documented, reversible default chosen by the ag
 - Q: Which manifests get the two fields? → A: Every manifest the builder writes from a capture record, MG-302 and MG-609 alike; a capture record without the observed state (made before this feature) gives "not observed" with the reason "not recorded by this capture".
 - Q: Does the README the builder writes for MG-609 mention the new field? → A: Yes, one line: shot themes are the studio's own; the Windows contrast state of the run is recorded separately.
 
+### Session 2026-12-31
+
+- Research's four sentences of 2026-12-25 (ledger notes, outside read) are in FR-001, FR-004 and SC-001.
+- Q: Which names are Windows' own? → A: High Contrast Black, High Contrast White, High Contrast #1 and #2 (Windows 10 and 11), Aquatic, Desert, Dusk and Night sky (Windows 11), and the names of their theme files hcblack, hcwhite, hc1 and hc2. Letter case does not count; the name is written as Windows gives it. Any other name could be a person's own and becomes "custom" (default, can be undone).
+- Q: How are the reading rules tested without changing Windows? → A: The dry run asks them with fixed readings and reports a wrong answer as a tool error, which the plan check refuses (ux.screenshot_inventory_plan). A plan with the fields is checked like a manifest.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reviewer tells studio themes from the Windows contrast theme (Priority: P1)
@@ -71,10 +77,10 @@ refused; with the new rules removed, the planted cases are missed and the test f
 
 ### Functional Requirements
 
-- **FR-001**: Every capture record and every manifest built from it (MG-302 and MG-609) MUST carry the studio theme list and, as a separate field, the observed Windows contrast state (observed yes/no, on yes/no, scheme name or none, reading source, reason when not observed).
+- **FR-001**: Every capture record and every manifest built from it (MG-302 and MG-609) MUST carry the studio theme list and, as a separate field, the observed Windows contrast state (observed yes/no, on yes/no, scheme name or none, reading source, reason when not observed). The state is read before the first and after the last shot. When the two differ, observed is no, with the reason "the Windows contrast state changed during the run". The scheme is written only when contrast is on. A name that is not one of Windows' own is written as "custom".
 - **FR-002**: The manifest check MUST refuse a studio theme list other than exactly light, dark and high-contrast, a malformed observed state, or a manifest with only one of the two fields. Malformed means: not an object; observed not yes/no; source not one of the two names; when observed, on not yes/no or scheme neither a name nor none; when not observed, on or scheme not empty or the reason missing.
 - **FR-003**: A manifest without either field (recorded before this feature) MUST stay valid; no recorded manifest, PNG or README changes.
-- **FR-004**: The self-test MUST plant each refusal of FR-002 and fail when any is missed.
+- **FR-004**: The self-test MUST plant each refusal of FR-002 and fail when any is missed. The self-test's capture record has contrast on and the scheme "High Contrast Black"; the built manifest must hold exactly these values. A second capture without the field must give "not recorded by this capture". Planted faults: a builder that drops the captured value, and one that writes neither field.
 - **FR-005**: The capture tool MUST only read the Windows contrast state, never change it.
 
 ### Key Entities
@@ -86,7 +92,7 @@ refused; with the new rules removed, the planted cases are missed and the test f
 
 ### Measurable Outcomes
 
-- **SC-001**: The self-test detects all three new planted mix-ups (scenarios 2-4) and still detects every earlier defect (backlog.mg_3443.ac01).
+- **SC-001**: The self-test detects all three new planted mix-ups (scenarios 2-4) and still detects every earlier defect (backlog.mg_3443.ac01). backlog.mg_3443.ac01 passes only when the output names all three planted mix-ups as detected.
 - **SC-002**: With the new check rules removed, backlog.mg_3443.ac01 fails (the ledger's planted-out case).
 - **SC-003**: The current check of the recorded manifests (`governance.screenshot_inventory`) passes unchanged.
 
