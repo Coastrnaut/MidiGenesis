@@ -20,6 +20,19 @@ Read in the code, not reproduced.
 
 What a person loses: the unfinished plan of a branch, without a message. The text can be long and written by hand.
 
+## What is on main already (read 2026-12-31)
+
+`MainWindow::switchBranchInteractive` was mended since: it stores the typed text on the branch that is left, refuses the change when that fails, and
+fills the editor with the other branch's text (`tests/gui/test_branch_switch_song_text.cpp`). These rules stay as they are:
+
+- a text that the song refuses (too large) refuses the branch change;
+- a text typed in a read-only song stays in the editor at a branch change;
+- a text typed before a song without a plan text was opened stays in the editor.
+
+This feature adds what is still missing: showing a stored text writes nothing (an empty text was noted on a branch without one), what was found out
+about the text before goes with it, and opening a song that has a plan text no longer drops the text that was typed before. Where a sentence below
+says otherwise, this section wins.
+
 ## Clarifications
 
 ### Session 2026-12-23
@@ -55,7 +68,7 @@ A person writes a plan on `main`, tries another one on the branch "slow" and goe
 
 ### User Story 2 - Text that no song could take isn't lost and isn't mixed in (Priority: P2)
 
-A person types a plan before a song folder is open, or in a song that is read-only, and then opens a song or changes the branch.
+A person types a plan before a song folder is open and then opens a song that has a plan text of its own.
 
 **Why this priority**: it is rarer, but the text exists only in the window.
 
@@ -69,23 +82,23 @@ A person types a plan before a song folder is open, or in a song that is read-on
 
 ### Edge Cases
 
-- A text that the song refuses (too large, read-only) is text without a place and is offered after the change, for the branch it was typed on.
+- A text that the song refuses (too large): the branch change is refused with the reason, and the editor stays as it is. In a read-only song the text stays in the editor.
 - The song changes without a change of place (an edit, Undo, a background save): the editor, the caret, the selection and the editor's own undo steps stay.
 - The branch change is refused (the save of the old branch failed): the editor stays as it is.
 - After a branch change, Edit > Undo in the editor doesn't bring the other branch's text back into this one.
 - A project file without a song folder: as today, the editor isn't touched by opening another one.
-- A song that was just made from the music in the window ("New song" and the other ways that attach a folder): the text typed before is offered, not put in by itself.
+- A song that was just made from the music in the window ("New song" and the other ways that attach a folder): it has no plan text, so the text typed before stays in the editor.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: After a change of the song folder or the branch the editor MUST show the plan text stored there, and be empty when there is none.
+- **FR-001**: After a change of the branch the editor MUST show the plan text stored there, and be empty when there is none. After a song folder was opened it MUST show the plan text stored there; without one it stays as it is.
 - **FR-002**: Showing a stored text MUST write nothing: no draft, no version, no mark "unsaved".
 - **FR-003**: Text typed on a branch MUST be stored on that branch before another one is shown; when that fails the change is refused as today.
 - **FR-004**: The state of the text before (problems found, offered fixes, dry run, first press on Apply, undo steps of the editor) MUST NOT be usable on the text shown now.
 - **FR-005**: As long as song folder and branch stay the same, the studio MUST NOT fill the editor again.
-- **FR-006**: Text that no song took MUST be offered with one line and one button in the editor, never be put into a song by itself, and never be dropped while the window is open. The button swaps it with the text shown, which is offered in turn when it isn't empty.
+- **FR-006**: Text that a song's own text replaces at opening MUST be offered with one line and one button in the editor, never be put into a song by itself, and never be dropped while the window is open. The button swaps it with the text shown, which is offered in turn when it isn't empty.
 - **FR-007**: What the composer session takes from the editor MUST be the text shown for this branch; no wording that is sent changes.
 - **FR-008**: The guide MUST say that each branch keeps its own unfinished plan text.
 

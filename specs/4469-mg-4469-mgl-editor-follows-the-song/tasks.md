@@ -2,6 +2,9 @@
 
 **Input**: [plan.md](plan.md), [spec.md](spec.md), [contracts/words.md](contracts/words.md), [quickstart.md](quickstart.md)
 
+**2026-12-31**: read with spec.md, "What is on main already". T002, T003 and T005 are done by one step `showStored` that the window calls; T008 has the
+one case "no song" (the other two are rules of main with tests of their own). No box is ticked.
+
 ## Phase 1: Setup
 
 - [ ] T001 Write the red test `ac01` in `tests/gui/test_mgl_follows_branch.cpp` (new): the studio window, a song folder with `main` and "slow" and a plan text on each, change the branch by `switchBranchInteractive`, type one letter in the editor, change back; read both stored texts. It fails on today's code; keep the output for the report.
@@ -24,7 +27,7 @@
 **Goal**: such a text is offered, never lost or mixed in. **Independent test**: `backlog.mg_4469.ac06`.
 
 - [ ] T007 [US2] Remember whether the song took the text, put it aside at a change of place, line and button of [contracts/words.md](contracts/words.md) in `src/gui/mgl_editor.h` and `src/gui/mgl_editor.cpp`.
-- [ ] T008 [US2] Test `ac06` with its three cases (no song, read-only, too large) in `tests/gui/test_mgl_follows_branch.cpp`.
+- [ ] T008 [US2] Test `ac06` (no song) in `tests/gui/test_mgl_follows_branch.cpp`.
 
 ## Phase 5: Polish
 

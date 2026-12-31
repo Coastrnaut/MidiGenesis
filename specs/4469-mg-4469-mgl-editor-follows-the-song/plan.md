@@ -4,6 +4,12 @@
 
 **Input**: Feature specification from `specs/4469-mg-4469-mgl-editor-follows-the-song/spec.md`
 
+## Changed on 2026-12-31
+
+Main got its own way for the branch change (spec.md, "What is on main already"). So the editor doesn't follow the document's signal by itself: the
+window's two places that fill it (`switchBranchInteractive`, `afterSongAttached`) call one step, `MglEditorPanel::showStored(text)`. Points 2 and 6 below
+hold as written; points 1, 3 and 5 are replaced by this; point 4 holds for one text, the one that a song's own text replaced at opening.
+
 ## Summary
 
 The editor remembers which place (song folder and branch) its text belongs to and follows the document's signal for changes. At another place it puts aside text that no song took, then shows the text stored there without the step of typing. The one-time filling after opening a song goes away.
