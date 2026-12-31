@@ -5,6 +5,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Find the registered test that runs `midigenesis_ws restore` on a fixture archive (search the tests folders for "restore" with the ws command) and note its name in tasks.md; if none, the new test goes beside tests/core_standalone/workspace_restore_check.cpp
+  Answer (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d; box left open for a re-read): The registered test is `backlog.mg_4608.restore_counts_protected`; the counting itself is in `backlog.r8_262.ac01`.
 
 ## Phase 2: Foundational
 

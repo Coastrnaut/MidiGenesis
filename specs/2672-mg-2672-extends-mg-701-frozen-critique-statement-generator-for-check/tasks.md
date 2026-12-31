@@ -11,6 +11,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Create tests/core_standalone/mg2672_unlocated_critique_check.cpp printing `mg2672_unlocated_critique_check: OK`; register `backlog.r8_399.ac01` in tests/workspace/CMakeLists.txt beside `core.durable_critique_standalone` (PASS_REGULAR_EXPRESSION, TIMEOUT 300); add the name to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) if the core filter drops it and a reviewed entry to tests/r6/end_user_paths/honesty-reasons.json.
+  Note in place of the reviewed entry (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
 
 ## Phase 2: Foundational
 

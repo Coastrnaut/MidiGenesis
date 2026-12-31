@@ -22,6 +22,7 @@ touched areas: the orchestration and CLI studio suites (`core\.llm_song_plan.*`,
   queued in order, `mock = true`, no network) and an in-memory song workspace, as tests/core_standalone/refused_plan_check.cpp does;
   register `ai.repair_turn_record` in tests/refused_plan.cmake (mg_core, PASS_REGULAR_EXPRESSION "repair_turn_record_check: OK",
   TIMEOUT 300) and add its honesty entry to tests/r6/end_user_paths/honesty-reasons.json
+  Note in place of the honesty entry (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
 
 ## Phase 2: Foundational
 

@@ -39,6 +39,7 @@ Builds use `agent-ninja-release` through the build token; no core-release build 
 
 - [X] T011 [US3] Implement configure/build in scripts/experiments/evidence.py: build preset from the evidence build record (else windows-msvc-release), configure preset from the worktree's CMakePresets.json, targets from the record's `clis` (else midigenesis, midigenesis_studio_core), `cmd /c start /belownormal /wait /b cmake --build ... -j 8`, copy the Release folder to out/cleanroom/<id>/bin/release and pass `--bin-root`
 - [ ] T012 [US3] Open task (divergence, after MG-769): the real clean-room run on the evidence commit against the bundle of record, run by E26 (MG-825)
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB1.md, sha256 3330585a8f, block 1, read at cd0451833d; box left open for a re-read): T012 is MG-3895 (lead decision of 2026-12-22); not done here.
 
 ## Phase 6: Polish
 

@@ -25,8 +25,10 @@
 - [x] T007 (gate 32; night B3) [US1] In src/mgl/preview.cpp add, for cue plans only, `start_seconds`/`end_seconds` (3 decimals) per section and the `cue` object {seconds, end_seconds, tempo_bpm, bar}.
 - [x] T008 (gate 32; night B3) [US1] Add `/cue_seconds` to src/mgl/direction_effects.cpp like the `/arrange` entry.
 - [ ] T009 [US1] Register `mgl.cue.unreachable` in resources/mgl/diagnostics.json (stage time, severity error, rule cue) and the statement in docs/mgl/mgl-1.schema.json and docs/mgl/grammar/mgl-1.grammar.json (and docs/mgl/grammar/mgl-1.ebnf, see T011).
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): diagnostics.json registers it with stage "value", not "time".
 - [ ] T010 [US1] Write the check: compile the cue plan, export SMF with the existing writer, rebuild the tempo map from the file and assert the last section's end is within 1 ms of 42.5 s, bar counts unchanged, earlier sections' start/end times unchanged, one added tempo at bar 13; the no-cue plan's text, JSON, format, compiled SMF and inspect JSON equal the pre-feature goldens; the unreachable and before-start plans are refused with `mgl.cue.unreachable` naming the tempo and a bar count; the inner-tempo plan fits by rescaling only up to that change, and a variant whose later tempo makes the fit
   impossible is refused with `mgl.cue.unreachable`. Plant PF-1..PF-3, see each fail, revert.
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): Songs without CUE are held by core.r6_mgl_version_corpus and the cli.mgl_* goldens, not by this program.
 
 ## Phase 4: Polish
 

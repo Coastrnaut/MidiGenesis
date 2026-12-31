@@ -34,6 +34,7 @@
 - [x] T012 Register governance.r6_journal_{atomic,resume,torn_record,kill_points} in tests/r6/experiments.cmake (kill points TIMEOUT 1800 RUN_SERIAL)
 - [x] T013 [P] Document `--resume` in scripts/experiments/README.md and the evidence.py docstring
 - [ ] T014 Run the four tests plus the MG-786 and MG-791 tests; the run of record stays the only open item (divergence note)
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB1.md, sha256 3330585a8f, block 1, read at cd0451833d; box left open for a re-read and the CI run): The r6_journal_* tests are retired; evidence.run_all_stopped_* (MG-5368) take their place.
 
 ## Dependencies
 

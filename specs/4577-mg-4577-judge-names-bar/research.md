@@ -41,6 +41,7 @@
 - Research read the factory's prompts, briefs, cells, notes and review scripts and found no judge sentence in them. Open: studio windows, MCP tools and the
   rest of `src/ai`. **Decision**: a requirement with a test, and T001 stays.
 - **T001, by reading at f385cfb5a1**: no sentence of a finding names a bar; the five that give a place give clock times.
+- **The open part, closed by the test** (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB5.md, sha256 3fe5fcf194, list E, read at cd0451833d): The source files that read the judge's result, a song's record or a place are analysis/factory_judge.cpp, analysis/song_silence.cpp, cli/factory_post_cli.cpp and orchestration/factory_parity.cpp, factory_post.cpp, factory_rebuild.cpp, factory_reprove.cpp and factory_takes.cpp; none is in src/gui, src/mcp or src/ai. `core.mg4577.not_for_ai` keeps this list and turns red for a new one.
 - Readers of the judge's result, a song's record and the stored reasons:
 
 | Reader | What it takes | For whom |
