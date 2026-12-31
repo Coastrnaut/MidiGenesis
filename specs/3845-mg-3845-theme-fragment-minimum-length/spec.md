@@ -26,6 +26,15 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: Does the larger minimum also apply to inverted fragments? → A: Yes: the direct and the inverted search use the same
   minimum, so `inverted_fragmented` hits follow the same rule.
 
+### Session 2026-12-31
+
+Research's outside read of 2026-12-25 (group YHH) and ruling 374; its sentences are taken over.
+
+- Q: What is a fragment of a three-note theme? → A: none in version 2: two notes are a single interval, which turns up in any line.
+- Q: Which version 1 minimum does the change text name? → A: the one version 1 uses for the same caller, not a fixed 2.
+- Q: Who calls the report? → A: no command or tool yet. MG-3970 brings both, with version 2, and carries the six gaps of the converge
+  of 2026-12-24.
+
 ## What already exists
 
 - The theme search (MG-1480, report `midigenesis.theme_search_report.v1`) runs the MG-680 development detector over
@@ -70,7 +79,7 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 1. **Given** the MG-3046 song, **When** the version 1 report is made, **Then** it is the same JSON as before, with its
    fragment hits.
 2. **Given** a version 2 report, **When** it is read, **Then** its schema is `midigenesis.theme_search_report.v2` and it
-   names the change: the minimum fragment length used, the version 1 value (2) and the MG id.
+   names the change: the minimum fragment length used, version 1's value for the same caller (2 by default) and the MG id.
 
 ---
 
@@ -85,7 +94,8 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 
 ### Edge Cases
 
-- A theme of 2 or 3 notes: the minimum is never more than the theme length minus 1, and never less than the v1 minimum.
+- A theme of 2 or 3 notes has no fragments in version 2 (FR-001). A theme of 4 or more: the minimum is never more than the theme
+  length minus 1.
 - A caller asking for a larger minimum than the rule: the larger value wins.
 - Version 1 remains the default for existing callers; version 2 is chosen explicitly.
 - A report version other than 1 or 2 is refused with the error `development.bad_version`; nothing is searched.
@@ -96,9 +106,10 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 
 - **FR-001**: A version 2 theme report MUST count a fragment only when it holds at least
   max(3, ceil(3/4 of the theme's notes)) theme notes, capped at the theme's notes minus 1, and never fewer than the
-  caller's own minimum.
+  caller's own minimum. A theme of three notes or fewer has no fragments in version 2: the minimum equals the theme's length, and the
+  report says so.
 - **FR-002**: The version 2 report MUST carry the schema `midigenesis.theme_search_report.v2` and name the change (the
-  minimum used, the version 1 minimum 2, MG-3845).
+  minimum used, version 1's minimum for the same caller, MG-3845).
 - **FR-003**: The version 1 report and the MG-680 development report MUST stay byte-identical, and version 1 MUST stay
   the default.
 - **FR-004**: The check MUST show 0 hits in the six distractor spans in version 2, every planted fragment and every
@@ -122,4 +133,5 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 
 - The MG-3046 fixture (five-note theme, six distractors) is copied into the new check; the gated MG-3046 check is not
   changed.
-- No CLI or MCP command emits the theme report today, so only the library and its JSON change.
+- No CLI or MCP command emits the theme report today, so only the library and its JSON change. MG-3970 (after this one) gives a person
+  and an AI role the way in.

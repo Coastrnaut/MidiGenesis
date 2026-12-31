@@ -36,3 +36,12 @@ T002 before T003; T003 before T004..T007 (one file, sequential); T008 last.
 ## Implementation strategy
 
 MVP: T002, T003, T004. Then the v1 proof, the naming and the planted runs.
+
+## Phase 7: research's sentences of 2026-12-25 (built 2026-12-31 on feat/night-group-4)
+
+- [ ] T009 [US1] Rows {3,2,3} and {2,2,2} and the unrelated line D F A G B A C B against the theme C E G (version 1 has fragment hits, version
+  2 none) in tests/core_standalone/theme_fragment_minimum_check.cpp. Wrong program it catches: the cap n - 1 for three notes.
+- [ ] T010 [US2] The change text names the caller's minimum (7 on an eight-note theme) and says that a three-note theme has no fragments. Wrong
+  program it catches: a fixed "version 1: 2".
+- [ ] T011 `themeFragmentMinimumV2`, `ThemeSearchReport::callerMinFragmentNotes` and the change text in src/analysis/theme_search.cpp.
+- [ ] T012 Run the feature regex in a build. Generated lists to renew: none (no schema name, command or tool changes). Way in: MG-3970.
