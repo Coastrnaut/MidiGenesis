@@ -32,13 +32,13 @@ connections; no spend.
 
 - [ ] T003 [US1] In `freeTextLocalFirst`: assert the fresh settings folder stores `ProviderChoice::Offline` before the
   window opens (FR-003) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T004 [US1] Compose with AI; wait for `LocalModelOfferDialog`; assert `useButton()->isDefault()` and the Claude button
-  is not default; send Return to the dialog; assert the online offer is Connected with a non-remote LocalCompatible
+- [ ] T004 [US1] Compose with AI; wait for `LocalModelOfferDialog`; assert that the Claude button
+  is not default; send Return, then Esc: nothing is chosen (MG-4864, clarified 2026-12-30); press the button of the local model; assert the online offer is Connected with a non-remote LocalCompatible
   target (FR-001) in tests/gui/test_ai_connection_e2e.cpp
 - [ ] T005 [US1] Send the brief prompt through the AI song flow; assert the plan request reached the loopback stand-in,
   the second loopback stand-in got 0 requests and `models->calls == 0` (FR-002, SC-001) in tests/gui/test_ai_connection_e2e.cpp
-- [ ] T006 [US1] Script the loopback stand-in to answer HTTP 500 and trigger a second plan request; assert an announced
-  offline fallback (mode Fallback and the announcement text), no Claude target and `models->calls == 0` (FR-004) in
+- [ ] T006 [US1] Script the loopback stand-in to answer HTTP 500 and trigger a second plan request; assert `fallbackAnnounced()`,
+  no plan or offline song, the stored provider still the local model, one request only, and 0 Claude contacts (FR-004) in
   tests/gui/test_ai_connection_e2e.cpp
 - [ ] T007 [US1] Open a second window on a settings folder written with `ProviderChoice::Claude`; assert the stored choice
   reads back unchanged and `models->calls == 0` until the person acts (FR-005, SC-003) in tests/gui/test_ai_connection_e2e.cpp

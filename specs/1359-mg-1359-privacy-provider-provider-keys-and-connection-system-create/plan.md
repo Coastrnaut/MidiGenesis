@@ -16,7 +16,7 @@ connection end-to-end program, registered as `backlog.cap_0073.ac01_route_free_t
   loopback detection (MG-589, trigger `ai_accepted`) and opens the Claude dialog only when nothing is found
   (`onDetected`, line ~614) or when the person picks "Connect Claude instead" (`showOffer`, line ~626).
 - Local is the default button: `src/gui/ai_connection.cpp` `LocalModelOfferDialog` constructor (~line 561):
-  `use_->setDefault(true)`.
+  `use_->setDefault(true)`. (Since MG-4864 Cancel is the default button; see Clarifications 2026-12-30.)
 - New settings store offline: `include/midigenesis/qt/providersettings.h:50` `ProviderChoice provider = ProviderChoice::Offline`.
 - Proof today: `tests/gui/test_ai_connection_e2e.cpp:505` `localJourney` (ctest `test_ai_connection_e2e`) clicks the offered
   local button, then sends the brief prompt and checks the request reached the loopback mock only and
@@ -55,8 +55,8 @@ models
 The slot `freeTextLocalFirst` in `tests/gui/test_ai_connection_e2e.cpp`, built from `localJourney`'s set-up:
 
 1. Before the window opens: `storedSettings(d).provider` is Offline in the fresh folder (FR-003).
-2. Compose with AI; the `LocalModelOfferDialog` appears; `offer->useButton()->isDefault()` is true and the Claude button
-   is not default; pressing Return on the dialog chooses local (FR-001).
+2. Compose with AI; the `LocalModelOfferDialog` appears; the local model is offered and the Claude button
+   is not default; Return and Esc choose nothing; the button of the local model connects it (FR-001).
 3. The brief prompt is sent with the AI song flow: the loopback stand-in gets the plan request; the second loopback
    stand-in gets nothing; `models->calls == 0` (FR-002, SC-001).
 4. A second plan request with the loopback stand-in scripted to fail (HTTP 500): the flow announces the offline fallback

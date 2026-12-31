@@ -32,6 +32,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <tuple>
 
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
@@ -51,6 +52,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/providersettings.h"
@@ -219,6 +221,12 @@ QWidget* tab(MainWindow& w, const char* id) {
         if (tabs->widget(i)->property("mgTab").toString() == QLatin1String(id)) return tabs->widget(i);
     return nullptr;
 }
+template <class T>
+T* visibleNow(QObject* root) {  // a visible one, without waiting
+    for (auto* c : root->findChildren<T*>())
+        if (c->isVisible()) return c;
+    return nullptr;
+}
 void settle() {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
@@ -251,6 +259,7 @@ private slots:
     void claudeJourney();
     void claudeFailureFallsBackOffline();
     void localJourney();
+    void freeTextLocalFirst();  // MG-1359
     void anotherRecipientIsShownFirst();
     void localFailureOffersClaudeOnce();
     void sharedRouteWaitsWhileSavingFails();  // MG-4707 FR-002
@@ -608,6 +617,129 @@ void TestAiConnectionE2e::localJourney() {
         QVERIFY(!records.back().mockAdapter);  // the real OpenAI-compatible adapter, talking to the MOCK server
     }
     qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
+}
+
+// MG-1359: with a model on this computer and Claude both at hand, the song description sent from the song page goes to the model on
+// this computer unless the person chooses Claude. Enter in the question chooses nothing (MG-4864), and never Claude. After a failure
+// of the local server nothing goes to Claude and no offline song is made before the person asks for it.
+void TestAiConnectionE2e::freeTextLocalFirst() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer lm;  // MOCK loopback "LM Studio" on a random port
+    auto claude = std::make_shared<RecordingMock>(exampleMgl());
+    auto models = std::make_shared<MockModels>();
+    const auto plans = [&lm] {
+        int n = 0;
+        for (const QByteArray& r : lm.requests) n += requestLine(r).startsWith("POST /v1/chat/completions ") ? 1 : 0;
+        return n;
+    };
+    QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::Offline));  // FR-003: a new settings file
+    MainWindow w(opts(d, "first.mgworkspace", store));
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn);
+    conn->setLocalLookAsk([] { return true; });  // MG-2576: the person allows the look for a local model
+    conn->setDetectPorts({port(lm)});
+    conn->setModelsPortFactory([models] { return models; });
+    // Claude is at hand: a key and a recorded consent. Only the person's choice is missing.
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = kFakeKey;
+    qt::ProviderSettings cloud;
+    cloud.provider = qt::ProviderChoice::Claude;
+    cloud.claudeModel = "claude-opus-mock-8";
+    w.consentStore().grant(qt::consentRequestFor(cloud), qt::ConsentScope::Persistent);
+    w.providerFactory().setAdapterBuilder([claude](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
+        if (s.kind == ai::ProviderKind::LocalCompatible && s.local) return std::make_unique<qt::OpenAiCompatibleProvider>(*s.local);
+        return std::make_unique<Forwarder>(claude);
+    });
+    const auto cloudUntouched = [&] { return claude->calls() == 0 && models->calls.load() == 0; };
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    StartScreenDialog* s = w.studioShell()->openStartScreen();
+
+    // The local model is offered first, and neither Enter nor Esc is an answer.
+    for (const Qt::Key key : {Qt::Key_Return, Qt::Key_Escape}) {
+        lm.script = {reply(200, kLoadedV1)};
+        s->composeAiButton()->click();
+        QPointer<LocalModelOfferDialog> offer = waitForChild<LocalModelOfferDialog>(&w);
+        QVERIFY2(offer, "the model on this computer is offered first");
+        QVERIFY(!visibleNow<ConnectClaudeDialog>(&w));
+        QVERIFY(offer->useButton()->text().contains("Mock Local 27B"));
+        QVERIFY2(!offer->claudeButton()->isDefault() && !offer->claudeButton()->autoDefault(), "Enter would choose Claude");
+        QTest::keyClick(offer.data(), key);
+        QTRY_VERIFY(!offer || !offer->isVisible());
+        settle();
+        QVERIFY(!visibleNow<ConnectClaudeDialog>(&w));
+        QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::Offline));
+        QCOMPARE(plans(), 0);
+        QVERIFY(cloudUntouched());
+    }
+
+    // The person takes the model on this computer; the song description goes there and nowhere else.
+    lm.script = {reply(200, kLoadedV1), reply(200, chatCompletion(exampleMgl()))};
+    lm.status = 500;
+    lm.reason = "Internal Server Error";
+    lm.body = R"({"error":{"message":"planted failure, mock"}})";  // everything after the first plan
+    s->composeAiButton()->click();
+    auto* offer = waitForChild<LocalModelOfferDialog>(&w);
+    QVERIFY(offer);
+    offer->useButton()->click();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(w.studioShell()->onlineOffer().target()->kind, ai::ProviderKind::LocalCompatible);
+    QVERIFY(!w.studioShell()->onlineOffer().target()->remote);
+    auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+    composer::SongBrief brief;
+    brief.prompt = "A slow ambient piece with soft pads.";
+    briefTab->setBrief(brief);
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
+    settle();
+    QVERIFY2(flow->step() == composer::AiFlowStep::Review, qPrintable(flow->statusText()));
+    QCOMPARE(plans(), 1);
+    QVERIFY(lm.requests.last().contains("soft pads"));
+    QVERIFY(cloudUntouched());
+
+    // The local server answers HTTP 500 to the second plan request: said, not sent again, not sent elsewhere, nothing made offline.
+    brief.prompt = "A quiet ending for two pianos.";
+    briefTab->setBrief(brief);
+    QVERIFY2(flow->askForPlan(), qPrintable(flow->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
+    settle();
+    QVERIFY2(flow->fallbackAnnounced(), qPrintable(flow->statusText()));
+    QVERIFY(!flow->proposal().has_value());
+    QVERIFY(flow->step() != composer::AiFlowStep::Review && flow->step() != composer::AiFlowStep::Generate);
+    QCOMPARE(plans(), 2);
+    QVERIFY(lm.requests.last().contains("two pianos"));
+    QVERIFY(cloudUntouched());
+    QCOMPARE(int(storedSettings(d).provider), int(qt::ProviderChoice::LocalCompatible));
+
+    // FR-005: a Claude that the person chose earlier stays the stored choice, unchanged, and opening the window contacts nobody.
+    QTemporaryDir earlier;
+    const auto stored = [&earlier] {
+        QSettings f(earlier.filePath("settings.ini"), QSettings::IniFormat);
+        const auto ps = qt::loadProviderSettings(f);
+        return std::make_tuple(int(ps.provider), ps.claudeModel, ps.localEndpoint, ps.localModel, ps.loopbackConsent, ps.limits.maxOutputTokens);
+    };
+    {
+        QSettings f(earlier.filePath("settings.ini"), QSettings::IniFormat);
+        cloud.localEndpoint = "http://127.0.0.1:1/v1";
+        cloud.localModel = "test/mock-local-27b";
+        qt::saveProviderSettings(f, cloud);
+    }
+    const auto before = stored();
+    QCOMPARE(std::get<0>(before), int(qt::ProviderChoice::Claude));
+    {
+        MainWindow second(opts(earlier, "earlier.mgworkspace", store));
+        StudioAiConnection* c2 = findStudioAiConnection(&second);
+        QVERIFY(c2);
+        c2->setModelsPortFactory([models] { return models; });
+        second.providerFactory().setAdapterBuilder([claude](const qt::AdapterSpec&) { return std::make_unique<Forwarder>(claude); });
+        second.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&second));
+        settle();
+        QVERIFY(cloudUntouched());
+    }
+    QVERIFY2(stored() == before, "a stored choice of Claude changed");
 }
 
 // ---- MG-1291 ----

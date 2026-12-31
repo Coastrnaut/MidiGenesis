@@ -37,4 +37,8 @@ endif()
 # Starts studio windows over on-disk song workspaces.
 if(TEST test_ai_connection_e2e)
     set_tests_properties(test_ai_connection_e2e PROPERTIES TIMEOUT 300)
+    # MG-1359 (CAP-0073 AC-1): the song description goes to the model on this computer unless the person chooses Claude.
+    add_test(NAME backlog.cap_0073.ac01_route_free_text_request_local_model_ COMMAND mg_studio_tests test_ai_connection_e2e freeTextLocalFirst)
+    set_tests_properties(backlog.cap_0073.ac01_route_free_text_request_local_model_ PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

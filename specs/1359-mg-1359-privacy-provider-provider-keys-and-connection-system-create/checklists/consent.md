@@ -16,7 +16,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Requirement Clarity
 
-- [x] CHK005 - Is "default choice" defined so a test can tell it apart (the Enter button)? [Clarity, Spec §Key Entities, §FR-001] (met: Key Entities: the button taken on Enter; FR-001)
+- [ ] CHK005 - Is "default choice" defined so a test can tell it apart (the Enter button)? [Clarity, Spec §Key Entities, §FR-001] (met: Key Entities: the button taken on Enter; FR-001) To judge again: the spec changed on 2026-12-30, the term is "offered first")
 - [x] CHK006 - Is "found" defined by the existing detection rule (embedding models excluded)? [Clarity, Spec §Clarifications] (met: Clarifications Q2: MG-589 detection, embedding models excluded)
 
 ## Requirement Consistency
