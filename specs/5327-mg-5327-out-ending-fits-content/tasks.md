@@ -32,14 +32,14 @@ None.
 **Independent test**: `cli.midi_over_song`, `cli.output_never_input`
 
 - [x] T007 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d, with reads-5326-5327.md; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.midi_over_song no. 4413 Passed) In `tests/cli/midi_over_song.cmake`: `--out new.mid`, over an older MIDI file, `new.dat`, `shape --out new.mgproj` over a project (with its `.bak`) and `generate --read-back --out x.mgproj` run as before (FR-006)
-- [ ] T008 [US3] Run the earlier tests of the 13 commands (SC-003): the area tests of tests/cli, log noted in plan.md "Results"
+- [x] T008 [US3] (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: the area tests Passed, log noted) Run the earlier tests of the 13 commands (SC-003): the area tests of tests/cli, log noted in plan.md "Results"
 
 ## Phase 6: Polish
 
 - [x] T009 [P] (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d, with reads-5326-5327.md) `docs/cli/README.md`, "Existing files": name the refusal (FR-007); new words into closeout/words-g17.md for the owner's yes
 - [ ] T010 Planted fault SC-001: the question is left out of `src/cli/main.cpp`; `cli.midi_over_song` turns red (waits for the owner's yes on plants)
 - [ ] T011 Planted fault SC-002: only the ending is judged in `src/core/output_files.cpp`; `core.output_files` and `cli.midi_over_song` turn red (waits likewise)
-- [ ] T012 Run quickstart.md and note the log in plan.md "Results"
+- [x] T012 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, last section, sha256 6197395896, read at 2a09e6ba67; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.midi_over_song no. 4413 Passed) Run quickstart.md and note the log in plan.md "Results"
 
 ## Dependencies
 
