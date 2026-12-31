@@ -159,7 +159,7 @@ struct Call {
     bool planted;  // the answer holds a planted name
     std::vector<std::pair<std::string, Json>> more;
 };
-Composition planted(int lastPitch) {
+Composition planted(int lastPitch, const std::string& motif = {}) {
     Composition c;
     c.title = "PLANT title";
     Track t;
@@ -175,6 +175,11 @@ Composition planted(int lastPitch) {
         t.notes.push_back(n);
     }
     c.tracks.push_back(t);
+    if (!motif.empty()) {
+        MotifDef m;
+        m.id = motif;
+        c.motifs.push_back(m);
+    }
     return c;
 }
 bool commitOn(ws::WorkspaceService& svc, const std::string& branch, const Composition& c) {
@@ -268,7 +273,7 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"score.sections", true, true, {}},
         {"score.motifs", true, true, {}},
         {"score.form", true, true, {}},
-        {"arrangement.sections", true, true, {}},
+        {"arrangement.sections", false, true, {{"spec", Json("PLANTpart:8:0.5:DB")}}},
         {"arrangement.roles", true, true, {}},
         {"arrangement.density", true, true, {}},
         {"evaluate.metrics", true, false, {}},
@@ -323,9 +328,9 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
                             {"revisions", Json(JsonArray{Json(JsonObject{{"bar", Json(2)}, {"chords", Json(JsonArray{Json("Dm")})}})})}}));
     {
         ws::MemoryWorkspaceStore store;
-        auto svc = ws::WorkspaceService::create(store, "song").take();
+        auto svc = ws::WorkspaceService::create(store, "PLANT song").take();
         const bool made = commitOn(svc, "main", planted(43)) && svc.createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok() &&
-                          commitOn(svc, "idea", planted(45));
+                          commitOn(svc, "idea", planted(45, "PLANTmotif"))  /* the merge names the motif it takes */;
         check(made, "the planted song isn't stored");
         Server w(svc);
         real(w, "song.info", Json::object());
