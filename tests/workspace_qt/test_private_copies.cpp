@@ -7,6 +7,8 @@
 //   history_original  a damaged original proves nothing about a copy, also after the person opened it
 //   history_restored  a copy of a song that was opened like this isn't open itself
 //   history_cut       events that can be read only up to a point count as a damaged record
+//   salvaged          a salvaged song is closed until the person opens it, also when its marked version was lost; marks that were kept hold after that
+//   no_identity       a restored song without an identity fails and leaves nothing, because nobody would find its closing
 //   command           midigenesis_ws restore says each of these on standard error
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -18,6 +20,7 @@
 #include <cstdlib>
 #include <string>
 
+#include "../core_standalone/pass_through_reader.h"
 #include "../core_standalone/private_canary.h"
 #include "../core_standalone/private_closed_copy.h"
 #include "../gui/mg5313_records.h"
@@ -31,6 +34,7 @@
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/restore.h"
+#include "midigenesis/workspace/salvage_restore.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
@@ -112,6 +116,30 @@ bool openedByThePerson(const QString& folder) {
     }
     return !marksIn(folder).any();
 }
+
+// A store whose song loses its identity after the first look (WorkspaceService::open), as when the file is damaged in between.
+class NamelessReader final : public PassThroughReader {
+public:
+    mg::Result<std::optional<WorkspaceRecord>> workspace() override { return std::optional<WorkspaceRecord>(); }
+};
+class NamelessStore final : public WorkspaceStore {
+public:
+    NamelessStore(std::unique_ptr<WorkspaceStore> store, int* looks) : in_(std::move(store)), looks_(looks) {}
+    mg::Result<std::unique_ptr<StoreReader>> read() override {
+        auto r = in_->read();
+        if (!r.ok() || ++*looks_ == 1) return r;
+        auto nameless = std::make_unique<NamelessReader>();
+        nameless->in = std::move(r).take();
+        return std::unique_ptr<StoreReader>(std::move(nameless));
+    }
+    mg::Result<std::unique_ptr<StoreTransaction>> write() override { return in_->write(); }
+    bool readOnly() const override { return in_->readOnly(); }
+    mg::Result<std::vector<std::string>> integrityProblems() override { return in_->integrityProblems(); }
+
+private:
+    std::unique_ptr<WorkspaceStore> in_;
+    int* looks_;
+};
 
 }  // namespace
 
@@ -344,6 +372,46 @@ private slots:
         auto o = WorkspaceService::open(*other.value());
         QVERIFY(o.ok() && !o->takePrivateMarksOf(*store.value(), Actor::user()).ok());
         QVERIFY(list.putBack() && closed(s->presentPrivateMarks().marks));
+    }
+
+    // `workspace.salvaged` isn't in knownSongEvent on purpose: what was lost may have been marked.
+    void salvaged() {
+        for (const bool lost : {true, false}) {
+            Yard y;
+            QVERIFY(y.make());
+            if (lost) {  // the only marked version is the newest one
+                bool ok = false;
+                pc::onSongFile(databaseIn(y.song), QStringLiteral("UPDATE blobs SET data = zeroblob(size) WHERE hash = (SELECT envelope_hash FROM revisions ORDER BY sequence DESC LIMIT 1)"), &ok);
+                QVERIFY(ok);
+            }
+            const QString folder = y.d.filePath("salvaged");
+            const auto report = salvageAsNewWorkspace(databaseIn(y.song), folder.toStdString(), kDatabaseFileName, sqliteStoreOpener());
+            QVERIFY2(report.ok(), report.ok() ? "" : report.error().message.c_str());
+            QCOMPARE(report->lost, std::size_t(lost ? 1 : 0));
+            const auto now = marksIn(folder);
+            const auto no = mg::ai::privateRefusal(now);
+            QVERIFY(now.damagedHistory && no && no->message.find(pc::kDamagedWords) != std::string::npos && no->message.find("Open to AI") != std::string::npos);
+            QCOMPARE(now.marks.size(), std::size_t(lost ? 0 : 1));
+            QCOMPARE(openedByThePerson(folder), lost);
+            const auto after = marksIn(folder);  // opened again: the step holds, and so does a mark that was kept
+            QVERIFY(!after.damagedHistory && mg::trackHasPrivatePart(after, pc::song().tracks[2].id) == !lost);
+        }
+    }
+
+    void no_identity() {
+        Yard y;
+        QVERIFY(y.make());
+        int looks = 0;
+        const StoreOpener open = [&looks](const std::string& path, bool readOnly) -> mg::Result<std::unique_ptr<WorkspaceStore>> {
+            auto store = sqliteStoreOpener()(path, readOnly);
+            if (!store.ok() || path.find(".restoring-") == std::string::npos) return store;
+            return std::unique_ptr<WorkspaceStore>(std::make_unique<NamelessStore>(std::move(store).take(), &looks));
+        };
+        const auto made = restoreCopyAsNewWorkspace(y.backup.toStdString(), y.d.filePath("copy").toStdString(), kDatabaseFileName, open);
+        QVERIFY(looks >= 2);  // the song had its identity when it was opened, and none afterwards
+        QVERIFY(!made.ok());
+        QCOMPARE(made.error().code, std::string("ws.backup.integrity"));
+        QCOMPARE(QDir(y.d.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot), QStringList{"song"});
     }
 
     void command() {

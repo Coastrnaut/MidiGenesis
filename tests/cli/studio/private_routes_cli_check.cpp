@@ -1,7 +1,8 @@
 // MG-4338, routes 8 and 9: the studio's command line. The command runs in process over a song in memory; the local model is a stand-in
 // that keeps what it gets, the other provider is a scripted mock. A song with a private mark (parts, whole, unreadable) sends nothing,
 // saves nothing and asks for no consent; the same command on the unmarked song reaches the stand-in.
-// Cases: r8_critique r9_plan_file; both take a folder for their files.
+// form_review (MG-4340, MG-2376): the changed plan of a marked song carries the private line.
+// Cases: r8_critique r9_plan_file form_review; all take a folder for their files.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <filesystem>
@@ -20,6 +21,8 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
@@ -211,6 +214,54 @@ int planFile(const fs::path& dir) {
     return 0;
 }
 
+// MG-4340: `analyze form-review --open-end` gives a plan text of the song. Whoever stores it as a file hands it on, so it says that the song is private.
+int formReview() {
+    const auto parsed = mg::mgl::parseText("MGL 1\nCOMPOSITION \"Open prechorus\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                                           "SECTION verse 4 BARS { ENERGY 0.5; HARMONY vp }\nSECTION prechorus 4 BARS { ENERGY 0.6; HARMONY vp }\n"
+                                           "SECTION chorus 4 BARS { ENERGY 0.8; HARMONY ch }\nHARMONY vp { I | vi | IV | I }\nHARMONY ch { IV | V | vi | I }\n"
+                                           "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\nTRACK BASS { ENGINE bass_octave; ROLE bass; REGISTER E1..E3 }\n");
+    CHECK(parsed.ok());
+    mg::mgl::CompileOptions options;
+    options.seed = 1;
+    const auto compiled = mg::mgl::compile(*parsed.document, options);
+    CHECK(compiled.ok());
+    const mg::mgl::Project project{*parsed.document, *compiled.composition};
+    const auto planOf = [](Yard& y) {
+        const auto r = y.run({"studio", "analyze", "form-review", "--project", "p", "--open-end", "prechorus"});
+        if (r.code != 0) std::fprintf(stderr, "form-review: exit %d %s\n", r.code, r.out.substr(0, 700).c_str());
+        return r.code == 0 ? r.env["result"]["open_end"]["plan_mgl"].asString() : std::string();
+    };
+    std::string open;
+    for (const char* state : {"open", "marked", "marked_elsewhere", "closed_copy"}) {
+        const std::string is = state;
+        mg::mgl::Project p = project;
+        if (is == "marked") CHECK(mg::setPrivateMarks(p.score, {pc::trackMark(p.score, 0)}).ok());
+        Yard y(p.score);
+        auto svc = ws::WorkspaceService::open(*y.store);
+        CHECK(svc.ok());
+        ws::ChangeRequest req{"main", svc->snapshot("main").value().token.str(), ws::envelopeFromProject(p).value(), ws::ChangeKind::MglCompile, "plan", "song", {}};
+        CHECK(svc->commit(req, ws::Actor::user()).ok());
+        if (is == "marked_elsewhere") {  // the reviewed branch has no mark of its own
+            CHECK(svc->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+            auto other = ws::envelopeFromScore(p.score).value();
+            CHECK(mg::setPrivateMarks(other.score, {pc::trackMark(p.score, 0)}).ok());
+            CHECK(svc->commit({"Other", svc->snapshot("Other").value().token.str(), other, ws::ChangeKind::ManualEdit, "mark", "song", {}}, ws::Actor::user()).ok());
+            CHECK(!mg::hasPrivateMarks(svc->snapshot("main")->envelope.score));
+        }
+        CHECK(is != "closed_copy" || pc::closeAsRestoredCopy(*y.store));
+        const std::string plan = planOf(y);
+        CHECK(!plan.empty());
+        if (is == "open") {
+            CHECK(!mg::isPrivateText(plan));
+            open = plan;
+            continue;
+        }
+        if (plan != mg::withPrivateLine(open)) std::fprintf(stderr, "%s: the plan has no private line, or is another plan\n", state);
+        CHECK(plan == mg::withPrivateLine(open));
+    }
+    return 0;
+}
+
 // MG-4340: the built `midigenesis` program, run as a person runs it (exit code and standard error; standard output is dropped).
 struct Exe {
     int code = -1;
@@ -292,8 +343,8 @@ int exported(const fs::path& dir, const std::string& exe) {
 
 MG_TEST_MAIN_ARGS(private_routes_cli_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
-    if (argc < 3 || (which != "r8_critique" && which != "r9_plan_file" && which != "export")) {
-        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file|export FOLDER [MIDIGENESIS]\n");
+    if (argc < 3 || (which != "r8_critique" && which != "r9_plan_file" && which != "form_review" && which != "export")) {
+        std::fprintf(stderr, "usage: private_routes_cli_check r8_critique|r9_plan_file|form_review|export FOLDER [MIDIGENESIS]\n");
         return 2;
     }
     const fs::path dir = mg::pathFromUtf8(argv[2]);
@@ -301,7 +352,7 @@ MG_TEST_MAIN_ARGS(private_routes_cli_check, int argc, char** argv) {
     fs::remove_all(dir, ec);
     fs::create_directories(dir);
     const std::string exe = argc > 3 ? argv[3] : "";
-    if (which == "r8_critique" ? critique(dir) : which == "export" ? exported(dir, exe) : planFile(dir)) return 1;
+    if (which == "r8_critique" ? critique(dir) : which == "export" ? exported(dir, exe) : which == "form_review" ? formReview() : planFile(dir)) return 1;
     std::printf("private_routes_cli_check %s: OK\n", which.c_str());
     return 0;
 }
