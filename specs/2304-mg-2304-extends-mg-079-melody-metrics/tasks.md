@@ -22,6 +22,7 @@
 ## Phase 2: User Story 1 - plan change audition (P1)
 
 - [ ] T004 [US1] Write tests/cli/studio/mg2304/mg2304_plan_diff.cmake: import steps.mgl with `plan apply --seed 7`; `plan diff --mgl steps.mgl --seed 7 --melody-metrics --json` gives every delta 0; `plan diff --mgl leaps.mgl --seed 7 --melody-metrics` gives `melody.stepwise_ratio` after < before; rows are exactly the registry's melody-category ids in order (a fixed list in the script copied from the registry's melody-category entries; a registry change that alters it fails the test on purpose); without the flag the output equals a stored golden of today's diff (PF-1, PF-2).
+  Note (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): Without the flag the result is compared with the flagged one without its block, not with a stored golden; cli.r6_studio_plan holds the stored one.
 - [ ] T005 [US1] In src/cli/studio/studio_plan.cpp `cmdPlanDiff` (line 316): when `inv.params["melody_metrics"].asBool()`, compute `analysis::computeSymbolicMetrics(head->envelope.score)` and of `p->proposed.score`, keep values whose `analysis::findMetricSpec(id)->category == MetricCategory::Melody`, and write `out["melody_metrics"]` = {seed, rows[{metric, before, after, delta, unknown_before, unknown_after}]} ("delta number|null (after - before; null when either side is unknown)"); add the flag to the diff params schema and the block as optional in `diffOutput` (line 482).
 
 ## Phase 3: User Story 3 - restricted screen (P1)
