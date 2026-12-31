@@ -70,7 +70,7 @@ A musician adds, removes or moves parts. The other parts keep their notes and no
 - A plan with errors: the line is shown when the plan can be read, because the names are known; what the errors block stays blocked. A text that can't be read as a plan gives no line.
 - An empty song has no names that could be missing: no line.
 - Long or strange names from an imported file are shown as plain text, never as formatting.
-- The song changes in another window: the line is made anew with the next preview, and in the workbench at once.
+- The song changes in another window: the line is made anew with the next preview, and in the workbench about 300 ms later.
 - A line that is shown never asks a question and never blocks: the person decides by pressing the button or not.
 
 ## Requirements *(mandatory)*

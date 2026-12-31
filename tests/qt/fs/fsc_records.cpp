@@ -1020,14 +1020,27 @@ void TestFscRecords::indexFailureNamesSong() {
         while (it.hasNext()) found << it.next();
         return found.size() == 1 ? found.front() : QString();
     };
+    // A run without a failure: how many requests it sends, and the bytes of its song.
+    const QString whole = fresh("whole");
+    int wanted = 0;
+    {
+        const HookGuard counting([&wanted](int) { ++wanted; });
+        QCOMPARE(run(localMock(whole, "plan_only", "window_ok", twoKeys())), 0);
+    }
+    const QByteArray song = readBytes(only(songsRoot(whole), "*.mid"));
+    QVERIFY(wanted > 0 && song.startsWith("MThd"));
     struct Case { const char* event; Fault fault; const char* code; };
     for (const Case& c : {Case{"song", Fault::DiskFull, "io.disk_full"}, Case{"song", Fault::Open, "io.open"}, Case{"song", Fault::ShortWrite, "io.write"},
                           Case{"source", Fault::DiskFull, "io.disk_full"}}) {
         const QByteArray name = QByteArray(c.event) + " " + c.code;
         const bool songRow = QByteArray(c.event) == "song";
         const QString out = fresh("index"), printed = fresh("printed");
-        int code = -1;
+        int code = -1, sent = 0, late = 0;  // late: requests after the song's file is there, so after the failure too
         {
+            const HookGuard counting([&](int) {
+                ++sent;
+                if (QDirIterator(songsRoot(out), {"*.mid"}, QDir::Files, QDirIterator::Subdirectories).hasNext()) ++late;
+            });
             const PlantedFault planted("index.csv", c.event, c.fault);
             const mgtest::PrintedText capture(printed.toStdString());
             code = run(localMock(out, "plan_only", "window_ok", twoKeys()));
@@ -1035,7 +1048,9 @@ void TestFscRecords::indexFailureNamesSong() {
         const QByteArray text = readBytes(printed);
         QVERIFY2(code == 3, (name + ": " + text).constData());
         const QString mid = only(songsRoot(out), "*.mid"), records = only(songsRoot(out), "*.records.json");
-        QVERIFY2(!mid.isEmpty() && readBytes(mid).startsWith("MThd"), name.constData());
+        QVERIFY2(!mid.isEmpty() && readBytes(mid) == song, name.constData());
+        QCOMPARE(late, 0);
+        QCOMPARE(sent, wanted);
         QVERIFY2(only(songsRoot(out), "*.mgproj").size() > 0 && records.isEmpty() == songRow, name.constData());
         const QString named = songRow ? mid : records;
         const QByteArray place = (QFileInfo(named).dir().dirName() + "/" + QFileInfo(named).fileName()).toUtf8();

@@ -126,6 +126,7 @@ void TestComposerWorkbench::renamedPartBeforeLoad() {
     QTemporaryDir d;
     MainWindow w(opts(d));
     auto* bench = w.composerWorkbench();
+    const State first = stateOf(*w.document());
     QVERIFY(bench->loadPlanText(plan({"DRUMS", "BASS"}), 1));
     auto* input = bench->findChild<QPlainTextEdit*>("wbPlanInput");
     auto* line = bench->findChild<QLabel*>("wbRenamedParts");
@@ -159,6 +160,11 @@ void TestComposerWorkbench::renamedPartBeforeLoad() {
     QTRY_VERIFY_WITH_TIMEOUT(!line->isHidden(), 3000);
     bench->findChild<QPushButton*>("wbLoadPlan")->click();
     QTRY_VERIFY_WITH_TIMEOUT(line->isHidden(), 3000);
+    // The line made no step of its own: the first Undo takes the new plan back, the second the plan before it.
+    w.document()->undo();
+    QCOMPARE(stateOf(*w.document()).json, before.json);
+    w.document()->undo();
+    QCOMPARE(stateOf(*w.document()).json, first.json);
 }
 
 void TestComposerWorkbench::dockAndAccessibility() {
