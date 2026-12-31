@@ -117,4 +117,5 @@ Every way of running role tasks side by side checks them first, also one that is
 - MG-1259's folder stays as it is; its scheduled route keeps its own check and its order of refusals.
 - A plan text can't cause a pair in the realisation: two parts of one name are already refused as an error of the plan. The check guards the
   route against a later change of the program.
+- The realisation makes a second run with one task for the whole song. A run with one task can't have a pair, so nothing is planted there.
 - The realisation of a plan has no command or window today. It runs offline only and is covered because it is one of the routes.
