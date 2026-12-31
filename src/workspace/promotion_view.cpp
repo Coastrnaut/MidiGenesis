@@ -79,6 +79,7 @@ void compareWithTarget(WorkspaceService& service, const PromotionRequest& reques
         return;
     }
     out.targetCompared = true;
+    out.mayBeIncomplete = !merge.earlierPartial.empty() || !merge.unclear.empty();
     for (const MergeConflict& c : merge.conflicts) {
         ConflictingEdit e{c.kind, c.identity, c.reason, std::nullopt, std::nullopt};
         if (c.kind == MergeItemKind::Note) {

@@ -62,6 +62,9 @@ struct PromotionPreview {
     std::vector<ConflictingEdit> conflicts;  // MG-3025: with a target, the conflicts of stagePromotion in its order
     bool targetCompared = false;             // MG-3025: staging answered, also when there was nothing to take
     std::string conflictsUnknown;            // MG-3025: the code of a staging that failed; `conflicts` then says nothing
+    // MG-5379: the promotion also takes, or asks about, what a limited merge by an older program left behind without a record. `notes` and
+    // `otherChanges` count from the last shared version and can lack it.
+    bool mayBeIncomplete = false;
     std::size_t count(DiffKind k) const;
     std::string text() const;
     std::string detailText() const;  // MG-3025: one line for each changed note, then for each conflict
