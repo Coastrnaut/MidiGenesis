@@ -87,7 +87,12 @@ A campaign can be stopped and resumed (`campaign.cpp:500`, `staged_campaign.cpp:
 
 May change: `r1-3b32b7f5…` and `r1-9cd04806…` of `core.engine_that_played` (one plan patch each; the first run decides). Expected to stay:
 the song hashes with 0 rounds beyond the change of MG-5403, `core.mcp_propose_candidate` (tool descriptions), `draft_review` (old rounds).
-Values that depend on the text of a patch (`patch_hash` of a new round) change, because the text names the rule; no test pins one.
+Values that depend on the text of a patch (`patch_hash` of a new round) change, because the text names the rule. One test pins such a text, found in gate 39:
+
+| Test | Old value | New value | Why |
+|---|---|---|---|
+| `core.melody_guards`, search with `guards:false` | `997c5f9045819cb2` | `023c9bb8bf653b42` | the answer holds the patch of each of its two stored candidates; their four `regenerate_phrase` steps now name `early_notes` 1. No note changes: without that field the old value comes back exactly, and it covers the revision (hash of plan and notes) of both candidates and the values of every song tried. With the rule left out in the program (a trial, not kept) the old value came back too. The test checks both values. |
+
 The evolution adds: `evo.evolve_small` in `tests/fixtures/regression/library_v7.txt`, if a step of that run writes at a bar line with an early
 note, and with it `evolve_small` `b899306b…` in `tests/regression/benchmarks/perf-baseline-v1.json:68` (the same run). The patch help adds: four lines of `tests/fixtures/mcp/interop/tools.catalog.txt` and four of the tool census. The ten values of
 `r7_campaign_identity_check` stay, because the test now starts from a campaign that is stored without a rule.

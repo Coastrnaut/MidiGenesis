@@ -121,7 +121,7 @@ Json legacySearchArgs(const mgtest::McpWorkspaceFixture::Opened& o) {
 constexpr std::chrono::milliseconds kSearchBudget = std::chrono::minutes(10);
 
 // Digests of the three tool responses on fixed requests, in the legacy view (candidate ids replaced by their order).
-struct Digests { std::string search, rank, refine; };
+struct Digests { std::string search, rank, refine, searchNow; };  // searchNow: with the rule in the patch text (MG-5404)
 Digests legacyDigests(bool passGuardsOff) {
     mgtest::McpWorkspaceFixture f({{"duo.mgl", kDuo}});
     f.setToolBudget(kSearchBudget);
@@ -130,7 +130,7 @@ Digests legacyDigests(bool passGuardsOff) {
     if (passGuardsOff) sa["guards"] = Json(false);
     auto s = f.call("evolve.search", sa);
     check(!s.isError, "legacy search ok: " + s.text);
-    if (s.isError) return {"error", "error", "error"};
+    if (s.isError) return {"error", "error", "error", "error"};
     Json sv = s.structured;
     std::map<std::string, std::string> alias;
     JsonArray cands;
@@ -141,13 +141,25 @@ Digests legacyDigests(bool passGuardsOff) {
         st.mutObject().erase("candidate_id");
     }
     stripNew(sv);
+    const std::string searchNow = hex(fnv1a(sv.dump()));
+    // MG-5404: the patch text of a stored candidate names the rule for early first notes. Without that one field the answer is the
+    // pre-feature one, and with it the revision (a hash of plan and notes) of each stored candidate and the values of every song tried.
+    for (auto& st : sv.mutObject().at("stored").mutArray()) {
+        Json tx = Json::parse(st["transaction"].asString()).take();
+        for (auto& op : tx.mutObject().at("ops").mutArray()) {
+            if (op["op"].asString() != "regenerate_phrase") continue;
+            check(op["early_notes"].isInt() && op["early_notes"].asInt() == 1, "a new patch names the rule 1 for early first notes");
+            op.mutObject().erase("early_notes");
+        }
+        st["transaction"] = Json(tx.dump());
+    }
     Json ra = target(o);
     ra["candidates"] = Json(cands);
     ra["objectives"] = legacySearchArgs(o)["objectives"];
     if (passGuardsOff) ra["guards"] = Json(false);
     auto r = f.call("evolve.rank", ra);
     check(!r.isError, "legacy rank ok: " + r.text);
-    if (r.isError) return {"error", "error", "error"};
+    if (r.isError) return {"error", "error", "error", "error"};
     Json rv = r.structured;
     for (auto& e : rv.mutObject().at("ranked").mutArray())
         if (alias.count(e["id"].asString())) e["id"] = Json(alias[e["id"].asString()]);
@@ -167,18 +179,21 @@ Digests legacyDigests(bool passGuardsOff) {
     check(!rf.isError, "legacy refine ok: " + rf.text);
     Json fv = rf.structured;
     stripNew(fv);
-    return {hex(fnv1a(sv.dump())), hex(fnv1a(rv.dump())), hex(fnv1a(fv.dump()))};
+    return {hex(fnv1a(sv.dump())), hex(fnv1a(rv.dump())), hex(fnv1a(fv.dump())), searchNow};
 }
 
 // Recorded on the pre-feature code (HEAD d967bd4b, before any MG-622 product change; .autonomy/evidence/MG-622/legacy-golden-prefeature.log).
 constexpr const char* kLegacySearch = "997c5f9045819cb2";
+constexpr const char* kSearchWithRule = "023c9bb8bf653b42";  // MG-5404 research.md R6: the same answer, its four patch steps name the rule
 constexpr const char* kLegacyRank = "f3d85ee363b01751";
 constexpr const char* kLegacyRefine = "3d4285a0eb0ae2d4";
 
 void stepLegacyGolden() {
     const auto d = legacyDigests(true);
-    std::printf("legacy digests: search %s rank %s refine %s\n", d.search.c_str(), d.rank.c_str(), d.refine.c_str());
+    std::printf("legacy digests: search %s rank %s refine %s, search with the rule %s\n", d.search.c_str(), d.rank.c_str(), d.refine.c_str(),
+                d.searchNow.c_str());
     check(d.search == kLegacySearch, "guards:false search equals the pre-feature response");
+    check(d.searchNow == kSearchWithRule, "guards:false search differs from it only by the rule in the patch text");
     check(d.rank == kLegacyRank, "guards:false rank equals the pre-feature response");
     check(d.refine == kLegacyRefine, "guards:false refine equals the pre-feature response");
 }
