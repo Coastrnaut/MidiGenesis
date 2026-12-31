@@ -378,8 +378,8 @@ int mcpRoutes(const std::string& work) {
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root);
-    const Composition locked = with(*compiled(plan(kEdo19)).composition, lockKinds()[0].lock);
-    check(saveProject(pathToUtf8(root / "song.mgproj"), locked).ok(), "the project is written");
+    const std::string source = plan(kEdo19);
+    check(midi::writeFileAtomic(pathToUtf8(root / "song.mgl"), std::vector<std::uint8_t>(source.begin(), source.end())).ok(), "the plan is written");
     Mcp m(root);
     check(ws::compilePlan(*m.person, {plan(kEdo19), 5, m.person->token(), "plan"}).ok(), "the song is compiled");
     check(m.person->edit(with(m.person->score(), lockKinds()[0].lock), "lock").ok(), "the lead is locked");
@@ -392,6 +392,11 @@ int mcpRoutes(const std::string& work) {
     session["project_id"] = projects["structuredContent"]["projects"].asArray().empty() ? Json("") : projects["structuredContent"]["projects"].asArray()[0]["project_id"];
     const Json project = m.call("workspace.open_project", session);
     check(!project["isError"].asBool(false), "the project is opened: " + project.dump());
+    // A plan file holds no locked track, so the lock is set on the opened project itself.
+    mcp::Session* opens = m.sessions->session(session["session_id"].asString());
+    check(opens && opens->open.size() == 1, "one project is open");
+    if (opens)
+        for (auto& [id, p] : opens->open) p.project.score = with(p.project.score, lockKinds()[0].lock);
 
     for (const auto& [name, target] : {std::pair<std::string, Json>{"song", song}, {"session", session}}) {
         for (const auto& [text, part] : {std::pair<std::string, std::string>{plan(kJust), "from edo19 to just"}, {plan(kEdo19, "E_MAJOR"), "from D major to E major"}}) {
