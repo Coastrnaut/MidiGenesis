@@ -337,6 +337,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     void noteRunSetup(const StructuredRequest& req, const StructuredResponse& answer);  // MG-2357

@@ -227,6 +227,7 @@ public:
         if (gate_->inFlight()) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
     }
     void resetCancel() override { inner_->resetCancel(); }
+    bool sharesTrackNames() const override { return inner_->sharesTrackNames(); }
     std::int64_t waitBeforeSendMs() const override { return gate_->inFlight() ? inner_->waitBeforeSendMs() : 0; }  // MG-4822
     bool stoppedInFlight() const { return stoppedInFlight_; }
     bool inFlight() const { return gate_->inFlight() && inner_->waitBeforeSendMs() <= 0; }  // MG-4822: held back, so not sent yet

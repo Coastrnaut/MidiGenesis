@@ -53,8 +53,6 @@ struct RoleToolPolicy {
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
     std::shared_ptr<std::atomic<bool>> cancelled;  // set by the session's cancel; refuses further turns
     ContentScope contentScope = ContentScope::LiteralNotes;  // MG-1227: statistics_only withholds note-event tools
-    // MG-4315: the program sends every song with track names withheld; true only where the provider chain shares them.
-    bool trackNamesShared = false;
     // True when `role` may use tools under this policy (enabled, not switched off, has a session set).
     bool allows(std::string_view role) const;
     int turns() const;
@@ -78,6 +76,9 @@ public:
     ai::ToolLoopResult run(ai::ModelProvider& provider, const ai::StructuredRequest& req, const std::vector<ai::ClientTool>& tools,
                            const ai::ToolLoopOptions& opts);
     bool cancelled() const;
+    // MG-4315: whether the provider that gets the answers shares track names (ModelProvider::sharesTrackNames). Set before
+    // clientTools(); not set: the names are withheld.
+    void setTrackNamesShared(bool shared) { namesShared_ = shared; }
     // Extra cancellation source (e.g. the coordinator's cancel), checked before every turn.
     void setCancelCheck(std::function<bool()> f) { cancelCheck_ = std::move(f); }
     // MG-4749: asked before each turn that is sent, before it is recorded (it may wait); false ends the loop unsent.
@@ -110,6 +111,7 @@ private:
     int replayedTurns_ = 0;
     std::optional<ai::AnsweredBy> answeredBy_;  // MG-4765: of the answer whose tools run now
     int toolCalls_ = 0;
+    bool namesShared_ = false;  // MG-4315
     std::function<bool()> cancelCheck_;
     std::function<bool()> mayTakeTurn_;
 };

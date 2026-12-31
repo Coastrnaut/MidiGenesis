@@ -148,6 +148,7 @@ public:
     }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     int sent() const { return sent_; }
 
 private:

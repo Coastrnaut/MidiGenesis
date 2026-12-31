@@ -145,19 +145,22 @@ struct Run {
     std::vector<orch::RoleToolSession::Staged> staged;
 };
 
-Run run(const Song& song, Change change, bool planName, bool share) {
+// Names are withheld twice: the tools use an alias for an unusual name, and the filter replaces every name it still finds.
+enum class Withhold { Both, ToolsOnly, FilterOnly };
+
+Run run(const Song& song, Change change, bool planName, bool share, Withhold by = Withhold::Both) {
     Run out;
     const orch::SnapshotPtr snap = snapshotOf(song);
     if (!snap) return out;
     Model model(change, planName);
     ai::PrivacyPolicy policy;
-    policy.shareTrackNames = share;
+    policy.shareTrackNames = share || by == Withhold::ToolsOnly;
     ai::PrivacyFilteredProvider filter(model, policy);
     ai::SongScopedProvider scoped(filter, snap->project.score, {});
     auto roles = std::make_shared<orch::RoleToolPolicy>();
     roles->maxTurnsPerRole = 8;
-    roles->trackNamesShared = share;
     orch::RoleToolSession session("harmony_specialist", snap, roles);
+    session.setTrackNamesShared(by == Withhold::Both ? scoped.sharesTrackNames() : by == Withhold::FilterOnly);  // as role.cpp does
     ai::StructuredRequest req;
     req.model = "probe";
     req.system = "Use your tools, then answer.";
@@ -234,6 +237,24 @@ void withheld() {
                 }
 }
 
+// (b) Each of the two layers alone keeps the names in, so that the loss of one of them is seen here. The tools leave an ordinary
+// name to the filter.
+void eachLayerAlone() {
+    for (const Named& n : kNamed)
+        for (const Withhold by : {Withhold::ToolsOnly, Withhold::FilterOnly})
+            for (const Lock lock : {Lock::None, Lock::Track})
+                for (const bool planName : {false, true}) {
+                    const Change change = planName ? Change::Notes : Change::Settings;
+                    const std::string readable = mg::text::oneLine(n.name);
+                    const bool ordinary = n.name == readable && n.name.size() >= 3 && n.name.size() <= 64;
+                    if (by == Withhold::ToolsOnly && ordinary) continue;
+                    const Run r = run({n.name, n.other, lock}, change, planName, false, by);
+                    if (const std::string piece = leaked(r.sent, n.name); !piece.empty())
+                        check(false, std::string(by == Withhold::ToolsOnly ? "tools alone, " : "filter alone, ") + n.what + ": \"" + piece + "\" left. draft: " + r.draft +
+                                         " proposal: " + r.proposal);
+                }
+}
+
 const mg::mgl::TxOp* stagedOp(const Run& r) {
     return r.staged.size() == 1 && r.staged[0].request.transaction.ops.size() == 1 ? &r.staged[0].request.transaction.ops[0] : nullptr;
 }
@@ -284,6 +305,7 @@ void ordinary() {
 MG_TEST_MAIN_ARGS(tool_answer_track_names_check, int argc, char** argv) {
     show = argc > 1 && std::string(argv[1]) == "--show";
     withheld();
+    eachLayerAlone();
     usable();
     ordinary();
     if (failures) return 1;

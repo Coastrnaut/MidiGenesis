@@ -120,6 +120,7 @@ public:
     std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override;  // MG-4314
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return policy_.shareTrackNames; }  // MG-4315: what this very filter does
     const RedactionReport& lastReport() const { return last_; }
     // MG-3799: requests that passed this step; lastReport() belongs to the last request, passed or refused.
     std::int64_t preparedCount() const { return prepared_; }
@@ -146,6 +147,7 @@ public:
     std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override;  // MG-4314: with the tracks
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ModelProvider& inner_;

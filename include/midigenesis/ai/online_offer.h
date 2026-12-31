@@ -183,6 +183,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_->cancel(); }
     void resetCancel() override { inner_->resetCancel(); }
+    bool sharesTrackNames() const override { return inner_->sharesTrackNames(); }
 
 private:
     std::shared_ptr<ModelProvider> inner_;

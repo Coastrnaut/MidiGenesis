@@ -449,6 +449,7 @@ public:
     }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
 
 private:
     ai::ModelProvider& inner_;

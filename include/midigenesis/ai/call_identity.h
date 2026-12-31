@@ -165,6 +165,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     StructuredResponse send(const StructuredRequest& req) override;
     std::int64_t calls() const { return calls_; }  // calls recorded by this provider (the log may hold more)
 

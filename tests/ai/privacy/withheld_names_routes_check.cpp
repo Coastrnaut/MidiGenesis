@@ -27,6 +27,7 @@ namespace ai = mg::ai;
 namespace orch = mg::orch;
 
 int failures = 0;
+bool show = false;
 void check(bool ok, const std::string& what) {
     if (ok) return;
     ++failures;
@@ -70,7 +71,7 @@ class Receiver final : public ai::ModelProvider {
 public:
     bool tools = false;
     int calls = 0;
-    std::string sent;
+    std::string sent, answers;  // everything; what the tools answered
     std::string name() const override { return "receiver-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -84,7 +85,7 @@ public:
         for (const auto& t : r.turns) {
             sent += "\n" + t.text;
             for (const auto& c : t.toolCalls) sent += "\n" + c.input.dump();
-            for (const auto& x : t.toolResults) sent += "\n" + x.content;
+            for (const auto& x : t.toolResults) sent += "\n" + x.content, answers += x.content + "\n";
         }
         ai::StructuredResponse out;
         out.ok = out.isMock = true;
@@ -150,6 +151,34 @@ void roles(const Named& n, bool tools, bool locked) {
     }
 }
 
+// The switch "Share track names" on: the tools of a role name the tracks as they did before MG-4315's change, short and unusual
+// names too, and a long name stays cut. The setting is only in the privacy layer; nothing else tells the tools.
+void sharedRoles() {
+    const std::string longName = "Wobblington " + std::string(60, 'w') + " Zauberei";
+    for (const auto& [name, shown] : {std::pair<std::string, std::string>{"Qx", "\"name\":\"Qx\""}, {"Mio\nCantante", "\"name\":\"Mio Cantante"}, {longName, "\"name\":\"Wobblington w"}})
+        for (const bool known : {true, false}) {  // without a privacy layer nobody knows the setting: withheld
+            auto st = orch::CompositionState::create(songOf({"", name, "BASS", {}}, false));
+            if (!st.state) return check(false, "the song is a version");
+            Receiver receiver;
+            receiver.tools = true;
+            ai::PrivacyPolicy share;
+            share.shareTrackNames = true;
+            ai::PrivacyFilteredProvider filter(receiver, share);
+            orch::SessionConfig cfg;
+            cfg.roles = {"harmonic_analyst"};
+            cfg.provider = known ? static_cast<ai::ModelProvider*>(&filter) : &receiver;
+            cfg.model = "mock-model";
+            cfg.tools = std::make_shared<orch::RoleToolPolicy>();
+            orch::Coordinator coordinator(*st.state, cfg);
+            coordinator.run();
+            const bool there = receiver.answers.find(shown) != std::string::npos;
+            if (show) std::printf("== shared %d, %s\n%s\n", known, shown.c_str(), receiver.sent.c_str());
+            check(!receiver.answers.empty(), "the role reads the song with its tools");
+            check(there == known, "track names " + std::string(known ? "shared: missing " : "not shared: left ") + shown + " in " + receiver.answers.substr(0, 400));
+            check(lower(receiver.sent).find("zauberei") == std::string::npos, "a long name is cut");
+        }
+}
+
 void critique(const Named& n) {
     auto st = orch::CompositionState::create(songOf(n, false));
     if (!st.state) return;
@@ -188,7 +217,9 @@ void region(const Named& n) {
 
 }  // namespace
 
-MG_TEST_MAIN_ARGS(withheld_names_routes_check, int, char**) {
+MG_TEST_MAIN_ARGS(withheld_names_routes_check, int argc, char** argv) {
+    show = argc > 1 && std::string(argv[1]) == "--show";
+    sharedRoles();
     for (const Named& n : kNamed) {
         for (const bool tools : {false, true})
             for (const bool locked : {false, true}) roles(n, tools, locked);

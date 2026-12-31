@@ -677,6 +677,7 @@ public:
         if (sending_) chain_->cancel();
     }
     void resetCancel() override { cancelled_ = false; }
+    bool sharesTrackNames() const override { return chain_->sharesTrackNames(); }  // MG-4315
     std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override {  // MG-4314
         return chain_->refusalBeforeSend(req);
     }

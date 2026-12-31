@@ -405,6 +405,7 @@ public:
     // consumed here and in the inner provider (resetCancel), so later requests are sent normally. Nothing is resent.
     void cancel() override;
     void resetCancel() override;
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     std::int64_t waitBeforeSendMs() const override;  // MG-4822
     std::int64_t pauseBeforeNextMs() const override;
     const BudgetLedger& ledger() const { return ledger_; }

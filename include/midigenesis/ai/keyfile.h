@@ -161,6 +161,7 @@ public:
     StructuredResponse send(const StructuredRequest& req) override;  // never throws
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    bool sharesTrackNames() const override { return inner_.sharesTrackNames(); }
     const std::vector<AccountNotice>& notices() const { return notices_; }
 
 private:
