@@ -112,10 +112,11 @@ and neither is looked up anywhere else.
 
 ### Measurable Outcomes
 
-- **SC-001**: 2 of 2 assets are present and intact after the moved import with the source folder deleted.
+- **SC-001**: 3 of 3 assets are present and intact after the moved import with the source folder deleted.
 - **SC-002**: 0 occurrences of the source folder or asset source paths in the imported song folder's files. The
   search covers forward slashes, backslashes and backslashes doubled as in JSON.
-- **SC-003**: The deleted and edited assets are reported as 1 missing and 1 changed. One changed file keeps its length.
+- **SC-003**: Of three assets, one deleted, one edited and one held shut, 1 is reported missing, 1 changed and
+  1 unreadable. One changed file keeps its length.
 - **SC-004**: An archive with no assets imports with the same result as before this feature.
 
 ## Assumptions

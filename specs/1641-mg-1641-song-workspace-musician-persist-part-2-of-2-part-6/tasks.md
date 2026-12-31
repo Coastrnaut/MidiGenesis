@@ -15,7 +15,7 @@ the event. These are patches of the product; they run only on the owner's approv
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read `src/workspace/restore.cpp` (`decodeAllVersions` :45, `checkTarget` :82, `createRestoredWorkspace`
+- [ ] T001 Re-read `src/workspace/restore.cpp` (`decodeAllVersions` :45, `checkTarget` :82 (since then `checkRestoreTarget`, public), `createRestoredWorkspace`
   :167, staging and rename), `include/midigenesis/workspace/service.h` (`branches` :273, `createBranch` :302, `graph`,
   `verifyGraph` :323, `snapshotAt`, `history`) and the blob tampering in `tests/workspace_qt/test_fault_corruption.cpp`
   :780-830; no changes.
