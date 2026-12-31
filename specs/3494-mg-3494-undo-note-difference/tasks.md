@@ -29,7 +29,7 @@ Planted in the product, local and taken back (plan.md): `planted-missing-field`,
 
 ## Phase 5: Polish
 
-- [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md), then each planted fault: see it red, take it back
+- [ ] T007 Run the feature and regression regexes through the test pool (quickstart.md), then each planted fault: see it red, take it back Seen so far (closeout/logs-group-2/README.md, section 2): ac01 and ac02 were red only against an empty copy, which is no proof; their faults are section 11 of closeout/plants-ready.md
 
 ## Dependencies
 

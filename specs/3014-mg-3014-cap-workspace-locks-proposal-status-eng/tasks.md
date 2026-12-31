@@ -38,7 +38,7 @@
 - [ ] T012 Add rows for the three new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate's core filter drops them (kept sorted; `<name>\tsame test, same sources, runs in test-release\tyes`)
 - [ ] T013 Regenerate and check the interface index (tests/governance/interface_index/interface_index.cmake, MODE=write then MODE=check, "0 defects") in case the `studio proposals` output fields are indexed
 - [ ] T014 Build `mg_core_tests` through the build token and run `ctest -R "^backlog\.mg_3014\."` plus the studio CLI suite and `^governance\.(interface_index|r6_test_honesty)$`
-- [ ] T015 Planted faults, each to be seen red: `engine` counted as sound (red: pairs); source route or renumbered notes unnamed (red: pairs); a damaged candidate read as nothing (red: pairs); the candidate compared with today's main, or the decision merged into the change (red: apart)
+- [ ] T015 Planted faults, each to be seen red: `engine` counted as sound (red: pairs); source route or renumbered notes unnamed (red: pairs); a damaged candidate read as nothing (red: pairs); the candidate compared with today's main, or the decision merged into the change (red: apart) Seen so far (closeout/logs-group-2/README.md, section 2): ac01 and ac03 were red with a real older version. ac02 was red only because the older command gives no `change` field; that shows a missing way in, not that a wrong answer is caught
 
 ## Dependencies
 

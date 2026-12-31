@@ -41,7 +41,7 @@
 - [ ] T011 SC-004: in mode `request`, the report of a pair without locks or request equals the old fields byte for byte plus `"locks": []`
 - [ ] T012 Rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv for the three tests if the core filter drops them; regenerate and check the interface index (new CLI options of `studio branch diff`)
 - [ ] T013 Build `mg_core_tests` and the studio CLI through the build token; run `ctest -R "^backlog\.mg_3017\."`, the studio CLI suite and `^governance\.(interface_index|r6_test_honesty)$`
-- [ ] T017 Planted faults in src/workspace/diff_locks.cpp, local and taken back, each to be seen red: controller events compared by number only (ac02); the request's bars ignored (ac03); notes compared by id only (ac04); locked sections looked up by name (ac05); a lock left out of the list (ac02: the chord)
+- [ ] T017 Planted faults in src/workspace/diff_locks.cpp, local and taken back, each to be seen red: controller events compared by number only (ac02); the request's bars ignored (ac03); notes compared by id only (ac04); locked sections looked up by name (ac05); a lock left out of the list (ac02: the chord) Seen so far (closeout/logs-group-2/README.md, section 2): ac03, ac04 and ac05 were red with a real older version. ac01 and cli.locked_song_user_path were red only because the older command has no `--request-bars`; that shows a missing way in, not that a wrong answer is caught. ac02 was red only against an empty copy, which is no proof; its fault is section 11 of closeout/plants-ready.md
 - [ ] T018 Regenerate the command catalog (governance.r6_studio_catalog_docs), the CLI reference and the interface index in the last lists commit
 
 ## Dependencies

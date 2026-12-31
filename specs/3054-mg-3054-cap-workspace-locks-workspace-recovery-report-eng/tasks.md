@@ -37,7 +37,7 @@
 
 - [x] T009 (log: closeout/logs-group-2/group2-green-1af310c7ef.log, backlog.mg_3054.ac01_clean_reopen_report, 1af310c7ef; read: reads-night-2.md section 28) Register in tests/workspace_saving.cmake: `mg_test_program(mg_core_tests recovery_report_check core_standalone/recovery_report_check.cpp)`, link mg_core, `mg_apply_flags`, tests `backlog.mg_3054.ac01_recovered_equals_last_committed` (recovered), `backlog.mg_3054.ac01_clean_reopen_report` (clean), `backlog.mg_3054.ac01_planted_mismatch_rejected` (planted), each PASS_REGULAR_EXPRESSION `recovery_report_check: OK <mode>`
 - [ ] T010 Re-configure (new sources), build through the build token; run `ctest -R "^backlog\.mg_3054\.|^core\.workspace_recovery_standalone$"`
-- [ ] T011 Planted faults in the program, each to be seen red: the scan's copy instead of the version read from the store (red: planted c); count the checkpoint's bundle as a draft when it is empty (red: clean); "Recovered" without Recover (red: recovered, clean)
+- [ ] T011 Planted faults in the program, each to be seen red: the scan's copy instead of the version read from the store (red: planted c); count the checkpoint's bundle as a draft when it is empty (red: clean); "Recovered" without Recover (red: recovered, clean) Seen so far (closeout/logs-group-2/README.md, section 2): the three tests were red only against an empty copy, which is no proof; their faults are section 11 of closeout/plants-ready.md
 
 ## Dependencies
 
