@@ -51,6 +51,9 @@ Autonomous run: each answer is the documented default, recorded as a reversible 
   table; `governance.r6_mgl_grammar_fresh` already keeps the committed file equal to it.
 - Q: Where is the grammar-page-only list recorded? → A: In the Qt-free core beside the model reference, as data the
   check reads; it is not part of the reference text, so the reference bytes stay the same.
+- Q (research, 2026-12-25): Which reference texts are checked? → A: both, the lint-clean one and the older one. The grammar
+  has 19 statements since CUE (MG-2339): 14 are shown by the reference, 5 are on the grammar page only (CHANNELS, ARRANGE,
+  CUE, SCALE, TUNING). A list entry that is no statement of the grammar fails as `unknown_entry`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -120,14 +123,15 @@ they are on main.
   statement's grammar line: a line starting with the production name, then `=`, then the quoted keyword (as
   `channels    = "CHANNELS" "REPEAT" ;`).
 - **FR-003**: The grammar-page-only list MUST be one recorded list in the Qt-free core beside the model reference
-  (today CHANNELS, ARRANGE, SCALE, TUNING), each entry with a one-line reason; it is data for the check, not reference
+  (today CHANNELS, ARRANGE, CUE, SCALE, TUNING), each entry with a one-line reason; it is data for the check, not reference
   text.
 - **FR-004**: The check MUST fail with `missing` on a statement in neither place, with `stale` on a list entry the
-  reference already shows, and with `not_on_page` on a list entry the grammar page does not describe.
+  reference already shows, with `not_on_page` on a list entry the grammar page does not describe, and with
+  `unknown_entry` on a list entry that is no statement of the grammar. The check runs on both reference texts.
 - **FR-005**: Every failure MUST name the statement, the keyword and the places searched; the check prints one line per
   statement on success.
 - **FR-006**: The model reference text, its hashes and every plan prompt version MUST stay byte-identical.
-- **FR-007**: Planted inputs (an extra statement, a list entry missing from the page, a stale list entry) MUST each be
+- **FR-007**: Planted inputs (an extra statement, a list entry missing from the page, a stale list entry, an unknown list entry) MUST each be
   rejected.
 
 ### Key Entities
@@ -143,8 +147,9 @@ they are on main.
 
 ### Measurable Outcomes
 
-- **SC-001**: On main, 18 of 18 grammar statements get a verdict: 14 `reference`, 4 `grammar_page`.
-- **SC-002**: Each of the 3 planted inputs is rejected, with the planted statement named in the output.
+- **SC-001**: On main, 19 of 19 grammar statements get a verdict on both reference texts: 14 `reference`, 5 `grammar_page`
+  (CHANNELS, ARRANGE, CUE, SCALE, TUNING).
+- **SC-002**: Each of the 4 planted inputs is rejected, with the planted statement named in the output.
 - **SC-003**: The two recorded reference hashes and every plan prompt version are unchanged: `test_mgl_schema`,
   `core.plan_prompt_version_pinned` and `mgl.served_guide_examples_lint_clean` pass with no edit to their expected
   values.
@@ -153,7 +158,7 @@ they are on main.
 
 - "Model reference" means the lint-clean reference people and MCP clients get (the text `midigenesis mgl examples`
   writes, the MCP resource midigenesis://guide/mgl/v1); the older reference kept for prompt versions 1-3, 5 and 6 is
-  frozen and not checked.
+  frozen, and checked as well (Clarifications).
 - No MGL grammar change, no grammar revision, no prompt version change, no metric row and no CHART change.
 - Offline, Qt-free core check; no provider call.
 

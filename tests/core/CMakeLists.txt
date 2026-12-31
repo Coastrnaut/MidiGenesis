@@ -2808,6 +2808,10 @@ target_link_libraries(whole_song_crossing_check PRIVATE mg_core)
 mg_apply_flags(whole_song_crossing_check)
 add_test(NAME backlog.cap_0041.ac01_whole_song_hatching_crossing_notes COMMAND mg_core_tests whole_song_crossing_check)
 set_tests_properties(backlog.cap_0041.ac01_whole_song_hatching_crossing_notes PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_crossing_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
+# MG-3082 (RR16-0007): five p95 values on notes100k are printed; the gate fails only above 100 ms in all five (ruling 571: a
+# loaded machine). The 33 ms promise is proven by `whole_song_bench_check rr16_alone`, run by hand with nothing else running.
+add_test(NAME backlog.rr16_0007.ac01_notes100k_p95_required COMMAND mg_core_tests whole_song_bench_check rr16)
+set_tests_properties(backlog.rr16_0007.ac01_notes100k_p95_required PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
 # and a counting scripted mock); original, candidate and branch head unchanged; dispatching revise plant (Qt-free).
 mg_test_program(mg_core_tests revise_failed_request_check core_standalone/revise_failed_request_check.cpp)

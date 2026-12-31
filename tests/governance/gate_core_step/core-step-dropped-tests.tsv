@@ -1115,6 +1115,7 @@ backlog.r8_523.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_526.ac02	same test, same sources, runs in test-release	yes
 backlog.r_idea_23204.ac01	same test, same sources, runs in test-release	yes
+backlog.rr16_0007.ac01_notes100k_p95_required	same test, same sources, runs in test-release	yes
 backlog.rr19_0014.ac01	same test, same sources, runs in test-release	yes
 backlog.rr19_0014.ac01_host	same test, same sources, runs in test-release	yes
 benchmark.comparative_reduced	same test, same sources, runs in test-release	yes
@@ -2127,6 +2128,7 @@ mgl.mg4837_true_guides.texts	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.note	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.sound	same test, same sources, runs in test-release	yes
 mgl.mg4839_marks.texts	same test, same sources, runs in test-release	yes
+mgl.model_reference_statements	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
 mgl.name_validation	same test, same sources, runs in test-release	yes

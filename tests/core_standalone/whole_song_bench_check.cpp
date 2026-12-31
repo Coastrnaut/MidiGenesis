@@ -2,7 +2,7 @@
 // start of preparation to the end of drawing into a software pixel buffer; every sampled click is compared with the
 // note drawn front-most under it. Plants: a fast density renderer that maps clicks to another note (ac01), work
 // deferred from preparation to drawing (ac02), and a wrong level-of-detail hit grid with unchanged frames (ac03).
-// Missing the 33 ms target is printed, not asserted (this host is not a reference host). Qt-free; nothing is sent.
+// Missing the 33 ms target is printed, not asserted (this host is not a reference host), except in rr16_alone (MG-3082). Qt-free; nothing is sent.
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -66,10 +66,10 @@ public:
 // Plant (ac02): preparation returns at once; the frame is built only when drawing, plus 40 ms of deferred work.
 class DeferredPlant : public FrameRenderer {
 public:
-    explicit DeferredPlant(const Scene& s) : inner_(s) {}
+    explicit DeferredPlant(const Scene& s, int extraMs = 40) : inner_(s), extraMs_(extraMs) {}
     void prepare(const Viewport& vp) override { vp_ = vp; }
     void draw(RenderBackend& b) override {
-        std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        std::this_thread::sleep_for(std::chrono::milliseconds(extraMs_));
         inner_.prepare(vp_);
         inner_.draw(b);
     }
@@ -79,6 +79,7 @@ public:
 private:
     ProductFrameRenderer inner_;
     Viewport vp_;
+    int extraMs_;
 };
 
 // Plant (ac03): the product's frames (same timing), but clicks resolved on a 16-pixel level-of-detail grid: the click
@@ -190,6 +191,51 @@ void ac03() {
     EXPECT(a.pixelChecksum == b.pixelChecksum);  // same frames: only the click mapping differs
     EXPECT(b.target33 == a.target33 || b.frames == a.frames);
 }
+// MG-3082 (RR16-0007): one warm-up, then five runs of 20 warm frames on notes100k; every p95 is printed and a run at 33 ms or
+// more is marked MISSED. Returns how many runs were within the limit: under 33 ms alone, at most 100 ms in the gate.
+// Other work on the host can only add time, so the least disturbed run counts. Click identity is required in every run and every build.
+constexpr int kRr16Runs = 5;
+constexpr double kRr16GateLimitMs = 100.0;  // ruling 571: a loaded gate machine; the 33 ms promise is proven by a run alone
+int runsWithin(FrameRenderer& r, const Scene& s, const char* label, bool alone) {
+    BenchOptions o;
+    o.warmFrames = 1;
+    (void)measureWholeSong(r, s, label, o);  // warm-up, not judged
+    o.warmFrames = 20;
+    int within = 0;
+    for (int run = 1; run <= kRr16Runs; ++run) {
+        const auto rep = measureWholeSong(r, s, label, o);
+        const bool met = rep.frames == 20 && rep.p95 < kWholeSongTargetMs;
+        std::printf("  rr16 %s run %d p95=%.2f ms%s\n", label, run, rep.p95, met ? "" : " MISSED");
+        EXPECT(rep.pass());
+        EXPECT(rep.frames == 20);
+        EXPECT(rep.mismatches == 0);
+        if (alone ? met : rep.frames == 20 && rep.p95 <= kRr16GateLimitMs) ++within;
+    }
+    return within;
+}
+
+// In the gate (`rr16`) the five values are printed and the test fails in optimized builds only when all five are above
+// 100 ms; a planted renderer that prepares while drawing, plus 101 ms in every frame, is above it in all five. The 33 ms
+// promise is proven by `rr16_alone`, run by hand with nothing else on the machine: at least one run is under 33 ms, and the
+// planted renderer with 40 ms more in every frame misses it in all five.
+void rr16(bool alone) {
+    const char* rule = alone ? "p95 under 33 ms" : "p95 at most 100 ms (the 33 ms promise: rr16_alone)";
+    std::printf("rr16: notes100k at whole-song zoom, %s in one of five runs (optimized builds), 0 mismatches\n", rule);
+    productCase("notes100k", 20);
+    auto s = sceneOf("notes100k");
+    EXPECT(s.has_value());
+    if (!s) return;
+    ProductFrameRenderer product(*s);
+    const int within = runsWithin(product, *s, "notes100k", alone);
+    DeferredPlant plant(*s, alone ? 40 : 101);
+    const int plantWithin = runsWithin(plant, *s, "notes100k-deferred-plant", alone);
+#ifdef NDEBUG
+    EXPECT(within >= 1);
+#else
+    std::printf("  rr16 %d run(s) within the limit (debug build: reported only)\n", within);
+#endif
+    EXPECT(plantWithin == 0);  // the plant sleeps longer than the limit in every frame, in every build
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(whole_song_bench_check, int argc, char** argv) {
@@ -197,6 +243,8 @@ MG_TEST_MAIN_ARGS(whole_song_bench_check, int argc, char** argv) {
     if (which == "ac01" || which == "all") ac01();
     if (which == "ac02" || which == "all") ac02();
     if (which == "ac03" || which == "all") ac03();
+    if (which == "rr16" || which == "all") rr16(false);
+    if (which == "rr16_alone") rr16(true);  // by hand, nothing else running
     if (g_fail) {
         std::printf("whole_song_bench_check: %d failure(s)\n", g_fail);
         return 1;
