@@ -24,14 +24,14 @@ Other readers of the findings (FR-006, no own change): merge `voiceFindings` src
 | FR-010 | E text form prints the result document | backlog.mg_4190.ac01_theory_check (test_mg4190_theory_check_cli.cpp:101-104 text has `"counted"` and `crossed_parts`); tier_gate; Passed | yes | no |
 | FR-007 | E -> checkers_voice.cpp:1043 (no key when empty) | backlog.mg_4190.ac04_values_kept (no key); .ac01_theory_check (:111 `counted` null); tier_gate; Passed | n/a | no |
 | FR-008 | n/a (doc/process only): plan.md:42-52 readers table | n/a | n/a | no |
-| FR-009 | tests on the person's way exist (theory check through midigenesis_ws, 5 cases); planted runs not recorded | the backlog.mg_4190.* studio tests; tier_gate; Passed | n/a | see SC-005 |
+| FR-009 | tests on the person's way exist (theory check through midigenesis_ws, 5 cases); planted runs of 2026-12-24 red | the backlog.mg_4190.* studio tests; tier_gate; Passed | n/a | see SC-005 |
 | SC-001 | E (as FR-002) | backlog.mg_4190.ac01_crossed_parts, .ac01_held_note; tier_gate; Passed | yes | no |
 | SC-002 | E (as FR-004) | backlog.mg_4190.ac02_*, .ac03_unresolved_leading_tone; tier_gate; Passed | yes | no |
 | SC-003 | E (as FR-001) | core.r6_theory_voice_consistency, backlog.mg_4190.ac04_values_kept; tier_gate; Passed | n/a | no |
 | SC-004 | E (as FR-005) | backlog.mg_4190.ac03_*, cli.r6_theory_check; tier_gate; Passed | n/a | no |
-| SC-005 | planted builds: the assertions would fail on the old reading (e.g. ac01 expects 0 where today gives 1), but no planted-4190-*.patch file is in the tree and no log of a planted run exists (T015 open) | none recorded | n/a | yes: planted runs not shown |
+| SC-005 | planted builds: the assertions would fail on the old reading (e.g. ac01 expects 0 where today gives 1), and all four plants ran red on 2026-12-24 | C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24 (cross round 1, held 3, repeat 4, drop 9) | n/a | no |
 
 ## Gaps
 
-1. SC-005 / FR-009 / US1 AC4 / US2 AC4: no planted-fault run is recorded and the named patches are not in the tree
-   (tasks.md T019).
+1. Closed (2026-12-30): SC-005 / FR-009 / US1 AC4 / US2 AC4. The four planted runs of 2026-12-24 are red
+   (C:/GIT/MidiGenesis-tmp/spec-handover/g6-plants-run-2026-12-24/SUMMARY.txt); the patches lie beside that folder, outside the tree.

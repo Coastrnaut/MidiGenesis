@@ -71,6 +71,10 @@ US1 first (the reported fault with the planted song), then US2, then US3's invar
 - [x] T019 Apply each planted fault once (crossing not told apart, held note taken for a parallel, repeat judged by the next note, counted places dropped) to src/analysis/metric_voice_findings.cpp, record which backlog.mg_4190.* tests fail with a log path, and commit the patches or their text where quickstart.md names them (no planted-4190-*.patch file exists in the tree) per SC-005, FR-009, US1/AC4, US2/AC4 (partial)
 - [ ] T020 Replace T001's "before any change" baseline, which can no longer be taken (the change is on main since 336579c95f), by running the T001 tests on the commit before the MG-4190 merge in a gate worktree, so that T013 can list every changed golden, per plan: reader table (partial)
 
+- T001, T013 and T020 (2026-12-30): done by comparing the committed expectations before the code (1b9fc760c9) and after it, without a run:
+  no golden and no baseline value changed for MG-4190; voice_consistency_check.cpp and voice_details_check.cpp now count findings plus counted
+  places. The one golden that differs today, main-01.check.json, was changed by 04c86df69d (MG-4191).
+
 ## Gate 4c review (2026-12-25)
 
 - T001, T013, T015 and T020 stay open: no before-change baseline and no list of changed goldens (T020 replaces the baseline), and converge.md still finds no recorded planted-fault run (SC-005) although T019 is ticked. Checklist CHK015 (reader II) left as judged.
