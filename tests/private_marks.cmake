@@ -128,3 +128,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_mcp
         mg_private_qtest(private.route.${_slot} mg_qt_tests private_marks_mcp ${_slot})
     endforeach()
 endif()
+
+# MG-4303 FR-012: restored copies, on real files and through the built midigenesis_ws.
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests test_private_copies workspace_qt/test_private_copies.cpp)
+    target_link_libraries(test_private_copies PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(test_private_copies PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+    set_target_properties(test_private_copies PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_private_copies)
+    add_dependencies(test_private_copies midigenesis_ws)
+    foreach(_slot damaged locked stopped not_found command)
+        mg_private_qtest(private.copies.${_slot} mg_qt_tests test_private_copies ${_slot})
+    endforeach()
+endif()
