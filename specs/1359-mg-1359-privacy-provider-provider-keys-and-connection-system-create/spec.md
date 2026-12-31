@@ -93,6 +93,7 @@ stand-in records zero contacts.
 
 - **Free-text request**: the person's typed song description sent to the connected AI.
 - **Offered first**: the question about the local model comes before anything about Claude. Claude is a separate button in it, never the one that Enter takes.
+  How a test tells it apart: after "Compose with AI" the open window is the question about the local model, no window about Claude is open, and the button of Claude is not the default one.
 
 ## Success Criteria *(mandatory)*
 

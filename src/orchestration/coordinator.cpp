@@ -638,6 +638,7 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
         // MG-1141: every provenance of the step is an outcome; each fallback is announced (not only the first one).
         RoleOutcome o = roleOutcomeOf(p, sessionStageName(stage));
         if (o.role.empty()) o.role = role;
+        o.step = role;
         if (o.fallback)
             log_.add(o.role, o.stage, "fallback",
                      o.fallbackReasonCode + ": " + o.fallbackReason + "; stop_reason " + (o.stopReasonRaw.empty() ? "none" : o.stopReasonRaw));

@@ -161,6 +161,13 @@ foreach(_mg2871 IN ITEMS "ac01|reply" "ac02|batch" "ac03|stages")
     set_tests_properties(backlog.mg2871.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2871_truncation_diagnosis_check ${_mode}: OK" TIMEOUT 300)
 endforeach()
 
+# MG-4907 AC-1: MG-2871's diagnosis on planted run folders, new and older records (nothing sent).
+mg_test_program(mg_core_tests reply_records_check core_standalone/reply_records_check.cpp)
+target_link_libraries(reply_records_check PRIVATE mg_core)
+mg_apply_flags(reply_records_check)
+add_test(NAME backlog.mg4907.ac01 COMMAND mg_core_tests reply_records_check)
+set_tests_properties(backlog.mg4907.ac01 PROPERTIES TIMEOUT 120)
+
 # MG-2531 (extends MG-487) backlog.mg2531.ac01: the excluded-bar listing of a scoped payload (outside the selection, private
 # tracks, private regions), its text line and its cross-check against the context; two planted listings are rejected.
 mg_test_program(mg_core_tests mg2531_excluded_bars_check ai/privacy/mg2531_excluded_bars_check.cpp)

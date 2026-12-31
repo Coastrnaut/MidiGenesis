@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 133,
+    "cli": 134,
     "ia": 164,
     "matcher": 3,
     "mcp": 109,
     "mcp-route": 3,
-    "schema": 460,
+    "schema": 461,
     "sidecar": 1,
     "studio": 219,
     "trace": 2
@@ -880,6 +880,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/2742-mg-2742-extends-mg-879-warnings-for-implausible-smf-values-on-import",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "replies",
+      "owner": "MG-4907",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/4907-mg-4907-mg2871-diagnosis-reachable",
       "support": "supported"
     },
     {
@@ -6800,6 +6810,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3631-mg-3631-mgchart-replay-cache",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.reply_diagnosis/1",
+      "owner": "MG-4907",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4907-mg-4907-mg2871-diagnosis-reachable",
       "support": "supported"
     },
     {

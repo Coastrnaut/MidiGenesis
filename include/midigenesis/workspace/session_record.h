@@ -60,6 +60,8 @@ struct SessionProposalRecord {
 // MG-4735: a role that went on offline because a limit stopped its request, with the limit's sentence.
 struct SessionOfflineRole {
     std::string role, reason;
+    std::vector<std::string> reviews;  // MG-1375: the role's reviews that went on offline, when they have names of their own
+    bool otherReasons = false;         // MG-1375: another part of the role had another reason; the log has each
 };
 
 struct SessionRecord {

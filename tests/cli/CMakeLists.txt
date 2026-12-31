@@ -3585,6 +3585,11 @@ if(TARGET midigenesis_ws)
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
+# MG-4907: `midigenesis replies` on planted run folders: the lines, --json, two folders, and the refusals (exit 2 and 3).
+add_test(NAME cli.mg4907_replies COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4907_replies" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/replies.cmake")
+set_tests_properties(cli.mg4907_replies PROPERTIES TIMEOUT 120)
+
 # MG-2376: a brief's theme_return through `midigenesis adherence`: met on another instrument, not met, and the refusals (exit 5).
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_theme_return" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_theme_return.cmake")

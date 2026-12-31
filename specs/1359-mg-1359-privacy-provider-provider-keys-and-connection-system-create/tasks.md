@@ -46,7 +46,7 @@ connections; no spend.
   test_ai_connection_e2e freeTextLocalFirst)` with TIMEOUT 300 and the offscreen ENVIRONMENT
   (`PATH=${MG_QT_BIN_DIR}...;QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=...`) inside `if(TEST test_ai_connection_e2e)` in
   tests/online_offer.cmake
-- [ ] T009 [US1] Try plants F1-F4 one at a time in src/gui/ai_connection.cpp and include/midigenesis/qt/providersettings.h,
+- [ ] T009 [US1] (not run; the plants wait for the owner's yes) Try plants F1-F4 one at a time in src/gui/ai_connection.cpp and include/midigenesis/qt/providersettings.h,
   confirm the slot fails for each, revert each; if the slot fails on clean main, fix the breaking path in
   src/gui/ai_connection.cpp (studio-window change) and report it
 

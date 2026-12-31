@@ -174,7 +174,8 @@ share; a planted merged line ("completed") is rejected.
   - writing these records into the aisong and real_validation run records and result.json: MG-4907;
   - provider identity for each replay: MG-3866 (its AC-2 and AC-3), which records it for each call; the replay reads it there;
   - no id yet, proposed to the lead on 2026-12-31: the stage lines in the window; brief and seed history with draft variants; planning by section or role with the person's control and separate caps; the audible comparison at a fixed input room.
-- Library only: nothing in src/ calls it yet. The ledger's acceptance text is research's replacement of 2026-12-25 (AC-1: FR-001 to FR-004; AC-2: FR-005, FR-006; AC-3: FR-007, FR-008).
+- Library with one caller: MG-4907 (`midigenesis replies` and the result files of the research runs) calls the diagnosis, the batch report and the count of requests
+  (FR-001 to FR-006). FR-007 and FR-008 (fallback record, stage lines, share of reasoning) have no caller yet; that part waits for an id of its own. The ledger's acceptance text is research's replacement of 2026-12-25 (AC-1: FR-001 to FR-004; AC-2: FR-005, FR-006; AC-3: FR-007, FR-008).
 - MG-1366 uses the same words for an empty answer.
 - Inputs are synthetic facts; no reply text is read or stored.
 - The 90% reasoning threshold is a lead-agent default, reversible, recorded in the clarifications.
