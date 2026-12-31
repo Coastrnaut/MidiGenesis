@@ -4,8 +4,8 @@
 
 ## Summary
 
-`orch::windowAttemptState(const WindowReport&, const TimeStop*)` decides accepted | attempted | never_attempted and the
-not-sent reason from the window's own record (`windowAccepted`, `WindowAttempt::beforeSending`, `JobOutcome`,
+`orch::windowAttemptState(const WindowReport&, const std::vector<RequestRecord>&, const TimeStop*)` decides accepted | attempted | never_attempted and the
+not-sent reason from the window's request records and its own record (`windowAccepted`, `WindowAttempt::beforeSending`, `JobOutcome`,
 `errorCode`, time-stop membership). `windowOutcomesJson` gains two optional inputs (the run's `RequestRecord`s and the
 time stop) with defaults, so every existing caller and output field stays as is; with them it adds `attempt_state`,
 `not_sent_reason` (never attempted only) and `source_response` per window. real_validation passes its request records and

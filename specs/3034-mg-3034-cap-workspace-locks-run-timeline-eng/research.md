@@ -2,7 +2,7 @@
 
 ## R1 Run order
 - Decision: `windowRunOrder` of the workflow itself (its stages and batches), so the two can't differ. A copy of the rule did differ: it mixed harmony and lead parts of a batch (MG-1237).
-- Rationale: the workflow runs each stage as an even then an odd batch; with several workers the wall-clock order within a batch is not fixed, so the planned order is used (spec edge case).
+- Rationale: with several workers the wall-clock order within a batch is not fixed, so the planned order is used (spec edge case).
 
 ## R2 Marks
 - Decision: rejected = class in {conflict, rejected_answer, truncated, refused, loop_limit}; stopped = every other not-accepted class (not_sent, paused, uncertain, empty_timeout, provider_error).

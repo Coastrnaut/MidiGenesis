@@ -39,7 +39,7 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 
 ### User Story 1 - Learn why the alternatives all sound the same (Priority: P1)
 
-A musician asks for several alternatives of a passage. Two (or more) come back almost the same. Instead of wondering whether the generator is broken, the musician sees a short note on the variant job: "variants 1 and 3 are nearly identical: bound by locks (14 of 16 notes in bars 5-8 are locked)", or "bound by range (the Lead may only use C4-E4)", or "bound by the plan (the section plays theme A in the plan)". When the variants differ for no such reason, no note is shown.
+A musician asks for several alternatives of a passage. Two (or more) come back almost the same. Instead of wondering whether the generator is broken, the musician sees a short note on the variant job: "variants 1 and 3 are nearly identical (5% of notes differ); bound by lock (14 of 16 notes in bars 5-8 are locked)", or "bound by range (Lead may use C4-E4 (4 semitones))", or "bound by plan field (Lead plays theme A in verse)". When the variants differ for no such reason, no note is shown.
 
 **Why this priority**: it is the whole of this feature.
 
