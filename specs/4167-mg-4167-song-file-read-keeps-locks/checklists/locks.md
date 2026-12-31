@@ -10,7 +10,7 @@ the requirement text meets the item, not that code exists.
 
 ## Requirement Completeness
 
-- [x] CHK001 - Is every place that opens a song database with plain file functions listed, each with the reason the program cannot have it open then? [Completeness, Spec §Inventory, FR-007]
+- [ ] CHK001 - Is every place that opens a song database with plain file functions listed, each with the reason the program cannot have it open then? [Completeness, Spec §Inventory, FR-007] (opened again 2026-12-31: `readsAsNoSong`, src/workspace_qt/project_lock.cpp:415, copies the song file and its journal and isn't listed; it came with MG-4856 after this review)
 - [x] CHK002 - Is the requirement for a successful read-only open (no plain open of the song file at all) stated, not only the fallback path? [Completeness, Spec §FR-001] (added in this review)
 - [x] CHK003 - Are the cases in which the close compaction removes nothing (journal file present, exclusive lock refused) specified? [Completeness, Spec §FR-006] (busy case added in this review)
 - [x] CHK004 - Is Windows output identity stated as a requirement rather than only an assumption? [Completeness, Spec §FR-010] (added in this review)

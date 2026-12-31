@@ -91,7 +91,7 @@ PB = src/workspace/provider_budget.cpp; BG = tests/core_standalone/budget_guards
 
 | Item | Met by | Verdict |
 |---|---|---|
-| FR-001 | PB:63, :191, :348 (retained context added inside the admission step); BG racedRetainedContext | met in the ledger. Usage gap: no product caller sets retainedContextTokens (only BG), so a real studio call is admitted without its retained context until callers pass it |
+| FR-001 | PB:63, :191, :348 (retained context added inside the admission step); BG racedRetainedContext | met in the ledger. Two commands set the value since 2026-12-31: `studio budget check` and `studio provider send`, each with `--retained-tokens N` (T021; cli.r8_256_budget_uncertainty, not run yet in this form) |
 | FR-002 | PB:89 ws.budget.cost_policy in the same step; BG costPolicy, racedCostPolicy (pending run) | met |
 | FR-003 | PB:169 breaker_open from stored rows; PB:497 resetBreaker with the event; BG breaker, racedBreaker (pending run) | met |
 | FR-004 | every check inside the MG-485 write transaction; BG plantedOutsideTransaction and planted breaker race (pending run) | met by reading |
@@ -127,5 +127,5 @@ Gate 37, run 20261231T091106Z at 68740bde79, every test of the regex above Passe
 | core.workspace_schema_standalone | 916 |
 | governance.interface_index, governance.r6_test_honesty | 883, 4645 |
 
-So the rows above that say "pending run" have their run. The usage gap of FR-001 stays as it is described there: no product call gives a
-retained context (T021). There is no RESUME.md to delete. Still to do: converge again.
+So the rows above that say "pending run" have their run. Gate 37 ran before T021 was built. Since then two commands
+give the retained context, with `--retained-tokens N` (row FR-001); their test cases still need a run. There is no RESUME.md to delete. Still to do: converge again.
