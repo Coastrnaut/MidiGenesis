@@ -60,6 +60,8 @@ Checked again after the design: unchanged.
 | FR-001, FR-005, FR-007 | `src/mgl/transaction.cpp`, `transaction.h` | rule 1 in `replaceRegion` (phrase and motif changes); field `early_notes`; two readers |
 | FR-007 | `src/orchestration/durable_critique.cpp`, `critique_loop_review.cpp` | read a stored patch with `loadRecordedTransactionJson` |
 | FR-003, FR-011 | `src/evolution/*` | second step, see research.md R5 |
+| FR-003, FR-013 | `generators/edit.*`, `candidate_record.*`, `candidate_flow.cpp`, `workspace/stale_proposal.*`, `stale_edit.cpp`, `scope_check.*`, `scoped_accept.cpp`, `ai/verb_reply.cpp` | a proposal, a kept candidate and the check at acceptance carry `earlyNotes` |
+| FR-014 | `evolution/campaign.*`, `staged_campaign.cpp` | an unread `campaign.json` refuses with `campaign.config_invalid` |
 
 **Two readers of a patch.** `loadTransactionJson` is for a new request: no name means rule 1. `loadRecordedTransactionJson` is for a stored
 change: no name means the old rule. A `TxOp` made in the program has rule 1 by default, so no maker can forget it.

@@ -61,13 +61,23 @@ A campaign can be stopped and resumed (`campaign.cpp:500`, `staged_campaign.cpp:
 | `839487193ebc…` (song hash) | `core.engine_that_played.compose_draft`, A:8,B:2 with 3 rounds | rounds write bars again; it changes with MG-5403 already |
 | bars of T038 (chorale A:3,B:5) | `core.engine_that_played` | the A at tick 1918 stays |
 
-Expected to stay: `r1-3b32b7f5…` and `r1-9cd04806…` of `core.engine_that_played` (one plan patch each; to be looked at in the first
-run), the song hashes with 0 rounds beyond the change of MG-5403, `core.mcp_propose_candidate` (tool descriptions), `draft_review` (old rounds).
+May change: `r1-3b32b7f5…` and `r1-9cd04806…` of `core.engine_that_played` (one plan patch each; the first run decides). Expected to stay:
+the song hashes with 0 rounds beyond the change of MG-5403, `core.mcp_propose_candidate` (tool descriptions), `draft_review` (old rounds).
 Values that depend on the text of a patch (`patch_hash` of a new round) change, because the text names the rule; no test pins one.
 The evolution adds: `evo.evolve_small` in `tests/fixtures/regression/library_v7.txt`, if a step of that run writes at a bar line with an early
-note. The patch help adds: four lines of `tests/fixtures/mcp/interop/tools.catalog.txt` and four of the tool census. The ten values of
+note, and with it `evolve_small` `b899306b…` in `tests/regression/benchmarks/perf-baseline-v1.json:68` (the same run). The patch help adds: four lines of `tests/fixtures/mcp/interop/tools.catalog.txt` and four of the tool census. The ten values of
 `r7_campaign_identity_check` stay, because the test now starts from a campaign that is stored without a rule.
+A new campaign makes other songs than those ten values: it stores and uses rule 1 (case `campaign_new`). The owner is told before the join.
+The list line by line, with what must, may and must not change: `closeout/golden-5403-5404.md` (kept outside the repository).
 Any other change in the first run is a fault or must be added here with its reason.
+
+## R6a Waiting proposals, candidates and accepting
+
+- A proposal (`ScopedProposal`) lives in memory only. What is stored is a kept candidate (`mg.candidate/2`), and its edited versions are
+  checked against its bars. So the number goes into both.
+- Found while this was written: the save of an accepted proposal checked its scope by the start tick alone. Bar 2 written again was refused
+  with `ws.service.out_of_scope`, because its old early first note starts before bar 2. The declared scope now follows the proposal's rule.
+- The number is outside the text of a candidate's id. Otherwise every id in a stored song would change.
 
 ## R7 A finding outside this feature
 

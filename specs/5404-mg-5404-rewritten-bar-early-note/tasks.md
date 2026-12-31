@@ -62,6 +62,13 @@
 - [ ] T021 [US2] Tests first: a mutation, a crossover and a refinement of bar 1 keep the early note of bar 2; a stored campaign without the number goes on with the old rule and gives the same final hash (FR-003, FR-011) in the cases `evolve` and `campaign` of `tests/core_standalone/owned_bars_check.cpp` and in `r7_campaign_identity_check.cpp`, whose ten values from before must hold [planted: new rule for an old campaign]
 - [ ] T022 [US2] The rule number in the settings of a run; `src/evolution/evolution.cpp`, `mutation_catalog.cpp`, `crossover_catalog.cpp`, `local_refinement.cpp`, `campaign.cpp`, `staged_campaign.cpp`, `lab_commands.cpp`
 
+## Phase 8a: Waiting proposals and unread campaigns (after the review of 2026-12-31)
+
+- [ ] T027 [US2] [US5] Tests first: cases `proposal` and `candidate` of `tests/core_standalone/owned_bars_check.cpp` (US2 scenario 4, US5 scenario 4, FR-013) [planted: today's rule used for a proposal that names none]
+- [ ] T028 [US2] [US5] The number in `ScopedProposal`, `CandidateRecord`, `ProposalContext` and `DeclaredScope`; `edit.cpp`, `candidate_record.cpp`, `candidate_flow.cpp`, `stale_proposal.cpp`, `stale_edit.cpp`, `scope_check.cpp`, `scoped_accept.cpp`, `verb_reply.cpp`
+- [ ] T029 [US5] Tests first: an unread `campaign.json` in case `campaign`, plain and staged (US5 scenario 7, FR-014) [planted: the run goes on with rule 1]; case `campaign_new`: 16 new jobs give the songs of rule 1 and at least one differs from rule 0 (US5 scenario 6, FR-011) [planted: rule 1 stored and rule 0 used]
+- [ ] T030 [US5] The refusal in `src/evolution/campaign.cpp` and `src/evolution/staged_campaign.cpp`
+
 ## Phase 9: Golden values and end
 
 - [ ] T023 First run: compare each changed value with research.md R6; anything else is a fault (FR-012, SC-005). New values in `tests/core_standalone/engine_that_played_check.cpp`, with the reason

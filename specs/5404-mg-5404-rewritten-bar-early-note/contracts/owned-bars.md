@@ -19,6 +19,9 @@ Bar 2 starts at tick 1920, bar 3 at 3840; the song has more bars.
 | 1920 to 2400 | no | yes |
 | 3838 to 4000 | no | no |
 
+Who names the rule: `ScopedProposal::earlyNotes`, `CandidateRecord::earlyNotes`, `ProposalContext::earlyNotes`, `DeclaredScope::earlyNotes`.
+All are 0 (start tick) unless set. `proposeRegeneration`, `makeScopedProposal` and a model's verb answer set 1.
+
 Every note belongs to exactly one bar. In the last bar the end is no line. An edge between bar lines goes by the start tick.
 
 `fitBesideKept`, for notes of the same pitch: a new note that starts before a kept one ends where that one starts; a new early first note

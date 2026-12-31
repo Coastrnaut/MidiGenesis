@@ -64,8 +64,14 @@ for cut early first notes. The hash of the drop equals the golden value in the l
   note at 5759 moves the rating of the review, so its bars must be taken from the notes again.
 - **Not found**: a golden MIDI file, a chart or an owner song that is made by this composer in a test. `generate` does not go through
   parts, so its goldens (`94876337d498...`) stay.
-- The pinned value in `defaults-identity.json` was changed twice before for the same kind of reason (MG-2166, MG-3844); the reason goes
-  into `pins-manifest.json` again.
+- The value in `defaults-identity.json` is of the class `determinism`: it never changes in place. MG-2166 and MG-3844 did change it in place.
+  This time a **new version** stands beside the old one. Plan, not done (both files wait for the owner's yes):
+  1. `defaults-identity.json`: in both variants `final_hash` gets the new value, and a new key `earlier` holds
+     `[{"final_hash": "6334836003dd...", "until": "MG-5403"}]`. The test reads `final_hash` as today and needs no change.
+  2. `pins-manifest.json`: `values` keeps `6334836003dd...` and gets the new value, `count` goes from 4 to 6, and the reason names MG-5403.
+     If the first run shows another `86990b6f1db2...`, it is treated the same way (`count` 7).
+  3. The new value comes from the first run of the test, written in by hand. `MG1127_WRITE_GOLDEN=1` would drop `earlier`; the README of the
+     fixture says so then.
 
 ## R4 An interrupted compose
 

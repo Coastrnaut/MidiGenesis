@@ -16,6 +16,7 @@ The words tick, humanizing and early first note are explained in the spec of MG-
 - **To write bars again**: the program or a person replaces the notes of one track in some bars. The other bars stay.
 - **Way in**: one place in the program where bars are written again: an edit of a region, a change of a plan (patch), a new motif, a
   picked take, a pasted clip, a model's answer, an evolution step.
+- **Waiting proposal**: new bars that a person has not accepted yet, also a kept candidate. The song may go on meanwhile.
 - **Stored change**: a change that the program has written down so that it can be made again, for example a review round.
 
 ## Clarifications
@@ -32,6 +33,10 @@ Nobody could be asked. Each answer is the recommended one, chosen by the author;
   at most 20 ticks later than planned.
 - Q: How does the program tell that an early first note stayed because of a lock? → A: In the list of kept crossing notes that a region
   edit already has. A new sentence for plan patches waits for the owner's yes and is not part of this feature.
+- Q: Which rule does a waiting proposal use when it is placed on a newer version of the song? → A: The one it was made with. It names that
+  rule; one that names none goes by the start tick (ruling of the lead, 2026-12-31).
+- Q: What happens to a campaign whose stored settings can't be read? → A: It is refused. Its rule is unknown, and a guess could give other
+  songs than the ones made so far (ruling of the lead, 2026-12-31).
 - Q: Does the rule also cover the copying of a section inside the making of a new song (shared sections)? → A: No. That is composing, not
   writing a bar again, and it would change songs that `generate` makes. It is reported to the lead as a finding.
 
@@ -71,6 +76,8 @@ The person gets the same bars back from an edit, a patch, a take, a paste, a mod
 2. **Given** a result that removes this note although only bar 1 was asked, **When** the edit is checked, **Then** it is refused as a
    change outside the scope.
 3. **Given** a result for bar 2 whose first note starts 2 ticks early, **When** it is checked, **Then** it is accepted.
+4. **Given** a proposal that writes bar 2 again and takes its old early first note, **When** the person accepts it, **Then** the song saves
+   it. It is not refused as a change outside the scope.
 
 ---
 
@@ -123,6 +130,14 @@ A song made by the earlier program opens with the same bytes, and its review rou
    the same.
 3. **Given** a compose with review rounds that was killed between two rounds before the change, **When** it goes on after the change,
    **Then** the kept rounds use the old rule, the next round uses the new one, and each round names its own.
+4. **Given** a waiting proposal or kept candidate for bar 1 that names no rule, **When** it is placed on a newer version, prepared again or
+   edited, **Then** it goes by the start tick. One that names the new rule keeps the early first note of bar 2.
+5. **Given** a campaign stored without a rule, **When** it goes on, **Then** it uses the old rule and its settings keep their bytes.
+6. **Given** a new campaign that names no rule, **When** it runs, **Then** it stores the new rule and gives the songs of that rule.
+7. **Given** a campaign whose stored settings can't be read, **When** it is started again, **Then** it is refused with the name of the file,
+   the reason and what to do. Nothing is run or changed.
+8. **Given** the list of golden values in `research.md`, **When** the tests first run with the new code, **Then** each value that differs is on
+   that list.
 
 ### Edge Cases
 
@@ -145,7 +160,7 @@ A song made by the earlier program opens with the same bytes, and its review rou
   question "does this note belong to these bars" MUST be used for removing, for writing and for checking.
 - **FR-003**: These ways in MUST use it: region edits, edits of a selection, motif development, pipeline output to a region, plan patches,
   section takes, paste (replace and insert), proposals placed on a newer version, a model's phrase, a model's verb answer, the evolution's
-  phrase and thinning steps, crossover, and the check that a local refinement left the other bars alone.
+  phrase and thinning steps, crossover, the check that a local refinement left the other bars alone, and the check when a proposal is accepted.
 - **FR-004**: An edge that is no bar line, and the end of the song, MUST go by the start tick.
 - **FR-005**: A new note of the last bar that overlaps a kept early first note of the same pitch MUST end where that note starts. A new early
   first note that overlaps a kept note of the same pitch, or that would sound in a locked bar before the line, MUST start on the line.
@@ -163,6 +178,10 @@ A song made by the earlier program opens with the same bytes, and its review rou
   rule, and none means the old one. A new run stores the new rule and uses it. A run that names no rule and is started again in its folder
   MUST go on by what the folder's stored settings say.
 - **FR-012**: Every golden value that changes MUST be named before the join.
+- **FR-013**: A waiting proposal MUST keep the rule it was made with, for its place on a newer version, for what counts as a change under it,
+  and for its acceptance. A kept candidate MUST store the rule. One that names none MUST go by the start tick and keep its bytes and its id.
+  An unknown rule MUST be refused.
+- **FR-014**: A campaign whose stored settings are there but can't be read MUST be refused before anything is run or written.
 
 ### Key Entities
 
@@ -189,4 +208,10 @@ A song made by the earlier program opens with the same bytes, and its review rou
   kept after it is made by the new rule. It differs only if a note starts early at an edge of its bars.
 - Reading a range without writing (metrics, reports, displays) stays as it is: no note is lost there.
 - Copying a section while a new song is made (shared sections) stays as it is.
+- Some things can differ after the upgrade, always because something is made again and never because something is opened or replayed: an old
+  patch file that names no rule and is applied again; `evolve.refine_keep` (above); and a paid test run stopped before the change
+  (`real_validation fullsong --checkpoint`). Its offline parts are made by the new rule. If a request then differs, the saved answer is
+  refused with `real.replay_diverged` and nothing is sent again, so that run can't go on past this point.
+- A chart (`chart_patch.cpp`) names no rule, so its proposals go by the start tick, as before.
+- The reports of `lab critic-ablation` and `lab critique-loop --mode a1` get the field `early_notes`.
 - MG-5403 comes first; it brings the shared rule and the number 20.

@@ -103,6 +103,10 @@ Opening, exporting or replaying a song that was composed before the change gives
    **Then** every version has the hash it had and the stored round still gives its recorded version.
 2. **Given** a compose that was stopped by a kill before the change, **When** the person composes again after it, **Then** the new song
    is composed from the start by the new rule; the drafts left by the stopped one are unchanged and no note of them is used.
+3. **Given** the changed program, **When** its source is read, **Then** the number 20 for early notes stands in one place, and humanizing, the
+   shared rule and the album check read it there (FR-008).
+4. **Given** the song of story 1, **When** it is composed offline, **Then** the output has the same fields and sentences as before, only numbers
+   differ, and no connection is opened (FR-012).
 
 ### Edge Cases
 
@@ -139,9 +143,10 @@ Opening, exporting or replaying a song that was composed before the change gives
 - **FR-008**: The number 20 MUST stand in one named place. Humanizing, the shared rule and the album check that reads onsets near a
   seam MUST take it from there.
 - **FR-009**: Reading, exporting and replaying stored songs MUST give the bytes they gave before. No stored song is rewritten.
-- **FR-010**: A compose that was interrupted MUST NOT be mixed with a new one: a new compose uses the request only. The words of the
-  requests to a provider MUST stay the same, so that a paid test run (`real_validation fullsong --checkpoint`) stopped before the
-  change can go on after it: saved answers are used by their request hash; an answer whose request differs is refused with
+- **FR-010**: A compose that was interrupted MUST NOT be mixed with a new one: a new compose uses the request only. The fixed
+  text of the requests to a provider MUST stay the same. What a tool answers may differ, because it reads the draft with its longer notes.
+  A paid test run (`real_validation fullsong --checkpoint`) stopped before the change goes on after it as far as its requests are the same:
+  saved answers are used by their request hash; an answer whose request differs is refused with
   `real.replay_diverged` and never sent again (as today).
 - **FR-011**: The report's count of notes that sound outside their section MUST use the same rule, so an early first note is not counted.
 - **FR-012**: The feature MUST show no new sentence, field or option to the person, and MUST make no outbound connection.
