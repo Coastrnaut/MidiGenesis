@@ -44,8 +44,8 @@ New test names: `backlog.cap_0091.ac01_credit_refusal_one_subsequent_key`, `back
 ## Phase 6: Polish
 
 - [X] T013 Add a row per new test to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the gate's core filter drops it (check with the core list at implement time)
-- [ ] T014 Run the targeted regex through the test token and record the results in RESUME.md; confirm `core.r6_multikey_*` unchanged and passing
-- [ ] T015 Remove RESUME.md before hand-back in specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/RESUME.md
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6271, 6272, 6273 and core.r6_multikey_* nos. 4511-4517 Passed; note: the record is that report) Run the targeted regex through the test token and record the results in RESUME.md; confirm `core.r6_multikey_*` unchanged and passing
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: there is no RESUME.md) Remove RESUME.md before hand-back in specs/1377-mg-1377-privacy-provider-spend-ledger-system-persist/RESUME.md
 
 ## Dependencies
 
@@ -64,7 +64,7 @@ MVP is US1 (T002..T009, T012); US2 adds only a test; US3 adds the accounting tes
 
 - [ ] T016 (waits for the owner) Build the second attempt on the outer provider chain, so that the consent gate, a booked budget and the key-ring checks all run before it, and prove each refusal with 0 calls. Stop the program after the used mark and restart: nothing is sent twice. Per FR-004 to FR-006 and SC-001 (missing)
 - [ ] T017 (wording waits for the owner) Name the carry-over id in the refusal message and announce a stored carry-over, per FR-002 and FR-011 (partial)
-- [ ] T018 Say that the carry-over list is full (`carryover_full` notice, src/ai/keys/key_ring.cpp), per FR-011 (partial)
-- [ ] T019 Run `studio keys list --json` on a ledger with a carry-over in a test, and add `carryovers` to the command's documented result, per FR-012 (partial)
-- [ ] T020 Name request hash version 2 (ruling R168) as the identity in the spec, research, contract and data model, per FR-003 (contradicts)
-- [ ] T021 Compare a ledger file written by the program before carry-overs with the bytes this version saves, and test a price with an input part, per SC-003 and SC-004 (partial)
+- [x] T018 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: src/ai/keys/key_ring.cpp:1444; keyring_carryover_check.cpp ac01 part 4; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6271 Passed) Say that the carry-over list is full (`carryover_full` notice, src/ai/keys/key_ring.cpp), per FR-011 (partial)
+- [x] T019 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: keys_cli_check.cpp:381-391, key_shape_commands_check.cpp:137-147, the documented result at cli-reference.md:246; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: cli.r6_studio_keys no. 4535 Passed) Run `studio keys list --json` on a ledger with a carry-over in a test, and add `carryovers` to the command's documented result, per FR-012 (partial)
+- [x] T020 (a text; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: spec FR-003, research.md:15, contracts/carryover.md:11 and 54, data-model.md:8) Name request hash version 2 (ruling R168) as the identity in the spec, research, contract and data model, per FR-003 (contradicts)
+- [x] T021 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: ac03 parts 1b and 4; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6273 Passed) Compare a ledger file written by the program before carry-overs with the bytes this version saves, and test a price with an input part, per SC-003 and SC-004 (partial)
