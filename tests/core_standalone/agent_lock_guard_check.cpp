@@ -92,8 +92,13 @@ MG_TEST_MAIN(agent_lock_guard_check) {
         CHECK(refusedWithoutFlag(s.restore("main", snapNow.token.str(), meta.baseRevision->str(), ChangeKind::Restore, "agent restore",
                                            Actor::cli(false, CliDriver::AgentSession))));
         CHECK(headToken(s) == head && historyOf(s) == before);
-        // An agent through the musical tools: refused as today.
-        auto viaTools = s.commit(request(s, ChangeKind::AgentPatch, [](Composition& c) { c.tracks[1].locked = true; }), Actor::agent("arranger"));
+        // An agent through the musical tools: refused as today. On a draft of its own (an agent never writes main), so only the lock
+        // rule can refuse it.
+        CHECK(s.createBranch("agent-draft", BranchKind::Draft, "main", Actor::user()).ok());
+        auto patch = request(s, ChangeKind::AgentPatch, [](Composition& c) { c.tracks[1].locked = true; });
+        patch.branch = "agent-draft";
+        patch.baseToken = s.snapshot("agent-draft").take().token.str();
+        auto viaTools = s.commit(patch, Actor::agent("arranger"));
         CHECK(!viaTools.ok() && viaTools.error().code == "ws.service.not_permitted");
         CHECK(headToken(s) == head && historyOf(s) == before);
         // FR-004: an agent session's edit of unlocked material is stored as today.
@@ -124,7 +129,7 @@ MG_TEST_MAIN(agent_lock_guard_check) {
         CHECK(script.ok());
         CHECK(s.revisionMetadata(script.value().revision.str()).take().author == "script:lock-override");
     }
-    {  // FR-003/FR-004: a song text compiled from an agent session that declares a lock keeps today's rule (not a lock change).
+    {  // FR-003/FR-004: a song text compiled from an agent session that declares a lock is no lock change: refused as such.
         MemoryWorkspaceStore store;
         auto s = WorkspaceService::create(store, "agent-compile").take();
         auto compiled = s.commit(request(s, ChangeKind::MglCompile, [](Composition& c) {
@@ -136,8 +141,8 @@ MG_TEST_MAIN(agent_lock_guard_check) {
                                      c.tracks.push_back(t);
                                  }),
                                  Actor::cli(false, CliDriver::AgentSession));
-        if (!compiled.ok()) std::printf("compile refused: %s %s\n", compiled.error().code.c_str(), compiled.error().message.c_str());
-        CHECK(compiled.ok() || compiled.error().code != "ws.service.not_permitted");
+        CHECK(!compiled.ok() && compiled.error().code == "ws.service.locked");
+        CHECK(historyOf(s) == 1);
     }
     // FR-005: an earlier agent-session override record still reads as one.
     CHECK(isLockOverrideAuthor("agent-session:lock-override"));

@@ -55,7 +55,7 @@ without the flag; each is refused and nothing is stored.
 
 - A script (no terminal, no agent marker) keeps today's rules.
 - An agent can hide its session markers; it is then treated and recorded as a script. This is a stated limit, not a guarantee.
-- A song text that declares a lock, compiled by an agent session, is not a lock change.
+- A song text that declares a lock, compiled by an agent session, is not a lock change: the service refuses it as today (`ws.service.locked`).
 - Tests run in an agent's own terminal see no agent marker unless they set one, so they give the same result everywhere.
 
 ## Requirements *(mandatory)*
