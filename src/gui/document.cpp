@@ -95,8 +95,13 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::DocumentBridge> bridge;
     std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
     ws::DraftReopenReport reopenedDraft;       // MG-1638
-    std::optional<ws::RevisionId> notSavedHere;  // MG-1835: the version shown at the opening or at the last switch of branch
-    std::optional<qint64> savedAtMs;             // MG-1835: see lastSavedAtMs()
+    // MG-1835, by branch id: when the automatic save was last confirmed, and what the service itself had stored by then (the
+    // writer thread stores through a service of its own). See lastSavedAtMs().
+    struct ConfirmedSave {
+        qint64 atMs = 0;
+        std::optional<ws::RevisionId> serviceStored;
+    };
+    std::map<std::string, ConfirmedSave> confirmedSaves;
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
@@ -489,17 +494,25 @@ void StudioDocument::setWallClockForTest(std::function<qint64()> now) { wallCloc
 std::function<std::int64_t()> StudioDocument::saveClock(WorkspaceLink& link) {
     return [this, &link] {
         const auto& test = wallClockForTest();
-        link.savedAtMs = test ? test() : QDateTime::currentMSecsSinceEpoch();
+        const ws::BranchId& branch = link.bridge->branchId();
+        const auto stored = link.service->lastStoredHere(branch);
+        WorkspaceLink::ConfirmedSave save{test ? test() : QDateTime::currentMSecsSinceEpoch(), {}};
+        if (stored) save.serviceStored = stored->revision;
+        link.confirmedSaves.insert_or_assign(branch.str(), save);
         return std::int64_t(clock_.elapsed());
     };
 }
 
 std::optional<qint64> StudioDocument::lastSavedAtMs() const {
     if (!ws_) return std::nullopt;
-    const ws::RevisionRecord& head = ws_->bridge->head().revision;
-    if (head.id == ws_->notSavedHere) return ws_->savedAtMs;
-    return std::max(ws_->savedAtMs.value_or(0), qint64(head.createdAt.ms));
+    const ws::BranchId& branch = ws_->bridge->branchId();
+    const auto stored = ws_->service->lastStoredHere(branch);
+    if (const auto it = ws_->confirmedSaves.find(branch.str()); it != ws_->confirmedSaves.end())
+        if (!stored || it->second.serviceStored == stored->revision) return it->second.atMs;  // nothing past the automatic save since
+    return stored ? std::optional<qint64>(stored->at.ms) : std::nullopt;
 }
+
+bool StudioDocument::savedSinceOpening() const { return ws_ && (!ws_->confirmedSaves.empty() || ws_->service->storedAnythingHere()); }
 
 ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
 
@@ -1905,9 +1918,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
     ws_->mainSeen = mainSeen();  // MG-5308
-    ws_->savedAtMs = lastSavedAtMs();  // MG-1835: the time is the song's, not the branch's
     ws_->bridge.emplace(std::move(bridge).take());
-    ws_->notSavedHere = ws_->bridge->head().revision.id;
     ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
@@ -2124,7 +2135,8 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     const ShowsSong shows(*this);
     saveNote_->follow(nullptr, false);  // MG-4707: before the earlier song's tracker goes
     ws_ = std::move(link);
-    ws_->notSavedHere = ws_->bridge->head().revision.id;  // MG-1835
+    ws_->service->forgetStoredHere();  // MG-1835: what the opening itself stored is no save of the person
+    ws_->confirmedSaves.clear();
     saveNote_->follow(&ws_->tracker, ws_->bridge->readOnly());
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);

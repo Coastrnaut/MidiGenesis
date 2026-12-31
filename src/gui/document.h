@@ -510,10 +510,12 @@ public:
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
-    // MG-1835: when this window last stored a version of the song (Unix milliseconds, wall clock): the moment at which the
-    // automatic save was confirmed, or the time of a version stored past it (Undo, accept, restore, merge). A failed or
-    // running save changes nothing here, nor does a switch of branch. Empty: nothing since the opening, or a classic song.
+    // MG-1835: when this window last stored a version on the branch shown (Unix milliseconds, wall clock): the moment at which
+    // the automatic save was confirmed, or the time of a version stored past it (Undo, accept, restore, merge). A failed or
+    // running save changes nothing here, nor does another program's version (ruling 584). Empty: nothing on this branch since
+    // the opening, or a classic song.
     std::optional<qint64> lastSavedAtMs() const;
+    bool savedSinceOpening() const;  // on any branch
     // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
     ws::SaveView saveView() const;
 

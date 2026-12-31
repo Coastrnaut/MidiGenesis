@@ -781,6 +781,31 @@ Result<StagedChange> WorkspaceService::stage(const ChangeRequest& request, const
     return StagedChange{p->branch, p->head.id, tokenOf(p->head), p->encoded.envelope.hash, p->noop, request.kind};
 }
 
+// ---------------- MG-1835 what this service stored ----------------
+
+void WorkspaceService::noteStored(const CommitResult& stored) {
+    if (!stored.branch) return;
+    std::lock_guard<std::mutex> g(storedHere_->m);
+    storedHere_->byBranch.insert_or_assign(stored.branch->str(), StoredHere{stored.revision, stored.storedAt});
+}
+
+std::optional<WorkspaceService::StoredHere> WorkspaceService::lastStoredHere(const BranchId& branch) const {
+    std::lock_guard<std::mutex> g(storedHere_->m);
+    const auto it = storedHere_->byBranch.find(branch.str());
+    if (it == storedHere_->byBranch.end()) return std::nullopt;
+    return it->second;
+}
+
+bool WorkspaceService::storedAnythingHere() const {
+    std::lock_guard<std::mutex> g(storedHere_->m);
+    return !storedHere_->byBranch.empty();
+}
+
+void WorkspaceService::forgetStoredHere() {
+    std::lock_guard<std::mutex> g(storedHere_->m);
+    storedHere_->byBranch.clear();
+}
+
 Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, const Actor& caller) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
@@ -793,6 +818,7 @@ Result<CommitResult> WorkspaceService::commit(const ChangeRequest& request, cons
     auto c = writeCommit(w, request, caller);
     if (!c.ok()) return c.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
+    noteStored(c.value());
     return c;
 }
 
@@ -812,6 +838,7 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
     auto out = writeSequence(w, requests, caller);
     if (!out.ok()) return out.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
+    noteStored(out->back());
     return out;
 }
 
@@ -957,7 +984,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
     // caller's write transaction; the caller (commit / commitSequence) commits it.
     if (request.alsoInTransaction)
         if (auto s = request.alsoInTransaction(w, r.id); !s.ok()) return s.error();
-    return CommitResult{r.id, r.sequence, tokenOf(r), ev.id, decId};
+    return CommitResult{r.id, r.sequence, tokenOf(r), ev.id, decId, r.branch, r.createdAt};
 }
 
 Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
@@ -1026,6 +1053,7 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
     auto c = writeCommit(w, request, caller);
     if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
     if (auto s = w.commit(); !s.ok()) return s.error();
+    noteStored(c.value());
     return c;
 }
 
@@ -1048,6 +1076,7 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequenceOnNewBranch(st
     auto out = writeSequence(w, requests, caller);
     if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
     if (auto s = w.commit(); !s.ok()) return s.error();
+    noteStored(out->back());
     return out;
 }
 

@@ -12,6 +12,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -168,6 +171,8 @@ struct CommitResult {
     RevisionToken token;
     EventId event;
     std::optional<DecisionId> decision;  // MG-338: set when the request carried a decision
+    std::optional<BranchId> branch = {};  // MG-1835: where the version was stored, and its time
+    UtcTime storedAt = {};
 };
 
 struct Snapshot {
@@ -417,6 +422,16 @@ public:
 
     WorkspaceStore& store() { return *store_; }
 
+    // MG-1835: the newest version that this service object itself stored on `branch`; never another program's, whose versions
+    // go through a service of its own. In memory only, for any thread. forgetStoredHere() starts over (a song was just opened).
+    struct StoredHere {
+        RevisionId revision;
+        UtcTime at;
+    };
+    std::optional<StoredHere> lastStoredHere(const BranchId& branch) const;
+    bool storedAnythingHere() const;
+    void forgetStoredHere();
+
 private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
@@ -434,11 +449,17 @@ private:
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller);
     UtcTime now() const;
+    void noteStored(const CommitResult& stored);  // after the store's commit succeeded
 
     WorkspaceStore* store_;
     IdGenerator* ids_;
     Clock clock_;
     WorkspaceRecord info_;
+    struct StoredHereNotes {
+        std::mutex m;
+        std::map<std::string, StoredHere> byBranch;
+    };
+    std::shared_ptr<StoredHereNotes> storedHere_ = std::make_shared<StoredHereNotes>();
 };
 
 }  // namespace mg::ws
