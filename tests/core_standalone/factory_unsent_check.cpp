@@ -91,7 +91,7 @@ Folder ran(const fs::path& dir, int songs, const std::function<void(Folder&)>& w
 std::string groups(const fs::path& dir, const Liveness& live = kDead) {
     const SongGroups g = songGroups(dir, kNow, live);
     if (g.inUse) return "in use";
-    return "unsent " + songRanges(g.unsent) + "; uncertain " + songRanges(g.uncertain) + "; sent " + songRanges(g.sent);
+    return (g.taken.empty() ? "" : "taken " + songRanges(g.taken) + "; ") + "unsent " + songRanges(g.unsent) + "; uncertain " + songRanges(g.uncertain) + "; sent " + songRanges(g.sent);
 }
 void expect(const std::string& what, const std::string& got, const std::string& want) { check(got == want, what + ": \"" + got + "\", not \"" + want + "\""); }
 
@@ -234,18 +234,53 @@ void texts() {
     const std::string only = " Only this run folder was looked at; songs that were sent from another one can't be seen here.";
     SongGroups g;
     g.unsent = {2, 3};
-    expect("unsent songs", wayOnText(g, false), no + "Make a song list with only the unsent songs (2-3), plan it in a new run folder and approve that plan. "
-                                                     "After that, do not run this folder again, or you pay for these songs twice." + only + " Leave those out.");
+    const std::string plan = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder "
+                             "doesn't send them any more." + only + " If there are such songs, make a song list without them instead.";
+    expect("unsent songs", wayOnText(g, false), no + plan);
     g.uncertain = {1};
-    check(wayOnText(g, false).find("twice." + only + " Leave those out. Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
+    check(wayOnText(g, false).find(plan + " Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
     g.unsent.clear();
     expect("no unsent song", wayOnText(g, false), no + "No song of this plan is surely unsent." + only + " Not known whether these were sent: 1. Look at your account before you make them again.");
+    g.taken = {2, 3};
+    g.takenText = "songs 2-3 are in the plan X now";
+    check(wayOnText(g, false).find(only + " Songs 2-3 are in the plan X now. Not known") != std::string::npos, "taken songs are named with their plan");
     g.inUse = true;
     expect("a folder in use", wayOnText(g, false), no + "This run folder is in use now, so its unsent songs can't be listed. Give the command again when that run has ended.");
     g = SongGroups();
     g.unsent = {4};
     const std::string study = wayOnText(g, true), last = " A new plan of a study needs its own protocol record.";
     check(study.size() > last.size() && study.compare(study.size() - last.size(), last.size(), last) == 0, "a study");
+}
+
+// MG-5386: the note about songs that another plan has now.
+void takenSongs(const fs::path& root) {
+    const auto with = [&](const char* name, const std::string& note) {
+        const Folder f = ran(root / name, 4, [](Folder& x) { x.sent(1, 1); });
+        writeFile(f.dir / kTakenOverFile, note);
+        return f.dir;
+    };
+    const std::string head = R"({"schema":"mg.factory.taken_over/1","plans":[)";
+    const fs::path two = with("two", head + R"({"run":"X","run_id":"r","plan_sha256":"p","songs":[2,3],"at":1}]})");
+    expect("songs 2 and 3 are taken", groups(two), "taken 2-3; unsent 4; uncertain ; sent 1");
+    expect("the plan is named", songGroups(two, kNow, kDead).takenText, "songs 2-3 are in the plan X now");
+    const auto refused = checkTakenOver(two, {3, 4});
+    check(!refused.ok() && refused.error().code == "factory.songs_taken_over" &&
+              refused.error().message == "song 3 is in the plan X now, so this folder doesn't send it any more; nothing was sent",
+          "a start with song 3 is refused");
+    check(checkTakenOver(two, {1, 4}).ok(), "NOT: songs that nobody took");
+    int n = 0;
+    for (const std::string& bad : {std::string("{\"schema\":"), std::string("{}"), std::string(), head + "{}]}", head + R"({"run":"X","songs":[]}]})", head + R"({"run":"X","songs":["2"]}]})",
+                                   std::string(R"({"schema":"mg.factory.taken_over/2","plans":[]})")}) {
+        const fs::path dir = with(("bad" + std::to_string(++n)).c_str(), bad);
+        expect("a note that can't be read (" + bad + ")", groups(dir), "unsent ; uncertain 2-4; sent 1");
+        const auto s = checkTakenOver(dir, {4});
+        check(!s.ok() && s.error().code == "factory.taken_over_unreadable", "with it nothing is sent (" + bad + ")");
+        check(wayOnText(songGroups(dir, kNow, kDead), false).find("taken-over.json can't be read") != std::string::npos, "the text says why (" + bad + ")");
+    }
+    std::error_code ec;
+    const Folder asFolder = ran(root / "folder", 2, [](Folder& x) { x.sent(1, 1); });
+    fs::create_directories(asFolder.dir / kTakenOverFile, ec);
+    expect("a folder in the note's place", groups(asFolder.dir), "unsent ; uncertain 2; sent 1");
 }
 
 // The runner's own records: a route answers song 1 with this failure, then the person stops the run, so song 2 is never sent.
@@ -333,6 +368,7 @@ MG_TEST_MAIN(factory_unsent_check) {
     incompleteRun(root / "run");
     inUse(root / "lock");
     texts();
+    takenSongs(root / "taken");
     startedAndFailed(root / "count");
     fs::remove_all(root, ec);
     if (failures == 0) std::printf("factory_unsent_check: OK\n");

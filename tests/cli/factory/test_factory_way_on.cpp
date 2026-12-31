@@ -1,7 +1,8 @@
 // MG-5375: what the song factory says and counts when the planned command line has changed. Through `midigenesis_ws factory` with the fake
 // claude only (every record a mock; no model, no network).
 //   pause       the pause names the unsent songs, never advises to approve again, and a song that was sent once stays off the list
-//   advice      the advice followed word by word: each song is sent once in all, and nothing before the new approval
+//   advice      the advice followed (MG-5386: factory plan --unsent-from): each song is started once in all, nothing before the new approval,
+//               and the old folder refuses the taken songs
 //   old_folder  run, rerun and plan in a folder whose command lines alone have changed: the true reason; every other difference as before
 //   count       a refused attempt counts 0, the song's earlier attempts keep their amount, and a lost record counts at the worst case
 //   failed      a song that started and then failed stays off the unsent list and never counts 0
@@ -81,9 +82,9 @@ QString arm(const QString& route, const QString& effort) {
 }
 const QString kFake = QStringLiteral(MG_FAKE_CLAUDE);
 const char* kNoHelp = "Approving this plan again does not help, because it keeps the old command line.";
-const char* kList = "Make a song list with only the unsent songs (2-3), plan it in a new run folder and approve that plan. After that, do not run this folder "
-                        "again, or you pay for these songs twice. Only this run folder was looked at; songs that were sent from another one can't be seen here. "
-                        "Leave those out.";
+const char* kList = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't "
+                    "send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, "
+                    "make a song list without them instead.";
 
 QByteArray pool(const std::vector<int>& songs, const QByteArray& more = {}) {
     QByteArray out = "{\"schema\":\"mg.factory.cells/1\"," + more + "\"cells\":[";
@@ -138,7 +139,7 @@ void modePause(const QString& d) {
           "the pause names songs 2-3 and what helps: exit " + std::to_string(m.code) + "\n" + m.out.toStdString());
     check(starts(b.run) == 1 && !QDir(b.attempt(3, 1)).exists(), "nothing was started, and song 3 was not tried");
     const Out st = run({"factory", "status", "--run", b.run});
-    check(st.out.contains(kList) && st.out.contains("nothing was sent now; approving this plan again does not help; plan the unsent songs in a new run folder") &&
+    check(st.out.contains(kList) && st.out.contains("nothing was sent now; approving this plan again does not help; plan the unsent songs with factory plan --unsent-from") &&
               !saysToApproveAgain(st.out),
           "the state of the run and the song's next step say the same:\n" + st.out.toStdString());
     // Song 1 was sent. That its rerun is refused doesn't make it unsent: planned again, it would be paid twice.
@@ -151,20 +152,24 @@ void modePause(const QString& d) {
 void modeAdvice(const QString& d) {
     const Batch b = oneSent(d);
     const Out m = b.other("run");
-    const auto list = QRegularExpression(QStringLiteral("only the unsent songs \\(([0-9, -]+)\\)")).match(m.out);
-    check(list.hasMatch(), "the message lists the unsent songs:\n" + m.out.toStdString());
-    std::vector<int> songs;
-    for (const QString& part : list.captured(1).split(", ", Qt::SkipEmptyParts))
-        for (int n = part.section('-', 0, 0).toInt(); n <= part.section('-', -1).toInt(); ++n) songs.push_back(n);
-    write(d + "/rest.json", pool(songs));
-    const Batch rest{d, d + "/rest.json", d + "/new"};
-    const Out plan = run(rest.args("plan"));
+    check(m.out.contains(kList), "the message names the command:\n" + m.out.toStdString());
+    const Batch rest{d, b.pool, d + "/new"};  // the same song list
+    const Out plan = run(rest.args("plan", {"--unsent-from", b.run}));
+    check(plan.code == 0 && plan.out.contains(": songs 2-3. Approving this plan stops ") && !plan.out.contains("cell 1 request_sha256") && plan.out.contains("cell 3 request_sha256"),
+          "the plan takes songs 2-3:\n" + plan.out.toStdString());
     const Out early = rest.send("run");
-    check(plan.code == 0 && early.code != 0 && starts(rest.run) == 0, "nothing is sent before the new plan is approved:\n" + early.out.toStdString());
-    check(run({"factory", "consent", "--run", rest.run, "--plan-sha256", planSha(plan.out)}).code == 0, "the new plan is approved");
+    check(early.code != 0 && starts(rest.run) == 0, "nothing is sent before the new plan is approved:\n" + early.out.toStdString());
+    const Out yes = run({"factory", "consent", "--run", rest.run, "--plan-sha256", planSha(plan.out)});
+    check(yes.code == 0 && yes.out.contains("doesn't send songs 2-3 any more"), "the new plan is approved:\n" + yes.out.toStdString());
+    for (const Out& o : {b.send("run"), b.send("rerun", {"--cell", "2"})})
+        check(o.code != 0 && o.out.contains("factory.songs_taken_over") && starts(b.run) == 1, "the old folder refuses them:\n" + o.out.toStdString());
+    const Out st = run({"factory", "status", "--run", b.run});
+    check(st.out.contains("songs 2-3 are in the plan ") && st.out.contains("this folder doesn't send them any more"), "its status names the new plan:\n" + st.out.toStdString());
     const Out done = rest.send("run");
     check(starts(b.run) == 1 && starts(rest.run) == 2 && QFile::exists(rest.attempt(2, 1) + "/stream.jsonl") && QFile::exists(rest.attempt(3, 1) + "/stream.jsonl"),
           "each song was started once in all:\n" + done.out.toStdString());
+    const Out wrong = run(b.args("run", {"--unsent-from", rest.run}));
+    check(wrong.code == 2 && wrong.out.contains("--unsent-from belongs to factory plan"), "only plan takes the option:\n" + wrong.out.toStdString());
 }
 
 QMap<QString, QByteArray> snapshot(const QString& dir) {
@@ -210,7 +215,7 @@ void modeOldFolder(const QString& d) {
     const QByteArray now = QByteArray::number(QDateTime::currentSecsSinceEpoch());
     write(b.run + "/runner.lock", "{\"pid\":1,\"start_time\":\"s\",\"host\":\"another-host\",\"owner\":\"1-1\",\"epoch\":9,\"started_at\":" + now + ",\"heartbeat_at\":" + now + "}");
     const Out busy = run(b.args("plan"));
-    check(busy.code != 0 && busy.out.contains(reason + "This run folder is in use now, so its unsent songs can't be listed.") && !busy.out.contains("only the unsent songs"),
+    check(busy.code != 0 && busy.out.contains(reason + "This run folder is in use now, so its unsent songs can't be listed.") && !busy.out.contains("Plan the unsent songs"),
           "a folder in use gets no list:\n" + busy.out.toStdString());
 }
 
@@ -259,7 +264,7 @@ void modeFailed(const QString& d) {
         const double added = spendSoFar(folder, 7).usdEq - paid;
         check(added > 7 - 1e-9 && added < 7 + 1e-9, std::string(c.fixture) + ": the failed song counts at the worst case, not " + std::to_string(added));
         const Out next = b.other("run");
-        check(next.out.contains("only the unsent songs (3)"), std::string(c.fixture) + ": only song 3 is named as unsent:\n" + next.out.toStdString());
+        check(next.out.contains("Plan the unsent songs (3)"), std::string(c.fixture) + ": only song 3 is named as unsent:\n" + next.out.toStdString());
     }
 }
 
