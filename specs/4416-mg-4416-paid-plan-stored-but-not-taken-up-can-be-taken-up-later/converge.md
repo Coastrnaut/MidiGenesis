@@ -1,5 +1,7 @@
 # Converge: MG-4416
 
+**Out of date (2026-12-31).** Written on the old branch; its line numbers don't hold on today's main. Another reader makes a new one after the merge.
+
 From reading, 2026-12-23. The code, the tests and each planted fault passed the compiler's syntax check only. Nothing is built or run, so every
 task and checklist box is open and no row below counts as passed.
 

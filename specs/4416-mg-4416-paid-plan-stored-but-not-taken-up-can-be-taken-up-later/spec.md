@@ -52,6 +52,18 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: Two stored plans of one flow: which one waits? → A: The newest one that can be read. When a newer one is damaged, the result says so; nothing is dropped silently.
 - Q: What does `--abandon-stored-plan ID` do without a provider? → A: The built-in planner makes a new plan, free and named as such, as in every call without a provider.
 
+### Session 2026-12-31 (research's sentences of 2026-12-25, FR-A to FR-G in the ledger, compared when the branch was taken over)
+
+- FR-A (taken up with any `--provider`, or none): FR-001. Nothing to add.
+- FR-B: also the brief must be the flow's. A stored plan that was made for another brief is not used (added to FR-003).
+- FR-C: the refusal names the request and the check that failed: its text, its parts, or the brief (added to FR-003). A status that this version doesn't know counts as an unknown outcome.
+- FR-D: `plan.source` is `model`, `calls` is 0. `plan.reply_count` is the stored number, or `unknown` when it was not stored; it is never 0 (added to FR-002).
+- FR-E: when the flow can't note that the plan is used, the error says that nothing was sent, that the plan stays, and that the same `--resume` can be given again (added to FR-001).
+- FR-F: one line on standard error before the reservation, also with `--json`. Research wrote it for `--abandon-uncertain`. The lead's option `--abandon-stored-plan ID` (2026-12-23) stays in front of a readable plan, because it is the
+  more careful way: `--abandon-uncertain` alone never pays for a second plan while a readable one waits. The line stands before the request of `--abandon-stored-plan ID`, and before that of `--abandon-uncertain` when the stored plan is damaged.
+- FR-G: `--dry-run` says that the plan would be taken up; `--plan-prompt` is refused. Nothing else to add.
+- The amendment of MG-4363 (its FR-010 and its known gap) is specs/4363-mg-4363-paid-answer-survives/amendments/001.md.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The paid plan is used, not bought again (Priority: P1)
