@@ -1032,14 +1032,8 @@ Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnve
     // music changes; that text is the same plan as the stored one it becomes then (envelopeWithScore), so it is compared too.
     auto planOf = [](const RevisionEnvelope& e, std::string* key) {
         MergeValue v;
-        auto enc = encodeEnvelope(e);
-        std::string hash = enc.ok() && enc->plan ? enc->plan->hash : std::string();
-        if (const auto text = e.score.metadata.find(kPlanMirrorKey); e.planState == PlanState::None && text != e.score.metadata.end()) {
-            const auto read = orch::wb::planState(e.score);
-            hash = read.project ? contentHash(BlobKind::Plan, mgl::toJson(read.project->plan).dump()) : "unread-" + sha256Hex(text->second);
-        }
-        v.planHash = std::string(planStateName(e.planState)) + ":" + hash;
-        *key = hash.empty() ? std::string("none") : hash;
+        *key = mergePlanKey(e);
+        v.planHash = std::string(planStateName(e.planState)) + ":" + (*key == "none" ? std::string() : *key);
         return v;
     };
     std::string kb, kc, ki;
@@ -1415,6 +1409,15 @@ std::optional<OlderPartial> olderPartial(const VersionReader& read, const Revisi
 
 namespace {
 constexpr const char* kWholeSong = "whole song";
+}
+
+std::string mergePlanKey(const RevisionEnvelope& e) {
+    if (const auto text = e.score.metadata.find(kPlanMirrorKey); e.planState == PlanState::None && text != e.score.metadata.end()) {
+        const auto read = orch::wb::planState(e.score);
+        return read.project ? contentHash(BlobKind::Plan, mgl::toJson(read.project->plan).dump()) : "unread-" + sha256Hex(text->second);
+    }
+    const auto enc = encodeEnvelope(e);
+    return enc.ok() && enc->plan && !enc->plan->hash.empty() ? enc->plan->hash : std::string("none");
 }
 
 std::string partialScopeText(const MergeScope& scope) {

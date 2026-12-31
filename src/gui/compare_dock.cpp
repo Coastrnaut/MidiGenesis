@@ -30,6 +30,7 @@
 #include "midigenesis/orchestration/fair_ab.h"
 #include "midigenesis/orchestration/selective_acceptance.h"
 #include "preference_feedback_panel.h"
+#include "promotion_notice.h"
 #include "revision_request_panel.h"
 #include "side_by_side_panel.h"
 #include "variant_ranking_panel.h"
@@ -402,7 +403,8 @@ QString CompareDock::acceptOpened() {
             QString text;
             if (!places.isEmpty())  // owner wording, draft
                 text = changedBranchText(branch, places) + "\n\n" + tr("Your yes is for this version of the branch only.") + "\n\n";
-            text += tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.").arg(id, branch, q(preview->diff.summary()));
+            text += tr("Accept candidate %1 (side B) into %2?\n\n%3\n\nThe candidate itself is kept.")
+                        .arg(id, branch, q(preview->diff.summary()) + changedSinceDraftBelow(preview->staged.changed));  // MG-4737
             QPointer<QWidget> focus = QApplication::focusWidget();
             const bool yes = ask && ask(text);
             if (!self || !page) return {};
@@ -423,7 +425,8 @@ QString CompareDock::acceptOpened() {
         auto accepted = orch::acceptSelection(*person, preview.value(), preview->previewHash, "accept candidate in the A/B panel");
         if (accepted.ok()) {
             emit workspaceChanged();
-            return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch);
+            return tr("Candidate %1 accepted as version %2 on %3.").arg(id, q(accepted->revision.str()), branch) +
+                   changedSinceDraftBelow(preview->staged.changed);
         }
         if (accepted.error().code != "ws.service.stale") return refused(accepted.error());
         stale = accepted.error();

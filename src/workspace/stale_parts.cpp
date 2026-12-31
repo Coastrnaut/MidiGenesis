@@ -69,7 +69,7 @@ ProposalCheck checkProposal(WorkspaceService& service, std::string_view candidat
         return out;
     };
     // The steps of the acceptance with the merge option (studio_proposals.cpp), in the same order.
-    const auto staged = stagePromotion(service, "main", candidate, candidateHash);
+    const auto staged = stagePromotion(service, "main", candidate, candidateHash, {}, {.checkSinceDraft = false});
     if (!staged.ok()) return unknown(staged.error());
     const StagedMerge& m = staged->merge;
     out.proposalBase = m.baseRevision.str();
@@ -100,15 +100,20 @@ ProposalCheck checkProposal(WorkspaceService& service, std::string_view candidat
     return out;
 }
 
-std::vector<StalePart> staleParts(const StagedMerge& merge) {
+namespace {
+
+std::vector<StalePart> findStaleParts(const StagedMerge& merge, bool sinceDraft) {
     const Composition& merged = merge.proposed.score;
     const Composition& song = merge.current.score;
     const Composition& draft = merge.incoming.score;
+    const Composition& common = merge.base.score;
     const int bars = merged.totalBars();
     std::vector<StalePart> out;
     for (const Track& part : merged.tracks) {
-        const bool drums = part.role == TrackRole::Drums || part.role == TrackRole::Percussion;  // they follow no chord and no key
+        // They follow no chord and no key. The channel counts only for a promotion's notice: merge reports stay as they are (MG-4737 FR-008).
+        const bool drums = part.role == TrackRole::Drums || part.role == TrackRole::Percussion || (sinceDraft && part.channel == kPercussionChannel);
         for (const bool fromDraft : {false, true}) {
+            if (sinceDraft && !fromDraft) continue;
             const Composition& source = fromDraft ? draft : song;
             std::set<int> stale;
             std::set<std::string> kinds;
@@ -120,10 +125,12 @@ std::vector<StalePart> staleParts(const StagedMerge& merge) {
                     stale.insert(bar + 1);
                     kinds.insert(kind);
                 };
-                if (!sameMetre(source, merged, bar)) differs("metre");
+                if (!sameMetre(source, merged, bar) && (!sinceDraft || !sameMetre(common, song, bar))) differs("metre");
                 if (drums) continue;
-                if (chordsIn(source, from, to) != chordsIn(merged, from, to)) differs("chords");
-                if (!(keyAt(source, bar) == keyAt(merged, bar))) differs("key");
+                if (chordsIn(source, from, to) != chordsIn(merged, from, to) &&
+                    (!sinceDraft || chordsIn(common, from, to) != chordsIn(song, from, to)))
+                    differs("chords");
+                if (!(keyAt(source, bar) == keyAt(merged, bar)) && (!sinceDraft || !(keyAt(common, bar) == keyAt(song, bar)))) differs("key");
             }
             if (!stale.empty())
                 out.push_back({part.id, part.name, fromDraft ? "draft" : "song", {kinds.begin(), kinds.end()}, {stale.begin(), stale.end()}});
@@ -131,6 +138,11 @@ std::vector<StalePart> staleParts(const StagedMerge& merge) {
     }
     return out;
 }
+
+}  // namespace
+
+std::vector<StalePart> staleParts(const StagedMerge& merge) { return findStaleParts(merge, false); }
+std::vector<StalePart> stalePartsSinceDraft(const StagedMerge& merge) { return findStaleParts(merge, true); }
 
 Json stalePartsJson(const std::vector<StalePart>& parts) {
     Json out = Json::array();

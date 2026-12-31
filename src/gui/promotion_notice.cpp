@@ -36,4 +36,42 @@ QString interferencePlacesText(const std::vector<ws::HarmonicInterference>& find
     return out;
 }
 
+namespace {
+// "a; b; and 3 more": the first items, the rest counted.
+QString shortened(const QStringList& items, const QString& between) {
+    const QString shown = QStringList(items.mid(0, kMaxNoticeTracks)).join(between);
+    const auto more = static_cast<int>(items.size()) - kMaxNoticeTracks;
+    return more > 0 ? PromotionNotice::tr("%1 and %2 more").arg(shown + between.trimmed(), QString::number(more)) : shown;
+}
+}  // namespace
+
+QString changedSinceDraftText(const ws::ChangedSinceDraft& changed) {
+    QStringList lines;
+    if (changed.newer) {
+        QStringList parts;
+        for (const auto& p : changed.newer->parts) parts << QString::fromStdString(ws::describeNotesGone({p}));
+        lines << PromotionNotice::tr("This draft takes out newer notes of the song: %1. It has none of the changes made to the song's notes since version %2.")
+                     .arg(shortened(parts, QStringLiteral("; ")), QString::number(changed.newer->sinceVersion));
+    }
+    if (!changed.chords.empty())
+        lines << PromotionNotice::tr("The song's chords have changed since this draft was written; its notes may not fit in: %1.")
+                     .arg(interferencePlacesText(changed.chords));
+    if (!changed.parts.empty()) {
+        QStringList parts;
+        for (const auto& p : changed.parts) parts << QString::fromStdString(ws::describeStaleParts({p}));
+        lines << PromotionNotice::tr("Look at these parts again: %1.").arg(shortened(parts, QStringLiteral("; ")));
+    }
+    if (!changed.plan.empty()) {
+        QStringList names;
+        for (const auto& name : changed.plan) names << QString::fromStdString(name);
+        lines << PromotionNotice::tr("The song's plan has changed since this draft was written: %1.").arg(shortened(names, QStringLiteral(", ")));
+    }
+    return lines.join(QLatin1Char('\n'));
+}
+
+QString changedSinceDraftBelow(const ws::ChangedSinceDraft& changed) {
+    const QString text = changedSinceDraftText(changed);
+    return text.isEmpty() ? text : QStringLiteral("\n\n") + text;
+}
+
 }  // namespace mg::gui
