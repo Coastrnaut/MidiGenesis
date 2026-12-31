@@ -19,7 +19,7 @@
 - [x] T004 [P] [US1] Write the no-text test: the command's stdout, stderr and the restored folder hold no plain text of either transcript (FR-004); see it pass before and after (guard) (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4608-plants-run-2026-12-24/)
 - [x] T005 [P] [US1] Extend tests/core_standalone/archive_open_report_check.cpp with three transcripts of the test cipher's own scheme that must count as protected: a hash mismatch (Edge Cases), one whose decrypt fails, and one that decrypts to bytes without the `MGTX1` header (Words, "openable here") (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4608-plants-run-2026-12-24/)
 - [x] T006 [US1] In src/cli_ws/ws_cli.cpp:973 create `qt::makePlatformTranscriptCipher()` once and pass it to buildArchiveOpenReport; include midigenesis/qt/transcript_cipher.h (FR-001, FR-003) (ticked by hand from C:/GIT/MidiGenesis-tmp/t1-build-logs/repairs-final.log and C:/GIT/MidiGenesis-tmp/spec-handover/4608-plants-run-2026-12-24/)
-- [ ] T007 [US1] Keep the read-only rule: a cipher failure leaves the report out and never changes the exit code (FR-005); cover it in T003 with a damaged store case
+- [ ] T007 [US1] Keep the read-only rule: a cipher failure leaves the report out and never changes the exit code (FR-005); cover it in T003 with a damaged store case (written 2026-12-31 on feat/low-hanging-4, not built: damagedRecordLeavesOnlyTheReportOut in tests/cli/ws_provider/test_mg4608_restore_cipher.cpp; its red proof is the exit-code plant of T012)
 
 ## Phase 4: Polish
 
