@@ -92,7 +92,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 11: Convergence
 
-- [ ] T038 After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial) (found 2026-12-31, test written: `chorale`, `A:3,B:5`, seed 3: comp_block plays the chords in bars 1 to 3, after the first round only in bars 2 and 3, after the third nowhere; the only one among 78 drafts with a swap, 59 presets, 3 forms, seeds 7, 1 and 3, program of fc642405e1)
+- [x] T038 (ticked 2026-12-31: gate 38, run 20261231T112840Z at 61ca852466, C:/GIT/MidiGenesis-tmp/evidence-backup-g38/test-product.log, sha256 29e855712c: core.engine_that_played.compose_draft no. 5693 Passed, case engine_that_played_check.cpp:457-465 at 61ca852466 (chorale, A:3,B:5, seed 3, through song.compose_draft); C:/GIT/MidiGenesis-tmp/closeout/reads-low-9-fixed.md, sha256 4f17cb94c5, independent reader, read at 71f2c8ef5f, section 4) After a build, find a draft in which a kept review round changes a swap (new engine, or the swap gone) and show it through the tool; today the step is tested on the review itself and on the tool with a round in another section, per FR-004 (partial) (found 2026-12-31, test written: `chorale`, `A:3,B:5`, seed 3: comp_block plays the chords in bars 1 to 3, after the first round only in bars 2 and 3, after the third nowhere; the only one among 78 drafts with a swap, 59 presets, 3 forms, seeds 7, 1 and 3, program of fc642405e1)
 
 ## Phase 12: Convergence
 
