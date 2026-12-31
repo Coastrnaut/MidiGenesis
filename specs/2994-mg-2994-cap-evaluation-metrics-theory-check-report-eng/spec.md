@@ -53,8 +53,8 @@ located notes per step (from and to).
 **Acceptance Scenarios**:
 
 1. **Given** a song with findings, **When** the check runs with the report, **Then** every finding entry names its rule id, convention text, scope (sourced, convention, metric or classification), definitions version and hash, and at least one located note.
-2. **Given** a metric-reading finding (`metric.voice.*`), **Then** its convention names the metric it counts for and says it is a descriptive rate, not a verdict.
-3. **Given** a cadence finding, **Then** its convention names section 11 and says it is a classification, and the entry names its kind and
+2. **Given** a metric-reading finding (`metric.voice.*`), **When** the report is made, **Then** its convention names the metric it counts for and says it is a descriptive rate, not a verdict.
+3. **Given** a cadence finding, **When** the report is made, **Then** its convention names section 11 and says it is a classification, and the entry names its kind and
    the reading that it comes from.
 
 ---
@@ -70,11 +70,11 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 
 **Acceptance Scenarios**:
 
-1. **Given** a rule-level not-applicable entry, **Then** the rule appears once as not applicable with its reason and cause.
-2. **Given** a tick-level not-applicable entry, **Then** it is listed under the rule with its bar and beat, and the rule keeps its own outcome.
-3. **Given** a planted report that drops a not-applicable rule, or a finding without located notes or version, **Then** the test rejects it.
+1. **Given** a rule-level not-applicable entry, **When** the report is made, **Then** the rule appears once as not applicable with its reason and cause.
+2. **Given** a tick-level not-applicable entry, **When** the report is made, **Then** it is listed under the rule with its bar and beat, and the rule keeps its own outcome.
+3. **Given** a planted report that drops a not-applicable rule, or a finding without located notes or version, **When** the test checks it, **Then** the test rejects it.
 4. **Given** a song on which one cadence reading or both give a not-applicable reason, **When** the report is made, **Then** each such reason
-   names its reading, and there are as many per reading as in the check's own report. **Given** a note list, **Then** the one reason of the
+   names its reading, and there are as many per reading as in the check's own report. **Given** a note list, **When** the report is made, **Then** the one reason of the
    cadence rule (`notes_input`) names no reading.
 
 ### Edge Cases
