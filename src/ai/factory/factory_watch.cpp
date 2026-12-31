@@ -14,6 +14,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 
 namespace fs = std::filesystem;
 
@@ -397,20 +398,30 @@ Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live
     return (*st)["waiting"];
 }
 
+// MG-4916: a run, a watch and a plan are separate programs that write events.log. Another one that holds it delays an entry by
+// at most this long and never stops a batch: the entry is then added without the turn, whole. Only a "start" entry that can't be
+// written at all stops the batch, before the send (MG-4707, factory_run.cpp).
+static constexpr std::chrono::seconds kEventWait{2};
+
+static std::string eventLine(std::int64_t now, const std::string& kind, int cell, int attempt, const std::string& state, const std::string& code) {
+    return iso(now) + '\t' + kind + '\t' + std::to_string(cell) + '\t' + std::to_string(attempt) + '\t' + clean(state) + '\t' + clean(code);
+}
+
+// Ruling 349: the entry that a new log begins with, so that it never hides that the earlier one is lost.
+static std::string logLostLine(std::int64_t now) { return eventLine(now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"); }
+
 bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
-    // Ruling 349: a new log never hides that the earlier one is lost. A run's first line comes just after runner.epoch.
-    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir) && !appendEvent(runDir, now, "log_lost", 0, 1, "unknown", "an earlier events.log is lost"))
-        return false;
+    std::string line = eventLine(now, kind, cell, attempt, state, code);
+    if (kind != "runner_start" && kind != "log_lost" && startedLogGone(runDir)) line = logLostLine(now) + "\n" + line;  // a run's first line comes just after runner.epoch
+    RecordAppendOptions turn;
+    turn.lockWait = kEventWait;
+    turn.addWithoutLock = true;
     bool written = false;  // false: the entry is not there (MG-4200)
     (void)platform::tryWhileHeld({runDir / "events.log"}, [&] {  // MG-5245
-        std::lock_guard<std::mutex> lock(fileMutex());
-        std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
-        if (!out) return false;
-        out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
-        out.flush();
-        written = static_cast<bool>(out);
-        return true;
+        const auto added = appendRecordLine(runDir / "events.log", line, turn);
+        written = added.ok();
+        return written || (added.error().code != "io.open" && added.error().code != "io.read");
     });
     return written;
 }
@@ -519,14 +530,26 @@ Result<WatchResult> watchOnce(const fs::path& runDir, std::int64_t now, std::int
             w.ended = true;
             w.exitCode = 6;
             const std::int64_t minutes = (now - last) / 60;
-            auto old = loadJson(runDir / "stall.json");
-            if (!old || (*old)["last_progress"].asInt(-1) != last) {  // one record per stall
+            RecordAppendOptions turn;
+            turn.lockWait = kEventWait;
+            // One entry per stall, also with several watches (MG-4916): the log itself tells, under its lock. stall.json decides nothing.
+            const auto noted = appendRecordLine(runDir / "events.log", [&]() -> Result<std::string> {
+                const auto lines = readRecordLines(runDir / "events.log");
+                if (!lines.ok()) return lines.error();
+                const std::string since = iso(last), kind = "\tstall\t", code = "\tfactory.stall";
+                for (const auto& l : lines.value())
+                    if (l.text.size() > since.size() + kind.size() + code.size() && l.text.compare(0, since.size(), since) >= 0 &&
+                        l.text.compare(since.size(), kind.size(), kind) == 0 && l.text.compare(l.text.size() - code.size(), code.size(), code) == 0)
+                        return std::string();
+                const std::string line = eventLine(now, "stall", 0, 0, "running", "factory.stall");
+                return startedLogGone(runDir) ? logLostLine(now) + "\n" + line : line;
+            }, turn);
+            const auto old = loadJson(runDir / "stall.json");
+            if (noted.ok() && (!old || (*old)["last_progress"].asInt(-1) != last))
                 (void)saveJson(runDir / "stall.json",
                                Json(JsonObject{{"minutes", Json(minutes)}, {"seconds", Json(now - last)},
                                                {"last_progress", Json(last)}, {"last_progress_utc", Json(iso(last))},
                                                {"cells_waiting", Json(waiting + inFlight)}, {"noticed_at_utc", Json(iso(now))}}));
-                appendEvent(runDir, now, "stall", 0, 0, "running", "factory.stall");
-            }
             if (!stallPrinted)
                 o << "STALL " << minutes << " minutes without an attempt starting or ending (" << waiting + inFlight
                   << " cells waiting; last progress " << iso(last) << "); nothing was changed: see `factory status --attention`\n";

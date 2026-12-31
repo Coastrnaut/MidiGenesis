@@ -15,8 +15,10 @@
 // writes; both check what they change first and write atomically (new file, then rename). When MG-3632 lands its
 // store replaces FolderMonitorSource::rollback behind the same MonitorSource interface. MG-3635 amendment 001: a title
 // whose pointer belongs to the MG-3632 store rolls back through RevisionStore::rollback under the title lease.
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -70,6 +72,7 @@ struct PointerState {
     std::string title, revision;
     std::int64_t generation = 0;
     std::vector<std::string> prior;
+    std::string note;  // MG-4916: after going back: what the person must know, empty as a rule
 };
 
 struct RunDetail {
@@ -105,13 +108,15 @@ public:
     Status requestCancel(const std::string& runId) override;
     Result<PointerState> rollback(const std::string& title, std::int64_t expectedGeneration) override;
     const std::filesystem::path& root() const { return root_; }
+    void setStoreBoundaryForTest(std::function<bool(const std::string&)> at) { storeBoundary_ = std::move(at); }  // StoreOptions::crashAt
 
 private:
     Result<std::filesystem::path> runFolder(const std::string& runId) const;
     // MG-3635 amendment 001: the rollback of a title whose pointer belongs to the MG-3632 revision store.
-    Result<PointerState> storeRollback(const std::string& title, std::int64_t expectedGeneration);
+    Result<PointerState> storeRollback(const std::string& title, std::int64_t expectedGeneration, std::chrono::steady_clock::time_point until);
     std::filesystem::path root_;
     std::int64_t staleSeconds_;
+    std::function<bool(const std::string&)> storeBoundary_;
 };
 
 // Derives one of the six run states from a run record (mg.experiment.result/1 or a record with an explicit state).

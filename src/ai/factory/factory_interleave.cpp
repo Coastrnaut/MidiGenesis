@@ -4,8 +4,8 @@
 // the MG-3656 runner and its gates, and every record and envelope carries the order. Nothing is resent or switched.
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <ctime>
-#include <fstream>
 #include <map>
 #include <set>
 
@@ -13,6 +13,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/record_append.h"
 
 namespace fs = std::filesystem;
 
@@ -53,13 +54,6 @@ struct SplitMix64 {
         return z ^ (z >> 31);
     }
 };
-
-void appendLine(const fs::path& file, const std::string& line) {
-    std::error_code ec;
-    fs::create_directories(file.parent_path(), ec);
-    std::ofstream o(file, std::ios::binary | std::ios::app);
-    o << line << "\n";
-}
 
 std::optional<Json> loadJsonFile(const fs::path& p) {
     auto t = platform::readLimited(p, std::size_t{64} << 20);
@@ -169,6 +163,15 @@ Result<std::vector<OrderPosition>> explicitOrder(const Json& order, const std::v
         out.push_back({static_cast<int>(i + 1), r, c});
     }
     return out;
+}
+
+bool appendProgressLine(const fs::path& outDir, const std::string& line) {
+    std::error_code ec;
+    fs::create_directories(outDir, ec);
+    RecordAppendOptions o;
+    o.lockWait = std::chrono::seconds(2);
+    o.addWithoutLock = true;
+    return appendRecordLine(outDir / "progress.tsv", line, o).ok();
 }
 
 Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& load, const RouteResolver& resolve,
@@ -361,7 +364,9 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         const std::string line = std::to_string(p.position) + "\t" + plan.runs[r].name + "\t" + std::to_string(p.cell) + "\t" +
                                  (one.ok() ? (done ? cs.state : std::string("not_sent")) : std::string("refused")) + "\t" +
                                  (one.ok() ? cs.code : one.error().code);
-        appendLine(opt.outDir / "progress.tsv", line);
+        if (!appendProgressLine(opt.outDir, line) && opt.base.print)
+            opt.base.print("position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " + std::to_string(p.cell) +
+                           ") is missing in progress.tsv: the line could not be written");
         if (!one.ok())
             return R::fail(one.error().code, "position " + std::to_string(p.position) + " (run " + plan.runs[r].name + ", cell " +
                                                  std::to_string(p.cell) + "): " + withSongsSent(one.error().message, songsSent));

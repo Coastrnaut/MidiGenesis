@@ -885,6 +885,9 @@ struct InterleaveResult {
 // song was sent; N were sent before". With none sent the text stays.
 std::string withSongsSent(std::string text, int songs);
 
+// MG-4916: adds one line to outDir/progress.tsv (the folder is made when missing), whole also when another program writes it.
+// The list only tells: a program that holds it delays the line by at most 2 seconds. false: the line is not there.
+bool appendProgressLine(const std::filesystem::path& outDir, const std::string& line);
 // Plans every run (interleave pin), writes or checks outDir/order.json, then (unless dryRun) sends one open position at a
 // time through runFactory(onlyCell). Errors: factory.interleave, factory.order_changed, factory.out_repo, and any refusal
 // of a run's plan or first send at its position (factory.mixed, consent.required, factory.route_unavailable, ...).

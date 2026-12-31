@@ -421,7 +421,8 @@ void ExperimentMonitorPanel::rollbackSelectedTitle() {
         return;
     }
     const auto r = source_->rollback(pointer.title, pointer.generation);
-    const QString message = r ? tr("Title %1 now selects %2 (generation %3).").arg(q(pointer.title), q(r->revision)).arg(r->generation)
+    const QString message = r && !r->note.empty() ? q(r->note)
+                              : r ? tr("Title %1 now selects %2 (generation %3).").arg(q(pointer.title), q(r->revision)).arg(r->generation)
                               : tr("Rollback refused: %1").arg(q(r.error().message));
     setStatus(message);
     emit actionFinished(r.ok(), message);
