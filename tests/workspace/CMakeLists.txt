@@ -533,6 +533,17 @@ target_link_libraries(time_stop_check PRIVATE mg_core)
 mg_apply_flags(time_stop_check)
 add_test(NAME backlog.cap_0228.ac02_time_stop_keeps_last_section COMMAND mg_core_tests time_stop_check)
 set_tests_properties(backlog.cap_0228.ac02_time_stop_keeps_last_section PROPERTIES PASS_REGULAR_EXPRESSION "time_stop_check: OK" TIMEOUT 600)
+# MG-3028 (CAP-0228 AC-1): a cancel keeps the parts written before it, the last playable section and the missing parts.
+mg_test_program(mg_core_tests cancel_stop_check core_standalone/cancel_stop_check.cpp)
+target_link_libraries(cancel_stop_check PRIVATE mg_core)
+mg_apply_flags(cancel_stop_check)
+foreach(_m playable:ac01_cancel_keeps_last_playable_section missing:ac01_cancel_lists_missing_coverage sent:ac01_cancel_lets_sent_parts_finish planted:ac01_planted_cancel_record_rejected)
+  string(REPLACE ":" ";" _p "${_m}")
+  list(GET _p 0 _mode)
+  list(GET _p 1 _name)
+  add_test(NAME backlog.mg_3028.${_name} COMMAND mg_core_tests cancel_stop_check ${_mode})
+  set_tests_properties(backlog.mg_3028.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_stop_check: OK ${_mode}" TIMEOUT 600)
+endforeach()
 
 # MG-1637 (CAP-0229 AC-2): a reference licence declaration is saved with the song (workspace version, .mgproj, song
 # text, later edits) and exported with it (bundle manifest); every refusal stores nothing.
