@@ -41,6 +41,7 @@
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/draft_reopen.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -91,6 +92,7 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::WorkspaceService> service;
     std::optional<ws::DocumentBridge> bridge;
     std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
+    ws::DraftReopenReport reopenedDraft;       // MG-1638
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
@@ -1866,6 +1868,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     auto cps = ws::CheckpointScheduler::create(*ws_->service, target->branch.id.str(), &ws_->tracker, ws_->checkpoints->options(),
                                                clock_.elapsed());
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
+    auto draft = ws::draftReopenReport(*ws_->service, target->branch.id.str(), &bridge->head());  // MG-1638: before the start mark below
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
     const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
@@ -1877,6 +1880,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
+    ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::DraftReopenReport{};
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -1891,6 +1895,10 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
 }
 
 const ws::RecoveryScan* StudioDocument::recoveryScan() const { return scan_.get(); }
+
+const ws::DraftReopenReport* StudioDocument::reopenedDraft() const {
+    return ws_ && ws_->reopenedDraft.acceptedRevision == ws_->bridge->head().revision.id ? &ws_->reopenedDraft : nullptr;
+}
 
 QString StudioDocument::recoverySummary() const {
     if (!scan_) return {};
@@ -1976,6 +1984,10 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
+    // MG-1638: what the saved draft is, before this session writes its own start mark (which is the newest record then). A
+    // failure to read it never blocks the open.
+    if (auto draft = ws::draftReopenReport(*link->service, link->bridge->branchId().str(), &link->bridge->head()); draft.ok())
+        link->reopenedDraft = std::move(draft).take();
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();

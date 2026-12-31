@@ -62,6 +62,7 @@ struct MaintenanceReport;
 struct RecoveryScan;
 enum class RecoveryAction;
 class WorkspaceService;
+struct DraftReopenReport;
 class WorkspaceStore;  // MG-611
 struct WorkbenchPreview;
 }
@@ -444,6 +445,9 @@ public:
     using UpgradeDecider = std::function<bool(const QString& copyFolder)>;
     void setUpgradeDecider(UpgradeDecider d) { upgradeDecider_ = std::move(d); }
     const ws::RecoveryScan* recoveryScan() const;  // the scan of this attach (null in legacy mode or when not scanned)
+    // MG-1638: the saved song text as it was before this session (or this switch of branch) wrote anything; null once another
+    // version than the one it names is shown, and without a song folder.
+    const ws::DraftReopenReport* reopenedDraft() const;
     QString recoverySummary() const;               // plain sentences: condition, last approved take, next task, pending proposals
     // MG-3816: the last approved take and what changed since, and one line per changed note. Set before the decider is
     // asked; empty when no recovery question was due.

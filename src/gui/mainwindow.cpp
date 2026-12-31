@@ -58,6 +58,7 @@
 #include "midigenesis/ai/audit.h"                    // MG-4207
 #include "midigenesis/qt/transcript_cipher.h"        // MG-4207
 #include "midigenesis/workspace/provider_audit.h"    // MG-4207
+#include "midigenesis/workspace/draft_reopen.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
@@ -293,6 +294,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 
 namespace {
 constexpr const char* kComposeRole = "generate_compose";
+constexpr const char* kReopenedDraftNotice = "draft:reopened";  // MG-1638
 // MG-4650 (FR-001): the person's limits of this chain against what the song used in all its studio windows.
 ws::SongSpan songSpanFor(const qt::ProviderChainOptions& o, const ai::BudgetLimits& l, const std::string& currency) {
     ws::SongSpan sp;
@@ -1052,6 +1054,7 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    for (auto signal : {&StudioDocument::changed, &StudioDocument::saveStateChanged}) connect(doc_, signal, this, &MainWindow::endReopenedDraftNotice);
     for (auto signal : {&StudioDocument::changed, &StudioDocument::projectOpened, &StudioDocument::songLoaded})  // MG-4650 (finding 12)
         connect(doc_, signal, this, [this] { songReadOnlyNow_->store(doc_->workspaceReadOnly()); });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
@@ -2465,6 +2468,7 @@ void MainWindow::afterSongAttached() {
         statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
     }
     announceExportFailure();
+    announceReopenedDraft();
     updateSaveBadge();
     startBackups();  // MG-348
     offerKeptEdits();
@@ -2699,6 +2703,40 @@ void MainWindow::announceOpenRefused(const QString& status) {
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(status.toStdString()));
         statusBar()->showMessage(status);
     });
+}
+
+// MG-1638: a saved song text that is not the accepted song is said once, in the notice area; a window without one adds the
+// sentence to its status line. A notice of an earlier branch ends here.
+void MainWindow::announceReopenedDraft() {
+    QTimer::singleShot(0, this, [this] {
+        endReopenedDraftNotice();
+        const auto* draft = doc_->reopenedDraft();
+        if (!draft || draft->state == ws::DraftReopenState::None) return;
+        const bool unreadable = draft->state == ws::DraftReopenState::Unreadable;
+        auto* hub = findChild<NotificationHub*>();
+        if (!hub) {
+            const QString now = statusBar()->currentMessage(), said = QString::fromStdString(draft->sentence);
+            statusBar()->showMessage(now.isEmpty() ? said : now + QLatin1Char(' ') + said);
+            return;
+        }
+        mg::shell::Notice n;
+        n.key = unreadable ? "draft:unreadable" : kReopenedDraftNotice;
+        n.severity = draft->state == ws::DraftReopenState::Compiles ? mg::shell::Severity::Info : mg::shell::Severity::Warning;
+        n.source = mg::shell::NoticeSource::Save;
+        n.title = (unreadable ? tr("Saved draft not restored") : tr("Unsaved song text")).toStdString();
+        n.happened = draft->sentence;
+        draftNotice_ = draftNotice_ || !unreadable;
+        (void)hub->center().replace(std::move(n));
+    });
+}
+
+// The notice names the version that was shown; with a newer one it is no longer true. An unreadable draft stays named.
+void MainWindow::endReopenedDraftNotice() {
+    if (!draftNotice_) return;
+    const auto* draft = doc_->reopenedDraft();
+    if (draft && (draft->state == ws::DraftReopenState::Compiles || draft->state == ws::DraftReopenState::Broken)) return;
+    draftNotice_ = false;
+    if (auto* hub = findChild<NotificationHub*>()) (void)hub->center().resolve(kReopenedDraftNotice);
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -4247,11 +4285,16 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
                                        names, std::max(0, static_cast<int>(names.indexOf(doc_->activeBranch()))), false, &okPressed);
         if (!okPressed || target.isEmpty()) return false;
     }
+    const auto stored = [this] { return doc_->draft(QString::fromLatin1(ws::kSongTextDraftKey)).value_or(QString()); };
+    const bool typedOnlyHere = mgl_ && doc_->workspaceReadOnly() && mgl_->planText() != stored();  // kept nowhere, so it stays
     QString why;
     if (!doc_->switchBranch(target, nullptr, &why)) {
         statusBar()->showMessage(tr("Branch not switched (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
+    // MG-1638: this branch's own draft, so that typing never stores the other branch's text over it.
+    if (mgl_ && !typedOnlyHere && mgl_->planText() != stored()) mgl_->setPlanText(stored());
+    announceReopenedDraft();
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

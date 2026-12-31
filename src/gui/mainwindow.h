@@ -493,6 +493,9 @@ private:
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
     void announceExportFailure();  // MG-4350
+    void announceReopenedDraft();  // MG-1638
+    void endReopenedDraftNotice();
+    bool draftNotice_ = false;  // one that names the version shown is in the notice area
     bool mayLoseSessionAnswer();   // MG-4399
     bool mayStopSessionRequest();
     bool askToStopRequests();      // MG-4443: that question alone; true: stop them and close
