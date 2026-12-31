@@ -520,7 +520,9 @@ int cmdValidate(const Args& a) {
             // lint rule repeats on the same line is left to the lint line (it carries the fix). One summary, last.
             static const std::map<std::string, std::string> kPairs = {{"mgl.compile.no_effect", "lint.directive.no_effect"},
                                                                        {"mgl.compile.theme_loop", "lint.theme.loop_length"},
-                                                                       {"mgl.compile.engine_failed", "lint.engine.precondition"}};  // MG-3793
+                                                                       {"mgl.compile.engine_failed", "lint.engine.precondition"},  // MG-3793
+                                                                       {"mgl.sem.duplicate_name", "lint.names.duplicate"},  // MG-3001
+                                                                       {"mgl.motif.duplicate_name", "lint.names.duplicate"}};
             std::size_t counts[3] = {0, 0, 0};  // errors, warnings, notes
             auto tally = [&](mgl::Severity sv) {
                 if (sv == mgl::Severity::Error) ++counts[0];
