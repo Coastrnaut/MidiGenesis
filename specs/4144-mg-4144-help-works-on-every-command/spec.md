@@ -39,6 +39,7 @@ Answered with documented defaults in an autonomous run; each is reversible.
   `midigenesis_visualhost`) and the three tools of this repository with commands that write (`mg_ledger`, `mg_evidence`, `mg_repo_check`). `real_validation` belongs to MG-4538.
 - Q: May the short output of the four JSON commands stay on one line? → A: Yes, when the line has at most 4096 bytes with its line end. A longer one is printed as indented JSON.
 - Q: Does an unknown command with `--help` print help? → A: No. It stays a wrong call with exit 2, so that a mistyped name is seen.
+- Q: Where does this differ from the sentence of the research session, "`--help` or `-h` anywhere must print the help and do nothing, on every command of every program"? (lead, 2026-12-26: fine) → A: In four places. (1) `-h` directly after an option that takes a value stays that value; `--help` never does. (2) An unknown command with `--help` stays a wrong call. (3) `studio --key X --help` keeps the refusal of the key. (4) `mg_job_run` and `mg_evidence op` hand `--help` on to the program that they start, and `real_validation` belongs to MG-4538.
 
 ## User Scenarios & Testing *(mandatory)*
 
