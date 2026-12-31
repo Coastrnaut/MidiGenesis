@@ -2,6 +2,7 @@
 // before the plan request is emitted; spoken names; search narrows the list; Reuse fills the brief exactly and sends
 // nothing; Delete with confirmation marks the entry deleted and leaves the head version unchanged; declining keeps it.
 #include "mg_test_main.h"
+#include <QAbstractButton>
 #include <QApplication>
 #include <QLineEdit>
 #include <QListWidget>
