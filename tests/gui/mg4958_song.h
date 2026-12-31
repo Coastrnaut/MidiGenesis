@@ -151,7 +151,7 @@ inline std::string halfTimeReply(mg::ws::WorkspaceService& svc, const char* bran
     return replaced(text, "{{REMOVED}}", removed.empty() ? "none" : removed);
 }
 
-// An AI that answers once with `reply`. `held`: the answer waits, at most 20 seconds. `beforeSend` runs in the sending thread
+// An AI that answers with `reply`, or with what `answerTo` makes of the request. `file`: the route keeps the answer there too. `held`: the answer waits, at most 20 seconds. `beforeSend` runs in the sending thread
 // before the panel's last check; `sends` counts the requests that passed that check, `asked` is the text of the last of them.
 class StandIn : public mg::gui::VerbTransport {
 public:
@@ -171,12 +171,19 @@ public:
         ++sends;
         for (int i = 0; i < 2000 && held; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
         out.ok = true;
-        out.reply = reply_;
-        out.callRecordId = "stand-in-1";
+        out.reply = answerTo ? answerTo(r) : reply_;
+        out.callRecordId = "stand-in-" + std::to_string(sends.load());
+        if (!file.empty()) {
+            std::ofstream(file, std::ios::binary) << out.reply;
+            out.replyFile = file;
+            out.replyFileComplete = true;
+        }
         return out;
     }
     void cancel() override { held = false; }
     std::function<void()> beforeSend;
+    std::function<std::string(const v::VerbRequest&)> answerTo;
+    std::string file;  // set it while nothing runs
     std::atomic<bool> held{false};
     std::atomic<int> sends{0};
     std::string asked;  // read it after the answer has come

@@ -398,6 +398,56 @@ private slots:
         QCOMPARE(never->calls(), 0);
     }
 
+    // The Claude API route keeps each answer in a file. A request on main leaves the answer for "idea" as it is.
+    void aRequestOnMainLeavesTheStoredAnswer_data() {
+        QTest::addColumn<bool>("reopened");
+        QTest::newRow("the answer came in this session") << false;
+        QTest::newRow("the answer came back after a restart") << true;
+    }
+    void aRequestOnMainLeavesTheStoredAnswer() {
+        QFETCH(bool, reopened);
+        Studio s;
+        QVERIFY(s.open(true));
+        const QString folder = s.d.filePath("stand-in-answers");
+        const std::string answer = halfTimeReply(s.svc(), "idea");
+        if (reopened) {
+            QVERIFY(answerLeftBehind(s.svc(), folder));
+            QVERIFY(s.reopen());
+            QVERIFY(s.doc().switchBranch("main"));
+        }
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        int questions = 0;
+        panel->setReplyQuestionRunner([&](const QString&) { return ++questions > 0; });
+        const std::string fiveSections = "It has 5 sections.";
+        auto ai = paid(reopened ? std::vector<std::string>{fiveSections} : std::vector<std::string>{answer, fiveSections});
+        if (reopened) {
+            panel->setTransport(apiTransport(ai, folder));
+        } else {
+            askForHalfTime(*panel, s.svc(), apiTransport(ai, folder));
+            QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+            QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
+            QVERIFY(s.doc().switchBranch("main"));
+        }
+        QCOMPARE(panel->statusText(), kOfIdea);
+        panel->setVerb(v::Verb::Ask);
+        panel->setSentence("how many sections has the song");
+        QVERIFY2(panel->prepare() && panel->confirmSend(), qPrintable(panel->statusText()));
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QVERIFY2(panel->answerText().contains("5 sections"), qPrintable(panel->statusText()));
+        for (const auto& o : panel->outcomes()) QCOMPARE(o.kind, std::string("answered"));
+
+        QVERIFY(s.doc().switchBranch("idea"));
+        QCOMPARE(panel->answerBox()->bytes(), answer);
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(ai->calls(), reopened ? 1 : 2);
+        QCOMPARE(questions, 0);
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+    }
+
     void thePlanEditorStartsOnTheBranchInFront() {
         Studio s;
         QVERIFY(s.open(false));
