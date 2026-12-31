@@ -5,7 +5,7 @@ Shown by the session controls bar's Resume when the bar has an items source.
 | Element | Content |
 |---|---|
 | Title | `Resume this run?` |
-| Count line | `N item(s) will continue from the saved records.` |
+| Count line | since MG-4951: `N item(s) are not finished. To continue from the saved records: C.`, with the waiting and uncertain items counted apart (specs/4951-mg-4951-resume-count-uncertain/contracts/count-line.md) |
 | Thumbnail | one per item, size by class: compact 96x54, regular 160x90, wide 240x135; accessible name `<name>: <state>` |
 | Size line | `Thumbnails sized for a <compact|regular|wide> screen (available <W> x <H> px)`, or `(available size not known)` |
 | Legend | one row per mark drawn: `<short text> - <meaning>` |
