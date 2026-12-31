@@ -339,7 +339,8 @@ Result<SalvageReport> salvageAsNewWorkspace(const std::string& sourceDatabase, c
         }
     }
     for (LostVersion v : versions.gone) {
-        if (const auto b = branchName.find(v.branch); b != branchName.end()) v.branch = b->second;
+        const auto b = branchName.find(v.branch);
+        v.branch = b != branchName.end() ? b->second : std::string();
         report.lostVersions.push_back(std::move(v));
     }
     report.total = records.size() + versions.gone.size();

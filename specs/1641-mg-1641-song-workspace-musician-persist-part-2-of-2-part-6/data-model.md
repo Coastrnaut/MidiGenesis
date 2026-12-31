@@ -1,6 +1,8 @@
 # Data model: MG-1641
 
 - `struct LostVersion { std::string sourceId; std::uint64_t sequence; std::string branch; UtcTime createdAt; std::string code; }`.
+  With `code == ws.store.version_missing` (`kMissingVersionCode`) the version's row is gone: `sourceId` and `branch` may be empty, `sequence`
+  and `createdAt` 0; each means "the song no longer tells". `total` counts every stored version, also one no branch leads to, and these.
 - `struct Refork { std::string branch; std::string sourceFork; std::string usedInstead; }`.
 - `struct SameVersion { std::string sourceId; std::uint64_t sequence; std::string branch; std::string equals; }` (`equals`: the source
   version whose copy it equals).

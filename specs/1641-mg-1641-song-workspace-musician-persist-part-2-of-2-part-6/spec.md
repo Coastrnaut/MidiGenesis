@@ -38,6 +38,12 @@ Decided with documented defaults under the standing rule for autonomous work (no
   every other door keeps those rules (FR-003, FR-008). It is recorded as kind restore, with the reason named above.
 - Q: What counts as saved? → A: Only what is in the new song. A version equal to the kept version before it is listed as
   same as before (FR-003, FR-004).
+- Q: What if a version's own row is gone, not only its content? (outside converge, finding 1) → A: It is a lost version too. The report
+  names what the song still says about it: its number, branch and time from its record in the history, or only that a later version or a branch
+  names it. A number that is free without a recorded cleanup shows that a version was there. What can't be known stays empty and is never
+  guessed. The versions before it are kept, although no branch leads to them any more (FR-003, FR-005).
+- Q: What can't be found this way? → A: The newest versions, when their rows, their records and every mention of them are gone. Nothing in
+  the file shows then that they were there.
 - Q: Can the event be too long? → A: Yes, after somewhat more than a hundred lost versions. The report then stands in several events of the same
   kind, stored in one step, and is read back as one (FR-005).
 
@@ -86,6 +92,8 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
 - Every version damaged: salvage refuses (nothing to keep) and creates nothing.
 - The database cannot be opened at all: salvage refuses with the open error; nothing is created.
 - The target folder exists: refused, as for strict restore; the existing folder is never written.
+- A version whose row is gone: listed as lost with what the song still says about it; the versions before and after it are kept. Two
+  neighbours gone with their records: both are counted, and a number that isn't certain is left out. A version that a recorded cleanup removed isn't lost.
 - A damaged version that is a branch head: the branch is kept up to its last intact version; the report marks the head
   as lost.
 - A merge version: kept with its first parent only when intact; the report says its other parents were dropped.
@@ -115,7 +123,8 @@ song with 6 readable versions whose music equals the source's, and lists the 2 d
   branch is left out without a line in the report.
 - **FR-005**: Salvage MUST report every damaged version (sequence number, branch, creation time, damage code), counts
   of saved and lost versions that add up to the source total, the parts it does not carry, and whether
-  the source's recorded backup fingerprint no longer matched. The stored event holds every field of the report, so the list
+  the source's recorded backup fingerprint no longer matched. A version whose row is gone MUST be in this list, with every field that the
+  song no longer tells left empty, and MUST count in the source total. The stored event holds every field of the report, so the list
   can be read again after a restart. Branch names are part of it (ids, numbers, codes and branch names; no music, no path).
 - **FR-006**: Salvage MUST refuse, creating nothing, when no version is intact, the source cannot be opened, or the
   target exists.
