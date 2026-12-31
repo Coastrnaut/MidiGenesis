@@ -108,7 +108,8 @@ void haiku() {
                   "the refusal gives the reason: " + r.failure.message);
     }
 
-    // The estimate was below the limit and the answer's count is above it: what was held stays booked.
+    // The estimate was below the limit and the answer's count is above it: never less is booked than the counts cost at the higher price
+    // (five times the stored one), in the window's count and in the song's record; what was held stays when it is more.
     Answers longer;
     longer.served = model;
     longer.used = use(100001, 1);
@@ -116,8 +117,25 @@ void haiku() {
     const StructuredRequest shorter = request(model, "hello");
     check(b.send(shorter).ok, "a short request goes");
     const CostEstimate held = preflightEstimate(shorter, t, model).cost, counted = b.ledger().attempts().back().cost;
-    check(held.known && counted.known && near(counted.amount, held.amount) && counted.reason.find(kLongPromptReason) != std::string::npos,
-          "an unexpectedly long prompt keeps the held amount: " + counted.reason);
+    const double cost = 5 * (100001 * 0.1 + 1 * 0.5) / 1e6;
+    check(held.known && held.amount < cost && counted.known && near(counted.amount, cost) && counted.reason.find(kLongPromptReason) != std::string::npos,
+          "an unexpectedly long prompt is booked at the higher price: " + counted.reason);
+    check(near(bookedCostOf(use(100000, 1000), t, model).amount, 0.0105) && !bookedCostOf(use(100001, 1), t, "claude-other").known, "nothing else changes");
+    for (const bool dear : {false, true}) {  // dear: the output price makes the held amount the higher one
+        const PriceTable prices = dear ? priced(model, 0.1, 50) : t;
+        ws::MemoryWorkspaceStore store;
+        check(ws::WorkspaceService::create(store, "costs").ok(), "workspace");
+        ws::ProviderBudgetLedger ledger(store);
+        check(ledger.openSession("s", {}).ok(), "session");
+        ws::DirectBudgetPort port(store);
+        ws::PersistentBudgetProvider song(longer, port, ws::BudgetBinding{"s", "melody", "prof_test", model}, prices);
+        check(song.send(shorter).ok, "the stand-in answers");
+        const auto rows = ledger.attempts("s");
+        check(rows.ok() && rows->size() == 1, "one entry");
+        if (!rows.ok() || rows->size() != 1) return;
+        const auto booked = rows->front().costMicros;
+        check(dear ? !booked : booked == static_cast<std::int64_t>(std::ceil(cost * 1e6 - 1e-6)), "the song's record holds the higher price");
+    }
 }
 
 void served() {

@@ -615,6 +615,14 @@ void longPromptCase() {
         const auto sent = p->seen.size();
         EXPECT(r->send(kProject, std::string(atLimit + 2, 'a'), mg::ai::SongContent::noSong()).failureCode == "route.api.unpriced");
         EXPECT(p->seen.size() == sent);
+        // The answer counts more than the estimate, and is above the limit: its counts at the higher price are booked, five times the
+        // stored one. The person sees that the cost isn't known.
+        p->script = {okReply("x")};
+        p->script.front().usage.inputTokens = 100001;
+        p->script.front().model = model;
+        const auto longer = r->send(kProject, std::string(1000, 'a'), mg::ai::SongContent::noSong());
+        EXPECT(longer.ok && !longer.costMicros);
+        EXPECT(settledIn(d, false) == 500005);
     }
 }
 

@@ -2771,10 +2771,13 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
         const bool unnamed = r.model.empty() && (!provider_->isMock() || answeredByOtherModel(r));
         const CostEstimate c = estimateCost(r.usage, o_.prices, unnamed ? std::string() : billedModel(o_.prices, o_.model, r.model));
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
-        // Not known: the reservation counts, or the usage at the price asked for when that is more.
-        const CostEstimate asked = estimateCost(r.usage, o_.prices, o_.model);
-        if (!out.costMicros && asked.known && ceilMicros(asked.amount) > pv.value().worstMicros) booked = ceilMicros(asked.amount);
-        else booked = out.costMicros;
+        // Not known: the reservation counts, or what the counts cost when that is more: at the price asked for or the one of the answer.
+        booked = out.costMicros;
+        if (!booked)
+            for (const std::string& name : {o_.model, billedModel(o_.prices, o_.model, r.model)})
+                if (const CostEstimate counts = bookedCostOf(r.usage, o_.prices, name);
+                    counts.known && ceilMicros(counts.amount) > std::max(pv.value().worstMicros, booked.value_or(0)))
+                    booked = ceilMicros(counts.amount);
     } else if (const CostEstimate more = worstCaseOfAnswer(preflightEstimate(req, o_.prices, o_.model), r.usage, o_.prices, o_.model, r.model).estimate.cost;
                more.known && ceilMicros(more.amount) > pv.value().worstMicros) {
         booked = ceilMicros(more.amount);  // MG-5240, MG-5268: a count that could be read, or a dearer model's price, is above the reservation

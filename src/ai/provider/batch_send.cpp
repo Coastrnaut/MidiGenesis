@@ -423,7 +423,7 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         a.usageReported = true;
         a.chargedInput = u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens;
         a.chargedOutput = u.outputTokens;
-        a.cost = estimateCost(u, prices_, a.model);  // full prices: a batch discount is never assumed
+        a.cost = bookedCostOf(u, prices_, a.model);  // full prices: a batch discount is never assumed
         const std::string billed = billedModel(prices_, a.model, response->model);
         const CostEstimate served = estimateCost(u, prices_, billed);
         const bool tooLong = served.reason == kLongPromptReason;  // MG-4842

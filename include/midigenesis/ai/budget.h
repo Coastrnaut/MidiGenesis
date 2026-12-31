@@ -57,6 +57,9 @@ struct CostEstimate {
 // https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-25 (USD per million tokens in, 5-minute cache write, cache read, out):
 // 0.10, 0.125, 0.01, 0.50 up to the limit; 0.50, 0.625, 0.05, 2.50 for the whole request above it.
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
+// What the counts of an answer are booked with, so that never less is booked than they cost. As estimateCost, but a Haiku prompt above the
+// limit is known: five times the stored price, the step between the two prices above. The reason stays kLongPromptReason.
+CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model);
 inline constexpr std::int64_t kHaikuPromptLimit = 100000;
 inline constexpr const char* kLongPromptReason = "Claude Haiku 5.5 costs more above 100,000 prompt tokens, and only one price is stored";
 // MG-4969: the model whose price an answer costs: the one that answered. `asked` when the answer names no model, or names the asked

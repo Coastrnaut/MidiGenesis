@@ -52,9 +52,12 @@ bool datedName(const std::string& served, const std::string& asked) {
     return !asked.empty() && served.size() == asked.size() + 9 && served.compare(0, asked.size(), asked) == 0 && served[asked.size()] == '-' &&
            std::all_of(served.end() - 8, served.end(), [](char c) { return c >= '0' && c <= '9'; });
 }
-}  // namespace
+bool aboveHaikuLimit(const TokenUsage& u, const std::string& model) {  // MG-4842; also under its dated name
+    const std::string haiku = "claude-haiku-5-5";
+    return (model == haiku || datedName(model, haiku)) && u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens > kHaikuPromptLimit;
+}
 
-CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+CostEstimate costAtStoredPrice(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
     CostEstimate c;
     if (model.empty()) {
         c.reason = "no model id to price";
@@ -66,11 +69,6 @@ CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const s
         return c;
     }
     c.currency = p->currency;
-    const std::string haiku = "claude-haiku-5-5";  // MG-4842; also under its dated name
-    if ((model == haiku || datedName(model, haiku)) && u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens > kHaikuPromptLimit) {
-        c.reason = kLongPromptReason;
-        return c;
-    }
     if (!p->inputPerMTok || !p->outputPerMTok) {
         c.reason = "incomplete price for model " + model + " (input and output prices are required)";
         return c;
@@ -89,6 +87,22 @@ CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const s
     c.known = true;
     c.amount = sum / 1e6;
     c.reason = "estimate from user prices";
+    return c;
+}
+}  // namespace
+
+CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    const auto price = aboveHaikuLimit(u, model) ? prices.find(model) : std::nullopt;
+    if (price) return {false, 0, price->currency, kLongPromptReason};
+    return costAtStoredPrice(u, prices, model);
+}
+
+CostEstimate bookedCostOf(const TokenUsage& u, const PriceTable& prices, const std::string& model) {
+    CostEstimate c = costAtStoredPrice(u, prices, model);
+    if (c.known && aboveHaikuLimit(u, model)) {
+        c.amount *= 5;
+        c.reason = kLongPromptReason;
+    }
     return c;
 }
 
@@ -155,7 +169,7 @@ PreflightEstimate worstCaseWith(PreflightEstimate worst, const TokenUsage& count
         TokenUsage u;
         (cacheWrite ? u.cacheCreationInputTokens : u.inputTokens) = input;
         u.outputTokens = output;
-        return estimateCost(u, prices, model);
+        return bookedCostOf(u, prices, model);
     };
     const std::int64_t input = good(good(counts.inputTokens) + good(counts.cacheCreationInputTokens) + good(counts.cacheReadInputTokens));
     const std::int64_t output = good(counts.outputTokens);
@@ -242,7 +256,7 @@ AnswerBooking bookAnswer(const PreflightEstimate& reserved, const TokenUsage& us
     for (const std::string& m : models) {
         CostEstimate c;
         if (usage.reported) {
-            c = estimateCost(usage, prices, m);
+            c = bookedCostOf(usage, prices, m);
         } else {
             PreflightEstimate at = reserved;
             if (m != asked) at.cost = heldAt(reserved, prices, m, stored);
@@ -1039,8 +1053,8 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     } else if (r.usage.reported) {
         a.chargedInput = r.usage.inputTokens + r.usage.cacheCreationInputTokens + r.usage.cacheReadInputTokens;
         a.chargedOutput = r.usage.outputTokens;
-        a.cost = estimateCost(r.usage, prices_, model);
-        if (priceUnknown) {  // what was held for the request stays booked
+        a.cost = bookedCostOf(r.usage, prices_, model);
+        if (priceUnknown) {  // what was held for the request stays booked, or what the counts cost when that is more
             const CostEstimate reserved = preflightEstimate(req, prices_, model).cost;
             const double used = a.cost.known ? a.cost.amount : 0.0;
             if (reserved.known && used > reserved.amount) aboveHeld = roundedUp(used);  // the request's cost record books the same amount
