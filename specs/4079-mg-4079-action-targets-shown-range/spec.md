@@ -86,6 +86,8 @@ A person clicks a note, later selects other bars and starts an AI action. It wor
 - The newest notes are deleted: the bars are the target. With neither, the track is offered as today.
 - Another branch: the selection is carried over, and what was newest stays newest. Another song: both are cleared.
 - A drag or a click in the roll that is given up with Esc restores the notes shown before.
+- Known limit against FR-001, not repaired here: a click on a velocity bar selects its note, and Esc brings the notes shown before back. If bars were newest, their notes are newest
+  afterwards, not the bars. The preview names the target before anything is sent.
 - A click on a note of a song without a timeline range: as today.
 - More than 8 tracks: refused before any send, as today.
 
