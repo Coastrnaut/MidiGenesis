@@ -2681,6 +2681,9 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4399: an answer that could not be stored is tried again at every save, and closing asks before it is lost
     # (tests/gui/test_unsaved_answer_kept.cpp, offscreen, scripted stand-in model; no network).
     target_link_libraries(test_unsaved_answer_kept PRIVATE Qt6::Sql)  # the test locks the song file itself
+    # The whole file at once waits for the locked song many times, up to 5 s or more each. macos-ci 52902340679 and 52925483357: the slots
+    # below pass there in about 670 s together, more than the usual limit of 600 s.
+    set_tests_properties(test_unsaved_answer_kept PROPERTIES TIMEOUT 1200)
     foreach(_ua "backlog.mg4399.ac01_saved_with_the_song;savedWithTheSong" "backlog.mg4399.ac02_saved_after_an_edit;savedAfterAnEdit"
                 "backlog.mg4399.ac03_nothing_to_list;nothingToList" "backlog.mg4399.ac04_closing_asks;closingAsks"
                 "backlog.mg4399.ac05_closing_saves_first;closingSavesFirst"
