@@ -6,6 +6,7 @@
 #pragma once
 
 #include <cstddef>
+#include <optional>
 #include <string>
 
 #include "midigenesis/core/json.h"
@@ -15,7 +16,7 @@
 namespace mg::ws {
 
 struct RescueNote {
-    std::size_t otherVersions = 0;     // distinct stored versions except the exported one
+    std::size_t otherVersions = 0;     // distinct stored versions except the exported one, the empty first one included
     std::size_t otherBranches = 0;     // branches other than main, not archived
     std::size_t pendingProposals = 0;  // proposals waiting for review
     std::size_t savedDrafts = 0;       // branches whose newest song-text draft is not the plan of the version there
@@ -24,8 +25,10 @@ struct RescueNote {
     std::string text;                  // plain sentences; never empty
 };
 
+// `exported`: the stored version the file holds; nullopt when the file holds a change that no version holds yet. The empty
+// version every song starts with is counted, but as the only other version it is not named: nothing is lost with it.
 // Errors: the service's and store's read errors.
-Result<RescueNote> rescueNote(WorkspaceService& service, const RevisionId& exported);
+Result<RescueNote> rescueNote(WorkspaceService& service, const std::optional<RevisionId>& exported);
 // {"other_versions": a, "other_branches": b, "pending_proposals": c, "saved_drafts": d, "unreadable_drafts": e,
 //  "complete": true, "text": "..."}
 Json rescueNoteJson(const RescueNote& note);
