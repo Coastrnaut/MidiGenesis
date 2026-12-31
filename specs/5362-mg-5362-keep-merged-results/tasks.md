@@ -81,7 +81,7 @@ None. The two stories share only the file of T004.
 
 - [x] T010 (Red log, green log, neighbours log) Red run of `core.parallel_results_kept` and `core.full_song_moved_draft` on the code before T004 (the commit of T001 to T003, T005 and T009), then the green run of the tests in `specs/5362-mg-5362-keep-merged-results/quickstart.md`;
   both logs named here.
-- [ ] T011 Tests of the touched areas (`tests/workspace`, `tests/core_standalone`, and the command-line and assistant suites, whose compose shows the new reason) and `agent-ninja-product`; the renewed lists
+- [x] T011 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: core.parallel_results_kept no. 975, core.full_song_moved_draft no. 976 Passed, both with rows in tests/test-audit.tsv) Tests of the touched areas (`tests/workspace`, `tests/core_standalone`, and the command-line and assistant suites, whose compose shows the new reason) and `agent-ninja-product`; the renewed lists
   (`tests/test-audit.tsv` and the core-step list) in a separate last commit.
 - [ ] T012 Plants P1 to P5 of `specs/5362-mg-5362-keep-merged-results/plan.md`, only after the owner's own yes; until then they stay unrun patches.
 
