@@ -14,7 +14,7 @@
   Errors: `ws.salvage.open` (source does not open), `ws.salvage.nothing` (no intact version), `ws.restore.exists`,
   `ws.restore.target`, `ws.restore.io`, `ws.store.*`. On any error nothing is left at the target.
 - `Result<std::optional<SalvageReport>> storedSalvageReport(StoreReader&)`: the report read back from the new song; none when the song was
-  not salvaged; `ws.salvage.record` when a part is missing or damaged.
+  not salvaged; `ws.salvage.record` when a part is missing or damaged or the counts and the lists don't add up.
 - Event `workspace.salvaged`, subject the new song: `{"actor", "part", "parts", "source", "total", "saved", "lost", "fingerprint_mismatch",
   "items": [...]}`; an item has a `kind`: `lost` (id, sequence, branch, created, code), `same` (id, sequence, branch, equals), `refork`
   (branch, source_fork, used_instead), `merge` (id), `not_carried` (name). Several events when the items don't fit in one; no paths, no music.

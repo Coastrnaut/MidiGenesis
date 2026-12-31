@@ -64,7 +64,7 @@ the event. These are patches of the product; they run only on the owner's approv
 - [ ] T009 [US2] Slots of the same program: `lostUnlock` (the version that cleared a lock is lost, the next has other notes), `restoreThatClearsAndChanges`
   (a restore by the command line's override), `equalVersionsAreNamed` (the version between two equal ones is lost; versions that differ only in
   constraints or a region lock are kept), `branchWithoutIntactAncestor`, `changedBackupFile` (strict refuses, salvage says that the fingerprint
-  differs), `mergeKeepsFirstParent`, `reportIsReadBack` (the stored report equals the returned one, also with 150 lost versions)
+  differs), `mergeKeepsFirstParent`, `targetInsideTheBackupIsRefused` (absolute, relative, through a link), `reportIsReadBack` (the stored report equals the returned one, also with 150 lost versions)
 - [ ] T010 [US2] The stored copy in the workspace service: a private step that only salvage can make, without the lock rule, the AI-notes rule and
   the private-marks rule; the content is validated and the base version checked as for every version
 

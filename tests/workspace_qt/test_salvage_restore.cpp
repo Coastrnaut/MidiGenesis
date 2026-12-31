@@ -2,20 +2,31 @@
 // and the alternative's second version) makes a new song from the six intact versions, lists the two lost ones with
 // their branch and code, forks the alternative again from the copy of #3 (its fork point #4 is lost) and says so, keeps
 // the source file unchanged and puts no folder text in the report or the event. Refusals: nothing intact, a source that
-// does not open, an existing target; a kept track lock stays. Real SQLite files (QtSql for the damage); nothing is sent.
+// does not open, an existing target; a kept track lock stays. Any change is carried: a lost unlock before an edit, a restore
+// that cleared a lock and changed the notes, versions that differ only in constraints or a region lock; a version equal to
+// the one before it is named, not counted as saved; a branch without an intact ancestor starts from the empty first version; a
+// merge keeps its first parent; the stored report equals the returned one, also with 150 lost versions. Strict restore
+// refuses the same damage, and both refuse a target in the folder of the backup, by any path. Real SQLite files (QtSql for the damage); nothing is sent.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <filesystem>
 #include <map>
+#include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/workspace/backup.h"
+#include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace/salvage_restore.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -88,11 +99,70 @@ bool damage(const QString& db, const std::vector<std::string>& envelopeHashes) {
     return ok;
 }
 
+// A second way to a folder: a junction on Windows, which needs no special right, a symbolic link elsewhere.
+bool linkFolder(const QString& folder, const QString& link) {
+#ifdef _WIN32
+    return QProcess::execute(QStringLiteral("cmd"), {QStringLiteral("/c"), QStringLiteral("mklink"), QStringLiteral("/J"), QDir::toNativeSeparators(link),
+                                                     QDir::toNativeSeparators(folder)}) == 0;
+#else
+    return QFile::link(folder, link);
+#endif
+}
+bool removeLink(const QString& link) {
+    std::error_code ec;
+    return std::filesystem::remove(std::filesystem::path(link.toStdU16String()), ec) && !ec;  // the link only, never what it leads to
+}
+
+// A song on disk that a case fills; `salvage` damages the versions named (after closing it) and salvages it.
+struct Song {
+    QString dir;
+    std::unique_ptr<WorkspaceStore> store;
+    std::optional<WorkspaceService> svc;
+    explicit Song(const QString& d) : dir(d) {
+        QDir().mkpath(dir);
+        store = SqliteWorkspaceStore::open(u8(dir + QStringLiteral("/song.db"))).take();
+        svc.emplace(WorkspaceService::create(*store, "Salvage me").take());
+    }
+    std::string add(const mg::Composition& c, ChangeKind kind = ChangeKind::ManualEdit, const std::string& branch = "main") {
+        return commitScore(*svc, branch, c, kind);
+    }
+    std::string first() { return svc->snapshot("main")->revision.id.str(); }
+    std::string hash(const std::string& id) { return svc->snapshotAt(id)->revision.envelopeHash; }
+    mg::Result<SalvageReport> salvage(const std::vector<std::string>& lost) {
+        std::vector<std::string> hashes;
+        for (const auto& id : lost) hashes.push_back(hash(id));
+        if (!store->checkpointJournal(JournalCheckpointMode::Truncate).ok()) return mg::Error{"test", "checkpoint"};
+        svc.reset();
+        store.reset();
+        if (!damage(dir + QStringLiteral("/song.db"), hashes)) return mg::Error{"test", "damage"};
+        return salvageAsNewWorkspace(u8(dir + QStringLiteral("/song.db")), u8(dir + QStringLiteral("-new")), "song.db", sqliteStoreOpener());
+    }
+};
+// The new song, opened again: the content hashes of a branch, oldest first, without the new song's empty first version.
+struct Salvaged {
+    std::unique_ptr<WorkspaceStore> store;
+    std::optional<WorkspaceService> svc;
+    explicit Salvaged(const Song& s) {
+        store = SqliteWorkspaceStore::open(u8(s.dir + QStringLiteral("-new/song.db"))).take();
+        svc.emplace(WorkspaceService::open(*store).take());
+    }
+    std::vector<std::string> hashes(const std::string& branch) {
+        std::vector<std::string> out;
+        const auto h = svc->history(branch, 1000);
+        for (auto it = h->rbegin(); it != h->rend(); ++it)
+            if (it->record.sequence != 1) out.push_back(svc->snapshotAt(it->record.id.str())->revision.envelopeHash);
+        return out;
+    }
+};
+bool adds(const SalvageReport& r) { return r.saved + r.sameAsBefore.size() + r.lost == r.total && r.lost == r.lostVersions.size(); }
+#define SALVAGED(r) QVERIFY2((r).ok(), (r).ok() ? "" : ((r).error().code + " " + (r).error().message).c_str())
+
 }  // namespace
 
 class TestSalvageRestore : public QObject {
     Q_OBJECT
     QTemporaryDir tmp_;
+    QString song(const char* name) { return tmp_.filePath(QStringLiteral("cases/") + QLatin1String(name)); }
     QString damaged_;
     std::map<int, std::string> mainIds_, mainScore_;  // main version n (1..6) -> id, score hash
     std::string altFirstScore_;
@@ -129,6 +199,213 @@ private slots:
         QVERIFY(damage(damaged_, toDamage));
     }
 
+    // Strict restore, the default, refuses a damaged version and makes nothing; the undamaged backup is restored as before.
+    void strictRefusesDamage() {
+        Song s(song("strict"));
+        const std::string two = s.add(scoreWith(61));
+        QVERIFY(!s.add(scoreWith(62)).empty());
+        BackupRequest request;
+        request.root = u8(song("backups"));
+        const auto backup = createBackup(*s.store, request, sqliteStoreOpener());
+        SALVAGED(backup);
+        const std::string good = u8(song("strict-good")), bad = u8(song("strict-bad"));
+        SALVAGED(restoreBackupAsNewWorkspace(backup->directory, good, "song.db", sqliteStoreOpener()));
+        const QString copy = QString::fromStdString(backup->directory) + QStringLiteral("/") + QLatin1String(kBackupDatabaseFile);
+        QVERIFY(damage(copy, {s.hash(two)}));
+        const QByteArray before = sha(copy);
+        const auto refused = restoreBackupAsNewWorkspace(backup->directory, bad, "song.db", sqliteStoreOpener());
+        QVERIFY(!refused.ok());
+        qInfo("strict restore: %s", refused.error().code.c_str());
+        QVERIFY(!QFileInfo::exists(QString::fromStdString(bad)));
+        // Salvage reads the changed backup and says that it is not the file that was backed up.
+        const auto kept = salvageAsNewWorkspace(u8(copy), bad, "song.db", sqliteStoreOpener());
+        SALVAGED(kept);
+        QVERIFY(kept->fingerprintMismatch && kept->lost == 1 && kept->saved == 2);
+        QCOMPARE(sha(copy), before);
+    }
+
+    // The new song never lies in the folder of the backup: a backup folder holds its two files and nothing else.
+    void targetInsideTheBackupIsRefused() {
+        Song s(song("inside"));
+        QVERIFY(!s.add(scoreWith(61)).empty());
+        BackupRequest request;
+        request.root = u8(song("inside-backups"));
+        const auto backup = createBackup(*s.store, request, sqliteStoreOpener());
+        SALVAGED(backup);
+        const QString folder = QString::fromStdString(backup->directory), link = song("inside-link");
+        const std::string file = u8(folder + QStringLiteral("/") + QLatin1String(kBackupDatabaseFile));
+        const QStringList before = QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot);
+        QVERIFY(linkFolder(folder, link));
+        const QString was = QDir::currentPath();
+        QVERIFY(QDir::setCurrent(QFileInfo(folder).absolutePath()));  // the folder that holds the backup folder
+        const QString relative = QFileInfo(folder).fileName();
+        for (const QString& target : {folder + QStringLiteral("/new"), relative + QStringLiteral("/new"),
+                                      QStringLiteral("other/../") + relative + QStringLiteral("/new"), link + QStringLiteral("/new")}) {
+            const auto r = salvageAsNewWorkspace(file, u8(target), "song.db", sqliteStoreOpener());
+            QVERIFY2(!r.ok() && r.error().code == "ws.restore.target", qPrintable(target));
+        }
+        // The backup named by a relative path, and through the link.
+        const std::string leaf = "/" + std::string(kBackupDatabaseFile);
+        for (const std::string& source : {u8(relative) + leaf, u8(link) + leaf}) {
+            const auto r = salvageAsNewWorkspace(source, u8(folder + QStringLiteral("/new")), "song.db", sqliteStoreOpener());
+            QVERIFY2(!r.ok() && r.error().code == "ws.restore.target", source.c_str());
+        }
+        QCOMPARE(QDir(folder).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot), before);
+        QVERIFY(verifyBackupFolder(backup->directory, sqliteStoreOpener()).ok());
+        // Beside it is a good place, also by a relative path.
+        const auto beside = salvageAsNewWorkspace(u8(relative) + leaf, "beside", "song.db", sqliteStoreOpener());
+        const bool made = beside.ok() && QFileInfo::exists(QStringLiteral("beside/song.db"));
+        QVERIFY(QDir::setCurrent(was));
+        QVERIFY2(made, beside.ok() ? "" : beside.error().message.c_str());
+        QVERIFY(removeLink(link));
+    }
+
+    // The version that unlocked the lead is lost, so the next one clears a lock and changes the locked notes at once.
+    void lostUnlock() {
+        Song s(song("unlock"));
+        const std::string locked = s.add(scoreWith(60, true), ChangeKind::LockChange);  // a new track that is locked
+        const std::string unlocked = s.add(scoreWith(60), ChangeKind::LockChange);
+        const std::string edited = s.add(scoreWith(64));
+        QVERIFY(!locked.empty() && !unlocked.empty() && !edited.empty());
+        const std::vector<std::string> want{s.hash(locked), s.hash(edited)};
+        const auto r = s.salvage({unlocked});
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->saved == 3 && r->lost == 1);
+        QCOMPARE(r->lostVersions[0].sourceId, unlocked);
+        QCOMPARE(Salvaged(s).hashes("main"), want);
+    }
+
+    // A restore by the command line's override cleared a lock and changed the notes in one version.
+    void restoreThatClearsAndChanges() {
+        Song s(song("restore"));
+        const std::string old = s.add(scoreWith(61));
+        const std::string newer = s.add(scoreWith(62));
+        const std::string lock = s.add(scoreWith(62, true), ChangeKind::LockChange);
+        QVERIFY(!old.empty() && !newer.empty() && !lock.empty());
+        const auto back = s.svc->restore("main", s.svc->snapshot("main")->token.str(), old, ChangeKind::Restore, "back", Actor::cli(true));
+        SALVAGED(back);
+        const std::vector<std::string> want{s.hash(old), s.hash(newer), s.hash(lock), s.hash(old)};
+        const auto r = s.salvage({});
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->saved == 5 && r->lost == 0 && r->sameAsBefore.empty());
+        QCOMPARE(Salvaged(s).hashes("main"), want);
+    }
+
+    void equalVersionsAreNamed() {
+        Song s(song("equal"));
+        const std::string a = s.add(scoreWith(61));
+        const std::string between = s.add(scoreWith(62));
+        const auto back = s.svc->restore("main", s.svc->snapshot("main")->token.str(), a, ChangeKind::Restore, "back", Actor::user());
+        SALVAGED(back);
+        // Only the constraints differ, then only a region lock.
+        const auto only = [&](RevisionEnvelope proposed, ChangeKind kind) {
+            ChangeRequest q;
+            q.branch = "main";
+            q.baseToken = s.svc->snapshot("main")->token.str();
+            q.proposed = std::move(proposed);
+            q.kind = kind;
+            q.reason = "only this";
+            const auto done = s.svc->commit(q, Actor::user());
+            if (!done.ok()) qWarning("refused: %s %s", done.error().code.c_str(), done.error().message.c_str());
+            return done.ok() ? done->revision.str() : std::string();
+        };
+        mg::orch::IntentConstraint wish;
+        wish.id = "calm";
+        wish.value = "stay calm";
+        const std::string constrained = only(envelopeFromScore(scoreWith(61), {wish}).value(), ChangeKind::Constraints);
+        mg::Composition regional = scoreWith(61);
+        mg::RegionLock region;
+        region.id = "rl1";
+        region.end = 1920;
+        region.reason = "keep";
+        QVERIFY(mg::setRegionLocks(regional, {region}).ok());
+        const std::string locked = only(envelopeFromScore(regional, {wish}).value(), ChangeKind::LockChange);
+        QVERIFY(!constrained.empty() && !locked.empty());
+        const std::vector<std::string> want{s.hash(a), s.hash(constrained), s.hash(locked)};
+        const auto r = s.salvage({between});
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->total == 6 && r->saved == 4 && r->lost == 1);
+        QCOMPARE(r->sameAsBefore.size(), std::size_t(1));
+        QCOMPARE(r->sameAsBefore[0].sourceId, back->revision.str());
+        QCOMPARE(r->sameAsBefore[0].equals, a);
+        QCOMPARE(r->sameAsBefore[0].sequence, back->sequence);
+        QCOMPARE(Salvaged(s).hashes("main"), want);
+    }
+
+    void branchWithoutIntactAncestor() {
+        Song s(song("orphan"));
+        const std::string one = s.first(), two = s.add(scoreWith(61));
+        QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
+        const std::string three = s.add(scoreWith(62)), idea = s.add(scoreWith(70), ChangeKind::ManualEdit, "idea");
+        const std::vector<std::string> wantMain{s.hash(three)}, wantIdea{s.hash(idea)};
+        const auto r = s.salvage({one, two});
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->saved == 2 && r->lost == 2);
+        QCOMPARE(r->reforks.size(), std::size_t(1));
+        QCOMPARE(r->reforks[0].branch, std::string("idea"));
+        QCOMPARE(r->reforks[0].sourceFork, two);
+        QVERIFY(r->reforks[0].usedInstead.empty());
+        Salvaged made(s);
+        QCOMPARE(made.hashes("main"), wantMain);
+        QCOMPARE(made.hashes("idea"), wantIdea);
+    }
+
+    void mergeKeepsFirstParent() {
+        Song s(song("merge"));
+        const std::string two = s.add(scoreWith(61));
+        QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
+        const std::string idea = s.add(scoreWith(70), ChangeKind::ManualEdit, "idea");
+        ChangeRequest q;
+        q.branch = "main";
+        q.baseToken = s.svc->snapshot("main")->token.str();
+        q.proposed = envelopeFromScore(scoreWith(70)).value();
+        q.kind = ChangeKind::Merge;
+        q.reason = "merge";
+        q.mergeParents = {s.svc->snapshot("idea")->revision.id};
+        const auto merged = s.svc->commit(q, Actor::user());
+        SALVAGED(merged);
+        const std::vector<std::string> want{s.hash(two), s.hash(idea)};
+        const auto r = s.salvage({});
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->saved == 4 && r->lost == 0);
+        QCOMPARE(r->droppedMergeParents, (std::vector<std::string>{merged->revision.str()}));
+        Salvaged made(s);
+        QCOMPARE(made.hashes("main"), want);
+        QCOMPARE(made.svc->snapshot("main")->revision.parents.size(), std::size_t(1));
+    }
+
+    // The list is there after a restart, also when it does not fit in one event.
+    void reportIsReadBack() {
+        Song s(song("many"));
+        const std::string two = s.add(scoreWith(61));
+        QVERIFY(s.svc->createBranch("idea", BranchKind::Alternative, two, Actor::user()).ok());
+        std::vector<std::string> lost{two};
+        for (int n = 0; n < 149; ++n) {
+            mg::Composition c = scoreWith(62);
+            c.tracks[0].notes[0].duration = 480 + n;
+            lost.push_back(s.add(c));
+            QVERIFY(!lost.back().empty());
+        }
+        QVERIFY(!s.add(scoreWith(99)).empty() && !s.add(scoreWith(70), ChangeKind::ManualEdit, "idea").empty());
+        const auto r = s.salvage(lost);
+        SALVAGED(r);
+        QVERIFY(adds(r.value()) && r->lost == 150 && r->reforks.size() == 1);
+        Salvaged made(s);
+        auto rd = made.store->read();
+        QVERIFY(rd.ok());
+        const auto stored = storedSalvageReport(*rd.value());
+        SALVAGED(stored);
+        QVERIFY(stored->has_value());
+        QCOMPARE(stored.value()->lostVersions.size(), std::size_t(150));
+        QCOMPARE(stored.value()->lostVersions[7].createdAt.ms, r->lostVersions[7].createdAt.ms);
+        QVERIFY(*stored.value() == r.value());
+        // A song that was not salvaged has none.
+        auto plain = SqliteWorkspaceStore::open(u8(tmp_.filePath(QStringLiteral("song/song.db"))));
+        auto plainRead = plain.value()->read();
+        const auto none = storedSalvageReport(*plainRead.value());
+        QVERIFY(none.ok() && !none->has_value());
+    }
+
     void salvageKeepsIntactAndListsLost() {
         const QByteArray before = sha(damaged_);
         const QString target = tmp_.filePath(QStringLiteral("out/salvaged"));
@@ -141,7 +418,7 @@ private slots:
         QCOMPARE(rep.total, std::size_t(8));
         QCOMPARE(rep.saved, std::size_t(6));
         QCOMPARE(rep.lost, std::size_t(2));
-        QCOMPARE(rep.saved + rep.lost, rep.total);
+        QVERIFY(rep.sameAsBefore.empty());
         QCOMPARE(rep.lostVersions.size(), std::size_t(2));
         QCOMPARE(rep.lostVersions[0].sourceId, mainIds_[4]);
         QCOMPARE(rep.lostVersions[0].branch, std::string("main"));
@@ -168,7 +445,7 @@ private slots:
         QVERIFY(alt->envelope.score.tracks.size() == 1);
         auto locked = svc->snapshot("main");  // #6 is the head and keeps the lead lock
         QVERIFY(locked.ok() && locked->envelope.score.tracks[0].locked);
-        // The event: ids and numbers only.
+        // The event: ids, numbers, codes and branch names only.
         auto rd = store.value()->read();
         QVERIFY(rd.ok());
         auto events = rd.value()->events(1000);
