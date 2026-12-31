@@ -36,8 +36,15 @@ Answered by the lead or, where marked, by the author with a documented default; 
 - Q: When does `midigenesis_ws export` use the channel plan? → A: Only when the parts come from more than one MIDI port. A refusal names
   `--ports 2` and writes nothing. Every other song is written as today.
 - Q: Which import commands are "the person's own"? (author) → A: `midigenesis_ws import`, `midigenesis_ws reimport`, the re-import as a draft,
-  the import of the studio window and `midigenesis export`. `studio` commands that read a MIDI file (`--input`, `--song`) keep today's reading, since recorded
-  experiments use them; `midigenesis validate` only checks.
+  the import of the studio window, and every command of `midigenesis` that writes or plays the song it reads: `export`, `midi-export` (without `--dialect`), `export-guided`,
+  `av`, `part-clip`, `render` (also `--ab` and `--loop-bars`), `harmonize`, `restyle`, `shape`, `beat-feel`, `kick-lock` and `song-from-source` (lead, 2026-12-26). `studio` commands
+  that read a MIDI file (`--input`, `--song`) keep today's reading, since recorded experiments use them. `analyze`, `score-check`, `bass-lag` and `validate` only look at the song.
+- Q: Which commands that write a file from a MIDI file are left out? (author) → A: `lanes export` and `lanes album`, which write sounds only with `--keep-sounds`; `seam-preview`;
+  `mgl decompile` and `chart-import`, which write a text; the export tools for assistants. They have readers of their own and lose the instruments of a set-up track as today.
+  The guide names them, and the lead decides on an id.
+- Q: What is a part "without a sound"? (author) → A: A part with notes for whose channel and port no track of the file has any program change, early or late.
+- Q: What comes back when one of the two files of a song from two ports is re-imported? (author) → A: A version with the parts of that file only. The parts that are missing are
+  named as left out, and the version before it stays. FR-013 is about a song that one file holds.
 - Q: Does the role of a part change when its sound comes from another track? (author) → A: No. Roles are the subject of MG-4724; a part keeps
   the role it gets today, by its name or its own program.
 - Q: What wins when a part and a set-up track both name a sound at tick 0? (author) → A: The part's own.
@@ -151,10 +158,11 @@ writes them.
 - **FR-002**: A program that the part names itself at tick 0 MUST stay the part's program.
 - **FR-003**: The person's own import followed by an export MUST NOT write a program that is neither in the file nor chosen by the person.
 - **FR-004**: The sentence "the file names no sounds" MUST appear only when no track of the file has a program change. Otherwise the message
-  MUST name the number of parts with notes and without a sound.
+  MUST name the number of parts with notes for whose channel and port no track has a program change at any tick. A sound that is chosen from the name of a part is only for
+  listening and MUST NOT be written.
 - **FR-005**: Programs for channels on which no part plays MUST be named in one line of the import report.
 - **FR-006**: The role, notes, controllers, name and channel of every part MUST be the same as today.
-- **FR-007**: Reading a MIDI file for analysis, scoring, charts, checks and the `studio` commands MUST give today's song and report byte for
+- **FR-007**: Reading a MIDI file for analysis, scoring, charts, checks, the `studio` commands and the commands left out above MUST give today's song and report byte for
   byte.
 - **FR-008**: When a bank select stands before a program change of the same tick after tick 0, the program MUST keep the order of both, before
   the other controllers of that tick. In every other case the order MUST be today's.
@@ -165,8 +173,9 @@ writes them.
 - **FR-011**: Existing files MUST be replaced only with `--overwrite`; this holds for each of the files. No file may lie in the song's folder.
 - **FR-012**: The guide MUST say these rules, and that a song that was imported before this change needs a new import to have its instruments
   and the order of bank and program.
+- **FR-014**: Every command of `midigenesis` that writes or plays the song it reads (listed in the clarifications) MUST read it as FR-001 to FR-005 say.
 - **FR-013**: A re-import MUST read the returned file and the song's own export in the same way, so that an unchanged song is still refused as
-  "the same music".
+  "the same music". A song from several ports comes back in several files; one of them alone gives a version with its own parts only, and the guide MUST say so.
 
 ## Success Criteria *(mandatory)*
 

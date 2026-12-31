@@ -111,6 +111,14 @@ midi::SmfFile portsFile() {
     return fileOf(std::move(tracks));
 }
 midi::SmfFile secondPortFile() { return fileOf({track("Song", 0, {}), track("Alpha", 1, {program(0, 1, 7)}, 1), track("Beta", 1, {program(0, 2, 8)}, 2)}); }
+// The set-up file with a kick and a section mark, and the same music without any instrument.
+midi::SmfFile bandFile(bool sounds) {
+    midi::SmfFile f = setupFile();
+    if (!sounds) f.tracks[0] = track("Setup", 0, {});
+    f.tracks[0].events.push_back(event(0, 0xFF, {'v', 'e', 'r', 's', 'e'}, 0x06));
+    f.tracks.push_back(track("Kick", 0, {}, 10));
+    return f;
+}
 midi::SmfFile namedFile() { return fileOf({track("Song", 0, {}), track("Bass", 0, {}, 1), track("Choir", 0, {}, 2)}); }
 
 bool sameRoles(const Composition& a, const Composition& b) {
@@ -202,6 +210,11 @@ int late() {
     FS_CHECK(lone.remarks.empty() && soundsAfter(lone.song) == "960:c1:P50");
     chooseSound(lone.song, lone.song.tracks[0], 22);  // the person sets an instrument
     FS_CHECK(soundsAfter(lone.song) == "0:c1:P22;960:c1:P50");
+    // A set-up track names an instrument a moment after the start: the part plays as piano until then, and it is not
+    // counted as a part without a sound.
+    const midi::SmfFile moment = fileOf({track("Setup", 0, {program(0, 1, 33), program(10, 2, 48)}), track("Alpha", 0, {}, 1), track("Beta", 0, {}, 2)});
+    const Opened soon = open(moment, true);
+    FS_CHECK(soon.remarks.empty() && soundsAfter(soon.song) == "0:c1:P33;10:c2:P48");
     // A second way through changes nothing.
     const Composition song = open(loneFile(), true).song;
     FS_CHECK(exported(open(midi::readSmf(exported(song)).value(), true).song) == exported(song));
@@ -275,7 +288,7 @@ int tracked(const std::vector<std::string>& folders) {
 int write(const std::string& folder) {
     const std::map<std::string, midi::SmfFile> made = {{"setup", setupFile()}, {"shared", sharedFile()}, {"lone", loneFile()},
                                                        {"bank", bankFile()},   {"ports", portsFile()},   {"named", namedFile()},
-                                                       {"second", secondPortFile()}};
+                                                       {"second", secondPortFile()}, {"band", bandFile(true)}, {"plain", bandFile(false)}};
     for (const auto& [name, file] : made) FS_CHECK(midi::writeFileAtomic(folder + "/" + name + ".mid", midi::writeSmf(file)).ok());
     return 0;
 }

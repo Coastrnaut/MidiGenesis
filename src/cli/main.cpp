@@ -455,7 +455,7 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
 // MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
 Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr); }  // MG-2742: import warnings too
 // MG-4868: `export` keeps the instruments that other tracks of a MIDI file set; analysis reads as before.
-Result<Composition> loadForExport(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr, true); }
+Result<Composition> loadToWrite(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr, true); }
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
@@ -1281,9 +1281,9 @@ int cmdRenderAb(const Args& a) {
     for (const auto& out : {outA, outB})
         for (const auto& in : {inA, inB})
             if (const auto why = fileClash(out, {in}, "an output names an input file: " + out); !why.empty()) return fail(2, why);  // MG-4870
-    auto first = loadAny(inA);
+    auto first = loadToWrite(inA);
     if (!first) return fail(4, "side A: " + first.error().message);
-    auto second = loadAny(inB);
+    auto second = loadToWrite(inB);
     if (!second) return fail(4, "side B: " + second.error().message);
     auto r = exporter::renderAbPair(first.value(), second.value(), outA, outB, a.has("match-loudness"));
     if (!r) return fail(r.error().code == "audio.ab_same_file" ? 2 : 6, "[" + r.error().code + "] " + r.error().message);
@@ -1319,7 +1319,7 @@ int cmdRenderLoop(const Args& a) {
         if (!v) return fail(2, "--" + name + " needs a whole number, got '" + a.get(name) + "'");
         value = *v;
     }
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto region = transport::planLoopRegion(c.value(), *from, *to, n["lead-in"], n["lead-out"]);
     if (!region) return fail(5, "[" + region.error().code + "] " + region.error().message);
@@ -1343,7 +1343,7 @@ int cmdRender(const Args& a) {
     for (const char* name : {"loop-bars", "lead-in", "lead-out", "passes", "transpose"})
         if (a.has(name)) return cmdRenderLoop(a);
     if (a.has("ab") || a.has("out-b") || a.has("match-loudness")) return cmdRenderAb(a);
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     auto r = exporter::renderWav(c.value(), a.get("out"));
     if (!r) return fail(6, r.error().message);
@@ -1453,7 +1453,7 @@ int cmdExportPlanned(const Args& a) {
         po.ports = std::stoi(v);
     }
     if (a.has("no-source-routes")) po.keepSourceRoutes = false;
-    auto c = loadForExport(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     // MG-2205: --routing R.json maps each role to an instrument, channel and program. A missing file is written from the
     // song (after every check passed); an existing one is only read. Without the option nothing below changes the song.
@@ -1531,7 +1531,7 @@ int cmdExport(const Args& a) {
     if (a.has("ports") || a.has("no-source-routes") || a.has("routing"))
         return fail(2, "--ports, --no-source-routes and --routing go with --out (MIDI export), not with --dir");
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
-    auto c = loadForExport(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     exporter::BundleOptions bo;
     bo.renderAudio = !a.has("no-audio");
@@ -1580,7 +1580,7 @@ int cmdAv(const Args& a) {
         fps = std::stoi(v);
         if (fps < exporter::kFeedMinFps || fps > exporter::kFeedMaxFps) return fail(2, "--fps must be an integer in 1..240");
     }
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     if (!c) return fail(4, c.error().message);
     std::error_code ec;
     std::filesystem::create_directories(pathFromUtf8(a.get("dir")), ec);
@@ -1986,7 +1986,7 @@ int cmdShape(const Args& a) {
         if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
         seed = static_cast<std::uint64_t>(std::get<long long>(s));
     }
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2112,7 +2112,7 @@ int cmdBeatFeel(const Args& a) {
     if (a.has("delay-ms") && !parseReal(a.get("delay-ms"), spec.delayMs)) return fail(2, "--delay-ms needs a number, not '" + a.get("delay-ms") + "'");
     if (a.has("swing") && !parseReal(a.get("swing"), spec.swingRatio)) return fail(2, "--swing needs a number, not '" + a.get("swing") + "'");
     if (spec.delayBeats.empty() != !a.has("delay-ms")) return fail(2, "--delay-beats and --delay-ms go together");
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     auto track = std::find_if(comp.tracks.begin(), comp.tracks.end(), [&](const Track& t) { return t.name == a.get("track"); });
@@ -2234,7 +2234,7 @@ int cmdPartClip(const Args& a) {
     if (a.has("tail") && !parseReal(a.get("tail"), q.tailSeconds)) return fail(2, "--tail needs a number of seconds, not '" + a.get("tail") + "'");
     std::error_code ec;
     if (!std::filesystem::is_directory(pathFromUtf8(a.get("dir")), ec)) return fail(3, "--dir '" + a.get("dir") + "' is not an existing folder");
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     auto clip = exporter::makePartClip(loaded.value(), q);
     if (!clip) return fail(5, "[" + clip.error().code + "] " + clip.error().message + "; nothing was written");
@@ -2315,7 +2315,7 @@ int cmdKickLock(const Args& a) {
         if (!c) return fail(4, c.error().message);
         comp = std::move(c.value());
     } else {
-        auto loaded = loadAny(in);
+        auto loaded = loadToWrite(in);
         if (!loaded) return fail(4, loaded.error().message);
         comp = std::move(loaded.value());
     }
@@ -2390,7 +2390,7 @@ std::string assumedKeyText(const KeySignature& k) {
 
 int cmdHarmonize(const Args& a) {
     if (a.positional.size() != 1 || !a.has("melody") || !a.has("out")) return usage();
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2454,7 +2454,7 @@ int cmdRestyle(const Args& a) {
         if (!parseReal(a.get(opt), *target)) return fail(2, std::string("--") + opt + " needs a number, not '" + a.get(opt) + "'");
         if (*target < 0.0 || *target > 1.0) return fail(5, std::string("[restyle.bad_amount] --") + opt + " must lie in 0..1");
     }
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(4, loaded.error().message);
     Composition comp = std::move(loaded).value();
     const Composition before = comp;
@@ -2502,7 +2502,7 @@ int cmdRestyle(const Args& a) {
 // other note (MG-1418 AC-2). Writes a project (.mgproj) or a MIDI file and prints the build report.
 int cmdSongFromSource(const Args& a) {
     if (a.positional.size() != 1 || !a.has("plan") || !a.has("out")) return usage();
-    auto source = loadAny(a.positional[0]);
+    auto source = loadToWrite(a.positional[0]);
     if (!source) return fail(4, source.error().message);
     auto text = readText(a.get("plan"), 1u << 20);
     if (!text) return fail(4, text.error().message);
@@ -3257,7 +3257,7 @@ int cmdOccurrences(const Args& a) {
 // exporter::assistantQuestions() (the dialog's check boxes, in order); the answers come from standard input only.
 int cmdExportGuided(const Args& a) {
     if (a.positional.size() != 1 || a.get("dir").empty()) return usage();
-    auto loaded = loadAny(a.positional[0]);
+    auto loaded = loadToWrite(a.positional[0]);
     if (!loaded) return fail(loaded.error().code.rfind("io.", 0) == 0 ? 3 : 4, loaded.error().message);
     const Composition& c = loaded.value();
     // One answer: y/yes/n/no (any case) or empty for the default; end of input is the default. 0 no, 1 yes, -1 refused 3 times.
@@ -3330,7 +3330,7 @@ int cmdMidiExport(const Args& a) {
     if (a.has("preview") && (a.has("dir") || a.has("name"))) return fail(2, "--preview writes nothing, so it goes without --dir and --name");
     for (const char* k : {"name", "articulations", "lanes", "clips"})
         if (a.has(k) && a.get(k).empty()) return usage();
-    auto c = loadAny(a.positional[0]);
+    auto c = loadToWrite(a.positional[0]);
     // MG-878: a file that cannot be read is I/O (3), as in analyze; a file that is read but is no song stays 4.
     if (!c) return fail(c.error().code.rfind("io.", 0) == 0 ? 3 : 4, c.error().message);
     exporter::ProductionOptions o;

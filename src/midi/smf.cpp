@@ -1044,6 +1044,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
     }
     // MG-4868: the last program at tick 0 for each port and channel, over all file tracks; the songs of a format 2 file share none.
     std::map<std::pair<int, int>, int> openingPrograms;
+    std::set<std::pair<int, int>> laterPrograms;  // with a program after tick 0, in any file track
     std::set<std::pair<int, int>> playedChannels;
     if (options.keepFileSounds) {
         rep.sounds.emplace();
@@ -1055,6 +1056,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 if (e.isMeta() || e.isSysEx() || e.kind() != 0xC0) continue;
                 rep.sounds->named = true;
                 if (e.tick == 0 && smf.format != 2) openingPrograms[{filePort, e.channel()}] = e.data[0];
+                else if (smf.format != 2) laterPrograms.insert({filePort, e.channel()});
             }
         }
     }
@@ -1164,7 +1166,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 if (opensWithProgram.count(ch) == 0) {
                     const auto opening = openingPrograms.find({std::max(port, 0), ch});
                     if (opening != openingPrograms.end() && (changesProgram || !tr.notes.empty())) rep.sounds->parts.push_back({tr.id, opening->second});
-                    else if (changesProgram) rep.sounds->parts.push_back({tr.id, -1});
+                    else if (changesProgram || (!tr.notes.empty() && laterPrograms.count({std::max(port, 0), ch}) > 0)) rep.sounds->parts.push_back({tr.id, -1});
                 }
             }
             if (const auto marked = markedRole(smf.tracks[ti], ch)) {
