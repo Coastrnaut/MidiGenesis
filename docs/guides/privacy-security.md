@@ -272,8 +272,8 @@ Code. Its own tools are switched off for these calls, and it is told not to save
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
-Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
-are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
+Code and this model, also after a restart. When you apply a song in the window **New song with AI**, the consent you gave there goes
+with that song. The next song from the same window asks again. When an update of the studio changes the text of the question, you are asked
 again. **Withdraw consent** in AI settings withdraws it for all songs, and **Revoke all** in the Provider studio does so too.
 
 **Limits.** You set them in AI settings.
@@ -379,7 +379,8 @@ these files.
 
 This tab has its own consent and its own cost limit.
 
-- **Consent.** You are asked once for each song. The question names the model, the account that pays, the cost limit and the
+- **Consent.** You are asked once for each song. A consent given in the window **New song with AI** goes with the first song you
+  apply there. The question names the model, the account that pays, the cost limit and the
   highest possible cost of this request. The account has the name you see in the provider studio: its e-mail address from
   the key file, or "Windows Credential Manager key". The question comes again when you change the model, the limit, the
   account or the key, and when an update of the studio changes the text of the question. A new key for the same address
