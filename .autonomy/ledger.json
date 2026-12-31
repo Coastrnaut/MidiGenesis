@@ -270491,7 +270491,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T02:24:39+00:00",
+  "updated_utc": "2026-12-31T02:36:39+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -270750,6 +270750,144 @@
       "to": "specs/3915-mg-3915-factory-cli-effort",
       "note": "lead correction 2026-12-22: the spec folder's real name",
       "utc": "2026-12-22T19:31:32+00:00"
+    },
+    {
+      "from": "specs/4698-mg-4698-replay-factory-failures-reported",
+      "to": "specs/4698-mg-4698-job-object-failure-refuses",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4698-mg-4698-job-object-failure-refuses (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:17+00:00"
+    },
+    {
+      "from": "specs/4754-mg-4754-port-export-checks-names",
+      "to": "specs/4754-mg-4754-port-files-never-replace-silently",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4754-mg-4754-port-files-never-replace-silently (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:23+00:00"
+    },
+    {
+      "from": "specs/4755-mg-4755-mgl-output-not-input",
+      "to": "specs/4755-mg-4755-output-never-replaces-input",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4755-mg-4755-output-never-replaces-input (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:29+00:00"
+    },
+    {
+      "from": "specs/4757-mg-4757-factory-record-locked-append",
+      "to": "specs/4757-mg-4757-song-record-append-lock",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4757-mg-4757-song-record-append-lock (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:35+00:00"
+    },
+    {
+      "from": "specs/4758-mg-4758-from-cell-undo-own-only",
+      "to": "specs/4758-mg-4758-from-cell-undo-own-files",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4758-mg-4758-from-cell-undo-own-files (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:41+00:00"
+    },
+    {
+      "from": "specs/4759-mg-4759-patch-fill-prepare-first",
+      "to": "specs/4759-mg-4759-plan-and-project-together",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4759-mg-4759-plan-and-project-together (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:46+00:00"
+    },
+    {
+      "from": "specs/4760-mg-4760-full-disk-writers-atomic",
+      "to": "specs/4760-mg-4760-checked-file-writes",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4760-mg-4760-checked-file-writes (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:34:53+00:00"
+    },
+    {
+      "from": "specs/4846-mg-4846-two-file-writers-restore",
+      "to": "specs/4846-mg-4846-second-file-puts-first-back",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4846-mg-4846-second-file-puts-first-back (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:00+00:00"
+    },
+    {
+      "from": "specs/4876-mg-4876-export-replace-keeps-files",
+      "to": "specs/4876-mg-4876-bundle-replace-keeps-other-files",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4876-mg-4876-bundle-replace-keeps-other-files (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:06+00:00"
+    },
+    {
+      "from": "specs/4877-mg-4877-windows-own-recovery-journal",
+      "to": "specs/4877-mg-4877-window-journals",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4877-mg-4877-window-journals (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:15+00:00"
+    },
+    {
+      "from": "specs/4887-mg-4887-mcp-shows-changed-plan",
+      "to": "specs/4887-mg-4887-mcp-plan-is-the-music",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4887-mg-4887-mcp-plan-is-the-music (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:21+00:00"
+    },
+    {
+      "from": "specs/4888-mg-4888-rejected-never-promoted",
+      "to": "specs/4888-mg-4888-rejected-stays-rejected",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4888-mg-4888-rejected-stays-rejected (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:27+00:00"
+    },
+    {
+      "from": "specs/4889-mg-4889-mcp-open-pad-bass-guard",
+      "to": "specs/4889-mg-4889-mcp-open-project-guard",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4889-mg-4889-mcp-open-project-guard (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:33+00:00"
+    },
+    {
+      "from": "specs/4911-mg-4911-upgrade-and-copy-named",
+      "to": "specs/4911-mg-4911-upgrade-is-named",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4911-mg-4911-upgrade-is-named (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:39+00:00"
+    },
+    {
+      "from": "specs/4917-mg-4917-mg4755-open-rows",
+      "to": "specs/4917-mg-4917-overwrite-never-destroys-input",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4917-mg-4917-overwrite-never-destroys-input (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:44+00:00"
+    },
+    {
+      "from": "specs/4922-mg-4922-archive-big-song",
+      "to": "specs/4922-mg-4922-big-song-can-be-read-back",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4922-mg-4922-big-song-can-be-read-back (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:50+00:00"
+    },
+    {
+      "from": "specs/4946-mg-4946-library-resolve-older-song",
+      "to": "specs/4946-mg-4946-library-finds-older-song",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4946-mg-4946-library-finds-older-song (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:35:56+00:00"
+    },
+    {
+      "from": "specs/4947-mg-4947-migrate-checks-steps-first",
+      "to": "specs/4947-mg-4947-altered-steps-refused-first",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4947-mg-4947-altered-steps-refused-first (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:06+00:00"
+    },
+    {
+      "from": "specs/4961-mg-4961-no-upgrade-of-damaged",
+      "to": "specs/4961-mg-4961-damaged-older-not-upgraded",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/4961-mg-4961-damaged-older-not-upgraded (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:12+00:00"
+    },
+    {
+      "from": "specs/5030-mg-5030-brief-note-values-not-metre",
+      "to": "specs/5030-mg-5030-a-note-value-is-no-metre",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/5030-mg-5030-a-note-value-is-no-metre (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:19+00:00"
+    },
+    {
+      "from": "specs/5064-mg-5064-range-fixtures-output-check",
+      "to": "specs/5064-mg-5064-output-check-for-folders",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/5064-mg-5064-output-check-for-folders (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:25+00:00"
+    },
+    {
+      "from": "specs/5359-mg-5359-status-bar-room-for-notice",
+      "to": "specs/5359-mg-5359-status-notice-room",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/5359-mg-5359-status-notice-room (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:32+00:00"
+    },
+    {
+      "from": "specs/5360-mg-5360-clean-every-brief-text",
+      "to": "specs/5360-mg-5360-clean-brief-every-text",
+      "note": "lead correction under the owner's standing rule of 2026-12-06: spec_path named a folder that does not exist; the spec folder is specs/5360-mg-5360-clean-brief-every-text (found by reader reads-g34d.md)",
+      "utc": "2026-12-31T02:36:39+00:00"
     }
   ],
   "round8": {
