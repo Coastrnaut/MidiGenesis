@@ -4,7 +4,7 @@
 
 **Tests**: requested (SC-001..SC-003). Feature test regex: `^backlog\.mg_3054\.` (also rerun `^core\.workspace_recovery_standalone$` unchanged)
 
-**Splits**: the window part (FR-006) needs its own MG id. No task here touches src/gui.
+**Splits**: the window part (FR-006) is MG-5377. No task here touches src/gui.
 
 ## Phase 1: Setup
 

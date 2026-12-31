@@ -83,7 +83,7 @@ A clean reopen also yields a report, so the statement is always available: the w
 - **FR-003**: Outside the recovered song are listed: the drafts by their keys (an empty draft bundle counts 0; something that is no bundle is said as such), interrupted, uncertain and running tasks, requests that need a decision, proposals waiting for review, kept unsaved edits, and sessions that can't be read. A list cut at 200 says "at least 200". The text of a draft is never in the report.
 - **FR-004**: The report MUST be read-only: it sends, resumes and deletes nothing, takes no provider or network object, and stores nothing; building it twice gives the same report.
 - **FR-005** (AC-1): When the recovered workspace does not match, the report MUST say which checks failed, named `head_not_branch_head` and `content_differs`, listed in that order and only when failed. In a read-only open, a head moved by another program is reported as "a newer version was stored since", not as damage.
-- **FR-006**: The report MUST be available as plain text for the person and as a versioned JSON record. The text says "Opened" when Recover wasn't used and "Recovered" when it was, and always adds: "Changes made after this version and not saved are not in it." The studio shows this text after opening, in the place of the present summary's first sentence; the summary's other sentences stay. That window part is not built here (see Assumptions).
+- **FR-006**: The report MUST be available as plain text for the person and as a versioned JSON record. The text says "Opened" when Recover wasn't used and "Recovered" when it was, and always adds: "Changes made after this version and not saved are not in it." The studio shows this text after opening, in the place of the present summary's first sentence; the summary's other sentences stay. That window part is MG-5377, not built here.
 
 ### Key Entities
 
@@ -100,4 +100,4 @@ A clean reopen also yields a report, so the statement is always available: the w
 ## Assumptions
 
 - The scan and Recover (MG-346, MG-357, MG-359) are unchanged; the report is a reader over their result and the stored records.
-- The studio's display (last part of FR-006) needs its own MG id, allocated before MG-3054 is recorded; none exists yet. It touches the lines of document.cpp that MG-4667 AC-2 changes, so MG-4667 comes first. Until then a musician does not see this report.
+- The studio's display (last part of FR-006) is MG-5377, after MG-4667, whose AC-2 changes the same lines of document.cpp. Until then a musician does not see this report.

@@ -11,7 +11,7 @@ include/midigenesis/workspace/recovery_report.h and src/workspace/recovery_repor
 sequence and `createdAt`, what is kept beside the song (draft keys, task ids, decisions, proposals, unsaved edits given by the caller, unreadable
 sessions), and the scan's condition and reasons. `RecoveryScan` gets the field `unreadableSessions`. `recoveryReportText` and `recoveryReportJson`
 ("mg.ws.recovery_report/1") render it. A `checkRecoveryReport(report, service, scan)` oracle recomputes both checks and fails
-on a report whose claimed match differs. Recover and the GUI are unchanged; the window part needs its own MG id.
+on a report whose claimed match differs. Recover and the GUI are unchanged; the window part is MG-5377.
 
 ## Technical Context
 
@@ -53,7 +53,7 @@ tests/workspace_saving.cmake                      # backlog.mg_3054.* registrati
 
 ## Splits
 
-- The window part (FR-006, last sentences) needs an MG id of its own, after MG-4667; src/gui/document.cpp `recoverySummary` and `attachImpl`. The kept edits come from `keptEdits_` there (`keptEditNames`).
+- The window part (FR-006, last sentences) is MG-5377, after MG-4667; src/gui/document.cpp `recoverySummary` and `attachImpl`. The kept edits come from `keptEdits_` there (`keptEditNames`).
 
 ## Complexity Tracking
 
