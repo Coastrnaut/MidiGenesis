@@ -17,6 +17,21 @@
 - **Part**: up to eight bars of one track inside one section. The offline composer writes a song part by part.
 - **Reference**: the whole song as the generator made it, before it is written part by part. `midigenesis generate` shows it.
 
+## Clarifications
+
+### Session 2026-12-31
+
+Nobody could be asked. Each answer is the recommended one, chosen by the author; the lead can change it before the join.
+
+- Q: Does the rule also move an early first note at a part boundary inside a section (every eight bars)? → A: No. These notes are
+  whole today. Moving them would change the hash of nearly every longer song without any audible change.
+- Q: What happens to a compose that was interrupted before the change? → A: Offline composing has no "go on": a new compose starts from
+  the request. The drafts of the stopped one stay as they are and are never read. Only the paid test tool can go on; see FR-010.
+- Q: May a provider's answer use the rule too? → A: Yes, at the start of a section only. It gets the same check as an offline part.
+- Q: Where does the number 20 stand? → A: In one named constant beside the shared rule. Humanizing and the album's onset window, which
+  both hold their own 20 today, take it from there.
+- Q: Should the count `clipped_notes` get a second field for early notes? → A: No. Nothing is cut there any more, so nothing is told.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A section starts with its whole chord (Priority: P1)
