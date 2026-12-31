@@ -154,8 +154,10 @@ A researcher sees all 240 cases tried again with track names shared, the 40 incl
 
 - The new captures were made on 2026-12-30 offline with the program of fa8b25def2, twice with identical results (the maker's
   word; the comparison with the program of today, FR-004, is the proof).
-- FR-012 is met today by the whole suite, which CI runs and which runs before a release candidate. The test stays out of the quick product
-  gate, where the experiment tests aren't run. The lead can change that without this feature.
+- FR-012 is met by the extended test tier, which the release checklist demands before every release candidate
+  (docs/lab/engineering/release/release-readiness-gate.md). The test is in that tier, so the gate and the usual test runs leave it out. CI can't be
+  relied on for it: the Linux run leaves the tier out, and the Windows run has it only when no recorded test times are there (read in the runs on
+  a14ae37733 and cd0451833d). The lead can change that without this feature.
 - No paper result depends on these captures; the recorded run E34-r2 has files of its own (ruling, first paragraph and point 6).
 - MG-4315 isn't needed for User Stories 1 to 3 (lead's order). User Story 4 depends on the option described in research.md, R5.
 - A note for the record of the E34 result is research's and the lead's; this feature doesn't edit it.

@@ -48,7 +48,7 @@ e5a35ae78f. The code of T003 to T009 is written and read; the boxes wait for a g
 ## Phase 7: Polish
 
 - [x] T014 (reader: yes, second read) The new files' rows in tests/fixtures/pins-manifest.json
-- [ ] T015 A build, and quickstart.md steps 1 to 3 green, log named here (SC-001, FR-012: the CI run of the same commit)
+- [ ] T015 A build, and quickstart.md steps 1 to 3 green, log named here (SC-001; FR-012: the extended test tier before a release candidate)
 
 ## Dependencies
 

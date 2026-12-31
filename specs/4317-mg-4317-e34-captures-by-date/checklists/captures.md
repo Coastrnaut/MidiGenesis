@@ -16,7 +16,7 @@
 - [x] CHK008 Is it stated what must not be changed? [Completeness, Spec §FR-001, §FR-010]
 - [x] CHK009 Is it stated how a capture is renewed later, and what its commit must say? [Completeness, Spec §Edge Cases, contract]
 - [x] CHK010 Is the part with track names shared clearly marked as open, with what it needs and the question it raises? [Scope, Spec §US4, research R5]
-- [x] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
+- [ ] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
 
 ## Notes
 

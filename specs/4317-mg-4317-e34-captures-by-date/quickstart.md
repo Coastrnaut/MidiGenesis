@@ -1,6 +1,6 @@
 # Quickstart: MG-4317
 
-1. Build Release and run `ctest -R "^research\.r6_e34$"`: green. The output names the checks E34-A05 to E34-A08 only when they fail.
+1. Build Release and run `ctest --preset agent-ninja-tier-extended -R "^research\.r6_e34$"`: green (the usual presets leave this test out). The output names the checks E34-A05 to E34-A08 only when they fail.
 2. Without a build tree of the studio (the core alone) the same test passes and says that the comparison with the program was left out.
 3. `ctest -R "^governance\.r6_pin_manifest$"`: green; the three new answers and MANIFEST.json have rows (the two
    other new files hold no checksum).
