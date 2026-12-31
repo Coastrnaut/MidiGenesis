@@ -21,6 +21,7 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "tool_support.h"
@@ -182,6 +183,8 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     const std::string base = a["base_revision"].asString();
     if (base != head->token.str())
         return fail("ws.service.stale", "the song changed since " + base + "; read it again and compile against " + head->token.str());
+    if (a.contains("made_from"))  // MG-4772
+        if (const auto current = ws::checkMadeFrom(svc, head.value(), a["made_from"].asString(), nullptr); !current.ok()) return fail(current.error());
     auto loaded = orch::wb::loadPlan(source, seed, &head->envelope.score, gen::newSongGuard(&head->envelope.score, askedGuard(a)));  // existing compiler; locks kept or refused
     if (!loaded.ok()) return compileRefusal(loaded.diagnostics);
     auto st = orch::wb::planState(*loaded.composition);
@@ -218,6 +221,7 @@ ToolOutcome compileCandidate(const Json& a, ToolContext& ctx) {
         return fail("mcp.compile.target", "give exactly one target: session_id (optionally with project_id) or base_revision (song workspace)");
     if (a.contains("project_id") && !session) return fail("mcp.compile.target", "project_id needs session_id");
     if (a.contains("reason") && !song) return fail("mcp.compile.target", "reason is only used with base_revision");
+    if (a.contains("made_from") && !song) return fail("mcp.compile.target", "made_from is only used with base_revision");
     const std::string source = a["source"].asString();
     const auto seed = static_cast<std::uint64_t>(a["seed"].asInt(1));
     return session ? compileSession(a, ctx, source, seed) : compileSong(a, ctx, source, seed);
@@ -229,11 +233,15 @@ void registerAuthoringTools(ToolRegistry& r) {
     Json sid = parse(kSessionIdSchema), pid = parse(kProjectIdSchema);
     sid["description"] = Json("session target: opaque session id from workspace.open_session");
     pid["description"] = Json("optional with session_id: an opened project whose locks the compiled plan must keep; absent = a new session-only project");
+    Json madeFrom = parse(kSongTokenSchema);
+    madeFrom["description"] = Json("song target: the revision token that came with the plan you changed. If the song has changed since, nothing is stored and "
+                                   "the changes are named");
     Json in = objectSchema({{"source", stringSchema(1, 262144, "MGL plan as text or canonical JSON")},
                             {"seed", intSchema(1, 2147483647, "compile seed (default 1); the same text, seed and base give the same revision")},
                             {"session_id", sid},
                             {"project_id", pid},
                             {"base_revision", parse(kSongTokenSchema)},
+                            {"made_from", madeFrom},
                             {"guard_pad_bass", parse(R"({"type":"boolean","description":"Repair a pad or bass line that stays on one pitch or one held note. Stored with the song. Default true for a new song, else the stored setting"})")},
                             {"reason", stringSchema(1, 500, "song target: one line describing the change")}},
                            {"source"});

@@ -36,6 +36,9 @@ struct ChangedSinceDraft {
     bool empty() const { return chords.empty() && parts.empty() && plan.empty() && !newer && !incomplete; }
 };
 
+// What differs between the plans of two versions: "tempo", "section Chorus", "track Bass (removed)", "plan added". Also used by MG-4772.
+std::vector<std::string> planChangesBetween(const RevisionEnvelope& older, const RevisionEnvelope& newer);
+
 // Reads only. Looks at all of the last kMaxOlderVersions versions, because an undo can bring an older one back. An older version that cannot be read is skipped and named.
 ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge& merge);
 // MG-4929: only the newer notes that this merge takes out. A merge names its other findings itself (staleParts, semanticFindings).

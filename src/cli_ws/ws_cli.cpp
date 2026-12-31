@@ -64,6 +64,7 @@
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
+#include "midigenesis/workspace/made_from.h"
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/midi_reimport.h"
 #include "midigenesis/workspace/reference_licence.h"
@@ -140,7 +141,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
     };
     static const std::map<std::string, OptionTable> album = {
         {"show", {{}, {"json"}}},
-        {"set", {{"file", "base", "reason", "min-free-mb"}, {"json"}}},
+        {"set", {{"file", "base", "made-from", "reason", "min-free-mb"}, {"json"}}},
         {"add-track", {{"mgl", "id", "title", "slot", "seed", "base", "min-free-mb"}, {"json", "no-guard-pad-bass"}}},
         {"sequence", {{"base", "reason", "min-free-mb"}, {"apply", "json"}}},
         {"check", {{}, {"json", "motifs"}}},
@@ -2221,7 +2222,7 @@ Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, b
 int albumUsage(std::ostream& o) {
     o << "usage:\n"
          "  midigenesis_ws album show DIR [--json]\n"
-         "  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT] [--json]\n"
+         "  midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--made-from TOKEN] [--reason TEXT] [--json]\n"
          "  midigenesis_ws album add-track DIR --mgl FILE --id ID [--title T] [--slot S] [--seed N] [--no-guard-pad-bass] --base TOKEN [--json]\n"
          "  midigenesis_ws album sequence DIR [--apply --base TOKEN] [--json]\n"
          "  midigenesis_ws album check DIR [--motifs] [--json]\n"
@@ -2390,6 +2391,11 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (!parsed.ok()) return refuse(c, {"ws.album.parse", "the album file is not valid JSON: " + parsed.error().message}, kExitParse);
         auto next = album::albumFromJson(parsed.value());
         if (!next.ok()) return refuse(c, next.error());
+        if (a.has("made-from") && (!current || a.get("base") == current->token())) {  // MG-4772; an old --base is refused by the commit
+            const auto revisions = albums.history();
+            if (!revisions.ok()) return refuse(c, revisions.error());
+            if (const auto now = checkAlbumMadeFrom(revisions.value(), a.get("made-from")); !now.ok()) return refuse(c, now.error());
+        }
         auto r = albums.commit(next.value(), a.get("base"), a.get("reason", current ? "edit album" : "create album"), person);
         if (!r.ok()) return refuse(c, r.error());
         if (c.json) {

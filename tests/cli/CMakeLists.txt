@@ -2223,6 +2223,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
     set_tests_properties(cli.mg1618_reimport_rest_only_part PROPERTIES PASS_REGULAR_EXPRESSION "reimport_score_check: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4772: `midigenesis_ws album set --made-from` (in process, folders in a temporary directory).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests test_mg4772_ws_album workspace_qt/test_mg4772_ws_album.cpp)
+    target_link_libraries(test_mg4772_ws_album PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(test_mg4772_ws_album PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_mg4772_ws_album)
+    add_test(NAME cli.mg4772.ws_album COMMAND mg_qt_tests test_mg4772_ws_album)
+    set_tests_properties(cli.mg4772.ws_album PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4737: `midigenesis_ws promote` names what changed in the song since the draft (in process, folders in a temporary directory).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests test_mg4737_ws_promote workspace_qt/test_mg4737_ws_promote.cpp)

@@ -56,12 +56,14 @@ std::map<std::string, std::string> partsOf(const mgl::Document& plan) {
     return out;
 }
 
-std::vector<std::string> planChanges(const StagedMerge& merge) {
-    const std::string before = mergePlanKey(merge.base), now = mergePlanKey(merge.current);
-    if (before == now || mergePlanKey(merge.incoming) == now) return {};
+}  // namespace
+
+std::vector<std::string> planChangesBetween(const RevisionEnvelope& older, const RevisionEnvelope& newer) {
+    const std::string before = mergePlanKey(older), now = mergePlanKey(newer);
+    if (before == now) return {};
     if (now == "none") return {"plan removed"};
     if (before == "none") return {"plan added"};
-    const auto old = planOf(merge.base), current = planOf(merge.current);
+    const auto old = planOf(older), current = planOf(newer);
     if (!old || !current) return {"the plan cannot be read"};
     const auto a = partsOf(*old), b = partsOf(*current);
     std::vector<std::string> out;
@@ -85,6 +87,8 @@ std::vector<std::string> planChanges(const StagedMerge& merge) {
     std::sort(out.begin(), out.end());
     return out;
 }
+
+namespace {
 
 // The record of a version (its number, what came before) without its content.
 std::optional<RevisionRecord> recordOf(WorkspaceService& service, const RevisionId& id) {
@@ -135,7 +139,7 @@ ChangedSinceDraft changedSinceDraft(WorkspaceService& service, const StagedMerge
         if (named && part.kinds == std::vector<std::string>{"chords"}) continue;
         out.parts.push_back(std::move(part));
     }
-    out.plan = planChanges(merge);
+    if (mergePlanKey(merge.incoming) != mergePlanKey(merge.current)) out.plan = planChangesBetween(merge.base, merge.current);
     return out;
 }
 
