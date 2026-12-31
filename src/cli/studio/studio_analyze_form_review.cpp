@@ -12,6 +12,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/form_specialist.h"
@@ -74,7 +75,7 @@ R cmdFormReview(Invocation& inv) {
         open["strategy"] = Json(candidate.strategy);
         open["confirmed"] = Json(candidate.confirmed);
         open["rationale"] = Json(candidate.rationale);
-        open["plan_mgl"] = Json(*plan.text);
+        open["plan_mgl"] = Json(inv.service.presentPrivateMarks().marks.any() ? withPrivateLine(*plan.text) : *plan.text);  // MG-4340
         j["open_end"] = open;
         text += "open end of " + request.section + ": its last bar plays V, a half cadence. Nothing was stored; plan_mgl in the --json answer is the changed plan.\n";
     }
