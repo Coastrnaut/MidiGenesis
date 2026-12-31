@@ -36,6 +36,7 @@ namespace {
 // The studio window on a song folder with the branches "main" and "idea"; "idea" is in front.
 struct Studio {
     QTemporaryDir d;
+    QString folder = d.filePath("song");  // a second window gets the folder of the first
     std::unique_ptr<MainWindow> w;
 
     StudioDocument& doc() { return *w->document(); }
@@ -52,7 +53,7 @@ struct Studio {
         o.audioDevice = false;
         o.workspaceRecoveryPrompt = false;
         o.shell = QStringLiteral("studio2");
-        o.workspaceDir = d.filePath("song");
+        o.workspaceDir = folder;
         w = std::make_unique<MainWindow>(o);
         return doc().workspaceService() != nullptr;
     }
@@ -214,6 +215,41 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
         QCOMPARE(panel->statusText(), kOfIdea);
         QVERIFY2(scope->text().endsWith(". Branch: idea"), qPrintable(scope->text()));
+    }
+
+    // A second window on the same song shows another branch: the text prepared in the first one is sent for its own branch.
+    void aSecondWindowOnAnotherBranchChangesNothing() {
+        Studio s;
+        QVERIFY(s.open(true));
+        auto* panel = s.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(panel);
+        const std::string main = head(s.svc(), "main"), idea = head(s.svc(), "idea");
+        auto ai = std::make_shared<StandIn>(halfTimeReply(s.svc(), "idea"));
+        askForHalfTime(*panel, s.svc(), ai);
+        QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+        const std::string shown = panel->outboundText().toStdString();
+        QCOMPARE(wrongMusic(shown, kIdeaOnly, kMainOnly), std::string());
+
+        Studio second;
+        second.folder = s.folder;
+        QVERIFY(second.show());
+        QVERIFY(second.doc().workspaceReadOnly());  // the first window holds the song
+        QVERIFY(second.doc().switchBranch("main"));
+        auto* other = second.tab<AiVerbPanel>("ai_verbs");
+        QVERIFY(other);
+        const auto line = [](AiVerbPanel* p) { return p->findChild<QLabel*>("aiVerbScope")->text(); };
+        QVERIFY2(line(other).endsWith(". Branch: main"), qPrintable(line(other)));
+        QCOMPARE(s.doc().activeBranch(), QStringLiteral("idea"));
+        QVERIFY2(line(panel).endsWith(". Branch: idea"), qPrintable(line(panel)));
+
+        QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+        QVERIFY2(resultShown(*panel), qPrintable(panel->statusText()));
+        QCOMPARE(ai->sends.load(), 1);
+        QCOMPARE(ai->asked, shown);
+        QVERIFY2(panel->applyResult(), qPrintable(panel->statusText()));
+        QCOMPARE(head(s.svc(), "main"), main);
+        QVERIFY(head(s.svc(), "idea") != idea);
+        QCOMPARE(second.doc().activeBranch(), QStringLiteral("main"));
     }
 
     void sectionChangeGoesToTheBranchInFront() {
