@@ -766,6 +766,9 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
     Inputs latest;
     latest.manifest = in.manifest;
     if (!newest.empty()) readCapture(a.src / kRecorded / newest, latest);
+    for (int i = 0; i < 4; ++i)
+        c.expect(he::parse(latest.realBytes[i]).has_value(), "E34-A06",
+                 newest + "/call-000" + std::to_string(i + 1) + ".json is there and can be read");
     const JsonValue& catalog = latest.real["help"];
     std::size_t trackNameCases = 0;
     std::string briefCase, trackNameCase;
