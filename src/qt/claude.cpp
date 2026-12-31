@@ -425,7 +425,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         auto out = accumulator.result();
         if (streamBroken && decoder.failed()) out.failure = makeFailure(FailureKind::MalformedResponse, "stream.too_large", decoder.error());
         out.ok = out.failure.kind == FailureKind::None;
-        out = normalizeResponse(std::move(out));  // MG-177/178: context-window stop or empty truncation -> typed failure
+        out = normalizeResponse(std::move(out), !req.tools.empty());  // MG-177/178: context-window stop or empty truncation -> typed failure
         // MG-176: the cumulative usage of an unfinished stream is a lower bound, never a final count; the budget
         // charges the worst case for it instead (a completed stream's final cumulative usage is charged as reported).
         if (!accumulator.complete()) out.usage.reported = false;
@@ -461,7 +461,7 @@ mg::ai::StructuredResponse ClaudeMessagesProvider::send(const mg::ai::Structured
         return scrub(std::move(r));
     }
     // MG-175 stream (incomplete -> failure) or MG-177 normalization: context-window stop / empty truncation -> typed failure.
-    auto out = mg::ai::normalizeResponse(cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body));
+    auto out = mg::ai::normalizeResponse(cfg_.stream ? accumulator.result() : parseMessagesResponse(res.body), !req.tools.empty());
     // MG-4260 FR-007 (lead, 2026-12-23): a body that can't be read as a message is handed over as it came, to be shown
     // and marked as not complete, never used.
     if (!cfg_.stream && !out.ok && out.text.empty() && out.refusedText.empty() && out.failure.code == "response.malformed" && !res.body.isEmpty()) {

@@ -7,6 +7,7 @@
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
@@ -880,7 +881,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 const std::string served = i < reply.value().servedModels.size() ? reply.value().servedModels[i] : std::string();
                 (void)judge(reply.value().roleResults[i], served);
             }
-            if (reply.value().failure) {
+            // MG-1366: an answer without a word is told as before (below); there is nothing to keep of it.
+            if (reply.value().failure && reply.value().failure->code != ai::kEmptyReplyCode) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
                 const ContextProviderFailure& why = *reply.value().failure;
                 if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain

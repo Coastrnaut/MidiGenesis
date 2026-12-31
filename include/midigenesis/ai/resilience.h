@@ -68,7 +68,7 @@ struct FailureAdvice {
     bool userAction = false;  // the user must change something (key, permission, limits, request size, provider choice)
 };
 FailureAdvice adviseFailure(const ProviderFailure& f);
-// MG-1303: the failure's message for a window, followed for a billing refusal (402) and an overload (529) by what the person can do.
+// MG-1303: the failure's message for a window, followed for a billing refusal (402), an overload (529) and an empty answer (MG-1366) by what the person can do.
 // Any other kind, and a stop of the program's own (keyring.*), gives the message alone. No full stop at the end.
 std::string messageWithRemedy(const ProviderFailure& f);
 
@@ -80,7 +80,11 @@ bool looksLikeContextExhaustion(std::string_view message);
 bool namesContextLimit(std::string_view message);
 // A successful-looking response the model stopped because its context window filled up becomes a typed
 // context_exhausted failure (usage kept so the budget ledger still charges it).
-StructuredResponse normalizeResponse(StructuredResponse r);
+// MG-1366: a reply that ends normally with no text and no tool call becomes kEmptyReplyCode, with its usage; nothing is sent again.
+// Not when the request offered tools: a model may end its turn without a word after its tool calls did the work, and the tool loop
+// and the caller judge that. A reply cut off after some text stays as it is; each caller refuses or continues it by its stop reason.
+inline constexpr const char* kEmptyReplyCode = "response.empty";
+StructuredResponse normalizeResponse(StructuredResponse r, bool toolsOffered = false);
 // Classification of an HTTP error from status and the conventional error object {"error":{"message","type","code"}}.
 ProviderFailure classifyHttpError(int status, std::string_view type, std::string_view code, std::string_view message, int retryAfterMs,
                                   std::optional<bool> shouldRetry);

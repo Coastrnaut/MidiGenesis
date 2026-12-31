@@ -847,7 +847,7 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     out.providerKind = ProviderKind::LocalCompatible;
     out.isMock = false;
     out.ok = true;
-    return normalizeResponse(std::move(out));  // MG-177
+    return normalizeResponse(std::move(out), !req.tools.empty());  // MG-177, MG-1366
 }
 
 mg::ai::ProviderResponse OpenAiCompatibleProvider::complete(const std::string& system, const std::string& user) {

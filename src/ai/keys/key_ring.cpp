@@ -22,6 +22,7 @@
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -999,7 +1000,7 @@ bool refusedFree(const ProviderFailure& f) {
 
 KeyRingCost keyRingCostWithoutUsage(const ProviderFailure& f) {
     const FailureClass c = classOf(f.kind);
-    if (c == FailureClass::Answered) return KeyRingCost::ChargeWorst;
+    if (c == FailureClass::Answered || f.code == kEmptyReplyCode) return KeyRingCost::ChargeWorst;  // MG-1366: an answer without a word is one
     if (namesTokens(f.usage)) return KeyRingCost::KeepReserved;  // the service counted tokens, so the request ran, whatever the status
     if (c == FailureClass::Uncertain || f.code.starts_with("response.")) return KeyRingCost::KeepReserved;
     if (c == FailureClass::CreditRefusal) return refusedFree(f) ? KeyRingCost::Release : KeyRingCost::KeepReserved;

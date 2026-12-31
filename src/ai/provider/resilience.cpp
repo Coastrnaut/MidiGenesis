@@ -129,6 +129,12 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         a.userAction = true;
         return a;
     }
+    if (f.code == kEmptyReplyCode) {  // MG-1366
+        a.title = "No answer";
+        a.remediation = "The request may cost something all the same. MidiGenesis does not resend it by itself. Send it again yourself, or choose another model.";
+        a.userAction = true;
+        return a;
+    }
     if (f.code == kPrivacyTextTooLong) {  // MG-4314: refused on this computer; no provider or address is at fault
         a.title = "Text too long";
         a.remediation = "Nothing was sent. Choose fewer tracks or bars, or write a shorter text.";
@@ -170,7 +176,7 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
 
 std::string messageWithRemedy(const ProviderFailure& f) {
     const bool remedy = (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Overloaded) && f.code.rfind("keyring.", 0) != 0;
-    if (!remedy) return f.message;
+    if (!remedy && f.code != kEmptyReplyCode) return f.message;
     std::string text = f.message;
     const auto cut = [&text] {
         while (!text.empty() && (text.back() == '.' || text.back() == ' ')) text.pop_back();
@@ -189,7 +195,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
     return false;
 }
 
-StructuredResponse normalizeResponse(StructuredResponse r) {
+StructuredResponse normalizeResponse(StructuredResponse r, bool toolsOffered) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
         r.refusedText = answerForThePerson(r);  // MG-4260 FR-033, MG-5293: the part that came is shown, never used
@@ -215,6 +221,12 @@ StructuredResponse normalizeResponse(StructuredResponse r) {
                    " output tokens); the provider did not report how many were reasoning tokens";
         r.failure = makeFailure(FailureKind::LimitExceeded, "response.truncated", msg + "; raise the output limit",
                                 200);  // an exchange took place (the budget charges its usage)
+    }
+    const bool ended = r.stopReason == StopReason::EndTurn || r.stopReason == StopReason::StopSequence || r.stopReason == StopReason::None;
+    if (r.ok && !toolsOffered && ended && r.toolCalls.empty() && r.text.find_first_not_of(" \t\r\n") == std::string::npos) {  // MG-1366
+        r.ok = false;
+        r.text.clear();
+        r.failure = makeFailure(FailureKind::MalformedResponse, kEmptyReplyCode, "the model sent no answer", 200);  // an exchange took place
     }
     return r;
 }
