@@ -17,6 +17,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
@@ -1821,6 +1822,7 @@ MG_TEST_MAIN(factory_run_check) {
             unfinished(r, 1, key + said);
             RunOptions rerun = one;
             rerun.rerunCell = 1;
+            rerun.acceptUncertain = true;  // MG-4409
             const auto res = r.go(arm, pool(2), rerun);
             check(res.ok() && res.value().code == "factory.api_key_source" && r.planted.sends == 0, "MG-5006, ended before the stop: a rerun stops first: " + shown(res));
             const auto again = r.go(arm, pool(2), rerun);
@@ -1889,6 +1891,7 @@ MG_TEST_MAIN(factory_run_check) {
         check(states[0].state == "uncertain", "cell 1 is uncertain");
         RunOptions rr;
         rr.rerunCell = 1;
+        rr.acceptUncertain = true;  // MG-4409
         auto rerun = r.go(arm, pool(2), rr);
         const Json a2 = readJson(r.run / "cells" / "001" / "attempt-2" / "record.json");
         check(rerun.ok() && a2["attempt"].asInt() == 2 && a2["request_sha256"] == pin["cells"].asArray()[0]["request_sha256"], "rerun is attempt 2 with the same request");
@@ -1896,6 +1899,123 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions none;
         none.rerunCell = 9;
         check(!r.go(arm, pool(2), none).ok(), "rerun of an unknown cell refused");
+    }
+
+    // --- MG-4409: a song whose last send has no known end is sent again only with the person's yes
+    {
+        const auto plant = [&](Runner& r, int songs, int cell) {  // a planned folder in which this song's first send never ended
+            r.planted.answer = [](int) { return ok("x"); };
+            RunOptions plan;
+            plan.dryRun = true;
+            (void)r.go(arm, pool(songs), plan);
+            const fs::path file = r.run / "cells" / ("00" + std::to_string(cell)) / "attempt-1" / "record.json";
+            writeFile(file, Json(JsonObject{{"schema", Json(kAttemptSchema)}, {"state", Json("sending")}, {"started_at", Json(r.clock - 100)},
+                                            {"request_sha256", readJson(r.run / "run.json")["cells"].asArray()[std::size_t(cell - 1)]["request_sha256"]}}).dump());
+            writeFile(r.run / "events.log", "2027-01-15T08:00:00Z\tstart\t" + std::to_string(cell) + "\t1\tsending\t\n");  // the runner writes it before each send (MG-4833)
+            return file;
+        };
+        // The runner with a resolver that notes every call (a real one starts the program's version and help questions there).
+        const auto rerunFirst = [&](Runner& r, bool accept, int& resolved, const std::function<void()>& atResolve = {}, const Liveness& live = {}) {
+            for (const auto& c : pool(2)) r.planted.numberByText[cellRequestText(c).value()] = c.number;
+            RunOptions o;
+            o.runDir = r.run;
+            o.programSha256 = kTestProgramSha256;
+            o.clock = [&r] { return r.clock; };
+            o.rerunCell = 1;
+            o.acceptUncertain = accept;
+            o.liveness = live;
+            return runFactory(arm, pool(2), "pool-sha", [&](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
+                ++resolved;
+                if (atResolve) atResolve();
+                return std::unique_ptr<Route>(new PlantedRoute(r.planted));
+            }, o);
+        };
+        const auto accepted = [](const Runner& r) {  // the lines of the event log about an accepted second send
+            std::string lines;
+            std::istringstream log(readFile(r.run / "events.log"));
+            for (std::string l; std::getline(log, l);)
+                if (l.find("uncertain_accepted") != std::string::npos) lines += l.substr(l.find('\t')) + "\n";
+            return lines;
+        };
+        const auto isRefusal = [](const Result<RunResult>& r) {
+            return !r.ok() && r.error().code == "factory.rerun_uncertain" &&
+                   r.error().message == "the last send of cell 1 has no known end; the song may already have been paid for (or counted against your "
+                                        "allowance). Nothing was sent now. Check the account first.";
+        };
+        {
+            Runner r;
+            r.run = root / "uncertain-asked";
+            const fs::path first = plant(r, 2, 1);
+            const std::string before = readFile(first);
+            int resolved = 0;
+            const auto no = rerunFirst(r, false, resolved);
+            check(isRefusal(no), "MG-4409: an uncertain song is refused: " + (no.ok() ? no.value().state : no.error().code + " " + no.error().message));
+            check(resolved == 0 && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2") && !fs::exists(r.run / "runner.lock"),
+                  "MG-4409: refused before any program is asked or started");
+            check(!checkUncertainRerun(r.run, 1, r.clock).ok() && checkUncertainRerun(r.run, 2, r.clock).ok() && checkUncertainRerun(r.run, 9, r.clock).ok(),
+                  "MG-4409: only the uncertain song needs the yes, not one without a try or outside the plan");
+            const auto yes = rerunFirst(r, true, resolved);
+            check(yes.ok() && resolved == 1 && r.planted.sends == 1 && readJson(r.run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" &&
+                      readFile(first) == before,
+                  "MG-4409: with the yes it is sent once, the first try unchanged");
+            check(accepted(r) == "\tuncertain_accepted\t1\t1\tuncertain\tattempt 2\n", "MG-4409: the event log says that the second send was accepted: " + accepted(r));
+            check(rerunFirst(r, true, resolved).ok() && r.planted.sends == 2 && accepted(r).find("attempt 3") == std::string::npos,
+                  "MG-4409: a rerun of a song with an answer leaves no such line");
+        }
+        {  // a start that ends before the send leaves no line
+            Runner r;
+            r.run = root / "uncertain-paused";
+            (void)plant(r, 2, 1);
+            check(setFlag(r.run, "STOP", true).ok(), "MG-4409: the STOP file");
+            int resolved = 0;
+            (void)rerunFirst(r, true, resolved);
+            check(r.planted.sends == 0 && accepted(r).empty(), "MG-4409: nothing sent, nothing noted as accepted: " + accepted(r));
+        }
+        {  // a record that can't be read is refused before this question, and the yes doesn't lift that (MG-4833)
+            Runner r;
+            r.run = root / "uncertain-unreadable";
+            writeFile(plant(r, 2, 1), "{ cut");
+            int resolved = 0;
+            for (const bool yes : {false, true}) {
+                const auto no = rerunFirst(r, yes, resolved);
+                check(!no.ok() && no.error().code == "factory.safety_stop_unknown" && resolved == 0 && r.planted.sends == 0,
+                      "MG-4409: an unreadable record is no question of money alone: " + (no.ok() ? no.value().state : no.error().code));
+            }
+        }
+        {  // another runner is sending the song at the first look and has died at the second
+            Runner r;
+            r.run = root / "uncertain-dies";
+            (void)plant(r, 2, 1);
+            Liveness live;
+            live.host = "here";
+            live.alive = [](long long, const std::string&) { return true; };
+            const fs::path lock = r.run / "runner.lock";
+            const auto takeLock = [&] {
+                writeFile(lock, Json(JsonObject{{"pid", Json(424242)}, {"start_time", Json("planted")}, {"host", Json("here")},
+                                                {"heartbeat_at", Json(r.clock)}, {"epoch", Json(1)}, {"owner", Json("other")}}).dump());
+            };
+            takeLock();
+            int resolved = 0;
+            const auto busy = rerunFirst(r, false, resolved, {}, live);
+            const auto busyToo = rerunFirst(r, true, resolved, {}, live);
+            check(!busy.ok() && busy.error().code == "factory.runner_busy" && !busyToo.ok() && busyToo.error().code == "factory.runner_busy" && r.planted.sends == 0,
+                  "MG-4409: beside a live runner the answer is as before, with and without the yes");
+            const auto died = rerunFirst(r, false, resolved, [&] { fs::remove(lock); }, live);
+            check(isRefusal(died) && r.planted.sends == 0 && !fs::exists(r.run / "cells" / "001" / "attempt-2"),
+                  "MG-4409: the second look, under the lock, refuses it: " + (died.ok() ? died.value().state : died.error().code));
+        }
+        for (const bool attended : {true, false}) {  // a batch never asks: it passes the uncertain song and sends the others
+            Runner r;
+            r.run = root / (attended ? "uncertain-batch" : "uncertain-batch-unattended");
+            const fs::path first = plant(r, 3, 2);
+            const std::string before = readFile(first);
+            RunOptions o;
+            o.attended = attended;
+            const auto res = r.go(arm, pool(3), o);
+            check(res.ok() && r.planted.sends == 2 && res.value().exitCode == 3 && readFile(first) == before && !fs::exists(first.parent_path().parent_path() / "attempt-2") &&
+                      accepted(r).empty(),
+                  "MG-4409: a batch goes on around an uncertain song as before: " + (res.ok() ? res.value().state : res.error().code));
+        }
     }
 
     // --- cap, pilot and release, frozen bytes
@@ -2950,6 +3070,9 @@ MG_TEST_MAIN(factory_run_check) {
             auto refused = r.go(*a, pool(3), again);
             check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0 &&
                       !fs::exists(r.run / "cells" / "002" / "attempt-2"), "a rerun is refused and sends nothing" + tag);
+            again.acceptUncertain = again.payAgain = true;  // MG-4409: the yes to a second payment opens no safety stop
+            auto stillRefused = r.go(*a, pool(3), again);
+            check(!stillRefused.ok() && stillRefused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0, "also with --pay-again" + tag);
             auto st = runStatus(r.run);
             check(st.ok() && st.value()["counts"]["refused"].asInt() == 1 && st.value()["counts"]["safety_stopped"].asInt() == 1 &&
                       st.value()["cells"].asArray()[1]["note"].asString() == "stopped by Claude's safety check", "status counts it refused and names it" + tag);

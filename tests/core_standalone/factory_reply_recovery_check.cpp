@@ -354,14 +354,18 @@ void part1b(const fs::path& root, const Arm& arm) {
     auto later = g.go(arm, 2, rerun);
     check(!later.ok() && later.error().code == "factory.reply_stored" && g.planted.sends == 2, "rerun: a reply that an earlier start kept is named too");
 
-    // No usable stored reply: the rerun goes on as before.
+    // No usable stored reply: the song is uncertain, so the rerun asks for the other yes (MG-4409) and then goes on as before.
+    RunOptions sure = rerun;
+    sure.acceptUncertain = true;
     Folder s(root / "rerun-changed");
     s.crashAfterReply(arm);
     writeFile(s.attempt(1) / "reply.txt", "SONG \"stale\"\nEND OF SONG\n");
-    check(s.go(arm, 2, rerun).ok() && s.planted.sendsByCell[1] == 2, "rerun: a changed reply file doesn't stop it");
+    const auto unsure = s.go(arm, 2, rerun);
+    check(!unsure.ok() && unsure.error().code == "factory.rerun_uncertain" && s.planted.sendsByCell[1] == 1, "rerun: a changed reply file is no stored reply: it is asked");
+    check(s.go(arm, 2, sure).ok() && s.planted.sendsByCell[1] == 2, "rerun: a changed reply file doesn't stop it");
     Folder n(root / "rerun-no-receipt");
     n.crashAfterReply(arm, true);
-    check(n.go(arm, 2, rerun).ok() && n.planted.sendsByCell[1] == 2, "rerun: without a receipt it goes on as before");
+    check(n.go(arm, 2, sure).ok() && n.planted.sendsByCell[1] == 2, "rerun: without a receipt it goes on as before");
     // A song that ended in the ordinary way is rerun as before.
     Folder o(root / "rerun-ordinary");
     check(o.go(arm, 2).ok() && o.go(arm, 2, rerun).ok() && o.planted.sendsByCell[1] == 2, "rerun: an ordinary finished song needs no second yes");
