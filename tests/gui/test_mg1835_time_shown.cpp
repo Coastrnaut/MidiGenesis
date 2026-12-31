@@ -4,11 +4,14 @@
 #include "mg_test_main.h"
 #include <QAction>
 #include <QDir>
+#include <QFile>
 #include <QLabel>
+#include <QSignalSpy>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "album_loop_panel.h"
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/qt/transport.h"
@@ -283,6 +286,57 @@ private slots:
         MainWindow w(options(d));
         QVERIFY(w.document()->switchBranch("alt"));
         QCOMPARE(shows(w, kNothing), QString());
+    }
+
+    // The album loop of the Roles views stores its versions on a thread of its own. They are versions of this window all the same:
+    // the window stops saying that nothing was saved, and each of the run's branches has the time of its newest version.
+    void theAlbumLoopSaves() {
+        QTemporaryDir d;
+        const QString brief = d.filePath("album.json");
+        {
+            const std::string one = "MGL 1\\nCOMPOSITION \\\"One\\\"\\nKEY G_MAJOR\\nTEMPO 120\\nMETER 4/4\\nSECTION A 4 BARS { TYPE VERSE }\\n"
+                                    "SECTION B 4 BARS { TYPE CHORUS }\\nHARMONY main { G | Em | C | D }\\n"
+                                    "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\\n"
+                                    "TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }\\n";
+            const std::string text = R"js({"schema": "mg.auto.album_brief/1", "album": {"schema": "mg.album/1", "title": "Two", "concept": "made up",
+                "bible": {"motifs": [], "harmonic_signature": "", "palette": [], "tempo_band": {"min": 60, "max": 180}, "keys": ["G major"]},
+                "arc_template": "classic-v1", "margin": 0.05, "tracks": [
+                {"id": "t1", "title": "First", "key": "G major", "tempo": 120, "energy": 0.5},
+                {"id": "t2", "title": "Second", "key": "G major", "tempo": 120, "energy": 0.5}]}, "plans": {"t1": ")js" +
+                                     one + R"js(", "t2": ")js" + one + R"js("}})js";
+            QFile f(brief);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromStdString(text)) == qint64(text.size()));
+        }
+        auto o = options(d);
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        w.show();
+        QCOMPARE(shows(w, kNothing), QString());
+        auto* panel = w.findChild<AlbumLoopPanel*>();
+        QVERIFY(panel);
+        panel->setBriefPath(brief);
+        QSignalSpy done(panel, &AlbumLoopPanel::finished);
+        QVERIFY2(panel->start(), qPrintable(panel->statusText()));
+        QVERIFY(done.wait(240000) || done.count() == 1);
+        QVERIFY2(done.at(0).at(0).toBool(), qPrintable(panel->statusText()));
+        // Nothing was stored on main, but something was in the song.
+        QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
+        QVERIFY2(!w.saveBadgeLabel()->toolTip().contains(kNothing), qPrintable(w.saveBadgeLabel()->toolTip()));
+        QVERIFY(!w.saveBadgeLabel()->toolTip().contains("Last saved"));
+        auto* service = w.document()->workspaceService();
+        auto branches = service->branches();
+        QVERIFY(branches.ok());
+        int checked = 0;
+        for (const auto& b : branches.value()) {
+            const auto newest = service->snapshot(b.id.str());
+            QVERIFY(newest.ok());
+            if (b.name == "main" || b.archived || newest->revision.branch != b.id) continue;
+            QVERIFY(w.document()->switchBranch(QString::fromStdString(b.name)));
+            const QDateTime stored = QDateTime::fromMSecsSinceEpoch(newest->revision.createdAt.ms);
+            QCOMPARE(shows(w, QStringLiteral("Last saved at %1.").arg(stored.toString(QStringLiteral("dd.MM.yy HH:mm")))), QString());
+            ++checked;
+        }
+        QVERIFY(checked > 0);
     }
 
     void aClassicSongHasNeitherSentence() {
