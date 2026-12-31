@@ -175,6 +175,12 @@ constexpr const char* kResumeDraftKey = composer::kRunRecordDraftKey;
 constexpr const char* kResumeSchema = "mg.composer.resume/1";
 constexpr std::size_t kMaxResumePlanBytes = 256 * 1024;
 
+// MG-4378: a proposal of the run is the person's own step. A run without a usable id (an older record) stores as before.
+std::optional<ws::PersonsStep> personsStep(const std::string& run) {
+    if (run.empty() || run.size() > 64) return std::nullopt;
+    return ws::PersonsStep{ws::Actor::user(), run};
+}
+
 std::string newRunId(const std::string& previous) {
     std::string id = "c" + std::to_string(QDateTime::currentMSecsSinceEpoch());
     for (qint64 bump = 1; id == previous; ++bump) id = "c" + std::to_string(QDateTime::currentMSecsSinceEpoch() + bump);
@@ -2174,7 +2180,8 @@ Status ComposerSessionService::persist() {
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, *at, "session/" + p.id, env.value(), draftRole(p.role), reason,  // MG-4147
                                            "composer session proposal " + p.id,
-                                           orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));  // MG-834
+                                           orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()),  // MG-834
+                                           personsStep(runId_));  // MG-4378
             if (!saved.ok()) {
                 setStatus(status_ + tr(" (candidate %1 not saved: %2)").arg(q(p.id), q(saved.error().code)));
                 if (saved.error().code == "ws.store.busy") break;  // MG-4399: each further try would wait as long again
@@ -2366,7 +2373,8 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
         }
         auto saved = ws::saveCandidate(*svc, *at, "session/" + p.id, env.value(), draftRole(p.role), reason,
                                        "composer session proposal " + p.id,
-                                       orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));
+                                       orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()),
+                                       personsStep(runId_));  // MG-4378
         if (!saved.ok()) return saved.error().code + ": " + saved.error().message;
         ws::SessionProposalRecord pr;
         pr.id = p.id;

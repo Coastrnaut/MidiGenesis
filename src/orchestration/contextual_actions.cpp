@@ -968,6 +968,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     end.seed = req.seed;
     end.base = std::move(snap).take();
     end.step = step;
+    end.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
     const bool handOver = unfinished && !waiting.empty();  // MG-4448
     if (handOver) end.unstored = std::move(waiting);
     if (handOver && stored.empty()) {
@@ -1054,8 +1055,7 @@ Status ContextActionService::openTaskFor(UnfinishedAction& a) {
 }
 
 Status ContextActionService::storeLate(UnfinishedAction& a, const UnstoredAnswer& answer, Json& record) {
-    if (answer.refused) {
-        const RefusedAnswer& r = *answer.refused;
+    const auto keep = [&](const RefusedAnswer& r) -> Status {
         if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) return s;
         record["refused"] = Json(record["refused"].asInt(0) + 1);
         record["refusedWithNotes"] = Json(record["refusedWithNotes"].asInt(0) + (r.notes ? 1 : 0));
@@ -1065,13 +1065,26 @@ Status ContextActionService::storeLate(UnfinishedAction& a, const UnstoredAnswer
             record["code"] = Json(r.code);
         }
         return okStatus();
-    }
+    };
+    if (answer.refused) return keep(*answer.refused);
     if (auto s = openTaskFor(a); !s.ok()) return s;
     CandidateStoreOptions o;
     o.requireTaskRow = true;
     o.step = a.step;  // MG-4378
     auto stored = storeIngestedCandidate(*song_, *ids_, a.task, answer.provenance, *a.base, answer.accepted, now(), o);
-    if (!stored.ok()) return stored.error();
+    if (!stored.ok()) {
+        if (isStoringTrouble(stored.error())) return stored.error();
+        // MG-4378: the song refuses it, and would at each further try: it is kept as a refused answer, as in create().
+        const auto reply = Json::parse(answer.text);
+        RefusedAnswer r = describeRefusedAnswer(a.base->envelope.score, reply.ok() ? reply.value() : Json::object(),
+                                                {IngestIssue{stored.error().code, "", stored.error().message}});
+        r.of = a.id;
+        r.task = a.task;
+        r.title = a.title;
+        r.model = answer.provenance.model;
+        r.mock = answer.provenance.mock;
+        return keep(r);
+    }
     const std::string& hash = stored.value().recordHash;
     if (std::find(a.candidates.begin(), a.candidates.end(), hash) == a.candidates.end()) a.candidates.push_back(hash);
     if (!a.listed && a.stage.empty()) a.stage = hash;

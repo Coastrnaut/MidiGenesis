@@ -216,6 +216,41 @@ std::string refusedActionIsKept() {
     return {};
 }
 
+// The song can't be written when two answers arrive; they are stored later, without a new request: the person's as proposals, a
+// program's as refused answers.
+std::string lateAnswers() {
+    for (const bool byPerson : {true, false}) {
+        World w(aiSong());
+        const std::string before = mainHash(w);
+        auto r = w.request(ContextActionKind::Vary, 2);
+        if (byPerson) r.person = ws::Actor::user();
+        auto p = w.actions->preview("main", r, true);
+        T_CHECK(p.ok());
+        int sent = 0;
+        std::optional<UnfinishedAction> late;
+        const auto seam = [&](const ContextProviderCall& call) -> Result<ContextProviderReply> {
+            w.store.failNextCommitForTest();
+            ContextProviderReply reply;
+            for (const int pitch : {45, 46}) {  // both are there already, so the second is handed over as well
+                ++sent;
+                if (auto st = call.onAnswer(lowerAnswer(w, pitch), "mock-model-served"); !st.ok())
+                    reply.failure = ContextProviderFailure{st.error().code, st.error().message};
+            }
+            reply.requests = 2;
+            return reply;
+        };
+        T_CHECK(codeOf(w.actions->create("main", r, p.value().digest, TaskActor::user(), seam, &late)) == "ctx.answer_unstored");
+        T_CHECK(late && late->unstored.size() == 2 && w.patchesWaiting() == 0);
+        T_CHECK(w.actions->storeUnstored(*late).ok() && late->unstored.empty() && sent == 2);
+        const auto view = w.actions->load(late->id);
+        T_CHECK(view.ok() && view.value().state == (byPerson ? ContextActionState::Stored : ContextActionState::Refused));
+        T_CHECK(w.patchesWaiting() == (byPerson ? 2u : 0u) && refusedAnswers(w.store).value().answers.size() == (byPerson ? 0u : 2u));
+        for (const auto& a : refusedAnswers(w.store).value().answers) T_CHECK(a.code == kProtected && a.notes && has(a.title, "Vary"));
+        T_CHECK(mainHash(w) == before);
+    }
+    return {};
+}
+
 VariantGenerator modelFor(int& calls, const World& w, int lowest = 38) {
     return [&calls, &w, lowest](const VariantWork& work) -> Result<VariantProduct> {
         ++calls;
@@ -349,7 +384,8 @@ MG_TEST_MAIN(mg4378_proposal_in_ai_song_check) {
     const Case cases[] = {{"proposal of a step", proposalOfAStep},     {"refused step leaves nothing", refusedStepLeavesNothing},
                           {"rule holds elsewhere", ruleHoldsElsewhere}, {"leftover line stays", leftoverLineStays},
                           {"actions of the person", actionsOfThePerson}, {"refused action is kept", refusedActionIsKept},
-                          {"variant job", variantJob},                 {"apply by the person", applyByThePerson}};
+                          {"variant job", variantJob},                 {"apply by the person", applyByThePerson},
+                          {"late answers", lateAnswers}};
     int failed = 0;
     for (const auto& c : cases)
         if (const std::string why = c.run(); !why.empty()) {

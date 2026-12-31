@@ -284,6 +284,7 @@ struct UnfinishedAction {
     PlannedTask plan;                     // for a task of its own, once the first one is decided
     std::string branch;
     std::uint64_t seed = 0;
+    std::string title;                    // MG-4378: what was asked for, as a refused answer names it
     std::optional<ws::Snapshot> base;
     std::optional<ws::PersonsStep> step;  // MG-4378: whose proposals the late answers are, as for those stored at once
     std::string refusedText() const;      // where its refused answers are kept, for the window that still holds another answer; "" for none
