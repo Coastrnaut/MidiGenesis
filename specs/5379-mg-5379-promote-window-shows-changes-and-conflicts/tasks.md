@@ -33,6 +33,8 @@ A box is ticked from a build or test log, by its path.
 
 ## Phase 5: Polish
 
+- [ ] T012 [US1] Test `backlog.mg_5379.incomplete_list_is_said`, then `mayBeIncomplete` in src/workspace/promotion_view.cpp and its sentence
+- [ ] T013 [US3] Test `backlog.mg_5379.own_edits_are_said`, then the two sentences for the person's own unsaved edits in src/gui/mainwindow.cpp
 - [ ] T008 The tests of MG-5350 press the new button (tests/gui/test_mg5350_changed_branch.cpp); all of them and `test_studio_promotion` run again
 - [ ] T009 docs/guides/professional.md
 - [ ] T010 The planted faults of SC-004 as patches, not run without the owner's approval

@@ -8,6 +8,9 @@ PART: new note, PLACE, length L
 PART: removed note, PLACE, length L
 Other changes (chords, sections, parts, locks or settings): N    only when N > 0
                                                                  empty line
+This list may be incomplete: an older program version took       only after such a merge, then an empty line
+only a part of this draft and didn't record what it left out.    (one line in the window)
+The promotion can take that too.
 No conflicts with branch B.
 Conflicts with branch B: N
 ITEM: REASON                                                     one line for each conflict of the preparation, in its order

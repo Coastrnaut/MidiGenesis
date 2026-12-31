@@ -107,6 +107,10 @@ Result<std::string> promotionWords(WorkspaceService& service, const PromotionPre
     for (const auto& [start, line] : lines) text += "\n" + line;
     if (preview.otherChanges) text += "\nOther changes (chords, sections, parts, locks or settings): " + std::to_string(preview.otherChanges);
 
+    if (preview.mayBeIncomplete)
+        text += "\n\nThis list may be incomplete: an older program version took only a part of this draft and didn't record what it left out. "
+                "The promotion can take that too.";
+
     const std::string branch(targetName);
     if (!preview.conflictsUnknown.empty())
         return text + "\n\nThe conflicts with branch " + branch + " could not be checked (" + preview.conflictsUnknown + ").";

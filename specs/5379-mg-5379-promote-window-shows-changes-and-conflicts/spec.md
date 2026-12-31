@@ -64,6 +64,7 @@ Another program changes the active branch while the person reads.
 
 - The person's own edits aren't stored yet: they are stored after the choice, as today; the branch then has a newer version, so the list is made again.
 - The candidate is the last of several versions of a draft: the list has the changes of all of them, because the promotion takes them all.
+- An older program took only a part of the draft and didn't record what it left out: the list says that it may be incomplete.
 - The versions can't be read: the window says why there is no list; the promotion's own checks stay.
 - A note that goes to another part: both parts are named. A bar with another metre: the beat is that metre's beat.
 - Changes that are no notes (chords, sections, parts, locks, settings) are counted.
@@ -73,7 +74,8 @@ Another program changes the active branch while the person reads.
 
 ### Functional Requirements
 
-- **FR-001**: Before the choice how to promote, the window MUST show every changed note with its part and with bar, beat and length before and after, or as new or removed (AC-1). The changes are those since the last version that the candidate and the branch share, not only those of the draft's last version.
+- **FR-001**: Before the choice how to promote, the window MUST show every changed note with its part and with bar, beat and length before and after, or as new or removed (AC-1). The changes are those since the last version that the candidate and the branch share, not only those of the draft's last version. When an older
+  program recorded a limited merge of the draft as a whole one, the promotion also takes what that merge left behind; the list can lack it, so it MUST say that it may be incomplete, and nothing is taken before the person's choice.
 - **FR-002**: It MUST show every conflict with the active branch by item, place and reason. These MUST be the conflicts of the promotion's own preparation, not of a second rule (AC-1, AC-2).
 - **FR-003**: Conflicts that could not be checked MUST be said with their code, never as none (AC-3).
 - **FR-004**: Enter and Esc MUST promote and store nothing, whatever has the focus (AC-4).
