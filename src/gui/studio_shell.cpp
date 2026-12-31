@@ -1644,6 +1644,7 @@ void StudioShell::consolidateDocks() {
         addTab(fallback, "offline_fallback", tr("Offline fallback"));
         // MG-463: read-only cost and token view of the song's durable provider ledger.
         auto* costs = new CostTokenPanel(storeOf, {}, composer);
+        costs->setWindowPeriod(w_->spendPeriod());
         addTab(costs, "cost_tokens", tr("Cost and tokens"));
         // MG-465: outcomes reach assistive technology through the MG-537 alert center without moving focus.
         auto post = [this](const QString& text, bool assertive) {

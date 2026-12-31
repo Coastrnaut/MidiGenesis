@@ -57,6 +57,9 @@ struct ActivityCost {
     int unknownUsageAttempts = 0;  // MG-2583: sent, not released, usage never recorded (e.g. after a restart)
     int knownCostAttempts = 0;     // MG-2583: attempts whose cost is an estimate (reported or reserved)
     std::int64_t requests = 0, inputTokens = 0, outputTokens = 0, knownCostMicros = 0;
+    // MG-1314: billed (reported usage) and booked (worst case held at reservation) apart; knownCostMicros is their sum.
+    int billedAttempts = 0, billedUnknown = 0, bookedAttempts = 0, bookedUnknown = 0;
+    std::int64_t billedCostMicros = 0, bookedCostMicros = 0;
     std::string currency;
     std::string totals;  // MG-463 totalsText (says "lower bound" with unknown costs)
     ActivityLink link;

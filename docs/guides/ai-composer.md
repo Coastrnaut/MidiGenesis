@@ -507,6 +507,11 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   - A stopped run keeps the settings of its start when you resume it. A role that you have since set or handed to offline
     stays offline too. What it answered before the stop is still used, and nothing new is sent for it. An older version of
     the program can't read the record of a run with an offline role, so it doesn't resume that run and sends nothing for it.
+- **Input limit of a role.** With tools, each further request sends the whole conversation again. "Input limit" in Role settings
+  sets how much input one task of the role may use in all, as a multiple of its first request (1 to 64; 0 is no limit). The role
+  stops before a request that would pass the limit; answers that were already paid for stay, and the rest of its work is done offline.
+- **Used more than estimated.** "Cost and tokens" shows for each call whether it used more tokens than were set aside for it, and
+  by how much. "not known" means that the call is still open, was never sent, or came back without a token count.
 - **The draft check.** Before a role gives its answer or stages a change, it is told to check the draft with the draft
   check tool and fix every issue reported. The check runs the same MGL dry run and lock check as the session (and, if
   asked, compares a metric family with and without the change); it stores and changes nothing.

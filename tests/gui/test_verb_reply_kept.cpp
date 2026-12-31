@@ -53,6 +53,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/brief.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midi_recorder.h"
@@ -557,9 +558,11 @@ bool storeConsentTo(const QString& file, const QString& text) {
 class TestVerbReplyKept : public QObject {
     Q_OBJECT
 private slots:
+    void claudeCodeAnswerNotSaved();
     void refusedReply_data();
     void refusedReply();
     void failedCallWithText();
+    void billingAndOverloadSayWhatToDo();  // MG-1303 AC-2
     void unreadableReply();
     void privatePartsAreNamed();
     void unsavedReplyIsAskedAboutBeforeTheNextSend();
@@ -738,6 +741,39 @@ void TestVerbReplyKept::failedCallWithText() {
     QCOMPARE(filesHolding(tmp.path(), "half of a reply"), QStringList{file});
     QVERIFY2(panel.statusText().endsWith(savedIn(file)), qPrintable(panel.statusText()));
     QCOMPARE(api.provider->calls(), 1);
+}
+
+// MG-1303 (CAP-0017 AC-2): the window says what to do about a billing refusal (402) and about an overload (529), each in its own words, and
+// only then; nothing is sent again. Planted fault: one text for both.
+void TestVerbReplyKept::billingAndOverloadSayWhatToDo() {
+    const auto failed = [](const ai::ProviderFailure& f) {
+        ai::StructuredResponse r = answer("");
+        r.ok = false;
+        r.failure = f;
+        return r;
+    };
+    const auto shown = [&](const ai::ProviderFailure& f, QString& text) {
+        QTemporaryDir tmp;
+        Song s;
+        Api api(tmp.path(), {failed(f)});
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(api.transport);
+        QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+        text = panel.statusText();
+        QCOMPARE(api.provider->calls(), 1);
+        QVERIFY2(!text.contains(".."), qPrintable(text));
+    };
+    const QString credit = "Add credit or raise the limit in the provider's console", later = "try again later or use the offline engines";
+    QString text;
+    shown(ai::classifyHttpError(402, "billing_error", "", "Your credit balance is too low.", -1, {}), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("Your credit balance is too low. ") && text.contains(credit) && !text.contains(later), qPrintable(text));
+    shown(ai::classifyHttpError(529, "overloaded_error", "", "Overloaded", -1, {}), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("HTTP 529: Overloaded. ") && text.contains(later) && !text.contains(credit), qPrintable(text));
+    shown(ai::makeFailure(ai::FailureKind::ServerError, "http.500", "mock failure", 500), text);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(text.contains("mock failure. The song is unchanged") && !text.contains(credit) && !text.contains(later), qPrintable(text));
 }
 
 void TestVerbReplyKept::unreadableReply() {
@@ -2269,6 +2305,7 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     QVERIFY2(panel.statusText().startsWith("Cancelled. Call 1 was started with Claude Code and counts as a call. Nothing was written and nothing will be resent. The answer had arrived whole, but it could not be saved on this computer."),
              qPrintable(panel.statusText()));
     QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
+    QCOMPARE(panel.answerBox()->whereText(), kNotSaved);  // MG-4610 FR-019; planted fault: only a finished send passes the lost file on
     QVERIFY(!panel.preview()->applyEnabled());
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked, QStringList{kLostUnpaid});
@@ -2434,6 +2471,7 @@ void TestVerbReplyKept::cliDeniedAnswerIsInNoFile() {
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QVERIFY2(panel.keptReplyFile().isEmpty(), qPrintable(panel.keptReplyFile()));
     QCOMPARE(panel.keptReplyPlace(), kOnlyHere);
+    QCOMPARE(panel.answerBox()->whereText(), kOnlyHere);  // MG-4610: it is in no file on purpose, so no save has failed
 
     QVERIFY(QFile::remove(cc.lines));  // the stand-in's script is the test's own file
     const QStringList holding = filesHolding(tmp.path(), phrase);
@@ -2450,7 +2488,7 @@ void TestVerbReplyKept::cliDeniedAnswerIsInNoFile() {
     QCOMPARE(denied["sha256"].asString(), QCryptographicHash::hash(QByteArray::fromStdString(reply), QCryptographicHash::Sha256).toHex().toStdString());
     QCOMPARE(denied["input_tokens"].asInt(), std::int64_t(120));
     QCOMPARE(denied["output_tokens"].asInt(), std::int64_t(8));
-    QVERIFY(!rec.contains("reply_path") && !rec.contains("stream_path") && !rec.contains("reply_kept"));
+    QVERIFY(!rec.contains("reply_path") && !rec.contains("stream_path") && !rec.contains("reply_kept") && !rec.contains("reply_saved"));
 }
 
 // MG-4612 FR-012, MG-4067: an answer that broke off is not a denial. What came is still kept, as before.
@@ -2768,6 +2806,40 @@ void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
     QCOMPARE(api.provider->calls(), 0);
     const VerbSendResult next = transport.send(request);
     QVERIFY2(api.provider->calls() == 1, next.failureText.c_str());
+}
+// MG-4610 FR-019: an answer of Claude Code whose file can't be written is shown with the words that the Claude API has for it; Claude
+// Code is started once per send. Planted fault: the transport doesn't pass the lost file on, or passes it on for every answer.
+void TestVerbReplyKept::claudeCodeAnswerNotSaved() {
+    QTemporaryDir tmp;
+    Song s;
+    const std::string reply = "The bridge has drums and bass.";
+    Cli code(tmp, *s.svc, reply);
+    QVERIFY(code.ok);
+    const QString folder = qt::CliStudioRoute::providerFolder(tmp.filePath("data/projects/" + QString::fromStdString(s.svc->info().id.str())));
+    QVERIFY(QDir().mkpath(folder));
+    {
+        QFile block(folder + "/replies");  // a file stands where the folder of the answers goes
+        QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
+    }
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.yes = true;  // the second send may ask about the text that is only here
+    person.answers(panel);
+    panel.setTransport(code.transport);
+    const auto ask = [&] {
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("which parts play in the bridge?");
+        return panel.prepare() && sendAndWait(panel) && panel.statusText().startsWith("Answered.");
+    };
+    QVERIFY2(ask(), qPrintable(panel.statusText()));
+    QCOMPARE(panel.answerBox()->bytes(), reply);
+    QCOMPARE(panel.answerBox()->whereText(), kNotSaved);
+    QCOMPARE(code.route->programStarts(), 1);
+    QVERIFY(QFile::remove(folder + "/replies"));
+    QTest::qWait(1100);  // the usage figures of the second send must be newer than the first send, in whole seconds
+    QVERIFY2(ask(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.answerBox()->whereText().startsWith("The full reply is saved in "), qPrintable(panel.answerBox()->whereText()));
+    QCOMPARE(code.route->programStarts(), 2);
 }
 
 namespace {

@@ -167,7 +167,7 @@ MockHttpServer::Reply refused() { return {400, "Bad Request", kRefused, {}}; }
 MockHttpServer::Reply answer(const QByteArray& body) { return {200, "OK", body, {}}; }
 // The provider names the time at which a stop was begun, also in the description of an ended batch.
 QByteArray stopBegun(QByteArray description) { return description.replace("\"type\":\"message_batch\"", "\"type\":\"message_batch\",\"cancel_initiated_at\":\"2026-12-23T14:05:00Z\""); }
-
+const QByteArray kExpiredLine = R"({"custom_id":"status-check","result":{"type":"expired"}})";
 const QByteArray kCanceledLine = R"({"custom_id":"status-check","result":{"type":"canceled"}})";
 QByteArray answeredLine() { return R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + kReply + "}}"; }
 }  // namespace
@@ -204,6 +204,19 @@ private slots:
         QVERIFY(b.studio->stopBatches().contains("no open batch"));
         QVERIFY(b.studio->sendBatch().contains("Nothing was sent"));
         QCOMPARE(b.server.requests.size(), after);
+    }
+
+    // MG-2354 FR-008: a request that expired before Claude processed it is no answer.
+    void stopNamesExpired() {
+        Bench b;
+        QVERIFY(b.openBatch());
+        const qsizetype before = b.server.requests.size();
+        b.scriptStop(kExpiredLine);
+        const QString said = b.press("studioBatchStop");
+        QVERIFY2(said.contains("Answered: none") && said.contains("Cancelled: status-check") && said.contains("The request status-check failed: the batch expired before this request was processed"),
+                 qPrintable(said));
+        QCOMPARE(resends(b.server.requests, before), 0);
+        QVERIFY(b.last().state == ai::BatchState::Cancelled && b.last().requests[0].outcome == std::optional<std::string>("cancelled"));
     }
 
     void stopKeepsAnswered() {

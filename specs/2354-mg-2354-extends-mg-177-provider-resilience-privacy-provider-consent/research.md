@@ -11,10 +11,13 @@
   music; `!sent && kind == Cancelled` → cancelled; `!sent` or `failedBeforeSending(f)` → refused before sending;
   `sent && possiblyProcessed(f)` → uncertain (held); any other sent failure → answered without music. A unit with no
   outcome → not attempted.
+- Since 2026-12-31, before the `!sent` rules: `uncertain` → uncertain (held), whatever `sent` and the kind say; `batch.canceled` →
+  cancelled; `batch.expired` → refused before sending. The last two are group names only: the attempt was sent, `notProcessed` lists
+  it, and its worst case stays booked (FR-008).
 - `possiblyProcessed(f)`: kinds ServerError, Overloaded, Timeout, Network, `Cancelled` after sending, and the
   stream-cut codes (`provider.stream_idle`, `stream.*`) whatever the kind; uncertain delivery arrives as kind Network
   (the fault injection uses code `mock.uncertain_delivery`, fault_injection_provider.cpp:264); never RateLimited
-  or SpendLimit (refused before processing), never a refusal before sending.
+  or SpendLimit (refused before processing), never a refusal before sending, never `batch.canceled` or `batch.expired`.
 - Rationale: mirrors `mg::ws::classifyFailure` rules 4-5 (retry_policy.cpp) plus 529, giving the containment of
   Clarification 3.
 
@@ -34,7 +37,7 @@
   success counts 2.
 - Rationale: code already enforces the rule; the test prevents regression and is the evidence for FR-005.
 
-## R5 Batch wiring
+## R5 Batch wiring (taken out on 2026-12-31: the one-request batch gets no tally, spec.md, session 2026-12-31)
 - Decision: `OutcomeTally tallyBatch(const BatchCollected&, const std::vector<std::string>& planned,
   const std::function<bool(const BatchItemOutcome&)>& musicStored)`; `missing` items are sent with no result →
   uncertain (held) when the batch was submitted (`ok`), and the whole tally is refused when `pending`.

@@ -147,6 +147,11 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${testname} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
+    # MG-1335 (CAP-0049 AC-2): the song factory stops at a spend refusal over HTTP (stand-in server on 127.0.0.1, a test key; no provider).
+    mg_add_backlog_qtest(backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t spend_stop_http_check qt/spend_stop_http_check.cpp)
+    target_link_libraries(spend_stop_http_check PRIVATE mg_qtsupport Qt6::Network)
+    set_property(TEST backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t APPEND PROPERTY ENVIRONMENT "MG_NO_LIVE_CALLS=1")
+    set_tests_properties(backlog.cap_0049.ac02_stop_driver_after_consecutive_zero_t PROPERTIES PASS_REGULAR_EXPRESSION "spend_stop_http_check: OK")
     # MG-2362: harmony.apply cadence rows (planned, ensemble, goal) and preview; ac01 runs ensembleCadence, ac02 previewAgainstGoal.
     mg_test_program(mg_qt_tests mg2362_harmony_cadence_check qt/mg2362_harmony_cadence_check.cpp)
     target_link_libraries(mg2362_harmony_cadence_check PRIVATE mg_mcp mg_core Qt6::Test Qt6::Core)
@@ -163,6 +168,9 @@ if(MIDIGENESIS_BUILD_QT)
     # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
     mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
     target_link_libraries(key_custody_recovery_check PRIVATE mg_qtsupport Qt6::Network)
+    # MG-1302: the same mocks; a key kept for this session only, gone after a restart and in no file; a stored key waits for a yes.
+    mg_add_backlog_qtest(backlog.cap_0016.ac01_keep_key_session_only_without_keyrin session_key_check qt/session_key_check.cpp)
+    target_link_libraries(session_key_check PRIVATE mg_qtsupport Qt6::Network)
     # MG-1329 (CAP-0043 AC-1): with a key-ring label the connect never opens the key file, and an answer that does not name
     # the pinned model is refused and stops the later sends of the window (memory store and scripted adapter only).
     mg_add_backlog_qtest(backlog.cap_0043.ac01_apply_key_ring_connect cap_0043_key_ring_connect_check qt/cap_0043_key_ring_connect_check.cpp)
@@ -500,9 +508,19 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0092.ac02_dry_bounds_vs_mock_usage COMMAND mg_qt_tests test_real_validation_dry_compare)
     set_tests_properties(backlog.cap_0092.ac02_dry_bounds_vs_mock_usage PROPERTIES TIMEOUT 600 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1338 (CAP-0052 AC-4): spend-total lists each held request of a share, and the key ring apart (planted files, nothing is sent).
+    target_link_libraries(test_real_validation_spend_held PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_spend_held PROPERTIES TIMEOUT 300)
+    add_test(NAME backlog.cap_0052.ac04_show_share_ring_reservation_separate COMMAND mg_qt_tests test_real_validation_spend_held)
+    set_tests_properties(backlog.cap_0052.ac04_show_share_ring_reservation_separate PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-1141: truncated role answers counted, coded and announced in the aisong record (mock adapter only).
     target_link_libraries(test_real_validation_role_outcomes PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_role_outcomes PROPERTIES TIMEOUT 600)
+    # MG-4907 AC-2: the diagnosis of each reply in the request log and in result.json (mock adapter only).
+    add_test(NAME backlog.mg4907.ac02 COMMAND mg_qt_tests test_real_validation_role_outcomes replyDiagnosisInTheRecords)
+    set_tests_properties(backlog.mg4907.ac02 PROPERTIES TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081, read
     # only), on a temporary absent mock ledger, in process; never starts mg_real_run.
     target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)
@@ -788,6 +806,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4822.${_wait_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-1369: the same window with "Wait as long as the provider asks" ticked; the wait comes from the headers.
+    add_test(NAME backlog.cap_0083.ac01_window_waits_by_the_headers COMMAND mg_studio_tests test_mg4822_rate_limit_wait waitsByTheHeaders)
+    set_tests_properties(backlog.cap_0083.ac01_window_waits_by_the_headers PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     foreach(_shown "ac07_wait_shown_in_session;test_composer_session;pauseAfterRateLimitShown"
                    "ac08_wait_shown_in_action;test_mg4443_actions_reach_the_model;pauseIsShown"
                    "ac12_wait_shown_in_ai_verbs;test_api_verb_route;pauseShownInAiVerbs")
@@ -2361,6 +2383,11 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4017 (CAP-0089 AC-4): Role settings store the input limit of one role and refuse a number out of range; "Cost and tokens" shows the
+    # calls that passed their estimate (offscreen, songs in memory, a scripted mock).
+    add_test(NAME backlog.cap_0089.ac04_studio_overrun_view COMMAND mg_studio_tests test_mg4017_studio_overrun_view)
+    set_tests_properties(backlog.cap_0089.ac04_studio_overrun_view PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-4735: every paid page of a window follows the same limits and draws on one count per window and way
     # (tests/gui/test_mg4735_one_count.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
     foreach(_oc "resume_request_limit;resumeRequestLimit" "resume_page_request_limit;resumePageRequestLimit" "resume_page_token_limit;resumePageTokenLimit"
@@ -2957,7 +2984,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "lost_request_asks_too;lostRequestAsksToo" "unusable_answer_asks;unusableAnswerAsks"
                 "decisions_stored_together;decisionsStoredTogether"
                 "no_calls_left_is_not_resumed;noCallsLeftIsNotResumed"
-                "tools_switched_off_asks;toolsSwitchedOffAsks" "other_abilities_ask;otherAbilitiesAsk"
+                "tools_switched_off_asks;toolsSwitchedOffAsks" "saved_input_limit_holds_after_resume;savedInputLimitHoldsAfterResume" "other_abilities_ask;otherAbilitiesAsk"
                 "tools_off_keeps_answers_and_plan;toolsOffKeepsAnswersAndPlan" "model_gone_keeps_the_run;modelGoneKeepsTheRun"
                 "decision_stored_after_consent;decisionStoredAfterConsent" "no_price_is_not_resumed;noPriceIsNotResumed"
                 "limit_keeps_the_run;limitKeepsTheRun" "going_back_to_the_settings_asks;goingBackToTheSettingsAsks"

@@ -22,7 +22,9 @@
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 
 using namespace mg;
 
@@ -906,6 +908,12 @@ void TestRealValidationCli::midiParityAcrossBackends() {
     QVERIFY2(code == 0 || code == 3, std::to_string(code).c_str());
     const Json fa = readJson(QDir(path("pfs-api")).filePath("result.json"))["report"], fc = readJson(QDir(path("pfs-cli")).filePath("result.json"))["report"];
     QVERIFY(fa.isObject() && fc.isObject());
+    // MG-4907: the result file of each run, on both backends, holds what `midigenesis replies` reads from its folder.
+    for (const char* n : {"par-api", "par-cli", "pfs-api", "pfs-cli"}) {
+        const auto folder = orch::readRunReplies(pathFromUtf8(path(n).toStdString()));
+        QVERIFY2(folder.ok() && !folder.value().rows.empty(), n);
+        QCOMPARE(readJson(QDir(path(n)).filePath("result.json"))["reply_diagnosis"].dump(), orch::repliesJson({folder.value()}).dump());
+    }
     QVERIFY(!fa["final"]["hash"].asString().empty());
     QCOMPARE(fc["final"]["hash"].asString(), fa["final"]["hash"].asString());
     QCOMPARE(fc["notes"].dump(), fa["notes"].dump());

@@ -12,6 +12,7 @@
 
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/rate_limit.h"
 #include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 
@@ -177,6 +178,7 @@ enum class FailureKind {
     ContextExhausted  // MG-177: the conversation does not fit the model's context window (never retried automatically)
 };
 std::string failureKindName(FailureKind k);  // snake_case, e.g. rate_limited
+std::optional<FailureKind> failureKindFromName(std::string_view name);  // nullopt: no such kind
 bool isRetryable(FailureKind k);              // rate_limited, overloaded, server_error, timeout, network
 FailureKind failureKindForHttpStatus(int status);
 
@@ -222,6 +224,7 @@ struct StructuredResponse {
     // accepting the request, and to the first answer byte. Unset when not measured (nothing reached the network). Never
     // serialised to a provider, hashed or shown as model text.
     std::optional<std::int64_t> transportConnectMs, transportFirstByteMs;
+    std::optional<RateLimitReading> rateLimit;  // MG-1369: of this answer's headers, when it had any; never sent, stored or shown
     // MG-2620: the provider-native effort value the request carried when it was handed to the transport (Claude
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.

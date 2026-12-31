@@ -57,6 +57,7 @@ public:
     QString replaceKey(const QString& key);
     QString testKey();  // asynchronous when a tester is set; the result arrives in keyStatus()
     QString removeKey();
+    QString useStoredKey();  // MG-1302: the person confirms the stored key after a key that was kept for one session
     QString stopUsingKeyFile();  // MG-4823: forgets the chosen key file and its account; the file stays as it is
     QString saveLocalConnection();
     QString removeLocalConnection();
@@ -117,6 +118,7 @@ private:
     QLineEdit* key_ = nullptr;
     QLabel* keyState_ = nullptr;
     QLabel* keyStatus_ = nullptr;
+    QPushButton* useStored_ = nullptr;  // MG-1302; shown while a stored key waits for the person's yes
     QPushButton* stopFile_ = nullptr;  // MG-4823; shown while a key file is in use
     QString saidAbout_;                // MG-4823: the keys that the message in keyStatus_ speaks of
     QLineEdit* pin_ = nullptr;

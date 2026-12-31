@@ -404,6 +404,24 @@ add_test(NAME backlog.cap_0092.ac01_per_song_reported_tokens_tagged COMMAND mg_c
 set_tests_properties(backlog.cap_0092.ac01_per_song_reported_tokens_tagged PROPERTIES
                      PASS_REGULAR_EXPRESSION "factory_song_usage_check: OK" TIMEOUT 300)
 
+# MG-1376 (CAP-0090 AC-1): the cost per accepted song of a factory run, with retries, discards and fallbacks; planted run
+# folders with hand-computed figures, read only, nothing is sent (specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure).
+mg_test_program(mg_core_tests factory_accepted_cost_check core_standalone/factory_accepted_cost_check.cpp)
+target_link_libraries(factory_accepted_cost_check PRIVATE mg_core)
+mg_apply_flags(factory_accepted_cost_check)
+add_test(NAME backlog.cap_0090.ac01_measure_retrie_accepted_song_cost COMMAND mg_core_tests factory_accepted_cost_check)
+set_tests_properties(backlog.cap_0090.ac01_measure_retrie_accepted_song_cost PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_accepted_cost_check: OK" TIMEOUT 300)
+
+# MG-4019 (CAP-0052 AC-2): the cost per attempted and per accepted song of a factory run, the times, the routes and what became of
+# every planned song; planted run folders, read only, nothing is sent (specs/4019-mg-4019-factory-song-cost).
+mg_test_program(mg_core_tests factory_song_cost_check core_standalone/factory_song_cost_check.cpp)
+target_link_libraries(factory_song_cost_check PRIVATE mg_core)
+mg_apply_flags(factory_song_cost_check)
+add_test(NAME backlog.cap_0052.ac02_show_cost_valid_output COMMAND mg_core_tests factory_song_cost_check)
+set_tests_properties(backlog.cap_0052.ac02_show_cost_valid_output PROPERTIES
+                     PASS_REGULAR_EXPRESSION "factory_song_cost_check: OK" TIMEOUT 300)
+
 # MG-1333 (CAP-0047 AC-1): `factory endcheck`, the end check of a finished block: options, attempts, model pin and artifact
 # hashes, each from the files; planted faults each caught by their own check; hash-only, writes nothing
 # (specs/1333-mg-1333-privacy-provider-song-workspace-operator-create). Mock blocks only; nothing is sent.
@@ -482,3 +500,25 @@ foreach(_mg1320 ac01_enumerate_consent_flows ac02_plant_preselected_consent ac03
     add_test(NAME backlog.cap_0034.${_mg1320} COMMAND mg_core_tests consent_entry_points_check ${_mg1320_mode} "${PROJECT_SOURCE_DIR}")
     set_tests_properties(backlog.cap_0034.${_mg1320} PROPERTIES PASS_REGULAR_EXPRESSION "consent_entry_points_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-1314 (CAP-0028, AC-1): billed spend shown apart from booked worst-case reservations in every spend display.
+mg_test_program(mg_core_tests spend_split_check core_standalone/spend_split_check.cpp)
+target_link_libraries(spend_split_check PRIVATE mg_core)
+mg_apply_flags(spend_split_check)
+add_test(NAME backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser COMMAND mg_core_tests spend_split_check)
+set_tests_properties(backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser PROPERTIES
+                     PASS_REGULAR_EXPRESSION "spend_split_check: OK" TIMEOUT 300)
+
+# MG-1375 (CAP-0089): spend guards. AC-1 the tool loop's input-growth multiple; AC-2 the declared-scope rule against a
+# planted count-only comparator (the program of core.r6_declared_scope, tests/workspace/CMakeLists.txt); AC-3 the estimate
+# overrun report.
+mg_test_program(mg_core_tests spend_guards_check core_standalone/spend_guards_check.cpp)
+target_link_libraries(spend_guards_check PRIVATE mg_core)
+mg_apply_flags(spend_guards_check)
+add_test(NAME backlog.cap_0089.ac01_cap_cumulative_input_growth_tool_loo COMMAND mg_core_tests spend_guards_check growth)
+set_tests_properties(backlog.cap_0089.ac01_cap_cumulative_input_growth_tool_loo PROPERTIES PASS_REGULAR_EXPRESSION "spend_guards_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0089.ac02_check_material_outside_request_prese COMMAND mg_core_tests r6_declared_scope_check planted-count)
+set_tests_properties(backlog.cap_0089.ac02_check_material_outside_request_prese PROPERTIES
+                     PASS_REGULAR_EXPRESSION "refused it[\r\n]+r6_declared_scope_check: OK" TIMEOUT 300)
+add_test(NAME backlog.cap_0089.ac03_check_preflight_token_estimate_again COMMAND mg_core_tests spend_guards_check overruns)
+set_tests_properties(backlog.cap_0089.ac03_check_preflight_token_estimate_again PROPERTIES PASS_REGULAR_EXPRESSION "spend_guards_check: OK" TIMEOUT 300)

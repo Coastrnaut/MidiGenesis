@@ -609,6 +609,18 @@ add_test(NAME cli.factory_endcheck
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_endcheck"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_endcheck.cmake")
 set_tests_properties(cli.factory_endcheck PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_endcheck: OK" TIMEOUT 300)
+# MG-1376: the cost per accepted song of a factory run folder (specs/1376-*).
+add_test(NAME cli.cap_0090_factory_accepted_cost
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_accepted_cost"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_accepted_cost.cmake")
+set_tests_properties(cli.cap_0090_factory_accepted_cost PROPERTIES TIMEOUT 300)
+# MG-4019: the cost per attempted and per accepted song of a factory run folder (specs/4019-*).
+add_test(NAME cli.cap_0052_factory_song_cost
+         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_song_cost"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_song_cost.cmake")
+set_tests_properties(cli.cap_0052_factory_song_cost PROPERTIES TIMEOUT 300)
 # MG-1378: reported tokens per song of a factory run folder (specs/1378-*).
 add_test(NAME cli.factory_song_usage
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -1992,6 +2004,10 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME backlog.rr19_0014.ac01_host COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
              "${CMAKE_CURRENT_BINARY_DIR}/rr19_0014_host")
     set_tests_properties(backlog.rr19_0014.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
+    # MG-1338 (CAP-0052 AC-5, extends MG-677): unknown costs appear as upper bounds in the shipped host's export; MG-3080's check.
+    add_test(NAME backlog.cap_0052.ac05_show_cost_accepted_output COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
+             "${CMAKE_CURRENT_BINARY_DIR}/cap_0052_ac05_host")
+    set_tests_properties(backlog.cap_0052.ac05_show_cost_accepted_output PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
     # MG-2357: `studio audit compare` through the shipped host.
     add_test(NAME backlog.r8_084.ac01_host COMMAND mg_core_tests run_setup_compare_check host $<TARGET_FILE:midigenesis_studio_core>
              "${CMAKE_CURRENT_BINARY_DIR}/r8_084_host")
@@ -2277,6 +2293,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     # MG-4205 cli.mg4205.cut_privacy: after a cut plan reply, no file in the song folder holds a byte of the reply's text.
     add_test(NAME cli.mg4205.cut_privacy COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mg4205_cut_privacy" cut)
     set_tests_properties(cli.mg4205.cut_privacy PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-1379: a consent or budget refusal of the song flow's launch carries the error's reason code on the refused item.
+    mg_test_program(mg_qt_tests studio_song_reason_code cli/studio/song/song_reason_code_check.cpp)
+    target_link_libraries(studio_song_reason_code PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(studio_song_reason_code)
+    add_test(NAME backlog.cap_0093.ac01_emit_reason_code_dry_run_refusal COMMAND mg_qt_tests studio_song_reason_code "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_reason_code")
+    set_tests_properties(backlog.cap_0093.ac01_emit_reason_code_dry_run_refusal PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_reason_code: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     # MG-4149 cli.studio_song_name_list: the person's private name list with `studio song create` (refused, unreadable, private).
     mg_test_program(mg_qt_tests studio_song_name_list cli/studio/song/name_list_check.cpp)
     target_link_libraries(studio_song_name_list PRIVATE mg_core mg_ws_cli Qt6::Core)
@@ -3566,6 +3588,11 @@ if(TARGET midigenesis_ws)
         PASS_REGULAR_EXPRESSION "group7 e2e: all steps: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+
+# MG-4907: `midigenesis replies` on planted run folders: the lines, --json, two folders, and the refusals (exit 2 and 3).
+add_test(NAME cli.mg4907_replies COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4907_replies" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/replies.cmake")
+set_tests_properties(cli.mg4907_replies PROPERTIES TIMEOUT 120)
 
 # MG-2376: a brief's theme_return through `midigenesis adherence`: met on another instrument, not met, and the refusals (exit 5).
 add_test(NAME cli.adherence.theme_return COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"

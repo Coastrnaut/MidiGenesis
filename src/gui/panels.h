@@ -225,6 +225,7 @@ public:
     bool saveApiKey(const QString& key);             // MG-169 store only; never settings, logs or labels
     void removeApiKey();
     bool hasApiKey() const;
+    bool usesSessionKey() const;  // MG-1302: a Claude key that is kept until the studio closes
     QString keyStoreProblem() const;  // MG-4855: the key store can't be read, so no one is asked to enter a key; else empty
     QString storedKeyProblem() const;  // MG-4060: why a stored value is not a usable Claude key; empty when none is stored or it is usable
     bool addLocalProfile(const QString& host, int port, const QString& label);  // MG-170 private-network approval
@@ -270,6 +271,13 @@ public:
     QString accountProblem(const QString& account) const;
     std::optional<qt::ClaudeConfig> claudeConfigFor(const QString& account, qt::ConsentCheck consent) const;
     QString claudeGateReason() const;                // as providerGateReason for Claude, without its question about the account
+    // MG-1302 amendment 001: the number of the session-only key (SessionOnlyKey::number) that every request with the credential store's key
+    // uses while it is held, whatever account is chosen; 0: none.
+    std::uint64_t heldSessionKeyNumber() const;
+    const qt::SessionOnlyKey* sessionKey() const { return store_->sessionKey(); }
+    // `key`, the one of the credential store, but no key at all once heldSessionKeyNumber() is another than `number`.
+    qt::CredentialSource onlyWithKey(std::uint64_t number, qt::CredentialSource key) const;
+    QString keyInUseText(const QString& account) const;  // for the person: the key that a request with this account would use now
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }

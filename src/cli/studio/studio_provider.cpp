@@ -21,6 +21,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -31,6 +32,9 @@
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
+#include "midigenesis/workspace/estimate_overrun.h"
+#include "midigenesis/workspace/role_budget_diagnostics.h"
+#include "midigenesis/workspace/spend_split.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::studio {
@@ -458,6 +462,28 @@ std::string cutReplyNote(const Json& received) {
            "the song; to keep it, save this output to a file of your choice";
 }
 
+std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session) {
+    if (!p.provider) return std::nullopt;
+    auto refused = [](const char* outcome, const std::string& code, const std::string& message) {
+        return std::optional<LaunchRefusal>(LaunchRefusal{outcome, Error{code, message}});
+    };
+    // 1. consent for the class scope
+    std::string note;  // MG-4218
+    auto consent = consentRecord(inv, p.providerClass, &note);
+    if (!consent.ok()) return refused("consent_required", consent.error().code, consent.error().message);
+    if (!consent.value())
+        return refused("consent_required", "studio.consent.required",
+                       "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
+                           "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
+    // 2. budget admission (read-only: the ledger's own rule)
+    auto ledger = ledgerFor(inv);
+    auto adm = admission(ledger, reservationFor(req, session, p.providerClass));
+    if (!adm.ok()) return refused("budget_refused", adm.error().code, adm.error().message);
+    if (adm->outcome == "no_session") return refused("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
+    if (adm->outcome == "refused") return refused("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
+    return std::nullopt;
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
                                         Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
@@ -485,21 +511,10 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     }
     if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
         return fail("private", no->code, no->message);  // MG-4338
-    // 1. consent for the class scope
-    std::string note;  // MG-4218
-    auto consent = consentRecord(inv, p.providerClass, &note);
-    if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);
-    if (!consent.value())
-        return fail("consent_required", "studio.consent.required",
-                    "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
-                        "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
-    // 2. budget admission
+    // 1. consent for the class scope, 2. budget admission (MG-1379: one read-only check, shared with studio song create)
+    if (auto no = launchRefusal(inv, p, req, session)) return fail(no->outcome.c_str(), no->error.code, no->error.message);
     auto ledger = ledgerFor(inv);
     const auto reservation = reservationFor(req, session, p.providerClass);
-    auto adm = admission(ledger, reservation);
-    if (!adm.ok()) return fail("budget_refused", adm.error().code, adm.error().message);
-    if (adm->outcome == "no_session") return fail("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
-    if (adm->outcome == "refused") return fail("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
     if (inv.dryRun) {
         m["outcome"] = "would_send";
         return out;
@@ -981,11 +996,35 @@ Json refusedLines(const std::vector<RefusedProposal>& refused, const std::vector
     return lines;
 }
 
+// MG-1338: role budgets that are one role written in two ways. A name that looks like a key isn't printed.
+Json duplicateRolesJson(const std::vector<ws::DuplicateRoleGroup>& groups) {
+    const auto shown = [](const std::string& role) { return ai::validateKeyTerms(ws::foldRoleKey(role), "role").ok() ? role : std::string("(not shown)"); };
+    Json out = Json::array();
+    for (const auto& g : groups) {
+        Json roles = Json::array();
+        std::vector<std::string> names;
+        for (const auto& role : g.roles) {
+            names.push_back(shown(role));
+            roles.push(Json(names.back()));
+        }
+        Json d = Json::object();
+        d["code"] = ws::kDuplicateRoleCode;
+        d["session"] = g.session;
+        d["key"] = shown(g.key);
+        d["roles"] = roles;
+        d["message"] = ws::duplicateRoleText(g.session, names);
+        out.push(d);
+    }
+    return out;
+}
+
 R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& b, const std::vector<RefusedProposal>& refused) {
     auto u = ledger.usage(b.sessionLabel);
     if (!u.ok()) return R(u.error());
     auto atts = ledger.attempts(b.sessionLabel);
     if (!atts.ok()) return R(atts.error());
+    auto roleBudgets = ledger.roleBudgets(b.sessionLabel);
+    if (!roleBudgets.ok()) return R(roleBudgets.error());
     Json j = Json::object();
     j["label"] = b.sessionLabel;
     j["limits"] = limitsJson(b.limits);
@@ -995,6 +1034,18 @@ R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& 
     usage["output_tokens"] = Json(u->outputTokens);
     usage["known_cost_usd"] = Json(usd(u->knownCostMicros));
     usage["unknown_cost_attempts"] = u->unknownCostAttempts;
+    // MG-1314: what was billed from reported usage and what is only booked at its worst-case reservation, apart.
+    const ws::SpendSplit split = ws::spendSplit(atts.value());
+    Json billed = Json::object();
+    billed["attempts"] = split.billed.attempts;
+    billed["cost_usd"] = Json(usd(split.billed.knownCostMicros));
+    billed["unknown_cost_attempts"] = split.billed.unknownCostAttempts;
+    usage["billed"] = billed;
+    Json booked = Json::object();
+    booked["attempts"] = split.booked.attempts;
+    booked["worst_case_usd"] = Json(usd(split.booked.knownCostMicros));
+    booked["unknown_cost_attempts"] = split.booked.unknownCostAttempts;
+    usage["booked"] = booked;
     j["usage"] = usage;
     Json states = Json::object();
     for (const auto& a : atts.value()) {
@@ -1006,6 +1057,7 @@ R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& 
     Json total;
     j["refused_proposals"] = refusedLines(refused, atts.value(), b.sessionLabel, total);  // MG-1260
     j["refused_proposals_total"] = total;
+    j["diagnostics"] = duplicateRolesJson(ws::duplicateRoleBudgets(b.sessionLabel, roleBudgets.value()));  // MG-1338
     return j;
 }
 
@@ -1042,6 +1094,20 @@ R cmdBudgetShow(Invocation& inv) {
     Json j = Json::object();
     j["sessions"] = arr;
     return j;
+}
+
+// MG-1375 (CAP-0089 AC-3): how often and by how much reported usage passed the preflight estimate, input and output apart.
+// Reads only; contacts no provider.
+R cmdBudgetOverruns(Invocation& inv) {
+    if (!inv.params["session"].isString()) return failJ("studio.usage.session", "budget overruns needs --session <label>; nothing was read");
+    const std::string label = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto rep = ws::estimateOverruns(ledger, label);
+    if (!rep.ok()) {
+        if (rep.error().code == "ws.budget.no_session") return failJ("studio.budget.no_session", "no budget session '" + label + "'");
+        return R(rep.error());
+    }
+    return ws::overrunReportJson(rep.value());
 }
 
 R cmdBudgetCheck(Invocation& inv) {
@@ -1438,7 +1504,10 @@ void addProviderCommands(Registry& r) {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "one budget session label"}}})",
                    R"({"type": "object", "required": ["sessions"], "properties": {"sessions": {"type": "array", "items": {"type": "object",
                        "required": ["label", "limits", "usage", "attempts", "open_attempts"], "properties": {"label": {"type": "string"},
-                       "limits": {"type": "object"}, "usage": {"type": "object"}, "attempts": {"type": "object"},
+                       "limits": {"type": "object"}, "usage": {"type": "object", "properties": {
+                         "billed": {"type": "object", "description": "MG-1314: attempts, cost_usd (reported tokens times your prices, not the provider's bill), unknown_cost_attempts"},
+                         "booked": {"type": "object", "description": "MG-1314: attempts held at their worst-case reservation: attempts, worst_case_usd, unknown_cost_attempts"}}},
+                       "attempts": {"type": "object"},
                        "open_attempts": {"type": "integer", "minimum": 0},
                        "refused_proposals": {"type": "array", "items": {"type": "object", "required": ["proposal", "role", "refusal", "refusals",
                          "requests", "input_tokens", "output_tokens", "cost_usd", "unknown_cost_attempts"], "properties": {
@@ -1448,8 +1517,26 @@ void addProviderCommands(Registry& r) {
                        "refused_proposals_total": {"type": "object", "required": ["proposals", "requests", "input_tokens", "output_tokens",
                          "cost_usd", "unknown_cost_attempts"], "properties": {"proposals": {"type": "integer"}, "requests": {"type": "integer"},
                          "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"}, "cost_usd": {"type": "number"},
-                         "unknown_cost_attempts": {"type": "integer"}}}}}}}})",
+                         "unknown_cost_attempts": {"type": "integer"}}},
+                       "diagnostics": {"type": "array", "description": "MG-1338: role budgets that differ only in upper and lower case or in spaces around the name",
+                         "items": {"type": "object", "required": ["code", "session", "key", "roles", "message"], "properties": {"code": {"type": "string"},
+                         "session": {"type": "string"}, "key": {"type": "string"}, "roles": {"type": "array", "items": {"type": "string"}},
+                         "message": {"type": "string"}}}}}}}}})",
                    "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
+    r.add(row("budget overruns", "how often and by how much reported usage passed the preflight estimate of a budget session (input and output apart; reads only)",
+              false, false, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetOverruns,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "the budget session label"}}})",
+                   R"({"type": "object", "required": ["schema", "session", "input", "output", "not_comparable"], "properties": {
+                       "schema": {"type": "string", "enum": ["mg.budget.overruns/1"]}, "session": {"type": "string"},
+                       "input": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
+                         "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}}, "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns"},
+                       "output": {"type": "object", "required": ["comparable", "overruns", "frequency", "sizes"], "properties": {
+                         "comparable": {"type": "integer"}, "overruns": {"type": "integer"}, "frequency": {"type": "object"},
+                         "sizes": {"type": "array", "items": {"type": "integer"}}}, "description": "also largest, median, p95 (nearest rank) and mean: null when there are no overruns"},
+                       "not_comparable": {"type": "integer", "minimum": 0}}})",
+                   "read", {{{"studio", "budget", "overruns", "--input", "{song}", "--json"}, 2, "--session is required (studio.usage.session)"}})));
     r.add(row("budget check", "would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing)", false, false,
               readCodes, cmdBudgetCheck,
               info(R"({"type": "object", "additionalProperties": false, "required": ["prompt"], "properties": {

@@ -9,6 +9,7 @@
 // (exit 9) and is made at most once: a failure exits 10 and is never retried, resent or sent to another provider.
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -59,6 +60,16 @@ struct DispatchResult {
     Json manifest;
     std::string reply;
 };
+// MG-1379: the consent and budget checks of dispatchProvider, read-only: nothing is reserved, sent or stored. Returns the
+// refusal dispatchProvider would give ({outcome consent_required | budget_refused, the same error code and message}), or
+// nullopt when both admit (also for an offline provider). `studio song create` asks it before a new flow makes its draft
+// branch, so a refused launch leaves no branch.
+struct LaunchRefusal {
+    std::string outcome;
+    Error error;
+};
+std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& provider, const ai::StructuredRequest& req,
+                                           const std::string& sessionLabel);
 // MG-1281: `declaredCategories` are the payload categories the calling command says it sends (see payloadCategories).
 // A mock or replay manifest carries payload_categories (from the request the provider received at send; [] when nothing
 // was sent), declared_categories, undeclared_categories, absent_categories, transport_attempts, network_objects and

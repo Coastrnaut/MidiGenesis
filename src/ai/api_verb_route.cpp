@@ -25,6 +25,7 @@
 #include "midigenesis/ai/budget_journal.h"
 #include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/guard_file.h"
@@ -2678,6 +2679,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
     } else {
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
+        if (std::string shown = messageWithRemedy(r.failure); shown != r.failure.message) out.shownText = std::move(shown);
         settle = settleFor(r.failure);
         const bool spendRefused = r.failure.kind == FailureKind::SpendLimit;  // MG-5240: stops the verbs, also when its cost stays held
         // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
@@ -2700,6 +2702,7 @@ SendOutcome ApiVerbRoute::sendImpl(const std::string& projectId, const std::stri
             out.outcome = "cancelled";
             out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
             out.failureCode = "route.api.stopped_by_settings";
+            out.shownText.clear();
         } else if (spendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);

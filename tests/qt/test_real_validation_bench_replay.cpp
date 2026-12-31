@@ -11,7 +11,9 @@
 
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 
 using namespace mg;
 
@@ -76,6 +78,14 @@ void TestRealValidationBenchReplay::replayedRequestsCounted() {
         QCOMPARE(row["replayed_requests"].asInt(), std::int64_t(0));
         QVERIFY(row["requests"].asInt() > 0);
     }
+    // MG-4907: the result file holds what `midigenesis replies` reads from the folder.
+    QFile resultFile(QDir(out).filePath("result.json"));
+    QVERIFY(resultFile.open(QIODevice::ReadOnly));
+    const auto result = Json::parse(resultFile.readAll().toStdString());
+    resultFile.close();
+    const auto folder = orch::readRunReplies(pathFromUtf8(out.toStdString()));
+    QVERIFY(result.ok() && folder.ok() && !folder.value().rows.empty());
+    QCOMPARE(result.value()["reply_diagnosis"].dump(), orch::repliesJson({folder.value()}).dump());
     QVERIFY(QFile::remove(cells));
     const int again = run(args);
     QVERIFY2(again == 0, again == 2 ? "the second run was refused (exit 2): the checkpoint's settings did not match" : "the second run failed");

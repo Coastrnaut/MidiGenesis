@@ -79,6 +79,13 @@ public:
     void keepModelList(const std::vector<mg::ai::ListedClaudeModel>& models) override;
     void noteYes() override;                                              // MG-5303
     Status yesStands(const mg::ai::ListedClaudeModel& model) override;
+    // MG-1302: beginSessionOnly writes the record "for this session only" before the permission and the settings, so that a stop in
+    // between never lets a stored key be used without a yes. keepForSession puts the key into the store's SessionOnlyKey. Without one
+    // (command line) both refuse.
+    bool keyStoreRefused() const override { return keyStoreRefused_ && store_ && store_->sessionKey(); }
+    Status beginSessionOnly() override;
+    Status keepForSession(const std::string& key) override;
+    Status storedKeyEntered() override;
     std::string pinnedModel() const override;  // providers/claude/pinnedModel of the settings file (empty = newest Opus)
     QString settingsFile() const { return settingsFile_; }
     // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
@@ -86,6 +93,8 @@ public:
 
 private:
     std::unique_ptr<QSettings> open() const;
+    Status beginAttempt();        // forgets the snapshot of the previous attempt; the settings are kept by keepSettings
+    void keepSettings();
     ConsentRequest requestFor(const mg::ai::ListedClaudeModel& model) const;
     std::shared_ptr<CredentialStore> store_;
     std::shared_ptr<ConsentStore> consent_;
@@ -95,6 +104,7 @@ private:
     // Snapshot of the current attempt (taken by storeKey).
     bool snapshotTaken_ = false;
     std::optional<QString> previousKey_;
+    bool keyStoreRefused_ = false;  // MG-1302: the last storeKey failed at the key store
     bool keyWritten_ = false;  // this attempt asked the store to take its key
     bool keyTaken_ = false;    // and the store said that it did
     std::string keyMark_;      // MG-4855: ai::makeKeyMark of that key: undoing changes the entry only while it holds this key
@@ -102,6 +112,7 @@ private:
     QStringList previousRecord_;                     // MG-4379: usersettings.h, storedRecord
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
     bool settingsWritten_ = false;
+    bool sessionNoted_ = false;  // MG-1302: this attempt wrote the record "for this session only"
     QStringList lastNotices_;
     std::optional<std::vector<mg::ai::ListedClaudeModel>> keptModels_;  // MG-2576: the list of this connect
 };

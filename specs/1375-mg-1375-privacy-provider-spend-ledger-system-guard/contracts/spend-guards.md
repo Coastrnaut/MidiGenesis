@@ -4,8 +4,9 @@
 
 Before every send (first, later, final-without-tools), with `maxInputMultiple > 0`:
 `sent` = sum over sent or replayed turns of (reported input + cache creation + cache read, or the turn's
-`estimateInputTokensUpperBound` when not reported); `first` = the first turn's value; `next` =
-`estimateInputTokensUpperBound(request)`. The first request is always allowed. Later: `sent + next > multiple x first` →
+`estimateInputTokensUpperBound` when not reported); `first` = the first turn's value; `next` = the last
+turn's reported input and output plus the estimate of the turns added since, or `estimateInputTokensUpperBound(request)` when it
+reported nothing. The first request is always allowed. Later: `sent + next > multiple x first` →
 stop before the journal and the provider with `tool.input_growth_exceeded`. Nothing is resent or switched.
 
 ## Outside material (existing, MG-655)

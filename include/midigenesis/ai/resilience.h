@@ -38,8 +38,15 @@ bool isAutoResendable(FailureKind k);
 // MG-2354: a failure after which the request may already have been processed and charged (pure; the caller decides
 // whether it was sent). True for overload, server error, timeout, network (uncertain delivery included) and a
 // cancellation, and for the stream-cut codes provider.stream_idle and stream.*; false for rate and spend limits and
-// every other kind. A sent request with such a failure is held for the person, never repeated by itself.
+// every other kind, and for a batch item that ended as batch.canceled or batch.expired. A sent request with such a failure is held for the person, never repeated by itself.
 bool possiblyProcessed(const ProviderFailure& f);
+// A batch item that was sent and that the provider reports as canceled or expired before it was processed: not held, yet its worst case
+// stays booked (nobody has confirmed that it was free), so a text for the person names both.
+bool sentButNotProcessed(std::string_view code);
+// Ruling 589: Claude Code ended and nobody knows whether the request was processed and charged, whatever kind and state a record gives it.
+// cli.uncertain: no result came (claude_cli_stream.cpp); cli.unknown_error: its error class is not known and no HTTP status came, so
+// nothing shows that the service answered (the song factory's name for the same end, factory_run.cpp).
+bool cliEndUnknown(std::string_view code);
 // The text appended to a held failure's message.
 inline constexpr const char* kHeldSuffix =
     " (held for you: it may have been processed and charged; it is sent again only if you choose to retry)";
@@ -68,6 +75,9 @@ struct FailureAdvice {
     bool userAction = false;  // the user must change something (key, permission, limits, request size, provider choice)
 };
 FailureAdvice adviseFailure(const ProviderFailure& f);
+// MG-1303: the failure's message for a window, followed for a billing refusal (402), an overload (529) and an empty answer (MG-1366) by what the person can do.
+// Any other kind, and a stop of the program's own (keyring.*), gives the message alone. No full stop at the end.
+std::string messageWithRemedy(const ProviderFailure& f);
 
 // Keyword heuristic over a provider error message ("too long", "context length", "context window", "maximum context",
 // "too many tokens"); documented as a heuristic because providers word this differently.
@@ -77,7 +87,11 @@ bool looksLikeContextExhaustion(std::string_view message);
 bool namesContextLimit(std::string_view message);
 // A successful-looking response the model stopped because its context window filled up becomes a typed
 // context_exhausted failure (usage kept so the budget ledger still charges it).
-StructuredResponse normalizeResponse(StructuredResponse r);
+// MG-1366: a reply that ends normally with no text and no tool call becomes kEmptyReplyCode, with its usage; nothing is sent again.
+// Not when the request offered tools: a model may end its turn without a word after its tool calls did the work, and the tool loop
+// and the caller judge that. A reply cut off after some text stays as it is; each caller refuses or continues it by its stop reason.
+inline constexpr const char* kEmptyReplyCode = "response.empty";
+StructuredResponse normalizeResponse(StructuredResponse r, bool toolsOffered = false);
 // Classification of an HTTP error from status and the conventional error object {"error":{"message","type","code"}}.
 ProviderFailure classifyHttpError(int status, std::string_view type, std::string_view code, std::string_view message, int retryAfterMs,
                                   std::optional<bool> shouldRetry);

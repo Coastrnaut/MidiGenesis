@@ -11,6 +11,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/key_ring.h"  // MG-5240: keyRingCostWithoutUsage
 #include "midigenesis/ai/model_names.h"
+#include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -545,7 +546,7 @@ BatchCollected BatchSender::close(const std::string& batchId) {
         o.name = r.name;
         const StructuredResponse* got = byName[r.name];
         // MG-3847: what a stopped batch did with each request, kept in its record.
-        if (cancelled) r.outcome = got == nullptr || (!got->ok && got->failure.kind == FailureKind::Cancelled) ? "cancelled" : "answered";
+        if (cancelled) r.outcome = got == nullptr || (!got->ok && (got->failure.kind == FailureKind::Cancelled || sentButNotProcessed(got->failure.code))) ? "cancelled" : "answered";
         if (got != nullptr && got->ok && got->model != open.record.model) r.servedModel = clipModelName(got->model);
         o.servedModel = r.servedModel;
         book(open.record.model, r, got);
@@ -586,28 +587,6 @@ BatchCollected BatchSender::close(const std::string& batchId) {
     if (out.recordUnsaved) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
     open_.erase(it);
     return out;
-}
-
-Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::string>& planned,
-                                const std::function<bool(const BatchItemOutcome&)>& musicStored) {
-    if (c.pending) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch is still pending; its outcomes are not known yet");
-    if (!c.ok) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch was not collected: " + c.code);
-    std::vector<UnitOutcome> outcomes;
-    for (const auto& item : c.items) {
-        UnitOutcome u;
-        u.name = item.name;
-        u.sent = true;
-        u.response = item.response;
-        u.mock = item.response.isMock;
-        if (item.missing) {
-            u.response.ok = false;
-            u.response.failure = makeFailure(FailureKind::Network, "batch.missing", "the batch gave no result for this request");
-        } else {
-            u.musicStored = item.response.ok && musicStored && musicStored(item);
-        }
-        outcomes.push_back(std::move(u));
-    }
-    return tallyOutcomes(planned, outcomes);
 }
 
 }  // namespace mg::ai

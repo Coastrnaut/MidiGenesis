@@ -96,6 +96,39 @@ QString fileText(const QString& path) {
     return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
 }
 
+// MG-4610 FR-021: five tries to send with a personal limit of two calls. Per try: the decision, whether it started, its number and the
+// calls left before it. With `blocked`, a file stands where the folder of the answers goes.
+struct Tries {
+    QStringList seen;
+    int starts = 0, records = 0, notSaved = 0;
+};
+Tries fiveTries(bool blocked) {
+    Tries out;
+    Rig r;
+    r.open("success.jsonl", "replay", 10000);
+    auto s = r.route->state().settings;
+    s.personalCallCap = 2;
+    if (!r.route->setSettings(s).ok()) return out;
+    const QString folder = CliStudioRoute::providerFolder(r.project());
+    QFile inTheWay(folder + "/replies");
+    if (blocked && !(QDir().mkpath(folder) && inTheWay.open(QIODevice::WriteOnly) && inTheWay.write("x") == 1)) return out;
+    inTheWay.close();
+    const auto old = r.reading();
+    r.t += 5;
+    // No reading, a good one, the one from before that send, a good one, and one over the limit.
+    for (int i = 0; i < 5; ++i) {
+        const auto p = r.prepare();
+        const auto got = r.route->send(p, i == 0 ? std::optional<UsageReading>() : i == 2 ? old : r.reading());
+        out.seen << QStringLiteral("%1 started=%2 number=%3 left=%4")
+                        .arg(QString::fromStdString(got.decision.code)).arg(got.started ? 1 : 0).arg(got.callNumber).arg(p.callsLeft.personal.value_or(-1));
+        if (got.started && got.callRecord.contains("reply_saved")) ++out.notSaved;
+        r.t += 5;
+    }
+    out.starts = r.route->programStarts();
+    out.records = static_cast<int>(readAll(folder + "/calls.jsonl").count('\n'));
+    return out;
+}
+
 }  // namespace
 
 class TestClaudeCliMg4067ReplyKept : public QObject {
@@ -170,6 +203,29 @@ private slots:
         QVERIFY(unsaved.replyPath.isEmpty());
         QVERIFY(unsaved.stoppedWithReply);
         QCOMPARE(QString::fromStdString(unsaved.keptReply), QString::fromStdString(expected));  // MG-4260: the studio shows it
+        // MG-4610 FR-019: the record says that the text arrived and is in no file; it has no other field for it.
+        QVERIFY(unsaved.callRecord["reply_saved"].isBool() && !unsaved.callRecord["reply_saved"].asBool(true));
+        QVERIFY(!unsaved.callRecord.contains("reply_path"));
+        QCOMPARE(b.route->programStarts(), 1);
+        // The same for a send that finished; with the file written, and without any text, the field is left out.
+        Rig d;
+        d.open("success.jsonl", "replay", 10000);
+        const QString place = CliStudioRoute::providerFolder(d.project());
+        QVERIFY(QDir().mkpath(place));
+        QFile inTheWay(place + "/replies");
+        QVERIFY(inTheWay.open(QIODevice::WriteOnly) && inTheWay.write("x") == 1);
+        inTheWay.close();
+        const auto finished = d.route->send(d.prepare(), d.reading());
+        QVERIFY(finished.started && finished.response.ok && finished.replyPath.isEmpty());
+        QVERIFY(finished.callRecord["reply_saved"].isBool() && !finished.callRecord["reply_saved"].asBool(true));
+        const auto lines = readAll(place + "/calls.jsonl");
+        QVERIFY2(lines.contains("\"reply_saved\":false"), lines.constData());
+        QVERIFY(!lines.contains(QByteArray::fromStdString(expected)));
+        QVERIFY(QFile::remove(place + "/replies"));
+        d.t += 5;  // a new reading of the usage for the second send
+        const auto written = d.route->send(d.prepare(), d.reading());
+        QVERIFY(written.started && !written.replyPath.isEmpty() && !written.callRecord.contains("reply_saved"));
+        QCOMPARE(d.route->programStarts(), 2);
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
@@ -178,7 +234,19 @@ private slots:
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
         QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply && plain.keptReply.empty());
+        QVERIFY(!plain.callRecord.contains("reply_saved"));  // MG-4610: no whole text came
         QCOMPARE(c.route->programStarts(), 1);
+        // MG-4610 FR-021: whether the answer could be saved changes no refusal, no limit and no count.
+        const Tries saved = fiveTries(false), notSaved = fiveTries(true);
+        QCOMPARE(saved.seen, (QStringList{"cli.usage.unknown started=0 number=0 left=2", "allow started=1 number=1 left=2", "cli.usage.unknown started=0 number=0 left=1",
+                                          "allow started=1 number=2 left=1", "cli.calls.cap started=0 number=0 left=0"}));
+        QCOMPARE(notSaved.seen, saved.seen);
+        QCOMPARE(saved.starts, 2);
+        QCOMPARE(notSaved.starts, 2);
+        QCOMPARE(saved.records, 2);
+        QCOMPARE(notSaved.records, 2);
+        QCOMPARE(saved.notSaved, 0);  // the two runs do differ in what this feature writes
+        QCOMPARE(notSaved.notSaved, 2);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }
     void cutOffSavesStream() {

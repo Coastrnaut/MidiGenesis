@@ -3,14 +3,20 @@
 #include "mg_test_main.h"
 #include <QLabel>
 #include <QLineEdit>
+#include <QFileInfo>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 #include <deque>
 #include <functional>
 
 #include "connect_claude_dialog.h"
+#include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -49,6 +55,19 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     std::atomic<int> yeses{0};  // MG-5303
     bool inWindowThread = true;
     Status look = okStatus();
+    // MG-1302
+    Status keyStore = okStatus();
+    std::string sessionKey;
+    bool keyStoreRefused() const override { return !keyStore.ok(); }
+    Status beginSessionOnly() override {
+        calls << "session";
+        return okStatus();
+    }
+    Status keepForSession(const std::string& k) override {
+        sessionKey = k;
+        calls << "kept";
+        return okStatus();
+    }
     void noteYes() override {
         ++yeses;
         inWindowThread = inWindowThread && QThread::currentThread() == qApp->thread();
@@ -57,7 +76,7 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     Status storeKey(const std::string& k) override {
         storedKey = k;
         calls << "key";
-        return okStatus();
+        return keyStore;
     }
     Status recordConsent(const ListedClaudeModel& m) override {
         calls << "consent:" + QString::fromStdString(m.id);
@@ -106,7 +125,133 @@ private slots:
     void successShowsModelIdInDetails();
     void eachPressIsAYesOfItsOwn();
     void aWithdrawalSinceTheYesIsShown();
+    void threeChoicesWhenTheKeyStoreRefuses();  // MG-1302
+    void noKeyIsKeptWithoutAPress();
+    void sessionOnlyKeepsTheAcceptedModel();
+    void otherFailuresOfferNoSession();
 };
+
+// MG-1302: a checked key that the key store did not take.
+struct RefusedRig {
+    std::shared_ptr<MockModels> models = std::make_shared<MockModels>();
+    std::shared_ptr<RecordingCommit> commit = std::make_shared<RecordingCommit>();
+    ConnectClaudeDialog d{models, commit};
+    explicit RefusedRig(const char* id = "claude-opus-new", const char* line = "opus") {
+        models->script = {ok(page({model(id, "The Mock Model", "2026-09-21T00:00:00Z", line)}))};
+        commit->keyStore = Status::fail("cred.write_failed", "the mock key store took nothing");
+    }
+    QPushButton* button(const char* name) { return d.findChild<QPushButton*>(name); }
+    QLineEdit* key() { return d.findChild<QLineEdit*>("connectClaudeKey"); }
+    bool choices() { return !d.findChild<QWidget*>("connectClaudeCustody")->isHidden(); }
+    bool check() {
+        d.show();
+        if (!QTest::qWaitForWindowActive(&d)) return false;
+        key()->setText(kFakeKey);
+        d.startConnect();
+        return QTest::qWaitFor([&] { return !d.isBusy(); });
+    }
+};
+
+void TestConnectClaudeDialog::threeChoicesWhenTheKeyStoreRefuses() {
+    RefusedRig r;
+    QVERIFY(!r.choices());
+    QVERIFY(r.check());
+    QVERIFY(r.choices() && !r.d.isConnected());
+    QStringList names;
+    for (auto* b : r.d.findChild<QWidget*>("connectClaudeCustody")->findChildren<QPushButton*>()) {
+        names << b->objectName();
+        QVERIFY(!b->isDefault() && !b->autoDefault());
+    }
+    QCOMPARE(names, QStringList({"connectClaudeSessionOnly", "connectClaudeWorkOffline", "connectClaudeUseLocal"}));
+    QCOMPARE(r.button("connectClaudeSessionOnly")->accessibleDescription(),
+             QString("This Claude key is kept until the studio closes. Other windows and the command line can't use it."));
+    QCOMPARE(r.commit->calls, QStringList({"key", "rollback"}));
+    r.commit->calls.clear();
+    r.button("connectClaudeSessionOnly")->click();
+    QVERIFY(r.d.isConnected() && r.d.lastResult().sessionOnly && !r.choices());
+    QVERIFY2(r.d.statusText().contains("This Claude key is kept until the studio closes."), qPrintable(r.d.statusText()));
+    QCOMPARE(r.commit->calls, QStringList({"session", "consent:claude-opus-new", "profile:claude-opus-new", "kept"}));
+    QCOMPARE(QString::fromStdString(r.commit->sessionKey), kFakeKey);
+    QCOMPARE(r.models->calls.load(), 1);  // nothing was sent again
+    QVERIFY(r.key()->text().isEmpty());
+}
+
+void TestConnectClaudeDialog::noKeyIsKeptWithoutAPress() {
+    for (Qt::Key k : {Qt::Key_Return, Qt::Key_Enter, Qt::Key_Escape, Qt::Key_Space}) {
+        RefusedRig r;
+        QVERIFY(r.check());
+        QVERIFY(r.d.focusWidget());
+        QCOMPARE(r.d.focusWidget()->objectName(), QString("connectClaudeClose"));
+        QTest::keyClick(r.d.focusWidget(), k);
+        QVERIFY(!r.d.isConnected() && r.commit->sessionKey.empty());
+        if (k == Qt::Key_Escape || k == Qt::Key_Space) QVERIFY(!r.d.isVisible() && r.key()->text().isEmpty());
+    }
+    // The other two choices keep nothing either; with nobody listening the window closes by itself.
+    for (const char* name : {"connectClaudeWorkOffline", "connectClaudeUseLocal"}) {
+        RefusedRig r;
+        QVERIFY(r.check());
+        QSignalSpy offline(&r.d, &ConnectClaudeDialog::composeOfflineRequested), local(&r.d, &ConnectClaudeDialog::openAiSettingsRequested);
+        r.button(name)->click();
+        QCOMPARE(offline.count() + local.count(), 1);
+        QCOMPARE(offline.count() == 1, QByteArray(name) == "connectClaudeWorkOffline");
+        QVERIFY(!r.d.isVisible() && r.key()->text().isEmpty() && r.commit->sessionKey.empty());
+    }
+    RefusedRig r;  // another key was not checked: the choices go
+    QVERIFY(r.check());
+    QTest::keyClicks(r.key(), "x");
+    QVERIFY(!r.choices());
+    r.d.keepForSession();
+    QVERIFY(r.commit->sessionKey.empty());
+}
+
+void TestConnectClaudeDialog::sessionOnlyKeepsTheAcceptedModel() {
+    RefusedRig r("claude-sonnet-a", "sonnet");
+    QVERIFY(r.check());
+    QVERIFY(!r.choices());
+    r.button("connectClaudeUseOffered")->click();
+    QVERIFY(r.choices());
+    r.button("connectClaudeSessionOnly")->click();
+    QVERIFY(r.d.isConnected());
+    QCOMPARE(r.d.lastResult().model.id, std::string("claude-sonnet-a"));
+    QCOMPARE(r.models->calls.load(), 1);
+    // A withdrawal between the check and this press wins.
+    RefusedRig late;
+    QVERIFY(late.check());
+    late.commit->look = Status::fail("connect.consent_withdrawn", "the consent was withdrawn");
+    late.button("connectClaudeSessionOnly")->click();
+    QVERIFY(!late.d.isConnected() && late.commit->sessionKey.empty());
+}
+
+void TestConnectClaudeDialog::otherFailuresOfferNoSession() {
+    // The studio's own commit steps, so that the name of the file comes from the program and not from this test.
+    struct Takes final : mg::qt::CredentialStore {
+        std::optional<QString> key;
+        std::optional<QString> read(const QString&) const override { return key; }
+        Result<bool> write(const QString&, const QString& s) override { return key = s, Result<bool>(true); }
+        Result<bool> remove(const QString&) override {
+            const bool had = key.has_value();
+            key.reset();
+            return had;
+        }
+        QString backendName() const override { return QStringLiteral("the test store"); }
+    };
+    QTemporaryDir dir;
+    const auto consent = std::make_shared<mg::qt::ConsentStore>(dir.filePath("settings.ini"));
+    auto models = std::make_shared<MockModels>();
+    models->script = {ok(page({model("claude-opus-new", "The Mock Model", "2026-09-21T00:00:00Z", "opus")}))};
+    const auto store = std::make_shared<Takes>();
+    ConnectClaudeDialog d(models, std::make_shared<mg::qt::StudioConnectCommitPort>(store, consent, dir.filePath("settings.ini")));
+    d.findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    int saves = 0;  // the first change fails; taking it back works
+    mg::ws::setConsentSavedForTest([&] { return ++saves == 1 ? Status::fail("ws.consent.store_io", "simulated: not saved") : okStatus(); });
+    d.startConnect();
+    const bool ended = QTest::qWaitFor([&] { return !d.isBusy(); });
+    mg::ws::setConsentSavedForTest({});
+    QVERIFY(ended && !d.isConnected() && d.findChild<QWidget*>("connectClaudeCustody")->isHidden());
+    const QString file = QFileInfo(consent->storePath()).fileName();
+    QVERIFY2(!file.isEmpty() && d.statusText().contains(file), qPrintable(d.statusText()));
+    QVERIFY(!store->key);
+}
 
 void TestConnectClaudeDialog::stopDuringCheckStoresNothing() {
     auto models = std::make_shared<BlockingModels>();

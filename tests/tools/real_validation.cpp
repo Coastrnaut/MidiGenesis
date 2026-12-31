@@ -164,6 +164,7 @@
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/reply_records.h"  // MG-4907
 #include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/stop_finish.h"  // MG-2519
@@ -571,6 +572,144 @@ double spendPending(const QString& path) {
     for (const auto& [id, w] : worst)
         if (!resulted.count(id)) t += w;
     return t;
+}
+
+// MG-1338 (CAP-0052 AC-4): the same requests one by one, in the order of the file. Reads the spend file and the budget journal beside it;
+// takes no lock and writes nothing.
+struct HeldReservation {
+    std::string id, utc, role, provider;
+    std::int64_t heldMicros = 0;
+    std::string key;  // the key that the dispatch line names (MG-5239); "" on a line from before
+    std::int64_t keyHeldMicros = 0;
+    std::string resolution, nextStep;
+};
+struct HeldReservations {
+    std::vector<HeldReservation> held;
+    std::vector<int> unreadableLines;  // 1-based
+};
+HeldReservations heldShareReservations(const QString& spendFile) {
+    HeldReservations out;
+    QFile f(spendFile);
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return out;
+    std::map<std::string, HeldReservation> dispatched;
+    std::vector<std::string> order;
+    std::set<std::string> resulted;
+    for (int number = 1; !f.atEnd(); ++number) {
+        const QByteArray line = f.readLine().trimmed();
+        if (line.isEmpty()) continue;
+        const auto j = Json::parse(line.toStdString());
+        if (!j.ok() || !j.value().isObject()) {
+            out.unreadableLines.push_back(number);
+            continue;
+        }
+        const Json& o = j.value();
+        HeldReservation h;
+        h.id = o["id"].asString();
+        if (o["event"].asString() == "result") resulted.insert(h.id);
+        if (o["event"].asString() != "dispatch") continue;
+        h.utc = o["utc"].asString().empty() ? "missing" : o["utc"].asString();
+        h.role = o["role"].asString();
+        if (!h.role.empty() && !ai::validateKeyTerms(h.role, "role").ok()) h.role = "(not shown)";  // it looks like a key
+        h.provider = o["provider"].asString();
+        h.heldMicros = worstMicrosOf(o["worst_usd"].asDouble());
+        if (ai::validateKeyLabel(o["key"].asString()).ok()) {
+            h.key = o["key"].asString();
+            h.keyHeldMicros = worstMicrosOf(o["key_worst_usd"].asDouble());
+        }
+        if (!dispatched.count(h.id)) order.push_back(h.id);
+        dispatched[h.id] = h;
+    }
+    for (const auto& id : order)
+        if (!resulted.count(id)) out.held.push_back(dispatched[id]);
+    if (out.held.empty()) return out;
+
+    // Per request name what the journal booked; a name with an entry that is still open has no result yet.
+    struct Entry {
+        bool open = false, refused = true;
+        std::int64_t micros = 0;
+    };
+    std::map<std::string, Entry> journal;
+    QFile jf(spendFile + ".journal");
+    if (jf.open(QIODevice::ReadOnly)) {
+        const auto details = ai::journalRequestDetails(jf.readAll().toStdString());
+        if (details.ok()) {
+            using S = ai::JournalRequestState;
+            for (const auto& d : details.value().requests) {
+                if (d.request.empty()) continue;
+                Entry& e = journal[d.request];
+                e.open = e.open || d.state == S::Reserved || d.state == S::Dispatched || d.state == S::Uncertain;
+                e.refused = e.refused && (d.state == S::RateLimited || d.state == S::SpendRefused);
+                e.micros += d.costMicros;
+            }
+            for (auto& [name, e] : journal)
+                if (const auto more = details.value().bookedMore.find(name); more != details.value().bookedMore.end()) e.micros += more->second;
+        }
+    }
+    for (auto& h : out.held) {
+        const auto it = journal.find(h.id);
+        if (it == journal.end()) {
+            h.resolution = "journal_missing";
+            h.nextStep = "the budget journal can't be read or doesn't name this request; look for it in the provider's usage";
+        } else if (it->second.open) {
+            h.resolution = "awaiting_result";
+            h.nextStep = "no result was recorded; look for this request in the provider's usage. It is never sent again";
+        } else {
+            h.resolution = "journal_settled";
+            // The same rule as compareSpendRecords: only such a difference can be booked by --reconcile-spend.
+            const bool differs = !(it->second.refused && it->second.micros == 0) && std::abs(h.heldMicros - it->second.micros) > 1;
+            h.nextStep = differs ? "the budget journal has its result; to book the higher of the two amounts: spend-total --spend-file <the spend file of this share> "
+                                   "--reconcile-spend \"" + h.id + "\""
+                                 : std::string("the budget journal has its result and needs no correction; the amount stays booked here");
+        }
+    }
+    return out;
+}
+Json heldJson(const std::vector<HeldReservation>& held) {
+    Json out = Json::array();
+    for (const auto& h : held) {
+        Json j = Json::object();
+        j["id"] = h.id;
+        j["utc"] = h.utc;
+        j["held_micros"] = h.heldMicros;
+        j["role"] = h.role;
+        j["provider"] = h.provider;
+        j["key"] = h.key;
+        j["key_held_micros"] = h.keyHeldMicros;
+        j["resolution"] = h.resolution;
+        j["next_step"] = h.nextStep;
+        out.push(j);
+    }
+    return out;
+}
+
+// MG-1338: which part of what the key ring holds the listed requests explain. Compared per key, so that a surplus on one key never hides
+// a gap on another. A Claude request without a key on its line (from before MG-5239) takes from what the keys have left.
+struct RingHeld {
+    std::map<std::string, std::int64_t> byKey;  // the listed requests' amounts per key
+    std::int64_t attributed = 0, unattributed = 0, overattributed = 0;
+};
+RingHeld ringHeld(const ai::KeyRingLedger& ring, const std::vector<HeldReservation>& held) {
+    RingHeld r;
+    std::int64_t withoutKey = 0;
+    for (const auto& h : held) {
+        if (h.provider != "claude") continue;
+        if (h.key.empty()) withoutKey += h.heldMicros;
+        else r.byKey[h.key] += h.keyHeldMicros;
+    }
+    r.attributed = withoutKey;
+    std::int64_t left = 0;
+    for (const auto& [label, micros] : r.byKey) {
+        r.attributed += micros;
+        if (!ring.find(label)) r.overattributed += micros;  // the ring has no such key
+    }
+    for (const auto& k : ring.keys) {
+        const auto it = r.byKey.find(k.label);
+        const std::int64_t rest = k.reservedMicros - (it == r.byKey.end() ? 0 : it->second);
+        (rest > 0 ? left : r.overattributed) += std::abs(rest);
+    }
+    r.unattributed = std::max<std::int64_t>(0, left - withoutKey);
+    r.overattributed += std::max<std::int64_t>(0, withoutKey - left);
+    return r;
 }
 
 // Tests only (testing::setLockThatFails): a folder that doesn't exist is part of the name, so no system can make this lock.
@@ -1574,11 +1713,13 @@ public:
         }
         o["utc"] = nowUtc();
         stampRequest(o, t_requestKey);  // MG-2775
-        recordLine(s_->wireLog, o);
+        Json logged = o;  // MG-4907: the diagnosis goes into the run's own log only; the spend file keeps its line
+        orch::addReplyFacts(logged, r, static_cast<int>(req.tools.size()));
+        recordLine(s_->wireLog, logged);
         if (s_->provider == "claude") t_answerLine.kept = recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
         if (recorded && !s_->usageFile.empty()) appendUsageRows(s_->usageFile, orch::usageRow(id, s_->usageLane, worstMicros, r.usage));
-        s_->results.push_back(o);
+        s_->results.push_back(logged);
         // A truncated answer (the output limit was reached: a model outcome on an HTTP 200, already charged above) is not
         // a provider error; every other failure, a refusal or an unknown stop reason stops the run.
         const bool truncated = !r.ok && r.failure.code == "response.truncated";
@@ -1623,6 +1764,18 @@ Json wireSummary(const WireState& s) {
     for (const auto& r : s.results) rs.push(r);
     j["results"] = rs;
     return j;
+}
+
+// MG-4907: MG-2871's diagnosis of the whole request log, the same as `midigenesis replies` gives for this folder. `result`: the finished
+// result file, which knows whether the plan or a role's answer could be used. null: the log can't be read.
+Json replyDiagnosis(const QString& wireLog, const Json& result) {
+    std::string log;
+    if (QFile::exists(wireLog)) {
+        QFile f(wireLog);
+        if (!f.open(QIODevice::ReadOnly)) return Json();
+        log = f.readAll().toStdString();
+    }
+    return orch::repliesJson({orch::repliesOfLog(log, result, QFileInfo(wireLog).absoluteDir().dirName().toStdString())});
 }
 
 // Totals over every line of a wire log (all processes of a resumed run; replayed answers are not sends).
@@ -3557,6 +3710,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         }
         o["utc"] = nowUtc();
         stampRequest(o, cpKey);  // MG-2775
+        // MG-4907: of the tool calls only the number is known here, so their notes stay unknown
+        orch::addReplyFacts(o, r.ok || r.lastAnswer.raw ? r.text : r.lastAnswer.text, nullptr, r.usage.reasoningReported, static_cast<int>(tools.size()));
         recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
@@ -4102,6 +4257,7 @@ int cmdResume(const Args& a) {
     }
     if (const auto u = chain.value()->unsettledAttempt()) out["unsettled_attempt"] = u->id.str() + ": " + u->code;  // FR-030
     out["wire"] = wireSummary(*cb.wire);
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -6961,6 +7117,7 @@ int cmdFullSong(const Args& a) {
     const FullsongRun finished{fo, outDir, model, cb.effort.toStdString(), variantName + (g_cli ? "-cli" : ""), recordArm, identity, recorder, checkpoint, cb.wire, reference};
     const int recordsCode = addFullsongRecords(finished, r, svc, out);
     if (recordFailed()) out["stop_reason"] = "real.record_write";  // FR-020: also the kept song and records written just above
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     const std::string text = out.dump();
     writeFile(QDir(outDir).filePath("result.json"), text);
     std::printf("%s\n", text.c_str());
@@ -7587,6 +7744,7 @@ int cmdBench(const Args& a) {
         out["note"] = kMockNote;
         out["mock_adapter_calls"] = mockState->calls.load();
     }
+    out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
     writeFile(QDir(outDir).filePath("result.json"), out.dump());
     std::printf("done: ran %d, skipped %d, stopped '%s'\n", ran, skipped, stopReason.c_str());
     int code = stopReason.empty() ? 0 : 3;
@@ -8198,6 +8356,7 @@ int cmdAiSong(const Args& a) {
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
+        out["reply_diagnosis"] = replyDiagnosis(cb.wire->wireLog, out);  // MG-4907
         out["utc"] = nowUtc();
         const std::string text = out.dump();
         writeFile(QDir(outDir).filePath("result.json"), text);
@@ -10554,7 +10713,8 @@ private:
 
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
-// and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
+// and amounts only; never key material, never a path. MG-1338: each request that a share still holds is listed with its date and next
+// step, and what the key ring holds stands apart from them. --key-ring-ledger FILE reads another ledger (tests).
 // With --spend-file FILE --reconcile-spend REQUEST it only settles one difference between that file and its journal.
 int cmdSpendTotal(const Args& a) {
     if (a.v.count("reconcile-spend")) {
@@ -10600,6 +10760,7 @@ int cmdSpendTotal(const Args& a) {
          (b.error.empty() ? "" : "; ERROR: " + b.error) + "; outside the combined cap)");
     Json shares = Json::object();
     double sharesSpent = 0;
+    std::vector<HeldReservation> allHeld;  // MG-1338
     for (const std::string share : {"research", "engineering"}) {
         const double spent = spendTotal(shareFileFor(ledger, share));
         const std::string fault = readSpendSum(shareFileFor(ledger, share)).fault;  // MG-5239 FR-028
@@ -10611,9 +10772,24 @@ int cmdSpendTotal(const Args& a) {
         sj["reserved_usd"] = spendPending(shareFileFor(ledger, share));  // dispatched without a result; included in spent_usd
         sj["remaining_usd"] = std::max(0.0, cap - spent);
         if (!fault.empty()) sj["error"] = "the spend file " + fault;
+        const HeldReservations hr = heldShareReservations(shareFileFor(ledger, share));  // MG-1338
+        sj["held"] = heldJson(hr.held);
+        Json unreadable = Json::array();
+        std::string numbers;
+        for (const int n : hr.unreadableLines) {
+            unreadable.push(Json(n));
+            numbers += (numbers.empty() ? "" : ", ") + std::to_string(n);
+        }
+        sj["unreadable_lines"] = unreadable;
         shares[share] = sj;
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
              ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))) + (fault.empty() ? "" : "; ERROR: the spend file " + fault + ", so more may be spent"));
+        for (const auto& h : hr.held)
+            line("share " + share + " held: " + h.id + ", " + h.utc + ", " + ai::formatMicrosUsd(h.heldMicros) + (h.role.empty() ? "" : ", role " + h.role) + ", " +
+                 h.resolution + ": " + h.nextStep);
+        if (!numbers.empty())
+            line("share " + share + ": line" + (hr.unreadableLines.size() == 1 ? " " : "s ") + numbers + " of the spend file can't be read");
+        allHeld.insert(allHeld.end(), hr.held.begin(), hr.held.end());
     }
     Json rj = Json::object();
     rj["cap_usd"] = kShareReserveUsd;
@@ -10634,9 +10810,37 @@ int cmdSpendTotal(const Args& a) {
         kj["spent_usd"] = spent;
         kj["reserved_usd"] = reserved;
         kj["rollovers"] = static_cast<std::int64_t>(l.value().rollovers.size());
+        const RingHeld rh = ringHeld(l.value(), allHeld);  // MG-1338
+        Json byKey = Json::array();
+        for (const auto& k : l.value().keys) {
+            Json one = Json::object();
+            one["label"] = k.label;
+            one["reserved_micros"] = k.reservedMicros;
+            const auto it = rh.byKey.find(k.label);
+            one["attributed_micros"] = it == rh.byKey.end() ? std::int64_t{0} : it->second;
+            byKey.push(one);
+        }
+        kj["reserved_by_key"] = byKey;
+        kj["held_attributed_micros"] = rh.attributed;
+        kj["unattributed_micros"] = rh.unattributed;
+        kj["overattributed_micros"] = rh.overattributed;
+        Json carry = Json::array();
+        for (const auto& c : l.value().carryovers) {
+            if (c.state != "open") continue;
+            Json one = Json::object();
+            one["id"] = c.id;
+            one["from"] = c.from;
+            one["to"] = c.to;
+            one["refused_at"] = c.refusedAt;
+            carry.push(one);
+        }
+        kj["open_carryovers"] = carry;
         out["key_ring"] = kj;
         line("key ring: " + std::to_string(l.value().liveKeys()) + " live key(s), active '" + l.value().active + "', spent " +
              ai::formatMicrosUsd(usdMicros(spent)) + ", reserved " + ai::formatMicrosUsd(usdMicros(reserved)));
+        if (rh.attributed != 0 || rh.unattributed != 0)
+            line("key ring held: " + ai::formatMicrosUsd(rh.attributed) + " belongs to the requests listed above, " + ai::formatMicrosUsd(rh.unattributed) + " to none of them" +
+                 (rh.overattributed != 0 ? ", " + ai::formatMicrosUsd(rh.overattributed) + " more is listed above than the key ring holds" : ""));
         const double total = spent + reserved;
         cj["ring_spent_usd"] = spent;
         cj["ring_reserved_usd"] = reserved;

@@ -2799,6 +2799,14 @@ target_link_libraries(length_stop_reason_check PRIVATE mg_core)
 mg_apply_flags(length_stop_reason_check)
 add_test(NAME backlog.cap_0007.ac01_length_stop_reasoning_breakdown COMMAND mg_core_tests length_stop_reason_check)
 set_tests_properties(backlog.cap_0007.ac01_length_stop_reasoning_breakdown PROPERTIES PASS_REGULAR_EXPRESSION "length_stop_reason_check: OK" TIMEOUT 120)
+# MG-1366: a reply without a word is a failure, is paid for and is not asked for again; a cut-off reply is nobody's answer.
+mg_test_program(mg_core_tests empty_reply_check ai/empty_reply_check.cpp)
+target_link_libraries(empty_reply_check PRIVATE mg_core)
+mg_apply_flags(empty_reply_check)
+add_test(NAME backlog.cap_0080.ac01_classify_empty_success_reply_failure COMMAND mg_core_tests empty_reply_check ac01)
+add_test(NAME backlog.cap_0080.ac03_empty_or_truncated_success_replies_c COMMAND mg_core_tests empty_reply_check ac03)
+set_tests_properties(backlog.cap_0080.ac01_classify_empty_success_reply_failure PROPERTIES PASS_REGULAR_EXPRESSION "empty_reply_check ac01: OK" TIMEOUT 120)
+set_tests_properties(backlog.cap_0080.ac03_empty_or_truncated_success_replies_c PROPERTIES PASS_REGULAR_EXPRESSION "empty_reply_check ac03: OK" TIMEOUT 120)
 # MG-1289: the failure notice opens the handoff; Offline moves only unfinished tasks and the song finishes (scripted, Qt-free).
 mg_test_program(mg_core_tests notice_handoff_offline_check core_standalone/notice_handoff_offline_check.cpp)
 target_link_libraries(notice_handoff_offline_check PRIVATE mg_core)
@@ -3307,6 +3315,9 @@ target_link_libraries(mg3080_audit_cost_check PRIVATE mg_core)
 mg_apply_flags(mg3080_audit_cost_check)
 add_test(NAME backlog.rr19_0014.ac01 COMMAND mg_core_tests mg3080_audit_cost_check ac1)
 set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
+# MG-1338 (CAP-0052 AC-1): every cost cell equals the answer key and a mock run costs 0 USD; MG-3080's check under the name of the ledger.
+add_test(NAME backlog.cap_0052.ac01_show_cost_accepted_output COMMAND mg_core_tests mg3080_audit_cost_check ac1)
+set_tests_properties(backlog.cap_0052.ac01_show_cost_accepted_output PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")

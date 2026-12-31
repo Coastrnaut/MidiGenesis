@@ -128,6 +128,7 @@ public:
     // RP-179 C12-R1: "Send to a billable model without a price" (persisted, off by default): the person's recorded approval;
     // without it a billable request with no price is refused with budget.price_missing.
     void setAllowUnpricedBillable(bool on);
+    void setWaitAsAsked(bool on);  // MG-1369: "Wait as long as the provider asks" (persisted, off by default)
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     // MG-4965: both ask first and name what goes; anything but Yes deletes nothing. The number of files deleted.
     int deleteAllTranscripts();
@@ -162,6 +163,8 @@ public:
     void setSongFolder(const QString& folder, bool readOnly);
     // Another place for the records, for tests.
     void setBatchSave(mg::ai::BatchSave save) { batchSave_ = std::move(save); }
+    // MG-1302 amendment 001: asks whether the key in use now is of the account that sent a batch. False: the batch is left alone.
+    void setSameAccountQuestion(std::function<bool(const QString&)> ask) { askSameAccount_ = std::move(ask); }
     const qt::StudioProviderPrefs& prefs() const { return prefs_; }
 
     QString statusText() const;
@@ -214,6 +217,7 @@ private:
     struct Batch;                          // MG-3801: the session's batch route, sender and offer
     std::unique_ptr<Batch> batch_;
     mg::ai::BatchSave batchSave_;
+    std::function<bool(const QString&)> askSameAccount_;
     std::shared_ptr<std::atomic<bool>> stopBatchRequest_ = std::make_shared<std::atomic<bool>>(false);  // MG-4353: by a withdrawal
     OtherWays otherWays_;                  // MG-4353
     QString songFolder_;  // MG-3802
@@ -262,6 +266,7 @@ private:
     QCheckBox* shareTracks_ = nullptr;
     QCheckBox* inspectPayload_ = nullptr;  // MG-487
     QCheckBox* allowUnpriced_ = nullptr;   // RP-179 C12-R1
+    QCheckBox* waitAsAsked_ = nullptr;     // MG-1369
     QCheckBox* batchOptIn_ = nullptr;      // MG-1330
     QPushButton* batchOffer_ = nullptr;
     QPushButton* batchSend_ = nullptr;     // MG-3801
@@ -297,14 +302,27 @@ private:
     Status keepBatch(const mg::ai::BatchRecord& record);
     Status keepBatchRecord(const mg::ai::BatchRecord& record);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
-    // MG-4316: for Stop and Get results: the key of the account that sent this batch, never another one.
+    // For Stop and Get results: the key of the account that sent this batch, never another one by itself. A batch has one note: that its
+    // key was kept for one session (MG-1302 amendment 001), or the name of its account (MG-4316).
     struct OpenBatchRoute {
         std::optional<qt::ClaudeConfig> config;  // empty: nothing may be contacted
         QString account;                         // as shown; the one that is used, or the one that cannot be used
+        QString accountName;                     // the account whose key is used: a key-file e-mail or mg::ai::kCredentialManagerAccount
+        std::uint64_t sessionKey = 0;            // the number of the session-only key that is used; 0: another key
         bool accountKnown = false;               // it is known that this account sent the batch
+        QString otherKey;                        // why this may be another account's key, so that it is used only after a yes; "" = no such sign
         QString why;                             // without a configuration: the reason
     };
     OpenBatchRoute openBatchRoute(const std::string& batchId) const;
+    struct BatchToAsk {
+        std::string id;
+        OpenBatchRoute before;                   // as it was when the person was asked
+        bool agreed = false;                     // the person said that it is the same account
+    };
+    // Asks what has to be asked about the open batches, and contacts nobody. `said` gets the batches that are left alone. Empty: nothing to do.
+    std::vector<BatchToAsk> askAboutOpenBatches(bool stop, QStringList& said);
+    OpenBatchRoute routeAfterTheQuestions(const BatchToAsk& batch) const;  // without a configuration when it is another key than before them
+    static QString enterItsKeyText();
     QString batchEndText(const std::string& batchId, const mg::ai::BatchCollected& c) const;   // of a batch that is closed now
     QString batchStopText(const std::string& batchId, const mg::ai::BatchCollected& c) const;
     QString batchAccountText(const OpenBatchRoute& used, const mg::ai::BatchCollected& c) const;  // " ..." when the account is not known
