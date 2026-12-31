@@ -1,6 +1,6 @@
 # Feature Specification: MG-3496 Rhythm guide: downbeat delay, kick budget and swing by region
 
-**Feature**: `3496-mg-3496-rhythm-guide-clauses` · **Created**: 2026-12-13 · **Status**: built and tested on main (gate 4c); research's sentences of 2026-12-25 added on 2026-12-31, not built yet
+**Feature**: `3496-mg-3496-rhythm-guide-clauses` · **Created**: 2026-12-13 · **Status**: built and tested on main (gate 4c); research's sentences of 2026-12-25 added on 2026-12-31, in the code and first run green (group-logs/g4p1/test-2.log), no gate yet
 **Input**: ledger AC-1..AC-6 of MG-3496 (clauses of MG-1063 its work did not cover); lead 2026-12-12 22:57 EST ("split; build the standalone points first").
 
 ## User Scenarios & Testing
@@ -10,7 +10,7 @@
 As a producer I want the lead's downbeats 30 ms late without touching anything else, so the groove sits back.
 
 1. **Given** `beat-feel SONG --track lead --delay-beats 1 --delay-ms 30`, **When** the song is exported as MIDI, **Then** only the lead's downbeat notes moved, each by the ticks of 30 ms at the tempo there; other lead notes and the drums are unchanged (AC-1).
-2. **Given** `--delay-beats 2` with `--swing 0.66`, **Then** beat-2 notes are delayed and the off-beat eighths swung, and no note is both (AC-4).
+2. **Given** a song with notes on beat 2 and on the off-beat eighths, **When** `beat-feel` runs with `--delay-beats 2` and `--swing 0.66`, **Then** beat-2 notes are delayed and the off-beat eighths swung, and no note is both (AC-4).
 
 ### User Story 2 (Priority: P1) A bass budget that says what it dropped
 
@@ -18,12 +18,14 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 
 ### User Story 3 (Priority: P2) Scoped merge in range, swing by region, constant lag
 
-1. **Given** a scoped merge into a part with a stated range, **Then** every incoming note lands in the range and notes outside the span and locked notes stay (AC-3; belongs to MG-3969 since 2026-12-22, not a claim of this feature).
-2. **Given** regions with their own swing, **Then** each region is marked done or not done with a reason, and its line counts the locked notes it left alone (AC-5).
-3. **Given** a bass late by a constant amount, **Then** `bass-lag` reports that amount in ticks and ms (AC-6). Three cases: an
+1. **Given** a part with a stated range, **When** new notes are merged into a span of it, **Then** every incoming note lands in the range and notes outside the span and locked notes stay (AC-3; belongs to MG-3969 since 2026-12-22, not a claim of this feature).
+2. **Given** regions with their own swing, **When** `beat-feel --regions` runs, **Then** each region is marked done or not done with a reason, and its line counts the locked notes it left alone (AC-5).
+3. **Given** a bass late by a constant amount, **When** `bass-lag` runs, **Then** it reports that amount in ticks and ms (AC-6). Three cases: an
    eighth-note bass 24 ticks late with the kick on 1 and 3 at 120 BPM: 24 ticks, 25.0 ms; the same 24 ticks over 120 and then 60 BPM:
    24 ticks, 25.0 to 50.0 ms; a bass 30 ms late over 120 and then 60 BPM: 30 ms, 14 to 29 ticks.
-4. **Given** a bass that plays before the kick, **Then** `bass-lag` says that the lag isn't measured, never that there is none.
+4. **Given** a bass that plays before the kick, **When** `bass-lag` runs, **Then** it says that the lag isn't measured, never that there is none.
+5. **Given** a bass that is late by changing amounts, or exactly on the kick, and never before it, **When** `bass-lag` runs, **Then** it says
+   "none": there is no constant lag.
 
 ### Edge Cases
 
@@ -46,13 +48,21 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
   quarter beat after a kick, these are at least half of the bass notes or stand at at least half of the kicks, and their distances
   differ by at most 1 tick from the median, or by at most the length of 1 tick from the median in milliseconds. The line gives how
   many of the bass notes were matched. If the tempo changes between matched notes, the line gives the smallest and largest value of
-  the measure that is not constant. A bass before the kick is reported as not measured, never as no lag.
+  the measure that is not constant. A bass before the kick is reported as not measured, never as no lag. When bass notes were matched, none
+  is before a kick, and the rule for a constant lag isn't met or the lag is 0, the reply is "none".
 - **FR-006**: Reach: `midigenesis beat-feel`, `midigenesis bass-lag`, `generate --kick-bass [--bass-budget N]` (package keys `kickBass`, `kickBassBudget`, written only when on).
 
 ## Success Criteria
 
-- **SC-001**: `core.rhythm_guide_clauses_{delay,budget,merge,apart,regions,lag}` and `cli.beat_feel` pass in the owner's final test run.
+- **SC-001**: `core.rhythm_guide_clauses_{delay,budget,apart,regions,lag}` and `cli.beat_feel` pass in the owner's final test run.
+  `core.rhythm_guide_clauses_merge` belongs to MG-3969 with AC-3.
 - **SC-002**: `core.rhythm_guide` (MG-1063 parity pins) still passes: no budget and no flag give the same songs.
+
+## Assumptions
+
+- The kick is a drum note of MIDI pitch 35 or 36 (General MIDI bass drums), as in the guide of MG-1063.
+- The beats of `--delay-beats` are the beats of the bar's written metre, counted from 1.
+- The drum part and the bass part are named by the person; a song without a kick or a bass gives "not measured", not an error.
 
 ## Clarifications
 
@@ -60,7 +70,7 @@ As a producer I want the lead's downbeats 30 ms late without touching anything e
 
 - Q: Which points are standalone (lead: build them first)? → A: all six as core functions; AC-1, AC-2, AC-4, AC-5 and AC-6 are reachable from the command line now. AC-3 (scoped merge) has no route yet: the window's scoped merge and an MCP route are requests.
 - Q: Budget per section or per song? → A: per section on the song route (each section's guide), per call in the core.
-- Q: How is 30 ms turned into ticks? → A: at the note's own place in the tempo map (`secondsToTick(tickToSeconds(t) + ms)`), so a tempo change is respected.
+- Q: How is 30 ms turned into ticks? → A: at the note's own place in the song: 30 ms after the moment at which the note starts, so a tempo change is respected (the code is named in the plan).
 
 ### Session 2026-12-23
 
