@@ -29,3 +29,8 @@
 - [x] CHK012 Is the studio part marked as a GUI split with its own acceptance? [Scope, Spec FR-006, US2] - met by FR-006 and US2 (split MG-1309b, its own scenarios).
 - [x] CHK013 Is the repeat-at-every-open rule for the studio warning stated? [Clarity, Spec Clarifications Q2, FR-006] - met by Clarifications Q2 and FR-006.
 - [x] CHK014 Is the planted fault named, and are tests limited to local temporary folders? [Acceptance, Spec US1 scenario 5, FR-007] - met by US1 scenario 5 and FR-007.
+
+## Added 2026-12-31 (open for the reader)
+
+- [ ] CHK015 Is it stated who shows the studio warning, how often, and that no second notice is added? [Consistency, Spec FR-006, Clarifications 2026-12-31]
+- [ ] CHK016 Is the full path required for a song named by a relative path? [Clarity, Spec Clarifications 2026-12-31, FR-001]

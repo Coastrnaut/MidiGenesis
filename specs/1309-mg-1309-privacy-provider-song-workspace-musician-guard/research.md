@@ -1,15 +1,11 @@
 # Research: MG-1309
 
-## R1 Where the shared rule lives
-- Decision: `ws::syncFolderComponent(path)` in `durability.h`/`.cpp` (mg_core). It returns the first matching folder
-  name or nothing. The quick start calls it, so the warning text can still name the folder.
-- Rationale: the workspace layer is the lower layer, and composer already includes workspace headers (quickstart.cpp:12).
-- Alternatives: keep two lists, which could drift apart; put the rule in composer, which the workspace layer must not depend on.
+## R1 Where the shared rule lives (2026-12-31)
+- Decision: `mg::locationRisk` (core/song_location.h), built by MG-1315 and used by the quick start and the studio's notice.
+- Rationale: one list; the record and the notice can't disagree. The 2026-12-22 plan put its own rule into durability.h; that is dropped.
 
-## R2 Splitting the path
-- Decision: split on `\` and `/` and compare whole folder names in ASCII lower case, as `components()` does today. The
-  last component (the file `workspace.sqlite`) is included: it never matches a folder name.
-- Rationale: the names match on Windows, macOS and Linux paths alike.
+## R2 Which path (2026-12-31)
+- Decision: the full path of the database file. The store may be given a relative path (command line from inside the folder).
 
 ## R3 Warning order and the record
 - Decision: `network_location` first, then `sync_folder`. Both are added before the read-only return. The payload keeps
