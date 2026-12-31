@@ -62,3 +62,8 @@ window slot).
 ## Phase 7: Convergence
 
 - [ ] T013 Make the read-only checks compare the song's stored content (a hash of the database file in `tests/cli/ws_take_history_check.cpp`, and a dump of every store table in `tests/core_standalone/take_history_check.cpp`) before and after reading, not only the event count and branch heads, per SC-004 and FR-006 (partial)
+
+As built (2026-12-31, branch fix/night-small-1), for the reader of T013: the CLI check compares the bytes of the song's
+database file and its -wal file; the memory-store check counts published commits, because the store's content changes only
+with one (whichever table), which is what a dump of every table would show. Both have a planted change of a task's status that
+the old probes (event count, branch heads) do not see. Compiled for syntax only; not built or run yet.

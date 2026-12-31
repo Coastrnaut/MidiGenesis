@@ -279,13 +279,13 @@ int details() {
         const std::string text = takeHistoryToJson(readTakeHistory(store, planted.task.task).take()).dump();
         check(text.find(rs::kSecret) == std::string::npos && text.find("someone") == std::string::npos, "planted F4 (text in an event) stays out: " + text);
     }
-    // ---- F3: reading writes nothing (the same probe sees a reader that writes)
+    // ---- F3: reading writes nothing. What the store holds changes only when a commit is published, whichever table it wrote,
+    // so the probe is the number of published commits. It sees a reader that writes an event and one that writes another table.
     {
         auto writes = [&](const std::function<void()>& read) {
-            const std::size_t events = ts::eventCount(store);
-            const auto heads = ts::heads(store);
+            const std::size_t commits = store.publishedCommitsForTest();
             read();
-            return ts::eventCount(store) != events || ts::heads(store) != heads;
+            return store.publishedCommitsForTest() != commits;
         };
         check(!writes([&] {
             (void)readTakeHistory(store, two.task.task);
@@ -297,6 +297,14 @@ int details() {
             (void)tx->appendEvent(EventRecord{processIdGenerator().next<IdKind::Event>().value(), "history.read", two.task.task.str(), "{}", utcNow()});
             (void)tx->commit();
         }), "planted F3 (a reader that writes) is caught");
+        const std::size_t events = ts::eventCount(store);
+        const auto heads = ts::heads(store);
+        check(writes([&] {
+            (void)readTakeHistory(store, two.task.task);
+            auto tx = std::move(store.write()).take();
+            check(tx->setTaskStatus(two.task.task, TaskStatus::Failed, "planted", utcNow()).ok() && tx->commit().ok(), "planted task change");
+        }), "planted F3 (a reader that changes a task) is caught");
+        check(ts::eventCount(store) == events && ts::heads(store) == heads, "that change is in no event and no branch");
     }
     // ---- FR-013: 100 chains of 10 takes
     {

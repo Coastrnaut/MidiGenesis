@@ -95,6 +95,28 @@ foreach(_limit 604800 1)
     endif()
 endforeach()
 
+# MG-1592 FR-004: the text of a song that the time limit stopped says that it is paused, what stopped it and that the written
+# parts are kept, lists the paused ranges and every section, and never says failed or missing. 512 bars (448 parts) are far
+# more than one second of composing.
+execute_process(COMMAND "${WS}" import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${WORK}/paused" --json
+    OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND "${WS}" compose "${WORK}/paused" --form "A:256,B:256" --rounds 0 --time-limit 1
+    OUTPUT_VARIABLE _text ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 9)
+    fail("the long song was not stopped by its time limit: exit ${_rc}\n${_err}")
+endif()
+foreach(_want "time limit: the time limit of 1 seconds was reached" "\nThe song is paused: the budget is used up\\. "
+        "bar ranges are not written yet; what was written is kept\\." "\n  paused: [^\n]*bars [0-9]+-[0-9]+"
+        "\n  section: A[^\n]* \\(bars 1-256\\): [0-9]+ of [0-9]+ ranges written, [0-9]+ paused"
+        "\n  section: B[^\n]* \\(bars 257-512\\): [0-9]+ of [0-9]+ ranges written, [0-9]+ paused")
+    if(NOT _text MATCHES "${_want}")
+        fail("the text of a paused song has no '${_want}'")
+    endif()
+endforeach()
+if(_text MATCHES "failed|missing: ")
+    fail("the text of a paused song says '${CMAKE_MATCH_0}'")
+endif()
+
 if(_failures GREATER 0)
     message(FATAL_ERROR "compose_progress: ${_failures} failure(s)")
 endif()

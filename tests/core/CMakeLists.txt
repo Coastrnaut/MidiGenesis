@@ -252,6 +252,8 @@ target_link_libraries(lead_repetition_trace_check PRIVATE mg_core)
 mg_apply_flags(lead_repetition_trace_check)
 add_test(NAME backlog.mg_2996.ac01_planted COMMAND mg_core_tests lead_repetition_trace_check planted)
 set_tests_properties(backlog.mg_2996.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "lead_repetition_trace_check: OK planted [(]3 rejected[)]" TIMEOUT 300)
+add_test(NAME backlog.mg_2996.sc005_trace_time COMMAND mg_core_tests lead_repetition_trace_check timing)
+set_tests_properties(backlog.mg_2996.sc005_trace_time PROPERTIES PASS_REGULAR_EXPRESSION "lead_repetition_trace_check: OK timing" TIMEOUT 300 RUN_SERIAL TRUE)
 
 # MG-2589 (backlog.r8_316.ac01): the theme check separates within-section repeats from cross-section returns (Qt-free).
 mg_test_program(mg_core_tests mg2589_theme_recurrence_split_check core_standalone/mg2589_theme_recurrence_split_check.cpp)

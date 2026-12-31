@@ -624,6 +624,7 @@ backlog.mg_2975.ac03_limits_and_stop	same test, same sources, runs in test-relea
 backlog.mg_2992.ac01_false_report_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2992.ac01_label_and_boundary	same test, same sources, runs in test-release	yes
 backlog.mg_2996.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_2996.sc005_trace_time	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_eligible_missing_condition	same test, same sources, runs in test-release	yes
 backlog.mg_2998.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_3022.ac01_intended_and_actual	same test, same sources, runs in test-release	yes

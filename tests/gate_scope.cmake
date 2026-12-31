@@ -133,6 +133,8 @@ set(MG_GATE_JOINED_TESTS
     evidence.run_all_named_sealed_refused
     # MG-3811: a full run that cannot start anything still records the sealed and the paid entry as left out (one plan, one run)
     evidence.run_all_left_out_recorded
+    # MG-1833: a run whose calls differ from its frozen plan or its registration is refused (planted records only)
+    evidence.provenance_check
     # MG-5368: a run stopped at every point and resumed (3.8 to 4.5 s each, run alone). Named exception, ruling 567: the first one guards against
     # lost work and stays up to 120 s; each of the other two goes out at 30 s and then keeps a log of its own
     evidence.run_all_stopped_between_records evidence.run_all_stopped_in_record evidence.run_all_stopped_in_file
