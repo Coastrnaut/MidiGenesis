@@ -27,13 +27,14 @@ struct Studio : mgtest::StudioWindow {
     QStringList questions;
     std::function<bool()> answer = [] { return false; };
 
-    void start(const QString& chosen) {
+    void start(const QString& chosen, bool storedKey = true) {
         w.reset();
         mgtest::Start how;
         how.file = mgtest::KeyFile::TwoAccounts;
         how.chosen = chosen;
         how.shell = QStringLiteral("studio2");
         how.workspace = true;
+        how.storedKey = storedKey;
         for (const auto& e : mgl::modelExamples())
             if (e.id == "minimal_form") requests.answer = e.text;
         open(how);
@@ -108,6 +109,7 @@ bool only(const QStringList& owners, const QString& who) { return !owners.isEmpt
 class TestMg5429OtherAccount : public QObject {
     Q_OBJECT
 private slots:
+    void approvalOfAnUnknownAccount();
     void comingBackIsNoYes();
     void onlyTheComparedKeyIsSent();
     void planAsksForAnotherAccount();
@@ -157,7 +159,7 @@ void TestMg5429OtherAccount::startGenerationAsksForAnotherAccount() {
     if (QTest::currentTestFailed()) return;
     QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
     QVERIFY(!s.flow()->startGeneration());
-    s.asked(1, "the account that this plan was approved with", kBob);
+    s.asked(1, kAna, kBob);  // the studio still knows the account of the approval
     if (QTest::currentTestFailed()) return;
     QCOMPARE(s.requests.count(), 0);
     QVERIFY(s.flow()->canStartGeneration());
@@ -389,6 +391,22 @@ void TestMg5429OtherAccount::comingBackIsNoYes() {
     QTRY_COMPARE(s.flow()->step(), composer::AiFlowStep::Review);
     QVERIFY(only(s.requests.list(), kBob));
     QVERIFY2(s.flow()->rolesGoTo().contains("Account: " + kBob + "."), qPrintable(s.flow()->rolesGoTo()));
+}
+
+// The key of the approval was replaced: no account that the studio knows fits, so it is described and not named.
+void TestMg5429OtherAccount::approvalOfAnUnknownAccount() {
+    Studio s;
+    s.start(kCredentialManager);
+    if (QTest::currentTestFailed()) return;
+    s.approved();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.keys->write(QString::fromLatin1(qt::kClaudeCredentialTarget), mgtest::keyOf(mgtest::kPasted)).ok());
+    s.start(kCredentialManager, false);
+    if (QTest::currentTestFailed()) return;
+    QTRY_VERIFY2(s.flow()->canStartGeneration(), qPrintable(s.flow()->statusText()));
+    QVERIFY(!s.flow()->startGeneration());
+    s.asked(1, "the account that this plan was approved with", ModelManager::storedKeyName());
+    QCOMPARE(s.requests.count(), 0);
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

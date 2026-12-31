@@ -22,6 +22,9 @@ Nobody was asked; these are documented defaults that can be reversed.
 - Q: What does an approval or a record without an account mean? → A: It can't be determined, so the question comes once.
 - Q: Has a person who comes back to "Compose with AI" seen the new account? → A: No (lead, 2026-12-31). The page goes on naming the account
   last named, agreed to or used in this song's session, and the press asks once. Another AI is named at once, as MG-4844 says.
+- Q: "Names both accounts" (AC-1): what holds after a restart, when the song has only a checksum? → A: Each account of the key file and the key
+  stored on this computer are compared with it, and the question names the one that fits. When none fits (the key was replaced or removed),
+  AC-1 is read as: the earlier account is described, the account of now is named (lead, 2026-12-31).
 - Q: How long does a Yes count? → A: For the page until the account changes again; for a run until its end. Nothing is stored about the Yes
   except the checksum in the run's record.
 
@@ -98,10 +101,12 @@ The window of the region actions (Vary, Regenerate, Revise with AI) names the ac
 - **FR-001**: The plan request, Start generation (with Approve plan and generate), the Session tab (start and resume) and the region actions MUST
   name the Claude account beside the AI.
 - **FR-002**: When the account or key in use differs from the one shown, approved or stored with the run, the way MUST name both and ask, with No
-  preset. The account of an approval or of a run is named as such, because the song doesn't hold its name. It MUST NOT record or send a request
+  preset. The song holds no name, so the account of an approval or of a run is matched against the accounts that the studio knows now and
+  MUST be named when one fits; when none fits, it is described ("the account that this plan was approved with"). It MUST NOT record or send a request
   before a Yes.
 - **FR-003**: An account that can't be determined, now or then, MUST count as different.
-- **FR-004**: Directly before each request the account MUST be compared again with the one agreed to. On a difference the request MUST NOT be sent.
+- **FR-004**: Directly before each request the account MUST be compared again with the one agreed to, and the key that is sent MUST be the one
+  that was compared. On a difference the request MUST NOT be sent.
   A run then stops, keeps what arrived, and MUST NOT continue offline in place of the AI.
 - **FR-005**: For the comparison the studio MUST NOT show, log or store a key. It shows the account name or the label that the studio already uses.
   In the song it stores only a salted checksum, which holds neither key nor name.

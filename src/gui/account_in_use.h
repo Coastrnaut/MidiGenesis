@@ -17,10 +17,12 @@ class AccountInUse {
 public:
     static constexpr const char* kChangedCode = "ai.account_changed";
     using Read = std::function<mg::ai::PayingAccount()>;  // the account of now, from any thread
+    using NameOf = std::function<QString(const std::string& mark)>;  // among the accounts that the studio knows now; "" = none fits
     using Ask = std::function<bool(const QString& question)>;  // the window's thread; No is preset
 
     AccountInUse() = default;
-    AccountInUse(Read read, Ask ask) : read_(std::move(read)), ask_(std::move(ask)), shown_(mg::ai::shownAccount(read_())) {}
+    AccountInUse(Read read, Ask ask, NameOf nameOf = {})
+        : read_(std::move(read)), ask_(std::move(ask)), nameOf_(std::move(nameOf)), shown_(mg::ai::shownAccount(read_())) {}
     // Only what a song has stored: it can't be compared until agreedWith() puts it beside the account of now.
     static AccountInUse stored(std::string mark) {
         AccountInUse a;
@@ -55,7 +57,8 @@ public:
         };
     }
     // The window's thread. True: the account of now may pay, because it is the same one or the person chose Yes; from then on it is the one
-    // compared with. `earlier` describes an account that only its mark is known of. False: `why` ends a sentence.
+    // compared with. An account that only its mark is known of gets its name from the
+    // accounts of now, and `earlier` describes it when none fits. False: `why` ends a sentence.
     bool agreed(QString* why, const QString& earlier = {}) {
         if (!read_) return true;
         const mg::ai::PayingAccount now = read_();
@@ -69,9 +72,11 @@ public:
             return false;
         }
         const QString name = QString::fromStdString(next.name);
-        const QString before = shown_.mark.empty() ? tr("not known") : shown_.name.empty() ? earlier : QString::fromStdString(shown_.name);
+        QString was = QString::fromStdString(shown_.name);
+        if (was.isEmpty() && !shown_.mark.empty() && nameOf_) was = nameOf_(shown_.mark);
+        const QString before = shown_.mark.empty() ? tr("not known") : was.isEmpty() ? earlier : was;
         const QString question = tr("Another Claude account would pay.\n\nBefore: %1\nNow: %2\n\nGo on with the account of now? Nothing is sent before you choose Yes.")
-                                     .arg(before, shown_.name == next.name ? tr("%1, with another key").arg(name) : name);
+                                     .arg(before, was == name ? tr("%1, with another key").arg(name) : name);
         if (!ask_ || !ask_(question)) {
             *why = tr("you didn't agree that %1 pays").arg(name);
             return false;
@@ -86,6 +91,7 @@ private:
     static Status changed() { return Status::fail(kChangedCode, "another Claude account would pay than the one you agreed to; nothing was sent"); }
     Read read_;
     Ask ask_;
+    NameOf nameOf_;
     mg::ai::ShownAccount shown_;
 };
 

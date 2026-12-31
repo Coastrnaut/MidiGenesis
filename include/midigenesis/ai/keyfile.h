@@ -140,6 +140,7 @@ public:
     std::string activeEmail() const;           // empty when no key-file account is active
     std::optional<std::string> activeKey() const;
     std::optional<PayingAccount> activeAccount() const;  // MG-4337: name and key of the same moment
+    std::string nameOf(const std::string& mark) const;   // MG-5429: the account with this accountMark(); empty: none of these
     bool isUnusable(int index) const;
     // Marks the active account unusable for this session and activates the next usable one in file order
     // (wrapping around). Returns the new index, or nullopt when no usable account is left (active becomes none).

@@ -362,6 +362,17 @@ std::string AccountPool::activeEmail() const {
     std::lock_guard lock(m_);
     return active_ >= 0 ? accounts_[static_cast<std::size_t>(active_)].email : std::string();
 }
+std::string AccountPool::nameOf(const std::string& mark) const {
+    std::lock_guard lock(m_);
+    for (const KeyAccount& a : accounts_) {
+        PayingAccount p{a.email, a.key};
+        const bool fits = sameAccount(mark, p);
+        wipeString(p.key);
+        if (fits) return p.name;
+    }
+    return {};
+}
+
 std::optional<PayingAccount> AccountPool::activeAccount() const {
     std::lock_guard lock(m_);
     if (active_ < 0) return std::nullopt;

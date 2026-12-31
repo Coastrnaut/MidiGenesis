@@ -1433,6 +1433,11 @@ AccountInUse ModelManager::accountInUse() const {
                 box.setDefaultButton(QMessageBox::No);
                 box.setEscapeButton(QMessageBox::No);
                 return box.exec() == QMessageBox::Yes;
+            },
+            [pool = pool_, stored = qt::makeCredentialSource(store_, {credentialTarget_, false})](const std::string& mark) {
+                if (const std::string name = pool->nameOf(mark); !name.empty()) return QString::fromStdString(name);
+                const auto key = stored();
+                return key && mg::ai::sameAccount(mark, {storedKeyName().toStdString(), key->trimmed().toStdString()}) ? storedKeyName() : QString();
             }};
 }
 
