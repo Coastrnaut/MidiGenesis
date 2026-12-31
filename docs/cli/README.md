@@ -283,7 +283,9 @@ come back exactly from `midi-export SONG.mgchart --dialect ...`, through the cha
 (docs/mgl/chart.md). Controllers, bends, aftertouch, later program changes, system exclusive, text and other meta
 events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). When the file has more
 tracks than its header names, these are not read; a warning on standard error and the loss `chart.import.tracks_left_out`
-name them. The importer checks
+name them. Names are read as UTF-8, UTF-16 or Latin-1 (MG-4869). A name that a chart can't hold as it is (a double quote, a semicolon,
+more than 200 bytes) is changed; `names_changed` in the report lists the old and the new name (an empty new one: the chart takes a name
+of its own), and a warning gives their number. `chart.import.text_unreadable` counts names that seem to be Shift JIS. The importer checks
 its own round trip before it writes. Each marker event starts a SECTION at exactly its bar, with its name (MG-3729): an
 off-grid marker moves to the nearest bar line (`marker_moved`), a note sounding across a section start stays in the
 earlier section (`notes_cross_section`), and markers on one bar line merge into the first (`markers_merged`). A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
@@ -3567,6 +3569,12 @@ import):
   `lanes export`, `lanes album`, `seam-preview`, `mgl decompile` and `chart-import`: they don't see the instruments of a set-up track.
   A song from two MIDI ports is exported as two files. `reimport` of one of them gives a version with the parts of that file only, names
   the others as left out, and keeps the version before it.
+- **Small losses are named** (MG-4869), by `midigenesis_ws import` and `reimport`, the Studio's import and `midigenesis export`. Losses:
+  `import.pedal_at_note_end` (a pedal goes down just as a note ends; an exported file has the pedal first), `import.silence_at_end` (whole
+  bars of silence after the last event) and `import.text_unreadable` (names in the Japanese encoding Shift JIS, which is not read). Notes:
+  `import.copyright_kept_here` (the copyright line is not written into an exported file) and `import.key_respelled` (6 or 7 flats and 7
+  sharps come out with the other signs and sound the same). Names, markers and the copyright line are read as UTF-8, UTF-16 or Latin-1.
+  A gap longer than 268,435,455 ticks is written in steps with empty text events, which are not shown when the file is read again.
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
