@@ -41,7 +41,7 @@ std::string bMinor(const std::string& chords, const std::string& extra = {}) {
            "TRACK P { ENGINE pad_voice_led; ROLE PAD }\n";
 }
 
-std::vector<Diagnostic> compare(const std::string& text, std::optional<KeySpec> key, std::optional<std::vector<std::string>> progression) {
+std::vector<Diagnostic> compare(const std::string& text, std::optional<KeySpec> key, std::vector<std::string> progression) {
     auto d = plan(text);
     expect(d.has_value(), "the plan parses: " + text);
     if (!d) return {};
@@ -130,7 +130,7 @@ int progression() {
     expectNotes("extension", compare(bMinor("Bm | Gmaj7 | D | A"), bm, asked), 0);
     expectNotes("power", compare(bMinor("B5 | G | D | A"), bm, asked), 0);
     expectNotes("quality", compare(bMinor("B | G | D | A"), bm, asked), 1, {"bar 1: the brief asks for Bm (i), the plan has B"});
-    auto none = compare(bMinor("Bm | G | D | A"), bm, std::nullopt);
+    auto none = compare(bMinor("Bm | G | D | A"), bm, {});
     expectNotes("no_progression", none, 1, {"progression not stated"});
     if (!none.empty()) expect(none[0].code == "mgl.sem.brief_no_progression", "no_progression: code" + dump(none));
     expectNotes("no_key", compare(bMinor("Bm | G | D | E"), std::nullopt, asked), 1, {"key not stated"});

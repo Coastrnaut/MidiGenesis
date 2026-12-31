@@ -47,6 +47,7 @@
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
 #include "brief_options.h"
+#include "midigenesis/mgl/brief_progression.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/transition_report.h"
@@ -470,6 +471,17 @@ int cmdValidate(const Args& a) {
         }
         if (check.document && check.preview)
             for (auto& d : mgl::checkPlanDurationAgainstBrief(*check.document, seconds.value())) {
+                check.preview->diagnostics.push_back(d);
+                check.diagnostics.push_back(std::move(d));
+            }
+        // MG-2269: and the plan's chords, bar by bar, with the ones the brief asks for (notes; the exit code is unchanged).
+        auto chords = mg::cli::briefProgression(a.get("brief"));
+        if (!chords) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << chords.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        if (check.document && check.preview)
+            for (auto& d : mgl::checkProgressionAgainstBrief(*check.document, values.value().key, chords.value())) {
                 check.preview->diagnostics.push_back(d);
                 check.diagnostics.push_back(std::move(d));
             }

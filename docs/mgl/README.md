@@ -220,6 +220,12 @@ comments or line endings differ, and otherwise the changed lines (`- ` only in A
 `mgl validate --brief` also compares the key, tempo and metre (MG-1966) and the length (MG-1978) of the plan with what the
 brief states. A length outside the tolerance is a warning; the exit code stays the same.
 
+A brief file can also say which chords it wants (MG-2269): `"progression": ["i", "VI", "III", "VII"]`, one roman numeral for each bar
+from bar 1, at most 64. `mgl validate --brief` reads them in the key that the brief's text names and compares them once with the
+first chord of each bar of the plan. Each bar with another chord gets a note, for example `bar 4: the brief asks for A (VII), the plan
+has E`. Only the root and the kind of triad count, so `G/B` and `Gmaj7` both match `G`. The exit code stays the same. The chords are
+only compared: no song is made from them, and they are not sent to an AI model.
+
 `mgl fix-preview` (MG-2708) shows what an offered fix would do and writes nothing: the changed lines, the metre, whether locked music
 stays, the notes before and after, and the problems that are left. `N` counts the problems as `mgl validate` lists them; without it
 the first problem with a fix is taken. The notes before come from the song given with `--base`, else from the plan when it can be
