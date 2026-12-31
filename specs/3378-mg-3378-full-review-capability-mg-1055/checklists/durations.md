@@ -27,7 +27,7 @@
 ## Tests
 
 - [ ] **text changed 12-31, to be read again** CHK010 - Are the test names and every planted fault listed? [Traceability, Spec §FR-008]
-- [x] CHK011 - Are the offline/read-only and no-registry constraints stated? [Constraint, Spec §FR-006, §FR-007]
+- [ ] **text changed 12-31, to be read again** CHK011 - Are the offline/read-only and no-registry constraints stated? [Constraint, Spec §FR-006, §FR-007]
 - [x] CHK012 - Is the missing source trace stated as an assumption? [Assumption, Spec §Assumptions]
 
 ## Notes

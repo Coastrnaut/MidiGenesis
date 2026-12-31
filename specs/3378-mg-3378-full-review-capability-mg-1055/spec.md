@@ -65,7 +65,7 @@ ends at beat 32 after the last note, reports note 4 beats, pedal-sustained 2 bea
 3. **Given** a scope (track and tick range), **When** the report is made, **Then** all three are measured inside the
    scope.
 4. **Given** a pedal pressed only after the note has ended (D5), or down only before and during the first note (D6), **When** the report is
-   made, **Then** the pedal-sustained time is 0. **Given** a pedal pressed on the tick where the note ends, **Then** it counts from that tick
+   made, **Then** the pedal-sustained time is 0. **Given** a pedal pressed on the tick where the note ends, **When** the report runs, **Then** it counts from that tick
    (backlog.mg_3378.ac01_planted).
 5. **Given** a scope that starts after the note's end, **When** the pedal has held that note since before its end (D7), **Then** the time from
    the scope's start to the lift counts; **When** the pedal was pressed in the silence before the scope (D8), **Then** the pedal-sustained
@@ -121,8 +121,8 @@ separate values; the repair preview is unchanged.
   the proposed end. It is about this one note, so the start of a next note doesn't end it, unlike in FR-001) and `arrangement_beats`, with one sentence that the imported length is not the length of the
   song; the not-located case MUST add only `arrangement_beats`.
 - **FR-005**: The existing fields, shares and the repair preview MUST stay unchanged. Exactly two golden results change, both explicitly:
-  - tests/fixtures/inspector_findings/hanging_note.findings.json, line 20 (core.inspector_findings, the MG-1055 fixture). Old: `durations`
-    has the four numbers and no `text`. New: `"text": "the imported length runs to where the import closed the note; it is not the length of
+  - tests/fixtures/inspector_findings/hanging_note.findings.json, lines 19 and 20 (core.inspector_findings, the MG-1055 fixture). Old: `durations`
+    has the four numbers and no `text`; line 19 is `"repaired_beats": 1.0`. New: line 19 ends with a comma, and line 20 is `"text": "the imported length runs to where the import closed the note; it is not the length of
     the song"`. The four numbers stay. Why: the sentence of FR-004.
   - tests/cli/studio/album_export/r6_studio_analyze_composite.cmake, lines 117 and 118 (cli.r6_studio_analyze_composite): the SHA-256 of
     the whole `midigenesis analyze` output of a song that the test makes (`generate --preset techno --seed 7`). `_pin_legacy`, old
@@ -153,6 +153,8 @@ separate values; the repair preview is unchanged.
   separate field (0 summed fields).
 - **SC-002**: The four planted wrong reports are each rejected (4 of 4), and D5 to D8 give 0, 0, 2 and 0 beats.
 - **SC-003**: Existing playing-report, inspector and analysis tests pass with only the two golden changes named in FR-005.
+- FR-006 and FR-007 have no measure of their own and hold by construction: both reports are functions of a song in memory. They make no
+  provider and write nothing, and the change adds no row to the metric registry and nothing to the CHART.
 
 ## Assumptions
 
