@@ -16,6 +16,18 @@ stored in the song can't be read. Use the words of MG-4362 US7, one function for
 - The message then says "Unlock it and ask again". No lock can be named, and nothing on the screen can unlock it. The advice can't be followed.
 - MG-4362 US7 gave the AI song and the Composer session a message with ways out that work. The other requests kept the old one.
 
+## Clarifications
+
+### Session 2026-12-26
+
+Nobody could be asked. The writer took these defaults; each can be undone.
+
+- Q: Does the message for a new song still offer "make the new song in a song folder of its own"? → A: No. That would work, but the words of MG-4362 US7 are used unchanged
+  (lead).
+- Q: Does the message name other locks of the song as well? → A: No. The locks that can't be read stop every change; the next request names what is still in the way.
+- Q: Does a message that also stands on the command line or in a record get other words? → A: No. The panel is named by the title that the studio shows.
+- Q: Is "Not resumed" covered? → A: No. It can't be reached today, and MG-4362 says so in its own spec.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The message names a way out that works (Priority: P1)
