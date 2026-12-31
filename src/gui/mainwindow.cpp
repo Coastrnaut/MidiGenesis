@@ -2838,6 +2838,9 @@ QStringList MainWindow::keepTexts(const QList<std::pair<QString, QString>>& text
                          ? tr("Your %1 contains something that looks like an access key, so it was not stored with the song or in a file.")
                          : tr("Your %1 could not be stored with the song, and no file could be written for it."))
                         .arg(textName(key));
+        // The text that gave way to another one: the song may have stored it before, so nothing says that this failed.
+        else if (key == QStringLiteral("mgl.source") && mgl_ && text == mgl_->textAside())
+            said << tr("You typed a different %1 before; it is kept in %2.").arg(textName(key), name);
         else said << tr("Your %1 could not be stored with the song; it is kept in %2.").arg(textName(key), name);
     }
     return lost;
