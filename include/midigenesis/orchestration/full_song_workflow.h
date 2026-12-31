@@ -65,6 +65,8 @@ struct StudyWindow {
     StableId trackId = 0;        // MG-4717: the reference track's stable id (0 = unknown)
 };
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
+// MG-3034: the positions of `windows` in the order the workflow starts them (stages, then its batches).
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows);
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 // Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted).
 // Reference notes sharing start and pitch become one note, the longer (MG-2166 refuses a patch that writes two).

@@ -410,6 +410,15 @@ struct Stage {
     std::vector<std::vector<TaskKind>> batches;  // run one after the other; a later batch reads the earlier one's merged draft
 };
 
+// MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
+// before the merge and held back as context_stale, so the lead windows run after the harmony windows are merged.
+const std::vector<Stage>& workflowStages() {
+    static const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
+                                           {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
+                                           {"orchestration", {{TaskKind::Orchestration}}}};
+    return stages;
+}
+
 // The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
 // because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
 // first is merged.
@@ -710,6 +719,15 @@ std::string StageFailure::text() const {
     return t;
 }
 
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows) {
+    std::vector<std::size_t> order;
+    for (const auto& stage : workflowStages())
+        for (int parity = 0; parity < 2; ++parity)
+            for (const auto& batch : stageBatches(windows, stage, parity))
+                for (const StudyWindow* w : batch) order.push_back(static_cast<std::size_t>(w - windows.data()));
+    return order;
+}
+
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options) {
     using R = Result<FullSongReport>;
     if (options.workers < 1 || options.workers > kMaxParallelWorkers || options.maxRepairs < 0 || options.maxRepairs > kMaxWorkflowRepairs ||
@@ -776,11 +794,6 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     }
     report.clippedNotes = static_cast<std::size_t>(clipped);
 
-    // MG-1237: harmony and lead windows cover the same bars. In one batch the lead would be written against the harmony
-    // before the merge and held back as context_stale, so the lead windows run after the harmony windows are merged.
-    const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
-                                    {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
-                                    {"orchestration", {{TaskKind::Orchestration}}}};
     std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
     // MG-1457: the drafts written so far (plan, then each completed stage), kept when a later stage fails.
     std::vector<KeptDraft> kept{{"plan", base.value().branch.name, base.value().revision.id.str()}};
@@ -798,7 +811,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         return std::nullopt;
     };
     const auto ended = [&] { return songStop.stopped() || report.draftMoved || failed; };  // MG-5362, MG-1457: nothing more is asked
-    for (const auto& stage : stages) {
+    for (const auto& stage : workflowStages()) {
         if (ended()) break;
         StageReport sr;
         sr.name = stage.name;
