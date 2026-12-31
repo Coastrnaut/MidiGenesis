@@ -952,10 +952,9 @@ std::vector<const Diagnostic*> checkErrorsNotInLint(const LintReport& r, const s
     return out;
 }
 
-void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors) {
-    if (errors.empty()) return;
+void addDiagnosticFindings(Json& report, const std::vector<const Diagnostic*>& diagnostics) {
     Json findings = report["findings"];
-    for (const auto* d : errors) {
+    for (const auto* d : diagnostics) {
         if (findings.asArray().size() >= kMaxLintFindings + 1) break;
         Json e = Json::object();
         e["rule"] = Json(d->code);
@@ -972,6 +971,11 @@ void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors) 
         findings.push(std::move(e));
     }
     report["findings"] = std::move(findings);
+}
+
+void addCheckErrors(Json& report, const std::vector<const Diagnostic*>& errors) {
+    if (errors.empty()) return;
+    addDiagnosticFindings(report, errors);
     report["errors"] = Json(report["errors"].asInt() + static_cast<std::int64_t>(errors.size()));
     report["ok"] = Json(false);
 }

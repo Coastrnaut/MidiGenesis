@@ -338,6 +338,12 @@ struct LoadResult {
     bool ok() const { return document.has_value(); }
 };
 
+// MG-4674: the one first reading of a plan in JSON, with the limits above, before any upgrade. A byte order mark is skipped.
+struct PlanJson {
+    std::optional<Json> json;  // set only when the text was read
+    std::vector<Diagnostic> diagnostics;
+};
+PlanJson readPlanJson(std::string_view text, const LoadLimits& limits = {});
 LoadResult loadJson(std::string_view text, const LoadLimits& limits = {});
 LoadResult fromJson(const Json& j, const LoadLimits& limits = {});
 Json toJson(const Document& d);

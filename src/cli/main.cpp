@@ -69,6 +69,7 @@
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/core/stop_request.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/orchestration/lock_check.h"
@@ -1651,6 +1652,7 @@ int campaignExit(const Error& e) {
 
 int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
+    opt.cancel = &platform::stopOnCtrlC();  // MG-4674
     if (a.has("max-jobs")) {  // MG-4870: a number is read whole
         const auto n = readWhole("--max-jobs", a.get("max-jobs"), 0, static_cast<std::uint64_t>(std::numeric_limits<int>::max()));
         const auto any = readNumber("--max-jobs", a.get("max-jobs"));
@@ -1710,6 +1712,11 @@ int cmdCampaign(const Args& a) {
               << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size()
               << (r.jobsRejected > 0 ? " rejected=" + std::to_string(r.jobsRejected) : std::string()) << " guard=" << guardState << "\n";
     for (const auto& x : r.rejected) std::cerr << "campaign: job '" << x.id << "' rejected: " << joined(x.codes) << "\n";
+    if (r.stopReason == "cancelled") {  // MG-4674
+        std::cerr << "stopped after " << r.jobsCompleted + r.jobsRejected << " of " << r.jobsTotal << " jobs; continue with --resume "
+                  << (a.has("resume") ? a.get("resume") : a.get("dir")) << "\n";
+        return 130;  // as a shell says for Ctrl+C
+    }
     return r.jobsRejected > 0 ? 6 : 0;  // MG-4180: 6, the code of a failed job (campaignExit), when a job was rejected
 }
 

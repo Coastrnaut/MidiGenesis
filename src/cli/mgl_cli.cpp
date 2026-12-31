@@ -297,29 +297,9 @@ std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode, st
     auto text = readInput(path, exitCode);
     if (!text) return std::nullopt;
     if (textOut) *textOut = *text;
-    std::vector<mgl::Diagnostic> ds;
-    std::optional<mgl::Document> doc;
-    if (looksLikeJson(*text)) {
-        auto j = Json::parse(*text);
-        if (!j.ok()) {
-            mgl::Diagnostic d;
-            d.code = "mgl.schema.json_parse";
-            d.message = j.error().message;
-            ds.push_back(d);
-        } else {
-            auto m = mgl::migrateJson(j.value());
-            ds.insert(ds.end(), m.diagnostics.begin(), m.diagnostics.end());
-            if (m.ok()) {
-                auto l = mgl::fromJson(*m.json);
-                ds.insert(ds.end(), l.diagnostics.begin(), l.diagnostics.end());
-                doc = l.document;
-            }
-        }
-    } else {
-        auto r = mgl::parseText(*text);
-        ds = r.diagnostics;
-        doc = r.document;
-    }
+    mgl::PlanLoad loaded = mgl::loadPlanSource(*text);  // MG-4674: the one loading, with its limits
+    const std::vector<mgl::Diagnostic>& ds = loaded.diagnostics;
+    std::optional<mgl::Document>& doc = loaded.document;
     printDiagnostics(path, ds, textOut ? std::string_view(*text) : std::string_view());
     if (!doc) {
         CliExit e = mgl::cliExitCode(ds);
