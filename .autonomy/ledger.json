@@ -235300,13 +235300,46 @@
       "spec_path": "specs/4154-mg-4154-album-keeps-planned-values",
       "scope": "add-track overwrites the planned values with those of the song (album_store.cpp:190-192), so the album record cannot show that a song missed its plan: planned 110 BPM, arrived with 114, shown as declared 114. The test of MG-3824 never adds a song through the store. Repeated by research on 37b6567bed",
       "acceptance": "AC-1: planned and real values are both stored and shown; the 12 planted cases of research go through add-track and the wrong tempo and the wrong key are named [planted: today's overwrite] | AC-2: albums stored before open as they are, and their planned value is called unknown where it was overwritten | AC-3: the help of album stage says that the real key is the KEY line of the song, not a key read from its notes | AC-4: near MG-4117: planned value, song version and real value appear together",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "61ca85246642872d80eea164a1867076a02e6ef9",
       "started_utc": null,
-      "updated_utc": "2026-12-23T21:21:12+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T16:49:47+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/configure.log",
+          "log_sha256": "0eae9bee99e89e7dd197cb51804986a5956aeee4981673f3d417a8b92d198c9e",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio\\.album_planned_(cases|old_album|help|together)|cli\\.album_song_values_hold|cli\\.auto_album_saves_album|gui\\.album_panel\\.song_values|album\\.stage_contract|core\\.r6_studio_catalog_schema)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/build-release.log",
+          "log_sha256": "c9a60bc8b88a99a4e1eb98456a821cddce9217931e01872e94e76d7e9572f08f",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio\\.album_planned_(cases|old_album|help|together)|cli\\.album_song_values_hold|cli\\.auto_album_saves_album|gui\\.album_panel\\.song_values|album\\.stage_contract|core\\.r6_studio_catalog_schema)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T112840Z/test-product.log",
+          "log_sha256": "29e855712c0e092a8b46045dec40487a148b529912af356dea98565068e2c125",
+          "kind": "native-windows",
+          "run_id": "20261231T112840Z",
+          "tests": "^(cli\\.studio\\.album_planned_(cases|old_album|help|together)|cli\\.album_song_values_hold|cli\\.auto_album_saves_album|gui\\.album_panel\\.song_values|album\\.stage_contract|core\\.r6_studio_catalog_schema)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T112840Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -275794,7 +275827,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T16:48:54+00:00",
+  "updated_utc": "2026-12-31T16:50:37+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
