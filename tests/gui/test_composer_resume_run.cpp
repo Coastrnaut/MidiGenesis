@@ -522,6 +522,18 @@ void TestComposerResumeRun::answersOfOfflineRolesAreUsed() {
     QCOMPARE(second->calls(), 0);
     QVERIFY2(svc2.resumeInfo().available, qPrintable(svc2.resumeInfo().reason));
     QCOMPARE(svc2.resumeInfo().state, QStringLiteral("interrupted"));
+    if (change == "all") {  // the read fails only later, on the run's own thread: the run doesn't end as done, and Resume stays
+        svc2.setDurableLoopTaskResolver([task = dt.task, window = std::this_thread::get_id()](ws::WorkspaceStore&, std::string_view) {
+            using R = Result<std::optional<ws::TaskId>>;
+            return std::this_thread::get_id() == window ? R(std::optional<ws::TaskId>(task)) : R::fail("ws.test.unreadable", "scripted");
+        });
+        QVERIFY2(svc2.resumeRun(second, QString::fromStdString(now.model), QString::fromStdString(now.id)), qPrintable(svc2.statusText()));
+        waitIdle(svc2);
+        QCOMPARE(second->calls(), 0);
+        QCOMPARE(svc2.resumeInfo().state, QStringLiteral("interrupted"));
+        QVERIFY2(svc2.resumeInfo().available, qPrintable(svc2.resumeInfo().reason));
+        QVERIFY2(!svc2.statusText().contains(QStringLiteral("from before the stop was used")), qPrintable(svc2.statusText()));
+    }
     svc2.setDurableLoopTaskResolver(resolverFor(dt.task));
     QVERIFY2(svc2.resumeRun(second, QString::fromStdString(now.model), QString::fromStdString(now.id)), qPrintable(svc2.statusText()));
     QVERIFY2(svc2.roleNotice().contains(QStringLiteral("gave before the stop")) && svc2.roleNotice().contains(QStringLiteral("nothing new is sent for")), qPrintable(svc2.roleNotice()));
