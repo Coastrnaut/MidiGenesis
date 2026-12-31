@@ -1,10 +1,12 @@
 // MG-5404: bars that are written again keep the early first note of the next bar, and take their own early first note with them, by
 // every way in. Stored patches keep the rule they were made with. Offline, no Qt, nothing sent (the model is a scripted answer).
-// Cases: rule, fit, patch, region, check, selection, ways, locks, stored (first argument); the second one is the fixture folder.
+// Cases: rule, fit, patch, region, check, selection, ways, locks, stored, verb, evolve, campaign (first argument); the second one is the
+// fixture folder, the third one a folder of its own for the campaign.
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <optional>
@@ -14,8 +16,16 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/evolution/campaign.h"
+#include "midigenesis/evolution/crossover_catalog.h"
+#include "midigenesis/evolution/evolution.h"
+#include "midigenesis/evolution/local_refinement.h"
+#include "midigenesis/evolution/mutation_catalog.h"
+#include "midigenesis/evolution/staged_campaign.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/generators/motif_develop.h"
 #include "midigenesis/generators/pipeline.h"
@@ -34,7 +44,7 @@ using namespace mg;
 
 constexpr Tick kBar = 1920;
 constexpr StableId kLead = 1;
-std::string fixtures;
+std::string fixtures, work;
 
 Note note(Tick start, Tick duration, int pitch) {
     Note n;
@@ -369,13 +379,214 @@ int locks() {
     return 0;
 }
 
+// ---------------- a verb answer ----------------
+// The check of a verb answer refuses every answer for which this count is not 0.
+int verb() {
+    const Composition was = song();
+    edit::RegenScope one;
+    one.tracks = {kLead};
+    one.begin = 0;
+    one.end = kBar;
+    edit::RegenScope two = one;
+    two.begin = kBar;
+    two.end = 2 * kBar;
+    Composition without = was;
+    without.tracks[0].notes.erase(without.tracks[0].notes.begin() + 2);
+    CHECK(ai::verbs::wholeScoreEventDiff(was, without, one) == 1);  // an answer for bar 1 took the early first note of bar 2 away
+    CHECK(ai::verbs::wholeScoreEventDiff(was, without, two) == 0);
+    Composition other = was;
+    other.tracks[0].notes[0].pitch = 72;
+    CHECK(ai::verbs::wholeScoreEventDiff(was, other, one) == 0);
+    return 0;
+}
+
+// ---------------- the evolution lab ----------------
+// The song in two sections: A is bar 1, B is bars 2 to 4. The early first note of bar 2 is the first note of B.
+Composition twoSections() {
+    Composition c = song();
+    Section b = c.sections[0];
+    c.sections[0].bars = 1;
+    b.label = "B";
+    b.startBar = 1;
+    b.bars = 3;
+    c.sections.push_back(b);
+    return c;
+}
+
+int evolve() {
+    const Composition was = twoSections();
+    const Note first = early(was);
+    const auto& old = was.tracks[0].notes;
+    const auto changed = [&](const Composition& c, std::size_t from, std::size_t to) {
+        return std::any_of(old.begin() + static_cast<std::ptrdiff_t>(from), old.begin() + static_cast<std::ptrdiff_t>(to), [&](const Note& n) { return !holds(c, n); });
+    };
+    // A mutation writes in one section. Under rule 1 the early first note goes with B, under rule 0 with A.
+    int withA[2] = {0, 0}, withB[2] = {0, 0};
+    for (const int byRule : {0, 1})
+        for (const auto m : {evo::Mutation::Rhythm, evo::Mutation::Octave, evo::Mutation::Arrangement, evo::Mutation::Phrase})
+            for (std::uint64_t seed = 1; seed <= 40; ++seed) {
+                Composition c = was;
+                RandomStream rng(seed);
+                if (!evo::mutate(c, m, rng, byRule).applied || holds(c, first)) continue;
+                withA[byRule] += changed(c, 0, 2);
+                withB[byRule] += changed(c, 3, 6);
+            }
+    CHECK(withA[1] == 0 && withB[1] > 0);
+    CHECK(withA[0] > 0 && withB[0] == 0);
+
+    // A crossover takes the early first note from the parent that gives B.
+    Composition other = was;
+    for (Note& n : other.tracks[0].notes) n.pitch += 2;
+    const auto count = [](const Composition& c, Tick start, int pitch) {
+        return std::count_if(c.tracks[0].notes.begin(), c.tracks[0].notes.end(), [&](const Note& n) { return n.start == start && n.pitch == pitch; });
+    };
+    int mixed = 0;
+    for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+        for (const int byRule : {1, 0}) {
+            RandomStream rng(seed);
+            const auto x = evo::crossover(was, other, rng, byRule);
+            CHECK(x.ok() && x.value().fromB.size() == 2);
+            const bool fromOther = x.value().fromB[byRule == 1 ? 1 : 0];
+            CHECK(count(x.value().child, kBar - 2, 67) == (fromOther ? 0 : 1) && count(x.value().child, kBar - 2, 69) == (fromOther ? 1 : 0));
+            const auto& notes = x.value().child.tracks[0].notes;
+            const auto n = std::find_if(notes.begin(), notes.end(), [](const Note& k) { return k.start == kBar - 2; });
+            CHECK(n != notes.end() && n->duration == (byRule == 1 ? 700 : 2));  // before, the note was cut at the line
+            mixed += x.value().fromB[0] != x.value().fromB[1];
+        }
+        RandomStream rng(seed);
+        const auto x = evo::crossoverWithProvenance(was, "a", other, "b", evo::CrossoverKind::Section, rng);
+        CHECK(x.ok() && x.value().spans.size() == 1);  // one of the two sections
+        const bool fromOther = x.value().spans[0].startBar == 1;
+        CHECK(count(x.value().child, kBar - 2, 67) == (fromOther ? 0 : 1) && count(x.value().child, kBar - 2, 69) == (fromOther ? 1 : 0));
+    }
+    CHECK(mixed > 0);
+
+    // One operator of the catalogue on bar 1, on bar 2, and on bar 1 by the old rule.
+    evo::MutationTarget target;
+    target.track = 0;
+    target.bars = 1;
+    const auto octave = [&](const evo::MutationTarget& t) {
+        Composition c = was;
+        RandomStream rng(1);
+        return evo::applyMutation(c, "motif.octave_region", t, rng).ok() ? c : Composition{};
+    };
+    Composition c = octave(target);
+    CHECK(!c.tracks.empty() && holds(c, first) && changed(c, 0, 1) && !changed(c, 2, 6));
+    target.startBar = 1;
+    c = octave(target);
+    CHECK(!c.tracks.empty() && !holds(c, first) && !changed(c, 0, 2) && !changed(c, 4, 6));
+    CHECK(count(c, kBar - 2, 79) + count(c, kBar - 2, 55) == 1);  // it keeps its lead
+    target.startBar = 0;
+    target.earlyNotes = 0;
+    c = octave(target);
+    CHECK(!c.tracks.empty() && !holds(c, first) && !changed(c, 3, 6));
+    {  // quantizing bar 2 puts it on the line
+        Composition q = was;
+        RandomStream rng(1);
+        evo::MutationTarget bar2;
+        bar2.track = 0;
+        bar2.startBar = 1;
+        bar2.bars = 1;
+        CHECK(evo::applyMutation(q, "rhythm.quantize_sixteenth", bar2, rng).ok());
+        CHECK(count(q, kBar, 67) == 1 && count(q, kBar - 2, 67) == 0);
+    }
+
+    // A refinement of bar 1 that may only take notes away.
+    for (const int byRule : {1, 0}) {
+        evo::RefinementConfig cfg;
+        cfg.region.track = 0;
+        cfg.region.bars = 1;
+        cfg.region.earlyNotes = byRule;
+        cfg.ops = {"arrangement.dropout"};
+        cfg.iterations = 3;
+        const auto r = evo::refine(was, cfg, [](const Composition& x) { return -static_cast<double>(x.tracks[0].notes.size()); });
+        CHECK(r.ok() && r.value().accepted == 1);
+        CHECK(holds(r.value().best, first) == (byRule == 1) && r.value().best.tracks[0].notes.size() == (byRule == 1 ? 4u : 3u));
+    }
+    return 0;
+}
+
+// A new campaign stores rule 1. One stored without a number goes on without it, with the old rule and the same files.
+int campaign() {
+    namespace fs = std::filesystem;
+    CHECK(!work.empty());
+    const fs::path root = pathFromUtf8(work);
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    const auto parsed = Json::parse(R"({"schema":"midigenesis.campaign","version":1,"name":"rule","timeBudgetSeconds":0,"guard":false,
+        "evolution":{"population":6,"generations":3,"survivors":3,"elites":1,"diversityWeight":0.3,"mutationRate":1.0,"crossoverRate":0.8,"stagnationLimit":3},
+        "jobs":[{"id":"one","preset":"synthwave","form":"intro:4,verse:4,outro:4","evolutionSeed":5},{"id":"two","preset":"jazz","form":"a1:4,b:4,a2:4","evolutionSeed":6}]})");
+    CHECK(parsed.ok());
+    const auto file = evo::campaignFromJson(parsed.value());
+    CHECK(file.ok() && !file.value().earlyNotes);
+    const auto text = [](const fs::path& p) { return readText(pathToUtf8(p)); };
+    const auto store = [&](const char* dir) {
+        fs::create_directories(root / dir, ec);
+        return writeTextAtomic(pathToUtf8(root / dir / "campaign.json"), evo::campaignToJson(file.value()).dump(1), false).ok();
+    };
+    const auto number = [&](const char* dir) -> int {
+        const auto t = text(root / dir / "campaign.json");
+        const auto j = t ? Json::parse(t.value()) : Result<Json>(t.error());
+        const Json e = j ? j.value()["evolution"] : Json();
+        return e.isObject() && e.contains("earlyNotes") ? static_cast<int>(e["earlyNotes"].asInt()) : -1;
+    };
+    // A new one, stopped after a job; the same file goes on in the same folder.
+    evo::CampaignOptions one;
+    one.maxJobs = 1;
+    CHECK(evo::runCampaign(file.value(), pathToUtf8(root / "new"), one).ok() && number("new") == 1);
+    const auto rest = evo::runCampaign(file.value(), pathToUtf8(root / "new"));
+    CHECK(rest.ok() && rest.value().status == "complete" && rest.value().resumed);
+    // The old rule by its number: what a campaign without a number must give.
+    evo::CampaignConfig zero = file.value();
+    zero.earlyNotes = 0;
+    CHECK(evo::runCampaign(zero, pathToUtf8(root / "zero")).ok() && number("zero") == 0);
+    // One without a number, stopped after a job and resumed; and one that was only stored.
+    CHECK(store("old") && store("stored"));
+    CHECK(evo::runCampaign(file.value(), pathToUtf8(root / "old"), one).ok());
+    const auto kept = text(root / "old" / "campaign.json");
+    const auto resumed = evo::resumeCampaign(pathToUtf8(root / "old"));
+    CHECK(resumed.ok() && resumed.value().status == "complete" && number("old") == -1);
+    CHECK(kept.ok() && text(root / "old" / "campaign.json").value() == kept.value());
+    CHECK(resumed.value().configSha256 == evo::campaignConfigSha256(file.value()));
+    CHECK(evo::resumeCampaign(pathToUtf8(root / "stored")).ok() && number("stored") == -1);
+    for (const char* job : {"one", "two"}) {
+        const auto want = text(root / "zero" / "jobs" / job / "best.mid");
+        CHECK(want.ok());
+        for (const char* dir : {"old", "stored"}) CHECK(text(root / dir / "jobs" / job / "best.mid").value() == want.value());
+    }
+    // Another number than the stored one is refused, and so is a number that does not exist.
+    zero.earlyNotes = 1;
+    const auto mismatch = evo::runCampaign(zero, pathToUtf8(root / "old"));
+    CHECK(!mismatch.ok() && mismatch.error().code == "campaign.config_mismatch");
+    Json bad = evo::campaignToJson(zero);
+    bad["evolution"]["earlyNotes"] = 2;
+    const auto unknown = evo::campaignFromJson(bad);
+    CHECK(!unknown.ok() && unknown.error().code == "campaign.bad_evolution");
+    // The staged campaign stores and reads the number in the same way.
+    evo::StagedCampaignConfig staged;
+    staged.jobs.resize(1);
+    staged.jobs[0].id = "one";
+    staged.jobs[0].request.preset = "synthwave";
+    Json s = evo::stagedCampaignToJson(staged);
+    CHECK(s["evolution"]["earlyNotes"].asInt(-1) == 1 && evo::stagedCampaignFromJson(s).value().earlyNotes == std::optional<int>(1));
+    s["evolution"].mutObject().erase("earlyNotes");
+    const auto unnamed = evo::stagedCampaignFromJson(s);
+    CHECK(unnamed.ok() && !unnamed.value().earlyNotes && evo::stagedCampaignToJson(unnamed.value()).dump() == s.dump());
+    s["evolution"]["earlyNotes"] = 2;
+    CHECK(!evo::stagedCampaignFromJson(s).ok());
+    fs::remove_all(root, ec);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(owned_bars_check, int argc, char** argv) {
     const std::string name = argc > 1 ? argv[1] : "";
     fixtures = argc > 2 ? argv[2] : "";
+    work = argc > 3 ? argv[3] : "";
     const std::vector<std::pair<std::string, int (*)()>> cases{{"rule", rule},           {"fit", fit},   {"patch", patch}, {"region", region}, {"check", check},
-                                                               {"selection", selection}, {"ways", ways}, {"locks", locks}, {"stored", stored}};
+                                                               {"selection", selection}, {"ways", ways}, {"locks", locks}, {"stored", stored},
+                                                               {"verb", verb},           {"evolve", evolve}, {"campaign", campaign}};
     for (const auto& [id, run] : cases) {
         if (id != name) continue;
         if (run()) return 1;

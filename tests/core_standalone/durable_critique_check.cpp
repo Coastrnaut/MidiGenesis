@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cstdio>
 #include <exception>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -16,6 +17,7 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
+#include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/durable_critique.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -40,12 +42,22 @@ struct World {
     ws::TaskId task;
 };
 
-bool setup(World& w) {
+// With `earlyBass` bar 2 gets a bass note that starts 2 ticks before its line (384 ticks in a bar).
+bool setup(World& w, bool earlyBass = false) {
     auto parsed = mgl::parseText(kFixture);
     if (!parsed.ok()) return false;
     w.plan = *parsed.document;
     auto compiled = mgl::compile(w.plan);
     if (!compiled.ok()) return false;
+    if (earlyBass) {
+        Note n;
+        n.id = compiled.composition->allocateId();
+        n.start = 382;
+        n.duration = 60;
+        n.pitch = 50;
+        compiled.composition->tracks[1].notes.push_back(n);
+        compiled.composition->tracks[1].sortEvents();
+    }
     w.svc.emplace(ws::WorkspaceService::create(w.store, "critique").take());
     auto person = ws::DocumentBridge::attach(*w.svc).take();
     if (!person.edit(*compiled.composition, "seed").ok()) return false;
@@ -205,6 +217,41 @@ int checkUnlocatedRoundResumes(const CritiqueLoopState& reference) {
     return 0;
 }
 
+// MG-5404: a loop that stopped after a round from before the rule number goes on. The stored patch names no rule, so it leads to the
+// version it led to then, without the early first note of bar 2; the next round names rule 1.
+int checkOldRuleRoundResumes(const CritiqueLoopState& reference) {
+    World w;
+    CHECK(setup(w, true));
+    mgl::Project base{w.plan, w.base.envelope.score};
+    const std::string patch = R"({"mgl_patch":1,"base_revision":")" + mgl::revisionOf(base) +
+                              R"(","ops":[{"op":"regenerate_phrase","track":"BASS","from":1,"to":1,"seed":7}]})";
+    const auto stored = mgl::loadRecordedTransactionJson(patch), request = mgl::loadTransactionJson(patch);
+    CHECK(stored.ok() && request.ok());
+    mgl::Project was = base, now = base;
+    CHECK(mgl::applyTransaction(was, *stored.transaction).ok && mgl::applyTransaction(now, *request.transaction).ok);
+    CHECK(mgl::revisionOf(was) != mgl::revisionOf(now));  // the two rules give two versions here
+    CritiqueRoundRecord first = reference.rounds.front();
+    first.baseToken = w.base.token.str();
+    first.kept = true;
+    first.candidateBranch = first.candidateRevision = first.candidateHash = std::nullopt;
+    first.revisionAfter = mgl::revisionOf(was);
+    {
+        auto tx = w.store.write().take();
+        const auto put = tx->writeBlobs().put(ws::BlobKind::Patch, patch);
+        CHECK(put.ok());
+        first.patchHash = put.value().ref.hash;
+        CHECK(tx->appendEvent(ws::EventRecord{ws::processIdGenerator().next<ws::IdKind::Event>().take(), kCritiqueRoundEvent, w.task.str(),
+                                              critiqueRoundToJson(first).dump(), ws::utcNow()}).ok());
+        CHECK(tx->commit().ok());
+    }
+    const auto st = DurableCritiqueLoop(*w.svc).run(config(w), 1);
+    if (!st.ok()) std::fprintf(stderr, "%s: %s\n", st.error().code.c_str(), st.error().message.c_str());
+    CHECK(st.ok() && st.value().rounds.size() == 2);
+    const auto bytes = w.store.read().value()->blobs().get(st.value().rounds[1].patchHash, ws::BlobKind::Patch);
+    CHECK(bytes.ok() && bytes.value().find("\"early_notes\":1") != std::string::npos);
+    return 0;
+}
+
 int checkNoDuplicateAfterCrash(const CritiqueLoopState& reference) {
     // A crash after a kept round's candidate was stored but before its record: the candidate already exists.
     const CritiqueRoundRecord* firstKept = nullptr;
@@ -321,7 +368,7 @@ MG_TEST_MAIN(durable_critique_core_check) {
     try {
         CritiqueLoopState reference;
         if (checkRecordsAndResume(reference) || checkInterruptedEqualsUninterrupted(reference) || checkUnlocatedRoundResumes(reference) ||
-            checkNoDuplicateAfterCrash(reference) ||
+            checkOldRuleRoundResumes(reference) || checkNoDuplicateAfterCrash(reference) ||
             checkStops() || checkTools(reference))
             return 1;
     } catch (const std::exception& e) {

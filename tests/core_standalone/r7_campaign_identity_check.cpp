@@ -86,6 +86,13 @@ MG_TEST_MAIN_ARGS(r7_campaign_identity_check, int argc, char** argv) {
         std::fprintf(stderr, "fixture invalid: %s\n", cfg.error().message.c_str());
         return 1;
     }
+    // MG-5404: the pins are from before the rule number for early first notes. The folder already holds the campaign without a number, as
+    // the base build stored it, so the run goes on by the old rule and must give the same ten outputs.
+    fs::create_directories(work, ec);
+    if (cfg.value().earlyNotes || !writeTextAtomic(pathToUtf8(work / "campaign.json"), evo::campaignToJson(cfg.value()).dump(1), false).ok()) {
+        std::fprintf(stderr, "cannot store the campaign without a rule number\n");
+        return 1;
+    }
     auto rep = evo::runCampaign(cfg.value(), pathToUtf8(work));
     if (!rep) {
         std::fprintf(stderr, "campaign failed: %s\n", rep.error().message.c_str());
