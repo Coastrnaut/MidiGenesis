@@ -588,7 +588,17 @@ int cmdTakeHistory(Ctx& c, const Args& a) {
 // ---------------- validate ----------------
 int cmdValidate(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
-    const SongForCheck song = openForCheck(a.positional[0]);
+    SongForCheck song = openForCheck(a.positional[0]);
+    std::vector<std::string> problems;
+    if (song.store) {
+        auto found = song.store->songProblems();  // MG-5015: every damage named, also when it stops a check
+        if (found.ok()) {
+            problems = std::move(found).take();
+        } else {  // not readable now, which says nothing about damage
+            song.error = found.error();
+            song.store.reset();
+        }
+    }
     const auto& store = song.store;
     if (!store) {
         // A missing directory or database is an I/O error; an existing database the engine cannot open is damaged.
@@ -629,10 +639,6 @@ int cmdValidate(Ctx& c, const Args& a) {
         if (found.empty()) return kExitOk;  // 0: nothing is wrong and nothing needs doing; --json says olderFormat
         return kExitValidation;
     }
-    std::vector<std::string> problems;
-    auto integrity = store->integrityProblems();
-    if (!integrity.ok()) problems.push_back(integrity.error().code + ": " + integrity.error().message);
-    else problems = integrity.value();
     // MG-1718: the provider audit hash chain (read-only; never repaired here).
     AuditChainReport chain;
     Result<AuditBuilds> builds = AuditBuilds{};
@@ -1357,7 +1363,7 @@ int cmdHealth(Ctx& c, const Args& a) {
     }
     std::optional<WorkspaceService> svc;
     if (store) {
-        auto p = store->integrityProblems();
+        auto p = store->songProblems();  // MG-5015
         if (!p.ok()) {
             facts.integrity = IntegrityState::Unknown;
             facts.problems.push_back(p.error().code + ": " + p.error().message);

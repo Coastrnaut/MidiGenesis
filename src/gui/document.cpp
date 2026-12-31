@@ -2185,7 +2185,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         }
         r.beforeUpgrade = store.value()->schemaPending();
         auto found = [&]() -> Result<std::vector<std::string>> {
-            if (!r.beforeUpgrade) return store.value()->integrityProblems();
+            if (!r.beforeUpgrade) return store.value()->songProblems();  // MG-5015
             // MG-4947: the whole check of an older song, its recorded upgrade steps included, before the upgrade.
             auto older = store.value()->olderFormat();
             if (older.ok()) return std::move(older.value().problems);

@@ -156,7 +156,12 @@ public:
     // Test only (see StatementHook). Pass an empty function to remove.
     void setStatementHookForTest(StatementHook hook);
     // integrity_check, foreign_key_check and a re-hash of every blob; empty when all are clean.
+    // Damage that stops a check makes it an error, also when the checks before it found something: backup, restore and
+    // the check before a write refuse then. To tell the person what is damaged, use songProblems().
     Result<std::vector<std::string>> integrityProblems() override;
+    // MG-5015: the same checks for a song of this program's format, but every damage is named: a check that damage stops is
+    // a finding, beside those made before it. Error only when the song could not be read now (busy, I/O, permission).
+    Result<std::vector<std::string>> songProblems();
     // MG-4049: true when this integrity-check-only open found a file that still needs its schema upgrade, or holds no
     // tables yet; integrityProblems() then reads tables the file may not have, and fileProblems() is the check to run.
     bool schemaPending() const;
