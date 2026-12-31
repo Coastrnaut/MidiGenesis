@@ -23,8 +23,8 @@ the parts that take at least a fifth of the estimate (at most three), or the lar
 Answered with documented, reversible defaults (no owner question needed).
 
 - Q: Where is the estimate asked for? → A: In the studio's archive export: a dry run gives the estimate, and a real
-  export also reports the estimate it made before writing beside the real size; the studio window shows it before the
-  save dialog (window slot)
+  export also reports the estimate it made before writing beside the real size; the studio window shows it in the
+  title of the save dialog, so no extra click is needed
 - Q: How are the archive's own records counted? → A: As one part, "Archive records", a fixed allowance plus a small
   share of the content, so the breakdown still sums exactly to the estimate
 - Q: Is the estimate kept anywhere? → A: No: it is worked out each time from the song and the export choices; nothing
@@ -54,7 +54,11 @@ first among the parts that dominate it.
 
 ### Edge Cases
 
-- Stored AI transcripts and refused or unaccepted drafts, which the archive leaves out, are not counted.
+- Stored AI transcripts and the texts of refused AI drafts, which the archive leaves out, are not counted. Every other stored draft,
+  also one that is in no version, is in the archive and is counted.
+- A refused AI draft that can't be read: the archive leaves it out, so the estimate does without it and the export runs as before.
+- The estimate can't be made for another reason: the answer says that the size could not be worked out, and why; the export decides by its
+  own checks.
 - The compact form (MG-3851): the estimate is the stored size and says the compact archive may be smaller.
 - No part reaches a fifth: the largest part alone is named as dominating.
 - Listening copies turned off: they are not counted.
@@ -70,8 +74,10 @@ first among the parts that dominate it.
   each attached file, and the archive's own records), largest first, whose sizes add up to the estimate.
 - **FR-003**: The estimate MUST name the parts that dominate it: those with at least a fifth of the estimate, at most
   three, largest first; or the largest part when none reaches a fifth.
-- **FR-004**: The estimate MUST count only what the archive will hold under the same choices (transcripts and drafts
-  left out, listening copies on or off, attached files).
+- **FR-004**: The estimate MUST count only what the archive will hold under the same choices (transcripts and refused
+  AI drafts left out, listening copies on or off, attached files).
+- **FR-006**: File > Export Portable Archive in the studio window MUST show the estimate's sentence before the person
+  chooses a file. When there is none, the save dialog comes all the same and the status line gives the reason.
 - **FR-005**: The export itself MUST be unchanged: same archive bytes, same written export manifest, same refusals.
 
 ### Key Entities
@@ -88,6 +94,6 @@ first among the parts that dominate it.
 
 - Song kinds: workspace songs (only they can be exported as an archive); a classic `.mgproj` song has no archive.
 - Offline; no provider calls or spend; no metric registry rows; no prompt or transcript content read.
-- The studio window's File > Export Portable Archive showing the estimate first is a studio window slot change.
+- `midigenesis_ws export DIR --out FILE.mgarchive` has no estimate; `studio export --format archive` has it.
 - Attached files: the studio's own archive export attaches none today, so there the stored content and listening
   copies make up the estimate (Scenario 2); attached files count wherever an export attaches them (Scenario 1).

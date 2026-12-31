@@ -10,3 +10,6 @@
 
 Other formats: no key. The written manifest and archive are unchanged. Refusals: those of the export (ws.archive.asset
 for an unreadable attached file).
+
+When the size could not be worked out: `"archive_estimate": {"error": "CODE", "text": "The size could not be worked out: ..."}`;
+the export runs or refuses by its own checks. The studio window shows `text` in the title of the save dialog.

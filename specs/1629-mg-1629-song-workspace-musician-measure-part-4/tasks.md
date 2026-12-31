@@ -3,7 +3,7 @@
 **CTest regex**: `^backlog\.cap_0227\.ac04_archive_size_estimate$`
 **Area regex**: `^(backlog\.cap_0227|core\.workspace_archive|core\.archive_|cli\.studio|backlog\.r8_184|workspace\.)`
 
-**Planted faults** (local, reverted before any commit; each must make the test fail):
+**Planted faults** (patches in closeout/plants-g3, not run without the owner's yes, decision 484):
 - `planted-no-breakdown`: `parts` left empty -> "breakdown sums to the estimate" fails.
 - `planted-drafts-counted`: kind "draft" kept with local drafts excluded -> fixture (c) shows a "draft" part.
 - `planted-asset-ignored`: attached files not counted -> the 2 MiB fixture misses the 25% bound and names no asset.
@@ -50,15 +50,15 @@ same request: within 25%, parts sum to the estimate, the asset is dominant first
   `add_test(NAME backlog.cap_0227.ac04_archive_size_estimate ...)`, PASS_REGULAR_EXPRESSION "archive_estimate_check: OK",
   TIMEOUT 300, the same ENVIRONMENT as workspace.rescue_procedure (QT_QPA_PLATFORM=offscreen)
 
-## Phase 3: Split for the studio window slot (not built here)
+## Phase 3: The studio window (FR-006)
 
-- [ ] T007 [US1] (split) src/gui/mainwindow.cpp:902 File > Export Portable Archive: show `archiveEstimateText` before the
-  save dialog
+- [ ] T007 [US1] src/gui/document.{h,cpp} `archiveSizeText()`; src/gui/mainwindow.cpp File > Export Portable Archive: the
+  sentence in the title of the save dialog; tests/gui/test_mg1629_archive_size.cpp: the title, and a song without an estimate
 
 ## Phase 4: Polish
 
 - [ ] T008 Calibrate `kArchiveRecordsBaseBytes` once from fixture (a) and document the measured value in the header
-- [ ] T009 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
+- [ ] T009 Run the CTest regex and the area regex through the test token
 - [ ] T010 Report
 
 ## Dependencies

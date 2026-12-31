@@ -37,6 +37,13 @@ add_test(NAME workspace.rescue_procedure COMMAND mg_qt_tests mg3070_rescue_proce
 add_test(NAME workspace.rescue_procedure_planted COMMAND mg_qt_tests mg3070_rescue_procedure "${PROJECT_SOURCE_DIR}/docs/architecture/README.md" --plants)
 set_tests_properties(workspace.rescue_procedure_planted PROPERTIES PASS_REGULAR_EXPRESSION "mg3070_rescue_procedure: planted OK" TIMEOUT 600 ENVIRONMENT
     "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+# MG-1629 (CAP-0227 AC-4): the size of the archive before it is made, on real songs (the window: gui test mg1629_archive_size).
+mg_test_program(mg_qt_tests archive_estimate_check workspace_qt/archive_estimate_check.cpp)
+target_link_libraries(archive_estimate_check PRIVATE mg_ws_cli mg_core mg_workspace_qt Qt6::Core Qt6::Sql)
+mg_apply_flags(archive_estimate_check)
+add_test(NAME backlog.cap_0227.ac04_archive_size_estimate COMMAND mg_qt_tests archive_estimate_check)
+set_tests_properties(backlog.cap_0227.ac04_archive_size_estimate PROPERTIES PASS_REGULAR_EXPRESSION "archive_estimate_check: OK" TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-323 FR-005: the song store never puts a value into SQL text.
 add_test(NAME workspace.sql_values_bound COMMAND ${CMAKE_COMMAND} "-DSOURCES=${PROJECT_SOURCE_DIR}/src/workspace_qt"
          -P "${PROJECT_SOURCE_DIR}/tests/workspace_qt/sql_values_bound.cmake")
