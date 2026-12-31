@@ -23,6 +23,7 @@
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/qt/transport_counters.h"
+#include "midigenesis/qt/usersettings.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "quick_start_wizard.h"
 
@@ -192,6 +193,183 @@ private slots:
             if (qobject_cast<QLabel*>(c) || c->objectName() == QStringLiteral("quickStartWizard")) continue;
             QVERIFY2(c->focusPolicy() & Qt::TabFocus, qPrintable(c->objectName()));
         }
+    }
+
+    // MG-4498: the window's own draft in the settings. The key is made up; the settings are a temporary INI file.
+    void pastedKeyNeverReachesTheSettings() {
+        const QString key = QStringLiteral("sk-ant-fake0123456789");
+        enum class Where { Title, Prompt, Mood, Instruments, Constraints, Location };
+        for (const Where where : {Where::Title, Where::Prompt, Where::Mood, Where::Instruments, Where::Constraints, Where::Location}) {
+            QTemporaryDir cfg, songs;
+            const QString ini = cfg.filePath("s.ini");
+            QSettings settings(ini, QSettings::IniFormat);
+            auto onDisk = [&] {
+                settings.sync();
+                QFile f(ini);
+                return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+            };
+            StudioDocument doc;
+            QuickStartWizard w(&doc, settings, registry());
+            w.show();
+            fill(w, songs.path());
+            auto* note = child<QLabel>(w, "quickStartKeyNote");
+            QVERIFY(!note->isVisible());
+            QVERIFY(w.next());  // keeps a draft without a key
+            w.back();
+            const QString before = settings.value(QuickStartWizard::settingsKey()).toString();
+            QVERIFY(before.contains(QStringLiteral("A bright acoustic morning song")));
+            if (where == Where::Location) QVERIFY(w.next() && w.next());  // to the page with the field
+            QObject* field = nullptr;
+            switch (where) {
+                case Where::Location: field = child<QLineEdit>(w, "quickStartParent"); break;
+                case Where::Title: field = child<QLineEdit>(w, "quickStartTitle"); break;
+                case Where::Prompt: field = child<QPlainTextEdit>(w, "briefPrompt"); break;
+                case Where::Mood: field = child<QLineEdit>(w, "briefMood"); break;
+                case Where::Instruments: field = child<QPlainTextEdit>(w, "briefInstruments"); break;
+                case Where::Constraints: field = child<QPlainTextEdit>(w, "briefConstraints"); break;
+            }
+            const QString typed = where == Where::Prompt ? QStringLiteral("a slow song ") + key : where == Where::Location ? songs.path() + QLatin1Char('/') + key : key;
+            if (auto* line = qobject_cast<QLineEdit*>(field)) line->setText(typed);
+            else qobject_cast<QPlainTextEdit*>(field)->setPlainText(typed);
+            auto clean = [&] { return settings.value(QuickStartWizard::settingsKey()).toString() == before && !onDisk().contains("sk-ant"); };
+            QVERIFY2(note->isVisible() && note->text().contains(QStringLiteral("cannot be kept")) && !note->text().contains(key), "the window says it");
+            QVERIFY(!w.next());  // Next refuses, and keeps nothing
+            QVERIFY(!w.statusText().contains(key));
+            QVERIFY2(clean(), "after Next");
+            w.back();
+            QVERIFY2(clean(), "after Back");
+            QVERIFY(!w.createSong());
+            QVERIFY2(clean(), "after Create");
+            w.close();
+            QVERIFY2(clean(), "after closing");
+            w.cancelWizard();
+            QVERIFY2(clean(), "after Cancel");
+            QCOMPARE(entries(songs.path()), 0);  // no folder is named after the key
+            // without the key the draft is kept again and the note goes
+            if (auto* line = qobject_cast<QLineEdit*>(field)) line->setText(QStringLiteral("quiet"));
+            else qobject_cast<QPlainTextEdit*>(field)->setPlainText(QStringLiteral("quiet"));
+            QVERIFY(note->isHidden());
+            w.cancelWizard();
+            QVERIFY(settings.value(QuickStartWizard::settingsKey()).toString().contains(QStringLiteral("quiet")));
+        }
+    }
+
+    // A key typed on the first page is still refused at the last step.
+    void createRefusesAKeyThatCameLate() {
+        QTemporaryDir cfg, songs;
+        QSettings settings(cfg.filePath("s.ini"), QSettings::IniFormat);
+        StudioDocument doc;
+        QuickStartWizard w(&doc, settings, registry());
+        fill(w, songs.path());
+        QVERIFY(w.next() && w.next() && w.next());
+        const QString before = settings.value(QuickStartWizard::settingsKey()).toString();
+        child<QLineEdit>(w, "quickStartTitle")->setText(QStringLiteral("sk-ant-fake0123456789"));
+        QVERIFY(!w.createSong());
+        QVERIFY2(w.statusText().contains(QStringLiteral("access key")), qPrintable(w.statusText()));
+        QCOMPARE(entries(songs.path()), 0);
+        QCOMPARE(settings.value(QuickStartWizard::settingsKey()).toString(), before);
+    }
+
+    // Of what an earlier version kept only the key leaves the settings, at the first reading, readable or not.
+    void aKeyKeptEarlierIsRemoved() {
+        composer::QuickStartDraft d;
+        d.title = "Kept";
+        const QString key = QStringLiteral("sk-ant-fake0123456789");
+        d.brief.prompt = "a slow song\n" + key.toStdString();
+        d.provider = ai::referenceTo(ai::offlineProviderProfile());
+        const QString old = QString::fromStdString(composer::quickStartToText(d));
+        for (const bool readable : {true, false}) {
+            QTemporaryDir cfg;
+            const QString ini = cfg.filePath("s.ini");
+            QSettings settings(ini, QSettings::IniFormat);
+            settings.setValue(QuickStartWizard::settingsKey(), readable ? old : old.chopped(1));
+            settings.setValue(QStringLiteral("other/setting"), 7);
+            settings.sync();
+            StudioDocument doc;
+            QuickStartWizard w(&doc, settings, registry());
+            const QString kept = settings.value(QuickStartWizard::settingsKey()).toString();
+            QVERIFY2(kept.contains(QStringLiteral("a slow song\\n[secret]")) && kept.contains(QStringLiteral("\"Kept\"")), qPrintable(kept));
+            QCOMPARE(kept.size(), (readable ? old : old.chopped(1)).size() - key.size() + 8);  // nothing else went
+            QCOMPARE(settings.value(QStringLiteral("other/setting")).toInt(), 7);
+            QFile f(ini);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QVERIFY(!f.readAll().contains("sk-ant"));
+            auto* note = child<QLabel>(w, "quickStartKeyNote");
+            QVERIFY(note->isHidden());  // no key is left, so the draft can be kept
+            if (!readable) QVERIFY2(w.statusText().contains(QStringLiteral("could not be read")), qPrintable(w.statusText()));
+            QVERIFY(!w.statusText().contains(QStringLiteral("could not be removed")));
+            QVERIFY(!w.statusText().contains(QStringLiteral("sk-ant")));
+            QCOMPARE(w.draft().brief.prompt, readable ? std::string("a slow song\n[secret]") : std::string());
+            w.cancelWizard();
+            QVERIFY(!settings.value(QuickStartWizard::settingsKey()).toString().contains(QStringLiteral("sk-ant")));
+            if (readable) QVERIFY(settings.value(QuickStartWizard::settingsKey()).toString().contains(QStringLiteral("a slow song")));
+        }
+    }
+
+    // The settings can't be written: the old key is still in the file, and the window says that and nothing else about it.
+    void aKeyThatCannotBeRemovedIsSaid() {
+        composer::QuickStartDraft d;
+        d.title = "Kept";
+        d.brief.prompt = "a slow song sk-ant-fake0123456789";  // made up
+        d.provider = ai::referenceTo(ai::offlineProviderProfile());
+        const QString old = QString::fromStdString(composer::quickStartToText(d));
+        for (const bool readable : {true, false}) {
+            QTemporaryDir cfg;
+            const QString ini = cfg.filePath("s.ini");
+            {
+                QSettings first(ini, QSettings::IniFormat);
+                first.setValue(QuickStartWizard::settingsKey(), readable ? old : old.chopped(1));
+            }
+            QVERIFY(QFile::setPermissions(ini, QFile::ReadOwner | QFile::ReadUser));
+            if (QFile probe(ini); probe.open(QIODevice::ReadWrite)) QSKIP("this account can write a read-only file");
+            {
+                QSettings settings(ini, QSettings::IniFormat);
+                StudioDocument doc;
+                QuickStartWizard w(&doc, settings, registry());
+                QFile f(ini);
+                QVERIFY(f.open(QIODevice::ReadOnly));
+                QVERIFY(f.readAll().contains("sk-ant"));  // control: it is still there
+                const QString said = w.statusText();
+                QVERIFY2(said.contains(QStringLiteral("could not be removed")) && said.contains(QStringLiteral("s.ini")), qPrintable(said));
+                QVERIFY2(!said.contains(QStringLiteral("was removed")) && !said.contains(QStringLiteral("sk-ant")), qPrintable(said));
+                QCOMPARE(said.contains(QStringLiteral("could not be read")), !readable);
+                QCOMPARE(w.draft().brief.prompt, readable ? std::string("a slow song [secret]") : std::string());
+            }
+            QVERIFY(QFile::setPermissions(ini, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser));  // for the clean-up
+        }
+    }
+
+    // A damaged settings file that can't be written: the program works on a temporary copy. The key leaves the copy only, so the
+    // window must name the damaged file, although no store reports an error.
+    void aKeyBehindATemporaryCopyIsSaid() {
+        composer::QuickStartDraft d;
+        d.title = "Kept";
+        d.brief.prompt = "a slow song sk-ant-fake0123456789";  // made up
+        d.provider = ai::referenceTo(ai::offlineProviderProfile());
+        QTemporaryDir cfg;
+        const QString ini = cfg.filePath("s.ini");
+        {
+            QSettings first(ini, QSettings::IniFormat);
+            first.setValue(QuickStartWizard::settingsKey(), QString::fromStdString(composer::quickStartToText(d)));
+        }
+        {
+            QFile f(ini);
+            QVERIFY(f.open(QIODevice::Append));
+            f.write("a line that cannot be read\n");
+        }
+        QVERIFY(QFile::setPermissions(ini, QFile::ReadOwner | QFile::ReadUser));
+        if (QFile probe(ini); probe.open(QIODevice::ReadWrite)) QSKIP("this account can write a read-only file");
+        {
+            const auto settings = mg::qt::openUserSettings(ini);
+            QCOMPARE(QFileInfo(mg::qt::damagedFileBehind(*settings)), QFileInfo(ini));  // control: a temporary copy stands in
+            StudioDocument doc;
+            QuickStartWizard w(&doc, *settings, registry());
+            QCOMPARE(settings->status(), QSettings::NoError);
+            QFile f(ini);
+            QVERIFY(f.open(QIODevice::ReadOnly) && f.readAll().contains("sk-ant"));  // control: the key is still there
+            QVERIFY2(w.statusText().contains(QStringLiteral("could not be removed")) && w.statusText().contains(QStringLiteral("s.ini")), qPrintable(w.statusText()));
+        }
+        QVERIFY(QFile::setPermissions(ini, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser));
     }
 
     void planningSkippedKeepsSong() {

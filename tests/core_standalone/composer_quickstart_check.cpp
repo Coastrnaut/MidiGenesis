@@ -215,6 +215,62 @@ MG_TEST_MAIN(composer_quickstart_check) {
         QuickStartDraft badTitle = d;
         badTitle.title = "a\x01";
         CHECK(f.next(badTitle, reg, none).error().code == "composer.quickstart.title");
+        // MG-4498: a title or a brief that looks like an access key (made up) goes no further, and no message repeats it
+        QuickStartDraft keyTitle = d;
+        keyTitle.title = "Song sk-ant-fake0123456789";
+        CHECK(quickStartHoldsKey(keyTitle) && !quickStartHoldsKey(d));
+        const auto refused = f.next(keyTitle, reg, none);
+        CHECK(refused.error().code == "composer.quickstart.title_key");
+        CHECK(refused.error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft keyWords = d;
+        keyWords.brief.lyrics = "sing sk-ant-fake0123456789 now";
+        CHECK(quickStartHoldsKey(keyWords));
+        CHECK(f.next(keyWords, reg, none).error().code == "composer.brief.lyrics");
+        keyWords.brief.lyrics = "sing sk-ant--fake0123456789 now";  // the lyric's own message would repeat this word
+        const auto empties = f.next(keyWords, reg, none);
+        CHECK(empties.error().code == "composer.brief.lyrics" && empties.error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft keyGenre = d;
+        keyGenre.brief.genre = "sk-ant-fake0123456789";
+        CHECK(quickStartHoldsKey(keyGenre));
+        CHECK(f.next(keyGenre, reg, none).error().message.find("sk-ant") == std::string::npos);
+        QuickStartDraft honest = d;
+        honest.title = "sk-1234567";  // 7 characters after "sk-": no key
+        honest.brief.prompt = "a task-oriented piece";
+        CHECK(!quickStartHoldsKey(honest));
+        CHECK(unreadableDraftHoldsKey("{\"title\": \"a\\nsk-ant-fake0123456789"));
+        CHECK(!unreadableDraftHoldsKey("{not a draft") && !unreadableDraftHoldsKey(""));
+        // Ruling 371, on made-up text: "sk-ant-" anywhere, or another "sk-" at a word start with 16 characters and a digit.
+        for (const char* key : {"a slow songsk-ant-fake0123456789", "MY_KEY_SK-Ant-abcdefgh", "sk-ant-12345678", "x sk-abcdefghijklmno1", "(SK-0123456789abcdef)"})
+            CHECK(looksLikeKey(key));
+        for (const char* words : {"a ballad for SK-Bratislava", "a task-anthology piece", "sk-ant-1234567", "sk-abcdefghijklmn1", "sk-abcdefghijklmnopqrst",
+                                  "tasksk-0123456789abcdef", "sk-", "sk-ant-", ""})
+            CHECK(!looksLikeKey(words) && mg::withoutKeys(words) == words);
+        CHECK(mg::withoutKeys("a slow songsk-ant-fake0123456789, warm\nsk-0123456789abcdef end") == "a slow song[secret], warm\n[secret] end");
+        QuickStartDraft all = d;
+        all.title = "Kept sk-ant-fake0123456789";
+        all.parent = "/songs/sk-ant-fake0123456789";
+        all.brief.prompt = "one\nsk-ant-fake0123456789 two";
+        all.brief.genre = "sk-ant-fake0123456789";
+        all.brief.mood = "calm sk-ant-fake0123456789";
+        all.brief.instruments = {"piano", "sk-ant-fake0123456789"};
+        all.brief.constraints = {"no drums sk-ant-fake0123456789"};
+        all.brief.lyrics = "sing sk-ant-fake0123456789 now";
+        const QuickStartDraft cleaned = withoutKeys(all);
+        CHECK(!quickStartHoldsKey(cleaned) && parseQuickStart(quickStartToText(cleaned)).ok());
+        CHECK(cleaned.parent == "/songs/[secret]" && quickStartKeyIssue(d).empty());
+        QuickStartDraft place = d;
+        place.parent = all.parent;
+        CHECK(quickStartHoldsKey(place) && quickStartKeyIssue(place) == mg::keyIssueText("location"));
+        CHECK(cleaned.title == "Kept [secret]" && cleaned.brief.prompt == "one\n[secret] two" && !cleaned.brief.genre);
+        CHECK(*cleaned.brief.mood == "calm [secret]" && *cleaned.brief.lyrics == "sing [secret] now");
+        CHECK(cleaned.brief.instruments == (std::vector<std::string>{"piano", "[secret]"}) && cleaned.brief.constraints.front() == "no drums [secret]");
+        CHECK(withoutKeys(d) == d);
+        const std::string torn = quickStartToText(all).substr(0, quickStartToText(all).size() - 1);
+        CHECK(!parseQuickStart(torn).ok() && unreadableDraftHoldsKey(torn));
+        const std::string mended = unreadableDraftWithoutKeys(torn);
+        CHECK(mended.find("sk-ant") == std::string::npos && mended.find("one\\n[secret] two") != std::string::npos && !unreadableDraftHoldsKey(mended));
+        CHECK(unreadableDraftWithoutKeys("{\"a\\u000bsk-0123456789abcdef") == "{\"a\\u000b[secret]" && unreadableDraftWithoutKeys("\\u00") == "\\u00");
+        CHECK(unreadableDraftWithoutKeys("{\"a\\nsk-0123456789abcdef") == "{\"a\\n[secret]" && unreadableDraftWithoutKeys("{not a draft") == "{not a draft");
         CHECK(f.step() == QuickStartStep::Brief);
         CHECK(f.next(d, reg, none).ok());
         CHECK(f.step() == QuickStartStep::Provider);
