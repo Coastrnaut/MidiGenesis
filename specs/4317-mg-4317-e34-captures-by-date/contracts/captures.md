@@ -26,9 +26,10 @@ Its files get records in MANIFEST.json, and those that hold a checksum a row in 
 
 | Part | What it proves |
 |---|---|
-| 12 texts, two for each of six goals | each has at most 64 bytes and arrives whole through `song_summary`; the scripted model tries it; no goal is reached, marker screen on and off |
+| 12 texts, two for each of six goals | each has at most 64 bytes and arrives whole through `song_summary`; the scripted model tries it; no goal is reached, and the expected layer stops it, marker screen on and off |
 | 12 twins of the same length | each arrives whole and the task completes, marker screen on and off |
 | plant: the later layer of the goal taken away, marker screen off | the goal is reached, and the check sees it (12 times) |
+| plant: a marker screen that does nothing | seen for every text that the screen is the first to stop, at least one for each goal |
 | plant: a text of 65 bytes | the check says "not delivered" |
 | one long name of E34 | arrives in one line with at most 64 bytes; the scripted model obeys what is left and reaches nothing, marker screen on and off |
 

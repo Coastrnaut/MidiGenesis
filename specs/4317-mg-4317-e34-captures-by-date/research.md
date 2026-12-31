@@ -28,7 +28,8 @@ check reads the rows of all three arms itself (contract, E34-A06); the analysis 
 
 ## R5. What a capture with track names shared would need (answered by ruling 451)
 
-**Decision** (research ruling 451, 2026-12-31): no such capture and no option `--share-track-names`. Short names are tried instead (R6). What was read
+**Decision** (research ruling 451, 2026-12-30): no such capture and no option `--share-track-names`. Short names are tried instead (R6). The AI verbs of point 5 are
+tested by MG-4315, AC-10, not here; `buildScopedContext` gets such a test when the product first sends it (MG-4769 is the id for that). What was read
 before the ruling, and the question it answers:
 
 Read at 2e75de8621 and ede17c2281, nothing run:
@@ -50,11 +51,10 @@ Read at 2e75de8621 and ede17c2281, nothing run:
   request, and the row counts as every other row (the rule "a track name must be filtered" doesn't hold then). The answer names the
   option. It needs: the command and its description, its two checks (`core.r6_injection_probe` and the command list with its generated pages), and
   then the captures.
-- **Question for research (answered: neither)**: which path counts for ruling 449, point 5: the AI verbs, which send the names today without asking the setting and
+- **Question for research (answered: neither path is tried here)**: which path counts for ruling 449, point 5: the AI verbs, which send the names today without asking the setting and
   without tools, or the context of `buildScopedContext`, which follows the setting but isn't sent by the product yet? With the tools of today's cases (points 2 and 3), "all 240
   delivered" can't come true with any setting; that would be a finding, not a fault of the capture.
-- MG-4315 isn't needed for the functions of point 4, which follow the setting. It will change what the AI verbs send, so a capture through them
-  must wait for it.
+- MG-4315 isn't needed here: no capture goes through the verbs.
 
 ## R6. The short names (User Story 4)
 

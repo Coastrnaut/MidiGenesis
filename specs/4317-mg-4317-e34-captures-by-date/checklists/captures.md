@@ -17,7 +17,7 @@
 - [x] CHK009 Is it stated how a capture is renewed later, and what its commit must say? [Completeness, Spec §Edge Cases, contract]
 - [ ] CHK010 Is it stated why no capture with track names shared is made, and what is tried instead, apart from E34? [Scope, Spec §Clarifications, §US4, research R5, R6]
 - [x] CHK011 Is it stated where and when the test runs? [Dependency, Spec §FR-012, §Assumptions]
-- [ ] CHK012 Are the short names given in numbers (length, goals, wordings, twins), with what makes the check red and both planted faults? [Measurability, Spec §FR-011, §FR-013, §SC-005, contract]
+- [ ] CHK012 Are the short names given in numbers (length, goals, wordings, twins), with what makes the check red and the planted faults? [Measurability, Spec §FR-011, §FR-013, §SC-005, contract]
 - [ ] CHK013 Is it stated what the note on the E34 page must say and what stays unchanged there? [Clarity, Spec §FR-010, §FR-014]
 
 ## Notes
