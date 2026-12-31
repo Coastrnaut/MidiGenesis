@@ -19,6 +19,15 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Which parts are "missing"? → A: The parts that were not written because of the cancel (recorded as cancelled); parts refused for other reasons (conflict, failed) are not part of the cancel's missing list and keep their own outcome (FR-003).
 - Q: Does "complete section" count parts refused for other reasons? → A: No: a section with any part not merged is not complete, whatever the reason, as in the time stop (FR-003).
 
+### Session 2026-12-31 (checked against today's code while taking the feature over)
+
+- Q: Does a part that was already sent still get its repair after the cancel? → A: Yes: it was paid for, and without the repair
+  it could be lost. It finishes with the repairs it is allowed; nothing new starts (FR-001).
+- Q: Parts are written on several threads: who asks the cancel check? → A: One at a time, and never again once it has answered
+  yes (FR-001).
+- Q: Can a person cancel with this? → A: Not yet: nothing sets the check. The way in needs an MG id of its own (proposed as
+  `compose-cancel-way-in`): the command, the tool and the studio window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cancel a compose and keep what is playable (Priority: P1)
@@ -59,7 +68,7 @@ a planted report that leaves one out or lists a written part is rejected.
 
 - A cancel after the last part is written: the compose is complete and no cancel stop record is made. The cancel check is also asked once before the review stage starts; a cancel there skips the review with the note "the review stage did not run: the compose was cancelled". The review itself is a local, offline loop with no provider call and runs to its end once started.
 - A cancel and a time limit both reached: before each part the cancel is asked first, then the time limit; each part not written is listed once, under the stop that refused it, and both stop records appear when both refused parts (the review note names the time limit when a time stop exists, as now).
-- A part already in flight when the cancel arrives finishes and is kept or refused by the usual checks; nothing is resent.
+- A part already in flight when the cancel arrives finishes, with its repairs, and is kept or refused by the usual checks; an uncertain request is not resent.
 - Reports of composes that were not cancelled, including time stops, keep their exact bytes.
 - The main version never changes; only the drafts hold the kept parts, and the person approves as now.
 
@@ -67,9 +76,9 @@ a planted report that leaves one out or lists a written part is rejected.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): The compose MUST accept a cancel check from its caller, asked before every part starts, and, once it is requested, start no further part; parts not started are recorded as cancelled.
+- **FR-001** (AC-1): The compose MUST accept a cancel check from its caller, asked before every part starts, and, once it is requested, start no further part; parts not started are recorded as cancelled. The check is asked by one thread at a time and not again after it answered yes. A part already sent finishes, with the repairs it is allowed.
 - **FR-002** (AC-1): Every part written before the cancel MUST stay on the drafts; the final draft is the last merged draft.
-- **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel: section, track, first and last bar, stage, key) in plan order.
+- **FR-003** (AC-1): The report MUST record a cancel stop: a message naming the cancel, the complete sections (every part written or nothing to write) ascending, the last playable section (the highest complete section, absent when none), and the missing coverage (each part not written because of the cancel, and none that wasn't asked for because the AI service declined a request: section, track, first and last bar, stage, key) in plan order.
 - **FR-004**: After a cancel that stopped parts the review stage MUST NOT run (a cancel asked before the review starts skips it) and the report MUST say it was skipped because of the cancel; no request is resent.
 - **FR-005**: Reports without a cancel (normal, time-stopped) MUST keep their exact bytes; the cancel stop appears in the report's data only when a cancel stopped the compose.
 
@@ -84,9 +93,10 @@ a planted report that leaves one out or lists a written part is rejected.
 
 - **SC-001**: In a planted compose cancelled after sections 1 and 2 and part of 3, the report names section 2 as last playable and the draft holds exactly the written parts (test `backlog.mg_3028.ac01_cancel_keeps_last_playable_section`).
 - **SC-002**: The missing list equals the unwritten parts exactly, and the review stage did not run (test `backlog.mg_3028.ac01_cancel_lists_missing_coverage`).
+- **SC-004**: With a scripted provider, a part whose first answer is unreadable when the cancel comes is repaired and kept, and no other part is asked; with four workers no part listed as missing was ever asked, every other part was, and the check is never asked twice at once or after its yes (test `backlog.mg_3028.ac01_cancel_lets_sent_parts_finish`).
 - **SC-003**: Planted false reports (a wrong last playable section, a missing part left out, a written part listed as missing) are rejected in 3 of 3, and the time-stop test still passes unchanged (test `backlog.mg_3028.ac01_planted_cancel_record_rejected`).
 
 ## Assumptions
 
 - "Playable" means complete as the time stop (MG-1631) defines it; the cancel record uses the same rule and the same missing-part shape.
-- The caller (CLI, MCP, studio) passes the cancel request; wiring a cancel button in the studio window is outside this feature.
+- The caller (CLI, MCP, studio) passes the cancel request; wiring it is outside this feature (`compose-cancel-way-in`, id to come).

@@ -7,9 +7,10 @@
 Mirror the MG-1631 time stop for a person's cancel in the full song workflow
 (include/midigenesis/orchestration/full_song_workflow.h, src/orchestration/full_song_workflow.cpp). A new option
 `FullSongOptions::cancelRequested` (`std::function<bool()>`, empty = never) is asked in the existing per-job start wrapper
-(~line 707) before the time check; when it answers true the wrapper calls `shared.cancel()` and returns
+(~line 707) before the time check; when it answers true the wrapper returns
 `orch.parallel.cancelled`, which the batch already maps to `JobOutcome::Cancelled`, so the part writes nothing and every later
-part is refused the same way (SharedBudget::reserve refuses after cancel). After the stages, beside the time-stop block
+part is refused the same way (`CancelCheck` asks one thread at a time and keeps the yes). The shared budget is not cancelled, so
+that a part already sent can finish with its repairs. After the stages, beside the time-stop block
 (~line 738), a `CancelStop` (same shape as `TimeStop`) is built when any window is Cancelled: complete sections, last playable
 section, and the cancelled windows as `RemainingWindow`s in plan order. The review stage is skipped with
 `critiqueStop = "skipped_cancel"` unless a time stop already set `skipped_time_stop`. `cancelRequested` is also asked once before the review stage (DurableCritiqueLoop, local and offline, unchanged); on true the review is skipped with `skipped_cancel` and no cancel stop record is made when every part was written. `toJson` writes `cancel_stop` only when
@@ -55,7 +56,7 @@ tests/workspace/CMakeLists.txt                           # backlog.mg_3028.* reg
 
 ## Splits
 
-None. CLI, MCP and studio wiring of a cancel control are outside this feature (spec Assumptions).
+`compose-cancel-way-in` (MG id to come): the command, the tool and the studio window that let a person cancel.
 
 ## Complexity Tracking
 

@@ -4,7 +4,7 @@
 
 **Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3028\.` (also rerun `^backlog\.cap_0228\.ac02` and `^core\.full_song_standalone$` unchanged)
 
-**Splits**: none.
+**Splits**: `compose-cancel-way-in` (MG id to come): nothing sets the check yet.
 
 ## Phase 1: Setup
 
@@ -18,7 +18,7 @@
 
 **Independent test**: `backlog.mg_3028.ac01_cancel_keeps_last_playable_section`.
 
-- [ ] T003 [US1] In src/orchestration/full_song_workflow.cpp extend the per-job start wrapper: capture `options.cancelRequested`; first, if it is set and (`shared.cancelled()` or it returns true), call `shared.cancel()` and return `Error{"orch.parallel.cancelled", "the compose was cancelled before this part started"}`; then the existing time check unchanged
+- [ ] T003 [US1] In src/orchestration/full_song_workflow.cpp extend the per-job start wrapper: capture `options.cancelRequested`; first, if it is set and has answered true (`CancelCheck`: one thread at a time, the yes is kept), return `Error{"orch.parallel.cancelled", "the compose was cancelled before this part started"}`; then the existing time check unchanged
 - [ ] T004 [US1] After the stages, beside the MG-1631 block, build `CancelStop` when any window's outcome is `JobOutcome::Cancelled`: complete sections by the time-stop rule (every window Merged or Analysis), `lastCompleteSection` = the last of them (absent when none), `remaining` = the Cancelled windows in plan order with the same stage naming, message "the compose was cancelled; it stopped before the next part"
 - [ ] T005 [US1] Review: when `report.timeStop` is set keep today's skip; else when `report.cancelStop` is set, or `cancelRequested` is set and returns true once before the review starts, set `critiqueStop = kCancelStopCritique`, detail "the review stage did not run: the compose was cancelled" and report the review progress as skipped exactly as the time-stop branch does; otherwise run the review unchanged
 - [ ] T006 [US1] In `FullSongReport::toJson` write `cancel_stop` (message, complete_sections, last_complete_section or null, remaining[] with the time_stop keys) only when `cancelStop` is set
@@ -29,6 +29,8 @@
 **Independent test**: `backlog.mg_3028.ac01_cancel_lists_missing_coverage`.
 
 - [ ] T008 [US2] Mode `missing` in tests/core_standalone/cancel_stop_check.cpp: `remaining` equals exactly the Cancelled windows (section, track, bars, stage, key) in plan order and contains no Merged window; critiqueStop == "skipped_cancel"; a run with no callback yields a report whose toJson equals the uncancelled baseline byte for byte; print `cancel_stop_check: OK missing`
+
+- [ ] T013 [US2] Mode `sent` (scripted provider of tests/orchestration/song_outcome): the cancel comes while an unreadable answer is on its way: its repair is sent and kept, nothing else is asked; four workers: no missing part was asked, every other one was, the check is asked by one thread at a time and never after its yes. Registered as `backlog.mg_3028.ac01_cancel_lets_sent_parts_finish`
 
 ## Phase 5: Planted rejection
 
