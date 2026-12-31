@@ -55,6 +55,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/renamed_parts.h"
 #include "midigenesis/mgl/phrase_ends.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/scaffold.h"
@@ -87,7 +88,8 @@ int usage(const std::string& why = {}) {
                  "      [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]\n"
                  "      --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;\n"
                  "      with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended\n"
-                 "      [--seed-keys name|position] --seed-keys position keeps a part's notes when it is renamed (default name)\n"
+                 "      [--seed-keys name|position] --seed-keys position keeps the notes when a part is renamed, not when parts are added\n"
+                 "      in front, removed or moved (default name)\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
                  "      --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
@@ -773,17 +775,13 @@ int cmdCompile(const Args& a) {
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
-    if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160: a renamed part draws its engine notes again; say so first
-        const auto inBase = [&](const std::string& name) {
-            return std::any_of(base->tracks.begin(), base->tracks.end(), [&](const Track& t) { return t.name == name; });
-        };
-        for (std::size_t i = 0; i < doc->tracks.size() && i < base->tracks.size(); ++i) {
-            const std::string& now = doc->tracks[i].name;
-            const std::string& was = base->tracks[i].name;
-            if (now != was && !inBase(now))
-                std::cerr << "warning: [mgl.compile.part_renamed] part " << (i + 1) << " is " << now << " here but " << was
-                          << " in the base song; its engine notes are drawn again (renamed or replaced). Compile with --seed-keys"
-                             " position from the first compile to keep notes across renames.\n";
+    if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160, MG-5373: a renamed part draws its engine notes again; say so first
+        if (const auto parts = mgl::renamedParts(*base, *doc); !parts.empty()) {
+            const std::string added = mgl::joinedNames(parts.added);
+            std::cerr << "warning: [mgl.compile.part_renamed] renamed or replaced: the base song has " << mgl::joinedNames(parts.missing)
+                      << ", this plan has " << added << " instead; the engine notes of " << added
+                      << " are drawn again. --seed-keys position, used from the first compile on, keeps the notes when a part is renamed, not when"
+                         " parts are added in front, removed or moved.\n";
         }
     }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
