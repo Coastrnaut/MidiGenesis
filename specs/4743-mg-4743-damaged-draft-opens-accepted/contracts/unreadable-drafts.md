@@ -40,7 +40,7 @@ The recovery check (`scanRecovery`) lists "the saved drafts could not be checked
 | When | Warning | Status line |
 |---|---|---|
 | a song is opened | the damaged drafts of the whole song and the unreadable ones of the branch in front | the words for the status line, after what stands there |
-| the look at the text fails, at an opening or a switch | the sentence of `uncheckedDraftsText` | its few words |
+| the look at the text fails, at an opening or a switch | the sentence of `uncheckedDraftsText`, once for each branch since the opening | its few words, each time |
 | another branch is shown | only those that no warning has named since the opening | the words for the drafts of that branch |
 
 ## Damage report

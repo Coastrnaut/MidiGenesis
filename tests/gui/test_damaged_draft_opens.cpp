@@ -443,6 +443,9 @@ private slots:
             QCOMPARE(timeOf(song, text, true), broken);
             QVERIFY(w.switchBranchInteractive("main"));
             QCOMPARE(w.mglEditor()->planText(), QStringLiteral("main text"));
+            QVERIFY(w.switchBranchInteractive("alt"));  // again: the status line says it, the list of notices has it already
+            QTRY_VERIFY2(status(w).contains(QStringLiteral("The saved drafts of this branch could not be checked.")), qPrintable(status(w)));
+            QCOMPARE(notChecked(w).size(), 1);
             close(w);
         }
         QVERIFY(draftBytes(song, text) == bytes);
