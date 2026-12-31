@@ -108,6 +108,7 @@ bool only(const QStringList& owners, const QString& who) { return !owners.isEmpt
 class TestMg5429OtherAccount : public QObject {
     Q_OBJECT
 private slots:
+    void comingBackIsNoYes();
     void onlyTheComparedKeyIsSent();
     void planAsksForAnotherAccount();
     void startGenerationAsksForAnotherAccount();
@@ -365,6 +366,29 @@ void TestMg5429OtherAccount::onlyTheComparedKeyIsSent() {
     QCOMPARE(s.requests.count(), 0);
     auto* svc = s.w->composerSession()->service();
     QVERIFY2(svc->statusText().contains("another Claude account would have paid"), qPrintable(svc->statusText()));
+}
+
+// The person leaves the page, switches the account and comes back: the page goes on naming the account from before, and the press asks once.
+void TestMg5429OtherAccount::comingBackIsNoYes() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.flow()->planGoesTo().endsWith("Account: " + kAna + "."));
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    s.flow()->nameThePlansAi(true);  // what the page does when it is shown again
+    QVERIFY2(s.flow()->planGoesTo().endsWith("Account: " + kAna + "."), qPrintable(s.flow()->planGoesTo()));
+    QVERIFY(!s.flow()->askForPlan());
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    s.answer = [] { return true; };
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.asked(2, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    s.flow()->waitForIdle();
+    QTRY_COMPARE(s.flow()->step(), composer::AiFlowStep::Review);
+    QVERIFY(only(s.requests.list(), kBob));
+    QVERIFY2(s.flow()->rolesGoTo().contains("Account: " + kBob + "."), qPrintable(s.flow()->rolesGoTo()));
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

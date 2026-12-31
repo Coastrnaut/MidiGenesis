@@ -887,7 +887,7 @@ QString AiSongFlow::rolesGoTo() {
     const bool review = step() == composer::AiFlowStep::Review && proposal_ && proposal_->provenance.source == orch::kPlanSourceModel;
     const bool start = step() == composer::AiFlowStep::Generate && startable_ && startSource_ == orch::kPlanSourceModel;
     if (!(review || start) || !namedNow_) return {};
-    if (!named_) named_ = namedNow_();
+    if (!named_) named_ = nameAnew();
     return namedText(*named_) + (start ? approvedWith() : QString());
 }
 
@@ -899,9 +899,19 @@ QString planText(const AiSongFlow::NamedAi& ai) {
 bool beforeThePlan(composer::AiFlowStep s) { return s == composer::AiFlowStep::Brief || s == composer::AiFlowStep::Plan; }
 }  // namespace
 
+AiSongFlow::NamedAi AiSongFlow::nameAnew() {
+    const ws::WorkspaceService* svc = song();
+    if (const std::string id = svc ? svc->info().id.str() : std::string(); id != std::exchange(knownAccountSong_, id)) knownAccount_.reset();
+    NamedAi ai = namedNow_();
+    if (ai.account.text().isEmpty()) return ai;  // no Claude account
+    if (knownAccount_) ai.account = *knownAccount_;
+    else if (!ai.account.mark().empty()) knownAccount_ = ai.account;
+    return ai;
+}
+
 QString AiSongFlow::planGoesTo() {
     if (!beforeThePlan(step()) || !namedNow_) return {};
-    if (!named_) named_ = namedNow_();
+    if (!named_) named_ = nameAnew();
     return planText(*named_);
 }
 
@@ -912,12 +922,14 @@ void AiSongFlow::nameThePlansAi(bool anew) {
 bool AiSongFlow::anotherPlanAi(const QString& button) {
     if (!namedNow_) return false;
     const NamedAi now = namedNow_();
-    const NamedAi before = std::exchange(named_, now).value_or(now);
+    const NamedAi before = named_ ? *named_ : nameAnew();
+    named_ = now;
     if (now.key.isEmpty()) return false;  // none can be used now: the reason is told as always, and nothing is sent
     if (now.key == before.key) {
         named_ = before;
         return accountRefused(before.account);
     }
+    if (!now.account.mark().empty()) knownAccount_ = now.account;  // the refused press names it
     setStatus(tr("Nothing was asked or sent: the AI has changed since this page named it. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(planText(before), planText(now), button));
     return true;
@@ -940,6 +952,7 @@ bool AiSongFlow::accountRefused(AccountInUse account, const QString& earlier) {
     std::optional<NamedAi> shown = named_;  // the window may name it anew while the question is open
     QString why;
     const bool yes = account.agreed(&why, earlier);
+    if (yes) knownAccount_ = account;
     if (yes && shown) shown->account = std::move(account);
     named_ = std::move(shown);
     if (!yes) setStatus(tr("Nothing was started or sent: %1.").arg(why));
@@ -952,6 +965,7 @@ bool AiSongFlow::anotherAi(const QString& button) {
     if (now.key == named_->key) return !now.key.isEmpty() && accountRefused(named_->account);
     const QString before = namedText(*named_);
     named_ = now;
+    if (!now.account.mark().empty()) knownAccount_ = now.account;
     setStatus(tr("Nothing was started or sent: the AI has changed since this plan was shown. Before: %1 Now: %2 Press %3 again to go on with it.")
                   .arg(before, namedText(now), button));
     return true;

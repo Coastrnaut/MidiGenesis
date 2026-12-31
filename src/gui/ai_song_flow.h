@@ -311,6 +311,11 @@ private:
     LockInTheWay sendLock_;    // MG-4362: what the last check before a send found; the failure that comes back holds only its text
     std::shared_ptr<ai::ModelProvider> inFlight_;
     std::function<NamedAi()> namedNow_;  // MG-4844
+    // MG-5429: the Claude account last named, agreed to or used in this song's session. A page that is shown again goes on naming it, so
+    // the next press asks about another one.
+    std::optional<AccountInUse> knownAccount_;
+    std::string knownAccountSong_;
+    NamedAi nameAnew();  // the AI of now with that account
     std::optional<NamedAi> named_;       // MG-4844: the one that the person sees beside Approve or Start generation
     std::string startSource_, startAuthor_;  // MG-4844: of the approved plan: its source and the model that wrote it
     std::optional<orch::ApprovedRun::NamedAi> approvedAi_;

@@ -20,6 +20,8 @@ Nobody was asked; these are documented defaults that can be reversed.
   comes, because the acceptance says so. When the AI itself changed, the refused press of MG-4844 stays, and its texts name the accounts.
 - Q: Is the account compared by name only? → A: By name and key, as a salted checksum; a replaced key asks too.
 - Q: What does an approval or a record without an account mean? → A: It can't be determined, so the question comes once.
+- Q: Has a person who comes back to "Compose with AI" seen the new account? → A: No (lead, 2026-12-31). The page goes on naming the account
+  last named, agreed to or used in this song's session, and the press asks once. Another AI is named at once, as MG-4844 says.
 - Q: How long does a Yes count? → A: For the page until the account changes again; for a run until its end. Nothing is stored about the Yes
   except the checksum in the run's record.
 
