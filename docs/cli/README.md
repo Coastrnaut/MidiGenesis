@@ -45,8 +45,8 @@ rule. Only these options are repeatable, and every value is used:
 
 ## Asking for help (MG-4144)
 
-`--help`, or `-h`, anywhere in a line prints the help of that command and does nothing else: no file is read or written, no
-song is opened, no run starts or stops, nothing is sent. So you can add it to a finished line to look something up. It ends
+Except in the three cases below, `--help`, or `-h`, anywhere in a line prints the help of that command and does nothing else:
+no file is read or written, no song is opened, no run starts or stops, nothing is sent. So you can add it to a finished line to look something up. It ends
 with exit 0. This holds for `midigenesis`, `midigenesis_ws`, the studio commands, the studio window, the MCP servers,
 `midigenesis_visualhost`, `mg_ledger`, `mg_evidence` and `mg_repo_check`. Three limits:
 

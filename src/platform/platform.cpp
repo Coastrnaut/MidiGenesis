@@ -683,7 +683,8 @@ Status checkedPlace(const std::filesystem::path& tmp, const std::filesystem::pat
     // the old file back under its name, never over a file that took the name meanwhile
     const auto putBack = [&] { return !had || detail::renameExclusive(aside, target, sys) == 0; };
     const auto lost = [&] {
-        return Status::fail("io.changed", "another program wrote " + targetName + " during the save; its file was kept, and the file this save checked is " + asideName);
+        return Status::fail("io.changed", "another program wrote " + targetName + " during the save; that file was kept, and this save was not stored" +
+                                            (had ? ". The file that was there before is now " + asideName : std::string()));
     };
     std::shared_ptr<void> held;
     if (had) {
