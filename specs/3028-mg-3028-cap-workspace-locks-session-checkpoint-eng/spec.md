@@ -26,7 +26,7 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: Parts are written on several threads: who asks the cancel check? → A: One at a time, and never again once it has answered
   yes (FR-001).
 - Q: Can a person cancel with this? → A: Not yet: nothing sets the check. The way in needs an MG id of its own (proposed as
-  `compose-cancel-way-in`): the command, the tool and the studio window.
+  `compose-keeps-finished-parts`): the command, the tool and the studio window.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,4 +99,4 @@ a planted report that leaves one out or lists a written part is rejected.
 ## Assumptions
 
 - "Playable" means complete as the time stop (MG-1631) defines it; the cancel record uses the same rule and the same missing-part shape.
-- The caller (CLI, MCP, studio) passes the cancel request; wiring it is outside this feature (`compose-cancel-way-in`, id to come).
+- The caller (CLI, MCP, studio) passes the cancel request; wiring it is outside this feature (`compose-keeps-finished-parts`, id to come).

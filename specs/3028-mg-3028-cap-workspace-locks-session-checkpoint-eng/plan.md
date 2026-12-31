@@ -56,7 +56,7 @@ tests/workspace/CMakeLists.txt                           # backlog.mg_3028.* reg
 
 ## Splits
 
-`compose-cancel-way-in` (MG id to come): the command, the tool and the studio window that let a person cancel.
+`compose-keeps-finished-parts` (MG id to come): the command, the tool and the studio window that let a person cancel.
 
 ## Complexity Tracking
 

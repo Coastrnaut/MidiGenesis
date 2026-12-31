@@ -4,7 +4,7 @@
 
 **Tests**: required (SC-001..SC-003). Feature test regex: `^backlog\.mg_3028\.` (also rerun `^backlog\.cap_0228\.ac02` and `^core\.full_song_standalone$` unchanged)
 
-**Splits**: `compose-cancel-way-in` (MG id to come): nothing sets the check yet.
+**Splits**: `compose-keeps-finished-parts` (MG id to come): nothing sets the check yet.
 
 ## Phase 1: Setup
 

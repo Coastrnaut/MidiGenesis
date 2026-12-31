@@ -30,7 +30,7 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 - Q: How do the parts of the failed group read? → A: As failed, with the error, because they may have been sent; the parts after
   them as not asked for (FR-006).
 - Q: Can a person switch this on? → A: Not yet: no command, tool or window sets it. That needs an MG id of its own (proposed as
-  `compose-command-keeps-finished-parts`, together with the cancel of MG-3028).
+  `compose-keeps-finished-parts`, together with the cancel of MG-3028).
 
 ## User Scenarios & Testing *(mandatory)*
 
