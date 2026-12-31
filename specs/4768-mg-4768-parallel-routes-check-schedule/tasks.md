@@ -14,7 +14,7 @@
 **Goal**: every run of role tasks side by side is checked. **Independent test**: planted pair, 0 calls.
 
 - [ ] T003 [US2] Plant a pair side by side, for all parts, for the whole song, and beside a reading task, in tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp
-- [ ] T004 [US2] Plant a plan text with two parts of one name for `runConcurrentRealisation` in tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp
+- [ ] T004 [US2] Add the test seam `RealisationOptions::declaredScope` in include/midigenesis/orchestration/concurrent_realisation.h and plant a pair with it in tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp
 - [ ] T005 [US2] Declare the overlap where a check tests the later conflict rule, in tests/core_standalone/parallel_roles_check.cpp and tests/workspace/role_schedule/role_schedule_check.cpp
 
 ## Phase 3: User Story 1 - A whole song with overlapping tasks costs nothing (P1)

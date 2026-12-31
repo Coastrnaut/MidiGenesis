@@ -58,8 +58,8 @@ Every way of running role tasks side by side checks them first, also one that is
 
 1. **Given** two tasks that may write the same bars of the same part, **When** they are run side by side without a schedule, **Then** the run is
    refused with `orch.schedule.overlap` before any task starts.
-2. **Given** a plan text with two parts of the same name, **When** its parts are realised side by side, **Then** the run is refused the same way
-   with 0 calls.
+2. **Given** a plan whose parts are realised side by side and two of these tasks may write the same part, **When** it runs, **Then** it is refused
+   the same way with 0 calls.
 3. **Given** a task that only reads and one that writes the same bars, **When** they run side by side, **Then** they are not refused.
 
 ### User Story 3 - Songs that work today keep working (Priority: P1)
@@ -115,4 +115,6 @@ Every way of running role tasks side by side checks them first, also one that is
 
 - The guard is not evidence of an earlier double charge; none is known.
 - MG-1259's folder stays as it is; its scheduled route keeps its own check and its order of refusals.
+- A plan text can't cause a pair in the realisation: two parts of one name are already refused as an error of the plan. The check guards the
+  route against a later change of the program.
 - The realisation of a plan has no command or window today. It runs offline only and is covered because it is one of the routes.

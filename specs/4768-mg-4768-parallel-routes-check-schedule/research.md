@@ -26,6 +26,7 @@ off by default, last field. No option, window or tool sets it.
 
 ## R5 Planting a pair
 
-Side by side: two jobs. Realisation: a plan text with two parts of one name. Its second call runs a single job for the whole song, so no pair can
+Side by side: two jobs. Realisation: the plan language refuses two parts of one name (`mgl.sem.duplicate_name`), so a test seam
+`RealisationOptions::declaredScope` changes what a task declares. Its second call runs a single job for the whole song, so no pair can
 exist there; the check still runs on it. Whole song: the windows come from the song itself, and two parts of one name already collide on their
 keys, so a test seam `FullSongOptions::planWindows` replaces the window list.

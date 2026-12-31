@@ -20,6 +20,8 @@ namespace mg::orch {
 struct RealisationOptions {
     bool dryPlan = false;
     int workers = 4;
+    // MG-4768 test seam: what the task of a part declares. Empty = the part, for the whole song.
+    std::function<IngestScope(const Track& part, const IngestScope& scope)> declaredScope;
 };
 
 struct TrackScore {

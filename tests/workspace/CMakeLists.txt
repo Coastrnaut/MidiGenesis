@@ -447,6 +447,17 @@ mg_apply_flags(role_schedule_check)
 add_test(NAME core.role_task_schedule COMMAND mg_core_tests role_schedule_check)
 set_tests_properties(core.role_task_schedule PROPERTIES PASS_REGULAR_EXPRESSION "role_schedule_check: OK" TIMEOUT 300)
 
+# MG-4768: overlapping role tasks are refused before any call on every route (side by side, whole song, realisation); the songs of every
+# shipped style and windows that meet only by a ringing note still run. Qt-free, counting mock providers only.
+mg_test_program(mg_core_tests mg4768_overlap_routes_check workspace/role_schedule/mg4768_overlap_routes_check.cpp)
+target_link_libraries(mg4768_overlap_routes_check PRIVATE mg_core)
+mg_apply_flags(mg4768_overlap_routes_check)
+add_test(NAME core.mg4768.overlap_refused_on_every_route COMMAND mg_core_tests mg4768_overlap_routes_check routes
+         "${CMAKE_CURRENT_SOURCE_DIR}/workspace/fixtures/concurrent_realisation_plan.mgl" "${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+add_test(NAME core.mg4768.shipped_songs_not_refused COMMAND mg_core_tests mg4768_overlap_routes_check songs)
+set_tests_properties(core.mg4768.overlap_refused_on_every_route core.mg4768.shipped_songs_not_refused PROPERTIES
+    PASS_REGULAR_EXPRESSION "mg4768_overlap_routes_check: OK" TIMEOUT 600)
+
 # MG-1276: concurrent role realisation from one MGL plan (ac1 both arms scored and merge-checked, planted fifths;
 # ac2 offline guards and dry plan). Qt-free, mock providers only.
 mg_test_program(mg_core_tests concurrent_realisation_check workspace/concurrent_realisation/concurrent_realisation_check.cpp)

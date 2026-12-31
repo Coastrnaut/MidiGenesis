@@ -13,7 +13,7 @@ together before it stores the first draft.
 **Language/Version**: C++20 | **Primary Dependencies**: `validateRoleSchedule`, `runParallelBatch` (MG-373), `runFullSongWorkflow` (MG-375),
 `runConcurrentRealisation` | **Storage**: none | **Testing**: CTest, Qt-free check program with counting mock providers | **Target Platform**:
 Windows x64 first; no platform code | **Project Type**: library | **Performance Goals**: comparison of pairs, a few hundred windows at most |
-**Constraints**: a song without overlapping windows is composed byte for byte as before | **Scale/Scope**: three source files
+**Constraints**: a song without overlapping windows is composed byte for byte as before | **Scale/Scope**: four source files
 
 ## Constitution Check
 
@@ -31,6 +31,7 @@ include/midigenesis/orchestration/parallel_roles.h      # ParallelOptions::allow
 src/orchestration/parallel_roles.cpp                    # the check after the existing refusals
 include/midigenesis/orchestration/full_song_workflow.h  # FullSongOptions::planWindows (test seam)
 src/orchestration/full_song_workflow.cpp                # all windows checked first; ringing windows go to a later batch
+include/midigenesis/orchestration/concurrent_realisation.h, src/orchestration/concurrent_realisation.cpp   # declaredScope (test seam)
 tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp   # three routes, tails, shipped styles
 tests/core_standalone/parallel_roles_check.cpp, tests/workspace/role_schedule/role_schedule_check.cpp   # declare their overlap
 ```
