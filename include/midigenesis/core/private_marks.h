@@ -36,7 +36,7 @@ enum class PrivateState { None, Some, Whole, Unreadable, Unsettled };
 
 struct PrivateMarks {
     PrivateState state = PrivateState::None;
-    std::vector<PrivateMark> marks;  // empty when unreadable
+    std::vector<PrivateMark> marks;  // empty when unreadable; of a copy that nobody compared yet, its own marks
     bool uncheckedCopy = false;      // only with Unreadable: a restored copy that nobody compared with its original yet
     bool any() const { return state != PrivateState::None; }
 };

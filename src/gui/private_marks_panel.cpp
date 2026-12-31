@@ -154,7 +154,7 @@ void PrivateMarksDialog::refresh() {
         item->setData(Qt::UserRole, QString::fromStdString(m.id));
     }
     if (list_->count() > 0) list_->setCurrentRow(std::clamp(row, 0, list_->count() - 1));
-    remove_->setEnabled(list_->count() > 0);
+    remove_->setEnabled(list_->count() > 0 && present.state != PrivateState::Unreadable);  // a closed copy shows its own marks; it is opened or settled first
     settle_->setEnabled(present.state == PrivateState::Unreadable || present.state == PrivateState::Unsettled);
     openCopy_->setVisible(present.uncheckedCopy);
     mark_->setEnabled(present.state != PrivateState::Unreadable);
@@ -231,7 +231,10 @@ void PrivateMarksDialog::settle() {
     QString why;
     const bool done = doc_->changePrivateMarks(std::move(change), &why);
     refresh();
-    status_->setText(done ? tr("Settled: the whole song is private now, under one mark.") : tr("Not settled: %1.").arg(why));
+    // Owner wording (draft): words-private.md 906.
+    status_->setText(!done                 ? tr("Not settled: %1.").arg(why)
+                     : list_->count() > 1 ? tr("Settled: the whole song is private now. The marks it had stay.")
+                                          : tr("Settled: the whole song is private now, under one mark."));
 }
 
 void PrivateMarksDialog::openCopy() {

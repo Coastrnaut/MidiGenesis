@@ -158,7 +158,13 @@ Result<Json> cmdSettle(Invocation& inv) {
         return change(inv, step, "");  // "ai" says whether an AI gets it now: marks of its own stay
     }
     step.settle = true;
-    return change(inv, step, "The whole song is private now, under one mark.");
+    auto out = change(inv, step, "The whole song is private now, under one mark.");
+    if (out.ok() && out.value()["marks"].asArray().size() > 1) {  // a closed copy keeps its own marks
+        Json j = std::move(out).take();
+        j["notice"] = std::string("The whole song is private now. The marks it had stay.");
+        return j;
+    }
+    return out;
 }
 
 Json schemaOf(const std::string& text) {

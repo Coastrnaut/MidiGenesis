@@ -21,7 +21,8 @@ namespace mg::ws {
 namespace {
 
 PrivateMarks unreadable() { return PrivateMarks{PrivateState::Unreadable, {}}; }
-PrivateMarks uncheckedCopy() { return PrivateMarks{PrivateState::Unreadable, {}, true}; }
+// Closed as a whole; `own` are the marks that the copy has itself, for the person to see.
+PrivateMarks uncheckedCopy(std::vector<PrivateMark> own = {}) { return PrivateMarks{PrivateState::Unreadable, std::move(own), true}; }
 
 // What one stored score says. A score is stored under the hash of its bytes, so an answer stays right for ever.
 struct StoredMarks {
@@ -159,7 +160,7 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
         }
         out.marks = joinPrivateMarks(out.marks, m);
     }
-    if (!removed.openCopies.empty() && out.marks.state != PrivateState::Unreadable) out.marks = uncheckedCopy();
+    if (!removed.openCopies.empty() && out.marks.state != PrivateState::Unreadable) out.marks = uncheckedCopy(std::move(out.marks.marks));
     return out;
 }
 
@@ -684,6 +685,8 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
                 return R::fail("private.bad_mark", "this song has no track " + std::to_string(track));
         if (auto s = setPrivateMarks(marked, {mark}); !s.ok()) return s.error();
     }
+    // A closed copy keeps its own marks beside the new one, so that removing that one later doesn't open them. Only a mark that lost its place goes.
+    const bool keepsOwn = change.settle && present.marks.uncheckedCopy;
     PrivateMarksChanged out;
     std::vector<std::string> lists;
     for (auto& o : open) {
@@ -706,7 +709,10 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
             highest = std::max(highest, highestPrivateMarkNumber(privateMarksOf(song).marks));
         } else if (change.settle) {
             if (!present.marks.any()) return R::fail("private.no_mark", "this song has no private mark");
-            if (auto s = setPrivateMarks(song, {mark}); !s.ok()) return s.error();
+            std::vector<PrivateMark> list = keepsOwn ? now_.marks : std::vector<PrivateMark>{};
+            std::erase_if(list, [](const PrivateMark& m) { return !m.lost.empty(); });
+            list.push_back(mark);
+            if (auto s = setPrivateMarks(song, std::move(list)); !s.ok()) return s.error();
         } else {
             auto list = now_.marks;
             std::erase_if(list, [&](const PrivateMark& m) { return std::find(change.remove.begin(), change.remove.end(), m.id) != change.remove.end(); });
@@ -740,7 +746,9 @@ Result<PrivateMarksChanged> WorkspaceService::changePrivateMarks(const PrivateMa
         j["interactive"] = Json(!caller.nonInteractive);
         Json gone = Json::array();
         if (change.settle)
-            for (const auto& m : present.marks.marks) gone.push(Json(m.id));
+            for (const auto& m : present.marks.marks) {
+                if (!keepsOwn || !m.lost.empty()) gone.push(Json(m.id));
+            }
         else
             for (const auto& m : change.remove) gone.push(Json(m));
         j["marks"] = gone;

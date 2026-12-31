@@ -751,6 +751,20 @@ int copy() {
         CHECK(y.s().openRestoredCopy().ok() && y.said().rfind("private.part", 0) == 0);
         CHECK(pc::closeAsRestoredCopy(y.store) && y.open() && y.said().rfind("private.part", 0) == 0);
     }
+    {  // 6. While it is closed the person sees its own marks. Settling keeps them, and they still hold when the new mark goes.
+        Song y;
+        CHECK(y.make(pc::withParts()));
+        const auto own = y.s().presentPrivateMarks().marks.marks;
+        CHECK(!own.empty() && pc::closeAsRestoredCopy(y.store));
+        const auto shut = y.s().presentPrivateMarks().marks;
+        CHECK(shut.state == PrivateState::Unreadable && shut.uncheckedCopy && shut.marks == own);
+        PrivateMarksChange settle;
+        settle.settle = true;
+        const auto done = y.s().changePrivateMarks(settle, Actor::user());
+        CHECK(done.ok() && done->present.state == PrivateState::Whole && done->present.marks.size() == own.size() + 1);
+        CHECK(y.s().changePrivateMarks(removing(done->mark), Actor::user()).ok());
+        CHECK(y.s().presentPrivateMarks().marks.marks == own && y.said().rfind("private.part", 0) == 0);
+    }
     std::puts("private_marks_check copy: OK");
     return 0;
 }
