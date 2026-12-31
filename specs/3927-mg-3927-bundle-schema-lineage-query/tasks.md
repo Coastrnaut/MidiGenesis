@@ -23,3 +23,5 @@ T001-T003 are in the WIP commit; T004 needs them; T005 needs T004; T006 needs T0
 ## Phase 3: Convergence
 
 - [ ] T007 Bring `evidence.bundle_schema_shapes` into the gate's product run (drop the `full` label or add an equivalent product-guard test) so FR-001..FR-005 and SC-001..SC-003 have a passed gate test, per FR-005 (partial)
+  Note (builder, 2026-12-31, not run yet): the test is named in MG_GATE_JOINED_TESTS of tests/gate_scope.cmake, so the next gate runs it. It took 0.3 to 1.0 s in earlier runs.
+- [ ] T008 Three planted lineage query answers in tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp: an extra field matches no shape (BSS-022), an incomplete answer matches exactly one (BSS-023), `complete` as text matches none (BSS-024); per FR-001, FR-002 (written 2026-12-31, not run yet)
