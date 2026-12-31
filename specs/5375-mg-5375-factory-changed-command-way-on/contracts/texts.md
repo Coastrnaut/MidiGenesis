@@ -2,10 +2,10 @@
 
 Numbers of songs are written as ranges: `2-4, 7`.
 
-## The way on (one text, used in all three places)
+## The way on (one text, used at the pause and in the old folder)
 
 ```text
-Approving this plan again does not help, because it keeps the old command line. Make a song list with only the unsent songs ({numbers}), plan it in a new run folder and approve that plan.
+Approving this plan again does not help, because it keeps the old command line. Make a song list with only the unsent songs ({numbers}), plan it in a new run folder and approve that plan. After that, do not run this folder again, or you pay for these songs twice.
 ```
 
 With uncertain songs, added at the end:
@@ -14,28 +14,36 @@ With uncertain songs, added at the end:
 Not known whether these were sent: {numbers}. Look at your account before you make them again.
 ```
 
-Without unsent songs, instead of the second sentence:
+Without unsent songs, instead of the second and third sentence:
 
 ```text
-No song of this plan is unsent.
+No song of this plan is surely unsent.
+```
+
+While another run holds the folder, instead of everything after the first sentence:
+
+```text
+This run folder is in use now, so its unsent songs can't be listed. Give the command again when that run has ended.
+```
+
+In a study, added at the end:
+
+```text
+A new plan of a study needs its own protocol record.
 ```
 
 ## Refusal right before the start (`factory.argv_mismatch`, exit 4 as today)
 
 ```text
-song {N}: the command line differs from the approved plan (planned {sha}, now {sha}); nothing was sent for it. {the way on}
+cell {N}: the command line differs from the approved plan (planned {sha}, now {sha}); nothing was sent now. {the way on}
 ```
 
-When only options are missing that the installed Claude Code does not have (`factory.argv_mismatch`, exit 4 as today):
-
-```text
-song {N}: the command line differs from the approved plan, because the installed Claude Code does not have {options}; nothing was sent for it. A new plan would be refused in the same way. Use a version of Claude Code that has them, then run this plan again.
-```
+The word "now" matters: an earlier attempt of the same song may have been sent.
 
 ## Next step of that song in the state of the run
 
 ```text
-nothing was sent for this song; plan the unsent songs in a new run folder and approve that plan
+nothing was sent now; approving this plan again does not help; plan the unsent songs in a new run folder and approve that plan (the run's message lists them)
 ```
 
 ## Run, rerun or plan in a folder where only the command lines differ (`factory.argv_mismatch`)
@@ -63,6 +71,6 @@ the plan sha256 does not cover the command lines; each one is compared with the 
 ```text
 ... one argument per line. Both are pinned in `run.json`. For a pool that names `"plan_version": 2`, as `factory import` writes it, the plan hash that `factory consent` approves covers them too. For a pool without
 `plan_version` the plan hash leaves them out, so that earlier approvals stay valid; there the check before each send protects them. A send with another command line is refused with `factory.argv_mismatch` (exit 4) before Claude Code
-starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new run folder and approve that plan. After an update of MidiGenesis that builds other command lines, `factory run`, `rerun` and
+starts. Approving again does not help: make a pool with only the unsent songs, plan it in a new run folder, approve that plan and leave the old folder alone. The message lists those songs. After an update of MidiGenesis that builds other command lines, `factory run`, `rerun` and
 `plan` refuse the old folder with the same code.
 ```

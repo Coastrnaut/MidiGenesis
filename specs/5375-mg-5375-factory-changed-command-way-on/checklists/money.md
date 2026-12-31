@@ -28,6 +28,12 @@
 - [ ] CHK009 Is it required that no send, resend or approval is added and that older approvals stay valid? [Coverage, Spec FR-006, FR-007]
 - [ ] CHK010 Is it required that an uncertain song still counts at the worst case? [Coverage, Spec FR-004]
 
+- [ ] CHK012 Is it required that all attempts of a song decide, the older ones too, and never the last one alone? [Coverage, Spec FR-002, Key Entities, US1 scenario 4]
+- [ ] CHK013 Is it required that the limit is counted per attempt, so that a paid attempt keeps its amount after a refused rerun? [Coverage, Spec FR-004, US4 scenario 2]
+- [ ] CHK014 Is it defined when the records of a run are complete, and that every song that a gap could concern is uncertain? [Clarity, Spec FR-002, data-model.md]
+- [ ] CHK015 Is it required that the list is made under the run's lock, and that a folder in use gets no list? [Coverage, Spec FR-002, US3 scenario 4]
+- [ ] CHK016 Does the way on say that the old folder must not be run again after the new plan? [Completeness, Spec FR-001, US2 scenario 3]
+
 ## Measurability
 
 - [ ] CHK011 Can the advice be proven by counting the starts of a stand-in program? [Measurability, SC-002, SC-005]
@@ -35,4 +41,4 @@
 ## Notes
 
 - Boxes are ticked one at a time from a written report of the independent reader, named with its sha256 (tick rule).
-- The first two clarifications are open for the coordinator.
+- The coordinator confirmed the first two clarifications on 2026-12-30 and asked for the four mends behind CHK012 to CHK015.

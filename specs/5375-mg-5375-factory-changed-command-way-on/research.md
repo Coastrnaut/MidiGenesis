@@ -25,19 +25,22 @@
 
 ## Which songs are unsent
 
-- Decision: a song is unsent when it has no attempt folder and no recorded start, or when its last attempt was refused surely before the start and no earlier attempt was sent. Everything else is sent, running or uncertain.
+- Decision: all attempts of a song are read, from 1 to the last one. The song is unsent when there is none, or when each has a readable record that says that it surely never started. It is sent when a readable record says that one started and ended. Everything else is uncertain.
+- The records must be complete. A song without any trace is unsent only when: the start log is readable, ends with a whole line and explains every attempt folder; the last run in it has its end; the state of the run (`status.json`) is readable. A folder that was
+  never run has no start log; then the state must be "planned" and there may be no sign of a run (`runner.epoch`, an attempt).
+- What `startsUnknown` and `startedLogGone` (`src/ai/factory/factory_guards.cpp`) already tell about a lost or damaged log is used, not made a second time.
+- An attempt surely never started when its record is readable, its state is "refused" or "failed", and it has `sent` false or the code `factory.argv_mismatch`, and it has no answer and no amount. That code is written only right before the start, so it proves it in records from before this feature too.
 - Rationale: a mistake to this side costs a song that isn't made; a mistake to the other side costs money.
 - Alternatives considered: a new option of `factory plan` that takes the unsent songs of an old folder. It would take the numbers out of the person's hands. It is a new command on the money path, so it is left to a decision (Clarifications).
 
-## The two causes of a difference
+## A missing option of the installed Claude Code (taken out)
 
-- MidiGenesis builds another command line (an update): a new plan has the new one, so a new plan helps.
-- The installed Claude Code doesn't list an option in its help, so the option is left out at the send (`src/ai/provider/claude_cli_args.cpp:195-212`), while a plan always counts on every option: a new plan has the same check sum and is refused again. There only another
-  version of Claude Code helps.
-- Decision: compare the command line once more with every option taken as known. If it is equal to the plan then, the second cause applies.
+- An earlier draft had a second cause: Claude Code's help doesn't list an option, so the option is left out at the send. Read again: the factory passes only one such option, `--effort`, and `factoryProgramRefusal` (`src/qt/factory_cli_route.cpp`) refuses the song before that
+  with `factory.cli_effort_unavailable`, before each start. The turn limit isn't used by the factory. So the case can't come to `factory.argv_mismatch`, and a text for it would never be shown.
 
 ## The count
 
-- Decision: write cost 0 and "settled" for a song that surely never started, as `heldBack` does today for a song that waited (`factory_run.cpp:2486`, `:2900-2903`). The rule of `spendSoFar` (`:895-925`) stays.
+- Decision: write cost 0, "settled" and `sent` false for an attempt that surely never started, as `heldBack` does today for a song that waited (`factory_run.cpp:2486`, `:2900-2903`). The rule of `spendSoFar` (`:895-925`) stays.
 - Rationale: only the record of a new refusal changes; a missing or unreadable record still counts at the worst case.
-- Surely never started means: the route says that the model wasn't reached and the failure is one before sending. A failure while the program was being started isn't sure.
+- The sum goes over the attempts, so an earlier attempt of the same song keeps its amount or its worst case.
+- Surely never started means, when the record is written: the route says that the model wasn't reached and the failure is one before sending. A failure while the program was being started isn't sure.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft (specified only; no code before the coordinator has read it)
+**Status**: Draft (read by the coordinator on 2026-12-30; four mends made; built on a branch of its own, which waits for the owner's yes to the texts)
 
 **Input**: MG-5375, taken out of MG-4574. A plan of a song batch keeps a check sum of the command line of every song. When the command line would be another one, nothing is sent; that part is right. What is said then is wrong.
 The advice is to approve the plan again, but the old check sum stays in the plan, so the same refusal follows. And after an update of MidiGenesis the run and a new plan in the same folder say that the folder belongs to "another
@@ -14,18 +14,21 @@ factory arm label or pool", which isn't the reason. This feature changes words a
 
 ### Session 2026-12-30
 
-Answered by the building agent with the default that is easiest to change back; no person was asked. The first two are for the coordinator to confirm.
+Answered by the building agent with the default that is easiest to change back; no person was asked. The coordinator read them on 2026-12-30, confirmed the first two and mended the rules on what counts as unsent.
 
-- Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command on the money path and isn't in the approved text of this feature.
-- Q: Which songs count as "not sent"? → A: Only those for which the program surely never started. A song whose start or answer is uncertain is named apart and isn't in the list, because sending it again could pay twice.
+- Q: How does a person get a plan with only the unsent songs? → A: The message names their numbers, and the person makes a song list with only those. A new option of `factory plan` that picks them from the old folder would be safer, but it is a new command, so it gets an id of its own.
+- Q: Which songs count as "not sent"? → A: Only those for which the program surely never started, in any attempt. A song whose start or answer is uncertain is named apart and isn't in the list, because sending it again could pay twice.
+- Q: What if the last attempt was refused before its start, but an earlier one was sent? → A: Then the song was sent. All attempts count, the older ones too, never only the last one.
+- Q: What does "no start was recorded" prove? → A: Something only when the records of the run are complete and readable. Otherwise every song that the gap could concern is uncertain.
+- Q: What if a run is still going in the folder? → A: Then no list is given, and the message says that the folder is in use. The list is made while no other run can start in the folder.
 - Q: Are the counts of older run folders made again? → A: No. A record that is already written keeps its count. Only songs refused from now on count 0.
-- Q: What if a new plan would be refused for the same reason? → A: That happens when the installed Claude Code doesn't know an option that every plan has. Then a new plan is not advised. The message names the missing options and says that a version of Claude Code that has them is needed.
+- Q: What if the installed Claude Code lacks an option that the plan has? → A: That never comes to this refusal. The check of the program before each song refuses it earlier with its own code and text (MG-3915, MG-4116). An earlier draft had a requirement for it (FR-008); it was taken out when the code was read again.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The pause says why and what helps (Priority: P1)
 
-A person runs an approved batch. Before a song starts, its command line turns out to be another one than planned. The run pauses. The message names the song, says that nothing was sent for it, that approving again doesn't help, and what does.
+A person runs an approved batch. Before a song starts, its command line turns out to be another one than planned. The run pauses. The message names the song, says that nothing was sent now, that approving again doesn't help, and what does.
 
 **Why this priority**: today's advice leads round in a circle.
 
@@ -37,6 +40,8 @@ A person runs an approved batch. Before a song starts, its command line turns ou
    unsent songs 2 and 3.
 2. **Given** that pause, **When** the state of the run is asked for, or the song's next step is read, **Then** they say the same, and no text advises to approve again.
 3. **Given** a song whose start is uncertain, **When** the message is given, **Then** that song isn't among the unsent ones and is named apart.
+4. **Given** a song whose first attempt was sent and whose rerun is refused by this check, **When** the message is given, **Then** that song isn't among the unsent ones.
+5. **Given** a run whose start log or state is missing, cut off or unreadable, **When** the message is given, **Then** no song that this could concern is among the unsent ones; each is named as uncertain.
 
 ---
 
@@ -52,6 +57,7 @@ A person does what the message says: a song list with only the unsent songs, a n
 
 1. **Given** the pause of User Story 1, **When** the advice is followed, **Then** each unsent song is sent once, and the sent song isn't sent again.
 2. **Given** the new folder, **When** nobody has approved its plan, **Then** nothing is sent, as for every new plan.
+3. **Given** the message, **When** a person reads it, **Then** it also says that the old folder must not be run again after that, because the same songs would be paid for twice.
 
 ---
 
@@ -68,6 +74,7 @@ After an update of MidiGenesis that builds other command lines, a person runs th
 1. **Given** a planned folder whose command lines alone would now be others, **When** it is run, rerun or planned again, **Then** it is refused as today, nothing is written or sent, and the message says that the command lines have changed and names the way on.
 2. **Given** a folder with another arm or another song list, **When** it is run or planned, **Then** today's text and code stay.
 3. **Given** a folder with changed command lines and also another arm or song list, **When** it is run or planned, **Then** today's text and code stay, because a new plan is needed anyway.
+4. **Given** a folder with changed command lines in which a run is still going, **When** it is run, rerun or planned again, **Then** the message says that the folder is in use and gives no list.
 
 ---
 
@@ -81,8 +88,9 @@ A person has set a limit in USD-equivalent. A song that was refused before the p
 
 **Acceptance Scenarios**:
 
-1. **Given** a limit and a song refused by the check of the command line, **When** the sum is counted, **Then** the song counts 0.
-2. **Given** a song whose start is uncertain, or whose record is missing or unreadable, **When** the sum is counted, **Then** it counts at the worst case, as today.
+1. **Given** a limit and a song refused by the check of the command line, **When** the sum is counted, **Then** this attempt counts 0.
+2. **Given** a song whose first attempt was sent and paid and whose second attempt is refused by this check, **When** the sum is counted, **Then** the first attempt keeps its amount and only the second counts 0.
+3. **Given** a song whose start is uncertain, or whose record is missing or unreadable, **When** the sum is counted, **Then** it counts at the worst case, as today.
 
 ---
 
@@ -102,24 +110,29 @@ Before approving, a person reads whether the check sum of the plan covers the co
 
 ### Edge Cases
 
-- The installed Claude Code lacks an option of the plan: a new plan would meet the same refusal, so the message names the options and the version as the way on, not a new plan.
-- All songs were sent and only a rerun is refused: the message says that no song is unsent.
+- All songs were sent and only a rerun is refused: the message says that no song is surely unsent.
+- An attempt number is missing between two others, or a song's folder holds something that isn't a known attempt: the song is uncertain.
+- The folder was planned and never run: all its songs are unsent. That needs the state "planned" to be readable, because a lost start log looks the same.
+- The last run in the folder has no recorded end, or its last line is cut off: every song without a recorded start is uncertain.
 - More unsent songs than fit in a line: ranges ("2-4, 7"), never a cut list, because a missing number would be a missing song and an extra one could be paid twice.
 - A run with several folders in a fixed order (interleave): the message is about the folder of the refused song; the other folders stay as they are.
 - A study: its plan is fixed by a protocol. The message says that a new plan of a study needs its own protocol record, as today for every new study plan.
 - Songs refused before the start for another sure reason (offline, stopped by the person, a usage hold): they never started either, so they count 0 too. Their texts don't change.
-- Two jobs at once: a song that is running when the other is refused is "uncertain or running", not "unsent".
+- Two jobs at once: the list is made when the run's other songs have ended. A song that then still has no end is uncertain, not unsent.
+- Two processes on one folder: the list is made under the lock that every run takes before it sends. If another one holds it, or it can't be read, the message says that the folder is in use and gives no list.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent for it and that approving again doesn't help, and MUST name the way on: a song list with only the unsent songs, a new plan in a new run folder, and an
-  approval of that plan. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
-- **FR-002**: The message MUST name every song that surely wasn't sent, and MUST name apart those whose sending is uncertain or still running.
+- **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent now and that approving again doesn't help, and MUST name the way on: a song list with only the unsent songs, a new plan in a new run folder, an
+  approval of that plan, and no further run of the old folder. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
+- **FR-002**: The message MUST name every song that is surely unsent, and MUST name apart those whose sending is uncertain.
+  - A song is unsent only if none of its attempts was ever started or is uncertain. All attempts count, the older ones that a rerun left too. The last attempt alone MUST NOT decide.
+  - "No start was recorded" proves something only when the records of the run are complete and readable. If the start log or the state of the run is missing, cut off or unreadable, every song that this could concern MUST be uncertain, never unsent.
+  - The list MUST be made under the lock that a run holds. If another run holds the folder, or that can't be told, the message MUST say that the folder is in use and MUST give no list.
 - **FR-003**: When a folder is planned, run or rerun and only its command lines differ from the plan, the refusal MUST say so and MUST name the same way on. Every other difference MUST keep today's text and code.
-- **FR-008**: When the only difference is options that the installed Claude Code doesn't have, the refusal MUST name them and MUST NOT advise a new plan.
-- **FR-004**: A song refused before the program started MUST count 0 against the limit. Every song whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
+- **FR-004**: The limit is counted per attempt. An attempt that was surely refused before the program started MUST count 0. Earlier attempts of the same song MUST keep their count. Every attempt whose start isn't surely excluded, and every record that is missing or unreadable, MUST count at the worst case.
 - **FR-005**: The output of the plan, the output of the approval and the guide MUST say whether the check sum of this plan covers the command lines.
 - **FR-006**: No check sum of an existing plan or approval may change, and every approval given before MUST stay valid.
 - **FR-007**: Nothing may be sent, sent again or approved that isn't today. The comparison of the command line right before each start MUST stay, with its code and its exit code.
@@ -127,8 +140,9 @@ Before approving, a person reads whether the check sum of the plan covers the co
 ### Key Entities
 
 - **Planned command line**: its check sum per song, kept in the plan of the folder.
-- **Unsent song**: a song of the plan for which no start was recorded, or whose last attempt was surely refused before the start.
-- **Uncertain song**: a song whose start was recorded and whose end isn't known, or whose record is missing or unreadable.
+- **Unsent song**: a song of the plan for which no attempt was ever started or is uncertain, over all its attempts: there is none, or each one was surely refused before its start.
+- **Uncertain song**: a song that isn't surely sent and isn't surely unsent: a start without a known end, a missing or unreadable record, or a run whose records are incomplete.
+- **Sent song**: a song with at least one attempt that surely started and whose end is recorded.
 
 ## Success Criteria *(mandatory)*
 
@@ -136,8 +150,9 @@ Before approving, a person reads whether the check sum of the plan covers the co
 
 - **SC-001**: In every text about a changed command line, 0 advise to approve the same plan again.
 - **SC-002**: Following the advice with a batch of three songs, one of them sent, gives exactly two more starts of the stand-in program, one for each unsent song.
-- **SC-003**: With a limit, one refused and one uncertain song, the counted sum is one worst case, not two.
+- **SC-003**: With a limit, one refused and one uncertain song, the counted sum is one worst case, not two. With a paid first attempt and a refused second one of the same song, the sum is the amount of the first.
 - **SC-004**: The check sums and approvals of the plans kept in the tests are the same before and after.
+- **SC-006**: Judging a song by its last attempt only is a planted fault that turns a test red.
 - **SC-005**: For each path that starts the program, the number of starts in the existing tests is the same before and after.
 
 ## Assumptions
