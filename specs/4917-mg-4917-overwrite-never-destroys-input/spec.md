@@ -27,6 +27,11 @@ commands write files under fixed or derived names without any question: `studio 
   it away or chooses another root.
 - Q: May `range gate --append FILE --out FILE` name one file? → A: Yes. The command adds a record and keeps the others; this is how the gate file grows.
 
+### Session 2026-12-26
+
+- Q: Does `--overwrite` replace earlier results of `studio listen unblind`? → A: No (lead 2026-12-26, research ruling 363, MG-5012): `listen unblind` is the named
+  exception. `--overwrite` is refused there with `listen.usage` (exit 2) before anything is read; `--save-as NAME` keeps a second result as `results-NAME.csv` and `counts-NAME.json`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The file a studio command reads survives --overwrite (Priority: P1)
@@ -56,8 +61,8 @@ A person repeats a command from the history with `--overwrite` and puts the name
 
 1. **Given** the results of an earlier run, **When** the same run is repeated, **Then** it succeeds and the files are unchanged.
 2. **Given** results with other content, **When** the command is run, **Then** it exits 7, names the file, and both files are unchanged.
-3. **Given** the same, **When** it is run with `--overwrite`, **Then** both files hold the new results, or neither does when one cannot be written.
-4. **Given** the returned sheet kept as `results.csv` in the key folder, **When** it is run with `--overwrite`, **Then** it exits 2 and the sheet stays.
+3. **Given** the same, **When** it is run with `--overwrite`, **Then** it is refused with `listen.usage` (exit 2), points to `--save-as`, and both files are unchanged (the named exception, MG-5012).
+4. **Given** the returned sheet kept as `results.csv` in the key folder, **When** it is run, **Then** it exits 2 with `studio.usage.output_is_input` and the sheet stays.
 
 ### User Story 3 - My files in a job folder or a variant folder survive (Priority: P2)
 
@@ -98,7 +103,7 @@ A person repeats a command from the history with `--overwrite` and puts the name
 - **FR-003**: The refusal MUST come before the first write, before a long calculation where the list is known, and before anything is saved or sent.
 - **FR-004**: No line of a script MUST be able to replace the script or the transcript that is being run.
 - **FR-005**: `range gate --append FILE --out FILE` MUST stay allowed.
-- **FR-006**: `listen unblind` MUST leave results with the same content alone, MUST refuse others with exit 7 unless `--overwrite` is given, and MUST write both files or none.
+- **FR-006**: `listen unblind` MUST leave results with the same content alone, MUST refuse others with `studio.output.exists` (exit 7), MUST refuse `--overwrite` (MG-5012: `listen.usage`, exit 2, pointing to `--save-as`), and MUST write both files or none.
 - **FR-007**: `audibility plan` MUST refuse with exit 7 when a job file or a mix copy has other content than the command would write, or when `plan.json` or `jobs.tsv` has not the form of an earlier plan; it
   MUST write nothing then. An earlier `plan.json` or `jobs.tsv` with other content than the new one MUST be kept under a new name that the command tells, before it is replaced, unless only the sha256 of the permit differs.
 - **FR-008**: `range variants` MUST check every variant file before the first write: one with the same content is left alone, one with other content needs `--overwrite`, a
