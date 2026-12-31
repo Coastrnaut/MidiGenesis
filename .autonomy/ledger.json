@@ -271588,9 +271588,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-5387",
+      "name": "The order of SysEx messages within a tick is judged when two MIDI files are compared",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3335"
+      ],
+      "slug": "mg-5387-sysex-order-within-tick",
+      "spec_path": "specs/5387-mg-5387-sysex-order-within-tick",
+      "scope": "studio smf diff --what layers says of a tick in which SysEx stands in another order only that the order is unknown (MG-3335 FR-004e, rulings 452 and 453). This row judges the order inside one track. The messages, by their bytes (dd: any device number; ruling 453, point 3): GM System On F0 7E dd 09 01 F7; GM System Off F0 7E dd 09 02 F7; GM2 System On F0 7E dd 09 03 F7; GS Reset F0 41 dd 42 12 40 00 7F 00 41 F7; XG System On F0 43 1n 4C 00 00 7E 00 F7; XG All Parameter Reset F0 43 1n 4C 00 00 7F 00 F7. SysEx in one track and other events in another are MG-3335. No product text is fixed yet",
+      "acceptance": "AC-1: one of the six resets before instead of after a program, bank or controller event of the same track and tick gives sounding with one change, whose text says \"on instruments that know this message\"; master volume (F0 7F dd 04 01) against a reset stays in order_unknown [planted: today's answer order_unknown for the resets]; AC-2: only these give no change and no entry in order_unknown when swapped: byte-equal messages; and master volume (04 01), master balance (04 02), fine tuning (04 03) and coarse tuning (04 04) against each other with the same device number; two different maker parameters stay in order_unknown [planted: any two messages that are no reset count as free]; AC-3: a message that the program doesn't know stays in order_unknown and is named by its first bytes, also the GS rhythm-part message (40 1x 15) and the XG drum-part messages; AC-4: a format 0 file and its format 1 copy with the same order stay identical when the SysEx and the other events of its tick stand in one track; else order_unknown (MG-3335)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-31T05:26:09+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "rewritten 2026-12-31 after research ruling 453 (C:/GIT/MidiGenesis-tmp/research-r/ruling-453-same-tick-order.md). Condition before building: a reader opens a Roland and a Yamaha manual and confirms the bytes of all six messages; research read search summaries only, GM System Off is from memory, GS Reset not seen in a Roland manual, the whole XG All Parameter Reset not seen. The old AC-4 is built in MG-3335"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T05:22:23+00:00",
+  "updated_utc": "2026-12-31T05:27:09+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -272004,7 +272032,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 4100,
+    "count": 4101,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
