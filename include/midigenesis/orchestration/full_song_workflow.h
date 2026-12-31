@@ -174,8 +174,6 @@ struct FullSongOptions {
     // arm) and an observer called after every check.
     std::function<DraftCheck(const Composition& base, const IngestScope& scope, const std::string& text)> draftValidator;
     std::function<void(const StudyWindow& w, const DraftCheck& check)> onDraftChecked;
-    // MG-4768 test seam (never set by any CLI option): the windows of the song. Empty = studyWindows(reference).
-    std::function<std::vector<StudyWindow>(const Composition& reference)> planWindows;
     // MG-3019: called when a stage starts, after each batch of parts and when it ends. Empty = no call and no clock reading.
     std::function<void(const StageProgress& progress)> onStage;
 };

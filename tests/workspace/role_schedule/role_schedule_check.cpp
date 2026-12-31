@@ -134,15 +134,13 @@ int casePlanted() {
     SharedBudget budget;
     std::vector<RoleJob> jobs{job(w, "melody", "melody_specialist", "Lead", 9, 16, 72), job(w, "lead", "lead_composer", "Lead", 9, 16, 74)};
     for (auto& j : jobs) j.scope = IngestScope::bars(j.role, 9, 16, {"Lead"});
-    ParallelOptions unchecked;
-    unchecked.allowDeclaredOverlap = true;  // MG-4768: the batch checks the declared bars itself
-    auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget, unchecked);
+    auto r = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base, jobs, budget);  // no schedule
     CHECK(r.ok());
     CHECK(w.calls->load() == 2);  // both paid for
     bool conflict = false;
     for (const auto& j : r->jobs) conflict = conflict || j.outcome == JobOutcome::Conflict;
     CHECK(conflict);
-    std::printf("planted: without the check both calls are made and one result ends as a conflict\n");
+    std::printf("planted: without the schedule both calls are made and one result ends as a conflict\n");
     return 0;
 }
 

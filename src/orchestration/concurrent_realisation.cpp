@@ -209,7 +209,6 @@ Result<RealisationReport> runConcurrentRealisation(std::string_view mglPlan, ai:
             if (auto added = plan.addTask(pt); !added.ok()) return added.error();
             IngestScope scope = IngestScope::song(tr.role);
             scope.tracks = {t.name};
-            if (options.declaredScope) scope = options.declaredScope(t, scope);
             jobs.push_back(realiseJob(pt.key, tr.role, scope, provider, requestText("concurrent", t.name, base), calls));
         }
         SharedBudget budget({report.concurrent.plannedCalls});  // one call per track
