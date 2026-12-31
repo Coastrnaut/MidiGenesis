@@ -37,6 +37,11 @@ public:
     // MG-435: at most one range scope. Setting an equal scope is a no-op (no notification).
     const std::optional<RangeScope>& range() const { return range_; }
     bool setRange(RangeScope r);
+    // MG-2888: a range that a person chose selects its notes. Choosing the range that is set already selects them again.
+    bool chooseRange(RangeScope r);
+    // MG-2888: the same range worked out again after the song changed. It is no new choice, so selected notes stay.
+    bool renewRange(RangeScope r);
+    std::uint64_t rangeChoice() const { return rangeChoice_; }  // one more for every range set by setRange
     bool clearRange();
 
     // MG-419: selected note IDs shared by every view (sorted unique; view state). Equal sets are no-ops.
@@ -53,6 +58,7 @@ private:
     std::optional<RangeScope> range_;
     std::vector<StableId> notes_;
     std::uint64_t serial_ = 0;
+    std::uint64_t rangeChoice_ = 0;
     std::size_t nextToken_ = 1;
     std::map<std::size_t, Listener> listeners_;
 };

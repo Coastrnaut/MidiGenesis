@@ -93,7 +93,7 @@ void ArrangementTimelineView::rebuild() {
             selection_->clearRange();
         } else {
             auto r = mg::tl::remapScope(*selection_->range(), *timeline_, doc_->comp());
-            if (r.ok()) selection_->setRange(std::move(r).take());
+            if (r.ok()) selection_->renewRange(std::move(r).take());
             else selection_->clearRange();
         }
     }
@@ -428,7 +428,7 @@ void ArrangementTimelineView::setScope(mg::Result<mg::tl::RangeScope> r) {
         return;
     }
     const auto begin = r.value().begin, end = r.value().end;
-    if (selection_) selection_->setRange(std::move(r).take());
+    if (selection_) selection_->chooseRange(std::move(r).take());
     updateAccessibility();
     update();
     emit rangeSelected(qint64(begin), qint64(end));

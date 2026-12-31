@@ -116,7 +116,7 @@ private:
     mg::tl::SharedSelection* shared_ = nullptr;
     std::size_t sharedToken_ = 0;
     bool publishing_ = false, adopting_ = false;
-    std::string lastRange_;
+    std::uint64_t lastRangeChoice_ = 0;  // MG-2888
     std::vector<StableId> isolatedTracks_;  // MG-1562: sorted; empty = no track isolation
     std::vector<BarRange> isolatedBars_;    // MG-1562: sorted, not touching each other; empty = no bar isolation
     void keepIsolationValid(const Composition& song);

@@ -64,6 +64,17 @@ bool SharedSelection::reconcile(const Timeline& tl) {
 
 bool SharedSelection::setRange(RangeScope r) {
     if (range_ && *range_ == r) return false;
+    ++rangeChoice_;
+    return renewRange(std::move(r));
+}
+
+bool SharedSelection::chooseRange(RangeScope r) {
+    std::vector<StableId> notes = r.notes;
+    return setRange(std::move(r)) || setNotes(std::move(notes));
+}
+
+bool SharedSelection::renewRange(RangeScope r) {
+    if (range_ && *range_ == r) return false;
     range_ = std::move(r);
     changed();
     return true;

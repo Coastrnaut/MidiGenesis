@@ -89,11 +89,10 @@ void LayeredRollEditor::setSharedSelection(mg::tl::SharedSelection* sel) {
     if (shared_) shared_->unsubscribe(sharedToken_);
     shared_ = sel;
     sharedToken_ = 0;
-    lastRange_.clear();
     if (!shared_) return;
     sharedToken_ = shared_->subscribe([this](const mg::tl::SharedSelection& s) { adoptShared(s); });
     connect(view_, &LayeredRollWidget::selectionChanged, this, &LayeredRollEditor::publishSelection, Qt::UniqueConnection);
-    if (shared_->range()) lastRange_ = shared_->range()->fingerprint;
+    lastRangeChoice_ = shared_->rangeChoice();
     publishSelection();
 }
 
@@ -107,16 +106,17 @@ void LayeredRollEditor::publishSelection() {
 void LayeredRollEditor::adoptShared(const mg::tl::SharedSelection& s) {
     if (publishing_) return;
     std::vector<StableId> want = s.notes();
-    // A newly set timeline range selects its notes (MG-435 range scope).
-    const std::string fp = s.range() ? s.range()->fingerprint : std::string();
-    if (fp != lastRange_) {
-        lastRange_ = fp;
-        if (s.range()) want = s.range()->notes;
+    // A newly chosen timeline range selects its notes (MG-435 range scope). MG-2888: the same range worked out again
+    // after an edit, an undo or a redo is no new choice.
+    const bool chosen = s.range() && s.rangeChoice() != lastRangeChoice_;
+    lastRangeChoice_ = s.rangeChoice();
+    if (chosen) want = s.range()->notes;
+    if (want != view_->gesture().selectedIds()) {
+        adopting_ = true;
+        view_->adoptSelection(want);
+        adopting_ = false;
     }
-    if (want == view_->gesture().selectedIds()) return;
-    adopting_ = true;
-    view_->adoptSelection(want);
-    adopting_ = false;
+    if (chosen) publishSelection();  // the next change of any view must not bring back the notes selected before
 }
 
 void LayeredRollEditor::setLayers(const TrackLayerModel& layers) {

@@ -49,7 +49,7 @@ void applyCarried(SharedSelection& s, const CarriedSelection& c) {
     for (StableId id : c.kept.tracks) (void)s.selectTrack(id, true);
     (void)s.setActiveTrack(c.kept.active);
     (void)s.setNotes(c.kept.notes);
-    if (c.kept.range) (void)s.setRange(*c.kept.range);
+    if (c.kept.range) (void)s.renewRange(*c.kept.range);  // the kept notes stay selected, not all notes of the range
     else (void)s.clearRange();
 }
 
