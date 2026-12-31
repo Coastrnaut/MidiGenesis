@@ -44,7 +44,7 @@ description: "Task list for MG-4911: the upgrade of a song and its safety copy a
 
 ## Phase 6: Polish
 
-- [x] T010 (text: docs/architecture/README.md:895 to 902; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] `docs/architecture/README.md` describes the line and the ways to restore a copy as MG-5235 left them (FR-006)
+- [x] T010 (text: docs/architecture/README.md:894 to 903; g34d; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) [P] `docs/architecture/README.md` describes the line and the ways to restore a copy as MG-5235 left them (FR-006)
 - [x] T011 (gate 32; g34d) Build the targets of `quickstart.md` and run `mg_4909|mg_4911|legacy_import|older_song|workspace_migration|test_ws_cli` green
 - [ ] T012 Run the three plants of `quickstart.md` and record the red test of each (SC-004)
 
