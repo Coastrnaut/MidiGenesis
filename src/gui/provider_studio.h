@@ -155,7 +155,8 @@ public:
     QString offerBatch();
     QString sendBatch();
     QString collectBatches();
-    // MG-3847: asks the provider once to cancel each open batch and closes it; never sends again. Returns the note.
+    // MG-3847, MG-4316: asks the provider once to stop each open batch, with the account that sent it. Only a batch that the
+    // provider has ended is closed; the note says for each what became of the stop. Never sends a batch again.
     QString stopBatches();
     // MG-3802: the folder of the open song ("" = none). Its batch records are read without contacting anything: a batch that
     // was sent is open again, one whose answer never came is uncertain. New records are kept there; without a writable
@@ -301,13 +302,31 @@ private:
     bool canKeepBatch() const;
     Status keepBatch(const mg::ai::BatchRecord& record);
     Status keepBatchRecord(const mg::ai::BatchRecord& record);
-    // MG-1302 amendment 001: why the key in use now is not the one that sent this open batch, as far as the window knows; "" = no such sign.
-    QString otherKeyReason(const std::string& batchId) const;
-    QString lostSessionKeyText() const;  // " ..." for the open batches whose session-only key is gone
-    // Asks for each open batch with such a reason; `said` gets what is left alone, `agreed` the ones with a yes. Contacts nothing.
-    std::vector<std::string> batchesForThisKey(QStringList& said, std::set<std::string>& agreed);
     std::optional<qt::ClaudeConfig> batchConfig() const;  // MG-3801: empty while a condition of the window is not met
-    QString noBatchReason() const;                        // MG-4286: which one
+    // For Stop and Get results: the key of the account that sent this batch, never another one by itself. A batch has one note: that its
+    // key was kept for one session (MG-1302 amendment 001), or the name of its account (MG-4316).
+    struct OpenBatchRoute {
+        std::optional<qt::ClaudeConfig> config;  // empty: nothing may be contacted
+        QString account;                         // as shown; the one that is used, or the one that cannot be used
+        QString accountName;                     // the account whose key is used: a key-file e-mail or mg::ai::kCredentialManagerAccount
+        std::uint64_t sessionKey = 0;            // the number of the session-only key that is used; 0: another key
+        bool accountKnown = false;               // it is known that this account sent the batch
+        QString otherKey;                        // why this may be another account's key, so that it is used only after a yes; "" = no such sign
+        QString why;                             // without a configuration: the reason
+    };
+    OpenBatchRoute openBatchRoute(const std::string& batchId) const;
+    struct BatchToAsk {
+        std::string id;
+        OpenBatchRoute before;                   // as it was when the person was asked
+        bool agreed = false;                     // the person said that it is the same account
+    };
+    // Asks what has to be asked about the open batches, and contacts nobody. `said` gets the batches that are left alone. Empty: nothing to do.
+    std::vector<BatchToAsk> askAboutOpenBatches(bool stop, QStringList& said);
+    OpenBatchRoute routeAfterTheQuestions(const BatchToAsk& batch) const;  // without a configuration when it is another key than before them
+    static QString enterItsKeyText();
+    QString batchEndText(const std::string& batchId, const mg::ai::BatchCollected& c) const;   // of a batch that is closed now
+    QString batchStopText(const std::string& batchId, const mg::ai::BatchCollected& c) const;
+    QString batchAccountText(const OpenBatchRoute& used, const mg::ai::BatchCollected& c) const;  // " ..." when the account is not known
     void withdrawBatchOffer();
     QString batchStateText() const;
     void saveUnsavedBatches();  // MG-4948

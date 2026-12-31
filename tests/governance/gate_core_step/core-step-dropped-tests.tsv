@@ -764,6 +764,10 @@ backlog.mg_4365.lock_has_an_owner	same test, same sources, runs in test-release	
 backlog.mg_4365.no_withdrawal_is_lost	same test, same sources, runs in test-release	yes
 backlog.mg_4365.readers_use_the_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4365.withdrawn_stays_withdrawn	same test, same sources, runs in test-release	yes
+backlog.mg_4378.ac02	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac01	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac02	same test, same sources, runs in test-release	yes
+backlog.mg_4416.ac03	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
 backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
@@ -2276,6 +2280,7 @@ orchestration.register_blend	same test, same sources, runs in test-release	yes
 orchestration.role_change_report	same test, same sources, runs in test-release	yes
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
 orchestration.role_output_budget	same test, same sources, runs in test-release	yes
+orchestration.role_run_limits	same test, same sources, runs in test-release	yes
 orchestration.taste_loop	same test, same sources, runs in test-release	yes
 private.answer	same test, same sources, runs in test-release	yes
 private.cli.assistant	same test, same sources, runs in test-release	yes
@@ -2349,3 +2354,4 @@ ws.mg4120_title_merge	same test, same sources, runs in test-release	yes
 ws.mg4155_draft_lock_mcp	same test, same sources, runs in test-release	yes
 ws.mg4155_draft_lock_merge	same test, same sources, runs in test-release	yes
 ws.mg4156_stale_tempo	same test, same sources, runs in test-release	yes
+ws.mg4378_proposal_in_ai_song	same test, same sources, runs in test-release	yes

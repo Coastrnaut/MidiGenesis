@@ -570,18 +570,27 @@ std::string unstoredSentence(int unstored, const std::string& why) {
 }
 }  // namespace
 
+namespace {
+// MG-4378
+std::string notRequestedSentence(int n) {
+    if (n <= 0) return {};
+    return " " + std::to_string(n) + (n == 1 ? " more alternative was" : " more alternatives were") + " not requested, because the song refused an answer.";
+}
+}  // namespace
+
 std::string UnfinishedAction::refusedText() const {
     const auto r = Json::parse(result);
     const int n = r.ok() ? static_cast<int>(r.value()["refused"].asInt(0)) : 0;
     if (n <= 0) return {};
     return (n == 1 ? "An earlier answer was refused. " : std::to_string(n) + " earlier answers were refused. ") +
-           refusedAnswerPlace(n, static_cast<int>(r.value()["refusedWithNotes"].asInt(0)));
+           refusedAnswerPlace(n, static_cast<int>(r.value()["refusedWithNotes"].asInt(0))) +
+           notRequestedSentence(static_cast<int>(r.value()["notRequested"].asInt(0)));
 }
 
 std::string ContextActionView::unstoredText() const { return unstoredSentence(unstored, failureReason); }
 
 std::string ContextActionView::refusedText() const {
-    return refused > 0 ? reason + ". " + refusedAnswerPlace(refused, refusedWithNotes) : std::string();
+    return refused > 0 ? reason + ". " + refusedAnswerPlace(refused, refusedWithNotes) + notRequestedSentence(notRequested) : std::string();
 }
 
 // ---------------- service ----------------
@@ -768,10 +777,13 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::string failureReason;  // MG-4400: why an answer could not be stored
     std::vector<UnstoredAnswer> waiting;  // MG-4400, MG-4448: answers that arrived and could not be stored
     int refused = 0, refusedWithNotes = 0;  // MG-4131: received answers that were refused and kept
+    int notRequested = 0;                   // MG-4378
     std::int64_t requests = 0;
     std::int64_t tokens = 0;
     bool tokensKnown = true;
     const IngestScope scope = scopeFor(p.target, p.role);
+    std::optional<ws::PersonsStep> step;  // MG-4378: the answers are proposals of this action, when a person started it
+    if (req.person) step = ws::PersonsStep{*req.person, actionId};
     auto keep = [&](const std::string& hash) {
         if (std::find(stored.begin(), stored.end(), hash) == stored.end()) stored.push_back(hash);
     };
@@ -785,7 +797,9 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         spec.steering = req.steering;
         auto job = jobs.request(spec, actor);
         if (!job.ok()) return job.error();
-        auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor);
+        VariantRunOptions run;
+        run.person = req.person;  // MG-4378
+        auto ran = jobs.run(job.value().id, nativeVariantGenerator(), actor, run);
         if (!ran.ok()) return ran.error();
         for (const auto& row : ran.value().rows) {
             if (!row.result) continue;
@@ -808,9 +822,15 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             } else {
                 CandidateStoreOptions o;
                 o.requireTaskRow = true;
+                o.step = step;
                 auto c = storeIngestedCandidate(*song_, *ids_, tid, CandidateProvenance{p.role, "offline", "native", false}, snap.value(), accepted, now(), o);
-                if (!c.ok()) return c.error();
-                keep(c.value().recordHash);
+                if (c.ok()) {
+                    keep(c.value().recordHash);
+                } else {
+                    if (isStoringTrouble(c.error())) return c.error();
+                    code = c.error().code;  // MG-4378: the song refused it; the same edit can be made again for nothing
+                    reason = c.error().message;
+                }
             }
         }
     } else {
@@ -834,6 +854,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         // MG-4048: each answer is judged and stored as it arrives, before the seam sends the next request, so an answer
         // already paid for survives a later failure or a stop of the program. A store error stops the sending.
         std::optional<Error> storeError;
+        std::optional<Error> songRefused;  // MG-4378: it would refuse the next alternatives too, so they are not paid for
         std::size_t judged = 0;
         // MG-4131: an answer that was received but refused is kept in the song too, at the same moment as an accepted one.
         // MG-4448: after the first store error the later answers wait beside it; they are not tried one by one.
@@ -869,11 +890,19 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             const CandidateProvenance from = withServedModel({p.role, req.providerProfile, req.model, req.mock}, served);
             CandidateStoreOptions o;
             o.requireTaskRow = true;
+            o.step = step;
             if (!storeError) {
                 auto stored1 = storeIngestedCandidate(*song_, *ids_, tid, from, snap.value(), r, now(), o);
                 if (stored1.ok()) {
                     keep(stored1.value().recordHash);
                     return okStatus();
+                }
+                if (!isStoringTrouble(stored1.error())) {  // MG-4378: refused by the song: answered and paid for, so it is kept
+                    if (code.empty()) code = stored1.error().code;
+                    songRefused = stored1.error();
+                    if (auto s = keepRefused(describeRefusedAnswer(base, answer, {IngestIssue{stored1.error().code, "", stored1.error().message}}), served, rr.dump(2)); !s.ok())
+                        return s;
+                    return *songRefused;
                 }
                 storeError = stored1.error();
             }
@@ -887,7 +916,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             return lockInTheWay(head.value().envelope.score, p.target, instruction.notes);
         };
         auto reply = seam(call);
-        if (!reply.ok() && storeError) {
+        if (!reply.ok() && (storeError || songRefused)) {
             requests = static_cast<std::int64_t>(judged);
             tokensKnown = false;
         } else if (!reply.ok()) {
@@ -904,7 +933,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 (void)judge(reply.value().roleResults[i], served);
             }
             // MG-1366: an answer without a word is told as before (below); there is nothing to keep of it.
-            if (reply.value().failure && reply.value().failure->code != ai::kEmptyReplyCode) {
+            if (reply.value().failure && !songRefused && reply.value().failure->code != ai::kEmptyReplyCode) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
                 const ContextProviderFailure& why = *reply.value().failure;
                 if (why.otherModel || contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
@@ -924,6 +953,10 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 code = "ctx.empty_reply";
                 reason = "the model sent no answer";
             }
+        }
+        if (songRefused) {
+            const int planned = reply.ok() && reply.value().planned > 0 ? reply.value().planned : req.count;
+            notRequested = std::max(0, planned - static_cast<int>(std::max<std::int64_t>(requests, static_cast<std::int64_t>(judged))));
         }
         if (storeError) {  // MG-4400: what was kept before still ends as usual below
             if (!unfinished && stored.empty() && refused == 0) return *storeError;  // nobody to hand the answer to
@@ -958,6 +991,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         res["refused"] = Json(refused);
         res["refusedWithNotes"] = Json(refusedWithNotes);
     }
+    if (notRequested > 0) res["notRequested"] = Json(notRequested);
     res["requests"] = Json(requests);
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (!failureReason.empty()) res["failureReason"] = Json(failureReason);  // MG-4400; absent in older records, as the next
@@ -976,6 +1010,8 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     end.branch = branch;
     end.seed = req.seed;
     end.base = std::move(snap).take();
+    end.step = step;
+    end.title = contextActionLabel(req.action, req.target) + ": " + p.target.label;
     const bool handOver = unfinished && !waiting.empty();  // MG-4448
     if (handOver) end.unstored = std::move(waiting);
     if (handOver && stored.empty()) {
@@ -985,7 +1021,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     if (auto s = finish(end); !s.ok()) {
         if (stored.empty()) {  // MG-4400: refused answers that are kept are named, also when the end can't be recorded
             Error why = s.error();
-            if (refused > 0) why.message += ". " + refusedAnswerPlace(refused, refusedWithNotes);
+            if (refused > 0) why.message += ". " + refusedAnswerPlace(refused, refusedWithNotes) + notRequestedSentence(notRequested);
             return why;
         }
         const std::string said = std::to_string(stored.size()) + (stored.size() == 1 ? " answer is" : " answers are") +
@@ -1062,23 +1098,36 @@ Status ContextActionService::openTaskFor(UnfinishedAction& a) {
 }
 
 Status ContextActionService::storeLate(UnfinishedAction& a, const UnstoredAnswer& answer, Json& record) {
-    if (answer.refused) {
-        const RefusedAnswer& r = *answer.refused;
+    const auto keep = [&](const RefusedAnswer& r) -> Status {
         if (auto s = keepRefusedAnswer(*song_, *ids_, r, now()); !s.ok()) return s;
         record["refused"] = Json(record["refused"].asInt(0) + 1);
         record["refusedWithNotes"] = Json(record["refusedWithNotes"].asInt(0) + (r.notes ? 1 : 0));
         if (record["reason"].asString().empty()) record["reason"] = Json(refusalText(r.reasons));
-        if (a.candidates.empty() && record["requests"].asInt(0) >= a.asked) {
+        if (a.candidates.empty() && record["requests"].asInt(0) + record["notRequested"].asInt(0) >= a.asked) {
             record["outcome"] = Json(contextFailureIsRefusedReply(r.code) ? "failed" : "refused");
             record["code"] = Json(r.code);
         }
         return okStatus();
-    }
+    };
+    if (answer.refused) return keep(*answer.refused);
     if (auto s = openTaskFor(a); !s.ok()) return s;
     CandidateStoreOptions o;
     o.requireTaskRow = true;
+    o.step = a.step;  // MG-4378
     auto stored = storeIngestedCandidate(*song_, *ids_, a.task, answer.provenance, *a.base, answer.accepted, now(), o);
-    if (!stored.ok()) return stored.error();
+    if (!stored.ok()) {
+        if (isStoringTrouble(stored.error())) return stored.error();
+        // MG-4378: the song refuses it, and would at each further try: it is kept as a refused answer, as in create().
+        const auto reply = Json::parse(answer.text);
+        RefusedAnswer r = describeRefusedAnswer(a.base->envelope.score, reply.ok() ? reply.value() : Json::object(),
+                                                {IngestIssue{stored.error().code, "", stored.error().message}});
+        r.of = a.id;
+        r.task = a.task;
+        r.title = a.title;
+        r.model = answer.provenance.model;
+        r.mock = answer.provenance.mock;
+        return keep(r);
+    }
     const std::string& hash = stored.value().recordHash;
     if (std::find(a.candidates.begin(), a.candidates.end(), hash) == a.candidates.end()) a.candidates.push_back(hash);
     if (!a.listed && a.stage.empty()) a.stage = hash;
@@ -1243,6 +1292,7 @@ Result<std::vector<ContextActionView>> ContextActionService::list() {
         st->reason = j["reason"].asString();    // MG-4131; "" and 0 when absent
         st->refused = static_cast<int>(j["refused"].asInt(0));
         st->refusedWithNotes = static_cast<int>(j["refusedWithNotes"].asInt(0));
+        st->notRequested = static_cast<int>(j["notRequested"].asInt(0));
         if (j["tokens"].isNull()) st->tokens.reset();
         else st->tokens = j["tokens"].asInt(0);
     }

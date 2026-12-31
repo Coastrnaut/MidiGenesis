@@ -446,6 +446,12 @@ QString ContextActionDialog::refusedText() const {  // MG-4400: beside an answer
     return text.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(text);
 }
 
+// MG-4998: what the action has cost at most, before anything about its answers.
+QString ContextActionDialog::sentText(const QString& end) const {
+    if (sent_ == 0) return {};
+    return (sent_ == 1 ? tr("1 request was sent to the AI and may be charged") : tr("%1 requests were sent to the AI and may be charged").arg(sent_)) + end + QLatin1Char(' ');
+}
+
 QString ContextActionDialog::waitingText(int n) const {
     return n == 1 ? tr(" It is only in this window. Store the answer tries again; nothing is sent again.")
                   : tr(" They are only in this window. Store the answer tries again; nothing is sent again.");
@@ -637,6 +643,7 @@ bool ContextActionDialog::createCandidates() {
     stopped_ = false;
     candidatesStored_ = false;
     asked_ = 0;
+    sent_ = 0;
     if (preview_->request.route != ContextRoute::Provider) return sayResult(storeCandidates(provider_.seam));
     if (askingWindow) {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
@@ -666,7 +673,10 @@ bool ContextActionDialog::createCandidates() {
             if (beforeRead_) beforeRead_();
             return asked ? asked() : okStatus();
         };
-        return provider_.seam(shown);
+        auto reply = provider_.seam(shown);
+        // MG-4998: a request that a limit or a lock stopped before it left isn't in the reply's count. An error names none: then all count.
+        sent_ = reply.ok() ? reply.value().requests : asked_;
+        return reply;
     });
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
@@ -688,7 +698,8 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         const auto ended = qScopeGuard([this] {
             if (asking_) stopAsking();
         });
-        const ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        ContextActionPreview p = *preview_;  // a copy: the window handles events meanwhile
+        p.request.person = ws::Actor::user();  // MG-4378: the person pressed the button, so the answers are proposals of this action
         return svc.create(branch_.toStdString(), p.request, p.digest, TaskActor::user(), seam, &unfinished_);
     }();
     // An answer that arrived and is nowhere in the song: the window stays open and says so (MG-4443).
@@ -697,7 +708,7 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
     if (!v.ok() && answerWaits() && unfinished_->candidates.empty()) {  // no usable answer is in the song
         const int n = static_cast<int>(unfinished_->unstored.size());
         const QString why = QString::fromStdString(unfinished_->unstoredReason);
-        status_->setText((n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
+        status_->setText(sentText(tr(".")) + (n == 1 ? tr("The AI's answer arrived but is not stored in the song: %1.").arg(why)
                                  : tr("%1 answers of the AI arrived but are not stored in the song: %2.").arg(n).arg(why)) + waitingText(n) + refusedText());
         return false;
     }
@@ -708,7 +719,9 @@ bool ContextActionDialog::storeCandidates(const ContextProviderSeam& seam) {
         return true;
     }
     if (!v.ok()) {
-        status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
+        const QString why = QString::fromStdString(v.error().message);
+        status_->setText(sent_ == 0 ? tr("Not created: %1").arg(why)
+                                    : sentText(tr("; nothing is sent again by itself.")) + tr("The action's result could not be stored: %1").arg(why));
         if (v.error().code == "ctx.stale" || v.error().code == "ctx.locked") (void)refreshPreview();  // MG-4740: nothing to send any more
         return false;
     }

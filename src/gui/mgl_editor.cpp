@@ -665,7 +665,7 @@ bool MglEditorPanel::applyPlan() {
         }
         armedKey_.clear();
         QString why;
-        if (!doc_->commitPlan(planText(), seed(), previewToken_, tr("Apply MGL plan"), &why)) {
+        if (!doc_->commitPlan(planText(), seed(), previewToken_, tr("Apply MGL plan"), &why, true)) {  // MG-4378: pressed by the person
             refuse(doc_->lastErrorCode().toStdString(), "apply refused: " + why.toStdString(), "preview again, then apply");
             return false;
         }

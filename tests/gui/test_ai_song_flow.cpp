@@ -9,6 +9,8 @@
 // planner runs only after that choice.
 // MG-1982: a plan without notes is said in the status line of plan review, with what the person can do, also after the
 // song is opened again; the step then offers a new plan.
+// MG-4416: a stored plan that can't be read in this copy of the song is not offered for review: the page stands at the step Plan, says
+// so and sends nothing.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>
@@ -25,6 +27,8 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QSpinBox>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -350,6 +354,8 @@ private slots:
     void fallbackIsAnnouncedBeforeOffline();
     void grammarOptionConstrainsOrRefuses();
     void planWithoutNotesIsExplained();
+    void damagedPlan_data();
+    void damagedPlan();
     void layersAreChosenBeforeAsking();
     void lockedSongIsNotAsked();
     void lockThatThePlanKeepsIsAsked();
@@ -813,6 +819,77 @@ void TestAiSongFlow::planWithoutNotesIsExplained() {
     QCOMPARE(flow->step(), composer::AiFlowStep::Review);
     QVERIFY2(!panel->statusLabel()->text().contains(advice), qPrintable(panel->statusLabel()->text()));
     QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
+}
+
+void TestAiSongFlow::damagedPlan_data() {
+    QTest::addColumn<bool>("parts");
+    QTest::newRow("its text was changed") << false;
+    QTest::newRow("its parts were changed") << true;
+}
+
+// [planted: today's step Review -> the window reads a plan that isn't there]
+void TestAiSongFlow::damagedPlan() {
+    QFETCH(bool, parts);
+    QTemporaryDir d;
+    QString folder;
+    std::string hash;
+    {
+        auto w = std::make_unique<MainWindow>(opts(d, "damaged.mgworkspace"));
+        w->show();
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        auto mock = mockProvider(exampleMgl());
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A calm song.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        QVERIFY(flow->askForPlan());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        auto plans = orch::SongSessionPlanner(*w->document()->workspaceService()).history();
+        QVERIFY(plans.ok() && plans.value().size() == 1);
+        const auto& made = plans.value().front().provenance;
+        hash = parts ? made.draftHash : made.mglHash;
+        folder = w->document()->workspaceFolder();
+        QVERIFY(w->close());
+    }
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4416_damage"));
+        c.setDatabaseName(folder + "/workspace.sqlite");
+        QVERIFY(c.open());
+        QSqlQuery q(c);
+        q.prepare(QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"));
+        q.addBindValue(QByteArray("MGL 1\n"));
+        q.addBindValue(QString::fromStdString(hash));
+        QVERIFY(q.exec() && q.numRowsAffected() == 1);
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg4416_damage"));
+
+    auto w = std::make_unique<MainWindow>(opts(d, "damaged.mgworkspace"));
+    w->show();
+    QVERIFY(w->document()->workspaceService());
+    AiSongFlow* flow = w->studioShell()->aiSongFlow();
+    auto mock = mockProvider(exampleMgl());
+    flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+    QVERIFY(w->composeWithAi());
+    settle();
+    auto* panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+    QVERIFY(panel);
+    QCOMPARE(flow->step(), composer::AiFlowStep::Plan);
+    QVERIFY2(panel->statusLabel()->text().contains("The stored plan can't be read in this copy of the song; nothing was sent. Ask for a plan when you are ready."),
+             qPrintable(panel->statusLabel()->text()));
+    QCOMPARE(mock->calls(), 0);
+    // The page still answers: the person asks, and gets a plan.
+    composer::SongBrief brief;
+    brief.prompt = "A calm song, once more.";
+    qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+    QVERIFY(panel->triggerPrimary());
+    flow->waitForIdle();
+    settle();
+    QCOMPARE(mock->calls(), 1);
+    QCOMPARE(flow->step(), composer::AiFlowStep::Review);
 }
 
 // MG-4043: a lock that no plan from the brief can keep is told before anything is asked or paid.

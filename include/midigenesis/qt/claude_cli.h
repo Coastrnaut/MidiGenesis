@@ -41,6 +41,9 @@ struct ClaudeCliConfig {
     // onNoOutput(true) once when output comes after that. It only tells: the run goes on as before.
     int noOutputMs = 0;
     std::function<void(bool outputCame)> onNoOutput;
+    // MG-4999: the time counts from the last output, not only from the start, and each such silence is told. Claude Code writes its
+    // first line at once and may then be silent until its whole answer is there.
+    bool everySilence = false;
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
     QString transcriptDir;            // Q7: when set, the raw output is saved here while it arrives (a run folder under out/)

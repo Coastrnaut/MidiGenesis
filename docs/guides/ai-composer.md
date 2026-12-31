@@ -212,10 +212,14 @@ In a song session of a workspace project:
 - **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
   window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
   If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
-- **An answer that can't be stored** stays in the action's window with its text. **Store the answer** tries again and sends nothing;
+- **An answer that can't be stored** stays in the action's window with its text. The window says how many requests were sent and that they may be charged. **Store the answer** tries again and sends nothing;
   you can also copy the text or save a copy to a file. Of a reply that was cut off, the song stores only the reason, so copy its text first. Until the answer is stored or discarded the window sends no new request.
   Closing the window or the studio tries once more to store it. If that fails, you are asked; **Discard the answer** loses it.
   A copy in a file is not the song, so closing still asks. When Windows ends its session, the studio only tries once and asks nothing.
+- **In a song that an AI wrote** (a chart song), the roles of a plan, a composer session, Regenerate, Vary and Revise work as in
+  any song. Each answer waits as a proposal on a draft line of its own, and the AI's notes stay as they are until you approve.
+  **Apply** in the MGL plan panel replaces the notes at once, because you pressed it; Undo brings them back. Commands and
+  assistants can't do that: they are refused, and nothing is stored.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched. A rejected change is kept: in **Candidate decisions**
   you can restore it, wherever you rejected it, once its version was stored. Restoring opens it for a decision again and
@@ -493,6 +497,19 @@ table with the reason for each role is in [Role tool sets](../../tests/resources
   has "Offer the role's curated musical tools (propose only)". It is ticked when you pick a provider that supports
   tools and unticked for offline; the note under it repeats the cost (about 2x). Untick it and choose "Save for this
   song" to switch tools off for that role in every session of the song.
+- **What the saved role settings do in a run (MG-1313).** They hold in every new run of the roles, from the Session tab
+  and from "Compose with AI steps", without "Apply to unfinished tasks":
+  - A role that is saved as offline sends nothing. The same holds for a role with 0 requests, for a role that is saved
+    with another AI than the one of the run, and for a role whose tasks of this session you handed to offline. The run
+    names these roles and the reason when it starts. It never switches to the other AI.
+  - "Requests per task" is the most that the role asks for in one run, tool turns included. "Output tokens per request"
+    is the most for one answer; 0 leaves the role's own length. A saved number never raises a limit of the run or of
+    your connection.
+  - A role for which nothing is saved follows the run.
+  - If the saved settings can't be read, a run with the AI doesn't start and nothing is sent.
+  - A stopped run keeps the settings of its start when you resume it. A role that you have since set or handed to offline
+    stays offline too. What it answered before the stop is still used, and nothing new is sent for it. An older version of
+    the program can't read the record of a run with an offline role, so it doesn't resume that run and sends nothing for it.
 - **Input limit of a role.** With tools, each further request sends the whole conversation again. "Input limit" in Role settings
   sets how much input one task of the role may use in all, as a multiple of its first request (1 to 64; 0 is no limit). The role
   stops before a request that would pass the limit; answers that were already paid for stay, and the rest of its work is done offline.
@@ -602,7 +619,9 @@ a plan whose approval names no roles, the page shows the boxes and asks you firs
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
+  of the provider studio is not in it; the provider studio counts that. **Stop the batch** asks the provider to stop it: requests
+  that it has already begun may still finish and be charged, so the batch stays open, and says so, until the provider has ended it.
+  **Stop** and **Get the batch results** use the account that sent the batch, also when you have chosen another one since. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the studio or opening a new window does not make room under your

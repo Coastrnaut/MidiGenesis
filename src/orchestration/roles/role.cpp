@@ -543,6 +543,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             opts.maxIterations = turns;
             opts.runCallLimit = budget.runCallLimit;  // MG-4765
             opts.newCallLimit = budget.newCallLimit;
+            opts.storedOnly = budget.storedOnly;  // MG-1313
             opts.maxToolCallsPerTurn = tools->policy().callsPerTurn();  // MG-1953
             // MG-4554: the loop knows the tokens it may still use and leaves the tools out below the minimum (MG-1954). A
             // reply without usage counts as its whole allowance, here as in the guard. MG-4950: the minimum is two turn allowances,

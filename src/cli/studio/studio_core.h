@@ -356,6 +356,7 @@ struct ArrivedReplies {
     bool on = false;  // switched on by song create and provider send; other commands are not changed
     std::vector<ArrivedReply> replies;
     std::string keptDraft;  // song create: the flow reached the plan step with a model plan made from these replies
+    std::string storedPlan;  // MG-4416, song create: the draft whose song holds the plan made from them; the flow may not have taken it up yet
     void add(const std::string& text, const std::string& stopReason, const std::string& kind);
     void refuseLast();    // song create: the planner refused the plan of the last reply, so it is not usable
     void markInResult();  // every reply so far
@@ -368,6 +369,9 @@ struct ArrivedReplies {
     void fill(Json& result) const;
     // The marker lines of every unaccounted reply, in turn order (contracts/studio-output.md of MG-4363).
     std::string blocks() const;
+    // The end of an error message whose result returns the replies; a plan that is stored is named (MG-4416).
+    std::string returnedNote() const;
+    std::string storedNote() const;
     // What a message says about the replies ("" when none arrived): for the catch blocks.
     std::string arrivedNote() const;
     // The part of the failed-output sentence about replies that are neither kept nor seen ("" when none).

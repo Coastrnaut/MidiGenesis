@@ -1207,7 +1207,7 @@ void TestSafeQuestions::sameAccountOfABatch() {
         w.models()->setProviderEndpoint(address);
         w.models()->setNetworkMode(qt::NetworkMode::LocalOnly);
         QVERIFY(w.models()->saveApiKey("test-key-not-real-0000-safe-questions"));
-        QVERIFY(store->sessionKey() && store->sessionKey()->noteBatch(QString(32, QLatin1Char('a')), true).ok());
+        QVERIFY(store->sessionKey() && store->sessionKey()->noteBatch(QString(32, QLatin1Char('a')), qt::SessionOnlyKey::BatchKey::Session).ok());
         Person person(a, QStringLiteral("Is the key in use now (the stored key) from that account?"));
         const QString said = w.providerStudio()->collectBatches();
         ONE_QUESTION(person, a);

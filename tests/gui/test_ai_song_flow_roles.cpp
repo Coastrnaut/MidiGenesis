@@ -11,12 +11,14 @@
 #include <QtTest>
 #include <memory>
 
+#include "../support/role_recorder.h"
 #include "ai_song_flow.h"
 #include "brief_panel.h"
 #include "composer_session.h"
 #include "composer_tabs.h"
 #include "mainwindow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "studio_shell.h"
@@ -59,6 +61,7 @@ private slots:
     void chosenRolesRun();
     void leadComposerGetsTheBrief_data();
     void leadComposerGetsTheBrief();
+    void offlineRoleSendsNothing();
 };
 
 void TestAiSongFlowRoles::chosenRolesRun() {
@@ -175,6 +178,43 @@ void TestAiSongFlowRoles::leadComposerGetsTheBrief() {
     bool planned = false;
     for (const auto& p : coord->proposals()) planned |= p.role == "lead_composer" && p.summary.find("genre jazz") != std::string::npos;
     QVERIFY(planned);
+}
+
+// MG-1313 US1: a role saved as offline sends nothing in a run of "Compose with AI steps".
+void TestAiSongFlowRoles::offlineRoleSendsNothing() {
+    std::string plan;
+    for (const auto& e : mgl::modelExamples())
+        if (e.id == "minimal_form") plan = e.text;
+    for (const bool offline : {false, true}) {
+        QTemporaryDir d;
+        auto w = std::make_unique<MainWindow>(opts(d, "roles.mgworkspace"));
+        w->show();
+        QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+        if (offline) QVERIFY(mgtest::saveOffline(*w, QStringLiteral("lead_composer")));
+        auto ai = std::make_shared<mgtest::RoleRecorder>(plan);
+        AiSongFlow* flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([ai] { return AiSongFlow::Connection{ai, {}, {}}; });
+        QVERIFY(w->composeWithAi());
+        settle();
+        composer::SongBrief brief;
+        brief.prompt = "A short calm piano piece.";
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(brief);
+        QVERIFY2(qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"))->triggerPrimary(), qPrintable(flow->statusText()));
+        flow->waitForIdle();
+        settle();
+        QVERIFY2(flow->step() == composer::AiFlowStep::Review, qPrintable(flow->statusText()));
+        flow->setRoleChosen("lead_composer", true);
+        const std::size_t planned = ai->sent().size();
+        QVERIFY2(flow->approvePlan(), qPrintable(flow->statusText()));
+        QCOMPARE(flow->statusText().contains(QStringLiteral("Lead composer (set to offline)")), offline);
+        w->composerSession()->service()->waitForRun();
+        settle();
+        const auto sent = ai->sent();
+        QVERIFY(sent.size() > planned);  // the other roles ask in any case
+        int lead = 0;
+        for (std::size_t i = planned; i < sent.size(); ++i) lead += sent[i].role == "lead_composer" ? 1 : 0;
+        QVERIFY2(offline ? lead == 0 : lead > 0, qPrintable(QStringLiteral("offline %1: %2 request(s) of the lead composer").arg(offline).arg(lead)));
+    }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow_roles, TestAiSongFlowRoles)

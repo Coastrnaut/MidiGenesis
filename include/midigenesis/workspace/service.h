@@ -154,6 +154,21 @@ struct ChangeRequest {
     // MG-3053: kind mgl_compile only: the exact compiled input and its source identity, recorded with the event digest
     // of the proposed score (ws.service.recall otherwise or when invalid). Absent: unchanged behaviour.
     std::optional<CompileRecall> recall;
+    // MG-4447: kind agent_patch only: the run of the brief part whose writer stores this change (ws.service.own_run
+    // otherwise). It counts only on that run's own draft line (createRunBranch) while the line holds only the copy it was
+    // made from; then the owner's rule on AI-written notes gives way for this change. Never stored.
+    std::optional<std::string> ownRun;
+    // MG-4378: the person pressed Apply on this plan in the studio: their acceptance of the change to notes that an AI wrote.
+    // It counts only for kind mgl_compile and a person in an interactive program. A command leaves it false. Never stored.
+    bool personAccepts = false;
+};
+
+// MG-4378: the AI step of the person that an answer belongs to: a composer session, a contextual action or a job of Vary.
+// Only the studio's windows give one; a command, the MCP server, a script or an agent never does. Never stored as such:
+// the id becomes the mark of the proposal's own draft line (MG-4447).
+struct PersonsStep {
+    Actor person;    // the person in an interactive program
+    std::string id;  // 1..64 bytes without control characters
 };
 
 struct StagedChange {
@@ -341,14 +356,23 @@ public:
     // MG-4109: createBranch and commit of `request` on that new branch (`request.branch` is set to it) in one transaction:
     // either the branch, its branch.created event and the version are stored, or nothing is. Errors: those of createBranch
     // and of commit. Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md.
+    // MG-4378: with `step` the draft line is the person's, marked with the step's id as createRunBranch does, and `request`
+    // (an agent_patch by `caller`) is stored on it as the step's proposal: the owner's rule on AI-written notes gives way for
+    // this one version. Further errors: ws.service.not_permitted and ws.service.own_run (as createRunBranch),
+    // ws.service.kind (not a draft). Contract: specs/4378-mg-4378-paid-new-song-has-a-place-to-be-stored/contracts/proposal-line.md.
     Result<CommitResult> commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request,
-                                           const Actor& caller);
+                                           const Actor& caller, const std::optional<PersonsStep>& step = std::nullopt);
     // MG-4256: createBranch (as `creator`) and the ordered `requests` on that new branch (as `caller`) in one transaction, for a
     // change that is stored as several versions: everything is stored, or nothing. The first base token is checked against
     // `from`, later requests build on the version before them, as in commitSequence. Errors: those of both.
     Result<std::vector<CommitResult>> commitSequenceOnNewBranch(std::string name, BranchKind kind, std::string_view from,
                                                                 std::vector<ChangeRequest> requests, const Actor& creator,
                                                                 const Actor& caller);
+    // MG-4447: a draft branch like createBranch, marked in its branch.created event as the own line of the person's run
+    // `runId` (1..64 bytes without control characters). Errors: createBranch errors, ws.service.not_permitted (the caller is
+    // not the person in an interactive program, or is a file import), ws.service.own_run (the run id).
+    // Contract: specs/4447-mg-4447-write-in-an-ai-song/contracts/own-run-line.md.
+    Result<BranchRecord> createRunBranch(std::string name, std::string_view from, std::string runId, const Actor& caller);
     // MG-381: an alternative (or draft) starting at a named version (MG-380). Like createBranch, it only adds a branch
     // record and an event: no head, version, name or stored content changes, and the source content is verified first.
     // Errors: createBranch errors, ws.version.unknown, ws.version.content.
@@ -470,12 +494,12 @@ private:
     Result<CommitResult> commitStoredCopy(const ChangeRequest& request, const Actor& caller);
     friend struct SalvageStep;
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
-                                  const Actor& caller);
+                                  const Actor& caller, const std::string& runId = {});
     // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
     Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
-                                     const std::optional<NamedVersion>& version, const Actor& caller);
+                                     const std::optional<NamedVersion>& version, const Actor& caller, const std::string& runId = {});
     // One checkpoint: with `draft`, or with `keepDraft` with the text of the branch's newest checkpoint that holds one (MG-4387).
     Result<CheckpointRecord> writeCheckpoint(std::string_view branch, CheckpointReason reason, std::optional<std::string> draft, bool keepDraft,
                                              const Actor& caller, std::optional<SessionId> session);

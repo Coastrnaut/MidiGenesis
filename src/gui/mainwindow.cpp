@@ -841,6 +841,7 @@ void MainWindow::build() {
         ComposerSessionPanel::ProviderAccess a;
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
+        if (const auto id = qt::profileFromSettings(ps); id.ok()) a.profile = QString::fromStdString(id.value().id);  // MG-1313
         // MG-4036 send-rights: checked-by src/gui/composer_session.cpp: the session asks once per imported song and tags its requests.
         qt::ProviderChainOptions o;
         o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)

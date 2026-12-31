@@ -1853,6 +1853,17 @@ foreach(_mg4363 IN ITEMS throw:answer_after_exception sweep:answer_after_write_f
              "${CMAKE_CURRENT_BINARY_DIR}/mg4363_paid_answer")
     set_tests_properties(core.mg4363.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4363_paid_answer_check: OK" TIMEOUT 900)
 endforeach()
+# MG-4416: a plan that was paid for and stored, but never taken up by its flow, is used and not bought again; the ledger names beside.
+foreach(_mg4416 IN ITEMS takenup:taken_up:ac01 second:second_payment:ac02 damaged:damaged_plan:ac03)
+    string(REPLACE ":" ";" _mg4416 "${_mg4416}")
+    list(GET _mg4416 0 _mode)
+    list(GET _mg4416 1 _name)
+    list(GET _mg4416 2 _ac)
+    foreach(_test IN ITEMS core.mg4416.${_name} backlog.mg_4416.${_ac})
+        add_test(NAME ${_test} COMMAND mg_core_tests mg4363_paid_answer_check ${_mode} "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/${_test}")
+        set_tests_properties(${_test} PROPERTIES PASS_REGULAR_EXPRESSION "mg4363_paid_answer_check: OK" TIMEOUT 900)
+    endforeach()
+endforeach()
 # MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
 # named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
 # field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.

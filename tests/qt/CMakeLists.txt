@@ -2084,6 +2084,22 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4999 (ruling 359): the studio's Claude Code idle limit equals its wall limit; a silent healthy call is not stopped,
+    # and the send window says each long silence (the fake claude only, never the real program).
+    foreach(_iw "backlog.mg4999.ac01_limits_equal;mg_qt_tests;test_claude_cli_mg4999_idle_wall;limitsEqual"
+                "backlog.mg4999.ac01_silent_reply_kept;mg_qt_tests;test_claude_cli_mg4999_idle_wall;silentReplyKept"
+                "backlog.mg4999.ac01_wall_stop_once;mg_qt_tests;test_claude_cli_mg4999_idle_wall;wallStopOnce"
+                "backlog.mg4999.ac02_each_silence_said;mg_studio_tests;test_cli_send_preview;eachLongSilenceIsSaid"
+                "backlog.mg4999.ac02_no_silence_no_sentence;mg_studio_tests;test_cli_send_preview;noSilenceNoSentence"
+                "backlog.mg4999.ac02_silence_after_end;mg_studio_tests;test_cli_send_preview;silenceAfterTheEndIsDropped")
+        list(GET _iw 0 _iw_name)
+        list(GET _iw 1 _iw_runner)
+        list(GET _iw 2 _iw_test)
+        list(GET _iw 3 _iw_slot)
+        add_test(NAME ${_iw_name} COMMAND ${_iw_runner} ${_iw_test} ${_iw_slot})
+        set_tests_properties(${_iw_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4151: the Develop idea panel answers a motif as a pending proposal with its relation report, and refuses empty
     # source bars and locked answer bars with the reason (tests/gui/test_mg4151_motif_answer_window.cpp, offscreen).
     set_tests_properties(test_mg4151_motif_answer_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
@@ -2852,7 +2868,9 @@ if(MIDIGENESIS_BUILD_QT)
     foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails"
                 "backlog.mg4400.ac03_end_not_recorded;endNotRecorded"
                 "backlog.mg4400.only_refused_end_not_recorded;onlyRefusedEndNotRecorded"
-                "backlog.mg4400.refused_before_unstored;refusedBeforeUnstored")
+                "backlog.mg4400.refused_before_unstored;refusedBeforeUnstored"
+                "backlog.mg4998.ac01_first_store_fails;firstStoreFails" "backlog.mg4998.ac01_no_answer;noAnswerStoreFails"
+                "backlog.mg4998.ac02_offline_unchanged;offlineStoreFails")
         list(GET _el 0 _el_name)
         list(GET _el 1 _el_slot)
         add_test(NAME ${_el_name} COMMAND mg_studio_tests test_mg4400_earlier_answers_listed ${_el_slot})
@@ -2979,6 +2997,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4469.${_mb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4378: the answers of the person's AI steps in a song that an AI wrote wait for the person
+    # (tests/gui/test_ai_answer_in_ai_song.cpp, offscreen; stand-ins in the program and on 127.0.0.1).
+    target_link_libraries(test_ai_answer_in_ai_song PRIVATE Qt6::Sql)  # tests/support/studio_accounts.h
+    add_test(NAME backlog.mg_4378.ac01 COMMAND mg_studio_tests test_ai_answer_in_ai_song rolesOfAPlan session)
+    add_test(NAME backlog.mg_4378.ac03 COMMAND mg_studio_tests test_ai_answer_in_ai_song actions varyPanel)
+    set_tests_properties(test_ai_answer_in_ai_song PROPERTIES TIMEOUT 900)
+    set_tests_properties(backlog.mg_4378.ac01 backlog.mg_4378.ac03 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4416: the AI song page doesn't offer a stored plan that can't be read (tests/gui/test_ai_song_flow.cpp, offscreen).
+    target_link_libraries(test_ai_song_flow PRIVATE Qt6::Sql)
+    add_test(NAME backlog.mg_4416.ac04 COMMAND mg_studio_tests test_ai_song_flow damagedPlan)
+    set_tests_properties(backlog.mg_4416.ac04 PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4405: Save & close in Run controls closes the studio, and only a real close is recorded as one
     # (tests/gui/test_save_and_close_closes.cpp, offscreen; no model, no network).
     target_link_libraries(test_save_and_close_closes PRIVATE Qt6::Sql)  # the test is the other program that holds the song

@@ -20,6 +20,7 @@
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/merge_numbers.h"
@@ -152,6 +153,9 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     }
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return R::fail("ws.plan.compile", "the compiled plan could not be read back");
+    if (req.personAccepts)  // MG-4378: the notes no longer come from the chart's text, but the AI writer stays named
+        if (const auto writer = current.metadata.find(chartproj::kWriterKey); writer != current.metadata.end())
+            loaded.composition->metadata[chartproj::kWriterKey] = writer->second;
     // MG-1970: an invisible code point in the title or a reserved entry name is refused before anything is written,
     // unless the song's plan already has it (an older song stays editable).
     {
@@ -215,13 +219,13 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
         return told(stored.value().back());
     }
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall, req.personAccepts));
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall, req.personAccepts));
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
-    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
+    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall, req.personAccepts);
     if (!compiled.ok()) return compiled;
     auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
                                         lockLabel);

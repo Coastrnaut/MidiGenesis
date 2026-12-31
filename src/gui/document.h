@@ -392,7 +392,9 @@ public:
     PlanStatus planStatus() const;
     // Explicit compile of `source` prepared against `baseToken` (attached mode only): one mgl_compile version with the
     // plan attached. Refusals: ws.plan.*, ws.bridge.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace in legacy.
-    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr);
+    // MG-4378: `personAccepts` is given by the plan editor's Apply only (ws::CompileRequest::personAccepts).
+    bool commitPlan(const QString& source, std::uint64_t seed, const QString& baseToken, const QString& label, QString* error = nullptr,
+                    bool personAccepts = false);
     // Unsaved drafts kept in the workspace checkpoint (never the accepted plan). doc.ws.no_workspace in legacy mode.
     // MG-343: written at once through the periodic checkpoint scheduler, reason manual, or stage when `stage` is true
     // (composer session stage transitions). Reserved AI-outcome keys are refused (ws.checkpoint.kind).

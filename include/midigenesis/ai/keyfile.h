@@ -119,6 +119,7 @@ public:
     int activeIndex() const;
     std::string activeEmail() const;           // empty when no key-file account is active
     std::optional<std::string> activeKey() const;
+    std::optional<std::string> keyFor(std::string_view email) const;  // MG-4316: of a named account; the choice stays
     bool isUnusable(int index) const;
     // Marks the active account unusable for this session and activates the next usable one in file order
     // (wrapping around). Returns the new index, or nullopt when no usable account is left (active becomes none).

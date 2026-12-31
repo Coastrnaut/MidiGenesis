@@ -118,6 +118,10 @@ struct ContextActionRequest {
     std::string providerProfile = "offline";  // provider: "pp_" + 16 hex
     std::string model;                        // provider: display label (<= 128 bytes)
     bool mock = false;                        // provider: the host's adapter is a scripted mock
+    // MG-4378: set by the studio's window when the person presses its button: the answers are then proposals of this action
+    // and may change notes that an AI wrote. A program that calls the service leaves it out, and the song refuses such an
+    // answer. Not part of the record, the payload or the digest.
+    std::optional<ws::Actor> person{};
 };
 // MG-1581 AC-3: the one request builder of the editor menu and the toolbar (vary: 3 alternatives, otherwise 1; revise
 // offline: transpose up 2 semitones), and the toolbar's target: the first available target in the menu's order
@@ -214,6 +218,7 @@ struct ContextProviderReply {
     std::optional<std::int64_t> tokens;  // nullopt = unknown
     std::vector<std::string> servedModels;  // MG-3798: the model name of each answer, as roleResults; may be shorter
     std::size_t delivered = 0;      // MG-4048: answers already handed to onAnswer
+    int planned = 0;                // MG-4378: requests that the seam meant to send; 0 = one for each alternative
     std::optional<ContextProviderFailure> failure;  // MG-4048: set when a request failed, was cut off or was malformed
 };
 // The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
@@ -246,7 +251,8 @@ struct ContextActionView {
     // and kept (refused_answer.h), with or without readable notes; empty and 0 in older records.
     std::string reason;
     int refused = 0, refusedWithNotes = 0;
-    std::string refusedText() const;  // the reason and where the answers are kept; "" when none was kept
+    int notRequested = 0;  // MG-4378: alternatives that were not requested, because the song refused an answer; 0 in older records
+    std::string refusedText() const;  // the reason, where the answers are kept, and notRequested; "" when none was kept
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;
     ws::UtcTime at;
@@ -288,7 +294,9 @@ struct UnfinishedAction {
     PlannedTask plan;                     // for a task of its own, once the first one is decided
     std::string branch;
     std::uint64_t seed = 0;
+    std::string title;                    // MG-4378: what was asked for, as a refused answer names it
     std::optional<ws::Snapshot> base;
+    std::optional<ws::PersonsStep> step;  // MG-4378: whose proposals the late answers are, as for those stored at once
     std::string refusedText() const;      // where its refused answers are kept, for the window that still holds another answer; "" for none
 };
 

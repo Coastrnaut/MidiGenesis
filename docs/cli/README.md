@@ -3971,7 +3971,7 @@ identical or differs with the differing lines and fields. Provider-backed lines 
 before any line runs; without it another build only gives a warning and `build_match: false`.
 
 `song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
-[--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
+[--fallback offline] [--resume] [--abandon-uncertain] [--abandon-stored-plan ID] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
 [--out-dir DIR] [--attempts N] [--plan-prompt N]` runs the
 studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
 `midigenesis.r6.brief_targets.v1` sidecar; its `key.value` can be `F#m`, `F# minor`, `B-flat` or `E`, which is E major, and a
@@ -4025,10 +4025,26 @@ JSON object (prose, shown as it came between lines that say "not a JSON object, 
 after it (lines that say "refused, not usable"). A refused first reply that the repair reply replaced is not shown once
 the flow has reached the plan step. When the flow has already reached the plan step with the model's plan, the error names the
 draft branch instead (`draft`, or one sentence on standard error), and `studio song status` shows it. A reply is
-booked once and never resent by itself. When the plan, or the refusal of a plan, was stored but the flow record was not, a
-rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
-stored plan up instead is not possible yet. An exception after a send ends with exit 1 (`studio.internal`), and its
+booked once and never resent by itself. When the refusal of a plan was stored but the flow record was not, a
+rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again.
+When the plan itself was stored but the flow record was not, the plan waits in the song (MG-4416). The error says so, and
+`song status` shows it as `waiting_plan` (`attempt`, the ID of its request, and `readable`). The same command with `--resume`
+takes it up: it sends and books nothing, needs no `--provider`, and names the plan as made by the model (`plan.taken_up`, with a
+warning line that nothing was sent; `plan.reply_count` is `unknown` when the number of replies was not stored). With `--dry-run` it
+says that the plan would be taken up and changes nothing. `--until review --plan-out FILE` writes it to a file.
+While a plan waits, `--abandon-uncertain` is refused before anything is sent (`studio.song.plan_stored`, 7), because a new
+request costs again. To ask for another plan all the same, add `--abandon-stored-plan ID` with the ID of the waiting plan; any
+other ID is refused, too. The first plan stays in the song and goes on waiting until a newer plan is there. A stored plan whose
+text or parts are missing or changed, or that was made for another brief, is never used: `--resume` refuses it
+(`studio.song.uncertain`, 7), says what is wrong and names the ways on. Before a second payment one line on standard error says that a
+stored paid plan is passed by, also with `--json`. An exception after a send ends with exit 1 (`studio.internal`), and its
 message says that the reply is returned (or kept on the named draft) and was not resent.
+In a song whose notes an AI wrote (an MG Chart with a named writer), the command refuses before it asks, books or saves
+anything (`ws.service.ai_notes_protected`, 7; `result.calls` is 0) when it would ask a provider for a plan or generate the
+song, also with `--dry-run` (MG-4378). Use a new song folder, name a line without AI notes with `--branch`, or use **Compose
+with AI** in the studio, where each change waits for your approval. Without a provider, `--until plan` and `--until review`
+work there as in any song. A plan that you already have can be used elsewhere: `--until review --plan-out FILE --resume`
+writes it to a file and sends nothing.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
 When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
 the words of the brief that had no effect.
@@ -4792,6 +4808,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.song.plan | 5 |
 | studio.song.attempts_failed | 5 |
 | studio.song.uncertain | 7 |
+| studio.song.plan_stored | 7 |
 | studio.song.exists | 7 |
 | studio.theory.realisation_unknown | 7 |
 | studio.report.false | 5 |

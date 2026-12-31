@@ -265,12 +265,20 @@ public:
     bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
     QString chosenAccountProblem() const;
     qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
-    // MG-1302 amendment 001: the number of the session-only key (SessionOnlyKey::number) when a request would use it now, else 0.
-    std::uint64_t sessionKeyNumber() const;
+    // MG-4316: a named account, for what an account began (an open batch), without touching the choice. The name is a key-file
+    // e-mail or mg::ai::kCredentialManagerAccount. The problem is "" when its key can be used; the source gives that account's
+    // key or none, never another one.
+    QString chosenAccountName() const;               // "" when the choice cannot be used
+    QString accountProblem(const QString& account) const;
+    std::optional<qt::ClaudeConfig> claudeConfigFor(const QString& account, qt::ConsentCheck consent) const;
+    QString claudeGateReason() const;                // as providerGateReason for Claude, without its question about the account
+    // MG-1302 amendment 001: the number of the session-only key (SessionOnlyKey::number) that every request with the credential store's key
+    // uses while it is held, whatever account is chosen; 0: none.
+    std::uint64_t heldSessionKeyNumber() const;
     const qt::SessionOnlyKey* sessionKey() const { return store_->sessionKey(); }
-    // `key`, but no key at all once sessionKeyNumber() is another than `number`.
+    // `key`, the one of the credential store, but no key at all once heldSessionKeyNumber() is another than `number`.
     qt::CredentialSource onlyWithKey(std::uint64_t number, qt::CredentialSource key) const;
-    QString keyInUseText() const;  // for the person: which key a request would use now
+    QString keyInUseText(const QString& account) const;  // for the person: the key that a request with this account would use now
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }

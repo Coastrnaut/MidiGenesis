@@ -334,6 +334,13 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     bool silent = false, spoke = false;  // MG-4200: what was told
     const auto tellSilence = [&](bool running) {
         if (!cfg.onNoOutput || cfg.noOutputMs <= 0 || spoke) return;
+        if (cfg.everySilence) {  // MG-4999
+            if (const bool now = idle.elapsed() >= cfg.noOutputMs; running && now != silent) {
+                silent = now;
+                cfg.onNoOutput(!now);
+            }
+            return;
+        }
         if (!out.isEmpty()) {
             spoke = true;  // output that came in time ends the watching, too
             if (silent) cfg.onNoOutput(true);

@@ -1016,6 +1016,82 @@ private slots:
         QCOMPARE(linesOf(records).size(), 1);
         QCOMPARE(route->programStarts(), 0);
     }
+    // MG-4999 US2 (300 ms instead of 300 s): the stand-in is silent before each of its three lines, as Claude Code is after its first
+    // one. Each silence is said, the send goes on, Stop stays on, the end's sentence is the last, and nothing is started again.
+    void eachLongSilenceIsSaid() {
+        const auto run = noticeRun(300, "slow:1500");
+        QCOMPARE(run.shown, 3);
+        QVERIFY(run.stopOnWhileShown);
+        QVERIFY2(run.finalStatus.startsWith("Call 1 finished"), qPrintable(run.finalStatus));
+        QCOMPARE(run.starts, 1);
+    }
+    // MG-4999 US2: a silence that the window hears of after the end changes nothing (the synchronous window handles it only then).
+    void silenceAfterTheEndIsDropped() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", "slow:1500"}});
+        QVERIFY(route);
+        CliProgram p = *route->program();
+        p.noOutputMs = 300;
+        route->setProgram(p);
+        auto prepared = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        QVERIFY(prepared.ok());
+        CliSendPreviewDialog dlg(*route, prepared.value());
+        dlg.setSynchronous(true);
+        dlg.show();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.sendButton()->isEnabled() && dlg.readingText().startsWith(kUsageOk), 20000);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QTest::qWait(300);
+        QVERIFY2(dlg.statusText().startsWith("Call 1 finished"), qPrintable(dlg.statusText()));
+        QCOMPARE(route->programStarts(), 1);
+    }
+    // MG-4999 US2: output that comes in time: nothing is said.
+    void noSilenceNoSentence() {
+        const auto run = noticeRun(5000, "replay");
+        QCOMPARE(run.shown, 0);
+        QVERIFY2(run.finalStatus.startsWith("Call 1 finished"), qPrintable(run.finalStatus));
+        QCOMPARE(run.starts, 1);
+    }
+
+private:
+    struct NoticeRun {
+        int shown = 0;
+        bool stopOnWhileShown = false;
+        QString finalStatus;
+        int starts = 0;
+    };
+    // One send through the window with the given notice time and stand-in mode; counts how often the sentence
+    // about a silence appears in the status while the send runs.
+    static NoticeRun noticeRun(int noOutputMs, const char* mode) {
+        NoticeRun out;
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_MODE", mode}});
+        if (!route) return out;
+        CliProgram p = *route->program();
+        p.noOutputMs = noOutputMs;
+        route->setProgram(p);
+        auto prepared = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song", mg::ai::SongContent::noSong());
+        if (!prepared.ok()) return out;
+        CliSendPreviewDialog dlg(*route, prepared.value());
+        dlg.show();
+        if (!QTest::qWaitFor([&] { return dlg.sendButton()->isEnabled() && dlg.readingText().startsWith(kUsageOk); }, 20000)) return out;
+        dlg.sendButton()->click();
+        bool was = false;
+        QElapsedTimer limit;
+        limit.start();
+        while (!dlg.outcome().has_value() && limit.elapsed() < 30000) {
+            QTest::qWait(10);
+            const bool is = dlg.statusText().contains("has written nothing for");
+            if (is && !was) {
+                ++out.shown;
+                out.stopOnWhileShown = dlg.findChild<QPushButton*>("cliPreviewStop")->isEnabled();
+            }
+            was = is;
+        }
+        QTest::qWait(200);  // a late notice would arrive here and must not replace the end's sentence
+        out.finalStatus = dlg.statusText();
+        out.starts = route->programStarts();
+        return out;
+    }
 };
 
 MG_QTEST_MAIN(test_cli_send_preview, TestCliSendPreview)

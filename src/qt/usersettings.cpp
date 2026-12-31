@@ -111,6 +111,7 @@ QString copyBeside(const QString& file) {
 void markEverythingLost(QSettings& s) {
     s.setValue(kModeLostKey, true);
     s.setValue(kUnconfirmedKey, QString::fromLatin1(kEverythingLost));
+    s.setValue(kBatchNotesLostKey, true);
 }
 
 // The damaged file written anew by Qt with the lines that can be read and the marks. `untold`: the copy the person was not told
@@ -189,6 +190,13 @@ bool settingsTextDamaged(const QSettings& s) {
     const QFileInfo file(s.fileName());
     // A folder, a file that cannot be opened, or a damaged file in place of the settings. No file: nothing was stored.
     return file.exists() && (!file.isFile() || !everyLineReads(s.fileName()));
+}
+
+bool settingsForThisRunOnly(const QSettings& s) {
+    Shared& all = shared();
+    const std::lock_guard lock(all.m);
+    return all.strict.count(s.fileName()) > 0 ||
+           std::any_of(all.standIns.begin(), all.standIns.end(), [&s](const auto& i) { return QFileInfo(i.second) == QFileInfo(s.fileName()); });
 }
 
 QStringList storedRecord(const QSettings& s) {

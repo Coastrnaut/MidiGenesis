@@ -105,21 +105,25 @@ std::uint64_t SessionOnlyKey::number() const {
     return key_.isEmpty() ? 0 : kept_;
 }
 
-Result<bool> SessionOnlyKey::noteBatch(const QString& recordKey, bool on) const {
+Result<bool> SessionOnlyKey::noteBatch(const QString& recordKey, BatchKey sentWith) const {
     const auto s = openUserSettings(settingsFile_);
     const QString name = QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey;
-    if (s->contains(name) != on && !settingsLeftAlone()) {
-        if (on) s->setValue(name, true);
+    const bool on = sentWith != BatchKey::None, session = sentWith == BatchKey::Session;
+    const auto written = [&] { return s->contains(name) == on && (!on || s->value(name).toBool() == session); };
+    if (!written() && !settingsLeftAlone()) {
+        if (on) s->setValue(name, session);
         else s->remove(name);
     }
     s->sync();
-    if (s->status() == QSettings::NoError && s->contains(name) == on) return true;
+    if (s->status() == QSettings::NoError && written() && !(session && settingsForThisRunOnly(*s))) return true;
     return Result<bool>::fail("cred.record_failed", "the note about the batch's key can't be written in the settings " + s->fileName().toStdString());
 }
 
-bool SessionOnlyKey::sentBatch(const QString& recordKey) const {
+SessionOnlyKey::BatchKey SessionOnlyKey::batchKey(const QString& recordKey) const {
     const auto s = openUserSettings(settingsFile_);
-    return s->contains(QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey) || s->status() != QSettings::NoError || settingsTextDamaged(*s);
+    const QString name = QLatin1String(kSessionKeyBatches) + QLatin1Char('/') + recordKey;
+    if (s->contains(name)) return s->value(name).toBool() ? BatchKey::Session : BatchKey::Other;
+    return s->contains(kBatchNotesLostKey) || s->status() != QSettings::NoError || settingsTextDamaged(*s) ? BatchKey::Unknown : BatchKey::None;
 }
 
 bool SessionOnlyKey::storedKeyMayBeUsed() const { return !storedRecord(*openUserSettings(settingsFile_)).contains(kStoredSessionKey); }

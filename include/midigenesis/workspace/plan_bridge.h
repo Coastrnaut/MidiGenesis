@@ -85,6 +85,9 @@ struct CompileRequest {
     };
     std::optional<NewDraft> newDraft;
     std::string* tuningKept = nullptr;  // MG-4818: receives mgl::tuningKeptText of the compile
+    // MG-4378: the person pressed Apply MGL plan in the studio. In a song whose notes an AI wrote this is their acceptance of
+    // the change, and the song keeps the name of the AI writer. False for a command: the song then refuses.
+    bool personAccepts = false;
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

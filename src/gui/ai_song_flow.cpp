@@ -192,7 +192,7 @@ bool AiSongFlow::begin() {
     const QString before = std::exchange(attempt_, {});
     acceptPlanValue_.clear();  // MG-1280: a choice is not remembered across a reopen
     refused_ = s.latest && orch::planTextCanBeRepaired(*s.latest);
-    if (s.latest && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
+    if (s.latest && s.step != composer::AiFlowStep::Plan && (s.latest->status == orch::LlmPlanStatus::Proposed || s.latest->status == orch::LlmPlanStatus::OfflineFallback) &&
         s.latest->draft) {
         orch::LlmPlanOutcome o;
         o.status = s.latest->status;
@@ -209,6 +209,7 @@ bool AiSongFlow::begin() {
     composer::AiFlowStep step = s.step;
     if (step == composer::AiFlowStep::Generate && composer_ && composer_->hasSession() && !composer_->isRunning())
         step = composer::AiFlowStep::Approve;
+    if (step == composer::AiFlowStep::Review && !proposal_) step = composer::AiFlowStep::Plan;  // MG-4416: nothing to review
     setStep(step);
     emit planValueChoicesChanged();
     switch (step) {
@@ -995,10 +996,11 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
     ComposerSessionService::StartParams p;
     p.seed = 1;
     std::shared_ptr<ai::ModelProvider> roleProvider;
-    QString generationNote, roleModel;
+    QString generationNote, roleModel, profile;
     if (adopted.provenance.source == orch::kPlanSourceModel) {
         roleProvider = connection.provider;  // without one the generation runs offline and the status says so
         roleModel = connection.model;
+        profile = connection.profile;  // MG-1313
         if (!roleProvider) generationNote = tr(" The roles run offline: %1.").arg(connection.unavailable);
     } else {
         generationNote = tr(" The roles run offline (the plan came from the offline fallback).");
@@ -1036,7 +1038,8 @@ bool AiSongFlow::startRun(const orch::PlanAdoption& adopted, const Connection& c
                               .arg(p.providerCalls)
                               .arg(ComposerSessionService::toolCostNote());
     composer_->setDurableLoopSession(adopted.start.session.record.id);
-    const bool started = composer_->startFromPlanText(mgl, p, roleProvider, roleModel);
+    const bool started = composer_->startFromPlanText(mgl, p, roleProvider, roleModel, profile);
+    if (started && !composer_->roleNotice().isEmpty()) generationNote += QLatin1Char(' ') + composer_->roleNotice();  // MG-1313
     generating_ = started;  // set after the start: a refused start must not look like a finished generation
     if (started) startedRoles_ = p.roles;
     runToNote_ = started ? adopted.provenance.attempt : std::string();

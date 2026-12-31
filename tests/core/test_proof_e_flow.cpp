@@ -629,6 +629,10 @@ void addLead(Composition& c) {
 }
 void lockLead(Composition& c) { c.tracks[0].locked = true; }
 void unlockLead(Composition& c) { c.tracks[0].locked = false; }
+void madeByAi(Composition& c) {  // MG-4447: the Lead's note is one that an AI wrote as a chart
+    c.metadata[ws::chartproj::kWriterKey] = "claude";
+    c.tracks[0].notes[0].motifId = "chart:A:1";
+}
 bool namesTheLock(const std::string& text) {
     const bool ok = text.find("track 'Lead'") != std::string::npos && text.find("Unlock it and ask again") != std::string::npos;
     if (!ok) std::printf("text: %s\n", text.c_str());
@@ -702,6 +706,51 @@ int caseLocks() {
         se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
         CHECK(edit(*p.svc, r.branch, lockLead));
         CHECK(CODE(se::prepareWrite(*p.svc, r, funk), "proof_e.locked"));
+    }
+    // MG-4447: a song that is open read-only can store no answer, so neither the AI brief nor Write is prepared or sent. A run that has
+    // sent nothing goes on when the song can be written again.
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        auto pb = se::prepareBrief(*p.svc, r, kFunk);
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        CHECK(pb.ok() && pw.ok());
+        p.store.setReadOnly(true);
+        CHECK(CODE(se::prepareBrief(*p.svc, r, kFunk), "ws.service.read_only") && CODE(se::prepareWrite(*p.svc, r, funk), "ws.service.read_only"));
+        CHECK(!se::lockBeforeSend(*p.svc, r).ok());
+        CHECK(CODE(se::sendBrief(*p.svc, r, pb.value(), kBackend, cap.transport()), "ws.service.read_only"));
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes), "ws.service.read_only"));
+        CHECK(cap.requests.empty() && r.sends == 0);
+        p.store.setReadOnly(false);
+        const auto kept = se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes);
+        CHECK(kept.ok() && kept.value()["outcome"].asString() == "kept" && cap.requests.size() == 1);
+    }
+    // MG-4447: the run's line no longer holds only the copy of the song, or isn't the run's own: refused before the send.
+    // [planted: no canStoreSong in sendWrite makes the first of them send]
+    for (const bool foreign : {false, true}) {
+        Project p;
+        CHECK(open(p));
+        CHECK(edit(*p.svc, "main", addLead) && edit(*p.svc, "main", madeByAi));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        Captured cap;
+        cap.replies = {ok(fixture("write_funk_clean.txt"))};
+        auto pw = se::prepareWrite(*p.svc, r, funk);
+        CHECK(pw.ok());
+        if (foreign) {  // a line that somebody made without the mark of a run
+            CHECK(p.svc->createBranch("brief/other", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+            r.branch = "brief/other";
+        } else {
+            CHECK(edit(*p.svc, r.branch, [](Composition& c) { c.title = "changed on the draft"; }));
+        }
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        const auto again = se::prepareWrite(*p.svc, r, funk);
+        CHECK(CODE(again, ws::chartproj::kProtectedCode) && again.error().message.find("Nothing was sent") != std::string::npos);
+        CHECK(CODE(se::sendWrite(*p.svc, flow, r, pw.value(), funk, kBackend, cap.transport(), cap.transport(), yes), ws::chartproj::kProtectedCode));
+        CHECK(cap.requests.empty() && r.sends == 0 && r.steps.size() == 0);
     }
     // The lock is set while the paid Write is under way: its song stays on the draft.
     {

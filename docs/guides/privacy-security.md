@@ -279,7 +279,8 @@ window asks Claude Code for your usage when it opens. This can take a few minute
 given your consent for a song, Claude Code is not started: press **Send**, answer the question, look at your usage and press
 **Send** again. If your usage can't be read, the window says why and nothing is sent. You can also type both figures in from
 Claude Code. Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
-Code. Its own tools are switched off for these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+Code. Its own tools are switched off for these calls, and it is told not to save the session. A call may run for 10 minutes. When Claude Code
+writes nothing for 5 minutes, the window says so; the call goes on until it ends or you press **Stop**. What Anthropic keeps follows from your agreement with Anthropic.
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
 and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
