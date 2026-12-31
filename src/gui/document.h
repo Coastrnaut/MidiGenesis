@@ -510,6 +510,10 @@ public:
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
     ws::SaveBadge saveBadge() const;
+    // MG-1835: when this window last stored a version of the song (Unix milliseconds, wall clock): the moment at which the
+    // automatic save was confirmed, or the time of a version stored past it (Undo, accept, restore, merge). A failed or
+    // running save changes nothing here, nor does a switch of branch. Empty: nothing since the opening, or a classic song.
+    std::optional<qint64> lastSavedAtMs() const;
     // MG-397: the MG-337 tracker view (attached); legacy: a default (clean) view - legacy mode has no tracker.
     ws::SaveView saveView() const;
 
@@ -694,6 +698,7 @@ private:
     struct ShowsSong;
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
+    std::function<std::int64_t()> saveClock(WorkspaceLink& link);  // MG-1835
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     UpgradeDecider upgradeDecider_;                   // MG-5235

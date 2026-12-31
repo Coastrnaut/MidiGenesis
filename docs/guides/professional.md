@@ -167,6 +167,9 @@ Manual edits are saved on their own, half a second after the last edit. An edit 
 is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
 
+Rest the pointer on the save status at the bottom of the window to see when the song was last saved. After a failed save
+it's still the time of the last good one. A screen reader reads the same words.
+
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
 your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
 

@@ -95,6 +95,8 @@ struct StudioDocument::WorkspaceLink {
     std::optional<ws::DocumentBridge> bridge;
     std::optional<ws::RevisionId> mainSeen;    // MG-5308: while another branch is shown
     ws::DraftReopenReport reopenedDraft;       // MG-1638
+    std::optional<ws::RevisionId> notSavedHere;  // MG-1835: the version shown at the opening or at the last switch of branch
+    std::optional<qint64> savedAtMs;             // MG-1835: see lastSavedAtMs()
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
@@ -417,7 +419,7 @@ Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
     ws_->autosave.reset();
     ws_->autosave.emplace(std::move(a).take());
     ws_->autosave->setAsyncStore(offThreadAllowed_ && ws_->writer && options.debounceMs > 0);  // MG-547
-    ws_->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
+    ws_->autosave->setClock(saveClock(*ws_));  // MG-1835
     return okStatus();
 }
 
@@ -472,6 +474,31 @@ ws::SaveBadge StudioDocument::saveBadge() const {
     b.state = dirty_ ? ws::BadgeState::Pending : ws::BadgeState::Clean;
     b.text = dirty_ ? "Unsaved changes" : "No unsaved changes";
     return b;
+}
+
+namespace {
+std::function<qint64()>& wallClockForTest() {
+    static std::function<qint64()> now;
+    return now;
+}
+}  // namespace
+void StudioDocument::setWallClockForTest(std::function<qint64()> now) { wallClockForTest() = std::move(now); }
+
+// Read by the autosave at each confirmed save and at no other time (EditAutosave::setClock). The wall clock is noted here:
+// taken later from the monotonic clock it would be wrong after the computer slept.
+std::function<std::int64_t()> StudioDocument::saveClock(WorkspaceLink& link) {
+    return [this, &link] {
+        const auto& test = wallClockForTest();
+        link.savedAtMs = test ? test() : QDateTime::currentMSecsSinceEpoch();
+        return std::int64_t(clock_.elapsed());
+    };
+}
+
+std::optional<qint64> StudioDocument::lastSavedAtMs() const {
+    if (!ws_) return std::nullopt;
+    const ws::RevisionRecord& head = ws_->bridge->head().revision;
+    if (head.id == ws_->notSavedHere) return ws_->savedAtMs;
+    return std::max(ws_->savedAtMs.value_or(0), qint64(head.createdAt.ms));
 }
 
 ws::SaveView StudioDocument::saveView() const { return ws_ ? ws_->tracker.view() : ws::SaveView{}; }
@@ -1878,11 +1905,13 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
     ws_->mainSeen = mainSeen();  // MG-5308
+    ws_->savedAtMs = lastSavedAtMs();  // MG-1835: the time is the song's, not the branch's
     ws_->bridge.emplace(std::move(bridge).take());
+    ws_->notSavedHere = ws_->bridge->head().revision.id;
     ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
-    ws_->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
+    ws_->autosave->setClock(saveClock(*ws_));  // MG-1835
     ws_->checkpoints.emplace(std::move(cps).take());
     ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::DraftReopenReport{};
     lastCarry_.reset();
@@ -1991,7 +2020,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());
-    link->autosave->setClock([this] { return clock_.elapsed(); });  // MG-1835: when a save was confirmed, in memory only
+    link->autosave->setClock(saveClock(*link));  // MG-1835
     // MG-343: periodic checkpoint of drafts and session data; the stage checkpoint marks the start of this session.
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
@@ -2095,6 +2124,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     const ShowsSong shows(*this);
     saveNote_->follow(nullptr, false);  // MG-4707: before the earlier song's tracker goes
     ws_ = std::move(link);
+    ws_->notSavedHere = ws_->bridge->head().revision.id;  // MG-1835
     saveNote_->follow(&ws_->tracker, ws_->bridge->readOnly());
     removeStoredKeptEdits();
     if (observer) (void)observer(ws::OpenPhase::Done);
@@ -2173,14 +2203,6 @@ std::function<void()> songCheckHold() {
 }  // namespace
 
 void StudioDocument::setAcceptedRecordFailsForTest(bool fails) { acceptedRecordFails().store(fails); }
-
-namespace {
-std::function<qint64()>& wallClockForTest() {
-    static std::function<qint64()> now;
-    return now;
-}
-}  // namespace
-void StudioDocument::setWallClockForTest(std::function<qint64()> now) { wallClockForTest() = std::move(now); }
 
 void StudioDocument::setSongCheckHoldForTest(std::function<void()> hold) {
     std::lock_guard<std::mutex> g(songCheckHoldMutex());

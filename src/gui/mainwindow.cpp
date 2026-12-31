@@ -4108,13 +4108,21 @@ void MainWindow::updateSaveBadge() {
     const QString text = QString::fromStdString(b.text);
     saveBadge_->setText(text);
     saveBadge_->setAccessibleName(tr("Save status: %1").arg(text));
+    // MG-1835: when the song was last saved, for the eye (tooltip) and for a screen reader; the label itself stays short.
+    QString saved;
+    if (doc_->attached()) {
+        const auto at = doc_->lastSavedAtMs();
+        saved = at ? tr("Last saved at %1.").arg(QLocale().toString(QDateTime::fromMSecsSinceEpoch(*at), QLocale::ShortFormat))
+                   : tr("Nothing has been saved since this song was opened.");
+    }
+    saveBadge_->setAccessibleDescription(saved);
     if (b.retryOffered) {  // MG-350: the reason, what to do, and both actions
         const auto fault = doc_->saveFault();
         const QString reason = fault ? QString::fromStdString(fault->message + " " + fault->action) : QString();
         saveBadge_->setToolTip(tr("%1. %2 Choose Edit > Retry save, or Edit > Save Recovery Copy to keep the music elsewhere.")
-                                   .arg(text, reason));
+                                   .arg(text, reason) + QLatin1Char(' ') + saved);
     } else {
-        saveBadge_->setToolTip(text);
+        saveBadge_->setToolTip(saved.isEmpty() ? text : text + QStringLiteral(". ") + saved);
     }
     if (retrySave_) retrySave_->setEnabled(b.retryOffered);
     if (branchBadge_) {
