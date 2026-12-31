@@ -7,7 +7,7 @@
 //   STORED one new version on main (a promote with two parents), nothing for the refusal
 //   KILL   the host is killed (TerminateProcess / SIGKILL) right after the stored apply answered, while it still runs;
 //          the test fails when the host was not killed. Restarted on the same folder: main's head is the promoted
-//          version, the version count is the same, and the same apply sent again is refused as stale (not stored twice)
+//          version, the version count is the same, and the same apply sent again is refused as already part of main (not stored twice)
 //   NOT    the refused apply writes nothing: branch heads, sequence, events and decisions are unchanged
 #include "mg_test_main.h"
 #include <QDir>
