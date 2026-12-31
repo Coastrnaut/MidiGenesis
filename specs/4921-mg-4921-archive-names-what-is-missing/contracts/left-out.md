@@ -12,5 +12,5 @@ Texts: see "New wording for the owner" in [plan.md](../plan.md). At most 10 name
 `withoutReadableCopy` and `without_readable_copy` of an export: `[{"branch", "revision", "reason"}]`, only present when not empty. In `check-archive` the key holds branch names, because an archive does not
 record the reason; it is only present when not empty.
 
-Exit codes: 0 when copies are missing. A refused size: 3 with `ws.archive.too_large` (`midigenesis_ws export`); `studio export` as for the 64 GiB limit. Any other refusal by the import's checks keeps the code
+Exit codes: 0 when copies are missing. A refused size: 3 with `ws.archive.too_large` on both command lines, as for the 64 GiB limit. Any other refusal by the import's checks keeps the code
 of that check. A refusal changes no file.
