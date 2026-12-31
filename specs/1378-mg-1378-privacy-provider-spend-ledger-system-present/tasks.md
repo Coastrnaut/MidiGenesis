@@ -38,7 +38,7 @@ New test names: `backlog.cap_0092.ac01_per_song_reported_tokens_tagged` (Qt-free
 
 - [X] T012 Regenerate tests/resources/generated/reference/interfaces/interface-index.json if the index lists factory or mg_real_run command rows, then run it with -DMODE=check (0 defects)
 - [X] T013 Add the two new tests to tests/r6/end_user_paths/honesty-reasons.json only if they use a new driver with PASS_REGULAR_EXPRESSION, and rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
-- [ ] T014 Run the targeted regex through the test token, record the results in RESUME.md, then remove specs/1378-mg-1378-privacy-provider-spend-ledger-system-present/RESUME.md before hand-back
+- [x] T014 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: nos. 6263, 1680, 3966, 1555, 666, 1552, 1557 Passed; note: the record is that report, there is no RESUME.md) Run the targeted regex through the test token, record the results in RESUME.md, then remove specs/1378-mg-1378-privacy-provider-spend-ledger-system-present/RESUME.md before hand-back
 
 ## Dependencies
 
@@ -56,8 +56,8 @@ MVP is US1 (the per-song report, Qt-free); US2 follows in the Qt paid-run driver
 
 ## Phase 6: Convergence
 
-- [ ] T015 Leave out `usage.reasoning_tokens` when the provider reports a negative number (src/ai/factory/factory_run.cpp), with a test, per FR-001 (partial)
-- [ ] T016 Remove "charged", "charges" and "spend" from the dry run's cost texts (tests/tools/real_validation.cpp) and test a local dry run, per FR-010 (partial)
-- [ ] T017 Refuse a wire log with an unreadable line (`real.compare_read`), so that no later request number moves, per FR-008 (partial)
-- [ ] T018 Do not mark a stage `within: true` when some of its requests have no usage: `within` is then "missing", per FR-008 (partial)
-- [ ] T019 Test an "over" request, a request beyond the call count, an unknown price and the refusal codes by name, per FR-007 to FR-009 (partial)
+- [x] T015 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: src/ai/factory/factory_run.cpp:2852, factory_song_usage_check.cpp:213-216; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 6263 Passed) Leave out `usage.reasoning_tokens` when the provider reports a negative number (src/ai/factory/factory_run.cpp), with a test, per FR-001 (partial)
+- [x] T016 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: localDryRunNamesNoCharge in test_real_validation_dry_compare.cpp; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1555 Passed) Remove "charged", "charges" and "spend" from the dry run's cost texts (tests/tools/real_validation.cpp) and test a local dry run, per FR-010 (partial)
+- [x] T017 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: tests/tools/real_validation.cpp:5339-5343 and 5394, unreadableWireLineRefused; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1555 Passed) Refuse a wire log with an unreadable line (`real.compare_read`), so that no later request number moves, per FR-008 (partial)
+- [x] T018 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: tests/tools/real_validation.cpp:5339-5343 and 5394, unreportedRequestIsMissing; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1555 Passed) Do not mark a stage `within: true` when some of its requests have no usage: `within` is then "missing", per FR-008 (partial)
+- [x] T019 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-nightB2.md, sha256 0a2ccb7c42, read at cd0451833d: overRequestIsOver, requestBeyondTheCountIsOver, the three refusal codes, no price in the local dry run; gate 32 log C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log: no. 1555 Passed) Test an "over" request, a request beyond the call count, an unknown price and the refusal codes by name, per FR-007 to FR-009 (partial)
