@@ -15,6 +15,13 @@ mg_apply_flags(r6_evaluate_adherence_check)
 add_test(NAME mcp.r6_evaluate_adherence COMMAND mg_core_tests r6_evaluate_adherence_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mcp.r6_evaluate_adherence PROPERTIES PASS_REGULAR_EXPRESSION "r6_evaluate_adherence_check: OK" TIMEOUT 300)
 
+# MG-2724: whether the pickup a plan asks for sounds before the first downbeat (the report's `pickup` part, and the MCP tool's).
+mg_test_program(mg_core_tests adherence_pickup_check core_standalone/adherence_pickup_check.cpp)
+target_link_libraries(adherence_pickup_check PRIVATE mg_mcp)
+mg_apply_flags(adherence_pickup_check)
+add_test(NAME backlog.r8_451.ac01 COMMAND mg_core_tests adherence_pickup_check)
+set_tests_properties(backlog.r8_451.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_pickup_check: OK" TIMEOUT 300)
+
 # MG-2040: the brief key item scores the requested key against the key estimated from the notes, not the declared key
 # (planted: declared D minor, notes E major, D minor brief fails). Qt-free.
 mg_test_program(mg_core_tests requested_key_check core_standalone/requested_key_check.cpp)

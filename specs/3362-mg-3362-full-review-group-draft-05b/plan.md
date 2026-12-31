@@ -5,9 +5,10 @@
 ## Summary
 
 A Qt-free sweep in the orchestration module makes, for each control in a table, 5 settings x 8 seeds x 3 presets of songs
-offline. For each preset-and-seed cell it computes the Spearman rho between the setting and the control's target (mean note
-velocity), and compares key, tempo, metre and section count across the settings. A new `studio lab sweep` row prints the
-`mg.lab.sweep/1` report. Planted controls (inert, tempo-leaking) and a shuffled-setting scoring mode are reachable from the
+offline. For each preset-and-seed cell it computes the Spearman rho between the setting and notes per bar, and compares key, tempo,
+metre and sections over the whole song across the settings. Each preset has a verdict, and the control the first in the order that
+any preset has. A new `studio lab sweep` row prints the
+`mg.lab.sweep/1` report. Planted controls and the shuffled scoring exist in the
 check program only.
 
 ## Technical Context
@@ -18,9 +19,9 @@ check program only.
 **Testing**: CTest. A core_standalone check program plus a CLI cmake script.
 **Target Platform**: Windows x64 (runs of record), Linux and macOS (dev)
 **Project Type**: library module plus a CLI row
-**Performance Goals**: 120 songs per control. The CLI test uses a reduced design (`--seeds 2 --presets 1`) to stay under 60 s.
+**Performance Goals**: 120 songs per control. The CLI test uses a reduced design (`--seeds 2 --presets techno`) to stay under 60 s.
 **Constraints**: offline, no provider, deterministic, Qt-free core, no metric registry rows (decision 325)
-**Scale/Scope**: 2 shipped controls, 2 planted controls
+**Scale/Scope**: 2 shipped controls; the planted controls are in the check program
 
 ## Code read for this plan
 
@@ -43,26 +44,18 @@ check program only.
 
 ## Design
 
-1. `include/midigenesis/orchestration/control_sweep.h` and `src/orchestration/control_sweep.cpp`:
-   - `struct ControlEntry { std::string id; std::function<void(gen::ComposeRequest&, double)> apply; std::string target;
-     int sign; std::vector<std::string> offTarget; }`;
-   - `const std::vector<ControlEntry>& shippedControls()`: `complexity` (applyWizardDials(r, s, 0.5)) and `energy` (every
-     section's energy = s);
-   - `struct SweepDesign { std::vector<double> settings; std::vector<std::uint64_t> seeds; std::vector<std::string> presets;
-     bool shuffle = false; }`, default 5 settings, 8 seeds from 20261203, presets techno, synthwave, jazz;
-   - `Result<SweepReport> sweep(const std::vector<ControlEntry>&, const SweepDesign&)`.
-2. Per cell (preset, seed) and setting:
-   - ConstraintSet{genre = preset}, then planFromConstraints, requestFromPlan, the control's apply, composeSong;
-   - target: mean velocity over all notes (and notes per bar, reported only);
-   - off-target fields: key (tonic and mode), tick-0 tempo, tick-0 metre, section count.
-3. Verdicts, in this order: `off_target` (any off-target field differs within a cell), `inert` (the target is identical at
-   every setting in every cell), `undetermined` (fewer than half of the cells have a defined rho), `responsive` (median rho times sign
-   >= 0.8), else `weak`. A failed compose marks the cell `unavailable`, and that cell counts as undefined.
-4. `shuffle`: the settings are paired with the songs in a fixed derangement (setting i is scored against the song made at
-   setting (i + 2) mod 5). It is used by the check program only and is not a CLI flag.
+1. `include/midigenesis/orchestration/control_sweep.h` and `src/orchestration/control_sweep.cpp`: the types of data-model.md;
+   `shippedSweepControls()`: `complexity` (applyWizardDials(r, s, 0.5)) and `energy` (every section's energy = s);
+   `sweepDesign(settings, seeds, presets)`, default 5, 8 from 20261203, techno, synthwave, jazz; `sweepControls(controls, design)`.
+2. Per cell (preset, seed) and setting: ConstraintSet{genre = preset}, planFromConstraints, requestFromPlan, the control's apply,
+   composeSong, then `readSweepSong`: notes per bar, the mean velocity of each part with notes, and the four off-target fields
+   written out over the whole song (tempo changes, metre changes, key and key changes, sections).
+3. `judgeSweep(id, sign, design, cells)` gives the verdicts apart from making songs, so the rules are tested on written numbers.
+4. The shuffled scoring rotates the songs of each cell by two settings in the check program and judges them again. It needs no
+   second set of songs and no switch in the product.
 5. `src/cli/studio/studio_lab_sweep.cpp`: the `lab sweep` row with `--control`, `--settings`, `--seeds`, `--presets` and
-   `--out`. Exit 0 when every swept control is responsive, 5 otherwise, 2 for a usage error. It is registered in
-   `addLabCommand`, and the generated command catalog and interface index are regenerated.
+   `--out`. Exit 0 when every swept control is responsive, 5 otherwise with the report, 2 for a usage error, before any song is
+   made. The generated command catalog and interface index are renewed with the part.
 
 ## Constitution Check
 
@@ -81,7 +74,7 @@ Post-design re-check: unchanged, PASS.
 include/midigenesis/orchestration/control_sweep.h      (new)
 src/orchestration/control_sweep.cpp                    (new)
 src/cli/studio/studio_lab_sweep.cpp                    (new)
-src/cli/studio/studio_lab.cpp                          (one row added)
+src/cli/studio/studio_commands.cpp                     (one call added)
 src/cli/studio/studio_core.h                           (one declaration)
 tests/core_standalone/control_sweep_check.cpp          (new)
 tests/core/CMakeLists.txt                              (one mg_test_program block)

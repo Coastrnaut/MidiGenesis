@@ -263,6 +263,7 @@ void addBuiltinCommands(Registry& r) {
     addMotifCommands(r);     // MG-4151
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
+    addLabSweepCommand(r);  // MG-3362
     addLabProposeFuzzCommand(r);  // MG-1355 (src/mcp/studio/studio_lab_propose_fuzz.cpp, declared in studio_toolsafety.h)
     addTheoryCommands(r);    // MG-757
     addHarmonyNotesCommand(r);  // MG-3320
@@ -298,6 +299,7 @@ void addBuiltinCommands(Registry& r) {
     addListenCommands(r);  // MG-1140
     addMusicInputCommands(r);  // MG-917..919
     addSmfRisksCommand(r);  // MG-3334
+    addPreviewOutcomesCommand(r);  // MG-3327
     addCorpusCommands(r);    // MG-913
     addChartCommands(r);     // MG-3572..3574
     addProofDCommands(r);    // MG-3592

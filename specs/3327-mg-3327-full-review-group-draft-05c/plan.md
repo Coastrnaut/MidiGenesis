@@ -7,7 +7,7 @@
 A Qt-free classifier in the orchestration module labels a list of loaded previews: `reference`, `identical`, `changed`,
 `silent` or `unavailable`. It compares exact note keys only. A new `studio preview outcomes` row loads each input: an MGL plan
 through `orch::wb::loadPlan` at the seed, or a MIDI file through `openSongFile`. It turns load failures into `unavailable`,
-and reads the compiler's `mgl.compile.engine_fallback` warnings to list the declared and played engine per track.
+and lists the declared engine per track with the compiler's engine swaps (`LoadResult::engineSwaps`, MG-4274).
 
 ## Technical Context
 
@@ -42,25 +42,27 @@ and reads the compiler's `mgl.compile.engine_fallback` warnings to list the decl
 ## Design
 
 1. `include/midigenesis/orchestration/preview_outcomes.h` and `src/orchestration/preview_outcomes.cpp`:
-   - `struct PreviewInput { std::string name; std::string kind; std::optional<Composition> song; std::optional<Error>
-     refusal; std::vector<EngineRow> engines; }`, with `EngineRow {track, declared, played}`;
-   - `Result<OutcomeReport> labelPreviews(const std::vector<PreviewInput>&, std::uint64_t seed)`;
-   - the note key is (track index, start x L / ppq, duration x L / ppq, pitch, velocity, channel), where L is the least common
-     multiple of all available inputs' ppq. The keys are sorted;
-   - metadata: track names, title, text and markers, and the key signature. The time signature is metadata too (spec FR-003).
-     Other sounding layers: programs, controllers and the tempo map;
-   - labels: `unavailable` when there is a refusal; `silent` when there are 0 notes; the reference is the first remaining
-     preview; then `identical` or `changed` by key list equality. `group` numbers distinct key lists in input order;
-   - summary: counts per label, distinct_outputs, and insufficient (fewer than 2 available previews).
+   - `PreviewInput` and `EngineRow {track, declared, swaps}` as in data-model.md;
+   - `OutcomeReport labelPreviews(const std::vector<PreviewInput>&, std::uint64_t seed)`; it cannot fail;
+   - the note key is (channel, start, length, pitch, velocity) with `Rational` quarter notes, sorted; muted tracks and notes of
+     velocity 0 left out;
+   - what else is heard: the tempo map without repeats; per channel with a heard note the program in force and the controllers;
+     the system exclusive messages of a file;
+   - metadata: track names, title, sections, texts and markers, the key and the time signature (spec FR-003);
+   - labels: `unavailable` when there is a refusal; `silent` when there is no heard note; the reference is the first remaining
+     preview; then `identical` or `changed` by equality of everything heard. `group` numbers distinct outputs in input order;
+   - summary: counts per label, distinct_outputs, and insufficient (fewer than 2 previews neither unavailable nor silent).
 2. `src/cli/studio/studio_preview_outcomes.cpp`: `addPreviewOutcomesCommand(r)`, declared in studio_core.h and called from
    `addBuiltinCommands`:
    - `.mgl` or `.json` plan: read the text, then `loadPlan(text, seed)`. On failure, the refusal is `planPathRefusal(r)`.
-     Engines: each track's `engine` is the declared engine, and each `mgl.compile.engine_fallback` warning gives the played
-     engine for that track (several sections are listed once each);
-   - `.mid` or `.midi`: `openSongFile`. An error is the refusal;
+     Engines: each track's `engine` is the declared engine, and `engineSwaps` gives the bars another engine played or that are
+     silent;
+   - `.mid` or `.midi`: `readMidiFile`, `openSong`, and `doc::read` for texts and system exclusive. An error is the refusal;
+   - `--input` repeats: its schema type is `array`, and studio_core.cpp passes every value on for such a command;
    - any other extension, fewer than 2 or more than 32 inputs: exit 2 (`studio.usage.input`).
    - The command writes no file, takes no workspace, and exits 0 whatever the labels are.
-3. The generated command catalog and interface index are regenerated.
+3. The generated command catalog, CLI reference and interface index are regenerated; tests/cli/studio/parity/parity-map.json and
+   docs/cli/README.md get one row by hand.
 
 ## Constitution Check
 

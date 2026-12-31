@@ -41,7 +41,8 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
 
 2. **Classifier**: new `include/midigenesis/midi/smf_layers.h` and `src/midi/smf_layers.cpp`, with
    `doc::LayerReport layers(const Doc& a, const Doc& b)`. The steps:
-   - Scale B to A's PPQ exactly as `grouped` does, marking `exact: false` when a tick does not scale exactly.
+   - Compare ticks in the common unit of both files: A's tick times (ppqB / g), B's tick times (ppqA / g), g the greatest common
+     divisor. Show B's tick rounded down to A's PPQ, with `exact: false` when it does not scale exactly.
    - **Metadata**:
      - track names, compared per track position;
      - track order: the multiset of track contents is equal but the order differs; the scope is `file`;
@@ -50,9 +51,7 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
      - every other meta type (0x00, 0x20, 0x21, 0x54 and any unknown type).
    - **Notation**:
      - meta 0x05 (lyric), 0x06 (marker), 0x07 (cue), 0x59 (key signature), 0x58 (metre);
-     - meta 0x01 whose text starts with "mg:" (song marks and mg:key). The test is a prefix check on the payload text.
-       `isSongMark` takes a RawEvent, so it is not reused; the prefix list "mg:chord ", "mg:role ", "mg:key " is named in the
-       contract.
+     - meta 0x01 whose text starts with "mg:" (every mark of the plan). The test is a prefix check on the payload text.
    - **Notes**: multisets keyed by (channel, pitch, onset), with values (length, velocity), across all tracks.
      - The same key with other values is `changed`.
      - A key present in only one file is `lost` or `added`.
@@ -70,11 +69,23 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
      track, channel, kind.
    - **Layer outcome**:
      - `sounding` if any heard layer count is above 0;
+     - otherwise `order_unknown` if a place is listed there;
      - otherwise `structure_only` if the notation count is above 0;
      - otherwise `metadata_only` if the metadata count is above 0;
      - otherwise `identical`.
    - `bytes_identical` is computed by the CLI from the two input byte strings, which it already reads (`readDoc` returns the bytes
      in `ba` and `bb`).
+
+   - **Order within a tick** (FR-004b): per channel and tick, each track's bank, program, controller, bend, pressure, note-on
+     and note-off events in file order, without the events that only one file has. They are replayed from an unknown start: the
+     values in force at each note-on, controllers 64 and 66 at each note-off, the order of the note-ons and note-offs of one key,
+     and the values after the tick (with the pending bank and the selected RPN/NRPN) are compared. Data entry is kept per selected
+     parameter; Reset All Controllers sets the controllers it resets. Several tracks on the channel: the conflict test of FR-004b on
+     what each track sets, reads and plays; no conflict in either file, and one order is replayed; else the texts of the tracks must be
+     equal in order, or the place goes to `order_unknown` (ruling 453).
+   - **SysEx within a tick** (FR-004e): two events of one track, one of them SysEx, that stand the other way round in the other
+     file; and, when SysEx and events of another track share the tick in either file, any difference in the order of tracks or events.
+   - **Hanging notes**: the note-ons left after the pairing of `doc::notes` (first in, first out, per track, channel and pitch).
 
 3. **CLI** (cmdSmfDiff):
    - `what` accepts `layers`.

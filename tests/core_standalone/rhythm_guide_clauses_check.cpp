@@ -233,6 +233,15 @@ int partRegions() {
     CHECK(out[1].start == 288);    // 240 -> round(480 x 0.6)
     CHECK(out[9].start == 2240);   // 2160 -> 1920 + 320
     for (std::size_t i = 16; i < out.size(); ++i) CHECK(out[i].start == notes[i].start);
+    // Locked eighths stay, and the region counts them; a region where all are locked says so.
+    std::vector<Note> held = notes;
+    for (const std::size_t i : {1, 9, 11, 13, 15}) held[i].locked = true;
+    held[0].locked = true;  // on the beat: swing never moves it, so it isn't counted
+    auto kept = swingRegions(held, tm, {{0, 1920, 0.6}, {1920, 3840, 0.6}, {3840, 7680, 0.6}}, &res);
+    CHECK(kept.ok() && res[0].done && res[0].moved == 3 && res[0].lockedLeft == 1);
+    CHECK(!res[1].done && res[1].reason == "every off-beat eighth is locked" && res[1].lockedLeft == 4);
+    CHECK(!res[2].done && res[2].reason == "nothing to swing" && res[2].lockedLeft == 0);
+    CHECK(kept.value()[1].start == 240 && kept.value()[3].start == 480 + 288);
     std::vector<Note> bad{nt(-1, 10, 60)};
     CHECK(swingRegions(bad, tm, {}, &res).error().code == "rhythm.bad_tick");
     return 0;
@@ -253,7 +262,45 @@ int partLag() {
     std::vector<Note> onTime;
     for (Tick t = 0; t < 3840; t += 960) onTime.push_back(nt(t, 400, 40));
     auto l3 = measureBassLag(onTime, drums, tm);
-    CHECK(l3.ok() && !l3.value().constant && l3.value().lagTicks == 0);
+    CHECK(l3.ok() && !l3.value().constant && l3.value().lagTicks == 0 && l3.value().kicksWithBassBefore == 0);
+    // An eighth-note bass: only a quarter of its notes stand at a kick, but every kick has one.
+    const auto eighths = [](Tick late) {
+        std::vector<Note> v;
+        for (Tick t = 0; t < 3840; t += 240) v.push_back(nt(t + late, 200, 40));
+        return v;
+    };
+    const auto near = [](double x, double want) { return std::fabs(x - want) < 0.06; };
+    auto l4 = measureBassLag(eighths(24), drums, tm);
+    CHECK(l4.ok() && l4.value().constant && l4.value().sameTicks && l4.value().lagTicks == 24 && near(l4.value().lagMs, 25.0));
+    CHECK(l4.value().matched == 4 && l4.value().bassNotes == 16 && l4.value().kicks == 4 && l4.value().kicksMatched == 4 && !l4.value().tempoChanges);
+    // The same ticks at 120 and then 60 BPM: constant in ticks, 25 to 50 ms.
+    TimeMap slower = tm;
+    slower.setTempo(1920, 60.0);
+    auto l5 = measureBassLag(eighths(24), drums, slower);
+    CHECK(l5.ok() && l5.value().constant && l5.value().sameTicks && l5.value().lagTicks == 24 && l5.value().tempoChanges);
+    CHECK(near(l5.value().minMs, 25.0) && near(l5.value().maxMs, 50.0));
+    // 30 ms late at both tempos: constant in ms, 14 to 29 ticks.
+    std::vector<Note> byTime;
+    for (Tick t = 0; t < 3840; t += 960) byTime.push_back(nt(slower.secondsToTick(slower.tickToSeconds(t) + 0.030), 400, 40));
+    auto l6 = measureBassLag(byTime, drums, slower);
+    CHECK(l6.ok() && l6.value().constant && !l6.value().sameTicks && std::lround(l6.value().lagMs) == 30);
+    CHECK(l6.value().minOffset == 14 && l6.value().maxOffset == 29);
+    // 29 and 14 ticks at one tempo are no constant lag.
+    CHECK(!measureBassLag(byTime, drums, tm).value().constant);
+    // A bass before the kick: counted, so that nobody reads it as "no lag".
+    auto l7 = measureBassLag({nt(936, 400, 40), nt(1896, 400, 40), nt(2856, 400, 40)}, drums, tm);
+    CHECK(l7.ok() && !l7.value().constant && l7.value().matched == 0 && l7.value().kicksWithBassBefore == 3);
+    // Straight sixteenths stand a quarter beat before each kick and on it: the kick has its bass note.
+    std::vector<Note> sixteenths;
+    for (Tick t = 0; t < 3840; t += 120) sixteenths.push_back(nt(t, 100, 40));
+    auto l8 = measureBassLag(sixteenths, drums, tm);
+    CHECK(l8.ok() && !l8.value().constant && l8.value().kicksWithBassBefore == 0);
+    auto l9 = measureBassLag(late, {nt(480, 60, 38, 100)}, tm);
+    CHECK(l9.ok() && !l9.value().constant && l9.value().kicks == 0 && l9.value().matched == 0);
+    // Two kick sounds on one tick are one kick.
+    std::vector<Note> doubled = drums;
+    for (Tick t = 0; t < 3840; t += 960) doubled.push_back(nt(t, 60, 35, 110));
+    CHECK(measureBassLag(eighths(24), doubled, tm).value().kicks == 4);
     return 0;
 }
 

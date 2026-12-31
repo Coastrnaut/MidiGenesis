@@ -2,6 +2,7 @@
 #include "midigenesis/theory/checkers_cadence_v2.h"
 
 #include <algorithm>
+#include <set>
 
 #include "midigenesis/theory/preprocess_v2.h"
 
@@ -36,11 +37,13 @@ Result<CadenceV2Result> checkCadencesDefinitionsV2(const Composition& c, const C
         std::vector<VoiceNote> vn;
         for (const auto& n : t.notes) vn.push_back({n.start, n.duration, n.pitch});
         const auto r = applyPre1(vn, ppq);
+        std::set<Tick> offStarts;  // note starts only (research 2026-12-26): a performed note may end anywhere
         for (std::size_t i = 0; i < t.notes.size(); ++i) {
             t.notes[i].start = r.notes[i].onset;
             t.notes[i].duration = r.notes[i].duration;
+            if (!snapOnsetPre1(t.notes[i].start, ppq)) offStarts.insert(t.notes[i].start);
         }
-        out.offGridNotes += r.offGridOnsets.size();
+        out.offGridNotes += offStarts.size();
     }
     auto r = checkCadences(copy, base);
     if (!r.ok()) return Result<CadenceV2Result>::fail(r.error().code, r.error().message);

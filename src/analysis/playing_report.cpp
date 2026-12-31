@@ -51,14 +51,12 @@ std::vector<Span> pedalTimes(const Track& track, Tick songEnd) {
     return out;
 }
 
-// MG-3378: the parts of `times` inside `with`.
-std::vector<Span> sharedSpans(const std::vector<Span>& times, const Span& with) {
-    std::vector<Span> out;
-    for (const auto& t : times) {
-        const Span cut{std::max(t.from, with.from), std::min(t.to, with.to), 0};
-        if (cut.length() > 0) out.push_back(cut);
-    }
-    return out;
+// MG-3378: the end of the last note that has ended by `at`, over the whole track.
+std::optional<Tick> lastNoteEnd(const Track& track, Tick at) {
+    std::optional<Tick> last;
+    for (const auto& n : track.notes)
+        if (n.duration > 0 && n.end() <= at && (!last || n.end() > *last)) last = n.end();
+    return last;
 }
 
 double secondsBetween(const Composition& song, Tick from, Tick to) {
@@ -119,14 +117,18 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
     out.notes = static_cast<int>(notes.size());
 
     Tick held = 0, shortened = 0, rest = 0;
-    // MG-3378: beats and seconds of every gap (no note sounds by its written length) and of its pedal-held parts.
+    // MG-3378: beats and seconds of every gap (no note sounds by its written length) and of the part of it in which the
+    // pedal, down since the last note ended, still holds that note.
     double gapBeats = 0, gapSeconds = 0;
+    std::optional<Tick> lastEnd = lastNoteEnd(track, range.from);
     const auto addGap = [&](const Span& gap) {
         gapBeats += beatsBetween(song, gap.from, gap.to);
         gapSeconds += secondsBetween(song, gap.from, gap.to);
-        for (const auto& p : sharedSpans(pedal, gap)) {
-            out.pedalSustainedBeats += beatsBetween(song, p.from, p.to);
-            out.pedalSustainedSeconds += secondsBetween(song, p.from, p.to);
+        for (const auto& p : pedal) {
+            if (!lastEnd || p.from > *lastEnd || p.to <= gap.from) continue;
+            const Tick to = std::min(p.to, gap.to);
+            out.pedalSustainedBeats += beatsBetween(song, gap.from, to);
+            out.pedalSustainedSeconds += secondsBetween(song, gap.from, to);
         }
     };
     const auto addRest = [&](const Span& gap) {
@@ -158,6 +160,7 @@ PlayingTrack measure(const Composition& song, const Track& track, const Span& ra
         }
         if (note.to > soundsUntil) {
             soundsUntil = note.to;
+            lastEnd = note.to;
             lengthBefore = note.length();
         }
     }
@@ -213,7 +216,9 @@ Json playingReportToJson(const PlayingReport& report) {
     j["about"] = Json("For each pitched track: sounding, pedal_held, shortened and rest are shares of the time and add up to 1. shortened is the "
                       "silence after a short note, up to the next start. gate is the length of a note divided by the distance to the next "
                       "start. overlaps counts notes that still sound when a later one starts. note_beats (the time a note sounds by its written length), "
-                      "pedal_sustained_beats (the pedal_held time) and arrangement_beats (the scope's length) are reported apart and never summed.");
+                      "pedal_sustained_beats (how long the pedal, already down when the last note ended, still holds it) and "
+                      "arrangement_beats (the scope's length) are reported apart and never summed. Beats are counted in the written beat of each bar; "
+                      "the shares count ticks, so with a change of metre the two need not agree.");
     j["arrangement_beats"] = Json(report.arrangementBeats);  // MG-3378
     j["arrangement_seconds"] = Json(report.arrangementSeconds);
     Json tracks = Json::array();

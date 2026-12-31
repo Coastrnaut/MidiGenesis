@@ -4175,6 +4175,17 @@ lines, one row per pair of parts (shared moments, crossings, mean distance in se
 `--style power_chords` lists the parallel fifths and octaves between one part's power chords as intended, apart from the findings.
 Wrong combinations are refused with `studio.usage.details` (exit 2); an unknown style is refused with `studio.usage.params` (exit 2).
 
+### Cadences of a recorded song, and two readings side by side
+
+These options go with the rule `cad.type`. A recorded song is rarely on the grid, so `studio theory check` marks its cadences as diagnostic. With
+`--cadence-definitions 2 --preprocessing pre/1` the notes are first moved to the nearest grid point, if one is close enough, and the report counts the note
+starts that stay off the grid. A recorded song without `--preprocessing` is refused with `theory.preprocessing_missing`; a plan is read as it is written.
+`--voice-separation sep/1` reads a part that plays several notes at once as single lines.
+
+`--audition` adds one row per phrase end: the cadence that the notes give, the cadence that the chord map gives, whether they agree and, if not, why. Each
+cadence is `closed` when the harmony ends on the tonic (PAC, IAC, PC) and `open` when it does not (HC, DC). Without these options the output is unchanged.
+Wrong combinations are refused with `studio.usage.cadence_options` (exit 2); an unknown value is refused with `studio.usage.params` (exit 2).
+
 ### The key of a few bars
 
 `studio theory key --input SONG --bars 5-8` adds the key of those bars, read from their notes alone: the best five keys with their scores, the weight of the
@@ -4335,6 +4346,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio plan show` | plan state (none / attached / detached), canonical plan text and detach reason of the head or --revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-show) |
 | `studio plan lint` | parse, validation and lint findings of --mgl FILE with locations and fix hints (no song needed; errors exit 4 or 5) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-lint) |
 | `studio plan diff` | how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-diff) |
+| `studio plan response` | what one control of --mgl FILE changes between --from and --to at one --seed: each part's changes per bar and, apart from them, why the control does not reach it; writes nothing (MG-3331, no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-response) |
 | `studio plan apply` | check, compile (--seed) and commit --mgl FILE as the next version (needs --base-revision unless --dry-run; --replace to replace music not from the current plan) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-apply) |
 | `studio edit apply` | apply the note edit operations of --ops FILE (add, remove, modify, move, quantize, transpose by note id; at most 512) as one version with the piano roll's rules (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-apply) |
 | `studio edit tuning` | set how low the bass and the guitars of the song may play (--tuning drop_d, drop_c_sharp, drop_c or standard) as one version; no note changes (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-edit-tuning) |
@@ -4399,6 +4411,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio smf diff` | compare two MIDI files (--a, --b): first differing event, the e07 note comparison with F1 (--what notes) or the tempo and metre maps | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-smf-diff) |
 | `studio smf write` | write a MIDI file from JSON (--from, --out): a dumped song, notes rebuilt into --like SONG, validity voices or an E59 control | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-smf-write) |
 | `studio smf risks` | what the MIDI export will change before it is written (shortened or moved overlapping notes, keys the signature cannot hold, notes without a bend channel), by bar and beat; writes nothing (MG-3334) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-smf-risks) |
+| `studio preview outcomes` | label 2 to 32 previews (plans or MIDI files, --input for each) against the first one that has notes: identical, changed (and in what), silent, or unavailable with its reason; writes nothing (MG-3327, no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-preview-outcomes) |
 | `studio corpus census` | the census of the recorded LLM data as corpus.py makes it (--out writes it, --check compares with a committed census; read only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-corpus-census) |
 | `studio corpus read` | the recorded records by identity (--kind, --source), the single reader of the corpus sources | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-corpus-read) |
 | `studio corpus attributes` | regenerate the prompt attribute sidecars by rule r6-attr-1 and compare them with the committed files and pins (check only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-corpus-attributes) |
@@ -4407,6 +4420,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio mgl ablate` | the E02 ablation of an MGL plan as text (--kind full, flat, looped, no-theme, no-register; FOLLOW HARMONY kept): ablated or not_applicable | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-mgl-ablate) |
 | `studio plan set` | set one parameter of an MGL plan as text, as E03 edit_plan does (--param, --value [--energy] [--section] [--probe]) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-plan-set) |
 | `studio lab control` | an E59 control song shaped like --like SONG (constant, arpeggio or random; seeded, byte-identical to E59) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-control) |
+| `studio lab sweep` | experimental research command: set each control of the composition wizard (--control, default both) to several values for several presets and seeds and say whether a higher setting makes the music busier and moves nothing else; exit 5 when a control does not (MG-3362, no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-sweep) |
 | `studio lab perturb` | an E64 graded perturbation of a song (displace, transpose-top, jitter at --strength 1-3) or the E02 section swap (swap --plan) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-perturb) |
 | `studio lab propose-fuzz` | experimental research command: one propose-change safety rate over the MCP song.propose route and the in-app song_propose_change route, with argument-validation bypasses (--seed S, --count N per route; offline mocks, 0 USD) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-propose-fuzz) |
 | `studio stats describe` | registered constants, validated method ids and tolerances of the statistics module (no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-stats-describe) |

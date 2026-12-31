@@ -298,7 +298,9 @@ mg_test_program(mg_core_tests mgl_guide_examples_lint_check "${CMAKE_CURRENT_SOU
 target_link_libraries(mgl_guide_examples_lint_check PRIVATE mg_core)
 mg_apply_flags(mgl_guide_examples_lint_check)
 add_test(NAME core.mgl_guide_examples_lint COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
-set_tests_properties(core.mgl_guide_examples_lint PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
+# backlog.r8_451.ac02 (MG-2724): the same check, whose frozen list has no lint.theme.bar_sum for the pickup example.
+add_test(NAME backlog.r8_451.ac02 COMMAND mg_core_tests mgl_guide_examples_lint_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.mgl_guide_examples_lint backlog.r8_451.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_guide_examples_lint_check: OK" TIMEOUT 300)
 # MG-3809: mgl.served_guide_examples_lint_clean. The text `midigenesis mgl examples` writes, the MCP guide resource and the guide in the
 # MCP prompt learn_mgl are one text whose examples have no plan-check or lint warning; old plan prompts keep the older one. Qt-free.
 mg_test_program(mg_core_tests served_guide_examples_check "${CMAKE_CURRENT_SOURCE_DIR}/mgl/served_guide_examples_check.cpp")

@@ -12,3 +12,5 @@
 - Decision: explicit report version argument (default 1) and report fields; v2 schema literal; a `changes` array names
   "MG-3845: fragments need at least N of M theme notes (version 1: 2)".
 - Rationale: keeps every v1 caller and every stored v1 report as is (FR-003).
+- Change of 2026-12-31: for n <= 3 the minimum is n. The cap n - 1 gave 2, a single interval: the theme C E G in quarters found four
+  fragments in the unrelated line D F A G B A C B.

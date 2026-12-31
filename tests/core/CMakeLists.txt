@@ -280,6 +280,13 @@ mg_apply_flags(mg2383_search_oracle_check)
 add_test(NAME backlog.r8_110.ac01 COMMAND mg_core_tests mg2383_search_oracle_check ac01)
 set_tests_properties(backlog.r8_110.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2383_search_oracle_check ac01: OK" TIMEOUT 600)
 
+# MG-2502: every theme of a song is listed as checked or skipped (evaluate.diagnose with motif_check).
+mg_test_program(mg_core_tests mg2502_theme_check_check core_standalone/mg2502_theme_check_check.cpp)
+target_link_libraries(mg2502_theme_check_check PRIVATE mg_mcp)
+mg_apply_flags(mg2502_theme_check_check)
+add_test(NAME backlog.r8_229.ac01 COMMAND mg_core_tests mg2502_theme_check_check)
+set_tests_properties(backlog.r8_229.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2502_theme_check_check: OK" TIMEOUT 300)
+
 # MG-2363 (backlog.r8_090.ac01/ac02, extends MG-192): evaluate.diagnose one-region exemption and one honesty check per
 # evaluation route over the real MCP server (Qt-free; links mg_mcp).
 mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)
@@ -589,6 +596,15 @@ foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
     set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2710: the two cadence readings side by side, closure, the key in effect, and off-grid note starts after pre/1; the program also
+# writes the performed copies of main-06 that the CLI test backlog.r8_437.ac01 reads.
+mg_test_program(mg_core_tests mg2710_audition_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg2710_audition_check.cpp)
+target_link_libraries(mg2710_audition_check PRIVATE mg_core)
+mg_apply_flags(mg2710_audition_check)
+foreach(_mg_case ac01_starts ac01_subtypes ac02 ac02_order ac03)
+    add_test(NAME backlog.r8_437.${_mg_case} COMMAND mg_core_tests mg2710_audition_check ${_mg_case})
+    set_tests_properties(backlog.r8_437.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2710_audition_check: OK ${_mg_case}" TIMEOUT 300)
+endforeach()
 # MG-877: core.r6_theory_v2_checkers: the located voice-leading checkers and the cadence entry point on theory definitions
 # version 2 (V5-V8, V11, V13): the twelve acceptance fixtures, every version 2 dev passage against the MG-728 reference
 # `check --definitions 2` as a black box (required: without Python the test prints oracle=skipped and fails), performed
@@ -757,7 +773,8 @@ set_tests_properties(core.musicxml_voices PROPERTIES PASS_REGULAR_EXPRESSION "mu
 mg_test_program(mg_core_tests smf_layers_check core_standalone/smf_layers_check.cpp)
 target_link_libraries(smf_layers_check PRIVATE mg_core)
 mg_apply_flags(smf_layers_check)
-foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_program ac04_heard_seen ac05_reencoded ac07_metadata_hash ac08_pedal ac08_transpose ac09_reencoded_program ac10_separate)
+foreach(_mg_case ac01_rename ac02_key_metre ac02_pitch ac03_markers_lost ac03_program ac04_heard_seen ac05_reencoded ac07_metadata_hash ac08_pedal ac08_transpose ac09_reencoded_program ac10_separate
+        note_length_velocity edge_ppq edge_marks_sysex order_in_tick note_off_order sysex_order order_unknown order_no_conflict order_rules hanging_note edge_ppq_fraction)
     add_test(NAME backlog.mg3335.${_mg_case} COMMAND mg_core_tests smf_layers_check ${_mg_case})
     set_tests_properties(backlog.mg3335.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "smf_layers_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
@@ -2472,6 +2489,9 @@ set_tests_properties(backlog.mg_2998.ac01_eligible_missing_condition PROPERTIES 
 add_test(NAME backlog.mg_2998.ac01_planted
          COMMAND mg_core_tests metrics_batch_check coverage-planted "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_planted")
 set_tests_properties(backlog.mg_2998.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-planted [(]4 rejected[)]" TIMEOUT 300)
+add_test(NAME backlog.mg_2998.sc03_time
+         COMMAND mg_core_tests metrics_batch_check coverage-time "${CMAKE_CURRENT_BINARY_DIR}/mg2998_coverage_time")
+set_tests_properties(backlog.mg_2998.sc03_time PROPERTIES PASS_REGULAR_EXPRESSION "metrics_batch_check: OK coverage-time" TIMEOUT 600)
 # Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
 #   core.r7_smf_dump core.r7_smf_write
 mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write
@@ -3748,3 +3768,31 @@ foreach(_mg5358 compare correct)
     add_test(NAME core.mg5358.key_by_name.${_mg5358} COMMAND mg_core_tests mg5358_key_by_name_check ${_mg5358})
     set_tests_properties(core.mg5358.key_by_name.${_mg5358} PROPERTIES PASS_REGULAR_EXPRESSION "mg5358_key_by_name_check: OK ${_mg5358}" TIMEOUT 120)
 endforeach()
+# MG-3327: several previews labelled reference, identical, changed, silent or unavailable, never by a score (Qt-free).
+mg_test_program(mg_core_tests preview_outcomes_check core_standalone/preview_outcomes_check.cpp)
+target_link_libraries(preview_outcomes_check PRIVATE mg_core)
+mg_apply_flags(preview_outcomes_check)
+foreach(_mg_case ac01_identical_and_metadata ac01_equal_scores ac02_all_failing ac02_twelve_same ac02_silent ac04_engines changed_in groups notes_not_tracks
+        reference_skip resolution same_sound_other_events sc001_mixed)
+    add_test(NAME backlog.mg3327.${_mg_case} COMMAND mg_core_tests preview_outcomes_check ${_mg_case})
+    set_tests_properties(backlog.mg3327.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "preview_outcomes_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
+# MG-3331: one control of a plan at two values and one seed; each part's changes per bar and, apart from them, its causes (Qt-free).
+mg_test_program(mg_core_tests plan_response_check core_standalone/plan_response_check.cpp)
+target_link_libraries(plan_response_check PRIVATE mg_core)
+mg_apply_flags(plan_response_check)
+foreach(_mg_case ac01_inactive ac02_notes_per_bar ac03_notes_vs_velocity ac04_fields_apart ac05_refused ac06_effective ac07_per_instrument
+        ac08_one_control ac10_section ac11_overridden added_removed density_is_not_the_parameter doubled_note per_quarter_in_other_metre
+        repeat unavailable)
+    add_test(NAME backlog.mg3331.${_mg_case} COMMAND mg_core_tests plan_response_check ${_mg_case})
+    set_tests_properties(backlog.mg3331.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "plan_response_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
+# MG-3362: the wizard's controls against notes per bar, a verdict per preset, planted controls (Qt-free). The full design makes 240 songs.
+mg_test_program(mg_core_tests control_sweep_check core_standalone/control_sweep_check.cpp)
+target_link_libraries(control_sweep_check PRIVATE mg_core)
+mg_apply_flags(control_sweep_check)
+foreach(_mg_case full_design planted_inert planted_off_target planted_unavailable repeat target_and_loudness verdict_per_preset verdict_rules)
+    add_test(NAME backlog.mg3362.${_mg_case} COMMAND mg_core_tests control_sweep_check ${_mg_case})
+    set_tests_properties(backlog.mg3362.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "control_sweep_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
+set_tests_properties(backlog.mg3362.full_design PROPERTIES TIMEOUT 900)

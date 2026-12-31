@@ -58,6 +58,15 @@ endif()
 mg_op(e studio info --input "${WORK}/missing.json" ${clock} ${S} --expect ${exit_f})
 mg_op_expect(e 0 completed "op studio with --expect ${exit_f}")
 
+# --input is a host option, but `preview outcomes` (MG-3327) declares it as its own list: given, it is not refused as missing.
+mg_op(two studio preview outcomes --input "${WORK}/no-a.mid" --input "${WORK}/no-b.mid" ${clock} ${S})
+mg_op_expect(two 0 completed "op studio preview outcomes with two inputs")
+mg_op(none studio preview outcomes ${clock} ${S})
+mg_op_expect(none 5 - "op studio preview outcomes without an input")
+if(NOT none_ERR MATCHES "field input: required")
+    mg_op_fail("op studio preview outcomes without an input: stderr does not name the field: ${none_ERR}")
+endif()
+
 # Session verbs.
 mg_op(st status ${S})
 mg_op_expect(st 0 - "op status")
