@@ -173,7 +173,7 @@ void nameCases() {
 }
 
 // Every plan of the version corpus that loads as it stands (T011): no invisible code point in a title, no reserved name but the section
-// THEME of one plan that the corpus holds in both forms. A new corpus plan with a finding is named here.
+// THEME of two plans of the same study. A new corpus plan with a finding is named here.
 void corpusCases(const std::string& corpus) {
     const auto manifest = Json::parse(readText("manifest.json", corpus));
     check(manifest.ok(), "the corpus manifest is read");

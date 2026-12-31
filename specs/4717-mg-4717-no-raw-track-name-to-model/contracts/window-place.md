@@ -52,8 +52,9 @@ Qt-free, in mg_core (`mg::orch`).
 |---|---|
 | `"max":`, `\"max\":` (JSON key, also in JSON inside a JSON text) | unchanged |
 | `max_velocity`, `melody.max_leap` (small letters and digits joined with `_`) | unchanged |
+| `MAX_LEAP`, or `KEY D_DORIAN` for the word "dorian", in a text that carries MGL or its grammar | unchanged |
 | tool names, schemas, tool descriptions | unchanged (secrets, paths and e-mail addresses in a description are removed) |
-| `Max`, `max`, `Song_for_Max`, `MAX_song`, `_max_` | `[personal]` in place of the word |
+| `Max`, `max`, `Song_for_Max`, `MAX_song`, `_max_`, also in a lyric, a title or a file name | `[personal]` in place of the word |
 | a shared track name, `song_for_max` too | `song_for_[personal]`; an answer with it leads back to the track |
 | a shared track called `max`, also as a JSON key (`"max":`) | `[personal]`; an answer with it leads back to the track. The program's own key `"max":` in the same request is replaced too |
 | `max_power`, when the personal word is `max_power` itself | `[personal]` |

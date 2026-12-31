@@ -171,7 +171,7 @@ fails with the fix removed (Clarifications, J4717 revision: planted names do not
    from the name, and the words are "track at position N (counted from 0)"; in chain (a) the same. (A unique such name already
    gets its cleaned sent name today, so only the duplicate discriminates.)
 5. **Given** a song with exactly one track of that name, plain names of 3 or more characters and no private mark, **When**
-   the repair turn is sent, **Then** the lines and the `track` field are unchanged from today (the sent name), so existing golden
+   the repair turn is sent, **Then** the lines and the `track` field are unchanged from today (the sent name), apart from a personal word joined with `_` (FR-012), so existing golden
    lines for that case stay as they are; only the `task` field changes (`track<i>@...`).
 6. **Given** a unique multi-word track "Song for Greta" and a window on it, **When** every attempt is sent with names withheld,
    **Then** neither `song_for_greta` nor `greta` is in the bytes in any form, and the `task` field is `track<i>@<from>-<to>`;
@@ -239,8 +239,8 @@ form maps back to the track.
 1. **Given** the planted name and policy, **When** any request naming that track is sent, **Then** the outbound bytes contain
    no prefix of 3 or more characters of the term at the cut.
 2. **Given** a listed secret that crosses the cut (byte 64 less the ` #<id>` ending), **When** the request is sent, **Then** no part of the secret is in the bytes.
-3. **Given** a name of at most 64 bytes, or no personal terms, **When** a request is sent, **Then** the bytes are unchanged
-   from today.
+3. **Given** a name that isn't cut, or no personal terms, **When** a request is sent, **Then** the bytes are unchanged
+   from today, apart from a personal word joined with `_` (FR-012).
 4. **Given** names shared, the personal term "Greta" and a unique track named "Song_for_Greta", **When** any request naming it
    is sent, **Then** no `greta` is in the bytes by either check, and the term's placeholder stands in its place (FR-012).
 5. **Given** a Windows user called "Max" (a personal word), **When** a request with the tools and tool results of any role is
@@ -371,7 +371,7 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   ending of MG-3551); the cut can then split only a placeholder or a word the person's policy does not protect. If the safe form
   equals another track's sent or safe form, it gets the next ` #<n>` ending as MG-3551 does, never the default form. An answer
   that names the track by this sent form MUST lead back to the same track. Names that are not cut, and names in which the
-  person's policy replaces nothing, send the same bytes as today. (Reviewer note, 2026-12-25, reversible: the earlier
+  person's policy replaces nothing, send the same bytes as today, apart from a personal word joined with `_` (FR-012). (Reviewer note, 2026-12-25, reversible: the earlier
   "word-boundary cut" was dropped because it changed the bytes of every long name without listed terms, against SC-003 and the
   last sentence here, and gave no protection beyond policy-first redaction.) The same order fault in the 200-byte cut of other
   names in `songForProvider` (title, section label and type, engine, group, motif id; `src/ai/consent/sent_names.cpp:78-102`) is listed in the
@@ -385,9 +385,9 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   A personal word is replaced in names and in running text; the keys of a JSON object, tool names and tool descriptions written
   by MidiGenesis are never changed (ruling 505, 2026-12-28: the Windows user name is a personal word, so for a user called
   "Max" the field `max_velocity` would become a field that does not exist). In running text and tool results a personal word is
-  left as it is only when the whole word around it begins with a small letter and is (a) the key of a JSON object (`"max":`,
+  left as it is only in three cases: the whole word around it begins with a small letter and is (a) the key of a JSON object (`"max":`,
   also in JSON inside a JSON text), or (b) made of small letters, digits and `_` only, with at least one `_`, not ending in
-  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced), or (c) one of MGL's own words
+  `_`, and longer than the personal word itself (`max_velocity`; a user name `max_power` is replaced); or it is (c) one of MGL's own words
   with a `_`, longer than the personal word and written exactly like it, in a text that carries MGL or its grammar (the word `MGL`
   stands in it, as in `MGL 1`, `mgl_grammar` or `mgl.compile.max_leap`). These words are a closed list taken from the grammar
   (`MAX_LEAP`, `DRUM_MAP`, `KEY_CHANGE`, `RETROGRADE_INVERSION`). The name of a scale stays only where the grammar takes one, also when
@@ -399,13 +399,14 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   ("song_for_max") in free text, a title or a section label can't be told from a program word and stays. The other way round, in a
   request of a song that shares a track called exactly like the user in small letters, the program's own JSON key of that name
   (`"max":`) can't be told from the track either and is replaced; the answer gets the name back.
-- **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent when names are unique and plain.
+- **FR-010**: The core stays Qt-free; no network, no new provider path, no change to what is sent beyond FR-001 to FR-003, FR-011 and FR-012.
 
 ### Key Entities
 
 - **Window place**: the section number, the window's track (sent name or neutral place) and the bar range of one window.
 - **Sent name**: the cleaned name a request builder writes for a track (MG-3551). After the privacy layer it
-  becomes its `<role> <n>` alias (names withheld) or, for a cut name, its policy-first safe form (names shared, FR-011).
+  becomes its `<role> <n>` alias (names withheld) or, for a cut name or a name that holds a personal word, its safe form
+  (names shared, FR-011, FR-012).
 - **Model-bound text**: everything a request carries to a provider: the system text, turn text, tool results,
   earlier tool-call inputs and tool descriptions, judged before the privacy layer.
 - **Audit row**: file:line, what name is written, where it goes, decision, test or handed-to id.
@@ -419,7 +420,7 @@ checkpoint, the request log, the tool log and the note origins with the windows 
   the scenario forbids it; each plant fails with the fix removed.
 - **SC-002**: The private-marked song gives 0 requests to the provider.
 - **SC-003**: For a song with unique plain names of 3 or more characters and no private mark, the repair lines and the
-  window request's `track` field are byte-identical to today's; the `task` field is `track<i>@<from>-<to>` for every window.
+  window request's `track` field, as the route builds them before the privacy layer, are byte-identical to today's; the `task` field is `track<i>@<from>-<to>` for every window.
 - **SC-005**: With the planted cut names (id 7, cut at 61 bytes: 70 bytes with the term at byte 56 and at
   byte 58; 62 bytes after cleaning with a control character and the term at byte 54), and with "Song_for_Greta" shared (FR-012),
   0 fragments (prefixes of 3+ characters of the term, by both checks, `_` splitting words) in the outbound bytes; the same for a listed secret across the cut; 1 of 1 model answers naming each sent form maps back to its
