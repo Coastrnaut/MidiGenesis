@@ -6,12 +6,12 @@
 
 AC-1 is withdrawn (spec, Session 2026-12-30): the former tasks T002 to T005 (review list, folding, retry_fold_check) are dropped.
 
-- [x] T001 (read: reads-night-2.md section 28, bd407b324b) Register `test_workspace_persistence_equivalence`, `backlog.r8_189.ac02` and `backlog.r8_189.ac03` in tests/workspace_saving.cmake beside the MG-356 test, with its environment and TIMEOUT 600
-- [x] T006 (read: reads-night-2.md section 28, bd407b324b) [US2] Optional third argument `close` or `kill` in tests/tools/workspace_e2e_child.cpp: a checkpoint at the start, the line `NOTES <json>`, and for `close` the normal close (exit code 0 only when it was clean); without the argument the child behaves as before
-- [x] T007 (read: reads-night-2.md section 28, bd407b324b) [P] [US2] `pendingQueues()` in tests/support/persistence_fingerprint.h: waiting proposals, requests that need a decision with their choices, and tasks, by role, scope and status
-- [x] T008 (read: reads-night-2.md section 28, bd407b324b) [US2] `closedAndKilledAreEqual` (8 stages) and `comparisonNoticesDifferences` in tests/workspace_qt/test_workspace_persistence_equivalence.cpp (FR-005, FR-007, FR-008; stage `dispatched`: one uncertain request with Retry and Abandon, one log line)
-- [x] T009 (read: reads-night-2.md section 28, bd407b324b) [P] [US3] tests/support/independent_notes.h: note rows of the head of main, with SQLite and JSON only (FR-006)
-- [x] T010 (read: reads-night-2.md section 28, bd407b324b) [US3] `notesReadBackFromTheFile` (8 stages, both endings) and `readerNoticesOneChangedNote` in the same test (FR-006, FR-007)
+- [ ] T001 Register `test_workspace_persistence_equivalence`, `backlog.r8_189.ac02` and `backlog.r8_189.ac03` in tests/workspace_saving.cmake beside the MG-356 test, with its environment and TIMEOUT 600
+- [ ] T006 [US2] Optional third argument `close` or `kill` in tests/tools/workspace_e2e_child.cpp: a checkpoint at the start, the line `NOTES <json>`, and for `close` the normal close (exit code 0 only when it was clean); without the argument the child behaves as before
+- [ ] T007 [P] [US2] `pendingQueues()` in tests/support/persistence_fingerprint.h: waiting proposals, requests that need a decision with their choices, and tasks, by role, scope and status
+- [ ] T008 [US2] `closedAndKilledAreEqual` (8 stages) and `comparisonNoticesDifferences` in tests/workspace_qt/test_workspace_persistence_equivalence.cpp (FR-005, FR-007, FR-008; stage `dispatched`: one uncertain request with Retry and Abandon, one log line)
+- [ ] T009 [P] [US3] tests/support/independent_notes.h: note rows of the head of main, with SQLite and JSON only (FR-006)
+- [ ] T010 [US3] `notesReadBackFromTheFile` (8 stages, both endings) and `readerNoticesOneChangedNote` in the same test (FR-006, FR-007)
 - [ ] T011 Run the feature and regression tests through the test token (quickstart.md)
 
 ## Dependencies
