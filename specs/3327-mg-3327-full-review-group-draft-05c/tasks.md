@@ -93,8 +93,8 @@ whose plan text the fallback fixture copies (read only).
     notes, that is a finding for the lead and the case is not weakened, research R2);
   - exit 0 with silent, identical and unavailable outputs (CX015-0123); exit 2 for 1 input, 33 inputs and a `.txt` input (US2 scenario
     4); a truncated `.mid` (only the first four bytes) is `unavailable` with its smf or io code, never zero change;
-  - exit 7 (US2 scenario 5): not written yet. The builder's orders keep that guard's code and names closed to them, so the lead names
-    the test of the shared guard that covers it, or who writes the case;
+  - exit 7 (US2 scenario 5): no case. The lead's ruling of 2026-12-31: confirmed by reading at
+    src/cli/studio/studio_preview_outcomes.cpp:96, where the shared guard is asked for every input before the first file is read;
   - two runs give the same bytes; the work folder holds no new file.
 
 ## Dependencies
