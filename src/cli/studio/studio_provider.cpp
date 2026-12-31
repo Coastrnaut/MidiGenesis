@@ -21,6 +21,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -32,6 +33,7 @@
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/estimate_overrun.h"
+#include "midigenesis/workspace/role_budget_diagnostics.h"
 #include "midigenesis/workspace/spend_split.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -994,11 +996,35 @@ Json refusedLines(const std::vector<RefusedProposal>& refused, const std::vector
     return lines;
 }
 
+// MG-1338: role budgets that are one role written in two ways. A name that looks like a key isn't printed.
+Json duplicateRolesJson(const std::vector<ws::DuplicateRoleGroup>& groups) {
+    const auto shown = [](const std::string& role) { return ai::validateKeyTerms(ws::foldRoleKey(role), "role").ok() ? role : std::string("(not shown)"); };
+    Json out = Json::array();
+    for (const auto& g : groups) {
+        Json roles = Json::array();
+        std::vector<std::string> names;
+        for (const auto& role : g.roles) {
+            names.push_back(shown(role));
+            roles.push(Json(names.back()));
+        }
+        Json d = Json::object();
+        d["code"] = ws::kDuplicateRoleCode;
+        d["session"] = g.session;
+        d["key"] = shown(g.key);
+        d["roles"] = roles;
+        d["message"] = ws::duplicateRoleText(g.session, names);
+        out.push(d);
+    }
+    return out;
+}
+
 R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& b, const std::vector<RefusedProposal>& refused) {
     auto u = ledger.usage(b.sessionLabel);
     if (!u.ok()) return R(u.error());
     auto atts = ledger.attempts(b.sessionLabel);
     if (!atts.ok()) return R(atts.error());
+    auto roleBudgets = ledger.roleBudgets(b.sessionLabel);
+    if (!roleBudgets.ok()) return R(roleBudgets.error());
     Json j = Json::object();
     j["label"] = b.sessionLabel;
     j["limits"] = limitsJson(b.limits);
@@ -1031,6 +1057,7 @@ R sessionJson(ws::ProviderBudgetLedger& ledger, const ws::ProviderBudgetRecord& 
     Json total;
     j["refused_proposals"] = refusedLines(refused, atts.value(), b.sessionLabel, total);  // MG-1260
     j["refused_proposals_total"] = total;
+    j["diagnostics"] = duplicateRolesJson(ws::duplicateRoleBudgets(b.sessionLabel, roleBudgets.value()));  // MG-1338
     return j;
 }
 
@@ -1490,7 +1517,11 @@ void addProviderCommands(Registry& r) {
                        "refused_proposals_total": {"type": "object", "required": ["proposals", "requests", "input_tokens", "output_tokens",
                          "cost_usd", "unknown_cost_attempts"], "properties": {"proposals": {"type": "integer"}, "requests": {"type": "integer"},
                          "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"}, "cost_usd": {"type": "number"},
-                         "unknown_cost_attempts": {"type": "integer"}}}}}}}})",
+                         "unknown_cost_attempts": {"type": "integer"}}},
+                       "diagnostics": {"type": "array", "description": "MG-1338: role budgets that differ only in upper and lower case or in spaces around the name",
+                         "items": {"type": "object", "required": ["code", "session", "key", "roles", "message"], "properties": {"code": {"type": "string"},
+                         "session": {"type": "string"}, "key": {"type": "string"}, "roles": {"type": "array", "items": {"type": "string"}},
+                         "message": {"type": "string"}}}}}}}}})",
                    "read", {{{"studio", "budget", "show", "--input", "{song}", "--json"}, 0, "list the budget sessions (none in a new song)"}})));
     r.add(row("budget overruns", "how often and by how much reported usage passed the preflight estimate of a budget session (input and output apart; reads only)",
               false, false, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetOverruns,
