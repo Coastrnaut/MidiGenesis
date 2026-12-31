@@ -104,6 +104,8 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
   wire log has no effort): those rules are reported as not checked, and the verdict is `not_run` with reason
   `provenance_mismatch` (missing evidence is never a pass).
 - An attempt record with no wire line of its `attempt_id` (or `request_id`): a mismatch of kind `wire_missing`.
+- A call that failed, so that it has no served model (an empty `model_served` list, or a legacy call whose result line is
+  missing or names no model): a mismatch of kind `call_failed` that names the call. The other calls are compared as usual.
 - An unreadable or malformed input: refused with a typed error; no verdict is written.
 - Secret-like values in a command line: never printed (shown as a placeholder), as in the existing evidence commands.
 - Runs with mock models: checked the same; the registration says which model id is expected.
@@ -127,7 +129,9 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
   listing every mismatch (kind, step or call, expected, found); otherwise the verdict is `pass`.
 - **FR-005**: The check MUST only read its inputs and write only its own report; it MUST NOT start programs, contact a
   provider or read credentials, and MUST NOT print secret-like values.
-- **FR-006**: Malformed inputs MUST be refused with a typed error and no report.
+- **FR-006**: Malformed inputs MUST be refused with a typed error and no report. A failed call is not a malformed input.
+- **FR-007**: A failed call MUST be named in the report and MUST NOT hide the findings of the other calls (research,
+  2026-12-25; before, one failed call refused the whole check and no report was written).
 
 ### Key Entities
 
@@ -149,6 +153,8 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
   `not_run provenance_mismatch`, each naming its own drift.
 - **SC-003**: A fixture without a wire log gives `not_run provenance_mismatch` with the model rules marked not checked;
   a legacy wire log with matching models gives `not_run provenance_mismatch` with only `effort` not checked.
+- **SC-004**: A run with one failed call and one other drift gives a report that names both, for attempt records and for a
+  legacy wire log.
 
 ## Assumptions
 
