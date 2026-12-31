@@ -180,6 +180,19 @@ if(TARGET midigenesis_ws_mcp AND MG_QT_BIN_DIR)
         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${MG_QT_BIN_DIR}")
 endif()
 
+# MG-2724: the words of the hints for an unknown engine and for a missing or other header, from the real command and the real MCP host.
+mg_test_program(mg_core_tests mgl_hint_text_check "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/hint_text_check.cpp")
+target_link_libraries(mgl_hint_text_check PRIVATE mg_core)
+mg_apply_flags(mgl_hint_text_check)
+foreach(_mg2724 ac03:engine ac04:header)
+    string(REPLACE ":" ";" _mg2724 "${_mg2724}")
+    list(GET _mg2724 0 _mg2724_ac)
+    list(GET _mg2724 1 _mg2724_mode)
+    add_test(NAME backlog.r8_451.${_mg2724_ac} COMMAND mg_core_tests mgl_hint_text_check ${_mg2724_mode} $<TARGET_FILE:midigenesis>
+             $<TARGET_FILE:midigenesis_mcp> "${CMAKE_CURRENT_BINARY_DIR}/mgl_hint_text_${_mg2724_mode}")
+    set_tests_properties(backlog.r8_451.${_mg2724_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_hint_text_check: OK ${_mg2724_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-3591 (FR-006, SC-004): every MCP tool with a track (lane) field takes "id:<n>"; plan tools refuse a shared name or
 # the id of a shared-name track (lane.ambiguous) and an unknown id (lane.unknown); export.midi returns the channel plan.
 mg_test_program(mg_core_tests lane_id_fields_check mcp/lane_id_fields_check.cpp)
