@@ -48,7 +48,7 @@ None: both test programs exist.
 ## Phase 7: Polish
 
 - [x] T010 [P] (a text; independent reader: met, C:/GIT/MidiGenesis-tmp/closeout/reads-g17-replay-velocity.md, sha256 b9d4d42196, read at a66c562be0; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Write `specs/3556-mg-3556-release-velocity-kept/amendments/001.md` (FR-009)
-- [x] T011 (a reading; independent reader: met, "read by me", the same report and commit; the same answer of the owner) Read the diff: no golden song, stored hash or user-visible text changes (FR-008)
+- [x] T011 (a reading; independent reader: met, "read by me", C:/GIT/MidiGenesis-tmp/closeout/reads-g17-replay-velocity.md, sha256 b9d4d42196, read at a66c562be0; the same answer of the owner) Read the diff: no golden song, stored hash or user-visible text changes (FR-008)
 - [ ] T012 Build and run the tests of quickstart.md: the tests of T002 and T004 are red on the test commit ba602ff559 and green at the tip (SC-004). Whoever builds the branch does this
 
 ## Dependencies
