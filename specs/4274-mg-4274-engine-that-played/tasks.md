@@ -101,4 +101,4 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 ## Phase 13: Convergence
 
-- [ ] T041 Give the offline benchmark report (bench::runBenchmark, src/evolution/comparative_benchmark.cpp:873) a product entry point, or record why the cells are written only by the test program tests/tools/compare_tool.cpp, per FR-008, SC-001 (partial)
+- [ ] T041 Give the offline benchmark report (bench::runBenchmark, src/evolution/comparative_benchmark.cpp:873) a product entry point, or record why the cells are written only by the test program tests/tools/compare_tool.cpp, per FR-008, SC-001 (partial) (reason recorded 2026-12-31 in research.md, decision 9; an outside reader closes it)
