@@ -273,7 +273,7 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         {"score.sections", true, true, {}},
         {"score.motifs", true, true, {}},
         {"score.form", true, true, {}},
-        {"arrangement.sections", false, true, {{"spec", Json("PLANTpart:8:0.5:DB")}}},
+        {"arrangement.sections", false, false, {{"spec", Json("verse:8:0.5:DB")}}},  // a label is a-z, 0-9 and _ only
         {"arrangement.roles", true, true, {}},
         {"arrangement.density", true, true, {}},
         {"evaluate.metrics", true, false, {}},

@@ -529,7 +529,7 @@ void caseIndexFailure() {
                   std::string("import _common\n\n\ndef analyze(ctx):\n    src = ctx.root / 'one.mid'\n    src.write_bytes(b'MThd planted')\n"
                               "    songs = ctx.song_path('A', 'none', 1).parent.parent\n    index = songs / 'index.csv'\n    try:\n        ") +
                       f.start + "\n        try:\n            " + f.keep +
-                      "\n        except Exception:\n            pass\n    finally:\n        if index.is_file():\n            index.chmod(0o644)\n"
+                      "\n        except Exception as e:\n            (ctx.root / 'swallowed.txt').write_text(repr(e), encoding='utf-8')\n    finally:\n        if index.is_file():\n            index.chmod(0o644)\n"
                       "    return _common.contrast([0.4, 0.6, 0.3, 0.8, 0.5, 0.7, 0.2, 0.9, 0.45, 0.55, 0.35, 0.65], mde=0.83)\n");
         const auto r = runNew(pl.root, cat({"E93"}, dev()), pl.tmp);
         const auto res = parseOrEmpty(readOr(pl.dryDir("E93") / "result.json"));
@@ -541,7 +541,7 @@ void caseIndexFailure() {
         const std::string att = readOr(pl.dryDir("E93") / "attempts.jsonl");
         const auto holds = [&](const char* key, const char* value) { return contains(att, std::string("\"") + key + "\": \"" + value + "\""); };
         expect(holds("source", f.source) && holds("song", f.song) && holds("reason", f.code), "IF-004",
-               label + "attempts.jsonl has no technical_failure line with the song: " + tail(att, 900));
+               label + "attempts.jsonl has no technical_failure line with the song: " + tail(att, 900) + "; the analysis got " + readOr(pl.root / "swallowed.txt"));
         expect(!contains(reason, pl.root.generic_string()) && !contains(reason, ps(pl.root)), "IF-005", label + "the reason holds a full path: " + reason);
         if (std::string(f.source) == "songs_index")
             expect(startsWith(readOr(pl.root / "out/experiments/E-93/20261201T000000Z/songs" / f.song), "MThd"), "IF-006", label + "the song file isn't there");
