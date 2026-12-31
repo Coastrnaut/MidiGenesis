@@ -140,7 +140,7 @@ LayerChange change(const Doc& a, int layer, const char* kind, const Item* x, con
 
 // ---- the order within one tick (FR-004b) ----
 
-using Sequence = std::vector<const Event*>;  // one track's bank, program, controller, bend, pressure and note-on events, in file order
+using Sequence = std::vector<const Event*>;  // one track's events of one tick, in file order
 struct TickPart {
     std::string track;
     Sequence events;
@@ -151,7 +151,8 @@ bool isNoteOn(const Event& e) { return e.kind == Kind::On; }
 
 // What two events of one channel and tick must share to be the same event.
 std::string eventText(const Event& e) {
-    if (isNoteOn(e)) return "note " + std::to_string(e.b) + "/" + std::to_string(e.c);
+    if (e.kind == Kind::On) return "on " + std::to_string(e.a) + "/" + std::to_string(e.b) + "/" + std::to_string(e.c);
+    if (e.kind == Kind::Off) return "off " + std::to_string(e.a) + "/" + std::to_string(e.b);
     return std::to_string(e.a) + " " + e.hex;
 }
 
@@ -160,8 +161,8 @@ std::map<TickKey, std::vector<TickPart>> tickParts(const Doc& d, const Scale& sc
     for (const Track& t : d.tracks) {
         std::map<TickKey, Sequence> own;
         for (const Event& e : t.events) {
-            const int channel = isNoteOn(e) ? static_cast<int>(e.a) : channelOf(e);
-            if (channel >= 0 && e.kind != Kind::Off) own[{scale.common(e.tick), channel}].push_back(&e);
+            const int channel = e.kind == Kind::On || e.kind == Kind::Off ? static_cast<int>(e.a) : channelOf(e);
+            if (channel >= 0) own[{scale.common(e.tick), channel}].push_back(&e);
         }
         for (auto& [key, events] : own) out[key].push_back({utf8FromLatin1(t.name), std::move(events)});
     }
@@ -229,47 +230,61 @@ private:
     Values now_, later_;
 };
 
-// The values in force at every note-on (the second and later equal notes numbered) and, under "", after the tick.
-std::map<std::string, Values> valuesInForce(const Sequence& events) {
-    std::map<std::string, Values> out;
+// The values in force at every note-on, controllers 64 and 66 at every note-off (equal events numbered), under "keys" the order in
+// which each key starts and ends, and under "" the values after the tick.
+using Heard = std::map<std::pair<std::string, std::string>, std::string>;  // place, name -> value
+
+Heard valuesInForce(const std::vector<const Sequence*>& tracks) {
+    Heard out;
     std::map<std::string, int> seen;
     ChannelValues values;
-    for (const Event* e : events) {
-        if (isNoteOn(*e)) out[eventText(*e) + "#" + std::to_string(seen[eventText(*e)]++)] = values.atNote();
-        else values.apply(*e);
-    }
-    out[""] = values.afterTick();
+    for (const Sequence* events : tracks)
+        for (const Event* e : *events) {
+            if (e->kind == Kind::Ctl) {
+                values.apply(*e);
+                continue;
+            }
+            const std::string place = eventText(*e) + "#" + std::to_string(seen[eventText(*e)]++);
+            for (const auto& [name, value] : values.atNote())
+                if (isNoteOn(*e) || name == "controller 64" || name == "controller 66") out[{place, name}] = value;
+            out[{"keys", std::to_string(e->b)}] += isNoteOn(*e) ? "+" : "-";
+        }
+    for (const auto& [name, value] : values.afterTick()) out[{"", name}] = value;
     return out;
 }
 
-std::multiset<std::string> stateEvents(const Sequence& events) {
-    std::multiset<std::string> out;
-    for (const Event* e : events)
-        if (!isNoteOn(*e)) out.insert(eventText(*e));
-    return out;
-}
-
-// The layers in which a value differs at a note that both have, or after the tick.
-std::set<int> orderLayers(const Sequence& a, const Sequence& b) {
+// The layers in which two results differ.
+std::set<int> differingLayers(const Heard& a, const Heard& b) {
     std::set<int> out;
-    const auto va = valuesInForce(a), vb = valuesInForce(b);
-    for (const auto& [at, x] : va) {
-        const auto other = vb.find(at);
-        if (other == vb.end()) continue;
-        const Values& y = other->second;
-        const auto differs = [](const Values& p, const Values& q, const std::string& name) {
-            const auto i = p.find(name), j = q.find(name);
-            return (i == p.end() ? std::string() : i->second) != (j == q.end() ? std::string() : j->second);
-        };
-        for (const Values* names : {&x, &y})
-            for (const auto& [name, v] : *names)
-                if (differs(x, y, name)) out.insert(startsWith(name, "program") || startsWith(name, "bank ") ? kPrograms : kControllers);
-    }
+    for (const Heard* names : {&a, &b})
+        for (const auto& [name, value] : *names) {
+            const auto i = a.find(name), j = b.find(name);
+            if ((i == a.end() ? std::string() : i->second) == (j == b.end() ? std::string() : j->second)) continue;
+            if (name.first == "keys") out.insert(kNotes);
+            else out.insert(startsWith(name.second, "program") || startsWith(name.second, "bank ") ? kPrograms : kControllers);
+        }
     return out;
 }
 
-std::vector<std::vector<std::string>> partTexts(const std::vector<TickPart>& parts) {
-    std::vector<std::vector<std::string>> out;
+constexpr std::size_t kMostTracks = 5;  // 120 orders; more tracks on one channel and tick count as undefined
+
+// What one tick can give: one result for one track, else one for every order of the tracks.
+std::set<Heard> possibleResults(const std::vector<TickPart>& parts) {
+    std::set<Heard> out;
+    std::vector<std::size_t> order(parts.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    do {
+        std::vector<const Sequence*> tracks;
+        for (const std::size_t i : order) tracks.push_back(&parts[i].events);
+        out.insert(valuesInForce(tracks));
+    } while (std::next_permutation(order.begin(), order.end()));
+    return out;
+}
+
+using Texts = std::vector<std::vector<std::string>>;
+
+Texts partTexts(const std::vector<TickPart>& parts) {
+    Texts out;
     for (const auto& p : parts) {
         out.emplace_back();
         for (const Event* e : p.events) out.back().push_back(eventText(*e));
@@ -277,47 +292,119 @@ std::vector<std::vector<std::string>> partTexts(const std::vector<TickPart>& par
     return out;
 }
 
-Json sequenceJson(const Sequence& events) {
+// Leaves the events that both files have at this place: an event that only one file has is listed as itself.
+void keepCommon(std::vector<TickPart>& a, std::vector<TickPart>& b) {
+    const auto counted = [](const std::vector<TickPart>& parts) {
+        std::map<std::string, int> n;
+        for (const auto& p : parts)
+            for (const Event* e : p.events) ++n[eventText(*e)];
+        return n;
+    };
+    const auto keep = [](std::vector<TickPart>& parts, std::map<std::string, int> left) {
+        for (auto& p : parts)
+            p.events.erase(std::remove_if(p.events.begin(), p.events.end(), [&](const Event* e) { return left[eventText(*e)]-- <= 0; }), p.events.end());
+        parts.erase(std::remove_if(parts.begin(), parts.end(), [](const TickPart& p) { return p.events.empty(); }), parts.end());
+    };
+    const auto inA = counted(a), inB = counted(b);
+    keep(a, inB);
+    keep(b, inA);
+}
+
+Json partsJson(const std::vector<TickPart>& parts) {
     Json out = Json::array();
-    for (const Event* e : events) out.push(eventJson(*e));
+    for (const auto& p : parts)
+        for (const Event* e : p.events) out.push(eventJson(*e));
     return out;
 }
 
-void compareOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale& sb, std::vector<LayerChange>& all, std::vector<LayerPlace>& unknown) {
-    const auto pa = tickParts(a, sa), pb = tickParts(b, sb);
-    for (const auto& [key, inA] : pa) {
+using Places = std::set<std::pair<std::int64_t, int>>;  // common tick, channel (-1: SysEx)
+
+void compareOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale& sb, std::vector<LayerChange>& all, Places& unknown) {
+    auto pa = tickParts(a, sa), pb = tickParts(b, sb);
+    for (auto& [key, inA] : pa) {
         const auto found = pb.find(key);
         if (found == pb.end()) continue;
-        const std::vector<TickPart>& inB = found->second;
-        // Tracks with the same state events belong together; what is left over differs in its events and is listed there.
-        bool state = false;
-        std::vector<bool> taken(inB.size(), false);
-        for (const TickPart& x : inA) {
-            const auto wanted = stateEvents(x.events);
-            state = state || !wanted.empty();
-            for (std::size_t i = 0; i < inB.size(); ++i) {
-                if (taken[i] || stateEvents(inB[i].events) != wanted) continue;
-                taken[i] = true;
-                for (const int layer : orderLayers(x.events, inB[i].events)) {
-                    Item ia, ib;
-                    ia.track = x.track;
-                    ia.channel = key.second;
-                    ia.tick = key.first / sa.shown;
-                    ia.value = sequenceJson(x.events);
-                    ib.exact = key.first % sb.shown == 0;
-                    ib.value = sequenceJson(inB[i].events);
-                    all.push_back(change(a, layer, "changed", &ia, &ib));
-                }
-                break;
-            }
+        std::vector<TickPart>& inB = found->second;
+        keepCommon(inA, inB);
+        const Texts ta = partTexts(inA), tb = partTexts(inB);
+        if (ta == tb) continue;
+        if (std::max(inA.size(), inB.size()) > kMostTracks) {
+            unknown.insert(key);
+            continue;
         }
-        for (const TickPart& y : inB) state = state || !stateEvents(y.events).empty();
-        if (!state || (inA.size() < 2 && inB.size() < 2) || partTexts(inA) == partTexts(inB)) continue;
-        LayerPlace p;
-        p.channel = key.second;
-        p.tick = key.first / sa.shown;
-        placeTick(a, p.tick, p.bar, p.beat, p.offset);
-        unknown.push_back(p);
+        const auto ra = possibleResults(inA), rb = possibleResults(inB);
+        if (std::any_of(ra.begin(), ra.end(), [&](const Heard& x) { return rb.count(x) > 0; })) {
+            if (ra.size() > 1 || rb.size() > 1) unknown.insert(key);
+            continue;
+        }
+        // No order of the tracks makes the two alike: the layers of the closest two results.
+        std::set<int> layers = {kNotes, kPrograms, kControllers};
+        for (const Heard& x : ra)
+            for (const Heard& y : rb)
+                if (const auto l = differingLayers(x, y); l.size() < layers.size()) layers = l;
+        std::size_t at = 0;  // the first track of A whose events stand in another order
+        while (at + 1 < inA.size() && std::find(tb.begin(), tb.end(), ta[at]) != tb.end()) ++at;
+        for (const int layer : layers) {
+            Item ia, ib;
+            ia.track = inA[at].track;
+            ia.channel = key.second;
+            ia.tick = key.first / sa.shown;
+            ia.value = partsJson(inA);
+            ib.exact = key.first % sb.shown == 0;
+            ib.value = partsJson(inB);
+            all.push_back(change(a, layer, "changed", &ia, &ib));
+        }
+    }
+}
+
+// FR-004e: per tick with SysEx, each track's SysEx and channel events in file order.
+bool isSysEx(const Event& e) { return e.kind == Kind::Ctl && e.a >= 0xF0; }
+
+std::map<std::int64_t, std::vector<TickPart>> sysexParts(const Doc& d, const Scale& scale) {
+    std::map<std::int64_t, std::vector<TickPart>> out;
+    std::set<std::int64_t> ticks;
+    for (const Track& t : d.tracks)
+        for (const Event& e : t.events)
+            if (isSysEx(e)) ticks.insert(e.tick);
+    if (ticks.empty()) return out;
+    for (const Track& t : d.tracks) {
+        std::map<std::int64_t, Sequence> own;
+        for (const Event& e : t.events)
+            if (ticks.count(e.tick) && (e.kind == Kind::On || e.kind == Kind::Off || e.kind == Kind::Ctl)) own[scale.common(e.tick)].push_back(&e);
+        for (auto& [tick, events] : own) out[tick].push_back({utf8FromLatin1(t.name), std::move(events)});
+    }
+    return out;
+}
+
+// Whether a SysEx and another event of one track of A stand the other way round in one track of B.
+bool sysexSwapped(const std::vector<TickPart>& inA, const std::vector<TickPart>& inB) {
+    std::map<std::string, std::pair<std::size_t, std::size_t>> placeInB;  // the event, equal ones numbered -> track, position
+    const auto numbered = [](std::map<std::string, int>& seen, const Event& e) { return eventText(e) + "#" + std::to_string(seen[eventText(e)]++); };
+    std::map<std::string, int> seenA, seenB;
+    for (std::size_t t = 0; t < inB.size(); ++t)
+        for (std::size_t i = 0; i < inB[t].events.size(); ++i) placeInB[numbered(seenB, *inB[t].events[i])] = {t, i};
+    for (const TickPart& part : inA) {
+        // Per track of B: the last place of a SysEx, and of any event, among the events of this track so far.
+        std::map<std::size_t, std::size_t> lastSysEx, lastAny;
+        for (const Event* e : part.events) {
+            const auto [track, at] = placeInB[numbered(seenA, *e)];
+            const auto& before = isSysEx(*e) ? lastAny : lastSysEx;
+            if (const auto i = before.find(track); i != before.end() && i->second > at) return true;
+            for (auto* last : {&lastAny, isSysEx(*e) ? &lastSysEx : &lastAny}) (*last)[track] = std::max((*last)[track], at);
+        }
+    }
+    return false;
+}
+
+void compareSysExOrder(const Doc& a, const Doc& b, const Scale& sa, const Scale& sb, Places& unknown) {
+    auto pa = sysexParts(a, sa), pb = sysexParts(b, sb);
+    for (auto& [tick, inA] : pa) {
+        const auto found = pb.find(tick);
+        if (found == pb.end()) continue;
+        keepCommon(inA, found->second);
+        const Texts ta = partTexts(inA), tb = partTexts(found->second);
+        if (std::multiset<std::vector<std::string>>(ta.begin(), ta.end()) == std::multiset<std::vector<std::string>>(tb.begin(), tb.end())) continue;
+        if (sysexSwapped(inA, found->second)) unknown.insert({tick, -1});
     }
 }
 
@@ -384,7 +471,16 @@ LayerReport layers(const Doc& a, const Doc& b, bool bytesIdentical) {
         for (std::size_t i = both; i < added.size(); ++i) all.push_back(change(a, added[i]->layer, "added", nullptr, added[i]));
     }
 
-    compareOrder(a, b, scaleA, scaleB, all, r.orderUnknown);
+    Places unknown;
+    compareOrder(a, b, scaleA, scaleB, all, unknown);
+    compareSysExOrder(a, b, scaleA, scaleB, unknown);
+    for (const auto& [tick, channel] : unknown) {
+        LayerPlace p;
+        p.channel = channel;
+        p.tick = tick / scaleA.shown;
+        placeTick(a, p.tick, p.bar, p.beat, p.offset);
+        r.orderUnknown.push_back(p);
+    }
 
     // Notes by (channel, pitch, start); the same key with another length or velocity is "changed".
     using NoteKey = std::tuple<std::int64_t, std::int64_t, std::int64_t>;  // channel, pitch, onset
@@ -494,7 +590,7 @@ LayerReport layers(const Doc& a, const Doc& b, bool bytesIdentical) {
             if (c.layer == kSmfLayerNames[i]) r.layers[i].changes.push_back(c);
     bool heard = false;
     for (std::size_t i = static_cast<std::size_t>(kNotes); i < r.layers.size(); ++i) heard = heard || !r.layers[i].changes.empty();
-    r.layerOutcome = heard ? "sounding" : !r.layers[kNotation].changes.empty() ? "structure_only" : !r.layers[kMetadata].changes.empty() ? "metadata_only" : "identical";
+    r.layerOutcome = heard ? "sounding" : !r.orderUnknown.empty() ? "order_unknown" : !r.layers[kNotation].changes.empty() ? "structure_only" : !r.layers[kMetadata].changes.empty() ? "metadata_only" : "identical";
     return r;
 }
 

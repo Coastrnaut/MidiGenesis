@@ -12,8 +12,8 @@
 //   controllers (heard): every other controller, pitch bend, key and channel pressure, SysEx
 // Events are compared as multisets whatever track holds them, so a track reorder or a format 0/1 re-encoding alone changes
 // nothing heard; track names are compared as the track-name texts in file order. Ticks are compared as exact fractions and
-// shown in A's PPQ (exact false when B's start or length does not scale exactly). The order within one tick counts where, in one
-// track and channel, a value in force at a note or after the tick differs (FR-004b). Qt-free, no files, no network, no file times. Contract:
+// shown in A's PPQ (exact false when B's start or length does not scale exactly). The order within one tick counts where, on one
+// channel, a value in force at a note or after the tick differs, or a key ends before instead of after it starts (FR-004b). Qt-free, no files, no network, no file times. Contract:
 // specs/3335-mg-3335-full-review-group-draft-04b/contracts/smf-layers.md.
 #include <array>
 #include <cstdint>
@@ -44,19 +44,21 @@ struct LayerSummary {
     std::vector<LayerChange> changes;  // ordered by tick, track, channel, kind
 };
 struct LayerPlace {
-    int channel = 0;
+    int channel = 0;  // -1: SysEx
     std::int64_t tick = 0;  // A's PPQ
     int bar = 0, beat = 0;
     std::int64_t offset = 0;
 };
-// What `identical` does not cover (FR-005).
+// What `identical` does not cover (FR-005). note_off_order: note-offs among themselves, and against a note-on of another pitch, which
+// can be heard on a sound that plays one voice (mono).
 inline constexpr std::array<const char*, 6> kSmfNotCompared = {"release_velocity",   "end_of_track",   "time_signature_clocks",
-                                                               "unmatched_note_off", "note_off_order", "sysex_order"};
+                                                               "unmatched_note_off", "note_off_order", "sysex_order_between_tracks"};
 struct LayerReport {
-    std::string layerOutcome;  // identical | metadata_only | structure_only | sounding
+    std::string layerOutcome;  // identical | metadata_only | structure_only | order_unknown | sounding
     bool bytesIdentical = false;
     std::array<LayerSummary, 6> layers;  // in the order of kSmfLayerNames
-    // Places where one channel is used by two tracks at one tick, so no order is defined, and the two files differ.
+    // Places where one channel is used by two tracks at one tick, so no order is defined, and the two files differ; and places where
+    // SysEx stands in another order (channel -1). One entry is enough that the outcome is not identical.
     std::vector<LayerPlace> orderUnknown;
     const LayerSummary& layer(const std::string& name) const;
 };
