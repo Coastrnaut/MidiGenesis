@@ -69,4 +69,8 @@ See [contracts/refusal.md](contracts/refusal.md).
 
 ## Results
 
-Nothing built or run yet.
+**Built and tested in gate 32**: run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4.
+`cli.midi_over_song` no. 4413, `cli.output_never_input` no. 4412, `core.output_files` no. 598 and `cli.mg4160.fill`, `.rest`, `.rename` and `.same` no. 5305 to 5308 Passed,
+and so did every other `cli.` test of that run, the earlier tests of the 13 commands among them (SC-003).
+
+**Not run yet**: the planted faults of SC-001 and SC-002. The run by hand of quickstart.md has no log.
