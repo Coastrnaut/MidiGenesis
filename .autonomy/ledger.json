@@ -200085,13 +200085,46 @@
       "spec_path": "specs/3462-mg-3462-unicode-arguments",
       "scope": "midigenesis, midigenesis_mcp and midigenesis_visualhost use a narrow main (src/cli/main.cpp:811, src/mcp/main.cpp:109, src/visualhost/main.cpp:280). midigenesis_ws already uses wmain, the pattern to copy. mg_repo_check has the same fault",
       "acceptance": "AC-1: validate FILE, generate --out and midi-export --dir of midigenesis succeed with an absolute path whose folder name holds Polish and Japanese letters [fail: exit 2 \"No mapping for the Unicode character\"] | AC-2: midigenesis_mcp --root and midigenesis_visualhost accept the same folder. | AC-3: mg_repo_check checks a package under that folder. | AC-4: Output for plain ASCII paths is byte-identical to before",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "47b9068df948504645f6c4715fed6137e1ab4acf",
       "started_utc": "2026-12-18T15:39:22+00:00",
-      "updated_utc": "2026-12-31T07:39:52+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T08:28:34+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/configure.log",
+          "log_sha256": "8c7792b9534527a24e371b6c78621f006e604ae2b6aaaa16b5c0c29b28a3ccc0",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(cli\\.unicode_paths)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/build-release.log",
+          "log_sha256": "4a62d6248ddb6331745cdf43ca9b4de908f989bb42fcae6cb59df30ede898bfe",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(cli\\.unicode_paths)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/test-product.log",
+          "log_sha256": "9e7a8f0d7bef41db3ff1f0a1bf5abd685f7dbd9b7d5fce20e014460e7d073b04",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(cli\\.unicode_paths)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T055622Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -200100,7 +200133,8 @@
         "built and gated at 8d6b3e0d23 (gate 3), waits for converge (decision 446)",
         "gate 4c (0851a01dcd, run 20261225T034316Z): not recorded: 3 open boxes in checklists/tasks.md.",
         "Acceptance addition 2026-12-25: song.mid is unchanged byte for byte after --out with a differently spelled name (\u015bong.mid).",
-        "Lead note 2026-12-31: the three faults named on 2026-12-23 have entries of their own now: paths of the other programs (tools-take-unicode-paths) and accented lyrics (accented-lyrics-accepted)."
+        "Lead note 2026-12-31: the three faults named on 2026-12-23 have entries of their own now: paths of the other programs (tools-take-unicode-paths) and accented lyrics (accented-lyrics-accepted).",
+        "Lead note 2026-12-31: the faults found later in other programs are MG-5390 and MG-5391."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -271813,17 +271847,51 @@
       "spec_path": "specs/5367-mg-5367-bin-root-resume-dev",
       "scope": "run-all --resume DIR --bin-root B refuses a folder that holds results of a development run, mixed folders included, before it changes anything; repairs MG-950 and MG-4536",
       "acceptance": "AC-1: a registered resume of a folder with a development mark (stopped, finished, old, new, mixed) is refused and leaves every file with the same bytes, none added or removed; AC-2: a registered folder resumed with registered programs ends complete, the finished entry's files unchanged; AC-3: the existing resume tests pass unchanged, those of MG-5366 included",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "47b9068df948504645f6c4715fed6137e1ab4acf",
       "started_utc": null,
-      "updated_utc": "2026-12-30T13:56:34+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T08:23:55+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/configure.log",
+          "log_sha256": "8c7792b9534527a24e371b6c78621f006e604ae2b6aaaa16b5c0c29b28a3ccc0",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_(stopped_between_records|left_out_recorded|named_sealed_refused))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/build-release.log",
+          "log_sha256": "4a62d6248ddb6331745cdf43ca9b4de908f989bb42fcae6cb59df30ede898bfe",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_(stopped_between_records|left_out_recorded|named_sealed_refused))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/test-product.log",
+          "log_sha256": "9e7a8f0d7bef41db3ff1f0a1bf5abd685f7dbd9b7d5fce20e014460e7d073b04",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_(stopped_between_records|left_out_recorded|named_sealed_refused))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T055622Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the assumptions of MG-5366; reader report closeout/reads-5367.md (6840e26556c3); ruling 566 (a registered run once resumed with --dev-bin stays refused; its good entries are made again in a new folder); branch feat/mg-5367-bin-root-resume-dev; new words need the owner's yes before the push"
+        "from the assumptions of MG-5366; reader report closeout/reads-5367.md (6840e26556c3); ruling 566 (a registered run once resumed with --dev-bin stays refused; its good entries are made again in a new folder); branch feat/mg-5367-bin-root-resume-dev; new words need the owner's yes before the push",
+        "Lead note 2026-12-31: its own test evidence.run_all_resume_registered has the labels evidence and full, so the gate does not run it; it passed by name in the gate's tree on the same commit 47b9068df9 (99.98 s), and evidence.run_all_resume_kind too."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -271841,17 +271909,51 @@
       "spec_path": "specs/5368-mg-5368-kill-and-resume",
       "scope": "registered tests, without Qt, that stop run-all by force at every named point and inside each journal record and resume it; they replace the ones that left CTest on 2026-12-15; no program changes",
       "acceptance": "AC-1: every point that the program names is stopped at and resumed, and each resume ends with the content of an uninterrupted run or, before the plan is written, in a refusal that changes nothing; AC-2: every journal record is also cut in half once, with the same result; AC-3: no finished entry is started again and none of its files changes; AC-4: in the gate the test between records takes at most 120 s and each of the other two under 30 s",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "47b9068df948504645f6c4715fed6137e1ab4acf",
       "started_utc": null,
-      "updated_utc": "2026-12-30T13:56:34+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T08:26:45+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/configure.log",
+          "log_sha256": "8c7792b9534527a24e371b6c78621f006e604ae2b6aaaa16b5c0c29b28a3ccc0",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_stopped_(between_records|in_record|in_file))$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/build-release.log",
+          "log_sha256": "4a62d6248ddb6331745cdf43ca9b4de908f989bb42fcae6cb59df30ede898bfe",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_stopped_(between_records|in_record|in_file))$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/test-product.log",
+          "log_sha256": "9e7a8f0d7bef41db3ff1f0a1bf5abd685f7dbd9b7d5fce20e014460e7d073b04",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.run_all_stopped_(between_records|in_record|in_file))$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T055622Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "ruling 565 (reserved there) and ruling 567 (evidence.run_all_stopped_between_records stays in the gate up to 120 s as a named exception, the other two only under 30 s each); reader report closeout/reads-5368.md (de758ce6d561); branch feat/mg-5368-kill-and-resume; no new words"
+        "ruling 565 (reserved there) and ruling 567 (evidence.run_all_stopped_between_records stays in the gate up to 120 s as a named exception, the other two only under 30 s each); reader report closeout/reads-5368.md (de758ce6d561); branch feat/mg-5368-kill-and-resume; no new words",
+        "Lead note 2026-12-31: read closeout reads-5368 and reads-night-2 section 18."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -271869,17 +271971,51 @@
       "spec_path": "specs/5369-mg-5369-dev-selfcheck-keeps-record",
       "scope": "mg_evidence selfcheck DIR with --dev-bin or without programs no longer writes over the self-check record of a registered run, or over one whose kind can't be told; repairs MG-790 and MG-908",
       "acceptance": "AC-1: in such a folder every file has the same bytes after the check and none is added; AC-2: in every other folder the record equals the printed result; AC-3: the existing tests of the self-check and of the runs pass unchanged",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "47b9068df948504645f6c4715fed6137e1ab4acf",
       "started_utc": null,
-      "updated_utc": "2026-12-30T13:56:34+00:00",
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-31T08:27:48+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --preset windows-msvc-ninja -DMIDIGENESIS_SCCACHE_SHARED=OFF",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/configure.log",
+          "log_sha256": "8c7792b9534527a24e371b6c78621f006e604ae2b6aaaa16b5c0c29b28a3ccc0",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.selfcheck_keeps_record)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake -P cmake/msvc_env.cmake -- cmake --build --preset windows-msvc-ninja-release -j 2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/build-release.log",
+          "log_sha256": "4a62d6248ddb6331745cdf43ca9b4de908f989bb42fcae6cb59df30ede898bfe",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.selfcheck_keeps_record)$"
+        },
+        {
+          "name": "test-product",
+          "command": "cmake -P cmake/msvc_env.cmake -- ctest --preset windows-msvc-ninja-product --repeat until-pass:2 -j 12",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-1807/20261231T055622Z/test-product.log",
+          "log_sha256": "9e7a8f0d7bef41db3ff1f0a1bf5abd685f7dbd9b7d5fce20e014460e7d073b04",
+          "kind": "native-windows",
+          "run_id": "20261231T055622Z",
+          "tests": "^(evidence\\.selfcheck_keeps_record)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-1807/20261231T055622Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "from the assumptions of MG-5366; reader report closeout/reads-5369.md (742ba9fa64ed); no ruling of its own; branch feat/mg-5369-dev-selfcheck-keeps-record; new words W23 and W24 need the owner's yes before the push"
+        "from the assumptions of MG-5366; reader report closeout/reads-5369.md (742ba9fa64ed); no ruling of its own; branch feat/mg-5369-dev-selfcheck-keeps-record; new words W23 and W24 need the owner's yes before the push",
+        "Lead note 2026-12-31: read closeout reads-5369 and reads-night-2 section 18."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -272527,7 +272663,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-31T07:40:15+00:00",
+  "updated_utc": "2026-12-31T08:29:03+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
