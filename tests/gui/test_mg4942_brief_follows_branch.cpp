@@ -296,7 +296,12 @@ private slots:
             QCOMPARE(s.files("plan-text-typed-before-opening-*.mgl").size(), 1);
             const QStringList atClosing = s.files("plan-text-not-stored-*.mgl");
             QCOMPARE(atClosing.size(), taken ? 1 : 0);
-            if (taken) QCOMPARE(s.textOf(atClosing.front()), plan);
+            if (!taken) continue;
+            QCOMPARE(s.textOf(atClosing.front()), plan);
+            // The song had stored that text before the person took the typed one: nothing failed, and nothing says so.
+            const QString said = w->statusBar()->currentMessage();
+            QVERIFY2(said.contains(QStringLiteral("You typed a different plan text before; it is kept in ") + atClosing.front()), qPrintable(said));
+            QVERIFY2(!said.contains(QStringLiteral("could not be stored")), qPrintable(said));
         }
     }
 
