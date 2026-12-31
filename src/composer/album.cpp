@@ -837,6 +837,7 @@ std::string_view outcomeName(Outcome o) {
         case Outcome::Pass: return "pass";
         case Outcome::Fail: return "fail";
         case Outcome::NotApplicable: return "not_applicable";
+        case Outcome::NotCounted: return "not_counted";
     }
     return "pass";
 }
@@ -1100,6 +1101,24 @@ ArcReport checkArc(const Album& a, const std::vector<TrackReadings>& readings) {
     return r;
 }
 
+const std::string& orderProfileInForce(const Album& a) { return a.orderProfile ? *a.orderProfile : a.arcTemplate; }
+
+ArcReport checkArcForPerson(const Album& a, const std::vector<TrackReadings>& readings) {
+    Album under = a;
+    under.arcTemplate = orderProfileInForce(a);
+    ArcReport r = checkArc(under, readings);
+    if (under.arcTemplate == kArcTemplateClassic) {
+        for (auto& x : r.rules)
+            if (x.orderDependent && x.outcome != Outcome::NotApplicable) x.outcome = Outcome::NotCounted;
+        r.violations = 0;
+        r.pass = r.findings == 0;
+        r.orderNote = kOrderNotCountedText;
+    } else if (r.violations > 0) {
+        r.orderNote = sequenceAlbum(under, readings).report.orderNote;
+    }
+    return r;
+}
+
 Json arcReportToJson(const ArcReport& r) {
     Json j = Json::object();
     j["template"] = r.arcTemplate;
@@ -1132,11 +1151,13 @@ Json arcReportToJson(const ArcReport& r) {
     j["order"] = order;
     j["tracks"] = tracks;
     j["rules"] = rules;
+    if (!r.orderNote.empty()) j["order_note"] = r.orderNote;
     return j;
 }
 
 SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& readings) {
     SequenceResult out;
+    const std::string& profile = orderProfileInForce(a);  // MG-4798
     const std::size_t n = std::min(a.tracks.size(), readings.size());
     const std::vector<Item> items = [&] {
         auto v = itemsOf(readings);
@@ -1148,11 +1169,11 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
     if (n <= kExhaustiveLimit) {
         out.method = "exhaustive";
         std::vector<std::size_t> perm = best;
-        Cost bestCost = costOf(items, perm, a.margin, a.arcTemplate);
+        Cost bestCost = costOf(items, perm, a.margin, profile);
         std::size_t evaluated = 1;
         while (std::next_permutation(perm.begin(), perm.end())) {
             ++evaluated;
-            const Cost c = costOf(items, perm, a.margin, a.arcTemplate);
+            const Cost c = costOf(items, perm, a.margin, profile);
             if (c < bestCost) {  // strictly better: the earliest order in lexicographic index order wins ties
                 bestCost = c;
                 best = perm;
@@ -1176,7 +1197,7 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
                 rest.erase(rest.begin());
             }
         }
-        Cost cost = costOf(items, perm, a.margin, a.arcTemplate);
+        Cost cost = costOf(items, perm, a.margin, profile);
         std::size_t evaluated = 1;
         while (true) {
             std::vector<std::size_t> bestNext;
@@ -1186,7 +1207,7 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
                     std::vector<std::size_t> cand = perm;
                     std::swap(cand[i], cand[j]);
                     ++evaluated;
-                    const Cost c = costOf(items, cand, a.margin, a.arcTemplate);
+                    const Cost c = costOf(items, cand, a.margin, profile);
                     if (c < bestNextCost || (c == bestNextCost && !bestNext.empty() && cand < bestNext)) {
                         bestNextCost = c;
                         bestNext = std::move(cand);
@@ -1200,10 +1221,14 @@ SequenceResult sequenceAlbum(const Album& a, const std::vector<TrackReadings>& r
         out.evaluated = evaluated;
     }
     out.order = best;
-    const Album ordered = applySequence(a, out);
+    Album ordered = applySequence(a, out);
+    ordered.arcTemplate = profile;
     std::vector<TrackReadings> orderedReadings;
     for (auto i : best) orderedReadings.push_back(readings[i]);
     out.report = checkArc(ordered, orderedReadings);
+    if (out.report.violations > 0)
+        out.report.orderNote = out.method == "exhaustive" ? "no order of these tracks passes " + profile
+                                                          : "no order that passes " + profile + " was found; not every order was tried";
     return out;
 }
 

@@ -1147,7 +1147,7 @@ Result<Json> cmdAlbumOrder(Invocation& inv) {
     j["applied"] = false;
     j["album"] = albumRevisionJson(head.value());
     if (inv.params["apply"].asBool()) {
-        auto r = albums.commit(album::applySequence(al, s), baseToken(inv, head.value()), reasonOr(inv, "sequence by " + al.arcTemplate), person());
+        auto r = albums.commit(album::applySequence(al, s), baseToken(inv, head.value()), reasonOr(inv, "sequence by " + album::orderProfileInForce(al)), person());
         if (!r.ok()) return Result<Json>(r.error());
         j["applied"] = true;
         j["album"] = albumRevisionJson(r.value());
@@ -1209,7 +1209,7 @@ Result<Json> cmdAlbumCheck(Invocation& inv) {
     if (!readings.ok()) return Result<Json>(readings.error());
     auto inputs = albums.exportInputs(al);
     if (!inputs.ok()) return Result<Json>(inputs.error());
-    const album::ArcReport report = album::checkArc(al, readings.value());
+    const album::ArcReport report = album::checkArcForPerson(al, readings.value());  // MG-4798
     bool paletteFailed = false;
     Json palette = paletteJson(al, inputs.value(), &paletteFailed);
     Json j = Json::object();

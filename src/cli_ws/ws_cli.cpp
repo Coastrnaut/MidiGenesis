@@ -2189,6 +2189,7 @@ void printArc(std::ostream& o, const album::ArcReport& r) {
         o << ")\n";
     }
     for (const auto& rule : r.rules) o << "  " << album::outcomeName(rule.outcome) << "  " << rule.id << ": " << rule.detail << "\n";
+    if (!r.orderNote.empty()) o << "note: " << r.orderNote << "\n";
 }
 
 // The workspace opened for one album command: read-only without the lock, or locked and health-guarded for writes.
@@ -2473,7 +2474,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         if (a.has("apply")) {
             if (!a.has("base")) return albumUsage(c.err);
             const album::Album next = album::applySequence(al, s);
-            auto r = albums.commit(next, a.get("base"), a.get("reason", "sequence by " + al.arcTemplate), person);
+            auto r = albums.commit(next, a.get("base"), a.get("reason", "sequence by " + album::orderProfileInForce(al)), person);
             if (!r.ok()) return refuse(c, r.error());
             applied = r.value();
             j["applied"] = true;
@@ -2544,7 +2545,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         }
         return kExitOk;
     }
-    const album::ArcReport report = album::checkArc(al, readings.value());
+    // MG-4798: the check counts the order only under a chosen profile; the export keeps its report
+    const album::ArcReport report = verb == "check" ? album::checkArcForPerson(al, readings.value()) : album::checkArc(al, readings.value());
     if (verb == "check") {
         std::optional<album::MotifRule> motifs;  // MG-2599: --motifs adds the album motif rule; without it nothing changes
         if (a.has("motifs")) {
