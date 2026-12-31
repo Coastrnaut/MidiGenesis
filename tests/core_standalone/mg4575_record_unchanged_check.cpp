@@ -1,7 +1,8 @@
 // MG-4575 FR-010: the three new warnings (a bend that falls back, a mute of more lanes, a long silence) are printed and never
 // stored. tests/fixtures/factory_places/warnings-reply.txt is a made-up chart that has all three. Beside it lie the check
 // (`studio chart check --json`) and the record (`factory post`) that a program from before MG-4575 wrote for it, as they came
-// from it (2026-12-25; it had no such warning and no places). Nothing is sent. Cases:
+// from it (it had no such warning and no places). The program of commit fc642405e1 (gate 2, 2026-12-24) writes both files byte
+// for byte; how to make them again: specs/4575-mg-4575-chart-warnings-name-bar-lane/quickstart.md. Nothing is sent. Cases:
 //   stored_check          the check of the chart is the older program's check, value for value;
 //   stored_record         the record of the song is the older program's record, byte for byte, when the places of MG-4577 are left
 //                         out; with them, nothing stored holds one of the three codes;
