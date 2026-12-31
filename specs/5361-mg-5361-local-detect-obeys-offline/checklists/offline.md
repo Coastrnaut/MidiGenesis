@@ -19,7 +19,7 @@ The boxes belong to a reader who didn't write the spec. `[x]` means the requirem
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do FR-003 and FR-002 agree about what a stopped look may claim? [Consistency, Spec §FR-002, §FR-003]
+- [x] CHK006 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, sha256 0cc276866c, read at cd0451833d) Do FR-003 and FR-002 agree about what a stopped look may claim? [Consistency, Spec §FR-002, §FR-003]
 - [x] CHK007 Do the tooltip and guide requirements agree with the behaviour that stays for Connect AI and Compose with AI? [Consistency, Spec §FR-007, §Assumptions]
 
 ## Acceptance Criteria Quality
