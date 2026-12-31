@@ -10916,3 +10916,5 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-31 02:43 EST, PM: main is now `e11602c2f6` (gate 36). Next target stays `a477b6146f`.
 
 - 2026-12-31 03:22 EST, PM: **next target `6a347a258f`** (candidate 37 repaired, on `integ/rolling`, gate 37 running since 03:20; replaces `a477b6146f`).
+
+- 2026-12-31 05:20 EST, PM: **next target `9106d3ae71`** (main, gate 37 green on `68740bde79`; same program code as `6a347a258f`). Known red on the Mac: 13 tests, repairs come with candidate 38.
