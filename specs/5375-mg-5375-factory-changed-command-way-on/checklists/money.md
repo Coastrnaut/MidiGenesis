@@ -1,0 +1,38 @@
+# Money Checklist: The factory names the true way on when the planned command line has changed
+
+**Purpose**: Are the requirements on what is said, what is counted and what is never sent complete, clear and testable?
+**Created**: 2026-12-30
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: the boxes belong to an independent reader; `[x]` means that the requirement is written well enough, not that it is built.
+
+## Completeness
+
+- [ ] CHK001 Is every place named where a person meets a changed command line, with its text? [Completeness, Spec FR-001, FR-003, contracts/texts.md]
+- [ ] CHK002 Is each song of a plan in exactly one of the groups unsent, sent and uncertain? [Completeness, data-model.md]
+- [ ] CHK003 Is it said for both kinds of plan what the approval covers? [Completeness, Spec FR-005, US5]
+
+## Clarity
+
+- [ ] CHK004 Is "surely never started" defined so that a doubtful case falls to the uncertain side? [Clarity, Clarifications, research.md]
+- [ ] CHK005 Can a person follow the way on without knowing anything else? [Clarity, contracts/texts.md]
+
+## Consistency
+
+- [ ] CHK006 Do the pause, the state of the run, the old folder and the guide name the same way on? [Consistency, Spec FR-001, FR-003]
+- [ ] CHK007 Is the border to MG-4574 stated, and that its check stays? [Consistency, Assumptions, Spec FR-007]
+
+## Coverage
+
+- [ ] CHK008 Are a song that is running, a missing record, an interleave, a study and a new folder with the same refusal addressed? [Coverage, Edge Cases]
+- [ ] CHK009 Is it required that no send, resend or approval is added and that older approvals stay valid? [Coverage, Spec FR-006, FR-007]
+- [ ] CHK010 Is it required that an uncertain song still counts at the worst case? [Coverage, Spec FR-004]
+
+## Measurability
+
+- [ ] CHK011 Can the advice be proven by counting the starts of a stand-in program? [Measurability, SC-002, SC-005]
+
+## Notes
+
+- Boxes are ticked one at a time from a written report of the independent reader, named with its sha256 (tick rule).
+- The first two clarifications are open for the coordinator.
