@@ -170,6 +170,28 @@ private slots:
         QVERIFY(unsaved.replyPath.isEmpty());
         QVERIFY(unsaved.stoppedWithReply);
         QCOMPARE(QString::fromStdString(unsaved.keptReply), QString::fromStdString(expected));  // MG-4260: the studio shows it
+        // MG-4610 FR-019: the record says that the text arrived and is in no file; it has no other field for it.
+        QVERIFY(unsaved.callRecord["reply_saved"].isBool() && !unsaved.callRecord["reply_saved"].asBool(true));
+        QVERIFY(!unsaved.callRecord.contains("reply_path"));
+        QCOMPARE(b.route->programStarts(), 1);
+        // The same for a send that finished; with the file written, and without any text, the field is left out.
+        Rig d;
+        d.open("success.jsonl", "replay", 10000);
+        const QString place = CliStudioRoute::providerFolder(d.project());
+        QVERIFY(QDir().mkpath(place));
+        QFile inTheWay(place + "/replies");
+        QVERIFY(inTheWay.open(QIODevice::WriteOnly) && inTheWay.write("x") == 1);
+        inTheWay.close();
+        const auto finished = d.route->send(d.prepare(), d.reading());
+        QVERIFY(finished.started && finished.response.ok && finished.replyPath.isEmpty());
+        QVERIFY(finished.callRecord["reply_saved"].isBool() && !finished.callRecord["reply_saved"].asBool(true));
+        const auto lines = readAll(place + "/calls.jsonl");
+        QVERIFY2(lines.contains("\"reply_saved\":false"), lines.constData());
+        QVERIFY(!lines.contains(QByteArray::fromStdString(expected)));
+        QVERIFY(QFile::remove(place + "/replies"));
+        const auto written = d.route->send(d.prepare(), d.reading());
+        QVERIFY(written.started && !written.replyPath.isEmpty() && !written.callRecord.contains("reply_saved"));
+        QCOMPARE(d.route->programStarts(), 2);
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
@@ -178,6 +200,7 @@ private slots:
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
         QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply && plain.keptReply.empty());
+        QVERIFY(!plain.callRecord.contains("reply_saved"));  // MG-4610: no whole text came
         QCOMPARE(c.route->programStarts(), 1);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }

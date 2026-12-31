@@ -548,6 +548,7 @@ bool storeConsentTo(const QString& file, const QString& text) {
 class TestVerbReplyKept : public QObject {
     Q_OBJECT
 private slots:
+    void claudeCodeAnswerNotSaved();
     void refusedReply_data();
     void refusedReply();
     void failedCallWithText();
@@ -2750,6 +2751,36 @@ void TestVerbReplyKept::savingFailsDuringTheApiConsent() {
     QCOMPARE(api.provider->calls(), 0);
     const VerbSendResult next = transport.send(request);
     QVERIFY2(api.provider->calls() == 1, next.failureText.c_str());
+}
+// MG-4610 FR-019: an answer of Claude Code whose file can't be written is shown with the words that the Claude API has for it; Claude
+// Code is started once per send. Planted fault: the transport doesn't pass the lost file on, or passes it on for every answer.
+void TestVerbReplyKept::claudeCodeAnswerNotSaved() {
+    QTemporaryDir tmp;
+    Song s;
+    const std::string reply = "The bridge has drums and bass.";
+    Cli code(tmp, *s.svc, reply);
+    QVERIFY(code.ok);
+    const QString folder = qt::CliStudioRoute::providerFolder(tmp.filePath("data/projects/" + QString::fromStdString(s.svc->info().id.str())));
+    QVERIFY(QDir().mkpath(folder));
+    {
+        QFile block(folder + "/replies");  // a file stands where the folder of the answers goes
+        QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
+    }
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(code.transport);
+    const auto ask = [&] {
+        panel.setVerb(v::Verb::Ask);
+        panel.setSentence("which parts play in the bridge?");
+        return panel.prepare() && sendAndWait(panel);
+    };
+    QVERIFY2(ask(), qPrintable(panel.statusText()));
+    QCOMPARE(panel.keptReplyText().toStdString(), reply);
+    QCOMPARE(panel.answerBox()->whereText(), kNotSaved);
+    QCOMPARE(code.route->programStarts(), 1);
+    QVERIFY(QFile::remove(folder + "/replies"));
+    QVERIFY2(ask(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.answerBox()->whereText().startsWith("The full reply is saved in "), qPrintable(panel.answerBox()->whereText()));
+    QCOMPARE(code.route->programStarts(), 2);
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
