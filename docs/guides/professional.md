@@ -240,6 +240,11 @@ ways on: look at it here, restore a backup as a new workspace, or save a recover
 version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
 the newest readable one is shown and named.
 
+Without a good backup, **File > Salvage Damaged Song...** makes a new song folder from the versions that can still be read. The studio offers the
+same when a restore is refused because the backup is damaged. Afterwards it lists every lost version with its number,
+branch, time and reason, the branches that start elsewhere and what isn't carried over. The damaged song isn't changed.
+Open the new song and choose **File > Salvage Report...** to read the list again.
+
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
 again at the next start; **Discard** deletes it after you confirm. More in [troubleshooting](troubleshooting.md).

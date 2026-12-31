@@ -104,6 +104,7 @@
 
 #include "candidate_decisions_panel.h"
 #include "changed_branch.h"
+#include "salvage_dialog.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
 #include "midigenesis/ai/outbound_summary.h"
@@ -1238,8 +1239,20 @@ void MainWindow::buildMenus() {
         const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
                                                             QFileDialog::DontConfirmOverwrite);
         if (target.isEmpty()) return;
-        QMessageBox::information(this, tr("Restore backup"), restoreBackup(backup, target));
+        restoreInteractive(backup, target);
     })->setStatusTip(tr("Check a backup completely and restore it into a new song workspace folder"));
+    // MG-5385: the window part of salvage restore (MG-1641).
+    act(file, tr("Sal&vage Damaged Song..."), "actionSalvageSong", QKeySequence(), [this] {
+        const bool damagedHere = doc_->attached() && !doc_->songDamage().problems.isEmpty();
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder of the damaged song or backup"), damagedHere ? doc_->workspaceFolder() : QString());
+        if (folder.isEmpty()) return;
+        const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
+                                                            QFileDialog::DontConfirmOverwrite);
+        if (!target.isEmpty()) (void)salvageInteractive(folder, target);
+    })->setStatusTip(tr("Make a new song from the versions of a damaged song that can still be read"));
+    act(file, tr("Sa&lvage Report..."), "actionSalvageReport", QKeySequence(), [this] {
+        (void)showSalvageReport();
+    })->setStatusTip(tr("Show again what was saved and what was lost when this song was made by a salvage restore"));
     // MG-353: one portable file of the whole song (verified; transcripts excluded; never replaces a file).
     act(file, tr("Export Portable &Archive..."), "actionExportArchive", QKeySequence(), [this] {
         if (!doc_->attached()) {
@@ -2685,6 +2698,7 @@ void MainWindow::announceSongDamage() {
     if (more > 0) text += tr(" (and %n more)", nullptr, more);
     text += tr(". Nothing is stored into it. You can look at it here (read-only), restore a backup as a new workspace "
                "(File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy).");
+    text += tr(" Without a good backup, File > Salvage Damaged Song makes a new song from the versions that can still be read.");  // MG-5385
     if (damage.damagedNewest) text += tr(" The newest version is damaged; showing version %1.").arg(damage.shownRevision);
     statusBar()->showMessage(status);
     QTimer::singleShot(0, this, [this, status, text] {
@@ -4005,14 +4019,55 @@ bool MainWindow::chooseUpgradeCopy(QString* folder) {
     return true;
 }
 
-QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
+QString MainWindow::restoreBackup(const QString& backupDir, const QString& target, QString* code) {
     auto r = ws::restoreCopyAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (code) *code = r.ok() ? QString() : QString::fromStdString(r.error().code);
     if (!r.ok())
         return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
     return tr("Restored %1 checked versions into a new song workspace folder. Open it as a song workspace to continue there; "
               "the open song is unchanged.")
         .arg(static_cast<qulonglong>(r.value().versionsChecked));
+}
+
+void MainWindow::restoreInteractive(const QString& backupDir, const QString& target) {
+    QString code;
+    const QString said = restoreBackup(backupDir, target, &code);
+    if (damagedCopy(code) && !salvageSource(backupDir).isEmpty()) (void)salvageInteractive(backupDir, target, said);
+    else QMessageBox::information(this, tr("Restore backup"), said);
+}
+
+bool MainWindow::salvageInteractive(const QString& folder, const QString& target, const QString& refusal) {
+    const QString source = salvageSource(folder);
+    if (source.isEmpty()) {
+        QMessageBox::information(this, tr("Salvage restore"), tr("There is no song file in this folder. Nothing was created."));
+        return false;
+    }
+    if (!askSalvage(this, refusal)) return false;
+    const auto r = ws::salvageAsNewWorkspace(source.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    if (!r.ok()) {
+        QMessageBox::information(this, tr("Salvage restore"),
+                                 tr("Nothing was salvaged (%1): %2. No song was created and the damaged song is unchanged.")
+                                     .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message)));
+        return false;
+    }
+    SalvageReportDialog(salvageReportText(r.value()) + "\n\n" +
+                            tr("Open the new song as a song workspace to continue there. File > Salvage Report shows this list again."),
+                        this)
+        .exec();
+    return true;
+}
+
+bool MainWindow::showSalvageReport() {
+    const auto r = doc_->salvageReport();
+    if (r.ok() && r->has_value()) {
+        SalvageReportDialog(salvageReportText(r->value()), this).exec();
+        return true;
+    }
+    QMessageBox::information(this, tr("Salvage report"),
+                             r.ok() ? tr("This song was not made by a salvage restore.")
+                                    : tr("The report can't be shown (%1): %2").arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message)));
+    return false;
 }
 
 // MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.
