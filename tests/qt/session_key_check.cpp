@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <map>
@@ -207,11 +208,13 @@ private slots:
         QCOMPARE(w.code(), std::string("ok"));
 
         QTemporaryDir other;
-        QVERIFY(QDir(other.path()).mkpath(QStringLiteral("consent.ini")));  // a folder in the place of the consent file
+        const QString file = ConsentStore(QDir(other.path()).filePath(QStringLiteral("consent.ini"))).storePath();
+        QFile::remove(file);
+        QVERIFY(QDir().mkpath(file + QStringLiteral("/inside")));  // a folder in the place of the file with the permissions
         Window blocked(other.path(), std::make_shared<OpenStore>());
         const auto no = blocked.connect();
         QVERIFY(!no.connected && !no.offersSession);
-        QVERIFY2(no.statusText.find("consent.ini") != std::string::npos, no.statusText.c_str());
+        QVERIFY2(no.statusText.find(QFileInfo(file).fileName().toStdString()) != std::string::npos, no.statusText.c_str());
 
         // The command line has no window: it can't keep a key for a session.
         StudioConnectCommitPort commandLine(keyring(SecretStatus::Unavailable), blocked.consent, w.settings);

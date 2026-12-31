@@ -44,6 +44,7 @@ LlmEndpointConfig compatibleFor(const MockHttpServer& s) {
 StructuredRequest req() {
     StructuredRequest r;
     r.turns = {{"user", "hello"}};
+    r.content = SongContent::noSong();
     r.maxTokens = 64;
     return r;
 }

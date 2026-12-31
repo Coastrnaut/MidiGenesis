@@ -75,6 +75,7 @@ public:
         c.baseUrl = QStringLiteral("http://127.0.0.1:%1").arg(w_.portOf.count(row) ? w_.portOf.at(row) : w_.portOf.at(0));
         c.model = QStringLiteral("claude-test-model");
         c.timeoutMs = 20000;
+        c.maxTokens = req.maxTokens;
         c.network.mode = qt::NetworkMode::LocalOnly;
         c.credential = [] { return std::optional<QString>(QString::fromLatin1(kTestKey)); };
         c.consent = [] { return true; };
@@ -159,7 +160,7 @@ struct Case {
             const auto rec = Json::parse(readFile(attempt(i, 1) / "record.json"));
             said(!rec.ok() || rec.value()["mock"].asBool(false), "the record of row " + std::to_string(i) + " says mock");
         }
-        said(w.sends == static_cast<int>(requests), "one request per send");
+        said(w.sends == static_cast<int>(requests), "one request per send; the run said: " + (result.ok() ? result.value().message : result.error().message));
         for (const auto& e : fs::recursive_directory_iterator(w.run))
             if (e.is_regular_file()) said(readFile(e.path()).find(kTestKey) == std::string::npos, "the test key is in " + e.path().filename().string());
     }

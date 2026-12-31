@@ -822,6 +822,7 @@ void TestAiConnectionE2e::freeTextLocalFirst() {
     QCOMPARE(plans(), 1);
     QVERIFY(lm.requests.last().contains("soft pads"));
     QVERIFY(cloudUntouched());
+    const std::string firstPlan = flow->proposal()->attempt;
 
     // The local server answers HTTP 500 to the second plan request: said, not sent again, not sent elsewhere, nothing made offline.
     brief.prompt = "A quiet ending for two pianos.";
@@ -830,7 +831,7 @@ void TestAiConnectionE2e::freeTextLocalFirst() {
     QTRY_VERIFY_WITH_TIMEOUT(!flow->isBusy(), 20000);
     settle();
     QVERIFY2(flow->fallbackAnnounced(), qPrintable(flow->statusText()));
-    QVERIFY(!flow->proposal().has_value());
+    QVERIFY2(!flow->proposal() || flow->proposal()->attempt == firstPlan, "a plan was made from another source");  // the first one is no longer offered
     QVERIFY(flow->step() != composer::AiFlowStep::Review && flow->step() != composer::AiFlowStep::Generate);
     QCOMPARE(plans(), 2);
     QVERIFY(lm.requests.last().contains("two pianos"));

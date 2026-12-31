@@ -134,11 +134,11 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
             panel_->setVisible(on);
         }
     });
-    setTabOrder(key_, sessionOnly_);
+    setTabOrder(key_, connect_);
+    setTabOrder(connect_, sessionOnly_);
     setTabOrder(sessionOnly_, workOffline_);
     setTabOrder(workOffline_, useLocal_);
-    setTabOrder(useLocal_, connect_);
-    setTabOrder(connect_, close_);
+    setTabOrder(useLocal_, close_);
     setTabOrder(close_, openSettings_);
     setTabOrder(openSettings_, composeOffline_);
     setTabOrder(composeOffline_, useOffered_);
