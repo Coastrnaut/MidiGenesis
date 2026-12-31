@@ -37,4 +37,4 @@ tests/workspace/role_schedule/mg4768_overlap_routes_check.cpp   # three routes, 
 tests/core_standalone/parallel_roles_check.cpp, tests/workspace/role_schedule/role_schedule_check.cpp   # declare their overlap
 ```
 
-**Structure Decision**: one check at the one place all routes pass, plus one early check where a route pays for several batches.
+**Structure Decision** (FR-001): one check at the one place all routes pass, so that a run added later is checked too, plus one early check where a route pays for several batches.

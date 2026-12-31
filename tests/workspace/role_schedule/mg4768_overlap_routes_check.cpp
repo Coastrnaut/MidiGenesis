@@ -8,6 +8,7 @@
 #include <fstream>
 #include <optional>
 #include <sstream>
+#include <utility>
 
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/orchestration/concurrent_realisation.h"
@@ -97,6 +98,13 @@ int sideBySide() {
     CHECK(run(lead, job("two", bars("lead_composer", 9, 12, {"Lead"}))).ok() && gCalls == 2);
     CHECK(run(lead, job("two", bars("bass_specialist", 5, 8, {"Bass"}))).ok() && gCalls == 2);
     CHECK(run(lead, job("two", IngestScope::song("reviewer"), JobKind::Analysis)).ok() && gCalls == 2);
+    // Bars below 1, or that end before they start, are refused for a single task, too.
+    for (const auto& [from, to] : {std::pair{0, 4}, std::pair{6, 5}}) {
+        gCalls = 0;
+        SharedBudget budget;
+        const auto alone = runParallelBatch(svc, ws::processIdGenerator(), plan, base, {job("one", bars("melody_specialist", from, to, {"Lead"}))}, budget);
+        CHECK(!alone.ok() && alone.error().code == "orch.schedule.scope" && gCalls == 0);
+    }
     // The refusals of before come first.
     const auto twice = run(lead, job("one", bars("lead_composer", 5, 8, {"Lead"})));
     CHECK(!twice.ok() && twice.error().code == "orch.parallel.duplicate");

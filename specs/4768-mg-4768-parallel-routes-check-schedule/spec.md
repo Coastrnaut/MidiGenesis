@@ -55,7 +55,9 @@ before the first request, and the answer names both tasks, the part and the bars
 
 ### User Story 2 - No route goes round the check (Priority: P1)
 
-Every way of running role tasks side by side checks them first, also one that is added later.
+A person realises a plan, or runs roles side by side in a way that is added later. Such a run is checked first, as a whole song is.
+
+**Why this priority**: A check that one way goes round protects nobody; that is how the promise of MG-1259 was lost.
 
 **Independent Test**: Plant an overlapping pair on each route and count the calls of the task functions.
 
@@ -66,8 +68,14 @@ Every way of running role tasks side by side checks them first, also one that is
 2. **Given** a plan whose parts are realised side by side and two of these tasks may write the same part, **When** it runs, **Then** it is refused
    the same way with 0 calls.
 3. **Given** a task that only reads and one that writes the same bars, **When** they run side by side, **Then** they are not refused.
+4. **Given** a single task whose bars start below 1, or end before they start, **When** it is run, **Then** it is refused with
+   `orch.schedule.scope` before it starts.
 
 ### User Story 3 - Songs that work today keep working (Priority: P1)
+
+A person composes a song in a style or from a plan that works today, and gets the same song as before.
+
+**Why this priority**: No shipped plan is known to have an overlap, so a false refusal would do more harm than the missing check.
 
 **Independent Test**: Compose songs of many styles, forms and seeds without a service, and compare them with the check switched off.
 
@@ -91,8 +99,8 @@ Every way of running role tasks side by side checks them first, also one that is
 
 - **FR-001**: Every run of role tasks side by side that may write MUST refuse, before any task starts, two writing tasks whose parts and bars intersect, with
   `orch.schedule.overlap` and a message that names both roles and tasks, the shared parts and the bars (for two
-  tasks of the whole song: bar 1 to the song's last bar). The check MUST sit in the one place that
-  every such run passes.
+  tasks of the whole song: bar 1 to the song's last bar). Every such run,
+  also one added later, MUST be checked.
 - **FR-002**: The whole-song composition MUST check the bars of all its tasks, over all stages together, before it stores a draft or makes a
   request. Bars that a note only rings into are not a window's own bars.
 - **FR-003**: Tasks that only read MUST NOT count.
@@ -101,8 +109,7 @@ Every way of running role tasks side by side checks them first, also one that is
   separates such windows; any other run refuses declared bars that meet.
 - **FR-005**: The refusals that exist today MUST keep their codes and their order before the new one. A task whose bars start
   below 1 or end before they start is refused with `orch.schedule.scope`, also when it is the only one.
-- **FR-006**: No option of the command line, the window or an assistant tool MAY switch the check off. A switch inside the program, used only by
-  tests of the later conflict rule, MUST be off by default.
+- **FR-006**: No person and no caller of the program MUST be able to switch the check off. Only the program's own tests may.
 
 ### Key Entities
 
