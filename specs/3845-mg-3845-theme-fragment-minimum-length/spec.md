@@ -63,6 +63,9 @@ returns and six distractors) plus planted real fragments.
 2. **Given** the same song with a planted direct fragment and a planted inverted fragment of the theme (each the
    minimum length), **When** the new version runs, **Then** both are found as fragment hits at their place.
 3. **Given** the three MG-3046 returns, **When** the new version runs, **Then** each is still found as before.
+4. **Given** the three-note theme C E G and the unrelated line D F A G B A C B, **When** the new version runs, **Then** it has no fragment
+   hit, `min_fragment_notes` is 3 and the change says that a theme of 3 notes has no fragments; version 1 has at least one fragment hit in the
+   same song (core.mg3845_theme_fragment_minimum).
 
 ---
 
