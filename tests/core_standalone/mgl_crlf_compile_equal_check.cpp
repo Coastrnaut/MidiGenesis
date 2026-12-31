@@ -257,12 +257,12 @@ MG_TEST_MAIN_ARGS(mgl_crlf_compile_equal_check, int argc, char** argv) {
         }
     }
 
-    // fix_line_ending: a block that is still open at the end of the text is closed there, with the text's own line ending
-    // (T011 F3). Once with a line break at the end of the text and once without.
+    // fix_line_ending: a block that is still open at the end of the text is closed there, with the line ending of FR-004
+    // (CRLF in a CRLF text, else LF; T011 F3). Once with a line break at the end of the text and once without.
     for (const bool lastBreak : {true, false}) {
         const std::string lf = std::string("MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 4 BARS\nTRACK LEAD {\n  ENGINE contour_arch") + (lastBreak ? "\n" : "");
         for (int f = 0; f < 3; ++f) {
-            const std::string text = inForm(lf, f), eol = f == 0 ? "\n" : f == 1 ? "\r\n" : "\r";
+            const std::string text = inForm(lf, f), eol = f == 1 ? "\r\n" : "\n";
             const std::string want = text + (lastBreak ? "}" + eol : eol + "}");
             bool closed = false;
             for (const auto& fix : fixesOf(text)) closed = closed || applied(text, fix) == want;
