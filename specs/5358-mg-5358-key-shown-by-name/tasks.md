@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Look up on the branch point that the three texts are still as in plan.md: src/workspace/three_list_diff.cpp, src/analysis/notation_correction.cpp, src/cli/recipes_cli.cpp
+- [x] T001 (a lookup; independent reader: true at d39f6cf120, C:/GIT/MidiGenesis-tmp/closeout/reads-5358.md, sha256 0ab70b2103, read at 186d882cd6; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Look up on the branch point that the three texts are still as in plan.md: src/workspace/three_list_diff.cpp, src/analysis/notation_correction.cpp, src/cli/recipes_cli.cpp
 
 ## Phase 2: Tests for both stories (before the code)
 

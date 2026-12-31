@@ -11,52 +11,54 @@
 Defaults taken (autonomous run, no questions asked): depth standard; audience a second reader before implement; focus
 the money rules and the test evidence.
 
+**"g34d" beside a tick**: independent reader, yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 2 (kept as reads-g34d-block2.md, sha256 577f85c8a9), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four failing parts of the job step (making the job, opening the program, setting the limit, joining) named as triggers of the refusal? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the point before which nothing may reach the program defined as "any part of the request", not only "the whole request"? [Completeness, Spec §FR-001]
-- [ ] CHK003 Does the spec say what the call counts as for the model ("not reached") and for the start ("not started") in one place? [Completeness, Spec §FR-002]
-- [ ] CHK004 Is the factory's next step for the refused cell specified, including that it names the rerun command? [Completeness, Spec §FR-004]
-- [ ] CHK005 Are the ways a person could send again (runner restart, Enter, Esc, program restart, `factory rerun`) each listed with whether they send? [Completeness, Spec §FR-005]
+- [x] CHK001 (g34d) Are all four failing parts of the job step (making the job, opening the program, setting the limit, joining) named as triggers of the refusal? [Completeness, Spec §FR-001]
+- [x] CHK002 (g34d) Is the point before which nothing may reach the program defined as "any part of the request", not only "the whole request"? [Completeness, Spec §FR-001]
+- [x] CHK003 (g34d) Does the spec say what the call counts as for the model ("not reached") and for the start ("not started") in one place? [Completeness, Spec §FR-002]
+- [x] CHK004 (g34d) Is the factory's next step for the refused cell specified, including that it names the rerun command? [Completeness, Spec §FR-004]
+- [x] CHK005 (g34d) Are the ways a person could send again (runner restart, Enter, Esc, program restart, `factory rerun`) each listed with whether they send? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "the program had already ended by itself" defined by an observable test (a look without waiting) rather than by intent? [Clarity, Spec §Clarifications, §FR-003]
-- [ ] CHK007 Is the wait for the ended program quantified (5 seconds), and is the outcome when it is exceeded stated? [Clarity, Spec §FR-001, §FR-002]
-- [ ] CHK008 Is the exact required wording ("nothing was sent") separated from wording that may vary? [Clarity, Spec §FR-002]
-- [ ] CHK009 Is "pause" distinguished from "stop" in terms the person sees (what is sent next, what the run waits for)? [Clarity, Spec §Clarifications, §FR-004]
+- [x] CHK006 (g34d) Is "the program had already ended by itself" defined by an observable test (a look without waiting) rather than by intent? [Clarity, Spec §Clarifications, §FR-003]
+- [x] CHK007 (g34d) Is the wait for the ended program quantified (5 seconds), and is the outcome when it is exceeded stated? [Clarity, Spec §FR-001, §FR-002]
+- [x] CHK008 (g34d) Is the exact required wording ("nothing was sent") separated from wording that may vary? [Clarity, Spec §FR-002]
+- [x] CHK009 (g34d) Is "pause" distinguished from "stop" in terms the person sees (what is sent next, what the run waits for)? [Clarity, Spec §Clarifications, §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is acceptance scenario 4 of User Story 1 ("no longer running when the refusal is reported") consistent with FR-002's case of a program not ended after 5 seconds? [Consistency, Conflict, Spec §User Story 1, §FR-002]
-- [ ] CHK011 Do the edge case "killed between the job step and the write" and FR-001's order of steps describe the same order? [Consistency, Spec §Edge Cases, §FR-001]
-- [ ] CHK012 Is the refusal's kind consistent with the kinds the factory pauses on, so that no other rule (rate limit, spend) catches it first? [Consistency, Spec §FR-004, Plan research R4]
+- [x] CHK010 (g34d) Is acceptance scenario 4 of User Story 1 ("no longer running when the refusal is reported") consistent with FR-002's case of a program not ended after 5 seconds? [Consistency, Conflict, Spec §User Story 1, §FR-002]
+- [x] CHK011 (g34d) Do the edge case "killed between the job step and the write" and FR-001's order of steps describe the same order? [Consistency, Spec §Edge Cases, §FR-001]
+- [x] CHK012 (g34d; answered in research R4 to R7, not in the spec) Is the refusal's kind consistent with the kinds the factory pauses on, so that no other rule (rate limit, spend) catches it first? [Consistency, Spec §FR-004, Plan research R4]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "nothing was sent" be measured from outside the runner (for example by what the fake program recorded) rather than by reading the runner's own report? [Measurability, Spec §SC-001]
-- [ ] CHK014 Are the counts in SC-001 and SC-003 (attempt records, requests, sends) stated as exact numbers? [Measurability, Spec §SC-001, §SC-003]
-- [ ] CHK015 Does SC-005 name one planted fault for each money claim (go on without the job, counted as started, refused after the write, refusal of the ended program, mapping without pause)? [Coverage, Spec §SC-005]
+- [x] CHK013 (g34d) Can "nothing was sent" be measured from outside the runner (for example by what the fake program recorded) rather than by reading the runner's own report? [Measurability, Spec §SC-001]
+- [x] CHK014 (g34d) Are the counts in SC-001 and SC-003 (attempt records, requests, sends) stated as exact numbers? [Measurability, Spec §SC-001, §SC-003]
+- [x] CHK015 (g34d) Does SC-005 name one planted fault for each money claim (go on without the job, counted as started, refused after the write, refusal of the ended program, mapping without pause)? [Coverage, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are the kill points (before start, after start before the job step, between the job step and the write) each given an outcome for money? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Is the full-disk case limited to the refusal text, with the record's own rule named as the owner of the rest? [Coverage, Spec §Edge Cases]
-- [ ] CHK018 Are two programs at once covered (no shared job object name)? [Coverage, Spec §Edge Cases]
-- [ ] CHK019 Is the behaviour off Windows stated, and is the absence of a check there named as a choice rather than a gap? [Coverage, Spec §Assumptions]
-- [ ] CHK020 Is the studio route's call counter and proof budget named as unchanged? [Coverage, Spec §FR-006, §User Story 3]
+- [x] CHK016 (g34d) Are the kill points (before start, after start before the job step, between the job step and the write) each given an outcome for money? [Coverage, Spec §Edge Cases]
+- [x] CHK017 (g34d) Is the full-disk case limited to the refusal text, with the record's own rule named as the owner of the rest? [Coverage, Spec §Edge Cases]
+- [x] CHK018 (g34d) Are two programs at once covered (no shared job object name)? [Coverage, Spec §Edge Cases]
+- [x] CHK019 (g34d) Is the behaviour off Windows stated, and is the absence of a check there named as a choice rather than a gap? [Coverage, Spec §Assumptions]
+- [x] CHK020 (g34d) Is the studio route's call counter and proof budget named as unchanged? [Coverage, Spec §FR-006, §User Story 3]
 
 ## Test Evidence and Seams
 
-- [ ] CHK021 Is it stated that tests use only the fake program and never Claude Code or a live provider? [Assumption, Spec §Assumptions]
-- [ ] CHK022 Is the test seam specified as reachable only through the fake program, never from a real run? [Completeness, Spec §FR-007, §Edge Cases]
-- [ ] CHK023 Does the spec or plan define how the "ended by itself" case is made reproducible for a test (not left to timing)? [Clarity, Gap, Plan research R6, R7]
+- [x] CHK021 (g34d) Is it stated that tests use only the fake program and never Claude Code or a live provider? [Assumption, Spec §Assumptions]
+- [x] CHK022 (g34d) Is the test seam specified as reachable only through the fake program, never from a real run? [Completeness, Spec §FR-007, §Edge Cases]
+- [x] CHK023 (g34d; answered in research R4 to R7, not in the spec) Does the spec or plan define how the "ended by itself" case is made reproducible for a test (not left to timing)? [Clarity, Gap, Plan research R6, R7]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK024 Are the related features on the same runner (MG-4848, MG-4562, MG-4749) named, with how agreement is checked? [Dependency, Spec §Assumptions, Plan]
-- [ ] CHK025 Is the existing "record written before the send" rule (MG-4047, MG-4369) named as the rule for kills, so this feature adds none of its own? [Assumption, Spec §Assumptions]
-- [ ] CHK026 Is the scope boundary to the other MG-4698 items stated, with where they go? [Scope, Spec §Assumptions]
+- [x] CHK024 (g34d) Are the related features on the same runner (MG-4848, MG-4562, MG-4749) named, with how agreement is checked? [Dependency, Spec §Assumptions, Plan]
+- [x] CHK025 (g34d) Is the existing "record written before the send" rule (MG-4047, MG-4369) named as the rule for kills, so this feature adds none of its own? [Assumption, Spec §Assumptions]
+- [x] CHK026 (g34d) Is the scope boundary to the other MG-4698 items stated, with where they go? [Scope, Spec §Assumptions]
 
 ## Notes
 

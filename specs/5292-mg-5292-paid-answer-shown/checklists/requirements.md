@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; gate 32, run 20261230T231236Z, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: backlog.mg5292.sessionAnswerShown no. 3057, sessionOtherModelAnswerShown no. 3060, planAnswerShown no. 3067, planWithoutMglShown no. 3071, closeAsks* no. 3074 to 3076, textIsInNoFile no. 3089, backlog.mg5293.roleUnrecordedOnce no. 3112, core.role_tool_loop_resume no. 240, test_safe_questions no. 2086, core.plan_continuation no. 6020 Passed; his limit: the continuation is shown in core only, the window never asks for one)
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -35,4 +35,4 @@
 - The writer ticks nothing; an outside reader does (tick rule, 2026-12-26).
 - Ticked on 2026-12-28 from the outside reader's report `C:/GIT/MidiGenesis-tmp/closeout/converge-5292-g15.md` (read at e1dc6799b8): 12 lines from
   section 4 of the first reading; "All mandatory sections completed", "Requirements are testable and unambiguous" and "Scope is clearly bounded"
-  from "Second reading". "Feature meets measurable outcomes" waits for the green log of T029.
+  from "Second reading". "Feature meets measurable outcomes" waited for the green log; its source stands beside it.

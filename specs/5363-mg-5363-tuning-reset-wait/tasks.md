@@ -55,5 +55,5 @@ From the converge report of an outside reader (C:/GIT/MidiGenesis-tmp/closeout/c
 
 - [ ] T006 [US1] In tests/core_standalone/tuning_gap_kept_check.cpp make the case "another part in a longer chain" prove the chain: all three notes on key 62 without a channel (the part's 61 at 0..1080 instead of 0..480), another part's note at 900, expected 0 tuned by key and 3 not kept; and the same notes without the other part, expected 2 and 1, per spec edge case "three or more notes" (partial)
   Note: written, syntax check only; not run yet.
-- [ ] T007 [US1] State in spec.md FR-001 and contracts/key-tuning.md whether a note of a drum part (channel 10) counts as another part's note; today it doesn't, because `plan` in src/midi/tuning_table.cpp leaves drum parts out, per FR-001 (partial)
-  Note: written; a text, so the box waits for the owner (tick rule 1).
+- [x] T007 [US1] State in spec.md FR-001 and contracts/key-tuning.md whether a note of a drum part (channel 10) counts as another part's note; today it doesn't, because `plan` in src/midi/tuning_table.cpp leaves drum parts out, per FR-001 (partial)
+  Note: a text; independent reader: "done as worded", C:/GIT/MidiGenesis-tmp/closeout/reads-5363.md, sha256 63946946d8, read at f1a31053e2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt.

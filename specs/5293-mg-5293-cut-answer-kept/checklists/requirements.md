@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] Feature meets measurable outcomes defined in Success Criteria (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34c.md, sha256 81016a0246, read at cd0451833d; gate 32, run 20261230T231236Z, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: backlog.mg5293.* no. 3094 to 3119, core.role_tool_loop_resume no. 240, test_streaming_claude no. 1567, core.llm_song_plan no. 6019, core.plan_continuation no. 6020 Passed; his limit: a role's declined answer is shown in core, not in a window case of its own)
 - [x] No implementation details leak into specification
 
 ## Notes
@@ -34,4 +34,4 @@
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
 - The writer ticks nothing; an outside reader does (tick rule, 2026-12-26).
 - Ticked items: the outside reader's report `closeout/converge-5293-g15.md`, section 5, read at e1dc6799b8; mandatory sections, testable, scenarios,
-  edge cases and scope: the same report, "Second reading", read at 37692862a4. "Measurable outcomes" waits for the green log of T030.
+  edge cases and scope: the same report, "Second reading", read at 37692862a4. "Measurable outcomes" waited for the green log; its source stands beside it.

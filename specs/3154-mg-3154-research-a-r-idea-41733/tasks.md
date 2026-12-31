@@ -35,7 +35,7 @@ None.
 ## Phase 6: Polish
 
 - [X] T008 Compile `r6_runner_harness`, `r7_run_harness` (linking `mg_core_tests` is left to the full build) and the program of `test_real_validation_connect`; no writer changed (FR-005)
-- [ ] T009 Run the three tests (left to the final test run)
+- [x] T009 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: test_real_validation_connect no. 1554, backlog.mg_3154.ac01_second_run_keeps_songs no. 3335 (the runner case), backlog.mg_3154.ac01_runner_keeps_first_songs no. 4784 (the kept-songs checks of the other harness) Passed; the whole evidence.r7_run_entry runs only in CI; independent reader: yes, with this note, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d) Run the three tests (left to the final test run)
 
 ## Dependencies
 

@@ -46,5 +46,5 @@ First delivery: US1 (the refused styles). Then the refusal text, then the one li
 
 ## Phase 7: Convergence
 
-- [ ] T014 Add the rows of composer.brief_genre_*, cli.brief_genre and cli.brief_genre_planted to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial) The six rows are in tests/test-audit.tsv; a reader can confirm it.
+- [x] T014 (a list; independent reader: yes, all six rows are there, C:/GIT/MidiGenesis-tmp/closeout/reads-g34.md, sha256 dcea685408, read at fa8b25def2; the owner's answer of 12-30 21:08, closeout/owner-answers-gate-17.txt) Add the rows of composer.brief_genre_*, cli.brief_genre and cli.brief_genre_planted to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial) The six rows are in tests/test-audit.tsv; a reader can confirm it.
 - [X] T015 (same log, all Passed: composer.brief_genre_accepted, _unknown, _one_list, _planted no. 275 to 278, cli.brief_genre no. 4055 "brief_genre: OK", cli.brief_genre_planted no. 4056 "brief_genre: N failure", as its pass rule asks, test_brief_panel no. 1775 with the planted list of ten; a gate run took the place of the try build) Run the targeted tests and the planted runs from the batch Q try build and record their summary lines per SC-001..SC-005 (partial)

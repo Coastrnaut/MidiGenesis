@@ -52,10 +52,10 @@
 
 ## Phase 6: Finish
 
-- [ ] T012 [P] Say it in docs/guides/ai-composer.md
+- [x] T012 (independent reader: yes, the guide says it at lines 91 to 97, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) [P] Say it in docs/guides/ai-composer.md
 - [X] T013 Run all `backlog.mg4399` cases green on a build with nothing left to do (own-5.log)
 - [X] T014 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt, plant-4399-any-folder.log; no-retry-button alone is not caught, see quickstart.md)
-- [ ] T015 Run the neighbours (mg4103, composer session, close and save tests) and the list, guide and rule tests
+- [x] T015 (gate 32, run 20261230T231236Z at cd0451833d, C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4: test_mg4103_composer_keeps_each no. 1920, backlog.mg4103.* no. 3024 to 3031, test_composer_session no. 1807, test_unsaved_answer_kept no. 2147, test_mg4850_close_batch no. 1972, docs.guide_ai_composer no. 3668, governance.interface_index no. 877 Passed; independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d) Run the neighbours (mg4103, composer session, close and save tests) and the list, guide and rule tests
 
 ## Dependencies
 

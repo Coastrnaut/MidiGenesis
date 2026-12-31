@@ -14,7 +14,7 @@ error codes: `orch.llmplan.not_rate_limited`, `orch.llmplan.retry_provider`, `or
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-read the plan's "Shared with" line; `git diff main...integ/w1-batch-p -- include/midigenesis/orchestration/llm_song_plan.h src/orchestration/llm_song_plan.cpp` (MG-1961, MG-1965) before editing, so the new function and field sit apart from their hunks
+- [x] T001 (overtaken: it asks for a look at another branch before editing; that branch and this work are both on main. Independent reader: yes, as "overtaken", C:/GIT/MidiGenesis-tmp/closeout/reads-g34d.md, block 1, kept as reads-g34d-block1.md, sha256 e95547ca30, read at cd0451833d; the owner's answer of 12-30 21:08 on text-only boxes, closeout/owner-answers-gate-17.txt) Re-read the plan's "Shared with" line; `git diff main...integ/w1-batch-p -- include/midigenesis/orchestration/llm_song_plan.h src/orchestration/llm_song_plan.cpp` (MG-1961, MG-1965) before editing, so the new function and field sit apart from their hunks
 
 ## Phase 2: Foundational (Qt-free)
 

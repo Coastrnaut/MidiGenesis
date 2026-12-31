@@ -7,14 +7,16 @@ description: "Tasks for MG-5360"
 **Input**: Design documents from `specs/5360-mg-5360-clean-brief-every-text/`
 
 **Tests**: asked for by the order (red first). **Box rule**: a task is ticked only from a build or test log, with the source named.
-Tasks about texts only (T001, T002) have no such log and stay open until the owner answers how they are ticked. No script ticks.
+Tasks about texts only (T001, T002) have no such log; an independent reader's written report closes them (the owner's answer of 12-30 21:08,
+`C:/GIT/MidiGenesis-tmp/closeout/owner-answers-gate-17.txt`). No script ticks.
 
 ## Phase 1: Setup
 
-- [ ] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
-  (Source: `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, both readings, 27 of 27.)
-- [ ] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the same file, second reading, CHK008. The owner's
-  yes is still open.)
+- [x] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
+  (Source: the outside reader's report `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, sha256 902b1d4a37, both readings, 27 of 27, read at 1e05064b1d and ab3de840aa.)
+- [x] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the outside reader's report
+  `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, sha256 902b1d4a37, second reading at ab3de840aa, CHK008.
+  The owner's yes to the words came on 12-30 at 21:08, `owner-answers-gate-17.txt`, answer 1.)
 
 ## Phase 2: Foundational
 
