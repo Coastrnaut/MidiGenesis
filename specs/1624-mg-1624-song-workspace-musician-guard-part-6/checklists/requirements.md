@@ -14,19 +14,19 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none in spec.md)
-- [x] Requirements are testable and unambiguous (met: FR-001..FR-005 each name a count or an unchanged outcome)
+- [ ] Requirements are testable and unambiguous (opened 2026-12-31: a clarification said "before the file is chosen", FR-007 says after it was written; the clarification is corrected, a reader decides; closeout/converge-group-3-outside.md, finding 8)
 - [x] Success criteria are measurable (met: SC-001 3 of 3 with exact counts, SC-002 byte-identical)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SC-001..SC-003)
 - [x] All acceptance scenarios are defined (met: Scenarios 1-5 cover FR-001..FR-004)
 - [x] Edge cases are identified (met: Edge Cases: refused export, earlier version, read-only)
-- [x] Scope is clearly bounded (met: Assumptions: one-version export; archive excluded)
-- [x] Dependencies and assumptions identified (met: Assumptions: song kinds, studio split)
+- [x] Scope is clearly bounded (met: FR-001 names the ways that carry the note; Assumptions: one-version export, archive excluded)
+- [x] Dependencies and assumptions identified (met: Assumptions: song kinds, what a rescue is, no note on Export song)
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria (met: FR-001 s1-s2, FR-002 s1, FR-003 s3, FR-004 s4)
+- [ ] All functional requirements have clear acceptance criteria (opened 2026-12-31: FR-007 and SC-004 named Save As, which no command reaches for a song folder; both are corrected, a reader decides; finding 2 of the same report)
 - [x] User scenarios cover primary flows (met: User Story 1)
-- [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..SC-003 trace to FR-001..FR-005)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (opened 2026-12-31: nothing was built or run yet, and SC-003 needs planted faults; finding 8 of the same report)
 - [x] No implementation details leak into specification (met: Requirements name no internal code)
 
 ## Notes
