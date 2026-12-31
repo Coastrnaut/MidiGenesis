@@ -1,12 +1,12 @@
 # Converge (first look, the builder's own): MG-1624
 
-2026-12-31, branch feat/night-group-3 at f618e7ba0f. By reading only: nothing was built or run on this branch.
+2026-12-31, branch feat/night-group-3 at f618e7ba0f, brought up to 511517af97 the same day. By reading only: nothing was built or run on this branch.
 
 "Core" is `backlog.cap_0225.ac06_rescue_warns_what_is_lost`, "command line" is `workspace.rescue_procedure`, "window" is `test_mg1624_window_note`.
 
 | Item | Where | Test | State |
 |---|---|---|---|
-| FR-001 | `rescueNote` in src/workspace/rescue_note.cpp with `checkpointDrafts()` of the store; `cmdExport` in src/cli_ws/ws_cli.cpp; `cmdSnapshot` in src/cli/studio/studio_commands.cpp; the window: FR-007 | core (3, 1, 1; an own version on the draft; an earlier version; more than 1000 versions), command line (mid, mgproj, json, snapshot) | written, not run; **see gap 1** |
+| FR-001 | `rescueNote` in src/workspace/rescue_note.cpp with `checkpointDrafts()` of the store; `cmdExport` in src/cli_ws/ws_cli.cpp; `cmdSnapshot` in src/cli/studio/studio_commands.cpp; `cmdExport` in studio_album_export.cpp for mgproj; the window: FR-007 | core (3, 1, 1; an own version on the draft; an earlier version; more than 1000 versions), command line (mid, mgproj, json, snapshot, studio export mgproj; none for its mid, musicxml and dry run) | written, not run |
 | FR-002 | the text in rescue_note.cpp | core, command line | written, not run |
 | FR-003 | the same; a note that fails is said (`rescueNoteFailedText`) | core | written, not run |
 | FR-004 | `exportWholeSong` is unchanged | command line (no `not_kept`) | written, not run |
@@ -17,11 +17,9 @@
 Expected on the test commits: core and command line fail or do not compile on 86fbec287b; the recovery-copy case of the window fails on bfbb09ba82. The
 code is ace4fe4180, 96b60e76bb and 8da1557e34. The faults of SC-003 are not run (decision 484).
 
-Gaps found:
+The first look found that `studio export --format mgproj` had no note, and that FR-001 promised it for every export. The first is built (T013:
+test 71c23f6c00, red there; code 511517af97); FR-001 now names its ways, and MIDI and MusicXML of File > Export and `studio export` are left to the owner.
 
-1. FR-001 says every one-version export (project file, MIDI, score text). Two do not carry the note: File > Export MIDI file in the window
-   (`exportPlannedMidiTo`) and `studio export` with mid, musicxml or mgproj (studio_album_export.cpp). The contract and FR-007 name neither. Either FR-001
-   is narrowed to the ways the contract names, or both are built with their own texts. Not decided here, so no task was added.
-2. T010 is half done: the README has the line and the field, the generated command catalogue, interface index and test lists are not renewed.
+Gap found: T010 is half done: the README has the line and the field, the generated command catalogue, interface index and test lists are not renewed.
 
 Open: every box, for a reader or a log (T011 first), the owner's yes to the texts (T012), and an outside converge.

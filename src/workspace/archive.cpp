@@ -316,6 +316,21 @@ Result<ArchiveInspection> inspectArchive(const std::string& archive, const std::
     return out;
 }
 
+Status checkArchiveAssets(const std::vector<ArchiveAsset>& assets) {
+    const auto refuse = [](const char* why) { return Status::fail("ws.archive.asset", why); };
+    if (assets.size() > kMaxArchiveAssets) return refuse("too many assets");
+    std::set<std::string> names;
+    for (const auto& a : assets) {
+        if (!validArchiveAssetName(a.name)) return refuse("an asset name must use letters, digits, '.', '_' or '-' (no leading dot, at most 100)");
+        if (!validArchiveLicence(a.licence)) return refuse("every asset needs a licence statement (1..300 characters, one line)");
+        if (!names.insert(asciiLower(a.name)).second) return refuse("two assets have the same name");
+        std::error_code ec;
+        const fs::path src = pathFromUtf8(a.sourcePath);
+        if (fs::is_symlink(src, ec) || !fs::is_regular_file(src, ec)) return refuse("an asset is not a regular file");
+    }
+    return okStatus();
+}
+
 Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& request, const StoreOpener& open) {
     using R = Result<ArchiveReport>;
     std::error_code ec;
@@ -330,15 +345,7 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
         if (!fs::is_regular_file(target, ec)) return R::fail("ws.archive.exists", "the archive name is taken by something that is not a file; nothing is overwritten");
     }
     // Assets: validated before anything is written.
-    if (request.assets.size() > kMaxArchiveAssets) return R::fail("ws.archive.asset", "too many assets");
-    std::set<std::string> assetNames;
-    for (const auto& a : request.assets) {
-        if (!validArchiveAssetName(a.name)) return R::fail("ws.archive.asset", "an asset name must use letters, digits, '.', '_' or '-' (no leading dot, at most 100)");
-        if (!validArchiveLicence(a.licence)) return R::fail("ws.archive.asset", "every asset needs a licence statement (1..300 characters, one line)");
-        if (!assetNames.insert(asciiLower(a.name)).second) return R::fail("ws.archive.asset", "two assets have the same name");
-        const fs::path src = pathFromUtf8(a.sourcePath);
-        if (fs::is_symlink(src, ec) || !fs::is_regular_file(src, ec)) return R::fail("ws.archive.asset", "an asset is not a regular file");
-    }
+    if (const Status st = checkArchiveAssets(request.assets); !st.ok()) return st.error();
     std::random_device rd;
     char hex[16];
     std::snprintf(hex, sizeof(hex), "%08x", static_cast<unsigned>(rd()));

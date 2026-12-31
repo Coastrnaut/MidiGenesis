@@ -50,6 +50,7 @@
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_estimate.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/history_replay.h"
@@ -594,6 +595,8 @@ Result<Json> cmdExport(Invocation& inv) {
         }
         j["notices"] = n;
     }
+    // MG-1624: the project file is written, and it is easily taken for the whole song. Not in the written manifest.
+    if (format == "mgproj" && written && !inv.projectDir.empty()) j["not_kept"] = ws::rescueNoteResultJson(ws::rescueNote(inv.service, snap->revision.id));
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
     if (format == "archive") j["archive_estimate"] = archiveEstimate;  // MG-1629: not in the written manifest
     if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
@@ -1534,6 +1537,10 @@ CatalogInfo exportCatalog() {
             "parts": {"type": "array", "items": {"type": "object", "required": ["kind", "text", "bytes"], "properties": {
                 "kind": {"type": "string"}, "text": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}}}},
             "dominant": {"type": "array", "items": {"type": "string"}}}},
+        "not_kept": {"type": "object", "required": ["text"], "description": "mgproj, once the file is written: what stays only in the song workspace; complete is false when there may be more than was counted, MG-1624", "properties": {
+            "other_versions": {"type": "integer", "minimum": 0}, "other_branches": {"type": "integer", "minimum": 0},
+            "pending_proposals": {"type": "integer", "minimum": 0}, "saved_drafts": {"type": "integer", "minimum": 0},
+            "unreadable_drafts": {"type": "integer", "minimum": 0}, "complete": {"type": "boolean"}, "text": {"type": "string"}, "error": {"type": "string"}}},
         "ai_provenance": {"type": "object", "required": ["requested", "marked"], "properties": {
             "requested": {"type": "boolean"}, "marked": {"type": "boolean"},
             "text": {"type": "string", "description": "the mark text (present only when a mark was written)"},

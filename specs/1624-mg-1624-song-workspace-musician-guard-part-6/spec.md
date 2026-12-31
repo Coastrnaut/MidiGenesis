@@ -32,6 +32,8 @@ Answered with documented, reversible defaults (no owner question needed).
   the note itself can't be made, that is said instead. The export still counts as done
 - Q: Which counts are shown? → A: In the sentence only those above zero, with singular and plural words; in the JSON all of them
 - Q: Does a studio command on a loaded file (`--input`) carry the note? → A: No; that song has no song workspace. Only with `--project`
+- Q: Which exports carry the note? → A: Those that rescue a version from the song folder, and every project file. A MIDI or MusicXML file
+  made with File > Export or `studio export` is for other programs; whether it should carry the note too is left to the owner
 - Q: Who builds the studio window part? → A: This feature: the note is shown after the file was written, in the status line and as one notice
 
 ## User Scenarios & Testing *(mandatory)*
@@ -52,7 +54,7 @@ note names each count; a song with one version and no drafts gets a note that no
 1. **Given** a song with 4 versions on main, 1 draft branch and 1 pending proposal, **When** it is exported to a project file, **Then** the
    rescue note says 3 other versions, 1 draft or other branch and 1 pending proposal are not in the file, and names the archive as the way
    to keep them.
-2. **Given** the same song, **When** it is exported to a MIDI file or a score text, **Then** the same note appears.
+2. **Given** the same song, **When** `midigenesis_ws export` writes it to a MIDI file or a score text, **Then** the same note appears.
 3. **Given** a song with one version and nothing else, **When** it is exported, **Then** the note says that no other versions, saved
    song-text drafts or pending proposals were found, and that anything else there (briefs, prompts, settings) is not in the file.
 4. **Given** the same song, **When** it is exported as a whole-song archive, **Then** no such note appears.
@@ -63,6 +65,8 @@ note names each count; a song with one version and no drafts gets a note that no
    counted.
 8. **Given** a workspace song in the studio window, **When** the person saves a project copy or picks Export in the recovery question,
    **Then** the file is written and the window shows the same note.
+9. **Given** the same song, **When** `studio export --format mgproj` writes it, **Then** its answer has the same note and the written
+   manifest doesn't; **When** it is a dry run, or the format is mid or musicxml, **Then** there is no note.
 
 ### Edge Cases
 
@@ -76,7 +80,9 @@ note names each count; a song with one version and no drafts gets a note that no
 
 ### Functional Requirements
 
-- **FR-001**: Every one-version export (project file, MIDI, score text) MUST report what stays only in the workspace: the number of other
+- **FR-001**: These one-version exports MUST report what stays only in the workspace: `midigenesis_ws export` (project file, MIDI, score
+  text), `studio snapshot --project ... --out`, `studio export --format mgproj`, and the window's ways of FR-007. The MIDI and MusicXML
+  files of File > Export and of `studio export` carry no note, because nobody takes such a file for the whole song. The note gives the number of other
   versions (each stored version counted once, even when several branches share it), of drafts and other branches, of saved
   song-text drafts, and of pending proposals.
 - **FR-002**: When any of these is counted, the note MUST say that a whole-song archive keeps it.
@@ -97,7 +103,8 @@ note names each count; a song with one version and no drafts gets a note that no
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In the planted song, the note's three counts equal the song's real counts (3, 1, 1) in 3 of 3 one-version formats.
+- **SC-001**: In the planted song, the note's three counts equal the song's real counts (3, 1, 1); each of the 3 formats of `midigenesis_ws export`
+  (project file, MIDI, score text), `studio snapshot --project` and `studio export --format mgproj` gives the counts of the song it wrote.
 - **SC-002**: The exported file is byte-identical to today's export of the same version.
 - **SC-003**: Planted faults (note missing; counts off by one; note on the archive) make the test fail.
 - **SC-004**: In the window, each of the three ways to write a one-version copy gives exactly one notice with the note.

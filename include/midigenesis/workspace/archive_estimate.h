@@ -37,7 +37,7 @@ struct ArchiveEstimate {
 // Counts only what the archive holds under `request`: every stored draft except the local-only ones (refused AI texts and
 // edits of them, unless localDrafts is Included; they are not read either), listening copies only when renders is on, every
 // attached file. Reads only. A failed estimate is no reason to refuse the export: it has its own checks. Errors:
-// ws.archive.asset (an attached file that cannot be read, as the export would refuse it), ws.store.*, ws.archive.render.
+// ws.archive.asset (checkArchiveAssets: the reason the export gives), ws.store.*, ws.archive.render.
 Result<ArchiveEstimate> estimateArchive(StoreReader& reader, const ArchiveRequest& request);
 // {"bytes", "parts": [{"kind", "text", "bytes"}], "dominant": [kind, ...], "text", "compact_may_be_smaller"}
 Json archiveEstimateJson(const ArchiveEstimate& estimate);

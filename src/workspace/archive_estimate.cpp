@@ -67,13 +67,11 @@ Result<ArchiveEstimate> estimateArchive(StoreReader& reader, const ArchiveReques
             content += b;
         }
     }
+    if (const Status st = checkArchiveAssets(request.assets); !st.ok()) return st.error();  // the export's own reason
     for (const auto& a : request.assets) {
         std::error_code ec;
-        const std::filesystem::path p = pathFromUtf8(a.sourcePath);
-        if (!validArchiveAssetName(a.name) || !std::filesystem::is_regular_file(std::filesystem::symlink_status(p, ec)))
-            return Error{"ws.archive.asset", "an attached file cannot be read"};
-        const auto size = std::filesystem::file_size(p, ec);
-        if (ec) return Error{"ws.archive.asset", "an attached file cannot be read"};
+        const auto size = std::filesystem::file_size(pathFromUtf8(a.sourcePath), ec);
+        if (ec) return Error{"ws.archive.io", "a file for the archive cannot be read"};  // as the export says it while it packs
         e.parts.push_back({"asset:" + a.name, a.name, static_cast<std::uint64_t>(size)});
         content += size;
     }
