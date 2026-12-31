@@ -133,9 +133,11 @@ private:
 };
 
 // Every finding object (it has a rule_id) of every `findings` list inside a family, and every not-applicable entry of
-// every `not_applicable` list, in document order.
-void collect(const Json& j, std::vector<Json>& findings, std::vector<Json>& notApplicable) {
+// every `not_applicable` list, in document order. The cadence family holds two readings of the song (its field `mode`);
+// each of their findings and entries gets the field `reading`.
+void collect(const Json& j, bool cadence, std::vector<Json>& findings, std::vector<Json>& notApplicable) {
     if (!j.isObject()) return;
+    const std::size_t firstFinding = findings.size(), firstEntry = notApplicable.size();
     for (const auto& [key, value] : j.asObject()) {
         if (key == "findings" && value.isArray()) {
             for (const auto& f : value.asArray())
@@ -144,9 +146,12 @@ void collect(const Json& j, std::vector<Json>& findings, std::vector<Json>& notA
             for (const auto& n : value.asArray())
                 if (n.isObject() && n["rule_id"].isString()) notApplicable.push_back(n);
         } else if (value.isObject()) {
-            collect(value, findings, notApplicable);
+            collect(value, cadence, findings, notApplicable);
         }
     }
+    if (!cadence || !j["mode"].isString()) return;
+    for (std::size_t i = firstFinding; i < findings.size(); ++i) findings[i]["reading"] = j["mode"];
+    for (std::size_t i = firstEntry; i < notApplicable.size(); ++i) notApplicable[i]["reading"] = j["mode"];
 }
 
 Json entryOf(const Json& f, const std::string& family, const Composition* song) {
@@ -179,6 +184,10 @@ Json entryOf(const Json& f, const std::string& family, const Composition* song) 
         e["definitions_sha256"] = sha.empty() ? Json() : Json(sha);
     }
     e["convention"] = conv;
+    if (family == "cadence") {
+        e["kind"] = f["subtype"];
+        e["reading"] = f["reading"];
+    }
     e["severity"] = f["severity"].isString() ? f["severity"] : Json();
     e["tick"] = f["tick"];
     e["located_notes"] = Locator(f, song).notes();
@@ -212,7 +221,7 @@ Json checkReport(const Json& checkResult, const Composition* song) {
             continue;
         }
         std::vector<Json> found;
-        collect(fam, found, notApplicable);
+        collect(fam, std::string(family) == "cadence", found, notApplicable);
         for (const auto& f : found) entries.push(entryOf(f, family, song));
     }
 
@@ -230,6 +239,7 @@ Json checkReport(const Json& checkResult, const Composition* song) {
             Json e = Json::object();
             e["reason"] = n["reason"];
             e["cause"] = n["cause"].asString("");
+            if (n["reading"].isString()) e["reading"] = n["reading"];
             if (n["tick"].isInt()) {
                 e["tick"] = n["tick"];
                 const Place p = placeOf(song, n["tick"].asInt());
