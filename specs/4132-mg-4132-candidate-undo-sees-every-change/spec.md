@@ -31,8 +31,9 @@ tempo, a controller, an articulation, a section or a lock made after Apply is dr
   others stay in the window like every refused edit, and the next Undo takes them out.
 - Q: And when the folder refuses the edits for another reason (for example a song that fails its checks)? → A: as before: the
   ordinary save's rule holds. The refused step can be an earlier one, so taking out only the last wouldn't help.
-- Q: What happens to a kept edit when Windows logs off or shuts down? → A: it's lost, because nobody is asked then. This is a
-  known limit of this feature; MG-4370 removes it.
+- Q: What happens to a kept edit when Windows logs off or shuts down? → A: nobody is asked then. At the end of the Windows session, and about a quarter of
+  a second after a refused or failed save, the unsaved edits are in a file of the song, and the studio offers them at the next open
+  (MG-4259, MG-4370). Only an edit from the last moment before a crash can be lost.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -143,13 +144,14 @@ end Undo.
   newest stored version is shown and no stored version is undone. "Save failed" goes away, unless something else (a
   checkpoint) failed as well. Putting the song back by hand isn't enough: the refused step is still among the edits.
 - Another song imported, composed or opened while such an edit is kept: the song is not replaced, and the words name the
-  edit. An imported or composed song never waits as an edit itself: the folder answers before it is shown (MG-3935). Known
-  limit: a song opened with File > Open is shown first, so on a full disk it waits as an unsaved edit of its own (MG-4349).
+  edit. An imported or composed song never waits as an edit itself: the folder answers before it is shown (MG-3935). File >
+  Open asks first since MG-4349.
 - Closing the window while such edits are kept: the window asks first (retry, save a recovery copy, close anyway). Only
   "close anyway" drops them. Keeping them beyond that is MG-4259.
-- **Known limit**: Windows logs off or shuts down, or the program ends without its window being closed by the person, while such
-  edits are kept: nobody is asked. The edits are tried once more, and what is refused again is lost; a crash loses them without
-  a try. The person can save a recovery copy before that. MG-4370 removes this limit for logging off and shutting down.
+- Windows logs off or shuts down, or the program ends without its window being closed by the person, while such
+  edits are kept: nobody is asked. The edits are tried once more. At the end of the Windows session, and about a quarter of
+  a second after a refused or failed save, the unsaved edits are in a file of the song, and the studio offers them at the next open
+  (MG-4259, MG-4370). Only an edit from the last moment before a crash can be lost.
 - A refusal of the ordinary save with no click and no kept edits still takes the edit back, as before, and a notice names it
   (MG-3934).
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
@@ -195,7 +197,9 @@ end Undo.
   the edits and the ways out that apply (Undo for a refusal, Retry save for a
   failure, a recovery copy for both), and "Save failed" MUST go away when the
   edits are stored or gone. Discard and Reject write no song and keep pending edits as they are. This requirement doesn't cover
-  the end of a Windows session or a crash, where nobody is asked: kept edits are lost there until MG-4370 is built.
+  the end of a Windows session or a crash, where nobody is asked. At the end of the Windows session, and about a quarter of
+  a second after a refused or failed save, the unsaved edits are in a file of the song, and the studio offers them at the next open
+  (MG-4259, MG-4370). Only an edit from the last moment before a crash can be lost.
 
 ### Key Entities
 

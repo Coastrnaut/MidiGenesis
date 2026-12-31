@@ -86,7 +86,8 @@ target; a located round in the same loop keeps its bar and target.
   MUST ignore any `bar` or `bars` it carries and re-serialise without them.
 - **FR-004**: An agent finding made from an unlocated round MUST have no bar and no navigation target, and say it is not
   located in the song.
-- **FR-005**: The citation check MUST report an unlocated citation as not located rather than compare it with bar 1.
+- **FR-005**: The citation check MUST report an unlocated citation as not located rather than compare it with bar 1. Both citation checks are
+  test-only today; no product path calls them.
 - **FR-006**: AC-2 needs no product change: byte identity and manifest checks of the MG-701 set already exist (covered,
   eng-e1-remainder-receipts:184). The historical pre-run order of the frozen set cannot be re-verified after the fact and
   is out of scope; the spec records it as an accepted limitation.
