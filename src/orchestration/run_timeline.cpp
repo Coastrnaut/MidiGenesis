@@ -1,6 +1,9 @@
 // MG-3034: run timeline of a compose (include/midigenesis/orchestration/run_timeline.h).
 #include "midigenesis/orchestration/run_timeline.h"
 
+#include <algorithm>
+#include <map>
+
 #include "midigenesis/orchestration/fullsong_records.h"
 
 namespace mg::orch {
@@ -37,8 +40,12 @@ Json entryJson(const TimelineEntry& e) {
 
 RunTimeline runTimeline(const std::vector<WindowReport>& windows) {
     std::vector<StudyWindow> planned;
-    for (const auto& w : windows) planned.push_back(w.window);
-    const std::vector<std::size_t> order = windowRunOrder(planned);
+    std::map<std::string, IngestScope> declared;  // MG-4768
+    for (const auto& w : windows) {
+        planned.push_back(w.window);
+        declared.emplace(w.window.key, IngestScope::bars(w.window.role, w.window.fromBar, std::max(w.window.toBar, w.declaredToBar), {w.window.track}));
+    }
+    const std::vector<std::size_t> order = windowRunOrder(planned, declared);
     RunTimeline t;
     std::size_t trailing = 0;  // not-accepted windows at the end of the run
     for (std::size_t pos = 0; pos < order.size(); ++pos) {

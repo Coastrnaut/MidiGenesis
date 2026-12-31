@@ -444,9 +444,6 @@ const std::vector<Stage>& workflowStages() {
     return stages;
 }
 
-// The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
-// because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
-// first is merged.
 bool scopesMeet(const IngestScope& a, const IngestScope& b) {
     return a.tracks == b.tracks && a.fromBar <= b.toBar && b.fromBar <= a.toBar;
 }
@@ -471,6 +468,9 @@ Status refuseOverlappingWindows(const std::vector<StudyWindow>& windows) {
     return validateRoleSchedule(s);
 }
 
+// The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
+// because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
+// first is merged.
 std::vector<std::vector<const StudyWindow*>> stageBatches(const std::vector<StudyWindow>& windows, const Stage& stage, int parity,
                                                           const std::map<std::string, IngestScope>& scopes) {
     std::vector<std::vector<const StudyWindow*>> out;
@@ -781,11 +781,13 @@ std::string StageFailure::text() const {
     return t;
 }
 
-std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows) {
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows, const std::map<std::string, IngestScope>& scopes) {
     std::vector<std::size_t> order;
+    std::map<std::string, IngestScope> declared = scopes;
+    for (const auto& w : windows) declared.emplace(w.key, IngestScope::bars(w.role, w.fromBar, w.toBar, {w.track}));
     for (const auto& stage : workflowStages())
         for (int parity = 0; parity < 2; ++parity)
-            for (const auto& batch : stageBatches(windows, stage, parity))
+            for (const auto& batch : stageBatches(windows, stage, parity, declared))
                 for (const StudyWindow* w : batch) order.push_back(static_cast<std::size_t>(w - windows.data()));
     return order;
 }
@@ -853,6 +855,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         const bool nothingPlanned = windowPatch(reference, w, &clipped).add.empty();
         WindowReport& r = records[w.key];
         r.window = w;
+        r.declaredToBar = scopes.at(w.key).toBar;
         // MG-3020: until its turn comes, a window was not asked for. It keeps this when the song stops before it.
         r.provider = options.variant != WorkflowVariant::Offline && (!options.providerWindows || options.providerWindows(w));
         r.outcome = !r.provider && nothingPlanned ? JobOutcome::Analysis : JobOutcome::Cancelled;

@@ -65,8 +65,9 @@ struct StudyWindow {
     StableId trackId = 0;        // MG-4717: the reference track's stable id (0 = unknown)
 };
 std::vector<StudyWindow> studyWindows(const Composition& reference, int windowBars = kStudyWindowBars);
-// MG-3034: the positions of `windows` in the order the workflow starts them (stages, then its batches).
-std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows);
+// MG-3034: the positions of `windows` in the order the workflow starts them (stages, then its batches). `scopes`: the bars each window
+// declares, by its key (MG-4768: a window that meets an earlier one of its batch runs after it); one that isn't there has its own bars.
+std::vector<std::size_t> windowRunOrder(const std::vector<StudyWindow>& windows, const std::map<std::string, IngestScope>& scopes = {});
 Result<TaskGraph> studyPlan(const std::vector<StudyWindow>& windows);
 // Notes of the window's track whose onset lies in the window; sustains are clipped at the section end (counted). MG-5403: a note that
 // starts a little early for the next section (startsEarlyFor) belongs to the first window of that section, not to the one before.
@@ -230,6 +231,7 @@ struct WindowReport {
     NoteOrigins origins;
     JobOutcome outcome = JobOutcome::Failed;
     std::string errorCode;
+    int declaredToBar = 0;  // MG-4768: the last bar the job declared (a note can ring past the window); 0: the window's own last bar
 };
 
 // MG-1631: a window not written because the time limit was reached.
