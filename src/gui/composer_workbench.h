@@ -18,6 +18,7 @@
 
 class QComboBox;
 class QLabel;
+class QTimer;
 class QLineEdit;
 class QListWidget;
 class QPlainTextEdit;
@@ -103,6 +104,8 @@ private:
     QPlainTextEdit* opsView_;
     QTableWidget* toolTable_;
     QLabel* status_;
+    QLabel* renamedParts_;   // MG-5374: the line under the plan field, hidden when there is nothing to say
+    QTimer* renamedTimer_;
     std::vector<orch::wb::Proposal> proposals_;
     std::optional<orch::wb::Preview> preview_;
     std::optional<ws::WorkbenchPreview> wsPreview_;  // MG-329
@@ -111,6 +114,7 @@ private:
     bool detachedShown_ = false;  // MG-4053: the status says the plan is detached (cleared when the plan is back)
 
     void refreshPlan();
+    void refreshRenamedParts();  // MG-5374
     void refreshButtons();
     void dropCandidateAudio();  // MG-518: candidate audio leaves the render cache when proposals change
     void refreshOps();

@@ -16,6 +16,7 @@
 #include <QSplitter>
 #include <QTabWidget>
 #include <QTableWidget>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <climits>
@@ -24,7 +25,9 @@
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/tool_registry.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/harmony.h"
+#include "midigenesis/mgl/renamed_parts.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
@@ -110,6 +113,14 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     planInput_ = named(new QPlainTextEdit(plan), "wbPlanInput", tr("MGL plan text to load"));
     planInput_->setPlaceholderText(tr("Paste MGL plan text here and press Load plan"));
     pl->addWidget(planInput_, 2);
+    renamedParts_ = named(new QLabel(plan), "wbRenamedParts", QString());  // MG-5374: read out as its own text
+    renamedParts_->setTextFormat(Qt::PlainText);
+    renamedParts_->setWordWrap(true);
+    renamedParts_->hide();
+    pl->addWidget(renamedParts_);
+    renamedTimer_ = new QTimer(this);
+    renamedTimer_->setSingleShot(true);
+    renamedTimer_->setInterval(300);
     auto* loadRow = new QHBoxLayout;
     seed_ = named(new QSpinBox(plan), "wbSeed", tr("Compile seed"));
     seed_->setRange(1, INT_MAX);
@@ -223,7 +234,10 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
     connect(removeOpBtn_, &QPushButton::clicked, this, [this] { removeSelectedOp(); });
     connect(proposalList_, &QListWidget::currentRowChanged, this, [this](int row) { selectProposal(row); });
     connect(toolFilter_, &QLineEdit::textChanged, this, [this](const QString& t) { filterTools(t); });
+    connect(planInput_, &QPlainTextEdit::textChanged, renamedTimer_, qOverload<>(&QTimer::start));
+    connect(renamedTimer_, &QTimer::timeout, this, [this] { refreshRenamedParts(); });
     connect(doc_, &StudioDocument::changed, this, [this] {
+        renamedTimer_->start();
         refreshPlan();
         refreshButtons();
     });
@@ -237,6 +251,15 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
 }
 
 // ---------------- plan ----------------
+
+// MG-5374: said before Load plan, when the plan in the field renames or replaces a part of the song.
+void ComposerWorkbench::refreshRenamedParts() {
+    const auto plan = mgl::loadPlanSource(planInput_->toPlainText().toStdString());
+    const QString notice = plan.document ? qs(mgl::renamedPartsNotice(mgl::renamedParts(doc_->comp(), *plan.document))) : QString();
+    renamedParts_->setText(notice);
+    renamedParts_->setAccessibleName(notice);
+    renamedParts_->setVisible(!notice.isEmpty());
+}
 
 bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     const QString base = doc_->revisionToken();  // MG-328: the compile is prepared against this version
