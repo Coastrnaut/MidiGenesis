@@ -21,6 +21,16 @@ Cyrillic or Japanese passes the field and is refused when it is read back.
 
 ## Clarifications
 
+### Session 2026-12-25
+
+Answered with documented defaults by the build agent; each can be changed later.
+
+- Q: Should the wizard stop somebody from typing more than the limit instead? → A: No. Cutting a pasted text loses its end without a word; the refusal at Next stays, and the text stays.
+- Q: Which words tell the person about a restored text over its limit? → A: The recovery catalogue's present cause and action ("A field is longer than its limit or is not valid text. Shorten that field and continue."). No new sentence.
+- Q: How long may a restored text be? → A: No limit of the wizard's own; the reader takes up to 64 MiB, the program's general limit for one text record.
+- Q: When may a kept draft that can't be read be replaced? → A: Once a field differs from what the wizard showed when it opened.
+- Q: What if the restored draft also names a provider that is no longer set up? → A: Both are said, the limit first.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The long description is still there (Priority: P1)
@@ -79,6 +89,7 @@ and closes it.
 
 - The kept draft is exactly at the limit: it comes back and the status line says nothing.
 - Several texts are over their limits: all come back; the status line names the cause once.
+- A text is over its limit and the kept provider is no longer set up: the status line says both, the limit first.
 - The kept draft was written by an earlier version of the studio with an over-long text: it comes back too, because the kept
   form is unchanged.
 - The kept draft has a wrong schema, an unknown field, a missing field or an unknown provider record: refused as today.
