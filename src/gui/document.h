@@ -384,6 +384,9 @@ public:
     Status saveDraft(const QString& key, const QString& text, bool stage = false);
     Status saveDraftOn(const QString& branchId, const QString& key, const QString& text);  // MG-4749: as a stage; also on a branch not shown
     std::optional<QString> draft(const QString& key) const;  // the current (possibly not yet checkpointed) draft
+    // MG-5220: what the song says about the drafts that were read when it was opened or the branch was changed.
+    bool restoredPlanApplied() const;      // a version of the branch was made from the restored song text
+    QString olderTextsBroughtBack() const;  // the sentence about texts that an earlier opening did not show; else empty
     // MG-343: marks a draft changed; the periodic checkpoint (default every 10 s) keeps it. Nothing is written now.
     Status setDraftDirty(const QString& key, const QString& text);
     Status setCheckpointInterval(qint64 intervalMs);  // 2000..60000 (ws.checkpoint.options)

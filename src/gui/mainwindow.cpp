@@ -2448,6 +2448,7 @@ Status MainWindow::openSongFolder(const QString& dir, const QString& title, bool
 void MainWindow::afterSongAttached() {
     if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
         if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+    showRestoredTexts();  // MG-5220
     if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
     if (!doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
         const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
@@ -2690,6 +2691,19 @@ void MainWindow::announceSongDamage() {
     QTimer::singleShot(0, this, [this, status, text] {
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
         statusBar()->showMessage(status);
+    });
+}
+
+// MG-5220: a restored song text from which a version was made isn't called a draft. Texts that an earlier opening did not show are
+// named with their time: added to what the status bar says once the opening or the change of the branch is through, and one notice.
+void MainWindow::showRestoredTexts() {
+    if (mgl_) mgl_->setAppliedText(doc_->restoredPlanApplied() ? doc_->draft(QStringLiteral("mgl.source")).value_or(QString()) : QString());
+    const QString text = doc_->olderTextsBroughtBack();
+    if (text.isEmpty()) return;
+    QTimer::singleShot(0, this, [this, text] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
+        const QString now = statusBar()->currentMessage();
+        statusBar()->showMessage(now.isEmpty() ? text : now + QLatin1Char(' ') + text);
     });
 }
 
@@ -4273,6 +4287,7 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     if (mgl_ && !(notStored && doc_->workspaceReadOnly()) && mgl_->planText() != stored()) mgl_->setPlanText(stored());
     // Also when both branches hold the same text; not when the branch chosen was in front already.
     if (mgl_ && doc_->activeBranchId() != before) mgl_->forgetTextUndo();
+    if (doc_->activeBranchId() != before) showRestoredTexts();  // MG-5220
     statusBar()->showMessage(tr("Active branch: %1. Work prepared for other branches stays with them.").arg(doc_->activeBranch()));
     updateSaveBadge();
     return true;

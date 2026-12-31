@@ -16,6 +16,8 @@
 #include <mutex>
 #include <thread>
 
+#include "midigenesis/composer/brief.h"
+#include "midigenesis/composer/quickstart.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/private_marks.h"
@@ -94,6 +96,7 @@ struct StudioDocument::WorkspaceLink {
     ws::SaveTracker tracker;                   // MG-337/MG-342 save status of this document
     std::optional<ws::EditAutosave> autosave;  // MG-342: refers to bridge and tracker
     std::optional<ws::CheckpointScheduler> checkpoints;  // MG-343: refers to service and tracker
+    ws::RestoredTexts restored;                          // MG-5220: about the drafts that `checkpoints` was opened with
     std::unique_ptr<ws::JournalMaintainer> journal;      // MG-344: own thread and connection; never the studio's
     std::optional<ws::BackupScheduler> backups;          // MG-348: refers to store
     QString dir;                                         // absolute workspace folder
@@ -1418,6 +1421,23 @@ Status StudioDocument::saveDraftOn(const QString& branchId, const QString& key, 
     return r.ok() ? okStatus() : Status(r.error());
 }
 
+bool StudioDocument::restoredPlanApplied() const { return ws_ && ws_->restored.planApplied; }
+
+QString StudioDocument::olderTextsBroughtBack() const {
+    if (!ws_ || ws_->restored.broughtBack.empty()) return {};
+    QStringList names;
+    for (const auto& key : ws_->restored.broughtBack) {
+        const QString name = key == "mgl.source"                    ? tr("song text")
+                             : key == composer::kBriefDraftKey      ? tr("brief")
+                             : key == composer::kProviderDraftKey   ? tr("provider")
+                                                                    : tr("composer session");
+        if (!names.contains(name)) names << name;
+    }
+    const QString when = QLocale().toString(QDateTime::fromMSecsSinceEpoch(ws_->restored.savedAt.ms), QLocale::ShortFormat);
+    return tr("An earlier opening of this song did not show what had been typed on branch %1. It is back, as it was saved on %2: %3.")
+        .arg(activeBranch(), when, names.join(QStringLiteral(", ")));
+}
+
 std::optional<QString> StudioDocument::draft(const QString& key) const {
     if (!ws_) return std::nullopt;
     auto d = ws_->checkpoints->draft(key.toStdString());
@@ -1871,6 +1891,8 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     auto cps = ws::CheckpointScheduler::create(*ws_->service, target->branch.id.str(), &ws_->tracker, ws_->checkpoints->options(),
                                                clock_.elapsed());
     if (!cps.ok()) return fail(qs(cps.error().code), qs(cps.error().message), error);
+    auto restored = ws::restoredTexts(*ws_->service, target->branch.id.str());  // MG-5220: before this window's start mark
+    if (!restored.ok()) return fail(qs(restored.error().code), qs(restored.error().message), error);
     const ws::AutosaveOptions autosaveOptions = ws_->autosave->options();
     const bool asyncStore = ws_->autosave->asyncStore();
     saveTimer_->stop();
@@ -1882,6 +1904,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
+    ws_->restored = std::move(restored).take();
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -1981,6 +2004,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto cps = ws::CheckpointScheduler::create(*link->service, link->bridge->branch(), &link->tracker, {}, clock_.elapsed());
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
+    auto restored = ws::restoredTexts(*link->service, link->bridge->branch());  // MG-5220: before this window's start mark
+    if (!restored.ok()) return restored.error();
+    link->restored = std::move(restored).take();
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();

@@ -267,7 +267,8 @@ void MglEditorPanel::refreshPlanState() {
     else if (s.state == "legacy") text = tr("Plan stored with the piece (no song workspace).");
     else text = tr("No accepted plan.");
     const QString draft = planText().trimmed();
-    if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed())) text += tr(" Editor text: draft (not compiled).");
+    if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed()))
+        text += doc_->attached() && draft == appliedText_ ? tr(" Editor text: already compiled into a version of this song.") : tr(" Editor text: draft (not compiled).");
     planState_->setText(text);
     saveDraftBtn_->setEnabled(doc_->attached() && !doc_->workspaceReadOnly());
 }
@@ -283,6 +284,10 @@ bool MglEditorPanel::saveDraft() {
 }
 
 void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text); }
+void MglEditorPanel::setAppliedText(const QString& text) {
+    appliedText_ = text.trimmed();
+    refreshPlanState();
+}
 void MglEditorPanel::forgetTextUndo() { text_->document()->clearUndoRedoStacks(); }
 QString MglEditorPanel::planText() const { return text_->toPlainText(); }
 void MglEditorPanel::setSeed(int seed) { seed_->setValue(seed); }
