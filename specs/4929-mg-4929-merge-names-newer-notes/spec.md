@@ -59,6 +59,9 @@ In the merge window the notes are named after Prepare, before Merge. When an ans
 
 ### User Story 3 - Nothing is stored over a change that was not seen (Priority: P2)
 
+A person presses Apply for a new song from the AI panel, or runs a script as one step, while another window or program stores a change in the
+same song.
+
 **Why this priority**: the moment is short, but the loss is complete.
 
 **Independent Test**: the song moves after the check and before the store.
@@ -93,7 +96,8 @@ In the merge window the notes are named after Prepare, before Merge. When an ans
 
 ### Key Entities
 
-- **Newer notes**: notes of the song that a version before the draft's starting point had not, and that the result does not have.
+- **Newer notes**: notes of the song that a version before the draft's starting point had not, and that the result does not have. As in MG-4737
+  FR-009, nothing is named when what comes in kept even one of the newer changes.
 
 ## Success Criteria *(mandatory)*
 
