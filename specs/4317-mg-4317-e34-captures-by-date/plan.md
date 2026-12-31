@@ -17,7 +17,7 @@ copies that the comparison, the check and the choice of the folder refuse what t
 **Target Platform**: Windows, Linux, macOS
 **Performance Goals**: one more analysis run and the comparisons in memory; the test stays far below its limit of 300 s
 **Constraints**: offline, the scripted model only; `tools/evidence/entries/e34.cpp` and every program file stay as they are (FR-010)
-**Scale/Scope**: about 130 lines in one test file, five stored files
+**Scale/Scope**: about 200 lines in one test file, five stored files
 **Open part**: User Story 4 needs an option of the program; research.md, R5. It isn't planned further before research has answered R5.
 
 ## Constitution Check

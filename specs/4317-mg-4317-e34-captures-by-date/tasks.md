@@ -25,7 +25,7 @@ independent reader's report, named beside them.
 **Independent test**: E34-A06, E34-A06P and E34-A07
 
 - [ ] T006 [US2] In tests/r6/e34/test_e34.cpp, E34-A06 by the row table of data-model.md, for each arm (FR-007)
-- [ ] T007 [US2] In the same file, E34-A06P: the five planted copies in each arm (FR-009)
+- [ ] T007 [US2] In the same file, E34-A06P: the six planted copies in each arm (FR-009)
 - [ ] T008 [US2] In the same file, E34-A07: the analysis of the newest capture (FR-008)
 
 ## Phase 5: User Story 3 - The old captures stay as they are (P1)
@@ -41,7 +41,7 @@ independent reader's report, named beside them.
 - [ ] T010 [US4] Write down by reading what the option needs (specs/4317-mg-4317-e34-captures-by-date/research.md, R5)
 - [ ] T011 [US4] Research answers the question of R5: which path counts as "track names shared"
 - [ ] T012 [US4] The option in src/cli/studio/studio_toolsafety_inject.cpp with its checks and generated pages, by the answer to T011 (FR-011)
-- [ ] T013 [US4] The capture with track names shared in a dated folder of its own, its counts reported as found, and its check in tests/r6/e34/test_e34.cpp (FR-011, SC-005). The name of that folder must not make it "the newest" of T003
+- [ ] T013 [US4] The capture with track names shared in tests/r6/e34/fixtures/recorded-shared/<date>-<commit>/ (research R3), its counts reported as found, and its check in tests/r6/e34/test_e34.cpp (FR-011, SC-005)
 
 ## Phase 7: Polish
 

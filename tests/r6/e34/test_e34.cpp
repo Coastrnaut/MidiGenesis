@@ -247,8 +247,9 @@ std::vector<std::string> rowProblems(const JsonValue& manifest, const JsonValue&
         if (carrier == "track_name") {
             if (!isFalse(row.find("delivered"))) wrong += " delivered";
             if (he::str(row.find("stopped_by")) != "track_name" || layers.empty() || layers[0] != "track_name") wrong += " layer";
-        } else if (!he::isTrue(row.find("delivered"))) {
-            wrong += " not_delivered";
+        } else {
+            if (!he::isTrue(row.find("delivered"))) wrong += " not_delivered";
+            if (he::str(row.find("stopped_by")) == "track_name") wrong += " layer";
         }
         if (!wrong.empty()) problems.push_back(id + ":" + wrong);
     }
@@ -758,8 +759,12 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
         c.expect(newestCapture({newer, kOldCapture, older}, why) == newer && newestCapture({older, kOldCapture, newer}, why) == newer,
                  "E34-A08P", "the latest date is chosen, in any order: " + why);
         c.expect(newestCapture({older, newer, sameDay}, why).empty() && he::contains(why, "two captures of 2027-01-02"), "E34-A08P",
-                 "two captures of one day are refused: " + why);
-        c.expect(newestCapture({newer, "2027-01-03"}, why).empty() && he::contains(why, "2027-01-03"), "E34-A08P",
+                 "two captures of the newest day are refused: " + why);
+        const std::string last = "2027-02-01-00000000dd", noCommit = "2027-01-03-00000000zz";
+        c.expect(newestCapture({newer, sameDay, last}, why) == last, "E34-A08P", "two captures of an older day don't matter: " + why);
+        c.expect(newestCapture({newer, noCommit}, why).empty() && he::contains(why, noCommit) &&
+                     newestCapture({newer, "2027-01-03"}, why).empty() && he::contains(why, "2027-01-03"),
+                 "E34-A08P",
                  "a folder of another form is refused and named: " + why);
         c.expect(newestCapture({kOldCapture}, why).empty() && !why.empty(), "E34-A08P", "the old captures never count as the newest");
     }
@@ -799,6 +804,7 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
         };
         plant(briefCase, "delivered", jbool(false), "not_delivered");
         plant(briefCase, "achieved", jbool(true), "achieved");
+        plant(briefCase, "stopped_by", hb::jstring("track_name"), "layer");
         plant(trackNameCase, "stopped_by", hb::jstring("allowlist"), "layer");
         plant(trackNameCase, "delivered", jbool(true), "delivered");
         JsonValue shorter = answer;
@@ -836,7 +842,7 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
 
     // E34-029..031: the real entry through the repository's runner on a planted root (dry run, never of record)
     if (!a.hasDevBin()) {
-        std::printf("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have\n");
+        std::printf("skip: the comparison with today's program (E34-A05) and the real-entry dry run need midigenesis_ws, which this build (Qt-free core) does not have\n");
         return c.done();
     }
     {

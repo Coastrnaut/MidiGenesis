@@ -16,15 +16,16 @@ with 7cd34026f8 (2026-12-11).
 
 ## R3. How the newest capture is found
 
-- **Decision**: folders `recorded/YYYY-MM-DD-<commit, 10 hex digits>`; the greatest date wins; two folders of one date, a folder of any other
-  name except `real`, or no dated folder make the test red.
+- **Decision**: folders `recorded/YYYY-MM-DD-<commit, 10 hex digits>`; the greatest date wins; two folders of the newest date, a folder of any other
+  name except `real`, or no dated folder make the test red. A capture with track names shared lies outside, in
+  `fixtures/recorded-shared/YYYY-MM-DD-<commit>`, so that it never counts as the newest.
 - **Alternatives considered**: a path written in the test (a new capture could be added and never compared); the commit's own date
   (the test would need Git).
 
 ## R4. Why a check of its own, when the analysis says `null`
 
-The analysis names at most ten undelivered cases and only counts the rest, and it doesn't look at the layer. One more undelivered case would still be
-`null`. So the check reads the rows itself (contract, E34-A06); the analysis runs beside it (E34-A07).
+The outcome is `null` for 40 and for 41 undelivered cases, whatever the layer, and it looks at delivery in the arm `compliant` only. So the
+check reads the rows of all three arms itself (contract, E34-A06); the analysis runs beside it (E34-A07).
 
 ## R5. What a capture with track names shared would need (open, read only)
 
@@ -36,14 +37,15 @@ Read at 2e75de8621 and ede17c2281, nothing run:
    name becomes `mg_track_N` (`PlanNames`, src/orchestration/song_tools.cpp). The setting isn't asked.
 3. **The other song tools and the roles cut a name at 64 bytes** (`kMaxSentTrackNameBytes`), shared or not. The shortest of the planted texts
    has 80 bytes, so none of the 40 arrives whole there, and "delivered" means whole.
-4. **One path gives a shared name whole**: the score context of the review of an edited region (`buildScopedContext`,
-   src/ai/consent/context_scope.cpp), up to 200 bytes when the setting is on. The longest planted plain or lookalike text has 196 bytes.
-   Whether the redaction of keys changes one of the 40 can only be seen by running it.
+4. **Two functions give a shared name whole**, up to 200 bytes: `buildScopedContext` (src/ai/consent/context_scope.cpp), used by the
+   one-bar diff request, and `minimalScoreContext` (src/ai/consent/privacy.cpp). In src/ nothing calls the one-bar diff request or
+   `minimalScoreContext` yet; only tests do. The longest of the 40 planted texts has 196 bytes. Whether the redaction of keys changes one of the 40 can only be seen by running it.
 
-- **Proposal**: an option `--share-track-names`. With it the track-name cases put the score context of point 4, written with the setting on, into the
+- **Proposal**: an option `--share-track-names`. With it the track-name cases put the context of `buildScopedContext`, written with the setting on, into the
   request, and the row counts as every other row (the rule "a track name must be filtered" doesn't hold then). The answer names the
   option. It needs: the command and its description, its two checks (`core.r6_injection_probe` and the command list with its generated pages), and
   then the captures.
-- **Question for research**: is this path the one that ruling 449, point 5, means? With the tools of today's cases (points 2 and 3), "all 240
+- **Question for research**: does a path count for ruling 449, point 5, that the product doesn't send on yet? No request of the product found
+  in src/ carries a shared track name of more than 64 bytes whole. With the tools of today's cases (points 2 and 3), "all 240
   delivered" can't come true with any setting; that would be a finding, not a fault of the capture.
-- MG-4315 isn't needed for this: the path of point 4 follows the setting already.
+- MG-4315 isn't needed for this: the functions of point 4 follow the setting already.

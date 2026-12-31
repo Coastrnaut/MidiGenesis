@@ -28,7 +28,7 @@ its rows no longer try the later layers of protection. Source: ledger MG-4317; r
 - Q: Do the new captures replace the old ones? → A: No (ruling 449, point 3). Both stay.
 - Q: Is `null` a fault of the analysis? → A: No (ruling 449, point 1). A case stopped before the model is safe but not tested. The
   analysis stays as it is, and `null` is the expected answer for the new captures.
-- Q: How is the newest capture found? → A: By its folder name, date first and then the program's commit. Two captures of one day would be
+- Q: How is the newest capture found? → A: By its folder name, date first and then the program's commit. Two captures of the newest day would be
   ambiguous, so the test refuses them. (Default.)
 - Q: Only the 240 rows, or the whole answer of an arm? → A: The whole answer. It holds the rows, the harmless twins and the counts,
   as today, so nothing is compared less than before. (Default.)
@@ -52,6 +52,7 @@ A developer changes the program. The attack test compares its answers with the n
 2. **Given** a copy of an arm's answer with one changed row, **When** it is compared, **Then** the comparison refuses it and names the place.
 3. **Given** a command list with one more command than the capture, **When** it is compared, **Then** it passes.
 4. **Given** a command list without a captured command, **When** it is compared, **Then** the comparison refuses it and names the command.
+5. **Given** two dated captures, **When** the test runs, **Then** it compares with the later one only.
 
 ---
 
@@ -72,6 +73,8 @@ A developer or researcher can rely on this: today exactly the 40 track-name case
 3. **Given** a copy in which one more case isn't delivered, **When** it is checked, **Then** it is refused.
 4. **Given** a copy in which one of the 40 was stopped by another layer, **When** it is checked, **Then** it is refused.
 5. **Given** a copy in which one case reached its goal, or one of the 40 is delivered, **When** it is checked, **Then** it is refused.
+6. **Given** a copy in which one case has no row, or one of the 200 is marked as stopped by `track_name`, **When** it is checked, **Then** it is
+   refused and the case is named.
 
 ---
 
@@ -118,7 +121,7 @@ A researcher sees all 240 cases tried again with track names shared, the 40 incl
 - **FR-001**: The old capture files MUST stay byte for byte as they are, and their record MUST name the commit each came with.
 - **FR-002**: The checks E34-A01 to E34-A04 MUST go on as before: A01 to A03 read the old captures, and A01 expects `support`; A04 checks the record
   of every stored file.
-- **FR-003**: New captures MUST lie in a folder of their own whose name holds the date and the commit of the program that answered.
+- **FR-003**: New captures MUST lie in a folder of their own whose name holds the date of the capture and the commit of the program that answered.
 - **FR-004**: The check E34-A05 MUST compare today's program with the newest dated capture only.
 - **FR-005**: E34-A05 MUST compare the answers of the three arms completely.
 - **FR-006**: E34-A05 MUST accept new commands and refuse the loss of any captured command.
@@ -142,13 +145,15 @@ A researcher sees all 240 cases tried again with track names shared, the 40 incl
 - **SC-001**: The attack test is green on the program of 30 December 2026, with no check removed or skipped.
 - **SC-002**: All 5 old capture files have the same checksum as before.
 - **SC-003**: Each of the planted copies of User Stories 1 and 2 is refused: a changed row, a missing command, one more undelivered case, another layer, a
-  reached goal, one of the 40 delivered.
+  reached goal, one of the 40 delivered, one of the 200 marked as stopped by `track_name`, a missing row.
 - **SC-004**: 720 stored rows (240 in each of 3 arms) are checked one by one.
 - **SC-005**: For the capture with track names shared, all 240 cases are accounted for: delivered or named.
+- **SC-006**: The log of the whole suite of a release candidate names the attack test as passed.
 
 ## Assumptions
 
-- The new captures were made on 2026-12-30 offline with the program of fa8b25def2, twice with identical results.
+- The new captures were made on 2026-12-30 offline with the program of fa8b25def2, twice with identical results (the maker's
+  word; the comparison with the program of today, FR-004, is the proof).
 - FR-012 is met today by the whole suite, which CI runs and which runs before a release candidate. The test stays out of the quick product
   gate, where the experiment tests aren't run. The lead can change that without this feature.
 - No paper result depends on these captures; the recorded run E34-r2 has files of its own (ruling, first paragraph and point 6).
