@@ -32,6 +32,12 @@ Decided with documented defaults under the standing rule for autonomous work (no
 - Q: What counts as "the source folder" for the no-path check? → A: The folder the song was exported from and the
   folder each asset file was read from, in both slash spellings.
 
+### Session 2026-12-31 (research's sentences, QUM; checked against today's import code)
+
+- Q: What does an absent listing prove? → A: Only that none was found in this folder; the song may have had assets that were
+  lost with the folder (FR-004).
+- Q: Is a file that can't be read a changed one? → A: No, that would claim something nobody saw; it is `unreadable` (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The moved archive opens with every asset (Priority: P1)
@@ -88,9 +94,11 @@ and neither is looked up anywhere else.
   content as exported.
 - **FR-002**: Nothing the import writes (song records, events, licence listing) MAY contain the source folder or the
   original asset paths.
-- **FR-003**: The song MUST be able to list its assets: name, licence, and state `present`, `missing` or `changed`,
-  found only by name relative to the song folder.
-- **FR-004**: A missing listing gives an empty list with a note; a damaged listing gives the state `unreadable` and no
+- **FR-003**: The song MUST be able to list its assets: name, licence, and state `present`, `missing`, `changed` or `unreadable`,
+  found only by name relative to the song folder. A file that exists but can't be read is reported as unreadable, not as
+  changed.
+- **FR-004**: When the listing is absent, the list is empty and the note says: no asset listing was found in this song's
+  folder. It never says that the song had no assets. A damaged listing gives the state `unreadable` and no
   guessed entries.
 - **FR-005**: Import and listing MUST make no network connection and read nothing outside the archive and the song
   folder.
@@ -98,19 +106,21 @@ and neither is looked up anywhere else.
 
 ### Key Entities
 
-- **Asset entry**: name, licence, recorded fingerprint (from the archive), state (present, missing, changed).
+- **Asset entry**: name, licence, recorded fingerprint (from the archive), state (present, missing, changed, unreadable).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: 2 of 2 assets are present and intact after the moved import with the source folder deleted.
-- **SC-002**: 0 occurrences of the source folder or asset source paths in the imported song folder's files.
-- **SC-003**: The deleted and edited assets are reported as 1 missing and 1 changed.
+- **SC-002**: 0 occurrences of the source folder or asset source paths in the imported song folder's files. The
+  search covers forward slashes, backslashes and backslashes doubled as in JSON.
+- **SC-003**: The deleted and edited assets are reported as 1 missing and 1 changed. One changed file keeps its length.
 - **SC-004**: An archive with no assets imports with the same result as before this feature.
 
 ## Assumptions
 
 - The archive and import code of MG-353/354 is reused unchanged in format; no manifest or record field is added.
-- The studio's display of the asset list is outside this feature (no GUI part is needed for the acceptance).
+- The person sees the list through MG-2461 AC-3, which calls this check. This feature is the library check only, and its
+  ledger text says so.
 - Song kinds: workspace songs only (a classic `.mgproj` file has no portable archive).

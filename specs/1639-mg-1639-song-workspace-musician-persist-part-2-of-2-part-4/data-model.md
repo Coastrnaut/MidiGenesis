@@ -1,6 +1,6 @@
 # Data model: MG-1639
 
-- `enum class ImportedAssetState { Present, Missing, Changed }`; names "present", "missing", "changed".
+- `enum class ImportedAssetState { Present, Missing, Changed, Unreadable }`; names "present", "missing", "changed", "unreadable".
 - `struct ImportedAsset { std::string name, licence, sha256; ImportedAssetState state; }`.
 - `struct ImportedAssetList { bool listing = false; bool unreadable = false; std::string note; std::vector<ImportedAsset> assets; }`
   (`listing` false: the song folder has no `assets/LICENCES.json`; `unreadable`: the listing is not a JSON array of
