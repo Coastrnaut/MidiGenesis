@@ -67,7 +67,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 **Acceptance Scenarios**:
 
 1. **Given** the same song, **When** its proposals are read by `list` and by `show`, **Then** both give the same decision and change kind for each proposal.
-2. **Given** the studio window's proposal list (a split for the studio window slot), **When** it shows a proposal, **Then** it uses the same two fields, as two separate labels.
+2. **Given** the studio window's proposal list (MG-5378), **When** it shows a proposal, **Then** it uses the same two fields, as two separate labels.
 
 ### Edge Cases
 
@@ -86,7 +86,7 @@ are byte-identical, and they equal the shared report computed directly from the 
 - **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the base revision its staged record names (its first parent when the record names none), by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed. Sound fields are channel, controls, program, muted and solo. A changed engine is the other category "written_by", a changed group "track_groups"; neither makes a proposal sound or both; "both" when both changed; "other" when only chords, sections, song settings, rules, locks, the plan or track names changed; "nothing" is given only when both content hashes are equal; when no difference is named but the hashes differ, the kind is other with the name "unnamed"; "unknown" with a reason when either side cannot be read.
 - **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named (tracks by id, fields by name, both ascending), and the other categories changed (by name, ascending). Other also names source_route and renumbered_notes. Changed song settings are listed by name (tempos, meters, key, key_changes, ppq, title, setting names) in song_fields, ascending.
 - **FR-004**: For an accepted proposal the report MUST also name the version it was accepted into; the change kind still describes the candidate against its base.
-- **FR-005**: `studio proposals list` and `studio proposals show` MUST give identical decision and change fields, from one shared report. The musical tool server has no proposal read today and this feature adds none. The studio window's proposal list shows the same two fields as separate labels (a split for the studio window slot).
+- **FR-005**: `studio proposals list` and `studio proposals show` MUST give identical decision and change fields, from one shared report. The musical tool server has no proposal read today and this feature adds none. The studio window's proposal list shows the same two fields as separate labels (MG-5378, not built here).
 - **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. The new fields hold revision ids, counts and field names only: no task text beyond what the report already shows, no transcript, no credential. A filter by decision (`--state`) keeps working as before, and the change kind is computed for every proposal the filtered list returns.
 
 ### Key Entities
@@ -108,6 +108,6 @@ are byte-identical, and they equal the shared report computed directly from the 
 - Out of scope: whether a waiting proposal still fits the current song (MG-3050 `studio proposals check`).
 
 - "Sound" means the track fields that change how existing notes sound and not which notes play: instrument (program), channel, controller events, mute and solo. Track name changes alone are "other" (cosmetic). The drum track follows the same rule: changed drum notes are "notes".
-- The studio window's two labels (last sentence of FR-005) need an MG id of their own; none exists yet. Until one is allocated that sentence stays open.
+- The studio window's two labels (last sentence of FR-005) are MG-5378; this feature is recorded with the command line as its way in.
 - The base of a proposal is the version its record names (base revision); the candidate is the stored candidate version.
 - No new stored field: the change kind is computed on every read, so old projects and records replay unchanged.

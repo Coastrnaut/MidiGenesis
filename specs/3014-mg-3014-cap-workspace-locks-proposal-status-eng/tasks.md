@@ -4,7 +4,7 @@
 
 **Tests**: required by the spec (SC-001..SC-003 name them). Feature test regex: `^backlog\.mg_3014\.`
 
-**Splits**: the studio window labels need an MG id of their own; no task here touches src/gui.
+**Splits**: the studio window labels are MG-5378; no task here touches src/gui.
 
 ## Phase 1: Setup
 
