@@ -34,3 +34,6 @@
 
 - [x] CHK011 - Is it stated that no metric registry row is added and that CHART metrics keep their meaning, with the ruling needed named? [Assumption, Spec §FR-005] -- FR-005 says no registry rows and no change of CHART meaning; Assumptions names the research or owner ruling needed for a registered target.
 - [x] CHK012 - Are the size estimate and the GUI split recorded? [Completeness, Spec §Assumptions] -- Assumptions: about 3 h, split MG-3362b for the wizard tooltips in the studio window slot.
+
+**2026-12-31**: research's sentences of 2026-12-25 replaced the target, the verdict rules and the off-target comparison after this
+review. CHK001 to CHK004, CHK007 and CHK009 need another read against the new text; their ticks and notes are of the older one.

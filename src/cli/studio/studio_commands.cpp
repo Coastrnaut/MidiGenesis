@@ -257,6 +257,7 @@ void addBuiltinCommands(Registry& r) {
     addMotifCommands(r);     // MG-4151
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
+    addLabSweepCommand(r);  // MG-3362
     addLabProposeFuzzCommand(r);  // MG-1355 (src/mcp/studio/studio_lab_propose_fuzz.cpp, declared in studio_toolsafety.h)
     addTheoryCommands(r);    // MG-757
     addHarmonyNotesCommand(r);  // MG-3320

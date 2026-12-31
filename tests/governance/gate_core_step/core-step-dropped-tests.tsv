@@ -606,6 +606,14 @@ backlog.mg3356.ac02_density_track	same test, same sources, runs in test-release	
 backlog.mg3356.ac03_audition_bars	same test, same sources, runs in test-release	yes
 backlog.mg3356.planted_guess_caught	same test, same sources, runs in test-release	yes
 backlog.mg3356.planted_swap_caught	same test, same sources, runs in test-release	yes
+backlog.mg3362.full_design	same test, same sources, runs in test-release	yes
+backlog.mg3362.planted_inert	same test, same sources, runs in test-release	yes
+backlog.mg3362.planted_off_target	same test, same sources, runs in test-release	yes
+backlog.mg3362.planted_unavailable	same test, same sources, runs in test-release	yes
+backlog.mg3362.repeat	same test, same sources, runs in test-release	yes
+backlog.mg3362.target_and_loudness	same test, same sources, runs in test-release	yes
+backlog.mg3362.verdict_per_preset	same test, same sources, runs in test-release	yes
+backlog.mg3362.verdict_rules	same test, same sources, runs in test-release	yes
 backlog.mg3381.ac01_bare_tonic_mode_unstated	same test, same sources, runs in test-release	yes
 backlog.mg3381.ac02_stated_mode_beats_preset	same test, same sources, runs in test-release	yes
 backlog.mg3384.ac01_dotted_quarter_elapsed	same test, same sources, runs in test-release	yes

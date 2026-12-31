@@ -276,6 +276,7 @@ void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
+void addLabSweepCommand(Registry& r);  // MG-3362
 void addTheoryCommands(Registry& r);  // MG-757: theory check|key|export-notes (studio_theory.cpp)
 void addHarmonyNotesCommand(Registry& r);  // MG-3320: theory harmony-notes (studio_harmony_notes.cpp)
 void addSmfRisksCommand(Registry& r);  // MG-3334: smf risks (studio_smf_risks.cpp)

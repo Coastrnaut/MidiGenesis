@@ -3598,3 +3598,13 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     set_tests_properties(cli.studio_plan_response PROPERTIES PASS_REGULAR_EXPRESSION "studio_plan_response: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-3362: `studio lab sweep` on a small design: the exit code follows the verdict, the same bytes twice, --out never replaces a
+# file, usage; both studio programs, offline.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_lab_sweep
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_lab_sweep" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/control_sweep_cli.cmake")
+    set_tests_properties(cli.studio_lab_sweep PROPERTIES PASS_REGULAR_EXPRESSION "studio_lab_sweep: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

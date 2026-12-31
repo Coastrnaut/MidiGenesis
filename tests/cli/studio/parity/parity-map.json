@@ -2652,6 +2652,17 @@
         }
       ]
     },
+    "lab sweep": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_lab_sweep.cpp",
+          "calls": [
+            "orch::sweepControls("
+          ]
+        }
+      ]
+    },
     "lab perturb": {
       "kind": "cli_only",
       "cli": [

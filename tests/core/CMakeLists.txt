@@ -3648,3 +3648,12 @@ foreach(_mg_case ac01_inactive ac02_notes_per_bar ac03_notes_vs_velocity ac04_fi
     add_test(NAME backlog.mg3331.${_mg_case} COMMAND mg_core_tests plan_response_check ${_mg_case})
     set_tests_properties(backlog.mg3331.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "plan_response_check: OK ${_mg_case}" TIMEOUT 120)
 endforeach()
+# MG-3362: the wizard's controls against notes per bar, a verdict per preset, planted controls (Qt-free). The full design makes 240 songs.
+mg_test_program(mg_core_tests control_sweep_check core_standalone/control_sweep_check.cpp)
+target_link_libraries(control_sweep_check PRIVATE mg_core)
+mg_apply_flags(control_sweep_check)
+foreach(_mg_case full_design planted_inert planted_off_target planted_unavailable repeat target_and_loudness verdict_per_preset verdict_rules)
+    add_test(NAME backlog.mg3362.${_mg_case} COMMAND mg_core_tests control_sweep_check ${_mg_case})
+    set_tests_properties(backlog.mg3362.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "control_sweep_check: OK ${_mg_case}" TIMEOUT 120)
+endforeach()
+set_tests_properties(backlog.mg3362.full_design PROPERTIES TIMEOUT 900)
