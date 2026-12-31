@@ -5,6 +5,8 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFileInfo>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -19,6 +21,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/draft_reopen.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/rescue_note.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -167,6 +170,46 @@ private slots:
             QVERIFY(reader.ok());
             auto bytes = reader.value()->blobs().get(hash.toStdString());
             QVERIFY(bytes.ok() && bytes.value() == "{not json");
+        });
+    }
+
+    // The real song file lets one connection read once at a time (ws.store.busy), the store in memory doesn't: both reports are made on
+    // the file. A draft whose stored bytes are damaged is reported as unreadable with its record, not as an error.
+    void bothReportsOnTheSongFile() {
+        QTemporaryDir tmp;
+        const QString song = QDir(tmp.path()).filePath("song.mgworkspace");
+        std::string record;
+        withSong(song, [&](ws::WorkspaceService& s) {
+            twoVersions(s);
+            const auto c = ws::saveDraft(s, "main", ws::kSongTextDraftKey, kBroken);
+            QVERIFY(c.ok());
+            record = c->id.str();
+            const auto draft = ws::draftReopenReport(s);
+            QVERIFY2(draft.ok(), draft.ok() ? "" : draft.error().message.c_str());
+            QVERIFY(draft->state == ws::DraftReopenState::Broken);
+            const auto note = ws::rescueNote(s, s.snapshot("main")->revision.id);
+            QVERIFY2(note.ok(), note.ok() ? "" : note.error().message.c_str());
+            QVERIFY(note->savedDrafts == 1 && note->unreadableDrafts == 0 && note->complete);
+        });
+        {
+            auto db = QSqlDatabase::addDatabase("QSQLITE", "mg1638-damage");
+            db.setDatabaseName(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec(QStringLiteral("UPDATE blobs SET data = zeroblob(length(data)) WHERE kind = 'draft'")));
+            QCOMPARE(q.numRowsAffected(), 1);
+            q.finish();
+            db.close();
+        }
+        QSqlDatabase::removeDatabase("mg1638-damage");
+        withSong(song, [&](ws::WorkspaceService& s) {
+            const auto draft = ws::draftReopenReport(s);
+            QVERIFY2(draft.ok(), draft.ok() ? "" : draft.error().message.c_str());
+            QVERIFY(draft->state == ws::DraftReopenState::Unreadable);
+            QVERIFY2(draft->sentence.find("could not be read and was not restored") != std::string::npos, draft->sentence.c_str());
+            QVERIFY2(draft->sentence.find("(" + record + ")") != std::string::npos, draft->sentence.c_str());
+            const auto note = ws::rescueNote(s, s.snapshot("main")->revision.id);
+            QVERIFY(note.ok() && note->savedDrafts == 0 && note->unreadableDrafts == 1 && !note->complete);
         });
     }
 

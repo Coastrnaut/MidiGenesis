@@ -124,6 +124,28 @@ MG_TEST_MAIN(broken_draft_reopen_check) {
     CHECK(bad->sentence.find("(" + badBefore.checkpoint + ")") != std::string::npos);  // it names the record that keeps the bytes
     if (heardIsHead(svc, bad.value(), badBefore)) return 1;
 
+    // Unreadable too: the stored bytes are damaged. The report names the record; it is no error that a caller could drop.
+    {
+        ws::MemoryWorkspaceStore damaged;
+        auto song3 = ws::WorkspaceService::create(damaged, "Damaged").take();
+        if (checkpointDraft(song3, bundleWith(kBroken))) return 1;
+        const auto record = song3.latestCheckpoint("main").value()->record;
+        CHECK(damaged.corruptBlobForTest(*record.draftHash, "damaged"));
+        const auto r = ws::draftReopenReport(song3);
+        CHECK(r.ok() && r->state == ws::DraftReopenState::Unreadable);
+        CHECK(r->sentence.find("(" + record.id.str() + ")") != std::string::npos);
+    }
+
+    // Any other failure is said as well: the report of a check that could not be made. It keeps the version that is heard.
+    {
+        const auto head = svc.snapshot("main").take();
+        const auto r = ws::draftReopenFailure(head, Error{"ws.store.busy", "this store already has an open transaction"});
+        CHECK(r.state == ws::DraftReopenState::Unreadable && r.acceptedRevision == head.revision.id);
+        CHECK(r.sentence == "The saved drafts of this branch could not be checked (this store already has an open transaction). What is stored of "
+                            "them is kept in the song folder. The song you hear is version #" + std::to_string(accepted) + ".");
+        CHECK(r.sentence.size() > r.songHeard.size() && r.sentence.compare(r.sentence.size() - r.songHeard.size(), std::string::npos, r.songHeard) == 0);
+    }
+
     // None: a blank draft.
     if (checkpointDraft(svc, bundleWith(" \n\t"))) return 1;
     CHECK(ws::draftReopenReport(svc)->state == ws::DraftReopenState::None);
