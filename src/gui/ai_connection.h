@@ -168,7 +168,7 @@ public:
     // MG-594 provider route: one structured request per alternative (mg.role.result/1 schema) through route(). MG-4443: called on
     // the window's thread, where the questions are asked and the answers are stored; each request runs on a worker thread, and
     // the window goes on handling keys and clicks until it has ended.
-    // MG-5429: `shown` is the account that the action named; a yes to another one is kept in it. Without it, the account of this call's start.
+    // MG-5429: `shown` is the account that the action named; another one gets nothing. Without it, the account of this call's start.
     Result<orch::ContextProviderReply> contextReply(const orch::ContextProviderCall& call, std::shared_ptr<AccountInUse> shown = {});
     // Keeps the contextual AI actions' seam and labels current (re-bound on every configuration change).
     void bindContextActions(ContextAiActions* actions);

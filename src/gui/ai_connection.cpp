@@ -815,10 +815,11 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         return Error{orch::kContextModelChanged, "the AI has changed: this action was made for " + (call.model.empty() ? std::string("another model") : call.model) +
                                                      ", and now " + (now.model.isEmpty() ? std::string("another model") : now.model.toStdString()) + " is connected; nothing was sent"};
     }
-    // MG-5429: before the consent question. An account that can't be used at all is told by route().
+    // MG-5429: the window has asked about another account before it recorded the action; a change since then sends nothing. An account
+    // that can't be used at all is told by route().
     if (const Route now = peek(qt::ProviderEntryPoint::StudioComposeClaude); now.provider) {
         if (!shown) shown = std::make_shared<AccountInUse>(accountOf(now));
-        if (QString why; !shown->agreed(&why)) return Error{orch::kContextModelChanged, tr("%1; nothing was sent").arg(why).toStdString()};
+        if (const Status st = shown->still(); !st.ok()) return Error{orch::kContextModelChanged, st.error().message};
     }
     const AccountInUse account = shown ? *shown : AccountInUse();
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));

@@ -40,6 +40,7 @@ public:
         if (!read_) return {};
         return QLatin1Char(' ') + (shown_.mark.empty() ? tr("Account: can't be determined.") : tr("Account: %1.").arg(QString::fromStdString(shown_.name)));
     }
+    bool canPay() const { return !read_ || !read_().key.empty(); }  // false: the account of now can't be determined
     bool same() const { return !read_ || mg::ai::sameAccount(shown_.mark, read_()); }
     // Directly before a request, from any thread.
     Status still() const {

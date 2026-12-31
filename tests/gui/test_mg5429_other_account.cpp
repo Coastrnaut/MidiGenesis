@@ -114,6 +114,7 @@ private slots:
     void runStopsAtAnotherAccount();
     void regionActionAsksForAnotherAccount();
     void regionWindowNamesTheAccountThatPays();
+    void regionQuestionComesBeforeTheRecord();
 };
 
 void TestMg5429OtherAccount::planAsksForAnotherAccount() {
@@ -263,18 +264,21 @@ void TestMg5429OtherAccount::regionActionAsksForAnotherAccount() {
     call.count = 3;
     const auto shown = std::make_shared<AccountInUse>(s.w->models()->accountInUse());
     QVERIFY(s.w->models()->switchAccount(kBob));
-    const auto refused = s.connection()->contextReply(call, shown);
+    const auto refused = s.connection()->contextReply(call, shown);  // the window asks, before it records the action; here it's too late
     QVERIFY(!refused.ok());
-    s.asked(1, kAna, kBob);
-    if (QTest::currentTestFailed()) return;
+    QVERIFY(s.questions.isEmpty());
     QCOMPARE(s.requests.count(), 0);
 
     s.answer = [] { return true; };
+    QString why;
+    QVERIFY(shown->agreed(&why));
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
     s.requests.answer = "{}";  // an object, so the action asks for the next alternative
     s.switchDuringTheFirstRequest(kAna);
     (void)s.connection()->contextReply(call, shown);
     QCOMPARE(s.requests.list(), QStringList{kBob});
-    QCOMPARE(s.questions.size(), 2);
+    QCOMPARE(s.questions.size(), 1);
 }
 
 // The window itself: it keeps the account that it named until a Yes, and names the new one after it.
@@ -309,6 +313,33 @@ void TestMg5429OtherAccount::regionWindowNamesTheAccountThatPays() {
     QCOMPARE(s.questions.size(), 2);
     QCOMPARE(s.requests.list(), (QStringList{kBob, kBob}));
     QVERIFY(names(kBob));
+}
+
+// What the song would say after a crash while the question is open, and after a No: nothing about this action.
+void TestMg5429OtherAccount::regionQuestionComesBeforeTheRecord() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.requests.answer = "{}";
+    ContextActionDialog* dlg = s.vary();
+    QVERIFY(dlg);
+    QVERIFY2(dlg->refreshPreview(), qPrintable(dlg->statusText()));
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    std::vector<std::size_t> recorded;
+    bool yes = false;
+    s.answer = [&] {
+        recorded.push_back(s.actions().size());
+        return yes;
+    };
+    QVERIFY(!dlg->createCandidates());
+    QCOMPARE(recorded, (std::vector<std::size_t>{0}));
+    QCOMPARE(s.actions().size(), std::size_t(0));
+    QVERIFY2(dlg->statusText().startsWith("Not created: you didn't agree that " + kBob + " pays."), qPrintable(dlg->statusText()));
+    yes = true;
+    (void)dlg->createCandidates();
+    QCOMPARE(recorded, (std::vector<std::size_t>{0, 0}));
+    QCOMPARE(s.actions().size(), std::size_t(1));
+    QCOMPARE(s.requests.list(), QStringList{kBob});
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)

@@ -657,7 +657,14 @@ bool ContextActionDialog::createCandidates() {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return sayResult(false);
     }
-    if (takeOverNewModel()) return sayResult(false);  // the question took time
+    // MG-5429: asked before the action is recorded, so a crash while the question is open leaves nothing that may have been sent. Why no
+    // account can be used at all is told by the connection.
+    if (QString why; provider_.account && provider_.account->canPay() && !provider_.account->agreed(&why)) {
+        status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
+        return sayResult(false);
+    }
+    if (takeOverNewModel()) return sayResult(false);  // the questions took time
+    showProviderName();
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.
     startAsking();
     const bool stored = storeCandidates([this](const ContextProviderCall& call) {
@@ -680,7 +687,6 @@ bool ContextActionDialog::createCandidates() {
         };
         return provider_.seam(shown);
     });
-    showProviderName();
     (void)sayResult(stored);
     emit requestEnded(answersKept_);
     if (closesWhenEnded_ && answersKept_) QDialog::reject();
