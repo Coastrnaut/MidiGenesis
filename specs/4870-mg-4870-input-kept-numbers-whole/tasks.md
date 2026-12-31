@@ -1,0 +1,60 @@
+---
+description: "Task list for MG-4870: the input is kept, and a number is read whole"
+---
+
+# Tasks: The input is kept, and a number is read whole
+
+**Input**: `specs/4870-mg-4870-input-kept-numbers-whole/` (spec.md, plan.md, research.md, data-model.md, contracts/numbers-and-names.md)
+
+**Tests**: required. Plants are patches in `C:/GIT/MidiGenesis-tmp/w-4868/plants/` and are never committed.
+
+## Phase 1: Setup
+
+- [ ] T001 Merge the branch of MG-4755 with `outputClash` (`include/midigenesis/core/output_files.h`) into this branch
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `SameFile`, `compareFiles`, `mayBeSameFile` and `compareFolders` to `include/midigenesis/core/paths.h`; `isSameFile` keeps its answers
+- [ ] T003 [P] Add `include/midigenesis/core/option_number.h` and `src/core/option_number.cpp` (`parseNumber`, `readNumber`, `readWhole`) and let `src/cli/param_parse.cpp` use it
+- [ ] T004 [P] Check the reader in `tests/core/util/option_number_check.cpp`, registered as `core.option_number` in `tests/core/CMakeLists.txt` (FR-005, FR-007)
+
+## Phase 3: User Story 1 - a plan survives every spelling of its name (P1, MVP)
+
+**Goal**: FR-001..FR-003. **Independent test**: `ctest -R "^(core.output_files|cli.output_never_input)$"`
+
+- [ ] T005 [US1] Test "cannot tell" with a planted identity question, and names that are equal although it fails, in `tests/core/util/output_files_check.cpp`
+- [ ] T006 [US1] Test `mgl registers` and `mgl compile` with a network path (Windows; elsewhere printed as skipped) in `tests/cli/output_never_input.cmake`
+- [ ] T007 [US1] Refuse on "not known" in `outputClash` (`src/core/output_files.cpp`) with its own sentence and in the other refusing places: `src/cli/mgl_cli.cpp`, `src/cli/main.cpp`, `src/cli/suggest.cpp`, `src/cli/lanes_cli.cpp`, `src/export/ab_loudness.cpp`, `src/arrange/template_alternative.cpp`
+
+## Phase 4: User Story 2 - a song folder keeps its own files (P1)
+
+**Goal**: FR-004. **Independent test**: `ctest -R "^cli.song_folder_spellings$"`
+
+- [ ] T008 [US2] Write `tests/cli/song_folder_spellings.cmake` and register it in `tests/cli/CMakeLists.txt`: export over `workspace.lock`, a new file, an archive and a returning MIDI file by a network path and by a linked folder; a folder beside the song works
+- [ ] T009 [US2] Ask `compareFolders` in `isInsideDir` (`include/midigenesis/core/paths.h`) and in `insideDir` of `src/cli_ws/ws_cli.cpp`
+
+## Phase 5: User Story 3 - a number is what the person typed, or it is refused (P1)
+
+**Goal**: FR-005..FR-009. **Independent test**: `ctest -R "^cli.option_numbers"`
+
+- [ ] T010 [US3] Write `tests/cli/option_numbers.cmake` with every option of the spec's table and the texts `1,5`, `1e3`, `-1`, ` 1`, `1x`; usage code, option and text in the message, folder unchanged; two good values used exactly; registered as `cli.option_numbers_ws`, `cli.option_numbers_mg` in `tests/cli/CMakeLists.txt`
+- [ ] T011 [US3] Read the numbers of `src/cli_ws/ws_cli.cpp` with the shared reader; in `compose` before the brief is read
+- [ ] T012 [P] [US3] The same in `src/cli/listen_cli.cpp`, `src/cli/judge_cli.cpp`, `src/cli/lifecycle_cli.cpp`, `src/cli/revision_cli.cpp`, `src/cli/factory_post_cli.cpp` and `src/cli/main.cpp` (campaign, pipeline)
+- [ ] T013 [P] [US3] Refuse a list with a bad id in `src/cli/studio/studio_edit.cpp`
+
+## Phase 6: Polish
+
+- [ ] T014 [P] Say both rules in `docs/cli/README.md`
+- [ ] T015 Run the plants `C:/GIT/MidiGenesis-tmp/w-4868/plants/P4870-*.patch`: each turns its test red; then the existing tests of the changed commands (SC-004)
+
+## Dependencies
+
+T001 → T002 → T007, T009. T003 → T011, T012, T013. The stories don't depend on each other.
+
+## Parallel example
+
+T004, T012 and T013 can be written beside each other after T003.
+
+## Implementation strategy
+
+US1 is the MVP. US2 and US3 follow in the same part.
