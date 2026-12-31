@@ -62,6 +62,10 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
 3. **Given** the journey, **When** a step sends a request, **Then** a scripted provider answers it, so nothing goes out and
    nothing is spent. That holds because the check makes no other provider. The network isn't watched, neither for the check
    nor for the three programs it starts (`midigenesis`, `midigenesis_ws`, `midigenesis_ws_mcp`).
+4. **Given** the lock set in the step locks, **When** the later steps have edited, promoted and approved, **Then** the locked Piano has the
+   same values and the same bytes in the song's JSON as right after the lock, and the other Piano has taken its edit.
+5. **Given** a program that isn't there, **When** the journey runs, **Then** it fails at the step validate and names the program; it never
+   says OK (backlog.r8_448.ac01_plants).
 
 ### Edge Cases
 
@@ -87,8 +91,8 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
   the network isn't watched);
   mocks MUST NOT count as real models.
 - **FR-005**: The acceptance test `backlog.r8_448.ac01` MUST fail when MG-828's behaviour is reverted (planted: a
-  cancel of the connect flow that changes the offer mode), and also when any one of MG-829..834's step
-  results is planted wrong.
+  cancel of the connect flow that changes the offer mode), and also when what any one of MG-829..834 put right is taken out: its call or its
+  input is left out or changed. No result is changed after the fact.
 - **FR-006**: Stored projects and fixtures used by the journey MUST NOT be modified (it works on fresh copies).
 - **FR-007**: No new product behaviour, metric or registry row is added.
 - **FR-008**: A step that cannot run (a missing executable) MUST make the journey fail, never pass by skipping.
@@ -97,15 +101,20 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
 ### Key Entities
 
 - **Journey step**: name, predecessor id, expected observable result.
+- **Plant**: name, step, the reason for which that step must fail.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: The journey covers 7 of 7 named fixes (MG-828..834) in one run.
-- **SC-002**: Each of 7 planted reversions fails the journey at its own step.
-- **SC-003**: Every provider of every run is scripted; that is why nothing goes out and 0 USD is spent. No connection is counted:
-  the network isn't watched, neither are the three programs the check starts.
+- **SC-002**: Each of 7 planted reversions fails the journey at its own step, for its expected reason, and at no earlier step.
+- **SC-003**: Nothing goes out and 0 USD is spent. This holds by construction, not as a measurement (ruling 587): the check makes scripted
+  providers only. No connection is counted: the network isn't watched, neither are the three programs the check starts.
+- **SC-004**: In one run on one workspace the locked Piano is equal in value and in JSON bytes at the end and after the step locks (FR-003,
+  FR-009), and the plan file that the check reads has the same bytes afterwards (FR-006).
+- **SC-005**: With a missing program the journey ends with a failure, 1 of 1 (FR-008).
+- FR-007 has no measure of its own: the change holds tests only, and a reader sees that in the list of changed files.
 
 ## Assumptions
 

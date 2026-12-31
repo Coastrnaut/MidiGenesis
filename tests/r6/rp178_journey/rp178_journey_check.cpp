@@ -148,11 +148,11 @@ struct Verdict {
     bool ok = true;
     std::set<Finding> findings;
 };
-std::optional<Verdict> verdictOf(const Json& j, std::int64_t lineShift) {
+std::optional<Verdict> verdictOf(const Json& j) {
     if (!j.isObject() || !j.contains("ok") || !j["diagnostics"].isArray()) return std::nullopt;
     Verdict v;
     v.ok = j["ok"].asBool();
-    for (const auto& d : j["diagnostics"].asArray()) v.findings.insert({d["code"].asString(), d["severity"].asString(), d["line"].asInt() + lineShift});
+    for (const auto& d : j["diagnostics"].asArray()) v.findings.insert({d["code"].asString(), d["severity"].asString(), d["line"].asInt()});
     return v;
 }
 
@@ -260,13 +260,13 @@ private:
 
         const auto typed = platform::runCommand(cli_, {"mgl", "validate", plan.string(), "--json"}, {});
         const auto typedJson = Json::parse(typed.out);
-        const auto fromCommand = typedJson.ok() ? verdictOf(typedJson.value(), 0) : std::nullopt;
+        const auto fromCommand = typedJson.ok() ? verdictOf(typedJson.value()) : std::nullopt;
         if (!fromCommand) return "the command gives no verdict (exit " + std::to_string(typed.exitCode) + "): " + typed.err;
 
         const auto created = platform::runCommand(wsCli_, {"create", folder.string(), "--title", "RP-178 journey"}, {});
         if (created.exitCode != 0) return "midigenesis_ws can't create a workspace: " + created.err;
         Json args = Json::object(), params = Json::object(), call = Json::object();
-        args["source"] = Json(before);
+        args["source"] = Json(planted("P4") ? "\n" + before : before);  // P4: the tool reads another text than the command
         params["name"] = Json("mgl.validate");
         params["arguments"] = args;
         call["jsonrpc"] = Json("2.0");
@@ -284,7 +284,7 @@ private:
         for (std::string line; std::getline(in, line);) {
             const auto j = Json::parse(line);
             if (j.ok() && j.value().isObject() && j.value()["id"].isNumber() && j.value()["id"].asInt() == 2)
-                fromTool = verdictOf(j.value()["result"]["structuredContent"], planted("P4") ? 1 : 0);
+                fromTool = verdictOf(j.value()["result"]["structuredContent"]);
         }
         if (!fromTool) return "the tool gives no verdict (exit " + std::to_string(host.exitCode) + "): " + host.err;
 

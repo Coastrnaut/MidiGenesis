@@ -9,12 +9,12 @@
 - P1 offer: `withdraw` skipped, mode stays `accepted` (MG-828 reverted).
 - P2 markers: marker meta events stripped before import (pre-MG-830).
 - P3 locks: lock applied by name "Piano", the first Piano's edit is refused (pre-MG-829).
-- P4 validate: MCP result lines shifted by one before comparison (MG-831 parity broken).
+- P4 validate: the tool gets the plan with one empty line before it (MG-831 parity broken: the two read another text).
 - P5 cancel: cancel applied to the provider, request 2 unanswered (pre-MG-832).
 - P6 spend: limit check bypassed, the scripted provider records a send over the limit (pre-MG-833).
 - P7 promote: draft head forced onto main, the main edit is lost (pre-MG-834).
 
-Tests are the deliverable (FR-005). Mocks and scripted providers only; 0 outbound connections; 0 USD.
+Tests are the deliverable (FR-005). Mocks and scripted providers only, so nothing goes out and 0 USD is spent (by construction, SC-003).
 
 ## Phase 1: Setup
 
@@ -22,7 +22,7 @@ Tests are the deliverable (FR-005). Mocks and scripted providers only; 0 outboun
 
 ## Phase 2: User Story 1 - One session exercises every fix in order (P1)
 
-- [ ] T002 [US1] Write tests/r6/rp178_journey/rp178_journey_check.cpp skeleton: arguments `<ws_mcp> <ws> <workdir> [--plant P]`, fresh workspace and copied fixtures in `<workdir>`, step runner printing `step <name>: ok|FAIL <detail>`, the source fixtures hashed before and after the run (must match, FR-006), a send counter on every scripted provider and no real provider object constructed (0 outbound connections, SC-003), final `rp178_journey_check: OK` or `rp178_journey_check plant P: OK`
+- [ ] T002 [US1] Write tests/r6/rp178_journey/rp178_journey_check.cpp skeleton: arguments `<ws_mcp> <ws> <workdir> [--plant P]`, fresh workspace and copied fixtures in `<workdir>`, step runner printing `step <name>: ok|FAIL <detail>`, the source fixtures hashed before and after the run (must match, FR-006), a send counter on every scripted provider and no real provider object constructed (SC-003, by construction), final `rp178_journey_check: OK` or `rp178_journey_check plant P: OK`
 - [ ] T003 [US1] Step offer: `OnlineOfferPolicy` snapshot, `accept`, then `withdraw(before)`; expect the mode and choice equal to the snapshot (include/midigenesis/ai/online_offer.h:79-109); plant P1
 - [ ] T004 [US1] Step markers: `readSmf` (include/midigenesis/midi/smf.h:52) of the MG-830 fixture with section markers and a key change at bar 5; expect names, bars and both keys; plant P2
 - [ ] T005 [US1] Step locks: two tracks named Piano, lock the second by id (include/midigenesis/core/region_locks.h:50-59); expect an edit of the second refused, of the first accepted; plant P3
@@ -60,7 +60,7 @@ Nothing is ticked: the check passes `cl /Zs` only. What differs from the texts a
   change the call that the feature brought; no result is turned round. P5 takes back nothing at the provider, P6 sets no limit.
 - `ac01_plants` also runs the check with a program that doesn't exist (FR-008).
 - T012: no row in core-step-dropped-tests.tsv, because the Qt-free build doesn't register these tests (no `midigenesis_ws`).
-- "0 outbound connections" is by construction: the check makes scripted providers only. It doesn't watch the network.
+- That nothing goes out is by construction (ruling 587): the check makes scripted providers only. It doesn't watch the network.
 
 - After the independent read (reads-night-2.md, section 32): a request counts as recorded before it goes out only when the song holds
   exactly one row that is new since the request before, marked as going out; the locked Piano is compared by value and by the bytes

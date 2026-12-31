@@ -16,7 +16,7 @@
 
 - [x] CHK004 - Is a step that cannot run required to fail rather than skip? [Clarity, Spec §FR-008]
 - [ ] **text changed 12-31, to be read again** CHK005 - Is one planted reversion per step required, each failing at its own step? [Measurability, Spec §FR-005, §SC-002]
-- [x] CHK006 - Are the US1 narrative, FR-001 and FR-005 consistent about which MG-828 half the journey covers? [Consistency, Spec §US1, §FR-001, §FR-005]
+- [ ] **text changed 12-31, to be read again** CHK006 - Are the US1 narrative, FR-001 and FR-005 consistent about which MG-828 half the journey covers? [Consistency, Spec §US1, §FR-001, §FR-005]
 - [x] CHK007 - Is "adds no new behaviour" stated so the feature cannot be read as reopening passed work? [Clarity, Spec §FR-007, §Assumptions]
 
 ## Boundary

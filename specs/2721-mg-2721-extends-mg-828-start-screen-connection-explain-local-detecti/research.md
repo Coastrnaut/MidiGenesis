@@ -17,12 +17,13 @@ the bytes of its JSON.
 - P1 offer: `withdraw` skipped, the cancelled flow leaves mode `accepted` (MG-828 reverted).
 - P2 markers dropped on import (pre-MG-830 reader behaviour simulated by stripping the marker meta events before the check reads them).
 - P3 lock by name: the plant locks by the name "Piano", so the first Piano edit is refused.
-- P4 parity: the MCP result's line numbers are shifted by one before comparison.
+- P4 parity: the tool gets the plan with one empty line before it, so it reads another text than the command (changed 2026-12-31; before,
+  the lines of its result were shifted).
 - P5 cancel: the cancel is applied to the provider object instead of the request, so request 2 is not answered.
 - P6 spend: the limit check is bypassed, the scripted provider records one send over the limit.
 - P7 promote: the draft head replaces main (fast-forward forced), the main edit is lost.
-Decision: plants act on the journey's own inputs or observations (a self-test of the check), as the predecessors' planted
-cases do; product code gets no plant hooks.
+Decision: plants act on the journey's own calls and inputs, never on a result that a step has read (a self-test of the check); product code
+gets no plant hooks.
 
 ## R4 Executables
 Reuse the MG-831 argument convention: `rp178_journey_check <ws_mcp> <ws> <midigenesis> <corpus> <workdir> [--plant P]` (changed 2026-12-31).
