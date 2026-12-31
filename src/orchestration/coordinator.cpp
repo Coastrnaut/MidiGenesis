@@ -641,7 +641,7 @@ void Coordinator::account(const std::string& role, SessionStage stage, const std
             log_.add(o.role, o.stage, "fallback",
                      o.fallbackReasonCode + ": " + o.fallbackReason + "; stop_reason " + (o.stopReasonRaw.empty() ? "none" : o.stopReasonRaw));
         if (o.toolsWithheld)  // MG-4554
-            log_.add(o.role, o.stage, "tools", "tools withheld: less than one turn of output tokens was left, so the request went without tools");
+            log_.add(o.role, o.stage, "tools", "tools withheld: less than two turns of output tokens were left, so the request went without tools and asked for the answer");
         outcomes_.push_back(std::move(o));
     }
     usage_.providerCalls += calls;

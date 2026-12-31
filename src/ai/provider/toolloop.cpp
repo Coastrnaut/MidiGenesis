@@ -91,6 +91,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     std::set<std::string> seenIds;  // tool_use ids are unique across the whole conversation
     int invalidInputs = 0;
     bool usageComplete = true;
+    long long uncountedTokens = 0;  // MG-4950: the limits of the requests whose replies gave no usage, where those count whole
     out.transcript = req.turns;
     // One provider call: MG-494 a saved answer replaces the call; otherwise the journal records the dispatch before
     // sending and the answer before any tool runs. Refused = the journal stopped it before the send (out.failure set);
@@ -133,13 +134,16 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         }
         return Call::Done;
     };
-    auto addUsage = [&](const StructuredResponse& r) {
+    auto addUsage = [&](const StructuredResponse& r, int limit) {
         if (r.usage.reported) {
             out.usage.inputTokens += r.usage.inputTokens;
             out.usage.outputTokens += r.usage.outputTokens;
             out.usage.cacheCreationInputTokens += r.usage.cacheCreationInputTokens;
             out.usage.cacheReadInputTokens += r.usage.cacheReadInputTokens;
-        } else usageComplete = false;
+        } else {
+            usageComplete = false;
+            if (!opts.withholdOnUnreportedUsage) uncountedTokens += limit;  // MG-4950
+        }
         out.usage.reported = usageComplete;
     };
     // MG-1954: the output budget (off when 0). Returns false when the budget is used up (nothing is sent); otherwise
@@ -147,7 +151,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     auto budgeted = [&](int iteration, const StructuredRequest& base, StructuredRequest& send, bool& offered) {
         offered = !base.tools.empty();
         if (opts.outputBudgetTokens <= 0) return true;
-        const long long left = opts.outputBudgetTokens - out.usage.outputTokens;
+        const long long left = opts.outputBudgetTokens - out.usage.outputTokens - uncountedTokens;
         if (left <= 0) return false;
         send = base;
         if (send.maxTokens > left) send.maxTokens = static_cast<int>(left);
@@ -174,9 +178,11 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         bool toolsOffered = true;
         const bool held = opts.journal && opts.journal->holdsAnswer(iteration);  // MG-4765: paid already
         const bool withheldBefore = out.toolsWithheld;
-        if (!budgeted(iteration, req, budgetReq, toolsOffered) && !held) return exhausted();
-        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) {
-            if (out.unrecordedAnswer && out.unrecordedAnswer->ok) addUsage(*out.unrecordedAnswer);  // MG-4708: its tokens are counted
+        const bool enough = budgeted(iteration, req, budgetReq, toolsOffered);
+        if (!enough && !held) return exhausted();
+        const StructuredRequest& sent = enough && opts.outputBudgetTokens > 0 ? budgetReq : req;
+        if (oneCall(iteration, sent, r) != Call::Done) {
+            if (out.unrecordedAnswer && out.unrecordedAnswer->ok) addUsage(*out.unrecordedAnswer, sent.maxTokens);  // MG-4708: its tokens are counted
             return out;
         }
         if (!r.ok) {
@@ -184,12 +190,13 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             return out;
         }
         if (held && !r.toolCalls.empty()) {  // it was asked with the tools, whatever the budget is now
+            if (!toolsOffered && !req.tools.empty()) out.log.pop_back();  // MG-4950: the note "tools withheld" of just now
             toolsOffered = !req.tools.empty();
             out.toolsWithheld = withheldBefore;
         }
         out.stopReason = r.stopReason;
         out.stopReasonRaw = r.stopReasonRaw;
-        addUsage(r);
+        addUsage(r, sent.maxTokens);
         ChatTurn assistant{"assistant", r.text, r.toolCalls, {}};
         assistant.contentBlocks = r.contentBlocks;  // MG-1214: thinking goes back unchanged on the next request
         assistant.answerTokens = answerTokensOf(r, req.maxTokens);
@@ -341,7 +348,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     }
     out.stopReason = r.stopReason;
     out.stopReasonRaw = r.stopReasonRaw;
-    addUsage(r);
+    addUsage(r, finalReq.maxTokens);
     auto invalid = [&](const std::string& reason, FailureKind k) {
         out.finalTurnReason = reason;
         return fail(k, "tool.final_turn_invalid", "the final turn without tools was not a usable answer (" + reason + "); nothing more is sent");
