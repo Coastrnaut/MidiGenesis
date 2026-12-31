@@ -39,6 +39,9 @@ Reversible defaults of the writer; nobody was asked.
 - Q: And after a normal end? → A: none; the studio asked before it closed.
 - Q: What does the list of earlier sends (MG-4727, MG-5354) show? → A: The record can't tell songs apart (ruling 515). For a song without a folder the notice names the last such request and says that all
   such songs share the record.
+- Q: What does the record say to somebody who never used Compose with Claude? → A (ruling 596, lead, 2026-12-31): assistant and role requests to a model on this computer stand in `compose-calls` too (time,
+  model, kind; no text of the request or the answer); ruling 515 stays for Compose with a local model. They never count toward a cost, a limit or the number of paid requests, and never change the state
+  of a paid one. MG-5309's sign file `compose-calls-begun.txt` is written only for requests that may cost, so without one a deleted folder is a first time again. A damaged record stays refused.
 - Q: Is the word "crash" used? → A: No: "MidiGenesis ended before ...". The studio can't tell a crash from a power cut or from a session that Windows ended.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -89,7 +92,10 @@ Someone works on a new song with a model on this computer. The program stops whi
 - The studio ends while the notice is open: the next start shows it again.
 - The person starts another run, which replaces undecided answers: they gave the older ones up; when the new run is decided, nothing waits.
 - The record is damaged, missing or of a newer version: session requests to a local model go on; the status line says once that they aren't noted. The start says what MG-5309 says.
-- Somebody who never used Claude deletes the folder `compose-calls`: Compose with Claude then refuses until "Start a new count", as MG-5309 has it. New is only that the folder can exist without Claude.
+- Somebody who never used Compose with Claude deletes the folder `compose-calls`: no notice speaks of paid requests, and the first paid one goes. Somebody who did use it is refused, as in MG-5309.
+- Paid requests stand in the record and the sign file is gone: the next start or the next entry sees them and writes the sign again. If it can't be written, a paid request is refused.
+- Two studios make the first free and the first paid entry at the same moment: both rows and the sign are there afterwards.
+- The record is damaged and there is no sign file: Compose with Claude refuses, with today's words. Better ones for this person are proposed (contracts/words.md), not built.
 
 ## Requirements *(mandatory)*
 
@@ -101,7 +107,10 @@ Someone works on a new song with a model on this computer. The program stops whi
   lines, then the number of the others. The notice MUST say that an answer may have been lost, that it cost nothing and that nothing is sent again. (US1-1, US1-2)
 - **FR-006**: A request MUST be named until the notice was closed once, and not after that. (US1-3)
 - **FR-007**: MG-5309's notice and its question before a new count MUST NOT name these requests, because they can't have been billed. (US1-6)
-- **FR-008**: These rows MUST NOT count against a limit for Claude, and MUST NOT meet a limit. (US2-1)
+- **FR-008**: These rows MUST NOT count against a limit for Claude, and MUST NOT meet a limit. They MUST NOT change the state of a paid request. (US2-1, ruling 596)
+- **FR-012**: The sign that there were earlier entries (MG-5309) MUST be written only for requests that may cost, before the first of them is entered; if it can't be, that request MUST NOT leave. A free
+  request MUST NOT write it, unless paid requests stand in the record and the sign is missing. (ruling 596)
+- **FR-013**: Where paid requests stand in the record without the sign, the studio MUST write it at its next start or next entry, and MUST NOT take that record for a first time. (ruling 596)
 - **FR-009**: For a song without a folder the notice about private parts MUST name the last of these requests, and say that all such songs share the record. (US2-2)
 - **FR-010**: Nothing MUST be sent because of the record. (US1-1)
 - **FR-011**: The privacy guide MUST name these requests where it names the folder `compose-calls`.
@@ -111,4 +120,5 @@ Someone works on a new song with a model on this computer. The program stops whi
 - **SC-001**: In 100% of the tested ends by force with an undecided answer or a running request, the next start names it once.
 - **SC-002**: 0 notices after a normal end or a decided answer.
 - **SC-003**: 0 words of the request, the answer or the song in the record.
+- **SC-005**: 0 sentences about paid requests for somebody who never sent one, also after the folder was deleted.
 - **SC-004**: 0 requests to a local model that are refused because of the record.

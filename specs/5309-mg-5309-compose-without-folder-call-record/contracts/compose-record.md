@@ -12,7 +12,7 @@ One object per studio window. Its calls may come from the window's thread and fr
   1. looks at the record before every call and refuses each state but "first time" and "usable";
   2. at the first reservation takes the window's lock. If this is the first time, it takes the record lock (`ProjectLock` on `compose-calls`), looks
   again and begins
-     the store. It then opens the period and writes the sign. The order is lock, store, period, sign, row;
+     the store. It then opens the period and writes the sign. The order is lock, store, period, sign, row; a free row (MG-4878, ruling 596) leaves out the sign;
   3. after that first reservation never begins a store again: a store that is gone is an error. If another studio has replaced the record meanwhile,
   the window's
      period is opened in the new one before its next row;
