@@ -70,6 +70,7 @@ Result<Json> writePages(Invocation& inv, const std::string& folder, bool overwri
             if (fs::exists(p, ec))
                 return Result<Json>::fail("studio.output.exists", "the page " + p.filename().generic_string() + " exists; give --overwrite to replace the pages");
     for (const auto& [p, text] : pages) {
+        if (inv.dryRun) break;  // MG-5008
         // MG-4760: written only when the whole page is on the disk; an older page stays when it fails
         const Status st = platform::saveAtomic(p, text);
         if (!st && st.error().code == "io.folder_flush") inv.warnFolderNotFlushed(st.error().message);
@@ -77,7 +78,7 @@ Result<Json> writePages(Invocation& inv, const std::string& folder, bool overwri
     }
     Json j = Json::object();
     j["folder"] = folder;
-    j["written"] = Json(static_cast<std::uint64_t>(pages.size()));
+    j["written"] = Json(static_cast<std::uint64_t>(inv.dryRun ? 0 : pages.size()));
     return j;
 }
 

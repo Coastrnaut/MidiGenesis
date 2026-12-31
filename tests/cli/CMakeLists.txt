@@ -3149,6 +3149,11 @@ set_tests_properties(cli.output_never_input PROPERTIES TIMEOUT 600 PASS_REGULAR_
 add_test(NAME cli.midi_over_song COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DFIXTURES=${MG_FIXTURE_DIR}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_over_song" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/midi_over_song.cmake")
 set_tests_properties(cli.midi_over_song PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "midi_over_song: OK")
+# MG-5008: a line with --dry-run writes nothing; an option without effect is refused.
+add_test(NAME cli.practice_run COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DCORE=$<$<TARGET_EXISTS:midigenesis_studio_core>:$<TARGET_FILE:midigenesis_studio_core>>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/practice_run" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/practice_run.cmake")
+set_tests_properties(cli.practice_run PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "practice_run: OK")
 # MG-4870: a number typed as an option is read whole or refused; a song's folder is known under every spelling of its name.
 add_test(NAME cli.option_numbers_mg COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DPART=mg
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/option_numbers_mg" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/option_numbers.cmake")

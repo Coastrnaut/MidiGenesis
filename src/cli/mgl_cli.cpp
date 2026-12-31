@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -1545,86 +1546,57 @@ int cmdRegisters(const Args& a) {
     return 0;
 }
 
+// MG-5008: every subcommand with the options that it reads. An option that it does not read is refused, so no line that asks
+// for a practice run or a check replaces a file.
+struct Verb {
+    const char* name;
+    std::set<std::string> valued, flags;
+    std::function<int(const Args&)> run;
+};
+const std::vector<Verb>& verbs() {
+    static const std::vector<Verb> all = {
+        {"validate", {"brief"}, {"json", "lint", "value-ranges"}, cmdValidate},
+        {"format", {"out"}, {"json", "check"}, cmdFormat},
+        {"diff", {}, {}, cmdDiff},
+        {"compile",
+         {"out", "seed", "project", "base", "source-map", "engine-mode", "drum-feel", "sound-rules", "one-note-riff", "seed-keys"},
+         {"follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"},
+         cmdCompile},
+        {"inspect", {"base"}, {}, cmdInspect},
+        {"revision", {}, {}, cmdRevision},
+        {"patch", {"out-plan", "out-project"}, {"dry-run"}, cmdPatch},
+        {"decompile", {"out"}, {"json", "notes", "overlap-lanes"}, cmdDecompile},
+        {"import", {"out", "format", "project"}, {}, cmdImport},
+        {"schema", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "schema", mgl::mglSchemaText()); }},
+        {"examples", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "examples", mgl::modelReferenceLintClean()); }},  // MG-3809
+        {"coverage", {"out"}, {}, [](const Args& a) { return cmdGenerated(a, "coverage", mgl::coverageMatrix()); }},
+        {"grammar", {"out"}, {"json", "schema"}, cmdGrammar},
+        {"fuzz", {"seed", "iterations"}, {}, cmdFuzz},
+        {"registers", {"out", "seeds"}, {"json"}, cmdRegisters},
+        {"contrast", {"seed"}, {"json"}, cmdContrast},
+        {"effects", {"seed", "sound-rules"}, {"json"}, cmdEffects},
+        {"spec", {"plan", "prompt", "brief", "prompt-version"}, {"json"}, cmdSpec},
+        {"phrase-ends", {}, {"json"}, cmdPhraseEnds},
+        {"transitions", {"out"}, {"json"}, cmdTransitions},
+        {"fill", {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"}, cmdFill},
+        {"fix-preview", {"problem", "bars", "base", "seed"}, {"json"}, cmdFixPreview},
+        {"scaffold", {"template", "key", "out"}, {}, cmdScaffold},
+    };
+    return all;
+}
+
 }  // namespace
 
 // Entry for `midigenesis mgl ...`; argv[1] is "mgl".
 int runMglCommand(int argc, char** argv) {
     if (argc < 3) return usage("missing subcommand");
     const std::string sub = argv[2];
-    if (sub == "grammar") {  // MG-724: own option set, so no other subcommand starts accepting --schema
-        Args g = parseArgs(argc, argv, 3, {"out"}, {"json", "schema"});
-        if (!g.error.empty()) return usage(g.error);
-        return cmdGrammar(g);
+    for (const auto& v : verbs()) {
+        if (sub != v.name) continue;
+        const Args a = parseArgs(argc, argv, 3, v.valued, v.flags);
+        if (a.error.empty()) return v.run(a);
+        const bool unknown = a.error.rfind("unknown option", 0) == 0;
+        return usage(unknown ? a.error + " for mgl " + sub + "; nothing was written" : a.error);
     }
-    if (sub == "decompile") {  // MG-1398: own option set (--notes)
-        Args d = parseArgs(argc, argv, 3, {"out"}, {"json", "notes", "overlap-lanes"});
-        if (!d.error.empty()) return usage(d.error);
-        return cmdDecompile(d);
-    }
-    if (sub == "import") {  // MG-1600: own option set
-        Args i = parseArgs(argc, argv, 3, {"out", "format", "project"}, {});
-        if (!i.error.empty()) return usage(i.error);
-        return cmdImport(i);
-    }
-    if (sub == "contrast") {  // MG-3756
-        Args k = parseArgs(argc, argv, 3, {"seed"}, {"json"});
-        if (!k.error.empty()) return usage(k.error);
-        return cmdContrast(k);
-    }
-    if (sub == "spec") {  // MG-3790
-        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief", "prompt-version"}, {"json"});
-        if (!s.error.empty()) return usage(s.error);
-        return cmdSpec(s);
-    }
-    if (sub == "effects") {  // MG-3833
-        Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
-        if (!e.error.empty()) return usage(e.error);
-        return cmdEffects(e);
-    }
-    if (sub == "transitions") {  // MG-1973
-        Args p = parseArgs(argc, argv, 3, {"out"}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdTransitions(p);
-    }
-    if (sub == "phrase-ends") {  // MG-1966
-        Args p = parseArgs(argc, argv, 3, {}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdPhraseEnds(p);
-    }
-    if (sub == "fill") {  // MG-3758
-        Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});
-        if (!f.error.empty()) return usage(f.error);
-        return cmdFill(f);
-    }
-    if (sub == "fix-preview") {  // MG-2708
-        Args p = parseArgs(argc, argv, 3, {"problem", "bars", "base", "seed"}, {"json"});
-        if (!p.error.empty()) return usage(p.error);
-        return cmdFixPreview(p);
-    }
-    if (sub == "diff") {  // MG-2341
-        Args d = parseArgs(argc, argv, 3, {}, {});
-        if (!d.error.empty()) return usage(d.error);
-        return cmdDiff(d);
-    }
-    if (sub == "scaffold") {  // MG-3761
-        Args t = parseArgs(argc, argv, 3, {"template", "key", "out"}, {});
-        if (!t.error.empty()) return usage(t.error);
-        return cmdScaffold(t);
-    }
-    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff", "seed-keys"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"};
-    Args a = parseArgs(argc, argv, 3, valued, boolean);
-    if (!a.error.empty()) return usage(a.error);
-    if (sub == "validate") return cmdValidate(a);
-    if (sub == "format") return cmdFormat(a);
-    if (sub == "compile") return cmdCompile(a);
-    if (sub == "inspect") return cmdInspect(a);
-    if (sub == "revision") return cmdRevision(a);
-    if (sub == "patch") return cmdPatch(a);
-    if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
-    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReferenceLintClean());  // MG-3809
-    if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
-    if (sub == "fuzz") return cmdFuzz(a);
-    if (sub == "registers") return cmdRegisters(a);
     return usage("unknown subcommand '" + sub + "'");
 }

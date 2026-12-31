@@ -33,6 +33,17 @@ macro(expect json want what)
     endif()
 endmacro()
 
+include("${CMAKE_CURRENT_LIST_DIR}/folder_state.cmake")
+# MG-5008: the practice run makes no folder.
+folder_state(_before "${WORK}")
+run(dry 0 studio proof-d record "${FIX}/project" --budget "${FIX}/budget-ok.jsonl" --run r1 --outcomes "${FIX}/outcomes.jsonl"
+    --out "${WORK}/out" --dry-run --json)
+folder_state(_after "${WORK}")
+if(NOT _after STREQUAL _before)
+    fail("proof-d record --dry-run changed the folder:\n${_after}")
+endif()
+expect("${dry}" "3" "practice run: D sends" result d_sends)
+
 run(out 0 studio proof-d record "${FIX}/project" --budget "${FIX}/budget-ok.jsonl" --run r1 --outcomes "${FIX}/outcomes.jsonl"
     --out "${WORK}/out" --json)
 expect("${out}" "mg.proofd.record/1" "schema" result schema)

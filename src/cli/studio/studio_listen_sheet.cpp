@@ -362,7 +362,7 @@ R cmdUnblind(Invocation& inv) {
                                                        " in the key folder holds other results and was not changed; nothing was written; pass --overwrite to replace the earlier results");
         changed.push_back(f);
     }
-    if (!changed.empty())
+    if (!changed.empty() && !inv.dryRun)  // MG-5008
         if (auto w = writeFilesTogether(changed); !filesInPlace(w)) return R::fail("listen.io", withFileNames(w.error(), changed));
     Json out = Json::object();
     out["schema"] = "mg.listen.unblind/1";

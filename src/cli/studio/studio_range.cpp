@@ -152,7 +152,7 @@ Result<Json> cmdVariants(Invocation& inv) {
     Json j = Json::object();
     j["schema"] = analysis::kRangeVariantsSchema;
     j["rows"] = Json(static_cast<std::uint64_t>(rows.size()));
-    j["written"] = Json(written);
+    j["written"] = Json(inv.dryRun ? std::uint64_t{0} : written);
     j["eligible"] = Json(eligible);
     j["failed"] = Json(failed);
     j["no_lead"] = Json(noLead);

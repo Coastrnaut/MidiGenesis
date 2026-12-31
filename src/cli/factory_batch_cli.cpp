@@ -50,6 +50,7 @@ const char* kUsage =
     "            [--cap-usd-eq X --cell-worst-usd-eq W (pinned in the plan; run and rerun keep it)]\n"
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
+    "       (--dry-run of run and interleave writes the plan for your approval, like `factory plan`; it sends and starts nothing)\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
     "            [--pay-again]   (MG-1373: also when the answer to this song is already stored; without it the rerun says so and stops)\n"
     "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
@@ -352,6 +353,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         ++i;
     }
     auto has = [&](const char* k) { return opt.count(k) > 0; };
+    if (has("--dry-run") && sub != "plan" && sub != "run" && sub != "interleave")  // MG-5008: ignored before, and the command acted
+        return refuse(err, "cli.usage", "factory " + sub + " has no practice run (--dry-run); nothing was changed");
     if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
         return refuse(err, "factory.route_unavailable",
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");

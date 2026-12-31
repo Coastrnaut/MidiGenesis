@@ -220,6 +220,19 @@ if(CORE)
     refused(2 "must be different files" studio stats validate --reference-dir listening --simulate --record-out n.json --out n.json)
     refused(2 "must not replace a file of --reference-dir" studio stats validate --reference-dir listening --out listening/trial001_A.wav)
 
+    # MG-4870: the theory fixtures never replace the definitions that they are made from
+    file(MAKE_DIRECTORY "${WORK}/theory")
+    file(WRITE "${WORK}/theory/manifest.json" "{\"mine\": true}")
+    refused(2 "studio.usage.output_is_input" studio theory fixtures write-manifest --definitions theory/manifest.json --root . --out theory --overwrite)
+    run(studio theory fixtures generate --split dev --out theory)
+    file(GLOB_RECURSE _made RELATIVE "${WORK}" "${WORK}/theory/dev/*")
+    if(NOT rc EQUAL 0 OR NOT _made)
+        fail("studio theory fixtures generate: exit ${rc}: ${err}")
+    else()
+        list(GET _made 0 _one)
+        refused(2 "studio.usage.output_is_input" studio theory fixtures generate --split dev --definitions "${_one}" --out theory --overwrite)
+    endif()
+
     # 5 the shared writer of the studio commands: the song, an option, a file of a list, one file of two outputs, a script
     file(WRITE "${WORK}/list.txt" "small.mid\n")
     set(_batch studio metrics batch --list list.txt --all)

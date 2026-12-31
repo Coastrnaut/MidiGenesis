@@ -55,10 +55,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_studio_catalog_sufficiency COMMAND mg_core_tests r6_studio_catalog_check sufficiency
              $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_studio_core> "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_sufficiency")
+    # MG-5008: every example of the catalogue with --dry-run, in a folder of its own.
+    add_test(NAME cli.practice_run_studio COMMAND mg_core_tests r6_studio_catalog_check practice
+             $<TARGET_FILE:midigenesis_ws> "${MG_FIXTURE_DIR}/mgl/valid/reference_plan.json"
+             "${CMAKE_CURRENT_BINARY_DIR}/practice_run_studio")
     # MG-872: the keys commands run against an isolated credential prefix and a scratch ledger, never the person's.
-    set_tests_properties(cli.r6_studio_help_json cli.r6_studio_catalog_sufficiency PROPERTIES
+    set_tests_properties(cli.r6_studio_help_json cli.r6_studio_catalog_sufficiency cli.practice_run_studio PROPERTIES
         PASS_REGULAR_EXPRESSION "r6_studio_catalog_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MIDIGENESIS_KEYRING_TEST_PREFIX=MidiGenesis/test/catalog-sufficiency/ring/;MIDIGENESIS_KEYRING_TEST_LEDGER=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_catalog_sufficiency_keyring.json")
     # MG-3821: it runs four child programs at once; ctest is told, so it does not overbook the machine.
-    set_tests_properties(cli.r6_studio_catalog_sufficiency PROPERTIES PROCESSORS 4)
+    set_tests_properties(cli.r6_studio_catalog_sufficiency cli.practice_run_studio PROPERTIES PROCESSORS 4)
 endif()
