@@ -1,6 +1,6 @@
 // The brief in the Brief tab is a draft of the branch shown (offscreen, real song folders in a temporary folder). After a switch of
-// branch, and when another song is opened in the same window, the tab shows the brief stored there, so that the next change never
-// stores one branch's or song's brief over another's. The oracle is what the closed song folder holds. No model, no network.
+// branch, and when a song folder is opened in a window that had none, the tab shows the brief stored there, so that the next change
+// never goes over another brief. The oracle is what the closed song folder holds. No model, no network.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFileInfo>
@@ -161,21 +161,22 @@ private slots:
         QCOMPARE(promptOf(song, "main"), kMain);
     }
 
-    // A second song in the same window: its stored brief is shown, so the first song's brief doesn't go over it.
-    void anotherSongInTheSameWindow() {
+    // A song folder opened in a window that had none: its stored brief is shown, so what the tab held before doesn't go over it.
+    void songOpenedInAWindowWithoutOne() {
         QTemporaryDir tmp;
-        const QString one = tmp.filePath("one.mgworkspace"), two = tmp.filePath("two.mgworkspace");
-        makeSong(one, kMain, QString());
-        makeSong(two, kAlt, QString());
+        const QString song = tmp.filePath("song.mgworkspace");
+        makeSong(song, kMain, kAlt);
         {
-            MainWindow w(options(tmp, one));
-            type(w, 'm');
-            QVERIFY2(w.openSongWorkspace(two, QStringLiteral("Two")).ok(), qPrintable(w.statusBar()->currentMessage()));
+            MainWindow w(options(tmp, QString()));
+            QVERIFY(tabOf(w));
+            type(w, 'o');
+            QVERIFY2(w.openSongWorkspace(song, QStringLiteral("Briefs")).ok(), qPrintable(w.statusBar()->currentMessage()));
+            QCOMPARE(shown(w), kMain);
             type(w, 'x');
             close(w);
         }
-        QCOMPARE(promptOf(two, "main"), kAlt + 'x');
-        QCOMPARE(promptOf(one, "main"), kMain + 'm');
+        QCOMPARE(promptOf(song, "main"), kMain + 'x');
+        QCOMPARE(promptOf(song, "alt"), kAlt);
     }
 
     // The song stays open, a version is made and undone: the brief belongs to the branch, not to the version.
