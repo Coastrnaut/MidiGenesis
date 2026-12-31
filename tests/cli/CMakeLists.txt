@@ -2842,6 +2842,19 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4841: the song's own plan again over every kind of lock, and refusals that name the lock.
+mg_test_program(mg_core_tests mg4841_same_plan_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mg4841_same_plan_check.cpp")
+target_link_libraries(mg4841_same_plan_check PRIVATE mg_core mg_test_harness)
+target_include_directories(mg4841_same_plan_check PRIVATE "${MG_TEST_HARNESS_DIR}")
+mg_apply_flags(mg4841_same_plan_check)
+add_test(NAME core.mg4841.same_plan_rule COMMAND mg_core_tests mg4841_same_plan_check rule)
+set_tests_properties(core.mg4841.same_plan_rule PROPERTIES PASS_REGULAR_EXPRESSION "mg4841_same_plan_check rule: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4841.same_plan_commands COMMAND mg_core_tests mg4841_same_plan_check commands
+        $<TARGET_FILE:midigenesis_ws> "${CMAKE_CURRENT_BINARY_DIR}/mg4841_commands")
+    set_tests_properties(cli.mg4841.same_plan_commands PROPERTIES PASS_REGULAR_EXPRESSION "mg4841_same_plan_check commands: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-4263 backlog.mg4263.ac01, ac02, ac04 to ac07: a merge limited to a track or bars keeps the rest of the draft mergeable and
 # names it; a missing track or bars and a merge that takes nothing give the real reason; planted faults inside.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
