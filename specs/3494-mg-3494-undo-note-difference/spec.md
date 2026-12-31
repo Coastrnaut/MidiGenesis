@@ -111,6 +111,8 @@ separate comparison of the base and the proposal's result. Planted: a non-empty 
 
 ## Assumptions
 
+- Library part: no command, tool or window calls these functions yet. A person's way in is MG-5376 (`studio revision show` for an undo or
+  redo, `studio proposals reject` for a proposal).
 - The studio's display of the list beside the undo or reject is a split for the studio window slot; this feature gives
   the values (and a command-line form if one already lists undo results).
 
