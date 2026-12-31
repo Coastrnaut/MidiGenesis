@@ -1,14 +1,14 @@
 // MG-3017: the lock and request sections of `studio branch diff`. locks: drums and bass locked, the lead edited in bars
 // 9-16: both locks identical; a planted pair where one drum controller event moved (same count) is reported changed with
-// controls_changed 1; a locked chord changed, a locked section with a note changed in
+// controls_changed 1, and so is one whose value alone differs; a locked chord changed, a locked section with a note changed in
 // its bars, a locked track removed and a track unlocked but edited are each reported, in the fixed order. request: the
 // request "lead, bars 9-16" took effect with nothing outside; a planted pair with nothing changed inside
-// took no effect; a pad note changed in bar 3 is named outside {pad, 3}; a bad --request-bars is refused (studio.usage.request,
+// took no effect; a pad note changed in bar 3 is named outside {pad, 3}, and so is a note of the requested track outside the bars; a bad --request-bars is refused (studio.usage.request,
 // exit 2) and a report without locks or request keeps the old fields byte for byte plus "locks": []. combined (SC-001): both locks
 // identical, took_effect true, changed_outside 0, through the studio command. renumbered: notes made again with new ids and
 // equal content are no change, in the request, a locked track, a locked note and a locked section; changed track settings,
 // the number of region locks and what else changed are named. sections: two locked sections of one name are told apart by
-// their bars. Read only: nothing is stored.
+// their bars, and both are identical when nothing is edited. Read only: nothing is stored.
 #include "mg_test_main.h"
 
 #include "midigenesis/core/region_locks.h"
@@ -84,6 +84,12 @@ void locks() {
     EXPECT(drums && (*drums)["state"].asString() == "changed" && (*drums)["controls_changed"].asInt() == 1 && (*drums)["notes_changed"].asInt() == 0,
            "the moved drum controller event is counted once");
 
+    Composition quieter = after;  // planted: only the value of one drum controller event differs (volume 100 becomes 90)
+    quieter.tracks[0].controls[3].b = 90;
+    const Json value = core(before, quieter);
+    const Json* kit = entry(value["locks"], "track", std::to_string(before.tracks[0].id));
+    EXPECT(kit && (*kit)["state"].asString() == "changed" && (*kit)["controls_changed"].asInt() == 1, "a changed controller value is a change: " + value["locks"].dump());
+
     // A locked chord, a locked section and a locked note on an unlocked track, then each kind of change.
     Composition b2 = band(true);
     b2.chords[2].locked = true;
@@ -137,6 +143,14 @@ void request() {
     EXPECT(out["changed_outside"].asInt() == 1 && out["outside"].size() == 1 && out["outside"].asArray()[0]["track"].asInt() == static_cast<std::int64_t>(pad) &&
                out["outside"].asArray()[0]["bar"].asInt() == 3,
            "the pad note is named outside in bar 3: " + out.dump());
+
+    Composition early = after;
+    for (auto& n : early.tracks[2].notes)
+        if (n.start == before.timeMap.barToTick(2)) n.pitch += 1;  // the requested track, but bar 3 is outside the requested bars
+    const Json leadEarly = core(before, early, req)["request"];
+    EXPECT(leadEarly["changed_inside"].asInt() == 32 && leadEarly["changed_outside"].asInt() == 1 && leadEarly["outside"].size() == 1 &&
+               leadEarly["outside"].asArray()[0]["track"].asInt() == static_cast<std::int64_t>(lead) && leadEarly["outside"].asArray()[0]["bar"].asInt() == 3,
+           "a lead note in bar 3 is named outside: " + leadEarly.dump());
 
     Song song(before);  // through the studio command
     const std::string from = song.head().revision.id.str();
@@ -290,6 +304,8 @@ void sections() {
                        {"Chorus", "chorus", 8, 8, 0.7, 0.5, true},
                        {"Verse", "verse", 16, 8, 0.5, 0.5, false},
                        {"Chorus", "chorus", 24, 8, 0.7, 0.5, true}};
+    const Json unedited = core(before, before)["locks"];  // two locked sections of one name, and nothing changed
+    EXPECT(unedited.size() == 2 && locksHold(unedited), "both choruses are identical when nothing is edited: " + unedited.dump());
     Composition after = before;
     const Tick bar26 = before.timeMap.barToTick(25);
     std::size_t edited = 0;
