@@ -13,7 +13,7 @@
 #            campaign.job_failed (exit 6) after the first job; it is not recorded as rejected and the third job does
 #            not run [planted: a job with no candidate treated as rejected -> rejected=1 and a song for the third job]
 #   allrejected - every job is rejected: the campaign ends with exit 6, the report counts 0 completed and 2 rejected and
-#            names no best job, and no song is written [planted: a rejected job counted as the best one]
+#            names no best job, and no song is written
 #   resume - a resume of the finished folder runs nothing (ran=0) and still exits 6; a campaign stopped after the
 #            rejected job (--max-jobs 2) resumes only the third job [planted: rejected jobs left out of the checkpoint]
 # cmake -DCLI=<midigenesis> -DCAMPAIGN=<fixture> -DWORK=<dir> -DMODE=run|fault|rejectfault|nocandidate|allrejected|resume
