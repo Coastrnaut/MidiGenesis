@@ -17,7 +17,7 @@
 ### Session 2026-12-22
 
 - Q: Where is the partial text of a cut-off reply kept? → A: in a separate field of the reply (the cut-off text), never in the answer text; records that show replies show it labelled as cut off.
-- Q: Which failure kinds do the two codes use? → A: `response.empty` uses MalformedResponse; `response.truncated` keeps LimitExceeded with the exchange marked as taken place (as today), so the budget charges both.
+- Q: Which failure kinds do the two codes use? → A: `response.empty` counts as a malformed reply; `response.truncated` counts as a limit that was reached, with the exchange marked as taken place (as today), so the budget charges both.
 - Q: May any caller still accept a cut-off reply as an answer? → A: no; a caller that wants more text raises the output limit and asks again, as the failure message says.
 
 ### Session 2026-12-31
@@ -49,6 +49,8 @@ A provider returns "success" with no text and no tool call. The studio reports i
 1. **Given** an end-turn reply with no text and no tool call, **When** it is normalised, **Then** it is a failure with code `response.empty`, and its usage is kept.
 2. **Given** a reply with only white space, **When** normalised, **Then** the result is the same.
 3. **Given** a reply with a tool call and no text, **When** normalised, **Then** it stays a success.
+4. **Given** an empty reply without a reported usage, **When** the failure is recorded, **Then** the worst case is booked and no second request is sent.
+5. **Given** an empty reply, **When** the person reads the failure, **Then** it says "the model sent no answer" and what to do.
 
 ---
 
@@ -106,5 +108,5 @@ This story is already on main (MG-2153). It is listed so the AC-2 test name has 
 
 ## Assumptions
 
-- "Its own failure type" means its own stable code (`response.empty`). The failure kind is MalformedResponse, so no new kind is needed in the key-ring and failover switches.
+- "Its own failure type" means its own stable code (`response.empty`). The failure counts as a malformed reply, so no new kind is needed for changing the key or the provider.
 - About 1.5 hours. No metric rows. No GUI part.

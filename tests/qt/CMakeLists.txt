@@ -845,7 +845,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-1369: the same window with "Wait as long as the provider asks" ticked; the wait comes from the headers.
     add_test(NAME backlog.cap_0083.ac01_window_waits_by_the_headers COMMAND mg_studio_tests test_mg4822_rate_limit_wait waitsByTheHeaders)
-    set_tests_properties(backlog.cap_0083.ac01_window_waits_by_the_headers PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(backlog.cap_0083.ac01_window_waits_by_the_headers PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     foreach(_shown "ac07_wait_shown_in_session;test_composer_session;pauseAfterRateLimitShown"
                    "ac08_wait_shown_in_action;test_mg4443_actions_reach_the_model;pauseIsShown"
@@ -999,7 +999,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-5374: the MGL window and the workbench name renamed or replaced parts before a plan changes the song (offscreen).
     add_test(NAME backlog.mg_5374.mgl_window COMMAND mg_studio_tests test_mgl_editor renamedPartInPreview)
     add_test(NAME backlog.mg_5374.workbench COMMAND mg_studio_tests test_composer_workbench renamedPartBeforeLoad)
-    set_tests_properties(backlog.mg_5374.mgl_window backlog.mg_5374.workbench PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(backlog.mg_5374.mgl_window backlog.mg_5374.workbench PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2791 (R8-518 AC-1): the wizard's Complexity and Creativity sliders change the song; 50/50 is byte-identical (offscreen).
     add_test(NAME backlog.r8_518.ac01 COMMAND mg_studio_tests test_wizard_dials)
@@ -2417,7 +2417,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4017 (CAP-0089 AC-4): Role settings store the input limit of one role and refuse a number out of range; "Cost and tokens" shows the
     # calls that passed their estimate (offscreen, songs in memory, a scripted mock).
     add_test(NAME backlog.cap_0089.ac04_studio_overrun_view COMMAND mg_studio_tests test_mg4017_studio_overrun_view)
-    set_tests_properties(backlog.cap_0089.ac04_studio_overrun_view PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(backlog.cap_0089.ac04_studio_overrun_view PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_NO_LIVE_CALLS=1")
     # MG-4735: every paid page of a window follows the same limits and draws on one count per window and way
     # (tests/gui/test_mg4735_one_count.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
@@ -2912,7 +2912,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _sd 0 _sd_name)
         list(GET _sd 1 _sd_slot)
         add_test(NAME backlog.mg_5220.${_sd_name} COMMAND mg_studio_tests test_branch_switch_song_text ${_sd_slot})
-        set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(backlog.mg_5220.${_sd_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4743: a song with a draft that can't be read opens at its accepted version and names the draft (offscreen; real song files that
@@ -2926,7 +2926,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _dd 0 _dd_name)
         list(GET _dd 1 _dd_slot)
         add_test(NAME backlog.mg_4743.${_dd_name} COMMAND mg_studio_tests test_damaged_draft_opens ${_dd_slot})
-        set_tests_properties(backlog.mg_4743.${_dd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(backlog.mg_4743.${_dd_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-5308: Promote draft names a main that changed after the window last showed it, and asks first (offscreen; no model).
@@ -2991,7 +2991,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4387: a text typed right before Pause or Save & close is stored by the press, also while the composer works (same file).
     add_test(NAME backlog.mg_4387.ac01_typed_during_a_run COMMAND mg_studio_tests test_run_controls_stop_sends typedDuringARun)
-    set_tests_properties(backlog.mg_4387.ac01_typed_during_a_run PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(backlog.mg_4387.ac01_typed_during_a_run PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-5022: a resumed run that ends early keeps the changes of the roles it had not reached (same file).
     foreach(_case "earlier_changes_stay;resumedRunKeepsEarlierChanges" "no_model_no_change;resumeWithoutItsModelChangesNothing"

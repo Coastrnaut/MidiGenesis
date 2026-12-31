@@ -10,29 +10,29 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 `ChargeBasis` (released, billed, booked), `chargeBasisName`, `chargeBasis`, `SpendGroup`, `SpendSplit` and `spendSplit` with their contract comments in a header of their own, include/midigenesis/workspace/spend_split.h
-- [ ] T003 `chargeBasis` and `spendSplit` in src/workspace/spend_split.cpp, by the rule of `attemptCharge` (data-model.md, table ChargeBasis); invariants "billed.knownCostMicros + booked.knownCostMicros == sumUsage(...).knownCostMicros" and "billed.attempts + booked.attempts + released == attempts.size()"
+- [x] T002 `ChargeBasis` (released, billed, booked), `chargeBasisName`, `chargeBasis`, `SpendGroup`, `SpendSplit` and `spendSplit` with their contract comments in a header of their own, include/midigenesis/workspace/spend_split.h
+- [x] T003 `chargeBasis` and `spendSplit` in src/workspace/spend_split.cpp, by the rule of `attemptCharge` (data-model.md, table ChargeBasis); invariants "billed.knownCostMicros + booked.knownCostMicros == sumUsage(...).knownCostMicros" and "billed.attempts + booked.attempts + released == attempts.size()"
 
 ## Phase 3: User Story 1 - see what was billed and what is only booked (P1)
 
 **Independent test**: `backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser`
 
-- [ ] T004 [US1] Add `SpendSplit split` to `CostTokenView` in include/midigenesis/workspace/cost_token_view.h; fill it in `costTokenView` (src/workspace/cost_token_view.cpp) from the same attempts snapshot as `totals`
-- [ ] T005 [US1] `totalsText` in src/workspace/cost_token_view.cpp per contracts/spend-split.md and research's sentences: "answered: about <B> by your prices (<n> requests); set aside for requests without a known cost: up to <W> (<m> requests); together <T> for this song" with "since this window opened" or "in this budget period"; requests to a local or compatible model server without a price are named apart. The open, uncertain and overrun notes and "The provider's bill is not known here." stay. tests/core_standalone/cost_token_view_check.cpp follows the new words
+- [x] T004 [US1] Add `SpendSplit split` to `CostTokenView` in include/midigenesis/workspace/cost_token_view.h; fill it in `costTokenView` (src/workspace/cost_token_view.cpp) from the same attempts snapshot as `totals`
+- [x] T005 [US1] `totalsText` in src/workspace/cost_token_view.cpp per contracts/spend-split.md and research's sentences: "answered: about <B> by your prices (<n> requests); set aside for requests without a known cost: up to <W> (<m> requests); together <T> for this song" with "since this window opened" or "in this budget period"; requests to a local or compatible model server without a price are named apart. The open, uncertain and overrun notes and "The provider's bill is not known here." stay. tests/core_standalone/cost_token_view_check.cpp follows the new words
 - [ ] T006 [US1] In `sessionJson` of src/cli/studio/studio_provider.cpp add `usage.billed` {attempts, cost_usd, unknown_cost_attempts} and `usage.booked` {attempts, worst_case_usd, unknown_cost_attempts} from `spendSplit(atts)`; keep `known_cost_usd` and every other field; name both objects in the `budget show` result schema text of the same file
-- [ ] T007 [US1] Add `billedAttempts`, `billedCostMicros`, `billedUnknown`, `bookedAttempts`, `bookedCostMicros`, `bookedUnknown` to `ActivityCost` in include/midigenesis/orchestration/ai_activity.h and copy them from `CostTokenView.split` in src/orchestration/ai_activity.cpp (`knownCostMicros` unchanged; `text()` uses the new `totalsText`)
+- [x] T007 [US1] Add `billedAttempts`, `billedCostMicros`, `billedUnknown`, `bookedAttempts`, `bookedCostMicros`, `bookedUnknown` to `ActivityCost` in include/midigenesis/orchestration/ai_activity.h and copy them from `CostTokenView.split` in src/orchestration/ai_activity.cpp (`knownCostMicros` unchanged; `text()` uses the new `totalsText`)
 - [ ] T008 [US1] New program tests/core_standalone/spend_split_check.cpp (mg_core + mg_studio_cli, MemoryWorkspaceStore, mock profile ids only, no provider): planted session with two completed attempts with reported cost (0.30, 0.20 USD), one open reservation (1.00), one uncertain (0.80), one completed without reported usage (0.40), one failed_unsent, one cancelled after dispatch; check `spendSplit`, `totalsText`, `budget show` JSON (through the studio CLI invocation on a planted song) and `ActivityCost` each equal an independent sum computed in the test; a planted combined-only display string must be rejected by the same separation check; read-only check (FR-007): the stored attempt rows are byte-identical before and after every display is read and the mock provider records zero sends; prints "spend_split_check: OK"
 
 ## Phase 4: User Story 2 - unknown amounts stay visible per group (P2)
 
 **Independent test**: same program, unknown-cost cases
 
-- [ ] T009 [US2] In `totalsText` (src/workspace/cost_token_view.cpp) add "(a lower bound: k attempts have an unknown cost)" after each group with unknown costs, and only after that group
+- [x] T009 [US2] In `totalsText` (src/workspace/cost_token_view.cpp) add "(a lower bound: k attempts have an unknown cost)" after each group with unknown costs, and only after that group
 - [ ] T010 [US2] Cases in tests/core_standalone/spend_split_check.cpp: a completed attempt with reported tokens and no price and no reservation cost is billed with unknown cost (billed marked lower bound, booked not); an open reservation with unknown cost marks only booked; an empty session gives zero and zero with no lower-bound note; old-route case: a session with only MG-485-era rows gives byte-identical `known_cost_usd` and combined totals; per-role cap rows and per-provider share rows equal their values without this feature (FR-010)
 
 ## Phase 5: Polish
 
-- [ ] T011 Register `spend_split_check` and `backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser` in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "spend_split_check: OK", TIMEOUT 300); add a row to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops it; add an honesty entry in tests/r6/end_user_paths/honesty-reasons.json if the test-honesty check asks for one
+- [x] T011 Register `spend_split_check` and `backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser` in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "spend_split_check: OK", TIMEOUT 300); add a row to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops it; add an honesty entry in tests/r6/end_user_paths/honesty-reasons.json if the test-honesty check asks for one
 - [ ] T012 Check that tests/resources/generated/reference/interfaces/interface-index.json needs no change (no new command or schema literal); run the interface-index check in -DMODE=check
 - [ ] T013 Build the needed targets, run the test regex above, fill plan Results in specs/1314-mg-1314-privacy-provider-spend-ledger-musician-present/plan.md, delete RESUME.md
 

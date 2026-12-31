@@ -37,7 +37,7 @@
 - [ ] T011 [P] `docs/cli/README.md`: the command, with what `unknown` means
 - [ ] T012 [P] The command's new words in closeout/night-new-texts.md; the owner's yes
 - [ ] T013 Build, run the regex of quickstart.md and name the log here (the runs t40 and t42 of 2026-12-31, closeout/reads-night-2.md section 35: green, before T018)
-- [ ] T014 Generated lists in a last commit of their own (cmake/regen_generated.cmake)
+- [x] T014 Generated lists in a last commit of their own (cmake/regen_generated.cmake)
 
 ## Dependencies
 
