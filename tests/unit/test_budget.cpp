@@ -88,6 +88,7 @@ private slots:
     void rateLimitThenSuccess();
     void nonRetryableAndSpendLimitAreNotRetried();
     void reportedUsageComesBeforeNotSent();
+    void codesOfClaudeCodeInOldRecords();
     void retryAfterAboveMaximumIsNotRetried();
     void retryNeedsBudget();
     void cancelDuringWait();
@@ -387,6 +388,27 @@ void TestBudget::reportedUsageComesBeforeNotSent() {
         QCOMPARE(a.chargedOutput, std::int64_t(reported ? 7 : 0));
         QVERIFY(a.cost.known && (a.cost.amount > 0) == reported);
     }
+}
+
+// MG-3020: the record of an older program holds the code only. After the start: seven codes that it took for refusals before sending,
+// every code that comes from either side, and one that nobody knows. The person's money and a second send hang on each of these.
+void TestBudget::codesOfClaudeCodeInOldRecords() {
+    for (const char* after : {"cli.max_turns", "cli.max_budget", "cli.isolation_void", "cli.api_key_source", "cli.model_swap", "cli.continued",
+                              "cli.output_too_large", "cli.usage_limit", "cli.cancelled", "cli.ended_now", "cli.a_code_of_tomorrow"})
+        QVERIFY2(cliEndedAfterStart(after), after);
+    for (const char* before : {"cli.start_failed", "cli.job_object", "cli.request_too_large", "cli.calls.cap", "cli.proof.budget_spent", "cli.settings.write",
+                               "cli.usage.weekly_stop", "cli.usage_stop", "cli.usage_unknown", "cli.binary_unreadable", "cli.version_changed", "consent.required",
+                               "budget.cancelled", ""})
+        QVERIFY2(!cliEndedAfterStart(before), before);
+    // The mark decides, whatever the code: the same code before the start and after it, and one that nobody knows.
+    for (const char* code : {"cli.max_turns", "cli.max_budget", "cli.isolation_void", "cli.api_key_source", "cli.model_swap", "cli.continued", "cli.output_too_large",
+                             "cli.a_code_of_tomorrow"})
+        for (const auto kind : {FailureKind::PolicyRefused, FailureKind::LimitExceeded, FailureKind::Offline, FailureKind::ConsentRequired}) {
+            auto f = makeFailure(kind, code, "planted");
+            QVERIFY2(failedBeforeSending(f), code);
+            f.requestLeft = true;
+            QVERIFY2(!failedBeforeSending(f), code);
+        }
 }
 
 void TestBudget::nonRetryableAndSpendLimitAreNotRetried() {

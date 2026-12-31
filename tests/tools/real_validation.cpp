@@ -1825,10 +1825,11 @@ private:
     static bool startsWithAny(const std::string& key, const std::vector<std::string>& starts) {
         return std::any_of(starts.begin(), starts.end(), [&](const std::string& s) { return key.rfind(s, 0) == 0; });
     }
-    // MG-3020: older programs wrote "before_sending" for these codes of Claude Code, which come after it has run. (cli.api_key_source
-    // has two sources; its request is held back, since sending it twice is the worse mistake.)
-    static bool ranAllTheSame(const std::string& code) {
-        return code == "cli.max_turns" || code == "cli.max_budget" || code == "cli.isolation_void" || code == "cli.api_key_source" || code == "cli.model_swap";
+    // MG-3020: a line of today says whether the request left. An older program judged by the kind of the failure and wrote
+    // "before_sending" also where Claude Code had run; there the code decides, and one that isn't known counts as sent.
+    static bool nothingLeft(const Json& failed) {
+        if (failed["request_left"].isBool()) return !failed["request_left"].asBool();
+        return failed["before_sending"].asBool() && !ai::cliEndedAfterStart(failed["code"].asString());
     }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
@@ -1849,7 +1850,7 @@ private:
         }
         // never sent (refused before sending), or a local request whose failure was received (HTTP status): the
         // outcome is known and nothing was answered, so it is not an uncertain request
-        else if (ev == "failed" && ((o["before_sending"].asBool() && !ranAllTheSame(o["code"].asString())) || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
+        else if (ev == "failed" && (nothingLeft(o) || (o["provider"].asString() == "local" && o["http_status"].asInt() > 0)))
             dispatched.erase(o["key"].asString());
     }
     // A cut-off line may be the dispatch line of a request that was sent. Its fields are written in the order event,
@@ -2004,6 +2005,7 @@ public:
             f["code"] = r.failure.code;
             f["http_status"] = r.failure.httpStatus;
             f["before_sending"] = ai::failedBeforeSending(r.failure);
+            f["request_left"] = !ai::failedBeforeSending(r.failure);  // MG-3020: marks a line whose writer knew it
             f["utc"] = nowUtc();
             recordLine(cp_->path, f);
         }

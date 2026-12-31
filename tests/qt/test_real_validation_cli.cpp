@@ -964,7 +964,9 @@ void TestRealValidationCli::aRefusedAnswerIsNeverSentAgain() {
         QByteArray text = readAll(cp);
         QVERIFY(!text.contains("\"before_sending\":true"));
         if (!loop) QVERIFY(text.contains("\"before_sending\":false"));
-        text.replace("\"before_sending\":false", "\"before_sending\":true");
+        if (!loop) QVERIFY(text.contains("\"request_left\":true"));
+        text.replace("\"before_sending\":false", "\"before_sending\":true").replace("\"request_left\":true,", "").replace(",\"request_left\":true", "");
+        QVERIFY(!text.contains("request_left"));
         QFile f(older);
         QVERIFY(f.open(QIODevice::WriteOnly) && f.write(text) == text.size());
         f.close();
@@ -979,6 +981,28 @@ void TestRealValidationCli::aRefusedAnswerIsNeverSentAgain() {
                 if (w["event"].asString() == "uncertain_not_resent") held.insert(key);
             }
             QVERIFY2(held == sent, qPrintable(from));
+        }
+        if (loop) continue;
+        // 3. a line of an older program with each code that comes after the start, one that nobody knows and one from before the start
+        for (const char* code : {"cli.max_turns", "cli.max_budget", "cli.isolation_void", "cli.api_key_source", "cli.continued", "cli.output_too_large",
+                                 "cli.a_code_of_tomorrow", "cli.request_too_large"}) {
+            const bool free = std::string(code) == "cli.request_too_large";
+            const QString one = path(QStringLiteral("old-line-") + code + ".jsonl"), out = path(QStringLiteral("old-line-") + code);
+            QByteArray lines = text;
+            QVERIFY(lines.contains("\"cli.model_swap\""));
+            lines.replace("\"cli.model_swap\"", QByteArray("\"") + code + "\"");
+            QFile o(one);
+            QVERIFY(o.open(QIODevice::WriteOnly) && o.write(lines) == lines.size());
+            o.close();
+            run("fullsong", args(out, one));
+            std::set<std::string> again, held;
+            for (const auto& w : readLines(QDir(out).filePath("wire.jsonl"))) {
+                const std::string key = w["request_key"].asString();
+                if (w["event"].asString() == "dispatch" && sent.count(key)) again.insert(key);
+                if (w["event"].asString() == "uncertain_not_resent") held.insert(key);
+            }
+            QVERIFY2(again == (free ? sent : std::set<std::string>{}), code);
+            QVERIFY2(held == (free ? std::set<std::string>{} : sent), code);
         }
     }
 }

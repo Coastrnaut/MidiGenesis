@@ -159,6 +159,49 @@ private slots:
         QVERIFY(failedBeforeSending(r.failure));
         QVERIFY(!QFileInfo::exists(tmp.filePath("r.json")));
     }
+    // Every recorded ending of Claude Code: the send's own look at the start and the mark in its failure say the same. A new way to
+    // end that forgets the mark fails here. The program's end by a time limit, by its size or by the person is among them.
+    void everyEndingAfterTheStartIsMarked() {
+        const QStringList endings = QDir(QStringLiteral(MG_CLAUDE_CLI_FIXTURES)).entryList({"*.jsonl"}, QDir::Files);
+        QVERIFY(endings.size() > 40);
+        int failed = 0;
+        for (const QString& name : endings) {
+            QTemporaryDir tmp;
+            ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), name.toUtf8().constData()));
+            const StructuredResponse r = p.send(single());
+            QVERIFY2(p.lastStarted(), qPrintable(name));
+            if (r.ok) continue;
+            ++failed;
+            QVERIFY2(r.failure.requestLeft && !failedBeforeSending(r.failure), qPrintable(name));
+        }
+        QVERIFY(failed > 15);
+        QTemporaryDir tmp;
+        ClaudeCodeCliConfig slow = fakeCli(tmp.filePath("slow.json"), "truncated.jsonl");
+        slow.run.extraEnv["FAKE_CLAUDE_MODE"] = "hang";
+        slow.run.timeoutMs = 1500;
+        ClaudeCodeCliProvider late(slow);
+        const StructuredResponse t = late.send(single());
+        QCOMPARE(QString::fromStdString(t.failure.code), QString("cli.timeout"));
+        QVERIFY(t.failure.requestLeft);
+        slow.run.timeoutMs = 20000;
+        slow.run.extraEnv["FAKE_CLAUDE_RECORD"] = tmp.filePath("stopped.json").toStdString();
+        ClaudeCodeCliProvider stopped(slow);
+        std::thread person([&] {
+            for (int i = 0; i < 400 && !QFileInfo::exists(tmp.filePath("stopped.json")); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            stopped.cancel();
+        });
+        const StructuredResponse c = stopped.send(single());
+        person.join();
+        QCOMPARE(QString::fromStdString(c.failure.code), QString("cli.cancelled"));
+        QVERIFY(c.failure.requestLeft);
+        // A program that can't be started: nothing left.
+        ClaudeCodeCliConfig none = fakeCli(tmp.filePath("none.json"));
+        none.run.program = tmp.filePath("no-such-program.exe");
+        ClaudeCodeCliProvider absent(none);
+        const StructuredResponse n = absent.send(single());
+        QVERIFY(!n.ok && !absent.lastStarted() && !n.failure.requestLeft);
+        QVERIFY2(failedBeforeSending(n.failure), n.failure.code.c_str());
+    }
     void voidCellMarked() {
         QTemporaryDir tmp;
         ClaudeCodeCliProvider p(fakeCli(tmp.filePath("r.json"), "void_tools.jsonl"));

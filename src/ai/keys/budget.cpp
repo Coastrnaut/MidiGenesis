@@ -635,6 +635,22 @@ bool failedBeforeSending(const ProviderFailure& f) {
     }
 }
 
+bool cliEndedAfterStart(const std::string& code) {
+    if (code.rfind("cli.", 0) != 0) return false;
+    // Refusals of this program: nothing was started, or it was ended before it got the request (cli.job_object).
+    static const std::set<std::string> before = {
+        "cli.answer_folder_unwritable", "cli.api_key_env",       "cli.bare_refused",       "cli.binary_unreadable",    "cli.busy",
+        "cli.cwd_in_repo",              "cli.effort_invalid",    "cli.flag_forbidden",     "cli.flags_missing",        "cli.job_object",
+        "cli.max_turns_invalid",        "cli.model_invalid",     "cli.model_missing",      "cli.not_connected",        "cli.preview_mismatch",
+        "cli.prompt_too_long",          "cli.request_too_large", "cli.start_failed",       "cli.stopped",              "cli.tool_name_invalid", "cli.unsupported_request",
+        "cli.usage_stop",               "cli.usage_unknown",     "cli.version_changed",    "cli.version_unreadable",
+    };
+    if (before.count(code)) return false;
+    for (const char* group : {"cli.calls.", "cli.proof.", "cli.settings.", "cli.usage."})  // "cli.usage_limit" is no part of the last one
+        if (code.rfind(group, 0) == 0) return false;
+    return true;
+}
+
 bool noAnswerFromModel(const ProviderFailure& f) {
     switch (f.kind) {
         case FailureKind::None:

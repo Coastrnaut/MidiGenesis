@@ -479,6 +479,10 @@ private:
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,
 // validation, budget, cancellation before sending). Conservative: anything else counts as sent.
 bool failedBeforeSending(const ProviderFailure& f);
+// MG-3020: whether Claude Code may have run before it ended with this code. Only for a record of an older program, which holds the
+// code but not whether the program ran; everything else asks ProviderFailure::requestLeft. A code of Claude Code (cli.*) that isn't
+// known to come before the start counts as "may have run", also one that can come from either side; other codes answer false.
+bool cliEndedAfterStart(const std::string& code);
 // MG-4765: the model could not be asked or refused to work at all (no price, no key, not offered, a limit, no connection), so there
 // is no answer of it. False for a stop by the person, for an answer that can't be used and for a text that is too long to send.
 bool noAnswerFromModel(const ProviderFailure& f);

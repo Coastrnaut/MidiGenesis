@@ -61,7 +61,9 @@ Decided with documented defaults under the standing rule for autonomous work (no
   its window could read never attempted, and a restart sent it again. It now counts as sent, is written with its usage or with "not
   reported", and is never sent again by itself (FR-002, FR-009).
 - Q: Is a list of such codes kept? → A: No. `cli.api_key_source` comes before the start as well as after it, so the fact that the program ran decides.
-  Only for the checkpoints of older programs, which recorded no such fact, are five codes named; their requests are held back.
+  The run tool's checkpoint now records it with every failed request. Only for the lines of older programs, which don't, does the code decide:
+  those known to come before the start count as not sent, and every other one of Claude Code, a new one too, counts as may have been sent
+  and isn't sent again (contracts/claude-code-endings.md, with every place that starts Claude Code and every code).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,7 +130,7 @@ number of windows.
 - **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields and one correction: the class of a window whose request left before a stop refused the next one is `stopped_after_sending`, no longer `not_sent`; writing them contacts no provider.
 - **FR-007** (AC-1..AC-5): `midigenesis_ws compose --json` and the song tool MUST return the state of every window with its source or, when not sent, the reason, made by the function that writes the record. The song tool MUST take the command's time limit (`time_limit_seconds`, 1 to 604800), so that both can be stopped by it.
 - **FR-008** (AC-1..AC-5): The plain text of the command MUST give the three counts and one line with the reason for each window that is not accepted; accepted windows only as a count. The parts that a stop left out are listed once, under the stop.
-- **FR-009** (AC-1..AC-5): The run tool MUST NOT send a request again by itself when the program that sends it had started, MUST keep such a request in its log, and MUST write its usage or name it as not reported.
+- **FR-009** (AC-1..AC-5): The run tool MUST NOT send a request again by itself when the program that sends it had started, MUST keep such a request in its log, and MUST write its usage or name it as not reported. The line of a failed request MUST say whether the request left. Where an older line doesn't, a request to Claude Code MUST count as sent unless its code is known to come before the start.
 
 ### Key Entities
 
@@ -146,7 +148,8 @@ number of windows.
 - **SC-005**: In an offline compose stopped by its time limit, exactly the windows of the time stop's list are never attempted, in the list and in the lines (test `backlog.mg_3020.ac01_time_stop_names_unwritten_parts`).
 - **SC-006**: The real command and the song tool, stopped by the time limit, show this to a person; the test reads the text. An unsent window shown as attempted makes it fail.
 - **SC-007**: In a compose whose budget ends after one request, the window of that request is attempted and every other one never attempted, without a request log (test `backlog.mg_3020.sent_parts_never_read_as_unsent`); a planted window of which nothing is known reads unknown in the list and in the text (test `backlog.mg_3020.ac01_window_states_with_response`).
-- **SC-008**: In a run on the stand-in of Claude Code that answers with another model, every request that was sent is in the request log and has one line in the usage file, its window reads attempted, and a restart sends none of them again, also over a checkpoint that an older program wrote (test `aRefusedAnswerIsNeverSentAgain` of `test_real_validation_cli`).
+- **SC-008**: In a run on the stand-in of Claude Code that answers with another model, every request that was sent is in the request log and has one line in the usage file, its window reads attempted, and a restart sends none of them again, also over a checkpoint that an older program wrote, with each code that such a program took for a refusal before sending and with one that nobody knows (test `aRefusedAnswerIsNeverSentAgain` of `test_real_validation_cli`).
+- **SC-009**: After every recorded ending of Claude Code, its time limit and the person's stop, the request counts as sent; when the program can't be started, it doesn't (test `everyEndingAfterTheStartIsMarked` of `test_claude_cli_provider`). A place that starts Claude Code and forgets this makes the test of that place fail.
 
 ## Assumptions
 

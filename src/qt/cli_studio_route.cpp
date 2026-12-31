@@ -968,19 +968,23 @@ NetworkHold networkHoldFrom(QSettings& s) {
 }
 
 ProviderFailure offlineStopped(bool started, NetworkHold by) {
-    return makeFailure(FailureKind::Offline, holdCode(by),
-                       started ? holdChosen(by) + " while Claude Code ran, so the program was stopped before its whole answer came; the "
-                                                  "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
-                               : holdChosen(by) + " before Claude Code started; nothing was sent");
+    ProviderFailure f = makeFailure(FailureKind::Offline, holdCode(by),
+                                    started ? holdChosen(by) + " while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                                               "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                                            : holdChosen(by) + " before Claude Code started; nothing was sent");
+    f.requestLeft = started;  // MG-3020
+    return f;
 }
 
 namespace {
 // MG-4353: as offlineStopped(), for a consent that was taken back.
 ProviderFailure withdrawalStopped(bool started) {
-    return makeFailure(FailureKind::ConsentRequired, "consent.revoked",
-                       started ? "the consent was withdrawn while Claude Code ran, so the program was stopped before its whole answer came; the "
-                                 "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
-                               : "the consent was withdrawn before Claude Code started; nothing was sent");
+    ProviderFailure f = makeFailure(FailureKind::ConsentRequired, "consent.revoked",
+                                    started ? "the consent was withdrawn while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                              "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                                            : "the consent was withdrawn before Claude Code started; nothing was sent");
+    f.requestLeft = started;  // MG-3020
+    return f;
 }
 }  // namespace
 
