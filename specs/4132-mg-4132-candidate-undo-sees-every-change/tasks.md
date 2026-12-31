@@ -91,6 +91,6 @@ MVP: US1 (no work lost on Undo). US2 and US3 follow in the same build.
 - [ ] T038 [US4] EditAutosave::setKeepWhenStale and takeBackLast (include/midigenesis/workspace/autosave.h, src/workspace/autosave.cpp), StudioDocument::stepHistory and takeBackLastEdit (src/gui/document.cpp, src/gui/document.h), per FR-007
 - [ ] T039 Planted faults P24 (Undo as the first click runs the ordinary save) and P25 (all waiting edits go) in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265-2.patch, which replaces planted-4132-4265.patch; each makes its tests fail; recorded in research.md R11, per SC-008
 - [ ] T040 docs/guides/professional.md, "Versions and branches": what happens to an edit when its save is refused or fails, and when it can be lost, per FR-007
-- [ ] T041 The limits that stay are named with their owner in spec.md: logging off and shutting down (MG-4370), a song opened on a full disk (MG-4349); checked against docs/guides/professional.md by reading, per FR-007
+- [ ] T041 (as built: MG-4370 and MG-4349 have removed both limits; spec.md says so since 2026-12-30, as docs/guides/professional.md does) The limits that stay are named with their owner in spec.md: logging off and shutting down (MG-4370), a song opened on a full disk (MG-4349); checked against docs/guides/professional.md by reading, per FR-007
 
 Order: T036, T037 -> T038 -> T039 -> T034, T035 (the joint build and run). T040 and T041 are texts and wait for nothing.
