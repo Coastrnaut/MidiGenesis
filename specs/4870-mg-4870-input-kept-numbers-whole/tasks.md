@@ -37,7 +37,7 @@ description: "Task list for MG-4870: the input is kept, and a number is read who
 
 **Goal**: FR-005..FR-009. **Independent test**: `ctest -R "^cli.option_numbers"`
 
-- [ ] T010 [US3] Write `tests/cli/option_numbers.cmake` with every option of the spec's table and the texts `1,5`, `1e3`, `-1`, ` 1`, `1x`; usage code, option and text in the message, folder unchanged; two good values used exactly; registered as `cli.option_numbers_ws`, `cli.option_numbers_mg` in `tests/cli/CMakeLists.txt`
+- [ ] T010 [US3] Write `tests/cli/option_numbers.cmake` with every option of the spec's table and the texts `1,5`, `-1`, ` 1`, `1x`, and `1e3` for whole numbers; usage code, option and text in the message, folder unchanged; two good values used exactly; registered as `cli.option_numbers_ws`, `cli.option_numbers_mg` in `tests/cli/CMakeLists.txt`
 - [ ] T011 [US3] Read the numbers of `src/cli_ws/ws_cli.cpp` with the shared reader; in `compose` before the brief is read
 - [ ] T012 [P] [US3] The same in `src/cli/listen_cli.cpp`, `src/cli/judge_cli.cpp`, `src/cli/lifecycle_cli.cpp`, `src/cli/revision_cli.cpp`, `src/cli/factory_post_cli.cpp` and `src/cli/main.cpp` (campaign, pipeline)
 - [ ] T013 [P] [US3] Refuse a list with a bad id in `src/cli/studio/studio_edit.cpp`

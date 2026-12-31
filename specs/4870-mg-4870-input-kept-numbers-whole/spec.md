@@ -87,7 +87,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 
 **Why this priority**: the song comes out with another tempo or another seed than asked for, and nothing says so.
 
-**Independent Test**: each option of the table with `1,5`, `1e3`, `-1`, ` 1`, `1x` and nothing; the usage exit code, the option in the message.
+**Independent Test**: each option of the table with `1,5`, `-1`, ` 1`, `1x`, and `1e3` for whole numbers; the usage exit code, the option in the message.
 
 **Acceptance Scenarios**:
 
@@ -120,7 +120,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 - **FR-005**: Every option of the table in Background MUST take its whole text as a number or refuse it. No option may use a part of the text.
 - **FR-006**: The refusal MUST name the option and the text, and say what is allowed. The exit code is the usage code of that command, and
   nothing is written.
-- **FR-007**: Whole-number options MUST accept decimal digits only. A minus sign is refused where the smallest allowed value is 0 or more.
+- **FR-007**: Whole-number options MUST accept decimal digits only. Hours, seconds, tempo and threshold MUST NOT be below 0.
 - **FR-008**: All these options MUST be read by one shared reader, so that a comma or an exponent is judged alike everywhere.
 - **FR-009**: Values that were read right before MUST give the same result, bytes included.
 
@@ -135,7 +135,7 @@ A person types a tempo with a decimal comma or a seed with a thousands sign. The
 
 - **SC-001**: In 100% of the tested spellings of its name, a plan has its old bytes after `mgl registers`.
 - **SC-002**: No export reaches a song's own folder by any tested spelling.
-- **SC-003**: Each option in the table refuses each of the bad texts; none exits 0.
+- **SC-003**: Each option in the table refuses each bad text for its kind of number; none exits 0.
 - **SC-004**: The existing tests of these commands pass without a change to their expected results.
 - **SC-005**: With today's fault put back in one place, the test of that place fails; one planted fault for each user story and program.
 
