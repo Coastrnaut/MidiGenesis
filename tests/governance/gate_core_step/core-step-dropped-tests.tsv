@@ -2042,6 +2042,9 @@ mcp.mg4285.late_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.lost_answers	same test, same sources, runs in test-release	yes
 mcp.mg4285.stored_merge	same test, same sources, runs in test-release	yes
 mcp.mg4292.muted_part	same test, same sources, runs in test-release	yes
+mcp.mg4736.current_proposal_commits	same test, same sources, runs in test-release	yes
+mcp.mg4736.older_proposal_refused	same test, same sources, runs in test-release	yes
+mcp.mg4736.proposed_again_commits	same test, same sources, runs in test-release	yes
 mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes
