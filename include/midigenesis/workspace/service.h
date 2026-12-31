@@ -431,6 +431,16 @@ public:
     std::optional<StoredHere> lastStoredHere(const BranchId& branch) const;
     bool storedAnythingHere() const;
     void forgetStoredHere();
+    // The notes behind the three calls above, to be shared: a service that works for this one on another thread and on a store
+    // of its own (the studio's album loop) notes its versions here from then on, so they are versions of this window too.
+    struct StoredHereNotes {
+        std::mutex m;
+        std::map<std::string, StoredHere> byBranch;
+    };
+    std::shared_ptr<StoredHereNotes> storedHereNotes() const { return storedHere_; }
+    void noteStoredIn(std::shared_ptr<StoredHereNotes> notes) {
+        if (notes) storedHere_ = std::move(notes);
+    }
 
 private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
@@ -455,10 +465,6 @@ private:
     IdGenerator* ids_;
     Clock clock_;
     WorkspaceRecord info_;
-    struct StoredHereNotes {
-        std::mutex m;
-        std::map<std::string, StoredHere> byBranch;
-    };
     std::shared_ptr<StoredHereNotes> storedHere_ = std::make_shared<StoredHereNotes>();
 };
 
