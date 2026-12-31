@@ -647,7 +647,9 @@ int cmdValidate(Ctx& c, const Args& a) {
         chain.status = "unreadable";
         problems.push_back(audits.error().code + ": " + audits.error().message);
     } else {
-        chain = verifyAuditChain(audits.value());
+        AuditBuilds none;  // MG-4643: the build records are witnesses; none could be read
+        none.damaged = 1;
+        chain = verifyAuditChain(audits.value(), builds.ok() ? builds.value() : none);
         if (chain.status == "broken")
             problems.push_back("audit_chain_broken: provider audit row " + std::to_string(chain.brokenAt) + ": " + chain.reason);
     }
@@ -727,6 +729,10 @@ int cmdValidate(Ctx& c, const Args& a) {
             c.out << "audit chain: broken at row " << chain.brokenAt << " (" << chain.reason << ")\n";
         else if (chain.status == "intact")
             c.out << "audit chain: intact, " << chain.chained << " chained rows, " << chain.unchained << " unchained rows\n";
+        else if (chain.status == "unchecked")  // MG-4643
+            c.out << "audit chain: unchecked, " << chain.unchained << (chain.unchained == 1 ? " row" : " rows") << " from an older version\n";
+        else if (chain.status == "incomplete")
+            c.out << "audit chain: not fully checked, because the build records of AI exchanges can't all be read\n";
         else
             c.out << "audit chain: " << chain.status << "\n";
         for (const auto& [name, rows] : rowsPerBuild) c.out << "audit rows written by " << name << ": " << rows << "\n";
