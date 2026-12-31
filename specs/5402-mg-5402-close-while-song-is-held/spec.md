@@ -86,7 +86,7 @@ While a question of the close is open, automatic saves try only briefly, so the 
 - **FR-007**: An open AI session without a running or queued step that a close has to mark MUST NOT be written at closing. One that has such a step MUST be marked as interrupted, as today.
 - **FR-008**: The questions, their buttons, their words and what they list MUST stay as they are. No new text is shown.
 - **FR-009**: The close MUST send nothing to a provider and MUST write nothing to a log or file that it does not write today, except for FR-010.
-- **FR-010**: Edits that wait for their save while a question of the close is open MUST lie in the file of the kept edits (MG-4370) from the moment the question opens, or from the moment their save is put off. The file MUST go when the edits are stored or the person gives them up. When the program is ended meanwhile, the edits are offered at the next opening, with MG-4370's words.
+- **FR-010**: Edits that wait for their save while a question of the close is open MUST lie in the file of the kept edits (MG-4370) from the moment the question opens, or from the moment their save is put off. The file MUST go when the edits are stored or the person gives them up. When the program is ended meanwhile, the edits are offered at the next opening, with MG-4370's words. After a normal close no such file is left, and the next start offers nothing to recover.
 
 ### Key Entities
 

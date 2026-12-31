@@ -12,6 +12,8 @@
 //                               song is free both are stored without the person's help, and the file goes
 //   automaticSaveComesLaterOnTheWindowsThread   the same with the edit stored on the window's thread
 //   waitingEditIsKeptAtOnce     an edit that isn't due yet when a question opens is in that file from the first moment
+//   normalCloseLeavesNoFile     that file is there while the question is open; after the close it is gone, and the next start of
+//                               the studio asks nothing and has nothing to recover
 //   arrivingAnswerKeepsItsWait  an answer that arrives while a question is open waits 5000 ms as always
 #include "mg_test_main.h"
 #include <QAction>
@@ -46,6 +48,7 @@
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/kept_edits.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -147,7 +150,7 @@ struct Studio {
     std::vector<Write> writes;
     std::function<void()> onBusy;  // after a write that gave up
     std::unique_ptr<MainWindow> window;
-    explicit Studio(const QString& song, int checkpointMs = 60000, int debounceMs = 500) {
+    explicit Studio(const QString& song, int checkpointMs = 60000, int debounceMs = 500, bool asksAtTheStart = false) {
         MainWindow::Options o;
         o.settingsFile = files.filePath("settings.ini");
         o.journalPath = files.filePath("recovery.mgj");
@@ -157,6 +160,7 @@ struct Studio {
         o.checkpointIntervalMs = checkpointMs;
         o.audioDevice = false;
         o.workspaceDir = song;
+        o.workspaceRecoveryPrompt = asksAtTheStart;
         window = std::make_unique<MainWindow>(o);
         window->show();
         auto* store = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc().workspaceService()->store());
@@ -329,6 +333,7 @@ private slots:
     void automaticSaveComesLater();
     void automaticSaveComesLaterOnTheWindowsThread();
     void waitingEditIsKeptAtOnce();
+    void normalCloseLeavesNoFile();
     void arrivingAnswerKeepsItsWait();
 
 private:
@@ -400,6 +405,7 @@ void TestMg5402CloseHeldSong::shortHoldSavesAll() {
         QVERIFY(st.window->close());
         QCOMPARE(none.questions.size(), std::size_t(0));
     }
+    QCOMPARE(keptEdits(song), kNoFile);
     QCOMPARE(listedOnReopening(song), open);
     StudioDocument again;
     QVERIFY(again.attachWorkspace(song).ok());
@@ -546,6 +552,47 @@ void TestMg5402CloseHeldSong::waitingEditIsKeptAtOnce() {
     QCOMPARE(keptEdits(song), kNoFile);
     model->allowed = 1000;
     waitIdle(st.session());
+}
+
+void TestMg5402CloseHeldSong::normalCloseLeavesNoFile() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    {
+        Studio st(song, 60000, 2000);
+        std::unique_ptr<Hold> hold;
+        std::shared_ptr<StandIn> model;
+        answerNotSaved(st, song, hold, model);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(personEdits(st));
+        Answers answers(st, {QStringLiteral("Discard the answer")});
+        QString kept;
+        answers.beforePress = [&] {
+            kept = keptEdits(song);
+            hold->release();
+        };
+        QVERIFY(st.window->close());
+        QCOMPARE(answers.questions.size(), std::size_t(1));
+        QVERIFY2(kept.contains(QStringLiteral("Edited by the person")), qPrintable(kept.left(300)));
+        QCOMPARE(keptEdits(song), kNoFile);
+    }
+    QStringList asked;  // boxes of the next start, all answered with Escape
+    QMessageBox* last = nullptr;
+    QTimer person;
+    person.setInterval(20);
+    QObject::connect(&person, &QTimer::timeout, [&] {
+        auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (!box || !box->isVisible() || box == last) return;
+        last = box;
+        asked << box->text();
+        QTest::keyClick(box, Qt::Key_Escape);
+    });
+    person.start();
+    Studio next(song, 60000, 500, true);
+    QCoreApplication::processEvents();
+    QVERIFY2(asked.isEmpty(), qPrintable(asked.join(QStringLiteral(" | "))));
+    QVERIFY(next.doc().keptEdits().isEmpty());
+    QVERIFY(next.doc().recoveryScan() && next.doc().recoveryScan()->condition == ws::SessionCondition::Clean);
+    QCOMPARE(QString::fromStdString(next.doc().comp().title), QStringLiteral("Edited by the person"));
 }
 
 void TestMg5402CloseHeldSong::arrivingAnswerKeepsItsWait() {
