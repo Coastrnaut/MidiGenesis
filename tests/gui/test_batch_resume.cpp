@@ -594,6 +594,44 @@ private slots:
         QVERIFY(s.canCollect());
     }
 
+    // MG-4316 amendment 001: another key was stored under the name of the account that sent the batch.
+    void replacedKeyMayBeAnotherAccount() {
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace"), settings = dir.filePath("settings.ini");
+        const char* other = "test-key-not-real-0000-other-account";
+        MockHttpServer server;
+        Session s(server, song, std::make_shared<MemoryStore>(), settings);
+        s.ready();
+        QVERIFY2(s.send().contains("Sent once"), qPrintable(s.note()));
+        QVERIFY(s.window->models()->saveApiKey(other));
+        const MockHttpServer::Reply unknown{404, "Not Found", R"({"type":"error","error":{"type":"not_found_error","message":"no such batch"}})", {}};
+        for (const char* button : {"studioBatchStop", "studioBatchCollect"}) {
+            server.script = {unknown, unknown};
+            const QString said = s.press(button);
+            QVERIFY2(said.contains("may be another one than the key that sent it, so the batch may belong to another account"), qPrintable(said));
+            QVERIFY(!said.contains(other) && s.canCollect() && onlyRecord(song).contains(stateText("submitted")));
+            // While the provider knows the batch, there is no such sign.
+            server.script = {{200, "OK", kCanceling, {}}, {200, "OK", kCanceling, {}}};
+            QVERIFY2(!s.press(button).contains("another account"), qPrintable(s.note()));
+        }
+        for (const char* key : {kKey, other}) QVERIFY(!bytesOf(settings).contains(key));
+    }
+
+    // MG-4316: the account can't be noted, so the batch does not leave.
+    void batchWithoutItsAccountIsNotSent() {
+        QTemporaryDir dir;
+        const QString settings = dir.filePath("settings.ini");
+        MockHttpServer server;
+        Session s(server, dir.filePath("song.mgworkspace"), std::make_shared<MemoryStore>(), settings);
+        s.ready();
+        s.press("studioBatchOffer");
+        QVERIFY(QFile::setPermissions(settings, QFileDevice::ReadOwner));
+        const QString said = s.press("studioBatchSend");
+        QVERIFY(QFile::setPermissions(settings, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+        QVERIFY2(said.contains("the batch record could not be saved; nothing was sent"), qPrintable(said));
+        QCOMPARE(posts(server), 0);
+    }
+
     // The note can't be written: the batch does not leave.
     void sessionKeyBatchWithoutANoteIsNotSent() {
         QTemporaryDir dir;

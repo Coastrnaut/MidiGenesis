@@ -678,7 +678,10 @@ ProviderStudio::OpenBatchRoute ProviderStudio::openBatchRoute(const std::string&
 }
 
 QString ProviderStudio::batchAccountText(const OpenBatchRoute& used, const mg::ai::BatchCollected& c) const {
-    if (used.accountKnown) return QString();
+    if (used.accountKnown)  // amendment 001: a name says nothing about the key behind it, except for the session's key, which has a number
+        return c.notFound && used.sessionKey == 0
+                   ? tr(" The key that is used now for %1 may be another one than the key that sent it, so the batch may belong to another account.").arg(used.account)
+                   : QString();
     return tr(" It is not known which account sent this batch; %1 was used.").arg(used.account) +
            (c.notFound ? tr(" It may belong to another account.") : QString());
 }
