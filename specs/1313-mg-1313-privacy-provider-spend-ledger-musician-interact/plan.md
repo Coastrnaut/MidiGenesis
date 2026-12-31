@@ -65,7 +65,7 @@ New in this feature, for the owner: "Offline by the saved settings: %1."; the fo
 sent. The run can start without the AI."; "Offline: every role of this run is offline by its saved settings; nothing is sent."; "%1: nothing is saved for this role. It follows the run."; "A new run takes these settings."; the paragraph in the
 guide.
 
-Not built, for the owner (FR-009): "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it."
+Built on 2026-12-31 in research's words, for the owner to read (FR-009): "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it."
 
 ## Project Structure
 

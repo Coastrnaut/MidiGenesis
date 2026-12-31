@@ -70,7 +70,7 @@ struct RoleRunLimit {
     std::string reason;    // kRoleOffline...; empty when not offline
     int maxRequests = -1;  // requests of the role in this run; -1 = nothing saved
     int maxOutputTokens = 0;  // of one answer; 0 = the role's own first value
-    std::string savedModel, runModel;  // only with kRoleOfflineOtherModel
+    std::string savedModel = {}, runModel = {};  // only with kRoleOfflineOtherModel
     bool operator==(const RoleRunLimit&) const = default;
 };
 inline constexpr const char* kRoleOfflineSet = "set_offline";      // saved as offline

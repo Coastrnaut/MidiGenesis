@@ -21,6 +21,8 @@
 - [ ] T004 [US1] Test in tests/gui/test_ai_song_flow_roles.cpp: the same from "Compose with AI steps", with a role that is set to another model [planted: the model of the connection not handed over, and the role treated as equal]
   (FR-001)
 - [ ] T005 [US1] Test in tests/gui/test_role_tool_option.cpp: unreadable settings: no request, a message; all roles offline: no consent question [planted: an error read as "nothing saved"] (FR-003)
+- [ ] T005a [US1] Test in tests/gui/test_role_tool_option.cpp and tests/orchestration/role_run_limits_check.cpp: only another model than the saved one: no consent question, no request, both models named [planted: `other_ai` for every
+  other AI] (FR-009)
 - [ ] T006 [US1] Test in tests/gui/test_role_config_panel.cpp: the line for a role without saved settings, gone after saving, and the line "A new run takes these settings." [planted: the first line left out] (FR-008)
 - [ ] T007 [US1] `roleLimits` in include/midigenesis/orchestration/coordinator.h; `runLimitsFor` in src/orchestration/roles/role_configuration.cpp; use in `contextFor` and `fairCallShare` of src/orchestration/coordinator.cpp
 - [ ] T008 [US1] Stored settings with error into the panel in src/gui/mainwindow.cpp; kind, address and model of the connection in src/gui/ai_song_flow.cpp; plan line and message in src/gui/composer_session.cpp;

@@ -110,6 +110,7 @@ private slots:
     void handedOffRoleSendsNothing();
     void unreadableSettingsStopTheRun();
     void allRolesOfflineAskNothing();
+    void anotherModelAsksNothing();
 };
 
 void TestRoleToolOption::toolsOffIsItsOwnArm() {
@@ -311,6 +312,48 @@ void TestRoleToolOption::allRolesOfflineAskNothing() {
     QCOMPARE(asked, 0);
     QCOMPARE(svc->providerModeText(), QStringLiteral("offline"));
     QVERIFY2(svc->roleNotice().contains(QStringLiteral("(set to offline)")), qPrintable(svc->roleNotice()));
+}
+
+// MG-1313 FR-009: the only role that would ask is saved for another model: no consent question, nothing sent, both models named.
+void TestRoleToolOption::anotherModelAsksNothing() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    const auto before = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "model-a", {});
+    const auto now = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://localhost:1234", "model-b", {});
+    QVERIFY(before.ok() && now.ok());
+    ai::ProviderProfileRegistry registry;
+    QVERIFY(registry.add(before.value()).ok());
+    orch::RoleConfiguration c = orch::defaultRoleConfiguration("bass_specialist");
+    c.providerProfile = before.value().id;
+    c.model = before.value().model;
+    c.budget.maxRequests = 4;
+    const auto saved = orch::RoleConfigService(w.document()->workspaceService()->store()).save(c, 0, orch::TaskActor::user(), true, registry, {});
+    QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+    ComposerSessionService* svc = w.composerSession()->service();
+    auto ai = std::make_shared<mgtest::RoleRecorder>();
+    qt::ConsentRequest to;
+    to.destination = QStringLiteral("http://localhost:1234");
+    to.model = QStringLiteral("model-b");
+    svc->setProviderSupplier([ai, to, id = QString::fromStdString(now.value().id)] {
+        ComposerSessionService::ProviderAccess a{ai, to, {}};
+        a.model = to.model;
+        a.profile = id;
+        return a;
+    });
+    int questions = 0;
+    qt::ConsentStore allowed(d.filePath("consent.ini"));
+    svc->setConsent(&allowed, [&questions](const qt::ConsentRequest&) {
+        ++questions;
+        return qt::ConsentScope::Session;
+    });
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.roles = {"bass_specialist", "reviewer"};
+    QVERIFY2(svc->startFromPlanText(QString::fromUtf8(kPlan), p), qPrintable(svc->statusText()));
+    waitIdle(*svc);
+    QCOMPARE(questions, 0);
+    QCOMPARE(int(ai->sent().size()), 0);
+    QVERIFY2(svc->roleNotice().contains(QStringLiteral("saved for model-a; this run uses model-b. Choose the AI again in Role settings to use it")), qPrintable(svc->roleNotice()));
 }
 
 MG_QTEST_MAIN(test_role_tool_option, TestRoleToolOption)

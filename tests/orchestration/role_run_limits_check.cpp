@@ -167,6 +167,15 @@ MG_TEST_MAIN(role_run_limits_check) {
         check(l.at("form_specialist").offline && l.at("form_specialist").reason == kRoleOfflineOtherAi, "saved with another AI");
         check(l.at("orchestrator").offline && l.at("orchestrator").reason == kRoleOfflineNoRequests, "saved with 0 requests");
         check(runLimitsFor({saved(kBass, mine, 2, 512)}, "").at(kBass).reason == kRoleOfflineOtherAi, "an unknown AI counts as another one");
+        {  // FR-009: only another model of the same connection, or another connection too: both names are said.
+            auto old = saved(kBass, other, 2, 0);
+            old.config.model = "model-a";
+            const auto m = runLimitsFor({old}, mine, "model-b");
+            check(m.at(kBass).offline && m.at(kBass).reason == kRoleOfflineOtherModel, "saved with another model");
+            check(roleOfflineText(m.at(kBass)) == "saved for model-a; this run uses model-b. Choose the AI again in Role settings to use it", "both models are named");
+            check(runLimitsFor({old}, mine, "model-a").at(kBass).reason == kRoleOfflineOtherAi, "the same name at another address");
+            check(!runLimitsFor({old}, other, "model-b").at(kBass).offline, "the connection decides, not the name");
+        }
         const auto s = stricterLimits(l, {{kBass, {false, {}, 5, 256}}, {"rhythm_specialist", {true, kRoleOfflineHandedOver, -1, 0}}});
         check(s.at(kBass) == RoleRunLimit{false, {}, 2, 256}, "the lower number of each");
         check(s.at("rhythm_specialist").offline && s.at("lead_composer").offline, "offline in one of the two is offline");

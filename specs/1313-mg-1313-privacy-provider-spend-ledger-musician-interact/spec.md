@@ -37,10 +37,19 @@ Unattended run: each question was answered with the careful default (lead's stan
 
 ### Session 2026-12-26
 
-- Q: Which AI counts as another one? → A: Another kind, address or model. A newer model of the same provider counts, too. That is careful with money; the text for it waits for the owner (FR-009).
+- Q: Which AI counts as another one? → A: Another kind, address or model. A newer model of the same provider counts, too. That is careful with money; FR-009 has the text.
 - Q: Does a resumed run start counting a role's requests anew? → A: No. Requests that were sent before the stop count (FR-002).
 - Q: What if the person agrees, after a crash, to ask again for an answer that was lost? → A: That repeat is the person's own decision at that moment and is sent. It takes the place of the lost request and isn't counted a second time.
 - Q: Where are the offline roles kept? → A: In the one list of the session record that MG-4735 made (FR-006).
+
+### Session 2026-12-31 (taken over onto today's main)
+
+- Q: When are the settings read? → A: Before any question of a start: the one about an answer that is not saved, the place for paid answers and the consent. The connection is compared before the consent question, so a run in which
+  nobody would ask puts none.
+- Q: What counts after a stop, when the saved number or length has changed since? → A: Every request of the role in this run, whichever settings it was sent with. Stored answers are used; a request that has changed is asked about
+  first (MG-4765) and never sent by itself.
+- Q: Are the roles of a run named after reopening when all of them were offline by setting? → A: Yes, in the same list.
+- Raising a role's own first value with a longer saved answer stays with MG-1374: three steps cap their request at 400 or 600 tokens themselves.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -101,7 +110,7 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - **FR-006**: The record of a stopped run MUST hold the role settings of its start, and resuming uses them. The roles that were offline by setting and their reason MUST be in the session record's list of offline roles from MG-4735; there is no second list.
 - **FR-007**: Without saved settings every request MUST stay byte for byte as before. No text sent to an AI and no consent text changes.
 - **FR-008**: Role settings MUST say when nothing is saved for the role, and that a new run takes the saved settings. The guide MUST say what the settings do in a run. When a person chooses an AI for a role whose number of requests is 0, the form MUST offer 4.
-- **FR-009**: When only the model differs, the text SHOULD name both models and say what to do. The sentence is new and waits for the owner; until then the role is named as "saved with another AI".
+- **FR-009**: When both models have a name and the names differ, the reason MUST be: "saved for MODEL; this run uses OTHER. Choose the AI again in Role settings to use it." (research, 2026-12-25). In every other case of another AI it is "saved with another AI".
 
 ### Key Entities
 
