@@ -109,6 +109,8 @@ bool only(const QStringList& owners, const QString& who) { return !owners.isEmpt
 class TestMg5429OtherAccount : public QObject {
     Q_OBJECT
 private slots:
+    void approveAsksForAnotherAccount();
+    void retryAsksForAnotherAccount();
     void yesOutlivesAFailedStart();
     void repairIsNotPaidByAnotherAccount();
     void approvalOfAnUnknownAccount();
@@ -449,6 +451,46 @@ void TestMg5429OtherAccount::repairIsNotPaidByAnotherAccount() {
     QCOMPARE(s.requests.list(), QStringList{kAna});
     QVERIFY(s.questions.isEmpty());
     QVERIFY2(s.flow()->statusText().contains("another Claude account would pay than the one you agreed to"), qPrintable(s.flow()->statusText()));
+}
+
+void TestMg5429OtherAccount::approveAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    QVERIFY2(s.flow()->askForPlan(), qPrintable(s.flow()->statusText()));
+    s.flow()->waitForIdle();
+    QTRY_COMPARE(s.flow()->step(), composer::AiFlowStep::Review);
+    s.requests.owners.clear();
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    QVERIFY(!s.flow()->approvePlan());
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    QCOMPARE(s.flow()->step(), composer::AiFlowStep::Review);
+    s.answer = [] { return true; };
+    QVERIFY2(s.flow()->approvePlan(), qPrintable(s.flow()->statusText()));
+    s.asked(2, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    s.waitForRun();
+    QVERIFY2(only(s.requests.list(), kBob), qPrintable(s.requests.list().join(", ")));
+}
+
+void TestMg5429OtherAccount::retryAsksForAnotherAccount() {
+    Studio s;
+    s.start(kAna);
+    if (QTest::currentTestFailed()) return;
+    s.requests.rateLimited = true;
+    (void)s.flow()->askForPlan();
+    s.flow()->waitForIdle();
+    QTRY_VERIFY2(s.flow()->retryAvailable(), qPrintable(s.flow()->statusText()));
+    s.requests.rateLimited = false;
+    s.requests.owners.clear();
+    QVERIFY(s.w->models()->switchAccount(kBob));
+    QVERIFY(!s.flow()->retryPlanStep());
+    s.asked(1, kAna, kBob);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(s.requests.count(), 0);
+    QVERIFY(s.flow()->retryAvailable());
 }
 
 MG_QTEST_MAIN(test_mg5429_other_account, TestMg5429OtherAccount)
