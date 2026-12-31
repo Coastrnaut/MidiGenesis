@@ -48,7 +48,9 @@ struct NotResolvedFinding {
     CritiqueCitation citation;
     std::string round;   // "<task>/<loop>#<round>"
     std::string reason;
-    std::string text() const;  // "... no longer flagged at this version, not counted as resolved: <reason>"
+    // "... no longer flagged at this version, not counted as resolved: <reason>"; MG-2672: a citation without a place names no
+    // bar, "... not located in the song: ...; not counted as resolved: the citation is not located"
+    std::string text() const;
 };
 
 struct RoundResolution {

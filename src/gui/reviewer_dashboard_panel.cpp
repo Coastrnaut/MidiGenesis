@@ -119,7 +119,8 @@ void ReviewerDashboardPanel::refresh() {
         it->setData(0, Qt::AccessibleTextRole, q(r.text()));
     }
     for (const auto& r : dashboard_.notResolved) {  // MG-3333: no longer flagged, but the round did not change the bars as asked
-        auto* it = new QTreeWidgetItem(findings_, {tr("not counted as resolved"), q(r.citation.metric), tr("bar %1").arg(r.citation.bar), QString(), QString(), QString(),
+        auto* it = new QTreeWidgetItem(findings_, {tr("not counted as resolved"), q(r.citation.metric),
+                                                   r.citation.located ? tr("bar %1").arg(r.citation.bar) : tr("not located"), QString(), QString(), QString(),
                                                    QString()});
         it->setData(0, Qt::AccessibleTextRole, q(r.text()));
     }

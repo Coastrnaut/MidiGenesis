@@ -34,7 +34,7 @@ int rank(CoverageStatus s) {
 }
 
 bool sameCitation(const CritiqueCitation& c, const CriticFinding& f) {
-    return c.metric == f.metric && c.kind == f.kind && c.track == f.track && c.bar == f.bar;
+    return c.located && c.metric == f.metric && c.kind == f.kind && c.track == f.track && c.bar == f.bar;
 }
 
 }  // namespace
@@ -78,6 +78,9 @@ std::string ResolvedFinding::text() const {
 }
 
 std::string NotResolvedFinding::text() const {
+    if (!citation.located)  // MG-2672: no bar, and nothing is said about whether it is still flagged
+        return citation.metric + (citation.kind.empty() ? "" : " (" + citation.kind + ")") + (citation.track.empty() ? "" : ", track " + citation.track) +
+               ", not located in the song: cited by kept critique round " + round + "; not counted as resolved: " + reason;
     return citation.metric + " (" + citation.kind + ") at " + barsText(citation.bar, citation.bars) + (citation.track.empty() ? "" : ", track " + citation.track) +
            ": cited by kept critique round " + round + "; no longer flagged at this version, not counted as resolved: " + reason;
 }
@@ -266,10 +269,12 @@ Result<ReviewerDashboard> buildReviewerDashboard(ws::WorkspaceService& song, Ses
                         if (round.candidateRevision) lastKept[loopKey] = *round.candidateRevision;
                         else lastKept.erase(loopKey);
                         const std::string key = round.citation.metric + "|" + round.citation.kind + "|" + round.citation.track + "|" +
-                                                std::to_string(round.citation.bar);
+                                                (round.citation.located ? std::to_string(round.citation.bar) : std::string("not located"));
                         if (measured || decided.count(key)) continue;
                         RoundResolution res;
-                        if (!round.candidateRevision) {
+                        if (!round.citation.located) {  // MG-2672: the citation check refuses it, and its words are the reason
+                            res.reason = verifyFindingCitation(score, round.citation).error().message;
+                        } else if (!round.candidateRevision) {
                             res.reason = kNoRoundVersion;
                         } else {
                             auto after = song.snapshotAt(*round.candidateRevision);
