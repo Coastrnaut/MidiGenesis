@@ -2759,18 +2759,20 @@ QStringList MainWindow::keepTexts(const QList<std::pair<QString, QString>>& text
 }
 
 // MG-4942: before the window closes, a text that only it holds goes into a file of the song folder; the person is told, or asked when
-// no file can be written.
+// no file can be written. MG-5019: without a song folder there is no place for a file, so they are asked.
 bool MainWindow::mayCloseWithTexts() {
     const auto texts = textsOnlyHere();
     if (texts.isEmpty()) return true;
-    if (!doc_->attached()) return true;
-    QStringList said;
-    const QStringList lost = keepTexts(texts, said);
+    const bool song = doc_->attached();
+    if (!song && !opt_.workspaceRecoveryPrompt) return true;  // this window asks no questions
+    QStringList said, lost;
+    if (song) lost = keepTexts(texts, said);
+    else for (const auto& [key, text] : texts) lost << tr("Your %1 isn't part of a song.").arg(textName(key));
     const bool kept = lost.isEmpty();
     for (const QString& reason : lost) said << reason + QLatin1Char(' ') + tr("If you close the studio now, it is lost.");
     statusBar()->showMessage(said.join(QLatin1Char(' ')));
     if (!opt_.workspaceRecoveryPrompt) return kept;
-    QMessageBox box(kept ? QMessageBox::Information : QMessageBox::Warning, tr("Text not stored with the song"),
+    QMessageBox box(kept ? QMessageBox::Information : QMessageBox::Warning, song ? tr("Text not stored with the song") : tr("Text without a song"),
                     said.join(QStringLiteral("\n\n")), QMessageBox::NoButton, this);
     box.setObjectName("textOnlyHereBox");
     if (kept) {
@@ -4875,7 +4877,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         e->ignore();
         return;
     }
-    if (!sessionEnds_ && !mayCloseWithTexts()) {  // MG-4942
+    if (!sessionEnds_ && !mayCloseWithTexts()) {  // MG-4942, MG-5019
         statusBar()->showMessage(tr("Not closed: a text is only in this window."));
         e->ignore();
         return;

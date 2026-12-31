@@ -422,6 +422,45 @@ private slots:
         QCOMPARE(stored(*w, "idea"), std::string("written anew"));
     }
 
+    // MG-5019: without a song folder there is no place for a file, so the person is asked, and going back is preset.
+    void withoutASongThePersonIsAsked_data() {
+        QTest::addColumn<bool>("plan");
+        QTest::newRow("plan text") << true;
+        QTest::newRow("song brief") << false;
+    }
+    void withoutASongThePersonIsAsked() {
+        QFETCH(bool, plan);
+        Song s;
+        auto w = s.window(false, true);
+        if (plan) typePlan(*w, QStringLiteral("MGL 1\n# my own plan\n"));
+        else type(*w, QStringLiteral("a song for the harbour"));
+        {
+            Answer back(QStringLiteral("Go back"));
+            QVERIFY(!w->close());
+            QCOMPARE(back.asked, 1);
+            QCOMPARE(back.preset, QStringLiteral("Go back"));
+            QCOMPARE(back.text, QStringLiteral("Your %1 isn't part of a song. If you close the studio now, it is lost.").arg(plan ? "plan text" : "song brief"));
+        }
+        if (plan) QCOMPARE(w->mglEditor()->planText(), QStringLiteral("MGL 1\n# my own plan\n"));
+        else QCOMPARE(shown(*w), std::string("a song for the harbour"));
+        Answer discard(QStringLiteral("Close anyway"));
+        QVERIFY(w->close());
+        QCOMPARE(discard.asked, 1);
+    }
+
+    // MG-5019: nothing typed, typed and deleted again, or a plan that the program put there: closing is as before.
+    void withoutATypedTextNothingIsAsked() {
+        Song s;
+        auto w = s.window(false, true);
+        typePlan(*w, QStringLiteral("MGL 1\n"));
+        type(*w, QStringLiteral("x"));
+        typePlan(*w, {});
+        panel(*w)->findChild<QPlainTextEdit*>(QStringLiteral("briefPrompt"))->clear();
+        w->mglEditor()->setPlanText(QStringLiteral("MGL 1\n# from the program\n"));
+        Answer answer(QStringLiteral("Close anyway"));
+        QVERIFY(w->close());
+        QCOMPARE(answer.asked, 0);
+    }
 };
 
 MG_QTEST_MAIN(test_mg4942_brief_follows_branch, TestMg4942BriefFollowsBranch)
