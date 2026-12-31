@@ -24,13 +24,13 @@ the last user and deletes `-wal`/`-shm`, and the next save is lost. The fix, all
 ## Technical Context
 
 **Language/Version**: C++20, Qt 6 (QtCore, QtSql) in mg_workspace_qt; mg_core untouched (stays Qt-free)
-**Primary Dependencies**: SQLite through Qt's QSQLITE driver (Qt's bundled build on Windows and Linux, Apple's system
-SQLite on macOS)
+**Primary Dependencies**: SQLite through Qt's QSQLITE driver (Qt's bundled build on Windows and Linux; on
+macOS Apple's system SQLite with Homebrew's Qt, and most likely Qt's bundled build with the Qt of qt.io on macos-ci)
 **Storage**: the song database file and its `-wal`/`-shm` helper files
 **Testing**: new program `mg4167_song_locks` in the mg_qt_tests runner (tests/workspace_qt/mg4167_song_locks.cpp) and a
 POSIX probe program `song_lock_probe` (tests/tools/song_lock_probe.cpp) in the same runner; the existing MG-2784 tests and
 `test_fault_disk_access` unchanged
-**Target Platform**: Windows (record), Linux (where the fault shows), macOS (Apple's SQLite keeps its lock)
+**Target Platform**: Windows (record), Linux (where the fault shows), macOS (Apple's SQLite keeps its lock, another may lose it)
 **Project Type**: desktop studio, storage layer
 **Performance Goals**: no added cost on a successful read-only open (the fallback check moves off that path)
 **Constraints**: Windows outputs byte-identical; no new dependency; test-time only programs; offline
@@ -44,8 +44,8 @@ POSIX probe program `song_lock_probe` (tests/tools/song_lock_probe.cpp) in the s
   Pass.
 - V. Proportionate verification: two real processes, a planted fault (today's order), Windows skip stated, the MG-2784 and
   MG-563 tests unchanged. Pass.
-- VI. Honest claims: the spec says which system turns which check red (Linux both, macOS the lock held in both orders, Windows
-  none). Pass.
+- VI. Honest claims: the spec says which system turns which check red (Linux both, macOS either answer in the planted
+  order, Windows none). Pass.
 - Studio 2.0 durable composition: the fault loses saves; the fix keeps every save that is reported saved. Pass.
 
 ## Project Structure
@@ -92,5 +92,8 @@ None.
   "free"), ac01_save (the planted order loses the other connection's save; today's order keeps both sidecars), ac02 and
   ac03 among them. The WSL probe before the change (`evidence/wsl-getlk.log`): held, held after a read-only open, free
   after a plain open and close.
-- macOS: Apple's SQLite keeps the lock in both orders (Mac probe 2026-12-22 19:23), so ac01 expects "held" for the planted
-  order there (a1c3c277a3, with the unused-function fix 846546e051). A macos-ci run of the branch is still to come (T013).
+- macOS: Apple's SQLite keeps the lock in both orders (Mac probe 2026-12-22 19:23), so ac01 first expected "held" for the
+  planted order there (a1c3c277a3, with the unused-function fix 846546e051). macos-ci 52902340679 on 2f0b813928 was red at
+  this line: the runner's Qt lost the lock in the planted order. Since c4866285c7 ac01 takes either answer there and names it;
+  the check of the product's own order is unchanged. A macos-ci run of ac01 with that mend is still to come (T013). ac01_save
+  passed (skipped) in macos-ci 52944965663.

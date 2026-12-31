@@ -7,9 +7,9 @@
 **Status**: Draft
 
 **Input**: MG-4167 (row in MidiGenesis-tmp/alloc-4167.tsv, found by linux-ci 51180959974 and the lead). On Linux,
-closing any handle of a file drops every record lock the program holds on that file (macOS: Apple's own SQLite keeps
-its lock when the same program opens and closes the file, the Mac's probe of 2026-12-22 19:23, so the fault shows on
-Linux; the fix applies on every system). The read-only fallback of MG-2784
+closing any handle of a file drops every record lock the program holds on that file (macOS: it depends on the
+SQLite that Qt uses. Apple's own keeps its lock when the same program opens and closes the file, the Mac's probe of
+2026-12-22 19:23; a Qt that brings its own SQLite can lose it. The fix applies on every system). The read-only fallback of MG-2784
 looks at the song file's first bytes with a plain file handle on every read-only open, also while the same program has
 the song open for writing. Another program that then closes the song takes itself for the last user and removes the two
 journal helper files; the next save is reported as saved and is lost. Shown on Linux with a made-up database
@@ -27,8 +27,11 @@ journal helper files; the next save is reported as saved and is lost. Shown on L
 ### Session 2026-12-23
 
 - Q: What does the lock check answer with the planted order on each system (independent reader aa4d)? → A: With
-  `headerReadFirstForTest` the "after" answer is no lock on Linux (planted fault caught); on macOS the lock is held in
-  both orders (Apple's SQLite); Windows skips. The contract row `backlog.mg4167.ac01` says the same.
+  `headerReadFirstForTest` the "after" answer is no lock on Linux (planted fault caught); on macOS both
+  answers are right, held or no lock, and the check says which it found; Windows skips. The contract row
+  `backlog.mg4167.ac01` says the same. (Corrected 2026-12-31: it said "held in both orders" for macOS. That holds only
+  for Apple's SQLite, which Homebrew's Qt uses. The macos-ci runner uses the Qt of qt.io and lost the lock in the planted
+  order.) With the product's own order the lock is held on Linux and on macOS, whichever SQLite is used.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -54,8 +57,8 @@ Linux, after the second program closes, both helper files are still there and a 
    still there, A's next save succeeds, and program C reads that save (Linux; on macOS the system's storage engine keeps
    the helper files anyway, so only scenario 1 can fail there).
 3. **Given** the order of today (the song file's first bytes read with a plain file handle before the helper files are
-   looked at), **When** scenario 1 runs, **Then** it fails on Linux (the planted fault is caught); on macOS the lock is held in both orders (Apple's
-   SQLite keeps it), and the check says so; on Windows the
+   looked at), **When** scenario 1 runs, **Then** it fails on Linux (the planted fault is caught); on macOS the lock may be held or gone in this order,
+   depending on the SQLite that Qt uses, and the check says which; on Windows the
    check is reported as not applicable, because Windows locks do not work this way.
 
 ---
@@ -132,7 +135,7 @@ check fails when a new plain open of the live song appears outside the listed pl
   looked for anywhere but the guarded fallback check (Inventory #1); the header bytes read by #2 belong to a copy that
   the program does not have open.
 - **FR-008**: The checks MUST use made-up songs in a temporary folder and real separate programs; the lock check is red
-  with today's order on Linux (planted fault), held in both orders on macOS and is skipped on Windows with the stated reason; the checks of the order
+  with today's order on Linux (planted fault), accepts either answer to that order on macOS and names it, and is skipped on Windows with the stated reason; the checks of the order
   and of the open-songs list run on every system.
 - **FR-009**: `test_fault_disk_access` MUST pass on Linux, Windows and macOS.
 - **FR-010**: On Windows no stored file, message, report or other output MUST change; only the order of the checks inside
@@ -159,14 +162,14 @@ Lines are at fb5dd0b012 (audit by reading, 2026-12-22).
 - **Song file**: the song's storage file, with two journal helper files beside it while it is in use with write-ahead
   logging.
 - **Record lock**: the system lock a program holds on part of the song file while it has the song open; on Linux it
-  belongs to the program, and closing any handle of the file drops it (Apple's SQLite on macOS keeps its own).
+  belongs to the program, and closing any handle of the file drops it (on macOS it depends on the SQLite that Qt uses).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: After a read-only open in the writer's program, the writer's shared lock is found by another program in 1
-  of 1 checks on Linux and macOS (before and after; on macOS in the planted order too).
+  of 1 checks on Linux and macOS (before and after, in the product's order).
 - **SC-002**: On Linux, after another program closes the song, both helper files exist (2 of 2) and a third program reads
   the next save (1 of 1).
 - **SC-003**: With today's order planted, the lock check fails on Linux.
