@@ -84,6 +84,8 @@
     "action:actionRestoreVersion": "studio:revision restore",
     "action:actionRetrySave": "none:saved",
     "action:actionReturnToStart": "none:playback",
+    "action:actionSalvageReport": "none:backup",
+    "action:actionSalvageSong": "none:backup",
     "action:actionSave": "none:saved",
     "action:actionSaveLayout": "none:view",
     "action:actionSaveRecoveryCopy": "none:saved",

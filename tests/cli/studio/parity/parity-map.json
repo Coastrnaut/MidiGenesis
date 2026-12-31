@@ -3129,6 +3129,14 @@
       "kind": "exempt",
       "class": "playback"
     },
+    "action:actionSalvageReport": {
+      "kind": "exempt",
+      "class": "storage"
+    },
+    "action:actionSalvageSong": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "action:actionSave": {
       "kind": "exempt",
       "class": "storage"

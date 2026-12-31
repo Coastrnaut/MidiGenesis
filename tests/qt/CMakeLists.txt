@@ -2463,6 +2463,16 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # The progress window appears after 500 ms: these two depend on time and run alone.
     set_tests_properties(backlog.mg4049.ac08_check_shows_progress test_mg4049_damaged_song_guard PROPERTIES RUN_SERIAL TRUE)
+    # MG-5385: salvage restore in the window (tests/gui/test_mg5385_salvage_window.cpp, offscreen; it damages its own copy of a song).
+    target_link_libraries(test_mg5385_salvage_window PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_sv "refused_restore_offers_salvage;refusedRestoreOffersSalvage" "report_names_what_was_lost;reportNamesWhatWasLost"
+                "refused_salvage_leaves_nothing;refusedSalvageLeavesNothing" "report_by_keyboard;reportByKeyboard")
+        list(GET _sv 0 _sv_name)
+        list(GET _sv 1 _sv_slot)
+        add_test(NAME backlog.mg_5385.${_sv_name} COMMAND mg_studio_tests test_mg5385_salvage_window ${_sv_slot})
+        set_tests_properties(backlog.mg_5385.${_sv_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4856: opening never creates a song (tests/gui/test_mg4856_opening_is_safe.cpp, offscreen; folders in a temporary directory).
     target_link_libraries(test_mg4856_opening_is_safe PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_op "ac01_recent_song_refused;recentSongRefused" "ac02_start_with_folder_refused;startWithFolderRefused"
