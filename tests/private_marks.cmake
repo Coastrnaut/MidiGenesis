@@ -9,7 +9,7 @@ endfunction()
 mg_test_program(mg_core_tests private_marks_check core_standalone/private_marks_check.cpp)
 target_link_libraries(private_marks_check PRIVATE mg_core)
 mg_apply_flags(private_marks_check)
-foreach(_case life damage old history actors rebuild)
+foreach(_case life damage old history actors rebuild follow)
     mg_private_test(private.marks.${_case} private_marks_check ${_case})
 endforeach()
 
