@@ -490,6 +490,7 @@ void TestRealValidationCli::missingProgramStartsNothing() {
     QString said;
     for (QDirIterator it(out, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) said += QString::fromUtf8(readAll(it.next()));
     QVERIFY2(!said.contains("MG_NO_LIVE_CALLS=1 is set"), "a missing program was reported as a live-call refusal");
+    QVERIFY2(said.contains("the Claude Code program wasn't found; it may be updating"), "the reason does not say that the program was not found");
 }
 
 // MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a

@@ -782,8 +782,7 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
 
 std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesTools) {
     // MG-5149: a missing program (for example mid-update) gets the unreadable reason, not the live-call refusal; nothing is recorded.
-    if (cliProgramMissing(prog.program))
-        return Error{"cli.binary_unreadable", "the Claude Code program file could not be read; nothing was started"};
+    if (cliProgramMissing(prog.program)) return Error{"cli.binary_unreadable", kCliProgramMissingText};
     if (auto live = cliLiveCallRefusal(prog.program)) return live;
     const std::string file = cliBinarySha256(prog.program);  // cached by path, size and time: a file as it was is not read again
     if (file.empty()) return Error{"cli.binary_unreadable", "the Claude Code program file could not be read; nothing was started"};

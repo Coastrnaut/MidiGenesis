@@ -31,7 +31,7 @@ Put a "no file at the path" check in front of the live-call guard in both places
 
 - **D1: Where the check goes.** It goes in `CliStudioRoute::confirmProgram` (src/qt/cli_studio_route.cpp), before `cliLiveCallRefusal`, and in `runClaudeCli` (src/qt/claude_cli.cpp), before `cliBinarySha256`. The live check comes later there anyway, but the early check keeps one order in both places. Rationale: these are the only two places that check the program before a start (studio, batch and factory sends use the first; experiment lanes and real_validation use the second). Alternative considered: change `cliLiveCallRefusal` to return nothing for a missing file. Rejected: it would make the guard depend on the file check and blur its job.
 - **D2: What "missing" means.** No regular file at the path after resolving links: `QFileInfo(program).isFile()` is false and `exists()` is false. A folder exists, so it is not missing; the guard still refuses it. A broken link counts as missing. One shared helper, `cliProgramMissing(const QString&)`, in claude_cli.cpp/.h.
-- **D3: Reason.** Existing `cli.binary_unreadable` and its sentence (true: a file that is not there cannot be read). Owner branch: `cli.program_not_found` plus the proposed sentence, changing only these two strings.
+- **D3: Reason.** The code stays `cli.binary_unreadable`; the sentence is kCliProgramMissingText (FR-002, 2026-12-31), in a commit of its own for the owner.
 - **D4: No state.** The route returns before hashing, so no program hash, help report or version is recorded for the missing path (FR-005).
 
 ## Interface contract (Phase 1)
@@ -40,7 +40,7 @@ The refusal a person and a cell record see:
 
 | Situation | Guard `MG_NO_LIVE_CALLS` | Code | Sentence |
 |---|---|---|---|
-| no file at path | off or on | `cli.binary_unreadable` (owner branch: `cli.program_not_found`) | "the Claude Code program file could not be read; nothing was started" |
+| no file at path | off or on | `cli.binary_unreadable` | the sentence of FR-002 |
 | folder at path | on | `provider.live_refused` | unchanged |
 | present non-stand-in | on | `provider.live_refused` | unchanged |
 | present planted stand-in | on | none, it runs | |

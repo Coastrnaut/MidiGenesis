@@ -97,6 +97,8 @@ std::optional<mg::Error> cliLiveCallRefusal(const QString& program);
 // MG-5149: true when no file is at `program` (links resolved; a folder counts as present). Checked before the live-call
 // guard, so a program that is gone for a moment (an update) is reported as unreadable, never as a live-call refusal.
 bool cliProgramMissing(const QString& program);
+inline constexpr const char* kCliProgramMissingText =
+    "the Claude Code program wasn't found; it may be updating. Nothing was started. Try again in a moment, or choose the program again";
 
 inline constexpr qint64 kCliMaxOutputBytes = qint64{64} << 20;
 

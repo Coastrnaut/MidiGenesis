@@ -170,8 +170,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     const EnvMap parent = cfg.environmentSource ? cfg.environmentSource() : processEnvironmentMap();
     // MG-5149: no file at the path is reported before any other program check (same reason as an unreadable file).
     if (cliProgramMissing(cfg.program))
-        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
-                       "the Claude Code program file could not be read; nothing was started");
+        return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable", kCliProgramMissingText);
     r.binarySha256 = cliBinarySha256(cfg.program);
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",

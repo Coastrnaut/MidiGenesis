@@ -184,6 +184,8 @@ private slots:
             const CliRunResult r = runClaudeCli(c, invocation(), "a prompt that must never be sent");
             QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.binary_unreadable"));
             QVERIFY(!r.started && r.binarySha256.empty());
+            const QString said = QString::fromStdString(r.failure.message);
+            QVERIFY2(said.contains("wasn't found") && said.contains("may be updating") && !said.contains(tmp.path()), r.failure.message.c_str());
 
             CliProgram p;
             p.program = c.program;
@@ -192,6 +194,7 @@ private slots:
             auto refusal = CliStudioRoute::confirmProgram(p, false);
             QVERIFY(refusal);
             QCOMPARE(QString::fromStdString(refusal->code), QString("cli.binary_unreadable"));
+            QCOMPARE(QString::fromStdString(refusal->message), said);
             QVERIFY(!p.helpProbed && p.support.programSha256.empty() && p.cliVersion == "9.9.9");
         }
         Switch on(true);

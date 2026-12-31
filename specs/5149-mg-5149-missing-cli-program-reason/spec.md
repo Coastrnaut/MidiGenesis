@@ -13,6 +13,11 @@
 - Q: Which start paths get the missing-file check first? → A: Both places that check the program today: the studio route's program confirmation (used by studio, batch and factory sends) and the CLI run itself (used by experiment lanes and real_validation).
 - Q: Does the missing-file check replace the unreadable check? → A: No. It runs first and stops before the live-call guard; the unreadable check stays where it is for a present file that cannot be read.
 
+### Session 2026-12-31
+
+- Q: The new sentence was meant for a branch of its own. Where is it now? → A: In a commit of its own on the same branch, which the owner's no takes out alone (lead brief 2026-12-31: new texts in commits of their own). The code stays `cli.binary_unreadable`, because a batch already pauses at it. The sentence names no path: it goes into run records, and a path holds the person's name.
+- Q: What do the later cells of a run say after the first refusal? → A: `real.halted`, as after any other refusal that stops a run; the first refused cell and the run's own reason name the missing program.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person learns that the program is not there (Priority: P1)
@@ -75,7 +80,7 @@ The test `test_real_validation_cli` slot `missingProgramStartsNothing` today mar
 ### Functional Requirements
 
 - **FR-001**: Before any other program check, every Claude Code start path (the studio route, the batch and factory path, and the experiment-lane run) MUST check whether a file exists at the chosen program path. If none exists, it MUST start nothing, send nothing and refuse with the missing-program reason of FR-002, before the live-call guard is asked.
-- **FR-002**: On this branch the missing-program reason is the existing true sentence and code: `cli.binary_unreadable`, "the Claude Code program file could not be read; nothing was started". A separate owner branch replaces it with code `cli.program_not_found` and a sentence that names the path and says the program was not found there and may be being updated. Proposed owner wording: "the Claude Code program was not found at '<path>' (it may be being updated); nothing was started. Try again shortly or choose the program again". That branch changes only the code and the sentence, not the order of the checks.
+- **FR-002**: The missing-program reason MUST have the code `cli.binary_unreadable` and the sentence "the Claude Code program wasn't found; it may be updating. Nothing was started. Try again in a moment, or choose the program again" (new words, for the owner's yes; without it the earlier sentence "the Claude Code program file could not be read; nothing was started" stays).
 - **FR-003**: When the file exists, the existing checks MUST run in their current order with their current codes and texts. That covers the live-call guard (`provider.live_refused`), the unreadable file (`cli.binary_unreadable`), the changed-program check and the flags check.
 - **FR-004**: With `MG_NO_LIVE_CALLS=1`, every present program file that is not a planted stand-in MUST still be refused with `provider.live_refused`; the not-found answer applies only when no file is there.
 - **FR-005**: A not-found refusal MUST NOT record a program hash, help report or version for that path, and MUST NOT resend or retry by itself; the next start by the person checks again from the beginning.
@@ -94,11 +99,11 @@ The test `test_real_validation_cli` slot `missingProgramStartsNothing` today mar
 - **SC-001**: In 100% of starts with no file at the chosen path, with or without `MG_NO_LIVE_CALLS=1`, nothing starts and the reason is the missing-program reason of FR-002 (never `provider.live_refused`).
 - **SC-002**: In 100% of starts with a present non-stand-in file under `MG_NO_LIVE_CALLS=1`, the reason is still the live-call refusal: the guard refuses as often as before.
 - **SC-003**: `missingProgramStartsNothing` passes with no expected-failure mark in 20 of 20 repeated CTest runs, and each plant that restores the old order turns it red.
-- **SC-004**: On the owner branch, a person who meets the refusal can tell from the text alone what to do next: wait for the update or choose the program again.
+- **SC-004**: A person who meets the refusal can tell from the text alone what to do next: wait for the update or choose the program again.
 
 ## Assumptions
 
-- The code name `cli.program_not_found` and the proposed text are drafts for the owner branch; refusal and notice texts are owner wording, so this branch uses only an existing true sentence.
+- The new sentence is a draft until the owner's yes.
 - "Exists" means a file (or a link resolving to a file) is at the path at the moment of the check. A folder counts as present.
 - No new setting, retry or waiting is added; the person decides when to try again (no automatic resend, CLAUDE.md offline and CLI rules).
 - The core stays Qt-free; the change sits in the Qt CLI layer that already holds these checks.

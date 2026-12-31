@@ -35,6 +35,9 @@
 
 - [ ] T011 Create branch `owner/mg-5149-not-found-sentence` from this branch's tip. Change only the code to `cli.program_not_found` and the sentence to the proposed owner wording in the two early checks and the two tests ("not found"); leave it for the owner (FR-002)
 
+- T011 is replaced by the commit "MG-5149 text" on the same branch (2026-12-31, spec Clarifications).
+- [ ] T012 The run of 26 Dec (spec-handover/mg-5149/final.log) was red in both tests of T005 and T006, because of the tests. T005 is now slot `missingProgramIsNotALiveCallRefusal` in tests/qt/test_claude_cli_live_guard.cpp; T006 expects the reason in the first refused cell and `real.halted` after it. Run `^(test_real_validation_cli|test_claude_cli_live_guard)$` again
+
 ## Notes
 
 - A present but unreadable file (Story 1 scenario 3) and batch or factory cells use code this feature leaves unchanged. They get no new test here; T009's plants show that the order is the only change (analyze C3).
