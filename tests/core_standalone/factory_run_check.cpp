@@ -1923,9 +1923,9 @@ MG_TEST_MAIN(factory_run_check) {
         const std::string idText = readFile(o.runDir / kRunIdFile);
         const Json id = readJson(o.runDir / kRunIdFile);
         const std::string runId = id["run_id"].asString();
-        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 &&
-                  runId.substr(runId.size() - 12) == a.label.substr(0, 12) && id["created_utc"].asString().size() == 20,
-              "run-id.json: schema, run-<time>-<label prefix>, created_utc");
+        check(id["schema"].asString() == kRunIdSchema && runId.rfind("run-", 0) == 0 && runId.size() == 4 + 16 + 1 + 12 + 1 + 16 &&
+                  runId.substr(21, 13) == a.label.substr(0, 12) + "-" && runId.find_first_not_of("0123456789abcdef", 34) == std::string::npos && id["created_utc"].asString().size() == 20,
+              "run-id.json: schema, run-<time>-<label prefix>-<16 random hex digits>, created_utc");
         check(rec["run_id"].asString() == runId, "the attempt carries the run id");
         const Json& b = rec["build"];
         check(!b["version"].asString().empty() && !b["commit"].asString().empty() && b["binary_sha256"].asString() == o.programSha256 &&

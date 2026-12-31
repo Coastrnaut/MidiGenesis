@@ -376,9 +376,17 @@ void newCap(const fs::path& root) {
     check(p.startsIn("new") == 2 && p.startsOf(3) == 1 && p.startsOf(4) == 1, "each song is started once in all");
 
     // NOT: another folder that lies in the new folder's place, with a plan for the same songs.
-    const Place q = place(root / "place");
-    check(q.plan(q.fresh()) && q.plan(q.fresh("second")) && q.approve(q.fresh()).ok(), "two plans, one approved");
+    const Place q = place(root / "cap-place");
     std::error_code ec;
+    const auto made = [&](const char* folder) { return readJson(q.fresh(folder) / kRunIdFile)["created_utc"].asString(); };
+    for (int k = 0; k < 20; ++k) {  // both in one second: the time alone must not make them the same
+        fs::remove_all(q.fresh(), ec);
+        fs::remove_all(q.fresh("second"), ec);
+        check(q.plan(q.fresh()) && q.plan(q.fresh("second")), "two plans");
+        if (made("new") == made("second")) break;
+    }
+    check(!made("new").empty() && made("new") == made("second"), "two plans of the same second");
+    check(q.approve(q.fresh()).ok(), "one of them is approved");
     fs::rename(q.fresh(), q.root / "away", ec);
     if (!ec) fs::rename(q.fresh("second"), q.fresh(), ec);
     const auto untouched = snapshot(q.old());
