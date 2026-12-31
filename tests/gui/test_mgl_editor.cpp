@@ -361,14 +361,14 @@ void TestMglEditor::tuningStaysUnderALock() {
         QVERIFY(!p.previewPlan());
         const auto it = std::find_if(p.diagnostics().begin(), p.diagnostics().end(), [](const auto& d) { return d.code == "locks.refused"; });
         QVERIFY(it != p.diagnostics().end());
-        QVERIFY2(it->message.find("tuning would change from EDO19 to JUST") != std::string::npos, it->message.c_str());
+        QVERIFY2(it->message.find("tuning would change from edo19 to just") != std::string::npos, it->message.c_str());
         QVERIFY(!p.applyPlan());
         QCOMPARE(dump(doc->comp()), locked);
         p.setPlanText(plan(""));
         QVERIFY2(p.previewPlan(), qPrintable(p.statusText()));
         QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
-        QVERIFY2(p.statusText().contains("keeps its tuning EDO19"), qPrintable(p.statusText()));
-        QCOMPARE(doc->comp().metadata.at("mgl.tuning").substr(0, 5), std::string("EDO19"));
+        QVERIFY2(p.statusText().contains("keeps its tuning edo19"), qPrintable(p.statusText()));
+        QCOMPARE(doc->comp().metadata.at("mgl.tuning").substr(0, 5), std::string("edo19"));
     }
 }
 

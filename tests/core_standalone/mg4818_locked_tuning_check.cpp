@@ -187,8 +187,8 @@ int rule() {
             check(found == k.pitched, std::string(k.name) + ": another tuning is " + (k.pitched ? "refused" : "allowed"));
             const auto st = orch::checkLocksBeforeSaving(locked, after);
             if (k.pitched) {
-                const std::string to = other.empty() ? "12 equal semitones" : "JUST";
-                check(!st.ok() && has(st.error().message, "the song's tuning would change from EDO19 to " + to + ", and ") && has(st.error().message, k.words),
+                const std::string to = other.empty() ? "12 equal semitones" : "just";
+                check(!st.ok() && has(st.error().message, "the song's tuning would change from edo19 to " + to + ", and ") && has(st.error().message, k.words),
                       std::string(k.name) + ": the words: " + (st.ok() ? "allowed" : st.error().message));
             }
             if (std::string(k.name) != "unreadable regions")
@@ -210,22 +210,22 @@ int rule() {
     // Unlock and retune in one step.
     const Composition both = with(song, [&](Composition& c) { setTuning(c, just); });
     const auto st = ws::checkPersonEdit(locked, both);
-    check(!st.ok() && st.error().code == "ws.service.lock_change_content" && has(st.error().message, "from EDO19 to JUST"), "unlocking and retuning in one step is refused");
+    check(!st.ok() && st.error().code == "ws.service.lock_change_content" && has(st.error().message, "from edo19 to just"), "unlocking and retuning in one step is refused");
 
     // Another KEY moves the tuning (ruling 295); without a tuning it moves no note.
     const Composition otherKey = *compiled(plan(kEdo19, "E_MAJOR"), &locked).composition;
     const auto key = orch::checkLocksBeforeSaving(locked, otherKey, orch::ControllerSource::PlanOnly);
-    check(!key.ok() && has(key.error().message, "from D major to E major") && has(key.error().message, "EDO19") && has(key.error().message, "track 'LEAD' is locked"),
+    check(!key.ok() && has(key.error().message, "from D major to E major") && has(key.error().message, "edo19") && has(key.error().message, "track 'LEAD' is locked"),
           "another key in a tuned song is refused and names both: " + (key.ok() ? std::string("allowed") : key.error().message));
     const Composition plain = with(*compiled(plan("")).composition, lockKinds()[0].lock);
     check(orch::checkLocksBeforeSaving(plain, *compiled(plan("", "E_MAJOR"), &plain).composition, orch::ControllerSource::PlanOnly).ok(), "another key without a tuning is allowed");
-    check(has(orch::tuningChangeText(plain, locked), "from 12 equal semitones to EDO19"), "the usual semitones have a name");
+    check(has(orch::tuningChangeText(plain, locked), "from 12 equal semitones to edo19"), "the usual semitones have a name");
 
     // A plan without TUNING keeps it, says so, and the locked lead sounds as before; also with another KEY.
     for (const char* k : {"D_MAJOR", "E_MAJOR"}) {
         const auto kept = compiled(plan("", k), &locked);
         check(kept.ok() && kept.composition->metadata.at(midi::kTuningMetadata) == edo, std::string("the tuning is kept exactly, KEY ") + k);
-        check(mgl::tuningKeptText(kept.diagnostics) == "the plan has no TUNING, so the song keeps its tuning EDO19", "the note names the tuning");
+        check(mgl::tuningKeptText(kept.diagnostics) == "the plan has no TUNING, so the song keeps its tuning edo19", "the note names the tuning");
         if (kept.ok()) check(soundsTheSame(heard(exported(locked), "LEAD"), heard(exported(*kept.composition), "LEAD")), std::string("the locked lead sounds as before, KEY ") + k);
     }
     check(mgl::tuningKeptText(compiled(plan(kEdo19), &locked).diagnostics).empty() && mgl::tuningKeptText(compiled(plan(""), &plain).diagnostics).empty() &&
@@ -269,7 +269,7 @@ struct Folder {
 };
 
 void refusedAs(const std::string& what, const std::string& answer, const std::string& code, const std::string& to) {
-    check(has(answer, code) && has(answer, "from EDO19 to " + to), what + " is refused and names the tunings: " + answer);
+    check(has(answer, code) && has(answer, "from edo19 to " + to), what + " is refused and names the tunings: " + answer);
 }
 template <class R> std::string answerOf(const R& r) { return r.ok() ? "ok" : r.error().code + " " + r.error().message; }
 
@@ -284,7 +284,7 @@ int songs() {
         const Heard before = heard(exported(f.main.score()), "LEAD");
         const Composition other = with(f.main.score(), [](Composition& c) { setTuning(c, ""); });
 
-        refusedAs(name + ": plan apply", answerOf(ws::compilePlan(f.main, {plan(kJust), 5, token, "other tuning"})), "ws.service.locked", "JUST");
+        refusedAs(name + ": plan apply", answerOf(ws::compilePlan(f.main, {plan(kJust), 5, token, "other tuning"})), "ws.service.locked", "just");
         // change.commit, as `studio do change.commit` sends it
         Json p = Json::object();
         p["branch"] = Json("main");
@@ -310,7 +310,7 @@ int songs() {
         r.tuningKept = &kept;
         const auto done = ws::compilePlan(f.main, r);
         check(done.ok(), name + ": a plan without TUNING is accepted: " + answerOf(done));
-        check(has(kept, "keeps its tuning EDO19"), name + ": and says that the tuning stays");
+        check(has(kept, "keeps its tuning edo19"), name + ": and says that the tuning stays");
         check(soundsTheSame(before, heard(exported(f.main.score()), "LEAD")), name + ": the lead sounds as before");
         // MG-4841 stays closed: the unchanged plan over a song with any lock
         const auto same = ws::compilePlan(f.main, {plan(kEdo19), 5, f.main.token(), "same plan"});
@@ -394,7 +394,7 @@ int mcpRoutes(const std::string& work) {
     check(!project["isError"].asBool(false), "the project is opened: " + project.dump());
 
     for (const auto& [name, target] : {std::pair<std::string, Json>{"song", song}, {"session", session}}) {
-        for (const auto& [text, part] : {std::pair<std::string, std::string>{plan(kJust), "from EDO19 to JUST"}, {plan(kEdo19, "E_MAJOR"), "from D major to E major"}}) {
+        for (const auto& [text, part] : {std::pair<std::string, std::string>{plan(kJust), "from edo19 to just"}, {plan(kEdo19, "E_MAJOR"), "from D major to E major"}}) {
             Json a = target;
             a["source"] = Json(text);
             a["seed"] = Json(5);
@@ -405,7 +405,7 @@ int mcpRoutes(const std::string& work) {
         a["source"] = Json(plan(""));
         a["seed"] = Json(5);
         const Json r = m.call("mgl.compile_candidate", a);
-        check(!r["isError"].asBool(false) && has(r["structuredContent"]["heard"].dump(), "keeps its tuning EDO19"), name + ": kept and said: " + r.dump().substr(0, 600));
+        check(!r["isError"].asBool(false) && has(r["structuredContent"]["heard"].dump(), "keeps its tuning edo19"), name + ": kept and said: " + r.dump().substr(0, 600));
     }
     fs::remove_all(root, ec);
     return 0;
@@ -432,14 +432,14 @@ int commands(const std::string& exe, const std::string& work) {
     write("just.mgl", plan(kJust));
     write("key.mgl", plan(kEdo19, "E_MAJOR"));
     write("none.mgl", plan(""));
-    for (const auto& [name, part] : {std::pair<std::string, std::string>{"just", "from EDO19 to JUST"}, {"key", "from D major to E major"}}) {
+    for (const auto& [name, part] : {std::pair<std::string, std::string>{"just", "from edo19 to just"}, {"key", "from D major to E major"}}) {
         const auto r = run({"mgl", "compile", file((name + ".mgl").c_str()), "--base", file("song.mgproj"), "--seed", "5", "--out", file((name + ".mid").c_str()), "--project",
                             file((name + ".mgproj").c_str())});
         check(r.exitCode == 5 && has(r.err, "locks.refused") && has(r.err, part) && has(r.err, "track 'LEAD' is locked"), name + ".mgl is refused: exit " + std::to_string(r.exitCode) + " " + r.err);
         check(!fs::exists(dir / (name + ".mid")) && !fs::exists(dir / (name + ".mgproj")), name + ".mgl: no file is written");
     }
     const auto r = run({"mgl", "compile", file("none.mgl"), "--base", file("song.mgproj"), "--seed", "5", "--out", file("none.mid"), "--project", file("none.mgproj")});
-    check(r.exitCode == 0 && has(r.err, "mgl.compile.tuning_kept") && has(r.err, "keeps its tuning EDO19"), "none.mgl keeps the tuning and says so: exit " + std::to_string(r.exitCode) + " " + r.err);
+    check(r.exitCode == 0 && has(r.err, "mgl.compile.tuning_kept") && has(r.err, "keeps its tuning edo19"), "none.mgl keeps the tuning and says so: exit " + std::to_string(r.exitCode) + " " + r.err);
     const auto midi = midi::readFileBytes(file("none.mid"));
     check(midi.ok() && soundsTheSame(heard(exported(locked), "LEAD"), heard(midi.value(), "LEAD")), "the locked lead of the written MIDI sounds as before");
     const auto saved = loadProject(file("none.mgproj"));
