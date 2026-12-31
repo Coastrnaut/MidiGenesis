@@ -213,7 +213,7 @@ Json McpServer::dispatch(const Message& m, const std::string& revision, bool mod
         if (options_.songWorkspace) hostCacheHints(result, modern);  // MG-1951
         else cacheHints(result, modern, false);
     } else if (m.method == "tools/call") {
-        result = toolsCall(m.params, error);
+        result = toolsCall(m.id, m.params, error);
         if (error) return Json();
     } else if (m.method == "resources/list" || m.method == "resources/templates/list" || m.method == "prompts/list") {
         // MG-197: one page; any non-empty cursor is unknown
@@ -315,7 +315,7 @@ Json privateAnswer(const std::string& more = {}) {
 }
 }  // namespace
 
-Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& error) {
+Json McpServer::toolsCall(const Json& request, const Json& params, std::optional<ProtocolError>& error) {
     if (!params.isObject() || !params["name"].isString()) {
         error = err(code::InvalidParams, "Invalid params: tools/call requires a string name");
         return Json();
@@ -440,6 +440,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ctx.songMergeTarget = options_.songMergeTarget;  // MG-654
     ctx.songWritten = options_.songWritten;          // MG-4036
     if (options_.songSaveState) ctx.songSavingStopped = options_.songSaveState();  // MG-4384
+    if (options_.cancelAsked) ctx.cancelled = [this, request] { return options_.cancelAsked(request); };  // MG-3028
     ctx.aiRole = true;  // MG-3579: the stdio client is an AI (Claude Code); host controls need the person's --grant-merge
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;

@@ -3,6 +3,7 @@
 #include "ws_cli_test_hook.h"
 
 #include <algorithm>
+#include <atomic>
 #include <vector>
 #include <cctype>
 #include <cmath>
@@ -2755,6 +2756,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     orch::FullSongOptions o;
     o.variant = orch::WorkflowVariant::Offline;  // no provider: the product route is offline only
     o.workers = 1;
+    o.salvageOnStageFailure = true;  // MG-1457: a stage that fails doesn't hide the drafts already written
     if (a.has("time-limit")) {  // MG-1631: whole seconds 1..604800, checked before anything is opened
         const std::string t = a.get("time-limit");
         const bool digits = !t.empty() && t.size() <= 6 && std::all_of(t.begin(), t.end(), [](char ch) { return ch >= '0' && ch <= '9'; });
@@ -2849,6 +2851,10 @@ int cmdCompose(Ctx& c, const Args& a) {
             if (progress.empty() || progress.back().index != p.index) progress.push_back(p);
             else progress.back() = p;
         };
+    std::atomic<bool> stop{false};  // MG-3028: Ctrl+C starts no further part
+    const platform::StopKey key{stop, "Stopping: no further part starts. The part under way is finished; what is written stays in the drafts. Press Ctrl+C again to end at once.",
+                                "Ending now. The finished parts stay in the drafts."};
+    o.cancelRequested = [&stop] { return stop.load(); };
     auto r = orch::runFullSongWorkflow(svc.value(), o);
     if (!r.ok()) return refuse(c, r.error(), r.error().code.rfind("orch.fullsong.", 0) == 0 ? kExitValidation : -1);
     auto mainAfter = svc->snapshot("main");
@@ -2861,12 +2867,14 @@ int cmdCompose(Ctx& c, const Args& a) {
             reviewHash = st.draftHash;
         }
     const bool complete = orch::songOutcome(rep) == orch::SongOutcome::Complete;  // MG-4432: a song with a hole is not done
+    const bool cancelled = orch::composeCancelled(rep);  // MG-3028: maybe only the review was
     const orch::RunTimeline timeline = orch::runTimeline(rep.windows);  // MG-3034: shown only when a part was not accepted
     if (c.json) {
         Json j = Json::object();
-        j["ok"] = complete && mainUnchanged;
+        j["ok"] = complete && !cancelled && mainUnchanged;
         j["title"] = rep.title;
         orch::addSongOutcome(j, rep);
+        orch::addComposeStop(j, rep);  // MG-3020, MG-3028
         j["report"] = rep.toJson();
         j["proposal"] = Json(JsonObject{{"branch", Json(review)}, {"hash", Json(reviewHash)}, {"composed_branch", Json(rep.finalBranch)}});
         j["main_unchanged"] = mainUnchanged;
@@ -2885,13 +2893,17 @@ int cmdCompose(Ctx& c, const Args& a) {
         }
         j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
         if (a.has("progress")) j["progress"] = progressJson(progress);
-        if (rep.timeStop) j["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
         if (!timeline.entries.empty()) j["run_timeline"] = orch::runTimelineJson(timeline);  // MG-3034
+        if (rep.stageFailure)  // MG-1457: as every refusal of this command; the kept drafts are in report.stage_failure
+            j["error"] = Json(JsonObject{{"code", Json(rep.stageFailure->code)}, {"message", Json(rep.stageFailure->message)}});
         c.out << j.dump(1) << "\n";
     } else {
-        if (rep.timeStop) {  // MG-1631: the limit message, then the remaining parts as their own list
-            const auto& ts = *rep.timeStop;
-            c.out << "time limit: " << ts.message << "\n";
+        std::vector<orch::RemainingWindow> listed;
+        for (const auto* stopped : {&rep.cancelStop, &rep.timeStop}) {  // MG-1631, MG-3028: the message, then the remaining parts as their own list
+            if (!*stopped) continue;
+            const auto& ts = **stopped;
+            listed.insert(listed.end(), ts.remaining.begin(), ts.remaining.end());
+            c.out << (stopped == &rep.timeStop ? "time limit: " : "cancelled: ") << ts.message << "\n";
             std::string sections;
             for (int s : ts.completeSections) sections += (sections.empty() ? "" : ", ") + std::to_string(s + 1);
             c.out << "complete sections: " << (sections.empty() ? std::string("none") : sections);
@@ -2900,9 +2912,10 @@ int cmdCompose(Ctx& c, const Args& a) {
             for (const auto& part : ts.remaining)
                 c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
         }
-        if (!complete && !rep.timeStop) c.out << orch::songOutcomeSentence(rep) << "\n";
-        for (const auto& line : orch::songOutcomeDetails(rep))
-            if (!rep.timeStop || line.rfind("missing: ", 0) == 0) c.out << "  " << line << "\n";  // after a time stop the unwritten parts are listed above
+        if (rep.stageFailure) c.out << rep.stageFailure->text() << "\n";  // MG-1457
+        else if (!complete && listed.empty()) c.out << orch::songOutcomeSentence(rep) << "\n";
+        for (const auto& line : orch::composeDetailLines(rep, listed))  // MG-3020
+            if (listed.empty() || line.rfind("section: ", 0) != 0) c.out << "  " << line << "\n";
         c.out << (complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
@@ -2920,6 +2933,9 @@ int cmdCompose(Ctx& c, const Args& a) {
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
     }
     if (!mainUnchanged) return kExitValidation;
+    if (rep.stageFailure)  // MG-1457: the exit code the failure has without its drafts
+        return rep.stageFailure->code.rfind("orch.fullsong.", 0) == 0 ? kExitValidation : exitCodeFor(rep.stageFailure->code);
+    if (cancelled) return kExitValidation;           // MG-3028: 5, as the second Ctrl+C
     if (rep.timeStop) return mg::exitcode::kBudget;  // MG-1631: 9 (budget) after a time stop
     return complete ? kExitOk : kExitValidation;     // MG-4432
 }

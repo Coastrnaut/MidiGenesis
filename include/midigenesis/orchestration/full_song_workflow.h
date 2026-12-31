@@ -352,8 +352,15 @@ std::string songOutcomeSentence(const FullSongReport& report);
 std::vector<std::string> missingPartLines(const FullSongReport& report);
 std::vector<std::string> leftEmptyLines(const FullSongReport& report);
 // MG-3020: first the counts (accepted, attempted, never attempted), then one line for each part that is not accepted, with its
-// reason. The states are those of windowOutcomesJson.
-std::vector<std::string> windowStateLines(const FullSongReport& report);
+// reason. The states are those of windowOutcomesJson. `listedAbove`: parts named already (a stop's remaining list), only counted.
+std::vector<std::string> windowStateLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove = {});
+// What the compose command and the song tool show below their first sentence: the window states, then those details that the
+// states do not say (a track whose valid answers had no notes, ranges left empty, the sections).
+std::vector<std::string> composeDetailLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove = {});
+// The fields both answers have besides addSongOutcome: `windows` (windowOutcomesJson), `cancelled` and `time_stop` (only when true).
+void addComposeStop(Json& out, const FullSongReport& report);
+// The caller's cancel stopped parts or the review.
+bool composeCancelled(const FullSongReport& report);
 // The missing parts in two lists without a common range: stopped by a limit or the person, and everything else.
 bool isPausedReason(const std::string& reason);  // budget | cancelled
 std::vector<MissingPart> pausedParts(const FullSongReport& report);
@@ -361,7 +368,8 @@ std::vector<MissingPart> failedParts(const FullSongReport& report);
 // "Verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft parallel/batch-5", one line per section.
 std::vector<std::string> sectionLines(const FullSongReport& report);
 // Everything below the sentence: "missing: ..", "paused: ..", "empty: .." and, when the song is not complete, "section: ..".
-std::vector<std::string> songOutcomeDetails(const FullSongReport& report);
+// `statesShown`: the parts that windowStateLines has a line for are left out.
+std::vector<std::string> songOutcomeDetails(const FullSongReport& report, bool statesShown = false);
 std::string missingReasonFor(JobOutcome outcome, const std::string& code);
 // Adds outcome, complete, missing_parts (each with paused true or false), left_empty, stopped_at (null unless a request
 // was declined) and sections to a JSON object.

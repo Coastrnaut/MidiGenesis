@@ -169,10 +169,18 @@ std::vector<std::string> sectionLines(const FullSongReport& report) {
     return out;
 }
 
-std::vector<std::string> songOutcomeDetails(const FullSongReport& report) {
+std::vector<std::string> songOutcomeDetails(const FullSongReport& report, bool statesShown) {
     std::vector<std::string> out;
-    for (const auto& line : partLines(failedParts(report))) out.push_back("missing: " + line);
-    for (const auto& line : partLines(pausedParts(report))) out.push_back("paused: " + line);
+    const auto shown = [&](const MissingPart& p) {  // MG-3020: windowStateLines has a line for it
+        return statesShown && std::any_of(report.windows.begin(), report.windows.end(), [&](const WindowReport& w) {
+            return w.window.key == p.key && !windowAccepted(w) && !nothingPlanned(w);
+        });
+    };
+    auto failed = failedParts(report), paused = pausedParts(report);
+    std::erase_if(failed, shown);
+    std::erase_if(paused, shown);
+    for (const auto& line : partLines(failed)) out.push_back("missing: " + line);
+    for (const auto& line : partLines(paused)) out.push_back("paused: " + line);
     for (const auto& line : leftEmptyLines(report)) out.push_back("empty: " + line);
     if (songOutcome(report) != SongOutcome::Complete)
         for (const auto& line : sectionLines(report)) out.push_back("section: " + line);
@@ -180,7 +188,7 @@ std::vector<std::string> songOutcomeDetails(const FullSongReport& report) {
 }
 
 // MG-3020: the states of the record (windowAttemptState) in words.
-std::vector<std::string> windowStateLines(const FullSongReport& report) {
+std::vector<std::string> windowStateLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove) {
     std::size_t accepted = 0, attempted = 0, never = 0, nothing = 0;
     std::vector<std::string> out(1);
     for (const auto& w : report.windows) {
@@ -195,6 +203,7 @@ std::vector<std::string> windowStateLines(const FullSongReport& report) {
         }
         const bool tried = s.state == WindowAttemptState::Attempted;
         ++(tried ? attempted : never);
+        if (std::any_of(listedAbove.begin(), listedAbove.end(), [&](const RemainingWindow& r) { return r.key == w.window.key; })) continue;
         std::string why;
         if (tried) why = reasonText(missingReasonFor(w.outcome, w.errorCode));
         else if (s.notSentReason == "time_stop") why = "the time limit was reached";
@@ -208,6 +217,20 @@ std::vector<std::string> windowStateLines(const FullSongReport& report) {
     out[0] = "parts: " + std::to_string(accepted) + " accepted, " + std::to_string(attempted) + " attempted, " + std::to_string(never) + " never attempted" +
              (nothing > 0 ? ", " + std::to_string(nothing) + " with nothing to write" : "");
     return out;
+}
+
+std::vector<std::string> composeDetailLines(const FullSongReport& report, const std::vector<RemainingWindow>& listedAbove) {
+    std::vector<std::string> out = windowStateLines(report, listedAbove);
+    for (auto& line : songOutcomeDetails(report, true)) out.push_back(std::move(line));
+    return out;
+}
+
+bool composeCancelled(const FullSongReport& report) { return report.cancelStop || report.critiqueStop == kCancelStopCritique; }
+
+void addComposeStop(Json& out, const FullSongReport& report) {
+    out["windows"] = windowOutcomesJson(report.windows, {}, report.timeStop ? &*report.timeStop : nullptr);
+    if (composeCancelled(report)) out["cancelled"] = true;
+    if (report.timeStop) out["time_stop"] = true;  // MG-1631: the record itself is report.time_stop
 }
 
 std::vector<std::string> leftEmptyLines(const FullSongReport& report) {

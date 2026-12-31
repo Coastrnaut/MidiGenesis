@@ -5322,16 +5322,26 @@ the options above win over it. What to expect:
 A song with a missing part is never called complete (MG-4432). When a planned bar range has no notes in the draft, the
 output starts with `NOT COMPLETE` or says that the song is paused, and exit 5 is returned (exit 9 after `--time-limit`):
 
-- `missing: Lead, bars 1-16: held back, it clashes with another part` names the track, the bars and the reason.
-- `missing: Bass, bars 1-8: finished, but the draft was changed meanwhile; kept as a candidate` (`reason` is `draft_moved` with
+- `parts: 12 accepted, 1 attempted, 5 never attempted` counts the parts of the song (MG-3020). It is there for a whole song too.
+- `attempted: Lead, bars 1-8: held back, it clashes with another part` names a part that was tried and isn't in the song, and why.
+- `never attempted: Bass, bars 9-16: cancelled` names a part whose turn never came: a limit or a cancel stopped the compose
+  before it, or the song stopped.
+- `attempted: Bass, bars 1-8: finished, but the draft was changed meanwhile; kept as a candidate` (`reason` is `draft_moved` with
   `--json`): somebody edited the draft while the part was written. The part is among the song's candidates, no further part is
   asked for, and the named draft is the edited one (MG-5362).
-- `paused: ...` is work that a limit or a cancel stopped; nothing failed, and what was written is kept (MG-1592).
+- `missing: Lead, bars 1-16: the answers had no notes` names a track that stays empty although its parts were accepted.
 - `section: verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft ...` counts the ranges of each section.
 
+Press Ctrl+C once to cancel a compose (MG-3028): the part under way is finished and no further part starts. The output starts
+with `cancelled:` and names the complete sections and every part that is missing; the exit code is 5. What is written stays
+in the drafts. A second press ends the program at once. When a stage fails, for example because another program holds the
+song, the output names the stage, the error and every draft that was kept (MG-1457).
+
 With `--json` the fields are `outcome` (`complete`, `incomplete`, `paused` or `stopped`), `complete`, `missing_parts`,
-`left_empty`, `stopped_at` and `sections`, and `ok` is false for a song that is not complete. The MCP tool
-`song.compose_draft` returns the same fields. In a run with an AI provider a request that the service declines stops the
+`left_empty`, `stopped_at`, `sections` and `windows` (each part with its `attempt_state`, its source and, when never attempted,
+`not_sent_reason`), and `ok` is false for a song that is not complete. After a stop there is `cancelled` or `time_stop`. The MCP tool
+`song.compose_draft` returns the same fields. It is cancelled by `notifications/cancelled` and still answers, so that the
+assistant learns the drafts; `time_limit_seconds` is the command's `--time-limit`. In a run with an AI provider a request that the service declines stops the
 song: nothing more is sent, and `stopped_at` names the bar range (MG-1370).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`

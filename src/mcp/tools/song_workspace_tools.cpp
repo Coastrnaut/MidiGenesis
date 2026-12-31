@@ -267,6 +267,9 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     o.variant = orch::WorkflowVariant::Offline;
     o.workers = 1;
     o.critiqueRounds = static_cast<int>(a["critique_rounds"].asInt(1));
+    o.budget.maxWallMs = a["time_limit_seconds"].asInt(0) * 1000;  // MG-3020: as compose --time-limit; 0 = none
+    o.cancelRequested = ctx.cancelled;                             // MG-3028
+    o.salvageOnStageFailure = true;                                // MG-1457
     gen::ComposeRequest req = orch::referenceStudyRequest();
     const bool custom = a.contains("preset") || a.contains("seed") || a.contains("tempo") || a.contains("key") || a.contains("form") || a.contains("title") ||
                         a["drums_follow_parts"].asBool(false);
@@ -306,6 +309,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     auto r = orch::runFullSongWorkflow(svc, o);
     if (!r.ok()) return fail(r.error());
     const auto& rep = r.value();
+    if (rep.stageFailure) return errorOutcome(rep.stageFailure->text());  // MG-1457
     std::string branch = rep.finalBranch, hash = rep.finalHash;
     for (const auto& st : rep.stages)
         if (st.name == "review" && !st.draftBranch.empty()) {
@@ -325,13 +329,18 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     out["provider_calls"] = Json(rep.calls);
     noteEngineSwaps(out, rep.engineSwaps);  // MG-4274: of the proposal
     orch::addSongOutcome(out, rep);  // MG-4432: a song with a hole is never reported as done
+    orch::addComposeStop(out, rep);  // MG-3020, MG-3028
     std::string note;
     if (orch::songOutcome(rep) != orch::SongOutcome::Complete) {
-        note = orch::songOutcomeSentence(rep);
-        for (const auto& line : orch::songOutcomeDetails(rep)) note += "\n" + line;
+        note = rep.timeStop ? rep.timeStop->message : orch::songOutcomeSentence(rep);
+        for (const auto& line : orch::composeDetailLines(rep)) note += "\n" + line;
         note += "\nThe written parts were ";
+    } else if (orch::composeCancelled(rep)) {
+        note = rep.critiqueDetail + ".\nThe parts were ";
     }
-    note += "composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
+    note += "composed offline by the built-in engines";
+    if (!orch::composeCancelled(rep) && !rep.timeStop) note += " and revised by the critique rounds";
+    note += "; stored as draft candidates only. "
             "The person approves the proposal in the studio; main was not changed";
     if (req.drumsFollowParts) note += ". The drums follow the other parts (drums_follow_parts).";
     out["note"] = Json(std::move(note));
@@ -485,7 +494,8 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
                           {"title", stringSchema(1, 128, "song title")},
                           {"drums_follow_parts",
                            parse(R"J({"type":"boolean","description":"true: kicks land with the bass and each closing fill fits the other parts, as generate --drums-follow-parts (default false)"})J")},
-                          {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
+                          {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")},
+                          {"time_limit_seconds", intSchema(1, 604800, "start no further part after this time; what is written stays in the drafts (default: no limit)")}},
                          {}),
             withEngineSwaps(parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
               "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
@@ -493,7 +503,8 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
               "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"},
               "outcome":{"type":"string","enum":["complete","incomplete","paused","stopped"]},"complete":{"type":"boolean"},
               "missing_parts":{"type":"array","items":{"type":"object"}},"left_empty":{"type":"array","items":{"type":"object"}},
-              "sections":{"type":"array","items":{"type":"object"}}}})J")),
+              "sections":{"type":"array","items":{"type":"object"}},
+              "windows":{"type":"array","items":{"type":"object"}},"cancelled":{"type":"boolean"},"time_stop":{"type":"boolean"}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 
