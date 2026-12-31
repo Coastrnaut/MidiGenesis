@@ -64,6 +64,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -633,6 +634,11 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     offer_.reset();
     if (text.trimmed().isEmpty()) {
         setRefusal(tr("Cannot start: the plan is empty."));
+        emit updated();
+        return false;
+    }
+    if (planTextHoldsKey(text.toStdString())) {  // MG-5023: the run's record and its versions would keep it
+        setStatus(tr("Cannot start: %1").arg(q(keyIssueText("plan text"))));
         emit updated();
         return false;
     }

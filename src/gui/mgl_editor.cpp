@@ -21,6 +21,7 @@
 #include <sstream>
 #include <tuple>
 
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/compiler.h"
@@ -237,9 +238,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::refreshPlanState);
     connect(text_, &QPlainTextEdit::textChanged, this, [this] { armedKey_.clear(); });  // MG-464: an edit needs a new confirmation
     // MG-343: the editor text is a draft kept by the periodic checkpoint (nothing is written per keystroke).
-    connect(text_, &QPlainTextEdit::textChanged, this, [this] {
-        if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
-    });
+    connect(text_, &QPlainTextEdit::textChanged, this, &MglEditorPanel::offerDraft);
 #ifdef Q_OS_MACOS
     enterActivates(list_);  // MAC-RUN-011
 #endif
@@ -268,8 +267,19 @@ void MglEditorPanel::refreshPlanState() {
     else text = tr("No accepted plan.");
     const QString draft = planText().trimmed();
     if (!draft.isEmpty() && (s.state != "attached" || draft != s.planText.trimmed())) text += tr(" Editor text: draft (not compiled).");
+    if (!refusal_.isEmpty()) text += tr(" Not stored with the song: %1. This text is only in this window.").arg(refusal_);
     planState_->setText(text);
     saveDraftBtn_->setEnabled(doc_->attached() && !doc_->workspaceReadOnly());
+}
+
+void MglEditorPanel::offerDraft() {
+    if (!doc_->attached() || doc_->workspaceReadOnly()) return;
+    const auto taken = doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
+    QString refusal = taken.ok() ? QString() : QString::fromStdString(taken.error().message);
+    if (refusal.endsWith(QLatin1Char('.'))) refusal.chop(1);  // the sentence around it has its own
+    if (refusal == refusal_) return;
+    refusal_ = refusal;  // said at once, and as long as it is true
+    refreshPlanState();
 }
 
 bool MglEditorPanel::saveDraft() {
@@ -535,6 +545,10 @@ bool MglEditorPanel::previewPlan() {
 
 bool MglEditorPanel::applyPlan() {
     debounce_->stop();
+    if (planTextHoldsKey(planText().toStdString())) {  // MG-5023: also without a song folder, where the recovery file keeps the plan
+        refuse("mgl.editor.key_text", "apply refused: " + keyIssueText("plan text"));
+        return false;
+    }
     const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
     showDiagnostics(c.diagnostics);
     lastOk_ = c.ok();

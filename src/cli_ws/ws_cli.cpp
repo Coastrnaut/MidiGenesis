@@ -33,6 +33,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
@@ -2415,6 +2416,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         }
         auto read = readLegacy(a.get("mgl"), LegacyFormat::Mgl, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, {}, !a.has("no-guard-pad-bass"));  // MG-1544
         if (!read.ok()) return refuse(c, read.error());
+        if (read->planHoldsKey) return refuse(c, {"ws.plan.key_text", keyIssueText("plan text")});  // MG-5023: the track is a version
         const RevisionEnvelope& env = read->envelope;
         album::Track t;
         t.id = a.get("id");

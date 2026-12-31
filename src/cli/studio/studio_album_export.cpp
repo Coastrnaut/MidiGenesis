@@ -24,6 +24,7 @@
 
 #include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/groove_baseline.h"
 #include "midigenesis/analysis/lead_repetition.h"
@@ -1093,6 +1094,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     const std::string& path = mglPath.empty() ? songPath : mglPath;
     auto read = ws::readLegacy(path, format, compileSeed);
     if (!read.ok()) return Result<Json>(read.error());
+    if (read->planHoldsKey) return Result<Json>::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: the track is a version
     const ws::RevisionEnvelope& env = read->envelope;
     album::Track t;
     t.id = id;

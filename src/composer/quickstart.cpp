@@ -75,21 +75,7 @@ QuickStartDraft withoutKeys(QuickStartDraft d) {
 
 bool unreadableDraftHoldsKey(std::string_view text) { return unreadableDraftWithoutKeys(text) != text; }
 
-std::string unreadableDraftWithoutKeys(std::string_view text) {
-    // In the raw JSON text the letter of an escape such as \n is no letter of a word, so a key behind it still starts a word.
-    std::string plain(text), out;
-    for (std::size_t i = 0; i + 1 < plain.size(); ++i) {
-        if (plain[i] != '\\') continue;
-        const std::size_t n = std::min<std::size_t>(plain[i + 1] == 'u' ? 6 : 2, plain.size() - i);
-        plain.replace(i, n, n, ' ');
-    }
-    std::size_t at = 0;
-    for (KeySpan k = findKey(plain); k.end > k.begin; k = findKey(plain, at)) {
-        out.append(text.substr(at, k.begin - at)).append(kKeyMark);
-        at = k.end;
-    }
-    return out.append(text.substr(at));
-}
+std::string unreadableDraftWithoutKeys(std::string_view text) { return jsonTextWithoutKeys(text); }
 
 std::string quickStartToText(const QuickStartDraft& d) {
     Json j = Json::object();

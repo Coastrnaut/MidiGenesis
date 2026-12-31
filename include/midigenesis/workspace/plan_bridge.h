@@ -104,7 +104,15 @@ private:
 
 // Reads the latest checkpoint's draft bundle of `branch` (empty bundle when none or when the stored draft is not a
 // bundle). Errors: service/store errors.
-Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch);
+// MG-5023: in a draft that an earlier version stored with a key, kKeyMark (core/key_text.h) stands in the key's place; the rest stays.
+// `keysRemoved`, when given, says whether there was one.
+Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch, bool* keysRemoved = nullptr);
+// MG-5023: the drafts with a text of the person: the plan text, the song brief and the plan of an interrupted run.
+// Refused with ws.draft.key_text when such a text looks like it holds an access key; it is stored nowhere.
+Status draftHoldsNoKey(std::string_view key, std::string_view text);
+// A checkpoint's draft bytes with kKeyMark in place of each key: in those three texts of a draft bundle, or in the whole text when
+// it isn't a bundle. WorkspaceService::checkpoint stores only this, so no writer can carry an old key on.
+std::string checkpointDraftWithoutKeys(std::string draft);
 // Sets one draft key in the latest bundle and records a checkpoint (reason manual or close) by the person.
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
                                    CheckpointReason reason = CheckpointReason::Manual);

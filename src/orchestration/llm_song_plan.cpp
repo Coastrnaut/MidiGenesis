@@ -17,6 +17,7 @@
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/response_isolation.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/counterexamples.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -1434,6 +1435,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
     if (actor.kind != TaskActorKind::User) return fail("orch.llmplan.not_permitted", "only the person repairs a refused plan");
     if (trimmed(text).empty() || text.size() > kMaxLlmPlanReplyBytes)
         return fail("orch.llmplan.repair_text", "the repaired plan must hold MGL text of at most 64 KiB");
+    if (planTextHoldsKey(text)) return fail("orch.llmplan.repair_text", keyIssueText("plan text"));  // MG-5023: the edit would be stored
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
     auto found = attempt(attemptId);
     if (!found.ok()) return found.error();

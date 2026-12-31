@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -116,6 +117,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     using R = Result<CommitResult>;
     if (req.engineSwaps) req.engineSwaps->clear();
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
+    if (planTextHoldsKey(req.source)) return R::fail("ws.plan.key_text", keyIssueText("plan text"));  // MG-5023: a version can't be changed later
     // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
     std::optional<PlanOrigin> origin;
     if (req.planAuditId) {
@@ -275,12 +277,49 @@ std::optional<std::string> DraftBundle::get(std::string_view key) const {
     return it->second;
 }
 
-Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch) {
+namespace {
+constexpr std::string_view kPlanTextDraftKey = "mgl.source";
+constexpr std::string_view kTextDraftKeys[] = {kPlanTextDraftKey, "composer.brief", "composer.resume"};  // the last two are JSON texts
+
+std::string draftWithoutKeys(std::string_view key, std::string_view text) { return key == kPlanTextDraftKey ? planTextWithoutKeys(text) : jsonTextWithoutKeys(text); }
+
+// True when a text of the bundle held a key.
+Result<bool> takeKeysOut(DraftBundle& bundle) {
+    bool removed = false;
+    for (const std::string_view key : kTextDraftKeys) {
+        const auto text = bundle.get(key);
+        if (!text) continue;
+        std::string clean = draftWithoutKeys(key, *text);
+        if (clean == *text) continue;
+        if (auto st = bundle.set(std::string(key), std::move(clean)); !st.ok()) return st.error();  // never longer: a key has more characters than the mark
+        removed = true;
+    }
+    return removed;
+}
+}  // namespace
+
+std::string checkpointDraftWithoutKeys(std::string draft) {
+    auto b = DraftBundle::parse(draft);
+    if (!b.ok()) return planTextWithoutKeys(draft);
+    const auto removed = takeKeysOut(b.value());
+    return removed.ok() && removed.value() ? b->dump() : draft;
+}
+
+Status draftHoldsNoKey(std::string_view key, std::string_view text) {
+    if (std::find(std::begin(kTextDraftKeys), std::end(kTextDraftKeys), key) == std::end(kTextDraftKeys) || draftWithoutKeys(key, text) == text) return okStatus();
+    return Status::fail("ws.draft.key_text", keyIssueText(key == "composer.brief" ? "song brief" : "plan text"));
+}
+
+Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view branch, bool* keysRemoved) {
+    if (keysRemoved) *keysRemoved = false;
     auto cp = service.latestCheckpoint(branch);
     if (!cp.ok()) return cp.error();
     if (!cp.value() || !cp.value()->draft) return DraftBundle{};
     auto b = DraftBundle::parse(*cp.value()->draft);
     if (!b.ok()) return DraftBundle{};  // a non-bundle draft (other writer) is not ours to interpret
+    const auto removed = takeKeysOut(b.value());
+    if (!removed.ok()) return removed.error();
+    if (keysRemoved) *keysRemoved = removed.value();
     return b;
 }
 
@@ -288,6 +327,7 @@ Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view b
                                    CheckpointReason reason) {
     auto b = latestDrafts(service, branch);
     if (!b.ok()) return b.error();
+    if (auto s = draftHoldsNoKey(key, text); !s.ok()) return s.error();
     if (auto s = b->set(std::move(key), std::move(text)); !s.ok()) return s.error();
     return service.checkpoint(branch, reason, b->dump(), Actor::user());
 }

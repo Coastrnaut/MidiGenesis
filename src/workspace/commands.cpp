@@ -7,9 +7,11 @@
 #include <functional>
 #include <map>
 
+#include "midigenesis/core/key_text.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"  // MG-4053: envelopeWithScore
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/revision_provenance.h"
 
 namespace mg::ws {
@@ -178,6 +180,8 @@ const std::map<std::string, Handler, std::less<>>& handlers() {
              if (!reason) bad("unknown checkpoint reason");
              std::optional<std::string> draft;
              if (p.contains("draft") && !p["draft"].isNull()) draft = str(p, "draft");
+             if (draft && checkpointDraftWithoutKeys(*draft) != *draft)  // MG-5023: said, as for a text typed in the window
+                 throw CommandError{{"ws.draft.key_text", keyIssueText("draft")}};
              const CheckpointRecord c = unwrap(s.checkpoint(str(p, "branch"), *reason, std::move(draft), a));
              Json j = Json::object();
              j["id"] = c.id.str();
