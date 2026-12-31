@@ -7,6 +7,9 @@
 // the kept versions are stored again as they were, in sequence order, main first, then each other branch forked from the copy
 // of its fork point, or of the nearest intact first-parent ancestor, or from the new song's empty first version (a Refork); a
 // merge keeps its first parent only. A version that equals the kept version before it gets no second copy and is listed.
+// The source's versions are every stored one, also one that no branch leads to any more because a version between them is gone,
+// and every one without a row that something still shows: its commit record, a later version, a branch, or a free number
+// that no recorded cleanup explains. When the song only shows that a version is missing, it is counted without a name.
 // saved + sameAsBefore + lost == total always; saved counts only what is in the new song. On any error nothing is left at the target. No report field holds a path. Qt-free.
 #include <cstdint>
 #include <optional>
@@ -20,7 +23,10 @@
 namespace mg::ws {
 
 inline constexpr const char* kSalvagedEventKind = "workspace.salvaged";
+// The code of a lost version whose own row is gone: something else in the song still shows that it was there.
+inline constexpr const char* kMissingVersionCode = "ws.store.version_missing";
 
+// With kMissingVersionCode a field that the song no longer tells is empty (id, branch) or 0 (number, time); it is never guessed.
 struct LostVersion {
     std::string sourceId;
     std::uint64_t sequence = 0;
