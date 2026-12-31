@@ -246,7 +246,7 @@ bool cliRefusalRetryLine(std::string_view line) { return syntheticUserKind(line)
 
 CliLimit cliLimitOfReply(std::string_view stream) {
     const CliStreamRecord first = parseCliStream(stream, CliExpectations{}, false);
-    if (!first.isError && first.resultSubtype.rfind("error", 0) != 0) return {};
+    if (first.sawResult && !first.isError && first.resultSubtype.rfind("error", 0) != 0) return {};  // MG-4745: without a result line too
     CliExpectations offered;
     offered.allowedTools = first.initTools;
     offered.allowedMcpServers = first.mcpServers;

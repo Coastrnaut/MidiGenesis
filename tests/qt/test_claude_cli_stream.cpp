@@ -413,6 +413,8 @@ private slots:
             const CliStreamRecord extra = parseFixture("usage_event_extra_no_result.jsonl", e);
             QCOMPARE(code(extra), QString("cli.uncertain"));
             QVERIFY(extra.limit.kind.empty());
+            QCOMPARE(QString::fromStdString(cliLimitOfReply(readAll(fixture("usage_stop_no_result.jsonl")).toStdString()).kind), QString("weekly"));
+            QVERIFY(cliLimitOfReply(readAll(fixture("usage_event_answer.jsonl")).toStdString()).kind.empty());
             // a line after the sign that can't be read may be an answer: without a result line nothing is certain
             const CliStreamRecord unread = parseCliStream((readAll(fixture("usage_stop_no_result.jsonl")).trimmed() + "\n{\"type\":\"assis").toStdString(), e, true);
             QCOMPARE(code(unread), QString("cli.malformed"));
