@@ -450,6 +450,7 @@ endif()
 # ---- MG-1335 (CAP-0049 AC-1): a paid `mg_evidence run` on a wrong or dirty build starts no entry ----
 if(NOT CASES OR CASES STREQUAL "paid_run_build")
 if(NOT PYTHON)
+    unset(PYTHON CACHE)
     find_program(PYTHON NAMES python3 python REQUIRED)
 endif()
 # run_paid(<case> <want code>): the run command itself, with a paid profile (kind jan1), a planted spend journal and a planted runner
