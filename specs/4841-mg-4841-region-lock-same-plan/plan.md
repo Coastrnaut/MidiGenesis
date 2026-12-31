@@ -1,12 +1,12 @@
 # Implementation Plan: An unchanged plan works over every lock
 
-**Branch**: `feat/mg-4818-song-data-kept` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/unlanded-u7` (first `feat/mg-4818-song-data-kept`) | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/4841-mg-4841-region-lock-same-plan/spec.md`
 
 ## Summary
 
-One check runs the real command over eight kinds of lock with the song's own plan. The refusal of a lock change names parts of
+One check runs the real command over seven kinds of lock with the song's own plan. The refusal of a lock change names parts of
 the same name by their number and id when the usual names say nothing.
 
 ## Technical Context

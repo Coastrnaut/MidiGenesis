@@ -22,6 +22,11 @@ parts of the same name.
 
 - Q: What may an unchanged plan answer when the song is already exactly what the plan makes? → A: as today, that nothing changes;
   the locks stay and nothing is written.
+- Q: Must every note keep its number when the same plan is applied again? → A: only the locked notes and the notes of a locked
+  track. A compile gives the other notes new numbers (MG-3558); they sound as before. (Added 2026-12-31: the first test asked for
+  every number.)
+- Q: What does a refusal say when a lock is only set or only taken off on one of two parts of one name? → A: the same as for a
+  lock that moves: the part's name with its id or its bar, never the shared name alone. (Added 2026-12-31.)
 - Q: Does the refusal keep its code and first words? → A: yes; the names are added after them.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -53,6 +58,8 @@ A person locks something and applies the plan the song came from once more.
 1. **Given** a song with any lock, **When** a step that may not change locks drops or adds one, **Then** the refusal names the lock.
 2. **Given** two parts of the same name, one locked, **When** such a step moves the lock to the other, **Then** the refusal names
    both parts so that they can be told apart.
+3. **Given** two parts of the same name, **When** such a step sets or clears the lock of one of them, **Then** the refusal names
+   that one so that it can be told from the other.
 
 ### Edge Cases
 
