@@ -25,6 +25,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
@@ -117,8 +118,16 @@ MG_TEST_MAIN_ARGS(workspace_e2e_child, int argc, char** argv) {
     const UtcTime t = utcNow();
     auto head = svc->snapshot("main");
     if (!head.ok()) return fail(head.error());
+    // The normal close reads every session, so with an ending the session and its task are stored as the program stores them.
+    std::string policy = "{}", scope = "bars 1-4", role = "melody";
+    if (!ending.empty()) {
+        policy = std::string("{\"schema\":\"") + mg::orch::kSessionPolicySchema + "\",\"stage\":\"plan\",\"checkpointSeconds\":10,\"maxRevisionRounds\":1,\"seed\":9}";
+        scope = std::string("{\"schema\":\"") + mg::orch::kTaskPlanSchema +
+                "\",\"key\":\"motif@a\",\"kind\":\"motif\",\"region\":{\"label\":\"a\",\"from\":1,\"to\":4},\"queue\":0}";
+        role = "melody_specialist";
+    }
     // brief
-    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Collaborative, std::nullopt, "{}",
+    WorkspaceSessionRecord s{ids.next<IdKind::Session>().value(), head->branch.id, SessionMode::Collaborative, std::nullopt, policy,
                              SessionStatus::Active, t, t};
     {
         auto tx = store.value()->write();
@@ -129,7 +138,7 @@ MG_TEST_MAIN_ARGS(workspace_e2e_child, int argc, char** argv) {
         if (auto r = tx.value()->insertSession(s); !r.ok()) return fail(r.error());
         if (auto r = tx.value()->commit(); !r.ok()) return fail(r.error());
     }
-    TaskRecord task{ids.next<IdKind::Task>().value(), s.id, "melody", "bars 1-4", head->revision.id, "[]", "[]", "local-qwen", 9, 1,
+    TaskRecord task{ids.next<IdKind::Task>().value(), s.id, role, scope, head->revision.id, "[]", "[]", "local-qwen", 9, 1,
                     TaskStatus::Running, "", t, t};
     RequestJournal journal(*store.value());
     std::optional<AttemptId> attempt;
