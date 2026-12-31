@@ -94,7 +94,9 @@ A person saves "offline" for the lead composer, then starts a run with the AI.
 - All chosen roles are offline by setting: no consent question is asked, nothing is sent, and the run is announced as offline. A resumed run in which that is so by now ends
   offline as well; answers that its roles gave before the stop are not used for it and stay in the song's records. If the AI of the run can't be used at all, the resume is refused and the run is kept, as MG-4765 says.
 - A record of an older version holds no settings of roles: the settings of now hold for the rest of the run.
-- An older program ignores the settings in a newer record and would resume without them. The guide names this.
+- **Limit: a run resumed in an older program.** An older program ignores the settings in a newer record. It resumes only when the person presses Resume there. It then follows the
+  connection of the run for every role, so it can send a paid request for a role that is saved as offline. It asks for consent only where none is stored. A program that is
+  already installed can't be changed from here; the guide names it. A resume in this version keeps the settings.
 - A record whose role settings can't be read isn't offered for resuming.
 - A song without a folder: no settings can be saved, so the run follows the rules of before.
 - The full disk: MG-4749 decides whether a run starts when its record can't be stored.
