@@ -8,27 +8,27 @@
 
 ## Completeness
 
-- [ ] CHK001 Is it defined for both windows where the line stands, when it comes and when it goes away? [Completeness, Spec FR-001, FR-002, contracts/line.md]
-- [ ] CHK002 Is every word of the line written down? [Completeness, contracts/line.md]
+- [x] CHK001 Is it defined for both windows where the line stands, when it comes and when it goes away? [Completeness, Spec FR-001, FR-002, contracts/line.md]
+- [x] CHK002 Is every word of the line written down? [Completeness, contracts/line.md]
 
 ## Clarity
 
-- [ ] CHK003 Is "before Apply" clear for the workbench, which has no Apply for a loaded plan? [Clarity, Clarifications, US2]
-- [ ] CHK004 Is it clear that the line neither asks nor blocks? [Clarity, Edge Cases, Spec FR-006]
+- [x] CHK003 Is "before Apply" clear for the workbench, which has no Apply for a loaded plan? [Clarity, Clarifications, US2]
+- [x] CHK004 Is it clear that the line neither asks nor blocks? [Clarity, Edge Cases, Spec FR-006]
 
 ## Consistency
 
-- [ ] CHK005 Do the condition and the names agree with MG-5373? [Consistency, Spec FR-003, FR-004]
-- [ ] CHK006 Is the reason given why the line leaves out the stable mode? [Consistency, Assumptions]
+- [x] CHK005 Do the condition and the names agree with MG-5373? [Consistency, Spec FR-003, FR-004]
+- [x] CHK006 Is the reason given why the line leaves out the stable mode? [Consistency, Assumptions]
 
 ## Coverage
 
-- [ ] CHK007 Are a plan with errors, an unreadable text, an empty song and a song that changes meanwhile addressed? [Coverage, Edge Cases]
-- [ ] CHK008 Are assistive technology and independence from colour required? [Coverage, Spec FR-005]
+- [x] CHK007 Are a plan with errors, an unreadable text, an empty song and a song that changes meanwhile addressed? [Coverage, Edge Cases]
+- [x] CHK008 Are assistive technology and independence from colour required? [Coverage, Spec FR-005]
 
 ## Measurability
 
-- [ ] CHK009 Can each success criterion be decided from the text of the windows and the song? [Measurability, SC-001 to SC-004]
+- [x] CHK009 Can each success criterion be decided from the text of the windows and the song? [Measurability, SC-001 to SC-004]
 
 ## Notes
 
