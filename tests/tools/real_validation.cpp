@@ -6216,7 +6216,8 @@ int addFullsongRecords(const FullsongRun& x, const Result<orch::FullSongReport>&
     if (!error.empty()) g["error"] = error;
     out["generation"] = g;
     out["final"] = fin;
-    out["window_outcomes"] = orch::windowOutcomesJson(windows);
+    // MG-3020: each window's attempt state and the recorded response it came from
+    out["window_outcomes"] = orch::windowOutcomesJson(windows, rec.requests, r.ok() && r.value().timeStop ? &*r.value().timeStop : nullptr);
     if (!x.fo.pauseFile.isEmpty()) {
         Json p = Json::object();
         p["paused"] = paused;

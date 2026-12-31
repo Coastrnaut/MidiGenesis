@@ -266,7 +266,46 @@ std::string windowClass(const WindowReport& w) {
     return anyText ? "rejected_answer" : "provider_error";
 }
 
-Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
+std::string_view windowAttemptStateName(WindowAttemptState s) {
+    switch (s) {
+        case WindowAttemptState::Accepted: return "accepted";
+        case WindowAttemptState::Attempted: return "attempted";
+        case WindowAttemptState::NeverAttempted: return "never_attempted";
+    }
+    return "attempted";
+}
+
+WindowState windowAttemptState(const WindowReport& w, const std::vector<RequestRecord>& requests, const TimeStop* timeStop) {
+    WindowState s;
+    if (windowAccepted(w)) {
+        s.state = WindowAttemptState::Accepted;
+        return s;
+    }
+    if (!w.provider) return s;
+    // Anything that left counts, whatever came after it: a recorded request, an answer, a tool call, a failure on the wire,
+    // or a request that an earlier process sent and never got an answer to.
+    const auto sent = [](const WindowAttempt& a) {
+        if (a.failureCode == "real.uncertain" || !a.text.empty() || !a.checkedReply.empty() || a.toolCalls > 0) return true;
+        return !a.beforeSending && a.failureCode != kSongStoppedCode;
+    };
+    if (w.errorCode == "real.uncertain" || std::any_of(w.attempts.begin(), w.attempts.end(), sent) ||
+        std::any_of(requests.begin(), requests.end(), [&w](const RequestRecord& r) { return r.window == w.window.key; }))
+        return s;
+    s.state = WindowAttemptState::NeverAttempted;
+    const std::string& code = w.attempts.empty() || w.attempts.back().failureCode.empty() ? w.errorCode : w.attempts.back().failureCode;
+    const auto starts = [&code](const char* p) { return code.rfind(p, 0) == 0; };
+    const bool timed = timeStop && std::any_of(timeStop->remaining.begin(), timeStop->remaining.end(),
+                                               [&w](const RemainingWindow& r) { return r.key == w.window.key; });
+    if (timed || code == "orch.parallel.budget_time") s.notSentReason = "time_stop";
+    else if (w.outcome == JobOutcome::BudgetExhausted) s.notSentReason = "budget";
+    else if (w.outcome == JobOutcome::Cancelled && code != kSongStoppedCode) s.notSentReason = "cancel";
+    // The run's own stops (real.*, budget.*), a song that stopped, and a window whose turn never came.
+    else if (starts("real.") || starts("budget.") || code == kSongStoppedCode || code.empty()) s.notSentReason = "halt";
+    else s.notSentReason = "before_sending";
+    return s;
+}
+
+Json windowOutcomesJson(const std::vector<WindowReport>& windows, const std::vector<RequestRecord>& requests, const TimeStop* timeStop) {
     Json out = Json::array();
     int index = 0;
     for (const auto& w : windows) {
@@ -285,6 +324,32 @@ Json windowOutcomesJson(const std::vector<WindowReport>& windows) {
         for (const auto& a : w.attempts) limited += a.stoppedAtToolLimit ? 1 : 0;
         j["stopped_at_tool_limit"] = limited;
         j["notes_added"] = windowAccepted(w) ? static_cast<std::int64_t>(w.patch.add.size()) : std::int64_t(0);
+        const WindowState st = windowAttemptState(w, requests, timeStop);  // MG-3020
+        j["attempt_state"] = std::string(windowAttemptStateName(st.state));
+        if (st.state == WindowAttemptState::NeverAttempted) {
+            j["not_sent_reason"] = st.notSentReason;
+        } else {
+            Json src = Json::object();
+            if (!w.provider) {
+                src["source"] = "offline_engine";
+            } else {
+                src["source"] = "provider";
+                const RequestRecord* last = nullptr;
+                const int passed = acceptedAttempt(w);
+                if (passed >= 0) last = requestOf(requests, w.window.key, w.attempts[static_cast<std::size_t>(passed)]);
+                else
+                    for (const auto& r : requests)
+                        if (r.window == w.window.key) last = &r;
+                src["recorded"] = last != nullptr;
+                if (last) {
+                    src["request_id"] = last->requestId;
+                    src["text_sha256"] = last->textSha256;
+                    src["stop_reason"] = last->stopReason;
+                    src["failure_code"] = last->failureCode;
+                }
+            }
+            j["source_response"] = src;
+        }
         out.push(j);
     }
     return out;
@@ -707,6 +772,26 @@ Json fullsongSummary(const std::vector<SummaryCell>& cells, const std::optional<
         w["complete"] = complete;
         w["missing"] = missing;
         j["windows"] = w;
+        // MG-3020: the three attempt states, when every outcome carries one. Records from before them, and a run that ended
+        // with an error and lists no window, say not_recorded: zeros would say that nothing was sent.
+        std::int64_t accepted = 0, attempted = 0, never = 0;
+        bool recorded = !r["window_outcomes"].asArray().empty();
+        for (const auto& o : r["window_outcomes"].asArray()) {
+            const std::string st = o["attempt_state"].asString();
+            if (st == "accepted") ++accepted;
+            else if (st == "attempted") ++attempted;
+            else if (st == "never_attempted") ++never;
+            else recorded = false;
+        }
+        if (recorded) {
+            Json states = Json::object();
+            states["accepted"] = accepted;
+            states["attempted"] = attempted;
+            states["never_attempted"] = never;
+            j["attempt_states"] = states;
+        } else {
+            j["attempt_states"] = "not_recorded";
+        }
         const FileCheck check = checkRecordFiles(c.folder, songsRoot);
         j["check"] = check.result;
         if (!check.detail.empty()) j["check_detail"] = check.detail;
