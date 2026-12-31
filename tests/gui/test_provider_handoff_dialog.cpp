@@ -3,7 +3,8 @@
 // workspace context (mg.role.context/1), consent is asked only when the person presses Hand off for a provider target
 // (declining changes nothing), the budget line names the remaining requests, applying reassigns only the unfinished
 // task, the change survives reopening in a new store instance, nothing is sent (request journal unchanged; no provider
-// exists), offline needs no consent, read-only disables Hand off; names and tab order. Automated offscreen checks only.
+// exists), offline needs no consent, read-only disables Hand off; names and tab order. MG-4854: a handoff that fails at any step
+// changes nothing, also after reopening, and the window goes on saying why. Automated offscreen checks only.
 #include "mg_test_main.h"
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -51,6 +52,14 @@ int rowOf(const ProviderHandoffDialog& d, const QString& key) {
     for (int r = 0; r < d.taskRows(); ++r)
         if (d.taskText(r, 0) == key) return r;
     return -1;
+}
+
+// MG-4854: from the `nth` event on that a write transaction stores, the disk refuses.
+void refuseFromEvent(SqliteWorkspaceStore& store, int nth) {
+    store.setStatementHookForTest([nth, seen = 0](const StatementInfo& s) mutable -> std::optional<Error> {
+        if (s.phase != StatementPhase::Before || !QString::fromStdString(s.sql).startsWith("INSERT INTO events")) return std::nullopt;
+        return ++seen >= nth ? std::optional<Error>(Error{"ws.store.full", "planted: the disk is full"}) : std::nullopt;
+    });
 }
 
 }  // namespace
@@ -137,6 +146,56 @@ private slots:
         QVERIFY(d.handOff());
         QCOMPARE(asked, 0);
         QCOMPARE(p2.profile(sid, "bass@s03"), std::string("offline"));
+    }
+
+    void failedHandoffChangesNothing_data() {
+        QTest::addColumn<int>("event");
+        QTest::newRow("first task") << 1;
+        QTest::newRow("second task") << 2;
+        QTest::newRow("approval record") << 4;
+    }
+
+    void failedHandoffChangesNothing() {
+        QFETCH(int, event);
+        QTemporaryDir dir;
+        const QString path = dir.filePath("song.sqlite3");
+        const char* keys[] = {"bass@s01", "bass@s02", "bass@s03"};
+        SessionId sid;
+        {
+            Project p;
+            QVERIFY(p.open(path, true));
+            auto person = DocumentBridge::attach(*p.song).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            auto s = mgtest::createModeSession(*p.sessions, SessionMode::Guided, "main");
+            QVERIFY(s.ok());
+            sid = s.value();
+            BudgetLimitValues limits;
+            limits.maxRequests = 4;
+            QVERIFY(ProviderBudgetLedger(*p.store).openSession("song-1", limits).ok());
+            ProviderHandoffDialog d(*p.song, *p.sessions);
+            d.setTargets({kQwen});
+            d.setConsentCheck([](const orch::HandoffTarget&) { return true; });
+            d.setSession(sid, "song-1");
+            d.selectRole(QString::fromStdString(p.sessions->load(sid).value().task("bass@s01")->record.role));
+            d.selectTarget(1);
+            QCOMPARE(d.taskRows(), 3);
+
+            refuseFromEvent(*p.store, event);
+            QVERIFY(!d.handOff());
+            p.store->setStatementHookForTest({});
+            QVERIFY2(d.statusText().startsWith("Nothing was handed off: "), qPrintable(d.statusText()));
+            QVERIFY2(d.statusText().contains("planted: the disk is full"), qPrintable(d.statusText()));
+            if (event == 2) QVERIFY2(d.statusText().contains("bass@s02"), qPrintable(d.statusText()));
+            for (const char* key : keys) {
+                QCOMPARE(d.taskText(rowOf(d, key), 2), QStringLiteral("offline"));
+                QVERIFY(d.taskText(rowOf(d, key), 3).startsWith("moves:"));
+            }
+        }
+        Project p2;
+        QVERIFY(p2.open(path, false));
+        for (const char* key : keys) QCOMPARE(p2.profile(sid, key), std::string("offline"));
+        auto approvals = orch::handoffApprovals(*p2.store, sid);
+        QVERIFY(approvals.ok() && approvals->empty());
     }
 
     void readOnlyAndNames() {

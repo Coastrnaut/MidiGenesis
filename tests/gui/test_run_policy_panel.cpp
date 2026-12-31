@@ -14,7 +14,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
+
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/run_policy.h"
 #include "midigenesis/workspace/service.h"
@@ -46,6 +49,14 @@ struct Project {
         return true;
     }
 };
+
+// MG-4854: from the `nth` event on that a write transaction stores, the disk refuses.
+void refuseFromEvent(SqliteWorkspaceStore& store, int nth) {
+    store.setStatementHookForTest([nth, seen = 0](const StatementInfo& s) mutable -> std::optional<Error> {
+        if (s.phase != StatementPhase::Before || !QString::fromStdString(s.sql).startsWith("INSERT INTO events")) return std::nullopt;
+        return ++seen >= nth ? std::optional<Error>(Error{"ws.store.full", "planted: the disk is full"}) : std::nullopt;
+    });
+}
 
 }  // namespace
 
@@ -103,6 +114,81 @@ private slots:
         QCOMPARE(panel.statementTexts(), shown);
         auto cur = p2.policy->current(sid);
         QVERIFY(cur.ok() && cur->version == 2 && cur->policy.limits.maxRequests == 12);
+    }
+
+    // MG-4854: a change that fails at any step leaves mode, milestones and policy as they were, also after reopening.
+    void failedChangeChangesNothing_data() {
+        QTest::addColumn<bool>("milestones");
+        QTest::addColumn<int>("event");
+        QTest::newRow("autonomous, policy record") << false << 2;
+        QTest::newRow("collaborative, milestones") << true << 2;
+        QTest::newRow("collaborative, policy record") << true << 3;
+    }
+
+    void failedChangeChangesNothing() {
+        QFETCH(bool, milestones);
+        QFETCH(int, event);
+        QTemporaryDir dir;
+        const QString path = dir.filePath("song.sqlite3");
+        SessionId sid;
+        {
+            Project p;
+            QVERIFY(p.open(path, true));
+            auto person = DocumentBridge::attach(*p.song).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            QVERIFY(p.song->createBranch("draft-1", BranchKind::Draft, "main", Actor::user()).ok());
+            auto s = mgtest::createModeSession(*p.sessions, SessionMode::Guided, "draft-1");
+            QVERIFY(s.ok());
+            sid = s.value();
+            if (milestones) {
+                orch::GuidedMode g(*p.song, *p.sessions);
+                QVERIFY(g.decidePlan(sid, orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
+            }
+            RunPolicyPanel panel(*p.policy);
+            panel.setSession(sid, mgtest::modePlan());
+            panel.setMode(milestones ? SessionMode::Collaborative : SessionMode::Autonomous);
+            if (milestones) panel.suggestMilestones();
+            refuseFromEvent(*p.store, event);
+            QVERIFY(!panel.apply());
+            p.store->setStatementHookForTest({});
+            QVERIFY2(panel.statusText().startsWith("Not applied: "), qPrintable(panel.statusText()));
+            QVERIFY2(panel.statusText().contains("planted: the disk is full"), qPrintable(panel.statusText()));
+            QVERIFY(panel.currentText().contains("not set by you yet"));
+        }
+        Project p2;
+        QVERIFY(p2.open(path, false));
+        QVERIFY(p2.sessions->load(sid).value().record.mode == SessionMode::Guided);
+        QVERIFY(p2.policy->history(sid).value().empty());
+        auto reader = p2.store->read();
+        QVERIFY(reader.ok());
+        const auto events = reader.value()->eventsFor(sid.str());
+        QVERIFY(events.ok());
+        for (const auto& e : events.value()) {
+            QVERIFY(e.kind != "session.mode");
+            QVERIFY(e.kind != orch::kMilestonesEvent);
+        }
+        reader.value().reset();
+        if (milestones) return;
+        auto inbox = orch::buildApprovalInbox(*p2.song, *p2.sessions);
+        QVERIFY(inbox.ok());
+        const auto plan = [](const orch::InboxItem& i) { return i.kind == orch::InboxItemKind::Plan; };
+        QVERIFY(std::any_of(inbox->items.begin(), inbox->items.end(), plan));
+    }
+
+    // MG-4854: the reason stays although the panel can't read the policy again.
+    void reasonStaysAfterTheRefresh() {
+        QTemporaryDir dir;
+        Project p;
+        QVERIFY(p.open(dir.filePath("song.sqlite3"), true));
+        auto person = DocumentBridge::attach(*p.song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        auto s = mgtest::createModeSession(*p.sessions, SessionMode::Guided, "main");
+        QVERIFY(s.ok());
+        RunPolicyPanel panel(*p.policy);
+        panel.setSession(s.value(), mgtest::modePlan());
+        QVERIFY(p.store->closeCompacted().ok());
+        QVERIFY(!panel.apply());
+        QVERIFY2(panel.statusText().startsWith("Not applied: "), qPrintable(panel.statusText()));
     }
 
     void mainRefusalReadOnlyAndNames() {
