@@ -1,5 +1,7 @@
 # Tasks: Unlocatable critique rounds carry no bar (MG-2672)
 
+**Beside a tick**: "gate 32" is run 20261230T231236Z at cd0451833d (C:/GIT/MidiGenesis-tmp/evidence-backup-g32/test-product.log, sha256 a8c23d45e4), tests no. 877, 955, 956, 4629 and 5830 Passed. "night B3" is the independent reader's yes in C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, block 3 (kept as reads-nightB3-fixed-1230.md, sha256 fd8a6bc80f), read at cd0451833d. Ticked by hand from that report on 2026-12-30.
+
 **Feature CTest regex**: `^backlog\.r8_399\.ac01$` (targeted with `^core\.durable_critique` and `^core\.agent_findings$`)
 **Planted faults** (each must make the test fail, then be reverted):
 - PF-1: the round builder keeps the default citation (bar 1, bars 1) when the target finding is missing (MG-701 state).
@@ -12,21 +14,21 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `bool located = true;` to `CritiqueCitation` in include/midigenesis/orchestration/durable_critique.h ("default true"; part of `operator==`).
+- [x] T002 (gate 32; night B3) Add `bool located = true;` to `CritiqueCitation` in include/midigenesis/orchestration/durable_critique.h ("default true"; part of `operator==`).
 
 ## Phase 3: User Story 1 - unlocated round shows no bar (P1)
 
-- [ ] T003 [US1] In src/orchestration/durable_critique.cpp set `rec.citation.located = false` when `findFinding` returns null or the finding has bar < 1 or bars < 1 (keep metric/kind/track from the inner round when known); keep/rollback logic unchanged.
-- [ ] T004 [US1] In `citationToJson` write `"located": false` and omit `bar`/`bars` only for unlocated citations; in `citationFromJson` read `located` (default true) and ignore `bar`/`bars` when false.
-- [ ] T005 [US1] In the citation check (the `orch.critique.citation` functions in src/orchestration/durable_critique.cpp) return `orch.critique.citation` "the citation is not located" for an unlocated citation before any bar comparison.
-- [ ] T006 [US1] Add `bool located = true;` to `AgentFinding` in include/midigenesis/orchestration/agent_findings.h; in src/orchestration/agent_findings.cpp copy `c.located` in the `kCritiqueRoundEvent` branch, append " (not located in the song)" to the explanation, skip `resolveTarget` for unlocated findings and set `target.inSong = false`; make `NavigationTarget::text()` return "not located in the song" for such a target.
+- [x] T003 (gate 32; night B3) [US1] In src/orchestration/durable_critique.cpp set `rec.citation.located = false` when `findFinding` returns null or the finding has bar < 1 or bars < 1 (keep metric/kind/track from the inner round when known); keep/rollback logic unchanged.
+- [x] T004 (gate 32; night B3) [US1] In `citationToJson` write `"located": false` and omit `bar`/`bars` only for unlocated citations; in `citationFromJson` read `located` (default true) and ignore `bar`/`bars` when false.
+- [x] T005 (gate 32; night B3) [US1] In the citation check (the `orch.critique.citation` functions in src/orchestration/durable_critique.cpp) return `orch.critique.citation` "the citation is not located" for an unlocated citation before any bar comparison.
+- [x] T006 (gate 32; night B3) [US1] Add `bool located = true;` to `AgentFinding` in include/midigenesis/orchestration/agent_findings.h; in src/orchestration/agent_findings.cpp copy `c.located` in the `kCritiqueRoundEvent` branch, append " (not located in the song)" to the explanation, skip `resolveTarget` for unlocated findings and set `target.inSong = false`; make `NavigationTarget::text()` return "not located in the song" for such a target.
 - [ ] T007 [US1] Write the check: (a) a planted loop whose inner round targets a finding id absent from the measured critique stores a record with `located:false` and no bar; (b) agent findings from it have no target and the text; (c) a located round's JSON is byte-identical to a golden made from the pre-feature encoder; (d) an old record without `located` round-trips byte-identically; (e) a record with `located:false` plus a stray `bar` re-serialises without it; (f) the citation check refuses the unlocated citation; (g) a loop interrupted after the unlocated round and resumed
   writes the same record bytes as an uninterrupted run. Plant PF-1..PF-3, see each fail, revert.
 
 ## Phase 4: Polish
 
-- [ ] T008 Note the unlocated case in the header comment of include/midigenesis/orchestration/durable_critique.h (pointing at specs/2672-mg-2672-extends-mg-701-frozen-critique-statement-generator-for-check/contracts/critique-round-citation.md); GUI highlight confirmation is left to the studio window slot split.
-- [ ] T009 Run `ctest --preset agent-ninja-release -R "^backlog\.r8_399\.ac01$|^core\.durable_critique|^core\.agent_findings$|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900` through the test token.
+- [x] T008 (gate 32; night B3) Note the unlocated case in the header comment of include/midigenesis/orchestration/durable_critique.h (pointing at specs/2672-mg-2672-extends-mg-701-frozen-critique-statement-generator-for-check/contracts/critique-round-citation.md); GUI highlight confirmation is left to the studio window slot split.
+- [x] T009 (gate 32; night B3) Run `ctest --preset agent-ninja-release -R "^backlog\.r8_399\.ac01$|^core\.durable_critique|^core\.agent_findings$|^governance\.(interface_index|r6_test_honesty)$" -j 8 --timeout 900` through the test token.
 
 ## Dependencies
 
