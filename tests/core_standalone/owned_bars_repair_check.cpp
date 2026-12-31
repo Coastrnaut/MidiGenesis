@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -217,12 +218,16 @@ int voices() {
     orch::CpRequest q;
     q.track = "STRINGS";
     q.section = "A";
-    CHECK(orch::proposeCounterpoint(orch::buildSnapshot(*base, {}, 1, 0), q).ok());
+    const auto was = orch::proposeCounterpoint(orch::buildSnapshot(*base, {}, 1, 0), q);
+    CHECK(was.ok());
+    says(was.dropped, "");
     std::vector<Note> next;
     for (const int pitch : {49, 54, 85}) next.push_back(plant(base->score, "STRINGS", 5, pitch));
     const auto res = orch::proposeCounterpoint(orch::buildSnapshot(*base, {}, 1, 0), q);
-    CHECK(!says(res.dropped, "not a two-voice texture"));
-    CHECK(res.ok() && !res.candidates.empty() && lacks(res.candidates, next));
+    // One engine (cpx_invertible_octave) gives A no two voices in the plain song either. The early chord adds no refusal of its own.
+    says(res.dropped, "");
+    CHECK(res.dropped == was.dropped);
+    CHECK(res.ok() && !res.candidates.empty() && res.candidates.size() == was.candidates.size() && lacks(res.candidates, next));
     return 0;
 }
 
@@ -300,8 +305,11 @@ int formReturn() {
 // ---------------- the autonomous loop ----------------
 class Bar2 : public orch::FaultLocator {
 public:
+    std::function<bool()> beforeRepair;  // what the person does before a repair
+    bool done = true;
     std::string name() const override { return "bar2"; }
     std::optional<orch::LocatedFault> locate(const orch::LoopEvaluation&) override {
+        if (beforeRepair && !beforeRepair()) done = false;
         orch::LocatedFault f;
         f.checkId = "located.00";
         f.track = "BASS";
@@ -309,7 +317,8 @@ public:
         return f;
     }
 };
-// The code of the second repair. The first one leaves bar 2 with two notes, the first of them early (and locked if asked).
+// The code of the second repair. The first one leaves bar 2 with two notes, the first of them early. If asked, the person locks this
+// note in the draft before the second repair (the loop itself may not lock anything).
 int secondRepair(bool locked, std::string& code) {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
@@ -325,6 +334,10 @@ int secondRepair(bool locked, std::string& code) {
     Bar2 locator;
     orch::LoopOptions o;
     o.planText = fixtureText();
+    const std::string chordLock = "; LOCK BAR 2";  // the draft holds no locked chord, and the loop may not lock one
+    const auto lockAt = o.planText.find(chordLock);
+    CHECK(lockAt != std::string::npos);
+    o.planText.erase(lockAt, chordLock.size());
     o.located = {{"BASS", 2, 2, "note_count", 127, 0, 0}};  // bar 2 is to be empty: fewer notes are better, the bass engine never gets there
     o.maxIterations = 2;
     o.locator = &locator;
@@ -339,14 +352,26 @@ int secondRepair(bool locked, std::string& code) {
         second.pitch = 45;
         notes.push_back(second);
         plant(p.score, "BASS", 2, 45);
-        if (locked)
-            for (auto& n : notes)
-                if (n.start == kBar - 2) n.locked = true;
     };
+    int locks = 0;
+    if (locked)
+        locator.beforeRepair = [&] {
+            auto draft = ws::DocumentBridge::attach(song, "draft-auto");
+            if (!draft.ok()) return false;
+            Composition c = draft.value().score();
+            const int before = locks;
+            for (auto& t : c.tracks)
+                for (auto& n : t.notes)
+                    if (t.name == "BASS" && n.start == kBar - 2 && !n.locked) {
+                        n.locked = true;
+                        ++locks;
+                    }
+            return locks == before || draft.value().edit(c, "lock").ok();
+        };
     orch::AutonomyLoop loop(song, sessions, autonomy);
     const auto r = loop.run(sid.value(), o);
     if (!r.ok()) std::printf("  %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
-    CHECK(r.ok());
+    CHECK(r.ok() && locator.done && locks == (locked ? 1 : 0));
     bool kept = false, repaired = false;
     for (const auto& s : r->steps) {
         std::printf("  %d %s code=%s reason=%s\n", s.iteration, s.kind.c_str(), s.code.c_str(), s.reason.c_str());
