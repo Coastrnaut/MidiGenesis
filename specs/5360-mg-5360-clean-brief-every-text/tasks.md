@@ -13,8 +13,9 @@ Tasks about texts only (T001, T002) have no such log; an independent reader's wr
 ## Phase 1: Setup
 
 - [x] T001 An outside reader answers `specs/5360-mg-5360-clean-brief-every-text/checklists/requirements.md` and `specs/5360-mg-5360-clean-brief-every-text/checklists/privacy.md` item by item.
-  (Source: `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, sha256 902b1d4a37, both readings, 27 of 27, read at 1e05064b1d and ab3de840aa.)
-- [x] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the same file, second reading at ab3de840aa, CHK008.
+  (Source: the outside reader's report `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, sha256 902b1d4a37, both readings, 27 of 27, read at 1e05064b1d and ab3de840aa.)
+- [x] T002 W1 and W2 are on the owner's word list `C:/GIT/MidiGenesis-tmp/closeout/words-g18.md`. (Source: the outside reader's report
+  `C:/GIT/MidiGenesis-tmp/closeout/reads-mg5360-checklists.md`, sha256 902b1d4a37, second reading at ab3de840aa, CHK008.
   The owner's yes to the words came on 12-30 at 21:08, `owner-answers-gate-17.txt`, answer 1.)
 
 ## Phase 2: Foundational
