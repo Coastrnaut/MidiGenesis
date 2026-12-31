@@ -84,12 +84,14 @@ void saveText(ws::WorkspaceService& s, const char* branch, const std::string& te
     if (record) *record = r.value();
 }
 
-// One statement on the closed song file; the first value of the first row, or the number of changed rows.
-QVariant onFile(const QString& song, const QString& sql, const QVariantList& values) {
+// One statement on the song file; the first value of the first row, or the number of changed rows. A test may use it while a window
+// holds the song: it waits for a write of the window, and it leaves the window's journal file alone.
+QVariant onFile(const QString& song, const QString& sql, const QVariantList& values, bool windowOpen = false) {
     QVariant first;
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4743_file"));
         db.setDatabaseName(dbFile(song));
+        db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=30000"));
         if (db.open()) {
             {
                 QSqlQuery q(db);
@@ -97,7 +99,7 @@ QVariant onFile(const QString& song, const QString& sql, const QVariantList& val
                 for (const auto& v : values) q.addBindValue(v);
                 if (q.exec()) first = q.next() ? q.value(0) : QVariant(q.numRowsAffected());
             }
-            {
+            if (!windowOpen) {
                 QSqlQuery wal(db);
                 (void)wal.exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
             }
@@ -107,23 +109,23 @@ QVariant onFile(const QString& song, const QString& sql, const QVariantList& val
     QSqlDatabase::removeDatabase(QStringLiteral("mg4743_file"));
     return first;
 }
-QByteArray draftBytes(const QString& song, const ws::CheckpointRecord& r) {
-    return onFile(song, QStringLiteral("SELECT data FROM blobs WHERE hash = ?"), {QString::fromStdString(*r.draftHash)}).toByteArray();
+QByteArray draftBytes(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    return onFile(song, QStringLiteral("SELECT data FROM blobs WHERE hash = ?"), {QString::fromStdString(*r.draftHash)}, windowOpen).toByteArray();
 }
 // Changes one byte of the stored draft, as a disk fault does.
-void damage(const QString& song, const ws::CheckpointRecord& r) {
-    QByteArray data = draftBytes(song, r);
+void damage(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    QByteArray data = draftBytes(song, r, windowOpen);
     QVERIFY(!data.isEmpty());
     data[data.size() / 2] = static_cast<char>(data[data.size() / 2] ^ 0x01);
-    QCOMPARE(onFile(song, QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"), {data, QString::fromStdString(*r.draftHash)}).toInt(), 1);
+    QCOMPARE(onFile(song, QStringLiteral("UPDATE blobs SET data = ? WHERE hash = ?"), {data, QString::fromStdString(*r.draftHash)}, windowOpen).toInt(), 1);
 }
 // Makes the record itself unusable: its time is no time any more. Every look at the drafts of its branch fails then.
-void breakRecord(const QString& song, const ws::CheckpointRecord& r) {
+void breakRecord(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
     QCOMPARE(onFile(song, QStringLiteral("UPDATE checkpoints SET created_at = replace(created_at, ':', ';') WHERE id = ?"),
-                    {QString::fromStdString(r.id.str())}).toInt(), 1);
+                    {QString::fromStdString(r.id.str())}, windowOpen).toInt(), 1);
 }
-QString timeOf(const QString& song, const ws::CheckpointRecord& r) {
-    return onFile(song, QStringLiteral("SELECT created_at FROM checkpoints WHERE id = ?"), {QString::fromStdString(r.id.str())}).toString();
+QString timeOf(const QString& song, const ws::CheckpointRecord& r, bool windowOpen = false) {
+    return onFile(song, QStringLiteral("SELECT created_at FROM checkpoints WHERE id = ?"), {QString::fromStdString(r.id.str())}, windowOpen).toString();
 }
 // The song file and its write-ahead journal as one value.
 QByteArray songBytes(const QString& song) {
@@ -404,8 +406,8 @@ private slots:
         {
             MainWindow w(options(tmp, song));
             QVERIFY(!w.document()->workspaceReadOnly());
-            breakRecord(song, text);
-            const QString broken = timeOf(song, text);
+            breakRecord(song, text, true);
+            const QString broken = timeOf(song, text, true);
             QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(text.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(w.document()->activeBranch(), QStringLiteral("alt"));
@@ -414,7 +416,7 @@ private slots:
             QTRY_COMPARE(notChecked(w).size(), 1);
             QVERIFY2(notChecked(w).front().endsWith(kept(expected.sequence)), qPrintable(notChecked(w).front()));
             QVERIFY(w.document()->setDraftDirty(QStringLiteral("composer.brief"), QStringLiteral("typed now")).ok() && w.document()->keepDraftsNow().ok());
-            QCOMPARE(timeOf(song, text), broken);
+            QCOMPARE(timeOf(song, text, true), broken);
             QVERIFY(w.switchBranchInteractive("main"));
             QCOMPARE(w.mglEditor()->planText(), QStringLiteral("main text"));
             close(w);
@@ -434,17 +436,17 @@ private slots:
             saveText(s, "alt", kNew, &bad);
         });
         const Accepted expected = accepted(song, "alt");
-        const auto newest = [&] {
-            std::vector<ws::CheckpointRecord> records;
-            withSong(song, [&](ws::WorkspaceService& s) { records = s.draftCheckpoints("alt", 1).take(); });
-            return records.empty() ? std::string() : records.front().id.str();
+        const auto newest = [&] {  // read beside the window, which holds the song
+            return onFile(song, QStringLiteral("SELECT id FROM checkpoints WHERE branch_id = ? AND draft_hash IS NOT NULL "
+                                               "ORDER BY created_at DESC, rowid DESC LIMIT 1"),
+                          {QString::fromStdString(bad.branch.str())}, true).toString().toStdString();
         };
         QByteArray bytes;
         {
             MainWindow w(options(tmp, song));
             QVERIFY(!w.document()->workspaceReadOnly());
-            damage(song, bad);
-            bytes = draftBytes(song, bad);
+            damage(song, bad, true);
+            bytes = draftBytes(song, bad, true);
             QVERIFY(!w.document()->saveDraftOn(QString::fromStdString(bad.branch.str()), QStringLiteral("composer.session"), QStringLiteral("{}")).ok());
             QVERIFY2(w.switchBranchInteractive("alt"), qPrintable(status(w)));
             QCOMPARE(notes(w), expected.notes);
