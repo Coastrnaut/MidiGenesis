@@ -130,7 +130,7 @@ private:
     std::optional<Inputs> readInputs();
     void useBatchFiles();
     ai::factory::RunOptions options();
-    bool launch(std::optional<int> rerunCell, bool payAgain = false);
+    bool launch(std::optional<int> rerunCell, bool payAgain = false, bool acceptUncertain = false);
     void done(const Result<ai::factory::RunResult>& r);
     void setRunning(bool on);
     void setState(const QString& text);

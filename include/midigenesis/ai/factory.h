@@ -362,6 +362,7 @@ struct RunOptions {
     bool dryRun = false;
     std::optional<int> rerunCell;         // factory rerun --cell N
     bool payAgain = false;                // MG-1373: the person has said yes to a rerun although this song's reply is stored (storedReply)
+    bool acceptUncertain = false;         // MG-4409: ... although this song may already have been paid for (checkUncertainRerun); --pay-again gives both
     int pilot = 0;                        // plan: the first N cells are the pilot
     std::string poolSchema = kCellsSchema;  // plan: the schema of the pool file (pinned as pool_schema)
     int planVersion = 1;                  // plan: the pool's plan_version (MG-4574: 2 hashes the command lines); a planned folder keeps its own
@@ -840,6 +841,11 @@ std::string replyReceiptMismatch(const std::filesystem::path& runDir, int cell, 
 // MG-1373 amendment 002: the reply file of the last attempt when its record never ended but the reply is stored and checks out (kept by
 // a recovery, or ready to be kept at the next start); empty otherwise. Such a song is rerun only with RunOptions::payAgain. Reads only.
 std::filesystem::path storedReply(const std::filesystem::path& runDir, int cell);
+// MG-4409: refused (factory.rerun_uncertain) when the song's last send has no known end (factory status: uncertain) and no answer is stored:
+// a rerun may pay for it a second time and needs RunOptions::acceptUncertain. Fine for a song without a try, one with a known end, one whose
+// answer is stored (storedReply: factory.reply_stored speaks for it) and one that a live runner is sending now (that rerun is refused as
+// factory.runner_busy). now 0: the current time. Reads only.
+Status checkUncertainRerun(const std::filesystem::path& runDir, int cell, std::int64_t now = 0, const Liveness& live = {});
 // For the song commands, after "the attempt did not end": the way on (factory rerun keeps the stored answer and sends nothing). Empty
 // when this is not the last attempt or no stored answer checks out: then a rerun would send and pay. Reads only.
 std::string storedAnswerHint(const std::filesystem::path& attemptDir);

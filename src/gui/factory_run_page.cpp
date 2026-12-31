@@ -484,10 +484,11 @@ bool FactoryRunPage::rerunSelected() {
     if (auto states = fac::cellStates(pathFromUtf8(panel_->runDir().toStdString())); states.ok())
         for (const auto& c : states.value())
             if (c.number == cell) limit = c.usageLimit;
+    const bool uncertain = st == QLatin1String("uncertain");
     if (limit && limit->answers != 0) {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeLimitRerunQuestion(this, cell, limit->answers > 0)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the cell was not sent again; nothing was sent");
-    } else if (st == QLatin1String("uncertain")) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
+    } else if (uncertain) {  // MG-3914: the first try may already have been sent; ask, nothing sent before
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the uncertain cell was not rerun; nothing was sent");
     }
@@ -497,10 +498,10 @@ bool FactoryRunPage::rerunSelected() {
         const bool yes = rerunAsk_ ? rerunAsk_(cell) : makeRerunQuestion(this, cell, true)->exec() == QMessageBox::Yes;
         if (!yes) return refuse("factory.rerun_cancelled", "the cell keeps its stored answer; nothing was sent");
     }
-    return launch(cell, stored);
+    return launch(cell, stored, uncertain);  // MG-4409: only a yes to that question; when the folder has gone on since, the runner refuses
 }
 
-bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain) {
+bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain, bool acceptUncertain) {
     if (running_) return refuse("factory.running", "a run is going already");
     auto in = readInputs();
     if (!in) return false;
@@ -510,6 +511,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell, bool payAgain) {
     ro.dialect = in->dialect;
     ro.rerunCell = rerunCell;
     ro.payAgain = payAgain;
+    ro.acceptUncertain = acceptUncertain;
     ro.attended = true;  // a person is at the studio (owner decision 207)
     QPointer<FactoryRunPage> self(this);
     ro.print = [self](const std::string&) {  // after each finished attempt's record: re-read the folder
