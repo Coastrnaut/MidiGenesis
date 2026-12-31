@@ -24,8 +24,8 @@
 
 ## Corpus plans with a finding (T011, 2026-12-30)
 
-The spec assumes that no plan of the version corpus has such a name and asks to list any that does. Two do. They are the
-same plan in its two forms, and both have a section named THEME, which is a reserved word:
+The spec assumes that no plan of the version corpus has such a name and asks to list any that does. Two do. They are
+two plans of the same study, both with a section named THEME, which is a reserved word:
 
 | Plan | File | Finding |
 |---|---|---|
