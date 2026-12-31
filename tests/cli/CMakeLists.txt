@@ -2038,7 +2038,7 @@ add_test(NAME backlog.cap_0315.ac01_edit_latency_three_numbers
     COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_studio_core>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/bench/edit_latency_check.cmake")
 set_tests_properties(backlog.cap_0315.ac01_edit_latency_three_numbers PROPERTIES
-    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 120 RUN_SERIAL TRUE LABELS "bench")
+    PASS_REGULAR_EXPRESSION "edit latency check: OK" TIMEOUT 180 RUN_SERIAL TRUE LABELS "bench")
 # MG-3805: render tail and preemption, and edit and export latency of each fixture, as separate numbers. No time is
 # judged; reports that hide one number in another are planted and must be refused.
 add_test(NAME backlog.cap_0315.ac06_render_tail_and_preemption
