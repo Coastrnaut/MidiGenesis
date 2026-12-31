@@ -326,7 +326,7 @@ std::string canonicalEventHash(const Composition& c, const std::vector<StableId>
 }
 
 Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope& scope,
-                         const std::vector<StableId>& extraProtected) {
+                         const std::vector<StableId>& extraProtected, int earlyNotes) {
     auto prot = protectionOf(before);
     if (!prot) return prot.error();
     const Protection& p = prot.value();
@@ -363,7 +363,7 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
             return fail("regen.outside_scope", "song data outside the regenerated notes changed", regenLocation(before, -1, 0, 0));
         }
     }
-    const OwnedBars bars = ownedBars(before, scope.begin, scope.end);  // MG-5404: an early first note belongs to its own bar
+    const OwnedBars bars = ownedBars(before, scope.begin, scope.end, earlyNotes);  // MG-5404: an early first note belongs to its own bar
     for (StableId id : scope.tracks) {
         const Track* bt = findTrackC(before, id);
         const Track* at = findTrackC(after, id);
@@ -780,9 +780,10 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
 }
 
 Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string baseToken, Composition result,
-                                          RegenScope scope, std::vector<StableId> extraProtected) {
-    if (auto st = checkScopedResult(base, result, scope, extraProtected); !st) return st.error();
+                                          RegenScope scope, std::vector<StableId> extraProtected, int earlyNotes) {
+    if (auto st = checkScopedResult(base, result, scope, extraProtected, earlyNotes); !st) return st.error();
     ScopedProposal p;
+    p.earlyNotes = earlyNotes;
     p.baseToken = std::move(baseToken);
     p.base = base;
     p.report.scope = scope;
@@ -803,6 +804,7 @@ Result<ScopedProposal> proposeRegeneration(const Composition& base, std::string 
     p.scope = rep.value().scope;
     p.report = std::move(rep.value());
     p.result = std::move(work);
+    p.earlyNotes = kEarlyNotesRule;
     return p;
 }
 
@@ -810,7 +812,7 @@ std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b) 
     if (!(a.scope == b.scope) || canonicalEventHash(a.base) != canonicalEventHash(b.base)) return 0;
     auto rows = [&](const ScopedProposal& p) {
         std::vector<std::array<long long, 5>> r;
-        const OwnedBars bars = ownedBars(p.base, p.scope.begin, p.scope.end);
+        const OwnedBars bars = ownedBars(p.base, p.scope.begin, p.scope.end, p.earlyNotes);
         for (const auto& t : p.result.tracks) {
             if (!contains(p.scope.tracks, t.id)) continue;
             for (const auto& n : t.notes)

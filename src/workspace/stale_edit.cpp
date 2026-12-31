@@ -11,6 +11,7 @@
 #include <tuple>
 
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 
 namespace mg::ws {
@@ -216,6 +217,7 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     for (StableId id : stale.scope.tracks)
         if (!contains(newTracks, id)) read.scopeTracks.push_back(id);
     read.readTracks = readTracks;
+    read.earlyNotes = stale.earlyNotes;  // MG-5404
     std::sort(read.scopeTracks.begin(), read.scopeTracks.end());
     std::sort(read.readTracks.begin(), read.readTracks.end());
     if (const auto changed = contextFindings(stale.base, head, read); !changed.empty())
@@ -226,6 +228,7 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     edit::ScopedProposal moved;
     moved.scope.begin = stale.scope.begin;
     moved.scope.end = stale.scope.end;
+    moved.earlyNotes = stale.earlyNotes;
     std::map<StableId, StableId> idOnHead;
     Reapplication out;
     for (StableId id : stale.scope.tracks) {
@@ -262,10 +265,11 @@ Result<Reapplication> prepareReapplication(const edit::ScopedProposal& stale, co
     for (const auto& [id, strategy] : stale.report.strategies)  // MG-2232
         if (const auto it = idOnHead.find(id); it != idOnHead.end()) noteEngineBars(placed.value(), it->second, firstBar, lastBar, strategy.id);
 
-    auto proposal = edit::makeScopedProposal(base, headToken, std::move(placed).take(), moved.scope, stale.extraProtected);
+    auto proposal = edit::makeScopedProposal(base, headToken, std::move(placed).take(), moved.scope, stale.extraProtected, stale.earlyNotes);
     if (!proposal) return proposal.error();
     out.proposal = std::move(proposal).take();
-    const auto inRange = [&](const Note& n) { return n.start >= stale.scope.begin && n.start < stale.scope.end; };
+    const OwnedBars bars = ownedBars(base, stale.scope.begin, stale.scope.end, stale.earlyNotes);
+    const auto inRange = [&](const Note& n) { return bars.contains(n); };
     for (StableId id : out.proposal.scope.tracks) {
         const auto& before = trackOf(out.proposal.base, id)->notes;
         const auto& after = trackOf(out.proposal.result, id)->notes;

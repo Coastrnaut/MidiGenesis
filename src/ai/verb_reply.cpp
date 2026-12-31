@@ -588,6 +588,7 @@ edit::ScopedProposal VerbCheck::proposal(const VerbRequest& request, const Compo
     p.report.scope = scope;
     p.report.eventHash = edit::canonicalEventHash(p.result, scope.tracks);
     p.extraProtected = extraProtected;
+    p.earlyNotes = kEarlyNotesRule;  // MG-5404: the reply was checked by it
     return p;
 }
 

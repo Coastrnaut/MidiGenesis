@@ -12,6 +12,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/evolution/campaign.h"
 #include "midigenesis/evolution/critic_guided.h"
 #include "midigenesis/evolution/mutation_catalog.h"
 #include "midigenesis/export/package.h"

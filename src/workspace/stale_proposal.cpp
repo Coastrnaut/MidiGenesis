@@ -76,10 +76,11 @@ std::set<int> boundaries(const Composition& c) {
 }
 
 using NoteKey = std::tuple<Tick, Tick, int, int, int>;
-std::vector<NoteKey> notesInBar(const Composition& c, StableId track, int bar, Tick begin, Tick end) {
+std::vector<NoteKey> notesInBar(const Composition& c, StableId track, int bar, const ProposalContext& ctx) {
     std::vector<NoteKey> out;
-    // MG-5404: an early first note counts in its own bar.
-    const OwnedBars scope = ownedBars(c, begin, end), one = ownedBars(c, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1));
+    // MG-5404: an early first note counts in its own bar, when the proposal goes by that rule.
+    const OwnedBars scope = ownedBars(c, ctx.begin, ctx.end, ctx.earlyNotes),
+                    one = ownedBars(c, c.timeMap.barToTick(bar), c.timeMap.barToTick(bar + 1), ctx.earlyNotes);
     for (const auto& t : c.tracks) {
         if (t.id != track) continue;
         for (const auto& n : t.notes)
@@ -115,6 +116,7 @@ ProposalContext contextOf(const Snapshot& base, const edit::ScopedProposal& prop
     std::sort(readTracks.begin(), readTracks.end());
     readTracks.erase(std::unique(readTracks.begin(), readTracks.end()), readTracks.end());
     c.readTracks = std::move(readTracks);
+    c.earlyNotes = proposal.earlyNotes;
     return c;
 }
 
@@ -155,7 +157,7 @@ std::vector<ContextFinding> contextFindings(const Composition& base, const Compo
         for (StableId id : tracks) {
             std::vector<int> tb;
             for (int b = first; b <= last; ++b)
-                if (notesInBar(base, id, b, ctx.begin, ctx.end) != notesInBar(head, id, b, ctx.begin, ctx.end))
+                if (notesInBar(base, id, b, ctx) != notesInBar(head, id, b, ctx))
                     tb.push_back(b + 1);
             add(k, tb, {id});
         }
@@ -229,7 +231,7 @@ Result<Composition> placeOnHead(const Composition& head, const edit::ScopedPropo
             maxId = std::max(maxId, n.id);
         }
     }
-    const OwnedBars bars = ownedBars(head, sc.begin, sc.end);  // MG-5404
+    const OwnedBars bars = ownedBars(head, sc.begin, sc.end, proposal.earlyNotes);  // MG-5404
     auto inRange = [&](const Note& n) { return bars.contains(n); };
     // Ids freed by removing the head's in-range notes may be reused by the proposal's notes.
     for (StableId id : sc.tracks) {

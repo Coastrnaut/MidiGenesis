@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/generators/steering.h"
 
@@ -174,11 +175,11 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
 
 // MG-1059 FR-003/FR-011: verifies `after` against `before` for a regeneration of `scope`: note-locked notes, notes
 // protected by a covering notes-kind region lock or a locked section, notes whose ids are in `extraProtected`, and
-// everything outside the scope (other tracks, notes with an onset outside [begin, end), song fields) are unchanged, and
+// everything outside the scope (other tracks, notes outside [begin, end) by the rule `earlyNotes`, song fields) are unchanged, and
 // no new note sounds inside a protected range. regen.lock_violation / regen.outside_scope with the location of the first
 // offending note ("T<track>:<bar.beat.tick> [<start>,<end>)").
 Status checkScopedResult(const Composition& before, const Composition& after, const RegenScope& scope,
-                         const std::vector<StableId>& extraProtected = {});
+                         const std::vector<StableId>& extraProtected = {}, int earlyNotes = kEarlyNotesRule);
 
 // MG-3472: counts removed and added notes again, from the two versions alone, and compares them with the report.
 // regen.report_wrong names the first track whose entry is wrong, missing or not part of the scope.
@@ -196,11 +197,15 @@ struct ScopedProposal {
     RegenScope scope;
     RegenReport report;
     std::vector<StableId> extraProtected;
+    // MG-5404: the rule for early first notes it was made with (core/owned_bars.h). A proposal that names none goes by the start tick;
+    // the two functions below name today's rule.
+    int earlyNotes = 0;
 };
 Result<ScopedProposal> proposeRegeneration(const Composition& base, std::string baseToken, const RegenSpec& spec);
 // Any result (MG-1070/1071 developments) checked with checkScopedResult; refusals as there.
 Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string baseToken, Composition result,
-                                          RegenScope scope, std::vector<StableId> extraProtected = {});
+                                          RegenScope scope, std::vector<StableId> extraProtected = {},
+                                          int earlyNotes = kEarlyNotesRule);
 // FR-008: in-scope notes (start, duration, pitch, velocity per track) present in one proposal and not the other
 // (symmetric multiset difference). 0 when the bases or scopes differ. No ranking.
 std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b);
