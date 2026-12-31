@@ -22,7 +22,7 @@ Decided with documented defaults under the standing rule for autonomous work (no
 
 Documented defaults of the builder, found while the tests were written (each can be undone).
 
-- Q: Is a symbolic link in a parent folder refused on Windows too? → A: No. The platform seam (lead decision 2026-12-07, MAC-RUN-010; held by core.r7_platform_seam) gives Windows the path as it is, and refusing it there would shut people out of songs they can open today. On Windows the test asks for the same song, never a second one. macOS refuses and names the link; Linux refuses with the same code and SQLite's own words (FR-004).
+- Q: Is a symbolic link in a parent folder refused on Windows too? → A: No. The platform seam (lead decision 2026-12-07, MAC-RUN-010; held by core.r7_platform_seam) gives Windows the path as it is, and refusing it there would shut people out of songs they can open today. On Windows the test asks for the same song, never a second one. macOS refuses and names the link; Linux refuses with the same code and SQLite's own words (FR-004). The lead accepted this as a reversible lead decision on 2026-12-31.
 - Q: Can "no song" and "read-only" hold together in the dispatcher? → A: No: only a published song can be read-only. That pair is asked with nothing published and must give no_song (FR-008).
 - Q: Which entries were added since this spec was written? → A: commitOnNewBranch (MG-4109) and commitSequenceOnNewBranch (MG-4256) can also change locked material, so the test asks them too; commit sequence and restore are also asked with an old token (FR-005, FR-006).
 
