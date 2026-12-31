@@ -178,7 +178,7 @@ void modeAdvice(const QString& d) {
     const Out yes = run({"factory", "consent", "--run", rest.run, "--plan-sha256", planSha(plan.out)});
     check(yes.code == 0 && yes.out.contains("doesn't send songs 2-3 any more"), "the new plan is approved:\n" + yes.out.toStdString());
     check(!QFile::exists(b.run + "/consent.json") && QFile::exists(b.run + "/consent.before-taken-over-1.json"), "the old approval is withdrawn");
-    for (const Out& o : {b.send("run"), b.send("run", {"--jobs", "2"})})
+    for (const Out& o : {b.send("run"), run(b.args("run", {"--fake-claude", kFake, "--jobs", "2"}))})
         check(o.code != 0 && o.out.contains("factory.songs_taken_over") && starts(b.run) == 1, "the old folder refuses them:\n" + o.out.toStdString());
     for (const Out& o : {b.send("rerun", {"--cell", "2"})})
         check(o.code != 0 && o.out.contains("factory.songs_taken_over") && starts(b.run) == 1, "the old folder refuses them:\n" + o.out.toStdString());
@@ -293,7 +293,7 @@ void modeFailed(const QString& d) {
         const Batch b = oneSent(d + "/" + c.fixture, {"--cap-usd-eq", "50", "--cell-worst-usd-eq", "7"});
         const std::filesystem::path folder(b.run.toStdWString());
         const double paid = spendSoFar(folder, 7).usdEq;
-        const Out m = b.send("run", {}, {QStringLiteral("FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/%1.jsonl").arg(c.fixture)});
+        const Out m = b.send("run", {"--cap-cells", "1"}, {QStringLiteral("FAKE_CLAUDE_FIXTURE=" MG_CLAUDE_CLI_FIXTURES "/%1.jsonl").arg(c.fixture)});
         check(read(b.attempt(2, 1) + "/record.json").contains(c.code) && starts(b.run) == 2, std::string(c.fixture) + ": song 2 started and failed, and song 3 waits:\n" + m.out.toStdString());
         const double added = spendSoFar(folder, 7).usdEq - paid;
         check(added > 7 - 1e-9 && added < 7 + 1e-9, std::string(c.fixture) + ": the failed song counts at the worst case, not " + std::to_string(added));

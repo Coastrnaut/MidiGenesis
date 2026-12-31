@@ -83,9 +83,13 @@ struct PlantedRoute : Route {
                 if (onSend) onSend(song);
                 SendOutcome o;
                 if (r.answer == Answer::NotStarted || r.answer == Answer::Unknown) {
-                    check(lastLook && lastLook(), "the look right before the start refuses song " + std::to_string(song));
+                    const auto refused = lastLook ? lastLook() : std::nullopt;
+                    check(refused.has_value(), "the look right before the start refuses song " + std::to_string(song));
                     o.response.failure = makeFailure(FailureKind::PolicyRefused, "cli.planted", "planted");
-                    if (r.answer == Answer::NotStarted) o.reachedModel = false;
+                    if (r.answer == Answer::NotStarted && refused) {  // as the real route does
+                        o.response.failure = makeFailure(FailureKind::PolicyRefused, refused->code, refused->message);
+                        o.reachedModel = false;
+                    }
                     return o;
                 }
                 if (r.answer == Answer::Broken) {
@@ -623,7 +627,7 @@ void interleavedNew(const fs::path& root) {
         return l;
     };
     JsonArray positions;
-    for (const auto& [run, song] : std::vector<std::pair<const char*, int>>{{"B", 1}, {"B", 2}, {"B", 3}, {"B", 4}, {"A", 3}, {"A", 4}})
+    for (const auto& [run, song] : std::vector<std::pair<const char*, int>>{{"B", 1}, {"B", 2}, {"A", 1}, {"A", 2}, {"B", 3}, {"B", 4}, {"A", 3}, {"A", 4}})
         positions.push_back(Json(JsonObject{{"position", Json(static_cast<int>(positions.size()) + 1)}, {"run", Json(run)}, {"cell", Json(song)}}));
     InterleaveOptions o;
     o.outDir = root / "il";
