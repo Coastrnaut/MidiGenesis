@@ -263,6 +263,26 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
         CHECK_MSG(studio.code == 0 && notKept(studio.json()["result"]["output"]["not_kept"]), studio.all());
         const Out fromFile = runCli({"studio", "snapshot", "--input", u8(QDir(tmp).filePath("copy.mgproj")), "--out", u8(QDir(tmp).filePath("file.mid")), "--json"});
         CHECK_MSG(fromFile.code == 0 && fromFile.json()["result"]["output"]["not_kept"].isNull(), fromFile.all());
+        // `studio export` writes the same project file, so it says it too, once the file is there; its MIDI and score files are for other
+        // programs and say nothing, nor does the written manifest.
+        const QString outDir = QDir(tmp).filePath("studio-export");
+        CHECK(QDir().mkpath(outDir));
+        auto studioExport = [&](const char* format, bool dryRun) {
+            std::vector<std::string> args = {"studio", "export", "--project", u8(restored), "--format", format, "--out", u8(outDir), "--json"};
+            if (dryRun) args.push_back("--dry-run");
+            return runCli(args);
+        };
+        const Out dry = studioExport("mgproj", true);
+        CHECK_MSG(dry.code == 0 && dry.json()["result"]["not_kept"].isNull(), dry.all());
+        const Out project = studioExport("mgproj", false);
+        CHECK_MSG(project.code == 0 && notKept(project.json()["result"]["not_kept"]), project.all());
+        CHECK_MSG(project.json()["result"]["not_kept"]["text"].asString() == studio.json()["result"]["output"]["not_kept"]["text"].asString(), project.all());
+        const std::string manifest = project.json()["result"]["manifest"]["name"].asString();
+        CHECK(!manifest.empty() && !bytesOf(QDir(outDir).filePath(QString::fromStdString(manifest))).contains("not_kept"));
+        for (const char* format : {"mid", "musicxml"}) {
+            const Out other = studioExport(format, false);
+            CHECK_MSG(other.code == 0 && other.json()["result"]["not_kept"].isNull(), other.all());
+        }
         const Out whole = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("whole.mgarchive")), "--json"});
         CHECK_MSG(whole.code == 0 && whole.all().find("not_kept") == std::string::npos, whole.all());
         const Out refused = runCli({"export", u8(restored), "--out", u8(QDir(tmp).filePath("copy.mid")), "--json"});  // exists already
