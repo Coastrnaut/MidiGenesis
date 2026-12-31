@@ -19,7 +19,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-check the goldens before any change, and record the result in the part's commit. Look in tests/fixtures and the tests
+- [x] T001 Re-check the goldens before any change, and record the result in the part's commit. Look in tests/fixtures and the tests
   CMakeLists for committed MusicXML hashes, and for MIDI hashes made with song marks. Expected: none. Name any golden found.
 
 ## Phase 2: User Story 1 - the score keeps or reports (MG-2119a, P1)
@@ -56,7 +56,7 @@
     failAfterFile points for the package export.
   - Planted fault `partial-write`.
 - [x] T006 [US3] Register `backlog.cap_0502.ac04_atomic_export` in tests/core/CMakeLists.txt.
-- [ ] T007 [US3] Grep src/export and src/cli/studio for export writes that do not go through midi::writeFileAtomic or saveAtomic
+- [x] T007 [US3] Grep src/export and src/cli/studio for export writes that do not go through midi::writeFileAtomic or saveAtomic
   (`std::ofstream`, `fopen`). Move any that are found onto writeFileAtomic in this part, or record "none found" in the commit.
 
 ## Phase 4: User Story 2 - bank order and role (MG-2119b, P2)

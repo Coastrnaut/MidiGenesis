@@ -14,10 +14,14 @@ functions; run them in one slot or in sequence.
 
 ## Phase 1: Setup
 
-- [ ] T001 Re-check the goldens before any change, and record the result in the part's commit message: grep tests/fixtures and the
+- [x] T001 Re-check the goldens before any change, and record the result in the part's commit message: grep tests/fixtures and the
   tests/ CMakeLists for committed MusicXML or MIDI hashes of songs with controllers, sustain, tempo runs or tuning gaps. The expected
   result is none (tests/fixtures/r6_export/planted.export_report.json has no `controllers` item). Name any golden found in the commit
   and in this folder's notes.
+  Note 2026-12-31, looked up again: two goldens found. tests/fixtures/mgl/compile/reference.mgl has a sustain controller (CC 64);
+  its MIDI hash stands in compile/oracle.json and as mgl.reference_compile in tests/fixtures/regression/library_v1.txt to v7.
+  tests/fixtures/factory_places/warnings-reply.txt has a pitch bend; its MIDI hash stands in warnings-post-before.json. Both are
+  unchanged. No MusicXML hash.
 
 ## Phase 2: User Story 3 - controller round trip (MG-2118c, P1)
 
