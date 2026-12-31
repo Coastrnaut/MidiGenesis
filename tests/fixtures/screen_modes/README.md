@@ -12,3 +12,5 @@ Original material written for the screen-mode cases of `tests/cli/studio/screen/
 - MG-1245: `refs_qd_pop.json` approves the project-owned `../mgl/genres/pop.mgl`, so a search from that song flags its
   near copies; `refs_qd_unrelated.json` lists only the unrelated line, so it flags nothing; `refs_qd_bad.json` lists
   `song.mgl` with the refused provenance `scraped`, so the search stops with exit 5.
+- MG-2634: `default_report.json` is the answer of `studio screen --references refs.json --score song.mgl` from the program of
+  fc642405e1, before MG-2634 added its options. A change of the default report on purpose needs a new file and a reason here.

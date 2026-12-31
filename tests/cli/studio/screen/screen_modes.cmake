@@ -17,6 +17,11 @@
 #               flags none; without --references there is no reference_screen; a bad policy value (schema check,
 #               params/reference_policy) and a policy without references (studio.usage.reference_policy) exit 2;
 #               refs_qd_bad.json (refused provenance) exits 5.
+#   default_report - MG-2634 (FR-006): without any option the report equals tests/fixtures/screen_modes/default_report.json,
+#               the answer of the program of fc642405e1, which had none of MG-2634's options yet. Only the file name and
+#               hash of the references file are left out, because the hash depends on its line ends.
+#   reference_set - MG-2417 (FR-002): --record-reference-set adds reference_set with the three sources sorted by label, a
+#               digest and the threshold, and changes nothing else.
 # Inputs: -DWS=<midigenesis_ws> -DFIXTURES=<the screen fixture folder> -DWORK=<dir> -DCASE=<case>
 cmake_minimum_required(VERSION 3.25)
 
@@ -226,6 +231,40 @@ elseif(CASE STREQUAL "qd_reference")
     string(FIND "${qp}" "studio.usage.reference_policy" _code2)
     if(_code EQUAL -1 OR _code2 EQUAL -1)
         fail("qd_reference: bad policy (${qb}) or policy without references (${qp}) not named")
+    endif()
+elseif(CASE STREQUAL "default_report")
+    run_screen(_now _rc --references "${_refs}" --score "${_song}")
+    file(READ "${FIXTURES}/default_report.json" _then)
+    foreach(_v _now _then)
+        string(JSON ${_v} ERROR_VARIABLE _e GET "${${_v}}" result)
+        string(JSON ${_v} ERROR_VARIABLE _e REMOVE "${${_v}}" inputs)
+    endforeach()
+    if(NOT _rc EQUAL 0 OR NOT _now MATCHES "near_literal_ngram" OR NOT _now STREQUAL _then)
+        file(WRITE "${WORK}/now.json" "${_now}")
+        file(WRITE "${WORK}/then.json" "${_then}")
+        fail("the default report is not the stored one: exit ${_rc}; both are in ${WORK}")
+    endif()
+elseif(CASE STREQUAL "reference_set")
+    run_screen(_plain _rc1 --references "${_refs}" --score "${_song}")
+    run_screen(_with _rc2 --references "${_refs}" --score "${_song}" --record-reference-set)
+    string(JSON _set ERROR_VARIABLE _e GET "${_with}" result reference_set)
+    string(JSON _count ERROR_VARIABLE _e GET "${_set}" count)
+    set(_labels "")
+    foreach(_i RANGE 2)
+        string(JSON _label ERROR_VARIABLE _e GET "${_set}" sources ${_i} label)
+        list(APPEND _labels "${_label}")
+    endforeach()
+    string(JSON _digest ERROR_VARIABLE _e GET "${_set}" digest)
+    string(LENGTH "${_digest}" _length)
+    string(JSON _status ERROR_VARIABLE _e GET "${_set}" threshold_status)
+    if(NOT _rc1 EQUAL 0 OR NOT _rc2 EQUAL 0 OR NOT _count EQUAL 3 OR NOT _labels STREQUAL "self;transposed;unrelated" OR
+       NOT _digest MATCHES "^sha256:[0-9a-f]+$" OR NOT _length EQUAL 71 OR NOT _status STREQUAL "uncalibrated")
+        fail("reference_set: exit ${_rc1}/${_rc2}, count '${_count}', labels '${_labels}', digest '${_digest}', status '${_status}'")
+    endif()
+    string(JSON _rest ERROR_VARIABLE _e REMOVE "${_with}" result reference_set)
+    string(JSON _plain ERROR_VARIABLE _e SET "${_plain}" result mode "\"top\"")  # writes both texts in the same form
+    if(NOT _rest STREQUAL _plain)
+        fail("the option changed more than reference_set")
     endif()
 else()
     fail("unknown case '${CASE}'")
