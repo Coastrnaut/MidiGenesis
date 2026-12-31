@@ -9,6 +9,7 @@
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/transaction.h"
@@ -129,14 +130,15 @@ CritiqueCitation citationOf(const CriticFinding& f) {
     return CritiqueCitation{"critic", f.metric, f.kind, f.track, f.bar, f.bars, f.value, f.typical, f.deviation};
 }
 
-// MG-2301: the notes starting in an exception's bars, per track id, in a canonical order.
+// MG-2301: the notes of an exception's bars (MG-5404: an early first note counts in the bar it opens), per track id, in a canonical order.
 std::vector<std::pair<StableId, std::vector<Note>>> notesInBars(const Composition& c, const CritiqueException& e) {
     const Tick from = c.timeMap.barToTick(e.bar - 1), to = c.timeMap.barToTick(e.bar - 1 + e.bars);
+    const OwnedBars bars = ownedBars(c, from, to);
     std::vector<std::pair<StableId, std::vector<Note>>> out;
     for (const auto& t : c.tracks) {
         std::vector<Note> in;
         for (const auto& n : t.notes)
-            if (n.start >= from && n.start < to) in.push_back(n);
+            if (bars.contains(n)) in.push_back(n);
         std::sort(in.begin(), in.end(), [](const Note& a, const Note& b) { return a.id < b.id; });
         if (!in.empty()) out.emplace_back(t.id, std::move(in));
     }

@@ -10,6 +10,7 @@
 #include <set>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/theory/theory.h"
@@ -388,11 +389,12 @@ TrResult proposeTransitions(const Snapshot& snapshot, const TrRequest& request, 
     const Tick beat = c.timeMap.ticksPerBeat(windowBar0);
     const Range range = rangeOf(base.plan, *tr);
     const double d = next->energy - prev->energy;
+    const OwnedBars window = ownedBars(c, ws, B);  // MG-5404: the early first note of the next section is not a note of the window
     auto windowNotes = [&](const Composition& comp) {
         std::vector<Note> v;
         if (const Track* t = detail::trackByName(comp, tr->name))
             for (const auto& n : t->notes)
-                if (n.start >= ws && n.start < B) v.push_back(n);
+                if (window.contains(n)) v.push_back(n);
         return v;
     };
     auto distance = [](const std::vector<Note>& a, const std::vector<Note>& b) {
@@ -414,9 +416,9 @@ TrResult proposeTransitions(const Snapshot& snapshot, const TrRequest& request, 
         for (std::size_t i = 0; i < c.tracks.size(); ++i) {
             std::vector<Note> a, b;
             for (const auto& n : c.tracks[i].notes)
-                if (c.tracks[i].name != tr->name || n.start < ws || n.start >= B) a.push_back(n);
+                if (c.tracks[i].name != tr->name || !window.contains(n)) a.push_back(n);
             for (const auto& n : rc.tracks[i].notes)
-                if (rc.tracks[i].name != tr->name || n.start < ws || n.start >= B) b.push_back(n);
+                if (rc.tracks[i].name != tr->name || !window.contains(n)) b.push_back(n);
             auto less = [](const Note& x, const Note& y) { return x.start != y.start ? x.start < y.start : x.pitch < y.pitch; };
             std::sort(a.begin(), a.end(), less);
             std::sort(b.begin(), b.end(), less);
@@ -485,7 +487,9 @@ TrResult proposeTransitions(const Snapshot& snapshot, const TrRequest& request, 
         if (!dev) hasDetector = false;
         else switch (*dev) {
             case TrDevice::Fill: cand.confirmed = fillOn(rc, *rt, *detail::sectionByLabel(rc, prev->label)); break;
-            case TrDevice::Pickup: cand.confirmed = pickupOn(*rt, B, beat); break;
+            case TrDevice::Pickup:  // MG-5404: a note of the window leads over the line, not only the early first note after it
+                cand.confirmed = pickupOn(*rt, B, beat) && std::any_of(cand.notes.begin(), cand.notes.end(), [&](const Note& n) { return n.start >= B - beat; });
+                break;
             case TrDevice::Silence: {
                 std::vector<const Note*> own;
                 for (const auto& n : rt->notes) own.push_back(&n);

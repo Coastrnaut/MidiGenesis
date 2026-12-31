@@ -11,6 +11,7 @@
 #include <set>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
@@ -95,12 +96,15 @@ std::string sectionNameAt(const Composition& c, Tick t) {
     return s ? s->label : std::string();
 }
 
-// Range, polyphony and articulation findings for the notes of `t` starting in [s0, s1) (spec Clarifications).
-void instrumentFindings(const Composition& c, const Track& t, const OrcAssignment& a, Tick s0, Tick s1, std::vector<OrcFinding>& out) {
+// Range, polyphony and articulation findings for the notes of `t` starting in [s0, s1) (spec Clarifications); with `own` only for the
+// notes that belong to these bars (MG-5404).
+void instrumentFindings(const Composition& c, const Track& t, const OrcAssignment& a, Tick s0, Tick s1, std::vector<OrcFinding>& out,
+                        const OwnedBars* own = nullptr) {
     if (a.layer == OrcLayer::Rhythm) return;
     Ctx ctx{c, &out};
     std::set<Tick> polyReported;
-    for (const Note* n : startingIn(t, s0, s1)) {
+    for (const Note* n : startingIn(t, own ? std::max<Tick>(0, s0 - kMaxEarlyTicks) : s0, s1)) {
+        if (own && !own->contains(*n)) continue;
         const std::string sec = sectionNameAt(c, n->start);
         if (n->pitch < a.low || n->pitch > a.high)
             ctx.add("orc.range", FindingSeverity::Warning, n->start, sec, {t.name}, n->pitch,
@@ -428,11 +432,12 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
     if (sec->locked) return fail("orch.orc.locked", "section '" + request.section + "' is locked; only the user may unlock it");
 
     const Tick s0 = c.timeMap.barToTick(sec->startBar), s1 = c.timeMap.barToTick(sec->startBar + sec->bars);
+    const OwnedBars own = ownedBars(c, s0, s1);  // MG-5404
     auto sectionNotes = [&](const Composition& comp) {
         std::vector<Note> v;
         if (const Track* t = detail::trackByName(comp, tr->name))
             for (const auto& n : t->notes)
-                if (n.start >= s0 && n.start < s1) v.push_back(n);
+                if (own.contains(n)) v.push_back(n);
         return v;
     };
     auto distance = [](const std::vector<Note>& a, const std::vector<Note>& b) {
@@ -493,7 +498,7 @@ OrcResult proposeOrchestration(const Snapshot& snapshot, const OrcRequest& reque
             continue;
         }
         std::vector<OrcFinding> problems;
-        instrumentFindings(rc, *rt, target, s0, s1, problems);
+        instrumentFindings(rc, *rt, target, s0, s1, problems, &own);
         if (!problems.empty()) {
             out.dropped.push_back(tag + ": breaks the " + target.instrument + " constraints (" + problems.front().code + ": " + problems.front().explanation + ")");
             continue;
