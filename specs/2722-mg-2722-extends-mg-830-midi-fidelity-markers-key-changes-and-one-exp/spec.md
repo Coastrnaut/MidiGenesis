@@ -135,7 +135,7 @@ The ids, allocated on 2026-12-31 (lead ruling 582):
 - Lock guard by event identity (old AC1, test ac01): **MG-5380**.
 - Unresolved note matches in the reimport report (old AC2, test ac02): **MG-5381**.
 - Every MIDI export route compared (old AC-2): **MG-5382**.
-- AI mark on the production export: **new id, still to be allocated** (row "production-export-ai-mark" in closeout/ledger-leftovers-1231.md). The
+- AI mark on the production export: **MG-5405**. The
   command refuses `--ai-provenance` with `--format production` (src/cli/studio/studio_album_export.cpp:294-295), and File > "Export production
   MIDI..." has no such choice. `--format mid`, `musicxml` and `package` write the mark already (MG-1225).
 

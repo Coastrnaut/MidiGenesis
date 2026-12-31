@@ -2,7 +2,7 @@
 
 Date: 2026-12-31 · Code read: main 8bac560fe5 · By reading, by the author of the notes in research.md R6, not by an independent reader. Nothing was run.
 Test numbers: gate 37, run 20261231T091106Z on 68740bde79 (closeout copy evidence-backup-g37/test-product.log).
-Outcome: no gap found; T001 waits for a reader.
+Outcome: no gap found. Read independently on 2026-12-31, row by row, no gap: C:/GIT/MidiGenesis-tmp/closeout/reads-low-3-fixed-1231.md, part 4, sha256 70e3f89516.
 
 Way in: a factory song that is judged after its answer came. `computeAttempt` (src/orchestration/factory_post.cpp:475) calls `judgeSong` and
 `judgementJson` (:661-662), which writes the places (src/analysis/factory_judge.cpp:963-1019); the reason of a hold gets `where` at :667. A record is proved

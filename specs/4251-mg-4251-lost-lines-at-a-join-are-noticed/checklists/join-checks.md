@@ -29,7 +29,7 @@ the code is done.
 
 ## Acceptance criteria quality
 
-- [ ] CHK012 (opened again 2026-12-31: SC-006 names MG-5384 now) Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006] (reader tick00, 2026-12-24: right)
+- [x] CHK012 (opened again 2026-12-31: SC-006 names MG-5384 now; independent reader: yes, SC-006 can be counted and is carried by MG-5384, C:/GIT/MidiGenesis-tmp/closeout/reads-low-2-fixed-1231.md, section MG-4251, sha256 77b62974d6, and reads-low-3-fixed-1231.md, part 2, sha256 70e3f89516) Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006] (reader tick00, 2026-12-24: right)
 - [x] CHK013 Does each check have a planted fault of its own? [Measurability, Spec §SC-002] (reader tick00, 2026-12-24: right)
 
 ## Public pages

@@ -6,8 +6,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm on the current commit that no finding names a bar, and list all readers of the judge's result and of stored reasons (src/orchestration/factory_post.cpp, src/orchestration/factory_reprove.cpp, src/gui, scripts/), above all any text sent to an AI; note both in specs/4577-mg-4577-judge-names-bar/research.md
-  The note is research.md R6 (both parts). `core.mg4577.not_for_ai` no. 798 Passed in gate 37 (68740bde79). Box open: a reader confirms it.
+- [x] T001 (independent reader: yes, C:/GIT/MidiGenesis-tmp/closeout/reads-low-2-fixed-1231.md, section MG-4577, sha256 77b62974d6, and reads-low-3-fixed-1231.md, part 4, section MG-4577, sha256 70e3f89516, read at 7e9c60c9c7) Confirm on the current commit that no finding names a bar, and list all readers of the judge's result and of stored reasons (src/orchestration/factory_post.cpp, src/orchestration/factory_reprove.cpp, src/gui, scripts/), above all any text sent to an AI; note both in specs/4577-mg-4577-judge-names-bar/research.md
+  The note is research.md R6 (both parts). `core.mg4577.not_for_ai` no. 798 Passed in gate 37 (68740bde79).
 
 ## Phase 2: Foundational
 

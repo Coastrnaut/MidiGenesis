@@ -36,4 +36,4 @@ tests/candidate_decisions.cmake
 
 ## Complexity Tracking
 
-None. Split: MG-2011 part 2 (studio window slot) disables Promote and Keep for rejected candidates in the candidate browser (src/gui) with the same message.
+None. The proposed part 2 (disable Promote and Keep in the studio window) was closed without a change on 2026-12-31 (T009): Keep stays allowed for a rejected candidate (spec, Clarifications, MG-509); promotion is refused at every door, with the way back in the message (test_mg4888_rejected_everywhere).

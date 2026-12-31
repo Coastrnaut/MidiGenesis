@@ -2,7 +2,7 @@
 
 Date: 2026-12-31 · Code read: main 8bac560fe5 · By reading, by the author of the notes in research.md R6, not by an independent reader. Nothing was run.
 Test numbers: gate 37, run 20261231T091106Z on 68740bde79 (closeout copy evidence-backup-g37/test-product.log).
-Outcome: no gap found; T001 waits for a reader.
+Outcome: no gap found. Read independently on 2026-12-31, row by row, no gap: C:/GIT/MidiGenesis-tmp/closeout/reads-low-3-fixed-1231.md, part 4, sha256 70e3f89516.
 
 Ways in: `midigenesis chart lint FILE --dialect ... [--keymap MAP [--kit KIT]] [--json]` (src/cli/chart_identity_cli.cpp:42) and `midigenesis midi-export`
 for a chart (src/cli/main.cpp:3324 `cmdChartMidiExport`, options checked at :2915-2921, lines printed from :3043). Both call `checkRanges` and
