@@ -3213,6 +3213,10 @@
       "kind": "exempt",
       "class": "presentation"
     },
+    "action:actionCliKeptReplies": {
+      "kind": "exempt",
+      "class": "other_route"
+    },
     "action:actionTranscriptControls": {
       "kind": "exempt",
       "class": "privacy"
@@ -3699,6 +3703,10 @@
     "dialog:TakeReviewDialog": {
       "kind": "exempt",
       "class": "recording"
+    },
+    "dialog:CliKeptRepliesDialog": {
+      "kind": "exempt",
+      "class": "other_route"
     },
     "dialog:TranscriptControlsDialog": {
       "kind": "exempt",

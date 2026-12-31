@@ -157,6 +157,7 @@
 #endif
 #include <windows.h>
 #endif
+#include "cli_kept_replies_dialog.h"  // MG-4903
 #include "transcript_controls.h"
 #include "window_thread.h"
 #include "midigenesis/workspace/lock_send_check.h"
@@ -1429,6 +1430,7 @@ void MainWindow::buildMenus() {
         d->activateWindow();
     });
     act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
+    act(tools, tr("&Claude Code replies..."), "actionCliKeptReplies", QKeySequence(), [this] { openCliKeptReplies(); });  // MG-4903
     connect(tools, &QMenu::aboutToShow, this, [this] { refreshExtensionCommand(); });  // MG-1741: read when the menu opens
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
@@ -4971,6 +4973,16 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     closed_ = true;
     saveLayout();
     e->accept();
+}
+
+void MainWindow::openCliKeptReplies() {
+    auto* d = findChild<CliKeptRepliesDialog*>();
+    if (!d || !d->isVisible()) d = new CliKeptRepliesDialog(this);  // a closed one is about to be deleted
+    const ws::WorkspaceService* song = doc_->workspaceService();
+    d->showReplies(QDir(doc_->studioDataFolder()).filePath(QStringLiteral("claude-cli")), song ? song->info().id.str() : std::string());
+    d->show();
+    d->raise();
+    d->activateWindow();
 }
 
 void MainWindow::openTranscriptControls() {

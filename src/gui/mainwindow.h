@@ -428,6 +428,7 @@ public:
     // Tools > Transcripts: the controls dialog for the open song (read-only for a song opened read-only here; MG-4207),
     // or a status message when no song workspace is open.
     void openTranscriptControls();
+    void openCliKeptReplies();  // MG-4903
     // MG-4207: removes the open song's expired transcripts now (also at song open and hourly, workspaceTranscriptExpiryTimer)
     // and says how many on the status line; returns the count. Nothing when no writable song is open.
     int expireWorkspaceTranscripts();
