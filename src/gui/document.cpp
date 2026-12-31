@@ -1924,7 +1924,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->autosave->setClock(saveClock(*ws_));  // MG-1835
     ws_->checkpoints.emplace(std::move(cps).take());
-    ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::DraftReopenReport{};
+    ws_->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::draftReopenFailure(ws_->bridge->head(), draft.error());
     lastCarry_.reset();
     if (selection) {
         auto carried = std::make_shared<tl::CarriedSelection>(tl::carrySelection(tl::selectionStateOf(*selection), ws_->bridge->score()));
@@ -2042,9 +2042,9 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!cps.ok()) return cps.error();
     link->checkpoints.emplace(std::move(cps).take());
     // MG-1638: what the saved draft is, before this session writes its own start mark (which is the newest record then). A
-    // failure to read it never blocks the open.
-    if (auto draft = ws::draftReopenReport(*link->service, link->bridge->branchId().str(), &link->bridge->head()); draft.ok())
-        link->reopenedDraft = std::move(draft).take();
+    // failure to read it never blocks the open, and it is said.
+    auto draft = ws::draftReopenReport(*link->service, link->bridge->branchId().str(), &link->bridge->head());
+    link->reopenedDraft = draft.ok() ? std::move(draft).take() : ws::draftReopenFailure(link->bridge->head(), draft.error());
     // MG-346: judge the previous session before this session writes its own start marker. Read-only, no provider.
     if (!proceed(ws::OpenPhase::RecoveryScan)) return cancelled;
     scan_.reset();

@@ -31,8 +31,11 @@ struct DraftReopenReport {
 // Reads the latest checkpoint of `branch` and checks its song-text draft (parse, then compile) without writing anything.
 // `heard` is the version the window shows when that is not the newest one (a damaged newest version, MG-4049). None: no
 // draft, a blank one, or the text of the plan this version holds (it was applied, so nothing is unsaved). Unreadable: the
-// stored draft is no draft bundle. Call it before the session's own start checkpoint, which is then the latest one.
-// Errors: ws.service.branch, ws.store.*, ws.blob.*, ws.envelope.*.
+// stored draft is no draft bundle or its bytes are damaged. Call it before the session's own start checkpoint, which is then
+// the latest one. It holds no reader while it asks the service: a song file allows one at a time (ws.store.busy).
+// Errors: ws.service.branch, ws.store.*, and ws.blob.*, ws.envelope.* of the version.
 Result<DraftReopenReport> draftReopenReport(WorkspaceService& service, std::string_view branch = "main", const Snapshot* heard = nullptr);
+// What a window says when that check failed: Unreadable, with the reason and the version that is heard.
+DraftReopenReport draftReopenFailure(const Snapshot& heard, const Error& why);
 
 }  // namespace mg::ws
