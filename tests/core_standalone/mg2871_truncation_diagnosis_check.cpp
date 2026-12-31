@@ -86,6 +86,10 @@ bool replyHolds(const DiagFn& fn) {
     if (none.status != DeliveryStatus::NoAnswer || none.recoveredNotes != 0 || none.recoverable || none.cause != ClipCause::None ||
         fn(callOnly).status != DeliveryStatus::Delivered)
         return false;
+    // The same without a candidate: still no answer. "No viable candidate" is for an answer that came and holds none.
+    ReplyFacts nothingNoCandidate = nothing;
+    nothingNoCandidate.candidateCount = 0;
+    if (fn(nothingNoCandidate).status != DeliveryStatus::NoAnswer) return false;
     // A refusal delivers nothing, also when it says why.
     ReplyFacts refused = complete("lead_composer");
     refused.stopReason = "refusal";

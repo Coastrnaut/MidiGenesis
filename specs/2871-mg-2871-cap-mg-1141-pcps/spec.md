@@ -162,18 +162,19 @@ share; a planted merged line ("completed") is rejected.
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 status kinds and 6 of 6 causes are told apart on the synthetic replies.
+- **SC-001**: 4 of 4 status kinds and 7 of 7 causes (with `none`) are told apart on the synthetic replies.
 - **SC-002**: In the planted batch, exactly 7 of 30 briefs are `no_candidate` and 0 role reasons appear for them.
 - **SC-003**: A resumed project with 5 replies over 3 lineages counts 3.
 - **SC-004**: Every planted wrong diagnosis is rejected (100%); the wrong counter goes through the same check as the right one.
 
 ## Assumptions
 
-- Splits (not delivered here): wiring these records into the aisong and real_validation run records and result.json; the
-  window display of the stage lines (src/gui, slot 8); preserving brief and seed history and draft variants; planning by
-  section or role with user control and separate caps; the audible-difference comparison at a fixed input room; capturing
-  provider identity limits per replay in the replay tool. Each needs the run paths or the window and is larger than this id.
-- Library only: nothing shows it yet. The ledger's acceptance text is research's replacement of 2026-12-25 (AC-1: FR-001 to FR-004; AC-2: FR-005, FR-006; AC-3: FR-007, FR-008).
+- Way in: MG-4907. A person runs the diagnosis on the records of a run. MG-2871 isn't recorded as done before it.
+- Splits (not delivered here), each larger than this id:
+  - writing these records into the aisong and real_validation run records and result.json: MG-4907;
+  - provider identity for each replay: MG-3866 (its AC-2 and AC-3), which records it for each call; the replay reads it there;
+  - no id yet, proposed to the lead on 2026-12-31: the stage lines in the window; brief and seed history with draft variants; planning by section or role with the person's control and separate caps; the audible comparison at a fixed input room.
+- Library only: nothing in src/ calls it yet. The ledger's acceptance text is research's replacement of 2026-12-25 (AC-1: FR-001 to FR-004; AC-2: FR-005, FR-006; AC-3: FR-007, FR-008).
 - MG-1366 uses the same words for an empty answer.
 - Inputs are synthetic facts; no reply text is read or stored.
 - The 90% reasoning threshold is a lead-agent default, reversible, recorded in the clarifications.

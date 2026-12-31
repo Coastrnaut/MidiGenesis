@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [x] T001 Declare ReplyFacts, RoleDiagnosis, BriefOutcome, FallbackRecord and StageFacts with the contract's functions in include/midigenesis/orchestration/truncation_diagnosis.h (status `delivered` | `delivered_partial` | `no_answer` | `no_viable_candidate`; cause `none` | `output_limit` | `reasoning_exhausted` | `invalid_music`)
+- [x] T001 Declare ReplyFacts, RoleDiagnosis, BriefOutcome, FallbackRecord and StageFacts with the contract's functions in include/midigenesis/orchestration/truncation_diagnosis.h (status `delivered` | `delivered_partial` | `no_answer` | `no_viable_candidate`; cause `none` | `output_limit` | `reasoning_exhausted` | `invalid_music`; T013 adds three)
 
 ## Phase 2: Foundational
 
@@ -33,7 +33,7 @@
 
 ## Phase 7: Research's sentences of 2026-12-25
 
-- [ ] T011 [US1] Red cases in tests/core_standalone/mg2871_truncation_diagnosis_check.cpp: ended normally with 0 characters (with and without a tool call), refusal, context window, provider error; planted: 0 characters reported as delivered, a refusal as an answer, an error without its cause
+- [ ] T011 [US1] Red cases in tests/core_standalone/mg2871_truncation_diagnosis_check.cpp: ended normally with 0 characters (with and without a tool call, and with candidate count 0), refusal, context window, provider error; planted: 0 characters reported as delivered, a refusal as an answer, an error without its cause
 - [ ] T012 [US2] Pass the wrong lineage counter through the same check function as the right one, in the same file
 - [ ] T013 [US1] `toolCall`, `ContextExhausted`, `Refusal` and `ProviderError` in include/midigenesis/orchestration/truncation_diagnosis.h and src/orchestration/truncation_diagnosis.cpp
 - [ ] T014 Run `ctest --preset agent-ninja-release -R "backlog\.mg2871" -j 8` and name the log here

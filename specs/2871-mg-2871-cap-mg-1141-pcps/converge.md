@@ -4,7 +4,7 @@ Date: 2026-12-24. Commit: 5ae0ef074e (build-4.log; tests in group-logs/g4/test-a
 first; not claimed done. The converge that counts is the outside reader's (5b).
 
 Code: src/orchestration/truncation_diagnosis.cpp; no file outside it includes truncation_diagnosis.h, so no command, MCP tool or
-window reaches it. T = tests/core_standalone/mg2871_truncation_diagnosis_check.cpp (backlog.mg2871.*, tests/privacy_provider_r7.cmake:135).
+window reaches it. T = tests/core_standalone/mg2871_truncation_diagnosis_check.cpp (backlog.mg2871.*, tests/privacy_provider_r7.cmake, the block "mg2871").
 
 | Item | (a) Caller from a product entry point | (b) Gate test (result) | Gap |
 |---|---|---|---|
