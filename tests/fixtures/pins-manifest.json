@@ -7452,18 +7452,17 @@
         "21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8",
         "21ddfc1b7dd5b500d15764da6ded8a119e61bb098ebf907854c8f5d08b0cf718",
         "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
-        "55365dd8a7b1392d167f5c78ec2f735af95db91b66040be34bcb1dc4d0343386",
+        "3073be0256de10d23becdd7e72ed7d1aa438f33d7c5cecfd2501cd1d516a4bc3",
         "567461eeb2bea27508655972f17281b35c6532e11c971686afc0e4b8dc9eca00",
         "5e674ad34a13c13ef9fec6050cd4445283e07ae53a533a84b8a5513f33d411f4",
         "6bf4849f9b6554a1dc0a84dfe0d88aa6cf4c56afbe2ceb2f65788767d4e99f03",
         "745b7006f833817dc7ee4ff4b602a81b134fb3a21d17978d4b9b2e2693ad0eab",
-        "86a38638f8e48cc1439c9d997a7cc4c84a8833a908a4d8bea309bc34c65e35eb",
         "909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8",
         "93c662bb6bf2a38ee68a849d3d2e2036e1bf1f81cd97aaeba619f9cb08351b21",
         "960a8c7b32529329aa955cb0eac0271b16f11003625e7ffef8045263e52acc02",
         "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",
         "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
-        "9bc2875415517622181554befefe66ed3d8ade0c7a02764bcba61606cf38c77c",
+        "a073b54158311d1d4616d9bc052495dccbc530f30cad43aa9aac91ecbacf1c5c",
         "a1e5fcec3228113758be7ba99c5590dc282066533ccc76d598b2fe9cad25f471",
         "a273ea6ba59f3975266ac070bf50a219fa73075e3e2fbc6f020d51f5d5d86482",
         "a58c07ce00520aa81f98dd31a31ee076efd48988aa97c642ba9a6bdcb98e3837",
@@ -7481,9 +7480,10 @@
         "dc675edeeb14f91a0e1dd04a9228018bafd1efaf240261038912c5f1128eca19",
         "e0cae80e4877c80485ef85d75c079415f70dae33e3062ca93d8ef82ae293ebc3",
         "e34543a27b8981038bdfd20e2aaa505512da7cd558403ec1a2050efdb2061b7d",
-        "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6"
+        "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6",
+        "f9f761298334cd564fcec0c30ed7c43d15f5dc8a79d6a94fec2e38145d0efd2c"
       ],
-      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files never change in place"
+      "why": "MG-1084 sha256 of the bytes of each historical Python file kept for the record, recomputed by mg_repo_check python-policy; historical files change only with a named reason: integrate.py (was 55365dd8a7b1, then 3dfc7e64c46f), oa.py (was 9bc287541551) and reread_audit.py (was 86a38638f8e4) were re-pinned on 2026-12-30 for the RP-735 repairs that reached main on 2026-12-12 and 2026-12-18 and for the MG-3537 self-tests"
     },
     {
       "path": "tests/harness/selftest/harness_selftest.cpp",
