@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
 #include "midigenesis/analysis/registry_report.h"
+#include "midigenesis/arrange/motif_lane.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
@@ -498,6 +499,42 @@ ToolOutcome styles(const Json&, ToolContext&) {
 
 // ---------------- evaluate.diagnose ----------------
 
+// MG-2502: the themes of the song, each checked or skipped with the reason.
+Json motifCheckJson(const Composition& c) {
+    const arrange::ThemeCheck check = arrange::buildThemeCheck(c);
+    JsonArray entries;
+    for (const auto& t : check.entries) {
+        Json e = Json::object();
+        e["id"] = Json(clip(t.id));
+        e["stored"] = Json(t.stored);
+        e["status"] = Json(t.checked ? "checked" : "skipped");
+        if (!t.checked) e["skip_reason"] = Json(t.skipReason);
+        e["occurrences"] = Json(static_cast<std::int64_t>(t.occurrences));
+        e["known"] = Json(static_cast<std::int64_t>(t.known));
+        if (!t.unknownByReason.empty()) {
+            Json unknown = Json::object();
+            for (const auto& [reason, count] : t.unknownByReason) unknown[reason] = Json(static_cast<std::int64_t>(count));
+            e["unknown_by_reason"] = std::move(unknown);
+        }
+        e["derived"] = Json(t.derived);
+        if (t.derived) {
+            e["source"] = Json(clip(t.source));
+            e["relation"] = Json(clip(t.relation));
+        }
+        if (!t.alsoMatches.empty()) {
+            JsonArray also;
+            for (const auto& id : t.alsoMatches) also.emplace_back(clip(id));
+            e["also_matches"] = Json(std::move(also));
+        }
+        e["lineage"] = Json(clip(t.lineage));
+        entries.push_back(std::move(e));
+    }
+    Json out = Json::object();
+    out["entries"] = Json(std::move(entries));
+    if (!check.note.empty()) out["note"] = Json(check.note);
+    return out;
+}
+
 ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
@@ -591,6 +628,7 @@ ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
         ex["count"] = Json(exempted);
         r["exempted"] = std::move(ex);
     }
+    if (a["motif_check"].asBool()) r["motif_check"] = motifCheckJson(c);
     r["note"] = Json("suggestions are advisory and never applied");
     r["assessment"] = assessment();
     return ok(std::move(r));
@@ -895,6 +933,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                                 {"to_bar", intSchema(1, 100000, "last exempted bar, inclusive")},
                                                 {"section", stringSchema(1, 64, "exempted section label as in score.sections")}},
                                                {});
+    din["properties"]["motif_check"] = parse(R"js({"type":"boolean","description":"also list every theme (motif) of the song as checked or skipped with the reason, and the earlier theme it is derived from (default false)"})js");
     din["required"].push(Json("metric"));
     addTool(r, "evaluate.diagnose", "Localize a metric",
             std::string("Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical "
@@ -912,6 +951,8 @@ void registerEvaluationTools(ToolRegistry& r) {
                 "note_ids":{"type":"array","items":{"type":"integer"}},"note_count":{"type":"integer"}}}},
               "exempted":{"type":"object","required":["from_bar","to_bar","section","count"],"properties":{
                 "from_bar":{"type":"integer"},"to_bar":{"type":"integer"},"section":{"type":"string"},"count":{"type":"integer","minimum":0}}},
+              "motif_check":{"type":"object","required":["entries"],"properties":{"entries":{"type":"array","items":{"type":"object",
+                "required":["id","stored","status","occurrences","known","derived","lineage"]}},"note":{"type":"string"}}},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, diagnose);
 

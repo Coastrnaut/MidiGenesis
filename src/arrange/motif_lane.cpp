@@ -280,4 +280,70 @@ MotifLane buildMotifLane(const Composition& song) {
     return lane;
 }
 
+namespace {
+// Three notes are the shortest fragment that names its source: one or two notes begin nearly every theme (MG-2502).
+constexpr std::size_t kShortestFragment = 3;
+
+// Whether theme `later` is a transformation of theme `earlier`; the relation says which.
+bool derivedFrom(const MotifDef& earlier, const MotifDef& later, int scaleSize, MotifRelation& relation) {
+    if (later.degrees.size() < 2) return false;
+    relation = relateToMotif(earlier, later.degrees, later.durations, scaleSize);
+    return relation.known && (!relation.fragment || relation.fragmentNotes >= kShortestFragment);
+}
+}  // namespace
+
+ThemeCheck buildThemeCheck(const Composition& song) {
+    ThemeCheck out;
+    const MotifLane lane = buildMotifLane(song);
+    std::map<std::string, const MotifEntry*> byId;
+    for (const auto& e : lane.motifs) byId[e.id] = &e;
+    const auto scale = theory::findScale(keyAtBar(song, 0).scale);
+    const int scaleSize = scale.ok() ? static_cast<int>(scale.value().intervals.size()) : 7;
+
+    const auto count = [](ThemeCheckEntry& e, const MotifEntry& from) {
+        e.occurrences = from.occurrences.size();
+        for (const auto& o : from.occurrences) {
+            if (o.relation.known) ++e.known;
+            else if (from.stored) ++e.unknownByReason[std::string(unknownReasonText(o.relation.reason))];
+        }
+    };
+    for (std::size_t j = 0; j < song.motifs.size(); ++j) {
+        const MotifDef& theme = song.motifs[j];
+        ThemeCheckEntry e;
+        e.id = theme.id;
+        e.stored = true;
+        e.lineage = theme.provenance;
+        const auto earlier = song.motifs.begin() + static_cast<std::ptrdiff_t>(j);
+        if (std::any_of(song.motifs.begin(), earlier, [&](const MotifDef& m) { return m.id == theme.id; })) {
+            e.skipReason = "an earlier theme has this id";  // its notes are compared with that one
+        } else {
+            count(e, *byId.at(theme.id));
+            e.checked = e.occurrences > 0;
+            if (!e.checked) e.skipReason = "no tagged notes";
+        }
+        for (auto i = song.motifs.begin(); i != earlier; ++i) {
+            MotifRelation relation;
+            if (!derivedFrom(*i, theme, scaleSize, relation)) continue;
+            if (e.derived) {
+                e.alsoMatches.push_back(i->id);
+            } else {
+                e.derived = true;
+                e.source = i->id;
+                e.relation = relation.label();
+            }
+        }
+        out.entries.push_back(std::move(e));
+    }
+    for (const auto& from : lane.motifs) {
+        if (from.stored) continue;
+        ThemeCheckEntry e;
+        e.id = from.id;
+        e.skipReason = "motif not stored";
+        count(e, from);
+        out.entries.push_back(std::move(e));
+    }
+    if (out.entries.empty()) out.note = "No stored motifs";
+    return out;
+}
+
 }  // namespace mg::arrange
