@@ -997,7 +997,7 @@ R cmdAutoAlbum(Invocation& inv) {
     if (!run.ok()) return R(run.error());
     for (const auto& h : run.value().keyHints) keyHint(inv, h);  // MG-4237: standard error only, never recorded or answered
     for (auto& note : run.value().notes()) inv.warnings.push_back(std::move(note));  // MG-4262
-    Json j = run.value().toJson();
+    Json j = run.value().resultJson();  // MG-3016: each repair names its fault and the album score before and after
     j["provider"] = provider;
     if (run.value().album)  // MG-4154: song values the album cannot hold were not stored; said once per track, never silently
         for (const auto& n : run.value().album->notes) inv.warnings.push_back(n);
@@ -1028,7 +1028,7 @@ const char* kAlbumOutput = R"js({"type": "object", "required": ["schema"], "desc
     "missing_tracks": {"type": "array", "items": {"type": "object"}, "description": "when a track got no song: track, title and code (why); track_branches has an empty text there, and the saved album has the track without a song"},
     "track_warnings": {"type": "array", "items": {"type": "object"}, "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent"},
     "budget_split": {"type": "array", "items": {"type": "object"}}, "checks": {"type": "array", "items": {"type": "object"}},
-    "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
+    "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}, "description": "per repair: pass, track, code and name of the fault, accepted, reason, branch, score_before (satisfied album checks, faults left); when a new song was tried also score_after, score_difference (after minus before) and kept (before or after)"}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
     "run": {"type": "integer", "minimum": 1, "description": "MG-1137: album run number, the N of auto-album/run-N (`auto log --album-run N`)"},
     "log_run": {"type": "integer", "minimum": 0, "description": "decision-log index inside the album session, not a run number"}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},

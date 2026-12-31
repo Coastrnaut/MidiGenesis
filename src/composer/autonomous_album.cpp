@@ -172,6 +172,34 @@ Json AlbumRepair::toJson() const {
     return j;
 }
 
+Json AlbumRepair::resultJson() const {
+    Json j = toJson();
+    if (!code.empty())
+        if (const orch::FailureCode* f = orch::failureCode(code)) j["name"] = f->meaning;
+    auto score = [](int satisfied, std::int64_t faults) {
+        Json s = Json::object();
+        s["satisfied"] = satisfied;
+        s["faults"] = faults;
+        return s;
+    };
+    j["score_before"] = score(before.satisfied, static_cast<std::int64_t>(before.faults));
+    if (after) {
+        j["score_after"] = score(after->satisfied, static_cast<std::int64_t>(after->faults));
+        j["score_difference"] = score(after->satisfied - before.satisfied,
+                                      static_cast<std::int64_t>(after->faults) - static_cast<std::int64_t>(before.faults));
+        j["kept"] = std::string(accepted ? "after" : "before");
+    }
+    return j;
+}
+
+Json AlbumRun::resultJson() const {
+    Json j = toJson();
+    Json rp = Json::array();
+    for (const auto& r : repairs) rp.push(r.resultJson());
+    j["repairs"] = rp;
+    return j;
+}
+
 std::vector<std::string> AlbumRun::notes() const {
     std::vector<std::string> out;
     for (const auto& m : missingTracks)
@@ -671,6 +699,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
             }
         AlbumRepair rep;
         rep.pass = pass;
+        rep.before = {current.satisfied, current.faults.size()};
         std::optional<std::size_t> idx;
         auto indexOf = [&](const std::string& id) -> std::optional<std::size_t> {
             for (std::size_t i = 0; i < n; ++i)
@@ -730,6 +759,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         else if (cleared || improved) rep.reason = "accepted";
         else rep.reason = "not_better";
         rep.accepted = rep.reason == "accepted";
+        if (candidate[i]) rep.after = AlbumRepair::Score{after.value().satisfied, after.value().faults.size()};
         Json rev = rep.toJson();
         rev["outcome"] = lr.outcome;
         rev["seed"] = static_cast<std::int64_t>(seed);
