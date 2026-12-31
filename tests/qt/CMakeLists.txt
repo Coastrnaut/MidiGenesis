@@ -2155,6 +2155,10 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4843.${_cs_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-5098: region locks that cannot be read are not answered with "unlock it" (the same file, offscreen, MOCK).
+    add_test(NAME backlog.mg_5098.compose_claude_and_local COMMAND mg_studio_tests test_mg4883_compose_asks_locks unreadableRegionLocks)
+    set_tests_properties(backlog.mg_5098.compose_claude_and_local PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4806: a brief sent with "Ask AI for a plan" is in the prompt history (tests/gui/test_mg4806_ai_plan_in_history.cpp, offscreen, MOCK).
     foreach(_ph "listed_reused_deleted;listedReusedDeleted" "full_history_sends_nothing;fullHistorySendsNothing")
         list(GET _ph 0 _ph_name)

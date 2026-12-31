@@ -9,6 +9,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/approval_inbox.h"
@@ -311,6 +312,8 @@ Result<ContextTarget> resolveContextTarget(const Composition& song, const Editor
             break;
         }
     }
+    if (t.tracks.empty() && !regionLocksOf(song).ok())  // MG-5098: nobody can unlock what cannot be read
+        return fail("ctx.locked", std::string(kRegionLocksUnreadable) + ". " + regionLocksWayOut("ask again"));
     if (t.tracks.empty())
         return fail("ctx.locked", "every track in the target is locked (" + joinNames(t.lockedTracks) + "); unlock one to use AI actions");
     if (t.toBar > kMaxInstructionBar) return fail("ctx.bars", "the target ends after bar " + std::to_string(kMaxInstructionBar));

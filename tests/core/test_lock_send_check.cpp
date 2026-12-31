@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/workspace/lock_rule.h"
@@ -174,6 +175,27 @@ int notesAndAspects() {
     return 0;
 }
 
+// MG-5098: region locks that cannot be read are not unlocked but removed. A locked track beside them does not change the words.
+// Planted faults: 5098-new-song-says-unlock, 5098-part-says-unlock, 5098-one-way-out-lost.
+int unreadableRegionLocks() {
+    const std::string words = "the region locks of this song cannot be read, so nobody can tell what is protected. Remove them in the Region locks panel, or go back to a "
+                              "version whose locks can be read, then ask again";
+    Composition c = song();
+    ws::SendReach whole;
+    whole.wholeSong = true;
+    const ws::SendReach part = bars(c, 1, 4, {0});
+    for (const bool trackToo : {false, true}) {
+        c.metadata[kRegionLocksKey] = "{";
+        c.tracks[0].locked = trackToo;
+        CHECK(ws::lockInTheWayOfSend(c, whole) == words);
+        CHECK(ws::lockInTheWayOfSend(c, part) == words);
+        CHECK(arrange::removeRegionLock(c, "malformed").ok());  // what the Region locks panel calls
+        CHECK(ws::lockInTheWayOfSend(c, whole).empty() == !trackToo && ws::lockInTheWayOfSend(c, part).empty() == !trackToo);
+        CHECK(!trackToo || has(ws::lockInTheWayOfSend(c, part), "track 'Lead'"));
+    }
+    return 0;
+}
+
 // Made-up answers inside the reach. One that the commit rule takes means that the request had to go out.
 int notStricterThanTheRule() {
     std::mt19937 rng(4740);
@@ -276,7 +298,7 @@ int manyNotes() {
 }  // namespace
 
 MG_TEST_MAIN(lock_send_check) {
-    for (const auto test : {wholeSong, partOfTheSong, notesAndAspects, notStricterThanTheRule, manyNotes})
+    for (const auto test : {wholeSong, partOfTheSong, notesAndAspects, unreadableRegionLocks, notStricterThanTheRule, manyNotes})
         if (const int rc = test()) return rc;
     std::printf("lock_send_check: OK\n");
     return 0;

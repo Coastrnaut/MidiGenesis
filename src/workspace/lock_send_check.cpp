@@ -147,6 +147,9 @@ private:
 
 bool holds(const std::vector<StableId>& ids, StableId id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
 
+// MG-5098: they refuse every change, and nobody can unlock them.
+std::string unreadableLocks() { return std::string(kRegionLocksUnreadable) + ". " + regionLocksWayOut("ask again"); }
+
 // The song with only the locks that touch the reach, for their names.
 Composition withLocksInReach(Composition c, const SendReach& reach) {
     const auto overlaps = [&](Tick start, Tick end) { return start < reach.end && end > reach.begin; };
@@ -158,7 +161,7 @@ Composition withLocksInReach(Composition c, const SendReach& reach) {
     for (ChordEvent& chord : c.chords) chord.locked = false;
     for (Section& s : c.sections)
         s.locked = s.locked && overlaps(c.timeMap.barToTick(s.startBar), c.timeMap.barToTick(s.startBar + s.bars));
-    if (auto regions = regionLocksOf(c); regions.ok()) {  // locks that cannot be read are named as they are
+    if (auto regions = regionLocksOf(c); regions.ok()) {
         std::vector<RegionLock> kept;
         for (const RegionLock& l : regions.value()) {
             const bool onTrack = l.tracks.empty() || std::any_of(l.tracks.begin(), l.tracks.end(), [&](StableId id) { return holds(reach.tracks, id); });
@@ -174,6 +177,7 @@ Composition withLocksInReach(Composition c, const SendReach& reach) {
 std::string lockInTheWayOfSend(const Composition& song, const SendReach& reach) {
     if (reach.wholeSong) {
         if (allowed(song, Composition{}, LockStep::Edit)) return {};
+        if (!regionLocksOf(song).ok()) return unreadableLocks();
         return "a new song cannot take the place of this one, because this song holds locked music: " + orch::lockedMusicText(song, kMaxNamedLocks) +
                ". Unlock it and ask again, or make the new song in a song folder of its own";
     }
@@ -182,6 +186,7 @@ std::string lockInTheWayOfSend(const Composition& song, const SendReach& reach) 
     for (std::size_t i = 0; i < song.tracks.size(); ++i)
         if (holds(reach.tracks, song.tracks[i].id) && trials.passes(i)) return {};
     if (!trials.any()) return {};
+    if (!regionLocksOf(song).ok()) return unreadableLocks();
     return "everything this request may change is locked: " + orch::lockedMusicText(withLocksInReach(song, reach), kMaxNamedLocks) +
            ". Unlock it and ask again, or choose other tracks or bars";
 }

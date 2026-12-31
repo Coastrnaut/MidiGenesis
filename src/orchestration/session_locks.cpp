@@ -41,7 +41,7 @@ SongCompile compileOverSong(const mgl::Document& plan, mgl::CompileOptions optio
         return out;
     }
     if (!regionLocksOf(song).ok()) {
-        out.lockReason = "the region locks of this song cannot be read, so nobody can tell what is protected";
+        out.lockReason = kRegionLocksUnreadable;
         return out;
     }
     options.base = &song;

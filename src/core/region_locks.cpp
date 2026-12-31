@@ -329,6 +329,10 @@ std::string regionAspectText(const RegionLock& l) {
     return l.aspect == "time" ? "time lock" : l.aspect == "edit" ? "edit lock" : std::string();
 }
 
+std::string regionLocksWayOut(std::string_view then) {
+    return "Remove them in the Region locks panel, or go back to a version whose locks can be read, then " + std::string(then);
+}
+
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {
     auto locks = regionLocksOf(before);
     std::string out;

@@ -18,6 +18,8 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/arrange/region_locks.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
@@ -143,6 +145,17 @@ struct Studio {
     }
     void lockFromTheJob() {
         QMetaObject::invokeMethod(w.get(), [this] { (void)lock(true); }, Qt::BlockingQueuedConnection);
+    }
+    // MG-5098: the stored region locks get damaged, or their one entry in the Region locks panel is removed.
+    bool regionLocks(bool broken) {
+        return w->document()->apply("region locks", [broken](Composition& c) {
+            if (!broken) return arrange::removeRegionLock(c, "malformed");
+            c.metadata[kRegionLocksKey] = "{";
+            return okStatus();
+        });
+    }
+    void breakRegionLocksFromTheJob() {
+        QMetaObject::invokeMethod(w.get(), [this] { (void)regionLocks(true); }, Qt::BlockingQueuedConnection);
     }
     // The person marks the whole song private while the job runs.
     void markPrivateFromTheJob() {
@@ -301,6 +314,45 @@ private slots:
         QVERIFY(!again.said("made offline"));
         QVERIFY2(again.status().startsWith("Compose: the AI's answer could not be used, and it was not asked again: this song is private as a whole."),
                  qPrintable(again.status()));
+    }
+
+    // MG-5098: region locks that cannot be read, at the press, before the first request and before the second. The words name what
+    // works, and after it the request goes out. Planted faults: 5098-new-song-says-unlock, 5098-one-way-out-lost.
+    void unreadableRegionLocks_data() { bothWays(); }
+    void unreadableRegionLocks() {
+        QFETCH(bool, local);
+        const QString words = QStringLiteral("the region locks of this song cannot be read, so nobody can tell what is protected. Remove them in the Region locks "
+                                             "panel, or go back to a version whose locks can be read, then ask again.");
+        Studio s(local);
+        QVERIFY(s.regionLocks(true));
+        QCOMPARE(s.press(), -1);
+        QCOMPARE(s.built.load(), 0);
+        QCOMPARE(s.consents, 0);
+        QCOMPARE(s.status(), "Not sent: " + words);
+        QVERIFY(s.regionLocks(false));
+        s.beforeTheRequest = [&s] { s.breakRegionLocksFromTheJob(); };
+        QCOMPARE(s.ends(s.press()), QString("failed"));
+        QCOMPARE(s.sends.load(), 0);
+        QVERIFY2(s.status().startsWith("Compose: nothing was sent: " + words), qPrintable(s.status()));
+        QVERIFY(!s.said("made offline"));
+
+        QVERIFY(s.regionLocks(false));
+        s.beforeTheRequest = [] {};
+        s.answer = [&s](int request) {
+            if (request > 1) return std::string(kPlan);
+            s.breakRegionLocksFromTheJob();
+            return noPlan();
+        };
+        const int id = s.press();
+        QCOMPARE(s.ends(id), QString("failed"));
+        QCOMPARE(s.sends.load(), 1);
+        const QString why = s.w->jobs()->errorText(id);
+        QVERIFY2(why.startsWith("the AI's answer could not be used, and it was not asked again: " + words), qPrintable(why));
+
+        QVERIFY(s.regionLocks(false));  // the way out that the words name
+        QCOMPARE(s.ends(s.press()), QString("done"));
+        QCOMPARE(s.sends.load(), 2);
+        QCOMPARE(s.title(), QString("Night Drive"));
     }
 
     // Another song with a lock is open by then: the song that was paid for is kept for its own place (MG-4843), so the request goes out.
