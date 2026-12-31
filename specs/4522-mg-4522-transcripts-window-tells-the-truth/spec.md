@@ -25,6 +25,11 @@ Unattended run: each question was answered with the careful default; all are rev
 - Q: Does "Delete all" delete the readable texts too from now on? → A: No. The window says that it doesn't (FR-003, FR-005).
 - Q: Is the text shown only when such text exists? → A: Always. The window can't see other songs, so a silent window would mislead (Edge Cases).
 
+### Session 2026-12-31
+
+- Q: Research's sentences of 2026-12-25 name the answers of Claude Code only. Owner decision 474 (2026-12-28) keeps the answers of three routes as plain text. Which ones does the window name? → A: All three: Claude Code, Claude in the tab AI verbs, Claude in Generate > Compose. The other words are research's.
+- Q: Where else did the program promise too much? → A: The first line of New Song with AI ("nothing is saved before that") and the "Not kept" line of "What is sent and to whom" (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The window doesn't promise more than it does (Priority: P1)
@@ -39,13 +44,14 @@ delete.
 **Acceptance Scenarios**:
 
 1. **Given** the window, **Then** it doesn't say that nothing is ever saved unencrypted.
-2. **Given** the window, **Then** it names the four kinds of readable text: Claude Code's answers in the application data folder, an AI's chart in the song that uses it, refused song plans, and refused answers.
+2. **Given** the window, **Then** it names the kinds of readable text: the answers of the three Claude routes in the application data folder, and in the song an AI's chart, song plans, the notes of refused answers, findings and summaries.
 3. **Given** the window, **Then** it says that this is so with transcripts off too, and that its buttons do not reach these texts.
 4. **Given** the window, **Then** everything true that it said about transcripts is still there.
 
 ### Edge Cases
 
 - A song without any AI work: the sentence speaks of what is kept when there is such text, so it stays true.
+- The privacy notice is shown again once because its text changed; no consent is added, kept or withdrawn by that.
 - Encryption isn't available on the computer: no transcript is kept, as before; the readable texts are kept all the same.
 
 ## Requirements *(mandatory)*
@@ -57,15 +63,16 @@ delete.
 - **FR-003**: The window MUST say that this also holds with transcripts off, and that its buttons do not reach them.
 - **FR-004**: The other statements of the window MUST stay: off at first, encrypted for the account, not moved with the project, left out of exports, older copies can remain, the music isn't changed.
 - **FR-005**: What is stored, and what the buttons delete, MUST NOT change.
+- **FR-006**: The first line of New Song with AI MUST say that no song is saved before the person applies it and that an answer is kept as readable text in the application data folder. The "Not kept" line of the privacy summary MUST say that some texts of an AI are kept as readable text in the song.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 kinds of readable text are named.
+- **SC-001**: 6 of 6 kinds of readable AI text are named (answers of the Claude routes, charts, song plans, notes of refused answers, findings, summaries), in the window and in the guide.
 - **SC-002**: 0 statements of the window contradict the section "Text that is kept without transcripts" of the privacy guide.
 
 ## Assumptions
 
-- The person's own words, such as briefs and requests for AI Regenerate, are kept too. The guide lists them; the window speaks of what an AI wrote.
+- The person's own words, such as briefs and requests for AI Regenerate, are kept too. The guide lists them; the window names them in one sentence.
 - Deleting Claude Code's answers from the window would be a feature of its own.

@@ -19,6 +19,8 @@ No task: existing files only.
 - [ ] T002 [US1] The other tests of tests/gui/test_transcript_controls.cpp, for storing and deleting, stay green unchanged (FR-005)
 - [ ] T003 [US1] The text in src/gui/transcript_controls.cpp (FR-001 to FR-004)
 
+- [ ] T005 [US1] src/ai/consent/privacy_summary.cpp and src/gui/ai_new_song_window.cpp say the same (FR-006); tests: ai content_scope_check, test_ai_new_song_window
+
 ## Phase 3: Polish
 
 - [ ] T004 Compare the window's text with the section "Text that is kept without transcripts" in docs/guides/privacy-security.md, sentence by sentence (SC-002)
