@@ -17,6 +17,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
+#include "studio_provider.h"
 
 using mg::Json;
 namespace st = mg::studio;
@@ -55,14 +56,14 @@ struct Song {
             return a;
         };
     }
-    RunOut run(std::vector<std::string> args) {
+    RunOut run(std::vector<std::string> args, const st::Registry& registry = st::builtinRegistry()) {
         std::ostringstream out, err;
         std::istringstream in;
         RunOut r;
         args.push_back("--project");
         args.push_back("p");
         args.push_back("--json");
-        r.code = st::run(args, host, out, err, in);
+        r.code = st::run(args, host, out, err, in, registry);
         r.out = out.str();
         auto j = Json::parse(r.out);
         if (j.ok()) r.env = j.value();
@@ -79,6 +80,23 @@ ws::ReservationRequest planted(const std::string& label) {
     r.inputTokens = 10;
     r.outputTokens = 10;
     r.costMicros = 0;
+    return r;
+}
+
+// The early check of `studio song create` (launchRefusal), asked with a kept context: "budget check" gives its verdict here.
+st::Registry earlyCheckRegistry() {
+    st::Registry r;
+    for (st::CommandRow row : st::builtinRegistry().rows()) {
+        if (row.name == "budget check")
+            row.handler = [](st::Invocation& inv) -> mg::Result<Json> {
+                auto p = st::resolveProvider(inv.params["provider"].asString());
+                if (!p.ok()) return p.error();
+                const auto req = st::providerRequest(inv.params["prompt"].asString(), "studio-cli", 256);
+                if (auto no = st::launchRefusal(inv, p.value(), req, inv.params["session"].asString(), inv.params["retained_tokens"].asInt())) return no->error;
+                return mg::Error{"test.admitted", "the early check lets it through"};
+            };
+        r.add(row);
+    }
     return r;
 }
 
@@ -206,6 +224,30 @@ MG_TEST_MAIN_ARGS(budget_uncertainty_check, int argc, char** argv) {
     const auto notSent = send(over);
     EXPECT(notSent.code == 9 && notSent.errCode() == "studio.budget.exhausted", "the send is refused as the check said: " + head(notSent));
     EXPECT(stored().empty(), "nothing is stored by checks and refused sends");
+    // MG-1379 and MG-2529 together: the early check counts the kept context as the reservation does, so a dry run and the
+    // check before a draft refuse too, with the same code; with 0 kept tokens the same budget is enough.
+    const auto dry = [&](const std::string& n) {
+        return song.run({"studio", "provider", "send", "--session", "kept", "--prompt", "hello", "--provider", mock, "--retained-tokens", n, "--dry-run"});
+    };
+    const auto branches = [&] {
+        auto rd = song.store->read();
+        auto all = rd.ok() ? rd.value()->branches() : mg::Result<std::vector<ws::BranchRecord>>(rd.error());
+        return all.ok() ? static_cast<int>(all->size()) : -1;
+    };
+    const int before = branches();
+    const auto dryNo = dry(over);
+    EXPECT(dryNo.code == 9 && dryNo.errCode() == "studio.budget.exhausted", "the dry run is refused as the send is: " + head(dryNo));
+    const auto dryYes = dry("0");
+    EXPECT(dryYes.code == 0 && dryYes.result()["outcome"].asString() == "would_send", "with 0 kept tokens the dry run would send: " + head(dryYes));
+    const st::Registry early = earlyCheckRegistry();
+    const auto ask = [&](const std::string& n) {
+        return song.run({"studio", "budget", "check", "--session", "kept", "--prompt", "hello", "--provider", mock, "--retained-tokens", n}, early).errCode();
+    };
+    EXPECT(ask(over) == "studio.budget.exhausted", "the check before a draft counts the kept context: " + ask(over));
+    EXPECT(ask(fits) == "test.admitted" && ask("0") == "test.admitted", "the check before a draft lets through what fits: " + ask(fits) + ", " + ask("0"));
+    EXPECT(before > 0 && branches() == before, "no draft branch comes from a refusal or a dry run");
+    EXPECT(stored().empty(), "nothing is reserved by the early check or a dry run");
+
     const auto sent = send("40");
     EXPECT(sent.code == 0 && sent.result()["outcome"].asString() == "sent" && sent.result()["retained_context_tokens"].asInt() == 40,
            "sent, and the answer names the count: " + head(sent));

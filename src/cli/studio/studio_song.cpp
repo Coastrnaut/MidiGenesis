@@ -482,7 +482,7 @@ R cmdSongCreate(Invocation& inv) {
             const ai::StructuredRequest probe = orch::llmPlanRequest(first, model, orch::planTokensForLayers(first.brief.layers), {}, firstAsk);
             // A brief that is marked private keeps its own refusal at the send (MG-4338), whatever consent says.
             const bool toldPrivate = refusedAsPrivate(inv, probe.turns.empty() ? std::string_view() : std::string_view(probe.turns.front().text)).has_value();
-            if (auto no = toldPrivate ? std::nullopt : launchRefusal(inv, prov, probe, session)) {
+            if (auto no = toldPrivate ? std::nullopt : launchRefusal(inv, prov, probe, session, 0)) {
                 Json er = Json::object();
                 er["draft"] = draft;
                 er["step"] = "brief";

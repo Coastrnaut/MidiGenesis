@@ -228,6 +228,13 @@ ws::ReservationRequest reservationFor(const ai::StructuredRequest& req, const st
     return r;
 }
 
+// --retained-tokens: 0 when the option isn't given. A value that is no whole number is refused, never read as 0.
+Result<std::int64_t> retainedTokensOf(const Json& params) {
+    const Json& n = params["retained_tokens"];
+    if (n.isNull()) return std::int64_t{0};
+    return n.asIntExact();
+}
+
 struct Admission {
     std::string outcome;  // admitted | refused | no_session
     std::string dimension;
@@ -464,7 +471,8 @@ std::string cutReplyNote(const Json& received) {
            "the song; to keep it, save this output to a file of your choice";
 }
 
-std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session) {
+// The one check behind launchRefusal and dispatchProvider: `reservation` is what would be reserved, kept context included.
+static std::optional<LaunchRefusal> refusalOf(Invocation& inv, ResolvedProvider& p, const ws::ReservationRequest& reservation) {
     if (!p.provider) return std::nullopt;
     auto refused = [](const char* outcome, const std::string& code, const std::string& message) {
         return std::optional<LaunchRefusal>(LaunchRefusal{outcome, Error{code, message}});
@@ -479,11 +487,16 @@ std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p,
                            "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
     // 2. budget admission (read-only: the ledger's own rule)
     auto ledger = ledgerFor(inv);
-    auto adm = admission(ledger, reservationFor(req, session, p.providerClass, 0));
+    auto adm = admission(ledger, reservation);
     if (!adm.ok()) return refused("budget_refused", adm.error().code, adm.error().message);
     if (adm->outcome == "no_session") return refused("budget_refused", "studio.budget.no_session", adm->message + ". Nothing was sent");
     if (adm->outcome == "refused") return refused("budget_refused", "studio.budget.exhausted", adm->message + "; nothing was sent");
     return std::nullopt;
+}
+
+std::optional<LaunchRefusal> launchRefusal(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
+                                           std::int64_t retainedTokens) {
+    return refusalOf(inv, p, reservationFor(req, session, p.providerClass, retainedTokens));
 }
 
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
@@ -516,9 +529,10 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
         return fail("private", no->code, no->message);  // MG-4338
     // 1. consent for the class scope, 2. budget admission (MG-1379: one read-only check, shared with studio song create)
-    if (auto no = launchRefusal(inv, p, req, session)) return fail(no->outcome.c_str(), no->error.code, no->error.message);
-    auto ledger = ledgerFor(inv);
+    // One reservation for the check and for reserve(), so that both count the same input, the kept context included (MG-2529).
     const auto reservation = reservationFor(req, session, p.providerClass, retainedTokens);
+    if (auto no = refusalOf(inv, p, reservation)) return fail(no->outcome.c_str(), no->error.code, no->error.message);
+    auto ledger = ledgerFor(inv);
     if (inv.dryRun) {
         m["outcome"] = "would_send";
         return out;
@@ -689,10 +703,12 @@ R cmdProviderSend(Invocation& inv) {
         if (auto place = inv.checkOutputPlace(out.asString(), true, &save); !place.ok())
             return R(Error{place.error().code, place.error().message + ". Nothing was sent"});
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
+    const auto retained = retainedTokensOf(inv.params);
+    if (!retained.ok()) return R(retained.error());
     Json manifestOnError;
     std::string received;
     auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received,
-                              inv.params["retained_tokens"].asInt(0));
+                              retained.value());
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
@@ -1126,7 +1142,9 @@ R cmdBudgetCheck(Invocation& inv) {
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
     const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
-    const auto reservation = reservationFor(req, session, cls, inv.params["retained_tokens"].asInt(0));
+    const auto retained = retainedTokensOf(inv.params);
+    if (!retained.ok()) return R(retained.error());
+    const auto reservation = reservationFor(req, session, cls, retained.value());
     auto ledger = ledgerFor(inv);
     const int calls = inv.params["calls"].isInt() ? static_cast<int>(inv.params["calls"].asInt()) : 1;
     if (calls < 1 || calls > ws::kMaxPlanCalls) return failJ("studio.usage.limits", "--calls must be between 1 and 10000");
