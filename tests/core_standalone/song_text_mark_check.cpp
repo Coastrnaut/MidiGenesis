@@ -132,7 +132,11 @@ struct Server {
         mcp::ToolRegistry r = mcp::builtinRegistry();
         mcp::registerSongWorkspaceTools(r);
         mcp::registerSongMergeTools(r);
+        mcp::WorkspaceConfig cfg;
+        cfg.offersSong = true;
+        sessions = mcp::WorkspaceSessions::create(cfg).take();
         mcp::ServerOptions o;
+        o.workspace = sessions.get();
         o.songWorkspace = &svc;
         o.songMergeTarget = std::string("main");
         if (!o.permissions.grantFromLaunch("candidate.write").ok() || !o.permissions.grant("project.mutate").ok()) std::abort();
@@ -322,7 +326,7 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
         if (yes) with[kField] = Json(true);
         check(with == data, tool + ": the server changes more than the field");
     }
-    check(marked == 14, "marked answers: " + std::to_string(marked) + ", expected 14");
+    check(marked == 15, "marked answers: " + std::to_string(marked) + ", expected 15");
 
     // The yes rows without a place: the free-text list has no field of theirs, so a real answer with a planted name proves each.
     const auto real = [&](Server& on, const std::string& tool, const Json& args) {
@@ -361,6 +365,28 @@ MG_TEST_MAIN_ARGS(song_text_mark_check, int argc, char** argv) {
               "the candidate isn't accepted");
         real(w, "song.export", which);
         real(w, "song.compose_draft", w.arguments(false, {{"preset", Json("progressive_trance")}, {"form", Json("A:8,B:8")}, {"seed", Json(11)}, {"title", Json("PLANT study")}, {"critique_rounds", Json(0)}}));
+    }
+    {   // A song from a file: its chord names are whatever the file says.
+        ws::MemoryWorkspaceStore store;
+        auto svc = ws::WorkspaceService::create(store, "PLANT song").take();
+        Composition song = planted(43);
+        ChordEvent chord;
+        chord.duration = 1920;
+        chord.symbol = "PLANT chord name";
+        chord.roman = "PLANT numeral";
+        chord.pitchClasses = {0, 4, 7};
+        song.chords.push_back(chord);
+        check(commitOn(svc, "main", song), "the song with the planted chord isn't stored");
+        Server w(svc);
+        w.session = w.call("workspace.open_session", Json::object())["structuredContent"]["session_id"].asString();
+        const Json offered = w.call("workspace.list_projects", w.arguments(true, {}))["structuredContent"]["projects"];
+        check(offered.size() == 1, "the song isn't offered as a project");
+        if (offered.size() == 1) {
+            w.project = offered.asArray()[0]["project_id"].asString();
+            (void)w.call("workspace.open_project", w.arguments(true, {}));
+            const std::string said = real(w, "score.harmony", w.arguments(true, {})).dump();
+            check(has(said, "PLANT chord name") && has(said, "PLANT numeral"), "score.harmony doesn't give the planted chord name and numeral: " + said.substr(0, 400));
+        }
     }
     for (const auto& [tool, row] : kept)
         if (row.yes && row.place == "-") check(answered.count(tool) == 1, tool + ": a yes row without a place needs a real answer in this check");
