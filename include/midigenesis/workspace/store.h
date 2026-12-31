@@ -659,6 +659,7 @@ public:
     // MG-4169: from now on every eventsFor() (readers and transactions) returns ws.store.io; other reads are unchanged.
     void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
+    std::optional<std::string> storedBlobBytesForTest(std::string_view hash) const;  // as they are stored, unchecked (MG-4387)
 
     struct State;
 

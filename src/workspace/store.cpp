@@ -1192,6 +1192,13 @@ bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string
     return true;
 }
 
+std::optional<std::string> MemoryWorkspaceStore::storedBlobBytesForTest(std::string_view hash) const {
+    const auto state = current();
+    const auto it = state->blobs.find(hash);
+    if (it == state->blobs.end()) return std::nullopt;
+    return *it->second.bytes;
+}
+
 Result<std::uint64_t> pinnedRunOrdinal(StoreReader& reader, UtcTime clock) {
     // MG-5341: all events, as songLabel (song_origin.cpp). An event left out would give a later run the ids of an earlier one.
     auto events = reader.events(static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max()));

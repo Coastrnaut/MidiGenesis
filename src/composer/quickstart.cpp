@@ -277,7 +277,7 @@ Result<ws::CheckpointRecord> storeNewSongDrafts(const QuickStartDraft& d, const 
 Result<ws::CheckpointRecord> storeNewSongDrafts(ws::WorkspaceService& service, std::string_view branch, const QuickStartDraft& d) {
     const std::string br(branch);
     auto saver = [&](const std::vector<std::pair<std::string, std::string>>& kv) -> Result<ws::CheckpointRecord> {
-        auto bundle = ws::latestDrafts(service, br);
+        auto bundle = ws::draftsToExtend(service, br);
         if (!bundle.ok()) return bundle.error();
         ws::DraftBundle b = std::move(bundle).take();
         for (const auto& [k, v] : kv)

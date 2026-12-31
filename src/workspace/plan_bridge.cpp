@@ -16,6 +16,7 @@
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/provider_audit.h"
 
@@ -286,10 +287,10 @@ Result<StoredDrafts> storedDrafts(WorkspaceService& service, std::string_view br
             const CheckpointRecord& r = records[looked];
             auto text = service.draftOf(r);
             // Only the content of this one checkpoint is passed over; any other read error is an error.
-            if (!text.ok() && text.error().code.rfind("ws.blob.", 0) != 0) return text.error();
+            if (!text.ok() && !isDamageCode(text.error().code)) return text.error();
             auto bundle = text.ok() ? DraftBundle::parse(text.value()) : Result<DraftBundle>(text.error());
             if (!bundle.ok()) {
-                out.unreadable.push_back(r);
+                out.unreadable.push_back({r, bundle.error()});
                 continue;
             }
             out.bundle = std::move(bundle).take();
@@ -308,9 +309,17 @@ Result<DraftBundle> latestDrafts(WorkspaceService& service, std::string_view bra
     return std::move(s.value().bundle);
 }
 
+Result<DraftBundle> draftsToExtend(WorkspaceService& service, std::string_view branch) {
+    auto s = storedDrafts(service, branch);
+    if (!s.ok()) return s.error();
+    for (const auto& u : s->unreadable)
+        if (isDamageCode(u.why.code)) return u.why;
+    return std::move(s.value().bundle);
+}
+
 Result<CheckpointRecord> saveDraft(WorkspaceService& service, std::string_view branch, std::string key, std::string text,
                                    CheckpointReason reason) {
-    auto b = latestDrafts(service, branch);
+    auto b = draftsToExtend(service, branch);
     if (!b.ok()) return b.error();
     if (auto s = b->set(std::move(key), std::move(text)); !s.ok()) return s.error();
     return service.checkpoint(branch, reason, b->dump(), Actor::user());
