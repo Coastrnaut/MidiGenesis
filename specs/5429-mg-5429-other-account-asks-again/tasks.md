@@ -50,3 +50,12 @@ marked parallel: the stories share `ai_connection.cpp` and the test file.
 ## Strategy
 
 US1 alone closes the largest bill (up to 32 requests); then US2, then US3.
+
+## Mends after the outside reading (reads-low-31.md, 2026-12-31)
+
+- [ ] T015 Region window: names the account after a Yes (regionWindowNamesTheAccountThatPays) and asks before the record (regionQuestionComesBeforeTheRecord)
+- [ ] T016 The adapter checks the key that it sends, `StructuredRequest::keyCheck` (onlyTheComparedKeyIsSent, keyCheckSeesTheSentKey, localFailureOffersClaudeOnce)
+- [ ] T017 Coming back isn't a Yes (comingBackIsNoYes)
+- [ ] T018 An earlier account that the studio still knows is named (startGenerationAsksForAnotherAccount, approvalOfAnUnknownAccount)
+- [ ] T019 A Yes outlives a failed start; a stopped repair is told in words (yesOutlivesAFailedStart, repairIsNotPaidByAnotherAccount)
+- [ ] T020 Tests for Approve and Retry (approveAsksForAnotherAccount, retryAsksForAnotherAccount)
