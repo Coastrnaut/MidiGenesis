@@ -16,6 +16,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/migration_safety.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/service.h"
 
@@ -210,7 +211,8 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             if (!w.ok()) return w.error();
             auto ws = w.value()->workspace();
             if (!ws.ok()) return ws.error();
-            const std::string subject = ws.value() ? ws.value()->id.str() : std::string();
+            if (!ws.value()) return Error{"ws.backup.integrity", "the restored workspace failed its integrity check"};  // MG-4303: the closing is found by its identity
+            const std::string subject = ws.value()->id.str();
             w.value().reset();
             auto evtId = processIdGenerator().next<IdKind::Event>();
             if (!evtId.ok()) return evtId.error();
@@ -218,13 +220,17 @@ Result<RestoreReport> createRestoredWorkspace(const std::string& sourceDirectory
             payload["actor"] = Json("system");
             payload["backup"] = Json(check.manifest.backupId);
             payload["backupCreatedAt"] = Json(formatUtc(check.manifest.createdAt));
+            payload[kPrivateMarksOpenField] = Json(true);  // MG-4303: closed to AI until takeMarksOfOriginal has compared it with its original, or the person opens it
             if (upgradeCopy) payload["fromFileVersion"] = Json(check.manifest.snapshot.schemaVersion);
             {
                 auto tx = store.value()->write();
                 if (!tx.ok()) return tx.error();
-                EventRecord ev{evtId.value(), "workspace.restored", subject.empty() ? std::optional<std::string>() : subject, payload.dump(),
+                EventRecord ev{evtId.value(), kWorkspaceRestoredEvent, subject, payload.dump(),
                                now.value_or(utcNow())};
                 if (auto s = tx.value()->appendEvent(ev); !s.ok()) return s.error();
+                // The person opened the song this copy was made from although a history record is damaged; the copy is asked about anew.
+                if (const auto opened = tx.value()->viewPreference(kDamagedOpenScope, kDamagedOpenKey); !opened.ok() || (opened.value() && !opened.value()->empty()))
+                    if (auto s = tx.value()->putViewPreference(kDamagedOpenScope, kDamagedOpenKey, "", ev.createdAt); !s.ok()) return s.error();
                 if (auto s = tx.value()->commit(); !s.ok()) return s.error();
             }
             auto problems = store.value()->integrityProblems();

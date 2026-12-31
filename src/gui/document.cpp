@@ -85,6 +85,10 @@ std::uint64_t versionKey(const Composition& c) {
 
 // Owned in destruction-safe order: the bridge refers to the service, the service to the store; the lock outlives both.
 struct StudioDocument::WorkspaceLink {
+    const std::uint64_t number = [] {  // see openedSongNumber
+        static std::atomic<std::uint64_t> last{0};
+        return ++last;
+    }();
     // MG-547: the workspace writer thread with its own connection; stores completed edits off the UI thread (debounce
     // > 0). Null for a read-only or non-durable workspace or when it could not start (then stores stay synchronous).
     std::unique_ptr<ws::WriterQueue> writer;
@@ -630,6 +634,8 @@ PrivateMarks StudioDocument::presentPrivateMarks() const {
     return ws_ ? joinPrivateMarks(own, ws_->service->presentPrivateMarks().marks) : own;
 }
 
+std::uint64_t StudioDocument::openedSongNumber() const { return ws_ ? ws_->number : 0; }
+
 std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
     if (ws_) {
         // A copy in an edit that still waits has its mark only in the window, but the part it was copied from has a stored one.
@@ -665,6 +671,7 @@ bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* 
     auto changed = ws::changedPrivateMarks(comp_, change, highestClassicMark_, ws::formatUtc(ws::utcNow()));
     if (!changed.ok()) return fail(qs(changed.error().code), qs(changed.error().message), error);
     takeClassic(std::move(changed).take(), change.add ? tr("Mark private") : tr("Change private marks"));
+    emit classicMarksChanged();
     return true;
 }
 
@@ -1458,7 +1465,8 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
     if (ws_) {
         const auto v = ws::planViewOf(ws_->bridge->head().envelope);
         s.state = qs(std::string(ws::planStateName(v.state)));
-        s.planText = qs(v.planText);
+        const bool closed = !v.planText.empty() && presentPrivateMarks().any();  // MG-4303: also for a closed copy, and a mark on another branch
+        s.planText = qs(closed ? withPrivateLine(v.planText) : v.planText);
         s.detachReason = qs(v.detachReason);
         return s;
     }
@@ -1955,10 +1963,10 @@ std::string branchClosedBefore(ws::WorkspaceService& service) {
     return closedByWindow ? newest : std::string("main");
 }
 
-// MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
-// can't answer; the file then keeps its own marks, so that a song without marks doesn't come back as private.
+// MG-4340: with the marks of the other branches, like every file made from one version. Marks that can't be read close the
+// file too, also when the song folder only fails right now: in doubt it is private (MG-4303), and the person can settle it.
 Composition withMarksForFile(const Composition& song, const PrivateMarks& present) {
-    return present.state == PrivateState::Unreadable ? song : ws::withPresentPrivateMarks(song, present);
+    return ws::withPresentPrivateMarks(song, present);
 }
 
 // The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;

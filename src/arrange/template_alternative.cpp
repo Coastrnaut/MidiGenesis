@@ -57,9 +57,11 @@ Result<StoredAlternative> saveTemplateAlternative(ws::WorkspaceService& service,
     const auto person = ws::Actor::user();
     auto branch = service.createBranch(name.value(), ws::BranchKind::Alternative, head.revision.id.str(), person);
     if (!branch.ok()) return branch.error();
+    auto start = service.snapshot(branch->name);  // `head`, or a version of its own that adds private marks (MG-4303)
+    if (!start.ok()) return start.error();
     ws::ChangeRequest req;
     req.branch = branch->name;
-    req.baseToken = head.token.str();  // the new branch's head is `head`
+    req.baseToken = start->token.str();
     req.proposed = std::move(env).take();
     req.kind = ws::ChangeKind::ManualEdit;
     req.reason = reason;

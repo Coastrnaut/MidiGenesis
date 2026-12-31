@@ -464,6 +464,7 @@ struct Fixture {
 
 st::Host hostFor(const std::shared_ptr<ws::MemoryWorkspaceStore>& store) {
     st::Host h;
+    h.askPerson = [](const std::string&) { return std::optional<std::string>("yes"); };  // the person, as in the window
     h.program = "r6_cli_parity_check";
     h.openProject = [store](const std::string& dir, bool, bool) -> mg::Result<st::ProjectAccess> {
         if (dir != "p") return mg::Result<st::ProjectAccess>::fail("ws.cli.not_found", "no such test project");

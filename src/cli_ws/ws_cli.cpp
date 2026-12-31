@@ -1266,6 +1266,13 @@ int cmdRestore(Ctx& c, const Args& a) {
         if (!imported.ok()) return refuseCopy(c, imported.error());
         report = imported->restore;
     }
+    // MG-4303 FR-012: the copy may be older than a private mark of the song it was made from.
+    const auto marksTaken = takeMarksOfOriginal(dbPathOf(into), source, nullptr, sqliteStoreOpener());
+    const auto closed = [&](const char* why, const std::string& code) {
+        c.err << why << code << " " << kOpenCopyInWindow << "\n";
+    };
+    if (!marksTaken.ok()) closed(kMarksNotTaken, " (" + marksTaken.error().code + ")");
+    else if (marksTaken.value() == OriginalMarks::NotFound) closed(kOriginalNotFound, "");
     // MG-2535: what the opened song lost (music) apart from what it cannot show here (transcripts). Read-only; a failure
     // here never undoes the restore and never changes the exit code.
     Result<ArchiveOpenReport> opened = Error{"ws.store.open", "not opened"};

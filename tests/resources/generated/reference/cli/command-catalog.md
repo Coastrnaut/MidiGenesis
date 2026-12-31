@@ -14518,7 +14518,7 @@ Output schema (`result`):
 
 ## studio private remove
 
-remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; refused in a session of an assistant
+remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -14636,7 +14636,7 @@ Output schema (`result`):
 
 ## studio private settle
 
-settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant
+settle marks that can't be read or lost their place: they become one mark on the whole song; --open-to-ai instead opens a restored copy that is closed to AI, and marks of its own stay; asks for a typed yes at a terminal, refused without one
 
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project no
@@ -14658,6 +14658,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "open_to_ai": {
+      "description": "open a restored copy that is closed to AI",
+      "type": "boolean"
     }
   },
   "type": "object"

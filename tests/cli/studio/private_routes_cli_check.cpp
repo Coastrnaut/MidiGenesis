@@ -16,6 +16,7 @@
 #endif
 
 #include "../../core_standalone/private_canary.h"
+#include "../../core_standalone/private_closed_copy.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
@@ -102,9 +103,11 @@ struct State {
     const char* name;
     Composition song;
     const char* code;
+    bool closedCopy = false;  // restored, and not yet compared with its original: the song itself has no mark
 };
 std::vector<State> states() {
-    return {{"parts", pc::withParts(), "private.part"}, {"whole", pc::whole(), "private.whole_song"}, {"unreadable", pc::unreadable(), "private.unreadable"}};
+    return {{"parts", pc::withParts(), "private.part"}, {"whole", pc::whole(), "private.whole_song"}, {"unreadable", pc::unreadable(), "private.unreadable"},
+            {"closed_copy", pc::song(), "private.unreadable", true}};
 }
 
 bool write(const fs::path& p, const std::string& text) {
@@ -151,6 +154,7 @@ int critique(const fs::path& dir) {
     }
     for (const auto& s : states()) {
         Yard y(s.song);
+        CHECK(!s.closedCopy || pc::closeAsRestoredCopy(*y.store));
         const auto events = y.events();
         const auto r = y.run(ask);
         SAYS(r.error() == s.code && r.code == 7, r);
@@ -194,6 +198,7 @@ int planFile(const fs::path& dir) {
     }
     for (const auto& s : states()) {
         Yard y(s.song);  // no consent, no budget: the marks come first
+        CHECK(!s.closedCopy || pc::closeAsRestoredCopy(*y.store));
         const auto events = y.events();
         for (const auto& way : ways) {
             const auto r = y.run(way);
@@ -245,6 +250,7 @@ Exe runExe(const std::string& exe, const std::vector<std::string>& args, const f
 int exported(const fs::path& dir, const std::string& exe) {
     for (const auto& s : states()) {
         Yard y(s.song);
+        CHECK(!s.closedCopy || pc::closeAsRestoredCopy(*y.store));
         for (const char* name : {"song.mid", "song.mgproj", "song.json"}) {
             const auto file = dir / s.name / name;
             fs::create_directories(file.parent_path());

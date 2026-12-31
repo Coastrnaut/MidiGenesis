@@ -163,6 +163,7 @@
 #include "transcript_controls.h"
 #include "window_thread.h"
 #include "midigenesis/workspace/lock_send_check.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/qt/usersettings.h"
 #include "midigenesis/qt/studio_profile.h"
 
@@ -1123,6 +1124,8 @@ void MainWindow::build() {
     autosaveLabel_->setObjectName("autosaveStatusLabel");
     statusBar()->addPermanentWidget(autosaveLabel_);
     connect(autosave_, &QTimer::timeout, this, [this] { (void)runAutosave(); });
+    if (opt_.autosaveMs > 0)  // MG-4303 FR-010: a private mark is in the recovery copy at once
+        connect(doc_, &StudioDocument::classicMarksChanged, this, [this] { (void)runAutosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
     closeDecider_ = [this] {
         // RP-178 F2-01: in a song workspace the close prompt appears only when the final save failed; its buttons say
@@ -4127,9 +4130,22 @@ QString MainWindow::exportArchive(const QString& target) {
     return text + privateFileLine();
 }
 
+// MG-4303 FR-012: a copy may be older than a private mark of its song. Empty, or the sentence to add to the message.
+QString MainWindow::takeMarksOfOriginal(const QString& target, const QString& source) {
+    auto* song = doc_->workspaceService();
+    const auto taken = ws::takeMarksOfOriginal(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), source.toStdString(),
+                                            song ? &song->store() : nullptr, ws::sqliteStoreOpener());
+    if (taken.ok() && taken.value() == ws::OriginalMarks::Taken) return QString();
+    const QString why = taken.ok() ? QString::fromUtf8(ws::kOriginalNotFound)
+                                   : QString::fromUtf8(ws::kMarksNotTaken) + QStringLiteral(" (%1)").arg(QString::fromStdString(taken.error().code));
+    return QLatin1Char(' ') + why + QLatin1Char(' ') + QString::fromUtf8(ws::kOpenCopyInWindow);
+}
+
 // MG-3814: with a progress window and Cancel.
 QString MainWindow::importArchive(const QString& archive, const QString& target) {
+    const bool there = QFileInfo::exists(target);
     QString message = importArchiveWithProgress(this, archive, target);
+    if (!there && QFileInfo::exists(target)) message += takeMarksOfOriginal(target, archive);  // imported
     // MG-4128: the imported song's recorded provider, read from the new folder (read-only; nothing is contacted).
     auto store = ws::sqliteStoreOpener()(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), true);
     if (!store.ok()) return message;  // not imported: the message above says why
@@ -4201,7 +4217,8 @@ QString MainWindow::restoreBackup(const QString& backupDir, const QString& targe
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
     return tr("Restored %1 checked versions into a new song workspace folder. Open it as a song workspace to continue there; "
               "the open song is unchanged.")
-        .arg(static_cast<qulonglong>(r.value().versionsChecked));
+               .arg(static_cast<qulonglong>(r.value().versionsChecked)) +
+           takeMarksOfOriginal(target, backupDir);
 }
 
 void MainWindow::restoreInteractive(const QString& backupDir, const QString& target) {

@@ -185,9 +185,11 @@ Result<ReimportCandidate> reimportAsCandidate(ws::WorkspaceService& song, const 
     const std::string stem = pathToUtf8(pathFromUtf8(read->fileName).stem());
     auto branch = song.createBranch(freeBranchName(branches.value(), stem), ws::BranchKind::Draft, at->revision.id.str(), person);
     if (!branch.ok()) return branch.error();
+    auto start = song.snapshot(branch->id.str());  // the origin, or a version of its own that adds private marks (MG-4303)
+    if (!start.ok()) return start.error();
     ws::ChangeRequest request;
     request.branch = branch->id.str();
-    request.baseToken = at->token.str();
+    request.baseToken = start->token.str();
     request.proposed = std::move(next).take();
     request.kind = ws::ChangeKind::ManualEdit;
     request.reason = reason;
