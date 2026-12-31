@@ -175,24 +175,6 @@ std::vector<std::string> songOutcomeDetails(const FullSongReport& report) {
     return out;
 }
 
-std::string songOutcomeText(const FullSongReport& report) {
-    std::string out;
-    if (report.timeStop) {  // MG-1631: the limit message, then the remaining parts as their own list
-        const auto& ts = *report.timeStop;
-        std::string sections;
-        for (int s : ts.completeSections) sections += (sections.empty() ? "" : ", ") + std::to_string(s + 1);
-        out += "time limit: " + ts.message + "\ncomplete sections: " + (sections.empty() ? std::string("none") : sections);
-        if (ts.lastCompleteSection) out += " (last complete: " + std::to_string(*ts.lastCompleteSection + 1) + ")";
-        out += "\nremaining parts (" + std::to_string(ts.remaining.size()) + "):\n";
-        for (const auto& part : ts.remaining)
-            out += "  section " + std::to_string(part.section + 1) + ", " + part.track + ", bars " + std::to_string(part.fromBar) + "-" + std::to_string(part.toBar) + " (" +
-                   part.stage + ")\n";
-    }
-    if (songOutcome(report) != SongOutcome::Complete) out += songOutcomeSentence(report) + "\n";  // MG-1592: after a time stop too
-    for (const auto& line : songOutcomeDetails(report)) out += "  " + line + "\n";
-    return out;
-}
-
 std::vector<std::string> leftEmptyLines(const FullSongReport& report) {
     std::vector<std::string> out;
     for (const auto& p : report.leftEmpty)

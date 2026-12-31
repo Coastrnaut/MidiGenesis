@@ -325,9 +325,6 @@ std::vector<MissingPart> failedParts(const FullSongReport& report);
 std::vector<std::string> sectionLines(const FullSongReport& report);
 // Everything below the sentence: "missing: ..", "paused: ..", "empty: .." and, when the song is not complete, "section: ..".
 std::vector<std::string> songOutcomeDetails(const FullSongReport& report);
-// What `compose` prints first: after a time stop the limit, the complete sections and the remaining parts; then, when the song is not
-// complete, the sentence; then the details, two spaces in. Each line ends with a line break; "" for a complete song without details.
-std::string songOutcomeText(const FullSongReport& report);
 std::string missingReasonFor(JobOutcome outcome, const std::string& code);
 // Adds outcome, complete, missing_parts (each with paused true or false), left_empty, stopped_at (null unless a request
 // was declined) and sections to a JSON object.
