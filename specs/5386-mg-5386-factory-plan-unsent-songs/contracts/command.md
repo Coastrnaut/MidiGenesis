@@ -100,7 +100,7 @@ songs {numbers} are in the plan {new} now, so this folder doesn't send them any 
 ## The way on of MG-5375 (replaces its second and third sentence)
 
 ```text
-Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan, because it would send them again.
+Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.
 ```
 
 With a note that can't be read, added:

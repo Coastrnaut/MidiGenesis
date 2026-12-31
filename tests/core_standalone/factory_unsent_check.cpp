@@ -235,7 +235,7 @@ void texts() {
     SongGroups g;
     g.unsent = {2, 3};
     const std::string plan = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder "
-                             "doesn't send them any more." + only + " If there are such songs, don't approve the new plan, because it would send them again.";
+                             "doesn't send them any more." + only + " If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.";
     expect("unsent songs", wayOnText(g, false), no + plan);
     g.uncertain = {1};
     check(wayOnText(g, false).find(plan + " Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");

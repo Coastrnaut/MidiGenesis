@@ -757,8 +757,8 @@ leaves them out, so that earlier approvals stay valid; there the check before ea
 (exit 4) before Claude Code starts. Approving again does not help. Plan the unsent songs in a new run folder:
 `factory plan --arm ARM.json --pool POOL.json --run NEW_DIR --unsent-from OLD_DIR`, with the same `POOL.json` as before. The new
 plan holds only the songs that were surely never sent; the message lists them. Songs of which nobody knows whether they were sent
-are named and never taken. If some of the songs were sent from another folder, don't approve the new plan, because it would send
-them again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
+are named and never taken. If some of the songs were sent from another folder, don't approve the new plan and don't
+run the old folder again, because both would send them again. Only the old run folder was looked at; songs that were sent from another one can't be seen here. Don't copy run
 folders: a copy of the old or the new folder can send the same songs again, and you pay twice. Don't lose the new folder: the old
 one never sends these songs again. End every run of the old folder first, also one that hangs: it could still send its next song.
 Don't approve or run the old folder with a MidiGenesis from before this command: it doesn't know which songs were taken. When you

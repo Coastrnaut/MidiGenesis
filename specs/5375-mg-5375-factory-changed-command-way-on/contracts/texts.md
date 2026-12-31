@@ -7,7 +7,7 @@ Numbers of songs are written as ranges: `2-4, 7`.
 ## The way on (one text, used at the pause and in the old folder)
 
 ```text
-Approving this plan again does not help, because it keeps the old command line. Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan, because it would send them again.
+Approving this plan again does not help, because it keeps the old command line. Plan the unsent songs ({numbers}) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, don't approve the new plan and don't run this folder again, because both would send them again.
 ```
 
 With uncertain songs, added at the end:
