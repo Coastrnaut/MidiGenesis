@@ -12,9 +12,11 @@
 #   nocandidate - a job that yields no candidate at all (its form has a 0-bar section) still stops the campaign with
 #            campaign.job_failed (exit 6) after the first job; it is not recorded as rejected and the third job does
 #            not run [planted: a job with no candidate treated as rejected -> rejected=1 and a song for the third job]
+#   allrejected - every job is rejected: the campaign ends with exit 6, the report counts 0 completed and 2 rejected and
+#            names no best job, and no song is written [planted: a rejected job counted as the best one]
 #   resume - a resume of the finished folder runs nothing (ran=0) and still exits 6; a campaign stopped after the
 #            rejected job (--max-jobs 2) resumes only the third job [planted: rejected jobs left out of the checkpoint]
-# cmake -DCLI=<midigenesis> -DCAMPAIGN=<fixture> -DWORK=<dir> -DMODE=run|fault|rejectfault|nocandidate|resume
+# cmake -DCLI=<midigenesis> -DCAMPAIGN=<fixture> -DWORK=<dir> -DMODE=run|fault|rejectfault|nocandidate|allrejected|resume
 #       -P mg4180_rejected_job.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v CLI CAMPAIGN WORK MODE)
@@ -118,6 +120,27 @@ elseif(MODE STREQUAL "nocandidate")
     must_exist("${WORK}/c/jobs/synthwave-a/best.mid" "first job's song")
     must_not_exist("${WORK}/c/jobs/experimental-0/result.json" "no result for the job without a candidate")
     must_not_exist("${WORK}/c/jobs/synthwave-b" "the third job did not run")
+elseif(MODE STREQUAL "allrejected")
+    # The two other jobs are taken out and the rejected one is asked for twice, with two names.
+    file(READ "${CAMPAIGN}" _cfg)
+    string(JSON _job GET "${_cfg}" jobs 1)
+    string(JSON _again SET "${_job}" id "\"experimental-1\"")
+    string(JSON _cfg SET "${_cfg}" jobs "[${_job},${_again}]")
+    file(WRITE "${WORK}/allrejected.json" "${_cfg}")
+    campaign(6 _o "${WORK}/allrejected.json" --dir "${WORK}/c")
+    expect("${_o}" "campaign status=complete stop=complete completed=0/2 ran=2 [^\n]* rejected=2 guard=on" "summary line")
+    foreach(_id experimental-0 experimental-1)
+        expect("${_o}" "campaign: job '${_id}' rejected: [a-z]" "the end names ${_id}")
+        must_exist("${WORK}/c/jobs/${_id}/result.json" "result of the rejected job")
+        must_not_exist("${WORK}/c/jobs/${_id}/best.mid" "no song for the rejected job")
+    endforeach()
+    file(READ "${WORK}/c/campaign_report.json" _rep)
+    string(JSON _done GET "${_rep}" jobsCompleted)
+    string(JSON _rej GET "${_rep}" jobsRejected)
+    string(JSON _best ERROR_VARIABLE _none GET "${_rep}" bestJob)
+    if(NOT _done EQUAL 0 OR NOT _rej EQUAL 2 OR NOT _none)
+        message(FATAL_ERROR "mg4180 ${MODE}: report completed=${_done} rejected=${_rej} best job '${_best}'\n${_rep}")
+    endif()
 elseif(MODE STREQUAL "resume")
     campaign(6 _o "${CAMPAIGN}" --dir "${WORK}/full")
     campaign(6 _o --resume "${WORK}/full")
