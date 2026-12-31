@@ -41,6 +41,18 @@ std::string shortTime(UtcTime t) {
 
 std::string megabytes(std::uint64_t b) { return std::to_string((b + (1u << 19)) >> 20) + " MB"; }
 
+// MG-4084: the creation time in a backup folder name (yyyymmddThhmmssmmmZ-xxxxxxxx, backupFolderName), if it is one.
+std::optional<UtcTime> timeFromFolderName(const std::string& name) {
+    if (name.size() != 28 || name[8] != 'T' || name[18] != 'Z' || name[19] != '-') return std::nullopt;
+    for (std::size_t i : {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 9u, 10u, 11u, 12u, 13u, 14u, 15u, 16u, 17u})
+        if (name[i] < '0' || name[i] > '9') return std::nullopt;
+    const std::string iso = name.substr(0, 4) + "-" + name.substr(4, 2) + "-" + name.substr(6, 2) + "T" + name.substr(9, 2) +
+                            ":" + name.substr(11, 2) + ":" + name.substr(13, 2) + "." + name.substr(15, 3) + "Z";
+    auto t = parseUtc(iso);
+    if (!t.ok()) return std::nullopt;
+    return t.value();
+}
+
 }  // namespace
 
 Status validateBackupPolicy(const BackupPolicy& p) {
@@ -149,10 +161,11 @@ RotationPlan planRotation(const RotationInput& in) {
         }
         for (auto it = candidates.rbegin(); it != candidates.rend(); ++it) (void)tryRemove(**it);
     }
-    // 2. Over the quota: oldest staying scheduled backups first, never the newest one.
+    // 2. Over the quota: oldest staying scheduled backups first, never the newest one. MG-4084: only readable backups'
+    // bytes count here; an unreadable folder's bytes never make a readable backup go.
     std::uint64_t total = 0;
     for (const auto& l : in.backups)
-        if (!removed.count(l.directory)) total += bytesOf(l);
+        if (l.manifest && !removed.count(l.directory)) total += bytesOf(l);
     for (std::size_t i = scheduled.size(); i > 1 && total > in.policy.quotaBytes; --i) {
         const BackupListing& c = *scheduled[i - 1];
         if (removed.count(c.directory)) continue;
@@ -175,10 +188,12 @@ std::string describeBackupStatus(const BackupStatus& s, UtcTime now) {
             if (f.kind != DiskFaultKind::Other) out += f.action + " ";
         }
     }
-    if (s.lastSuccessAt) out += "Last backup " + shortTime(*s.lastSuccessAt) + ". ";
+    if (s.lastSuccessAt)
+        out += "Last backup " + shortTime(*s.lastSuccessAt) + (s.lastHistoryLeftOut ? std::string(" (") + kHistoryLeftOutNote + ")" : std::string()) + ". ";
     else out += "No backup yet. ";
     out += std::to_string(s.backups) + " backup(s), " + megabytes(s.bytesUsed) + " of " + megabytes(s.quotaBytes) + ". ";
-    if (s.invalid) out += std::to_string(s.invalid) + " unreadable backup folder(s) are kept untouched. ";
+    if (s.invalid)
+        out += std::to_string(s.invalid) + " unreadable backup folder(s) (" + megabytes(s.invalidBytes) + ") are kept untouched. ";
     if (s.nextDue) out += "Next scheduled backup " + shortTime(*s.nextDue) + ".";
     else out += "Scheduled backups are off.";
     if (s.deletesNothing) out += " The backup settings cannot be read, so no backup is deleted.";
@@ -218,14 +233,22 @@ Status BackupScheduler::refresh(UtcTime now) {
     status_.backups = 0;
     status_.invalid = 0;
     status_.bytesUsed = 0;
+    status_.invalidBytes = 0;
     newestScheduled_.reset();
     std::optional<UtcTime> newestAny;
     std::string newestAnyId;
+    std::optional<UtcTime> newestUnreadable;  // MG-4084: from the folder name
     for (const auto& l : list.value()) {
         ++status_.backups;
-        if (!l.manifest) ++status_.invalid;
-        status_.bytesUsed += folderSize(pathFromUtf8(l.directory));
-        if (!l.manifest) continue;
+        const std::uint64_t bytes = folderSize(pathFromUtf8(l.directory));
+        status_.bytesUsed += bytes;
+        if (!l.manifest) {
+            ++status_.invalid;
+            status_.invalidBytes += bytes;
+            if (auto t = timeFromFolderName(pathToUtf8(pathFromUtf8(l.directory).filename())); t && (!newestUnreadable || t->ms > newestUnreadable->ms))
+                newestUnreadable = t;
+            continue;
+        }
         if (!newestAny || l.manifest->createdAt.ms > newestAny->ms) {
             newestAny = l.manifest->createdAt;
             newestAnyId = l.manifest->backupId;
@@ -240,7 +263,17 @@ Status BackupScheduler::refresh(UtcTime now) {
     status_.quotaBytes = policy_.quotaBytes;
     status_.overQuota = status_.bytesUsed > policy_.quotaBytes;
     if (!policy_.enabled) status_.nextDue.reset();
-    else status_.nextDue = newestScheduled_ ? UtcTime{newestScheduled_->ms + policy_.intervalHours * kHourMs} : now;
+    else {
+        UtcTime due = newestScheduled_ ? UtcTime{newestScheduled_->ms + policy_.intervalHours * kHourMs} : now;
+        // MG-4084: a failed attempt, or an unreadable folder newer than the newest readable scheduled backup, holds the
+        // next attempt for kBackupRetryHours (not the next 60-second check).
+        if (retryNotBefore_ && retryNotBefore_->ms > due.ms) due = *retryNotBefore_;
+        if (newestUnreadable && (!newestScheduled_ || newestUnreadable->ms > newestScheduled_->ms)) {
+            const UtcTime held{newestUnreadable->ms + kBackupRetryHours * kHourMs};
+            if (held.ms > due.ms) due = held;
+        }
+        status_.nextDue = due;
+    }
     return okStatus();
 }
 
@@ -308,12 +341,16 @@ Result<std::optional<BackupInfo>> BackupScheduler::tick(UtcTime now) {
     auto info = createBackup(*live_, req, open_);
     if (!info.ok()) {
         recordFailure(info.error(), now);
+        retryNotBefore_ = UtcTime{now.ms + kBackupRetryHours * kHourMs};  // MG-4084
+        if (!status_.nextDue || status_.nextDue->ms < retryNotBefore_->ms) status_.nextDue = retryNotBefore_;
         return info.error();
     }
     status_.lastFailure.reset();
     status_.lastFailureAt.reset();
     status_.lastSuccessAt = now;
     status_.lastSuccessId = info->manifest.backupId;
+    status_.lastHistoryLeftOut = info->historyLeftOut;
+    retryNotBefore_.reset();
     if (auto s = rotate(now); !s.ok()) {
         recordFailure(s.error(), now);
         return R(std::optional<BackupInfo>(std::move(info).take()));  // the backup itself exists
@@ -339,6 +376,8 @@ Result<BackupInfo> BackupScheduler::backupNow(UtcTime now, BackupReason reason, 
     status_.lastFailureAt.reset();
     status_.lastSuccessAt = now;
     status_.lastSuccessId = info->manifest.backupId;
+    status_.lastHistoryLeftOut = info->historyLeftOut;
+    retryNotBefore_.reset();
     if (auto s = rotate(now); !s.ok()) recordFailure(s.error(), now);
     return info;
 }

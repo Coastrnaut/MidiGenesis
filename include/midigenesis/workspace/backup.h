@@ -30,7 +30,14 @@ inline constexpr const char* kBackupDatabaseFile = "backup.sqlite";
 inline constexpr const char* kBackupManifestFile = "manifest.json";
 inline constexpr const char* kBackupDirectoryName = "backups";  // default root: <workspace>/backups
 inline constexpr std::size_t kMaxBackupLabelBytes = 120;
+// MG-4084: the largest manifest a backup writes (every reader, also older programs, accepts it) and the cap of the
+// backup manifest entry in a portable archive.
 inline constexpr std::size_t kMaxManifestBytes = 64u * 1024u * 1024u;
+// MG-4084: the largest manifest read from a backup folder on this computer (folders written by earlier programs could
+// pass 64 MiB). The file size limit and the JSON reading limits are raised together.
+inline constexpr std::size_t kMaxFolderManifestBytes = 256u * 1024u * 1024u;
+// MG-4084: said when a backup is written without its (optional) history description because it was too large.
+inline constexpr const char* kHistoryLeftOutNote = "history description left out: too large";
 
 enum class BackupReason { Manual, Scheduled, Named };
 std::string_view backupReasonName(BackupReason r);  // manual | scheduled | named
@@ -68,8 +75,12 @@ struct BackupManifest {
     bool operator==(const BackupManifest&) const = default;
 };
 
-std::string manifestToJson(const BackupManifest& m);              // canonical bytes (sorted keys)
-Result<BackupManifest> manifestFromJson(std::string_view text);  // ws.backup.manifest
+std::string manifestToJson(const BackupManifest& m);  // canonical bytes (sorted keys)
+// ws.backup.manifest. MG-4084: refuses text larger than `limit` and parses with JSON limits raised to match it.
+Result<BackupManifest> manifestFromJson(std::string_view text, std::size_t limit = kMaxFolderManifestBytes);
+// MG-4084: the one reading step for a backup folder's manifest.json (listing, verification, restore and the read-back
+// of a new backup). Errors: ws.backup.missing, ws.backup.manifest, ws.backup.io.
+Result<BackupManifest> readBackupManifest(const std::string& directory, std::size_t limit = kMaxFolderManifestBytes);
 // Reads identity, branches and the store inventory. Errors: ws.store.not_supported (no inventory), ws.store.*.
 Result<SnapshotSummary> summarizeSnapshot(StoreReader& reader);
 
@@ -113,14 +124,24 @@ struct BackupRequest {
     bool includeExchangeRecords = true;  // MG-4207: local backups keep them; false needs includeTranscripts = false
     std::optional<UtcTime> now;        // default utcNow()
     std::optional<std::string> name;   // test only: the folder name (still refused when it exists)
+    // MG-4084 test only: a smaller manifest limit (the write decision and the read-back use it).
+    std::size_t manifestLimit = kMaxManifestBytes;
+    // MG-4084 test only: called at the steps "copied" (the database copy is in the staging folder), "manifest" (before
+    // the manifest is written) and "written" (after it is written, before its read-back), with the staging folder. A
+    // returned error fails the backup at that step; the staging folder is removed.
+    std::function<std::optional<Error>(std::string_view step, const std::string& stagingDirectory)> faultForTest;
 };
 struct BackupInfo {
     std::string directory;  // <root>/<name>
     BackupManifest manifest;
+    bool historyLeftOut = false;  // MG-4084: written without snapshot.history (kHistoryLeftOutNote)
 };
 
 // Errors: ws.backup.root, ws.backup.label, ws.backup.exists, ws.backup.io, ws.backup.integrity, ws.backup.identity,
-// ws.backup.mismatch, ws.store.not_supported, ws.store.busy, ws.store.*. Messages carry no absolute paths.
+// ws.backup.mismatch, ws.backup.manifest, ws.store.not_supported, ws.store.busy, ws.store.*. Messages carry no absolute
+// paths. MG-4084: a manifest over request.manifestLimit is written without the history description (historyLeftOut);
+// still over it, the backup is refused (before the copy when the live song already shows it). A backup is published
+// only after readBackupManifest(staging, manifestLimit) gives back the written manifest.
 Result<BackupInfo> createBackup(WorkspaceStore& live, const BackupRequest& request, const StoreOpener& open);
 // Re-checks a published backup folder: manifest readable, exactly the two files, file hash and size, the store's
 // integrity report on a read-only open, and the summary recomputed from the copy equal to the manifest's.

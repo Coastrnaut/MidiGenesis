@@ -29,19 +29,6 @@ void removeQuietly(const fs::path& p) {
     fs::remove_all(p, ec);
 }
 
-Result<BackupManifest> readManifest(const fs::path& dir) {
-    std::error_code ec;
-    const fs::path mp = dir / kBackupManifestFile;
-    const auto size = fs::file_size(mp, ec);
-    if (ec) return Result<BackupManifest>::fail("ws.backup.missing", "the backup manifest is missing");
-    if (size > kMaxManifestBytes) return Result<BackupManifest>::fail("ws.backup.manifest", "the backup manifest is too large");
-    std::ifstream in(mp, std::ios::binary);
-    std::string text(static_cast<std::size_t>(size), '\0');
-    in.read(text.data(), static_cast<std::streamsize>(text.size()));
-    if (static_cast<std::size_t>(in.gcount()) != text.size()) return Result<BackupManifest>::fail("ws.backup.io", "the backup manifest cannot be read");
-    return manifestFromJson(text);
-}
-
 // Decodes every stored version (envelope and every blob it refers to, hash-verified).
 Result<std::size_t> decodeAllVersions(WorkspaceStore& store, const ImportObserver& observer) {
     std::vector<RevisionId> revisions;
@@ -146,7 +133,7 @@ Result<BackupCheck> verifyBackupForRestore(const std::string& backupDirectory, c
     using R = Result<BackupCheck>;
     if (!open) return R::fail("ws.restore.target", "no store opener");
     const fs::path dir = pathFromUtf8(backupDirectory);
-    auto m = readManifest(dir);
+    auto m = readBackupManifest(backupDirectory);  // MG-4084: the one reading step
     if (!m.ok()) return m.error();
     if (m->snapshot.schemaVersion < 1 || m->snapshot.schemaVersion > kSchemaVersion)
         return R::fail("ws.restore.schema", "the backup was written by schema " + std::to_string(m->snapshot.schemaVersion) +

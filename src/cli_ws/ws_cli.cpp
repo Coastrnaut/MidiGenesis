@@ -1094,10 +1094,12 @@ int cmdBackup(Ctx& c, const Args& a) {
         j["leftOut"] = kLeftOutOfBackup;
         j["bytes"] = Json(m.fileBytes);
         j["sha256"] = m.fileSha256;
+        j["historyLeftOut"] = info->historyLeftOut;  // MG-4084
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "backup made and checked: " << info->directory << " (" << m.fileBytes << " bytes)\n"
               << "left out: " << kLeftOutOfBackup << "\n";
+        if (info->historyLeftOut) c.out << kHistoryLeftOutNote << "\n";  // MG-4084
     }
     return kExitOk;
 }
