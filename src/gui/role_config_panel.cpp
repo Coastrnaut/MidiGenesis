@@ -80,6 +80,23 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     tokens_->setRange(0, orch::kMaxRoleOutputTokens);
     tokens_->setSpecialValueText(tr("role default"));
     form->addRow(tr("Output to&kens"), tokens_);
+    // MG-4017: the limit of MG-1375. The field goes past the highest limit, so that a number out of range is refused in the preview
+    // instead of being changed without a word.
+    inputLimit_ = new QSpinBox(this);
+    inputLimit_->setObjectName("roleConfigInputLimit");
+    inputLimit_->setAccessibleName(tr("Input limit of the role, as a multiple of its first request, 0 for no limit"));
+    inputLimit_->setRange(0, 999);
+    inputLimit_->setSpecialValueText(tr("no limit"));
+    inputLimit_->setSuffix(tr(" times the first request"));
+    form->addRow(tr("Input &limit"), inputLimit_);
+    inputLimitNote_ = new QLabel(tr("Counts when the role uses its musical tools: each further request then sends the whole conversation again. "
+                                    "The role stops before a request that would pass the limit. Answers that were already paid for stay, and the "
+                                    "rest of its work is done offline."),
+                                 this);
+    inputLimitNote_->setObjectName("roleConfigInputLimitNote");
+    inputLimitNote_->setWordWrap(true);
+    inputLimit_->setAccessibleDescription(inputLimitNote_->text());
+    form->addRow(inputLimitNote_);
     tools_ = new QCheckBox(tr("Offer the role's curated musical tools (propose only)"), this);
     tools_->setObjectName("roleConfigTools");
     tools_->setAccessibleName(tools_->text());
@@ -153,6 +170,7 @@ RoleConfigPanel::RoleConfigPanel(ws::WorkspaceService& song, orch::SessionServic
     });
     connect(requests_, &QSpinBox::valueChanged, this, [this] { updatePreview(); });
     connect(tokens_, &QSpinBox::valueChanged, this, [this] { updatePreview(); });
+    connect(inputLimit_, &QSpinBox::valueChanged, this, [this] { updatePreview(); });
     connect(tools_, &QCheckBox::toggled, this, [this] { updatePreview(); });
     exposeLabelTextTree(this);
     refresh();
@@ -177,6 +195,7 @@ void RoleConfigPanel::loadRole() {
     if (idx >= 0) provider_->setCurrentIndex(idx);
     requests_->setValue(c.budget.maxRequests);
     tokens_->setValue(c.budget.maxOutputTokens);
+    inputLimit_->setValue(c.budget.maxLoopInputMultiple);
     tools_->setChecked(c.settings.toolsEnabled);
     loading_ = false;
     if (!cur.ok()) status_->setText(tr("The saved settings could not be read: %1").arg(q(cur.error().message)));
@@ -196,8 +215,7 @@ orch::RoleConfiguration RoleConfigPanel::configuration() const {
     c.model = (p && p->kind != ai::ProviderKind::Offline) ? p->model : std::string();
     c.budget.maxRequests = requests_->value();
     c.budget.maxOutputTokens = tokens_->value();
-    // MG-1375: a saved input limit stays when another setting is saved (this panel shows it with MG-4017).
-    if (current_ && p && p->kind != ai::ProviderKind::Offline) c.budget.maxLoopInputMultiple = current_->config.budget.maxLoopInputMultiple;
+    if (p && p->kind != ai::ProviderKind::Offline) c.budget.maxLoopInputMultiple = inputLimit_->value();  // MG-4017; an offline role has none
     c.settings.toolsEnabled = tools_->isChecked();
     return c;
 }
@@ -205,6 +223,8 @@ orch::RoleConfiguration RoleConfigPanel::configuration() const {
 void RoleConfigPanel::updatePreview() {
     if (loading_) return;
     const auto c = configuration();
+    const auto* p = registry_->find(c.providerProfile);
+    inputLimit_->setEnabled(p && p->kind != ai::ProviderKind::Offline);
     model_->setText(c.model.empty() ? tr("none (native algorithms)") : q(c.model));
     model_->setAccessibleName(tr("Model: %1").arg(model_->text()));
     const auto pv = orch::previewRoleConfiguration(c, current_, *registry_, policy_);

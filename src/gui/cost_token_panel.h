@@ -3,6 +3,7 @@
 // provider ledger (mg::ws::costTokenView): remaining caps of the session and role budgets, every recorded attempt with
 // reported or estimated tokens and estimated or unknown cost, and a totals line. Unknown costs read "unknown", never 0;
 // costs are labelled as estimates (the provider's bill is not known locally). It never writes, renews or retries.
+// MG-4017: the last column and a sentence say which calls used more than was estimated for them (`studio budget overruns`).
 // Contract: specs/463-mg-463-cost-and-token-view/contracts/cost-token-view.md.
 #include <QWidget>
 #include <functional>
@@ -54,6 +55,7 @@ private:
     QComboBox* periods_;
     QTableWidget* caps_;
     QTableWidget* attempts_;
+    QLabel* overruns_;  // MG-4017
     QLabel* totals_;
     QPushButton* refresh_;
     bool filling_ = false;

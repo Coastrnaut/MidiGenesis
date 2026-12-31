@@ -9,10 +9,6 @@ namespace mg::ws {
 
 namespace {
 
-bool comparable(const ProviderAttemptRecord& a) {
-    return a.dispatched && a.usageKnown && (a.state == AttemptState::Completed || a.state == AttemptState::FailedSent);
-}
-
 std::int64_t nearestRank(const std::vector<std::int64_t>& sorted, double p) {
     if (sorted.empty()) return 0;
     auto rank = static_cast<std::size_t>(std::ceil(p * static_cast<double>(sorted.size())));
@@ -52,19 +48,55 @@ Json statsJson(const OverrunStats& s) {
     return j;
 }
 
+std::string tokens(std::int64_t n) { return std::to_string(n) + (n == 1 ? " token" : " tokens"); }
+
+// One direction of a call that passed its estimate; empty when it didn't.
+std::string overText(const char* what, std::int64_t estimate, std::int64_t used) {
+    const std::int64_t more = used - estimate;
+    if (more <= 0) return {};
+    std::string s = std::string(what) + ": " + std::to_string(used) + " instead of " + tokens(estimate) + " (" + std::to_string(more) + " more";
+    if (estimate > 0) {
+        const double percent = 100.0 * static_cast<double>(more) / static_cast<double>(estimate);
+        s += percent < 1 ? std::string(", less than 1%") : ", " + std::to_string(std::llround(percent)) + "%";
+    }
+    return s + ")";
+}
+
+std::string directionText(const char* what, const OverrunStats& s) {
+    std::string out = std::string(what) + " was higher than estimated in " + std::to_string(s.overruns) + " of " + std::to_string(s.comparable) +
+                      (s.comparable == 1 ? " call" : " calls");
+    if (s.overruns == 1) out += ", by " + tokens(s.largest);
+    if (s.overruns > 1)
+        out += ": at most " + tokens(s.largest) + " more, half of them at most " + std::to_string(s.median) + ", 95% of them at most " + std::to_string(s.p95);
+    return out + ".";
+}
+
 }  // namespace
+
+std::optional<CallEstimate> callEstimate(const ProviderAttemptRecord& a) {
+    if (!a.dispatched || !a.usageKnown || (a.state != AttemptState::Completed && a.state != AttemptState::FailedSent)) return std::nullopt;
+    return CallEstimate{a.reservedInputTokens + a.retainedContextTokens, a.inputTokens.value_or(0), a.reservedOutputTokens, a.outputTokens.value_or(0)};
+}
+
+std::string callEstimateText(const std::optional<CallEstimate>& c) {
+    if (!c) return "not known";
+    const std::string in = overText("input", c->inputEstimate, c->inputUsed), out = overText("output", c->outputEstimate, c->outputUsed);
+    if (in.empty() && out.empty()) return "no";
+    return in + (in.empty() || out.empty() ? "" : "; ") + out;
+}
 
 OverrunReport estimateOverruns(const std::vector<ProviderAttemptRecord>& attempts) {
     OverrunReport r;
     for (const auto& a : attempts) {
-        if (!comparable(a)) {
+        const auto c = callEstimate(a);
+        if (!c) {
             ++r.notComparable;
             continue;
         }
         ++r.input.comparable;
         ++r.output.comparable;
-        const std::int64_t inExcess = a.inputTokens.value_or(0) - (a.reservedInputTokens + a.retainedContextTokens);
-        const std::int64_t outExcess = a.outputTokens.value_or(0) - a.reservedOutputTokens;
+        const std::int64_t inExcess = c->inputUsed - c->inputEstimate;
+        const std::int64_t outExcess = c->outputUsed - c->outputEstimate;
         if (inExcess > 0) r.input.sizes.push_back(inExcess);
         if (outExcess > 0) r.output.sizes.push_back(outExcess);
     }
@@ -89,6 +121,15 @@ Json overrunReportJson(const OverrunReport& r) {
     j["output"] = statsJson(r.output);
     j["not_comparable"] = Json(static_cast<std::int64_t>(r.notComparable));
     return j;
+}
+
+std::string overrunText(const OverrunReport& r) {
+    std::string s = r.input.comparable == 0 ? std::string("No call of this period can be compared with its estimate.")
+                                            : directionText("Input", r.input) + " " + directionText("Output", r.output);
+    if (r.notComparable == 1) s += " 1 call can't be compared: it is still open, was never sent, or its tokens were not reported.";
+    if (r.notComparable > 1)
+        s += " " + std::to_string(r.notComparable) + " calls can't be compared: they are still open, were never sent, or their tokens were not reported.";
+    return s;
 }
 
 }  // namespace mg::ws

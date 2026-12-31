@@ -54,13 +54,13 @@ After a session the person opens "Cost and tokens" and sees which calls used mor
 2. **Given** a call within its estimate, **Then** its row says that it stayed within it.
 3. **Given** a call that is still open, never left, or came back without a count, **Then** its row says "not known", never "no" or 0%.
 4. **Given** the period, **Then** one sentence says how many of the comparable calls passed their estimate, for input and output apart, with
-   the largest, the middle and the 95% value, and how many calls can't be compared. The figures equal those of `studio budget overruns`.
+   the largest, the middle and the 95% value (for a single one its excess), and how many calls can't be compared. The figures equal those of `studio budget overruns`.
 5. **Given** a period without a comparable call, **Then** the sentence says so and gives no percentage.
 
 ### Edge Cases
 
-- A role whose saved provider is not set up on this computer: the panel shows the saved limit, and as today nothing can be saved until a
-  provider is chosen.
+- A role whose saved provider is not set up on this computer: as today the panel names the missing provider and asks for a new choice;
+  the saved limit stays as it is until the person saves.
 - The person switches the provider to offline and back before saving: the typed limit comes back.
 - A call without any estimate (0 tokens set aside) that used tokens: the excess is shown without a percentage.
 - Input that was kept from earlier turns and set aside with the call belongs to its estimate.

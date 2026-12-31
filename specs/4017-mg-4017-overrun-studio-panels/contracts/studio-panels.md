@@ -16,7 +16,7 @@
   - "no" when both stayed within the estimate; "not known" when the call can't be compared.
   - Percentages are whole numbers, rounded; below one "less than 1%"; none when nothing was set aside.
 - Label `costOverruns` under the table, for a period with a budget:
-  "Input was higher than estimated in 1 of 3 calls: at most 300 tokens more, half of them at most 300, 95% of them at most 300. Output was higher
-  than estimated in 0 of 3 calls. 1 call can't be compared: it is still open, was never sent, or its tokens were not reported."
+  "Input was higher than estimated in 2 of 3 calls: at most 300 tokens more, half of them at most 4, 95% of them at most 300. Output was higher
+  than estimated in 1 of 3 calls, by 60 tokens. 1 call can't be compared: it is still open, was never sent, or its tokens were not reported."
 - Without a comparable call: "No call of this period can be compared with its estimate." and, if there are any, the last sentence above.
 - The figures are those of `studio budget overruns --session LABEL`.
