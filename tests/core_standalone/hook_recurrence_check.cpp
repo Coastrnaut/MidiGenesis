@@ -365,6 +365,27 @@ int recallLabels() {
         CHECK(validateRecallLabels(far, f).ok());
     }
 
+    // Gaps of 481 ticks can't be halved or quartered in whole ticks. A return played as evenly as ticks allow, with gaps of 240 and 241
+    // (or 120 and 121), is at double (or four times the) speed and nothing else. A gap more than a tick away is shifted all the same.
+    for (const Tick times : {Tick{2}, Tick{4}}) {
+        for (const bool late : {false, true}) {
+            Composition odd = emptySong();
+            recordTheme(odd, "THEME", {0, 2, 1, 4, 3});
+            play(odd, 0, 0, kTheme, {}, kQuarter + 1);
+            play(odd, 0, 8, kTheme, {}, kQuarter / times);
+            auto& notes = odd.tracks[0].notes;
+            for (std::size_t i = 0; i < kTheme.size(); ++i)
+                notes[kTheme.size() + i].start = 8 * kBar + (static_cast<Tick>(i) * (kQuarter + 1) + times - 1) / times;
+            if (late) notes.back().start += 2;
+            const Json o = hookRecurrenceJson(odd, hookRecurrence(odd), true);
+            const Json& op = o["themes"].asArray().at(0)["places"];
+            V expected = {times == 2 ? "double_speed" : "four_times_speed"};
+            if (late) expected.push_back("timing_shifted");
+            CHECK(op.size() == 2 && changesOf(op.asArray()[1]) == expected);
+            CHECK(validateRecallLabels(odd, o).ok());
+        }
+    }
+
     // A rest added inside a return shifts its timing and nothing else. In bar 5 one rest; in bar 9 a rest after the second and the
     // fourth note, so that the same speed and half speed fit equally well: the same speed counts.
     Composition rests = emptySong();
