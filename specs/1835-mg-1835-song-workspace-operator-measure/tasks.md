@@ -44,7 +44,7 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
   kept; `resolveLostSave` with `LostSaveQuery::nowMs` (add the optional field in
   `include/midigenesis/workspace/save_resolution.h`, used in `src/workspace/save_resolution.cpp`) → time = nowMs,
   delay 0, `confirmedByReadBack` true; no clock set → both fields empty throughout.
-- [ ] T006 Register in `tests/workspace_saving.cmake` after the MG-342 block:
+- [ ] T006 Register in `tests/workspace/CMakeLists.txt`:
   `mg_test_program(mg_core_tests save_confirm_time_check core_standalone/save_confirm_time_check.cpp)`,
   `target_link_libraries(... mg_core)`, `mg_apply_flags`, `add_test(NAME
   backlog.cap_0330.ac01_measure_confirmed_save_time_during_a COMMAND mg_core_tests save_confirm_time_check)` with
@@ -61,9 +61,10 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 ## Phase 6: User Story 3 - the time in the window (P1)
 
 - [ ] T009 [US3] Tests first: `tests/gui/test_mg1835_time_shown.cpp`, through the window: nothing saved yet (new song and reopened
-  song), saved by itself while the song plays, a failed save after a good one and its retry, Undo and a switch of branch, a
-  classic song.
-- [ ] T010 [US3] `StudioDocument::lastSavedAtMs()` in `src/gui/document.{h,cpp}` (FR-008 to FR-010).
+  song), saved by itself while the song plays, a failed save after a good one and its retry, Undo, a time of its own for each
+  branch, another program's version, a classic song.
+- [ ] T010 [US3] `StudioDocument::lastSavedAtMs()` in `src/gui/document.{h,cpp}` (FR-008 to FR-011), with what
+  the workspace service itself stored on each branch (`WorkspaceService::lastStoredHere`, in memory only).
 - [ ] T011 [US3] `MainWindow::updateSaveBadge` in `src/gui/mainwindow.cpp`: the sentence in the tooltip and the accessible
   description; a paragraph in `docs/guides/professional.md`.
 

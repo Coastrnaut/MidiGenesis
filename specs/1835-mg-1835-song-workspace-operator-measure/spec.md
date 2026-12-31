@@ -110,9 +110,13 @@ opening, after a save by itself while the song plays, after a failed save and af
    say "Last saved at {time}." with the local time of that save, the label's text is as before, and the song plays on.
 3. **Given** a good save at one time and a failed one later, **When** the tooltip is read, **Then** it names the first
    time; after a successful retry it names the time of the retry.
-4. **Given** Undo stores a version, or the person switches the branch, **When** the tooltip is read, **Then** it names
-   the undo's time, and the switch changes nothing in it.
+4. **Given** Undo stores a version, **When** the tooltip is read, **Then** it names the undo's time.
 5. **Given** a classic song without a song folder, **When** the tooltip is read, **Then** it holds neither sentence.
+6. **Given** two branches that this window saved at two times, **When** the person switches, **Then** the tooltip names the
+   time of the branch now in front. A branch on which this window stored nothing, while it did on another one, gets neither
+   sentence, because neither would be true.
+7. **Given** an edit that waits, **When** another program stores a version and the edit is refused, **Then** that version's
+   time isn't shown as a save, and the window still says what became of the edit.
 
 ### Edge Cases
 
@@ -140,11 +144,12 @@ opening, after a save by itself while the song plays, after a failed save and af
 - **FR-007**: The confirmed time MUST stay until the next confirmed save, also while newer edits are pending.
 
 - **FR-008**: The tooltip and the screen-reader description of the save label MUST say "Last saved at {time}." with the
-  date and time of day, in local time, at which the last save since the opening of the song was confirmed, or "Nothing has
-  been saved since this song was opened."
+  date and time of day, in local time, at which this window last stored a version on the branch shown since the opening of the
+  song (ruling 584), or "Nothing has been saved since this song was opened." when it stored none on any branch.
 - **FR-009**: The time shown MUST NOT move with a save that failed, was refused or is still running.
 - **FR-010**: Each version that this window stores in the song MUST count as a save, also those that do not pass the
-  automatic save (Undo, Redo, an accepted result, a restore, a merge); a switch of branch MUST NOT change the time.
+  automatic save (Undo, Redo, an accepted result, a restore, a merge). It counts for the branch it is stored on.
+- **FR-011**: A version that another program stored MUST NOT count as a save of this window.
 
 ### Key Entities
 
@@ -160,7 +165,7 @@ opening, after a save by itself while the song plays, after a failed save and af
 - **SC-003**: 3 of 3 unconfirmed cases report no new confirmed time; the read-back case reports its time and source.
 - **SC-004**: The existing save-status and autosave checks pass unchanged.
 
-- **SC-005**: 5 of 5 scenarios of User Story 3 hold in the real window, checked on the words that the person sees.
+- **SC-005**: 7 of 7 scenarios of User Story 3 hold in the real window, checked on the words that the person sees.
 
 ## Assumptions
 
