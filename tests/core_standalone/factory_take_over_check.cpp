@@ -294,7 +294,25 @@ void approvalRefused(const fs::path& root) {
         const auto before = snapshot(p.old());
         check(p.approve(p.old()).ok() && p.approve(p.fresh()).ok(), "both folders are approved again");
         auto after = snapshot(p.old());
-        check(after.erase(pathToUtf8(p.old() / "consent.json")) == 1 && after == before, "approving again when all is in place changes nothing in the old folder");
+        check(after.erase(pathToUtf8(p.old() / kApprovalAfterTakeOver)) == 1 && after == before, "approving again when all is in place changes nothing in the old folder");
+        check(!fs::exists(p.old() / "consent.json"), "the old folder's new approval has a name that older programs don't read");
+        fs::create_directory(p.old() / "runner.lock.claim");  // as in a folder that can only be read: nothing can be claimed
+        check(p.approve(p.fresh()).ok(), "approving again needs nothing from the old folder when all is in place");
+        std::error_code ec;
+        fs::remove(p.old() / "runner.lock.claim", ec);
+        fs::remove(p.old() / kTakenOverCopy, ec);
+        platform::setSaveFaultForTest(platform::SaveStep::Replace, kTakenOverFile);
+        const bool again = p.approve(p.fresh()).ok();
+        platform::setSaveFaultForTest(platform::SaveStep::None);
+        check(!ec && again && fs::exists(p.old() / kTakenOverCopy), "only what is missing is written");
+    }
+    {
+        const Place p = place(root / "disk");  // a disk that can't rename without replacing
+        const std::string consent = readFile(p.old() / "consent.json");
+        writeFile(p.old() / "consent.before-taken-over-1.json", "earlier");
+        check(moveApprovalAside(p.old(), true).ok() && !fs::exists(p.old() / "consent.json") && readFile(p.old() / "consent.before-taken-over-1.json") == "earlier" &&
+                  readFile(p.old() / "consent.before-taken-over-2.json") == consent,
+              "the approval is moved aside there too, whole, and replaces nothing");
     }
     {
         const Place p = place(root / "write");
@@ -350,6 +368,22 @@ void oldFolderIsClosed(const fs::path& root) {
     check(fs::exists(attemptFolder(l.old(), 3, 1)) && l.starts().size() == 2 && codeOf(last) == "factory.songs_taken_over",
           "a note that comes after song 3 was booked: it isn't started: " + codeOf(last) + " " + textOf(last));
 
+    const Place k = place(root / "locked");  // song 4 is only free again, and taken, when the run has its lock
+    const fs::path four = attemptFolder(k.old(), 4, 1);
+    std::error_code ec;
+    fs::create_directories(four.parent_path(), ec);
+    fs::copy(attemptFolder(k.old(), 1, 1), four, fs::copy_options::recursive, ec);
+    Json rec = readJson(four / "record.json");
+    rec["cell"] = Json(4);
+    writeFile(four / "record.json", rec.dump());
+    platform::setBeforeSaveForTest("runner.lock", [&] {
+        fs::remove_all(four, ec);
+        writeFile(k.old() / kTakenOverFile, R"({"schema":"mg.factory.taken_over/1","plans":[{"run":"X","run_id":"r","plan_sha256":"p","songs":[4],"at":1}]})");
+    });
+    const auto locked = k.go(k.old());
+    platform::setBeforeSaveForTest({}, nullptr);
+    check(!ec && k.starts().size() == 2 && codeOf(locked) == "factory.songs_taken_over", "the songs are looked at again with the lock held: " + codeOf(locked) + " " + textOf(locked));
+
     const Place u = place(root / "unreadable");
     writeFile(u.old() / kTakenOverFile, "{");
     const auto r = u.go(u.old());
@@ -360,8 +394,9 @@ void oldFolderIsClosed(const fs::path& root) {
 void newFolderAsks(const fs::path& root) {
     std::error_code ec;
     const auto lost = [](const Place& p, const fs::path& run, const std::string& what, std::size_t starts) {
+        const auto untouched = snapshot(run);
         const auto r = p.go(run);
-        check(codeOf(r) == "factory.take_over_lost" && p.starts().size() == starts, what + ": " + codeOf(r) + " " + textOf(r));
+        check(!r.ok() && codeOf(r) == "factory.take_over_lost" && p.starts().size() == starts && snapshot(run) == untouched, what + ", the run doesn't even begin" + ": " + codeOf(r) + " " + textOf(r));
     };
     const auto approved = [](const fs::path& where) {
         const Place p = place(where);
@@ -397,10 +432,25 @@ void newFolderAsks(const fs::path& root) {
         const Place p = approved(root / "copied");
         fs::copy(p.fresh(), p.fresh("copy"), fs::copy_options::recursive, ec);
         lost(p, p.fresh("copy"), "a copy of the new folder beside it", 2);
+        check(!p.approve(p.fresh("copy")).ok(), "the copy can't be approved while the first one is there");
         fs::rename(p.old(), p.root / "away", ec);
+        lost(p, p.fresh("copy"), "a copy when the old folder isn't there any more", 2);
+        lost(p, p.fresh(), "the old folder isn't where the approval says", 2);
+        check(!p.approve(p.fresh("copy")).ok(), "nor can the copy be approved then");
         check(!ec && p.approve(p.fresh()).ok(), "NOT: approved again when the old folder isn't there any more");
         (void)p.go(p.fresh());
         check(p.startsIn("new") == 2, "NOT: a run when the old folder isn't there any more");
+    }
+    {
+        const Place p = approved(root / "moved");
+        fs::copy(p.fresh(), p.fresh("copy"), fs::copy_options::recursive, ec);
+        fs::rename(p.fresh(), p.fresh("elsewhere"), ec);
+        lost(p, p.fresh("copy"), "a copy when the first one was moved", 2);
+        lost(p, p.fresh("elsewhere"), "the new folder was moved after its approval", 2);
+        check(!ec && p.approve(p.fresh("elsewhere")).ok(), "it is approved again in its new place");
+        lost(p, p.fresh("copy"), "the copy stays closed", 2);
+        (void)p.go(p.fresh("elsewhere"));
+        check(p.startsIn("elsewhere") == 2 && p.startsOf(3) == 1, "then it sends");
     }
     {   // the old folder sent a taken song all the same (an older MidiGenesis)
         const Place p = approved(root / "older");
@@ -413,8 +463,8 @@ void newFolderAsks(const fs::path& root) {
         (void)p.go(p.old(), one);
         writeFile(p.old() / kTakenOverFile, note);
         const SongGroups g = songGroups(p.old(), nowIs());
-        check(songRanges(g.sent) == "1, 3" && songRanges(g.taken) == "4" && has(g.takenText, "song 3 was sent from this folder all the same; its answer is in ") && has(g.takenText, "reply.txt"),
-              "song 3 is shown as sent, with its answer: sent " + songRanges(g.sent) + ", " + g.takenText);
+        check(songRanges(g.sent) == "1, 3" && songRanges(g.taken) == "4" && has(g.takenStarted, "song 3 was sent from this folder all the same; its answer is in ") && has(g.takenStarted, "reply.txt"),
+              "song 3 is shown as sent, with its answer: sent " + songRanges(g.sent) + ", " + g.takenStarted);
         const Status s = p.approve(p.fresh());
         check(!s.ok() && has(s.error().message, "song 3 of "), "the new plan isn't approved again: " + (s.ok() ? std::string("approved") : s.error().message));
         const auto r = p.go(p.fresh());
@@ -459,6 +509,40 @@ void interleaved(const fs::path& root) {
     const auto after = go(false, std::nullopt);
     check(!after.ok() && after.error().code == "factory.songs_taken_over" && p.starts().size() == before,
           "the interleave sends no song of any run: " + (after.ok() ? after.value().message : after.error().code + " " + after.error().message));
+}
+
+// An interleave asks the new folder's look for every run before its first start.
+void interleavedNew(const fs::path& root) {
+    const Place p = place(root);
+    const auto plan = parseInterleave(Json(JsonObject{{"schema", Json(kInterleaveSchema)}, {"order_seed", Json(5)},
+                                                      {"runs", Json(JsonArray{Json(JsonObject{{"name", Json("A")}, {"arm", Json("a.json")}, {"pool", Json("a.pool")}, {"run", Json("new")}}),
+                                                                              Json(JsonObject{{"name", Json("B")}, {"arm", Json("a.json")}, {"pool", Json("b.pool")}, {"run", Json("other")}})})}}),
+                                      root, "sha");
+    if (!plan.ok() || !p.plan(p.fresh())) return check(false, "the plans of the interleave");
+    const RunLoader load = [&](const InterleaveRun& r) -> Result<LoadedRun> {
+        LoadedRun l;
+        l.arm = p.arm();
+        l.cells = Place::songs();
+        if (r.name == "A") l.cells.erase(l.cells.begin(), l.cells.begin() + 2);
+        l.poolSha256 = "pool-sha";
+        return l;
+    };
+    JsonArray positions;
+    for (const auto& [run, song] : std::vector<std::pair<const char*, int>>{{"B", 1}, {"B", 2}, {"B", 3}, {"B", 4}, {"A", 3}, {"A", 4}})
+        positions.push_back(Json(JsonObject{{"position", Json(static_cast<int>(positions.size()) + 1)}, {"run", Json(run)}, {"cell", Json(song)}}));
+    InterleaveOptions o;
+    o.outDir = root / "il";
+    o.order = Json(JsonObject{{"schema", Json("mg.factory.order/1")}, {"positions", Json(std::move(positions))}});
+    o.orderFileSha256 = std::string(64, 'd');
+    p.fill(o.base);
+    o.dryRun = true;
+    const auto first = runInterleave(plan.value(), load, p.resolver(), o);
+    check(first.ok() && p.approve(p.fresh()).ok() && p.approve(root / "other").ok(), "it is planned and approved" + (first.ok() ? std::string() : ": " + first.error().message));
+    std::error_code ec;
+    fs::remove(p.old() / kTakenOverFile, ec);
+    o.dryRun = false;
+    const auto r = runInterleave(plan.value(), load, p.resolver(), o);
+    check(!r.ok() && r.error().code == "factory.take_over_lost" && p.starts().size() == 2, "no song of any run is sent: " + (r.ok() ? r.value().message : r.error().code + " " + r.error().message));
 }
 
 int endedProgram(const fs::path& root, const std::string& point) {
@@ -529,7 +613,7 @@ MG_TEST_MAIN_ARGS(factory_take_over_check, int argc, char** argv) {
     if (mode == "plan") planTakesThem(root), planRefused(root / "refused");
     else if (mode == "approval") approvalRefused(root);
     else if (mode == "old_folder") oldFolderIsClosed(root), interleaved(root / "interleave");
-    else if (mode == "new_folder") newFolderAsks(root);
+    else if (mode == "new_folder") newFolderAsks(root), interleavedNew(root / "interleave");
     else if (mode == "stops") stops(root), neverApproved(root / "never");
     else check(false, "mode is plan, approval, old_folder, new_folder or stops");
     fs::remove_all(root, ec);

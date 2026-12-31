@@ -83,7 +83,7 @@ const QString kFake = QStringLiteral(MG_FAKE_CLAUDE);
 const char* kNoHelp = "Approving this plan again does not help, because it keeps the old command line.";
 const char* kList = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder doesn't "
                     "send them any more. Only this run folder was looked at; songs that were sent from another one can't be seen here. If there are such songs, "
-                    "make a song list without them instead, and don't run this folder again.";
+                    "don't approve the new plan, because it would send them again.";
 
 QByteArray pool(const std::vector<int>& songs, const QByteArray& more = {}) {
     QByteArray out = "{\"schema\":\"mg.factory.cells/1\"," + more + "\"cells\":[";

@@ -235,7 +235,7 @@ void texts() {
     SongGroups g;
     g.unsent = {2, 3};
     const std::string plan = "Plan the unsent songs (2-3) in a new run folder with `factory plan --unsent-from` and approve that plan. From then on this folder "
-                             "doesn't send them any more." + only + " If there are such songs, make a song list without them instead, and don't run this folder again.";
+                             "doesn't send them any more." + only + " If there are such songs, don't approve the new plan, because it would send them again.";
     expect("unsent songs", wayOnText(g, false), no + plan);
     g.uncertain = {1};
     check(wayOnText(g, false).find(plan + " Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
@@ -325,7 +325,7 @@ void startedAndFailed(const fs::path& root) {
              Case{"started, then the turn limit", FailureKind::LimitExceeded, "cli.max_turns", true, "unsent 2; uncertain ; sent 1", 7, 1},
              Case{"started, then the connection broke", FailureKind::Network, "cli.network", true, "unsent 2; uncertain 1; sent ", 7, 1},
              Case{"the turn limit, and nobody says whether it started", FailureKind::LimitExceeded, "cli.max_turns", std::nullopt, "unsent 2; uncertain 1; sent ", 7, 1},
-             Case{"refused, and nobody says whether it started", FailureKind::PolicyRefused, "cli.flags_missing", std::nullopt, "unsent 2; uncertain 1; sent ", 7, 1},
+             Case{"refused, and nobody says whether it started", FailureKind::PolicyRefused, "cli.planted", std::nullopt, "unsent 2; uncertain 1; sent ", 7, 1},
              Case{"NOT: known that it never started", FailureKind::PolicyRefused, "factory.argv_mismatch", false, "unsent 1-2; uncertain ; sent ", 0, 0},
          }) {
         const fs::path run = root / (std::string(c.code) + (c.reached ? (*c.reached ? "-yes" : "-no") : "-unknown"));
@@ -358,6 +358,7 @@ void startedAndFailed(const fs::path& root) {
         check(ended.ok() && ended.value().songsSent == c.songsSent, std::string(c.what) + ": counts as sent: " + (ended.ok() ? std::to_string(ended.value().songsSent) : ended.error().message));
         check(fs::exists(attemptFolder(run, 1, 1) / "record.json") && !fs::exists(attemptFolder(run, 2, 1)), std::string(c.what) + ": song 1 only was tried");
         expect(c.what, groups(run), c.want);
+        check(c.reached || readFile(attemptFolder(run, 1, 1) / "record.json").find("nothing was sent") == std::string::npos, std::string(c.what) + ": the record doesn't say that nothing was sent");
         const double counted = spendSoFar(run, 7).usdEq;
         check(counted == c.usdEq, std::string(c.what) + ": counts " + std::to_string(counted));
     }
