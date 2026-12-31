@@ -85,14 +85,14 @@ Result<RescueNote> rescueNote(WorkspaceService& service, const std::optional<Rev
     const std::string list = countedList(n, toLose, total);
     if (total == 0 && n.complete) {
         n.text = "This file holds this version's music. No other versions with music, saved song-text drafts or pending proposals were "
-                 "found in the song workspace; anything else there (briefs, prompts, settings) is not in this file.";
+                 "found in the song folder; anything else there (briefs, prompts, settings) is not in this file.";
         return n;
     }
     n.text = "This file holds only this version's music.";
     if (total > 0)
-        n.text += " " + list + (total == 1 ? " stays" : " stay") + " only in the song workspace; export a whole-song archive (.mgarchive) to keep everything.";
+        n.text += " " + list + (total == 1 ? " stays" : " stay") + " only in the song folder; export a whole-song archive (.mgarchive) to keep everything.";
     if (n.unreadableDrafts > 0) n.text += " " + counted(n.unreadableDrafts, "saved draft", "saved drafts") + " there could not be read.";
-    if (!n.complete) n.text += " There may be more than was counted: keep the song workspace.";
+    if (!n.complete) n.text += " There may be more than was counted: keep the song folder.";
     return n;
 }
 

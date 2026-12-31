@@ -26,7 +26,7 @@ namespace v = mg::ai::verbs;
 inline const char* const kHalfTime = "make the drums half-time here";
 // Words of the AI tab that both tests look for.
 inline const QString kPrepareAgain =
-    QStringLiteral("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.");
+    QStringLiteral("Nothing was sent: the window shows another branch now, and this preview was made for the one before. Press Prepare for a new preview.");
 inline const QString kOfIdea =
     QStringLiteral("This answer was made for another branch of the song (idea), so it can't be applied here. You can show, copy, save or delete it.");
 

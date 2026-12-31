@@ -72,7 +72,7 @@ int notices(MainWindow& w, const char* text) {
             if (notice.happened.find(text) != std::string::npos || notice.title.find(text) != std::string::npos) ++n;
     return n;
 }
-const char* kNote = "This file holds only this version's music. 2 other versions stay only in the song workspace;";
+const char* kNote = "This file holds only this version's music. 2 other versions stay only in the song folder;";
 const char* kAnyNote = "in the song workspace;";
 const char* kNothingLost = "This file holds this version's music. No other versions with music, ";
 
@@ -147,7 +147,7 @@ private slots:
             QCOMPARE(files.size(), 1);
             auto copy = loadProject(QDir(folder).filePath(files[0]).toStdString());
             QVERIFY(copy.ok() && copy->tracks.size() == 1 && copy->tracks[0].notes.size() == 4 && copy->tracks[0].notes[0].pitch == 70);
-            QCOMPARE(notices(w, "This file holds only this version's music. 3 other versions stay only in the song workspace;"), 1);
+            QCOMPARE(notices(w, "This file holds only this version's music. 3 other versions stay only in the song folder;"), 1);
             QVERIFY(q.exec(QStringLiteral("ROLLBACK")));
             other.close();
         }

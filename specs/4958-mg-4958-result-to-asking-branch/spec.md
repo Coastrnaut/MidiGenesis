@@ -27,8 +27,8 @@ No other commit of the earlier branch belongs to MG-4958.
 
 ### Acceptance that stays open here
 
-- After a mere switch of branch the tab says "the song changed after this preview" (W1). Nothing is sent, but the sentence isn't
-  quite true. A better one is proposed to the owner and isn't built.
+- Closed on 2026-12-31: after a mere switch of branch the tab now says that the window shows another branch (W1, approved by the
+  owner, decision 497).
 
 These parts aren't built here. Each belongs to another entry of the ledger.
 

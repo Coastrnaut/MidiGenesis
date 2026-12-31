@@ -24,8 +24,8 @@ using namespace mg::ws;
 const char* kPlan = "MGL 1\nCOMPOSITION \"Idea\"\nKEY C_MAJOR\nTEMPO 120\nSECTION A 4 BARS\nHARMONY main { C | F | G | C }\n"
                     "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3 }\n";
 const std::string kOnly = "This file holds only this version's music. ";
-const std::string kArchive = " only in the song workspace; export a whole-song archive (.mgarchive) to keep everything.";
-const std::string kUnsure = " There may be more than was counted: keep the song workspace.";
+const std::string kArchive = " only in the song folder; export a whole-song archive (.mgarchive) to keep everything.";
+const std::string kUnsure = " There may be more than was counted: keep the song folder.";
 const std::string kNothing = "This file holds this version's music. No other versions with music, saved song-text drafts or pending proposals were found in "
                              "the song workspace; anything else there (briefs, prompts, settings) is not in this file.";
 

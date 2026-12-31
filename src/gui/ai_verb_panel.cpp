@@ -40,6 +40,7 @@ namespace v = ai::verbs;
 constexpr const char* kLockedCode = "ai.verb.locked";         // MG-4740: refused before the send
 constexpr const char* kNotStoredCode = "ai.verb.not_stored";  // MG-4740: the newest edits could not be stored first
 constexpr const char* kSongChangedCode = "ai.verb.song_changed";  // MG-4805: the song is not the one of the preview any more
+constexpr const char* kBranchChangedCode = "ai.verb.branch_changed";  // MG-4958: another branch came in front
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
@@ -312,7 +313,7 @@ void AiVerbPanel::setBranch(std::string branch) {
     if (!busy() && !check_ && (request_ || question_)) {  // MG-4958 (FR-003): a text of the branch before is not sent
         request_.reset();
         question_.reset();
-        notSent(kSongChangedCode, {});
+        notSent(kBranchChangedCode, {});
         notSentText = statusText();
     }
     if (!takeBack(notSentText)) {
@@ -1270,7 +1271,7 @@ std::string AiVerbPanel::lockInTheWay(v::Verb verb, const v::VerbScope& scope) c
 bool AiVerbPanel::stopBeforeSend() {
     if (!song_) return false;
     if (!request_) {  // MG-4958: another branch came in front while a question was open
-        notSent(kSongChangedCode, {});
+        notSent(kBranchChangedCode, {});
         updateHeader();
         return true;
     }
@@ -1281,15 +1282,18 @@ bool AiVerbPanel::stopBeforeSend() {
     }
     const std::string lock = lockInTheWay(request_->verb, request_->scope);
     if (lock.empty() && requestBranch_ == branch_ && headToken() == preparedToken_) return false;
+    const char* const changed = requestBranch_ == branch_ ? kSongChangedCode : kBranchChangedCode;
     request_.reset();
-    notSent(lock.empty() ? kSongChangedCode : kLockedCode, lock);
+    notSent(lock.empty() ? changed : kLockedCode, lock);
     updateHeader();
     return true;
 }
 
 void AiVerbPanel::notSent(const std::string& code, const std::string& why) {
     if (code != kNotStoredCode && outbound_) outbound_->clear();
-    setStatus(code == kSongChangedCode
+    setStatus(code == kBranchChangedCode
+                  ? tr("Nothing was sent: the window shows another branch now, and this preview was made for the one before. Press Prepare for a new preview.")
+              : code == kSongChangedCode
                   ? tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.")
                   : tr("Nothing was sent (%1): %2").arg(q(code), q(why)));
 }
@@ -1393,7 +1397,8 @@ bool AiVerbPanel::confirmSend() {
             if (const Status st = locks(); !st.ok()) return *stop ? stopped : st;
         const Status same = inWindowThread<Status>(closing, [this]() -> Status {
             // MG-4958 (FR-003): nor does it leave when another branch came in front
-            return requestBranch_ == branch_ && (takenAsUnchanged_ || headToken() == preparedToken_) ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
+            if (requestBranch_ != branch_) return Status::fail(kBranchChangedCode, "another branch came in front after this preview");
+            return takenAsUnchanged_ || headToken() == preparedToken_ ? okStatus() : Status::fail(kSongChangedCode, "the song changed after this preview");
         }, stopped);
         return *stop ? stopped : same;
     };
@@ -1480,7 +1485,8 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
                          "Prepare. The song is unchanged.").arg(q(r.failureCode)));
             return;
         }
-        if (r.failureCode == kLockedCode || r.failureCode == kNotStoredCode || r.failureCode == kSongChangedCode) {
+        if (r.failureCode == kLockedCode || r.failureCode == kNotStoredCode || r.failureCode == kSongChangedCode ||
+            r.failureCode == kBranchChangedCode) {
             notSent(r.failureCode, r.failureText);  // MG-4740: refused at the last question before the send
             return;
         }

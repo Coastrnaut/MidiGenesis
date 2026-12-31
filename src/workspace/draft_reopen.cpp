@@ -109,12 +109,12 @@ Result<DraftReopenReport> reportOf(WorkspaceService& service, std::string_view b
             r.column = e->location.column;
         }
         r.firstError = mgl::sanitizeText(e->message, 200);
-        r.sentence = "An unsaved song-text draft was restored to the editor; it does not compile (" +
-                     (r.line ? "line " + std::to_string(*r.line) + ": " : std::string()) + r.firstError + ")." + r.songHeard;
+        r.sentence = "An unsaved song-text draft was restored to the editor; it has an error (" +
+                     (r.line ? "line " + std::to_string(*r.line) + ": " : std::string()) + r.firstError + "), so it isn't in the song yet." + r.songHeard;
         return r;
     }
     r.state = DraftReopenState::Compiles;
-    r.sentence = "An unsaved song-text draft was restored to the editor; it compiles but is not accepted yet." + r.songHeard;
+    r.sentence = "An unsaved song-text draft was restored to the editor; it has no error, but it isn't in the song yet." + r.songHeard;
     return r;
 }
 

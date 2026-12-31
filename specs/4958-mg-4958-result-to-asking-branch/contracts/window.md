@@ -4,7 +4,7 @@ W6 and W7 are new. "X" is the name of the branch of the answer.
 
 | Id | Where | Text (exists since) |
 |---|---|---|
-| W1 | AI verbs, a switch after Prepare or before the request leaves | `Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview.` (MG-4805) |
+| W1 | AI verbs, a switch after Prepare or before the request leaves | `Nothing was sent: the window shows another branch now, and this preview was made for the one before. Press Prepare for a new preview.` (word 116, approved 2026-12-31, decision 497; when the song itself changed, MG-4805's sentence stays) |
 | W2 | AI verbs, a stored answer that came back while another branch is in front | `This answer was made for another branch of the song (X), so it can't be applied here. You can show, copy, save or delete it.` (MG-5284) |
 | W3 | AI verbs, the same, X is gone | `This answer was made for a branch that this song no longer has, so it can't be applied. You can show, copy, save or delete it.` (MG-5284) |
 | W4 | AI verbs, X in front again | `Review the result, then Apply or Cancel. The song has not changed.` (MG-3589) |

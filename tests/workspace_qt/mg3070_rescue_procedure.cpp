@@ -247,7 +247,7 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     // MG-1624: each one-version copy says what stays only in the song folder; the whole-song archive carries no such note.
     {
         const auto others = static_cast<std::int64_t>(now.order.size()) - 1;
-        const std::string counted = std::to_string(others) + " other versions stay only in the song workspace";
+        const std::string counted = std::to_string(others) + " other versions stay only in the song folder";
         auto notKept = [&](const mg::Json& n) {
             return n.isObject() && n["other_versions"].asInt() == others && n["other_branches"].asInt() == 0 && n["pending_proposals"].asInt() == 0 &&
                    n["complete"].asBool() && n["text"].asString().find(counted) != std::string::npos;

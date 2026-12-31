@@ -100,7 +100,7 @@ MG_TEST_MAIN(broken_draft_reopen_check) {
     CHECK(broken->state == ws::DraftReopenState::Broken);
     CHECK(broken->line && *broken->line == 4);
     CHECK(!broken->firstError.empty());
-    CHECK(broken->sentence.find("does not compile (line 4: ") != std::string::npos);
+    CHECK(broken->sentence.find("has an error (line 4: ") != std::string::npos);
     CHECK(broken->sentence.find("The song you hear is version #" + std::to_string(accepted) + ".") != std::string::npos);
     CHECK(broken->sentence.find('/') == std::string::npos && broken->sentence.find('\\') == std::string::npos);
     CHECK(ws::draftReopenStateName(broken->state) == "broken");
@@ -112,7 +112,7 @@ MG_TEST_MAIN(broken_draft_reopen_check) {
     const Counts goodBefore = counts(svc);
     auto good = ws::draftReopenReport(svc);
     CHECK(good.ok() && good->state == ws::DraftReopenState::Compiles && !good->line);
-    CHECK(good->sentence.find("it compiles but is not accepted yet") != std::string::npos);
+    CHECK(good->sentence.find("it has no error, but it isn't in the song yet") != std::string::npos);
     if (heardIsHead(svc, good.value(), goodBefore)) return 1;
 
     // Unreadable: the stored draft is not a draft bundle.
@@ -126,7 +126,7 @@ MG_TEST_MAIN(broken_draft_reopen_check) {
     // The window shows the older text that can be read (MG-4743), so its report is about that one.
     const auto offered = ws::restoredDraftReport(svc, "main");
     CHECK(offered.ok() && offered->state == ws::DraftReopenState::Compiles);
-    CHECK(offered->sentence.find("it compiles but is not accepted yet") != std::string::npos);
+    CHECK(offered->sentence.find("it has no error, but it isn't in the song yet") != std::string::npos);
 
     // Unreadable too: the stored bytes are damaged. The report names the record; it is no error that a caller could drop.
     {

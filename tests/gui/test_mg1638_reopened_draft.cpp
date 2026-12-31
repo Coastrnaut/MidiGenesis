@@ -112,7 +112,7 @@ private slots:
             auto said = draftNotices(w);
             QCOMPARE(int(said.size()), 1);
             QVERIFY(said[0].severity == shell::Severity::Warning && !said[0].resolved && said[0].count == 1);
-            QVERIFY2(said[0].happened.find("does not compile (line 4: ") != std::string::npos, said[0].happened.c_str());
+            QVERIFY2(said[0].happened.find("has an error (line 4: ") != std::string::npos, said[0].happened.c_str());
             QVERIFY2(said[0].happened.find("The song you hear is version #" + std::to_string(accepted) + ".") != std::string::npos, said[0].happened.c_str());
             // The person changes the music: the notice named the older version, so it ends; the draft stays in the editor.
             QVERIFY(w.document()->setComposition(music(70), QStringLiteral("newer")));
@@ -137,7 +137,7 @@ private slots:
         });
         MainWindow w(options(d, song, QStringLiteral("classic")));
         w.show();
-        QTRY_VERIFY_WITH_TIMEOUT(w.statusBar()->currentMessage().contains(QStringLiteral("does not compile (line 4: ")), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(w.statusBar()->currentMessage().contains(QStringLiteral("has an error (line 4: ")), 5000);
     }
 
     void unreadableDraftIsSaidAndKept() {
@@ -227,7 +227,7 @@ private slots:
             auto said = draftNotices(w);
             QCOMPARE(int(said.size()), 1);
             QVERIFY(said[0].severity == shell::Severity::Info && !said[0].resolved);
-            QVERIFY2(said[0].happened.find("it compiles but is not accepted yet") != std::string::npos, said[0].happened.c_str());
+            QVERIFY2(said[0].happened.find("it has no error, but it isn't in the song yet") != std::string::npos, said[0].happened.c_str());
             QVERIFY(w.mglEditor()->previewPlan());
             QVERIFY2(w.mglEditor()->applyPlan(), qPrintable(w.mglEditor()->statusText()));
             QTRY_VERIFY_WITH_TIMEOUT(draftNotices(w)[0].resolved, 5000);
@@ -262,7 +262,7 @@ private slots:
         QVERIFY(w.switchBranchInteractive("main"));
         QCOMPARE(w.mglEditor()->planText(), own);
         said = draftNotices(w);
-        QVERIFY(said.size() == 1 && said[0].happened.find("it compiles but is not accepted yet") != std::string::npos);
+        QVERIFY(said.size() == 1 && said[0].happened.find("it has no error, but it isn't in the song yet") != std::string::npos);
         QVERIFY(said[0].count == 1);
     }
 
