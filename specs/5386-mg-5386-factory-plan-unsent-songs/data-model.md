@@ -21,7 +21,7 @@ Absent in every plan made without the option. The plan's `cells` are exactly the
 | `plans[]` | one entry per new folder: `run` (full path), `run_id`, `plan_sha256`, `songs`, `at`, `at_utc` |
 
 - Missing: no song is taken, unless `taken-over.copy.json` is there. Then the note was lost, and the folder sends nothing. Unreadable, of another schema or with a wrong shape: nobody knows, so the folder sends nothing and lists nothing as unsent.
-- An entry is never removed. Only its `run` changes, when the new folder was moved and its plan is approved again.
+- An entry is never removed. At another approval of the new folder its `run` changes when the folder was moved, and its `plan_sha256` when the plan has another cap. The folder is known by `run_id` and place, not by the check sum.
 - `taken-over.copy.json` holds the same bytes and is written last.
 - `consent-after-take-over.json` is the old folder's approval while the note or its copy is there; `consent.json` stays away.
 - `consent.before-taken-over-N.json` is the old folder's withdrawn approval, unchanged.

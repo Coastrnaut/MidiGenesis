@@ -523,6 +523,8 @@ void newFolderAsks(const fs::path& root) {
         lost(p, p.fresh(), "the old folder isn't where the approval says", 2);
         isCopy("nor can the copy be approved then");
         check(!ec && p.approve(p.fresh()).ok(), "NOT: approved again when the old folder isn't there any more");
+        fs::copy(p.fresh(), p.fresh("late"), fs::copy_options::recursive, ec);
+        lost(p, p.fresh("late"), "a copy of the folder that was approved without the old one", 2);
         (void)p.go(p.fresh());
         check(p.startsIn("new") == 2, "NOT: a run when the old folder isn't there any more");
     }

@@ -67,6 +67,12 @@
 - [ ] T029 Test the copy's refusal, the approval in the moment of a take-over, a taken song that was started all the same, a song refused right before its start, and the place of an approval, in tests/core_standalone/factory_take_over_check.cpp
 - [ ] T030 The missing texts in contracts/command.md and in the list for the owner
 
+## Phase 10: Mends after the outside read of the whole (closeout/reads-low-8.md)
+
+- [ ] T031 Test another cap in the new folder's plan, another folder in its place, and a copy put back into its first place, in tests/core_standalone/factory_take_over_check.cpp (`backlog.mg_5386.approval`, `backlog.mg_5386.new_folder`)
+- [ ] T032 Know the new folder by its run id and place, not by the plan's check sum (FR-009), in src/ai/factory/factory_watch.cpp and src/ai/factory/factory_guards.cpp
+- [ ] T033 Name the ways to pay twice that stay, in the spec
+
 ## Dependencies
 
 T001 to T003 come first. US1 before US3 (a plan is needed to approve), US3 before US2 (a note is needed to refuse). T014 needs all three. T015 and T016 can go beside each other.

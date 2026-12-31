@@ -34,7 +34,7 @@
 - [ ] CHK015 Is it required that the list is made under the run's lock, and that a folder in use gets no list? [Coverage, Spec FR-002, US3 scenario 4]
 - [ ] CHK017 Is it required that each list says that it knows only one run folder, and that the feature joins only with MG-5386 (`factory-plan-unsent-songs`)? [Completeness, Spec FR-002, Assumptions]
 - [ ] CHK018 Is a song that started and then failed kept off the list and counted at its amount or the worst case, also when nobody can tell whether it started? [Coverage, Spec FR-004, US4 scenario 3]
-- [ ] CHK016 Does the way on say that the old folder must not be run again after the new plan? [Completeness, Spec FR-001, US2 scenario 3]
+- [ ] CHK016 Does the way on say that the old folder doesn't send the taken songs any more, and when the new plan must not be approved? [Completeness, Spec FR-001, US2 scenario 3]
 
 ## Measurability
 

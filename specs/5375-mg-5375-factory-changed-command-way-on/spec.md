@@ -49,7 +49,7 @@ A person runs an approved batch. Before a song starts, its command line turns ou
 
 ### User Story 2 - The advice works and sends nothing twice (Priority: P1)
 
-A person does what the message says: a song list with only the unsent songs, a new plan in a new folder, an approval, a run.
+A person does what the message says: `factory plan --unsent-from` into a new run folder (MG-5386), an approval, a run.
 
 **Why this priority**: a wrong step here pays for songs a second time.
 
@@ -59,7 +59,7 @@ A person does what the message says: a song list with only the unsent songs, a n
 
 1. **Given** the pause of User Story 1, **When** the advice is followed, **Then** each unsent song is sent once, and the sent song isn't sent again.
 2. **Given** the new folder, **When** nobody has approved its plan, **Then** nothing is sent, as for every new plan.
-3. **Given** the message, **When** a person reads it, **Then** it also says that the old folder must not be run again after that, because the same songs would be paid for twice.
+3. **Given** the message, **When** a person reads it, **Then** it also says that from then on the old folder doesn't send these songs any more (MG-5386 closes it for them), and that the new plan must not be approved if songs in it were already sent from another folder.
 4. **Given** any message with a list, **When** a person reads it, **Then** it says that only this run folder was looked at and that songs sent from another one can't be seen.
 
 ---
@@ -130,7 +130,7 @@ Before approving, a person reads whether the check sum of the plan covers the co
 ### Functional Requirements
 
 - **FR-001**: The refusal for a changed command line MUST name the song, MUST say that nothing was sent now and that approving again doesn't help, and MUST name the way on: a new plan with only the unsent songs in a new run folder (with MG-5386: `factory plan --unsent-from`), an
-  approval of that plan, and no further run of the old folder. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
+  approval of that plan. It MUST say that from then on the old folder doesn't send these songs any more, and that the new plan must not be approved if some of its songs were already sent from another folder. The message of the pause, the state of the run and the song's next step MUST NOT contradict one another.
 - **FR-002**: The message MUST name every song that is surely unsent, and MUST name apart those whose sending is uncertain.
   - A song is unsent only if none of its attempts was ever started or is uncertain. All attempts count, the older ones that a rerun left too. The last attempt alone MUST NOT decide.
   - "No start was recorded" proves something only when the records of the run are complete and readable. If the start log or the state of the run is missing, cut off or unreadable, every song that this could concern MUST be uncertain, never unsent.
