@@ -10,6 +10,7 @@
 #include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -252,7 +253,7 @@ void olderStore(const QString& file) {
     sql(file, all);
 }
 
-// Answers the question boxes about the record as a person does; every other box is closed and noted.
+// Answers the question boxes about the record as a person does; every other box is closed and noted, but a progress window is left alone.
 class Person : public QObject {
 public:
     explicit Person(QMessageBox::StandardButton answer = QMessageBox::Ok) : answer_(answer) {
@@ -267,6 +268,8 @@ private:
     void look() {
         auto* w = QApplication::activeModalWidget();
         if (!w || !w->isVisible() || w->property("mgSeen").toBool()) return;
+        // "Opening song workspace" comes only when an opening takes longer than 500 ms. It asks nothing, and closing it cancels the opening.
+        if (qobject_cast<QProgressDialog*>(w)) return;
         w->setProperty("mgSeen", true);
         // Outside this timer's own slot: another box may open and be answered before this one.
         QTimer::singleShot(0, w, [this, w] {

@@ -52,6 +52,21 @@ bool waitReady(const std::atomic<int>& ready) {
     while (ready.load() == 0) std::this_thread::sleep_for(std::chrono::milliseconds(1));
     return ready.load() == 1;
 }
+
+// Holds `path` open with no sharing until close(), so that no call in between can meet the end of the hold, however slow the machine is.
+struct HeldOpen {
+    explicit HeldOpen(const fs::path& path)
+        : handle(CreateFileW(path.wstring().c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)) {}
+    ~HeldOpen() { close(); }
+    HeldOpen(const HeldOpen&) = delete;
+    HeldOpen& operator=(const HeldOpen&) = delete;
+    bool works() const { return handle != INVALID_HANDLE_VALUE; }
+    void close() {
+        if (works()) CloseHandle(handle);
+        handle = INVALID_HANDLE_VALUE;
+    }
+    HANDLE handle;
+};
 #endif
 
 bool fresh(const fs::path& dir) {
@@ -107,9 +122,8 @@ int caseUnreadable(const fs::path& work) {
         ConsentStoreFile store(work / "unreadable" / "held.json", o);
         CHECK(store.recordProvider(kProvider, kDest, "m1", "studio", kAt).ok());
         const auto before = fs::file_size(store.path());
-        std::atomic<int> ready{0};
-        std::thread t(holdOpen, store.path(), 1500, std::ref(ready));
-        CHECK(waitReady(ready));
+        HeldOpen held(store.path());
+        CHECK(held.works());
         auto t0 = Clock::now();
         auto snap = store.load();
         const long long loadMs = msSince(t0);
@@ -117,7 +131,9 @@ int caseUnreadable(const fs::path& work) {
         auto g = store.findProvider(kProvider, kDest, "m1");
         const long long findMs = msSince(t0);
         auto st = store.recordProvider(kProvider, kDest, "m9", "studio", kAt);
-        t.join();
+        held.close();
+        std::fprintf(stderr, "held store: load %s, find %s, record %s\n", snap.ok() ? "ok" : snap.error().code.c_str(),
+                     g.ok() ? "ok" : g.error().code.c_str(), st.ok() ? "ok" : st.error().code.c_str());
         CHECK(!snap.ok() && snap.error().code == "ws.consent.store_io" &&
               snap.error().message == "the consent store cannot be opened");
         CHECK(loadMs >= 200);
