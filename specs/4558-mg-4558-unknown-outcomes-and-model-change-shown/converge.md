@@ -49,6 +49,15 @@ NOT       the third role (same model) and roles without a draft: no line; the of
 TEST      backlog.mg_4558.ac02 (tier_gate)
 ```
 
+## Since the open items below were written (builder's note, 2026-12-31; not built or run yet, no box ticked)
+
+- Item 1 (T002, T010): `uncertainCountShown` now keeps a stored receipt for one of the two attempts. The settle action goes
+  from 2 to 1, and the next open says 1. The attempt without proof is held as before.
+- Item 2 (T005, T011): `modelChangeShownBeforeSend` copies the song folder while request 1 is held and opens the copy: the lines are
+  in the session record, request 1 has no known outcome, and nothing is sent again. The mock-to-real switch stays out (Edge Cases).
+- Item 3 (T012): the lead's ruling of 2026-12-24 (Clarifications, T007) already drops the workbench case. The lead only has to
+  confirm that it answers T012.
+
 ## Open items (boxes stay open)
 
 1. US1 scenario 3 / FR-002 "after each settle": the studio window has no settle action. The test runs the product's settle

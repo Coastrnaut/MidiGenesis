@@ -56,11 +56,11 @@ First delivery: T001 to T005 (the command line). Then the studio's reader, then 
 ## Phase 8: Convergence
 
 - [x] T012 Add the rows of the new tests (ai.prompt_metre, ai.prompt_metre_agree, ai.prompt_metre_replay) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial) (gate 4c review 2026-12-25: tests/test-audit.tsv has the three rows under the registered names ai.prompt_meter_* (converge.md))
-- [ ] T013 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-004 (partial)
+- [x] T013 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 269 to 271 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-004 (partial)
 
 ## Phase 9: Convergence
 
-- [ ] T014 Make the planted "only one reader corrected" build (it failed with C2220 at src/composer/brief.cpp:941) and record a run where ai.prompt_meter_readers_agree fails with it, per SC-003 (partial)
+- [x] T014 (independent reader, by reading, the build was not made: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 270 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Make the planted "only one reader corrected" build (it failed with C2220 at src/composer/brief.cpp:941) and record a run where ai.prompt_meter_readers_agree fails with it, per SC-003 (partial)
 - [ ] T015 Check the whole conflict sentence "metre 0/4 in the text is not used: a metre has 1 to 32 beats" and the studio's note line for "0/4", per FR-004 (partial) (as built 2026-12-31 in tests/core_standalone/prompt_words_check.cpp, mode metre: `studio song generate` has one note, "no effect on this song: 0/4", and names it once. The brief panel of the window names neither 0/4 nor 33/4: `requestNoteLines` in src/ai/ai.cpp leaves the sentence out, and the panel has no list of words without effect. That part of FR-004 is open and needs a decision)
 
 ## Gate 4c review (2026-12-25)

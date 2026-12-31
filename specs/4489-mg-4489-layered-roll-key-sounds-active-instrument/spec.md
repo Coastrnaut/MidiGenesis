@@ -121,6 +121,7 @@ single-track strip gives program 0 and channel 0 (track 1).
   and MUST make the track active only through the layered roll (never by setting the single-track roll's track).
 - **FR-008**: Each planted fault (the single-track roll's track asked; one common track for both keyboards) MUST turn its
   test red with its own failure and green again after revert.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 
 ### Key Entities
 
@@ -136,6 +137,7 @@ single-track strip gives program 0 and channel 0 (track 1).
 - **SC-002**: In 100% of the tested presses on the single-track strip, the sound's program and channel equal those of the
   single-track roll's track while the layered roll has another track.
 - **SC-003**: Both planted faults are red with their own failure and green after revert.
+  Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
 - **SC-004**: The test stays green with MG-4519's change taken out.
 
 ## Assumptions

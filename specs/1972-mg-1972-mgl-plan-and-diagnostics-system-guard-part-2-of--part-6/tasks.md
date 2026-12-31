@@ -15,9 +15,9 @@ because tests/ and CMake change.
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Create fixtures tests/fixtures/mgl/mg1972/narrow_lead.mgl (a lead track whose engine's measured minimum span is above its REGISTER span; engine chosen from tests/resources/generated/reference/catalog/engine-limits.md), none_fits.mgl (a 1-semitone REGISTER that every lead engine refuses) and fits.mgl (wide REGISTER)
+- [x] T001 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5410 Passed) [P] Create fixtures tests/fixtures/mgl/mg1972/narrow_lead.mgl (a lead track whose engine's measured minimum span is above its REGISTER span; engine chosen from tests/resources/generated/reference/catalog/engine-limits.md), none_fits.mgl (a 1-semitone REGISTER that every lead engine refuses) and fits.mgl (wide REGISTER)
   Wording note (asked for in C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2, read at 61ca852466; box left open for a re-read): none_fits.mgl is not refused by every lead engine: among the built-in engines one always fits a narrow lead. The test therefore checks it with a list of engines that holds phrase_sentence only, which refuses it (tests/mgl/register_warning_check.cpp:118-127). So "a 1-semitone REGISTER that every lead engine refuses" reads "a 1-semitone REGISTER that phrase_sentence, the only engine in the test's list, refuses".
-- [ ] T002 Create tests/mgl/register_warning_check.cpp with cases warn, none_fits, clean, lint_agrees, compile_honest, timing (prints "register_warning_check <case>: OK"); register `mgl.register_warning` running all cases in tests/mgl/CMakeLists.txt with TIMEOUT 300; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if the core filter drops it, a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [x] T002 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5410 and 4651 Passed) Create tests/mgl/register_warning_check.cpp with cases warn, none_fits, clean, lint_agrees, compile_honest, timing (prints "register_warning_check <case>: OK"); register `mgl.register_warning` running all cases in tests/mgl/CMakeLists.txt with TIMEOUT 300; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and, if the core filter drops it, a row in tests/governance/gate_core_step/core-step-dropped-tests.tsv
   Note in place of "add the honesty entry ..." (from C:/GIT/MidiGenesis-tmp/closeout/reads-nightB3.md, sha256 fd8a6bc80f, read at cd0451833d; box left open for a re-read): No honesty entry is needed: governance.r6_test_honesty passes without one.
   Wording note (asked for in C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2, read at 61ca852466, which finds the note above true; box left open for a re-read): "add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json" reads "add an honesty entry only if governance.r6_test_honesty asks for one"; it asks for none.
 
@@ -44,10 +44,10 @@ because tests/ and CMake change.
 
 ## Phase 5: Polish
 
-- [ ] T011 Regenerate any validate or lint golden under tests/resources that gains the warning (cmake/goldens_update.cmake) and list each changed file in the commit message
+- [x] T011 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46: no golden gained the warning; the changed message list is named in fd064fc2e2) Regenerate any validate or lint golden under tests/resources that gains the warning (cmake/goldens_update.cmake) and list each changed file in the commit message
 - [x] T012 (gate 38, run 20261231T112840Z at 61ca852466: core.r6_mgl_version_corpus Passed; independent reader: yes, read at 61ca852466, C:/GIT/MidiGenesis-tmp/closeout/reads-night-2-fixed-g38.md, sha256 79f3ca3148, section 34.2) Run core.r6_mgl_version_corpus: outcomes and song hashes unchanged
-- [ ] T013 Run planted faults F1-F3 and record them in research.md; revert
-- [ ] T014 Run the feature regex and touched-area tests through the test token
+- [x] T013 (independent reader, by reading, no fault was run: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z, no. 5410 Passed. Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.) Run planted faults F1-F3 and record them in research.md; revert
+- [x] T014 (independent reader: C:/GIT/MidiGenesis-tmp/closeout/reads-494-a.md, sha256 c982f70e46; gate 38, run 20261231T112840Z: no. 5410 and all other tests Passed) Run the feature regex and touched-area tests through the test token
 
 ## Dependencies
 

@@ -1024,7 +1024,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 }
             }
             // MG-4183: a cell that its own setting left without notes is named (DENSITY 0 already by silencedCellDiagnostics).
-            if (!silencedBy.empty() && !(cell.density && *cell.density == 0.0))
+            if (!silencedBy.empty() && !(cell.density && *cell.density == 0.0) && !patchAddsNotes(doc, cell.track, sec))
                 ds.push_back(settingSilencesNote(doc, cell.track, sec.name, silencedBy, engineNotes));
             // MG-637: VARIATION moves a seeded share of the engine notes to neighbouring chord tones (drums: velocity spread).
             if (cell.variation && *cell.variation > 0.0)

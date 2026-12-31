@@ -171,6 +171,8 @@ A composer gets a warning and wants to hear the bar.
 
 ## Acceptance points and planted faults
 
+Decision 494 (owner, 2026-12-31): outside money, keys, consent, privacy and lost work, a test or a reader's judgement is enough.
+
 | Point | Test turns red when this fault is planted |
 |---|---|
 | AC-1 bar and tick, FR-001 | a warning gives only a JSON path (the ledger's fault) |
@@ -206,7 +208,10 @@ None changes. The feature adds words to messages and writes no notes.
 - **SC-002**: In the example plan, all given bars are the bars in which the exported song shows the construct.
 - **SC-003**: Repair texts for the kept plans are the same bytes as before.
 
-## Visible wording for the owner (not approved)
+## Visible wording for the owner
+
+Decision 494, rule 3 (owner, 2026-12-31): these texts are not about money, keys, consent, privacy, deleting or a send, so they go in directly. They are on the
+owner's list, and the owner can still object.
 
 1. After a warning: `(bar 5, tick 7680)`
 2. After a warning with several places: `(first at bar 5, tick 7680; 3 places)`
