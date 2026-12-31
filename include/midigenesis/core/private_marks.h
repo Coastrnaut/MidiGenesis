@@ -87,13 +87,15 @@ struct KeepPrivateMarks {
     std::vector<std::string> removed;  // marks the person has removed: neither kept nor brought back
     bool rebuilt = false;              // the song was made anew (compile, import): a marked track that isn't found is lost
     bool otherSong = false;            // `after` is another song: only copies of marked music count
-    bool missingIsGone = false;        // `after` is another branch: a track it doesn't have isn't lost there
+    bool missingIsGone = false;        // `after` is another branch: a track it doesn't have isn't lost there, and its mark isn't put there
+    bool otherVersion = false;         // `after` is a version from elsewhere in the song's history: a track it doesn't have isn't lost, and the mark goes along
     int usedNumbers = 0;               // numbers up to this one are taken, also where neither song shows it
     std::string at;                    // time for marks the program adds
 };
-// Gives `after` every mark of `before`: ranges follow their music, copies of marked music get a mark, a mark whose place is
-// lost makes the whole song private (Unsettled), and a mark of a track that was deleted goes. Marks that `after` has of its
-// own stay. Unreadable marks of either song make `after` unreadable. Does nothing when `before` has no marks.
+// Gives `after` every mark of `before`: ranges follow their music, copies of marked music get a mark, and a mark whose place is
+// lost makes the whole song private (Unsettled). A mark of a track or of bars that were deleted stays too: earlier versions still
+// have that music, and only the person ends a mark. It names the track by its number; deleted bars leave a range of one tick, which
+// takes the bars in again when they come back. Marks that `after` has of its own stay. Unreadable marks of either song make `after` unreadable. Does nothing when `before` has no marks.
 void keepPrivateMarks(const Composition& before, Composition& after, const KeepPrivateMarks& options = {});
 // Marks of `before` that `after` lacks or holds with a smaller place, by number ("unreadable" for an unreadable list that
 // is gone).

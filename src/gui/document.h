@@ -560,6 +560,7 @@ public:
 
 signals:
     void changed();
+    void classicMarksChanged();  // MG-4303: the person changed the private marks of a song without a song folder
     void saveStateChanged();  // MG-342: the save badge may have changed
     void projectOpened();     // MG-404: a song workspace was attached or a .mgproj file was opened (legacy)
     // MG-1562: another song took the place of the one shown (new, composed, imported, library; also by undo, redo or an

@@ -546,7 +546,7 @@ Result<Snapshot> WorkspaceService::snapshotAt(std::string_view revision) {
 
 Result<RevisionEnvelope> WorkspaceService::envelopeAt(StoreReader& reader, const RevisionRecord& revision) { return loadEnvelope(reader, revision); }
 
-Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, bool privateStep) {
+Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, bool privateStep, bool newBranch) {
     using R = Result<Prepared>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (req.reason.size() > kMaxReasonBytes || req.scope.size() > kMaxScopeBytes)
@@ -718,6 +718,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     if (!privateStep) {
         auto kept = keepMarks(rd, info_.id, req, caller, base->score, parents);
         if (!kept.ok()) return kept.error();
+        if (newBranch) {  // its start may be older than a mark
+            auto all = withMarksThatFollow(rd, info_.id, kept.value() ? *kept.value() : req.proposed.score, formatUtc(now()));
+            if (!all.ok()) return all.error();
+            if (all.value()) kept = std::move(all);
+        }
         if (kept.value()) {
             RevisionEnvelope withMarks = req.proposed;
             withMarks.score = std::move(*kept.value());
@@ -815,14 +820,14 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
     return out;
 }
 
-Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller) {
+Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller, bool newBranch) {
     using R = Result<std::vector<CommitResult>>;
     std::vector<CommitResult> out;
     out.reserve(requests.size());
     std::string base = requests.front().baseToken;
     for (auto& req : requests) {
         req.baseToken = base;
-        auto c = writeCommit(w, req, caller);
+        auto c = writeCommit(w, req, caller, false, newBranch && out.empty());
         if (!c.ok()) {
             if (c.error().code == "ws.service.noop") continue;  // equal to the version before it: no version of its own
             return c.error();                                    // nothing visible: the transaction rolls back
@@ -834,7 +839,7 @@ Result<std::vector<CommitResult>> WorkspaceService::writeSequence(StoreTransacti
     return out;
 }
 
-Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep) {
+Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep, bool newBranch) {
     using R = Result<CommitResult>;
     auto revId = ids_->next<IdKind::Revision>();
     auto evtId = ids_->next<IdKind::Event>();
@@ -847,7 +852,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         decId = d.value();
     }
     // Compare-and-commit: the head is re-read inside the single write transaction.
-    auto p = prepare(w, request, caller, privateStep);
+    auto p = prepare(w, request, caller, privateStep, newBranch);
     if (!p.ok()) return p.error();
     if (p->noop && !isRestoreKind(request.kind) && request.kind != ChangeKind::Merge)
         return R::fail("ws.service.noop", "the change does not alter the version");
@@ -1004,8 +1009,30 @@ Result<BranchRecord> WorkspaceService::branchAt(std::string name, BranchKind kin
     auto& w = *tx.value();
     auto rec = writeBranch(w, std::move(name), kind, from, version, caller);
     if (!rec.ok()) return rec.error();
+    if (auto s = writeMarksThatFollow(w, rec.value(), caller); !s.ok()) return s.error();
     if (auto s = w.commit(); !s.ok()) return s.error();
     return rec;
+}
+
+Status WorkspaceService::writeMarksThatFollow(StoreTransaction& w, BranchRecord& branch, const Actor& caller) {
+    auto head = headOf(w, branch);
+    if (!head.ok()) return head.error();
+    auto env = loadEnvelope(w, head.value());
+    if (!env.ok()) return env.error();
+    auto marked = withMarksThatFollow(w, info_.id, env->score, formatUtc(now()));
+    if (!marked.ok()) return marked.error();
+    if (!marked.value()) return okStatus();
+    ChangeRequest req;
+    req.branch = branch.id.str();
+    req.baseToken = tokenOf(head.value()).str();
+    req.proposed = std::move(env).take();
+    req.proposed.score = std::move(*marked.value());
+    req.kind = caller.kind == ActorKind::Agent ? ChangeKind::AgentPatch : ChangeKind::LockChange;
+    req.reason = "kept the private marks";
+    auto c = writeCommit(w, req, caller, true);
+    if (!c.ok()) return c.error();
+    branch.head = c->revision;
+    return okStatus();
 }
 
 // MG-4109: a new draft branch and its first version in one transaction, so a refused or failed version leaves no branch and
@@ -1023,7 +1050,7 @@ Result<CommitResult> WorkspaceService::commitOnNewBranch(std::string name, Branc
     auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, caller);
     if (!rec.ok()) return rec.error();
     request.branch = rec->name;
-    auto c = writeCommit(w, request, caller);
+    auto c = writeCommit(w, request, caller, false, true);
     if (!c.ok()) return c.error();  // the transaction is rolled back: neither the branch nor the version is stored
     if (auto s = w.commit(); !s.ok()) return s.error();
     return c;
@@ -1045,7 +1072,7 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequenceOnNewBranch(st
     auto rec = writeBranch(w, std::move(name), kind, from, std::nullopt, creator);
     if (!rec.ok()) return rec.error();
     for (auto& r : requests) r.branch = rec->name;
-    auto out = writeSequence(w, requests, caller);
+    auto out = writeSequence(w, requests, caller, true);
     if (!out.ok()) return out.error();  // the transaction is rolled back: neither the branch nor a version is stored
     if (auto s = w.commit(); !s.ok()) return s.error();
     return out;
@@ -1693,6 +1720,7 @@ Result<PromotionResult> WorkspaceService::promoteCandidate(const PromotionReques
     if (req.recordHash) p["record"] = Json(*req.recordHash);
     if (versionName) p["version_name"] = Json(*versionName);
     if (auto s = w.appendEvent(EventRecord{out.event, kCandidatePromotedEvent, c.id.str(), p.dump(), t}); !s.ok()) return s.error();
+    if (auto s = writeMarksThatFollow(w, out.branch, caller); !s.ok()) return s.error();  // MG-4303
     if (auto s = w.commit(); !s.ok()) return s.error();
     return out;
 }

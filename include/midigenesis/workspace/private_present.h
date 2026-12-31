@@ -16,6 +16,9 @@ namespace mg::ws {
 // Event of a person's removal: the numbers that no longer count in the drafts of roles and assistants. (subject: workspace id)
 inline constexpr const char* kPrivateMarksRemovedEvent = "private.marks_removed";
 
+// Owner wording (draft): a restored copy couldn't take over the marks of its song.
+inline constexpr const char* kMarksNotTaken = "The private marks of the original song could not be taken over; mark the private parts again before you use AI.";
+
 struct PresentPrivateMarks {
     PrivateMarks marks;                 // all branches together; what can't be read counts as Unreadable
     std::vector<std::string> removed;   // numbers that a person has removed and that no version of a person still holds
@@ -29,6 +32,16 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
 // The song as it goes into a file or a song of its own: with its own marks and the present ones, which an older version or a draft
 // may not have. Without marks nothing changes.
 Composition withPresentPrivateMarks(Composition song, const PrivateMarks& present);
+
+// MG-4303 FR-012: a version from anywhere in the song's history (a new branch, a promoted candidate) with the present marks of all
+// branches, each where this version has its music. Nothing when it holds them already. `song` may come from a copy of the song
+// `present` is read from. Error: ws.store.io.
+Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, const WorkspaceId& workspace, const Composition& song, const std::string& at);
+
+// After a backup or an archive was restored to `restoredDatabase`: takes over the marks that the original song holds now, when it can be found:
+// `openSong` (may be null), and the song folder that `source`, the backup, lies in. Only a song with the same identity counts.
+Status takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong,
+                           const std::function<Result<std::unique_ptr<WorkspaceStore>>(const std::string& path, bool readOnly)>& open);
 
 // Requests to an AI that this song has a record of, oldest first (MG-5354: from every place that records one). Stand-ins and requests
 // that never left are left out.

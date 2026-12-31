@@ -612,6 +612,7 @@ bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* 
     auto changed = ws::changedPrivateMarks(comp_, change, highestClassicMark_, ws::formatUtc(ws::utcNow()));
     if (!changed.ok()) return fail(qs(changed.error().code), qs(changed.error().message), error);
     takeClassic(std::move(changed).take(), change.add ? tr("Mark private") : tr("Change private marks"));
+    emit classicMarksChanged();
     return true;
 }
 

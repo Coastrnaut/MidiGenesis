@@ -12,6 +12,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/record_append.h"
+#include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/utc_time.h"
 
@@ -152,6 +153,86 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
     }
     if (!setPrivateMarks(song, joinPrivateMarks(own, present).marks).ok()) song.metadata[kPrivateMarksKey] = "unreadable";
     return song;
+}
+
+namespace {
+// The marks in `list` protect all that `m` does.
+bool holds(const std::vector<PrivateMark>& list, const PrivateMark& m) {
+    return std::any_of(list.begin(), list.end(), [&](const PrivateMark& x) {
+        if (!m.lost.empty()) return x.lost == m.lost;
+        if (x.kind == PrivateMarkKind::Song) return true;
+        if (m.kind == PrivateMarkKind::Song) return false;
+        const bool bars = x.end <= x.start || (m.end > m.start && x.start <= m.start && x.end >= m.end);
+        const bool tracks = x.tracks.empty() || (!m.tracks.empty() && std::includes(x.tracks.begin(), x.tracks.end(), m.tracks.begin(), m.tracks.end()));
+        return bars && tracks;
+    });
+}
+}  // namespace
+
+Result<std::optional<Composition>> withMarksThatFollow(StoreReader& present, const WorkspaceId& workspace, const Composition& song, const std::string& at) {
+    using R = Result<std::optional<Composition>>;
+    const PresentPrivateMarks marks = presentPrivateMarks(present, workspace);
+    if (marks.fault) return *marks.fault;
+    const PrivateMarks own = privateMarksOf(song);
+    if (!marks.marks.any() || own.state == PrivateState::Unreadable) return R(std::nullopt);
+    const auto unreadableSong = [&] {
+        Composition out = song;
+        out.metadata[kPrivateMarksKey] = "unreadable";
+        return R(std::move(out));
+    };
+    auto branches = present.branches();
+    if (!branches.ok()) return branches.error();
+    const Removals removed = removalsOf(present, workspace);
+    std::vector<PrivateMark> list = own.marks;
+    int highest = std::max(marks.highestNumber, highestPrivateMarkNumber(list));
+    const Composition bare = withoutPrivateMarks(song);
+    std::set<std::string> seen;
+    for (const auto& b : branches.value()) {
+        if (!b.head) continue;
+        auto r = present.revision(*b.head);
+        if (!r.ok()) return r.error();
+        if (!r.value()) return unreadableSong();
+        if (!seen.insert(r.value()->scoreHash).second) continue;
+        const StoredMarks stored = marksOfScore(present, r.value()->scoreHash);
+        if (stored.fault) return *stored.fault;
+        if (!stored.marks.any()) continue;
+        if (isAgents(*r.value()) && stored.marks.state == PrivateState::Unreadable && removed.unreadableLists.count(sha256Hex(stored.raw))) continue;
+        auto bytes = present.blobs().get(r.value()->scoreHash);
+        if (!bytes.ok()) {
+            if (auto fault = ioFault(bytes.error())) return *fault;
+            return unreadableSong();
+        }
+        auto j = Json::parse(bytes.value(), Json::ownTextLimits(kMaxBlobBytes));
+        auto head = j.ok() ? compositionFromJson(j.value()) : Result<Composition>::fail("private.unreadable", "damaged song");
+        if (!head.ok()) return unreadableSong();
+        KeepPrivateMarks options;
+        options.otherVersion = true;
+        options.usedNumbers = highest;
+        options.at = at;
+        if (isAgents(*r.value())) options.removed = marks.removed;
+        Composition here = bare;
+        keepPrivateMarks(head.value(), here, options);
+        const PrivateMarks found = privateMarksOf(here);
+        if (found.state == PrivateState::Unreadable) {
+            Composition out = song;
+            out.metadata[kPrivateMarksKey] = here.metadata.at(kPrivateMarksKey);
+            return R(std::move(out));
+        }
+        for (PrivateMark m : found.marks) {
+            if (holds(list, m)) continue;
+            // The same mark with another place, or a number that the program gave twice: both hold.
+            if (std::any_of(list.begin(), list.end(), [&](const PrivateMark& x) { return x.id == m.id; })) {
+                m.id = "pm" + std::to_string(highest + 1);
+                m.by = "program";
+            }
+            highest = std::max(highest, highestPrivateMarkNumber({m}));
+            list.push_back(std::move(m));
+        }
+    }
+    Composition out = song;
+    if (!setPrivateMarks(out, std::move(list)).ok()) return unreadableSong();
+    if (out.metadata == song.metadata) return R(std::nullopt);
+    return R(std::move(out));
 }
 
 // MG-5354: where a send of a song is recorded, and what the notice says about it.
@@ -385,6 +466,72 @@ Result<Composition> changedPrivateMarks(const Composition& song, const PrivateMa
 }
 
 // ---- WorkspaceService: set, remove, settle ----
+
+Status WorkspaceService::takePrivateMarksOf(WorkspaceStore& original, const Actor& caller) {
+    if (store_->readOnly()) return Status::fail("ws.service.read_only", "workspace is open read-only");
+    auto from = original.read();
+    if (!from.ok()) return from.error();
+    auto info = from.value()->workspace();
+    if (!info.ok()) return info.error();
+    if (!info.value() || info.value()->id != info_.id) return okStatus();
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto& w = *tx.value();
+    auto branches = w.branches();
+    if (!branches.ok()) return branches.error();
+    for (const auto& b : branches.value()) {
+        if (!b.head) continue;
+        auto r = w.revision(*b.head);
+        if (!r.ok()) return r.error();
+        if (!r.value() || isAgents(*r.value())) continue;  // a draft of a role keeps its version; the marks of the other branches cover it
+        auto env = envelopeAt(w, *r.value());
+        if (!env.ok()) return env.error();
+        auto marked = withMarksThatFollow(*from.value(), info_.id, env->score, formatUtc(now()));
+        if (!marked.ok()) return marked.error();
+        if (!marked.value()) continue;
+        ChangeRequest req;
+        req.branch = b.id.str();
+        req.baseToken = RevisionToken{r.value()->sequence, r.value()->envelopeHash}.str();
+        req.proposed = std::move(env).take();
+        req.proposed.score = std::move(*marked.value());
+        req.kind = ChangeKind::LockChange;
+        req.reason = "kept the private marks";
+        if (auto c = writeCommit(w, req, caller, true); !c.ok()) return c.error();
+    }
+    return w.commit();
+}
+
+Status takeMarksOfOriginal(const std::string& restoredDatabase, const std::string& source, WorkspaceStore* openSong, const StoreOpener& open) {
+    const auto take = [&](WorkspaceStore& original) -> Status {
+        {
+            auto reader = original.read();
+            if (!reader.ok()) return reader.error();
+            auto info = reader.value()->workspace();
+            if (!info.ok()) return info.error();
+            // Without marks the restored copy isn't even opened.
+            if (!info.value() || !presentPrivateMarks(*reader.value(), info.value()->id).marks.any()) return okStatus();
+        }
+        auto store = open(restoredDatabase, false);
+        if (!store.ok()) return store.error();
+        auto song = WorkspaceService::open(*store.value());
+        if (!song.ok()) return song.error();
+        return song->takePrivateMarksOf(original, Actor::user());
+    };
+    if (openSong)
+        if (auto s = take(*openSong); !s.ok()) return s;
+    std::error_code ec;
+    fs::path at = fs::absolute(pathFromUtf8(source), ec);
+    for (int up = 0; !ec && up < 3 && at.has_parent_path() && at.parent_path() != at; ++up) {  // <song>/backups/<backup>
+        at = at.parent_path();
+        std::error_code none;
+        const fs::path original = at / pathFromUtf8(restoredDatabase).filename();
+        if (!fs::is_regular_file(original, none)) continue;
+        auto store = open(pathToUtf8(original), true);
+        if (!store.ok()) return store.error();
+        return take(*store.value());
+    }
+    return okStatus();
+}
 
 PresentPrivateMarks WorkspaceService::presentPrivateMarks() {
     auto rd = store_->read();

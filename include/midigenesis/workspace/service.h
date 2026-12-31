@@ -332,6 +332,7 @@ public:
 
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
+    // MG-4303: when the song has private marks that `from` lacks, the branch gets one version of its own that adds them; `head` is that version then.
     Result<BranchRecord> createBranch(std::string name, BranchKind kind, std::string_view from, const Actor& caller);
     // MG-4109: createBranch and commit of `request` on that new branch (`request.branch` is set to it) in one transaction:
     // either the branch, its branch.created event and the version are stored, or nothing is. Errors: those of createBranch
@@ -414,6 +415,9 @@ public:
     // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
     // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
     Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
+    // FR-012: this song was restored from a backup or an archive; it takes the marks that `original` holds now. A song of another
+    // identity, or one without marks, changes nothing. Errors: ws.store.* and those of commit.
+    Status takePrivateMarksOf(WorkspaceStore& original, const Actor& caller);
 
     WorkspaceStore& store() { return *store_; }
 
@@ -422,14 +426,18 @@ private:
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
     // `privateStep`: the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark.
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    // `newBranch`: the first version of a new branch, which takes the present marks of the whole song along.
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false, bool newBranch = false);
     static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false,
+                                     bool newBranch = false);
+    // MG-4303 FR-012: a branch that was just made gets a version of its own with the present private marks, unless it has them all.
+    Status writeMarksThatFollow(StoreTransaction& w, BranchRecord& branch, const Actor& caller);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
     // MG-4256: the writes of a sequence on one branch inside an open write transaction (no store commit).
-    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller);
+    Result<std::vector<CommitResult>> writeSequence(StoreTransaction& w, std::vector<ChangeRequest>& requests, const Actor& caller, bool newBranch = false);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
     Result<BranchRecord> writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from,
                                      const std::optional<NamedVersion>& version, const Actor& caller);
