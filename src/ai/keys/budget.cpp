@@ -1191,7 +1191,7 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         r.credentialReadMs = lookupMs;
         recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r, approvedUnpriced, asked);
         if (limits_.paceFromHeaders && ledger_.attempts().back().sent) {  // MG-1369
-            if (r.rateLimit) rateLimits_->put(r.rateLimit->place.empty() ? place : r.rateLimit->place, *r.rateLimit, clock_.nowMs());
+            if (r.rateLimit) rateLimits_->put(!rateLimitPlace_ || r.rateLimit->place.empty() ? place : r.rateLimit->place, *r.rateLimit, clock_.nowMs());
             else if (!rateLimitPlace_ || !place.empty()) rateLimits_->noHeaders(place);
         }
         if (r.ok && !r.model.empty()) learnedModel_ = r.model;

@@ -2814,7 +2814,7 @@ void TestVerbReplyKept::claudeCodeAnswerNotSaved() {
         return panel.prepare() && sendAndWait(panel);
     };
     QVERIFY2(ask(), qPrintable(panel.statusText()));
-    QCOMPARE(panel.answerBox()->shownText().toStdString(), reply);
+    QCOMPARE(panel.answerBox()->bytes(), reply);
     QCOMPARE(panel.answerBox()->whereText(), kNotSaved);
     QCOMPARE(code.route->programStarts(), 1);
     QVERIFY(QFile::remove(folder + "/replies"));
