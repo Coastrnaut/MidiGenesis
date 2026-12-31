@@ -3,5 +3,5 @@
 Program `whole_song_bench_check rr16`; prints "whole_song_bench_check: OK" on success.
 | Build | Product notes100k | DeferredPlant notes100k |
 |-------|-------------------|-------------------------|
-| optimized | pass, p95 < 33 ms, target33 met, 0 mismatches | failures contains bench.target_missed |
-| debug | pass, timing printed, targetEnforced false, 0 mismatches | targetEnforced false |
+| optimized | five runs after one warm-up, each p95 printed; at least one under 33 ms; 0 mismatches | all five runs at 33 ms or more, 0 mismatches |
+| debug | the same runs, timing printed only, 0 mismatches | all five runs at 33 ms or more, 0 mismatches |

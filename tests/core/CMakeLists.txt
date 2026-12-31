@@ -2808,7 +2808,8 @@ target_link_libraries(whole_song_crossing_check PRIVATE mg_core)
 mg_apply_flags(whole_song_crossing_check)
 add_test(NAME backlog.cap_0041.ac01_whole_song_hatching_crossing_notes COMMAND mg_core_tests whole_song_crossing_check)
 set_tests_properties(backlog.cap_0041.ac01_whole_song_hatching_crossing_notes PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_crossing_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
-# MG-3082 (RR16-0007): the 33 ms p95 on notes100k is required in optimized builds; the deferred-draw plant fails it.
+# MG-3082 (RR16-0007): the 33 ms p95 on notes100k is required in optimized builds (best of five runs); the deferred-draw plant
+# misses it in all five.
 add_test(NAME backlog.rr16_0007.ac01_notes100k_p95_required COMMAND mg_core_tests whole_song_bench_check rr16)
 set_tests_properties(backlog.rr16_0007.ac01_notes100k_p95_required PROPERTIES PASS_REGULAR_EXPRESSION "whole_song_bench_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 # MG-1297: a failed revision request is revised from the history: saved, linked, nothing dispatched (event-log count
