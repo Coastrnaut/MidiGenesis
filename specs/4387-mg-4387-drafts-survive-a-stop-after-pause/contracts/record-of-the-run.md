@@ -16,14 +16,15 @@
 |---|---|
 | records without a text, newer than one with a text | passed over |
 | an emptied text | is the text; nothing older is looked at |
+| a set without any text, or only with the window's view | since MG-5220: passed over like a record without a text (`specs/5220-mg-5220-stage-save-points-keep-drafts/contracts/restored-texts.md`) |
 | a text that is missing, damaged or of another kind | passed over and listed as unreadable; the record stays |
 | only unreadable texts, or none | an empty text, and the list |
 | another read error of the song file | that error |
-| a caller that writes a new text made from the one it reads, while a newer text is damaged | it asks `draftsToExtend`, which gives the error (MG-4743) |
+| a caller that writes a new text made from the one it reads, while a newer text is damaged | it asks `draftsToExtend`, which gives the error; `saveDraft`, the New Song steps and `studio song` do so |
 | the same text in several records in a row | the newest one, and the first one of the row (when and by whom it was stored first) |
 
 Texts of Run controls when the window could not store the typed text at the press:
 
 - added to the message of Pause and of "Save and close": "What you typed is not kept yet (<reason>). The studio tries again every <n> seconds."
 
-It is added after the message of the action and never replaces it.
+It is added after the message of the action and never replaces it. The same holds while the composer works (MG-4749): the text is stored after the run is held, and before the pause is recorded.

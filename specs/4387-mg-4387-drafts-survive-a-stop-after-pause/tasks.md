@@ -57,6 +57,12 @@
 - [ ] T021 [US1] Two expectations change because FR-012 replaces what they said: `tests/core_standalone/checkpoint_residual_check.cpp` ac02 (MG-2454: "a checkpoint without drafts lists nothing") and `tests/core_standalone/workspace_plan_bridge_check.cpp` (MG-326: a text of another kind hides the older one); the stand-in stores in `tests/core_standalone/damage_context_check.cpp` and `tests/core_standalone/workspace_durability_check.cpp` pass the new question on (FR-012)
 - [ ] T022 [P] [US1] The paragraph on an open after a crash in `docs/architecture/README.md`; amendments in `specs/2454-*/amendments/` and `specs/326-*/amendments/` (FR-012)
 
+## Phase 5c: On the main of 2026-12-31
+
+- [ ] T023 [US1] `pauseRun()` and `closeWithRun()` in `src/gui/session_controls_bar.cpp` (MG-4749, new on main) store the typed text after `holdSends()`; first the case `typedDuringARun` in `tests/gui/test_run_controls_stop_sends.cpp` for Pause and "Save and close" (FR-005, FR-006)
+- [ ] T024 [US1] `draftsToExtend` in `include/midigenesis/workspace/plan_bridge.h` and `src/workspace/plan_bridge.cpp`, used by `saveDraft`, `src/composer/quickstart.cpp` and `src/cli/studio/studio_song.cpp`; `ac01_damaged_text` checks it, and the record and its bytes, byte for byte, by `storedBlobBytesForTest` in `src/workspace/store.cpp` (FR-008)
+- [ ] T025 [US1] The stand-in readers of `tests/core_standalone/budget_limits_check.cpp` and `tests/core_standalone/pass_through_reader.h` pass the new question on (FR-012)
+
 ## Phase 6: Documents and proof
 
 - [ ] T012 [P] One sentence at the session controls in `docs/guides/ai-composer.md`, in both places that describe them; check `ac01_page` (FR-011)

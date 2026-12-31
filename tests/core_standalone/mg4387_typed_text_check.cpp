@@ -133,7 +133,7 @@ int damagedText() {
     CHECK(paused.ok() && paused.value().phase == PausePhase::Paused);
     CHECK(newest()->id != typed.value().id && newest()->draftHash == typed.value().draftHash);
     const auto ofPause = newest()->id;
-    CHECK(controls.resume(sid, TaskActor::user()).ok());
+    CHECK(controls.resume(sid, TaskActor::user(), false).ok());
     CHECK(newest()->id != ofPause && newest()->draftHash == typed.value().draftHash);
     // The next open isn't stopped by it either (FR-008).
     const auto opened = ws::latestDrafts(song, "main");
