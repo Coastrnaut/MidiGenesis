@@ -4,7 +4,9 @@
 // AC-6 (file times) is checked at the command line in cli.r7_smf. The files are built here as bytes, in memory, and read
 // with the product reader (doc::read). Three more cases: note_length_velocity (FR-004: a note that keeps its channel,
 // pitch and start and changes only its length or only its velocity is one "changed" note), edge_ppq (another PPQ; a tick
-// that does not scale exactly has exact false) and edge_marks_sysex (song marks are notation, a SysEx is heard). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
+// that does not scale exactly has exact false) and edge_marks_sysex (every "mg:" text is notation, a SysEx is heard).
+// Research's plants of 2026-12-25, each called identical (the mg:section one metadata_only) before: order_in_tick (FR-004b),
+// order_unknown (one channel in two tracks at one tick), hanging_note (FR-004c) and edge_ppq_fraction (FR-004d). Usage: smf_layers_check <case>; prints "smf_layers_check: OK <case>".
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdint>
@@ -281,7 +283,7 @@ int run(const std::string& c) {
             else CHECK(ch.kind == "added" && !ch.exact && ch.tick == 241);
         }
     } else if (c == "edge_marks_sysex") {  // song marks carry the plan (seen); a SysEx can change a synthesizer (heard)
-        for (const char* mark : {"mg:chord 0 C major", "mg:role lead", "mg:key C major"}) {
+        for (const char* mark : {"mg:chord 0 C major", "mg:role lead", "mg:key C major", "mg:section 0 4 verse", "mg:motif A", "mg:motif_note 1", "mg:declare x"}) {
             Song s;
             s.extraText = mark;
             const auto r = compare(a, build(s));
@@ -298,6 +300,132 @@ int run(const std::string& c) {
         CHECK(r.layerOutcome == "sounding" && count(r, "controllers") == 1 && heard(r) == 1);
         const auto& ch = r.layer("controllers").changes[0];
         CHECK(ch.kind == "added" && ch.channel == -1 && ch.bar == 2 && ch.beat == 1);
+        // A mark that only one file has: seen, never "metadata_only".
+        Song marked;
+        marked.extraText = "mg:section 0 4 verse";
+        CHECK(compare(build(marked), a).layerOutcome == "structure_only");
+        // What the report does not compare is said in the reply.
+        const auto j = doc::layersJson(compare(a, a));
+        CHECK(j["not_compared"].dump() == "[\"release_velocity\",\"end_of_track\",\"time_signature_clocks\",\"unmatched_note_off\",\"note_off_order\",\"sysex_order\"]");
+    } else if (c == "order_in_tick") {  // FR-004b: the order within one tick, one track and one channel
+        // The channel events of one tick of one track in this order; a note at tick 0 and one in bar 2.
+        const auto song = [](const std::vector<Bytes>& atTick, std::int64_t tick = kBar) {
+            Trk piano;
+            note(piano, 0, 60, 0, 960);
+            for (const Bytes& b : atTick) piano.events.push_back({tick, b});
+            piano.events.push_back({kBar + 960, {0x80, 62, 0}});
+            return smf(1, {piano});
+        };
+        const Bytes on{0x90, 62, 90}, bank{0xB0, 0, 1}, program{0xC0, 5}, low{0xB0, 7, 0}, high{0xB0, 7, 100};
+        const Bytes rpnHigh{0xB0, 101, 0}, rpnLow{0xB0, 100, 0}, tune{0xB0, 100, 1}, range{0xB0, 6, 12}, reset{0xB0, 121, 0}, bend{0xE0, 0, 80};
+        struct Case { const char* name; std::vector<Bytes> a, b; const char* layer; };  // layer "": nothing in force differs
+        const std::vector<Case> cases = {
+            {"the bank after its program", {bank, program, on}, {program, bank, on}, "programs"},
+            {"two volumes", {low, high, on}, {high, low, on}, "controllers"},
+            {"the program after the note", {program, on}, {on, program}, "programs"},
+            {"the volume after the note", {low, on}, {on, low}, "controllers"},
+            {"a reset after the bend", {reset, bend, on}, {bend, reset, on}, "controllers"},
+            {"a pitch bend range on another parameter", {rpnHigh, rpnLow, range, tune, on}, {rpnHigh, rpnLow, tune, range, on}, "controllers"},
+            {"a program and a volume", {program, high, on}, {high, program, on}, ""},
+            {"a selected parameter before the note", {rpnHigh, rpnLow, on}, {rpnHigh, on, rpnLow}, ""},
+        };
+        for (const Case& k : cases) {
+            for (const bool swapped : {false, true}) {
+                const auto r = swapped ? compare(song(k.b), song(k.a)) : compare(song(k.a), song(k.b));
+                const std::string layer = k.layer;
+                if (layer.empty() ? r.layerOutcome != "identical" : r.layerOutcome != "sounding" || heard(r) != 1 || count(r, k.layer) != 1) {
+                    std::fprintf(stderr, "%s%s: %s\n", k.name, swapped ? " (swapped)" : "", doc::layersJson(r).dump().c_str());
+                    return 1;
+                }
+                CHECK(r.orderUnknown.empty());
+                if (layer.empty()) continue;
+                const auto& ch = r.layer(k.layer).changes[0];
+                CHECK(ch.kind == "changed" && ch.channel == 0 && ch.tick == kBar && ch.bar == 2 && ch.beat == 1);
+                CHECK(ch.a.size() == k.a.size() && ch.b.size() == k.b.size() && ch.a.dump() != ch.b.dump());  // the tick in both orders
+            }
+        }
+        // A bank after the last program waits for the next one: the value after the tick differs, with no note there.
+        CHECK(compare(song({bank, program}), song({program, bank})).layerOutcome == "sounding");
+        // An added event is listed as itself, and not once more as an order.
+        const auto added = compare(song({program, on}), song({bank, program, on}));
+        CHECK(count(added, "programs") == 1 && added.layer("programs").changes[0].kind == "added" && heard(added) == 1);
+        // A note that only one file has does not hide the swapped bank.
+        const auto both = compare(song({bank, program, on}), song({program, bank, on, {0x90, 65, 90}, {0x80, 65, 0}}));
+        CHECK(count(both, "programs") == 1 && count(both, "notes") >= 1);
+        // Two channels in one track: their order against each other is free.
+        const auto two = [](bool pianoFirst) {
+            Trk t;
+            const Bytes piano{0xC0, 5}, bass{0xC1, 33};
+            t.events.push_back({0, pianoFirst ? piano : bass});
+            t.events.push_back({0, pianoFirst ? bass : piano});
+            note(t, 0, 60, 0, 960);
+            note(t, 1, 36, 0, 960);
+            return smf(1, {t});
+        };
+        CHECK(compare(two(true), two(false)).layerOutcome == "identical");
+    } else if (c == "order_unknown") {  // FR-004b: one channel in two tracks on one tick has no defined order
+        const auto song = [](bool programsFirst, int format) {
+            Trk notes, programs;
+            note(notes, 0, 60, kBar, 960);
+            programs.events.push_back({kBar, {0xC0, 5}});
+            if (format == 0) {
+                Trk all = programsFirst ? programs : notes;
+                const Trk& rest = programsFirst ? notes : programs;
+                all.events.insert(all.events.end(), rest.events.begin(), rest.events.end());
+                return smf(0, {all});
+            }
+            return programsFirst ? smf(1, {programs, notes}) : smf(1, {notes, programs});
+        };
+        const auto same = compare(song(true, 1), song(true, 1));
+        CHECK(same.layerOutcome == "identical" && same.orderUnknown.empty());
+        for (const auto& r : {compare(song(true, 1), song(false, 1)), compare(song(true, 1), song(false, 0)), compare(song(false, 0), song(true, 1))}) {
+            show(r);
+            CHECK(r.layerOutcome == "identical" && r.orderUnknown.size() == 1);
+            CHECK(r.orderUnknown[0].channel == 0 && r.orderUnknown[0].tick == kBar && r.orderUnknown[0].bar == 2 && r.orderUnknown[0].beat == 1);
+            CHECK(doc::layersJson(r)["order_unknown"].size() == 1);
+        }
+        // Both files of format 0: the order is defined, and it differs.
+        const auto defined = compare(song(true, 0), song(false, 0));
+        CHECK(defined.layerOutcome == "sounding" && count(defined, "programs") == 1 && defined.orderUnknown.empty());
+    } else if (c == "hanging_note") {  // FR-004c: a note-on without a note-off is heard
+        const auto song = [](int open, int velocity = 80) {
+            Trk piano;
+            note(piano, 0, 60, 0, 960);
+            for (int i = 0; i < open; ++i) piano.events.push_back({kBar, {0x90, 67, static_cast<std::uint8_t>(velocity)}});
+            return smf(1, {piano});
+        };
+        const auto r = compare(song(0), song(1));
+        show(r);
+        CHECK(r.layerOutcome == "sounding" && count(r, "notes") == 1 && heard(r) == 1);
+        const auto& ch = r.layer("notes").changes[0];
+        CHECK(ch.kind == "added" && ch.bar == 2 && ch.beat == 1 && ch.b.dump() == "[0,67,1920,null,80]");
+        CHECK(compare(song(1), song(0)).layer("notes").changes.at(0).kind == "lost");
+        CHECK(compare(song(1), song(1)).layerOutcome == "identical" && compare(song(1), song(2)).layerOutcome == "sounding");
+        CHECK(compare(song(1), song(1, 81)).layer("notes").changes.at(0).kind == "changed");
+    } else if (c == "edge_ppq_fraction") {  // FR-004d: ticks as exact fractions, the same answer both ways
+        const auto song = [](int ppq, std::int64_t at, std::int64_t length) {
+            Trk piano;
+            piano.events.push_back({at, {0xB0, 64, 127}});
+            note(piano, 0, 60, at, length);
+            return smf(1, {piano}, false, ppq);
+        };
+        for (const bool swapped : {false, true}) {
+            const Bytes coarse = song(480, 1920, 480), fine = song(960, 3841, 960);
+            const auto r = swapped ? compare(fine, coarse) : compare(coarse, fine);
+            show(r);
+            CHECK(r.layerOutcome == "sounding" && count(r, "notes") == 2 && count(r, "controllers") == 2);
+            for (const char* l : {"notes", "controllers"}) {
+                const auto& ch = r.layer(l).changes;
+                CHECK(ch[0].kind != ch[1].kind && (ch[0].kind == "lost" || ch[1].kind == "lost"));
+                for (const auto& x : ch) CHECK(x.exact == (swapped || x.kind == "lost"));  // half a tick only fits the finer file
+            }
+            // Half a tick more in the length alone is a changed note.
+            const Bytes longer = song(960, 3840, 961);
+            const auto len = swapped ? compare(longer, coarse) : compare(coarse, longer);
+            CHECK(count(len, "notes") == 1 && heard(len) == 1 && len.layer("notes").changes[0].kind == "changed");
+            CHECK(len.layer("notes").changes[0].exact == swapped);
+            CHECK(compare(coarse, song(960, 3840, 960)).layerOutcome == "identical" && compare(song(960, 3840, 960), coarse).layerOutcome == "identical");
+        }
     } else {
         std::fprintf(stderr, "unknown case %s\n", c.c_str());
         return 2;

@@ -560,7 +560,11 @@ backlog.mg3335.ac09_reencoded_program	same test, same sources, runs in test-rele
 backlog.mg3335.ac10_separate	same test, same sources, runs in test-release	yes
 backlog.mg3335.edge_marks_sysex	same test, same sources, runs in test-release	yes
 backlog.mg3335.edge_ppq	same test, same sources, runs in test-release	yes
+backlog.mg3335.edge_ppq_fraction	same test, same sources, runs in test-release	yes
+backlog.mg3335.hanging_note	same test, same sources, runs in test-release	yes
 backlog.mg3335.note_length_velocity	same test, same sources, runs in test-release	yes
+backlog.mg3335.order_in_tick	same test, same sources, runs in test-release	yes
+backlog.mg3335.order_unknown	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac01_pitch_request_met	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac02_tempo_only_met	same test, same sources, runs in test-release	yes
 backlog.mg3350.ac03_other_notes_not_met	same test, same sources, runs in test-release	yes
