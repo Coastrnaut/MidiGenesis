@@ -25,7 +25,7 @@
 ## Feature Readiness
 
 - [ ] **text changed 12-31, to be read again** All functional requirements have clear acceptance criteria -- FR-001..006 map to US1-US4 scenarios; FR-007 to the constitution.
-- [x] User scenarios cover primary flows -- US1 (metadata/structure only) and US2 (sounding) are the primary flows.
+- [ ] **text changed 12-31, to be read again** User scenarios cover primary flows -- US1 (metadata/structure only) and US2 (sounding) are the primary flows.
 - [ ] **text changed 12-31, to be read again** Feature meets measurable outcomes defined in Success Criteria -- SC-001 is one fixture pair per source ask.
 - [ ] **text changed 12-31, to be read again** No implementation details leak into specification -- Checked again: no function or class names in spec.md.
 
