@@ -952,7 +952,11 @@ void registerEvaluationTools(ToolRegistry& r) {
               "exempted":{"type":"object","required":["from_bar","to_bar","section","count"],"properties":{
                 "from_bar":{"type":"integer"},"to_bar":{"type":"integer"},"section":{"type":"string"},"count":{"type":"integer","minimum":0}}},
               "motif_check":{"type":"object","required":["entries"],"properties":{"entries":{"type":"array","items":{"type":"object",
-                "required":["id","stored","status","occurrences","known","derived","lineage"]}},"note":{"type":"string"}}},
+                "required":["id","stored","status","occurrences","known","derived","lineage"],"properties":{
+                "id":{"type":"string"},"stored":{"type":"boolean"},"status":{"type":"string","enum":["checked","skipped"]},"skip_reason":{"type":"string"},
+                "occurrences":{"type":"integer","minimum":0},"known":{"type":"integer","minimum":0},"unknown_by_reason":{"type":"object"},
+                "derived":{"type":"boolean"},"source":{"type":"string"},"relation":{"type":"string"},"also_matches":{"type":"array","items":{"type":"string"}},
+                "lineage":{"type":"string"}}}},"note":{"type":"string"}}},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, diagnose);
 
