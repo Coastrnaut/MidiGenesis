@@ -43,6 +43,10 @@ bool possiblyProcessed(const ProviderFailure& f);
 // A batch item that was sent and that the provider reports as canceled or expired before it was processed: not held, yet its worst case
 // stays booked (nobody has confirmed that it was free), so a text for the person names both.
 bool sentButNotProcessed(std::string_view code);
+// Ruling 589: Claude Code ended and nobody knows whether the request was processed and charged, whatever kind and state a record gives it.
+// cli.uncertain: no result came (claude_cli_stream.cpp); cli.unknown_error: its error class is not known and no HTTP status came, so
+// nothing shows that the service answered (the song factory's name for the same end, factory_run.cpp).
+bool cliEndUnknown(std::string_view code);
 // The text appended to a held failure's message.
 inline constexpr const char* kHeldSuffix =
     " (held for you: it may have been processed and charged; it is sent again only if you choose to retry)";

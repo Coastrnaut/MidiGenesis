@@ -9,9 +9,11 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <string>
 #include <tuple>
 
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/orchestration/reply_records.h"
@@ -305,6 +307,72 @@ void factory(const fs::path& root) {
     check(unsure.ok() && unsure->withoutEnd.size() == 1 && repliesJson({unsure.value()})["totals"]["not_sent"].asInt() == 0, "without the log the third song is not called unsent");
 }
 
+// A route in this process that ends every song with one planned failure; nothing is contacted. The factory writes the record itself.
+struct EndingSender : mg::ai::factory::RouteSender {
+    mg::ai::factory::SendOutcome end;
+    mg::ai::factory::SendOutcome send(const mg::ai::StructuredRequest&, const fs::path&) override { return end; }
+};
+struct EndingRoute : mg::ai::factory::Route {
+    mg::ai::factory::SendOutcome end;
+    std::string name() const override { return "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return false; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<mg::ai::factory::RouteSender> makeSender() override {
+        auto s = std::make_unique<EndingSender>();
+        s->end = end;
+        return s;
+    }
+};
+RunReplies factoryEnd(const fs::path& root, const std::string& name, mg::ai::FailureKind kind, const std::string& code, const std::string& unknownClass, Json& record) {
+    namespace fac = mg::ai::factory;
+    const fs::path arms = root / "arms", dir = root / name;
+    write(arms / "mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"x\"\nEND OF SONG\n"}})");
+    const auto arm = fac::parseArm(Json(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("mock")}, {"model", Json("mock-model")}, {"mock", Json("mock.json")}}), arms);
+    if (!arm.ok()) return check(false, "the mock arm is read: " + arm.error().message), RunReplies{};
+    fac::SendOutcome end;
+    end.response.failure = mg::ai::makeFailure(kind, code, "planted");
+    end.reachedModel = true;
+    if (!unknownClass.empty())
+        end.identity = Json(JsonObject{{"cell", Json(JsonObject{{"stream", Json(JsonObject{{"failure_code", Json(code)}, {"unknown_error_class", Json(unknownClass)}})}})}});
+    fac::RunOptions o;
+    o.runDir = dir;
+    o.programSha256 = std::string(64, 'c');
+    o.clock = [] { return std::int64_t{1800000000}; };
+    o.print = [](const std::string&) {};
+    const auto ran = fac::runFactory(arm.value(), {fac::Cell{1, "One", "a song", 2701}}, "pool-sha",
+                                     [&](const fac::Arm&, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+                                         auto r = std::make_unique<EndingRoute>();
+                                         r->end = end;
+                                         return std::unique_ptr<fac::Route>(std::move(r));
+                                     },
+                                     o);
+    check(ran.ok(), name + ": the factory runs: " + (ran.ok() ? "" : ran.error().message));
+    std::ifstream f(dir / "cells" / "001" / "attempt-1" / "record.json", std::ios::binary);
+    const auto rec = Json::parse(std::string(std::istreambuf_iterator<char>(f), {}));
+    record = rec.ok() ? rec.value() : Json();
+    const auto run = readRunReplies(dir);
+    check(run.ok(), name + ": the run is read");
+    return run.ok() ? run.value() : RunReplies{};
+}
+
+// Ruling 589 on the records that the factory really writes: Claude Code ended and nobody knows what became of the request.
+void factoryEnds(const fs::path& root) {
+    using K = mg::ai::FailureKind;
+    Json rec;
+    auto run = factoryEnd(root, "no_result", K::MalformedResponse, "cli.uncertain", "", rec);
+    check(rec["state"].asString() == "failed" && rec["class"].asString() == "malformed", "the factory's own record: " + rec.dump());
+    check(run.rows.empty() && run.withoutEnd.size() == 1 && has(repliesText({run}), "\n- no_result song 1 \"One\": cli.uncertain\n"),
+          "Claude Code ended without a result: no error reply: " + repliesText({run}));
+    run = factoryEnd(root, "unknown_class", K::MalformedResponse, "cli.uncertain", "planted_class", rec);
+    check(rec["state"].asString() == "failed" && rec["code"].asString() == "cli.unknown_error", "the factory's own record: " + rec.dump());
+    check(run.rows.empty() && run.withoutEnd.size() == 1 && has(repliesText({run}), "\n- unknown_class song 1 \"One\": cli.unknown_error\n"),
+          "an error class that nobody knows: no error reply: " + repliesText({run}));
+    // The counterpart: an answer that came and can't be read is a reply.
+    run = factoryEnd(root, "unreadable", K::MalformedResponse, "cli.malformed", "", rec);
+    check(run.rows.size() == 1 && run.withoutEnd.empty(), "an answer that came stays a reply: " + repliesText({run}));
+}
+
 }  // namespace
 
 MG_TEST_MAIN(reply_records_check) {
@@ -318,6 +386,7 @@ MG_TEST_MAIN(reply_records_check) {
     special(tmp.path());
     uncertain(tmp.path());
     factory(tmp.path());
+    factoryEnds(tmp.path());
     fs::create_directories(tmp.path() / "plain");
     const auto plain = readRunReplies(tmp.path() / "plain");
     check(!plain.ok() && plain.error().code == "replies.folder", "a plain folder is refused");

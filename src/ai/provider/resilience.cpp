@@ -40,6 +40,7 @@ bool isAutoResendable(FailureKind k) { return k == FailureKind::RateLimited; }
 //   batch item canceled or expired (by its code)   no: it was not processed            not held
 //   authentication, permission, not found, invalid, refusal, malformed, context exhausted: no, not held
 bool sentButNotProcessed(std::string_view code) { return code == "batch.canceled" || code == "batch.expired"; }
+bool cliEndUnknown(std::string_view code) { return code == "cli.uncertain" || code == "cli.unknown_error"; }
 
 bool possiblyProcessed(const ProviderFailure& f) {
     if (sentButNotProcessed(f.code)) return false;

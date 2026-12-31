@@ -101,7 +101,7 @@ constexpr const char* kUncertain = "uncertain";
 bool uncertainEnd(const Json& line) {
     if (line["ok"].asBool(false) || line["failed_before_sending"].asBool(false) || line["http_status"].asInt(0) >= 400) return false;
     const std::string code = line["failure_code"].asString(), kind = line["failure_kind"].asString();
-    if (code == "cli.uncertain" || code == "provider.stream_idle" || code.rfind("stream.", 0) == 0) return true;
+    if (ai::cliEndUnknown(code) || code == "provider.stream_idle" || code.rfind("stream.", 0) == 0) return true;
     if (code.rfind("tool.", 0) == 0 || ai::sentButNotProcessed(code)) return false;
     for (const auto k : {ai::FailureKind::Timeout, ai::FailureKind::Network, ai::FailureKind::Cancelled})
         if (kind == ai::failureKindName(k)) return true;
@@ -228,7 +228,7 @@ Result<RunReplies> factoryReplies(const fs::path& dir, const Json& pin) {
                 const Json r = rec && rec->isObject() ? *rec : Json::object();
                 const std::string state = r["state"].asString(), cls = r["class"].asString(), code = r["code"].asString();
                 if (r["mock"].asBool(false)) out.mock = true;
-                if (state.empty() || state == "pending" || state == "sending" || state == "uncertain") {
+                if (state.empty() || state == "pending" || state == "sending" || state == "uncertain" || (state == "failed" && ai::cliEndUnknown(code))) {
                     out.withoutEnd.push_back({song, attempt, "", "", plainName(code)});
                     continue;
                 }

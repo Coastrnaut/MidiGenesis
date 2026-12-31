@@ -33,7 +33,9 @@ Autonomous run: the answers are the writer's defaults, reversible, unless a sour
   them apart: "never sent" and "without a known end".
 - Q: What is a request whose arrival is uncertain (the connection ended or the time ran out before an answer; Claude Code ended without a
   result)? → A (ruling 589, 2026-12-31): uncertain, never an error reply. It counts as "without a known end", and its log line has the status `unknown`
-  and the cause `uncertain`. An answer with an error status is an error reply. A batch item that the provider reports as expired or canceled is
+  and the cause `uncertain`. An answer with an error status is an error reply. The factory
+  calls a song failed when Claude Code ended without a result or with an error class that nobody knows (`cli.uncertain`, `cli.unknown_error`); the
+  command reads both as without a known end all the same. A batch item that the provider reports as expired or canceled is
   not uncertain: the provider says that it did not process it (MG-2354 FR-006).
 - Q: And when the same request is sent again and then answered? → A: It is one answered request, and its first sending is still listed without a
   known end: each sending can be charged by itself.
