@@ -40,3 +40,13 @@ the gate excluded them: **neither is in the gate-2 results**. They run only in C
 the rules that keep work and protected folders; a regression would delete work, and the product gate does not check them.
 15-18. SC-001..SC-004: same cause.
 T013 (registration, gate scope) is unticked; the test is registered, but in the `full` scope, not the product gate. New task T016.
+
+## What shows the success criteria today (2026-12-31)
+
+- SC-001, SC-003, SC-004: `governance.r6_agent_slot_builds` and `governance.build_token` run in CI, not in the gate. Both Passed in linux-ci
+  52946003357 at 9106d3ae71 (no. 3519 and 3523).
+- SC-002: on 2026-12-23 each of 28 rules was taken out in turn, and the case of that rule failed. The table stands in this file at 7798170490.
+  It covers those 28 rules. On 2026-12-25 MG-4730 (5e056702ff) added one more reason to keep a tree, songs in it, with a case of its own; that
+  rule belongs to MG-4730. The code of the 28 rules in cmake/idle_builds.cmake is the same as then, and so are the lines of
+  cmake/build_token.cmake that write the record (:689-692). The plants were not run again on today's files.
+- SC-005: docs/guides/build.md:423-438 (part "Reference", section 6, "Repository checks").
