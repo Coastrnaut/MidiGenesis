@@ -5,9 +5,13 @@
 // request "lead, bars 9-16" took effect with nothing outside; a planted pair with nothing changed inside is rejected by
 // requestHeld; a pad note changed in bar 3 is named outside {pad, 3}; a bad --request-bars is refused (studio.usage.request,
 // exit 2) and a report without locks or request keeps the old fields plus "locks": []. combined (SC-001): both locks
-// identical, took_effect true, changed_outside 0, through the studio command. Read only: nothing is stored.
+// identical, took_effect true, changed_outside 0, through the studio command. renumbered: notes made again with new ids and
+// equal content are no change, in the request, a locked track, a locked note and a locked section; changed track settings,
+// the number of region locks and what else changed are named. sections: two locked sections of one name are told apart by
+// their bars. Read only: nothing is stored.
 #include "mg_test_main.h"
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/diff_locks.h"
 #include "reports_common.h"
 
@@ -59,6 +63,7 @@ Json core(const Composition& a, const Composition& b, std::optional<ws::DiffRequ
     const auto d = ws::checkLocksAndRequest(a, b, r);
     Json j = Json::object();
     j["locks"] = ws::diffLocksJson(d);
+    j["region_locks_not_checked"] = d.regionLocks ? Json(static_cast<std::uint64_t>(*d.regionLocks)) : Json(nullptr);
     if (d.request) j["request"] = ws::diffRequestJson(*d.request);
     return j;
 }
@@ -150,7 +155,9 @@ void request() {
     const Answer plain = song.studio({"branch", "diff", "--from", from});
     EXPECT(plain.code == 0 && plain.result()["locks"].dump() == "[]" && !plain.result().contains("request"), "no request section: " + plain.text());
     Json old = plain.result();
+    EXPECT(old.contains("region_locks_not_checked") && old["region_locks_not_checked"].asInt(-1) == 0, "no region lock: " + old.dump());
     old.mutObject().erase("locks");
+    old.mutObject().erase("region_locks_not_checked");
     for (const char* k : {"from", "to", "from_hash", "to_hash", "empty", "counts", "summary"}) EXPECT(old.contains(k), std::string("old field ") + k);
     EXPECT(old.size() == 7, "nothing else is added: " + old.dump());
     EXPECT(song.events() == events, "reading stores nothing");
@@ -174,6 +181,128 @@ void combined() {
     if (!failures) std::printf("diff_locks_check: OK combined\n");
 }
 
+std::vector<std::string> words(const Json& list) {
+    std::vector<std::string> out;
+    for (const Json& w : list.asArray()) out.push_back(w.asString());
+    return out;
+}
+
+// Gives the notes of `track` in [from, to) new ids and leaves everything else as it is.
+std::size_t makeAgain(Composition& c, std::size_t track, Tick from, Tick to) {
+    std::size_t made = 0;
+    for (auto& n : c.tracks[track].notes)
+        if (n.start >= from && n.start < to) {
+            n.id = c.allocateId();
+            ++made;
+        }
+    return made;
+}
+
+// The planted comparison of ac04: by id only, as MG-655's check for the commit path does.
+std::size_t changedById(const Composition& a, const Composition& b) { return ws::changedNoteIds(a, b).size(); }
+
+void renumbered() {
+    Composition before = band(true);
+    before.sections[1].locked = true;          // the chorus, bars 9-16
+    before.tracks[3].notes[8].locked = true;   // the pad note of bar 9, on an unlocked track
+    const StableId lead = before.tracks[2].id;
+    const Tick bar9 = before.timeMap.barToTick(8), bar10 = before.timeMap.barToTick(9);
+    const ws::DiffRequest req{{lead}, 9, 16};
+
+    Composition after = before;
+    EXPECT(makeAgain(after, 2, bar9, bar10) == 4, "four lead notes are made again");
+    EXPECT(makeAgain(after, 0, bar9, bar10) == 4, "four notes of the locked drums are made again");
+    EXPECT(makeAgain(after, 3, bar9, bar10) == 1, "the locked pad note is made again");
+    const Json same = core(before, after, req);
+    std::printf("made again %s\n", same.dump().c_str());
+    EXPECT(same["request"]["changed_inside"].asInt(-1) == 0 && !same["request"]["took_effect"].asBool(true), "equal notes with new ids don't count inside: " + same.dump());
+    EXPECT(same["request"]["changed_outside"].asInt(-1) == 0, "nor outside: " + same.dump());
+    EXPECT(same["locks"].size() == 4 && locksHold(same["locks"]), "nor for the locked tracks, note and section: " + same.dump());
+    EXPECT(words(same["request"]["other_changes"]).empty(), "nothing else changed: " + same.dump());
+    EXPECT(changedById(before, after) == 18, "planted: a comparison by id only finds 9 notes gone and 9 new ones");
+
+    // One of the four differs in velocity: it is a change again (one note gone, one new).
+    Composition louder = after;
+    for (auto& n : louder.tracks[2].notes)
+        if (n.start == bar9) n.velocity += 5;
+    const Json one = core(before, louder, req);
+    EXPECT(one["request"]["changed_inside"].asInt() == 2 && one["request"]["took_effect"].asBool(false), "a different velocity is a change: " + one.dump());
+    // The same note on another track is no pair.
+    Composition elsewhere = before;
+    Note moved = elsewhere.tracks[2].notes.back();
+    elsewhere.tracks[2].notes.pop_back();
+    moved.id = elsewhere.allocateId();
+    elsewhere.tracks[3].notes.push_back(moved);
+    const Json other = core(before, elsewhere, req);
+    EXPECT(other["request"]["changed_inside"].asInt() == 1 && other["request"]["changed_outside"].asInt() == 1, "another track is no pair: " + other.dump());
+
+    // Only settings of the locked drums and the lock itself changed: identical, with the settings named.
+    Composition settings = before;
+    settings.tracks[0].locked = false;
+    settings.tracks[0].muted = true;
+    settings.tracks[0].name = "Kit";
+    settings.tracks[0].engine = "another";
+    settings.tracks[3].notes[8].locked = false;
+    settings.sections[1].locked = false;
+    const Json s = core(before, settings, req);
+    const Json* drums = entry(s["locks"], "track", std::to_string(before.tracks[0].id));
+    std::printf("settings %s\n", s.dump().c_str());
+    EXPECT(locksHold(s["locks"]), "settings and lock marks aren't music: " + s.dump());
+    EXPECT(drums && words((*drums)["settings_changed"]) == std::vector<std::string>({"locked", "muted", "name", "other"}), "the settings are named: " + s.dump());
+    EXPECT(words(s["request"]["other_changes"]) == std::vector<std::string>({"sections", "tracks"}), "what else changed is named: " + s.dump());
+
+    // Tempo, metre, key and a chord; nothing among them is a note.
+    Composition frame = before;
+    frame.timeMap.setTempoMicros(0, 400000);
+    frame.key.tonic = (frame.key.tonic + 2) % 12;
+    frame.chords[4].root = 7;
+    const Json f = core(before, frame, req);
+    EXPECT(words(f["request"]["other_changes"]) == std::vector<std::string>({"tempo", "key", "chords"}), "tempo, key and chords are named: " + f.dump());
+    EXPECT(f["request"]["changed_outside"].asInt(-1) == 0, "changed_outside counts notes and controller events only: " + f.dump());
+
+    // Region locks are counted, not checked; unreadable ones have no number.
+    EXPECT(same["region_locks_not_checked"].asInt(-1) == 0, "no region lock");
+    Composition region = before;
+    RegionLock l;
+    l.id = "rl1";
+    l.start = 0;
+    l.end = bar9;
+    l.reason = "keep";
+    EXPECT(setRegionLocks(region, {l}).ok(), "a region lock is set");
+    EXPECT(core(region, region)["region_locks_not_checked"].asInt(-1) == 1, "one region lock is counted");
+    region.metadata[kRegionLocksKey] = "not a list";
+    EXPECT(core(region, region)["region_locks_not_checked"].isNull(), "unreadable region locks have no number");
+    if (!failures) std::printf("diff_locks_check: OK renumbered\n");
+}
+
+void sections() {
+    Composition before = band(false);
+    play(before, 2, 17, 32, 4, 72);
+    before.sections = {{"Verse", "verse", 0, 8, 0.5, 0.5, false},
+                       {"Chorus", "chorus", 8, 8, 0.7, 0.5, true},
+                       {"Verse", "verse", 16, 8, 0.5, 0.5, false},
+                       {"Chorus", "chorus", 24, 8, 0.7, 0.5, true}};
+    Composition after = before;
+    const Tick bar26 = before.timeMap.barToTick(25);
+    std::size_t edited = 0;
+    for (auto& n : after.tracks[2].notes)
+        if (n.start == bar26) {
+            n.pitch += 2;
+            ++edited;
+        }
+    EXPECT(edited == 1, "one note of bar 26 is edited");
+    const Json locks = core(before, after)["locks"];
+    std::printf("two of one name %s\n", locks.dump().c_str());
+    const Json* nine = entry(locks, "section", "9");
+    const Json* twentyFive = entry(locks, "section", "25");
+    EXPECT(locks.size() == 2 && nine && (*nine)["state"].asString() == "identical" && (*nine)["notes_changed"].asInt(-1) == 0, "the chorus at bar 9 is identical: " + locks.dump());
+    EXPECT(twentyFive && (*twentyFive)["state"].asString() == "changed" && (*twentyFive)["notes_changed"].asInt() == 1, "the chorus at bar 25 has one changed note: " + locks.dump());
+    // Planted: a lookup by name finds one entry for both, so it would call the first chorus changed as well.
+    const auto byName = ws::lockedSectionNoteChanges(before, after);
+    EXPECT(byName.size() == 1 && byName[0].first == "Chorus" && byName[0].second.size() == 1, "planted: by name the two can't be told apart");
+    if (!failures) std::printf("diff_locks_check: OK sections\n");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(diff_locks_check, int argc, char** argv) {
@@ -181,8 +310,10 @@ MG_TEST_MAIN_ARGS(diff_locks_check, int argc, char** argv) {
     if (mode == "locks") locks();
     else if (mode == "request") request();
     else if (mode == "combined") combined();
+    else if (mode == "renumbered") renumbered();
+    else if (mode == "sections") sections();
     else {
-        std::printf("usage: diff_locks_check locks|request|combined\n");
+        std::printf("usage: diff_locks_check locks|request|combined|renumbered|sections\n");
         return 2;
     }
     if (failures) std::printf("diff_locks_check: %d failure(s)\n", failures);
