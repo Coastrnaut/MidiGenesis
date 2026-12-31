@@ -9,6 +9,7 @@
 #include <chrono>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
@@ -56,6 +57,7 @@ inline Parents parentsOf(const ReadParents& readOnce, const std::function<void()
 struct Walk {
     std::set<unsigned long> pids;     // the root and every descendant taken in
     std::set<unsigned long> skipped;  // may belong to the tree: the start times leave a doubt about it or about one above it
+    std::map<unsigned long, unsigned long long> started{};  // the start time of each descendant taken in
 };
 
 // The process tree below root, from (pid, parent pid) pairs. A parent id is reused, so an orphan of an older process can name
@@ -82,7 +84,12 @@ inline Walk walkTree(unsigned long root, StartTime rootTime, const Parents& pare
             const StartTime own = startOf(pid);
             if (own && rootTime && *own < *rootTime) continue;
             const StartTime parent = !parentIn ? StartTime() : ppid == root ? rootTime : startOf(ppid);
-            (own && parent && *own >= *parent ? w.pids : w.skipped).insert(pid);
+            if (own && parent && *own >= *parent) {
+                w.pids.insert(pid);
+                w.started[pid] = *own;
+            } else {
+                w.skipped.insert(pid);
+            }
             grew = true;
         }
     }
@@ -99,6 +106,7 @@ public:
     // root and its live descendants by walkTree; rootTime is Child::startTime of the watched program, earlier is what the
     // walks before this one found; throws Unavailable
     Walk descendants(unsigned long root, StartTime rootTime, const Walk& earlier);
+    StartTime startOf(unsigned long pid) const;  // of the process that has this number now, as walkTree gets it
 
 private:
     Parents parents() const;  // parentsOf over the planted table or the host's

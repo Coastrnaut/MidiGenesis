@@ -17,6 +17,8 @@
 // as its parent and started before the program is foreign (parent ids are reused). Where a start time cannot be read, or the
 // parent has ended, the process and everything below it are in doubt: the record (pids_skipped) and the case lines (skipped=)
 // count them, and their endpoints stand apart (skipped_endpoints) and fail the case only when one breaks the case's own rule.
+// The start time of a process taken in is kept and read again before one of its endpoints is recorded for the first time, because
+// its number can have passed to another process.
 // The process tree is walked every 10 samples and at once when a sample shows a process that no earlier one showed. A process
 // table that stays unreadable for 10 tries, 5 ms apart, makes the observer unavailable (observer_error), never a clean record.
 // A non-loopback remote endpoint, a listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
@@ -25,7 +27,9 @@
 // server uses standard input and output only; a loopback client connection stays allowed. Blocking: the standard proxy variables point at a local sink that counts and refuses every
 // connection; provider-key, token, secret and proxy variables are stripped from child environments (only their count
 // is reported; values are never read out). Limit: a connection opened and closed entirely between two samples outside
-// the proxy path can be missed, and one of a process that ends, or whose parent ends, before the tree is walked.
+// the proxy path can be missed, and one of a process that ends, or whose parent ends, before the tree is walked. A process whose
+// parent started and ended between two walks cannot be told from the processes other programs leave behind (a compiler cache
+// server, an updater), which would fail the case with their own listener or connection, so it is not put into doubt.
 // The operating-system calls live in offline_probe_os_windows.cpp / _posix.cpp (plan A1).
 // Exit codes: 0 clean, 1 violation/failed check, 2 observer unavailable or usage error.
 // The smoke's --package-zip mode moved to cmake/release_regression.cmake (extraction with CMake, then --origin package).
@@ -63,7 +67,8 @@ constexpr double kClientHoldS = 0.4;  // the client child holds its connection t
 const char* const kLimits =
     "polling observer: a connection opened and closed between two samples outside the proxy path can be missed, and so can one of "
     "a process that ends, or whose parent ends, before the process tree is walked (at once when a sample shows a new process, "
-    "else every 10 samples)";
+    "else every 10 samples), among them a process whose parent started and ended between two walks. A process with an ended, never "
+    "seen parent is not put into doubt: other programs of the machine start such processes too";
 const std::vector<std::string> kScrubFragments = {"API_KEY", "ANTHROPIC", "OPENAI", "LMSTUDIO", "TOKEN", "SECRET", "PROXY", "CLAUDE"};
 const std::vector<std::string> kProxyNames = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"};
 const char* const kPreAcceptanceFlag = "--smoke-offer-pending";
@@ -187,15 +192,15 @@ struct Findings {
     std::string undecided;              // set when a skipped process holds an endpoint that breaks the case's rule
 };
 
-Findings findingsOf(const std::vector<Value>& seen, const off::Walk& tree, bool allowLoopback, bool denyListeners) {
+// An endpoint that a sample showed, and whose it was at that moment.
+struct Seen {
+    Value endpoint;
+    bool own = false;  // of the program and its descendants; otherwise of a process in doubt
+};
+
+Findings findingsOf(const std::vector<Seen>& seen, bool allowLoopback, bool denyListeners) {
     Findings f;
-    const auto in = [](const std::set<unsigned long>& pids, const Value& pid) {
-        return std::any_of(pids.begin(), pids.end(),
-                           [&](unsigned long p) { return py::eq(pid, Value::integer(static_cast<long long>(p))); });
-    };
-    for (const auto& e : seen) {
-        const bool own = in(tree.pids, e["pid"]);
-        if (!own && !in(tree.skipped, e["pid"])) continue;
+    for (const auto& [e, own] : seen) {
         const bool breaks = isViolation(e["class"].str(), isListener(e["proto"].str(), e["state"].str()), allowLoopback, denyListeners);
         (own ? f.endpoints : f.skippedEndpoints).push(e);
         if (breaks && own) f.violations.push(e);
@@ -221,6 +226,59 @@ std::vector<off::Row> takeSample(bool regular, std::set<unsigned long>& known, c
     auto rows = read();
     if (showsNewProcess(rows, known)) walk();
     return rows;
+}
+
+// What the watch has found so far.
+struct Record {
+    off::Walk tree;  // all walks together
+    std::vector<std::tuple<std::string, unsigned long, std::string, int, std::string, int>> keys;  // of the endpoints in seen
+    std::vector<Seen> seen;
+};
+
+void addWalk(off::Walk& tree, const off::Walk& found) {
+    tree.pids.insert(found.pids.begin(), found.pids.end());
+    tree.skipped.insert(found.skipped.begin(), found.skipped.end());
+    for (const auto& [pid, start] : found.started) tree.started[pid] = start;
+}
+
+enum class Owner { Ours, InDoubt, Foreign };
+
+// Whose a row of this number is now. The number of a process that has ended can come back for another one, so a process taken in is
+// ours only while its number still has the start time it had then. With another start time the number is dropped and the tree is
+// walked once more, because the new process can be ours too. Without a readable one nobody can tell.
+Owner ownerOf(unsigned long pid, off::Walk& tree, const std::function<off::StartTime(unsigned long)>& startOf,
+              const std::function<void()>& walk) {
+    if (const auto taken = tree.started.find(pid); taken != tree.started.end()) {
+        const off::StartTime now = startOf(pid);
+        if (!now) return Owner::InDoubt;
+        if (*now == taken->second) return Owner::Ours;
+        tree.pids.erase(pid);
+        tree.started.erase(taken);
+        walk();
+    }
+    // The program itself has no entry in started: its handle is held, so its number does not come back.
+    return tree.pids.count(pid) ? Owner::Ours : tree.skipped.count(pid) ? Owner::InDoubt : Owner::Foreign;
+}
+
+// Adds the endpoints that no earlier sample showed, each with its owner at this moment.
+void recordRows(const std::vector<off::Row>& rows, Record& rec, const std::function<off::StartTime(unsigned long)>& startOf,
+                const std::function<void()>& walk) {
+    for (const auto& r : rows) {
+        if (!rec.tree.pids.count(r.pid) && !rec.tree.skipped.count(r.pid)) continue;
+        auto key = std::make_tuple(r.proto, r.pid, r.local, r.lport, r.remote, r.rport);
+        if (std::find(rec.keys.begin(), rec.keys.end(), key) != rec.keys.end()) continue;
+        const Owner owner = ownerOf(r.pid, rec.tree, startOf, walk);
+        if (owner == Owner::Foreign) continue;
+        rec.keys.push_back(std::move(key));
+        Value e = Value::object();
+        e.set("proto", Value::string(r.proto));
+        e.set("pid", Value::integer(static_cast<long long>(r.pid)));
+        e.set("state", Value::string(r.state));
+        e.set("local", Value::string(r.local + ":" + std::to_string(r.lport)));
+        e.set("remote", Value::string(r.remote.empty() ? std::string() : r.remote + ":" + std::to_string(r.rport)));
+        e.set("class", Value::string(classify(r.proto, r.state, r.local, r.remote)));
+        rec.seen.push_back({std::move(e), owner == Owner::Ours});
+    }
 }
 
 // ---- environment ---------------------------------------------------------------------------------------------------
@@ -329,9 +387,8 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     const auto t0 = std::chrono::steady_clock::now();
     off::Child proc(argv, env, cwd);
     std::mutex mu;
-    std::vector<std::tuple<std::string, unsigned long, std::string, int, std::string, int>> keys;
-    std::vector<Value> seen;
-    off::Walk tree;  // all walks together
+    Record rec;  // the sampler's alone until it has ended
+    off::Walk& tree = rec.tree;
     tree.pids.insert(proc.pid());
     std::atomic<long long> samples{0};
     std::optional<std::string> error;
@@ -345,27 +402,9 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
                 if (stop) return;
             }
             try {
-                const auto rows = takeSample(i % kPidRefreshEvery == 0, known, [&] { return tables.rows(); }, [&] {
-                    const off::Walk d = tables.descendants(proc.pid(), proc.startTime(), tree);
-                    std::lock_guard<std::mutex> lk(mu);
-                    tree.pids.insert(d.pids.begin(), d.pids.end());
-                    tree.skipped.insert(d.skipped.begin(), d.skipped.end());
-                });
-                std::lock_guard<std::mutex> lk(mu);
-                for (const auto& r : rows) {
-                    if (!tree.pids.count(r.pid) && !tree.skipped.count(r.pid)) continue;
-                    auto key = std::make_tuple(r.proto, r.pid, r.local, r.lport, r.remote, r.rport);
-                    if (std::find(keys.begin(), keys.end(), key) != keys.end()) continue;
-                    keys.push_back(key);
-                    Value e = Value::object();
-                    e.set("proto", Value::string(r.proto));
-                    e.set("pid", Value::integer(static_cast<long long>(r.pid)));
-                    e.set("state", Value::string(r.state));
-                    e.set("local", Value::string(r.local + ":" + std::to_string(r.lport)));
-                    e.set("remote", Value::string(r.remote.empty() ? std::string() : r.remote + ":" + std::to_string(r.rport)));
-                    e.set("class", Value::string(classify(r.proto, r.state, r.local, r.remote)));
-                    seen.push_back(e);
-                }
+                const auto walk = [&] { addWalk(tree, tables.descendants(proc.pid(), proc.startTime(), tree)); };
+                const auto rows = takeSample(i % kPidRefreshEvery == 0, known, [&] { return tables.rows(); }, walk);
+                recordRows(rows, rec, [&](unsigned long pid) { return tables.startOf(pid); }, walk);
                 ++samples;
             } catch (const off::Unavailable& e) {
                 std::lock_guard<std::mutex> lk(mu);
@@ -390,33 +429,33 @@ Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long 
     sampler.join();
     const long long exitCode = proc.exitCode();
     for (const auto p : tree.pids) tree.skipped.erase(p);  // taken in by another walk
-    const Findings found = findingsOf(seen, tree, allowLoopback, denyListeners);
+    const Findings found = findingsOf(rec.seen, allowLoopback, denyListeners);
     const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && found.violations.items().empty() &&
                     found.undecided.empty();
     Value argvOut = Value::array();
     for (std::size_t i = 0; i < argv.size(); ++i) argvOut.push(Value::string(i == 0 ? baseName(argv[0]) : argv[i]));
     const double dur = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    Value rec = Value::object();
-    rec.set("argv", argvOut);
-    rec.set("exit_code", Value::integer(exitCode));
-    rec.set("expected_exit", Value::integer(expectExit));
-    rec.set("timed_out", Value::boolean(timedOut));
-    rec.set("samples", Value::integer(samples));
-    rec.set("observer_error", error ? Value::string(*error) : Value());
-    rec.set("root_pid", Value::integer(static_cast<long long>(proc.pid())));
-    rec.set("pids_seen", Value::integer(static_cast<long long>(tree.pids.size())));
-    rec.set("pids_skipped", Value::integer(static_cast<long long>(tree.skipped.size())));
-    rec.set("endpoints", found.endpoints);
-    rec.set("violations", found.violations);
-    rec.set("skipped_endpoints", found.skippedEndpoints);
-    rec.set("undecided", found.undecided.empty() ? Value() : Value::string(found.undecided));
-    rec.set("allow_loopback", Value::boolean(allowLoopback));
-    if (denyListeners) rec.set("deny_listeners", Value::boolean(true));  // MG-3079: absent when off (reports unchanged)
-    rec.set("duration_s", Value::real(py::round(dur, 3)));
-    rec.set("ok", Value::boolean(ok));
-    rec.set("stdout_tail", Value::string(lastCodepoints(decodeReplace(out), 400)));
-    rec.set("stderr_tail", Value::string(lastCodepoints(decodeReplace(err), 400)));
-    return rec;
+    Value report = Value::object();
+    report.set("argv", argvOut);
+    report.set("exit_code", Value::integer(exitCode));
+    report.set("expected_exit", Value::integer(expectExit));
+    report.set("timed_out", Value::boolean(timedOut));
+    report.set("samples", Value::integer(samples));
+    report.set("observer_error", error ? Value::string(*error) : Value());
+    report.set("root_pid", Value::integer(static_cast<long long>(proc.pid())));
+    report.set("pids_seen", Value::integer(static_cast<long long>(tree.pids.size())));
+    report.set("pids_skipped", Value::integer(static_cast<long long>(tree.skipped.size())));
+    report.set("endpoints", found.endpoints);
+    report.set("violations", found.violations);
+    report.set("skipped_endpoints", found.skippedEndpoints);
+    report.set("undecided", found.undecided.empty() ? Value() : Value::string(found.undecided));
+    report.set("allow_loopback", Value::boolean(allowLoopback));
+    if (denyListeners) report.set("deny_listeners", Value::boolean(true));  // MG-3079: absent when off (reports unchanged)
+    report.set("duration_s", Value::real(py::round(dur, 3)));
+    report.set("ok", Value::boolean(ok));
+    report.set("stdout_tail", Value::string(lastCodepoints(decodeReplace(out), 400)));
+    report.set("stderr_tail", Value::string(lastCodepoints(decodeReplace(err), 400)));
+    return report;
 }
 
 void sleepS(double s) { std::this_thread::sleep_for(std::chrono::duration<double>(s)); }

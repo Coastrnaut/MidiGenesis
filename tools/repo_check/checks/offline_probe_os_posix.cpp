@@ -369,6 +369,9 @@ Walk Observer::descendants(unsigned long root, StartTime /*rootTime*/, const Wal
     return walkTree(root, sameMoment(root), parents(), sameMoment, earlier);
 }
 
+// So a number that comes back is not noticed here.
+StartTime Observer::startOf(unsigned long pid) const { return sameMoment(pid); }
+
 #if defined(__APPLE__)
 Observer::Observer(ReadParents planted) : planted_(std::move(planted)), impl_(std::make_unique<Impl>()) {
     if (proc_listallpids(nullptr, 0) <= 0) throw Unavailable("libproc lists no processes");

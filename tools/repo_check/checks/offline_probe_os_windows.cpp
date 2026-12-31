@@ -256,6 +256,8 @@ Walk Observer::descendants(unsigned long root, StartTime rootTime, const Walk& e
     }, earlier);
 }
 
+StartTime Observer::startOf(unsigned long pid) const { return creationTime(pid); }
+
 // ---- Child ---------------------------------------------------------------------------------------------------------
 struct Child::Impl {
     PROCESS_INFORMATION pi{};
