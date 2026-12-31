@@ -98,7 +98,7 @@ A person types a plan before a song folder is open and then opens a song that ha
 - **FR-003**: Text typed on a branch MUST be stored on that branch before another one is shown; when that fails the change is refused as today.
 - **FR-004**: The state of the text before (problems found, offered fixes, dry run, first press on Apply, undo steps of the editor) MUST NOT be usable on the text shown now.
 - **FR-005**: As long as song folder and branch stay the same, the studio MUST NOT fill the editor again.
-- **FR-006**: Text that a song's own text replaces at opening MUST be offered with one line and one button in the editor, never be put into a song by itself, and never be dropped while the window is open. The button swaps it with the text shown, which is offered in turn when it isn't empty.
+- **FR-006**: Text that a song's own text replaces at opening MUST be offered with one line and one button in the editor, never be put into a song by itself, and never be dropped while the window is open. A text that waits already MUST stay the one that waits when another song's text is shown. The button swaps it with the text shown, which is offered in turn when it isn't empty.
 - **FR-007**: What the composer session takes from the editor MUST be the text shown for this branch; no wording that is sent changes.
 - **FR-008**: The guide MUST say that each branch keeps its own unfinished plan text.
 

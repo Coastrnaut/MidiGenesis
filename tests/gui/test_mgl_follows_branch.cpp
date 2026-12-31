@@ -111,6 +111,7 @@ private slots:
     void applyNeedsANewCheck();
     void sameBranchNotRefilled();
     void textWithoutASong();
+    void waitingTextStays();
     void sessionTakesThisBranch();
 
 private:
@@ -276,6 +277,34 @@ void TestMglFollowsBranch::textWithoutASong() {
     asideButton(w)->click();  // and back
     QCOMPARE(ed->planText(), plan("A"));
     QVERIFY(offered(w, "typed before the song"));
+}
+
+// The text typed before the first song waits until the window is closed, whatever song is asked for or shown after it.
+void TestMglFollowsBranch::waitingTextStays() {
+    makeSong(dir());
+    if (QTest::currentTestFailed()) return;
+    QTemporaryDir d, second;
+    const QString other = second.filePath("song.mgworkspace");
+    makeSong(other);
+    if (QTest::currentTestFailed()) return;
+    MainWindow w(opts(d));
+    auto* ed = w.mglEditor();
+    typeAtEnd(w, "typed before the song");
+    const QString typed = ed->planText();
+    QVERIFY(w.openSongWorkspace(dir(), QString()).ok());
+    QVERIFY(offered(w, "Not in this song: \"typed before the song\""));
+    // A window keeps its song folder, so a second one is refused and the texts stay as they are.
+    const Status refused = w.openSongWorkspace(other, QString());
+    QVERIFY(!refused.ok());
+    QCOMPARE(QString::fromStdString(refused.error().code), QStringLiteral("doc.ws.attached"));
+    QCOMPARE(ed->planText(), plan("A"));
+    QVERIFY(offered(w, "Not in this song: \"typed before the song\""));
+    // The editor by itself: another song's text is shown. The first text still waits; the one of song A is in song A.
+    ed->showStored(plan("B"), true);
+    QCOMPARE(ed->planText(), plan("B"));
+    QVERIFY2(offered(w, "Not in this song: \"typed before the song\""), qPrintable(asideLine(w)->text()));
+    asideButton(w)->click();
+    QCOMPARE(ed->planText(), typed);
 }
 
 void TestMglFollowsBranch::sessionTakesThisBranch() {

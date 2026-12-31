@@ -14,6 +14,7 @@ ctest -R "backlog\.mg_4469|gui\.mgl|test_mgl|test_studio_branch_switch|test_stud
 | FR-004 | `backlog.mg_4469.ac04_apply_needs_a_new_check`: dry run and first press on Apply on `main`, change; Apply is off, no version is made, the editor's Undo doesn't bring the old text | the first press on Apply is kept |
 | FR-005 | `backlog.mg_4469.ac05_same_branch_not_refilled`: an edit in the piano roll and a background save while typing; text, caret and editor undo stay | filling at every change of the song |
 | FR-006 | `backlog.mg_4469.ac06_text_without_a_place`: type without a song, open a song with its own text: offered, not stored; the button swaps | the typed text is dropped at opening; second: it is put in by itself |
+| FR-006 | `backlog.mg_4469.ac06_waiting_text_stays`: with a text waiting, a second song folder is refused and another text is shown: the first text is still offered | the shown text takes its place |
 | FR-007 | `backlog.mg_4469.ac07_session_takes_this_branch`: after a change "Start from MGL plan" takes the text of this branch | the supplier keeps the text from before |
 | FR-008 | the guide check of the page, read by a person | - |
 

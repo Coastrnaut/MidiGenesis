@@ -16,4 +16,4 @@ Below the state line, only while there is one:
 - Line (`mglAside`): `Not in this song: "<first 60 characters>". This plan text was typed before the song was opened, or another text took its place. It is kept until this window is closed.`
 - Button (`mglAsideUse`): `Use that text here`; for a screen reader also: `Makes it the plan text of this branch; the text shown now is offered in its place`.
 
-There is one such text at most. A text equal to the one shown isn't offered. Line breaks in the first 60 characters are shown as spaces. The line is plain text.
+There is one such text at most: a window keeps its first song folder (another one is refused with `doc.ws.attached`), so only one opening can put a text aside. A text that waits already is not replaced by showing another song's text; only the button swaps it. A text equal to the one shown isn't offered. Line breaks in the first 60 characters are shown as spaces. The line is plain text.

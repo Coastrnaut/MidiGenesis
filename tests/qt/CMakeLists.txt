@@ -2857,7 +2857,7 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen; song folders in a temporary directory; no model, no network).
     foreach(_mb "ac01_each_branch_its_text;eachBranchItsText" "ac02_showing_writes_nothing;showingWritesNothing"
                 "ac03_text_before_the_change;textBeforeTheChange" "ac04_apply_needs_a_new_check;applyNeedsANewCheck"
-                "ac05_same_branch_not_refilled;sameBranchNotRefilled" "ac06_text_without_a_place;textWithoutASong"
+                "ac05_same_branch_not_refilled;sameBranchNotRefilled" "ac06_text_without_a_place;textWithoutASong" "ac06_waiting_text_stays;waitingTextStays"
                 "ac07_session_takes_this_branch;sessionTakesThisBranch")
         list(GET _mb 0 _mb_name)
         list(GET _mb 1 _mb_slot)

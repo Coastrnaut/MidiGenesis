@@ -312,7 +312,8 @@ void MglEditorPanel::setPlanText(const QString& text) { text_->setPlainText(text
 // ---------------- MG-4469 the text of the branch in the window ----------------
 
 void MglEditorPanel::showStored(const QString& text, bool keepShown) {
-    if (const QString shown = planText(); keepShown && !shown.trimmed().isEmpty()) aside_ = shown;
+    // A text that waits already has no other place, so nothing takes its place here.
+    if (const QString shown = planText(); keepShown && aside_.isEmpty() && !shown.trimmed().isEmpty()) aside_ = shown;
     refusal_.clear();  // MG-5018: the song has this text
     filling_ = true;
     text_->setPlainText(text);  // this also empties the editor's own undo steps
