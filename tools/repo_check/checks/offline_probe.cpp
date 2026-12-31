@@ -14,10 +14,10 @@
 //   mg_repo_check offline-probe child seeded|quiet|exit N|connect PORT   /   sink-check N   (helper programs for the tests)
 // Observer: while the command runs, the connection tables (TCP IPv4/IPv6 with owner pid, UDP IPv4/IPv6) are sampled
 // every 5 ms and every row owned by the process or one of its descendants is recorded. A process that names a watched one
-// as its parent but whose start time cannot be read is not taken in; the record (pids_skipped) and the case lines (skipped=)
-// count those, so a real grandchild that went unwatched is seen. Its endpoints stand apart (skipped_endpoints) and fail the
-// case only when one breaks the case's own rule. The process tree is walked every 10 samples and at once when a sample shows a
-// process that no earlier one showed.
+// as its parent and started before the program is foreign (parent ids are reused). Where a start time cannot be read, or the
+// parent has ended, the process and everything below it are in doubt: the record (pids_skipped) and the case lines (skipped=)
+// count them, and their endpoints stand apart (skipped_endpoints) and fail the case only when one breaks the case's own rule.
+// The process tree is walked every 10 samples and at once when a sample shows a process that no earlier one showed.
 // A non-loopback remote endpoint, a listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
 // one with --deny-loopback). MG-3079 listener rule (--deny-listeners; on for the smoke's MCP step): every listening TCP
 // socket and every bound UDP socket is a violation on any address, loopback included, because MG-184 promises the MCP
@@ -182,7 +182,7 @@ bool isViolation(const std::string& cls, bool listener, bool allowLoopback, bool
 struct Findings {
     Value endpoints = Value::array();   // of the program and its descendants
     Value violations = Value::array();  // those of them that break the case's rule
-    Value skippedEndpoints = Value::array();  // of processes that were left out for an unreadable start time
+    Value skippedEndpoints = Value::array();  // of processes that may belong to it (Walk::skipped)
     std::string undecided;              // set when a skipped process holds an endpoint that breaks the case's rule
 };
 
@@ -212,12 +212,13 @@ bool showsNewProcess(const std::vector<off::Row>& rows, std::set<unsigned long>&
     return shown;
 }
 
-// One sample: the rows, and the walk of the tree where one is due (at a regular walk, or when the rows show a new process).
+// One sample. At a regular walk the tree comes first, so that a process that ends before the rows are read is known already.
+// When the rows show a new process the tree is walked (again) at once, so that this process is judged with its own rows.
 std::vector<off::Row> takeSample(bool regular, std::set<unsigned long>& known, const std::function<std::vector<off::Row>()>& read,
                                  const std::function<void()>& walk) {
+    if (regular) walk();
     auto rows = read();
-    const bool shown = showsNewProcess(rows, known);
-    if (shown || regular) walk();
+    if (showsNewProcess(rows, known)) walk();
     return rows;
 }
 

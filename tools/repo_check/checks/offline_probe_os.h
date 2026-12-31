@@ -38,28 +38,34 @@ using StartTime = std::optional<unsigned long long>;
 
 struct Walk {
     std::set<unsigned long> pids;     // the root and every descendant taken in
-    std::set<unsigned long> skipped;  // named a watched process as its parent, but a start time that decides it is unreadable
+    std::set<unsigned long> skipped;  // may belong to the tree: the start times leave a doubt about it or about one above it
 };
 
-// The process tree below root, from (pid, parent pid) pairs. A process is taken in only when it is known to have started no
-// earlier than the parent it names: a parent id is reused, so an orphan of an older process can name a watched one. Where
-// one of the two times is unreadable nobody can tell, so the process is left out, its children too, and named in skipped.
-// Pure, so the self-test can plant any table.
+// The process tree below root, from (pid, parent pid) pairs. A parent id is reused, so an orphan of an older process can name
+// a watched one. Of the processes that name one of the tree:
+//   - one that started before the root is proven foreign, and is left out with everything below it;
+//   - one whose parent is taken in, and that is known to have started no earlier than that parent, is taken in;
+//   - every other one is in doubt and goes to skipped, and what is below it is judged by the same three rules.
+// earlier is what former walks found: a process of it that has ended is no longer in the table, but what it started still
+// names it, and is in doubt too. Pure, so the self-test can plant any table.
 inline Walk walkTree(unsigned long root, StartTime rootTime, const std::vector<std::pair<unsigned long, unsigned long>>& parents,
-                     const std::function<StartTime(unsigned long)>& startOf, const Walk& /*earlier*/ = {}) {
+                     const std::function<StartTime(unsigned long)>& startOf, const Walk& earlier = {}) {
     Walk w;
     w.pids.insert(root);
+    std::set<unsigned long> ended;
+    for (const auto* former : {&earlier.pids, &earlier.skipped}) ended.insert(former->begin(), former->end());
+    for (const auto& row : parents) ended.erase(row.first);
+    ended.erase(root);
     for (bool grew = true; grew;) {
         grew = false;
         for (const auto& [pid, ppid] : parents) {
-            if (pid == ppid || !w.pids.count(ppid) || w.pids.count(pid)) continue;
-            const StartTime own = startOf(pid), parent = ppid == root ? rootTime : startOf(ppid);
-            if (!own || !parent) {
-                w.skipped.insert(pid);
-                continue;
-            }
-            if (*own < *parent) continue;
-            w.pids.insert(pid);
+            if (pid == ppid || w.pids.count(pid) || w.skipped.count(pid)) continue;
+            const bool parentIn = w.pids.count(ppid) > 0;
+            if (!parentIn && !w.skipped.count(ppid) && !ended.count(ppid)) continue;
+            const StartTime own = startOf(pid);
+            if (own && rootTime && *own < *rootTime) continue;
+            const StartTime parent = !parentIn ? StartTime() : ppid == root ? rootTime : startOf(ppid);
+            (own && parent && *own >= *parent ? w.pids : w.skipped).insert(pid);
             grew = true;
         }
     }

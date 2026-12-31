@@ -327,7 +327,8 @@ struct Observer::Impl {};
 
 namespace {
 // An orphan gets a new parent here, so a parent id always names the living parent and no start time has to decide: every
-// process counts as started at the same moment, which walkTree takes in.
+// process counts as started at the same moment, which walkTree takes in. Only a child read just before its parent ended names
+// an ended one; walkTree puts it into skipped.
 StartTime sameMoment(unsigned long /*pid*/) { return 0ULL; }
 }  // namespace
 

@@ -238,7 +238,8 @@ Walk Observer::descendants(unsigned long root, StartTime rootTime, const Walk& e
         parent.emplace_back(e.th32ProcessID, e.th32ParentProcessID);
     CloseHandle(snap);
     // Windows does not reparent orphans: an unrelated older process can carry a parent id that has since been reused
-    // for the watched program. walkTree compares the creation times.
+    // for the watched program. walkTree compares the creation times. A process can end between the snapshot and the reading of
+    // its time; walkTree then keeps it, and what it started, as skipped.
     std::map<unsigned long, StartTime> created;
     return walkTree(root, rootTime, parent, [&](unsigned long p) {
         auto it = created.find(p);
