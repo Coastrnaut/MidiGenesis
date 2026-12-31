@@ -28,6 +28,10 @@ Autonomous run: each answer is the writer's careful default, not an answer of th
 - Q: Could the last request be smaller instead, so that a tool round still fits? → A: No. A round cut shorter than one allowance is what MG-4554 removed.
 - Q: What happens to a stored tool call that was made under the old rule? → A: It is used, and its tool runs. The rule only decides about requests that are still to be sent.
 
+### Session 2026-12-31
+
+- Q: MG-4765 on main uses a saved reply whatever the budget says. Is FR-005 still needed? → A: The rule stays; MG-4765's `holdsAnswer` carries it out. Added here: a saved tool call leaves no note "tools withheld", because its request offered the tools.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The last affordable request gives the answer (Priority: P1)
