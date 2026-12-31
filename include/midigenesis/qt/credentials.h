@@ -49,10 +49,13 @@ public:
     Result<bool> setRecord(bool on) const;
     // Which key of this window is held: 1, 2, ... in the order they were kept; 0: none.
     std::uint64_t number() const;
-    // Amendment 001: a provider batch (by the name of its record) was sent with such a key. The note lies in the settings, never in the
-    // song, and holds no part of the key. Settings that can't be read count as a note.
-    Result<bool> noteBatch(const QString& recordKey, bool on) const;
-    bool sentBatch(const QString& recordKey) const;
+    // Amendment 001: with which kind of key a provider batch (by the name of its record) was sent. The note lies in the settings, never
+    // in the song, and holds no part of the key. None: no note, and none was lost; so the key was not one of a session. Unknown: the
+    // settings can't be read, or they were damaged once and this batch has no note.
+    enum class BatchKey { None, Session, Other, Unknown };
+    // None takes the note away. Session fails when the next start would not find the note.
+    Result<bool> noteBatch(const QString& recordKey, BatchKey sentWith) const;
+    BatchKey batchKey(const QString& recordKey) const;
 
 private:
     QString settingsFile_;

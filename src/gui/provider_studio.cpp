@@ -596,7 +596,7 @@ struct ProviderStudio::Batch {
     std::map<std::string, Store> places;   // record -> its song
     std::set<std::string> uncertain;       // records
     std::uint64_t sendingWith = 0;         // MG-1302 amendment 001: number of the session-only key of the batch that leaves now; 0: another key
-    std::map<std::string, std::uint64_t> sessionKeys;  // record -> that number, in this window only
+    std::map<std::string, std::uint64_t> sessionKeys;  // record -> that number, for the batches sent in this window
     QStringList damaged;                   // files of the open song
 };
 
@@ -646,14 +646,22 @@ ProviderStudio::OpenBatchRoute ProviderStudio::openBatchRoute(const std::string&
     // The session's note first: such a batch belongs to no stored account, whatever else is kept about it.
     const auto sent = batch_->sessionKeys.find(record);
     const bool here = sent != batch_->sessionKeys.end(), sameKey = here && sent->second == held;
+    using Key = qt::SessionOnlyKey::BatchKey;
+    const qt::SessionOnlyKey* session = models_->sessionKey();
+    const Key noted = here ? Key::Session : session ? session->batchKey(key) : Key::None;
     if (sameKey) {  // that very key is still held
         r.accountKnown = true;
         r.accountName = storeAccount;
-    } else if (here || (models_->sessionKey() && models_->sessionKey()->sentBatch(key))) {
+    } else if (noted == Key::Session) {
         r.otherKey = tr("Batch %1 was sent with a Claude key that was kept for one session only, and that key is no longer in use.").arg(name);
     } else {
         r.accountName = qt::batchAccount(*openSettings(settingsFile_), key);
         r.accountKnown = !r.accountName.isEmpty();
+        // Notes were lost once. A noted account still counts, but one that can't be used may be what is left of a longer name.
+        if (noted == Key::Unknown && (!r.accountKnown || !models_->accountProblem(r.accountName).isEmpty())) {
+            r.accountKnown = false;
+            r.otherKey = tr("The note about the key of batch %1 is lost, because the settings file was damaged. The batch may have been sent with a Claude key that was kept for one session only.").arg(name);
+        }
     }
     r.why = r.accountKnown ? models_->claudeGateReason() : models_->providerGateReason();
     if (!r.accountKnown) r.accountName = models_->chosenAccountName();
@@ -724,18 +732,19 @@ Status ProviderStudio::keepBatch(const mg::ai::BatchRecord& record) {
     // One note per batch, written on this computer before the batch leaves and forgotten when it is closed or was not sent: that its key is
     // kept for one session (MG-1302 amendment 001), or the account whose key it is (MG-4316). Never both: the first is no stored account.
     using State = mg::ai::BatchState;
+    using Key = qt::SessionOnlyKey::BatchKey;
     const QString key = QString::fromStdString(record.key);
     const qt::SessionOnlyKey* session = models_->sessionKey();
     const bool leaves = record.state == State::Saved;
     if (leaves && batch_->sendingWith != 0) {
-        if (const auto n = session->noteBatch(key, true); !n.ok()) return Status::fail(n.error().code, n.error().message);
+        if (const auto n = session->noteBatch(key, Key::Session); !n.ok()) return Status::fail(n.error().code, n.error().message);
         batch_->sessionKeys[record.key] = batch_->sendingWith;
     } else if (leaves && !qt::rememberBatchAccount(*openSettings(settingsFile_), key, QString::fromStdString(record.created), batch_->account)) {
         return Status::fail("batch.account_not_kept", "the account of this batch could not be kept in the settings");
     }
     const Status kept = keepBatchRecord(record);
     if (leaves ? !kept.ok() : record.state != State::Submitted && kept.ok()) {
-        if (session && session->sentBatch(key)) (void)session->noteBatch(key, false);
+        if (session && session->batchKey(key) != Key::None) (void)session->noteBatch(key, Key::None);
         qt::forgetBatchAccount(*openSettings(settingsFile_), key);
     }
     return kept;
