@@ -516,9 +516,10 @@ midigenesis campaign campaign.json --dir out\camp --max-jobs 3 # stop after 3 jo
 midigenesis campaign --resume out\camp                         # finish the remaining jobs
 ```
 
-You can also interrupt a campaign by killing the process. Any job that was still running is discarded,
-and on resume it is re-run from its evolutionSeed. Exit codes: 0 ok (finished or cleanly interrupted, without a
-rejected job), 2 usage,
+Press Ctrl+C to stop: the song that is being made is finished, the running job is discarded, and the program says
+`stopped after 3 of 10 jobs; continue with --resume out\camp` (exit code 130, MG-4674). A second Ctrl+C, or killing the process,
+ends it at once. In every case the finished jobs stay, and on resume a discarded job is re-run from its evolutionSeed. Exit codes: 0 ok
+(finished, or stopped by `--max-jobs` or the time budget, without a rejected job), 130 stopped with Ctrl+C, 2 usage,
 3 I/O or missing campaign, 4 parse error, unsupported version or corrupt checkpoint, 5 validation error (including
 `campaign.seed_ignored`) or config mismatch,
 6 generation failure or a rejected job (MG-4180; the summary line and the `rejected` line on standard error tell them apart).
