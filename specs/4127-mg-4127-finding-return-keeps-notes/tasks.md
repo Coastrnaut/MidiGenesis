@@ -64,4 +64,4 @@ US1 first (the reported fault), US2 next; both in one build.
 ## Phase 9: Convergence
 
 - [ ] T020 tests/gui/test_finding_audition.cpp returnFromFinding: count the undo steps (not only canRedo and the song JSON) before opening the finding and after Alt+Left, and require them equal, per FR-005 and SC-004 (partial)
-- [ ] T021 Add a check that the remembered notes are never stored: the saved view session (captureViewSession / ViewSession JSON) after opening a finding and returning names no notes, per FR-006 (partial)
+- [ ] T021 Add a check that the remembered notes are never stored: the saved view session (captureViewSession / ViewSession JSON) after opening a finding and returning names no notes, per FR-006 (partial) (as built 2026-12-31: tests/gui/test_finding_audition.cpp `returnFromFinding` also saves the song and its view for real while the history holds the notes, and counts the notes' own numbers in every file of the studio. Red when the history is written to the settings, the song or the library: planted-4127-history-in-settings.patch)

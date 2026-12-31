@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the branch feat/mg-4208-4209-bar-rule starts from feat/mg-4182-one-reading 44cd6c7d73 and that src/ai/factory/factory_join.cpp barProblem is MG-4182's version (no longer possible; replaced by the table comparison of T010)
+- [x] T001 Superseded, not carried out: the branch it names is merged, so its start can't be confirmed any more. T010 replaces it: the damage table was compared row by row with MG-4182's and no "wrong" count rose (ticked there with its reader and log). (closed as superseded, on the outside read: C:/GIT/MidiGenesis-tmp/closeout/reads-night-2.md, sha256 c006fc11b3, section 14)
 
 ## Phase 2: User Story 1 - a bar line written twice with nothing under the first is not held (P1)
 
