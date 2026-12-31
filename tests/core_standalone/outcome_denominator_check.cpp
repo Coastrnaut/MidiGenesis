@@ -168,11 +168,11 @@ int partTally() {
     auto twice = tallyOutcomes({"a"}, {unit("a", okReply(), true, true), unit("a", okReply(), true, true)});
     CHECK(!twice.ok() && twice.error().code == "outcome.tally_invalid");
 
-    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. One without a result is.
+    // FR-006 (2026-12-31): the provider says that these two were not processed, so neither is held. A sent one with a network failure is.
     const auto et = tallyOutcomes(names(3, "b"), {unit("b-1", failed(FailureKind::Cancelled, "batch.canceled"), true, false), unit("b-2", failed(FailureKind::Timeout, "batch.expired"), true, false),
-                                                  unit("b-3", failed(FailureKind::Network, "batch.missing"), true, false)});
+                                                  unit("b-3", failed(FailureKind::Network, "net.connection_lost"), true, false)});
     CHECK(et.ok() && et->units.at(OutcomeGroup::Cancelled) == std::vector<std::string>{"b-1"} && et->units.at(OutcomeGroup::RefusedBeforeSend) == std::vector<std::string>{"b-2"});
-    CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "batch.missing");
+    CHECK(et->units.at(OutcomeGroup::UncertainHeld) == std::vector<std::string>{"b-3"} && et->heldFailures.size() == 1 && et->heldFailures[0].code == "net.connection_lost");
     // FR-008: both were sent, and the tally says so beside the group.
     CHECK(et->notProcessed.size() == 2 && et->notProcessed[0].name == "b-1" && et->notProcessed[0].code == "batch.canceled" && et->notProcessed[0].last);
     CHECK(et->notProcessed[1].name == "b-2" && et->notProcessed[1].code == "batch.expired");

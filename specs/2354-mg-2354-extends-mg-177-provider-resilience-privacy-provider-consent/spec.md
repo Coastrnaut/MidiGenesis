@@ -169,8 +169,7 @@ text; the durable policy for the same failure asks the person or pauses; the con
   delivery, a response cut off mid-stream, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
   may have been processed and is repeated only if the person chooses to retry. A batch item that the provider reports as canceled or
   expired before it was processed (batch.canceled, batch.expired) is not held: a canceled one counts as cancelled, an expired one stands in
-  the group "refused before sending", and neither is listed as possibly charged; what a text says of it is FR-008. A batch item without any
-  result (batch.missing) stays held.
+  the group "refused before sending", and neither is listed as possibly charged; what a text says of it is FR-008.
 - **FR-007**: The held rule MUST contain the durable retry policy's "ask the person" class and its pauses after
   sending, and MUST NOT hold any kind the durable policy repeats automatically. The rule is about failure kinds; the two batch codes of
   FR-006 are excepted by their code.
