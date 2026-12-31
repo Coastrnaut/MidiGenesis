@@ -28,26 +28,27 @@ const QString kCanary = QStringLiteral("sk-ant-api03-fake-session-canary-5b1e8d0
 const QString kStoredKey = QStringLiteral("sk-ant-api03-fake-stored-later-key-00000000");
 const QString kTarget = QString::fromLatin1(kClaudeCredentialTarget);
 
-// MOCK keyring that answers one fixed status to every call (Unavailable: no Secret Service; Locked: locked keyring).
+// MOCK keyring that answers one fixed status to every write (Unavailable: no Secret Service; Locked: locked keyring), and to every
+// other call too unless `asked` says something else (NotFound: it can be asked what it holds, and only takes nothing).
 class FixedKeyring final : public SecretServiceBackend {
 public:
-    explicit FixedKeyring(SecretStatus s) : status_(s) {}
-    SecretReply lookup(const QString&) override { return reply(); }
+    explicit FixedKeyring(SecretStatus writes, std::optional<SecretStatus> asked = {}) : writes_(writes), asked_(asked.value_or(writes)) {}
+    SecretReply lookup(const QString&) override { return reply(asked_); }
     SecretReply store(const QString&, const QByteArray&) override {
         ++stores;
-        return reply();
+        return reply(writes_);
     }
-    SecretReply clear(const QString&) override { return reply(); }
+    SecretReply clear(const QString&) override { return reply(asked_); }
     int stores = 0;
 
 private:
-    SecretReply reply() const {
+    static SecretReply reply(SecretStatus s) {
         SecretReply r;
-        r.status = status_;
+        r.status = s;
         r.detail = QStringLiteral("mock keyring");
         return r;
     }
-    SecretStatus status_;
+    SecretStatus writes_, asked_;
 };
 
 // Scripted MOCK model list: one page with one Opus model.
@@ -92,12 +93,31 @@ public:
     QString backendName() const override { return QStringLiteral("the test store"); }
 };
 
+// The commit steps of the studio; the program "ends" after step `stopAfter` of an attempt (1 = its begin): nothing of this window goes on.
+struct Stopped {};
+class StoppingPort final : public StudioConnectCommitPort {
+public:
+    using StudioConnectCommitPort::StudioConnectCommitPort;
+    int stopAfter = 0;  // 0: never
+    Status beginSessionOnly() override { return step_ = 0, after(StudioConnectCommitPort::beginSessionOnly()); }
+    Status recordConsent(const ListedClaudeModel& m) override { return after(StudioConnectCommitPort::recordConsent(m)); }
+    Status applyProfile(const ListedClaudeModel& m) override { return after(StudioConnectCommitPort::applyProfile(m)); }
+    Status keepForSession(const std::string& k) override { return after(StudioConnectCommitPort::keepForSession(k)); }
+
+private:
+    Status after(Status s) {
+        if (++step_ == stopAfter) throw Stopped{};
+        return s;
+    }
+    int step_ = 0;
+};
+
 // One studio window over the folder: a store object with the session's place, as MainWindow makes it.
 struct Window {
     QString settings;
     std::shared_ptr<CredentialStore> store;
     std::shared_ptr<ConsentStore> consent;
-    StudioConnectCommitPort commit;
+    StoppingPort commit;
     OnePageModels models;
     ClaudeConnector connector{models, commit};
     ValidationOutcome checked;
@@ -127,16 +147,25 @@ class TestSessionKey : public QObject {
     Q_OBJECT
 private slots:
     void keptForThisSessionOnly() {
-        for (const SecretStatus status : {SecretStatus::Unavailable, SecretStatus::Locked}) {
+        struct Case {
+            SecretStatus writes;
+            std::optional<SecretStatus> asked;
+            int writesTried;
+        };
+        // The first two can't be asked what they hold, so nothing is written; the third is asked to take the key and refuses.
+        for (const Case& c : {Case{SecretStatus::Unavailable, {}, 0}, Case{SecretStatus::Locked, {}, 0}, Case{SecretStatus::Locked, SecretStatus::NotFound, 1}}) {
             QTemporaryDir dir;
+            const auto ring = std::make_shared<FixedKeyring>(c.writes, c.asked);
             {
-                Window w(dir.path(), keyring(status));
+                Window w(dir.path(), std::make_shared<SecretServiceCredentialStore>(ring));
                 const auto refused = w.connect();
+                QCOMPARE(ring->stores, c.writesTried);
                 QVERIFY(!refused.connected && refused.offersSession);
                 QCOMPARE(refused.error.kind, ConnectErrorKind::StoreFailed);
                 QVERIFY(w.code() != "ok");
                 const auto kept = w.keep();
                 QVERIFY2(kept.connected && kept.sessionOnly, kept.statusText.c_str());
+                QCOMPARE(ring->stores, c.writesTried);  // FR-003: the key store isn't asked again
                 QCOMPARE(kept.notices.front(), std::string(kSessionOnlyKeyText));
                 QCOMPARE(w.models.calls, 1);
                 const auto key = readClaudeKey(*w.store, kTarget);
@@ -146,10 +175,7 @@ private slots:
                 QCOMPARE(account.keyState(), KeyState::SessionOnly);
                 QCOMPARE(keyStateText(account.keyState()), QString::fromLatin1(kSessionOnlyKeyText));
             }
-            Window again(dir.path(), keyring(status));
-            QVERIFY(again.code() != "ok");
-            Window emptyStore(dir.path(), std::make_shared<OpenStore>());
-            QCOMPARE(emptyStore.code(), std::string("cred.none"));
+            // After the restart only a file could still hold the key (the key store took nothing).
             QVERIFY2(canaryFiles(dir.path()).isEmpty(), qPrintable(canaryFiles(dir.path()).join(", ")));
         }
     }
@@ -182,6 +208,53 @@ private slots:
         QCOMPARE(w.code(), std::string(kKeyNotConfirmedCode));
         QVERIFY(account.replaceKey(kStoredKey).ok());  // a key that the person enters is confirmed by that
         QCOMPARE(w.code(), std::string("ok"));
+    }
+
+    // The program ends after any step of keeping a key for this session: an older stored key still waits for the person's yes.
+    void aStopAfterAnyStepNeedsTheYes() {
+        for (int step = 1; step <= 4; ++step) {
+            QTemporaryDir dir;
+            {
+                Window w(dir.path(), keyring(SecretStatus::Locked));
+                QVERIFY(w.connect().offersSession);
+                w.commit.stopAfter = step;
+                bool stopped = false;
+                try {
+                    (void)w.keep();
+                } catch (const Stopped&) {
+                    stopped = true;
+                }
+                QVERIFY2(stopped, qPrintable(QStringLiteral("step %1").arg(step)));
+            }
+            const auto store = std::make_shared<OpenStore>();  // the key store is unlocked at the next start
+            store->items[kTarget] = kStoredKey;
+            Window next(dir.path(), store);
+            QVERIFY2(next.code() == kKeyNotConfirmedCode, qPrintable(QStringLiteral("step %1: %2").arg(step).arg(QString::fromStdString(next.code()))));
+            QVERIFY(!makeCredentialSource(store, {})().has_value());  // what a request asks for its key
+            QVERIFY(canaryFiles(dir.path()).isEmpty());
+        }
+    }
+
+    // An attempt that fails and is put back leaves the older stored key as it was: usable, or still waiting for a yes.
+    void aFailedAttemptPutsTheRecordBack() {
+        for (const bool waited : {false, true}) {
+            QTemporaryDir dir;
+            {
+                Window w(dir.path(), keyring(SecretStatus::Locked));
+                QVERIFY(w.connect().offersSession);
+                if (waited) QVERIFY(w.store->sessionKey()->setRecord(true).ok());
+                int saves = 0;  // the first change fails; taking it back works
+                mg::ws::setConsentSavedForTest([&] { return ++saves == 1 ? Status::fail("ws.consent.store_io", "simulated: not saved") : okStatus(); });
+                const auto r = w.keep();
+                mg::ws::setConsentSavedForTest({});
+                QVERIFY2(!r.connected && r.error.reason != "not_put_back", r.statusText.c_str());
+                QVERIFY(!w.store->sessionKey()->held());
+            }
+            const auto store = std::make_shared<OpenStore>();
+            store->items[kTarget] = kStoredKey;
+            Window next(dir.path(), store);
+            QCOMPARE(next.code(), std::string(waited ? kKeyNotConfirmedCode : "ok"));
+        }
     }
 
     void forgottenAndReplaced() {

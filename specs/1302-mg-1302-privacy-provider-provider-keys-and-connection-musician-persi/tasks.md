@@ -12,4 +12,5 @@ commit helper without a caller) is replaced; see research R5.
 - [ ] T007 [US1] tests/qt/session_key_check.cpp and the window tests named in contracts/session-key.md
 - [ ] T008 Build and run quickstart.md; test_claude_connect, test_ai_account, the MG-1300, MG-1320 and MG-4379 tests stay green
 - [ ] T009 Planted faults: a window with two choices; the key written into a file; a stored key used without the person's yes
+- [ ] T011 [US1] Mends of the outside read (2026-12-31): the record before consent and settings (src/qt/claude_connect_service.cpp); the key forgotten whichever provider is chosen (src/gui/ai_connection.cpp); `aStopAfterAnyStepNeedsTheYes`, `aFailedAttemptPutsTheRecordBack`, `withdrawnClaudeForgetsTheSessionKey`; written while builds were paused, not run yet
 - [ ] T010 The owner's yes to the new words; generated lists in the last commit

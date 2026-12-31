@@ -44,9 +44,10 @@ public:
     bool forget();                          // true: a key was held
     bool storedKeyMayBeUsed() const;
     Result<bool> confirmStoredKey();        // clears the record and forgets a held key
+    // The record alone: while it is on, a stored key waits for the person's yes. Connecting writes it before anything else.
+    Result<bool> setRecord(bool on) const;
 
 private:
-    Result<bool> setRecord(bool on) const;
     QString settingsFile_;
     mutable std::mutex m_;
     QString key_;

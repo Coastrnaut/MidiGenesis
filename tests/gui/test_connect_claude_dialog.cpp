@@ -3,14 +3,20 @@
 #include "mg_test_main.h"
 #include <QLabel>
 #include <QLineEdit>
+#include <QFileInfo>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QThread>
 #include <QtTest>
 #include <deque>
 #include <functional>
 
 #include "connect_claude_dialog.h"
+#include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/qt/consent.h"
+#include "midigenesis/qt/credentials.h"
+#include "midigenesis/workspace/consent_store.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -50,7 +56,7 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     bool inWindowThread = true;
     Status look = okStatus();
     // MG-1302
-    Status keyStore = okStatus(), consentFile = okStatus();
+    Status keyStore = okStatus();
     std::string sessionKey;
     bool keyStoreRefused() const override { return !keyStore.ok(); }
     Status beginSessionOnly() override {
@@ -74,7 +80,7 @@ struct RecordingCommit : ClaudeConnectCommitPort {
     }
     Status recordConsent(const ListedClaudeModel& m) override {
         calls << "consent:" + QString::fromStdString(m.id);
-        return consentFile;
+        return okStatus();
     }
     Status applyProfile(const ListedClaudeModel& m) override {
         calls << "profile:" + QString::fromStdString(m.id);
@@ -217,12 +223,34 @@ void TestConnectClaudeDialog::sessionOnlyKeepsTheAcceptedModel() {
 }
 
 void TestConnectClaudeDialog::otherFailuresOfferNoSession() {
-    RefusedRig r;
-    r.commit->keyStore = okStatus();
-    r.commit->consentFile = Status::fail("ws.consent.store_io", "the permission could not be saved; file: consent.ini");
-    QVERIFY(r.check());
-    QVERIFY(!r.d.isConnected() && !r.choices());
-    QVERIFY2(r.d.statusText().contains("consent.ini"), qPrintable(r.d.statusText()));
+    // The studio's own commit steps, so that the name of the file comes from the program and not from this test.
+    struct Takes final : mg::qt::CredentialStore {
+        std::optional<QString> key;
+        std::optional<QString> read(const QString&) const override { return key; }
+        Result<bool> write(const QString&, const QString& s) override { return key = s, Result<bool>(true); }
+        Result<bool> remove(const QString&) override {
+            const bool had = key.has_value();
+            key.reset();
+            return had;
+        }
+        QString backendName() const override { return QStringLiteral("the test store"); }
+    };
+    QTemporaryDir dir;
+    const auto consent = std::make_shared<mg::qt::ConsentStore>(dir.filePath("settings.ini"));
+    auto models = std::make_shared<MockModels>();
+    models->script = {ok(page({model("claude-opus-new", "The Mock Model", "2026-09-21T00:00:00Z", "opus")}))};
+    const auto store = std::make_shared<Takes>();
+    ConnectClaudeDialog d(models, std::make_shared<mg::qt::StudioConnectCommitPort>(store, consent, dir.filePath("settings.ini")));
+    d.findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    int saves = 0;  // the first change fails; taking it back works
+    mg::ws::setConsentSavedForTest([&] { return ++saves == 1 ? Status::fail("ws.consent.store_io", "simulated: not saved") : okStatus(); });
+    d.startConnect();
+    const bool ended = QTest::qWaitFor([&] { return !d.isBusy(); });
+    mg::ws::setConsentSavedForTest({});
+    QVERIFY(ended && !d.isConnected() && d.findChild<QWidget*>("connectClaudeCustody")->isHidden());
+    const QString file = QFileInfo(consent->storePath()).fileName();
+    QVERIFY2(!file.isEmpty() && d.statusText().contains(file), qPrintable(d.statusText()));
+    QVERIFY(!store->key);
 }
 
 void TestConnectClaudeDialog::stopDuringCheckStoresNothing() {
