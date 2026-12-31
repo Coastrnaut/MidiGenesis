@@ -3,6 +3,7 @@
 #include "mg_test_main.h"
 #include <QtTest>
 
+#include "midigenesis/core/owned_bars.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/core/validate.h"
 
@@ -139,8 +140,9 @@ private slots:
         QVERIFY(used.ok() && used.value().usedModel);
         QCOMPARE(used.value().engine, std::string("mock"));
         Tick a = c.timeMap.barToTick(8), b = c.timeMap.barToTick(12);
-        for (auto& n : lead->notes) if (n.start >= a && n.start < b) QCOMPARE(n.pitch, 64);
-        for (auto& n : before) if (n.start < a || n.start >= b)
+        const OwnedBars own = ownedBars(c, a, b);  // MG-5404: the early first note of bar 9 is replaced, that of bar 13 stays
+        for (auto& n : lead->notes) if (own.contains(n)) QCOMPARE(n.pitch, 64);
+        for (auto& n : before) if (!own.contains(n))
             QVERIFY(std::any_of(lead->notes.begin(), lead->notes.end(), [&](const Note& x) { return x.start == n.start && x.pitch == n.pitch; }));
     }
     // MG-067
