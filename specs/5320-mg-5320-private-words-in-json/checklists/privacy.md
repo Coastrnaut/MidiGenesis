@@ -22,7 +22,7 @@
 ## Requirement Consistency
 
 - [x] CHK008 Do FR-003 and the edge cases agree about what may be lost or changed beside a value? [Consistency] (`C:/GIT/MidiGenesis-tmp/closeout/converge-4855-others-key.md`, 2026-12-29: not met in part 4; met in "Second look", read at 0d9d621fee after the text was mended)
-- [ ] CHK009 Do FR-005 and SC-006 both say that nothing of the person is masked less than today, without an exception? [Consistency] (open again 2026-12-31: both now name the one exception of ruling 522, so the question itself no longer fits; for a reader)
+- [x] CHK009 Do FR-005 and SC-006 both say that nothing of the person is masked less than today, without an exception? [Consistency]
 - [x] CHK010 Does FR-008 fit the fingerprint that guards a saved request? [Consistency, Spec Clarifications]
 
 ## Acceptance Criteria Quality

@@ -15,9 +15,6 @@
 
 - [X] T003 Register `governance.research_rules_sources` in `tests/repo_check/batches/research-records.cmake` and add its rows in `tests/repo_check/parity/research-records.json`, `tests/governance/dispositions.json` and `tests/test-audit.tsv`.
 - [ ] T004 Run quickstart.md steps 1 and 2 and `^(governance|docs)\.` in the slot. (run deferred to the final test run.)
-  Since cf1b87619f the two tests that this task meant no longer exist. Today it means `backlog.cap_0517.ac01_add_checker_research_ledger` (the planted cases, in the gate) and `mg_repo_check research-records --part rules --root <checkout>` (the real folder, by hand; amendment 002).
-  Seen so far: the planted cases passed in gate 37 (test 3607); the hand run on the files of 61ca852466 gave "research rules: OK, 1 rules files, 113 source notes", exit 0
-  (C:/GIT/MidiGenesis-tmp/closeout/mg3445-rules-main-20261231.log).
 
 ## Phase 3: Fixes of the second reading (2026-12-12)
 
