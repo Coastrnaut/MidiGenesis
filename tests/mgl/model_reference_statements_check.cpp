@@ -1,8 +1,9 @@
-// MG-2689 Qt-free check: every statement of the built-in MGL grammar is either shown by the model reference (the text
-// people, MCP clients and plan prompts get) or on the recorded grammar-page-only list and described by docs/mgl/grammar.md
+// MG-2689 Qt-free check: every statement of the built-in MGL grammar is either shown by the model reference (both texts: the
+// lint-clean one people, MCP clients and plan prompts get, and the older one kept for earlier prompt versions) or on the recorded grammar-page-only list and described by docs/mgl/grammar.md
 // (specs/2689-mg-2689-extends-mg-724-machine-readable-mgl-text-grammar-generated-f). Usage: model_reference_statements_check
-// REPO. Prints one line per statement, then "mgl_model_reference_statements: OK" only when main passes and the three planted
-// inputs (an extra statement, a list entry the page does not describe, a stale list entry) are each rejected.
+// REPO. Prints one line per statement and text, then "mgl_model_reference_statements: OK" only when main passes and the four
+// planted inputs (an extra statement, a list entry the page does not describe, a stale list entry, a list entry that is no
+// statement) are each rejected.
 #include "mg_test_main.h"
 
 #include <cctype>
@@ -10,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/mgl/examples.h"
@@ -107,6 +109,11 @@ std::vector<std::string> verdicts(const std::vector<Statement>& statements, cons
         else
             out.push_back("FAIL missing " + s.keyword + ": not in the model reference and not on the grammar-page-only list (docs/mgl/grammar.md)");
     }
+    for (const auto& e : list) {
+        bool known = false;
+        for (const auto& s : statements) known = known || s.keyword == e.keyword;
+        if (!known) out.push_back("FAIL unknown_entry " + e.keyword + ": on the grammar-page-only list but no statement of the grammar");
+    }
     return out;
 }
 
@@ -139,14 +146,18 @@ MG_TEST_MAIN_ARGS(model_reference_statements_check, int argc, char** argv) {
         std::printf("FAIL the grammar table or docs/mgl/grammar.md gave no statement\n");
         ++failures;
     }
-    int reference_n = 0, page_n = 0;
-    for (const auto& line : verdicts(statements, reference, page, list)) {
-        std::printf("%s\n", line.c_str());
-        if (line.rfind("FAIL", 0) == 0) ++failures;
-        reference_n += line.ends_with(" reference");
-        page_n += line.ends_with(" grammar_page");
+    const std::pair<const char*, std::string> texts[] = {{"lint-clean reference", reference}, {"earlier reference", modelReference()}};
+    for (const auto& [name, text] : texts) {
+        int reference_n = 0, page_n = 0;
+        std::printf("%s\n", name);
+        for (const auto& line : verdicts(statements, text, page, list)) {
+            std::printf("%s\n", line.c_str());
+            if (line.rfind("FAIL", 0) == 0) ++failures;
+            reference_n += line.ends_with(" reference");
+            page_n += line.ends_with(" grammar_page");
+        }
+        std::printf("%d statements: %d reference, %d grammar_page\n", static_cast<int>(statements.size()), reference_n, page_n);
     }
-    std::printf("%d statements: %d reference, %d grammar_page\n", static_cast<int>(statements.size()), reference_n, page_n);
     // A rule line naming the order of statements shows none of them.
     if (shownInReference("- One statement per line, in this order: TEMPO, KEY, SECTION\n", "TEMPO")) {
         std::printf("FAIL the order line counts as showing TEMPO\n");
@@ -173,6 +184,12 @@ MG_TEST_MAIN_ARGS(model_reference_statements_check, int argc, char** argv) {
     stale.push_back({"TEMPO", "planted"});
     if (!failsWith(verdicts(statements, reference, page, stale), "stale", "TEMPO")) {
         std::printf("FAIL the stale list entry TEMPO is not rejected\n");
+        ++failures;
+    }
+    auto unknown = list;
+    unknown.push_back({"BAZ", "planted"});
+    if (!failsWith(verdicts(statements, reference, page, unknown), "unknown_entry", "BAZ")) {
+        std::printf("FAIL the list entry BAZ, which is no statement, is not rejected\n");
         ++failures;
     }
     if (failures) std::printf("mgl_model_reference_statements: %d failures\n", failures);
