@@ -1,0 +1,259 @@
+// MG-5375 Qt-free check: which songs of a run folder are surely unsent, sent, or uncertain. All attempts of a song decide, a gap in the
+// records makes a song uncertain, and a folder in use gives no list. Planted run folders only: no program is started, nothing is sent.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+namespace fs = std::filesystem;
+using namespace mg;
+using namespace mg::ai::factory;
+
+constexpr std::int64_t kNow = 1800000000;
+const Liveness kDead{[](long long, const std::string&) { return false; }, "test-host"};
+const Liveness kAlive{[](long long, const std::string&) { return true; }, "test-host"};
+
+void writeFile(const fs::path& p, const std::string& s) {
+    fs::create_directories(p.parent_path());
+    std::ofstream o(p, std::ios::binary);
+    o << s;
+}
+std::string readFile(const fs::path& p) {
+    std::ifstream i(p, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(i), {});
+}
+
+struct Folder {
+    fs::path dir;
+    std::string log;
+
+    void event(const std::string& kind, int cell = 0, int attempt = 0, const std::string& state = "", const std::string& code = "") {
+        log += "2026-12-30T10:00:00Z\t" + kind + "\t" + std::to_string(cell) + "\t" + std::to_string(attempt) + "\t" + state + "\t" + code + "\n";
+        writeFile(dir / "events.log", log);
+    }
+    fs::path attempt(int cell, int k) const { return attemptFolder(dir, cell, k); }
+    void status(const std::string& state) const { writeFile(dir / "status.json", R"({"state":")" + state + "\"}"); }
+    // state "sending" writes no end line
+    void song(int cell, int k, const std::string& state, const std::string& more) {
+        event("start", cell, k, "sending");
+        writeFile(attempt(cell, k) / "record.json", R"({"schema":"mg.factory.attempt/1","cell":)" + std::to_string(cell) + R"(,"attempt":)" + std::to_string(k) +
+                                                        R"(,"state":")" + state + "\"" + more + "}");
+        if (state != "sending") event("end", cell, k, state);
+    }
+    void sent(int cell, int k) { song(cell, k, "replied", R"(,"cost_usd_eq":0.4,"budget":{"settled":true},"bench":{"reached_model":true})"); }
+    void refused(int cell, int k) {
+        song(cell, k, "refused", R"(,"code":"factory.argv_mismatch","sent":false,"cost_usd_eq":0,"budget":{"settled":true},"bench":{"reached_model":false})");
+    }
+};
+
+// A planned folder of `songs` songs, as `factory plan` leaves it.
+Folder planned(const fs::path& dir, int songs) {
+    Folder f;
+    f.dir = dir;
+    std::string cells;
+    for (int n = 1; n <= songs; ++n) cells += (n > 1 ? "," : "") + std::string(R"({"number":)") + std::to_string(n) + "}";
+    writeFile(dir / "run.json", R"({"schema":"mg.factory.run/1","purpose":"dev","cells":[)" + cells + "]}");
+    f.status("planned");
+    return f;
+}
+// The same after a run whose songs `songs` writes; it ended as "paused".
+Folder ran(const fs::path& dir, int songs, const std::function<void(Folder&)>& write) {
+    Folder f = planned(dir, songs);
+    writeFile(dir / "runner.epoch", R"({"epoch":1})");
+    f.event("runner_start", 0, 0, "running", "epoch 1");
+    write(f);
+    f.event("pause", 0, 0, "paused", "factory.argv_mismatch");
+    f.event("runner_end", 0, 0, "paused", "factory.argv_mismatch");
+    f.status("paused");
+    return f;
+}
+std::string groups(const fs::path& dir, const Liveness& live = kDead) {
+    const SongGroups g = songGroups(dir, kNow, live);
+    if (g.inUse) return "in use";
+    return "unsent " + songRanges(g.unsent) + "; uncertain " + songRanges(g.uncertain) + "; sent " + songRanges(g.sent);
+}
+void expect(const std::string& what, const std::string& got, const std::string& want) { check(got == want, what + ": \"" + got + "\", not \"" + want + "\""); }
+
+void allAttempts(const fs::path& root) {
+    expect("each song is in one group", groups(ran(root / "a", 7, [](Folder& f) {
+               f.sent(1, 1);
+               f.refused(2, 1);
+               f.song(3, 1, "sending", "");
+           }).dir), "unsent 2, 4-7; uncertain 3; sent 1");
+    expect("attempt 1 was sent and attempt 2 refused: the song was sent", groups(ran(root / "b", 2, [](Folder& f) {
+               f.sent(1, 1);
+               f.refused(1, 2);
+           }).dir), "unsent 2; uncertain ; sent 1");
+    expect("attempt 1 failed at the model and attempt 2 was refused", groups(ran(root / "b2", 2, [](Folder& f) {
+               f.song(1, 1, "failed", R"(,"cost_usd_eq":0,"bench":{"reached_model":true})");
+               f.refused(1, 2);
+           }).dir), "unsent 2; uncertain ; sent 1");
+    expect("attempt 1 is uncertain and attempt 2 refused", groups(ran(root / "c", 2, [](Folder& f) {
+               f.song(1, 1, "uncertain", "");
+               f.refused(1, 2);
+           }).dir), "unsent 2; uncertain 1; sent ");
+    expect("both attempts were refused", groups(ran(root / "d", 2, [](Folder& f) {
+               f.refused(1, 1);
+               f.refused(1, 2);
+           }).dir), "unsent 1-2; uncertain ; sent ");
+    expect("a refusal of an older version counts by its code", groups(ran(root / "e", 1, [](Folder& f) {
+               f.song(1, 1, "refused", R"(,"code":"factory.argv_mismatch","budget":{"settled":false})");
+           }).dir), "unsent 1; uncertain ; sent ");
+    expect("a refusal that doesn't say that nothing started", groups(ran(root / "e2", 1, [](Folder& f) {
+               f.song(1, 1, "refused", R"(,"code":"cli.usage_limit")");
+           }).dir), "unsent ; uncertain 1; sent ");
+}
+
+void damagedSongs(const fs::path& root) {
+    const auto two = [&](const char* name, const std::function<void(Folder&)>& damage) {
+        const Folder f = ran(root / name, 2, [&](Folder& x) {
+            x.refused(1, 1);
+            damage(x);
+        });
+        return groups(f.dir);
+    };
+    std::error_code ec;
+    expect("no record", two("a", [&](Folder& f) { fs::remove(f.attempt(1, 1) / "record.json", ec); }), "unsent 2; uncertain 1; sent ");
+    expect("a damaged record", two("b", [](Folder& f) { writeFile(f.attempt(1, 1) / "record.json", "{\"schema\":"); }), "unsent 2; uncertain 1; sent ");
+    expect("the record of another attempt", two("c", [](Folder& f) {
+               std::string r = readFile(f.attempt(1, 1) / "record.json");
+               writeFile(f.attempt(1, 1) / "record.json", r.replace(r.find("\"attempt\":1"), 11, "\"attempt\":4"));
+           }), "unsent 2; uncertain 1; sent ");
+    expect("the first attempt is gone", two("d", [&](Folder& f) {
+               f.refused(1, 2);
+               fs::remove_all(f.attempt(1, 1), ec);
+           }), "unsent 2; uncertain 1; sent ");
+    expect("something that Claude Code wrote", two("e", [](Folder& f) { writeFile(f.attempt(1, 1) / "stream.jsonl", "{}\n"); }), "unsent 2; uncertain 1; sent ");
+    expect("a folder that is no known attempt", two("f", [&](Folder& f) { fs::create_directories(f.attempt(1, 1).parent_path() / "attempt-1 old", ec); }),
+           "unsent 2; uncertain 1; sent ");
+}
+
+void incompleteRun(const fs::path& root) {
+    std::error_code ec;
+    const auto damaged = [&](const char* name, const std::function<void(const Folder&)>& damage) {
+        const Folder f = ran(root / name, 3, [](Folder& x) { x.sent(1, 1); });
+        damage(f);
+        return groups(f.dir);
+    };
+    const std::string none = "unsent ; uncertain 2-3; sent 1";
+    expect("NOT: whole records", damaged("whole", [](const Folder&) {}), "unsent 2-3; uncertain ; sent 1");
+    expect("no start log", damaged("a", [&](const Folder& f) { fs::remove(f.dir / "events.log", ec); }), none);
+    expect("an empty start log", damaged("a2", [](const Folder& f) { writeFile(f.dir / "events.log", ""); }), none);
+    expect("a start log that is a folder", damaged("b", [&](const Folder& f) {
+               fs::remove(f.dir / "events.log", ec);
+               fs::create_directories(f.dir / "events.log", ec);
+           }), none);
+    expect("the last line is cut off", damaged("c", [](const Folder& f) { writeFile(f.dir / "events.log", f.log.substr(0, f.log.size() - 1)); }), none);
+    expect("the end of the last run is missing", damaged("d", [](const Folder& f) {
+               writeFile(f.dir / "events.log", f.log.substr(0, f.log.rfind('\n', f.log.size() - 2) + 1));
+           }), none);
+    expect("only another runner's end is there", damaged("d2", [](const Folder& f) {
+               std::string t = f.log.substr(0, f.log.rfind('\n', f.log.size() - 2) + 1);
+               writeFile(f.dir / "events.log", t + "2026-12-30T10:00:00Z\trunner_end\t0\t0\tstopped\tfactory.runner_superseded\n");
+           }), none);
+    expect("an attempt has no line", damaged("e", [](const Folder& f) {
+               std::string t = f.log;
+               for (const char* kind : {"\tstart\t1", "\tend\t1"}) {
+                   const auto at = t.rfind('\n', t.find(kind)) + 1;
+                   t.erase(at, t.find('\n', at) + 1 - at);
+               }
+               writeFile(f.dir / "events.log", t);
+           }), none);
+    expect("no state of the run", damaged("f", [&](const Folder& f) { fs::remove(f.dir / "status.json", ec); }), none);
+    expect("a damaged state of the run", damaged("g", [](const Folder& f) { writeFile(f.dir / "status.json", "{\"sta"); }), none);
+    expect("a state that names nothing", damaged("h", [](const Folder& f) { writeFile(f.dir / "status.json", "{}"); }), none);
+    expect("the run ended without a word", damaged("i", [](const Folder& f) { f.status("running"); }), none);
+
+    expect("planned and never run", groups(planned(root / "n1", 3).dir), "unsent 1-3; uncertain ; sent ");
+    const Folder lost = planned(root / "n2", 3);
+    writeFile(lost.dir / "runner.epoch", R"({"epoch":1})");
+    expect("planned, but a run was there", groups(lost.dir), "unsent ; uncertain 1-3; sent ");
+    const Folder stateless = planned(root / "n3", 3);
+    stateless.status("paused");
+    expect("no start log, and the state is not \"planned\"", groups(stateless.dir), "unsent ; uncertain 1-3; sent ");
+}
+
+void inUse(const fs::path& root) {
+    std::error_code ec;
+    const auto held = [&](const char* name) {
+        const Folder f = ran(root / name, 2, [](Folder& x) { x.sent(1, 1); });
+        writeFile(f.dir / "runner.lock", R"({"pid":4711,"start_time":"s","host":"test-host","owner":"4711-1","epoch":2,"started_at":1800000000,"heartbeat_at":1800000000})");
+        return f;
+    };
+    const Folder live = held("live");
+    expect("a live runner", groups(live.dir, kAlive), "in use");
+    expect("a dead runner's lock", groups(live.dir, kDead), "unsent 2; uncertain ; sent 1");
+    const Folder damaged = held("damaged");
+    writeFile(damaged.dir / "runner.lock", "{");
+    expect("a lock that can't be read", groups(damaged.dir), "in use");
+    const Folder claimed = ran(root / "claimed", 2, [](Folder& x) { x.sent(1, 1); });
+    fs::create_directories(claimed.dir / "runner.lock.claim", ec);
+    expect("another run is taking the lock", groups(claimed.dir), "in use");
+
+    const Folder free = ran(root / "free", 2, [](Folder& x) { x.sent(1, 1); });
+    (void)groups(free.dir);
+    check(!fs::exists(free.dir / "runner.lock") && !fs::exists(free.dir / "runner.lock.claim") && readFile(free.dir / "runner.epoch") == R"({"epoch":1})" &&
+              readFile(free.dir / "events.log") == free.log,
+          "the look leaves nothing in the folder");
+
+    // The run that makes its own list holds the lock and has no end line yet.
+    const Folder own = ran(root / "own", 3, [](Folder& x) { x.sent(1, 1); });
+    std::string owner;
+    check(takeRunnerLock(own.dir, kNow, kDead, &owner).ok(), "the lock is taken");
+    writeFile(own.dir / "events.log", own.log + "2026-12-30T10:00:00Z\trunner_start\t0\t0\trunning\tepoch 2\n");
+    own.status("running");
+    const SongGroups mine = songGroups(own.dir, kNow, kAlive, owner);
+    check(!mine.inUse && songRanges(mine.unsent) == "2-3", "the run's own list");
+    check(songGroups(own.dir, kNow, kAlive, "another").inUse, "a run that lost its lock gives no list");
+}
+
+void texts() {
+    expect("ranges", songRanges({2, 3, 4, 7, 9, 10}), "2-4, 7, 9-10");
+    const std::string no = "Approving this plan again does not help, because it keeps the old command line. ";
+    SongGroups g;
+    g.unsent = {2, 3};
+    expect("unsent songs", wayOnText(g, false), no + "Make a song list with only the unsent songs (2-3), plan it in a new run folder and approve that plan. "
+                                                     "After that, do not run this folder again, or you pay for these songs twice.");
+    g.uncertain = {1};
+    check(wayOnText(g, false).find("twice. Not known whether these were sent: 1. Look at your account before you make them again.") != std::string::npos, "uncertain songs are named apart");
+    g.unsent.clear();
+    expect("no unsent song", wayOnText(g, false), no + "No song of this plan is surely unsent. Not known whether these were sent: 1. Look at your account before you make them again.");
+    g.inUse = true;
+    expect("a folder in use", wayOnText(g, false), no + "This run folder is in use now, so its unsent songs can't be listed. Give the command again when that run has ended.");
+    g = SongGroups();
+    g.unsent = {4};
+    const std::string study = wayOnText(g, true), last = " A new plan of a study needs its own protocol record.";
+    check(study.size() > last.size() && study.compare(study.size() - last.size(), last.size(), last) == 0, "a study");
+}
+
+}  // namespace
+
+MG_TEST_MAIN(factory_unsent_check) {
+    const fs::path root = fs::temp_directory_path() / ("mg_factory_unsent_" + std::to_string(platform::currentProcessId()));
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    allAttempts(root / "attempts");
+    damagedSongs(root / "songs");
+    incompleteRun(root / "run");
+    inUse(root / "lock");
+    texts();
+    fs::remove_all(root, ec);
+    if (failures == 0) std::printf("factory_unsent_check: OK\n");
+    return failures == 0 ? 0 : 1;
+}

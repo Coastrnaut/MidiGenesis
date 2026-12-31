@@ -2997,6 +2997,12 @@ target_link_libraries(factory_watch_check PRIVATE mg_core)
 mg_apply_flags(factory_watch_check)
 add_test(NAME core.factory_watch COMMAND mg_core_tests factory_watch_check)
 set_tests_properties(core.factory_watch PROPERTIES PASS_REGULAR_EXPRESSION "factory_watch_check: OK" TIMEOUT 300)
+# MG-5375: which songs of a run folder are surely unsent. All attempts decide; a gap in the records is never "unsent" (planted folders).
+mg_test_program(mg_core_tests factory_unsent_check core_standalone/factory_unsent_check.cpp)
+target_link_libraries(factory_unsent_check PRIVATE mg_core)
+mg_apply_flags(factory_unsent_check)
+add_test(NAME backlog.mg_5375.groups COMMAND mg_core_tests factory_unsent_check)
+set_tests_properties(backlog.mg_5375.groups PROPERTIES PASS_REGULAR_EXPRESSION "factory_unsent_check: OK" TIMEOUT 300)
 # MG-3675: the unattended-readiness drills (ownership, consent, settlement, recovery, quiet windows); no program, no model
 mg_test_program(mg_core_tests factory_drills_check core_standalone/factory_drills_check.cpp)
 target_link_libraries(factory_drills_check PRIVATE mg_core)
